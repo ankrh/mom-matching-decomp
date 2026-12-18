@@ -2,6 +2,7 @@
  * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
+ * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
  */
 #include "MOM.H"
 
@@ -54,5 +55,10 @@ void far FUN_65C47(void)
             }
         }
     }
+}
+void far FUN_65CBF(int a, int b)
+{
+    FUN_BE765(a, b, 0);
+    if (a == g_BD8C) FUN_64E3C();
 }
 
