@@ -27,6 +27,7 @@
    g_9EF8 flag f_38/f_39/f_3A/f_44 and 10 per point of f_30/f_2C/f_2E/f_32/f_34 above 7).
    FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
    plus 10 if g_9ECA f_494 > 0, plus f_24.
+   FUN_97575: player's first of 6 g_9ECA f_78 hero slots whose unit is -1 (empty), else -1.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -485,6 +486,20 @@ int far FUN_9744E(int player)
         total += 10;
     total += g_9ECA[player].f_24;
     return total;
+}
+int far FUN_97575(int player)
+{
+    int slot;
+    int i;
+
+    slot = -1;
+    for (i = 0; i < 6; i++) {
+        if (((int *)g_9ECA[player].f_78[i])[-1] == -1) {
+            slot = i;
+            break;
+        }
+    }
+    return slot;
 }
 int far FUN_9761F(int idx)
 {
