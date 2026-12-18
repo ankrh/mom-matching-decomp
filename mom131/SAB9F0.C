@@ -9,6 +9,9 @@
    g_019C record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last g_9EC2 record (made by FUN_97B30) as slot c of g_9EF8[a], links
    it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
+   FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
+   one, or FUN_B4B90's pick for a == 0, which also moves the new record to g_9EF8[a]'s position),
+   makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
  */
 #include "MOM.H"
 
@@ -218,6 +221,75 @@ int far FUN_AC2B6(int a, int b, int c, int d)
         g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9232[a][b].f_00];
     }
     return 1;
+}
+
+int far FUN_AC5A0(register int a)
+{
+    int i;
+    int j;
+    int slot;
+    int list[34];
+    int count;
+
+    count = 0;
+    if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
+        FUN_B16B3();
+        FUN_08C3F(g_68A0, 0, g_C7FC, 0x32, 1, 0x96);
+        FUN_CF636(g_C7FC);
+        return 0;
+    }
+    for (i = 0; i < 34; i++) {
+        if (g_9232[a][i].f_00 < 0 && g_9232[a][i].f_00 != -20) {
+            list[count] = i;
+            count++;
+        }
+    }
+    slot = FUN_97575(a);
+    if (a == 0) {
+        if (count == 0) {
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x34, 1, 0x96);
+            FUN_CF636(g_C7FC);
+            return 0;
+        } else if (slot == -1) {
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x35, 1, 0x96);
+            FUN_CF636(g_C7FC);
+            return 0;
+        } else {
+            FUN_4A5D0();
+            FUN_1278A();
+            FUN_44927();
+            FUN_06DC3();
+            if (count == 1)
+                j = list[0];
+            else
+                j = FUN_B4B90(count, list);
+            FUN_AC2B6(a, j, slot, 1);
+            g_9EC2[g_BD92 - 1].f_00 = g_9EF8[a].f_00;
+            g_9EC2[g_BD92 - 1].f_01 = g_9EF8[a].f_02;
+            g_9EC2[g_BD92 - 1].f_02 = g_9EF8[a].f_04;
+            FUN_979A2(g_BD92 - 1);
+            FUN_B1A03(0x85);
+            FUN_B1D29(0x85);
+            FUN_B1D9F(g_9EF8[a].f_00, g_9EF8[a].f_02, g_9EF8[a].f_04);
+            g_9EC2[g_BD92 - 1].f_07 = 0;
+            g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
+            if (a == 0) {
+                g_BD84 = g_9EC2[g_BD92 - 1].f_00;
+                g_BD82 = g_9EC2[g_BD92 - 1].f_01;
+                g_BD86 = g_9EC2[g_BD92 - 1].f_02;
+                FUN_450AA();
+            }
+        }
+    } else {
+        if (count == 0)
+            return 0;
+        if (slot == -1)
+            return 0;
+        j = list[count - 1];
+        FUN_AC2B6(a, j, slot, 1);
+        FUN_979A2(g_BD92 - 1);
+    }
+    g_9232[a][j].f_00 = -20;
 }
 
 
