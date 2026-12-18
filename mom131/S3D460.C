@@ -19,6 +19,7 @@
  * FUN_3F079: draws five icon rows of g_9CBC[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two parts (f_14 vs f_64, f_60 vs f_61), storing each part's FUN_1DCC9 area in g_BF70[0..6].
  * FUN_3F5E1: draws the same five icon rows of g_9CBC[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
+ * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
  */
 #include "MOM.H"
 
@@ -644,6 +645,52 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
         }
     }
     *pos = x + gap;
+}
+
+void far FUN_3FB79(int a)
+{
+    int x;
+    int i;
+    int x0;
+    int y0;
+    int step;
+    int y;
+    int n;
+    int full;
+    int part;
+    int ten;
+    int cols;
+
+    x0 = 0x106;
+    y0 = 0x97;
+    step = 5;
+    ten = 10;
+    cols = 10;
+    full = *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] / ten;
+    part = *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] % ten;
+    n = FUN_C1257(a) / ten;
+    if (n == 0) {
+        n = 1;
+    }
+    if (n > 50) {
+        step = 2;
+        cols = 20;
+    }
+    for (i = 0; i < n; i++) {
+        x = x0 + (i % cols) * step;
+        y = y0 + (i / cols) * 6;
+        if (i < full) {
+            FUN_13913(x, y, g_993A);
+        } else {
+            FUN_13913(x, y, g_993C);
+            if (i == full && part > 0) {
+                part = part / 2;
+                FUN_0B250(0, 0, x + part, 0xC7);
+                FUN_13A01(x, y, g_993A);
+                FUN_0B2A7();
+            }
+        }
+    }
 }
 
 
