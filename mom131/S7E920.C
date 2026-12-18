@@ -1,7 +1,10 @@
 /*
  * FUN_7E920: allocates g_922A, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
+ * FUN_7E9E9: placeholder for the routine after FUN_7E920 (keeps the odd start parity of the routines after it).
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds FUN_02CC8(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
+ * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
  */
+#pragma option -a
 #include "MOM.H"
 
 void far FUN_7E920(void)
@@ -19,6 +22,9 @@ void far FUN_7E920(void)
     g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
 }
 
+void far FUN_7E9E9(void)
+{
+}
 void far FUN_7FCBA(int unit, int amount, int flag)
 {
     int rest;
@@ -70,3 +76,30 @@ void far FUN_7FCBA(int unit, int amount, int flag)
     FUN_8FF09(&g_922A[unit]);
     g_922A[unit].f_07 = saved;
 }
+
+int far FUN_7FF43(int value, int level)
+{
+    int result;
+
+    result = value * 3;
+    if (level > 3) {
+        result *= (level - 2) * (level - 2) / 2;
+    } else {
+        switch (level) {
+        case 0:
+            result = result / 2;
+            break;
+        case 1:
+            result = result * 3 / 5;
+            break;
+        case 2:
+            result = result * 7 / 10;
+            break;
+        case 3:
+            result = result * 4 / 5;
+            break;
+        }
+    }
+    return result;
+}
+
