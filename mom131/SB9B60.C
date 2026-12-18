@@ -1,6 +1,7 @@
 /*
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the g_922A units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the g_922A record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
+ * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active g_922A units, by figure strength and by ability/enchantment flags.
  *
  * Word alignment (-a): FUN_B9C1D's jump table has a pad byte that only -a gives, with the
  * routine at an odd offset, as it is behind FUN_B9B60 (0xBD bytes).
@@ -908,4 +909,70 @@ int far FUN_BB9DF(int unit)
                            g_922A[unit].f_1E | g_922A[unit].f_2A);
     }
     return total;
+}
+
+void far FUN_BBCCC(int player, int *shares)
+{
+    int i;
+    int total;
+    long flags;
+
+    total = 0;
+    for (i = 0; i < 5; i++) {
+        shares[i] = 0;
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 != player) {
+            continue;
+        }
+        if (g_922A[i].f_34 != 0) {
+            continue;
+        }
+        flags = g_922A[i].f_3A | g_922A[i].f_2C | g_9EC2[g_922A[i].f_30].f_18;
+        total += g_922A[i].f_00 * g_922A[i].f_0D;
+        total += g_922A[i].f_01 * g_922A[i].f_0D;
+        if (g_922A[i].f_02 == 0x65 || g_922A[i].f_02 == 0x66) {
+            shares[2] += g_922A[i].f_01 * g_922A[i].f_0D;
+        }
+        if (g_922A[i].f_02 == 0x67) {
+            shares[0] += g_922A[i].f_01 * g_922A[i].f_0D;
+        }
+        if ((g_922A[i].f_1A & 2) || (g_922A[i].f_1A & 4)) {
+            total += 10;
+            shares[2] += 10;
+        }
+        if ((g_922A[i].f_1A & 8) || (flags & 1)) {
+            total += 20;
+            shares[2] += 20;
+        }
+        if ((g_922A[i].f_1E & 8) || (g_922A[i].f_28 & 8) || (g_922A[i].f_2A & 8)) {
+            total += (g_922A[i].f_15 + 3) * g_922A[i].f_0D;
+            shares[4] += (g_922A[i].f_15 + 3) * g_922A[i].f_0D;
+        }
+        if ((g_922A[i].f_1E & 0x20) || (g_922A[i].f_28 & 0x20) || (g_922A[i].f_2A & 0x20)) {
+            total += g_922A[i].f_0D * 5;
+            shares[2] += g_922A[i].f_0D * 5;
+        }
+        if ((g_922A[i].f_1E & 0x80) || (g_922A[i].f_28 & 0x80) || (g_922A[i].f_2A & 0x80)) {
+            total += g_922A[i].f_0D * 5;
+            shares[0] += g_922A[i].f_0D * 5;
+        }
+        if ((g_922A[i].f_1A & 0x20) || (flags & 8)) {
+            total += g_922A[i].f_0D;
+            shares[4] += g_922A[i].f_0D;
+        }
+        if ((g_922A[i].f_1E & 0x200) || (g_922A[i].f_28 & 0x200) || (g_922A[i].f_2A & 0x200)) {
+            total += g_922A[i].f_0D * 5;
+            shares[4] += g_922A[i].f_0D * 5;
+        }
+        if ((g_922A[i].f_1E & 0x800) || (g_922A[i].f_28 & 0x800) || (g_922A[i].f_2A & 0x800)) {
+            total += g_922A[i].f_0D * 5;
+            shares[3] += g_922A[i].f_0D * 5;
+        }
+    }
+    if (total != 0) {
+        for (i = 0; i < 5; i++) {
+            shares[i] = (long)shares[i] * 100 / total;
+        }
+    }
 }

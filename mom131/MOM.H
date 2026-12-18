@@ -1051,6 +1051,7 @@ void far FUN_B94AC(int);
 int far FUN_B9B60(int);
 int far FUN_B9C1D(int, int, int);
 int far FUN_BB9DF(int);
+void far FUN_BBCCC(int, int *);
 void far FUN_BBB4E(void);
 void far FUN_CF622(char *);
 void far FUN_D0CC4(int, int, int, char *, int, int, int, int, int, int, int, int, int);
