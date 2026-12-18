@@ -19,6 +19,9 @@
  *            style (into g_CAF6, g_CAEE, g_CAE6) and the 5 portraits of g_9408.
  * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
+ * FUN_D0CC4: loads a style's box pictures, picks the g_CB4C portrait from the largest g_9F24
+ *            entry, stores the message, icons and animation in g_CB4E..g_CAD4 and shows it at
+ *            the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
  *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
  * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
@@ -416,6 +419,10 @@ void far FUN_D05B4(int style, unsigned need)
     for (i = 0; i < 5; i++)
         g_9408[i] = FUN_08283(g_6FE4, i + 0x33, g_998E);
 }
+/* placeholder: its odd size keeps FUN_D0CC4's switch table at the target's parity */
+void far FUN_D0744(void)
+{
+}
 void far FUN_D0967(void)
 {
     int off;
@@ -480,6 +487,93 @@ void far FUN_D0967(void)
     }
 }
 
+/* the target has a pad byte before FUN_D0CC4's switch table, which BCC emits only with -a */
+#pragma option -a
+void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
+                   int pic2, int x2, int y2, int anim, int fade)
+{
+    int width;
+    int done;
+
+    FUN_D05B4(style, pic1);
+    fade = 0;
+    g_CB4C = 3;
+    if (g_9F24[g_CB4C] < g_9F24[2])
+        g_CB4C = 2;
+    if (g_9F24[g_CB4C] < g_9F24[4])
+        g_CB4C = 4;
+    if (g_9F24[g_CB4C] < g_9F24[0])
+        g_CB4C = 0;
+    if (g_9F24[g_CB4C] < g_9F24[1])
+        g_CB4C = 1;
+    switch (g_CB4C) {
+    case 2:
+        g_CB4C = 0;
+        break;
+    case 4:
+        g_CB4C = 1;
+        break;
+    case 3:
+        g_CB4C = 2;
+        break;
+    case 0:
+        g_CB4C = 3;
+        break;
+    case 1:
+        g_CB4C = 4;
+        break;
+    }
+    g_CAFE = anim;
+    g_CB00 = 0;
+    FUN_0C778();
+    if (g_6F9A == 2)
+        FUN_127E3();
+    if (fade == 1) {
+        FUN_1278A();
+        FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
+    }
+    FUN_1291A();
+    g_CB4E = msg;
+    g_CAE0 = pic1;
+    g_CADE = pic2;
+    g_CAE2 = style;
+    g_CADC = frame;
+    g_CADA = x1;
+    g_CAD8 = y1;
+    g_CAD4 = x2;
+    g_CAD6 = y2;
+    g_CB00 = 0;
+    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    width = FUN_0ED06(0xAF, msg, 0);
+    if (g_6FC4[g_CB4C] < 0)
+        g_CB52 = 6 - g_6FC4[g_CB4C];
+    else
+        g_CB52 = 6;
+    g_CB50 = y;
+    FUN_224B9(0x61, 0x4A8, 1);
+    FUN_138DC(g_CAF6[g_CAE2]);
+    if (pic1 != 0)
+        FUN_138DC(pic1);
+    FUN_0F818();
+    FUN_0F3BB(0, 0xF3);
+    FUN_0F3DE(0xC6, 0xC6);
+    FUN_0F280();
+    done = 0;
+    if (g_6F9A == 1) {
+        FUN_1278A();
+        FUN_D0967();
+    } else
+        FUN_1BF7E();
+    FUN_0F3BB(0, 0xDF);
+    FUN_0F3DE(0xC6, 0xC6);
+    FUN_0F280();
+    FUN_22515();
+    FUN_0C7E6();
+    FUN_0B2A7();
+    FUN_D20F0();
+}
+#pragma option -a-
+
 void far FUN_D0EFB(void)
 {
     int width;
@@ -522,7 +616,6 @@ void far FUN_D0EFB(void)
         g_CB00 = (g_CB00 + 1) % 11;
     }
 }
-
 void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)
 {
     FUN_D119D(x1, y1, x2, y2, x1, y1, x2, y2, sx1, sy1, sx2, sy2, hatch);
@@ -828,6 +921,8 @@ void far FUN_D20F0(void)
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
+
+
 
 
 
