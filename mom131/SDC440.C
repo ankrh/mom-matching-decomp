@@ -68,6 +68,9 @@
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482..f_499 (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
+   FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
+   owner's g_9CBC or g_9EC2 record on its plane (indexed by the site's i, a quirk of the code), stores
+   its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1922,11 +1925,74 @@ found:
     FUN_E0C7A(type);
 }
 
+/* The distance checks index g_9CBC and g_9EC2 by i, not j, as the code does. */
+int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
+{
+    int best_x;
+    int best_y;
+    int best_plane;
+    unsigned best;
+    int lim;
+    int found;
+    int x;
+    int y;
+    int plane;
+    register int i;
+    register int j;
+
+    best_x = -1;
+    best = 0;
+    for (i = 0; i < g_910A; i++) {
+        if (g_9106[i].f_04 > best) {
+            found = 0;
+            x = g_9106[i].f_00;
+            y = g_9106[i].f_01;
+            plane = g_9106[i].f_02;
+            for (j = 0; j < g_BD94 && found == 0; j++) {
+                if (g_9CBC[j].f_12 != owner)
+                    continue;
+                if (g_9CBC[j].f_11 != plane)
+                    continue;
+                lim = 2;
+                if (g_9CBC[j].f_1F[0x42 - 0x1F] == 1)
+                    lim = 3;
+                if (g_9CBC[j].f_1F[0x31 - 0x1F] == 1)
+                    lim = 5;
+                if (FUN_10A48(x, y, g_9CBC[i].f_0F, g_9CBC[i].f_10, 0x3C) <= lim) {
+                    best = g_9106[i].f_04;
+                    best_x = x;
+                    best_y = y;
+                    best_plane = plane;
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                lim = 2;
+                for (j = 0; j < g_BD92 && found == 0; j++)
+                    if (g_9EC2[j].f_03 == owner && g_9EC2[j].f_02 == plane
+                        && FUN_10A48(x, y, g_9EC2[i].f_00, g_9EC2[i].f_01, 0x3C) <= lim) {
+                        best = g_9106[i].f_04;
+                        best_x = x;
+                        best_y = y;
+                        best_plane = plane;
+                        found = 1;
+                    }
+            }
+        }
+    }
+    if (best_x == -1)
+        return 0;
+    *out_x = best_x;
+    *out_y = best_y;
+    *out_plane = best_plane;
+    return 1;
+}
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
     return 0;
 }
+
 
 
 

@@ -57,6 +57,11 @@ struct s_01A6 {
     char pad19[0x23 - 0x19];
     signed char f_23;
 };
+struct s_9106 {
+    char f_00, f_01, f_02;
+    char pad3;
+    unsigned f_04;
+};
 struct s_9108 {
     char f_00, f_01, f_02;
     char pad3;
@@ -701,7 +706,9 @@ extern int g_973C;
 extern int g_D086;
 extern int g_760C;
 extern unsigned long g_7846;
+extern struct s_9106 *g_9106;
 extern struct s_9108 *g_9108;
+extern int g_910A;
 extern int g_910C;
 extern int *g_9126;
 extern int *g_9128;
