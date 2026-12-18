@@ -860,6 +860,7 @@ extern int g_BD92;
 extern int g_BD94;
 extern int g_BD96;
 extern int g_BD98;
+extern int g_BD9A;
 extern int g_BD9C;
 extern int g_BD9E;
 extern int g_BDA0;

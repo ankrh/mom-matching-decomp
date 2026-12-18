@@ -1,5 +1,6 @@
 /*
  * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
+ * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with g_A022 1 or 2, penalizes entries whose g_9EF8 f_330 is below player 0's, and (on even g_BD90) all g_9FF2 pairs when unowned g_9CBC records exceed (g_BD9A+1)*3; drifts g_A01C of pairs with g_A028 0 toward g_A04C by 0..1 (down only every 10th g_BD90), clamps it to -100..100 and mirrors it, zeroing the diagonal.
  * FUN_6593A: picks the last i (1..g_BD9C-1, not g_C3FE) with g_A022 of g_C3FE/i at 3 or more and g_A022[i] 2 (returns 1 if none), sets g_C3EC to 0x2F, g_A070 of g_C3FE to i and g_C3EA to -1; if FUN_67DB6 succeeds lowers g_A01C of g_C3FE by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
  * FUN_65A1E: sums g_9FF8/g_A004/g_A010 (by k), g_A06A, g_A01C, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry g_C3FE; lowers the k value, stores the sum in g_C30E and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
@@ -34,6 +35,83 @@ void far FUN_65490(void)
             g_C3EC = 0x2B;
         }
         g_C3EE = 0;
+    }
+}
+void far FUN_6551B(void)
+{
+    int v;
+    int cap;
+    int cnt;
+    int d;
+    int n0;
+    int chance;
+    int i;
+    int j;
+
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = i + 1; j < g_BD9C; j++) {
+            if (FUN_0FFA8(2) == 1) {
+                if (((signed char (*)[0x4C8])g_A022)[i][j] == 1) FUN_65F71(FUN_0FFA8(3), i, j, 0, 0, 0);
+                if (((signed char (*)[0x4C8])g_A022)[i][j] == 2) FUN_65F71(FUN_0FFA8(6), i, j, 0, 0, 0);
+            }
+        }
+    }
+    n0 = g_9EF8[0].f_330;
+    if (n0 > 0) {
+        for (i = 0; i < g_BD9C; i++) {
+            if (g_9EF8[i].f_330 < n0 && g_9EF8[i].f_330 > 0) {
+                chance = (long)n0 * 50 / g_9EF8[i].f_330;
+                if (FUN_0FFA8(100) >= chance && FUN_0FFA8(20) == 1) FUN_65F71(-10, 0, i, 7, 0, 0);
+            }
+        }
+    }
+    if (g_BD90 % 2 == 0) {
+        for (i = 0; i < g_BD9C; i++) {
+            cnt = 0;
+            for (j = 0; j < g_BD94; j++) {
+                if (g_9CBC[j].f_12 == 0) cnt++;
+            }
+            if ((g_BD9A + 1) * 3 < cnt && FUN_0FFA8(4) == 1) {
+                v = FUN_0FFA8(4) * (-(cnt - (g_BD9A + 1) * 3) / (g_BD9A + 6 - g_BD96)) / 3;
+                v = v * 4;
+                if (i != 0) v = v / 2;
+                if (v < -15) v = -15;
+                for (j = 1; j < g_BD9C; j++) {
+                    if (((char (*)[0x4C8])g_9FF2)[i][j] == 1 && ((signed char (*)[0x4C8])g_A022)[i][j] != 2)
+                        FUN_65F71(v, i, j, 14, 0, 0);
+                }
+            }
+        }
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        for (j = 0; j < g_BD9C; j++) {
+            if (FUN_0FFA8(105) > FUN_02CC8(((signed char (*)[0x4C8])g_A01C)[i][j])) {
+                d = FUN_0FFA8(2);
+            } else {
+                d = 0;
+            }
+            if (j != i && ((int (*)[0x264])g_A028)[i][j] == 0) {
+                cap = ((signed char (*)[0x4C8])g_A04C)[i][j];
+                if (((signed char (*)[0x4C8])g_A01C)[i][j] < cap) {
+                    ((signed char (*)[0x4C8])g_A01C)[i][j] = ((signed char (*)[0x4C8])g_A01C)[i][j] + d;
+                    if (((signed char (*)[0x4C8])g_A01C)[i][j] > cap) ((signed char (*)[0x4C8])g_A01C)[i][j] = cap;
+                } else if (g_BD90 % 10 == 0) {
+                    ((signed char (*)[0x4C8])g_A01C)[i][j] = ((signed char (*)[0x4C8])g_A01C)[i][j] - d;
+                    if (((signed char (*)[0x4C8])g_A01C)[i][j] < cap) ((signed char (*)[0x4C8])g_A01C)[i][j] = cap;
+                }
+                if (((signed char (*)[0x4C8])g_A01C)[i][j] < -100) ((signed char (*)[0x4C8])g_A01C)[i][j] = -100;
+                if (((signed char (*)[0x4C8])g_A01C)[i][j] > 100) ((signed char (*)[0x4C8])g_A01C)[i][j] = 100;
+            }
+        }
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = 0; j < g_BD9C; j++) {
+            if (i == j) {
+                ((signed char (*)[0x4C8])g_A01C)[i][j] = 0;
+            } else {
+                ((signed char (*)[0x4C8])g_A01C)[i][j] = ((signed char (*)[0x4C8])g_A01C)[j][i];
+            }
+        }
     }
 }
 int far FUN_6593A(void)
