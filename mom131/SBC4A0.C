@@ -8,6 +8,9 @@
  * FUN_BCD27: for each g_9ECA record not f_52 == 0xD6, takes FUN_971E3's three amounts and
  *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
  *            third, times 1.5 if f_6E > 0, to the long f_25E.
+ * FUN_BD06D: from the last g_9EC2 record down, while count > limit, calls FUN_96984 on each of
+ *            the player's records of g_019C type above 0x22 without f_1E bit 0 or f_14, and on
+ *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
  */
 #include "MOM.H"
 
@@ -190,5 +193,49 @@ void far FUN_BCD27(void)
         }
         g_9ECA[i].f_25E = g_9ECA[i].f_25E +
             (g_9ECA[i].f_6E > 0 ? (long)c * 3 / 2 : (long)c);
+    }
+}
+
+void far FUN_BD06D(int player, int limit, int count)
+{
+    int list[9];
+    int n;
+    int k;
+    int i;
+
+    for (i = g_BD92 - 1; i > -1 && count > limit; i--) {
+        if (g_9EC2[i].f_03 != player) {
+            continue;
+        }
+        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
+            continue;
+        }
+        if (g_9EC2[i].f_05 <= 0x22) {
+            continue;
+        }
+        if (g_019C[g_9EC2[i].f_05].f_14 != 0) {
+            continue;
+        }
+        count--;
+        FUN_6AEA4(i, &n, list);
+        if (n > 0) {
+            for (k = 0; k < n; k++) {
+                if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x22) {
+                    count--;
+                }
+                if (g_9B94 < 20 && player == 0) {
+                    g_9B96[g_9B94].f_00 = g_9EC2[i].f_05;
+                    g_9B96[g_9B94].f_02 = 4;
+                    g_9B94++;
+                }
+                FUN_96984(list[k], 0);
+            }
+        }
+        if (g_9B94 < 20 && player == 0) {
+            g_9B96[g_9B94].f_00 = g_9EC2[i].f_05;
+            g_9B96[g_9B94].f_02 = 0;
+            g_9B94++;
+        }
+        FUN_96984(i, 1);
     }
 }
