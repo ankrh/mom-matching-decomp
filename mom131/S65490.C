@@ -8,6 +8,7 @@
  * FUN_65CE3: for every i (1..g_BD9C-1) and j, k above i where g_A022 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
  * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65F28: lowers g_9FF8, g_A010 and g_A004 of record pair a/b by 10 each.
+ * FUN_65F71: unless g_9FF2 of a/b is 0, changes b's g_A01C opinion of a by v (scaled by that opinion, g_9ECA f_18 of b, f_74 of a and g_BD90/g_BD96, clamped to -100..100), adds it to g_9FF8/g_A010 and g_A004 of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in g_A028/g_A034/g_A03A/g_A046 (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps g_A01C by g_A022, sets g_9EF8 f_470 and g_9ECA f_4AA of b; returns 0 on the early exits.
  * FUN_6652C: sets g_A052 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or g_A022 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers g_A04C by 5, sets g_A01C to -75 minus 0..24, g_A022 and g_9EF8 f_470 to 3, g_9FF8 and g_A010 to -200, g_A004 to -130, and g_9ECA f_4AA of b and a to 15..24.
  * FUN_66736: unless a or b is above 5 or g_A022 of b/a is 3 or more (returns 0), lowers g_A06A of a/b by a g_A022-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_A022 in g_A058 and clears g_A022 and g_A05E both ways, floors g_A04C/g_A01C at -100, sets g_9FF8, g_A010 and g_A004 of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
  */
@@ -184,6 +185,99 @@ void far FUN_65F28(int a, int b)
     ((int (*)[0x264])g_9FF8)[a][b] -= 10;
     ((int (*)[0x264])g_A010)[a][b] -= 10;
     ((int (*)[0x264])g_A004)[a][b] -= 10;
+}
+int far FUN_65F71(int v, int a, int b, int c, int d, int e)
+{
+    int orig;
+    int div;
+
+    /* g_9FF2 is a char[], g_A01C and g_A022 signed char[]s, g_9FF8, g_A010 and g_A004 int[]s,
+       in each 0x4C8-byte g_9EF8 record */
+    if (((char (*)[0x4C8])g_9FF2)[a][b] == 0) return 0;
+    if (g_4C44 == 3) {
+        if (a != 0 && v < 0 && b == 0 && FUN_0FFA8(100) <= FUN_02CC8(v) / 10) {
+            g_A028[0] = 100;
+            g_A034[0] = 0x27;
+            g_A03A[0] = e;
+            g_A046[0] = d;
+        }
+        return 0;
+    }
+    if (a >= 6 || b >= 6) return 0;
+    if (a == b || v == 0 || b == 0 || ((signed char (*)[0x4C8])g_A022)[a][b] == 4
+        || b > g_BD9C || a > g_BD9C) return 0;
+    if (v == -10000) {
+        if (a == 0 && c != 0) {
+            g_A028[b] = 10000;
+            g_A034[b] = c;
+            g_A03A[b] = e;
+            g_A046[b] = d;
+        }
+        return 0;
+    }
+    if (v > 0) {
+        if (((signed char (*)[0x4C8])g_A01C)[b][a] < 0) {
+            v = v * 2;
+            if (((signed char (*)[0x4C8])g_A01C)[b][a] + v > 10) v = 10 - ((signed char (*)[0x4C8])g_A01C)[b][a];
+        } else {
+            div = ((signed char (*)[0x4C8])g_A01C)[b][a] / 25 + 1;
+            if (div == 0) div = 1;
+            v = v / div;
+        }
+    } else {
+        if (((signed char (*)[0x4C8])g_A01C)[b][a] > 0) {
+            v = v * 2;
+        } else {
+            div = ((signed char (*)[0x4C8])g_A01C)[b][a] / -25 + 1;
+            if (div == 0) div = 1;
+            v = v / div;
+        }
+    }
+    if (g_9ECA[b].f_18 == 4 && v < 0) v = v * 2;
+    if (g_9ECA[b].f_18 == 0 && v < 0) v = v * 3 / 2;
+    if (g_9ECA[b].f_18 == 0 && v > 0) v = v * 3 / 4;
+    orig = v;
+    if (g_9ECA[a].f_74 == 1 && v > 0) v = v * 2;
+    if (g_9ECA[a].f_74 == 1 && v < 0) v = v / 2;
+    if (((signed char (*)[0x4C8])g_A022)[b][a] == 3 && c <= 14 && v < 0) {
+        if (((signed char (*)[0x4C8])g_A022)[b][a] == 3 && a == 0) {
+            ((int (*)[0x264])g_A004)[b][a] += v / 4;
+            ((int (*)[0x264])g_A004)[a][b] -= v / 4;
+        }
+        v = 0;
+    }
+    if (a != 0 && b != 0 && v > 0 && g_BD90 > 200) v = v * 2;
+    if (a != 0 && b != 0 && v < 0 && g_BD90 > 200) v = v / (g_BD96 / 2 + 1);
+    if (v != 0) {
+        ((signed char (*)[0x4C8])g_A01C)[b][a] = ((signed char (*)[0x4C8])g_A01C)[b][a] + v;
+        if (((signed char (*)[0x4C8])g_A01C)[b][a] < -100) ((signed char (*)[0x4C8])g_A01C)[b][a] = -100;
+        if (((signed char (*)[0x4C8])g_A01C)[b][a] > 100) ((signed char (*)[0x4C8])g_A01C)[b][a] = 100;
+        ((int (*)[0x264])g_9FF8)[b][a] += v;
+        ((int (*)[0x264])g_A010)[b][a] += v;
+        ((int (*)[0x264])g_9FF8)[a][b] = ((int (*)[0x264])g_9FF8)[b][a];
+        ((int (*)[0x264])g_A010)[a][b] = ((int (*)[0x264])g_A010)[b][a];
+        if (orig < 0) {
+            ((int (*)[0x264])g_A004)[a][b] -= orig / 4;
+            ((int (*)[0x264])g_A004)[b][a] += orig / 4;
+        } else {
+            ((int (*)[0x264])g_A004)[b][a] += orig;
+        }
+        if (e == 10 && FUN_0FFA8(100) < 11) FUN_6652C(a, b);
+        if (a == 0 && c != 0 && FUN_02CC8(v) > FUN_02CC8(g_A028[b])) {
+            g_A028[b] = v;
+            g_A034[b] = c;
+            g_A03A[b] = e;
+            g_A046[b] = d;
+        }
+    }
+    if (((signed char (*)[0x4C8])g_A022)[b][a] >= 3 && ((signed char (*)[0x4C8])g_A01C)[b][a] > -25)
+        ((signed char (*)[0x4C8])g_A01C)[b][a] = -25;
+    if (((signed char (*)[0x4C8])g_A022)[b][a] != 2 && ((signed char (*)[0x4C8])g_A01C)[b][a] > 65)
+        ((signed char (*)[0x4C8])g_A01C)[b][a] = 65;
+    ((signed char (*)[0x4C8])g_A01C)[a][b] = ((signed char (*)[0x4C8])g_A01C)[b][a];
+    if (((signed char (*)[0x4C8])g_A022)[b][a] >= 3) g_9EF8[b].f_470[a] = 3;
+    if (((signed char (*)[0x4C8])g_A022)[b][a] == 2) g_9EF8[b].f_470[a] = 0;
+    g_9ECA[b].f_4AA = FUN_0FFA8(10) + 15;
 }
 int far FUN_6652C(int a, int b)
 {
