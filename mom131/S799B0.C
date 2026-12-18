@@ -4,7 +4,8 @@
    columns, and each g_C7C8 entry's picture and text, recording its hit box in g_BB7A.
    FUN_79F7B: for two players (g_C43E, g_BD8C), fills g_C7C8 entries for each of four
    per-player counts that is positive, then sets g_C7C0 to the larger player's entry count.
-   FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4. */
+   FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4.
+   FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -306,6 +307,76 @@ void far FUN_7A10C(void)
         n++;
     }
     g_C7C4 = n;
+}
+
+int far FUN_7A36B(void)
+{
+    int n;
+    int player;
+    int i;
+
+    n = 0;
+    player = g_C43E;
+    for (i = 0; i < 2; i++) {
+        if (player < 5) {
+            if (g_9EF8[player].f_465 > 0) {
+                n++;
+            }
+            if (g_9EF8[player].f_467 > 0) {
+                n++;
+            }
+            if (g_9EF8[player].f_469 > 0) {
+                n++;
+            }
+            if ((signed char)g_9EF8[player].f_454[2] > 0) {
+                n++;
+            }
+        }
+        player = g_BD8C;
+    }
+    switch (g_9274->f_14F2) {
+    case 9:
+        n++;
+        break;
+    case 10:
+        n++;
+        break;
+    case 11:
+        n++;
+        break;
+    }
+    switch (g_C7C2) {
+    case 0:
+        n++;
+        break;
+    case 1:
+        n++;
+        break;
+    case 2:
+        n++;
+        break;
+    }
+    if (g_9284 == 1) {
+        if (((char far *)g_9274->f_1558)[0x2C] > 0) {
+            n++;
+        }
+        if (((char far *)g_9274->f_1558)[0x3B] > 0) {
+            n++;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_9EF8[i].f_45E > 0) {
+            n++;
+            break;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if ((signed char)g_9EF8[i].f_454[0] > 0) {
+            n++;
+            break;
+        }
+    }
+    return n;
 }
 
 
