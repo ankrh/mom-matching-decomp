@@ -4,6 +4,8 @@
    and have f_03 == -1 to g_9BE8.
    FUN_AC22E: clears f_11 of each g_9EC2 record FUN_4533A lists for an entry, unless its f_05's
    g_019C record has f_0D == 20 or its f_17 has bit 0x20 set.
+   FUN_AC2B6: sets up the last g_9EC2 record (made by FUN_97B30) as slot c of g_9EF8[a], links
+   it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
  */
 #include "MOM.H"
 
@@ -75,4 +77,36 @@ void far FUN_AC22E(int arg)
             && (g_9EC2[items[j]].f_17 & 0x20) == 0)
             g_9EC2[items[j]].f_11 = 0;
     }
+}
+
+int far FUN_AC2B6(int a, int b, int c, int d)
+{
+    int i;
+
+    FUN_97B30(b, a, g_9CC8[a].f_00, g_9CC8[a].f_01, g_9CC8[a].f_02, -1);
+    g_9EC2[g_BD92 - 1].f_07 = 0;
+    g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
+    g_9EC2[g_BD92 - 1].f_06 = c;
+    g_9EF8[a].f_58[c - 1].f_0C = g_BD92 - 1;
+    FUN_A66D0(b, &g_9EF8[a].f_58[c].f_06);
+    for (i = 0; i < 3; i++)
+        (&g_9EF8[a].f_58[c].f_00)[i] = -1;
+    if (d == 1) {
+        if (a == 0) {
+            FUN_08211(g_9EF8[0].f_58[c - 1].f_0E, 0, (struct s_912C far *)&g_9EC6[b]);
+            g_9EC2[g_BD92 - 1].f_0E = g_9EC6[b].f_0E;
+            g_9EC2[g_BD92 - 1].f_0C = FUN_9761F(g_BD92 - 1);
+        } else {
+            FUN_08C3F(g_68A8, 0, g_9EF8[a].f_58[c - 1].f_0E, a * 35 + b, 1, 13);
+            g_9EC2[g_BD92 - 1].f_0C = FUN_02CC8(g_9232[a][b].f_00) - 1;
+            g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+        }
+    } else {
+        FUN_08C3F(g_68A8, 0, g_9EF8[a].f_58[c - 1].f_0E, a * 35 + b, 1, 13);
+        if (g_9232[a][b].f_00 > 6)
+            g_9232[a][b].f_00 = 6;
+        g_9EC2[g_BD92 - 1].f_0C = g_9232[a][b].f_00;
+        g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9232[a][b].f_00];
+    }
+    return 1;
 }
