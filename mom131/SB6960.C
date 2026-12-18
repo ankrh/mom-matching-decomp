@@ -5,6 +5,8 @@
    prints a caption by g_CA2C: a unit type's name with g_6C5B, or one of three fixed texts.
    FUN_B6C92: plays item b + 13 of the g_6C94 file, sets that screen up for a and c and redraws
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
+   FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
+   g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with g_912C[a]'s.
  */
 #include "MOM.H"
 
@@ -129,4 +131,36 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_07CF0(g_998E);
     FUN_45064();
     FUN_181FC(1, c == 0 ? 238 : 262);
+}
+
+void far FUN_B6DD9(int a, int b)
+{
+    char name[26];
+
+    FUN_127E3();
+    g_946C = FUN_08266(g_6C9A, 73, g_998E);
+    FUN_1278A();
+    FUN_13913(53, 38, g_946C);
+    FUN_0C62F(17);
+    FUN_0C54E(5, 5, 0, 0);
+    FUN_06637(g_C7FC, g_0156[g_9CBC[g_CA50].f_13]);
+    FUN_065FE(g_C7FC, g_6CA3);
+    FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[g_CA50]);
+    FUN_065FE(g_C7FC, name);
+    FUN_0CA11(160, 44, g_C7FC);
+    FUN_0C62F(17);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C701(24);
+    if (b == 0) {
+        FUN_06637(g_C7FC, g_6CA8);
+    } else {
+        FUN_06637(g_C7FC, g_9ECA[b].f_01);
+        FUN_065FE(g_C7FC, g_6CB2);
+    }
+    FUN_08211(name, 0, &g_912C[a]);
+    FUN_065FE(g_C7FC, name);
+    FUN_0CA11(160, 164, g_C7FC);
+    FUN_1291A();
+    FUN_07AAB();
+    g_BF90 = FUN_07AD2(144);
 }
