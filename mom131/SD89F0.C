@@ -38,6 +38,8 @@
  * FUN_DBA68: splits v = sy + 80 - (sx - 158) / 2 into grid y *y = v / 16 and sub-cell *sub_y = v % 16.
  * FUN_DBAA0: opens a file and writes g_9D1A paragraphs from segment g_9D20 to it, in two parts
  *            (at most 0x7FF paragraphs, then the rest), then closes it.
+ * FUN_DBB1E: opens the same file for reading and reads g_9D1A paragraphs back into segment g_9D20,
+ *            in the same two parts, then closes it.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -1363,6 +1365,24 @@ void far FUN_DBAA0(void)
     fp = FUN_093A1("COMBAT.TMP", "wb");
     FUN_09418(0, g_9D20, n << 4, 1, fp);
     FUN_09418(n << 4, g_9D20, rest << 4, 1, fp);
+    FUN_0948C(fp);
+}
+
+void far FUN_DBB1E(void)
+{
+    int rest;
+    register int n;
+    register int fp;
+
+    n = g_9D1A;
+    if (n > 0x800) {
+        n = 0x7FF;
+        rest = g_9D1A - 0x7FF;
+    } else
+        rest = 0;
+    fp = FUN_093A1("COMBAT.TMP", "rb");
+    FUN_09447(0, g_9D20, n << 4, 1, fp);
+    FUN_09447(n << 4, g_9D20, rest << 4, 1, fp);
     FUN_0948C(fp);
 }
 
