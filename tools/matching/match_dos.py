@@ -11,7 +11,7 @@ reconstruction of the DOS builds.
     match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists
 
 A verified directory holds its .C and .H files, matches.json ({"bcc": OPTS, "routines": [{"file":
-"RANDOM.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
+"S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
 listed routine's name joins the symbols at its target.
 
 The executable has no symbol table, so names come from the candidate: a routine matches when its

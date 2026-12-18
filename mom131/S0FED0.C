@@ -1,6 +1,6 @@
-/* FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1. */
-extern unsigned long g_7846;
-void far FUN_07689(char *msg);
+/* FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
+   FUN_10038(s): upper-cases a string in place, ASCII letters only. */
+#include "MOM.H"
 
 int far FUN_0FFA8(int faces)
 {
@@ -55,4 +55,12 @@ store:
     asm pop si
     value = bits % faces + 1;
     return value;
+}
+
+void far FUN_10038(char *s)
+{
+    int i;
+    for (i = 0; s[i] != 0; i++)
+        if (s[i] >= 'a' && s[i] <= 'z')
+            s[i] += 'A' - 'a';
 }

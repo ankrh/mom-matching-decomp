@@ -1,154 +1,6 @@
 /* FUN_B29D4 resolves the overland spell a wizard has finished casting: another wizard's Suppress
    Magic, Tranquility or Life Force may counter it, else it takes effect by spell type. */
-struct s_912C {
-    char pad0[0x15];
-    char f_15;
-    char pad16;
-    char f_17;
-    char pad18[2];
-    int f_1A;
-    char pad1C[4];
-    union { long l; int w; } f_20;
-};
-
-struct s_9EC2 {
-    char f_00, f_01, f_02, f_03, f_04;
-    unsigned char f_05;
-    char f_06, f_07, f_08, pad9[3], f_0C, padD[10], f_17;
-    long f_18;
-    char pad1C[4];
-};
-
-struct s_9CBC {
-    char pad0[0xF];
-    char f_0F, f_10, f_11, f_12;
-    char pad13[0x30];
-    unsigned char f_43[0x2F];
-};
-
-struct s_9EF8 {
-    int f_00, f_02, f_04;
-    char pad6[0x20 - 6];
-    int f_20, f_22, f_24;
-    char pad26[0x34 - 0x26];
-    int f_34;
-    char pad36[0x44 - 0x36];
-    char f_44;
-    char pad45[0x22E - 0x45];
-    int f_22E;
-    char pad230[0x454 - 0x230];
-    unsigned char f_454[5];
-    char f_459;
-    char pad45A[2];
-    char f_45C;
-    char pad45D[0x463 - 0x45D];
-    char f_463, f_464;
-    char pad465[0x46A - 0x465];
-    char f_46A;
-    char pad46B[0x4C8 - 0x46B];
-};
-
-struct s_01B6 {
-    int f_00;
-    char f_02;
-    char pad3;
-    int f_04;
-    char pad6[0x24 - 6];
-};
-
-struct s_9CC8 { char f_00, f_01, f_02, f_03; };
-
-extern struct s_912C far *g_912C;
-extern struct s_9EC2 far *g_9EC2;
-extern struct s_9CBC far *g_9CBC;
-extern struct s_9CC8 far *g_9CC8;
-extern char (far *g_9CB0)[40][60];
-extern struct s_9EF8 g_9EF8[];
-extern struct s_01B6 g_01B6[];
-extern char g_9FF2[];
-extern char g_C7FC[];
-extern int g_BD9C, g_BD92, g_BD94, g_BDB8, g_C9F0, g_CA16, g_912A, g_998E, g_9990;
-extern int g_BD84, g_BD82, g_BD86;
-
-void far FUN_08211(char *d, int z, struct s_912C far *s);
-int far FUN_0FFA8(int n);
-void far FUN_B16E5(int p, int i, int id, char *s);
-void far FUN_B94AC(int p);
-void far FUN_AD52E(int p);
-void far FUN_97B30(int a, int b, int c, int d, int e, int f);
-void far FUN_979A2(int a);
-void far FUN_B6C92(int a, int b, int c);
-void far FUN_450AA(void);
-void far FUN_08C3F(char *a, int b, char *c, int d, int e, int f);
-void far FUN_CF636(char *s);
-int far FUN_50200(int m, int *a, int *b, int *c, int *d, int *e, char *s);
-int far FUN_E25A2(int m, int *a, int *b, int *c, int id, int p);
-int far FUN_A4AEA(int id, int i, int p, int me);
-int far FUN_6D9A2(int x, int y, int z);
-void far FUN_4A5D0(void);
-void far FUN_B1A03(int id);
-void far FUN_B1D29(int id);
-void far FUN_B1D9F(int x, int y, int z);
-void far FUN_B16B3(void);
-void far FUN_65F71(int a, int b, int c, int d, int e, int f);
-void far FUN_A40CE(int a, int b);
-void far FUN_06637(char *d, char *s);
-void far FUN_065FE(char *d, char *s);
-int far FUN_986BD(int a);
-int far FUN_E1330(int m, int *a, int id, int p);
-int far FUN_9761F(int a);
-int far FUN_E0F89(int m, int *a, int id, int p);
-void far FUN_B7148(int a, int b, int c);
-void far FUN_B73AF(int a, int b, int c);
-void far FUN_45B1F(int a, int b, int c, int d);
-void far FUN_A8CC9(int a);
-int far FUN_8D70B(int a);
-void far FUN_58D6D(int a, int *b);
-void far FUN_7DAF0(int a, int b, int *c);
-int far FUN_B8101(int a);
-int far FUN_E36FC(int *a, int id, int p);
-int far FUN_9807C(int a, int b, int c);
-void far FUN_A4010(int a);
-void far FUN_A6DBA(int a);
-void far FUN_A8E11(int a);
-void far FUN_07CC2(int a);
-void far FUN_07CF0(int a);
-int far FUN_B5DC0(int id, int p);
-int far FUN_E1BB3(int *a, int *b, int id, int p);
-int far FUN_B48EE(int a);
-void far FUN_A6061(int p);
-void far FUN_A33CE(int a, int b, int c);
-void far FUN_A34FB(int a, int b, int c);
-void far FUN_B79D0(int a, int b);
-void far FUN_A8ECE(int p);
-void far FUN_A8C53(int p);
-void far FUN_5C048(int p);
-void far FUN_ADCA5(int p);
-int far FUN_A8017(int p);
-int far FUN_A6E16(int p);
-int far FUN_A70B8(int p);
-int far FUN_A52C7(int p);
-int far FUN_A5602(int p);
-int far FUN_A57CE(int p);
-int far FUN_A7AA2(int p);
-int far FUN_ADA97(int p);
-int far FUN_A5B60(int p);
-int far FUN_A8518(int p);
-int far FUN_A8690(int p);
-int far FUN_A889C(int p);
-int far FUN_A6F8F(int p);
-int far FUN_A4EEE(int p);
-int far FUN_A5052(int p);
-int far FUN_A7607(int p);
-int far FUN_A471B(int p);
-int far FUN_ACA3D(int p);
-int far FUN_AC5A0(int p);
-int far FUN_ABC11(int p);
-int far FUN_A697D(int p);
-int far FUN_A6741(int p);
-int far FUN_A6BD1(int p);
-int far FUN_AD83C(int p);
-int far FUN_AB9F0(int p, int n);
+#include "MOM.H"
 
 /* Placeholders for the routines FUN_B29D4 near-calls. FUN_B20F4's body names the strings the
    real routine uses, in its order, so that they and FUN_B29D4's land at their data offsets. */
@@ -334,63 +186,63 @@ int far FUN_B29D4(int p)
                                 FUN_065FE(g_C7FC, " cast on them");
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x63 && (g_01B6[g_9EC2[v1].f_05].f_02 & 8)) {
+                            if (id == 0x63 && (g_01B4[g_9EC2[v1].f_05].f_04 & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xa4 && (g_01B6[g_9EC2[v1].f_05].f_02 & 0x20)) {
+                            if (id == 0xa4 && (g_01B4[g_9EC2[v1].f_05].f_04 & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x83 && (g_01B6[g_9EC2[v1].f_05].f_00 & 8)) {
+                            if (id == 0x83 && (g_01B4[g_9EC2[v1].f_05].f_02 & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x45 && (g_01B6[g_9EC2[v1].f_05].f_00 & 0x20)) {
+                            if (id == 0x45 && (g_01B4[g_9EC2[v1].f_05].f_02 & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x8a && (g_01B6[g_9EC2[v1].f_05].f_04 & 4)) {
+                            if (id == 0x8a && (g_01B4[g_9EC2[v1].f_05].f_06 & 4)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3e && (g_01B6[g_9EC2[v1].f_05].f_04 & 0x40)) {
+                            if (id == 0x3e && (g_01B4[g_9EC2[v1].f_05].f_06 & 0x40)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xb5 && (g_01B6[g_9EC2[v1].f_05].f_04 & 0x800)) {
+                            if (id == 0xb5 && (g_01B4[g_9EC2[v1].f_05].f_06 & 0x800)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3f && (g_01B6[g_9EC2[v1].f_05].f_04 & 0x1000)) {
+                            if (id == 0x3f && (g_01B4[g_9EC2[v1].f_05].f_06 & 0x1000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x1f && (g_01B6[g_9EC2[v1].f_05].f_04 & 0x2000)) {
+                            if (id == 0x1f && (g_01B4[g_9EC2[v1].f_05].f_06 & 0x2000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -769,3 +621,6 @@ int far FUN_B29D4(int p)
     g_9EF8[p].f_22 = 0;
     g_9EF8[p].f_24 = 0;
 }
+
+/* Placeholder. */
+int far FUN_B48EE(int a) { return 0; }
