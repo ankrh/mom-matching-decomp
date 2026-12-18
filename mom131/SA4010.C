@@ -6,6 +6,9 @@
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in g_922A (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its three f_58 entries into
    list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
+   FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
+   its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its f_58 entries into a list and
+   calls FUN_96984; then calls FUN_7DAF0 on the list.
  */
 #include "MOM.H"
 
@@ -97,5 +100,55 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
         if (g_922A->f_39 < 0) g_922A->f_39 = 0;
         g_9EC2[unit].f_11 = g_922A->f_39 + (g_922A->f_13 - g_922A->f_0D) * g_922A->f_10;
     }
+}
+
+void far FUN_A44A0(int x, int y, int plane, int e)
+{
+    int r;
+    int owner;
+    int count;
+    int flag;
+    int dmg[3];
+    int list[18];
+    int i;
+    int j;
+
+    g_C9F0 = 1;
+    FUN_07CC2(g_998E);
+    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 8));
+    count = 0;
+    flag = 0;
+    if (e == 0xBB) flag = -1;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 != x) continue;
+        if (g_9EC2[i].f_01 != y) continue;
+        if (g_9EC2[i].f_02 != plane) continue;
+        owner = g_9EC2[i].f_03;
+        for (j = 0; j < 3; j++) dmg[j] = 0;
+        FUN_8EAB9(i, g_922A);
+        for (j = 0; j < g_922A->f_0D; j++) {
+            r = FUN_98FCB(*g_922A, flag, g_912C[e].f_17);
+            if (r > 0) dmg[0] += g_922A->f_10;
+        }
+        FUN_87389(0, dmg);
+        g_9EC2[i].f_11 = g_9EC2[i].f_11 + dmg[0];
+        if (g_922A->f_34 <= 0) continue;
+        if (g_9EC2[i].f_06 > -1) {
+            for (j = 0; j < 3; j++) {
+                if ((&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] > -1) {
+                    list[count] = (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j];
+                    count++;
+                }
+                (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] = 0;
+            }
+        }
+        FUN_96984(i, 0);
+    }
+    FUN_07CF0(g_998E);
+    g_C306 = 1;
+    g_C304 = x;
+    g_C302 = y;
+    g_C300 = plane;
+    FUN_7DAF0(owner, count, list);
 }
 
