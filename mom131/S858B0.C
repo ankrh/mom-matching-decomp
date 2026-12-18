@@ -9,6 +9,7 @@
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when g_9274's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
+   FUN_87E1D: picks a side from g_922E's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's g_9EF8 f_22E (or off both sides' when it is 0x29A), not going below 0.
  */
 #include "MOM.H"
 
@@ -842,4 +843,51 @@ int far FUN_87D2D(int unit, int other)
         return 0;
     else
         return 1;
+}
+
+void far FUN_87E1D(void)
+{
+    int side;
+    int i;
+
+    side = -1;
+    if (g_922E[0x1A] > 0) {
+        side = g_C584;
+        if (g_922E[0x1B] > 0)
+            side = 0x29A;
+    } else if (g_922E[0x1B] > 0) {
+        side = g_C586;
+    }
+    if (side < 0)
+        return;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0 && (g_922A[i].f_35 == side || side == 0x29A)) {
+            if (g_922A[i].f_40 >= 5)
+                g_922A[i].f_40 = g_922A[i].f_40 - 5;
+            else
+                g_922A[i].f_40 = 0;
+            if (g_922A[i].f_02 / 10 == 3) {
+                if (g_922A[i].f_03 > 0)
+                    g_922A[i].f_03 = g_922A[i].f_03 - 1;
+                if (g_922A[i].f_03 == 0 && g_922A[i].f_40 < 3) {
+                    g_922A[i].f_02 = -1;
+                    g_922A[i].f_01 = 0;
+                }
+            }
+        }
+    }
+    if (side < g_BD9C) {
+        g_9EF8[side].f_22E -= 5;
+        if (g_9EF8[side].f_22E < 0)
+            g_9EF8[side].f_22E = 0;
+    } else if (side != 5) {
+        if (g_C586 < g_BD9C)
+            g_9EF8[g_C586].f_22E -= 5;
+        if (g_9EF8[g_C586].f_22E < 0)
+            g_9EF8[g_C586].f_22E = 0;
+        if (g_C584 < g_BD9C)
+            g_9EF8[g_C584].f_22E -= 5;
+        if (g_9EF8[g_C584].f_22E < 0)
+            g_9EF8[g_C584].f_22E = 0;
+    }
 }
