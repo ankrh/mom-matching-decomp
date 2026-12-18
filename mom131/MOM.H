@@ -635,6 +635,7 @@ extern int g_973C;
 extern int g_D086;
 extern int g_760C;
 extern unsigned long g_7846;
+extern int *g_9128;
 extern int g_912A;
 extern char *g_911C;
 extern int g_911E;

@@ -16,6 +16,8 @@
    FUN_DFCE5: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0 (same as FUN_DFC46).
    FUN_DFD0E: returns unit type 0x34 if player p has it (f_236 == 2), else 0xCC if it has that, else 0.
    FUN_DFD3D: returns unit type 0x3D if player p has it (f_236 == 2), else 0xD2 if it has that, else 0.
+   FUN_DFD6C: of the first g_BD94 g_9CBC records owned by owner with f_42 == -1, stores in *out the
+   one with the highest g_9128[i] (> 0) and returns 1; returns 0 if there is none.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -683,6 +685,25 @@ int far FUN_DFD3D(int p)
     if (has[0xD2] == 2)
         return 0xD2;
     return 0;
+}
+
+int far FUN_DFD6C(int owner, int *out)
+{
+    int best;
+    int max;
+    int i;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_1F[0x42 - 0x1F] == -1 && g_9128[i] > max) {
+            best = i;
+            max = g_9128[i];
+        }
+    if (best == -1)
+        return 0;
+    *out = best;
+    return 1;
 }
 
 
