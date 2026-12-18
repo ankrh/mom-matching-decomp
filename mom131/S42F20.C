@@ -3,6 +3,7 @@
  *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
  *   g_BB7A[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
+ * FUN_446DA: sets g_C07E..g_C072 from seven FUN_1DB79 calls along the row y = 4.
  */
 #include "MOM.H"
 
@@ -87,4 +88,15 @@ void far FUN_444EF(void)
         FUN_13913(0xF6, 0xBA, g_9966);
         g_BB7A[9].f_00 = -1;
     }
+}
+
+void far FUN_446DA(void)
+{
+    g_C07E = FUN_1DB79(7, 4, g_2E17, g_9972, g_2F7B, -1);
+    g_C07C = FUN_1DB79(0x2F, 4, g_2E17, g_996A, g_2F7D, -1);
+    g_C07A = FUN_1DB79(0x59, 4, g_2E17, g_9974, g_2E50, -1);
+    g_C078 = FUN_1DB79(0x8C, 4, g_2E17, g_9970, g_2E17, -1);
+    g_C076 = FUN_1DB79(0xB8, 4, g_2E17, g_996E, g_2F7F, -1);
+    g_C074 = FUN_1DB79(0xE2, 4, g_2E17, g_996C, g_2F81, -1);
+    g_C072 = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
 }

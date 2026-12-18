@@ -44,6 +44,7 @@
     {"file": "S3D460.C", "routine": "_FUN_41577", "target": "0x41577"},
     {"file": "S42F20.C", "routine": "_FUN_443D1", "target": "0x443D1"},
     {"file": "S42F20.C", "routine": "_FUN_444EF", "target": "0x444EF"},
+    {"file": "S42F20.C", "routine": "_FUN_446DA", "target": "0x446DA"},
     {"file": "S61F20.C", "routine": "_FUN_635C8", "target": "0x635C8"},
     {"file": "S65490.C", "routine": "_FUN_65490", "target": "0x65490"},
     {"file": "S65490.C", "routine": "_FUN_6551B", "target": "0x6551B"},
