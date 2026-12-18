@@ -25,6 +25,7 @@
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
  * FUN_3FFED: clamps g_9CBC[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps g_9CBC[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
+ * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
  */
 #include "MOM.H"
 
@@ -874,6 +875,14 @@ void far FUN_401DF(int a, int x, int y)
         ((int *)g_BF7E)[i] = FUN_1DCC9(x1, y1, x2, y2, g_2CA0, -1);
         dx += step;
     }
+}
+
+void far FUN_40375(int a, int *x1, int *y1, int *x2, int *y2)
+{
+    *x1 = g_BFA4 + (a % 5) * 20;
+    *y1 = g_BFA2 + (a / 5) * 17;
+    *x2 = *x1 + 17;
+    *y2 = *y1 + 15;
 }
 
 

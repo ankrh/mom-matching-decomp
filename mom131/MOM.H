@@ -997,6 +997,8 @@ extern char g_B6C8;
 extern void *g_BF7E;
 extern void *g_BFEA;
 extern void *g_BFE8;
+extern int g_BFA4;
+extern int g_BFA2;
 extern int g_BF8E;
 extern int g_BF70[];
 extern int g_94A0[];
