@@ -18,6 +18,8 @@
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
  * FUN_B1904: loads into g_9134 with FUN_08266 picture `base` of g_69D5, offset by spell
  *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
+ * FUN_B1A03: loads into g_9130 with FUN_08283 the animation for spell `spell` (a fixed picture
+ *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
  */
 #include "MOM.H"
 
@@ -477,6 +479,74 @@ void far FUN_B1904(int spell, int base)
         g_9134 = FUN_08266(g_69D5, base + 4, g_9390);
     else
         g_9134 = FUN_08266(g_69D5, base, g_9390);
+}
+
+/* the target has a pad byte before FUN_B1A03's switch table, which BCC emits only with -a */
+#pragma option -a
+int far FUN_B1A03(int spell)
+{
+    int big;
+
+    FUN_07E1C(g_998E, 0x3F2);
+    big = 0;
+    switch (spell) {
+    case 0x60: g_9130 = FUN_08283(g_6A0D, 0x17, g_998E); break;
+    case 0x69: g_9130 = FUN_08283(g_6A0D, 0x19, g_998E); break;
+    case 0x6D: g_9130 = FUN_08283(g_6A0D, 0x21, g_998E); break;
+    case 0x53: g_9130 = FUN_08283(g_6A0D, 0, g_998E); break;
+    case 0x52: g_9130 = FUN_08283(g_6A0D, 1, g_998E); break;
+    case 0x51: g_9130 = FUN_08283(g_6A0D, 2, g_998E); break;
+    case 0x65: g_9130 = FUN_08283(g_6A0D, 3, g_998E); break;
+    case 0x70: g_9130 = FUN_08283(g_6A0D, 4, g_998E); break;
+    case 0x68: g_9130 = FUN_08283(g_6A0D, 5, g_998E); break;
+    case 0xA7: g_9130 = FUN_08283(g_6A0D, 6, g_998E); break;
+    case 0xAC: g_9130 = FUN_08283(g_6A0D, 8, g_998E); break;
+    case 0x7A: g_9130 = FUN_08283(g_6A0D, 9, g_998E); break;
+    case 0x86: g_9130 = FUN_08283(g_6A0D, 10, g_998E); break;
+    case 0x0D: g_9130 = FUN_08283(g_6A0D, 11, g_998E); break;
+    case 0x16: g_9130 = FUN_08283(g_6A0D, 12, g_998E); break;
+    case 0x05: g_9130 = FUN_08283(g_6A0D, 13, g_998E); break;
+    case 0x01: g_9130 = FUN_08283(g_6A0D, 14, g_998E); big = 1; break;
+    case 0x0B: g_9130 = FUN_08283(g_6A0D, 15, g_998E); break;
+    case 0x32: g_9130 = FUN_08283(g_6A0D, 16, g_998E); break;
+    case 0x35: g_9130 = FUN_08283(g_6A0D, 17, g_998E); break;
+    case 0x40: g_9130 = FUN_08283(g_6A0D, 19, g_998E); break;
+    case 0x2E: g_9130 = FUN_08283(g_6A0D, 20, g_998E); break;
+    case 0x43: g_9130 = FUN_08283(g_6A0D, 21, g_998E); break;
+    case 0x2A:
+    case 0xCA: g_9130 = FUN_08283(g_6A0D, 0x1A, g_998E); break;
+    case 0x0F: g_9130 = FUN_08283(g_6A14, 8, g_998E); break;
+    case 0x44: g_9130 = FUN_08283(g_6A14, 0x35, g_998E); break;
+    case 0x34: g_9130 = FUN_08283(g_6A14, 9, g_998E); break;
+    case 0x3A: g_9130 = FUN_08283(g_6A14, 0x28, g_998E); break;
+    case 0x3D: g_9130 = FUN_08283(g_6A14, 0x2F, g_998E); break;
+    case 0x4C: g_9130 = FUN_08283(g_6A14, 0x2C, g_998E); break;
+    case 0x55: g_9130 = FUN_08283(g_6A14, 7, g_998E); break;
+    case 0xBA: g_9130 = FUN_08283(g_6A14, 13, g_998E); break;
+    case 0x62: g_9130 = FUN_08283(g_6A1B, 11, g_998E); break;
+    case 0x77: g_9130 = FUN_08283(g_6A14, 12, g_998E); break;
+    case 0xB1: g_9130 = FUN_08283(g_6A14, 0x2B, g_998E); break;
+    case 0xBB:
+    case 0xC0:
+    case 0xC2: big = 1; g_9130 = FUN_08283(g_6A14, 14, g_998E); break;
+    case 0xAB: g_9130 = FUN_08283(g_6A14, 0x2A, g_998E); break;
+    case 0xBF: g_9130 = FUN_08283(g_6A14, 0x29, g_998E); break;
+    case 0xCC: g_9130 = FUN_08283(g_6A14, 9, g_998E); break;
+    case 0xD2: g_9130 = FUN_08283(g_6A14, 0x30, g_998E); break;
+    case 0x6B: g_9130 = FUN_08283(g_6A14, 6, g_998E); break;
+    case 0x19: g_9130 = FUN_08283(g_6A14, 10, g_998E); break;
+    case 0x23: g_9130 = FUN_08283(g_6A22, 0x18, g_998E); break;
+    default:
+        if ((g_912C[spell].f_15 == 0 && spell != 0x2B) || spell == 0x89 || spell == 0xC3) {
+            g_9130 = FUN_08283(g_6A0D, 0x16, g_998E);
+            big = 0;
+        } else {
+            g_9130 = FUN_08283(g_6A14, g_912C[spell].f_17, g_998E);
+            big = 1;
+        }
+        break;
+    }
+    return big;
 }
 
 
