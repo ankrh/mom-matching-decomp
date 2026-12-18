@@ -19,6 +19,7 @@
    FUN_C219F: returns the int 8 bytes before g_9EF8 record player (f_4C0 of the record before it) minus 10, floored at 0.
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
+   FUN_C2273: sums f_14 over the g_9CBC records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
  */
 #include "MOM.H"
 
@@ -765,5 +766,18 @@ int far FUN_C2229(int player)
         }
     }
     return sum / 8;
+}
+int far FUN_C2273(int player)
+{
+    int i;
+    int sum;
+
+    sum = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player) {
+            sum += g_9CBC[i].f_14;
+        }
+    }
+    return sum / 10;
 }
 
