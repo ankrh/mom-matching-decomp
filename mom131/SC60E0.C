@@ -12,6 +12,9 @@
  * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
  *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
  *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
+ * FUN_C9D32: draws the backdrop of player's record of g_9CBC at (x, y) by its plane f_11, then
+ *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
+ *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
  */
 #pragma option -a
 #include "MOM.H"
@@ -967,6 +970,77 @@ void far FUN_C8765(int player, int extra)
     if (g_CA86 != 0) g_CA7A[8][10] = 0x68;
     for (k = 12; k <= 14; k++) {
         if (g_9CBC[player].f_1F[k] >= 1 || k == extra) g_CA7A[8][2] = k;
+    }
+}
+
+void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
+{
+    int i;
+
+    if (g_9CBC[player].f_11 == 0) {
+        FUN_13D2C(g_9376, g_CA82);
+        FUN_13913(x, y, g_9376);
+    } else {
+        FUN_13D2C(g_938A, g_CA82);
+        FUN_13913(x, y, g_938A);
+    }
+    if (FUN_ECC94(wx - 1, wy - 1, plane) == 1 || FUN_ECC94(wx - 1, wy, plane) == 1
+        || FUN_ECC94(wx - 1, wy + 1, plane) == 1 || FUN_ECC94(wx, wy - 1, plane) == 1
+        || FUN_ECC94(wx, wy, plane) == 1 || FUN_ECC94(wx, wy + 1, plane) == 1
+        || FUN_ECC94(wx + 1, wy - 1, plane) == 1 || FUN_ECC94(wx + 1, wy, plane) == 1
+        || FUN_ECC94(wx + 1, wy + 1, plane) == 1) {
+        if (plane == 0) {
+            FUN_13D2C(g_936C, 0);
+            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_936C);
+        } else {
+            FUN_13D2C(g_9378, 0);
+            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_9378);
+        }
+    } else if (FUN_EDDC7(wx - 1, wy - 1, plane) == 1 || FUN_EDDC7(wx - 1, wy, plane) == 1
+        || FUN_EDDC7(wx - 1, wy + 1, plane) == 1 || FUN_EDDC7(wx, wy - 1, plane) == 1
+        || FUN_EDDC7(wx, wy, plane) == 1 || FUN_EDDC7(wx, wy + 1, plane) == 1
+        || FUN_EDDC7(wx + 1, wy - 1, plane) == 1 || FUN_EDDC7(wx + 1, wy, plane) == 1
+        || FUN_EDDC7(wx + 1, wy + 1, plane) == 1) {
+        if (plane == 0) {
+            FUN_13D92(g_936A);
+            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_936A);
+        } else {
+            ((void (far *)(int, int))FUN_13D92)(g_937A, 0);
+            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_937A);
+        }
+    }
+    if (g_9CBC[player].f_43[0x4B - 0x43] == 0) {
+        if (g_9CBC[player].f_43[0x49 - 0x43] != 0) {
+            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9364);
+            else FUN_13913(x, y, g_9380);
+        } else if (g_9CBC[player].f_43[0x58 - 0x43] != 0) {
+            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9362);
+            else FUN_13913(x, y, g_9382);
+        } else if (g_9CBC[player].f_43[0x44 - 0x43] != 0) {
+            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9360);
+            else FUN_13913(x, y, g_937E);
+        } else if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
+            || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
+            if (g_9CBC[player].f_11 == 0) {
+                FUN_13D92(g_9366);
+                FUN_13913(x, y, g_9366);
+            } else {
+                FUN_13D92(g_9386);
+                FUN_13913(x, y, g_9386);
+            }
+        } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
+            || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
+            if (g_9CBC[player].f_11 == 0) {
+                FUN_13D92(g_9368);
+                FUN_13913(x, y, g_9368);
+            } else {
+                FUN_13D92(g_9388);
+                FUN_13913(x, y, g_9388);
+            }
+        } else {
+            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_937C);
+            else FUN_13913(x, y, g_9384);
+        }
     }
 }
 
