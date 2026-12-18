@@ -12,6 +12,9 @@
    FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to g_9EF8[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
+   FUN_AC84E: compares FUN_96E87's g_9EC2 lists for side c and side 1 - c at (a, b): returns 2
+   if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
+   FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
  */
 #include "MOM.H"
 
@@ -292,5 +295,35 @@ int far FUN_AC5A0(register int a)
     g_9232[a][j].f_00 = -20;
 }
 
+int far FUN_AC84E(register int a, int b, int c)
+{
+    int n1;
+    int n2;
+    int other;
+    int list1[9];
+    int list2[9];
+    int res[6];
+    register int r;
+
+    r = 0;
+    other = 1 - c;
+    FUN_96E87(a, b, c, &n1, list1);
+    FUN_515F8(res, list1, n1);
+    if (FUN_ED6A5(a, b, other)) {
+        r = 1;
+        if (res[3] > 0 || res[4] > 0 || res[5] > 0)
+            r = 0;
+    }
+    n2 = 0;
+    FUN_96E87(a, b, other, &n2, list2);
+    if (n2 > 0) {
+        if (g_9EC2[list2[0]].f_03 == g_9EC2[list1[0]].f_03) {
+            if (n1 + n2 > 9)
+                r = 3;
+        } else
+            r = 2;
+    }
+    return r;
+}
 
 
