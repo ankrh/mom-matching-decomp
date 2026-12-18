@@ -1,7 +1,82 @@
-/* Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
+/* FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
+   g_9998 conditions and owner bonuses), scales it by g_1FF2[g_BD96] percent, adds g_9CBC
+   f_62 and f_28, clamping at 0.
+   Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
 
+void far FUN_95E3B(void)
+{
+    int owner;
+    int counts[6];
+    int i;
+    int amount;
+
+    for (i = 0; i < g_BD9C; i++) {
+        g_9ECA[i].f_26 = 0;
+        counts[i] = 0;
+    }
+    if (g_9998->f_60 == 2)
+        return;
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_03 > -1) {
+            owner = g_9CCC[i].f_03;
+            if ((g_9CCC[i].f_2E & 1) > 0) {
+                g_9ECA[owner].f_26 -= 5;
+            } else {
+                amount = g_9CCC[i].f_04 * (g_BD98 + 1) / 2;
+                if (g_9998->f_54 == 2) {
+                    if (g_9CCC[i].f_2D == 0)
+                        amount /= 2;
+                    if (g_9CCC[i].f_2D == 1)
+                        amount /= 2;
+                    if (g_9CCC[i].f_2D == 2)
+                        amount *= 2;
+                }
+                if (g_9998->f_5C == 2) {
+                    if (g_9CCC[i].f_2D == 0)
+                        amount *= 2;
+                    if (g_9CCC[i].f_2D == 1)
+                        amount /= 2;
+                    if (g_9CCC[i].f_2D == 2)
+                        amount /= 2;
+                }
+                if (g_9998->f_58 == 2) {
+                    if (g_9CCC[i].f_2D == 0)
+                        amount /= 2;
+                    if (g_9CCC[i].f_2D == 1)
+                        amount *= 2;
+                    if (g_9CCC[i].f_2D == 2)
+                        amount /= 2;
+                }
+                if (g_9CCC[i].f_2D == 0 && g_9ECA[owner].f_68 > 0)
+                    amount *= 2;
+                if (g_9CCC[i].f_2D == 2 && g_9ECA[owner].f_66 > 0)
+                    amount *= 2;
+                if (g_9CCC[i].f_2D == 1 && g_9ECA[owner].f_67 > 0)
+                    amount *= 2;
+                if (g_9ECA[owner].f_70 > 0)
+                    amount *= 2;
+                g_9ECA[owner].f_26 += amount;
+            }
+        }
+    }
+    for (i = 1; i < g_BD9C; i++)
+        g_9ECA[i].f_26 = (long)g_9ECA[i].f_26 * g_1FF2[g_BD96][0] / 100;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_12 != 5)
+            g_9ECA[g_9CBC[i].f_12].f_26 += g_9CBC[i].f_43[0x62 - 0x43];
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_52 == 0xd6) {
+            g_9ECA[i].f_26 = 0;
+        } else {
+            g_9ECA[i].f_26 += g_9ECA[i].f_28;
+            if (g_9ECA[i].f_26 < 0)
+                g_9ECA[i].f_26 = 0;
+        }
+    }
+}
 int far FUN_9761F(int idx)
 {
     int level;
@@ -37,3 +112,4 @@ int far FUN_9761F(int idx)
         level = 8;
     return level;
 }
+
