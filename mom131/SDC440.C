@@ -92,6 +92,7 @@
    FUN_E36FC: returns 0 if g_911A is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out g_910E[0]
    (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_24 is set and
    g_912C[f_24].f_1A - f_20 <= player p's f_22E - 50, else 0; for other spells calls FUN_E0C7A(type).
+   FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2321,6 +2322,10 @@ int far FUN_E36FC(int *out, int type, int p)
         return 1;
     } else
         FUN_E0C7A(type);
+}
+int far FUN_E37BE(int *out, int *kind_out, int p)
+{
+    return FUN_E08AD(p, out, kind_out);
 }
 
 /* Placeholder: not matched yet. */
