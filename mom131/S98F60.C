@@ -13,7 +13,8 @@
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost.
    FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
-   FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
+   FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a.
+   FUN_9BB03: 1 when battle unit a's ranged attack type f_02 is between 1 and 99, else 0. */
 #include "MOM.H"
 
 int far FUN_98F60(int n, int t)
@@ -478,7 +479,15 @@ int far FUN_9B590(int a, int b, int f)
   return r;
 }
 
-int far FUN_9BB03(int a) { return 0; }
+int far FUN_9BB03(int a)
+{
+    int r;
+
+    r = 0;
+    if (g_922A[a].f_02 > 0 && g_922A[a].f_02 < 100)
+        r = 1;
+    return r;
+}
 
 
 
