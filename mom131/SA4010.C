@@ -28,6 +28,8 @@
    seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
    at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9EF8 f_00..f_04 if equal) there.
+   FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
+   roll, moving its f_58 entries into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
  */
 #include "MOM.H"
 
@@ -567,5 +569,56 @@ int far FUN_A57CE(int p)
         }
     }
     return r;
+}
+
+int far FUN_A5DDF(int c, int *count, int *list)
+{
+    int unit;
+    int n;
+    int k;
+    int units[9];
+    int a[36];
+    int i;
+    int j;
+
+    g_C9F0 = 1;
+    FUN_07CC2(g_998E);
+    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+    FUN_4533A(c, &n, units);
+    *count = 0;
+    for (i = 0; i < n; i++) {
+        FUN_8EAB9(units[i], g_922A);
+        if ((g_922A->f_16 & 8) || (g_922A->f_1C & 0x800)) continue;
+        if (FUN_0FFA8(4) == 1) {
+            unit = units[i];
+            if (g_9EC2[unit].f_06 > -1) {
+                for (j = 0; j < 3; j++) {
+                    if ((&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] > -1) {
+                        list[*count] = (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j];
+                        *count = *count + 1;
+                    }
+                    (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] = -1;
+                }
+            }
+            FUN_96984(units[i], 0);
+        }
+    }
+    FUN_07CF0(g_998E);
+    for (i = 0; i < 36; i++) a[i] = 0;
+    FUN_3E6F2(c, 0, 15, a);
+    k = 0;
+    for (i = 0; i < 36; i++) {
+        if (a[i] > 0) k++;
+    }
+    if (g_9CBC[c].f_12 == 0) {
+        for (j = 0; j < 36; j++) {
+            if (a[j] > 0 && g_9B42 < 20) {
+                g_9B44[g_9B42].f_00 = c;
+                g_9B44[g_9B42].f_02 = a[j];
+                g_9B42++;
+            }
+        }
+    }
+    return k;
 }
 
