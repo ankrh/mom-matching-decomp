@@ -743,6 +743,7 @@ extern char g_9C38;
 extern char g_9C4D;
 extern char g_9C62;
 extern char g_9C77;
+extern char g_9C78[];
 extern char g_9C8C;
 extern int g_9C8E;
 extern int g_9D1A;

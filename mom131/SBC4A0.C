@@ -17,6 +17,9 @@
  * FUN_BD4A9: from g_BD92 down, while the player's g_9ECA f_25C < count, calls FUN_96984 on
  *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
  *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
+ * FUN_BD63C: for each g_9CBC record while the player's g_9ECA f_25C < count, subtracts its
+ *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
+ *            marks in its f_43, logs it in g_9C78 for player 0, and returns count.
  */
 #include "MOM.H"
 
@@ -330,6 +333,38 @@ int far FUN_BD4A9(int player, int count)
             g_9B94++;
         }
         FUN_96984(i, 1);
+    }
+    return count;
+}
+
+int far FUN_BD63C(int player, int count)
+{
+    int j;
+    int value;
+    char far *p;
+    int div;
+    int k;
+
+    if (g_9ECA[player].f_6C > 0) {
+        div = 2;
+    } else {
+        div = 1;
+    }
+    for (j = 0; j < g_BD94 && g_9ECA[player].f_25C < count; j++) {
+        value = FUN_9687A(j, player) / div;
+        if (value > 0) {
+            count -= value;
+            p = (char far *)g_9CBC[j].f_43;
+            for (k = 0; k < 26; k++) {
+                if (p[k] == player + 1) {
+                    p[k] = 0;
+                }
+            }
+            if (player == 0 && g_9C77 < 20) {
+                g_9C78[g_9C77] = j;
+                g_9C77 = g_9C77 + 1;
+            }
+        }
     }
     return count;
 }
