@@ -5,6 +5,9 @@
  * FUN_814CD: returns the index of the g_922A record with f_35 != arg, f_34 zero, no 0x20 in f_18,
  *   no 0x40000000 in its combined flags, and FUN_6D74C true that scores highest
  *   (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
+ * FUN_8162B: returns the index of the g_922A record with f_35 != arg, f_34 zero, f_0B below 0x0F,
+ *   no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, FUN_6D74C true and
+ *   FUN_9900D below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.
  */
 #include "MOM.H"
 
@@ -81,6 +84,37 @@ int far FUN_814CD(int arg)
                 best = score;
                 result = i;
             }
+        }
+    }
+    return result;
+}
+
+int far FUN_8162B(int arg)
+{
+    int score;
+    int best;
+    int result;
+    unsigned long flags;
+    register int i;
+    register int penalty;
+
+    result = -1;
+    best = -1;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_18 & 0x20) continue;
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if ((flags & 0x40000000L) != 0) continue;
+        if ((g_922A[i].f_22 & 0x80) || (g_922A[i].f_22 & 0x100) || (g_922A[i].f_22 & 0x200)) continue;
+        if (g_922A[i].f_35 == arg) continue;
+        if (g_922A[i].f_34 != 0) continue;
+        if (g_922A[i].f_0B >= 0x0F) continue;
+        if (!FUN_6D74C(i)) continue;
+        penalty = FUN_9900D(g_922A[i], g_912C[89].f_17);
+        if (penalty >= 10) continue;
+        score = ((g_922A[i].f_00 + g_922A[i].f_01) * g_922A[i].f_0D * (10 - penalty) + 9) / 10;
+        if (score > best) {
+            best = score;
+            result = i;
         }
     }
     return result;

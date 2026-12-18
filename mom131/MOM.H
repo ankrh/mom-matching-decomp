@@ -624,6 +624,7 @@ int far FUN_98189(int, int);
 int far FUN_986BD(int);
 int far FUN_99150(int, int);
 int far FUN_98FCB(struct s_922A, int, int);
+int far FUN_9900D(struct s_922A, int);
 void far FUN_99292(int, int, int *, int *, int, int);
 int far FUN_9A587(int, int, int, int, int);
 int far FUN_9A79E(int, int);
