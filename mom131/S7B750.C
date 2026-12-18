@@ -7,6 +7,7 @@
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(g_998C, 0xFF), then passes FUN_161A8 the 8-byte g_3062 entry for that row and column g_305E, with 0xFF.
    FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its g_9EC2 type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
+   FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
  */
 #include "MOM.H"
 
@@ -255,4 +256,40 @@ void far FUN_7BE3B(int unit)
             }
         }
     }
+}
+
+int far FUN_7BFC0(int unit)
+{
+    if ((g_922A[unit].f_22 & 0x40) != 0) {
+        g_922A[unit].f_60 = 1;
+    }
+    if ((g_922A[unit].f_22 & 0x80) != 0 || (g_922A[unit].f_22 & 0x100) != 0 ||
+        (g_922A[unit].f_22 & 0x200) != 0) {
+        g_922A[unit].f_60 = 3;
+    }
+    if ((g_922A[unit].f_22 & 0x1) != 0) {
+        return 0;
+    }
+    if ((g_922A[unit].f_22 & 0x2) != 0) {
+        return 1;
+    }
+    if ((g_922A[unit].f_22 & 0x4) != 0) {
+        return 2;
+    }
+    if ((g_922A[unit].f_22 & 0x8) != 0) {
+        return 3;
+    }
+    if ((g_922A[unit].f_22 & 0x10) != 0) {
+        return 4;
+    }
+    if ((g_922A[unit].f_22 & 0x20) != 0) {
+        return 5;
+    }
+    if ((g_922A[unit].f_22 & 0x400) != 0) {
+        return 6;
+    }
+    if ((g_922A[unit].f_22 & 0x1000) != 0 && g_922A[unit].f_33 > 0) {
+        return 7;
+    }
+    return -1;
 }
