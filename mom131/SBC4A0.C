@@ -41,6 +41,9 @@
  *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
  * FUN_BDED6: sums half of g_9226's f_3F, as FUN_8EAB9 fills it, over the player's six hero
  *            slots whose g_9EC2 record stands at the player's g_9CC8 position (f_00..f_02).
+ * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to g_9ECA f_54, sets f_56
+ *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
+ *            carries the f_54 debt into the next turn plus f_56.
  */
 #include "MOM.H"
 
@@ -679,6 +682,65 @@ int far FUN_BDED6(int player)
         }
     }
     return sum;
+}
+
+void far FUN_BE001(void)
+{
+    int i;
+    int amount;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_912A != 0 && i + 1 != g_912A) {
+            continue;
+        }
+        g_9ECA[i].f_54 += FUN_BDED6(i);
+        g_9ECA[i].f_56 = FUN_9801A(i);
+        if (g_9ECA[i].f_52 > 0) {
+            if (g_9ECA[i].f_54 > g_9ECA[i].f_25C) {
+                amount = g_9ECA[i].f_25C;
+            } else {
+                amount = g_9ECA[i].f_54;
+            }
+            if (g_9ECA[i].f_4E < amount) {
+                amount = g_9ECA[i].f_4E;
+            }
+            if (i == 0 || g_9ECA[i].f_52 != 0xD6) {
+                g_9ECA[i].f_4E -= amount;
+                g_9ECA[i].f_25C -= amount;
+            } else {
+                g_9ECA[i].f_4E -= g_9ECA[i].f_56;
+                if (g_9ECA[i].f_4E < 0) {
+                    g_9ECA[i].f_4E = 0;
+                }
+                g_9ECA[i].f_25C -= g_9ECA[i].f_56;
+                if (g_9ECA[i].f_25C < 0) {
+                    g_9ECA[i].f_25C = 0;
+                }
+            }
+            amount = 0;
+            g_9ECA[i].f_54 = 0;
+            if (g_9ECA[i].f_4E > 0) {
+                if (g_9ECA[i].f_56 > g_9ECA[i].f_25C) {
+                    amount = g_9ECA[i].f_25C;
+                } else {
+                    amount = g_9ECA[i].f_56;
+                }
+                if (g_9ECA[i].f_4E < amount) {
+                    amount = g_9ECA[i].f_4E;
+                }
+                if (g_9ECA[i].f_4E - amount == 0) {
+                    g_9ECA[i].f_4E -= amount;
+                    g_9ECA[i].f_25C -= amount;
+                    g_9ECA[i].f_54 = -amount;
+                }
+            }
+        }
+        if (g_9ECA[i].f_54 < 0) {
+            g_9ECA[i].f_54 += g_9ECA[i].f_56;
+        } else {
+            g_9ECA[i].f_54 = g_9ECA[i].f_56;
+        }
+    }
 }
 
 
