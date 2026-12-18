@@ -1,6 +1,8 @@
 /*
    FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
    the first (value - r, less 10 if f_40 > 0) even numbers plus 1 in f_230, and returns r.
+   FUN_A40CE: stores unit's g_9EC2 f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
+   FUN_A41C0 with e on every unit of g_9EC2 at that same spot, then calls FUN_7DAF0 on the list.
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in g_922A (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its three f_58 entries into
    list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
@@ -32,6 +34,32 @@ int far FUN_A4010(int p)
     return r;
 }
 
+void far FUN_A40CE(int unit, int e)
+{
+    int owner;
+    int x;
+    int y;
+    int plane;
+    int count;
+    int list[18];
+    int i;
+
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    plane = g_9EC2[unit].f_02;
+    count = 0;
+    g_C306 = 1;
+    g_C304 = x;
+    g_C302 = y;
+    g_C300 = plane;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
+            owner = g_9EC2[i].f_03;
+            FUN_A41C0(i, e, &count, list, 0);
+        }
+    }
+    FUN_7DAF0(owner, count, list);
+}
 void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
 {
     int i;
@@ -70,3 +98,4 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
         g_9EC2[unit].f_11 = g_922A->f_39 + (g_922A->f_13 - g_922A->f_0D) * g_922A->f_10;
     }
 }
+
