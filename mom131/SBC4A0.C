@@ -46,6 +46,9 @@
  *            carries the f_54 debt into the next turn plus f_56.
  * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a g_9136
  *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
+ * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
+ *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
+ *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
  */
 #include "MOM.H"
 
@@ -866,4 +869,57 @@ void far FUN_BE267(void)
     }
 }
 
+void far FUN_BE765(int player, int spell, int flag)
+{
+    int row;
+    int col;
+    int found;
+    int result;
+    int i;
+
+    found = 0;
+    if (g_9ECA[player].f_22 > g_912C[spell].f_1C / 2) {
+        g_9ECA[player].f_22 -= (int)(g_912C[spell].f_1C / 2);
+    } else {
+        g_9ECA[player].f_22 = 0;
+    }
+    row = (spell - 1) / 40;
+    col = (spell - 1) % 40;
+    g_9ECA[player].f_264[row][col] = 2;
+    if (g_9ECA[player].f_262 == spell) {
+        found = 1;
+        for (i = 0; i < 8; i++) {
+            if (g_9ECA[player].f_34[i] == g_9ECA[player].f_262) {
+                FUN_1014C(i, g_9ECA[player].f_34, 2, 8);
+                g_9ECA[player].f_34[7] = 0;
+            }
+        }
+        result = FUN_A2C70(player);
+        g_9ECA[player].f_25A = 0;
+        if (result == 0) {
+            g_9ECA[player].f_262 = 0;
+        } else {
+            g_9ECA[player].f_262 = -g_9ECA[player].f_262;
+        }
+    } else {
+        for (i = 0; i < 8; i++) {
+            if (g_9ECA[player].f_34[i] == spell) {
+                FUN_1014C(i, g_9ECA[player].f_34, 2, 8);
+                g_9ECA[player].f_34[7] = 0;
+                FUN_A2C70(player);
+            }
+        }
+    }
+    if (player == 0 && flag == 1) {
+        FUN_93B00(spell, found);
+        if (found == 0) {
+            FUN_24A57();
+            FUN_45064();
+        }
+    } else if (found == 1 && player != 0) {
+        FUN_DC440(player);
+        g_9ECA[player].f_25A = g_9ECA[player].f_262 == 0xD5 ?
+            g_9ECA[player].f_22 : g_912C[g_9ECA[player].f_262].f_1C;
+    }
+}
 
