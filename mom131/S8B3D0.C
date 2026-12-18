@@ -3,7 +3,9 @@
  *   picture entries of one LBX file into globals (string contents are guesses of the right length).
  * FUN_8B5BD: draws the screen's three columns of entries, each twice (shadow and face) in one of two
  *   color sets, then a total less a percentage, and shows the result (color and string contents
- *   are guesses of the right length).
+ *   are guesses of the right length; "Total:" is six characters, as the next string's address shows).
+ * FUN_8BC18: returns the name of a g_9136 record: for kind 6 one of six by its f_1E value, else one
+ *   of ten by its kind (string contents are guesses of the right length).
  */
 #include "MOM.H"
 
@@ -143,7 +145,7 @@ void far FUN_8B5BD(void)
     FUN_0C6BD(3, colors_total);
     FUN_0C54E(3, 0xF, 4, 4);
     FUN_0C62F(0x11);
-    x = FUN_0CC63(0xC6, 0xB9, "Total");
+    x = FUN_0CC63(0xC6, 0xB9, "Total:");
     percent = FUN_98189(0, 0xCF);
     total = g_C8F6;
     total -= (long)total * percent / 100;
@@ -153,8 +155,52 @@ void far FUN_8B5BD(void)
     FUN_61E5C();
 }
 
+char *far FUN_8BC18(int n)
+{
+    char *kinds[10];
+    char *levels[6];
+    int i;
+    int value;
+
+    levels[0] = "Level1";
+    levels[1] = "Lev2";
+    levels[2] = "Level";
+    levels[3] = "Level 04";
+    levels[4] = "Lev5";
+    levels[5] = "Le6";
+    kinds[0] = "Kind0";
+    kinds[1] = "Kin1";
+    kinds[2] = "Ki2";
+    kinds[3] = "Ki3";
+    kinds[4] = "Kind4";
+    kinds[5] = "Kin5";
+    kinds[6] = "Kin6";
+    kinds[7] = "Kind07";
+    kinds[8] = "Kind 8 nam";
+    kinds[9] = "Kind9";
+    value = g_9136[n].f_1E;
+    if (g_9136[n].f_21 == 6) {
+        if (value <= 0x4D) {
+            i = 0;
+        } else if (value <= 0x53) {
+            i = 1;
+        } else if (value <= 0x59) {
+            i = 2;
+        } else if (value <= 0x5D) {
+            i = 3;
+        } else if (value <= 0x64) {
+            i = 4;
+        } else {
+            i = 5;
+        }
+        return levels[i];
+    } else {
+        return kinds[g_9136[n].f_21];
+    }
+}
 /*
  * Placeholder for the initialized data of the routines after FUN_8B5BD (ds:0x5BD8-0x5C4C),
  * which comes before the file's pooled string literals.
  */
 char g_5BD8[0x64] = { 0 };
+
