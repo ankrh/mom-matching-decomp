@@ -4,6 +4,8 @@
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
+   FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
+   FUN_968CA, halved if g_9EF8 f_3E > 0.
    FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
@@ -132,6 +134,23 @@ void far FUN_963F8(int *counts)
             g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
             counts[g_9EC2[i].f_03]++;
     }
+}
+int far FUN_966A2(int player)
+{
+    int i;
+    int total;
+
+    total = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == player)
+            total += FUN_96718(i);
+    }
+    for (i = 0; i < g_BD94; i++)
+        total += FUN_9687A(i, player);
+    total += FUN_968CA(player);
+    if (g_9EF8[player].f_3E > 0)
+        total /= 2;
+    return total;
 }
 int far FUN_96718(int idx)
 {
