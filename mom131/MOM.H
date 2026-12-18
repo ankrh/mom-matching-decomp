@@ -1720,6 +1720,7 @@ int far FUN_C22BC(int);
 int far FUN_CAAF0(int, int);
 int far FUN_103A4(int, char far *);
 int far FUN_EC8B1(int, int, int);
+int far FUN_EC9EA(int, int, int, int);
 int far FUN_ECF38(int, int, int, int, int);
 int far FUN_ED20B(int, int, int, int, int);
 void far FUN_AEDF4(int, int, int);

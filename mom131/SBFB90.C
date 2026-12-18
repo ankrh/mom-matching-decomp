@@ -8,6 +8,7 @@
    FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose g_9CB4 bit 0x20 is clear, and returns their count.
    FUN_C0162: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for g_9CBC record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
+   FUN_C039E: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
@@ -230,6 +231,66 @@ int far FUN_C030B(int i)
     }
     n += FUN_BFF9C(i);
     return n;
+}
+int far FUN_C039E(int i)
+{
+    int n;
+    int k;
+    int workers;
+    int v;
+    int owner;
+    int p;
+    int flag;
+    int mult;
+    int xs[25];
+    int ys[25];
+    int pct;
+
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    owner = g_9CBC[i].f_12;
+    p = g_9CBC[i].f_11;
+    n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+        g_9CBC[i].f_15 = g_9CBC[i].f_14;
+    }
+    workers = g_9CBC[i].f_14 - g_9CBC[i].f_15 - FUN_C22BC(i);
+    if (g_9CBC[i].f_0E == 4 || g_9CBC[i].f_0E == 9) {
+        mult = 6;
+    } else {
+        mult = 4;
+    }
+    v = (workers * mult + g_9CBC[i].f_15 + 1) / 2;
+    if ((signed char)g_9CBC[i].f_43[0x11] > 0) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    pct = 100;
+    for (k = 0; k < n; k++) {
+        pct += FUN_EC9EA(xs[k], ys[k], p, flag);
+    }
+    if (g_9CBC[i].f_1F[0x1F] == 1 || g_9CBC[i].f_1F[0x1F] == 0) {
+        pct += 25;
+    }
+    if (g_9CBC[i].f_1F[0x0F] == 1 || g_9CBC[i].f_1F[0x0F] == 0) {
+        pct += 25;
+    }
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        pct += 50;
+    }
+    if (g_9CBC[i].f_1F[0x21] == 1 || g_9CBC[i].f_1F[0x21] == 0) {
+        pct += 50;
+    }
+    if ((signed char)g_9CBC[i].f_43[0x12] > 0) {
+        pct += 100;
+    }
+    v = (long)v * pct / 100;
+    if ((signed char)g_9CBC[i].f_43[0x04] > 0) {
+        v = (v + 1) / 2;
+    }
+    return v;
 }
 int far FUN_C0985(int i)
 {
