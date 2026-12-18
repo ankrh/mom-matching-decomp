@@ -13,6 +13,8 @@
  * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with g_9270 if g_D27E is 1, or else from g_D0A4.
  * FUN_D78AA: adds an FUN_D82A8 entry of picture g_D13C (frame (g_7088 + i) mod its frame count)
  *   for each of the g_D152 g_D14E records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
+ * FUN_D79CA: adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one
+ *   tile to another, facing their direction (0..7), its frame stepped in g_D160 (+10 for side 1).
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
@@ -29,6 +31,10 @@ void far FUN_D5A00(int a, int b, int c)
     FUN_D89F0(a, b, c);
 }
 
+/* placeholder: its odd length keeps FUN_D79CA's switch table pad, as in the executable */
+void far FUN_D5A1B(void)
+{
+}
 void far FUN_D65A6(void)
 {
     int i;
@@ -395,6 +401,212 @@ void far FUN_D78AA(void)
     }
 }
 
+void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index, int count,
+                   int h, int j, int m, int d, int limit, int side)
+{
+    int x1;
+    int x2;
+    int x;
+    int y1;
+    int y2;
+    int y;
+    int dy;
+    int k;
+    int dir;
+    int frame;
+    register int sx;
+    register int dx;
+
+    sx = index;
+    FUN_DB8CE(fx, fy, 0, 0, &x1, &y1);
+    FUN_DB8CE(tx, ty, 0, 0, &x2, &y2);
+    switch (count) {
+    case 1:
+        dx = 1;
+        dy = 8;
+        break;
+    case 2:
+        if (sx == 0) {
+            dx = -7;
+        } else {
+            dx = 7;
+        }
+        dy = 9;
+        break;
+    case 3:
+        if (sx == 0) {
+            dx = 0;
+            dy = 4;
+        } else {
+            if (sx == 1) {
+                dx = -6;
+            } else {
+                dx = 7;
+            }
+            dy = 10;
+        }
+        break;
+    case 4:
+        if (sx == 0) {
+            dx = 1;
+            dy = 4;
+        } else if (sx == 1) {
+            dx = -7;
+            dy = 8;
+        } else if (sx == 2) {
+            dx = 8;
+            dy = 8;
+        } else {
+            dx = 1;
+            dy = 11;
+        }
+        break;
+    case 5:
+        if (sx == 0) {
+            dx = 1;
+            dy = 4;
+        } else if (sx == 1) {
+            dx = -7;
+            dy = 8;
+        } else if (sx == 2) {
+            dx = 1;
+            dy = 8;
+        } else if (sx == 3) {
+            dx = 8;
+            dy = 8;
+        } else {
+            dx = 1;
+            dy = 11;
+        }
+        break;
+    case 6:
+        if (sx == 0) {
+            dx = 1;
+            dy = 4;
+        } else if (sx == 1) {
+            dx = 4;
+            dy = 7;
+        } else if (sx == 2) {
+            dx = -8;
+            dy = 8;
+        } else if (sx == 3) {
+            dx = 9;
+            dy = 8;
+        } else if (sx == 4) {
+            dx = -3;
+            dy = 9;
+        } else {
+            dx = 1;
+            dy = 11;
+        }
+        break;
+    case 7:
+        if (sx == 0) {
+            dx = 1;
+            dy = 4;
+        } else if (sx == 1) {
+            dx = 6;
+            dy = 6;
+        } else if (sx == 2) {
+            dx = -8;
+            dy = 8;
+        } else if (sx == 3) {
+            dx = 1;
+            dy = 8;
+        } else if (sx == 4) {
+            dx = 10;
+            dy = 8;
+        } else {
+            if (sx == 5) {
+                dx = -3;
+            } else {
+                dx = 1;
+            }
+            dy = 11;
+        }
+        break;
+    case 8:
+        if (sx == 0) {
+            dx = 1;
+            dy = 4;
+        } else if (sx == 1) {
+            dx = 6;
+            dy = 6;
+        } else if (sx == 2) {
+            dx = -2;
+            dy = 7;
+        } else if (sx == 3) {
+            dx = -8;
+            dy = 8;
+        } else if (sx == 4) {
+            dx = 10;
+            dy = 8;
+        } else if (sx == 5) {
+            dx = 3;
+            dy = 9;
+        } else {
+            if (sx == 6) {
+                dx = -3;
+            } else {
+                dx = 1;
+            }
+            dy = 11;
+        }
+        break;
+    }
+    if (fx > tx) {
+        if (fy > ty) {
+            dir = 0;
+        } else if (fy < ty) {
+            dir = 6;
+        } else {
+            dir = 7;
+        }
+    } else if (fx < tx) {
+        if (fy > ty) {
+            dir = 2;
+        } else if (fy < ty) {
+            dir = 4;
+        } else {
+            dir = 3;
+        }
+    } else {
+        if (fy > ty) {
+            dir = 1;
+        } else if (fy < ty) {
+            dir = 5;
+        } else {
+            dir = 2;
+        }
+    }
+    x = (x2 - x1) * step / 8 + x1 + dx;
+    y = (y2 - y1) * step / 8 + y1 + dy;
+    if (m > 0 && sx < limit) {
+        if (side == 0) {
+            k = g_D160[sx];
+            g_D160[sx]++;
+            if (g_D160[sx] > 5) {
+                g_D160[sx] = 5;
+            }
+        } else {
+            k = g_D160[sx + 10];
+            g_D160[sx + 10]++;
+            if (g_D160[sx + 10] > 5) {
+                g_D160[sx + 10] = 5;
+            }
+        }
+        k -= 2;
+        frame = k;
+        if (limit - 1 == sx && frame == 3) {
+            frame = 2;
+        }
+    } else {
+        frame = 0;
+        m = 0;
+    }
+    FUN_D82A8(x, y, pic, 13, 23, d, 1, h, dir, j, m, d, frame);
+}
+/* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D690F's odd length */
 void far FUN_D7E27(void)
 {
     int i;
@@ -404,7 +616,6 @@ void far FUN_D7E27(void)
         g_D280[i] = i;
     }
 }
-/* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D690F's odd length */
 void far FUN_D808B(int count, int index, int *x, int *y)
 {
     switch (count) {
@@ -571,6 +782,7 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     FUN_D8466();
     g_D15E++;
 }
+
 int far FUN_D8466(void)
 {
     long value;
@@ -593,6 +805,7 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
 
 
 
