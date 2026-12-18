@@ -2,6 +2,8 @@
  * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
+ * FUN_8E668: returns a value for g_9EC2[n] from g_019C's base, its flag bits, level and
+ *            g_9232 ability bits, plus a quarter (at least 1) when g_9EF8[owner].f_469 > 0.
  */
 #include "MOM.H"
 
@@ -48,4 +50,35 @@ void far FUN_8E4C4(int far *p, int n)
     if (((long)g_9136[n].f_2E & 0x800000L) > 0) flags = flags | 0x40;
     if (((long)g_9136[n].f_2E & 0x1000L) > 0) flags = flags | 0x80;
     *p = flags;
+}
+
+int far FUN_8E668(int n)
+{
+    int extra;
+    int level;
+    int value;
+
+    level = g_9EC2[n].f_0C;
+    if ((g_9EC2[n].f_18 & 0x1000000L) && level < 3) level = 3;
+    value = g_019C[g_9EC2[n].f_05].f_12;
+    if (g_9EC2[n].f_18 & 0x10L) value++;
+    if (g_9EC2[n].f_18 & 0x4000000L) value += 3;
+    if (g_9EC2[n].f_06 > -1) {
+        if (level > 0) value++;
+        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x1000L) value += level + 1;
+        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
+        if (level > 1) value++;
+        if (level > 3) value++;
+    }
+    if (level > 2) value++;
+    if (level > 4) value++;
+    if (level > 5) value++;
+    if (level > 6) value++;
+    if (level > 7) value++;
+    if (g_9EF8[g_9EC2[n].f_03].f_469 > 0) {
+        extra = value / 4;
+        if (extra < 1) extra = 1;
+        value += extra;
+    }
+    return value;
 }
