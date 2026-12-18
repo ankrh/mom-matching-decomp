@@ -18,6 +18,8 @@
  * FUN_D7D7F: adds an FUN_D82A8 entry of picture g_CFCA[pic] (frame g_7090), step/8 of the way
  *   from one tile to another.
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
+ * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of g_760C + n * 0x38 (+0x200 if n is odd), and
+ *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into g_998C, then FUN_7B8A0/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture g_D18C[f_08][f_0C] for each of the g_D158 g_D154
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
@@ -638,6 +640,26 @@ void far FUN_D7E27(void)
     for (i = 0; i < 256; i++) {
         g_D280[i] = i;
     }
+}
+void far FUN_D7E43(int n, int frame, int a, int b, int c)
+{
+    int handle;
+    int far *pictures;
+    register int offset;
+
+    if ((n & 1) == 0) {
+        offset = 0;
+    } else {
+        offset = 0x200;
+    }
+    offset += n * 0x38;
+    FUN_D84F1(n);
+    handle = FUN_07D1E(g_760C + offset, 2);
+    pictures = FUN_07F20(handle);
+    FUN_13D2C(pictures[frame], c);
+    FUN_13BBB(pictures[frame], g_998C);
+    FUN_7B8A0(a);
+    FUN_7BD5E(b);
 }
 void far FUN_D7ED5(void)
 {
