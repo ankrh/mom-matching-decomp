@@ -344,6 +344,10 @@ def candidate_fields(obj, seg, start, end):
         tkind, tidx = fx['target']
         name = obj.ref_name(tkind, tidx)
         addend = (fx['disp'] + stored) & 0xFFFF
+        if tkind == 0 and tidx == seg and fx['loc'] == 3:
+            routine = obj.code_name(seg, addend)    # a far call to a routine of this object
+            if not routine.startswith('seg:'):
+                name, addend = routine, 0
         if fx['self_rel']:
             kind = 'near'
         elif fx['loc'] == 3:

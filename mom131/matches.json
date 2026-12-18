@@ -1,9 +1,15 @@
 {
-  "bcc": "-mm",
+  "bcc": "-mm -d",
   "routines": [
     {"file": "RANDOM.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"},
     {"file": "UPPER.C", "routine": "_FUN_10038", "target": "0x10038"},
+    {"file": "PICK.C", "routine": "_FUN_635C8", "target": "0x635C8"},
+    {"file": "REACH.C", "routine": "_FUN_76350", "target": "0x76350"},
     {"file": "REACH.C", "routine": "_FUN_7645F", "target": "0x7645F"},
-    {"file": "PICK.C", "routine": "_FUN_635C8", "target": "0x635C8"}
+    {"file": "CASTSPEL.C", "routine": "_FUN_831CB", "target": "0x831CB"},
+    {"file": "LEVEL.C", "routine": "_FUN_9761F", "target": "0x9761F"},
+    {"file": "ATTACK.C", "routine": "_FUN_9AD04", "target": "0x9AD04"},
+    {"file": "ATTACK.C", "routine": "_FUN_9B590", "target": "0x9B590"},
+    {"file": "CAST.C", "routine": "_FUN_B29D4", "target": "0xB29D4"}
   ]
 }
