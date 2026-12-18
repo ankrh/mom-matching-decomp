@@ -7,6 +7,8 @@
    FUN_B4D64: draws a panel placed by g_CA50, advances g_CA14 mod 8, sets g_CA12 from g_CA18 and
    g_912C[g_CA16].f_1A, prints it twice with g_6B76, then sets g_9F1A and g_9F18 from it and
    draws the bar and the markers at g_CA14 and g_CA18.
+   FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a g_CA18 slider (from 3)
+   and a g_6B88 button, then redraws it until the button is picked, leaving g_CA12 and g_9F1A/18.
  */
 #include "MOM.H"
 
@@ -97,4 +99,50 @@ void far FUN_B4D64(void)
     FUN_1530B(x + g_CA14 - 0x28, y + 0x17, g_CA36);
     FUN_13913(x + g_CA18 + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
+}
+
+void far FUN_B4FCD(int spell, int slot)
+{
+    int key;
+    int done_key;
+    int y;
+    int x;
+
+    g_CA50 = slot;
+    if (slot > 5) {
+        x = 5;
+    } else {
+        x = 0xA5;
+    }
+    y = slot % 6 * 0x16 + 0x15;
+    FUN_B4CDD();
+    g_CA14 = 0;
+    g_CA12 = g_912C[spell].f_1A;
+    g_CA18 = 3;
+    g_CA16 = spell;
+    FUN_1E9D3();
+    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
+    done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
+    FUN_224B9(0x2A, 0x440, 2);
+    g_CA4C = 0;
+    g_CA12 = (g_CA18 - 3L) * ((long)g_912C[g_CA16].f_1A << 2) / 100;
+    g_CA12 += g_912C[g_CA16].f_1A;
+    g_9F1A = g_CA12;
+    g_9F18 = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
+    while (g_CA4C == 0) {
+        FUN_07246();
+        key = FUN_1FC38();
+        if (key == done_key) {
+            g_CA4C = 1;
+        }
+        if (g_CA4C == 0) {
+            FUN_1278A();
+            FUN_B4D64();
+            FUN_06DC3();
+        }
+        FUN_0726C(2);
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    ((void (far *)(void))FUN_07CF0)();
 }
