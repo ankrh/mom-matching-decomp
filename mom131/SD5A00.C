@@ -4,6 +4,8 @@
  * FUN_D65CA: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_E72/f_F3A/f_1002.
  * FUN_D663D: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_10CC/f_1194, its
  *   third argument taken from g_CFDA by f_1002.
+ * FUN_D66B0: adds the FUN_D82A8 entry of the picture g_9274->f_14F2 (1..12) selects, the f_14F4
+ *   pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
  * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by FUN_DB8CE (0..6 if its argument is
  *   0, 7..11 if it is 1), from g_CFA2 with g_9270, or else from g_D0C0[g_706E] by g_9274->f_1558.
  * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
@@ -53,6 +55,88 @@ void far FUN_D663D(void)
     }
 }
 
+void far FUN_D66B0(void)
+{
+    int x;
+    int y;
+    register int pic;
+    register int i;
+
+    if (g_9274->f_14F2 != 0) {
+        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+        switch (g_9274->f_14F2) {
+        case 1:
+            pic = g_D118;
+            break;
+        case 2:
+            pic = 0;
+            break;
+        case 3:
+            pic = g_D11A;
+            break;
+        case 4:
+            pic = g_D112;
+            break;
+        case 5:
+            pic = g_D114;
+            break;
+        case 6:
+            pic = g_D116;
+            break;
+        case 7:
+            pic = g_D110;
+            break;
+        case 8:
+            pic = g_D10C;
+            break;
+        case 9:
+            pic = 0;
+            break;
+        case 10:
+            pic = 0;
+            break;
+        case 11:
+            pic = g_D074;
+            break;
+        case 12:
+            pic = g_D10E;
+            break;
+        }
+        if (pic != 0) {
+            if (g_9274->f_14F2 == 11) {
+                FUN_D82A8(x, y, pic, 16, 15, 0, 0, 0, 0, 0, 0, 0, 0);
+            } else {
+                FUN_D82A8(x, y, pic, 15, FUN_13DE7(pic) - 21, 0, 0, 0, 0, 0, 0, 0, 0);
+            }
+        }
+    }
+    if (g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) {
+        for (i = 0; i < g_9274->f_14F4; i++) {
+            FUN_DB8CE(g_9274->f_14F6[i], g_9274->f_1516[i], 0, 0, &x, &y);
+            y += 2;
+            FUN_D82A8(x, y, g_9274->f_1536[i], FUN_13DD3(g_9274->f_1536[i]) / 2,
+                      FUN_13DE7(g_9274->f_1536[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    if (g_9274->f_1556 == 1) {
+        FUN_D690F(0);
+    }
+    if (g_9274->f_1558[4][1] == 1) {
+        FUN_D6F42(0);
+    }
+    if (g_9274->f_1558[4][0] == 1) {
+        FUN_D73F6(0);
+    }
+    if (g_9274->f_1558[4][0] == 1) {
+        FUN_D73F6(1);
+    }
+    if (g_9274->f_1558[4][1] == 1) {
+        FUN_D6F42(1);
+    }
+    if (g_9274->f_1556 == 1) {
+        FUN_D690F(1);
+    }
+}
 void far FUN_D690F(int all)
 {
     int x;
@@ -288,8 +372,10 @@ void far FUN_D73F6(int all)
     }
 }
 #pragma option -a
+/* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D66B0's odd length */
 void far FUN_D78AA(void)
 {
+    FUN_D7E27();
 }
 
 void far FUN_D7E27(void)
@@ -490,6 +576,7 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
 
 
 
