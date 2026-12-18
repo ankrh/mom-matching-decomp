@@ -20,7 +20,10 @@
    FUN_7AB77: loads g_998E's tables (g_922A, g_C89E/9A/96, a cleared g_922E) and pictures into
    g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
-   rows and g_BFBC with FUN_07AD2 and FUN_07B09. */
+   rows and g_BFBC with FUN_07AD2 and FUN_07B09.
+   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's g_01B4 entry) whether to run
+   FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
+   reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -734,6 +737,42 @@ void far FUN_7AF70(void)
         g_C524[i] = FUN_07B09(0x15);
     }
     g_BFBC = FUN_07B09(0x14);
+}
+void far FUN_7AFEE(int unit)
+{
+    int choice;
+    char *list[4];
+    register int result;
+
+    if (g_C438 == 1) {
+        list[0] = g_9ECB;
+        list[1] = *(char **)((char *)g_01B4 - 0x18 + g_9EC2[g_922A[unit].f_30].f_05 * 0x24);
+        list[2] = g_5986;
+        list[3] = g_5858;
+        FUN_1E9D3();
+        choice = FUN_CF89D(3, list, 0, g_598D);
+        switch (choice) {
+        case 0:
+            result = ((int (far *)(int, int, int, int))FUN_831CB)(g_BD8C + 0x14, g_C480, g_C47E, g_C47C);
+            switch (result) {
+            case 2:
+                g_C438 = 0;
+                break;
+            }
+            break;
+        case 1:
+            result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, g_C480, g_C47E, g_C47C);
+            break;
+        default:
+            result = 1;
+        }
+    } else {
+        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, g_C480, g_C47E, g_C47C);
+    }
+    if (result == 0) {
+        FUN_7AAAE(2);
+    }
+    FUN_F2840();
 }
 
 
