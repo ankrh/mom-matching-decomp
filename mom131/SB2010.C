@@ -6,7 +6,8 @@
    FUN_B20F4 dispels at map square x,y,plane with the given power: each g_9CCC entry's f_2E bit 0,
    other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
    with chance 250*power/(cost+power), listing what wizard 0 dispelled.
-   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active g_9CCC entry or a unit. */
+   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active g_9CCC entry or a unit.
+   FUN_B48EE maps an index 0..23 to its spell (g_912C index) through a fixed table. */
 #include "MOM.H"
 
 int far FUN_B2010(int p)
@@ -804,6 +805,36 @@ int far FUN_B29D4(int p)
 }
 
 /* Placeholder. */
-/* Placeholder. */
-int far FUN_B48EE(int a) { return 0; }
+int far FUN_B48EE(int n)
+{
+    int id;
+
+    switch (n) {
+    case 0: id = 0xc5; break;
+    case 1: id = 0xc6; break;
+    case 2: id = 0xbc; break;
+    case 3: id = 0x3b; break;
+    case 4: id = 0x39; break;
+    case 5: id = 0x4f; break;
+    case 6: id = 0x50; break;
+    case 7: id = 0x22; break;
+    case 8: id = 0x28; break;
+    case 9: id = 0x26; break;
+    case 10: id = 0x74; break;
+    case 11: id = 0x75; break;
+    case 12: id = 0x72; break;
+    case 13: id = 0x71; break;
+    case 14: id = 0x78; break;
+    case 15: id = 0x9d; break;
+    case 16: id = 0x9c; break;
+    case 17: id = 0x9e; break;
+    case 18: id = 0x7f; break;
+    case 19: id = 0x9a; break;
+    case 20: id = 0x87; break;
+    case 21: id = 0xa0; break;
+    case 22: id = 0xce; break;
+    case 23: id = 0xd1; break;
+    }
+    return id;
+}
 
