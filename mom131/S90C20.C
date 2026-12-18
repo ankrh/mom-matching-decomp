@@ -9,6 +9,8 @@
  *            allocates and clears g_C8FA pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets g_9EF8[p].f_28 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_22E
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
+ * FUN_9122D: builds the unit list for column p into g_C8FA pages of 6, with limit g_C90A, and
+ *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
@@ -232,6 +234,117 @@ int far FUN_91158(int p, int arg)
         return total / d;
 }
 
+int far FUN_9122D(int p)
+{
+    register int i;
+    register int n;
+    int j;
+    int result;
+    int k;
+    int found;
+    int val;
+
+    FUN_07AAB();
+    FUN_07CC2(g_998E);
+    g_C910 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xD));
+    g_C91C = 0;
+    g_C91E = 0;
+    g_C920 = 0;
+    g_C918 = 0;
+    g_C91A = 0;
+    g_C916 = 0;
+    g_C926 = 0;
+    g_C914 = 0;
+    if (p > 0x13) {
+        n = FUN_84EAD(0);
+        g_C90A = g_9EF8[0].f_1E;
+        if ((int)(g_A126 * 10L / n) < g_C90A)
+            g_C90A = (int)(g_A126 * 10L / n);
+    } else {
+        g_C90A = g_922A[p].f_40;
+    }
+    if (p < 0x14) {
+        if (g_922A[p].f_18 & 0x6000) {
+            FUN_90D4E(g_C910, g_922A[p].f_0B - 16);
+        } else {
+            FUN_90C20(1, g_C910);
+            n = g_9EC2[g_922A[p].f_30].f_05;
+            for (i = 0; i < 4; i++) {
+                found = 0;
+                if (g_9232[0][n].f_07[i] <= 0) {
+                    break;
+                } else {
+                    for (k = 0; k < g_C926; k++) {
+                        if (g_9232[0][n].f_07[i] == g_C910[k])
+                            found = 1;
+                    }
+                    if (found == 0) {
+                        g_C910[g_C926] = g_9232[0][n].f_07[i];
+                        g_C926++;
+                    }
+                }
+            }
+            if (g_922A[p].f_41 > 0) {
+                n = g_9EC2[g_922A[p].f_30].f_06;
+                val = g_9136[g_9EF8[g_922A[p].f_35].f_58[n].f_00].f_2B;
+                if (val > 0) {
+                    found = 0;
+                    for (k = 0; k < g_C926; k++) {
+                        if (g_C910[k] == val)
+                            found = 1;
+                    }
+                    if (found == 0) {
+                        g_C910[g_C926] = val;
+                        g_C926++;
+                    }
+                }
+            }
+        }
+    } else {
+        FUN_90C20(1, g_C910);
+    }
+    result = 0;
+    if (p > 0x13) {
+        for (i = 0; i < g_C926; i++) {
+            if (FUN_9807C(p - 20, FUN_02CC8(g_C910[i]), 1) <= g_C90A &&
+                (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
+                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_00 & 8) != 0 ||
+                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_06 & 0x800)) &&
+                (g_C910[i] != 11 || g_C520 != 6))
+                result = 1;
+        }
+    } else if (g_922A[p].f_41 > 0) {
+        result = 1;
+    } else {
+        for (i = 0; i < g_C926; i++) {
+            if (g_912C[FUN_02CC8(g_C910[i])].f_1A <= g_C90A &&
+                (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
+                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_00 & 8) != 0 ||
+                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_06 & 0x800)) &&
+                (g_C910[i] != 11 || g_C520 != 6))
+                result = 1;
+        }
+    }
+    FUN_90DA1();
+    n = (g_C91C + 5) / 6;
+    n += (g_C91E + 5) / 6;
+    n += (g_C920 + 5) / 6;
+    n += (g_C918 + 5) / 6;
+    n += (g_C91A + 5) / 6;
+    n += (g_C916 + 5) / 6;
+    g_C8FA = (struct s_C8FA *)g_D144;
+    for (i = 0; i < n + 3; i++) {
+        g_C8FA[i].f_1C = 0;
+        FUN_06637(g_C8FA[i].f_00, "");
+        for (j = 0; j < 6; j++)
+            g_C8FA[i].f_10[j] = 0;
+    }
+    FUN_92F8D(6);
+    FUN_07CF0(g_998E);
+    if (g_944C > g_C914)
+        g_944C = g_C914 - 2;
+    return result;
+}
 void far FUN_917E0(struct s_C8FA rec, int color)
 {
     register int i;
@@ -703,4 +816,5 @@ void far FUN_92F8D(register int per)
         g_C914++;
     }
 }
+
 
