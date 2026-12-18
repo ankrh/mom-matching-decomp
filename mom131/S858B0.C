@@ -5,6 +5,7 @@
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
+   FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
  */
 #include "MOM.H"
 
@@ -665,4 +666,23 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
     if (total < 0)
         total = 0;
     *out = total;
+}
+
+int far FUN_876C0(int unit, int other)
+{
+    long mask;
+    long other_mask;
+    int result;
+
+    other_mask = g_922A[other].f_3A | g_922A[other].f_2C | g_9EC2[g_922A[other].f_30].f_18;
+    mask = g_922A[unit].f_3A | g_922A[unit].f_2C | g_9EC2[g_922A[unit].f_30].f_18;
+    result = 0;
+    if ((mask & 0x400000L) || (g_922A[unit].f_18 & 8))
+        result = 0;
+    else if ((other_mask & 0x8000L) || (g_922A[other].f_1C & 0x40))
+        result = 1;
+    if (g_9274->f_1558[4][1] == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
+        && FUN_9EFE3(unit) == 0)
+        result = 2;
+    return result;
 }
