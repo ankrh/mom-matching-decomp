@@ -3,6 +3,7 @@
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
+   FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -115,6 +116,18 @@ int far FUN_96380(int owner)
             count++;
     }
     return count;
+}
+void far FUN_963F8(int *counts)
+{
+    int i;
+
+    for (i = 0; i < 6; i++)
+        counts[i] = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x22 &&
+            g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
+            counts[g_9EC2[i].f_03]++;
+    }
 }
 int far FUN_9761F(int idx)
 {
