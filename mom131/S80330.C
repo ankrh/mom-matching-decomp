@@ -16,6 +16,8 @@
  *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by g_92AE).
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (g_912C f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
+ * FUN_82FA1: scans the g_922A records for one with f_34 above zero, f_35 != arg, f_0B at least
+ *   0x0F and no 0x4000 in f_3A or its g_9EC2 f_18; computes 0x63 if found but returns nothing.
  */
 #include "MOM.H"
 
@@ -622,4 +624,19 @@ apply:
     }
     FUN_767A0();
     FUN_06DC3();
+}
+
+void far FUN_82FA1(int arg)
+{
+    int i;
+    int found;
+
+    found = 0;
+    for (i = 0; i < g_C588 && found == 0; i++) {
+        if (g_922A[i].f_34 > 0 && g_922A[i].f_35 != arg && g_922A[i].f_0B >= 0x0F
+            && (g_922A[i].f_3A & 0x4000L) == 0
+            && (g_9EC2[g_922A[i].f_30].f_18 & 0x4000L) == 0) {
+            found = 0x63;
+        }
+    }
 }
