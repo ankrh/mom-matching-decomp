@@ -3,6 +3,9 @@
  *   the unit's f_22 flags for it, polling again if that bit was already set.
  * FUN_AE126: collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and
  *   plays an animation over each, calling FUN_87389 on the units halfway through.
+ * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - g_912C[167].f_1A) / 5), 4)
+ *   and stores a positive result in out[1], adding 3 times it to g_9EF8[player - 20].f_230 for
+ *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  */
 #include "MOM.H"
 
@@ -108,4 +111,30 @@ void far FUN_AE126(int player)
         FUN_06DC3();
     }
     FUN_07CF0(g_998E);
+}
+
+void far FUN_AE597(int unit, int *out, int player, int value)
+{
+    int result;
+    int modifier;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        out[i] = 0;
+    }
+    value = value - g_912C[167].f_1A;
+    value /= 5;
+    if (value < 0) {
+        value = 0;
+    }
+    modifier = -value;
+    result = FUN_98FCB(g_922A[unit], modifier, 4);
+    if (result > 0) {
+        out[1] = result;
+        if (player >= 20) {
+            g_9EF8[player - 20].f_230 += result * 3;
+        } else {
+            FUN_7FCBA(player, result, 1);
+        }
+    }
 }
