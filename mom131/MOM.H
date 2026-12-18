@@ -623,6 +623,7 @@ extern int g_C914;
 extern int g_C922;
 extern int g_C924;
 extern int g_C926;
+extern signed char g_A12E[6][40];
 extern int g_C972;
 extern int g_C974;
 extern int g_C976;
