@@ -166,7 +166,8 @@ struct s_922A {
 };
 
 struct s_9274 {
-    char pad0[0x738];
+    int f_0[22][21];
+    char pad39C[0x738 - 0x39C];
     unsigned char f_738[22][21];
     unsigned char f_906[22][21];
     unsigned char f_AD4[22][21];
@@ -564,6 +565,15 @@ extern int g_7090;
 extern int g_7082;
 extern int g_7094;
 extern int g_7096;
+extern int g_7070;
+extern int g_7076;
+extern int g_7078;
+extern int g_707E;
+extern int g_7092;
+extern int g_7098;
+extern int g_709A;
+extern int g_973C;
+extern int g_D086;
 extern int g_760C;
 extern unsigned long g_7846;
 extern int g_912A;
