@@ -62,6 +62,10 @@
  *            for f_48E/f_48F/f_490).
  * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
  *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
+ * FUN_BF643: from turn 100 (g_BD90), marks the g_9EC2 records in other players' g_9CBC records
+ *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
+ *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
+ *            with g_019C f_0A below half its g_9ECA f_48, counting them in g_C926.
  * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean g_019C f_0A of its g_9EC2
  *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
  */
@@ -1155,6 +1159,69 @@ void far FUN_BF5BF(void)
     FUN_C4655();
 }
 
+int far FUN_BF643(void)
+{
+    int type;
+    int owner;
+    char *marks;
+    int n;
+    int flag;
+    int list[9];
+    int k;
+    int i;
+
+    if (g_BD90 < 100) {
+        return 0;
+    }
+    marks = FUN_07AD2(g_BD92);
+    for (i = 0; i < g_BD92; i++) {
+        marks[i] = 0;
+    }
+    if (g_BD90 % 25 == 0) {
+        FUN_BF8B1();
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_12 == 5) {
+                continue;
+            }
+            if (g_9CBC[i].f_12 == 0) {
+                continue;
+            }
+            FUN_4533A(i, &n, list);
+            for (k = 0; k < n; k++) {
+                marks[list[k]] = 1;
+            }
+            flag = 0;
+            for (k = 0; k < n && flag == 0; k++) {
+                if (g_019C[g_9EC2[list[k]].f_05].f_0A <
+                    g_9ECA[g_9CBC[i].f_12].f_48 / 2) {
+                    FUN_96984(list[k], 0);
+                    flag = 1;
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_12 != 5 && g_9CBC[i].f_12 != 0) {
+                FUN_4533A(i, &n, list);
+                for (k = 0; k < n; k++) {
+                    marks[list[k]] = 1;
+                }
+            }
+        }
+    }
+    g_C926 = 0;
+    for (i = 0; i < g_BD92; i++) {
+        owner = g_9EC2[i].f_03;
+        type = g_9EC2[i].f_05;
+        if (owner > 0 && owner < 5 && !(g_019C[type].f_1E & 0x20) &&
+            !(g_019C[type].f_1E & 0x400) && g_019C[type].f_16 == 0 &&
+            g_019C[type].f_14 == 0 && type > 0x23 &&
+            g_019C[type].f_0A < g_9ECA[owner].f_48 / 2 && marks[i] == 0) {
+            FUN_96984(i, 0);
+            g_C926++;
+        }
+    }
+}
 void far FUN_BF8B1(void)
 {
     int owner;
@@ -1183,5 +1250,6 @@ void far FUN_BF8B1(void)
         }
     }
 }
+
 
 

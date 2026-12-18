@@ -1930,6 +1930,8 @@ void far FUN_BCE47(void);
 void far FUN_BD06D(int, int, int);
 int far FUN_BD217(int, int);
 int far FUN_BD3C4(int, int);
+int far FUN_BF643(void);
+void far FUN_BF8B1(void);
 int far FUN_BD4A9(int, int);
 int far FUN_BD63C(int, int);
 int far FUN_BD713(int, int);
