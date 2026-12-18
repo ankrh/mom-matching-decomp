@@ -15,6 +15,7 @@
    FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
+   FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), the int 4 bytes before g_1D9C[f_0E], 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FF2[g_BD96][-3] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
  */
 #include "MOM.H"
 
@@ -664,5 +665,63 @@ int far FUN_C1A99(int i)
         }
     }
     return k;
+}
+void far FUN_C1C0B(void)
+{
+    int chance;
+    int n;
+    int t;
+    int p;
+    int k;
+    int xs[25];
+    int ys[25];
+    int i;
+    int growth;
+
+    FUN_0AD61();
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_14 == 0) {
+            growth = FUN_BFEDE(i);
+            growth += ((int *)&g_1D9C[g_9CBC[i].f_0E])[-2];
+            if (g_9CBC[i].f_43[0x11] != 0) {
+                growth += 20;
+            }
+            if (g_9CBC[i].f_43[0x10] != 0) {
+                growth += 10;
+            }
+            p = g_9CBC[i].f_11;
+            n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+            for (k = 0; k < n; k++) {
+                t = g_9CB8[p][ys[i]][xs[i]] & 0x0F;
+                if (t != 0) {
+                    if (t == 1 || t == 3) {
+                        growth += 5;
+                    } else {
+                        growth += 10;
+                    }
+                }
+            }
+            chance = 5;
+            if (g_9CBC[i].f_43[0x03] != 0) {
+                chance += 5;
+            }
+            if (g_9CBC[i].f_43[0x05] != 0) {
+                chance += 10;
+            }
+            if (g_9CBC[i].f_43[0x07] != 0) {
+                chance += 10;
+            }
+            if (g_9CBC[i].f_43[0x01] != 0) {
+                chance += 10;
+            }
+            growth = (long)growth * g_1FF2[g_BD96][-3] / 100;
+            if (FUN_0FFA8(100) <= growth) {
+                g_9CBC[i].f_18 += FUN_0FFA8(3);
+            }
+            if (FUN_0FFA8(100) <= chance) {
+                g_9CBC[i].f_18 -= FUN_0FFA8(2);
+            }
+        }
+    }
 }
 

@@ -1683,6 +1683,7 @@ int far FUN_BFF9C(int);
 int far FUN_C143B(int, int, int *, int *, int *);
 int far FUN_C173B(int, int, int, int, int *, int *, int *, int *);
 int far FUN_C1A99(int);
+void far FUN_C1C0B(void);
 int far FUN_CAAF0(int, int);
 int far FUN_103A4(int, char far *);
 int far FUN_EC8B1(int, int, int);
