@@ -21,6 +21,7 @@
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
+ * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_B6C8 to 5 when an owner is 5.
  */
 #include "MOM.H"
 
@@ -705,6 +706,43 @@ void far FUN_3FDA8(void)
     g_BF96 = 0;
     if (g_BF9A > 6) {
         g_BF96 = 1;
+    }
+}
+
+void far FUN_3FDDD(int a, int b)
+{
+    char buf[6];
+    char colors[6];
+    unsigned char c;
+    int i;
+    int j;
+
+    colors[0] = 0xDE;
+    colors[1] = 0x4F;
+    colors[2] = 0x7F;
+    colors[3] = 0xC9;
+    colors[4] = 0xD3;
+    colors[5] = 0x32;
+    for (i = 0; i < g_BF92; i++) {
+        if (((int *)g_BF9C)[i + g_BF98] == 10) {
+            for (j = 0; j < 6; j++) {
+                buf[j] = 1;
+            }
+        } else {
+            if (((int *)g_BF9C)[i + g_BF98] == 5) {
+                g_B6C8 = 5;
+            }
+            c = g_9ECA[((int *)g_BF9C)[i + g_BF98]].f_16;
+            for (j = 0; j < 6; j++) {
+                buf[j] = colors[c];
+            }
+        }
+        FUN_0C6BD(0, buf);
+        FUN_0C57B(1, 0xF, 0, 0);
+        FUN_0C62F(6);
+        FUN_0C701(7);
+        FUN_0C662(1);
+        FUN_0CC63(a, b + i * 7, g_1EE4[((int *)g_BF9E)[i + g_BF98]]);
     }
 }
 
