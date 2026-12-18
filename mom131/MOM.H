@@ -92,7 +92,8 @@ struct s_9274 {
     unsigned char f_CA2[22][21];
     char padE70[0x14F2 - 0xE70];
     int f_14F2;
-    char pad14F4[0x1558 - 0x14F4];
+    char pad14F4[0x1556 - 0x14F4];
+    int f_1556;
     int f_1558[20][4];
 };
 
@@ -188,6 +189,11 @@ struct s_BB7A {
 };
 /* Globals, by DS offset */
 
+struct s_D14E {
+    int f_00;
+    int f_02;
+    char pad4[0x0C - 4];
+};
 extern struct s_01B4 g_01B4[];
 extern int g_1D74[];
 extern char g_5892[];
@@ -207,6 +213,7 @@ extern char g_5875[];
 extern char g_5883[];
 extern char g_585B[];
 extern char g_5E9E[];
+extern int g_7082;
 extern unsigned long g_7846;
 extern int g_912A;
 extern struct s_912C far *g_912C;
@@ -236,9 +243,12 @@ extern int g_BD8C;
 extern int g_BD92;
 extern int g_BD94;
 extern int g_BD9C;
+extern int g_BD9E;
 extern int g_BDB8;
+extern int g_BE7E;
 extern int g_C406;
 extern int g_C418;
+extern int g_C41A;
 extern int g_C41E;
 extern int g_C420;
 extern int g_C424;
@@ -312,7 +322,13 @@ extern int g_C8B0;
 extern int g_C8B4;
 extern int g_C9F0;
 extern int g_CA16;
+extern int *g_D13E;
+extern int *g_D140;
+extern int g_D142;
+extern unsigned char *g_D146;
 extern unsigned char *g_D148;
+extern struct s_D14E far *g_D14E;
+extern int g_D152;
 
 /* Routines, by file offset */
 
@@ -347,6 +363,7 @@ void far FUN_13913(int, int, int);
 void far FUN_13A01(int, int, int);
 void far FUN_13D2C(int, int);
 void far FUN_181FC(int, int);
+void far FUN_2467B(int);
 void far FUN_450AA(void);
 void far FUN_45B1F(int, int, int, int);
 void far FUN_4A5D0(void);
@@ -358,6 +375,7 @@ void far FUN_65F71(int, int, int, int, int, int);
 void far FUN_6D18C(int);
 void far FUN_6C5C7(void);
 void far FUN_6CB64(int);
+int far FUN_6CC78(int, int, int);
 int far FUN_6D8B4(int);
 int far FUN_6D85B(void);
 int far FUN_6D9A2(int, int, int);
@@ -371,6 +389,7 @@ void far FUN_74699(void);
 int far FUN_7510F(int, int, int, int);
 int far FUN_7555E(int, int, int, int, int);
 int far FUN_762FB(int);
+int far FUN_764C5(int);
 int far FUN_76350(int, int);
 int far FUN_7645F(int, int);
 void far FUN_767A0(void);
@@ -422,6 +441,8 @@ int far FUN_9AD04(int, int, int, int);
 int far FUN_9B50C(int, int);
 int far FUN_9B590(int, int, int);
 int far FUN_9BB03(int);
+void far FUN_9E544(int);
+void far FUN_9EDAA(int);
 void far FUN_9EFB5(int);
 int far FUN_9EFE3(int);
 int far FUN_9F046(int, int);
@@ -468,6 +489,8 @@ void far FUN_AE126(int);
 void far FUN_AE3E9(int);
 void far FUN_AE73A(int, int, int, char *);
 int far FUN_AEA76(int, int, int, int);
+void far FUN_AEDF4(int, int, int);
+void far FUN_AF07F(int, int, int);
 void far FUN_AFA31(void);
 void far FUN_B16B3(void);
 void far FUN_B16E5(int, int, int, char *);
@@ -497,6 +520,7 @@ void far FUN_D78AA(void);
 void far FUN_D79CA(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_D7D7F(int, int, int, int, int, int);
 void far FUN_D7E27(void);
+void far FUN_DBC80(int, int, int, int);
 void far FUN_D7ED5(void);
 void far FUN_CF636(char *);
 int far FUN_E0F89(int, int *, int, int);
@@ -506,4 +530,5 @@ int far FUN_E25A2(int, int *, int *, int *, int, int);
 int far FUN_E36FC(int *, int, int);
 void far FUN_F2840(void);
 int far FUN_F2D72(int, int);
+
 

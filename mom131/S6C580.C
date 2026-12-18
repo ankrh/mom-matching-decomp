@@ -4,6 +4,8 @@
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
    FUN_6CB64: picks a kind from FUN_75B58(unit), or FUN_6D8B4(unit) if positive, and fills
    g_D148 with g_9274's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
+   FUN_6CC78: moves a unit to (x, y): blocks occupied squares in g_D148, walks the g_D140/g_D13E
+   path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
    has FUN_9B50C(unit, other) below 2; else 1.
@@ -184,6 +186,108 @@ int far FUN_6D74C(int unit)
     return result;
 }
 
+int far FUN_6CC78(int unit, int x, int y)
+{
+    int step;
+    int dx;
+    int dy;
+    char owner;
+    int fromx;
+    int fromy;
+    int tox;
+    int toy;
+    int kind;
+    int special;
+    int saved;
+    int i;
+
+    owner = g_922A[unit].f_35;
+    FUN_6CB64(unit);
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0)
+            g_D148[g_922A[i].f_46 * 21 + g_922A[i].f_44] = 0xFF;
+    }
+    for (i = 0; i < g_D152; i++)
+        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+    if (g_9274->f_14F2 != 0)
+        g_D148[0xED] = 0xFF;
+    if (g_9274->f_1556 == 1 || (signed char)g_9274->f_1558[5][3] > 0)
+        FUN_9E544(unit);
+    special = 0;
+    kind = FUN_6D8B4(unit);
+    if (kind == 6 || kind == 7) {
+        g_D142 = 0;
+        special = 1;
+    } else {
+        FUN_DBC80(g_922A[unit].f_44, g_922A[unit].f_46, x, y);
+        if (g_D142 == 0)
+            return 0;
+    }
+    fromx = g_922A[unit].f_44;
+    fromy = g_922A[unit].f_46;
+    g_7082 = 0;
+    g_922A[unit].f_52 = 1;
+    saved = FUN_764C5(unit);
+    if (!special) {
+        g_922A[unit].f_48 = x;
+        g_922A[unit].f_4A = y;
+        for (step = 0; step < g_D142; step++) {
+            g_922A[unit].f_48 = g_D140[step];
+            g_922A[unit].f_4A = g_D13E[step];
+            if (g_BD9E == 1)
+                FUN_2467B(saved);
+            if (g_BE7E == 1) {
+                for (i = 0; i < 8; i++) {
+                    g_922A[unit].f_4C = g_922A[unit].f_4C + 1;
+                    FUN_767A0();
+                    FUN_06DC3();
+                }
+            } else {
+                g_922A[unit].f_4C = 7;
+                FUN_767A0();
+                FUN_06DC3();
+            }
+            if (g_BD9E == 1)
+                FUN_2467B(g_C41A);
+            FUN_9EDAA(unit);
+            if (g_922A[unit].f_34 > 0)
+                break;
+            g_922A[unit].f_4C = 0;
+            g_922A[unit].f_44 = g_D140[step];
+            g_922A[unit].f_46 = g_D13E[step];
+        }
+    } else if (kind == 6) {
+        FUN_AEDF4(unit, x, y);
+    } else {
+        FUN_AF07F(unit, x, y);
+    }
+    g_922A[unit].f_4C = 0;
+    g_922A[unit].f_52 = 0;
+    if (g_D142 > 1) {
+        fromx = g_D140[g_D142 - 2];
+        fromy = g_D13E[g_D142 - 2];
+        tox = g_D140[g_D142 - 1];
+        toy = g_D13E[g_D142 - 1];
+    } else {
+        tox = x;
+        toy = y;
+    }
+    dx = tox - fromx;
+    dy = toy - fromy;
+    if (!special) {
+        g_922A[unit].f_44 = g_922A[unit].f_48;
+        g_922A[unit].f_46 = g_922A[unit].f_4A;
+        g_922A[unit].f_48 = tox + dx;
+        g_922A[unit].f_4A = toy + dy;
+        g_922A[unit].f_07 = g_922A[unit].f_07 - g_D146[g_922A[unit].f_46 * 21 + g_922A[unit].f_44];
+    } else if (g_922A[unit].f_07 > 2) {
+        g_922A[unit].f_07 = g_922A[unit].f_07 - 2;
+    } else {
+        g_922A[unit].f_07 = 0;
+    }
+    if (g_922A[unit].f_07 < 0)
+        g_922A[unit].f_07 = 0;
+}
 int far FUN_6D85B(void)
 {
     int i;
@@ -206,4 +310,5 @@ int far FUN_6D8B4(int unit)
         return 7;
     return 0;
 }
+
 
