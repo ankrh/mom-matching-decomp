@@ -15,6 +15,7 @@
  * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
  * FUN_66AB0: offers entry g_C3FE up to four gold amounts (by g_9EF8 f_328, those above player g_BD8C's greyed out) via FUN_1F4B7; a paid amount comes off g_A220 and raises g_A01C of g_C3FE (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises g_A01C, g_A004 and g_A06A and is stored in g_A07C; ends with FUN_6423A.
  * FUN_67051: groups FUN_66A49's items for entry g_C3FE by each of their own FUN_66A49 lists (g_C320/g_C384/g_C38E), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower g_912C f_1C, lowers relations twice and calls FUN_65F71(5, 0, g_C3FE); else FUN_6423A(0x48, 3); always lowers relations three times more and caps g_A010 of g_C3FE at 50.
+ * FUN_674E3: for each g_9CBC record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
 
@@ -641,5 +642,26 @@ void far FUN_67051(void)
     FUN_65F28(0, g_C3FE);
     FUN_65F28(0, g_C3FE);
     if (g_A010[g_C3FE] > 50) g_A010[g_C3FE] = 50;
+}
+void far FUN_674E3(int a, int b)
+{
+    char far *p;
+    int i;
+    int j;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == a || g_9CBC[i].f_12 == b) {
+            p = (char far *)g_9CBC[i].f_43;
+            for (j = 0; j < 26; j++) {
+                if (p[j] > 0) {
+                    if (g_9CBC[i].f_12 == a) {
+                        if (p[j] - 1 == b) p[j] = 0;
+                    } else {
+                        if (p[j] - 1 == a) p[j] = 0;
+                    }
+                }
+            }
+        }
+    }
 }
 
