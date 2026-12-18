@@ -4,6 +4,7 @@
    FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
+   FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
  */
 #include "MOM.H"
 
@@ -568,4 +569,100 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     g_922A[unit].f_5E = 0;
     if (g_BD9E == 1)
         FUN_07CF0(g_9D20);
+}
+
+int far FUN_87036(int spell, int unit, int *out, int strength)
+{
+    int i;
+    int shield;
+    int flags;
+    int attr;
+    int defense;
+    int count;
+    int n;
+    int resist;
+    int hits;
+    int total;
+    long mask;
+    int dmg;
+
+    hits = 0;
+    dmg = 0;
+    mask = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_3A | g_922A[unit].f_2C;
+    total = 0;
+    for (i = 0; i < 3; i++)
+        out[i] = 0;
+    if (((mask & 0x40000000L) && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4))
+        || (g_922A[unit].f_18 & 0x20))
+        return 0;
+    shield = g_922A[unit].f_39;
+    flags = g_912C[spell].f_20.s.f_22;
+    resist = g_922A[unit].f_26;
+    if (flags & 0x4000)
+        resist--;
+    attr = g_912C[spell].f_20.s.f_21;
+    count = strength > 0 ? strength : g_912C[spell].f_20.b;
+    defense = FUN_9A587(unit, 0x26, attr, flags, g_912C[spell].f_17);
+    if (flags & 0x1000) {
+        n = g_922A[unit].f_0D;
+        flags = flags | 0x2000;
+    } else if (flags & 0x8000) {
+        n = count;
+    } else {
+        n = 1;
+    }
+    if (g_922A[unit].f_22 & 0x40)
+        flags = flags | 0x10;
+    for (i = 0; i < n; i++) {
+        if (flags & 0x10) {
+            dmg = count;
+        } else {
+            dmg += FUN_98F60(count, 0);
+            dmg -= FUN_98F9D(defense, resist);
+            if (mask & 0x80000000L)
+                dmg -= 2;
+            if (dmg < 0)
+                dmg = 0;
+        }
+        if (i == 0 && shield >= 0) {
+            dmg += shield;
+            shield = 0;
+        }
+        if (shield < 0) {
+            shield += dmg;
+            if (shield > 0) {
+                dmg = shield;
+                shield = 0;
+            } else {
+                dmg = 0;
+            }
+        }
+        if (flags & 0x2000) {
+            if (g_922A[unit].f_10 < dmg) {
+                hits++;
+                dmg = 0;
+            }
+        } else {
+            while (g_922A[unit].f_10 < dmg) {
+                hits++;
+                dmg -= g_922A[unit].f_10;
+                if (!(flags & 0x10)) {
+                    dmg -= FUN_98F9D(defense, resist);
+                    if (mask & 0x80000000L)
+                        dmg -= 2;
+                }
+            }
+            if (dmg < 0)
+                dmg = 0;
+        }
+        total += dmg + g_922A[unit].f_10 * hits;
+        dmg = 0;
+        hits = 0;
+        if (flags & 0x8000)
+            count--;
+    }
+    total = total - g_922A[unit].f_39;
+    if (total < 0)
+        total = 0;
+    *out = total;
 }

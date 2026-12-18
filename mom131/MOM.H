@@ -24,7 +24,12 @@ struct s_912C {
     char pad18[2];
     int f_1A;
     char pad1C[4];
-    union { long l; int w; unsigned char b; } f_20;
+    union {
+        long l;
+        int w;
+        unsigned char b;
+        struct { unsigned char f_20; unsigned char f_21; int f_22; } s;
+    } f_20;
 };
 
 struct s_9136 {
@@ -699,6 +704,8 @@ int far FUN_9807C(int, int, int);
 int far FUN_98189(int, int);
 int far FUN_986BD(int);
 int far FUN_99150(int, int);
+int far FUN_98F60(int, int);
+int far FUN_98F9D(int, int);
 int far FUN_98FCB(struct s_922A, int, int);
 int far FUN_9900D(struct s_922A, int);
 void far FUN_99292(int, int, int *, int *, int, int);
