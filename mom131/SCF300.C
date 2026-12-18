@@ -11,6 +11,8 @@
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
  *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
+ * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
+ *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  */
@@ -279,6 +281,101 @@ void far FUN_D0EFB(void)
     }
 }
 
+int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, int y2,
+                  int sx1, int sy1, int sx2, int sy2, int hatch)
+{
+    int h;
+    int w;
+    int screenSeg;
+    int pctX;
+    int pctY;
+    int cx1;
+    int cy1;
+    int cx2;
+    int cy2;
+    int size;
+    unsigned fullW;
+    unsigned fullH;
+    register int i;
+    register int pic;
+
+    g_CA8E = hatch;
+    g_CA9E = ex1;
+    g_CA9C = ey1;
+    g_CA9A = ex2;
+    g_CA98 = ey2;
+    g_CA96 = sx1;
+    g_CA94 = sy1;
+    g_CA92 = sx2;
+    g_CA90 = sy2;
+    if (g_BDC0 == 0) {
+        FUN_071F5();
+        return 0;
+    }
+    FUN_1E9D3();
+    if (x1 > x2)
+        FUN_102E1(&x1, &x2);
+    if (y1 > y2)
+        FUN_102E1(&y1, &y2);
+    if (sx1 > sx2)
+        FUN_102E1(&sx1, &sx2);
+    if (sy1 > sy2)
+        FUN_102E1(&sy1, &sy2);
+    FUN_096E5(g_E5F4, 0);
+    screenSeg = g_760C;
+    FUN_07CC2(g_998E);
+    pic = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0xC35);
+    size = (y2 - y1) * (x2 - x1) + 32;
+    w = x2 - x1 + 1;
+    h = y2 - y1 + 1;
+    FUN_13176(w, h, pic);
+    fullW = x2 - x1 + 1;
+    fullH = y2 - y1 + 1;
+    FUN_1278A();
+    FUN_11371(pic + 1, x1, y1, x2, y2);
+    FUN_10336((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
+    FUN_127E3();
+    FUN_1291A();
+    FUN_071FA();
+    for (i = 0; i < 5; i++) {
+        FUN_07246();
+        FUN_1295D();
+        cx1 = (x1 - sx1) * i / 5 + sx1;
+        cy1 = (y1 - sy1) * i / 5 + sy1;
+        cx2 = (x2 - sx2) * i / 5 + sx2;
+        cy2 = (y2 - sy2) * i / 5 + sy2;
+        if (cx1 > cx2)
+            FUN_102E1(&cx1, &cx2);
+        if (cy1 > cy2)
+            FUN_102E1(&cy1, &cy2);
+        w = cx2 - cx1 + 1;
+        h = cy2 - cy1 + 1;
+        pctX = w * 100 / fullW;
+        pctY = h * 100 / fullH;
+        FUN_15AE7(pic, pctX, pctY);
+        FUN_1278A();
+        cx1 = (ex1 - sx1) * i / 5 + sx1;
+        cy1 = (ey1 - sy1) * i / 5 + sy1;
+        cx2 = (ex2 - sx2) * i / 5 + sx2;
+        cy2 = (ey2 - sy2) * i / 5 + sy2;
+        if (cx1 > cx2)
+            FUN_102E1(&cx1, &cx2);
+        if (cy1 > cy2)
+            FUN_102E1(&cy1, &cy2);
+        w = cx2 - cx1 + 1;
+        h = cy2 - cy1 + 1;
+        if (i != 0 && g_CA8E != 0)
+            FUN_D1558(sx1, sy1, sx2, sy2, cx1, cy1, cx2, cy2,
+                      0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
+        FUN_152D2(cx1, cy1, pic);
+        FUN_225C1();
+        if (i != 4)
+            FUN_10336((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
+                      size);
+        FUN_0726C(1);
+    }
+    FUN_07CF0(g_998E);
+}
 void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                    int c0a, int c0b, int c1a, int c1b, int c2a, int c2b)
 {
@@ -402,3 +499,4 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
     }
     FUN_0FF48(seed);
 }
+
