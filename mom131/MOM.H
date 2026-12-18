@@ -529,6 +529,8 @@ void far FUN_1295D(void);
 void far FUN_1A130(struct s_BB7A *, int);
 void far FUN_1A147(void);
 int far FUN_1D6C7(int, int, int, char *, int);
+int far FUN_1DB79(int, int, char *, int, char *, int);
+int far FUN_1E187(int, int, int, int, int, int, int *, int *, int);
 int far FUN_1DCC9(int, int, int, int, char *, int);
 void far FUN_1E9D3(void);
 int far FUN_1FC38(void);

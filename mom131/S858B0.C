@@ -1,6 +1,7 @@
 /*
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
+   FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
  */
 #include "MOM.H"
 
@@ -92,7 +93,7 @@ void far FUN_85B59(void)
 
     FUN_767A0();
     FUN_07CC2(g_998E);
-    width = FUN_08283("", 0x1C, g_998E);
+    width = FUN_08283("Spells",0x1C, g_998E);
     FUN_07CF0(g_998E);
     FUN_13913(0xEE, 0xA4, width);
     FUN_0C62F(0xF0);
@@ -101,4 +102,293 @@ void far FUN_85B59(void)
     FUN_0C662(1);
     FUN_0E3D1(0xF1, 0xA8, 0x4B, g_C7FC, 0);
     FUN_858B0();
+}
+
+int far FUN_85BF7(int spell, int *px, int *py)
+{
+    int cancel;
+    int click;
+    int x;
+    int y;
+    int input;
+    int unit;
+    int i;
+    long mask;
+    int j;
+    char name[20];
+    int done;
+
+    FUN_224B9(0x25, 0x388, 2);
+    g_C8FC = 0;
+    if (spell == 0) {
+        g_C8A6 = 1;
+    } else {
+        switch (g_912C[spell].f_15) {
+        case 4:
+        case 12:
+        case 13:
+        case 14:
+        case 22:
+        case 23:
+            g_C8A6 = 10;
+            break;
+        case 16:
+            g_C8A6 = 11;
+            break;
+        case 18:
+            g_C8A6 = 30;
+            break;
+        case 1:
+            g_C8A6 = 20;
+            break;
+        case 15:
+            g_C8A6 = 21;
+            break;
+        case 0:
+            if (g_C586 == 0)
+                g_C8A6 = 4;
+            else
+                g_C8A6 = 5;
+        case 5:
+            if (spell == 0x7D)
+                g_C8A6 = 20;
+            if (spell == 0x89 || spell == 0xC3) {
+                if (g_C586 == 0)
+                    g_C8A6 = 4;
+                else
+                    g_C8A6 = 5;
+            }
+            if (spell == 0x59 || spell == 0x49 || spell == 0x51)
+                g_C8A6 = 10;
+            if (spell == 1 || spell == 0x0B)
+                g_C8A6 = 2;
+            if (spell == 0x69)
+                g_C8A6 = 1;
+            if (spell == 0x52)
+                g_C8A6 = 3;
+            if (spell == 0xCD)
+                g_C8A6 = 23;
+            if (spell == 0x2F)
+                g_C8A6 = 20;
+            break;
+        }
+    }
+    FUN_1E9D3();
+    cancel = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
+    click = FUN_1DB79(0x107, 0xBA, "", g_C422, "C", -1);
+    done = 0;
+    while (done == 0) {
+        FUN_06637(g_C7FC, "Select a target for a ");
+        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_065FE(g_C7FC, name);
+        FUN_065FE(g_C7FC, " spell.");
+        FUN_07246();
+        input = FUN_1FC38();
+        if (input == click) {
+            done = 1;
+            unit = 999;
+        }
+        if (input == cancel) {
+            *px = FUN_DB9DC(x + 4, y + 4);
+            *py = FUN_DBA05(x + 4, y + 4);
+            if (g_C8A6 == 3 && FUN_9F046(*px, *py) != 0) {
+                done = 1;
+            } else {
+                if (g_C8A6 == 30) {
+                    for (i = 0; i < g_D152; i++) {
+                        if (g_D14E[i].f_00 == *px && g_D14E[i].f_02 == *py)
+                            done = 1;
+                    }
+                }
+                unit = g_C524[*py][*px];
+                if (unit >= 0) {
+                    mask = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_2C | g_922A[unit].f_3A;
+                    if (g_922A[unit].f_35 != 0) {
+                        if (g_C8A6 == 10 || g_C8A6 == 2 || g_C8A6 == 30)
+                            done = 1;
+                        if (g_C8A6 == 11 && g_922A[unit].f_0B < 15)
+                            done = 1;
+                        if (spell == 0x49 && g_922A[unit].f_0B < 15) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
+                            FUN_08211(name, 0, &g_912C[spell]);
+                            FUN_065FE(g_C7FC, name);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (spell == 0x40 && g_922A[unit].f_0B < 15) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
+                            FUN_08211(name, 0, &g_912C[spell]);
+                            FUN_065FE(g_C7FC, name);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (spell == 0x7A && g_922A[unit].f_0B != 0x12 && g_922A[unit].f_0B != 0x14) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x46, 1, 0x96);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (spell == 5 && (g_922A[unit].f_1C & 0x800)) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x47, 1, 0x96);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (spell == 0x51 && g_922A[unit].f_02 / 10 != 2) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x48, 1, 0x96);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (g_912C[spell].f_15 == 13 || g_912C[spell].f_15 == 16
+                            || g_912C[spell].f_15 == 14) {
+                            if (spell == 5) {
+                                if (g_922A[unit].f_33 > 0) {
+                                    done = 0;
+                                    FUN_08211(name, 0, &g_912C[spell]);
+                                    FUN_06637(g_C7FC, "This unit is immune to");
+                                    FUN_065FE(g_C7FC, name);
+                                    FUN_065FE(g_C7FC, " the spell.");
+                                    FUN_CF622(g_C7FC);
+                                }
+                            } else if (g_922A[unit].f_22 & g_912C[spell].f_20.l) {
+                                done = 0;
+                                FUN_08211(name, 0, &g_912C[spell]);
+                                FUN_06637(g_C7FC, "This unit is immune to");
+                                FUN_065FE(g_C7FC, name);
+                                FUN_065FE(g_C7FC, " the spell.");
+                                FUN_CF622(g_C7FC);
+                            } else {
+                                if (g_912C[spell].f_17 == 1 && (g_922A[unit].f_18 & 8)) {
+                                    done = 0;
+                                    FUN_08C3F("message", 0, g_C7FC, 0x49, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (g_912C[spell].f_17 == 4 && (g_922A[unit].f_18 & 0x40)) {
+                                    done = 0;
+                                    FUN_CF622("This unit can not be targeted here.");
+                                }
+                            }
+                        }
+                    } else {
+                        if (g_C8A6 == 20 || g_C8A6 == 2 || g_C8A6 == 30)
+                            done = 1;
+                        if (g_C8A6 == 21 && g_922A[unit].f_0B < 15)
+                            done = 1;
+                        if (g_C8A6 == 23 && g_9EC2[g_922A[unit].f_30].f_06 > -1)
+                            done = 1;
+                        if (spell == 0x7D && (g_922A[unit].f_0B == 0x14
+                            || (g_9EC2[g_922A[unit].f_30].f_17 & 0x20))) {
+                            done = 0;
+                            FUN_08C3F("message", 0, g_C7FC, 0x4A, 1, 0x96);
+                            FUN_CF622(g_C7FC);
+                        }
+                        if (g_912C[spell].f_15 == 1 || g_912C[spell].f_15 == 15) {
+                            if (spell == 0x46) {
+                                if (g_922A[unit].f_22 & 0x800) {
+                                    done = 0;
+                                    FUN_08211(name, 0, &g_912C[spell]);
+                                    FUN_06637(g_C7FC, "This unit is immune to");
+                                    FUN_065FE(g_C7FC, name);
+                                    FUN_065FE(g_C7FC, " the spell.");
+                                    FUN_CF622(g_C7FC);
+                                }
+                            } else if (mask & g_912C[spell].f_20.l) {
+                                done = 0;
+                                FUN_08211(name, 0, &g_912C[spell]);
+                                FUN_06637(g_C7FC, "This unit is immune to");
+                                FUN_065FE(g_C7FC, name);
+                                FUN_065FE(g_C7FC, " the spell.");
+                                FUN_CF622(g_C7FC);
+                            } else {
+                                if (spell == 0x63 && (g_922A[unit].f_1A & 8)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0xA4 && (g_922A[unit].f_1A & 0x20)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x83 && (g_922A[unit].f_18 & 8)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x45 && (g_922A[unit].f_18 & 0x20)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x8A && (g_922A[unit].f_1C & 4)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x3E && (g_922A[unit].f_1C & 0x40)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0xB5 && (g_922A[unit].f_1C & 0x800)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x3F && (g_922A[unit].f_1C & 0x1000)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                                if (spell == 0x1F && (g_922A[unit].f_1C & 0x2000)) {
+                                    done = 0;
+                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_CF622(g_C7FC);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (g_C8A6 == 1 || g_C8A6 == 2) {
+                        done = 1;
+                        unit = 99;
+                    }
+                    if (g_C8A6 == 5 && *px < 11) {
+                        done = 1;
+                        unit = 99;
+                        for (j = 0; j < g_C588 && done == 1; j++) {
+                            if (g_922A[j].f_34 == 0 && g_922A[j].f_44 == *px
+                                && g_922A[j].f_46 == *py) {
+                                done = 0;
+                                FUN_08C3F("message", 0, g_C7FC, 0x58, 1, 0x96);
+                                FUN_CF622(g_C7FC);
+                            }
+                        }
+                    }
+                    if (g_C8A6 == 4 && *px >= 11) {
+                        done = 1;
+                        unit = 99;
+                        for (j = 0; j < g_C588 && done == 1; j++) {
+                            if (g_922A[j].f_34 == 0 && g_922A[j].f_44 == *px
+                                && g_922A[j].f_46 == *py) {
+                                done = 0;
+                                FUN_08C3F("message", 0, g_C7FC, 0x58, 1, 0x96);
+                                FUN_CF622(g_C7FC);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (done == 0) {
+            FUN_06637(g_C7FC, "Select a target for a ");
+            FUN_08211(name, 0, &g_912C[spell]);
+            FUN_065FE(g_C7FC, name);
+            FUN_065FE(g_C7FC, " spell.");
+            FUN_85B59();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+    }
+    FUN_1E9D3();
+    FUN_224B9(0x20, 0x318, 2);
+    return unit;
 }
