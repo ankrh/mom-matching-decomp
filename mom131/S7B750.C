@@ -11,6 +11,7 @@
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
+   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9EF8 entry) or of its g_01B4 kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -388,4 +389,113 @@ int far FUN_7C256(int unit)
         }
     }
     return result;
+}
+
+void far FUN_7C326(void)
+{
+    int x1;
+    int y1;
+    int n;
+    int owner;
+    int kind;
+    int type;
+    int pic;
+    int r;
+    int i;
+    int x2;
+    int y2;
+    int j;
+    char buf[2];
+    int v1;
+    int v2;
+
+    if (g_C58A == -1) {
+        return;
+    }
+    if (g_C58A >= 36) {
+        return;
+    }
+    x1 = 0xFA;
+    y1 = 4;
+    x2 = 0x13E;
+    y2 = 0x2B;
+    FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
+    FUN_0BB1E(x1, y1, x1, y2, 0xE6);
+    FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
+    FUN_0BB1E(x2, y1, x2, y2, 0xED);
+    FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
+    buf[0] = 0xB6;
+    buf[1] = 0xB1;
+    FUN_0C6BD(0, buf);
+    FUN_0C54E(0, 0xF, 0, 0);
+    FUN_0C701(0xB6);
+    FUN_0C62F(2);
+    type = g_922A[g_C58A].f_30;
+    owner = g_9EC2[type].f_03;
+    n = g_9EC2[type].f_06;
+    kind = g_9EC2[type].f_05;
+    if (n != -1) {
+        FUN_06637(g_BFBC, g_9EF8[owner].f_58[n - 1].f_0E);
+    } else {
+        FUN_06637(g_BFBC, g_01B4[kind - 1].f_0C);
+    }
+    FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
+    n = FUN_7C1EE(g_C58A);
+    if (n != -1) {
+        j = g_922A[g_C58A].f_00;
+        FUN_0CA4C(x1 + 9, y1 + 10, j);
+        FUN_13913(x1 + 11, y1 + 8, g_924C[n]);
+    }
+    n = FUN_7C256(g_C58A);
+    if (n != -1) {
+        j = g_922A[g_C58A].f_01;
+        FUN_0CA4C(x1 + 9, y1 + 17, j);
+        FUN_13913(x1 + 11, y1 + 15, g_924C[n]);
+    }
+    if (g_922A[g_C58A].f_07 != 0) {
+        FUN_743C3(x1 + 9, y1 + 24, g_922A[g_C58A].f_07, 1);
+    } else {
+        FUN_0CA4C(x1 + 9, y1 + 24, g_922A[g_C58A].f_07);
+    }
+    r = FUN_75B58(g_C58A);
+    n = 11;
+    if (r == 2) {
+        n = 12;
+    }
+    if (r == 4 || r == 5) {
+        n = 13;
+    }
+    FUN_13913(x1 + 11, y1 + 22, g_924C[n]);
+    FUN_0CC63(x1 + 3, y1 + 32, g_59A6);
+    FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
+    FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
+    FUN_77729(g_C58A, x1 + 19, y1 + 34);
+    v1 = g_922A[g_C58A].f_05;
+    FUN_0CA4C(x1 + 48, y1 + 10, v1);
+    FUN_13913(x1 + 50, y1 + 8, g_924C[9]);
+    v2 = g_922A[g_C58A].f_06;
+    FUN_0CA4C(x1 + 48, y1 + 17, v2);
+    FUN_13913(x1 + 50, y1 + 15, g_924C[14]);
+    if (g_922A[g_C58A].f_40 > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_40);
+        FUN_0CC63(x1 + 51, y1 + 24, g_59AB);
+    } else if (g_922A[g_C58A].f_03 > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_03);
+        FUN_0CC63(x1 + 51, y1 + 24, g_59AE);
+    }
+    if (g_9EC2[type].f_0C > 0) {
+        if (g_9EC2[type].f_0C > 6) {
+            pic = g_924C[17];
+            n = 6;
+        } else if (g_9EC2[type].f_0C > 3) {
+            pic = g_924C[16];
+            n = 3;
+        } else {
+            pic = g_924C[15];
+            n = 0;
+        }
+        for (i = 0, j = n; j < g_9EC2[type].f_0C; i++, j++) {
+            FUN_13913(x1 + i * 5 + 48, y1 + 33, pic);
+        }
+    }
 }
