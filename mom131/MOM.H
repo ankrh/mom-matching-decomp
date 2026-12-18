@@ -1289,6 +1289,8 @@ void far FUN_F2840(void);
 void far FUN_F2A2D(int);
 void far FUN_F2BC2(int, int, int, int, int, int, int);
 int far FUN_F2D72(int, int);
+void far FUN_F2B08(void);
+void far FUN_D89F0(int, int, int);
 
 
 
