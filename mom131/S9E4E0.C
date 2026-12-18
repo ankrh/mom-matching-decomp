@@ -41,6 +41,8 @@
    (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active g_922A records, +ours*50/theirs - 50 over g_9EC2
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
+   FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its g_60BD/g_60C6 images,
+   and loops FUN_9FCBF until a key: returns 1 for the g_CACE button, 0 for the other or escape.
    FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
    g_CAD2/g_CAD0 at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
    offsets 9-10 from (g_CB52, g_CB50), with g_6F78/g_6F7D colours.
@@ -585,6 +587,59 @@ int far FUN_9F89B(int wizard, int city)
     } else {
         return 0;
     }
+}
+int far FUN_9FACE(char *msg)
+{
+    int height;
+    int key;
+    int yes;
+    int no;
+    int background;
+    int box;
+    int result;
+    register int width;
+    register int done;
+
+    FUN_0C778();
+    FUN_0C6BD(0, g_6F7D);
+    FUN_D20A6();
+    g_CAD2 = FUN_08266(g_60BD, 0, g_998E);
+    g_CAD0 = FUN_08283(g_60BD, 1, g_998E);
+    g_CACE = FUN_08283(g_60C6, 0x51, g_998E);
+    g_CACC = FUN_08283(g_60C6, 0x52, g_998E);
+    FUN_127E3();
+    g_CB4E = msg;
+    FUN_0DE88(4, 4, 15);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    height = width + 0x22;
+    g_CB52 = g_6F96 + 0x44;
+    g_CB50 = (200 - height) / 2 + g_6F98;
+    FUN_1E9D3();
+    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, g_606D, g_CACE, g_60CD, -1);
+    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, g_606D, g_CACC, g_60CF, -1);
+    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, g_606D, -1);
+    background = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_60D1, -1);
+    FUN_224B9(0x70, 0x3E0, 1);
+    done = 0;
+    while (done == 0) {
+        key = FUN_02CC8(FUN_1FC38());
+        if (key == -1 || key == no) {
+            done = 1;
+            result = 0;
+        }
+        if (key == yes) {
+            done = 1;
+            result = 1;
+        }
+        FUN_9FCBF();
+        FUN_06DC3();
+    }
+    FUN_22515();
+    FUN_1E9D3();
+    FUN_0C7E6();
+    FUN_0B2A7();
+    FUN_D20F0();
+    return result;
 }
 void far FUN_9FCBF(void)
 {
