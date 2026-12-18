@@ -1340,6 +1340,24 @@ extern char g_2CAA[];
 extern char g_2CAC[];
 extern char g_2CB2[];
 extern char g_2CD0[];
+extern char g_2D17[];
+extern char g_2D1C[];
+extern char g_2D28[];
+extern char g_2D33[];
+extern char g_2D48[];
+extern char g_2D4D[];
+extern char g_2D52[];
+extern char g_2D60[];
+extern char g_2D62[];
+extern char g_7118[];
+extern char g_711D[];
+extern char *g_BFBE[];
+extern int *g_BFDC;
+extern int g_BFDE;
+extern int g_BFE0;
+extern int g_BFE2;
+extern int g_BFE4;
+extern int g_BFE6;
 
 /* Routines, by file offset */
 
@@ -1526,6 +1544,7 @@ void far FUN_40624(char *);
 void far FUN_40478(int, int);
 void far FUN_404EC(int, int);
 int far FUN_40560(int);
+int far FUN_41577(int, int, int, int, int);
 int far FUN_42BB1(int, int);
 int far FUN_451E0(int);
 int far FUN_452A0(int);
