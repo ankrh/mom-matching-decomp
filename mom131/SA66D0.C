@@ -14,6 +14,7 @@
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or g_BDB8 1 and g_9CB0 set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and g_A362 > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (g_9EC2) owned by player.
+   FUN_A8CC9: clears g_9CBC record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
  */
 #include "MOM.H"
 
@@ -908,4 +909,35 @@ void far FUN_A8C53(int player)
             g_9EC2[i].f_18 = g_9EC2[i].f_18 ^ 0x800000L;
         }
     }
+}
+
+void far FUN_A8CC9(int n)
+{
+    int y;
+    int p;
+    int wx;
+    int x;
+
+    g_9CBC[n].f_43[1] = 0;
+    g_9CBC[n].f_43[3] = 0;
+    g_9CBC[n].f_43[4] = 0;
+    g_9CBC[n].f_43[7] = 0;
+    g_9CBC[n].f_43[5] = 0;
+    p = g_9CBC[n].f_11;
+    for (x = g_9CBC[n].f_0F - 2; x <= g_9CBC[n].f_0F + 2; x++) {
+        if (x < 0) {
+            wx = x + 60;
+        } else if (x > 60) {
+            wx = x - 60;
+        } else {
+            wx = x;
+        }
+        for (y = g_9CBC[n].f_10 - 2; y <= g_9CBC[n].f_10 + 2; y++) {
+            if (y < 0 || y > 40) continue;
+            if (FUN_EDAF6(wx, y, p)) {
+                FUN_EC810(wx, y, p);
+            }
+        }
+    }
+    g_9C8E = 3;
 }
