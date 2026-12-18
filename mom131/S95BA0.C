@@ -15,6 +15,8 @@
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
    FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's g_9CBC cities.
+   FUN_96F84: splits player's g_9ECA f_26 into f_2B and f_2C percent shares (rounded) and the rest,
+   plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -274,6 +276,46 @@ int far FUN_96F0A(int player)
         }
     }
     return total;
+}
+void far FUN_96F84(int *first, int *second, int *rest, int player)
+{
+    int total;
+    int a;
+    int b;
+    int c;
+    int sum;
+    int i;
+
+    total = g_9ECA[player].f_26;
+    a = ((long)g_9ECA[player].f_2B * total + 50) / 100;
+    b = ((long)g_9ECA[player].f_2C * total + 50) / 100;
+    c = total - a - b;
+    if (g_9ECA[player].f_2A == 0 && c > 0) {
+        if (g_9ECA[player].f_2C != 0)
+            b += c;
+        else
+            a += c;
+        c = 0;
+    }
+    if (g_9ECA[player].f_6F > 0)
+        a += a / 4;
+    sum = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player)
+            sum += g_9CBC[i].f_43[0x63 - 0x43];
+    }
+    c += sum;
+    for (i = 0; i < 6; i++) {
+        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
+            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x200000L)
+                c += (g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_0C + 1) * 3;
+            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x400000L)
+                c += (g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_0C + 1) * 9 / 2;
+        }
+    }
+    *first = a;
+    *second = b;
+    *rest = c;
 }
 int far FUN_9761F(int idx)
 {
