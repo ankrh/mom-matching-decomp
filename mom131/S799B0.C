@@ -5,7 +5,9 @@
    FUN_79F7B: for two players (g_C43E, g_BD8C), fills g_C7C8 entries for each of four
    per-player counts that is positive, then sets g_C7C0 to the larger player's entry count.
    FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4.
-   FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding. */
+   FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
+   FUN_7A46B: sets g_C7C2 to the f_2D of the first g_9CCC record (of 30) whose f_02 is g_C47C
+   and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -377,6 +379,25 @@ int far FUN_7A36B(void)
         }
     }
     return n;
+}
+
+void far FUN_7A46B(void)
+{
+    int i;
+    int j;
+    int found;
+
+    found = -1;
+    for (i = 0; i < 30 && found == -1; i++) {
+        if (g_9CCC[i].f_02 == g_C47C) {
+            for (j = 0; j < g_9CCC[i].f_04 && found == -1; j++) {
+                if (g_9CCC[i].f_05[j] == g_C480 && g_9CCC[i].f_19[j] == g_C47E) {
+                    found = g_9CCC[i].f_2D;
+                }
+            }
+        }
+    }
+    g_C7C2 = found;
 }
 
 
