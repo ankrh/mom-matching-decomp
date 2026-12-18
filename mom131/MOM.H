@@ -425,7 +425,9 @@ struct s_9EF8 {
     signed char f_4B0;
     char pad4B1;
     int f_4B2;
-    char pad4B4[0x4C8 - 0x4B4];
+    char pad4B4[0x4C2 - 0x4B4];
+    int f_4C2;
+    char pad4C4[0x4C8 - 0x4C4];
 };
 
 struct s_9ECA {
