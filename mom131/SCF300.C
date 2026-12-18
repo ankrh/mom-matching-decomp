@@ -7,6 +7,8 @@
  *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
  * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
  *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
+ * FUN_D05B4: after FUN_D20A6, loads from the g_6FE4 file the three box pictures of the given
+ *            style (into g_CAF6, g_CAEE, g_CAE6) and the 5 portraits of g_9408.
  * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
@@ -181,6 +183,37 @@ void far FUN_D04A1(int rows, char **items, char *title)
     g_CAC0 = g_CAC4 + height - 1;
 }
 
+void far FUN_D05B4(int style, unsigned need)
+{
+    int i;
+
+    FUN_D20A6();
+    FUN_07A7D(g_998E, 10, g_998E + 0x5DC < need ? 1 : 0x5DC);
+    switch (style) {
+    case 0:
+        g_CAF6[0] = FUN_08283(g_6FE4, 0x2E, g_998E);
+        g_CAEE[0] = FUN_08283(g_6FE4, 0x2F, g_998E);
+        g_CAE6[0] = FUN_08283(g_6FE4, 0x30, g_998E);
+        break;
+    case 1:
+        g_CAF6[1] = FUN_08283(g_6FE4, 0x2B, g_998E);
+        g_CAEE[1] = FUN_08283(g_6FE4, 0x2C, g_998E);
+        g_CAE6[1] = FUN_08283(g_6FE4, 0x2D, g_998E);
+        break;
+    case 2:
+        g_CAF6[2] = FUN_08283(g_6FE4, 0x28, g_998E);
+        g_CAEE[2] = FUN_08283(g_6FE4, 0x29, g_998E);
+        g_CAE6[2] = FUN_08283(g_6FE4, 0x2A, g_998E);
+        break;
+    case 3:
+        g_CAF6[3] = FUN_08283(g_6FE4, 0x38, g_998E);
+        g_CAEE[3] = FUN_08283(g_6FE4, 0x39, g_998E);
+        g_CAE6[3] = FUN_08283(g_6FE4, 0x3A, g_998E);
+        break;
+    }
+    for (i = 0; i < 5; i++)
+        g_9408[i] = FUN_08283(g_6FE4, i + 0x33, g_998E);
+}
 void far FUN_D0967(void)
 {
     int off;
@@ -581,5 +614,6 @@ void far FUN_D20A6(void)
         (void _seg *)(seg + 0x800) + (void near *)0,
         (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
 }
+
 
 
