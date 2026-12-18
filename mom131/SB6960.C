@@ -24,6 +24,8 @@
    FUN_B79D0: plays the g_6C94 item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
    pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
    or until the key FUN_1DCC9 set up is pressed.
+   FUN_B7BA5: draws a four-slot panel (g_6D10 picture 72 if a is 0x3A, else 0), one g_6D1F
+   picture per g_9ECA record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
  */
 #include "MOM.H"
 
@@ -526,4 +528,48 @@ void far FUN_B79D0(int a, int b)
     FUN_24A57();
     FUN_45064();
     FUN_B16CC();
+}
+
+void far FUN_B7BA5(int a)
+{
+    int x;
+    int y;
+    int px;
+    int py;
+    register int i;
+    register int n;
+
+    x = 50;
+    y = 20;
+    FUN_4A5D0();
+    if (a != 0x3a) {
+        g_CA32 = FUN_08283(g_6D10, 0, g_998E);
+    } else {
+        g_CA32 = FUN_08283(g_6D10, 0x48, g_998E);
+    }
+    g_CA2A = FUN_08283(g_6C4A, 0x47, g_998E);
+    g_95C0 = FUN_08283(g_6D19, 6, g_998E);
+    g_95C2 = FUN_08283(g_6D19, 0x33, g_998E);
+    for (n = 1; n < g_BD9C; n++) {
+        g_958E[n] = FUN_08283(g_6D1F, g_9ECA[n].f_00 * 5 + g_9ECA[n].f_16, g_998E);
+    }
+    FUN_1278A();
+    FUN_44927();
+    FUN_13913(x - 5, y - 10, g_CA32);
+    ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+    FUN_0C701(0xf9);
+    for (i = 0; i < 4; i++) {
+        px = x + i % 2 * 0x4d + 0x13;
+        py = y + i / 2 * 0x3d + 0x1b;
+        if (g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            FUN_13913(px, py, g_958E[i + 1]);
+        } else if (g_9CC8[i + 1].f_03 == 1) {
+            FUN_13913(px, py, g_95C0);
+        } else {
+            FUN_13913(px, py - 1, g_95C2);
+        }
+    }
+    FUN_1291A();
+    FUN_12778();
+    FUN_08C3F(g_6D26, 0x25, (char *)g_BB7A, 0, 7, 10);
 }

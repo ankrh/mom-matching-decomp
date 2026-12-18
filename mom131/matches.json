@@ -325,6 +325,7 @@
     {"file": "SB6960.C", "routine": "_FUN_B753F", "target": "0xB753F"},
     {"file": "SB6960.C", "routine": "_FUN_B76DE", "target": "0xB76DE"},
     {"file": "SB6960.C", "routine": "_FUN_B79D0", "target": "0xB79D0"},
+    {"file": "SB6960.C", "routine": "_FUN_B7BA5", "target": "0xB7BA5"},
     {"file": "SB9B60.C", "routine": "_FUN_B9B60", "target": "0xB9B60"},
     {"file": "SB9B60.C", "routine": "_FUN_B9C1D", "target": "0xB9C1D"},
     {"file": "SB9B60.C", "routine": "_FUN_BB9DF", "target": "0xBB9DF"},
