@@ -5,6 +5,9 @@
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
+   FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
+   (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
+   FUN_96380, the costs scaled by g_1FF2[g_BD96][3]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if g_9EF8 f_3E > 0.
    FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
@@ -165,6 +168,54 @@ void far FUN_963F8(int *counts)
             g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
             counts[g_9EC2[i].f_03]++;
     }
+}
+void far FUN_96496(int player, int *food, int *mana, int *gold)
+{
+    int units;
+    int count;
+    int upkeep;
+    int food_total;
+    int mana_total;
+    int gold_total;
+    int i;
+
+    FUN_971E3(&gold_total, &mana_total, &food_total, player);
+    units = 0;
+    food_total = 0;
+    count = 0;
+    mana_total = 0;
+    upkeep = 0;
+    if (g_912A - 1 == player) {
+        *mana = 0;
+        *food = 0;
+        *gold = -200;
+        return;
+    }
+    upkeep = FUN_966A2(player);
+    units = FUN_9632E(player);
+    count = FUN_96380(player);
+    if (player != 0) {
+        upkeep = g_1FF2[g_BD96][3] * upkeep / 100;
+        units = g_1FF2[g_BD96][3] * units / 100;
+        count = g_1FF2[g_BD96][3] * count / 100;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player) {
+            food_total += g_9CBC[i].f_43[0x60 - 0x43] - g_9CBC[i].f_43[0x61 - 0x43];
+            if (g_9CBC[i].f_14 < g_9CBC[i].f_43[0x64 - 0x43])
+                mana_total += g_9CBC[i].f_43[0x64 - 0x43] - g_9CBC[i].f_14;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
+            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x20000000L)
+                food_total += 10;
+        }
+    }
+    *mana = mana_total - count;
+    food_total += *mana / 2;
+    *food = food_total - units;
+    *gold = gold_total - upkeep;
 }
 int far FUN_966A2(int player)
 {
