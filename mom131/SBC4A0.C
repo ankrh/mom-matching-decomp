@@ -34,6 +34,8 @@
  *            for player 0, and returns count.
  * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds g_A220 plus the f_60 of its
  *            g_9CBC records, or 0.
+ * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds g_A126 plus its
+ *            g_9ECA f_2B percent of f_26, or 0.
  */
 #include "MOM.H"
 
@@ -540,6 +542,21 @@ int far FUN_BD8DE(void)
     gold = FUN_9632E(0);
     if (sum + g_A220 < gold) {
         return gold - sum - g_A220;
+    } else {
+        return 0;
+    }
+}
+
+int far FUN_BD94A(void)
+{
+    int reserve;
+    int mana;
+
+    FUN_95E3B();
+    reserve = g_9ECA[0].f_2B * g_9ECA[0].f_26 / 100;
+    mana = FUN_966A2(0);
+    if (reserve + g_A126 < mana) {
+        return mana - reserve - g_A126;
     } else {
         return 0;
     }
