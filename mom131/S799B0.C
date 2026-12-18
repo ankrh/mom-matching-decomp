@@ -9,7 +9,9 @@
    FUN_7A46B: sets g_C7C2 to the f_2D of the first g_9CCC record (of 30) whose f_02 is g_C47C
    and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
    FUN_7A50E: unless g_922A[unit].f_34 is set, draws the unit's figure picture (from its f_0E
-   table) and its f_0D figures at the FUN_D808B positions for its f_13. */
+   table) and its f_0D figures at the FUN_D808B positions for its f_13.
+   FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
+   ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -496,6 +498,87 @@ void far FUN_7A50E(int unit)
         FUN_D808B(frames, i, &x, &y);
         FUN_15438(x, y - 4, g_C7B2, g_998C);
     }
+}
+
+int far FUN_7A8C7(int owner)
+{
+    int done;
+    int result;
+    int dist;
+    int next;
+    int best5;
+    int best5Unit;
+    int best;
+    int bestUnit;
+    int count;
+    int unused;
+    int seen;
+    int x;
+    int y;
+    register int i;
+    register int unit;
+
+    x = g_922A[g_C582].f_44;
+    y = g_922A[g_C582].f_46;
+    count = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == owner) {
+            count++;
+        }
+    }
+    best5 = 1000;
+    best5Unit = -1;
+    best = 1000;
+    bestUnit = -1;
+    unused = -1;
+    result = 0;
+    done = 0;
+    next = 0;
+    seen = 0;
+    while (done == 0) {
+        unit = next;
+        if (g_922A[unit].f_34 == 0 && g_922A[unit].f_35 == owner) {
+            if (g_922A[unit].f_07 > 0) {
+                dist = FUN_10A48(x, y, g_922A[unit].f_44, g_922A[unit].f_46, 0x3C);
+                switch (g_922A[unit].f_54) {
+                case 5:
+                    if (best5 > dist) {
+                        best5 = dist;
+                        best5Unit = unit;
+                    }
+                    break;
+                default:
+                    if (best > dist) {
+                        best = dist;
+                        bestUnit = unit;
+                    }
+                    break;
+                }
+            }
+            seen++;
+        }
+        next++;
+        if (seen == count) {
+            if (bestUnit == -1) {
+                if (best5Unit == -1) {
+                    done = 1;
+                    result = 1;
+                } else {
+                    FUN_6D18C(best5Unit);
+                    done = 1;
+                    for (i = 0; i < g_C588; i++) {
+                        if (g_922A[i].f_54 == 5) {
+                            g_922A[i].f_54 = 0;
+                        }
+                    }
+                }
+            } else {
+                done = 1;
+                FUN_6D18C(bestUnit);
+            }
+        }
+    }
+    return result;
 }
 
 
