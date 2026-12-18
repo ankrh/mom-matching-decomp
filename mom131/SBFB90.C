@@ -11,6 +11,7 @@
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
+   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
  */
 #include "MOM.H"
 
@@ -401,5 +402,89 @@ int far FUN_C1257(int i)
         }
     }
     return v;
+}
+int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
+{
+    int u;
+    int j;
+    int i;
+    int city;
+    int x;
+    int y;
+    int p;
+    int dx;
+    int dy;
+    int flag;
+    int a[3][3];
+
+    if (g_9CC8[player].f_03 == 0) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            a[i][j] = 0;
+        }
+    }
+    city = -1;
+    for (u = 0; u < g_BD94; u++) {
+        if (g_9CC8[player].f_00 == g_9CBC[u].f_0F && g_9CC8[player].f_01 == g_9CBC[u].f_10) {
+            city = u;
+        }
+    }
+    if (city == -1) {
+        return 0;
+    }
+    x = g_9CBC[city].f_0F;
+    y = g_9CBC[city].f_10;
+    p = g_9CBC[city].f_11;
+    for (u = 0; u < g_BD92; u++) {
+        if (g_9EC2[u].f_02 != p) {
+            continue;
+        }
+        if (g_9EC2[u].f_03 == 5) {
+            continue;
+        }
+        dx = g_9EC2[u].f_00 - x;
+        dy = g_9EC2[u].f_01 - y;
+        if (dx < 0) {
+            dx = -dx;
+        }
+        if (dy < 0) {
+            dy = -dy;
+        }
+        if (dx > 1) {
+            continue;
+        }
+        if (dy > 1) {
+            continue;
+        }
+        if (g_9EC2[u].f_03 != player) {
+            a[g_9EC2[u].f_01 - y + 1][g_9EC2[u].f_00 - x + 1] = 1000;
+        } else {
+            a[g_9EC2[u].f_01 - y + 1][g_9EC2[u].f_00 - x + 1]++;
+        }
+    }
+    if (a[1][1] < 9) {
+        *px = x;
+        *py = y;
+        *pp = p;
+        return 1;
+    }
+    flag = 0;
+    if (g_01B4[k].f_00 == 8 || g_01B4[k].f_00 == 4 || g_01B4[k].f_00 == 2) {
+        flag = 1;
+    }
+    for (i = -1; i <= 1; i++) {
+        for (j = -1; j <= 1; j++) {
+            if (a[i + 1][j + 1] < 9) {
+                if (FUN_ED6A5(x + j, y + i, p) == 0 || flag == 1) {
+                    *px = x + j;
+                    *py = y + i;
+                    *pp = p;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
