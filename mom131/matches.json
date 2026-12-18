@@ -132,6 +132,7 @@
     {"file": "S9BCE0.C", "routine": "_FUN_9D71C", "target": "0x9D71C"},
     {"file": "S9BCE0.C", "routine": "_FUN_9D9FC", "target": "0x9D9FC"},
     {"file": "S9E4E0.C", "routine": "_FUN_9E4E0", "target": "0x9E4E0"},
+    {"file": "S9E4E0.C", "routine": "_FUN_9E81B", "target": "0x9E81B"},
     {"file": "S9E4E0.C", "routine": "_FUN_9EFB5", "target": "0x9EFB5"},
     {"file": "SB2010.C", "routine": "_FUN_B29D4", "target": "0xB29D4"}
   ]
