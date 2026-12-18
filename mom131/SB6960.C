@@ -19,6 +19,8 @@
    FUN_B753F: loads pictures for unit type a and record b: g_6CC4 by g_9ECA[b].f_00, g_6CCC 18,
    two 0x302 buffers, then by g_CA12/g_BDBC the g_6CD5 picture f_20 + 15 (23/24/41 for 199/75/209)
    or g_6CDC 1, and g_6CD5 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
+   FUN_B76DE: unless g_CA4C is 1, draws that unit screen's frame by stage g_CA12 (if g_BDBC), with
+   a caption g_6CE5 or g_9ECA[g_CA50]'s name + g_6D03, and from g_CA12 34 g_912C[g_CA16]'s name.
  */
 #include "MOM.H"
 
@@ -390,5 +392,68 @@ void far FUN_B753F(int a, int b)
         g_CA26 = FUN_08283(g_6CDC, 1, g_998E);
         g_CA28 = FUN_08283(g_6CD5, 55, g_998E);
         FUN_13D92(g_CA28);
+    }
+}
+
+void far FUN_B76DE(void)
+{
+    register int x;
+    register int y;
+
+    x = 58;
+    y = 28;
+    if (g_CA4C == 1) {
+        return;
+    }
+    FUN_44927();
+    FUN_0C62F(0);
+    FUN_0C5D5(5, 0, 0, 0);
+    if (g_BDBC == 1) {
+        if (g_CA12 < 34) {
+            if (g_CA50 == 0) {
+                FUN_06637(g_C7FC, g_6CE5);
+            } else {
+                FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
+                FUN_065FE(g_C7FC, g_6D03);
+            }
+            FUN_0CA11(x + 62, y + 133, g_C7FC);
+        }
+        if (g_CA12 < 14) {
+            FUN_13D92(g_CA44);
+            FUN_13913(x + 12, y + 12, g_CA44);
+            FUN_13BBB(g_CA28, g_CA34);
+            FUN_13BBB(g_CA26, g_CA36);
+            FUN_155A0(0, 0, g_CA36, g_CA34);
+            FUN_152D2(x + 12, y + 12, g_CA36);
+            FUN_13913(x, y, g_9918);
+        } else if (g_CA12 < 20) {
+            FUN_13913(x + 12, y + 12, g_CA26);
+            FUN_13D92(g_CA44);
+            FUN_13913(x + 12, y + 12, g_CA44);
+            FUN_13913(x, y, g_9918);
+        } else if (g_CA12 < 34) {
+            FUN_13913(x + 10, y + 8, g_9130);
+            FUN_13BBB(g_CA28, g_CA34);
+            FUN_13D92(g_CA44);
+            FUN_13BBB(g_CA44, g_CA36);
+            FUN_155A0(0, 0, g_CA36, g_CA34);
+            FUN_152D2(x + 12, y + 12, g_CA36);
+            FUN_13913(x, y, g_9918);
+        } else {
+            FUN_13913(x, y, g_9918);
+            FUN_13913(x + 10, y + 8, g_9130);
+            FUN_0C88F(x + 62, y + 133, (struct s_938C far *)&g_912C[g_CA16]);
+        }
+    } else {
+        if (g_CA50 == 0) {
+            FUN_06637(g_C7FC, g_6CE5);
+        } else {
+            FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
+            FUN_065FE(g_C7FC, g_6D03);
+        }
+        FUN_0CA11(x + 62, y + 133, g_C7FC);
+        FUN_13913(x, y, g_9918);
+        FUN_13913(x + 10, y + 8, g_9130);
+        FUN_0C88F(x + 62, y + 153, (struct s_938C far *)&g_912C[g_CA16]);
     }
 }
