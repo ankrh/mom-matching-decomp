@@ -30,6 +30,7 @@
  * FUN_403C7: for each of the g_BD94 records of g_9CBC, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[g_938C[j].f_18] to 1 first when that is not -1.
  * FUN_40478: adds b to g_9ECA[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
  * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
+ * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  */
 #include "MOM.H"
 
@@ -946,6 +947,70 @@ void far FUN_404EC(int player, int amount)
         g_9ECA[player].f_25C += amount;
     }
 }
+
+/* the target pads its jump table to an even address, which BCC does under -a */
+#pragma option -a
+int far FUN_40560(int a)
+{
+    switch (a) {
+    case 0:
+        return 0x57;
+    case 1:
+        return 0x6E;
+    case 2:
+        return 0xA3;
+    case 3:
+        return 0xB7;
+    case 4:
+        return 0xBE;
+    case 5:
+        return 0xC4;
+    case 6:
+        return 0xB9;
+    case 7:
+        return 0xBD;
+    case 8:
+        return 0x4D;
+    case 9:
+        goto common;
+    case 10:
+        goto common;
+    case 11:
+        goto common;
+    case 12:
+        goto common;
+    case 13:
+    common:
+        return 0x48;
+    case 14:
+        return 0x0C;
+    case 15:
+        return 0x25;
+    case 16:
+        return 0x94;
+    case 17:
+        return 0x1D;
+    case 18:
+        return 0x98;
+    case 19:
+        return 0x91;
+    case 20:
+        return 0x99;
+    case 21:
+        return 0x8B;
+    case 22:
+        return 0x9B;
+    case 23:
+        return 0xB2;
+    case 24:
+        return 0x92;
+    case 25:
+        return 0x2FE;
+    default:
+        return -1;
+    }
+}
+#pragma option -a-
 
 
 
