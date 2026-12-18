@@ -7,6 +7,8 @@
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, g_9CC0 sites or other players' cities stand, and as 2 where an own
    stack may join.
+   FUN_72A63: copies the units of a list for which none of FUN_51BBC, FUN_51C9B, FUN_51E11 and
+   FUN_51DB8 is 1 into out and returns their count, or 0 at once if FUN_51C3C or FUN_51DAF is 1.
  */
 #include "MOM.H"
 
@@ -383,5 +385,24 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                 map[g_9CBC[i].f_10][g_9CBC[i].f_0F] = -1;
         }
     }
+}
+int far FUN_72A63(int count, int *units, int *out)
+{
+    int k;
+    int i;
+
+    k = 0;
+    for (i = 0; i < count; i++) {
+        if (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)
+            return 0;
+        if (FUN_51BBC(units[i]) == 1 || FUN_51C9B(units[i]) == 1
+            || FUN_51E11(units[i]) == 1 || FUN_51DB8(units[i]) == 1)
+            ;
+        else {
+            out[k] = units[i];
+            k++;
+        }
+    }
+    return k;
 }
 
