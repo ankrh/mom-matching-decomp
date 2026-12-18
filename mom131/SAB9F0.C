@@ -1,6 +1,7 @@
 /*
    FUN_AB9F0: gets a slot (FUN_97575) and g_9232[a] entry (FUN_98369) for a, failing with a
    g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
+   FUN_ABC11: like FUN_AB9F0, but for the fixed g_9232[a] entry 34, failing if its f_00 is -20.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the g_9CBC entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to g_9B44, then the g_9EC2 records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
@@ -67,6 +68,57 @@ int far FUN_AB9F0(register int a, int b)
         g_9232[a][j].f_00 = -20;
     }
 }
+int far FUN_ABC11(register int a)
+{
+    int slot;
+    int r;
+    int j;
+
+    slot = FUN_97575(a);
+    if (slot == -1) {
+        if (a == 0) {
+            FUN_B16B3();
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x31, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        return 0;
+    }
+    if (g_9232[a][34].f_00 != -20)
+        j = 34;
+    else
+        j = -1;
+    if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
+        if (a == 0) {
+            FUN_B16B3();
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x32, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        return 0;
+    }
+    if (j == -1) {
+        if (a == 0) {
+            FUN_B16B3();
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x33, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        return 0;
+    }
+    if (a == 0) {
+        FUN_4A5D0();
+        r = FUN_A2144(slot, j, 1);
+        if (r == 1) {
+            g_BD84 = g_9EF8[a].f_00;
+            g_BD82 = g_9EF8[a].f_02;
+            g_BD86 = g_9EF8[a].f_04;
+            FUN_450AA();
+        }
+    } else {
+        FUN_AC2B6(a, j, slot, 0);
+        FUN_979A2(g_BD92 - 1);
+        g_9232[a][j].f_00 = -20;
+    }
+}
+
 void far FUN_ABFDD(int arg)
 {
     int i;
@@ -122,7 +174,6 @@ void far FUN_ABFDD(int arg)
         }
     }
 }
-
 void far FUN_AC22E(int arg)
 {
     int count;
@@ -168,4 +219,6 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     }
     return 1;
 }
+
+
 
