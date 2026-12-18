@@ -22,6 +22,8 @@
  *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
  * FUN_B1D29: when g_BD9E is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
  *            (from g_6A29, or from g_6A31 via FUN_02CC8 when negative); otherwise sets it to -1.
+ * FUN_B1D9F: plays the g_9130 animation at map square x,y,z (at least 12 frames, from the
+ *            fourth frame on) over g_9132, with g_BD8A/g_BD88/g_BD86 set there and restored.
  */
 #include "MOM.H"
 
@@ -561,6 +563,47 @@ void far FUN_B1D29(int spell)
     } else {
         g_9132 = -1;
     }
+}
+
+void far FUN_B1D9F(int x, int y, int z)
+{
+    int sx;
+    int sy;
+    int pic;
+    int save_8a;
+    int save_88;
+    int save_86;
+    int i;
+    int frames;
+
+    sx = x;
+    sy = y;
+    pic = FUN_08283(g_6A3A, 0x6A, g_998E);
+    frames = FUN_13DBE(g_9130);
+    if (frames < 12)
+        frames = 12;
+    save_8a = g_BD8A;
+    save_88 = g_BD88;
+    save_86 = g_BD86;
+    FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
+    g_BD86 = z;
+    FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
+    if (g_9132 != -1)
+        FUN_2467B(g_9132);
+    for (i = 0; i < frames + 3; i++) {
+        FUN_07246();
+        FUN_44927();
+        if (i >= 3)
+            FUN_13A01(sx - 0x14, sy - 0x12, g_9130);
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_07246();
+    FUN_0726C(5);
+    FUN_2467B(pic);
+    g_BD8A = save_8a;
+    g_BD88 = save_88;
+    g_BD86 = save_86;
 }
 
 
