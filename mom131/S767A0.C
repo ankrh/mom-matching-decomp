@@ -5,6 +5,9 @@
               in tenths as "N.Nx" (label texts are guesses; only their lengths are known).
    FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
               FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
+   FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
+              FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
+              times (once if its g_9EC2 f_05 equals g_912C[111].f_20.w), then to FUN_D7D7F.
  */
 #include "MOM.H"
 
@@ -122,4 +125,48 @@ void far FUN_77379(void)
         kind = 2;
     }
     FUN_13913(0x80, 0xBA, g_C7AA[kind]);
+}
+
+void far FUN_774FB(void)
+{
+    int count;
+    int frames;
+    int extra;
+    int unit;
+    int n;
+
+    FUN_D7E27();
+    FUN_D65CA();
+    FUN_D663D();
+    FUN_7BDA0();
+    for (unit = 0; unit < g_C588; unit++) {
+        if (g_922A[unit].f_34 != 0) {
+            continue;
+        }
+        count = g_922A[unit].f_0D;
+        frames = g_922A[unit].f_13;
+        if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[111].f_20.w) {
+            count = 1;
+            frames = 1;
+        }
+        g_922A[unit].f_60 = 0;
+        FUN_7B9EA(unit);
+        FUN_7C12F(unit);
+        extra = FUN_7BFC0(unit);
+        FUN_7BE3B(unit);
+        for (n = 0; n < count; n++) {
+            FUN_D79CA(g_922A[unit].f_0E, g_922A[unit].f_44, g_922A[unit].f_46,
+                      g_922A[unit].f_48, g_922A[unit].f_4A, g_922A[unit].f_4C, n, frames,
+                      g_922A[unit].f_35, g_922A[unit].f_50, g_922A[unit].f_58,
+                      g_922A[unit].f_52, g_922A[unit].f_4E, 0);
+        }
+        if (extra != -1) {
+            FUN_D7D7F(g_922A[unit].f_44, g_922A[unit].f_46, g_922A[unit].f_48,
+                      g_922A[unit].f_4A, g_922A[unit].f_4C, extra);
+        }
+    }
+    FUN_D7ED5();
+    FUN_D78AA();
+    FUN_D66B0();
+    FUN_49897();
 }
