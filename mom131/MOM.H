@@ -904,6 +904,7 @@ extern int g_CB4C;
 extern int g_CFDA[];
 extern int g_CFE4[];
 extern int g_CFA2[];
+extern int g_CF9A;
 extern int g_CF9C;
 extern int g_CFCA[];
 extern int g_D0C0[][12];
