@@ -3,6 +3,8 @@
  *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
  * FUN_CF4F1: draws the g_CB4E string at (g_CB52, g_CB50) with a box sized to its width,
  *            then the text in shadow and face colours.
+ * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (g_CB08/g_CB06, g_CB04/g_CB02)
+ *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
  *            by whether g_CB54 is set.
  * FUN_CFD81: draws the g_CAB8-row list box framed by g_CAC6..g_CAC0, the row g_CABC
@@ -104,6 +106,36 @@ void far FUN_CF4F1(void)
     FUN_0E3D1(g_CB52 + 9, g_CB50 + 9, 0xA6, g_CB4E, 0);
 }
 
+void far FUN_CF64A(char *msg)
+{
+    int width;
+    int height;
+    int done;
+
+    FUN_D20A6();
+    g_CB08 = FUN_08266(g_6FE4, 0x26, g_998E);
+    g_CB06 = FUN_08283(g_6FE4, 0x27, g_998E);
+    g_CB04 = FUN_08283(g_6FE4, 0x31, g_998E);
+    g_CB02 = FUN_08283(g_6FE4, 0x32, g_998E);
+    FUN_224E9();
+    FUN_0C778();
+    FUN_0C6BD(0, g_6F7D);
+    FUN_127E3();
+    g_CB4E = msg;
+    FUN_0DE88(4, 4, 4);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    height = width + 0x21;
+    g_CB52 = 0x44;
+    g_CB50 = (200 - height) / 2;
+    FUN_224B9(0x39, 0x4A8, 1);
+    done = 0;
+    FUN_07215();
+    FUN_1BF7E();
+    FUN_0C7E6();
+    FUN_0B2A7();
+    FUN_224FC();
+    FUN_D20F0();
+}
 void far FUN_CF752(void)
 {
     int width;
@@ -682,6 +714,7 @@ void far FUN_D20F0(void)
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
+
 
 
 
