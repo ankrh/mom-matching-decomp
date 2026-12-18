@@ -27,6 +27,7 @@
    FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9EF8 f_2A] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_3B or f_3C is set, unless byte 0x46 is set without the owner's f_34; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_460 or f_462; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_466, +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
    FUN_C2746: after FUN_0AD61, finds the g_9CBC city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each g_9CBC record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
+   FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
  */
 #include "MOM.H"
 
@@ -1364,5 +1365,15 @@ void far FUN_C2D99(void)
             }
         }
     }
+}
+int far FUN_C2F24(int x, int y, int p)
+{
+    int t;
+
+    t = y * 60 + x;
+    if (FUN_103A4(t, g_9CA0 + p * 2400)) {
+        return 1;
+    }
+    return 0;
 }
 
