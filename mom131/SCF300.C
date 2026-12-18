@@ -11,6 +11,8 @@
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
  *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
+ * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
+ *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  */
 #include "MOM.H"
 
@@ -275,4 +277,128 @@ void far FUN_D0EFB(void)
         FUN_0FA92(0xF4, 11, g_CB00);
         g_CB00 = (g_CB00 + 1) % 11;
     }
+}
+
+void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
+                   int c0a, int c0b, int c1a, int c1b, int c2a, int c2b)
+{
+    int t2;
+    int t4;
+    int t6;
+    int t8;
+    int i;
+    int j;
+    int te;
+    long seed;
+    char colors[3][4][12];
+    register int s;
+
+    FUN_1278A();
+    seed = FUN_0FF59();
+    FUN_0FF48(0x188EDL);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 12; j++) {
+            if (FUN_0FFA8(2) == 1) {
+                FUN_102E1(&c0b, &c0a);
+                FUN_102E1(&c1b, &c1a);
+                FUN_102E1(&c2b, &c2a);
+            }
+            if (FUN_0FFA8(4) == 1)
+                colors[0][i][j] = c0b;
+            else
+                colors[0][i][j] = c0a;
+            if (FUN_0FFA8(4) == 1)
+                colors[1][i][j] = c1b;
+            else
+                colors[1][i][j] = c1a;
+            if (FUN_0FFA8(4) == 1)
+                colors[2][i][j] = c2b;
+            else
+                colors[2][i][j] = c2a;
+        }
+    }
+    if (b < f) {
+        if (a < e) {
+            for (s = a; s < e; s += 2) {
+                t4 = (s - a) * (f - b) / (e - a) + b;
+                t8 = (s - a) * (h - d) / (e - a) + d;
+                t6 = (g - c) * (s - a) / (e - a) + c;
+                FUN_0BC27(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, t6, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        } else if (c > g) {
+            for (s = c - 2; s > g; s -= 2) {
+                t4 = (s - c) * (f - b) / (g - c) + b;
+                t8 = (s - c) * (h - d) / (g - c) + d;
+                t2 = (e - a) * (s - c) / (g - c) + a;
+                FUN_0BC27(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t2, t8, s, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t2, t4, t2, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        } else {
+            for (te = b; te < f; te += 2) {
+                t2 = (te - b) * (e - a) / (f - b) + a;
+                t6 = (te - b) * (g - c) / (f - b) + c;
+                t8 = (h - d) * (te - b) / (f - b) + d;
+                FUN_0BC27(t2, te, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t6, te, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        }
+    } else if (d > h) {
+        if (a < e) {
+            for (s = a; s < e; s += 2) {
+                t4 = (s - a) * (f - b) / (e - a) + b;
+                t8 = (s - a) * (h - d) / (e - a) + d;
+                t6 = (g - c) * (s - a) / (e - a) + c;
+                FUN_0BC27(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t8, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        } else if (c > g) {
+            for (s = c - 2; s > g; s -= 2) {
+                t4 = (s - a) * (f - b) / (e - a) + b;
+                t8 = (s - a) * (h - d) / (e - a) + d;
+                t2 = (e - a) * (s - c) / (g - c) + a;
+                FUN_0BC27(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t2, t4, s, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        } else {
+            for (te = d - 2; te > h; te -= 2) {
+                t2 = (te - d) * (e - a) / (h - d) + a;
+                t6 = (te - d) * (g - c) / (h - d) + c;
+                t4 = (f - b) * (te - d) / (h - d) + b;
+                FUN_0BC27(t2, t4, t2, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t6, t4, t6, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        }
+    } else {
+        if (a < e) {
+            for (s = a; s < e; s += 2) {
+                t4 = (s - a) * (f - b) / (e - a) + b;
+                t8 = (s - a) * (h - d) / (e - a) + d;
+                t6 = (g - c) * (s - a) / (e - a) + c;
+                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        } else {
+            for (s = c - 2; s > g; s -= 2) {
+                t4 = (s - c) * (f - b) / (g - c) + b;
+                t8 = (s - c) * (h - d) / (g - c) + d;
+                t6 = (g - c) * (s - c) / (g - c) + c;
+                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                FUN_0BC27(t6, t4, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+            }
+        }
+    }
+    FUN_0FF48(seed);
 }
