@@ -16,6 +16,7 @@
  * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most g_9ECA[a].f_356, else 0.
  * FUN_3EFB1: subtracts FUN_3F007(b) from g_9ECA[a].f_356 and adds FUN_42BB1(g_9CBC[b].f_1C, b) to g_9CBC[b]'s int at 0x5E.
  * FUN_3F007: returns v = FUN_42BB1(g_9CBC[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
+ * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  */
 #include "MOM.H"
 
@@ -425,6 +426,70 @@ int far FUN_3F007(int a)
         v = v * 3;
     }
     return v;
+}
+
+void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
+{
+    int x;
+    int done;
+    int t;
+    int i;
+    int used;
+    int gap;
+    int step;
+
+    x = *pos;
+    gap = 0;
+    used = 0;
+    if (a / 10 > 0) {
+        step = 14;
+        done = 0;
+        t = a / 10;
+        while (done == 0) {
+            if (t * step > 0x4F) {
+                step--;
+            } else {
+                done = 1;
+            }
+            if (step < 4) {
+                done = 1;
+            }
+        }
+        for (i = 0; i < b / 10; i++) {
+            FUN_13913(x + i * step, y, c1);
+        }
+        if (b / 10 > 0) {
+            x = x + (b / 10) * step + 1;
+            gap = 0;
+        }
+        t = (b / 10) * 10;
+        a = a - t;
+        b = b - t;
+        used = x - *pos;
+    }
+    if (a > 0) {
+        step = 8;
+        done = 0;
+        t = a;
+        while (done == 0) {
+            if (t * step > 0x7D - used) {
+                step--;
+            } else {
+                done = 1;
+            }
+            if (step < 3) {
+                done = 1;
+            }
+        }
+        for (i = 0; i < b; i++) {
+            FUN_13913(x + i * step, y, c2);
+        }
+        if (b > 0) {
+            x = x + b * step;
+            gap = 8 - step;
+        }
+    }
+    *pos = x + gap;
 }
 
 
