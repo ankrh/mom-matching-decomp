@@ -1,10 +1,229 @@
 /*
+   FUN_719EF: moves a player's stack of units along a path (g_C6E0, g_C668), animating each step
+   on the map when it can be seen and calling FUN_7216E for contacts at each square.
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (g_9EC2) and
    cities (g_9CBC) within range, marks each pair of players as having met (g_9FF2), calls
    FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
  */
 #include "MOM.H"
 
+void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)
+{
+    int unit;
+    int dx;
+    int dy;
+    int k;
+    int ny;
+    int j;
+    int cx;
+    int cy;
+    int sx;
+    int sy;
+    int tx;
+    int ty;
+    int fixed;
+    int moves;
+    int ox;
+    int oy;
+    int qx;
+    int qy;
+    int steps;
+    int lx;
+    int ly;
+    int best;
+    int visible;
+    int i;
+
+    unit = units[0];
+    visible = 0;
+    if (player == g_BD8C)
+        visible = 1;
+    if (player != g_BD8C && g_BDB6 == 1) {
+        for (i = 0; i < n && visible == 0; i++) {
+            if (FUN_6D9A2(g_C6E0[i], g_C668[i], plane) == 1)
+                visible = 1;
+        }
+        if (visible == 1) {
+            k = 0;
+            for (i = 0; i < count; i++) {
+                if (FUN_51E69(units[i]) == 1)
+                    k++;
+            }
+            if (k == count)
+                visible = 0;
+        }
+    }
+    if (visible == 1) {
+        FUN_489B8(px, py, g_9EC2[unit].f_00, g_9EC2[unit].f_01, plane);
+        g_BD8A = *px;
+        g_BD88 = *py;
+        FUN_4E310();
+        FUN_4DCE7(*px, *py, plane);
+        FUN_D24E0();
+        FUN_4A5FE();
+        FUN_4948F(px, py, plane, *px, *py, player);
+        FUN_06DC3();
+        FUN_127E3();
+        FUN_D24E0();
+    }
+    moves = 1;
+    for (i = 0; i < count; i++) {
+        if (g_9EC2[units[i]].f_16 > moves)
+            moves = g_9EC2[units[i]].f_16;
+    }
+    if (moves < 2) {
+        for (i = 0; i < count; i++) {
+            if (FUN_51BBC(units[i]) == 1 || FUN_51C3C(units[i]) == 1
+                || FUN_51DAF(units[i]) == 1 || FUN_51E11(units[i]) == 1) {
+                moves = 2;
+                break;
+            }
+        }
+    }
+    best = g_9EC2[units[0]].f_12;
+    j = 0;
+    g_9EC2[units[0]].f_12 = 0;
+    for (i = 1; i < count; i++) {
+        if (g_9EC2[units[i]].f_12 > best) {
+            best = g_9EC2[units[i]].f_12;
+            j = i;
+        }
+        g_9EC2[units[i]].f_12 = 0;
+    }
+    unit = units[j];
+    cx = g_9EC2[unit].f_00;
+    cy = g_9EC2[unit].f_01;
+    k = g_C6E0[n - 1];
+    ny = g_C668[n - 1];
+    for (i = 0; i < count; i++) {
+        g_9EC2[units[i]].f_00 = k;
+        g_9EC2[units[i]].f_01 = ny;
+    }
+    fixed = 0;
+    if (g_9EC2[unit].f_1C != -1) {
+        if (g_9EC2[unit].f_1C == 99)
+            g_9EC2[unit].f_1C = -1;
+        fixed = 1;
+    }
+    FUN_0B2A7();
+    FUN_1278A();
+    if (visible == 1) {
+        FUN_4D9E2();
+        FUN_4DCE7(*px, *py, plane);
+    }
+    lx = cx;
+    ly = cy;
+    if (fixed == 1) {
+        FUN_BFB90(cx, cy, plane);
+        FUN_C5A51(cx, cy, plane);
+    }
+    for (i = 0; i < n; i++) {
+        tx = g_C6E0[i];
+        ty = g_C668[i];
+        dx = 0;
+        if (tx > cx) {
+            if (cx == 0 && tx == 59) {
+                dx = -4;
+                cx--;
+                if (cx < 0)
+                    cx = 59;
+            } else {
+                dx = 4;
+                cx = cx + 1;
+                if (cx >= 60)
+                    cx = 0;
+            }
+        } else if (tx < cx) {
+            if (cx == 59 && tx == 0) {
+                dx = 4;
+                cx = cx + 1;
+                if (cx >= 60)
+                    cx = 0;
+            } else {
+                dx = -4;
+                cx--;
+                if (cx < 0)
+                    cx = 59;
+            }
+        }
+        dy = 0;
+        if (ty > cy) {
+            dy = 3;
+            cy++;
+        } else if (ty < cy) {
+            dy = -3;
+            cy--;
+        }
+        steps = 0;
+        if (dx == 0)
+            steps = 6;
+        if (dy == 0)
+            steps = 5;
+        if (steps == 0) {
+            if (dy > 0)
+                dy = 9;
+            else
+                dy = -9;
+            if (dx > 0)
+                dx = 10;
+            else
+                dx = -10;
+            steps = 2;
+        }
+        if (visible == 1) {
+            if (FUN_48ACF(px, py, cx, cy, 12, 10) == 1) {
+                FUN_D24E0();
+                if (player != g_BD8C) {
+                    g_BD8A = *px;
+                    g_BD88 = *py;
+                }
+                FUN_4DCE7(*px, *py, plane);
+                sx = lx;
+                sy = ly;
+                FUN_50C2C(*px, *py, &sx, &sy);
+                if (player == g_BD8C)
+                    FUN_45B1F(cx, cy, plane, moves);
+            } else {
+                sx = lx;
+                sy = ly;
+                FUN_50C2C(*px, *py, &sx, &sy);
+            }
+            ox = lx;
+            oy = ly;
+            FUN_50C2C(*px, *py, &ox, &oy);
+            qx = tx;
+            qy = ty;
+            FUN_50C2C(*px, *py, &qx, &qy);
+            FUN_0B250(0, 20, 239, 199);
+            for (j = 0; j < steps; j++) {
+                FUN_1278A();
+                sx = sx + dx;
+                sy = sy + dy;
+                if (j == 1 && player == g_BD8C) {
+                    FUN_D24E0();
+                    FUN_45B1F(cx, cy, plane, moves);
+                    FUN_4A5FE();
+                }
+                FUN_0B250(0, 20, 239, 199);
+                FUN_4D7A0(0, 20, 12, 10, px, py, plane, *px, *py, player);
+                FUN_0B250(0, 20, 239, 199);
+                FUN_4E247(ox, oy, plane, *px, *py);
+                FUN_4E247(qx, qy, plane, *px, *py);
+                FUN_4E759(0, 20, 12, 10, *px, *py, plane);
+                FUN_0B250(0, 20, 239, 199);
+                FUN_498CB(sx, sy, unit, 2);
+                FUN_0B250(0, 20, 239, 199);
+                FUN_4E66F(0, 20, 12, 10, *px, *py, plane);
+                FUN_06DC3();
+            }
+        }
+        FUN_7216E(player, cx, cy, plane, moves);
+        lx = g_C6E0[i];
+        ly = g_C668[i];
+    }
+    FUN_0B2A7();
+    FUN_D24E0();
+}
 int far FUN_7216E(int a, int x, int y, int plane, int range)
 {
     int lim;
@@ -52,3 +271,4 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
     }
     return found;
 }
+
