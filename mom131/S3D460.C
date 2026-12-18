@@ -29,6 +29,7 @@
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
  * FUN_403C7: for each of the g_BD94 records of g_9CBC, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[g_938C[j].f_18] to 1 first when that is not -1.
  * FUN_40478: adds b to g_9ECA[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
+ * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
  */
 #include "MOM.H"
 
@@ -928,6 +929,21 @@ void far FUN_40478(int player, int amount)
         g_9ECA[player].f_356 = 30000;
     } else {
         g_9ECA[player].f_356 += amount;
+    }
+}
+
+void far FUN_404EC(int player, int amount)
+{
+    if (g_9ECA[player].f_25C >= 30000) {
+        if (amount < 0) {
+            g_9ECA[player].f_25C += amount;
+        } else {
+            g_9ECA[player].f_25C = 30000;
+        }
+    } else if (30000 - g_9ECA[player].f_25C < amount) {
+        g_9ECA[player].f_25C = 30000;
+    } else {
+        g_9ECA[player].f_25C += amount;
     }
 }
 
