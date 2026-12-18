@@ -3,6 +3,8 @@
    record a's f_03 or a's special value, one by g_9ECA[b].f_00), draws it and shows it.
    FUN_B6AFF: draws that screen's pictures (g_CA38 raised by g_CA14 while it is below 30) and
    prints a caption by g_CA2C: a unit type's name with g_6C5B, or one of three fixed texts.
+   FUN_B6C92: plays item b + 13 of the g_6C94 file, sets that screen up for a and c and redraws
+   it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
  */
 #include "MOM.H"
 
@@ -80,4 +82,51 @@ void far FUN_B6AFF(void)
         FUN_06637(g_C7FC, g_6C82);
     }
     FUN_0CA11(x + 90, y + 117, g_C7FC);
+}
+
+void far FUN_B6C92(int a, int b, int c)
+{
+    int done_key;
+    int key;
+    int limit;
+
+    FUN_24A57();
+    g_9134 = FUN_08266(g_6C94,b + 13, g_9390);
+    if (g_BDA0 == 1) {
+        FUN_2467B(g_9134);
+    }
+    g_CA14 = 0;
+    g_CA50 = c;
+    g_CA2C = a;
+    FUN_4A5D0();
+    FUN_B16B3();
+    FUN_B6960(a, c);
+    FUN_224B9(37, 1096, 2);
+    g_9C8E = 3;
+    FUN_1E9D3();
+    done_key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
+    if (g_BDBC == 1) {
+        limit = 130;
+    } else {
+        limit = 40;
+    }
+    g_CA4C = 0;
+    for (g_CA14 = 0; g_CA14 < limit && g_CA4C == 0; g_CA14++) {
+        FUN_07246();
+        key = FUN_1FC38();
+        if (key == done_key) {
+            g_CA4C = 1;
+        }
+        FUN_1278A();
+        FUN_B6AFF();
+        FUN_06DC3();
+        FUN_0726C(2);
+        g_9C8E = 0;
+    }
+    FUN_22515();
+    FUN_B16CC();
+    FUN_24A57();
+    FUN_07CF0(g_998E);
+    FUN_45064();
+    FUN_181FC(1, c == 0 ? 238 : 262);
 }
