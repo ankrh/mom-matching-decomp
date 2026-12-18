@@ -4,6 +4,9 @@
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (g_9EC2) and
    cities (g_9CBC) within range, marks each pair of players as having met (g_9FF2), calls
    FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
+   FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
+   too-large own stacks, g_9CC0 sites or other players' cities stand, and as 2 where an own
+   stack may join.
  */
 #include "MOM.H"
 
@@ -270,5 +273,115 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
         }
     }
     return found;
+}
+void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int player, int x,
+                   int y, int x2, int y2)
+{
+    int j;
+    int sum;
+    int ux;
+    int uy;
+    int n2;
+    int n1;
+    int cnt;
+    int list2[9];
+    int list1[9];
+    int i;
+
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_02 != plane)
+            continue;
+        if (g_9EC2[i].f_03 == -1)
+            continue;
+        ux = g_9EC2[i].f_00;
+        uy = g_9EC2[i].f_01;
+        if (g_9EC2[i].f_03 == 5) {
+            if (player == 5) {
+                if (g_9EC2[i].f_00 == x2 && g_9EC2[i].f_01 == y2)
+                    ;
+                else
+                    map[uy][ux] = -1;
+            } else {
+                if (ux == x && uy == y)
+                    ;
+                else
+                    map[uy][ux] = -1;
+            }
+        } else if (g_9EC2[i].f_03 == player) {
+            if (g_9EC2[i].f_00 == x2 && g_9EC2[i].f_01 == y2 && g_9CD0[plane][y][x] == 0) {
+                sum = 0;
+                FUN_453FB(x, y, plane, player, &n1, list1);
+                for (j = 0; j < n1; j++)
+                    sum += g_019C[g_9EC2[list1[j]].f_05].f_14;
+                if (sum > 0) {
+                    FUN_453FB(ux, uy, plane, player, &n2, list2);
+                    cnt = n2;
+                    for (j = 0; j < n2; j++) {
+                        if (g_9EC2[list2[j]].f_05 <= 0x22 || FUN_51E11(list2[j]) == 1
+                            || FUN_51DB8(list2[j]) == 1 || FUN_51D4D(list2[j]) == 1
+                            || FUN_51C3C(list2[j]) == 1 || FUN_51BBC(list2[j]) == 1)
+                            cnt--;
+                    }
+                    if (cnt - 1 <= sum && cnt <= 9)
+                        map[uy][ux] = 2;
+                }
+            } else {
+                if (ux == x2 && uy == y2)
+                    n2 = 0;
+                else
+                    FUN_453FB(ux, uy, plane, player, &n2, list2);
+                if (n2 + size > 9)
+                    map[uy][ux] = -1;
+                else if (g_9CD0[plane][y][x] == 0) {
+                    sum = 0;
+                    FUN_453FB(x, y, plane, player, &n1, list1);
+                    for (j = 0; j < n1; j++)
+                        sum += g_019C[g_9EC2[list1[j]].f_05].f_14;
+                    if (sum > 0) {
+                        cnt = n2;
+                        for (j = 0; j < n2; j++) {
+                            if (g_9EC2[list2[j]].f_05 <= 0x22 || FUN_51E11(list2[j]) == 1
+                                || FUN_51DB8(list2[j]) == 1 || FUN_51D4D(list2[j]) == 1
+                                || FUN_51C3C(list2[j]) == 1 || FUN_51BBC(list2[j]) == 1)
+                                cnt--;
+                        }
+                        if (cnt - 1 <= sum && cnt <= 9)
+                            map[uy][ux] = 2;
+                    }
+                }
+            }
+        } else {
+            if (ux == x && uy == y)
+                ;
+            else if (map[uy][ux] == -1)
+                ;
+            else {
+                j = (g_A01C[g_9EC2[i].f_03 * 0x4C8 + player] + 100) / 20;
+                if (j > 2)
+                    map[uy][ux] = -1;
+                else {
+                    FUN_453FB(ux, uy, plane, g_9EC2[i].f_03, &n2, list2);
+                    if (n2 > size)
+                        map[uy][ux] = -1;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 0x66; i++) {
+        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1) {
+            if (g_9CC0[i].f_01 == y && g_9CC0[i].f_00 == x)
+                ;
+            else
+                map[g_9CC0[i].f_01][g_9CC0[i].f_00] = -1;
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 != player) {
+            if (g_9CBC[i].f_10 == y && g_9CBC[i].f_0F == x)
+                ;
+            else
+                map[g_9CBC[i].f_10][g_9CBC[i].f_0F] = -1;
+        }
+    }
 }
 
