@@ -5,6 +5,7 @@
  * FUN_D2837: toggles g_6FFC; every second call advances the counters g_6FF4 (mod 4), g_6FF8 (mod 30000) and g_6FF6 (mod 6).
  * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[g_9CB0 value] at 20 x 18 pixel steps, unless the value is 0 or 15 or g_CB5C is not 1 and the square's g_CC22 entry (by g_9CDC tile) lacks bit 0x80.
  * FUN_D2954: for each g_9CBC record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D2BC3: for each of the 6 g_9CC4 records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
  */
 #include "MOM.H"
 
@@ -126,6 +127,41 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     FUN_173E7(g_CB60, j + 0xD6, g_7011[g_9ECA[kind].f_16][j] - 1);
             }
             FUN_1530B(sx, sy, g_CB60);
+        }
+    }
+}
+
+void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+{
+    int i;
+    int x;
+    int y;
+    int kind;
+    int j;
+    int sx;
+    int sy;
+
+    for (i = 0; i < 6; i++) {
+        x = g_9CC4[i].f_00;
+        y = g_9CC4[i].f_01;
+        if (g_9CB0[plane][y][x] == 0)
+            continue;
+        x = x - x0;
+        if (x < 0)
+            x += 60;
+        y = y - y0;
+        if (y >= 0 && y < h && x >= 0 && x < w) {
+            kind = g_9CC4[i].f_02;
+            sx = x * 20 + scr_x;
+            sy = y * 18 + scr_y;
+            if (kind == -1) {
+                FUN_13BBB(g_CBD4, g_CB60);
+            } else {
+                FUN_13BBB(g_CBD6, g_CB60);
+                for (j = 0; j < 5; j++)
+                    FUN_173E7(g_CB60, j + 0xE0, g_9ECA[kind].f_16 * 5 + 0xAA);
+            }
+            FUN_152D2(sx, sy, g_CB60);
         }
     }
 }
