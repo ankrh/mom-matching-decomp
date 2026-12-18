@@ -24,6 +24,9 @@
  *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
  * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
  *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
+ * FUN_CA4E5: draws the small view of player's record of g_9CBC at (x, y): a frame picture by
+ *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
+ *            g_9324 picture of its g_1D9C kind, between FUN_0B250 and FUN_0B2A7.
  */
 #pragma option -a
 #include "MOM.H"
@@ -1275,6 +1278,65 @@ void far FUN_CA247(int x, int y, int v, int n)
     for (i = g_92B4 - 3; i < g_92B4; i++) {
         g_92B0[i].f_0A = (lo + hi) / 2 - 3;
     }
+}
+
+void far FUN_CA4E5(int player, int x, int y)
+{
+    int wx;
+    int wy;
+    int plane;
+    int i;
+    int k;
+
+    wx = g_9CBC[player].f_0F;
+    wy = g_9CBC[player].f_10;
+    plane = g_9CBC[player].f_11;
+    FUN_0B250(x, y, x + 0x47, y + 0x41);
+    if (g_9CBC[player].f_43[0x54 - 0x43] != 0) {
+        FUN_13D2C(g_9372, 0);
+        FUN_13A01(x - 0x41, y, g_9372);
+    } else if (g_9CBC[player].f_43[0x4B - 0x43] != 0) {
+        FUN_13D2C(g_9374, 0);
+        FUN_13A01(x - 0x41, y, g_9374);
+    } else {
+        FUN_13D2C(g_9376, 0);
+        FUN_13A01(x - 0x41, y, g_9376);
+    }
+    if (g_9CBC[player].f_43[0x4A - 0x43] != 0) {
+        FUN_13D2C(g_935E, 0);
+        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_935E, 0);
+    }
+    if (g_9CBC[player].f_43[0x47 - 0x43] != 0) {
+        FUN_13D2C(g_936E, 0);
+        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_936E, 0);
+    }
+    if (g_9CBC[player].f_43[0x4B - 0x43] == 0) {
+        if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
+            || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
+            FUN_13D2C(g_9366, 0);
+            FUN_13A01(x - 0x41, y, g_9366);
+        } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
+            || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
+            FUN_13D2C(g_9366, 0);
+            FUN_13A01(x - 0x41, y, g_9368);
+        }
+    }
+    if (g_9CBC[player].f_43[0x49 - 0x43] != 0) {
+        FUN_13D2C(g_9364, 0);
+        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9364);
+    }
+    if (g_9CBC[player].f_43[0x58 - 0x43] != 0) {
+        FUN_13D2C(g_9362, 0);
+        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9362);
+    }
+    if (g_9CBC[player].f_43[0x44 - 0x43] != 0) {
+        FUN_13D2C(g_9360, 0);
+        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9360);
+    }
+    k = g_1D9C[g_9CBC[player].f_0E].f_00;
+    FUN_13D2C(g_9324[k][1], 0);
+    FUN_13A01(x + 0x1E, y + 0x1E, g_9324[k][1]);
+    FUN_0B2A7();
 }
 
 
