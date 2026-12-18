@@ -3,6 +3,7 @@
    FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has g_9CB4 bit 0x8, sets its bit 0x10 and clears its five g_9CAC layers.
    FUN_BFDD7: for each g_9CBC record (of g_BD94) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
    FUN_BFEC5: returns field f_18 of g_9CBC record i.
+   FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose g_9CB4 bit 0x20 is clear, and returns their count.
  */
 #include "MOM.H"
 
@@ -73,5 +74,49 @@ void far FUN_BFDD7(void)
 int far FUN_BFEC5(int i)
 {
     return g_9CBC[i].f_18;
+}
+int far FUN_C008C(int x, int y, int p, int *xs, int *ys)
+{
+    int n;
+    int lo;
+    int hi;
+    int dx;
+    int ty;
+    char far *row;
+    int dy;
+    int wx;
+
+    n = 0;
+    for (dy = -2; dy <= 2; dy++) {
+        ty = y + dy;
+        if (ty < 0) {
+            continue;
+        }
+        if (ty >= 40) {
+            continue;
+        }
+        lo = -2;
+        hi = 2;
+        if (dy == -2 || dy == 2) {
+            lo = -1;
+            hi = 1;
+        }
+        row = g_9CB4[p][ty];
+        for (dx = lo; dx <= hi; dx++) {
+            wx = x + dx;
+            if (wx < 0) {
+                wx += 60;
+            }
+            if (wx >= 60) {
+                wx -= 60;
+            }
+            if ((row[wx] & 0x20) == 0) {
+                xs[n] = wx;
+                ys[n] = ty;
+                n++;
+            }
+        }
+    }
+    return n;
 }
 
