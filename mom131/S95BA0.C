@@ -33,7 +33,8 @@
    FUN_975AB: sums FUN_02CC8(g_938C[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
-   or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
+   or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
+   FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses. */
 #include "MOM.H"
 
 void far FUN_95BA0(int city)
@@ -570,6 +571,33 @@ int far FUN_9761F(int idx)
             level++;
         if (g_9EF8[g_9EC2[idx].f_03].f_465 > 0 && g_9EC2[idx].f_05 < 0x9a && (g_9EC2[idx].f_17 & 0x20) == 0)
             level++;
+    }
+    if (level > 8)
+        level = 8;
+    return level;
+}
+int far FUN_97822(int idx)
+{
+    int level;
+    int i;
+
+    level = g_9EC2[idx].f_0C;
+    if (g_9EC2[idx].f_05 < g_912C[201].f_20.w) {
+        for (i = 0; i < 4; i++) {
+            if (g_9EC2[idx].f_0E >= g_1D74[i])
+                level = i;
+        }
+        if (g_9EC2[idx].f_06 > -1) {
+            for (i = 4; i < 9; i++) {
+                if (g_9EC2[idx].f_0E >= g_1D74[i])
+                    level = i;
+            }
+            if (g_9EC2[idx].f_0E >= g_1D74[8])
+                g_9EC2[idx].f_0E = g_1D74[8];
+        } else {
+            if (g_9EC2[idx].f_0E >= g_1D74[3])
+                g_9EC2[idx].f_0E = g_1D74[3];
+        }
     }
     if (level > 8)
         level = 8;
