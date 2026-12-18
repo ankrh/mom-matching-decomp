@@ -71,6 +71,9 @@
    FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
    owner's g_9CBC or g_9EC2 record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
+   FUN_E2AC4: of the first g_BD94 g_9CBC records, takes the one with the highest g_9124[i] (> 0) whose
+   own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
+   x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1987,6 +1990,52 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
     *out_plane = best_plane;
     return 1;
 }
+/* The square tests use the record's own square for every dx, dy, as the code does. */
+int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
+{
+    int dx;
+    int dy;
+    int val;
+    int best;
+    int has_8;
+    int has_10;
+    int o;
+    register int i;
+    register int best_i;
+
+    o = owner;
+    best_i = -1;
+    best = 0;
+    for (i = 0; i < g_BD94; i++) {
+        val = g_9124[i];
+        if (val > best) {
+            has_8 = 0;
+            has_10 = 0;
+            for (dy = -2; dy < 3; dy++) {
+                for (dx = -2; dx < 3; dx++) {
+                    if (dx == 0 && dy == 0)
+                        continue;
+                    if (g_9CB4[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] & 8) {
+                        has_8 = 1;
+                        if (g_9CB4[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] & 0x10)
+                            has_10 = 1;
+                    }
+                }
+            }
+            if (has_8 == 1 && has_10 == 0) {
+                best_i = i;
+                best = val;
+            }
+        }
+    }
+    if (best_i == -1)
+        return 0;
+    *out_x = g_9CBC[best_i].f_0F;
+    *out_y = g_9CBC[best_i].f_10;
+    *out_plane = g_9CBC[best_i].f_11;
+    return 1;
+}
+
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {

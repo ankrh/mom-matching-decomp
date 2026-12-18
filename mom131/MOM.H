@@ -710,6 +710,7 @@ extern struct s_9106 *g_9106;
 extern struct s_9108 *g_9108;
 extern int g_910A;
 extern int g_910C;
+extern int *g_9124;
 extern int *g_9126;
 extern int *g_9128;
 extern int g_912A;
