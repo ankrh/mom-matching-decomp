@@ -14,6 +14,9 @@
    calls FUN_0F4C8.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from g_CA18 and g_CA10,
    and g_9F18 reduced by FUN_98189 only when g_CA28 is over 0x13.
+   FUN_B54BD: caps the slider range g_CA10 (by g_9EF8[0].f_1E, g_A126 and FUN_9807C past unit
+   0x13, else by g_922A[unit].f_40), runs the FUN_B525C panel until its button is picked, and
+   returns g_CA12.
  */
 #include "MOM.H"
 
@@ -213,4 +216,71 @@ void far FUN_B525C(void)
     FUN_1530B(x + g_CA14 - 0x28, y + 0x17, g_CA36);
     FUN_13913(x + g_CA18 + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
+}
+
+int far FUN_B54BD(int spell, int slot, int unit)
+{
+    int key;
+    int done_key;
+    int y;
+    int x;
+
+    g_CA50 = slot;
+    g_CA28 = unit;
+    g_CA16 = spell;
+    FUN_127E3();
+    FUN_1291A();
+    if (unit > 0x13) {
+        x = FUN_98189(0, g_CA16);
+        g_CA10 = g_912C[g_CA16].f_1A << 2;
+        if ((int)(g_9EF8[0].f_1E * (x + 100L) / 100) < g_CA10) {
+            g_CA10 = g_9EF8[0].f_1E * (x + 100L) / 100;
+        }
+        while (g_CA10 + g_912C[spell].f_1A
+               - (int)((g_CA10 + (long)g_912C[spell].f_1A) * x / 100) > g_9EF8[0].f_1E) {
+            g_CA10--;
+        }
+        x = FUN_84EAD(0);
+        if ((int)(g_A126 * 10L / x) - FUN_9807C(0, spell, 1) < g_CA10) {
+            g_CA10 = (int)(g_A126 * 10L / x) - FUN_9807C(0, spell, 1);
+        }
+    } else {
+        g_CA10 = g_922A[unit].f_40 - g_912C[g_CA16].f_1A;
+        if (g_912C[g_CA16].f_1A << 2 < g_CA10) {
+            g_CA10 = g_912C[g_CA16].f_1A << 2;
+        }
+    }
+    if (slot > 5) {
+        x = 5;
+    } else {
+        x = 0xA5;
+    }
+    y = slot % 6 * 0x16 + 0x15;
+    FUN_B518E();
+    g_CA14 = 0;
+    g_CA12 = g_912C[spell].f_1A;
+    g_CA18 = 3;
+    FUN_1E9D3();
+    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
+    done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
+    FUN_224B9(0x39, 0x440, 2);
+    g_CA4C = 0;
+    while (g_CA4C == 0) {
+        FUN_07246();
+        key = FUN_1FC38();
+        if (key == done_key) {
+            g_CA4C = 1;
+        }
+        if (g_CA4C == 0) {
+            FUN_1278A();
+            FUN_B525C();
+            FUN_06DC3();
+        }
+        FUN_0726C(2);
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_07CF0(g_998E);
+    FUN_F2840();
+    return g_CA12;
 }
