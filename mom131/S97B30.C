@@ -8,6 +8,7 @@
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose g_9ECA f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (g_01A6 f_00 - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
    FUN_98494: returns unit n's value from its type's g_019C f_09: raised to 6 if its flags (f_18 or'd with its g_9ECA slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with g_019C f_14 it is times 3/2 or halved as more or fewer players with g_9ECA f_486 are its owner than not.
    FUN_986BD: returns 0 if unit n's type has g_019C f_1E bit 1 or its f_17 has 0x20, else 1.
+   FUN_98706: clears g_9ECA[0].f_34[0..7]; for each player sets the words at offsets 0x25C and f_356 and the long at 0x25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table at offset 0x264 into 2; then sets g_A362 to 1 and the word at g_9ECA offset 0x262 to 0.
  */
 #include "MOM.H"
 
@@ -257,5 +258,29 @@ int far FUN_986BD(int n)
     ok = 1;
     if ((g_019C[g_9EC2[n].f_05].f_1E & 1) || (g_9EC2[n].f_17 & 0x20)) ok = 0;
     return ok;
+}
+
+void far FUN_98706(void)
+{
+    int k;
+    int j;
+    int i;
+
+    for (i = 0; i < 8; i++) g_9ECA[0].f_34[i] = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        *(int *)(g_9ECA[i].f_78[17] + 8) = 10000;
+        g_9ECA[i].f_356 = 10000;
+        *(long *)(g_9ECA[i].f_78[17] + 0xA) = 10000;
+        g_9ECA[i].f_56 = FUN_9801A(i);
+        g_9ECA[i].f_54 = g_9ECA[i].f_56;
+        for (k = 0; k <= 5; k++) {
+            for (j = 0; j < 40; j++) {
+                if (((signed char (*)[40])(g_9ECA[i].f_78[17] + 0x10))[k][j] % 2 == 1)
+                    ((signed char (*)[40])(g_9ECA[i].f_78[17] + 0x10))[k][j] = 2;
+            }
+        }
+    }
+    g_A362 = 1;
+    *(int *)(g_9ECA[0].f_78[17] + 0xE) = 0;
 }
 
