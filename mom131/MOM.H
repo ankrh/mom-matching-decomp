@@ -36,7 +36,8 @@ struct s_9136 {
     char pad0[0x2A];
     signed char f_2A;
     unsigned char f_2B;
-    char pad2C[0x32 - 0x2C];
+    char pad2C[0x2E - 0x2C];
+    unsigned long f_2E;
 };
 
 struct s_922A {
@@ -49,7 +50,7 @@ struct s_922A {
     signed char f_06;
     signed char f_07;
     int f_08;
-    char padA;
+    signed char f_0A;
     signed char f_0B;
     char padC;
     signed char f_0D;
@@ -738,6 +739,7 @@ int far FUN_9B50C(int, int);
 int far FUN_9B590(int, int, int);
 int far FUN_9BB03(int);
 void far FUN_9BCE0(int, int, int, int);
+int far FUN_9D535(int);
 int far FUN_9E4E0(int);
 int far FUN_9EAAF(int);
 void far FUN_9E544(int);
