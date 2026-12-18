@@ -572,6 +572,7 @@ extern struct s_D14E far *g_D14E;
 extern int g_D152;
 extern struct s_D154 far *g_D154;
 extern int g_D158;
+extern int g_D160[];
 extern int g_D380;
 extern int g_D382;
 

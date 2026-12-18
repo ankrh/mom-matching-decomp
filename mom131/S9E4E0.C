@@ -18,6 +18,9 @@
    (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of g_607F (g_912C field 0x1E >= 0)
    or g_6087 (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
+   FUN_9EE85: sets a g_922A record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
+   is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
+   f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -218,6 +221,36 @@ void far FUN_9ED16(int wizard)
     } else {
         g_9132 = -1;
     }
+}
+void far FUN_9EE85(int unit, int value)
+{
+    int rate;
+    int count;
+    int i;
+
+    count = 0;
+    if (g_922A[unit].f_0D == 0) {
+        rate = 3;
+    } else {
+        rate = (value + g_922A[unit].f_0D / 2) / (g_922A[unit].f_0D * 2);
+    }
+    if (rate > 5) {
+        rate = 5;
+    }
+    if (value > 0 && rate == 0) {
+        rate = 1;
+    }
+    if (value > 0) {
+        count = (value + g_922A[unit].f_10 - 1) / g_922A[unit].f_10;
+        if (g_922A[unit].f_0D < count) {
+            count = g_922A[unit].f_0D;
+        }
+    }
+    for (i = 0; i < 20; i++) {
+        g_D160[i] = FUN_0FFA8(4) - 1;
+    }
+    g_922A[unit].f_4E = count;
+    g_922A[unit].f_58 = rate;
 }
 void far FUN_9EFB5(int unit)
 {
