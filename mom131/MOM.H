@@ -458,7 +458,10 @@ struct s_9ECA {
     char pad4B6[0x4C8 - 0x4B6];
 };
 struct s_9998 {
-    char pad0[0x4C];
+    char pad0[0x44];
+    int f_44;
+    int f_46;
+    char pad48[0x4C - 0x48];
     int f_4C;
     char pad4E[0x50 - 0x4E];
     int f_50;
@@ -1229,6 +1232,7 @@ int far FUN_C039E(int);
 int far FUN_C066D(int);
 int far FUN_C0985(int);
 int far FUN_C0A7B(int);
+int far FUN_C0EF0(int);
 int far FUN_975AB(int);
 void far FUN_49897(void);
 char *far FUN_05CD0(int, char *, int);

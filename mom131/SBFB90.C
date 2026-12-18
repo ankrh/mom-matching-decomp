@@ -12,6 +12,7 @@
    FUN_C066D: returns 0 if g_9CBC record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's g_9EF8 f_2A / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
+   FUN_C0EF0: returns 0 if g_9CBC record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus the int 2 bytes before g_1D9C[f_0E], +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if g_9998 f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FF2[g_BD96][-4] percent for owners other than 0, floors it at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
@@ -478,6 +479,76 @@ int far FUN_C0A7B(int i)
     }
     if (g_9EF8[owner].f_34 != 0 && g_9998->f_50 == 2) {
         n += base;
+    }
+    return n;
+}
+int far FUN_C0EF0(int i)
+{
+    int pct;
+    int max;
+    int n;
+
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    max = FUN_C030B(i);
+    if (g_9CBC[i].f_14 == max) {
+        return 0;
+    }
+    if (max == 0) {
+        return -g_9CBC[i].f_14;
+    }
+    if (g_9CBC[i].f_43[0x21] < g_9CBC[i].f_14) {
+        n = (g_9CBC[i].f_43[0x21] - g_9CBC[i].f_14) * 5;
+        return n;
+    }
+    n = (max - g_9CBC[i].f_14 + 1) / 2 + ((int *)&g_1D9C[g_9CBC[i].f_0E])[-1];
+    if (g_9CBC[i].f_1F[0x1D] == 1 || g_9CBC[i].f_1F[0x1D] == 0) {
+        n += 2;
+    }
+    if (g_9CBC[i].f_1F[0x1E] == 1 || g_9CBC[i].f_1F[0x1E] == 0) {
+        n += 3;
+    }
+    if (g_9CBC[i].f_14 >= 25) {
+        return 0;
+    }
+    if ((signed char)g_9CBC[i].f_43[0x10] > 0) {
+        n *= 2;
+    }
+    if (g_9998->f_44 != 0 && g_9998->f_46 == i) {
+        n *= 2;
+    }
+    pct = 0;
+    if ((signed char)g_9CBC[i].f_43[0x02] > 0) {
+        pct -= 25;
+    }
+    if (g_9CBC[i].f_1C == 2) {
+        if (g_9CBC[i].f_14 == 1) {
+            pct += 50;
+        } else {
+            pct += (g_9CBC[i].f_14 - FUN_C22BC(i) - g_9CBC[i].f_15) * 100 / g_9CBC[i].f_14;
+        }
+        if (g_9CBC[i].f_1F[0x0F] == 1 || g_9CBC[i].f_1F[0x0F] == 0) {
+            pct += 10;
+        }
+        if (g_9CBC[i].f_1F[0x20] == 1 || g_9CBC[i].f_1F[0x20] == 0) {
+            pct += 15;
+        }
+        if (g_9CBC[i].f_14 >= 25) {
+            return 0;
+        }
+    }
+    n = (long)n * (pct + 100) / 100;
+    if (g_9CBC[i].f_12 == 5) {
+        n /= 2;
+        if (g_9CBC[i].f_14 >= (g_BD96 + 1) * 2) {
+            n = 0;
+        }
+    } else if (g_9CBC[i].f_12 != 0) {
+        n = (long)n * g_1FF2[g_BD96][-4] / 100;
+    }
+    if (n <= 0) {
+        n = 0;
     }
     return n;
 }
