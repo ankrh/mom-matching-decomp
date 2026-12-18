@@ -32,6 +32,8 @@
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
    roll, moving its f_58 entries into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
+   FUN_A6061: plays a message animation naming p (up to 120 frames, 16 FUN_124D9 flashes first),
+   then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
  */
 #include "MOM.H"
 
@@ -668,6 +670,97 @@ int far FUN_A5DDF(int c, int *count, int *list)
         }
     }
     return k;
+}
+
+void far FUN_A6061(int p)
+{
+    int i;
+    int count;
+    int n;
+    int units[9];
+    int a[36];
+    int list[18];
+    int k;
+    int j;
+
+    g_C9F0 = 1;
+    FUN_24A57();
+    g_9134 = FUN_08266("music", 0x1B, g_9390);
+    if (g_BDA0 == 1) FUN_2467B(g_9134);
+    FUN_06637(g_C7FC, "zzzzzzzzzzzzzzzzzzzzzzz");
+    FUN_065FE(g_C7FC, p == 0 ? "You" : g_9ECA[p].f_01);
+    FUN_4A5D0();
+    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+    g_9130 = FUN_08283("xxxxxx", 0x17, g_998E);
+    g_9918 = FUN_08283("yyyyyy", 0x12, g_998E);
+    FUN_B1D29(0x1A);
+    if (g_9132 != -1) FUN_2467B(g_9132);
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_44927();
+    FUN_13913(0x3A, 0x21, g_9918);
+    FUN_13913(0x44, 0x29, g_9130);
+    FUN_0C62F(0);
+    FUN_0C5D5(5, 0, 0, 0);
+    FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
+    FUN_1291A();
+    FUN_06DC3();
+    FUN_1E9D3();
+    k = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+    for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
+        if (i < 16) {
+            FUN_124D9(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
+        } else {
+            FUN_1278A();
+            FUN_D24E0();
+            FUN_44927();
+            FUN_13913(0x3A, 0x21, g_9918);
+            FUN_13913(0x44, 0x29, g_9130);
+            FUN_0C62F(0);
+            FUN_0C5D5(5, 0, 0, 0);
+            FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
+        }
+        FUN_06DC3();
+    }
+    for (i = 0; i < g_BD94; i++) {
+        n = 0;
+        if (g_9CBC[i].f_12 == p) {
+            FUN_4533A(i, &count, units);
+            for (k = 0; k < count; k++) {
+                FUN_8EAB9(units[k], g_922A);
+                if ((g_922A->f_16 & 8) || (g_922A->f_1C & 0x800)) continue;
+                if (FUN_0FFA8(100) > 15) continue;
+                if (g_9EC2[units[k]].f_06 > -1) {
+                    for (j = 0; j < 3; j++) {
+                        if ((&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j] > -1) {
+                            list[n] = (&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j];
+                            n++;
+                        }
+                        (&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j] = 0;
+                    }
+                }
+                FUN_96984(units[k], 0);
+            }
+            for (k = 0; k < 36; k++) a[k] = 0;
+            FUN_3E6F2(i, 0, 5, a);
+            if (g_9CBC[i].f_12 == 0) {
+                for (j = 0; j < 36; j++) {
+                    if (a[j] > 0 && g_9B42 < 20) {
+                        g_9B44[g_9B42].f_00 = i;
+                        g_9B44[g_9B42].f_02 = a[j];
+                        g_9B42++;
+                    }
+                }
+            }
+        }
+        g_C306 = 1;
+        g_C304 = g_9CBC[i].f_0F;
+        g_C302 = g_9CBC[i].f_10;
+        g_C300 = g_9CBC[i].f_11;
+        FUN_7DAF0(p, n, list);
+    }
+    FUN_24A57();
+    FUN_45064();
 }
 
 
