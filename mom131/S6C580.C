@@ -3,6 +3,8 @@
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
      owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
      has FUN_9B50C(unit, other) below 2; else 1.
+   FUN_6D85B: returns 0 unless g_9284 is 1; then adds to g_C418 one for each g_C586-owned unit
+     with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
  */
 #include "MOM.H"
 
@@ -39,4 +41,18 @@ int far FUN_6D74C(int unit)
         }
     }
     return result;
+}
+
+int far FUN_6D85B(void)
+{
+    int i;
+
+    if (g_9284 != 1)
+        return 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == g_C586) {
+            if (FUN_9EFE3(i) == 1)
+                g_C418++;
+        }
+    }
 }
