@@ -40,6 +40,9 @@
  *   range table, then random g_C8CA entries of distinct groups into g_C8E8 until the count limit,
  *   the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it; table
  *   values are guesses).
+ * FUN_8D987: up to 50 times picks a random LBX record (1-250) not marked in g_913A, within the
+ *   five limits, fitting the mode (1: byte 0x37 not positive, 2: nonzero) and the budget (f_22 from
+ *   half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.
  */
 #include "MOM.H"
 
@@ -837,4 +840,43 @@ void far FUN_8D76F(int mode, int budget)
             }
         }
     }
+}
+
+int far FUN_8D987(int mode, int *limits, int budget)
+{
+    char record[0x38];
+    int tries;
+    register int pick;
+    register int i;
+
+    pick = -1;
+    tries = 0;
+    while (pick == -1 && tries < 50) {
+        tries++;
+        pick = FUN_0FFA8(0xFA) - 1;
+        FUN_08C3F("BUILDDAT", 0, record, pick, 1, 0x38);
+        if (g_913A[pick] == 1) {
+            pick = -1;
+        }
+        for (i = 0; i < 5; i++) {
+            if (record[0x32 + i] > limits[i]) {
+                pick = -1;
+            }
+        }
+        if (mode == 1 && record[0x37] > 0) {
+            pick = -1;
+        }
+        if (mode == 2 && record[0x37] == 0) {
+            pick = -1;
+        }
+        if ((((struct s_9136 *)record)->f_22 > budget || budget / 2 > ((struct s_9136 *)record)->f_22)
+            && budget != 0) {
+            pick = -1;
+        }
+    }
+    if (pick == -1) {
+        FUN_8D76F(mode, budget);
+    }
+    pick = FUN_8D69B(pick);
+    return pick;
 }
