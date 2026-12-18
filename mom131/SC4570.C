@@ -6,6 +6,7 @@
  * FUN_C4786: like FUN_C46FA, but picks the square's tile from g_6EB0 by FUN_0FFA8(3).
  * FUN_C4812: like FUN_C46FA, but picks the square's tile from g_6EB6 by FUN_0FFA8(3).
  * FUN_C489E: like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).
+ * FUN_C4918: like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4).
  * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the g_6EBE file into it, then
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
@@ -70,6 +71,12 @@ void far FUN_C4812(int x, int y, int plane)
 void far FUN_C489E(int x, int y, int plane)
 {
     g_9CDC[plane][y][x] = 0xA4;
+    FUN_C4992(x, y, plane);
+    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+}
+void far FUN_C4918(int x, int y, int plane)
+{
+    g_9CDC[plane][y][x] = 0xAB;
     FUN_C4992(x, y, plane);
     g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
 }
