@@ -16,6 +16,8 @@
    counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
+   FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's g_9EC2 f_17, rerolling 8 if its type's
+   g_01B4 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
  */
 #include "MOM.H"
 
@@ -275,6 +277,26 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
         }
     }
     return ok;
+}
+
+void far FUN_A4DEF(int unit)
+{
+    int t;
+    int r;
+
+    r = -1;
+    t = g_9EC2[unit].f_05;
+    while (r == -1) {
+        r = FUN_0FFA8(3) - 1;
+        if (r == 0 && ((g_01B4[t].f_00 & 8) || (g_01B4[t].f_00 & 2))) r = -1;
+        if (r == 1 && (g_019C[t].f_03 > 3 ||
+                       (g_019C[t].f_04 != -1 && g_019C[t].f_04 != 100))) r = -1;
+    }
+    switch (r) {
+    case 0: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 8; break;
+    case 1: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 0x10; break;
+    case 2: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 4; break;
+    }
 }
 
 

@@ -16,6 +16,13 @@ struct s_01B4 {
     char padE[0x24 - 0x0E];
 };
 
+struct s_019C {
+    char *f_00;
+    char pad2;
+    signed char f_03;
+    signed char f_04;
+    char pad5[0x24 - 5];
+};
 struct s_01A6 {
     int f_00;
     char pad2[0x18 - 2];
@@ -316,6 +323,7 @@ struct s_D154 {
     char padC[0x0E - 0x0C];
 };
 extern unsigned char g_00AA[][5];
+extern struct s_019C g_019C[];
 extern struct s_01A6 g_01A6[];
 extern struct s_01B4 g_01B4[];
 extern int g_1D74[];
@@ -988,6 +996,7 @@ void far FUN_F2840(void);
 void far FUN_F2A2D(int);
 void far FUN_F2BC2(int, int, int, int, int, int, int);
 int far FUN_F2D72(int, int);
+
 
 
 
