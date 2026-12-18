@@ -20,6 +20,7 @@
    one with the highest g_9128[i] (> 0) and returns 1; returns 0 if there is none.
    FUN_DFDED: of owner's g_9CBC records with a g_9CB8 square (flag 1 or 2) within 2 of it, takes the
    one with the highest g_9128[i] (> 0), stores that square's x, y and plane and returns 1; else 0.
+   FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -741,6 +742,57 @@ int far FUN_DFDED(int owner, int *outX, int *outY, int *outPlane)
                 if (x >= 60)
                     x -= 60;
                 if ((g_9CB8[plane][y][x] & 2 || g_9CB8[plane][y][x] & 1 || g_9CB8[plane][y][x] & 3)
+                    && g_9128[i] > max) {
+                    best = i;
+                    max = g_9128[i];
+                    bestX = x;
+                    bestY = y;
+                    bestPlane = plane;
+                }
+            }
+        }
+    }
+    if (best == -1)
+        return 0;
+    *outX = bestX;
+    *outY = bestY;
+    *outPlane = bestPlane;
+    return 1;
+}
+
+int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
+{
+    int best;
+    int max;
+    int dx;
+    int dy;
+    int plane;
+    int y;
+    int bestX;
+    int bestY;
+    int bestPlane;
+    int i;
+    int x;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 != owner)
+            continue;
+        plane = g_9CBC[i].f_11;
+        for (dy = -2; dy < 3; dy++) {
+            y = dy + g_9CBC[i].f_10;
+            if (y < 0)
+                continue;
+            if (y >= 40)
+                continue;
+            for (dx = -2; dx < 3; dx++) {
+                x = g_9CBC[i].f_0F + dx;
+                if (x < 0)
+                    x += 60;
+                if (x >= 60)
+                    x -= 60;
+                if ((FUN_ED95D(x, y, plane) == 1 || FUN_EDA0F(x, y, plane) == 1)
                     && g_9128[i] > max) {
                     best = i;
                     max = g_9128[i];
