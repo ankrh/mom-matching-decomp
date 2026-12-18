@@ -2,6 +2,8 @@
    FUN_B4B90: builds a list of labels, one per g_9EC6 entry in list[0..count-1] (its name, then
    g_6B4A and the g_019C name), with g_6B4F after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
+   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets g_CA36 from FUN_07E1C, loads entries
+   5, 3, 4 and 0x2A of file g_6B6B into g_CA26, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
  */
 #include "MOM.H"
 
@@ -38,4 +40,16 @@ int far FUN_B4B90(int count, int *list)
     FUN_06DC3();
     FUN_224B9(0x43, 0x1C8, 2);
     return list[pick];
+}
+
+void far FUN_B4CDD(void)
+{
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    g_CA36 = FUN_07E1C(g_998E, 0x28);
+    g_CA26 = FUN_08283(g_6B6B, 5, g_998E);
+    g_CA42 = FUN_08283(g_6B6B, 3, g_998E);
+    g_CA40 = FUN_08283(g_6B6B, 4, g_998E);
+    g_CA30 = FUN_08283(g_6B6B, 0x2A, g_998E);
+    FUN_0F4C8();
 }
