@@ -9,6 +9,7 @@
    FUN_C0162: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for g_9CBC record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
+   FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
  */
 #include "MOM.H"
 
@@ -239,6 +240,104 @@ int far FUN_C0985(int i)
     }
     if (g_9CBC[i].f_1F[0x15] == 1 || g_9CBC[i].f_1F[0x15] == 0) {
         n += 8;
+    }
+    return n;
+}
+int far FUN_C0A7B(int i)
+{
+    int k;
+    int owner;
+    int pct;
+    int base;
+    int count;
+    int p;
+    int f1;
+    int f2;
+    int sum;
+    int xs[25];
+    int ys[25];
+    int n;
+
+    owner = g_9CBC[i].f_12;
+    if (g_9998->f_60 == 2) {
+        return 0;
+    }
+    if (g_9CBC[i].f_14 == 0 || owner == 5) {
+        return 0;
+    }
+    base = 0;
+    pct = 100;
+    if (g_9EF8[owner].f_3C != 0 || g_9EF8[owner].f_3B != 0) {
+        pct = 150;
+    }
+    if (g_9CBC[i].f_43[0x45 - 0x43] != 0) {
+        pct *= 2;
+    }
+    if (g_9CBC[i].f_1F[0x16] == 1 || g_9CBC[i].f_1F[0x16] == 0) {
+        base++;
+    }
+    if (g_9CBC[i].f_1F[0x17] == 1 || g_9CBC[i].f_1F[0x17] == 0) {
+        base += 2;
+    }
+    if (g_9CBC[i].f_1F[0x18] == 1 || g_9CBC[i].f_1F[0x18] == 0) {
+        base += 3;
+    }
+    if (g_9CBC[i].f_1F[0x19] == 1 || g_9CBC[i].f_1F[0x19] == 0) {
+        base += 4;
+    }
+    base = base * pct / 100;
+    n = base;
+    if (g_9CBC[i].f_1F[0x13] == 1 || g_9CBC[i].f_1F[0x13] == 0) {
+        n += 3;
+    }
+    if (g_9CBC[i].f_1F[0x15] == 1 || g_9CBC[i].f_1F[0x15] == 0) {
+        n -= 3;
+    }
+    p = g_9CBC[i].f_11;
+    if (g_9CBC[i].f_0E == 2) {
+        n += g_9CBC[i].f_14;
+    }
+    if (g_9CBC[i].f_0E == 7 || g_9CBC[i].f_0E == 1 || g_9CBC[i].f_0E == 3) {
+        n += g_9CBC[i].f_14 / 2;
+    }
+    if (g_9CC8[owner].f_00 == g_9CBC[i].f_0F && g_9CC8[owner].f_01 == g_9CBC[i].f_10
+        && g_9CC8[owner].f_02 == p) {
+        sum = g_9EF8[owner].f_2C + g_9EF8[owner].f_2E + g_9EF8[owner].f_30
+            + g_9EF8[owner].f_32 + g_9EF8[owner].f_34;
+        if (p == 0) {
+            n += sum;
+        } else {
+            n += sum + 5;
+        }
+    }
+    if (g_9CBC[i].f_0E == 4) {
+        f1 = 1;
+    } else {
+        f1 = 0;
+    }
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        f2 = 1;
+    } else {
+        f2 = 0;
+    }
+    count = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    for (k = 0; k < count; k++) {
+        n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
+    }
+    if (g_9EF8[owner].f_34 != 0 && g_9998->f_4C == 2) {
+        n -= base / 2;
+    }
+    if (g_9EF8[owner].f_32 != 0 && g_9998->f_50 == 2) {
+        n -= base / 2;
+    }
+    if (n < 0) {
+        n = 0;
+    }
+    if (g_9EF8[owner].f_32 != 0 && g_9998->f_4C == 2) {
+        n += base;
+    }
+    if (g_9EF8[owner].f_34 != 0 && g_9998->f_50 == 2) {
+        n += base;
     }
     return n;
 }
