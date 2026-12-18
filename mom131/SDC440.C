@@ -46,6 +46,8 @@
    FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(g_D49A, 0, its g_912C
    record) and FUN_0D192(0x14, n, g_D49A), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
    and FUN_1BF7E.
+   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, g_912C record
+   type), FUN_065FE(g_D49A, string at ds:0x70F8; contents unknown, written "") and FUN_07689(g_D49A).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1315,6 +1317,15 @@ void far FUN_E0C05(int p)
     FUN_127E3();
     FUN_22515();
     FUN_1BF7E();
+}
+
+int far FUN_E0C7A(int type)
+{
+    if (FUN_1130D() == 1)
+        return 0;
+    FUN_08211(g_D49A, 0, &g_912C[type]);
+    FUN_065FE(g_D49A, "");
+    FUN_07689(g_D49A);
 }
 
 
