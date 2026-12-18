@@ -8,6 +8,9 @@
  *            or both its vertical neighbours are 2.
  * FUN_DAAB6: over 8 passes, clears each cell of g_9274->f_39C that is 1 and has a neighbour of 2
  *            or a set f_56A cell; if a is set, also clears the 1s in rows 10-13, columns 5-8.
+ * FUN_DAC50: sets each g_9274->f_0 tile from its g_9274->f_39C cell and that cell's neighbours:
+ *            edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one
+ *            of 16 shapes for 1.
  */
 #include "MOM.H"
 
@@ -348,5 +351,215 @@ void far FUN_DAAB6(int a)
             for (x = 5; x <= 8; x++)
                 if (g_9274->f_39C[y][x] == 1)
                     g_9274->f_39C[y][x] = 0;
+    }
+}
+
+void far FUN_DAC50(void)
+{
+    int n0;
+    int n1;
+    int n2;
+    int n3;
+    int n4;
+    int n5;
+    int n6;
+    int n7;
+    int n8;
+    int shape;
+    int base0;
+    int base1;
+    int base2;
+    int base3;
+    int base4;
+    register int x;
+    register int y;
+
+    base0 = 0;
+    base1 = 0;
+    base2 = 0;
+    base3 = 0;
+    base4 = 0;
+    for (y = 0; y < 22; y++) {
+        for (x = 0; x < 21; x++) {
+            n0 = g_9274->f_39C[y - 1][x - 1];
+            n1 = g_9274->f_39C[y - 1][x];
+            n2 = g_9274->f_39C[y - 1][x + 1];
+            n3 = g_9274->f_39C[y][x - 1];
+            n4 = g_9274->f_39C[y][x];
+            n5 = g_9274->f_39C[y][x + 1];
+            n6 = g_9274->f_39C[y + 1][x - 1];
+            n7 = g_9274->f_39C[y + 1][x];
+            n8 = g_9274->f_39C[y + 1][x + 1];
+            if (y == 0) {
+                n0 = 0;
+                n1 = 0;
+                n2 = 0;
+            }
+            if (y == 21) {
+                n6 = 0;
+                n7 = 0;
+                n8 = 0;
+            }
+            if (x == 0) {
+                n0 = 0;
+                n3 = 0;
+                n6 = 0;
+            }
+            if (x == 20) {
+                n2 = 0;
+                n5 = 0;
+                n8 = 0;
+            }
+            if (n4 == 0) {
+                if (n5 == 2) {
+                    if (n1 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 27;
+                    else if (n7 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 11;
+                    else
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 29;
+                } else if (n1 == 2) {
+                    if (n3 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 21;
+                    else
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 23;
+                } else if (n3 == 2) {
+                    if (n1 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 21;
+                    else if (n7 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 15;
+                    else
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 17;
+                } else if (n7 == 2) {
+                    if (n5 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 11;
+                    else if (n3 == 2)
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 15;
+                    else
+                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 9;
+                } else if (n8 == 2)
+                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 7;
+                else if (n2 == 2)
+                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 25;
+                else if (n0 == 2)
+                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 19;
+                else if (n6 == 2)
+                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 13;
+                else
+                    g_9274->f_0[y][x] = FUN_0FFA8(4) + base0 - 1;
+            }
+            if (g_9274->f_39C[y][x] == 3) {
+                if (y == 0) {
+                    n0 = 3;
+                    n1 = 3;
+                    n2 = 3;
+                }
+                if (y == 21) {
+                    n6 = 3;
+                    n7 = 3;
+                    n8 = 3;
+                }
+                if (x == 0) {
+                    n0 = 3;
+                    n3 = 3;
+                    n6 = 3;
+                }
+                if (x == 20) {
+                    n2 = 3;
+                    n5 = 3;
+                    n8 = 3;
+                }
+                if (n3 == 3 && n5 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 56;
+                if (n1 == 3 && n7 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 57;
+                if (n1 == 3 && n3 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 58;
+                if (n5 == 3 && n1 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 59;
+                if (n7 == 3 && n5 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 60;
+                if (n3 == 3 && n7 == 3)
+                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 61;
+                if (y == 0) {
+                    n0 = 0;
+                    n1 = 0;
+                    n2 = 0;
+                }
+                if (y == 21) {
+                    n6 = 0;
+                    n7 = 0;
+                    n8 = 0;
+                }
+                if (x == 0) {
+                    n0 = 0;
+                    n3 = 0;
+                    n6 = 0;
+                }
+                if (x == 20) {
+                    n2 = 0;
+                    n5 = 0;
+                    n8 = 0;
+                }
+            }
+            if (n4 == 2)
+                g_9274->f_0[y][x] = FUN_0FFA8(4) + base1 + 3;
+            if (n4 == 4)
+                g_9274->f_0[y][x] = FUN_0FFA8(4) + 47;
+            if (n4 == 5)
+                g_9274->f_0[y][x] = FUN_0FFA8(4) + 51;
+            if (n4 == 1) {
+                if (n1 == 1) {
+                    if (n5 == 1) {
+                        if (n7 == 1) {
+                            if (n3 == 1)
+                                shape = 4;
+                            else
+                                shape = 10;
+                        } else {
+                            if (n3 == 1)
+                                shape = 13;
+                            else
+                                shape = 12;
+                        }
+                    } else {
+                        if (n7 == 1) {
+                            if (n3 == 1)
+                                shape = 11;
+                            else
+                                shape = 1;
+                        } else {
+                            if (n3 == 1)
+                                shape = 14;
+                            else
+                                shape = 5;
+                        }
+                    }
+                } else if (n5 == 1) {
+                    if (n7 == 1) {
+                        if (n3 == 1)
+                            shape = 8;
+                        else
+                            shape = 7;
+                    } else {
+                        if (n3 == 1)
+                            shape = 3;
+                        else
+                            shape = 2;
+                    }
+                } else if (n7 == 1) {
+                    if (n3 == 1)
+                        shape = 9;
+                    else
+                        shape = 0;
+                } else {
+                    if (n3 == 1)
+                        shape = 6;
+                    else
+                        shape = 15;
+                }
+                g_9274->f_0[y][x] = shape + base4 + 32;
+            }
+        }
     }
 }
