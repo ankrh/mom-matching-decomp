@@ -18,8 +18,14 @@ next entry in its segment. Indirect calls are not followed, so routines reached 
 code pointers built at run time, and frameless ones among them, may be missing: `uncovered`
 counts each segment's bytes no routine reaches.
 
+A routine is library code when libmatch_dos.py places a Borland library module there. The rest
+are game code, and each has the signs of assembly its instructions show (asm_signs): STRONG ones
+(no `push bp; mov bp, sp` at entry, or an instruction Borland C does not emit) make it `asm`,
+only WEAK ones `maybe`, and JUNK ones `junk?`, which suggest data decoded as code.
+
 With --version, routines listed in DIR/matches.json are marked matched and DIR/symbols.json
-names them. The printed table has one line per segment; --json writes every routine.
+names them. The printed table has one line per segment, then the coverage of game code by
+routines, bytes and instructions; --json writes every routine.
 """
 import argparse
 import json
@@ -35,13 +41,32 @@ from resolve_dos_overlays import Overlays  # noqa: E402
 from match_dos import branch_target  # noqa: E402
 
 PROLOGUE = b'\x55\x8B\xEC'
+INTERRUPT_PROLOGUE = b'\x50\x53\x51\x52\x06\x1E\x56\x57\x55'    # a Borland C interrupt function
+# Instructions no matched routine of this project has (Borland C 3.1, -mm -d): STRONG ones the
+# compiler does not emit for C; WEAK ones it can (near functions, intrinsics such as
+# geninterrupt or disable); JUNK ones a 1994 8086 program without floating point does not use.
+STRING_OPS = {p + op + w for p in ('', 'rep ', 'repe ', 'repne ')
+              for op in ('lods', 'stos', 'movs', 'scas', 'cmps', 'ins', 'outs') for w in 'bw'}
+STRONG = {'string ops': STRING_OPS,
+          'flag ops': {'cld', 'std', 'pushf', 'popf', 'clc', 'stc', 'cmc', 'lahf', 'sahf'},
+          'loop ops': {'jcxz', 'loope', 'loopne', 'xlatb'},    # a sparse switch uses `loop`
+          'far jmp': {'ljmp'},
+          '186 ops': {'pusha', 'popa', 'enter', 'leave'},
+          'bcd ops': {'daa', 'das', 'aaa', 'aas', 'aam', 'aad'}}
+WEAK = {'near ret': {'ret'}, 'int': {'int', 'into'}, 'cli/sti': {'cli', 'sti'},
+        'in/out': {'in', 'out'}, 'lds': {'lds'}}
+JUNK = {'386 prefix': set(), 'odd ops': {'bound', 'salc', 'ud0', 'ud2', 'bswap', 'shld', 'shrd',
+                                          'femms', 'packuswb', 'packsswb', 'subps', 'hlt',
+                                          'arpl', 'lock', 'wait'},
+        'fpu': set()}
 DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
 
 
 class Inventory:
-    def __init__(self, path):
+    def __init__(self, path, borland=None):
         from capstone import CS_ARCH_X86, CS_MODE_16, Cs
         self.md = Cs(CS_ARCH_X86, CS_MODE_16)
+        self.borland = borland
         self.ov = ov = Overlays(path)
         self.d = d = ov.data
         n, tab = struct.unpack_from('<H', d, 0x06)[0], struct.unpack_from('<H', d, 0x18)[0]
@@ -97,7 +122,8 @@ class Inventory:
         return self.ov.resolve(seg, off).get('target')
 
     def walk(self, entry):
-        """(end, calls, indirect calls, DS offsets) of the code reachable from `entry`."""
+        """(end, calls, indirect calls, DS offsets, instructions) of the code reachable from
+        `entry`; the instructions as (file offset, mnemonic, first byte)."""
         k, base, start, end, _o = self.seg_of(entry)
         decoded, todo, last = {}, [entry], entry
         calls, indirect, data = [], 0, set()
@@ -110,6 +136,7 @@ class Inventory:
                 decoded[pc] = ins
                 last = max(last, pc + ins.size)
                 mn, b = ins.mnemonic, bytes(ins.bytes)
+                ins.first = b[0]
                 m = DIRECT.search(ins.op_str)
                 if m:
                     data.add(int(m.group(1), 16))
@@ -151,7 +178,8 @@ class Inventory:
                 if mn == 'jmp':
                     break
                 pc += ins.size
-        return last, calls, indirect, data
+        ops = [(a, i.mnemonic, i.first) for a, i in sorted(decoded.items())]
+        return last, calls, indirect, data, ops
 
     def farptrs(self):
         """Relocated far pointers that are not far-call operands and point into resident code."""
@@ -179,9 +207,9 @@ class Inventory:
         while True:
             while todo:
                 at = todo.pop()
-                end, calls, indirect, data = self.walk(at)
+                end, calls, indirect, data, ops = self.walk(at)
                 r = self.routines[at]
-                r['end'], r['indirect'], r['data'] = end, indirect, data
+                r['end'], r['indirect'], r['data'], r['ops'] = end, indirect, data, ops
                 for kind, t in calls:
                     if self.add(t, kind, todo):
                         r['callees'].add(t)
@@ -193,8 +221,49 @@ class Inventory:
             s = self.seg_of(at)
             nxt = min((e for e in self.routines if at < e < s[3]), default=s[3])
             r['end'] = min(r['end'], nxt)
+            r['ops'] = [o for o in r['ops'] if at <= o[0] < r['end']]
+            r['insns'] = len(r['ops'])
             for t in r['callees']:
                 self.routines[t]['callers'].add(at)
+        self.mark_library()
+        for at, r in self.routines.items():
+            r['asm'] = self.asm_signs(at)
+
+    def mark_library(self):
+        """Mark the routines that are Borland library code (libmatch_dos.py) in r['library']."""
+        from libmatch_dos import BORLAND, library_routines, run
+        self.library_found, self.library_report = run(self.d, self.borland or BORLAND)
+        lib = library_routines(self.library_found, self.routines)
+        for at, r in self.routines.items():
+            r['library'] = lib.get(at)
+
+    def asm_signs(self, at):
+        """The signs that a routine was written in assembly, not compiled by Borland C: those of
+        STRONG and WEAK the compiler never shows in this project's matched routines, and JUNK,
+        which suggests data decoded as code."""
+        r = self.routines[at]
+        if r['library']:
+            return []
+        signs = set()
+        if self.d[at:at + 3] != PROLOGUE and self.d[at:at + 9] != INTERRUPT_PROLOGUE:
+            signs.add('no frame')
+        for _a, mn, first in r['ops']:
+            for kind, table in (('strong', STRONG), ('weak', WEAK), ('junk', JUNK)):
+                for sign, mns in table.items():
+                    if mn in mns or (sign == '386 prefix' and first in (0x66, 0x67)):
+                        signs.add(sign)
+            if mn.startswith('f') and mn not in ('fwait',):
+                signs.add('fpu')
+        return sorted(signs)
+
+    def asm_verdict(self, at):
+        """'asm' (a strong sign), 'maybe' (only weak ones), 'junk?' (data decoded as code) or ''."""
+        s = set(self.routines[at]['asm'])
+        if s & ({'no frame'} | set(STRONG)):
+            return 'asm'
+        if s & set(JUNK):
+            return 'junk?'
+        return 'maybe' if s else ''
 
     def covered(self, s):
         cov = bytearray(s[3] - s[2])
@@ -235,21 +304,40 @@ def main():
     by_seg = defaultdict(list)
     for at in inv.routines:
         by_seg[inv.seg_of(at)[0]].append(at)
-    print(f'{"seg":>4} {"kind":4} {"start":>6} {"size":>6} {"routines":>8} {"matched":>7} '
-          f'{"uncovered":>9}')
+    print(f'{"seg":>4} {"kind":4} {"start":>6} {"size":>6} {"routines":>8} {"library":>7} '
+          f'{"matched":>7} {"asm":>4} {"maybe":>5} {"junk?":>5} {"uncovered":>9}')
     tot = defaultdict(int)
     for s in inv.segs:
         k, _b, start, end, ovl = s
         unc = (end - start) - sum(inv.covered(s))
-        n = len(by_seg[k])
-        mt = sum(1 for at in by_seg[k] if at in matched)
-        print(f'{k:4d} {"ovl" if ovl else "res":4} {start:06X} {end - start:6X} {n:8d} {mt:7d} {unc:9d}')
+        rs = by_seg[k]
+        lib = sum(1 for at in rs if inv.routines[at]['library'])
+        mt = sum(1 for at in rs if at in matched)
+        v = defaultdict(int)
+        for at in rs:
+            v[inv.asm_verdict(at)] += 1
+        print(f'{k:4d} {"ovl" if ovl else "res":4} {start:06X} {end - start:6X} {len(rs):8d} '
+              f'{lib:7d} {mt:7d} {v["asm"]:4d} {v["maybe"]:5d} {v["junk?"]:5d} {unc:9d}')
         tot['size'] += end - start
-        tot['routines'] += n
-        tot['matched'] += mt
         tot['uncovered'] += unc
-    print(f'{len(inv.segs)} code segments, {tot["size"]} bytes, {tot["routines"]} routines, '
-          f'{tot["matched"]} matched, {tot["uncovered"]} bytes uncovered')
+    game = [at for at, r in inv.routines.items() if not r['library']]
+    done = [at for at in game if at in matched]
+    size = {at: r['end'] - at for at, r in inv.routines.items()}
+    ins = {at: r['insns'] for at, r in inv.routines.items()}
+    verdict = defaultdict(list)
+    for at in game:
+        verdict[inv.asm_verdict(at)].append(at)
+    print(f'{len(inv.segs)} code segments, {tot["size"]} bytes, {len(inv.routines)} routines, '
+          f'{len(inv.routines) - len(game)} of them library code, {tot["uncovered"]} bytes '
+          f'uncovered')
+    print(f'game code: {len(game)} routines, {sum(size[a] for a in game)} bytes, '
+          f'{sum(ins[a] for a in game)} instructions; matched {len(done)} routines '
+          f'({100 * len(done) / len(game):.1f}%), {sum(size[a] for a in done)} bytes '
+          f'({100 * sum(size[a] for a in done) / sum(size[a] for a in game):.1f}%), '
+          f'{sum(ins[a] for a in done)} instructions '
+          f'({100 * sum(ins[a] for a in done) / sum(ins[a] for a in game):.1f}%)')
+    for v in ('asm', 'maybe', 'junk?'):
+        print(f'{v:5} {len(verdict[v]):4d} game routines, {sum(size[a] for a in verdict[v])} bytes')
     missing = matched - set(inv.routines)
     if missing:
         print('matched routines the inventory does not find: '
@@ -262,6 +350,8 @@ def main():
             out.append({'at': f'0x{at:X}', 'name': names.get(at, f'FUN_{at:05X}'),
                         'seg': s[0], 'overlay': s[4], 'size': r['end'] - at,
                         'evidence': sorted(r['evidence']), 'matched': at in matched,
+                        'library': r['library'], 'asm': inv.asm_verdict(at),
+                        'asm_signs': r['asm'], 'instructions': r['insns'],
                         'indirect_calls': r['indirect'],
                         'globals': [f'ds:0x{g:X}' for g in sorted(r['data'])],
                         'callers': [f'0x{c:X}' for c in sorted(r['callers'])],

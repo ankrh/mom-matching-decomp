@@ -20,7 +20,6 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'matching'))
 from match_dos import BORLAND, FIELD_SIZE, Obj  # noqa: E402
-from inventory_dos import Inventory  # noqa: E402
 
 LIBS = ['C0M.OBJ', 'CM.LIB', 'MATHM.LIB', 'EMU.LIB', 'FP87.LIB', 'OVERLAY.LIB', 'GRAPHICS.LIB']
 MIN_ANCHOR = 8
@@ -92,8 +91,8 @@ def find(exe, data, free):
         q += 1
 
 
-def run(exe_path, borland):
-    exe = open(exe_path, 'rb').read()
+def run(exe, borland=BORLAND):
+    """The library code segments found in the executable's bytes, and a report per library."""
     found, report = [], {}
     for lib in LIBS:
         path = os.path.join(borland, 'LIB', lib)
@@ -104,7 +103,7 @@ def run(exe_path, borland):
             try:
                 obj = Obj(name, raw)
             except ValueError:
-                r['short'] += 1                 # LIDATA and the like: not looked for
+                r['short'] += 1                 # records the reader does not handle
                 continue
             hit = False
             for s in range(1, len(obj.segs)):
@@ -127,26 +126,34 @@ def run(exe_path, borland):
     return found, report
 
 
+def library_routines(found, entries):
+    """{entry: {lib, module, public}} for the routine entries inside found library code;
+    modules with the same bytes share a routine and their names are joined with '/'."""
+    out = {}
+    for f in found:
+        for at in entries:
+            if f['start'] <= at < f['end']:
+                r = out.setdefault(at, {'lib': f['lib'], 'module': [], 'public': []})
+                r['module'].append(f['module'])
+                if f['publics'].get(at - f['start']):
+                    r['public'].append(f['publics'][at - f['start']])
+    for r in out.values():
+        r['module'] = '/'.join(r['module'])
+        r['public'] = '/'.join(r['public']) or None
+    return out
+
+
 def main():
+    from inventory_dos import Inventory
     ap = argparse.ArgumentParser()
     ap.add_argument('exe')
     ap.add_argument('--borland', default=BORLAND)
     ap.add_argument('--json')
     a = ap.parse_args()
-    found, report = run(a.exe, a.borland)
-    inv = Inventory(a.exe)
+    inv = Inventory(a.exe, a.borland)
     inv.run()
-    routines = {}
-    for f in found:                             # modules with the same bytes share a routine
-        for at in inv.routines:
-            if f['start'] <= at < f['end']:
-                r = routines.setdefault(at, {'lib': f['lib'], 'module': [], 'public': []})
-                r['module'].append(f['module'])
-                if f['publics'].get(at - f['start']):
-                    r['public'].append(f['publics'][at - f['start']])
-    for r in routines.values():
-        r['module'] = '/'.join(r['module'])
-        r['public'] = '/'.join(r['public']) or None
+    found, report = inv.library_found, inv.library_report
+    routines = {at: r['library'] for at, r in inv.routines.items() if r['library']}
     size = {at: r['end'] - at for at, r in inv.routines.items()}
     print('library       modules  linked  ambiguous  not placed  code bytes')
     for lib, r in report.items():

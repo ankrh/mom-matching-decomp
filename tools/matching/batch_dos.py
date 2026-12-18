@@ -107,8 +107,10 @@ def segments(inv, spec):
 
 
 def queue(inv, base, matched):
-    """The segment's unmatched routines, each after the routines of the segment it calls."""
-    left = {at for at in inv.routines if inv.seg_of(at)[1] == base and at not in matched}
+    """The segment's unmatched routines, library code aside, each after the routines of the
+    segment it calls."""
+    left = {at for at, r in inv.routines.items()
+            if inv.seg_of(at)[1] == base and at not in matched and not r['library']}
     out = []
     while left:
         ready = sorted(a for a in left if not (inv.routines[a]['callees'] & (left - {a})))
