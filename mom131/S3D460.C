@@ -1,4 +1,5 @@
 /*
+ * FUN_3D97D: sets the g_BB7A help entries for city g_9CBC[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D9C race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else g_2CE4), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_009A[f_00] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with g_2CEE beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
@@ -36,6 +37,78 @@
  */
 #include "MOM.H"
 
+void far FUN_3D97D(void)
+{
+    int t;
+    char buf[6];
+    int x;
+    int y;
+    register int i;
+
+    g_BB7A[1].f_00 = g_9CBC[g_9644].f_0E + 0x117;
+    g_BB7A[2].f_00 = 0x12D;
+    g_BB7A[3].f_00 = 0x1F5;
+    for (i = 0; i < g_BF8E; i++) {
+        if (((int *)g_BF90)[i] == g_9752) {
+            if (g_92B0[i].f_00 >= 100) {
+                g_BB7A[3].f_00 = g_92B0[i].f_00 + 0x289;
+            } else {
+                g_BB7A[3].f_00 = g_92B0[i].f_00 + 0x2C9;
+            }
+            break;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        g_BB7A[i + 5].f_00 = -1;
+    }
+    if (g_BF92 > 0) {
+        g_BB7A[2].f_00 = -1;
+        for (i = 0; i < g_BF92; i++) {
+            g_BB7A[i + 5].f_00 = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
+        }
+    }
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_13913(g_BFF0 - 1, g_BFEE, g_949E);
+    FUN_0C54E(5, 5, 0, 0);
+    FUN_0C662(1);
+    FUN_0C62F(0);
+    FUN_06637(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    FUN_065FE(g_BFBC, g_2CD9);
+    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_0CA11(g_BFF0 + 0x6A, g_BFEE + 3, g_BFBC);
+    buf[0] = 0xBE;
+    buf[1] = 0xB3;
+    FUN_0C6BD(0, buf);
+    FUN_0C62F(0x13);
+    FUN_0C54E(1, 0xF, 0, 0);
+    FUN_0CC63(g_BFF0 + 6, g_BFEE + 0x13, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
+    FUN_0CC63(g_BFF0 + 6, 0x2B, g_2CDE);
+    FUN_3FFED(g_9644, g_BFF0 + 4, g_BFEE + 0x1B);
+    g_BB7A[4].f_00 = 0x1F6;
+    FUN_0C662(1);
+    if (FUN_6D9A2(g_9CBC[g_9644].f_0F, g_9CBC[g_9644].f_10, g_9CBC[g_9644].f_11) == 1) {
+        for (i = 0; i < g_BFEC; i++) {
+            if (((int *)g_BFE8)[i] == g_9752) {
+                t = g_9EC2[((int *)g_BFEA)[i]].f_05;
+                FUN_0CC63(g_BFF0 + 0x24, 0x2B, g_019C[t].f_00);
+            }
+        }
+        x = g_BFF0 + 5;
+        y = g_BFEE + 0x34;
+        for (i = 0; i < g_BFEC; i++) {
+            FUN_49959(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)g_BFEA)[i], 1);
+        }
+        FUN_49897();
+    } else {
+        g_BB7A[4].f_00 = 0x31B;
+        FUN_0CC63(g_BFF0 + 0x36, g_BFEE + 0x40, g_2CE4);
+    }
+    FUN_3FDDD(g_BFF0 + 0x8B, g_BFEE + 0x33);
+    FUN_C60EB(g_9644, g_BFF0 + 4, g_BFEE + 0x65, 0, -1);
+    FUN_3DDE0(g_9752, g_BFF0, g_9CBC[g_9644].f_12);
+}
 void far FUN_3DD5A(void)
 {
     int n;
@@ -775,10 +848,10 @@ void far FUN_3FB79(int a)
     }
 }
 
-/* placeholder; its body is an odd size so that FUN_40560 starts at an even module offset, as in the target, where -a pads its jump table */
+/* placeholder; its body is sized so that FUN_40560 starts at an even module offset, as in the target, where -a pads its jump table */
 void far FUN_3FC9A(int a, void *b, void *c, int *out)
 {
-    *out = 0;
+    *out = a;
 }
 
 void far FUN_3FDA8(void)
@@ -1088,6 +1161,7 @@ void far FUN_40624(char *name)
         FUN_065FE(name, g_2D05);
     }
 }
+
 
 
 
