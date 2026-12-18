@@ -26,6 +26,9 @@
    FUN_B6276: multiplies g_9EF8[player].f_22 by 20, rolls it against the g_912C cost of the
    entry at pos of row (via FUN_B207C); on success moves that entry's g_9EF8 f_454 mark from row
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
+   FUN_B6576: like FUN_B6276 (f_22 tripled when other is 0x3D), but on success only clears row's
+   f_454 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing g_CA2E through
+   g_CA34 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
 
@@ -484,5 +487,60 @@ void far FUN_B6276(int pos, int player, int other, int row)
     if (flag == 1) {
         g_CA52 = 1;
     }
+    FUN_1BF7E();
+}
+
+void far FUN_B6576(int pos, int player, int other, int row)
+{
+    int flag;
+    unsigned char *p;
+    int x;
+    int x2;
+    int y;
+    int y2;
+    int key;
+    int spell;
+    int i;
+    int n;
+
+    x = 0x32;
+    y = (5 - g_BD9C) * 0x17;
+    spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
+    if (other == 0x3D) {
+        g_9EF8[player].f_22 *= 3;
+    }
+    flag = 0;
+    n = g_912C[spell].f_1A + g_9EF8[player].f_22;
+    n = g_9EF8[player].f_22 * 250L / n;
+    n = FUN_B207C(n, row, g_912C[other].f_17);
+    if (FUN_0FFA8(0xFA) <= n) {
+        flag = 1;
+        p = g_9EF8[row].f_454;
+        p[g_912C[spell].f_20.w] = 0;
+    }
+    g_CA50 = flag;
+    x2 = x + 0x49;
+    y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
+    key = 0;
+    for (i = 0; i < 0x18 && key == 0; i++) {
+        key = FUN_1FC38();
+        FUN_07246();
+        FUN_1278A();
+        FUN_B5AE5();
+        if (i > 10) {
+            g_CA4E = 0;
+        }
+        if (flag == 1 && i > 10) {
+            FUN_13BBB(g_CA2E, g_CA34);
+            if ((i - 11) * 10 < 100) {
+                FUN_17775(g_CA34, (i - 11) * 10);
+            }
+            FUN_152D2(x2, y2, g_CA34);
+        }
+        FUN_13913(x2 - 4, y2 - 0xC, g_9130);
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    g_CA52 = 1;
     FUN_1BF7E();
 }
