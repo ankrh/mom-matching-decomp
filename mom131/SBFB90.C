@@ -29,6 +29,7 @@
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each g_9CBC record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
    FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
+   FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
  */
 #include "MOM.H"
 
@@ -1387,5 +1388,69 @@ void far FUN_C2F67(int x, int y, int p)
     g_9CAC[p][4][y][x] = 2;
     g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xF7;
     g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xEF;
+}
+int far FUN_C308C(int i, int *out)
+{
+    int n;
+    int k;
+    int food;
+    int total;
+
+    FUN_0AD61();
+    for (k = 0; k < 15; k++) {
+        out[k] = 0;
+    }
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    food = FUN_BFEDE(i);
+    if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+        g_9CBC[i].f_15 = g_9CBC[i].f_14;
+    }
+    n = (g_9CBC[i].f_0E == 6 || g_9CBC[i].f_1F[0x0A] == 1 || g_9CBC[i].f_1F[0x0A] == 0)
+        ? g_9CBC[i].f_15 * 3 : g_9CBC[i].f_15 * 2;
+    if (g_9CBC[i].f_43[0x11] != 0) {
+        food = food * 2 / 3;
+    }
+    if (n > food) {
+        n = food + (n - food) / 2;
+    }
+    total = n;
+    n = (g_9CBC[i].f_0E == 6) ? g_9CBC[i].f_15 * 3 : g_9CBC[i].f_15 * 2;
+    if (n > food) {
+        n = food + (n - food) / 2;
+    }
+    out[0] = n;
+    out[1] = total - n;
+    if (g_9CBC[i].f_1F[0x1F] == 1 || g_9CBC[i].f_1F[0x1F] == 0) {
+        if (n > food) {
+            out[4] = 1;
+        } else {
+            out[4] = 2;
+        }
+        n += 2;
+    }
+    if (g_9CBC[i].f_43[0x11] != 0) {
+        food = FUN_BFEDE(i);
+        if (g_9CBC[i].f_0E == 6 || g_9CBC[i].f_1F[0x0A] == 1 || g_9CBC[i].f_1F[0x0A] == 0) {
+            n += g_9CBC[i].f_15 * 3;
+        } else {
+            n = g_9CBC[i].f_15 * 2;
+        }
+        if (n > food) {
+            n = food + (n - food) / 2;
+        }
+        out[6] = n - out[0] - out[1];
+    }
+    if ((signed char)g_9CBC[i].f_43[0x07] > 0) {
+        out[7] = n / 2;
+    }
+    if (g_9CBC[i].f_1F[0x1D] == 1 || g_9CBC[i].f_1F[0x1D] == 0) {
+        out[2] = 2;
+    }
+    if (g_9CBC[i].f_1F[0x1E] == 1 || g_9CBC[i].f_1F[0x1E] == 0) {
+        out[3] = 3;
+    }
+    out[5] = FUN_BFF9C(i);
 }
 
