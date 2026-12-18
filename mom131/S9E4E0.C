@@ -30,6 +30,8 @@
    FUN_9EFE3: returns 1 if a g_922A record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
    FUN_9F046: returns 1 if g_9274 f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
+   FUN_9F0B2: returns 1 if a g_922A record's g_9EC2 field 0x05 is 0xA9 or equals f_20 of
+   g_912C records 90, 30, 60, 45 or 66, else 0.
  */
 #include "MOM.H"
 
@@ -380,5 +382,30 @@ int far FUN_9F046(int x, int y)
         result = 1;
     }
     return result;
+}
+int far FUN_9F0B2(int unit)
+{
+    int type;
+
+    type = g_9EC2[g_922A[unit].f_30].f_05;
+    if (g_912C[90].f_20.w == type) {
+        return 1;
+    }
+    if (g_912C[30].f_20.w == type) {
+        return 1;
+    }
+    if (g_912C[60].f_20.w == type) {
+        return 1;
+    }
+    if (g_912C[45].f_20.w == type) {
+        return 1;
+    }
+    if (g_912C[66].f_20.w == type) {
+        return 1;
+    }
+    if (type == 0xA9) {
+        return 1;
+    }
+    return 0;
 }
 

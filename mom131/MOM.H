@@ -886,6 +886,7 @@ void far FUN_9EFB5(int);
 int far FUN_9EFE3(int);
 int far FUN_9F046(int, int);
 int far FUN_9F0B2(int);
+int far FUN_9F0B2(int);
 int far FUN_9F12D(int);
 int far FUN_9F7B8(int);
 int far FUN_9FACE(char *);
