@@ -10,6 +10,8 @@
    and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
    FUN_7A50E: unless g_922A[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
+   FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting g_C51E if none, else clearing
+   g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
    FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none. */
 #include "MOM.H"
@@ -500,6 +502,38 @@ void far FUN_7A50E(int unit)
     }
 }
 
+void far FUN_7A80A(int owner)
+{
+    int result;
+    register int i;
+    register int done;
+
+    result = 0;
+    done = 0;
+    while (done == 0) {
+        result = FUN_7A8C7(owner);
+        if (result == 1) {
+            g_C51E = 1;
+        } else {
+            g_C406 = 0;
+        }
+        done = 1;
+    }
+    if (g_9444 == 0) {
+        if (g_922A[g_C582].f_07 > 0 && g_922A[g_C582].f_35 == g_C436) {
+            g_C406 = 0;
+        }
+    } else {
+    }
+    if (g_922A[g_C582].f_35 != g_C436) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == g_C586) {
+                g_C582 = i;
+                break;
+            }
+        }
+    }
+}
 int far FUN_7A8C7(int owner)
 {
     int done;
@@ -580,5 +614,6 @@ int far FUN_7A8C7(int owner)
     }
     return result;
 }
+
 
 
