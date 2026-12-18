@@ -2,6 +2,8 @@
  * FUN_886A0: sets the f_54 order of each active g_922A unit of a player from the strength
  *   and count of its own and the opposing units and the player's mode (FUN_9EAAF).
  * FUN_89448: insertion-sorts a list of g_922A unit indices by their f_07 value, ascending.
+ * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
+ *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
  */
 #include "MOM.H"
 
@@ -105,4 +107,30 @@ void far FUN_89448(int *list, int count)
         }
         list[j + 1] = key;
     }
+}
+
+int far FUN_89505(int unit, int *x, int *y)
+{
+    int i;
+
+    if (g_922A[unit].f_54 == 0x67 || g_922A[unit].f_54 == 0x65) {
+        *x = g_922A[unit].f_44;
+        *y = g_922A[unit].f_46;
+        return 0;
+    }
+    FUN_6CB64(unit);
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[unit].f_43 == i)
+            g_D148[g_922A[i].f_46 * 21 + g_922A[i].f_44] = 2;
+        else if (g_922A[i].f_34 == 0)
+            g_D148[g_922A[i].f_46 * 21 + g_922A[i].f_44] = 0xFF;
+    }
+    for (i = 0; i < g_D152; i++)
+        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+    FUN_DBC80(g_922A[unit].f_44, g_922A[unit].f_46,
+              g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46);
+    for (i = 0; i < g_D142 && (i == 0 || g_922A[unit].f_07 - g_D146[g_D13E[i - 1] * 21 + g_D140[i - 1]] > 0); i++)
+        ;
+    *x = g_D140[i - 1];
+    *y = g_D13E[i - 1];
 }

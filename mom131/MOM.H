@@ -690,6 +690,7 @@ int far FUN_87D2D(int, int);
 void far FUN_87E1D(void);
 int far FUN_883E4(void);
 void far FUN_89448(int *, int);
+int far FUN_89505(int, int *, int *);
 void far FUN_8972C(int);
 int far FUN_8D70B(int);
 void far FUN_8EAB9(int, struct s_922A far *);
