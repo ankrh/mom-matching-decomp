@@ -895,6 +895,7 @@ int far FUN_A4010(int);
 void far FUN_A40CE(int, int);
 void far FUN_A41C0(int, int, int *, int *, int);
 int far FUN_A471B(int);
+int far FUN_A48A2(int);
 int far FUN_A4AEA(int, int, int, int);
 int far FUN_A4EEE(int);
 int far FUN_A5052(int);

@@ -9,6 +9,8 @@
    FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
    its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its f_58 entries into a list and
    calls FUN_96984; then calls FUN_7DAF0 on the list.
+   FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
+   FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
    FUN_A48A2: sets bit 0x20 in g_9CB4 on a random half of the tiles within 2 of city c (x
    wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
@@ -157,6 +159,36 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     FUN_7DAF0(owner, count, list);
 }
 
+int far FUN_A471B(int p)
+{
+    int c;
+    int a;
+    int b;
+    int r;
+    int d;
+    int e;
+
+    g_C9F0 = 1;
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "");
+    else r = FUN_E0F89(6, &c, 0x77, p);
+    if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
+    if (r == 1) {
+        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+            g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0) {
+            g_C9F0 = 1;
+            FUN_B1D29(0x77);
+            FUN_B1A03(0x77);
+            FUN_B1D9F(g_9CBC[c].f_0F, g_9CBC[c].f_10, g_9CBC[c].f_11);
+        }
+        FUN_07CF0(g_998E);
+        FUN_A48A2(c);
+        FUN_B16B3();
+        FUN_A33CE(p, 0x77, c);
+    }
+    return r;
+}
 int far FUN_A48A2(int c)
 {
     int count;
@@ -244,4 +276,5 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
     }
     return ok;
 }
+
 
