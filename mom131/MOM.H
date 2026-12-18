@@ -18,7 +18,9 @@ struct s_01B4 {
 
 struct s_01A6 {
     int f_00;
-    char pad2[0x24 - 2];
+    char pad2[0x18 - 2];
+    unsigned char f_18;
+    char pad19[0x24 - 0x19];
 };
 struct s_912C {
     char pad0[0x15];
@@ -351,6 +353,8 @@ extern char g_5FF3[];
 extern char g_600D[];
 extern char g_6034[];
 extern char g_6052[];
+extern char g_6066[];
+extern char g_606E[];
 extern char *g_4AB4[];
 extern char g_56E7[];
 extern int g_707A;
