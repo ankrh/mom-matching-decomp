@@ -3,7 +3,9 @@
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
-   castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. */
+   castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
+   FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast
+   in this combat (no valid target, wrong place, already in effect, too many units), else 0. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -421,9 +423,154 @@ int far FUN_83F12(int unit, int *slot)
     FUN_F2840();
     return result;
 }
+int far FUN_846C8(int spell)
+{
+    int i, found, ret, count;
+
+    ret = 0;
+    if (spell == 0x29a)
+        return 1;
+    if (spell <= 0)
+        return 0;
+    if (spell == 0x69 && g_D152 == 10) {
+        FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4c, 1, 0x96);
+        FUN_CF622(g_C7FC);
+        ret = 1;
+    }
+    if (spell == 0x2f && g_9EF8[0].f_24 == 0xd6) {
+        FUN_08C3F("MESSAGE", 0, g_C7FC, 0x55, 1, 0x96);
+        FUN_CF622(g_C7FC);
+        ret = 1;
+    }
+    if (spell == 0xcd) {
+        found = 0;
+        if (g_9EF8[0].f_24 == 0xd6) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x55, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        } else if (g_C480 == g_9EF8[0].f_00 && g_C47E == g_9EF8[0].f_02 && g_C47C == g_9EF8[0].f_04) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4d, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        } else {
+            for (i = 0; i < g_C588 && found == 0; i++)
+                if (g_922A[i].f_35 == 0 && g_9EC2[g_922A[i].f_30].f_06 > -1)
+                    found = 1;
+            if (found == 0) {
+                FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4e, 1, 0x96);
+                FUN_CF622(g_C7FC);
+                ret = 1;
+            }
+        }
+    }
+    if (spell == 0x7a) {
+        found = 0;
+        for (i = 0; i < g_C588 && found == 0; i++)
+            if (g_922A[i].f_35 != 0 && (g_922A[i].f_0B == 0x14 || g_922A[i].f_0B == 0x12))
+                found = 1;
+        if (found == 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4f, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if (spell == 0xc3) {
+        found = 0;
+        count = 0;
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == 0)
+                count++;
+            if (g_922A[i].f_34 > 0 && g_922A[i].f_34 != 6 && g_922A[i].f_0B != 0x14 &&
+                ((g_922A[i].f_18 & 0x20) == 0 || g_922A[i].f_35 == 0) &&
+                g_9EC2[g_922A[i].f_30].f_06 == -1 && g_9EC2[g_922A[i].f_30].f_02 != 9)
+                found = 1;
+        }
+        if (found == 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x50, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        } else if (count == 9) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if (spell == 0x89) {
+        found = 0;
+        count = 0;
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == 0)
+                count++;
+            if (g_922A[i].f_34 > 0 && g_922A[i].f_35 == 0 && g_922A[i].f_0B < 0xf &&
+                g_922A[i].f_34 != 6 && g_9EC2[g_922A[i].f_30].f_02 != 9)
+                found = 1;
+        }
+        if (found == 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x51, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        } else if (count == 9) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if ((g_912C[spell].f_15 == 10 || g_912C[spell].f_15 == 0x15) &&
+        spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
+        if (g_C586 == 0)
+            found = 0;
+        else
+            found = 1;
+        if (g_922E[g_912C[spell].f_20.w + found] > 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x52, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if (g_912C[spell].f_15 == 0xf) {
+        found = 0;
+        for (i = 0; i < g_C588 && found == 0; i++)
+            if (g_922A[i].f_35 == 0 && g_922A[i].f_0B < 0xf)
+                found = 1;
+        if (found == 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x53, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if (g_912C[spell].f_15 == 0x10) {
+        found = 0;
+        for (i = 0; i < g_C588 && found == 0; i++)
+            if (g_922A[i].f_35 != 0 && g_922A[i].f_0B < 0xf)
+                found = 1;
+        if (found == 0) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x53, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        }
+    }
+    if (g_912C[spell].f_15 == 0) {
+        if (g_BD92 == 1000) {
+            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x32, 1, 0x96);
+            FUN_CF622(g_C7FC);
+            ret = 1;
+        } else {
+            count = 0;
+            for (i = 0; i < g_C588; i++)
+                if (g_922A[i].f_35 == 0 && g_922A[i].f_34 == 0)
+                    count++;
+            if (count == 9) {
+                FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+                FUN_CF622(g_C7FC);
+                ret = 1;
+            }
+        }
+    }
+    return ret;
+}
 /* Placeholders. */
-int far FUN_846C8(int a) { return 0; }
 int far FUN_84EAD(int a) { return 0; }
 int far FUN_85BF7(int a, int *b, int *c) { return 0; }
+
 
 
