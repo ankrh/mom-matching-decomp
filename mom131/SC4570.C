@@ -23,6 +23,7 @@
  *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
  * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose g_9CB8 low nibble is 0, and sets
  *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
+ * FUN_C565F: sets the low nibble of a square's g_9CB8 byte to value, keeping its top four bits.
  */
 #include "MOM.H"
 
@@ -400,4 +401,8 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
         }
     }
     return found;
+}
+void far FUN_C565F(int x, int y, int plane, int value)
+{
+    g_9CB8[plane][y][x] = (g_9CB8[plane][y][x] & 0xF0) | value;
 }
