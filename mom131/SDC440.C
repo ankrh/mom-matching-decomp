@@ -1,6 +1,9 @@
 /*
    FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
    type and picks one by weighted chance into g_9EF8[p].f_234; with none, clears it and returns 0.
+   FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
+   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its g_912C f_1A/50
+   exceeds f_22E/10 plus FUN_96496's third value, and passes it to FUN_B0F84(p, type, unset local).
    FUN_DCE25: weighs 11 choices for player p (index 1 by FUN_982E9, enemy nodes and FUN_E3CA0; 4 and
    5 by own/other players' cities, nodes, units and f_454..f_469 flags; 7 by g_9EF8[p].f_48C, the
    wizard FUN_06F96 picks from g_A01C/g_A06A/g_A022; 2, 3, 8, 9, 6, 10 by g_9120 kinds and spells
@@ -238,12 +241,60 @@ int far FUN_DC440(int p)
     g_9EF8[p].f_234 = units[sel];
 }
 
-/* Placeholder: not matched yet. FUN_DC440 ends at segment offset 0x8E6 and FUN_DCE25 starts at
-   0x9E5, so 0xFF bytes of code (an odd length) lie between them; this stand-in is kept odd too
-   (5 bytes): FUN_DDDD5 then starts on an odd offset as in the executable, which puts its switch
-   table after a 00 pad byte. */
-void far FUN_DCD26(void)
+void far FUN_DCD26(int p)
 {
+    int choice;
+    int x;
+    int lim;
+    char *has;
+    int a;
+    int b;
+    int c;
+    int type;
+
+    has = &g_9EF8[p].f_236[0][-1];
+    FUN_DDCC8(p);
+    choice = FUN_DCE25(p);
+    switch (choice) {
+    case 0:
+        type = 0;
+        break;
+    case 1:
+        type = FUN_DDDD5(p);
+        break;
+    case 2:
+        type = FUN_DE6E2(p);
+        break;
+    case 3:
+        type = FUN_DF758(p);
+        break;
+    case 4:
+        type = FUN_DFD0E(p);
+        break;
+    case 5:
+        type = FUN_DFD3D(p);
+        break;
+    case 6:
+        type = 0xCB;
+        break;
+    case 7:
+        type = FUN_DF35C(p);
+        break;
+    case 8:
+        type = FUN_DECC8(p);
+        break;
+    case 9:
+        type = FUN_DEE53(p);
+        break;
+    case 10:
+        type = 0xD5;
+        break;
+    }
+    FUN_96496(p, &a, &b, &c);
+    lim = g_9EF8[p].f_22E / 10 + c;
+    if (g_912C[type].f_1A / 50 > lim)
+        type = 0;
+    FUN_B0F84(p, type, x);
 }
 int far FUN_DCE25(int p)
 {
