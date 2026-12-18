@@ -5,6 +5,7 @@
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
+   FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets g_C972 by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls FUN_7BDA0.
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
@@ -676,6 +677,54 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
     *out = total;
 }
 
+void far FUN_87389(int unit, int *dmg)
+{
+    int total;
+    int lost;
+    int i;
+
+    total = 0;
+    for (i = 0; i < 3; i++)
+        total += dmg[i];
+    if (total <= 0)
+        return;
+    if (g_922A[unit].f_34 != 0)
+        return;
+    for (i = 0; i < 3; i++) {
+        if (g_922A[unit].f_36[i] + dmg[i] > 200)
+            g_922A[unit].f_36[i] = 200;
+        else
+            g_922A[unit].f_36[i] += dmg[i];
+    }
+    total += g_922A[unit].f_39;
+    if (total > 0) {
+        lost = total / g_922A[unit].f_10;
+        if (g_922A[unit].f_0D < lost)
+            lost = g_922A[unit].f_0D;
+        g_922A[unit].f_0D -= lost;
+        g_922A[unit].f_39 = total % g_922A[unit].f_10;
+    }
+    if (g_922A[unit].f_0D > 0)
+        return;
+    g_922A[unit].f_0D = 0;
+    g_C972 = FUN_88470();
+    if (FUN_9F0B2(unit) != 0)
+        g_9EC2[g_922A[unit].f_30].f_02 = 9;
+    if (g_922A[unit].f_36[2] >= g_922A[unit].f_36[1]
+        && g_922A[unit].f_36[2] >= g_922A[unit].f_36[0]) {
+        g_922A[unit].f_34 = 6;
+    } else if (g_922A[unit].f_36[1] > g_922A[unit].f_36[2]
+               && g_922A[unit].f_36[1] >= g_922A[unit].f_36[0]) {
+        if (g_9EC2[g_922A[unit].f_30].f_02 == 9)
+            g_922A[unit].f_34 = 6;
+        else
+            g_922A[unit].f_34 = 5;
+    } else if (g_922A[unit].f_36[0] > g_922A[unit].f_36[2]
+               && g_922A[unit].f_36[0] > g_922A[unit].f_36[1]) {
+        g_922A[unit].f_34 = 4;
+    }
+    FUN_7BDA0();
+}
 int far FUN_876C0(int unit, int other)
 {
     long mask;
@@ -1017,3 +1066,4 @@ int far FUN_88470(void)
         return g_C586;
     return -1;
 }
+
