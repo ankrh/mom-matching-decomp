@@ -1,6 +1,8 @@
 /*
    FUN_B6960: loads a screen's pictures from the g_6C4A/g_6C53 files (background, a picture by
    record a's f_03 or a's special value, one by g_9ECA[b].f_00), draws it and shows it.
+   FUN_B6AFF: draws that screen's pictures (g_CA38 raised by g_CA14 while it is below 30) and
+   prints a caption by g_CA2C: a unit type's name with g_6C5B, or one of three fixed texts.
  */
 #include "MOM.H"
 
@@ -44,4 +46,38 @@ void far FUN_B6960(int a, int b)
     handle = FUN_08283(g_6C4A, pic, g_998E);
     FUN_138DC(handle);
     FUN_0F818();
+}
+
+void far FUN_B6AFF(void)
+{
+    register int x;
+    register int y;
+
+    x = 30;
+    y = 42;
+    FUN_1295D();
+    FUN_0B250(x + 7, y + 8, 319, 199);
+    FUN_13A01(x + 8, y + 3, g_CA54);
+    FUN_13913(x + 55, y + 54, g_CA3E);
+    FUN_0B250(0, 0, 319, y + 105);
+    if (g_CA14 < 30 && g_BDBC == 1 && g_CA50 == 0) {
+        FUN_13A01(x + 76, y + 110 - g_CA14 * 3, g_CA38);
+    } else {
+        FUN_13A01(x + 76, y + 18, g_CA38);
+    }
+    FUN_13913(x + 64, y + 80, g_CA3A);
+    FUN_0C62F(16);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C701(190);
+    if (g_CA2C > 0) {
+        FUN_06637(g_C7FC, g_019C[g_912C[g_9EF8[g_CA50].f_24].f_20.w].f_00);
+        FUN_065FE(g_C7FC, g_6C5B);
+    } else if (g_CA2C == -1) {
+        FUN_06637(g_C7FC, g_6C65);
+    } else if (g_CA2C > -10) {
+        FUN_06637(g_C7FC, g_6C74);
+    } else {
+        FUN_06637(g_C7FC, g_6C82);
+    }
+    FUN_0CA11(x + 90, y + 117, g_C7FC);
 }
