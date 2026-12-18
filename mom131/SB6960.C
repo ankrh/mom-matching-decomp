@@ -26,6 +26,9 @@
    or until the key FUN_1DCC9 set up is pressed.
    FUN_B7BA5: draws a four-slot panel (g_6D10 picture 72 if a is 0x3A, else 0), one g_6D1F
    picture per g_9ECA record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
+   FUN_B7D85: labels that panel's slots with g_35A4's relation text for g_9ECA[i + 1] (or, when
+   g_CA16 is 0x3A, unit g_912C[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
+   g_912C[g_CA16]'s name, or g_9ECA[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
  */
 #include "MOM.H"
 
@@ -572,4 +575,83 @@ void far FUN_B7BA5(int a)
     FUN_1291A();
     FUN_12778();
     FUN_08C3F(g_6D26, 0x25, (char *)g_BB7A, 0, 7, 10);
+}
+
+#pragma option -a
+void far FUN_B7D85(void)
+{
+    register int x;
+    register int y;
+    int i;
+    int px;
+    int py;
+    char colors[6];
+    char num[6];
+    int rel;
+    char text[20];
+
+    x = 50;
+    y = 20;
+    colors[0] = 0xf9;
+    for (i = 1; i < 6; i++) {
+        colors[i] = i + 0xb1;
+    }
+    FUN_1295D();
+    ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+    FUN_0C701(0xf9);
+    for (i = 0; i < 4; i++) {
+        px = x + i % 2 * 0x4d + 0x13;
+        py = y + i / 2 * 0x3d + 0x1b;
+        if (g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (g_CA16 != 0x3a) {
+                rel = (g_9ECA[i + 1].f_78[7][22 + g_BD8C] + 100) / 20;
+                FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
+            } else {
+                if (g_C20C[i] == g_CA2C) {
+                    FUN_0C62F(0xfe);
+                    FUN_0C6BD(4, colors);
+                    FUN_05CD0(g_9ECA[i + 1].f_50 - g_9ECA[i + 1].f_4E, text, 10);
+                    FUN_065FE(text, g_6D2F);
+                    FUN_0CA11(x + 0x27, y + 0x95, text);
+                }
+                ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
+                FUN_0C701(0xf9);
+                FUN_0C88F(px + 0x15, py + 0x31, (struct s_938C far *)&g_912C[g_9ECA[i + 1].f_52]);
+            }
+        }
+    }
+    FUN_0C62F(0x97);
+    FUN_0C6BD(4, colors);
+    FUN_0C54E(4, 0xf, 0, 0);
+    FUN_0C63A(1);
+    if (g_CA4E == 1) {
+        FUN_06637(g_C7FC, g_6D33);
+        FUN_08211(text, 0, &g_912C[g_CA16]);
+        FUN_065FE(g_C7FC, text);
+        FUN_065FE(g_C7FC, g_6D48);
+    } else {
+        FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
+        switch (g_912C[g_CA16].f_20.w) {
+        case 0:
+            FUN_065FE(g_C7FC, g_6D4F);
+            break;
+        case 1:
+            FUN_065FE(g_C7FC, g_6D67);
+            FUN_05CD0(g_CA12, num, 10);
+            FUN_065FE(g_C7FC, num);
+            FUN_065FE(g_C7FC, g_6D6F);
+            break;
+        case 2:
+            FUN_065FE(g_C7FC, g_6D67);
+            FUN_05CD0(g_CA12, num, 10);
+            FUN_065FE(g_C7FC, num);
+            FUN_065FE(g_C7FC, g_6D8A);
+            break;
+        case 3:
+            FUN_065FE(g_C7FC, g_C7FC[FUN_06699(g_C7FC) - 1] == 's' ? g_6D9A : g_6D9D);
+            FUN_065FE(g_C7FC, g_6DA1);
+            break;
+        }
+    }
+    FUN_0E3D1(x + 5, y - 1, 0x90, g_C7FC, 2);
 }
