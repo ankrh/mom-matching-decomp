@@ -411,6 +411,7 @@
     {"file": "SD89F0.C", "routine": "_FUN_DB9DC", "target": "0xDB9DC"},
     {"file": "SD89F0.C", "routine": "_FUN_DBA05", "target": "0xDBA05"},
     {"file": "SD89F0.C", "routine": "_FUN_DBA32", "target": "0xDBA32"},
+    {"file": "SD89F0.C", "routine": "_FUN_DBA68", "target": "0xDBA68"},
     {"file": "SDBC80.C", "routine": "_FUN_DBC80", "target": "0xDBC80"},
     {"file": "SDBC80.C", "routine": "_FUN_DC12F", "target": "0xDC12F"},
     {"file": "SF2710.C", "routine": "_FUN_F2710", "target": "0xF2710"},
