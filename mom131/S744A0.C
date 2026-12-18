@@ -1,5 +1,7 @@
 /* FUN_7458C(idx): 1 if battle unit idx's f_1A has bit 1, 2, 4 or 0x10, or its f_18 has 0x1800 or 0x4000; else 0.
    FUN_74621(): g_C586 if its g_C896 entry is greater than g_C584's, else g_C584.
+   FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, 0xEE) and FUN_7464F(g_C434) if
+   g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
@@ -22,6 +24,37 @@ int far FUN_74621(void)
     if (g_C896[g_C586] > g_C896[g_C584])
         return g_C586;
     return g_C584;
+}
+
+void far FUN_7464F(int a)
+{
+}
+
+void far FUN_74699(void)
+{
+    int r;
+
+    g_C58A = -1;
+    g_927C = 0;
+    g_9282 = 0;
+    FUN_181FC(1, 0xEE);
+    g_C79A = 0;
+    if (g_C430 == 0) {
+        g_927C = 0;
+        g_9282 = 0;
+        FUN_7464F(g_C434);
+    }
+    r = FUN_7B750();
+    if (r == -1) {
+        FUN_6C5C7();
+        if (g_C584 == g_C434) {
+            FUN_7464F(g_C584);
+            g_C430 = 1;
+        }
+        g_C79A = 1;
+        if (g_C432 == 1)
+            FUN_7464F(g_C436);
+    }
 }
 
 int far FUN_762FB(int battle_unit_idx)
