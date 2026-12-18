@@ -1,6 +1,9 @@
 /*
    FUN_9E4E0: returns field 0x01 of the last g_922A record with field 0x34 zero, field 0x35
    equal to the given value and FUN_9BB03 true, or 0 if there is none.
+   FUN_9E544: sets to 0xFF g_D148 grid cells from g_9274's 4x4 f_1558 flags and byte 0x1586
+   (the ring around the block if FUN_9EFE3 of the unit, else the block cells) unless the
+   unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
    block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if g_9284 is 1
@@ -38,6 +41,88 @@ int far FUN_9E4E0(int owner)
         }
     }
     return result;
+}
+void far FUN_9E544(int unit)
+{
+    int i;
+    int j;
+
+    if (g_9274->f_1556 == 1) {
+        if (g_9274->f_1558[0][0] == 1) {
+            g_D148[10 * 21 + 5] = 0xFF;
+        }
+        if (g_9274->f_1558[0][3] == 1) {
+            g_D148[10 * 21 + 8] = 0xFF;
+        }
+        if (g_9274->f_1558[3][0] == 1) {
+            g_D148[13 * 21 + 5] = 0xFF;
+        }
+        if (g_9274->f_1558[3][3] == 1) {
+            g_D148[13 * 21 + 8] = 0xFF;
+        }
+    }
+    if (g_9274->f_14F2 != 2) {
+        g_D148[11 * 21 + 6] = 0xFF;
+    }
+    if ((g_922A[unit].f_16 & 8) == 0 && (g_922A[unit].f_16 & 0x10) == 0
+        && (g_922A[unit].f_16 & 0x80) == 0 && (g_922A[unit].f_1C & 0x800) == 0
+        && (g_9274->f_1556 == 1 || *(signed char far *)&g_9274->f_1558[5][3] != 0)) {
+        if (FUN_9EFE3(unit)) {
+            for (i = 0; i < 4; i++) {
+                for (j = 0; j < 4; j++) {
+                    if (i == 3 && j == 2 && *(signed char far *)&g_9274->f_1558[5][3] == 0) {
+                        continue;
+                    }
+                    if (g_9274->f_1558[j][i] == 1 || *(signed char far *)&g_9274->f_1558[5][3] > 0) {
+                        if (i == 0) {
+                            g_D148[(j + 10) * 21 + 4] = 0xFF;
+                            if (j == 0) {
+                                g_D148[9 * 21 + 4] = 0xFF;
+                            }
+                            if (j == 3) {
+                                g_D148[14 * 21 + 4] = 0xFF;
+                            }
+                        }
+                        if (j == 0) {
+                            g_D148[9 * 21 + 5 + i] = 0xFF;
+                        }
+                        if (i == 3) {
+                            g_D148[(j + 10) * 21 + 9] = 0xFF;
+                            if (j == 0) {
+                                g_D148[9 * 21 + 9] = 0xFF;
+                            }
+                            if (j == 3) {
+                                g_D148[14 * 21 + 9] = 0xFF;
+                            }
+                        }
+                        if (j == 3) {
+                            g_D148[14 * 21 + 5 + i] = 0xFF;
+                        }
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < 4; i++) {
+                for (j = 0; j < 4; j++) {
+                    if (i == 3 && j == 2 && *(signed char far *)&g_9274->f_1558[5][3] == 0) {
+                        continue;
+                    }
+                    if (g_9274->f_1558[j][i] == 1 || *(signed char far *)&g_9274->f_1558[5][3] > 0) {
+                        g_D148[(j + 10) * 21 + i + 5] = 0xFF;
+                    }
+                }
+            }
+        }
+    }
+    if ((g_922A[unit].f_1C & 0) && *(signed char far *)&g_9274->f_1558[5][3] != 0
+        && (g_922A[unit].f_16 & 8) == 0 && (g_922A[unit].f_16 & 0x10) == 0
+        && !FUN_9EFE3(unit)) {
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < 4; j++) {
+                g_D148[(j + 10) * 21 + i + 5] = 0xFF;
+            }
+        }
+    }
 }
 void far FUN_9E81B(void)
 {
