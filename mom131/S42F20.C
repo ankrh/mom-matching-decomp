@@ -12,6 +12,8 @@
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
  *   g_974C, g_974A and g_BD8C.
+ * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
+ *   FUN_224B9 on 0x43, 0x1C8, 1 among them), then sets g_C088 to 1.
  */
 #include "MOM.H"
 
@@ -185,5 +187,23 @@ void far FUN_44927(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_4948F(&g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+}
+
+void far FUN_44956(void)
+{
+    FUN_4A5E7();
+    FUN_22515();
+    FUN_1E9D3();
+    FUN_4D9ED();
+    FUN_4E310();
+    FUN_4E3F2();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_44F1A();
+    FUN_4A5FE();
+    FUN_224B9(0x43, 0x1C8, 1);
+    FUN_D24E0();
+    FUN_1A147();
+    FUN_7B220();
+    g_C088 = 1;
 }
 
