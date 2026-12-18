@@ -1,5 +1,7 @@
 /*
  * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
+ * FUN_D5A1B: draws the 21x22 g_9274 tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
+ *   g_D13A marker), then the g_D18A/g_D188 cursors, steps the animation counters, calls FUN_D612C.
  * FUN_D612C: draws the g_D15A entries in g_D280 order by f_0C (1: g_C550 shape, f_18/f_16 picture
  *   g_CFBC; 0: f_04 with f_06; 4: FUN_D858D), then 3 (g_7086)/2, then FUN_DBA32/FUN_DBA68.
  * FUN_D65A6: fills the 20 entries of g_D160 with FUN_0FFA8(4) - 1 each.
@@ -46,9 +48,191 @@ void far FUN_D5A00(int a, int b, int c)
     FUN_D89F0(a, b, c);
 }
 
-/* placeholder: its odd length keeps FUN_D79CA's switch table pad, as in the executable */
 void far FUN_D5A1B(void)
 {
+    int j;
+    int a;
+    int b;
+    int x;
+    int y;
+    int col;
+    int row;
+    int f;
+    int e;
+    unsigned char flags;
+    register int i;
+    register int t;
+
+    FUN_1295D();
+    FUN_D85F5();
+    FUN_1278A();
+    FUN_0B250(0, 0, 319, 163);
+    for (i = 0; i < 22; i++) {
+        a = i / 2;
+        b = (i + 1) / 2 + 9;
+        for (j = 0; j < 11; j++) {
+            col = a + j;
+            row = b - j;
+            x = j * 32 - (i & 1) * 16;
+            y = i * 8 - 8;
+            if (col >= 0 && col < 21 && row >= 0 && row < 22) {
+                if (g_9274->f_1324[row][col] != 0) {
+                    FUN_13D2C(g_D070, (col + row + g_707A) % 8);
+                    FUN_13A01(x, y, g_D070);
+                } else {
+                    t = g_9274->f_0[row][col];
+                    if (t >= 0x38) {
+                        if (g_9274->f_1558[4][2] == 0) {
+                            FUN_13D2C(g_CFEE[t - 0x38], g_7078);
+                            FUN_13A01(x, y, g_CFEE[t - 0x38]);
+                        } else {
+                            FUN_13D2C(g_D006[t - 0x38], g_7078);
+                            FUN_13A01(x, y, g_D006[t - 0x38]);
+                        }
+                    } else if (t >= 0x30 && t < 0x34) {
+                        if (g_9274->f_1558[4][2] == 0) {
+                            FUN_13D2C(g_D056[t - 0x30], g_7078);
+                            FUN_13A01(x, y, g_D056[t - 0x30]);
+                        } else {
+                            FUN_13D2C(g_D05E[t - 0x30], g_7078);
+                            FUN_13A01(x, y, g_D05E[t - 0x30]);
+                        }
+                    } else if (t >= 0x34 && t < 0x38) {
+                        FUN_13D2C(g_D066[t - 0x34], g_7078);
+                        FUN_13A01(x, y, g_D066[t - 0x34]);
+                    }
+                    if (g_9274->f_14F2 == 9 && col == 6 && row == 11) {
+                        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+                        x -= 46;
+                        y -= 15;
+                        FUN_13D2C(g_D072, g_707E);
+                        FUN_13A01(x, y, g_D072);
+                        x += 46;
+                        y += 15;
+                    }
+                    if (g_9274->f_14F2 == 10 && col == 6 && row == 11) {
+                        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+                        x -= 10;
+                        y -= 2;
+                        FUN_13913(x, y, g_D076[g_707E % 8]);
+                        x += 10;
+                        y += 2;
+                    }
+                    flags = g_9274->f_56A[row][col];
+                    if (flags != 0) {
+                        if ((flags & 0x80) && (flags & 1)) {
+                            FUN_13D2C(g_D06E, g_7076);
+                            FUN_13A01(x - 32, y - 48, g_D06E);
+                        } else {
+                            if (g_CFA0 == 1) {
+                                f = 14;
+                            } else {
+                                f = 0;
+                            }
+                            if (flags & 1) {
+                                e = 0;
+                            } else {
+                                e = 7;
+                            }
+                            if (flags & 2) {
+                                FUN_13D2C(g_D01E[f + e], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e]);
+                            }
+                            if (flags & 4) {
+                                FUN_13D2C(g_D01E[f + e + 1], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e + 1]);
+                            }
+                            if (flags & 8) {
+                                FUN_13D2C(g_D01E[f + e + 2], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e + 2]);
+                            }
+                            if (flags & 0x10) {
+                                FUN_13D2C(g_D01E[f + e + 3], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e + 3]);
+                            }
+                            if (flags & 0x20) {
+                                FUN_13D2C(g_D01E[f + e + 4], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e + 4]);
+                            }
+                            if (flags & 0x40) {
+                                FUN_13D2C(g_D01E[f + e + 5], g_7076);
+                                FUN_13A01(x, y, g_D01E[f + e + 5]);
+                            }
+                        }
+                    }
+                    if (g_9274->f_14F2 == 1 && col == 6 && row == 11) {
+                        FUN_13A01(x, y, g_D108);
+                    }
+                    if ((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) && col == 8 && row == 13) {
+                        if (g_9274->f_1586 != 0) {
+                            FUN_13A01(x - 48, y - 48, g_D066[0]);
+                        } else {
+                            FUN_13A01(x - 48, y - 48, g_D10A);
+                        }
+                    }
+                    if (g_708E == 1 && g_D14C == col && g_D14A == row) {
+                        FUN_13D2C(g_D13A, g_708A);
+                        FUN_13A01(x, y - 18, g_D13A);
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < 22; i++) {
+        a = i / 2;
+        b = (i + 1) / 2 + 9;
+        for (j = 0; j < 11; j++) {
+            col = a + j;
+            row = b - j;
+            x = j * 32 - (i & 1) * 16;
+            y = i * 8 - 8;
+            if (g_9282 == 1 && col == g_9280 && row == g_927E) {
+                FUN_13D2C(g_D18A, g_7080);
+                FUN_13A01(x, y, g_D18A);
+            }
+            if (g_927C == 1 && col == g_927A && row == g_9278) {
+                FUN_13D2C(g_D188, g_7080);
+                FUN_13A01(x, y, g_D188);
+            }
+        }
+    }
+    g_7076 = (g_7076 + 1) % 5;
+    g_7078 = (g_7078 + 1) % 5;
+    g_707E = (g_707E + 1) % 8;
+    if (g_7070 == 0) {
+        g_7074 = (g_7074 + 1) % 4;
+    }
+    g_7070 = 1 - g_7070;
+    g_7090++;
+    if (g_7090 > 30000) {
+        g_7090 = 0;
+    }
+    if (g_7092 == 0) {
+        g_7094++;
+        if (g_7094 == 3) {
+            g_7092 = 1;
+            g_7094 = 1;
+        }
+    } else {
+        g_7094--;
+        if (g_7094 == -1) {
+            g_7092 = 0;
+            g_7094 = 1;
+        }
+    }
+    g_7096 = (g_7096 + 1) % 3;
+    if (g_7098 == 1) {
+        g_7098 = 3;
+    } else {
+        g_7098 = 1;
+    }
+    if (g_709A == 1) {
+        g_709A = 3;
+    } else {
+        g_709A = 1;
+    }
+    FUN_D612C();
+    FUN_0B2A7();
 }
 void far FUN_D612C(void)
 {

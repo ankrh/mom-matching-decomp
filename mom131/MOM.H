@@ -167,7 +167,8 @@ struct s_922A {
 
 struct s_9274 {
     int f_0[22][21];
-    char pad39C[0x738 - 0x39C];
+    char pad39C[0x56A - 0x39C];
+    unsigned char f_56A[22][21];
     unsigned char f_738[22][21];
     unsigned char f_906[22][21];
     unsigned char f_AD4[22][21];
@@ -179,14 +180,18 @@ struct s_9274 {
     char pad10CA[0x10CC - 0x10CA];
     int f_10CC[100];
     int f_1194[100];
-    char pad125C[0x14F2 - 0x125C];
+    char pad125C[0x1324 - 0x125C];
+    unsigned char f_1324[22][21];
     int f_14F2;
     int f_14F4;
     int f_14F6[16];
     int f_1516[16];
     int f_1536[16];
     int f_1556;
-    int f_1558[20][4];
+    int f_1558[5][4];
+    char pad1580[0x1586 - 0x1580];
+    unsigned char f_1586;
+    char pad1587[0x15F8 - 0x1587];
 };
 
 struct s_9B44 {
@@ -926,6 +931,21 @@ extern int g_D114;
 extern int g_D116;
 extern int g_D118;
 extern int g_D11A;
+extern int g_CFA0;
+extern int g_CFEE[];
+extern int g_D006[];
+extern int g_D01E[];
+extern int g_D056[];
+extern int g_D05E[];
+extern int g_D066[];
+extern int g_D06E;
+extern int g_D070;
+extern int g_D072;
+extern int g_D076[];
+extern int g_D108;
+extern int g_D10A;
+extern int g_D188;
+extern int g_D18A;
 extern int g_9408[];
 extern char g_6F9C[][5];
 extern char g_6FB0[][5];
