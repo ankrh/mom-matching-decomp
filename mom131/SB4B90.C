@@ -23,6 +23,9 @@
    FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
    g_95C2 picture per row 1..g_BD9C-1, up to 3 g_912C names per row from (&g_CA06)[i-1] past
    g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
+   FUN_B6276: multiplies g_9EF8[player].f_22 by 20, rolls it against the g_912C cost of the
+   entry at pos of row (via FUN_B207C); on success moves that entry's g_9EF8 f_454 mark from row
+   to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
  */
 #include "MOM.H"
 
@@ -410,4 +413,76 @@ void far FUN_B5AE5(void)
         FUN_06637(g_C7FC, g_CA16 != 0x4C ? g_6BF9 : g_6C11);
     }
     FUN_0CA11(x + 0x69, y + 3, g_C7FC);
+}
+
+void far FUN_B6276(int pos, int player, int other, int row)
+{
+    int flag;
+    unsigned char *p;
+    int x;
+    int x2;
+    int y;
+    int y2;
+    int x3;
+    int key;
+    int spell;
+    char name[20];
+    int i;
+    int n;
+
+    x = 0x32;
+    y = (5 - g_BD9C) * 0x17;
+    FUN_0F31B(9, 10);
+    spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
+    g_9EF8[player].f_22 *= 0x14;
+    flag = 0;
+    n = g_912C[spell].f_1A + g_9EF8[player].f_22;
+    n = g_9EF8[player].f_22 * 250L / n;
+    n = FUN_B207C(n, row, g_912C[other].f_17);
+    if (FUN_0FFA8(0xFA) <= n) {
+        flag = 1;
+        p = g_9EF8[row].f_454;
+        p[g_912C[spell].f_20.w] = 0;
+        p = g_9EF8[player].f_454;
+        p[g_912C[spell].f_20.w] = player + 1;
+    }
+    g_CA50 = flag;
+    x2 = x + 0x49;
+    y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
+    FUN_08211(name, 0, &g_912C[spell]);
+    n = FUN_06699(name);
+    n = n * 5 / 2;
+    x3 = x2 + n - 0x12;
+    key = 0;
+    for (i = 0; i < 0x36 && key == 0; i++) {
+        key = FUN_1FC38();
+        FUN_07246();
+        FUN_1278A();
+        FUN_B5AE5();
+        if (i > 0x17) {
+            g_CA4E = 0;
+        }
+        if (flag == 1) {
+            FUN_13176(0x7E, 0xC, g_CA36);
+            if (i > 0x17 && i < 0x24) {
+                g_CA52 = 1;
+                ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
+                FUN_0D8F9(3, 2, name, g_CA36);
+                FUN_15AE7(g_CA36, 100 - (i - 0x17) * 8, 100);
+                FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, g_CA36);
+            }
+        }
+        FUN_0B2A7();
+        if (i < 0x24) {
+            FUN_13913(x3, y2 - 1, g_9130);
+        } else {
+            FUN_13A01(x3 - x3 / 12 * (i - 0x23), y2, g_9130);
+        }
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    if (flag == 1) {
+        g_CA52 = 1;
+    }
+    FUN_1BF7E();
 }
