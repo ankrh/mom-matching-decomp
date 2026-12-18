@@ -25,9 +25,12 @@ struct s_019C {
 };
 struct s_01A6 {
     int f_00;
-    char pad2[0x18 - 2];
+    char pad2[0x0A - 2];
+    signed char f_0A;
+    char padB[0x18 - 0x0B];
     unsigned char f_18;
-    char pad19[0x24 - 0x19];
+    char pad19[0x23 - 0x19];
+    signed char f_23;
 };
 struct s_912C {
     char pad0[0x15];
@@ -48,7 +51,9 @@ struct s_912C {
 };
 
 struct s_9136 {
-    char pad0[0x2A];
+    char pad0[0x27];
+    signed char f_27;
+    char pad28[0x2A - 0x28];
     signed char f_2A;
     unsigned char f_2B;
     char pad2C[0x2E - 0x2C];

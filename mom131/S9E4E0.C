@@ -32,6 +32,9 @@
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
    FUN_9F0B2: returns 1 if a g_922A record's g_9EC2 field 0x05 is 0xA9 or equals f_20 of
    g_912C records 90, 30, 60, 45 or 66, else 0.
+   FUN_9F12D: returns a g_922A record's moves (0 if field 0x33 > 0): its g_01A6 type's byte at
+   -1 plus its g_9136 items' f_27, x3/2 or /2 by g_9EF8 f_454[4] balance if f_0A > 0, at least
+   6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
  */
 #include "MOM.H"
 
@@ -407,5 +410,65 @@ int far FUN_9F0B2(int unit)
         return 1;
     }
     return 0;
+}
+int far FUN_9F12D(int unit)
+{
+    int item_flag;
+    int i;
+    int item_moves;
+    int balance;
+    int *items;
+    long flags;
+    int moves;
+
+    if (g_922A[unit].f_33 > 0) {
+        return 0;
+    }
+    flags = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_3A | g_922A[unit].f_2C;
+    item_moves = 0;
+    if (g_9EC2[g_922A[unit].f_30].f_06 > -1) {
+        items = &g_9EF8[g_922A[unit].f_35].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00;
+        for (i = 0; i < 3; i++) {
+            if (items[i] > -1) {
+                if ((long)(g_9136[items[i]].f_2E & 0x2000) > 0) {
+                    item_flag = 1;
+                }
+                item_moves += g_9136[items[i]].f_27;
+            }
+        }
+    }
+    moves = g_01A6[g_9EC2[g_922A[unit].f_30].f_05 - 1].f_23;
+    moves += item_moves;
+    if (g_01A6[g_9EC2[g_922A[unit].f_30].f_05].f_0A > 0) {
+        balance = 0;
+        for (i = 0; i < g_BD9C; i++) {
+            if ((signed char)g_9EF8[i].f_454[4] > 0) {
+                if (g_922A[unit].f_35 == i) {
+                    balance++;
+                } else {
+                    balance--;
+                }
+            }
+        }
+        if (balance > 0) {
+            moves = moves * 3 / 2;
+        }
+        if (balance < 0) {
+            moves = moves / 2;
+        }
+    }
+    if (moves < 6 && (flags & 0x20000L)) {
+        moves = 6;
+    }
+    if (moves < 4 && (g_9EC2[g_922A[unit].f_30].f_17 & 8)) {
+        moves = 4;
+    }
+    if ((flags & 0x2000) > 0 || item_flag == 1) {
+        moves += 2;
+    }
+    if (g_922A[unit].f_22 & 0x800) {
+        moves *= 2;
+    }
+    return moves;
 }
 
