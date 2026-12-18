@@ -155,6 +155,7 @@
     {"file": "S95BA0.C", "routine": "_FUN_96718", "target": "0x96718"},
     {"file": "S95BA0.C", "routine": "_FUN_9687A", "target": "0x9687A"},
     {"file": "S95BA0.C", "routine": "_FUN_968CA", "target": "0x968CA"},
+    {"file": "S95BA0.C", "routine": "_FUN_96906", "target": "0x96906"},
     {"file": "S95BA0.C", "routine": "_FUN_9761F", "target": "0x9761F"},
     {"file": "S97B30.C", "routine": "_FUN_97B30", "target": "0x97B30"},
     {"file": "S97B30.C", "routine": "_FUN_9801A", "target": "0x9801A"},

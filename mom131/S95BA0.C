@@ -10,6 +10,7 @@
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
    FUN_968CA: sums g_1F8C[i] over the first 24 g_9EF8[player] f_454 entries that are nonzero.
+   FUN_96906: 1 if battle units a and b have the same g_9EC2 f_00, f_01 and f_02, else 0.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -206,6 +207,14 @@ int far FUN_968CA(int player)
             total += g_1F8C[i];
     }
     return total;
+}
+int far FUN_96906(int a, int b)
+{
+    if (g_9EC2[a].f_00 == g_9EC2[b].f_00 && g_9EC2[a].f_01 == g_9EC2[b].f_01 &&
+        g_9EC2[a].f_02 == g_9EC2[b].f_02)
+        return 1;
+    else
+        return 0;
 }
 int far FUN_9761F(int idx)
 {
