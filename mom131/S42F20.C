@@ -10,6 +10,8 @@
  * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the g_999C entries, gets a rectangle from FUN_4AC47 and sets g_C052[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
+ * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
+ *   g_974C, g_974A and g_BD8C.
  */
 #include "MOM.H"
 
@@ -176,5 +178,12 @@ void far FUN_448C7(void)
         FUN_4AC47(i, &x1, &y1, &x2, &y2);
         g_C052[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
     }
+}
+
+void far FUN_44927(void)
+{
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_4948F(&g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
 }
 
