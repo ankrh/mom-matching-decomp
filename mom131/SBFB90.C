@@ -14,6 +14,7 @@
    FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
+   FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
  */
 #include "MOM.H"
 
@@ -621,5 +622,47 @@ void far FUN_C1A08(void)
             }
         }
     }
+}
+int far FUN_C1A99(int i)
+{
+    int k;
+    int surplus;
+    int pop;
+    int food;
+    int mult;
+    int n;
+
+    FUN_0AD61();
+    pop = g_9CBC[i].f_14;
+    surplus = pop - FUN_BFF9C(i);
+    if (g_9CBC[i].f_1F[0x1D] == 1 || g_9CBC[i].f_1F[0x1D] == 0) {
+        surplus -= 2;
+    }
+    if (g_9CBC[i].f_1F[0x1E] == 1 || g_9CBC[i].f_1F[0x1E] == 0) {
+        surplus -= 3;
+    }
+    if (surplus <= 0) {
+        return 0;
+    }
+    food = FUN_BFEDE(i);
+    if (g_9CBC[i].f_1F[0x0A] == 1 || g_9CBC[i].f_1F[0x0A] == 0 || g_9CBC[i].f_0E == 6) {
+        mult = 3;
+    } else {
+        mult = 2;
+    }
+    for (k = 0, n = 0; n < surplus && k < pop; ) {
+        k++;
+        n = k * mult;
+        if (g_9CBC[i].f_1F[0x1F] == 1 || g_9CBC[i].f_1F[0x1F] == 0) {
+            n += 2;
+        }
+        if ((signed char)g_9CBC[i].f_43[0x07] > 0) {
+            n /= 2;
+        }
+        if (n > food) {
+            n = food + (n - food) / 2;
+        }
+    }
+    return k;
 }
 
