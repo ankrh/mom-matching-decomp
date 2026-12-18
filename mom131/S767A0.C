@@ -1,4 +1,8 @@
 /*
+   FUN_767A0: redraws the combat status bar: the two sides' g_C4C2/g_C486 pictures, the
+              attacker's name (or g_9286's text, or "Monsters"/"Raiders") and wizard g_BD8C's
+              name in their colors, then FUN_7724C and the unit box, and steps four animation
+              counters (string texts are guesses; only the first two lengths are known).
    FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
               owner's hero name or its g_01B4 type name, and damage bar; with no unit, the
               empty figure and four labels (label texts are guesses; only their lengths are known).
@@ -17,6 +21,169 @@
  */
 #include "MOM.H"
 
+void far FUN_767A0(void)
+{
+    char colors[6];
+    int x;
+    int found;
+    int side;
+    int row;
+    int i;
+    int pos;
+
+    FUN_1278A();
+    FUN_774FB();
+    FUN_D5A1B();
+    FUN_0B2A7();
+    g_C7C6 = FUN_7A36B();
+    FUN_77093();
+    if (g_C586 == g_BD8C) {
+        x = 0xF7;
+        row = 9;
+    } else {
+        x = 8;
+        row = 0x0D;
+    }
+    g_BB7A[9].f_00 = -1;
+    g_BB7A[10].f_00 = -1;
+    g_BB7A[11].f_00 = -1;
+    g_BB7A[12].f_00 = -1;
+    g_BB7A[13].f_00 = -1;
+    g_BB7A[14].f_00 = -1;
+    g_BB7A[15].f_00 = -1;
+    g_BB7A[16].f_00 = -1;
+    for (i = 0; i + g_C43C < g_C482 && i < 4; i++) {
+        FUN_13913(x + i * 0x11, 0xB3, g_C4C2[i + g_C43C][0]);
+        g_BB7A[row + i].f_00 = g_C4C2[i + g_C43C][1];
+    }
+    if (g_C584 == g_BD8C) {
+        x = 0xF7;
+        row = 9;
+    } else {
+        x = 8;
+        row = 0x0D;
+    }
+    for (i = 0; i + g_C43A < g_C484 && i < 4; i++) {
+        FUN_13913(x + i * 0x11, 0xB3, g_C486[i + g_C43A][0]);
+        g_BB7A[row + i].f_00 = g_C486[i + g_C43A][1];
+    }
+    colors[0] = 0xF1;
+    side = 0;
+    if (g_C43E == 5) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == g_C43E) {
+                if (g_01B4[g_9EC2[g_922A[i].f_30].f_05].f_06 & 1) {
+                    side = 1;
+                    break;
+                } else {
+                    side = 2;
+                    break;
+                }
+            }
+        }
+    }
+    if (g_9284 == 0) {
+        for (i = 1; i < 5; i++) {
+            colors[i] = g_56E7[g_9EF8[g_C43E - 1].f_4B0 * 4 + i];
+        }
+        FUN_0C6BD(4, colors);
+        FUN_0C54E(4, 0x0F, 0, 0);
+        FUN_0C62F(0xF1);
+        if (g_C43E != 5) {
+            FUN_0CA11(0x28, 0xA8, g_9EF8[g_C43E].f_49B - 0x4C8);
+        } else {
+            do {
+                FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+            } while (0);
+        }
+    } else {
+        switch (g_9284) {
+        case 1:
+            for (i = 1; i < 5; i++) {
+                colors[i] = g_56E7[g_9EF8[g_C43E - 1].f_4B0 * 4 + i];
+            }
+            FUN_0C6BD(4, colors);
+            FUN_0C54E(4, 0x0F, 0, 0);
+            FUN_0C62F(0xF1);
+            if (g_C43E != 5) {
+                FUN_0CA11(0x28, 0xA8, g_9EF8[g_C43E].f_49B - 0x4C8);
+            } else if (side != 0 && g_C586 == 5) {
+                FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
+            } else {
+                do {
+                    FUN_0CA11(0x28, 0xA8, g_C40A);
+                } while (0);
+            }
+            break;
+        case 5:
+            FUN_06637(g_BFBC, g_4AB4[g_9CC0[g_9286].f_04]);
+            pos = 0;
+            found = 0;
+            for (i = 0; i < FUN_06699(g_BFBC); pos++, i++) {
+                if (g_BFBC[pos] == ' ') {
+                    found = 1;
+                    break;
+                }
+            }
+            pos++;
+            if (found == 0) {
+                pos = 0;
+            }
+            g_BFBC[pos] = g_BFBC[pos] - 0x20;
+            for (i = 1; i < 5; i++) {
+                colors[i] = g_56E7[g_C43E * 4 + i];
+            }
+            FUN_0C6BD(4, colors);
+            FUN_0C54E(4, 0x0F, 0, 0);
+            FUN_0C62F(0xF1);
+            FUN_0CA11(0x28, 0xA7, g_BFBC + pos);
+            break;
+        }
+    }
+    for (i = 1; i < 5; i++) {
+        colors[i] = g_56E7[g_9EF8[g_BD8C - 1].f_4B0 * 4 + i];
+    }
+    FUN_0C6BD(4, colors);
+    FUN_0C54E(4, 0x0F, 0, 0);
+    FUN_0C62F(0xF1);
+    FUN_0CA11(0x116, 0xA7, g_9EF8[g_BD8C].f_49B - 0x4C8);
+    FUN_7724C();
+    if (g_BDB4 == 1) {
+        FUN_7C326();
+    }
+    FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
+    if (g_C406 == 1 && g_C432 == 0 && g_C582 != -1) {
+        if (g_922A[g_C582].f_35 != g_C436) {
+            FUN_76D57();
+        } else if (g_C79A == 1) {
+            colors[0] = 0xE3;
+            colors[1] = 0xF3;
+            FUN_0C6BD(0, colors);
+            FUN_0C62F(0xE3);
+            FUN_0C54E(0, 0x0F, 0, 0);
+            FUN_0C63A(1);
+            FUN_0E3D1(0x54, 0xA7, 0x3A, "Waiting", 0);
+        }
+    } else {
+        FUN_76D57();
+    }
+    g_7088 = g_7088 + 1;
+    if (g_7088 > 5) {
+        g_7088 = 0;
+    }
+    g_708A = g_708A + 1;
+    if (g_708A > 7) {
+        g_708A = 0;
+    }
+    g_7080 = g_7080 + 1;
+    if (g_7080 > 2) {
+        g_7080 = 0;
+    }
+    g_707A = g_707A + 1;
+    if (g_707A > 4) {
+        g_707A = 0;
+    }
+}
 void far FUN_76D57(void)
 {
     int hero;
@@ -271,4 +438,5 @@ void far FUN_77729(int unit, int x, int y)
         FUN_0BB1E(x, y, x + len, y, color);
     }
 }
+
 
