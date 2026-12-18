@@ -8,6 +8,7 @@
  * FUN_D2BC3: for each of the 6 g_9CC4 records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2D04: for each of the 0x66 g_9CC0 records on the plane with f_03 == 1 and f_04 > 3 whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
  * FUN_D2E21: for each of the 30 g_9CCC records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[g_9ECA[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
+ * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no g_9CBC record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
  */
 #include "MOM.H"
 
@@ -281,5 +282,52 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 FUN_152D2(sx, sy, g_CB90);
             }
         }
+    }
+}
+
+void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+{
+    int wx;
+    int x;
+    int sy;
+    int sx;
+    int found;
+    char a;
+    char b;
+    register int y;
+    register int i;
+
+    sy = scr_y;
+    for (y = y0; y < y0 + h; y++) {
+        sx = scr_x;
+        for (x = x0; x < x0 + w; x++) {
+            if (x >= 60)
+                wx = x - 60;
+            else
+                wx = x;
+            if (g_9CB0[plane][y][wx] != 0) {
+                a = g_9CB4[plane][y][wx];
+                if (a & 0x20)
+                    FUN_13913(sx, sy, g_CB6A);
+                b = g_9CB8[plane][y][wx];
+                if (b & 0x40) {
+                    found = 0;
+                    for (i = 0; i < g_BD94; i++) {
+                        if (g_9CBC[i].f_0F == wx && g_9CBC[i].f_10 == y
+                            && g_9CBC[i].f_11 == plane)
+                            found = 1;
+                    }
+                    if (found == 0) {
+                        FUN_13913(sx, sy, g_CB66);
+                        if (b & 0x10)
+                            FUN_13913(sx, sy, g_CB62);
+                    }
+                }
+                if (b & 0x80)
+                    FUN_13913(sx, sy, g_CB64);
+            }
+            sx += 20;
+        }
+        sy += 18;
     }
 }
