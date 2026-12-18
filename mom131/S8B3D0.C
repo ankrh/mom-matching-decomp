@@ -10,6 +10,9 @@
  *   and its FUN_8BC18 name, then the name of the highest g_C8E8 entry (string contents are guesses
  *   of the right length; ":" is the tail of "Total:", and FUN_8BC18's last name has ten characters,
  *   as this routine's string addresses show).
+ * FUN_8C045: returns a g_9136 record's total: a base from a ten-entry table by the bit position of
+ *   g_C8F8, plus each used g_C8E8 slot's g_C8CA word (doubled for entries below 0x21 at position 6),
+ *   or 20 times its g_912C f_1A by its f_2C for entry 0x41 (table values are guesses).
  */
 #include "MOM.H"
 
@@ -203,10 +206,10 @@ char *far FUN_8BC18(int n)
     }
 }
 /*
- * Placeholder for the initialized data of the routines after FUN_8B5BD (ds:0x5BD8-0x5C4C),
+ * Placeholder for the initialized data of the routines after FUN_8C045 (ds:0x5BEC-0x5C4C),
  * which comes before the file's pooled string literals.
  */
-char g_5BD8[0x64] = { 0 };
+char g_5BEC[0x50] = { 0 };
 
 char *far FUN_8BD00(int n)
 {
@@ -298,4 +301,33 @@ char *far FUN_8BD00(int n)
     }
     return text;
 }
+int far FUN_8C045(int n)
+{
+    int level;
+    int count;
+    int base[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    register int i;
+    register int total;
+
+    level = g_C8F8;
+    count = 0;
+    while (level > 1) {
+        count++;
+        level = level >> 1;
+    }
+    total = base[count];
+    for (i = 0; i < 4; i++) {
+        if (g_C8E8[i] > -1) {
+            if (g_C8E8[i] == 0x41) {
+                total += g_912C[g_9136[n].f_2B].f_1A * g_9136[n].f_2C * 20;
+            } else if (count == 6 && g_C8E8[i] < 0x21) {
+                total += *(int *)(g_C8CA + g_C8E8[i] * 0x1E + 0x14) * 2;
+            } else {
+                total += *(int *)(g_C8CA + g_C8E8[i] * 0x1E + 0x14);
+            }
+        }
+    }
+    return total;
+}
+
 
