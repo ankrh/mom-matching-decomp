@@ -30,6 +30,8 @@
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
  * FUN_AF74B: sets g_C522[0] to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
  *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills g_C522[1..5] and calls FUN_181FC.
+ * FUN_AF8BF: unless g_D14E[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
+ *   each frame until a click on a valid tile next to g_D14E[index]'s moves it there with FUN_AFBDC.
  * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  */
@@ -742,6 +744,47 @@ void far FUN_AF74B(int index)
     FUN_181FC(1, (int)g_C522);
 }
 
+void far FUN_AF8BF(int index)
+{
+    int tx;
+    int done;
+    int key;
+    int field;
+    int mx;
+    int my;
+    int ty;
+
+    if (g_D14E[index].f_0A == 0 && g_C432 == 0) {
+        FUN_1E9D3();
+        field = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
+        done = 0;
+        g_C582 = -1;
+        while (done == 0) {
+            FUN_07246();
+            key = FUN_1FC38();
+            if (key == field) {
+                tx = FUN_DB9DC(mx + 4, my + 4);
+                ty = FUN_DBA05(mx + 4, my + 4);
+                if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
+                    if (g_9274->f_906[ty][tx] != 0xFF) {
+                        if (FUN_02CC8(tx - g_D14E[index].f_00) <= 1) {
+                            if (FUN_02CC8(ty - g_D14E[index].f_02) <= 1) {
+                                FUN_AFBDC(index, tx, ty);
+                                done = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            if (done == 0) {
+                FUN_767A0();
+                FUN_AF74B(index);
+                FUN_06DC3();
+                FUN_0726C(2);
+            }
+        }
+    }
+}
 void far FUN_AFBDC(int index, int x, int y)
 {
     int dist_x;
@@ -791,4 +834,5 @@ void far FUN_AFBDC(int index, int x, int y)
         }
     }
 }
+
 

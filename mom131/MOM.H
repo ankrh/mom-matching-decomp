@@ -1023,6 +1023,8 @@ void far FUN_0F95C(int, int, int, int);
 void far FUN_AEDF4(int, int, int);
 void far FUN_AF07F(int, int, int);
 void far FUN_AFA31(void);
+void far FUN_AF8BF(int);
+void far FUN_AFBDC(int, int, int);
 void far FUN_B16B3(void);
 void far FUN_B16E5(int, int, int, char *);
 int far FUN_B1A03(int);
