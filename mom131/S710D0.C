@@ -9,6 +9,9 @@
    stack may join.
    FUN_72A63: copies the units of a list for which none of FUN_51BBC, FUN_51C9B, FUN_51E11 and
    FUN_51DB8 is 1 into out and returns their count, or 0 at once if FUN_51C3C or FUN_51DAF is 1.
+   FUN_72B0D: for the stack at the square of a list's first unit, if any of its units has a
+   g_019C f_14 above 0 and f_08 above 0, sets f_0B and f_07 to 1 on every unit whose f_14 is
+   below 1; returns 0 when no unit of the list has an owner.
  */
 #include "MOM.H"
 
@@ -404,5 +407,47 @@ int far FUN_72A63(int count, int *units, int *out)
         }
     }
     return k;
+}
+int far FUN_72B0D(int n, int *units)
+{
+    int flag;
+    int count;
+    int x;
+    int y;
+    int plane;
+    int player;
+    int list[9];
+    int i;
+
+    x = g_9EC2[units[0]].f_00;
+    y = g_9EC2[units[0]].f_01;
+    plane = g_9EC2[units[0]].f_02;
+    player = -1;
+    for (i = 0; player == -1; i++) {
+        if (i > n)
+            break;
+        player = g_9EC2[units[i]].f_03;
+    }
+    if (player == -1)
+        return 0;
+    FUN_453FB(x, y, plane, player, &count, list);
+    flag = 0;
+    for (i = 0; i < count; i++) {
+        if (g_019C[g_9EC2[list[i]].f_05].f_14 > 0 && g_9EC2[list[i]].f_08 > 0)
+            flag = 1;
+    }
+    if (flag == 1) {
+        for (i = 0; i < count; i++) {
+            if (g_019C[g_9EC2[list[i]].f_05].f_14 < 1) {
+                g_9EC2[list[i]].f_0B = 1;
+                g_9EC2[list[i]].f_07 = 1;
+            }
+        }
+    } else {
+        for (i = 0; i < count; i++) {
+            if (g_9EC2[list[i]].f_0B == 1)
+                ;
+        }
+    }
 }
 

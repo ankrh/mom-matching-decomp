@@ -75,6 +75,7 @@
     {"file": "S710D0.C", "routine": "_FUN_7216E", "target": "0x7216E"},
     {"file": "S710D0.C", "routine": "_FUN_723F5", "target": "0x723F5"},
     {"file": "S710D0.C", "routine": "_FUN_72A63", "target": "0x72A63"},
+    {"file": "S710D0.C", "routine": "_FUN_72B0D", "target": "0x72B0D"},
     {"file": "S744A0.C", "routine": "_FUN_744A0", "target": "0x744A0"},
     {"file": "S744A0.C", "routine": "_FUN_7458C", "target": "0x7458C"},
     {"file": "S744A0.C", "routine": "_FUN_74621", "target": "0x74621"},
