@@ -292,6 +292,7 @@
     {"file": "SB9B60.C", "routine": "_FUN_BBCCC", "target": "0xBBCCC"},
     {"file": "SB9B60.C", "routine": "_FUN_BC1C9", "target": "0xBC1C9"},
     {"file": "SCF300.C", "routine": "_FUN_CF4F1", "target": "0xCF4F1"},
-    {"file": "SD5A00.C", "routine": "_FUN_D5A00", "target": "0xD5A00"}
+    {"file": "SD5A00.C", "routine": "_FUN_D5A00", "target": "0xD5A00"},
+    {"file": "SD5A00.C", "routine": "_FUN_D65A6", "target": "0xD65A6"}
   ]
 }
