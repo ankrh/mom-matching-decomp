@@ -278,6 +278,7 @@
     {"file": "SAE020.C", "routine": "_FUN_AFE51", "target": "0xAFE51"},
     {"file": "SAE020.C", "routine": "_FUN_B02BC", "target": "0xB02BC"},
     {"file": "SB06C0.C", "routine": "_FUN_B06C0", "target": "0xB06C0"},
+    {"file": "SB06C0.C", "routine": "_FUN_B072F", "target": "0xB072F"},
     {"file": "SB2010.C", "routine": "_FUN_B2010", "target": "0xB2010"},
     {"file": "SB2010.C", "routine": "_FUN_B207C", "target": "0xB207C"},
     {"file": "SB2010.C", "routine": "_FUN_B20F4", "target": "0xB20F4"},
