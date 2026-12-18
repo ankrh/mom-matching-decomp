@@ -3,6 +3,7 @@
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
+ * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
  */
 #include "MOM.H"
 
@@ -60,5 +61,17 @@ void far FUN_65CBF(int a, int b)
 {
     FUN_BE765(a, b, 0);
     if (a == g_BD8C) FUN_64E3C();
+}
+void far FUN_65D6B(int a, int b, int v)
+{
+    /* g_A022 is a signed char[] at offset 0x12A of each 0x4C8-byte g_9EF8 record */
+    ((signed char (*)[0x4C8])g_A022)[a][b] = v;
+    ((signed char (*)[0x4C8])g_A022)[b][a] = v;
+    g_9EF8[a].f_470[b] = 0;
+    g_9EF8[b].f_470[a] = 0;
+    if (a == g_BD8C || b == g_BD8C) {
+        FUN_F2632(a);
+        FUN_F2632(b);
+    }
 }
 
