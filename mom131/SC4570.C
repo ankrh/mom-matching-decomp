@@ -1,6 +1,8 @@
 /*
  * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
  *   map whose low three bits name that player (as player + 1), and stores each count in g_9EF8.
+ * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the g_6EBE file into it, then
+ *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
  *   neighbours share (or, for 3 and 6, differ from) that class and picks its g_9CDC tile from g_CA76.
  * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
@@ -10,6 +12,12 @@
 
 /* Word alignment: the target pads FUN_C5019's switch jump table to an even offset. */
 #pragma option -a
+void far FUN_C4570(int a, int b, int c, int d)
+{
+}
+
+/* Placeholder until it matches. The target's FUN_C4570 is 0xE5 bytes; this one's size is odd
+ * too, so the routines after it keep their segment-offset parity and FUN_C5019's table its pad. */
 void far FUN_C4655(void)
 {
     int y;
@@ -36,7 +44,20 @@ void far FUN_C4655(void)
         g_9EF8[i - 1].f_4C2 = counts[i];
     }
 }
-
+void far FUN_C4992(int x, int y, int plane)
+{
+    g_CA76 = FUN_07AD2(0xA00);
+    FUN_08C3F(g_6EBE, 0, (char *)g_CA76, 0, 5, 0x200);
+    FUN_C4A65(x, y, plane);
+    FUN_C4A65(x - 1, y - 1, plane);
+    FUN_C4A65(x, y - 1, plane);
+    FUN_C4A65(x + 1, y - 1, plane);
+    FUN_C4A65(x - 1, y, plane);
+    FUN_C4A65(x + 1, y, plane);
+    FUN_C4A65(x - 1, y + 1, plane);
+    FUN_C4A65(x, y + 1, plane);
+    FUN_C4A65(x + 1, y + 1, plane);
+}
 int far FUN_C4A65(int x, int y, int plane)
 {
     register int mask;
@@ -117,6 +138,11 @@ int far FUN_C4A65(int x, int y, int plane)
         }
     }
 }
+
+
+
+
+
 int far FUN_C5019(int x, int y, int plane)
 {
     int terrain;
@@ -172,5 +198,3 @@ int far FUN_C5019(int x, int y, int plane)
     }
     return 0;
 }
-
-
