@@ -286,7 +286,10 @@ struct s_9EF8 {
     int f_34;
     char pad36;
     char f_37;
-    char pad38[0x3E - 0x38];
+    signed char f_38;
+    signed char f_39;
+    signed char f_3A;
+    char pad3B[0x3E - 0x3B];
     char f_3E;
     char pad3F;
     signed char f_40;

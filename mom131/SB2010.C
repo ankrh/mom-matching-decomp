@@ -1,6 +1,8 @@
 /* FUN_B29D4 resolves the overland spell a wizard has finished casting: another wizard's Suppress
    Magic, Tranquility or Life Force may counter it, else it takes effect by spell type.
-   FUN_B2010 finds the spell of type 2 or 3 whose f_20 is the given value (0x48 for 9..13), or 0. */
+   FUN_B2010 finds the spell of type 2 or 3 whose f_20 is the given value (0x48 for 9..13), or 0.
+   FUN_B207C multiplies a value by 1, plus 1 if wizard p has the flag (f_39/f_3A/f_38) for kind
+   0/1/2, plus 1 if p has f_40 (no wizard if p is -1). */
 #include "MOM.H"
 
 int far FUN_B2010(int p)
@@ -18,9 +20,32 @@ int far FUN_B2010(int p)
 }
 /* Placeholders for the routines FUN_B29D4 near-calls. FUN_B20F4's body names the strings the
    real routine uses, in its order, so that they and FUN_B29D4's land at their data offsets. */
-int far FUN_B207C(int a, int b, int c)
+int far FUN_B207C(int a, int p, int kind)
 {
-    return a + b + c;
+    int m;
+
+    m = 1;
+    if (p != -1) {
+        switch (kind) {
+        case 2:
+            if (g_9EF8[p].f_38 > 0)
+                m++;
+            break;
+        case 0:
+            if (g_9EF8[p].f_39 > 0)
+                m++;
+            break;
+        case 1:
+            if (g_9EF8[p].f_3A > 0)
+                m++;
+            break;
+        default:
+            break;
+        }
+        if (g_9EF8[p].f_40 > 0)
+            m++;
+    }
+    return a * m;
 }
 
 int far FUN_B20F4(int a, int b, int c, int d, int e)
