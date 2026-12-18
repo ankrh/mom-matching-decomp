@@ -15,6 +15,8 @@
  *   for each of the g_D152 g_D14E records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
  * FUN_D79CA: adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one
  *   tile to another, facing their direction (0..7), its frame stepped in g_D160 (+10 for side 1).
+ * FUN_D7D7F: adds an FUN_D82A8 entry of picture g_CFCA[pic] (frame g_7090), step/8 of the way
+ *   from one tile to another.
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
@@ -607,6 +609,23 @@ void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index,
     FUN_D82A8(x, y, pic, 13, 23, d, 1, h, dir, j, m, d, frame);
 }
 /* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D690F's odd length */
+void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)
+{
+    int x1;
+    int x2;
+    int x;
+    int y1;
+    int y2;
+    int y;
+    register int s;
+
+    s = step;
+    FUN_DB8CE(fx, fy, 0, 0, &x1, &y1);
+    FUN_DB8CE(tx, ty, 0, 0, &x2, &y2);
+    x = (x2 - x1) * s / 8 + x1;
+    y = (y2 - y1) * s / 8 + y1;
+    FUN_D82A8(x, y, g_CFCA[pic], 13, 15, g_7090, 2, 0, 0, 0, 0, 0, 0);
+}
 void far FUN_D7E27(void)
 {
     int i;
@@ -752,6 +771,7 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         break;
     }
 }
+
 void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,
                    int m, int k, int l)
 {
@@ -782,7 +802,6 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     FUN_D8466();
     g_D15E++;
 }
-
 int far FUN_D8466(void)
 {
     long value;
@@ -805,6 +824,7 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
 
 
 
