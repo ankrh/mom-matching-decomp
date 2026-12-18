@@ -6,6 +6,7 @@
    FUN_BFEDE: sums FUN_EC8B1 over the FUN_C008C tiles around g_9CBC record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
    FUN_BFF9C: over the FUN_C008C tiles around g_9CBC record i, counts 1 for each with g_9CB8 bit 0x40 that FUN_103A4 finds set in plane p of g_9CA0, 2 for each it finds clear, and returns the count.
    FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose g_9CB4 bit 0x20 is clear, and returns their count.
+   FUN_C0162: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
  */
 #include "MOM.H"
 
@@ -164,6 +165,38 @@ int far FUN_C008C(int x, int y, int p, int *xs, int *ys)
             }
         }
     }
+    return n;
+}
+int far FUN_C0162(int i)
+{
+    int food;
+    int n;
+
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    food = FUN_BFEDE(i);
+    if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+        g_9CBC[i].f_15 = g_9CBC[i].f_14;
+    }
+    n = (g_9CBC[i].f_0E == 6 || g_9CBC[i].f_1F[0x0A] == 1 || g_9CBC[i].f_1F[0x0A] == 0)
+        ? g_9CBC[i].f_15 * 3 : g_9CBC[i].f_15 * 2;
+    if (g_9CBC[i].f_1F[0x1F] == 1 || g_9CBC[i].f_1F[0x1F] == 0) {
+        n += 2;
+    }
+    if ((signed char)g_9CBC[i].f_43[0x07] > 0) {
+        n /= 2;
+    }
+    if (n > food) {
+        n = food + (n - food) / 2;
+    }
+    if (g_9CBC[i].f_1F[0x1D] == 1 || g_9CBC[i].f_1F[0x1D] == 0) {
+        n += 2;
+    }
+    if (g_9CBC[i].f_1F[0x1E] == 1 || g_9CBC[i].f_1F[0x1E] == 0) {
+        n += 3;
+    }
+    n += FUN_BFF9C(i);
     return n;
 }
 

@@ -224,7 +224,8 @@ struct s_9CBC {
     char f_0F, f_10, f_11, f_12;
     char f_13;
     signed char f_14;
-    char pad15[0x18 - 0x15];
+    signed char f_15;
+    char pad16[0x18 - 0x16];
     int f_18;
     char pad1A[0x1F - 0x1A];
     signed char f_1F[0x43 - 0x1F];
