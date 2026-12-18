@@ -57,6 +57,9 @@
  * FUN_BEAC2: fills a new g_CA66 per g_9EC2 record (20, or 10/6 inside a g_9CBC record, whose
  *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
  *            flag on the stack (thinned past 9 via FUN_96984) of each g_019C f_1E 0x10 record.
+ * FUN_BEE1F: for each player, clears g_9ECA f_50 if f_52 is 0, and calls FUN_A34FB for f_52
+ *            0xD5 and for each positive f_482..f_495 (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
+ *            for f_48E/f_48F/f_490).
  */
 #include "MOM.H"
 
@@ -1047,6 +1050,83 @@ void far FUN_BEAC2(void)
                 (g_9EC2[list[k]].f_17 & 0x20) == 0 && g_CA66[list[k]] != 0x42) {
                 FUN_BE9A3(list[k], 0, 1);
             }
+        }
+    }
+}
+
+void far FUN_BEE1F(void)
+{
+    int i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_52 == 0) {
+            g_9ECA[i].f_50 = 0;
+        }
+        if (g_9ECA[i].f_52 == 0xD5) {
+            FUN_A34FB(i, 0xD5, 2);
+        }
+        if (g_9ECA[i].f_482 > 0) {
+            FUN_A34FB(i, 0xC5, 10);
+        }
+        if (g_9ECA[i].f_483 > 0) {
+            FUN_A34FB(i, 0xC6, 10);
+        }
+        if (g_9ECA[i].f_484 > 0) {
+            FUN_A34FB(i, 0xBC, 10);
+        }
+        if (g_9ECA[i].f_485 > 0) {
+            FUN_A34FB(i, 0x3B, 10);
+        }
+        if (g_9ECA[i].f_486 > 0) {
+            FUN_A34FB(i, 0x39, 10);
+        }
+        if (g_9ECA[i].f_487 > 0) {
+            FUN_A34FB(i, 0x4F, 10);
+        }
+        if (g_9ECA[i].f_488 > 0) {
+            FUN_A34FB(i, 0x50, 10);
+        }
+        if (g_9ECA[i].f_489 > 0) {
+            FUN_A34FB(i, 0x22, 10);
+        }
+        if (g_9ECA[i].f_48A > 0) {
+            FUN_A34FB(i, 0x28, 10);
+        }
+        if (g_9ECA[i].f_48B > 0) {
+            FUN_A34FB(i, 0x26, 10);
+        }
+        if (g_9ECA[i].f_48C > 0) {
+            FUN_A34FB(i, 0x74, 10);
+        }
+        if (g_9ECA[i].f_48D > 0) {
+            FUN_A34FB(i, 0x75, 10);
+        }
+        if (g_9ECA[i].f_48E > 0) {
+            FUN_AD0C0(i);
+            FUN_A34FB(i, 0x72, 10);
+        }
+        if (g_9ECA[i].f_48F > 0) {
+            FUN_ABFDD(i);
+            FUN_A34FB(i, 0x71, 10);
+        }
+        if (g_9ECA[i].f_490 > 0) {
+            FUN_AD395(i);
+            FUN_A34FB(i, 0x78, 10);
+        }
+        if (g_9ECA[i].f_491 > 0) {
+            FUN_A34FB(i, 0x9D, 10);
+        }
+        if (g_9ECA[i].f_492 > 0) {
+            FUN_A34FB(i, 0x9C, 10);
+        }
+        if (g_9ECA[i].f_493 > 0) {
+            FUN_A34FB(i, 0x9E, 10);
+        }
+        if (g_9ECA[i].f_494 > 0) {
+            FUN_A34FB(i, 0x7F, 10);
+        }
+        if (g_9ECA[i].f_495 > 0) {
+            FUN_A34FB(i, 0x9A, 10);
         }
     }
 }
