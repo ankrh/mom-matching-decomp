@@ -1,4 +1,5 @@
 /* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, g_946E), then FUN_1291A.
+   FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, g_C8AC).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. */
 #include "MOM.H"
@@ -12,6 +13,11 @@ void far FUN_83180(void)
     FUN_1291A();
 }
 
+void far FUN_831AD(void)
+{
+    FUN_1295D();
+    FUN_923B5(16, 10, g_C8AC);
+}
 int far FUN_831CB(int unit)
 {
     int spell, amt;
@@ -284,3 +290,4 @@ int far FUN_83F12(int a, int *b) { return 0; }
 int far FUN_846C8(int a) { return 0; }
 int far FUN_84EAD(int a) { return 0; }
 int far FUN_85BF7(int a, int *b, int *c) { return 0; }
+
