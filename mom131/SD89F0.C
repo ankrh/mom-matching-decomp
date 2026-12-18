@@ -1,4 +1,9 @@
 /*
+ * FUN_D994E: scatters a random number of decorations (count set by a) in random clusters over
+ *            free cells of g_9274's grid, recording their screen positions and random kinds in
+ *            f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.
+ * FUN_D9D83: placeholder for the routines up to FUN_DA0AE; its odd length keeps FUN_DB3C8's
+ *            switch table aligned as in the executable.
  * FUN_DA0AE: clears the 22x21 byte grid g_9274->f_56A, walks random paths out from the centre
  *            for the flagged sides, sets connection bits from each marked cell's neighbours and
  *            randomly clears bit 0.
@@ -23,6 +28,109 @@
  */
 #pragma option -a
 #include "MOM.H"
+
+int far FUN_D994E(int a, int b)
+{
+    int total;
+    int bad;
+    int k;
+    int sub_x;
+    int sub_y;
+    int sx;
+    int sy;
+    int groups;
+    int cx;
+    int cy;
+    int g;
+    int tries;
+    int per;
+    register int x;
+    register int y;
+
+    if (a == 1 || a == 2)
+        total = FUN_0FFA8(20);
+    else if (a == 3)
+        total = FUN_0FFA8(10);
+    else if (a == 4)
+        total = FUN_0FFA8(40);
+    else if (a == 5)
+        total = FUN_0FFA8(20);
+    else
+        total = FUN_0FFA8(30) + 30;
+    g_9274->f_E70 = 0;
+    if (total == 0)
+        return 0;
+    groups = FUN_0FFA8(4) + total / 10;
+    if (total < groups)
+        return 0;
+    per = total / groups;
+    if (per < 1)
+        per = 1;
+    tries = 0;
+    for (g = 0; g < groups; g++) {
+    retry:
+        if (tries > 500)
+            return;
+        cx = FUN_0FFA8(21) - 1;
+        cy = FUN_0FFA8(22) - 1;
+        if (g_9274->f_56A[cy][cx] != 0)
+            goto retry;
+        if (g_9274->f_39C[cy][cx] != 0)
+            goto retry;
+        if (g_9274->f_0[cy][cx] == 0xFF)
+            goto retry;
+        for (k = 0; k < per; k++) {
+            x = FUN_0FFA8(7) + cx - 4;
+            y = FUN_0FFA8(7) + cy - 4;
+            sub_x = FUN_0FFA8(6);
+            sub_y = FUN_0FFA8(6);
+            bad = 0;
+            if (cx < 0)
+                bad = 1;
+            if (cy < 0)
+                bad = 1;
+            if (cx >= 21)
+                bad = 1;
+            if (cy >= 22)
+                bad = 1;
+            if (b == 0 || b == 4) {
+            } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
+                bad = 1;
+            if (g_9274->f_56A[y][x] != 0)
+                bad = 1;
+            if (g_9274->f_39C[y][x] != 0)
+                bad = 1;
+            if (g_9274->f_0[y][x] == 0xFF)
+                bad = 1;
+            if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 11 && x >= 5 && x <= 7 &&
+                y >= 10 && y <= 12)
+                bad = 1;
+            if ((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) &&
+                ((x == 8 && y == 10) || (x == 8 && y == 11) || (x == 8 && y == 12) ||
+                 (x == 8 && y == 13) || (x == 5 && y == 13) || (x == 6 && y == 13) ||
+                 (x == 7 && y == 13) || (x == 8 && y == 13)))
+                bad = 1;
+            FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
+            if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
+                g_9274->f_E72[g_9274->f_E70] = sx - 5;
+                g_9274->f_F3A[g_9274->f_E70] = sy;
+                if (g_9274->f_738[y][x] < 4)
+                    g_9274->f_738[y][x] = g_9274->f_738[y][x] + 1;
+                if (g_9274->f_AD4[y][x] < 4)
+                    g_9274->f_AD4[y][x] = g_9274->f_AD4[y][x] + 1;
+                g_9274->f_1002[g_9274->f_E70] = FUN_0FFA8(5) - 1;
+                g_9274->f_E70++;
+            } else {
+                tries++;
+                if (tries < 500)
+                    k--;
+            }
+        }
+    }
+}
+void far FUN_D9D83(void)
+{
+}
 
 void far FUN_DA0AE(int a, int *p)
 {
@@ -248,7 +356,6 @@ void far FUN_DA0AE(int a, int *p)
             if (g_9274->f_56A[y][x] != 0 && FUN_0FFA8(2) == 1)
                 g_9274->f_56A[y][x] = g_9274->f_56A[y][x] & 0xFE;
 }
-
 void far FUN_DA7F3(int *p)
 {
     int x;
@@ -711,6 +818,7 @@ void far FUN_DB7D5(int value, int count, int range, int base)
     }
 }
 
+
 void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
 {
     register int px;
@@ -723,3 +831,4 @@ void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
     *sx = px;
     *sy = py;
 }
+
