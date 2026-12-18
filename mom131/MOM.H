@@ -171,6 +171,7 @@ extern char g_9FF2[];
 extern int g_BD82;
 extern int g_BD84;
 extern int g_BD86;
+extern int g_BD8C;
 extern int g_BD92;
 extern int g_BD94;
 extern int g_BD9C;
@@ -205,6 +206,7 @@ extern int g_CA16;
 /* Routines, by file offset */
 
 int far FUN_02CC8(int);
+char *far FUN_05CD0(int, char *, int);
 void far FUN_065FE(char *, char *);
 void far FUN_06637(char *, char *);
 void far FUN_06DC3(void);
@@ -213,6 +215,12 @@ void far FUN_07CC2(int);
 void far FUN_07CF0(int);
 void far FUN_08211(char *, int, struct s_912C far *);
 void far FUN_08C3F(char *, int, char *, int, int, int);
+void far FUN_0C54E(int, int, int, int);
+void far FUN_0C62F(int);
+void far FUN_0C6BD(int, char *);
+void far FUN_0C9DC(int, int, char *);
+void far FUN_0CA4C(int, int, int);
+void far FUN_0CC63(int, int, char *);
 int far FUN_0FFA8(int);
 void far FUN_10038(char *);
 void far FUN_1278A(void);
