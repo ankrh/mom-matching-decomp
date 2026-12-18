@@ -14,6 +14,8 @@
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
  * FUN_AEAD6: calls FUN_2467B(g_9132) unless it is -1, stores a, b and g_9130 in g_D14C/g_D14A/g_D13A and, with g_708E
  *   set, plays one frame of FUN_88174(arg, 11) per frame of g_9130, counting in g_708A.
+ * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
+ *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
  */
 #include "MOM.H"
 
@@ -311,4 +313,90 @@ void far FUN_AEAD6(int a, int b, int arg)
         FUN_06DC3();
     }
     g_708E = 0;
+}
+
+void far FUN_AEB40(int x, int y, int spell, int arg)
+{
+    int count;
+    int sx;
+    int sy;
+    int i;
+    int dx;
+    int dy;
+
+    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    switch (spell) {
+    case 0x60:
+        sx -= 14;
+        sy -= 21;
+        x = sx + 0x6E;
+        y = sy - 0x42;
+        dx = -10;
+        dy = 6;
+        count = 16;
+        break;
+    case 0x53:
+        sx -= 16;
+        sy -= 20;
+        x = sx + 0x6E;
+        y = sy - 0x42;
+        dx = -10;
+        dy = 6;
+        count = 11;
+        break;
+    case 0x0D:
+        sx -= 17;
+        sy -= 20;
+        x = sx + 0x6E;
+        y = sy - 0x6E;
+        dx = -10;
+        dy = 10;
+        count = 11;
+        break;
+    case 0x68:
+        sx -= 14;
+        sy -= 25;
+        x = sx;
+        y = sy - 0x48;
+        dx = 0;
+        dy = 6;
+        count = 13;
+        break;
+    }
+    FUN_1278A();
+    FUN_767A0();
+    FUN_88174(arg, spell);
+    FUN_1291A();
+    FUN_07CC2(g_998E);
+    FUN_B1A03(spell);
+    if (g_9132 != -1) {
+        FUN_2467B(g_9132);
+    }
+    for (i = 0; i < count; i++) {
+        FUN_07246();
+        if (spell == 0x60) {
+            FUN_13D2C(g_9130, i);
+        } else if (spell == 0x68) {
+            FUN_13D2C(g_9130, i / 4);
+        } else if (count - 1 == i) {
+            FUN_13D2C(g_9130, 3);
+        } else {
+            FUN_13D2C(g_9130, i % 3);
+        }
+        FUN_1278A();
+        FUN_1295D();
+        if (i > 10) {
+            FUN_13A01(sx, sy, g_9130);
+            FUN_06DC3();
+            FUN_0726C(2);
+        } else {
+            FUN_13A01(x, y, g_9130);
+            x += dx;
+            y += dy;
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_07CF0(g_998E);
+    FUN_F2840();
 }

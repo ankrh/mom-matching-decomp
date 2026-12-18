@@ -960,6 +960,7 @@ void far FUN_AE126(int);
 void far FUN_AE3E9(int);
 void far FUN_AE73A(int, int, int, char *);
 int far FUN_AEA76(int, int, int, int);
+void far FUN_AEB40(int, int, int, int);
 void far FUN_AEDF4(int, int, int);
 void far FUN_AF07F(int, int, int);
 void far FUN_AFA31(void);
