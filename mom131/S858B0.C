@@ -7,6 +7,7 @@
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
+   FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
  */
 #include "MOM.H"
 
@@ -801,4 +802,31 @@ void far FUN_87823(int side)
             g_922A[i].f_4A = g_922A[i].f_46;
         }
     }
+}
+
+void far FUN_87BAA(int unit)
+{
+    int mode;
+    int y;
+    int x;
+
+    mode = g_922A[unit].f_18 & 0x1800;
+    if (mode == 0x800) {
+        g_922A[unit].f_18 = g_922A[unit].f_18 ^ 0x800;
+    } else if (mode == 0x1000) {
+        g_922A[unit].f_18 = g_922A[unit].f_18 ^ 0x1000;
+        g_922A[unit].f_18 = g_922A[unit].f_18 | 0x800;
+    } else {
+        g_922A[unit].f_18 = g_922A[unit].f_18 ^ 0x800;
+    }
+    FUN_97B30(0xA9, g_922A[unit].f_35, 0, 0, 9, 0x7D0);
+    do {
+        if (g_922A[unit].f_35 == g_C586)
+            x = 14 - FUN_0FFA8(3);
+        else
+            x = FUN_0FFA8(3) + 7;
+        y = FUN_0FFA8(3) + 8;
+    } while (g_C524[y][x] >= 0);
+    FUN_75BE4(g_922A[unit].f_35, g_BD92 - 1, x, y);
+    FUN_AF380(g_C588 - 1, x, y, 0, unit);
 }
