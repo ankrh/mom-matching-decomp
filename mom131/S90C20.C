@@ -5,6 +5,8 @@
  *            g_912C f_18 is not 1.
  * FUN_90DA1: for each of the g_C926 entries of g_C910, tallies into g_C916..g_C920 the
  *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its FUN_02CC8 record.
+ * FUN_91158: sets g_9EF8[p].f_28 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_22E
+ *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
  */
 #include "MOM.H"
 
@@ -119,4 +121,27 @@ void far FUN_90DA1(void)
             }
         }
     }
+}
+
+int far FUN_91158(int p, int arg)
+{
+    register int i;
+    register int d;
+    int total;
+    int net;
+
+    i = p;
+    g_9EF8[i].f_28 = FUN_9801A(i);
+    net = g_9ECA[i].f_2B * g_9ECA[i].f_26 / 100 - FUN_966A2(i);
+    if (net + g_9EF8[i].f_22E > g_9EF8[i].f_28)
+        d = g_9EF8[i].f_28;
+    else if (net + g_9EF8[i].f_22E > 0)
+        d = net + g_9EF8[i].f_22E;
+    else
+        d = 0;
+    total = FUN_9807C(i, arg, 0);
+    if (d == 0)
+        return 999;
+    else
+        return total / d;
 }
