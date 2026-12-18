@@ -7,7 +7,9 @@
    FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4.
    FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
    FUN_7A46B: sets g_C7C2 to the f_2D of the first g_9CCC record (of 30) whose f_02 is g_C47C
-   and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does. */
+   and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
+   FUN_7A50E: unless g_922A[unit].f_34 is set, draws the unit's figure picture (from its f_0E
+   table) and its f_0D figures at the FUN_D808B positions for its f_13. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -398,6 +400,102 @@ void far FUN_7A46B(void)
         }
     }
     g_C7C2 = found;
+}
+
+void far FUN_7A50E(int unit)
+{
+    int count;
+    int frames;
+    int x;
+    int y;
+    int f35;
+    int f50;
+    int f60;
+    int f0E;
+    int mode;
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    int far *table;
+    int handle;
+    int offset;
+    int i;
+    int dir;
+
+    g_C7B2 = ((int (far *)(int, int))FUN_07E1C)(g_9D20, 0x7C);
+    if (g_922A[unit].f_34 != 0) {
+        return;
+    }
+    FUN_13176(0x2F, 0x2A, g_C7B2);
+    count = g_922A[unit].f_0D;
+    frames = g_922A[unit].f_13;
+    if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[111].f_20.w) {
+        count = 1;
+        frames = 1;
+    }
+    FUN_7B9EA(unit);
+    FUN_7C12F(unit);
+    FUN_7BE3B(unit);
+    f0E = g_922A[unit].f_0E;
+    f35 = g_922A[unit].f_35;
+    f50 = g_922A[unit].f_50;
+    f60 = g_922A[unit].f_60;
+    if (g_922A[unit].f_5C == 1) {
+        mode = g_7096;
+    } else if (g_922A[unit].f_52 == 1) {
+        mode = (g_922A[unit].f_62 == 1) ? g_7096 : g_7094;
+    } else {
+        mode = 1;
+    }
+    x1 = g_922A[unit].f_44;
+    y1 = g_922A[unit].f_46;
+    x2 = g_922A[unit].f_48;
+    y2 = g_922A[unit].f_4A;
+    if (x1 > x2) {
+        if (y1 > y2) {
+            dir = 0;
+        } else if (y1 < y2) {
+            dir = 6;
+        } else {
+            dir = 7;
+        }
+    } else if (x1 < x2) {
+        if (y1 > y2) {
+            dir = 2;
+        } else if (y1 < y2) {
+            dir = 4;
+        } else {
+            dir = 3;
+        }
+    } else {
+        if (y1 > y2) {
+            dir = 1;
+        } else if (y1 < y2) {
+            dir = 5;
+        } else {
+            dir = 2;
+        }
+    }
+    FUN_D84F1(f0E);
+    if ((f0E & 1) == 0) {
+        offset = 0;
+    } else {
+        offset = 0x200;
+    }
+    offset += f0E * 0x38;
+    handle = FUN_07D1E(g_760C + offset, 2);
+    table = FUN_07F20(handle);
+    dir = 7;
+    FUN_13D2C(table[dir], mode);
+    FUN_13BBB(table[dir], g_998C);
+    FUN_7B8A0(f35);
+    FUN_7BD5E(f50);
+    FUN_7B90E(f60);
+    for (i = 0; i < count; i++) {
+        FUN_D808B(frames, i, &x, &y);
+        FUN_15438(x, y - 4, g_C7B2, g_998C);
+    }
 }
 
 
