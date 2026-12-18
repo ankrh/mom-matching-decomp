@@ -472,6 +472,7 @@ int far FUN_7C1EE(int);
 int far FUN_7C256(int);
 int far FUN_7B750(void);
 void far FUN_7B8A0(int);
+void far FUN_7B8ED(int);
 void far FUN_7B90E(int);
 void far FUN_7BD5E(int);
 void far FUN_7A50E(int);
