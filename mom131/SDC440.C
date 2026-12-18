@@ -43,6 +43,9 @@
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
    FUN_E0B51: when kind g_A38E or g_A390 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
    for owner's records with f_59 == 0; else returns 0.
+   FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(g_D49A, 0, its g_912C
+   record) and FUN_0D192(0x14, n, g_D49A), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
+   and FUN_1BF7E.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1292,6 +1295,26 @@ int far FUN_E0B51(int owner, int *out)
         return 0;
     *out = best;
     return 1;
+}
+
+void far FUN_E0C05(int p)
+{
+    char *has;
+    int row;
+    int i;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    row = 0;
+    for (i = 0; i < 0xD3; i++) {
+        if (has[i] == 2) {
+            FUN_08211(g_D49A, 0, &g_912C[i]);
+            FUN_0D192(0x14, row, g_D49A);
+            row++;
+        }
+    }
+    FUN_127E3();
+    FUN_22515();
+    FUN_1BF7E();
 }
 
 
