@@ -6,6 +6,10 @@
  *   are guesses of the right length; "Total:" is six characters, as the next string's address shows).
  * FUN_8BC18: returns the name of a g_9136 record: for kind 6 one of six by its f_1E value, else one
  *   of ten by its kind (string contents are guesses of the right length).
+ * FUN_8BD00: builds a g_9136 record's title in a local buffer: a numbered prefix from a g_C8E8 slot
+ *   and its FUN_8BC18 name, then the name of the highest g_C8E8 entry (string contents are guesses
+ *   of the right length; ":" is the tail of "Total:", and FUN_8BC18's last name has ten characters,
+ *   as this routine's string addresses show).
  */
 #include "MOM.H"
 
@@ -177,7 +181,7 @@ char *far FUN_8BC18(int n)
     kinds[6] = "Kin6";
     kinds[7] = "Kind07";
     kinds[8] = "Kind 8 nam";
-    kinds[9] = "Kind9";
+    kinds[9] = "Kind 9 nam";
     value = g_9136[n].f_1E;
     if (g_9136[n].f_21 == 6) {
         if (value <= 0x4D) {
@@ -203,4 +207,95 @@ char *far FUN_8BC18(int n)
  * which comes before the file's pooled string literals.
  */
 char g_5BD8[0x64] = { 0 };
+
+char *far FUN_8BD00(int n)
+{
+    int count;
+    int best;
+    int slots[4];
+    int found;
+    char number[10];
+    char text[30];
+    char *names[7];
+    char name[20];
+    register int i;
+
+    names[0] = "Name 0 a";
+    names[1] = "Name 1 b";
+    names[2] = "Name 2c";
+    names[3] = "Name 3 d";
+    names[4] = "Name4";
+    names[5] = "Name5";
+    names[6] = "Name 6 abc";
+    i = g_C8F8;
+    count = 0;
+    while (i > 1) {
+        count++;
+        i = i >> 1;
+    }
+    for (i = 0; i < 4; i++) {
+        slots[i] = g_C8E8[i];
+    }
+    found = 0;
+    for (i = 0; i < 4; i++) {
+        if (slots[i] > -1 && slots[i] < 6 && count < 6) {
+            FUN_06637(text, "L");
+            FUN_05CD0(slots[i] + 1, number, 10);
+            FUN_065FE(text, number);
+            FUN_065FE(text, ":");
+            FUN_065FE(text, FUN_8BC18(n));
+            slots[i] = -2;
+            found = 1;
+            break;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (slots[i] > 5 && slots[i] < 12 && count > 6) {
+            FUN_06637(text, "L");
+            FUN_05CD0(slots[i] - 5, number, 10);
+            FUN_065FE(text, number);
+            FUN_065FE(text, ":");
+            FUN_065FE(text, FUN_8BC18(n));
+            slots[i] = -2;
+            found = 1;
+            break;
+        }
+    }
+    if (found != 1) {
+        if (count == 6) {
+        } else {
+        }
+        FUN_06637(text, FUN_8BC18(n));
+    }
+    best = -1;
+    for (i = 0; i < 4; i++) {
+        if (slots[i] > best) {
+            best = slots[i];
+        }
+    }
+    if (best > -1) {
+        FUN_065FE(text, " ");
+        if (best >= 0x21) {
+            if (best == 0x41) {
+                FUN_08211(name, 0, &g_912C[g_9136[n].f_2B]);
+                FUN_065FE(text, name);
+                if (FUN_06699(text) < 0x1A) {
+                    FUN_065FE(text, " +");
+                    FUN_05CD0(g_9136[n].f_2C, number, 10);
+                    FUN_065FE(text, number);
+                }
+            } else {
+                FUN_065FE(text, g_C8CA + best * 0x1E);
+            }
+        } else {
+            FUN_065FE(text, names[(g_C8CA + best * 0x1E)[0x16]]);
+        }
+    }
+    if (found == 1 && FUN_06699(text) > 0x1A) {
+        for (i = 0; i < 3; i++) {
+            FUN_1014C(0, (int *)text, 1, 0x1E);
+        }
+    }
+    return text;
+}
 

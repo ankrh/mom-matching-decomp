@@ -967,6 +967,7 @@ extern char *g_C8DA;
 extern int g_C8DC;
 extern int g_C8E0;
 extern int g_C8E4;
+extern int g_C8E8[];
 extern int g_C8F0[];
 extern int g_C8F6;
 extern int g_C8F8;
