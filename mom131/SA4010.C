@@ -28,6 +28,8 @@
    seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
    at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9EF8 f_00..f_04 if equal) there.
+   FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
+   it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
    roll, moving its f_58 entries into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
  */
@@ -571,6 +573,52 @@ int far FUN_A57CE(int p)
     return r;
 }
 
+int far FUN_A5B60(int p)
+{
+    int c;
+    int a;
+    int b;
+    int d;
+    int e;
+    int r;
+    int count;
+    int pop;
+    int left;
+    int list[18];
+
+    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Earthquake");
+    else r = FUN_E0F89(6, &c, 0x1A, p);
+    if (r == 1) {
+        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+            (g_BDB8 == 1 &&
+             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_A362 > 0)) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B7148(c, 0x1A, p);
+        }
+        pop = g_9CBC[c].f_14;
+        FUN_A5DDF(c, &count, list);
+        left = g_9CBC[c].f_14;
+        g_9CBC[c].f_14 = pop;
+        FUN_A33CE(p, 0x1A, c);
+        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+            (g_BDB8 == 1 &&
+             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_A362 > 0)) {
+            FUN_B73AF(c, 0x1A, p);
+            FUN_07CF0(g_998E);
+        }
+        g_9CBC[c].f_14 = left;
+        g_C306 = 1;
+        g_C304 = g_9CBC[c].f_0F;
+        g_C302 = g_9CBC[c].f_10;
+        g_C300 = g_9CBC[c].f_11;
+        FUN_7DAF0(g_9CBC[c].f_12, count, list);
+    }
+    return r;
+}
 int far FUN_A5DDF(int c, int *count, int *list)
 {
     int unit;
@@ -621,4 +669,5 @@ int far FUN_A5DDF(int c, int *count, int *list)
     }
     return k;
 }
+
 
