@@ -5,6 +5,9 @@
  *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
  * FUN_BCA91: adds to each g_9ECA record's f_356 (clamped to 0..32000) 10 per qualifying hero,
  *            its g_9CBC records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
+ * FUN_BCD27: for each g_9ECA record not f_52 == 0xD6, takes FUN_971E3's three amounts and
+ *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
+ *            third, times 1.5 if f_6E > 0, to the long f_25E.
  */
 #include "MOM.H"
 
@@ -160,5 +163,32 @@ void far FUN_BCA91(void)
         if (g_9ECA[i].f_356 < 0) {
             g_9ECA[i].f_356 = 0;
         }
+    }
+}
+
+void far FUN_BCD27(void)
+{
+    int c;
+    int a;
+    int b;
+    int i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_52 == 0xD6) {
+            continue;
+        }
+        FUN_971E3(&a, &b, &c, i);
+        if (g_9ECA[i].f_25A > b) {
+            g_9ECA[i].f_25A = g_9ECA[i].f_25A - b;
+        } else {
+            g_9ECA[i].f_25A = 0;
+        }
+        if (32000 - g_9ECA[i].f_25C < a) {
+            g_9ECA[i].f_25C = 32000;
+        } else {
+            g_9ECA[i].f_25C += a;
+        }
+        g_9ECA[i].f_25E = g_9ECA[i].f_25E +
+            (g_9ECA[i].f_6E > 0 ? (long)c * 3 / 2 : (long)c);
     }
 }
