@@ -181,6 +181,7 @@
     {"file": "SAE020.C", "routine": "_FUN_AE656", "target": "0xAE656"},
     {"file": "SAE020.C", "routine": "_FUN_AE73A", "target": "0xAE73A"},
     {"file": "SAE020.C", "routine": "_FUN_AEA76", "target": "0xAEA76"},
+    {"file": "SAE020.C", "routine": "_FUN_AEAD6", "target": "0xAEAD6"},
     {"file": "SB2010.C", "routine": "_FUN_B29D4", "target": "0xB29D4"}
   ]
 }
