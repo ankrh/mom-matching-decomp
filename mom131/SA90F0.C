@@ -21,6 +21,9 @@
    FUN_AB04D: brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, g_9EC2 f_02
    not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free
    square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
+   FUN_AB474: raises a fallen unit (not 6, f_0B not 20, g_9EC2 f_06 -1, f_02 not 9) for the side,
+   picked through FUN_CF89D, at a random free square, resetting its state, flagging g_9EC2 f_17
+   0x20 and placing it with FUN_AF380 spell 0xC3.
  */
 #include "MOM.H"
 
@@ -754,5 +757,69 @@ void far FUN_AB04D(int side, int c, int x, int y)
     FUN_1278A();
     FUN_767A0();
     FUN_06DC3();
+}
+void far FUN_AB474(int side, int c)
+{
+    int count;
+    int choice;
+    int x;
+    int y;
+    int units[17];
+    char *names[17];
+    int i;
+    int u;
+
+    count = 0;
+    FUN_F2840();
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+    FUN_127E3();
+    FUN_1291A();
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 > 0 && g_922A[i].f_34 != 6 && g_922A[i].f_0B != 20 &&
+            (!(g_922A[i].f_18 & 0x20) || g_922A[i].f_35 == side) &&
+            g_9EC2[g_922A[i].f_30].f_06 == -1 && g_9EC2[g_922A[i].f_30].f_02 != 9) {
+            units[count] = i;
+            FUN_06637(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
+            count++;
+        }
+    }
+    if (count < 7) {
+        choice = FUN_CF89D(count, names, 0, g_6886);
+    } else {
+        choice = FUN_CF89D(6, names, 1, g_6886);
+    }
+    if (choice == -1) {
+        return;
+    }
+    do {
+        if (side == g_C586) {
+            x = 14 - FUN_0FFA8(3);
+        } else {
+            x = FUN_0FFA8(3) + 7;
+        }
+        y = FUN_0FFA8(3) + 8;
+    } while (g_C524[y][x] >= 0);
+    u = units[choice];
+    g_922A[u].f_35 = side;
+    g_922A[u].f_0D = g_922A[u].f_13;
+    g_922A[u].f_39 = 0;
+    g_922A[u].f_22 = 0;
+    g_922A[u].f_3A = 0;
+    g_922A[u].f_4C = 0;
+    g_922A[u].f_50 = 0;
+    g_922A[u].f_4E = 0;
+    g_922A[u].f_52 = 0;
+    g_922A[u].f_54 = 0;
+    g_9EC2[g_922A[u].f_30].f_18 = 0;
+    g_9EC2[g_922A[u].f_30].f_17 = g_9EC2[g_922A[u].f_30].f_17 | 0x20;
+    g_922A[u].f_44 = x;
+    g_922A[u].f_46 = y;
+    g_922A[u].f_0E = FUN_F2D72(g_9EC2[g_922A[u].f_30].f_05, FUN_883E4());
+    g_922A[u].f_34 = 0;
+    FUN_8EDFD(&g_922A[u]);
+    FUN_8FF09(&g_922A[u]);
+    FUN_AF380(u, x, y, 0xC3, c);
 }
 
