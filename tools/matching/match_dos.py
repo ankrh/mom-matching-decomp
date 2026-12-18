@@ -677,20 +677,38 @@ def verify(d, exe):
     syms = json.load(open(sym_path, encoding='utf-8')) if os.path.exists(sym_path) else {}
     for r in man['routines']:
         syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
-    headers = [f for f in os.listdir(d) if f.lower().endswith('.h')]
+    symbols = {(('ds', int(k[3:], 0)) if k.startswith('ds:') else ('code', int(k, 0))): v
+               for k, v in syms.items()}
+    sources = [f for f in os.listdir(d) if f.lower().endswith(('.c', '.h'))]
     failed = []
-    for r in man['routines']:
-        with tempfile.TemporaryDirectory() as tmp:
-            os.makedirs(os.path.join(tmp, 'src'))
-            for f in headers + [r['file']]:
-                shutil.copy2(os.path.join(d, f), os.path.join(tmp, 'src', f))
-            json.dump(syms, open(os.path.join(tmp, 'symbols.json'), 'w', encoding='utf-8'))
-            cfg = {'exe': os.path.abspath(exe), 'target': r['target'], 'routine': r['routine'],
-                   'bcc': man['bcc'], 'symbols': 'symbols.json'}
-            json.dump(cfg, open(os.path.join(tmp, 'match.json'), 'w', encoding='utf-8'))
+    with tempfile.TemporaryDirectory() as tmp:          # one build of every file
+        os.makedirs(os.path.join(tmp, 'src'))
+        for f in sources:
+            shutil.copy2(os.path.join(d, f), os.path.join(tmp, 'src', f))
+        built, err = compile_candidate({'bcc': man['bcc']}, tmp)
+        if err:
+            print('COMPILE ERROR\n' + err)
+            return 1
+        objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
+        exe = Exe(exe)
+        for r in man['routines']:
             print(f"== {r['file']} {r['routine']} at {r['target']}")
-            if check(os.path.join(tmp, 'match.json')) != 0:
+            obj = objs[r['file'][:-2].upper() + '.OBJ']
+            found = obj.routine(r['routine'])
+            if not found:
+                print(f"MISSING: {r['file']} does not define the public {r['routine']}")
                 failed.append(r['routine'])
+                continue
+            seg, start, end = found
+            target = int(r['target'], 0)
+            problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
+            if problems:
+                show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
+                failed.append(r['routine'])
+                continue
+            print(f"MATCH  {r['routine']}: {end - start} bytes")
+            for (name, _k), v in sorted(bind.items()):
+                print(f'  {name} = {fmt(v)}')
     print(f"{len(man['routines']) - len(failed)} of {len(man['routines'])} match"
           + (': failed ' + ', '.join(failed) if failed else ''))
     return 1 if failed else 0

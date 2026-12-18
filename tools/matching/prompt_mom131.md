@@ -1,0 +1,42 @@
+# Match one routine of Master of Magic 1.31
+
+Write C source that Borland C++ 3.1 (BCC, 16-bit DOS, medium memory model) compiles to exactly the
+code of one routine in the game's executable, `WIZARDS.EXE`, which has no symbol table.
+
+Target: the routine at file offset `{target}`, named `{routine}`, in the code segment whose source
+is `src/{segfile}`.
+
+This directory holds everything you need:
+
+- `AGENTS.md`: the project's rules. Follow its Matching, Source layout and Names sections.
+- `target.txt`: the target's disassembly. Offsets are from the routine's start. `-> FUN_XXXXX`
+  marks a call and the file offset of the routine it reaches; `reloc` marks a segment word the
+  loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
+- `src/{segfile}`: the segment's source so far, its matched routines and placeholders in address
+  order. Put `{routine}` at its place in that order, as a public far function, replacing its
+  placeholder if it has one. A call written `push cs; call` (no `nop` before it) reaches a routine
+  defined earlier in this file; `nop; push cs; call` is a far call the linker shortened, to a
+  routine defined later in this file or in another file. A routine of this segment that
+  `{routine}` calls is defined in this file, as a placeholder unless it is matched.
+- `src/MOM.H`: the declarations every file shares. Add what `{routine}` needs there, reusing what
+  is already declared: prototypes, `extern` globals, struct fields (split a padding array to add
+  one). A field keeps one type in every routine.
+- `symbols.json`: the names of known addresses. Where it names an address, use that name.
+- `match.py`: `python match.py` compiles `src/` and compares `{routine}`. It prints `MATCH`,
+  `COMPILE ERROR` with the compiler's messages, `MISSING`, or `MISMATCH` with its problems and a
+  diff (`-` target, `+` your build). Bytes must agree exactly, except fields the linker fills in
+  (calls, data addresses, segments), which are compared by the name you put there.
+{others}
+The build uses `BCC -c {bcc}`. Write C only: no `asm` statements, `__emit__` or pseudo-registers
+(`_AX` and the like). Do not change the code of matched routines, and change a declaration they
+use only if they still match. Do not edit `match.py` or the `.json` files; the result is checked
+with the original copies.
+
+Write and change files only with your file tools (such as Write and Edit), never through the
+shell. The shell runs `python match.py` and refuses other commands. Work only inside this
+directory: do not read files elsewhere on this computer or use the network.
+
+When `{routine}` matches and every routine listed above still does, add one line on what
+`{routine}` does to the comment at the top of `src/{segfile}`, run `python match.py` once more,
+and reply `MATCH`. If you conclude that you cannot make it match, reply `GIVE UP: ` and one
+sentence on why.
