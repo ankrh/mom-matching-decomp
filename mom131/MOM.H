@@ -43,7 +43,7 @@ struct s_01A6 {
 struct s_912C {
     char pad0[0x15];
     char f_15;
-    char pad16;
+    char f_16;
     char f_17;
     char f_18;
     char pad19;
@@ -635,6 +635,14 @@ extern struct s_C8FA *g_C8FA;
 extern int g_C8FE[];
 extern int g_C90A;
 extern int g_C914;
+extern int far *g_C910;
+extern int g_C916;
+extern int g_C918;
+extern int g_C91A;
+extern int g_C91C;
+extern int g_C91E;
+extern int g_C920;
+extern int g_BDBA;
 extern int g_C922;
 extern int g_C924;
 extern int g_C926;

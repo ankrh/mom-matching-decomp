@@ -126,6 +126,7 @@
     {"file": "S8DBD0.C", "routine": "_FUN_8E4C4", "target": "0x8E4C4"},
     {"file": "S90C20.C", "routine": "_FUN_90C20", "target": "0x90C20"},
     {"file": "S90C20.C", "routine": "_FUN_90D4E", "target": "0x90D4E"},
+    {"file": "S90C20.C", "routine": "_FUN_90DA1", "target": "0x90DA1"},
     {"file": "S95BA0.C", "routine": "_FUN_9761F", "target": "0x9761F"},
     {"file": "S97B30.C", "routine": "_FUN_97B30", "target": "0x97B30"},
     {"file": "S98F60.C", "routine": "_FUN_98F60", "target": "0x98F60"},
