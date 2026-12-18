@@ -8,6 +8,8 @@
  *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
  *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
+ * FUN_8A90D: moves a unit step by step along the FUN_DBC80 path while its f_07 lasts, animating
+ *   each step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
  */
 #include "MOM.H"
 
@@ -341,5 +343,207 @@ int far FUN_89ED6(int unit, int *order, int mode)
         }
     }
     return target;
+}
+
+int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
+{
+    int i;
+    int dx;
+    int dy;
+    int prev_x;
+    int prev_y;
+    int last_x;
+    int last_y;
+    int reached;
+    int first;
+    int ux;
+    int uy;
+    int min_x;
+    int min_y;
+    int adx;
+    int ady;
+    int animate;
+    int saved;
+    int start;
+    int step;
+    int n;
+
+    if (g_C432 == 1)
+        step = 2;
+    else
+        step = 1;
+    FUN_6CB64(unit);
+    for (i = 0; i < g_C588; i++) {
+        if (i != target && g_922A[i].f_34 == 0)
+            g_D148[g_922A[i].f_46 * 21 + g_922A[i].f_44] = 0xFF;
+    }
+    FUN_9E544(unit);
+    if (g_922A[unit].f_35 == g_C584 && g_C8B2 == 1
+        && (g_9274->f_1558[4][0] > 0 || g_9274->f_1558[4][1] > 0)
+        && FUN_9EFE3(unit) == 1)
+        FUN_9E81B();
+    for (i = 0; i < g_D152; i++)
+        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+    FUN_DBC80(g_922A[unit].f_44, g_922A[unit].f_46, x, y);
+    if (g_D142 == 0)
+        return 0;
+    if (g_922A[unit].f_35 != 0)
+        g_C8B0 = -1;
+    prev_x = g_922A[unit].f_44;
+    prev_y = g_922A[unit].f_46;
+    g_922A[unit].f_48 = x;
+    g_922A[unit].f_4A = y;
+    g_7082 = 0;
+    g_922A[unit].f_52 = 1;
+    ux = g_922A[unit].f_44;
+    uy = g_922A[unit].f_46;
+    if (target > -1) {
+        x = g_922A[target].f_44;
+        y = g_922A[target].f_46;
+    }
+    if (max_x == x && max_y == y) {
+        min_x = 0;
+        max_x = 21;
+        min_y = 0;
+        max_y = 22;
+    } else {
+        adx = FUN_02CC8(ux - x);
+        ady = FUN_02CC8(uy - y);
+        if (adx < ady) {
+            min_x = 0;
+            max_x = 21;
+            if (uy < y)
+                min_y = 0;
+            else {
+                min_y = max_y;
+                max_y = 22;
+            }
+        }
+        if (adx > ady) {
+            min_y = 0;
+            max_y = 22;
+            if (ux < x)
+                min_x = 0;
+            else {
+                min_x = max_x;
+                max_x = 21;
+            }
+        }
+        if (adx == ady) {
+            if (ux < x)
+                min_x = 0;
+            else {
+                min_x = max_x;
+                max_x = 21;
+            }
+            if (uy < y)
+                min_y = 0;
+            else {
+                min_y = max_y;
+                max_y = 22;
+            }
+        }
+    }
+    first = 1;
+    if (((g_922A[unit].f_3A & 0x8000) || (g_922A[unit].f_2C & 0x8000) || (g_922A[unit].f_1C & 0x40)
+            || (g_9EC2[g_922A[unit].f_30].f_18 & 0x8000))
+        && g_922A[unit].f_35 != 0) {
+        if ((g_922A[unit].f_35 == g_C586 || g_C420 == 1)
+            && (g_922A[unit].f_35 == g_C584 || g_C41E == 1))
+            animate = 1;
+        else
+            animate = 0;
+    } else
+        animate = 1;
+    start = 0;
+    if ((g_922A[unit].f_16 & 0x10) || (g_922A[unit].f_16 & 0x80)) {
+        if (target > -1 && g_D140[g_D142 - 1] == g_922A[target].f_44
+            && g_D13E[g_D142 - 1] == g_922A[target].f_46) {
+            if (g_D142 > 1)
+                start = g_D142 - 2;
+        } else
+            start = g_D142 - 1;
+    }
+    for (n = start; n < g_D142
+         && (first == 1 || g_922A[unit].f_07 - g_D146[g_D13E[n - 1] * 21 + g_D140[n - 1]] > 0); n++) {
+        if ((g_D140[n] > max_x || g_D140[n] < min_x || g_D13E[n] > max_y || g_D13E[n] < min_y)
+            && (g_D140[n] != x || g_D13E[n] != y))
+            break;
+        first = 0;
+        g_922A[unit].f_48 = g_D140[n];
+        g_922A[unit].f_4A = g_D13E[n];
+        reached = 0;
+        if (g_922A[unit].f_48 == g_922A[target].f_44 && g_922A[unit].f_4A == g_922A[target].f_46
+            && g_922A[target].f_34 == 0)
+            reached = 1;
+        if (reached == 1) {
+            if (g_922A[unit].f_0D <= 0)
+                g_922A[unit].f_07 = -2;
+            else
+                FUN_9AD04(unit, target, 0, 0);
+            n--;
+            continue;
+        }
+        if (g_922A[unit].f_35 == g_C584 && g_C8B4 == 1
+            && (g_D140[n] < 5 || g_D140[n] > 8 || g_D13E[n] < 10 || g_D13E[n] > 13)
+            && FUN_9EFE3(unit) == 1)
+            break;
+        if (animate == 1) {
+            if (!((g_922A[unit].f_16 & 0x10) || (g_922A[unit].f_16 & 0x80))) {
+                if (g_BD9E == 1) {
+                    FUN_2467B(g_C41A);
+                    FUN_07CC2(g_9D20);
+                    saved = FUN_9EC30(unit);
+                    FUN_07CF0(g_9D20);
+                } else
+                    saved = -1;
+                g_922A[unit].f_4C = 1;
+                if (saved != -1)
+                    FUN_2467B(saved);
+                if (g_BE7E == 1) {
+                    for (i = 0; i < 8; i += step) {
+                        g_922A[unit].f_4C = g_922A[unit].f_4C + step;
+                        FUN_767A0();
+                        FUN_06DC3();
+                    }
+                } else {
+                    g_922A[unit].f_4C = 7;
+                    FUN_767A0();
+                    FUN_06DC3();
+                }
+                if (g_BD9E == 1)
+                    FUN_2467B(g_C41A);
+            } else if (g_922A[unit].f_16 & 0x10)
+                FUN_AEDF4(unit, g_D140[n], g_D13E[n]);
+            else
+                FUN_AF07F(unit, g_D140[n], g_D13E[n]);
+        }
+        g_922A[unit].f_4C = 0;
+        g_922A[unit].f_44 = g_D140[n];
+        g_922A[unit].f_46 = g_D13E[n];
+    }
+    g_922A[unit].f_4C = 0;
+    g_922A[unit].f_52 = 0;
+    if (n > 1) {
+        prev_x = g_D140[n - 2];
+        prev_y = g_D13E[n - 2];
+        last_x = g_D140[n - 1];
+        last_y = g_D13E[n - 1];
+    } else {
+        last_x = x;
+        last_y = y;
+    }
+    dx = last_x - prev_x;
+    dy = last_y - prev_y;
+    if (n != 0) {
+        g_922A[unit].f_44 = g_D140[n - 1];
+        g_922A[unit].f_46 = g_D13E[n - 1];
+        g_922A[unit].f_48 = last_x + dx;
+        g_922A[unit].f_4A = last_y + dy;
+    }
+    g_922A[unit].f_07 = !((g_922A[unit].f_16 & 0x10) || (g_922A[unit].f_16 & 0x80))
+        ? g_922A[unit].f_07 - g_D146[g_922A[unit].f_46 * 21 + g_922A[unit].f_44]
+        : g_922A[unit].f_07 - 2;
+    return 1;
 }
 
