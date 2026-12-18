@@ -1,6 +1,7 @@
 /*
    FUN_BFB90: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 1, sets its g_9CB4 bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
    FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has g_9CB4 bit 0x8, sets its bit 0x10 and clears its five g_9CAC layers.
+   FUN_BFDD7: for each g_9CBC record (of g_BD94) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
  */
 #include "MOM.H"
 
@@ -28,6 +29,44 @@ void far FUN_BFCC7(int x, int y, int p)
         g_9CAC[p][2][y][x] = 0;
         g_9CAC[p][3][y][x] = 0;
         g_9CAC[p][4][y][x] = 0;
+    }
+}
+void far FUN_BFDD2(int x, int y, int p)
+{
+}
+void far FUN_BFDD7(void)
+{
+    int i;
+    int wx;
+    int x, y, p;
+    int tx, ty;
+    int r;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 != 0) {
+            continue;
+        }
+        x = g_9CBC[i].f_0F;
+        y = g_9CBC[i].f_10;
+        p = g_9CBC[i].f_11;
+        if (g_9CBC[i].f_14 >= 8) {
+        } else {
+        }
+        r = 2;
+        for (ty = y - r; ty < y + r + 1; ty++) {
+            if (ty >= 0 && ty < 40) {
+                for (tx = x - r; tx < x + r + 1; tx++) {
+                    wx = tx;
+                    if (wx < 0) {
+                        wx += 60;
+                    }
+                    if (wx >= 60) {
+                        wx -= 60;
+                    }
+                    FUN_BFDD2(wx, ty, p);
+                }
+            }
+        }
     }
 }
 
