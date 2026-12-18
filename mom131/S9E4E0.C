@@ -3,6 +3,9 @@
    equal to the given value and FUN_9BB03 true, or 0 if there is none.
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
    block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
+   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if g_9284 is 1
+   and the flag is 1 (also setting g_922E bytes 1 and 3 from g_9CBC fields 0x58 and 0x49),
+   2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -53,6 +56,38 @@ void far FUN_9E81B(void)
             }
         }
     }
+}
+int far FUN_9E8C0(int x, int y, int plane, int flag)
+{
+    int result;
+    unsigned terrain;
+
+    result = 0;
+    if (FUN_ED6A5(x, y, plane)) {
+        result = 6;
+    }
+    if (g_9284 == 1) {
+        if ((signed char)g_9CBC[g_9286].f_43[0x58 - 0x43] > 0) {
+            g_922E[1] = 2;
+        }
+        if ((signed char)g_9CBC[g_9286].f_43[0x49 - 0x43] > 0) {
+            g_922E[3] = 2;
+        }
+        if (flag == 1) {
+            result = 1;
+        }
+    }
+    terrain = g_9CDC[plane][y][x] % 0x2FA;
+    if (terrain == 0xA8) {
+        result = 2;
+    }
+    if (terrain == 0xA9) {
+        result = 3;
+    }
+    if (terrain == 0xAA) {
+        result = 4;
+    }
+    return result;
 }
 void far FUN_9EFB5(int unit)
 {

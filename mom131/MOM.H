@@ -392,6 +392,7 @@ extern struct s_9CC0 far *g_9CC0;
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
+extern unsigned (far *g_9CDC)[40][60];
 extern struct s_9EC2 far *g_9EC2;
 extern struct s_9ECA g_9ECA[];
 extern struct s_9EF8 g_9EF8[];
