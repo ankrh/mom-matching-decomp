@@ -8,6 +8,9 @@
  * FUN_BCD27: for each g_9ECA record not f_52 == 0xD6, takes FUN_971E3's three amounts and
  *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
  *            third, times 1.5 if f_6E > 0, to the long f_25E.
+ * FUN_BCE47: for each player, runs FUN_BD06D if its g_9CBC records' f_64 - f_14 fall short
+ *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
+ *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
  * FUN_BD06D: from the last g_9EC2 record down, while count > limit, calls FUN_96984 on each of
  *            the player's records of g_019C type above 0x22 without f_1E bit 0 or f_14, and on
  *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
@@ -216,6 +219,45 @@ void far FUN_BCD27(void)
     }
 }
 
+void far FUN_BCE47(void)
+{
+    int limit;
+    int gold[6];
+    int mana[6];
+    int surplus[6];
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        surplus[i] = 0;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_64 > g_9CBC[i].f_14) {
+            surplus[g_9CBC[i].f_12] += g_9CBC[i].f_64 - g_9CBC[i].f_14;
+        }
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        limit = FUN_96380(i);
+        if (surplus[i] < limit && i == 0) {
+            FUN_BD06D(i, surplus[i], limit);
+        }
+        gold[i] = FUN_9632E(i);
+        if (gold[i] > g_9ECA[i].f_356 && i == 0) {
+            gold[i] = FUN_BD217(i, gold[i]);
+        }
+        g_9ECA[i].f_356 = g_9ECA[i].f_356 - gold[i];
+        if (g_9ECA[i].f_356 < 0) {
+            g_9ECA[i].f_356 = 0;
+        }
+        mana[i] = FUN_966A2(i);
+        if (mana[i] > g_9ECA[i].f_25C && i == 0) {
+            mana[i] = FUN_BD3C4(i, mana[i]);
+        }
+        g_9ECA[i].f_25C = g_9ECA[i].f_25C - mana[i];
+        if (g_9ECA[i].f_25C < 0) {
+            g_9ECA[i].f_25C = 0;
+        }
+    }
+}
 void far FUN_BD06D(int player, int limit, int count)
 {
     int list[9];
@@ -480,4 +522,5 @@ int far FUN_BD793(int player, int count)
     }
     return count;
 }
+
 
