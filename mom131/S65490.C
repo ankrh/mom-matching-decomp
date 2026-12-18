@@ -12,6 +12,7 @@
  * FUN_65F71: unless g_9FF2 of a/b is 0, changes b's g_A01C opinion of a by v (scaled by that opinion, g_9ECA f_18 of b, f_74 of a and g_BD90/g_BD96, clamped to -100..100), adds it to g_9FF8/g_A010 and g_A004 of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in g_A028/g_A034/g_A03A/g_A046 (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps g_A01C by g_A022, sets g_9EF8 f_470 and g_9ECA f_4AA of b; returns 0 on the early exits.
  * FUN_6652C: sets g_A052 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or g_A022 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers g_A04C by 5, sets g_A01C to -75 minus 0..24, g_A022 and g_9EF8 f_470 to 3, g_9FF8 and g_A010 to -200, g_A004 to -130, and g_9ECA f_4AA of b and a to 15..24.
  * FUN_66736: unless a or b is above 5 or g_A022 of b/a is 3 or more (returns 0), lowers g_A06A of a/b by a g_A022-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_A022 in g_A058 and clears g_A022 and g_A05E both ways, floors g_A04C/g_A01C at -100, sets g_9FF8, g_A010 and g_A004 of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
+ * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
  */
 #include "MOM.H"
 
@@ -424,5 +425,20 @@ int far FUN_66736(int a, int b)
     ((int (*)[0x264])g_A004)[b][a] = -200;
     g_9ECA[a].f_4AA = FUN_0FFA8(10) + 15;
     g_9ECA[b].f_4AA = FUN_0FFA8(10) + 15;
+}
+int far FUN_66A49(int a, int b, int c)
+{
+    int n;
+    int i;
+
+    g_C3C2 = 0;
+    n = 0;
+    n = FUN_A3252(b, a, c, g_C3B8);
+    if (n < 1) {
+        g_C3C2 = 0;
+        return 0;
+    }
+    g_C3C2 = n;
+    for (i = 0; i < g_C3C2; i++) g_C3AE[i] = FUN_A312E(b, g_C3B8[i]);
 }
 
