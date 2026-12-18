@@ -1138,6 +1138,7 @@ extern int g_70E8[];
 int far FUN_02CC8(int);
 void far FUN_0AD61(void);
 int far FUN_C0162(int);
+int far FUN_C030B(int);
 int far FUN_C039E(int);
 int far FUN_C066D(int);
 int far FUN_C0985(int);
