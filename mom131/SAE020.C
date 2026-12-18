@@ -6,6 +6,8 @@
  * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - g_912C[167].f_1A) / 5), 4)
  *   and stores a positive result in out[1], adding 3 times it to g_9EF8[player - 20].f_230 for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
+ * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
+ *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
  */
 #include "MOM.H"
 
@@ -137,4 +139,49 @@ void far FUN_AE597(int unit, int *out, int player, int value)
             FUN_7FCBA(player, result, 1);
         }
     }
+}
+
+void far FUN_AE656(int spell, int arg)
+{
+    int kind;
+    int i;
+    int j;
+    int frames;
+
+    frames = 10;
+    if (spell == 3) {
+        kind = 0;
+    } else if (spell == 0x57) {
+        kind = 1;
+    } else {
+        kind = 2;
+    }
+    if (kind == 1) {
+        frames -= 2;
+    }
+    FUN_F2A2D(kind);
+    g_9272 = 1;
+    switch (kind) {
+    case 0:
+        g_9274->f_1556 = 1;
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < 4; j++) {
+                g_9274->f_1558[i][j] = 1;
+            }
+        }
+        break;
+    case 1:
+        g_9274->f_1558[4][0] = 1;
+        break;
+    case 2:
+        g_9274->f_1558[4][1] = 1;
+        break;
+    }
+    for (g_9270 = 0; g_9270 < frames; g_9270++) {
+        FUN_1278A();
+        FUN_767A0();
+        FUN_88174(arg, spell);
+        FUN_06DC3();
+    }
+    g_9272 = 0;
 }

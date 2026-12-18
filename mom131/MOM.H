@@ -392,6 +392,8 @@ extern int g_9132;
 extern struct s_9136 far *g_9136;
 extern struct s_922A far *g_922A;
 extern signed char far *g_922E;
+extern int g_9270;
+extern int g_9272;
 extern struct s_9274 far *g_9274;
 extern struct s_9232 far *g_9232[];
 extern int g_924A;
@@ -977,6 +979,7 @@ int far FUN_E1BB3(int *, int *, int, int);
 int far FUN_E25A2(int, int *, int *, int *, int, int);
 int far FUN_E36FC(int *, int, int);
 void far FUN_F2840(void);
+void far FUN_F2A2D(int);
 void far FUN_F2BC2(int, int, int, int, int, int, int);
 int far FUN_F2D72(int, int);
 
