@@ -1,4 +1,6 @@
 /*
+ * FUN_CF300: shows the given message in a box with two buttons (g_CACE gives 1, g_CACC or a
+ *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
  * FUN_CF4F1: draws the g_CB4E string at (g_CB52, g_CB50) with a box sized to its width,
  *            then the text in shadow and face colours.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
@@ -28,6 +30,59 @@
  */
 #include "MOM.H"
 
+int far FUN_CF300(char *msg)
+{
+    int height;
+    int picked;
+    int yes;
+    int no;
+    int anywhere;
+    int box;
+    int result;
+    register int width;
+    register int done;
+
+    FUN_0C778();
+    FUN_0C6BD(0, g_6F7D);
+    FUN_D20A6();
+    g_CAD2 = FUN_08266(g_6FE4, 0, g_998E);
+    g_CAD0 = FUN_08283(g_6FE4, 1, g_998E);
+    g_CACE = FUN_08283(g_6FE4, 3, g_998E);
+    g_CACC = FUN_08283(g_6FE4, 4, g_998E);
+    FUN_127E3();
+    g_CB4E = msg;
+    FUN_0DE88(4, 4, 15);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, msg);
+    height = width + 0x22;
+    g_CB52 = g_6F96 + 0x44;
+    g_CB50 = (200 - height) / 2 + g_6F98;
+    FUN_1E9D3();
+    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", g_CACE, "Y", -1);
+    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "N", -1);
+    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
+    anywhere = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
+    FUN_224B9(0x25, 0x4A8, 1);
+    done = 0;
+    while (!done) {
+        picked = FUN_02CC8(FUN_1FC38());
+        if (picked == -1 || picked == no) {
+            done = 1;
+            result = 0;
+        }
+        if (picked == yes) {
+            done = 1;
+            result = 1;
+        }
+        FUN_CF4F1();
+        FUN_06DC3();
+    }
+    FUN_22515();
+    FUN_1E9D3();
+    FUN_0C7E6();
+    FUN_0B2A7();
+    FUN_D20F0();
+    return result;
+}
 void far FUN_CF4F1(void)
 {
     int width;
@@ -627,6 +682,7 @@ void far FUN_D20F0(void)
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
+
 
 
 
