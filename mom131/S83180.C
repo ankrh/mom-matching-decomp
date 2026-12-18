@@ -8,7 +8,9 @@
    in this combat (no valid target, wrong place, already in effect, too many units), else 0.
    FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0.
    FUN_84EAD(pl): returns player pl's combat casting cost factor in tenths: 1 for player 5, 5 at distance 0
-   from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set. */
+   from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set.
+   FUN_84F81(pl, x, y): returns -1 when g_C520 is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
+   each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -628,6 +630,51 @@ int far FUN_84EAD(int pl)
         if (dist > 20) d += 5;
     }
     return d;
+}
+int far FUN_84F81(int pl, int *px, int *py)
+{
+    int dx, dy, ret, x, y, best, i, score;
+
+    ret = -1;
+    best = 0;
+    if (g_C520 == 6)
+        return -1;
+    for (x = 0; x < 21; x++) {
+        for (y = 0; y < 22; y++) {
+            score = 0;
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_35 != pl && g_922A[i].f_34 == 0 &&
+                    (g_922A[i].f_16 & 8) == 0 && (g_922A[i].f_16 & 0x80) == 0 &&
+                    (g_922A[i].f_16 & 0x10) == 0 && (g_922A[i].f_1C & 0x800) == 0) {
+                    dx = FUN_02CC8(x - g_922A[i].f_44);
+                    dy = FUN_02CC8(y - g_922A[i].f_46);
+                    if (dx > dy) {
+                        if (dx <= 2)
+                            score = score + 3 - dx;
+                    } else if (dy <= 2)
+                        score = score + 3 - dy;
+                }
+                if (g_922A[i].f_35 == pl && g_922A[i].f_34 == 0 &&
+                    (g_922A[i].f_16 & 8) == 0 && (g_922A[i].f_16 & 0x80) == 0 &&
+                    (g_922A[i].f_16 & 0x10) == 0 && (g_922A[i].f_1C & 0x800) == 0) {
+                    dx = FUN_02CC8(x - g_922A[i].f_44);
+                    dy = FUN_02CC8(y - g_922A[i].f_46);
+                    if (dx > dy) {
+                        if (dx <= 2)
+                            score = score - (3 - dx);
+                    } else if (dy <= 2)
+                        score = score - (3 - dy);
+                }
+            }
+            if (score > best) {
+                best = score;
+                *px = x;
+                *py = y;
+                ret = 99;
+            }
+        }
+    }
+    return ret;
 }
 /* Placeholders. */
 int far FUN_85BF7(int a, int *b, int *c) { return 0; }

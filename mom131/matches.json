@@ -89,6 +89,7 @@
     {"file": "S83180.C", "routine": "_FUN_846C8", "target": "0x846C8"},
     {"file": "S83180.C", "routine": "_FUN_84DF8", "target": "0x84DF8"},
     {"file": "S83180.C", "routine": "_FUN_84EAD", "target": "0x84EAD"},
+    {"file": "S83180.C", "routine": "_FUN_84F81", "target": "0x84F81"},
     {"file": "S858B0.C", "routine": "_FUN_858B0", "target": "0x858B0"},
     {"file": "S858B0.C", "routine": "_FUN_85B59", "target": "0x85B59"},
     {"file": "S858B0.C", "routine": "_FUN_85BF7", "target": "0x85BF7"},
