@@ -14,6 +14,7 @@
  * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  * FUN_3EF23: returns g_938C[a].f_2C / 3, halved for a = 0x23, at least 1.
  * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most g_9ECA[a].f_356, else 0.
+ * FUN_3EFB1: subtracts FUN_3F007(b) from g_9ECA[a].f_356 and adds FUN_42BB1(g_9CBC[b].f_1C, b) to g_9CBC[b]'s int at 0x5E.
  * FUN_3F007: returns v = FUN_42BB1(g_9CBC[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
  */
 #include "MOM.H"
@@ -403,6 +404,14 @@ int far FUN_3EF60(int a, int b)
     return ok;
 }
 
+void far FUN_3EFB1(int a, int b)
+{
+    int cost;
+
+    cost = FUN_3F007(b);
+    g_9ECA[a].f_356 -= cost;
+    *(int far *)&g_9CBC[b].f_43[0x5E - 0x43] += FUN_42BB1(g_9CBC[b].f_1C, b);
+}
 int far FUN_3F007(int a)
 {
     int v;
@@ -417,4 +426,5 @@ int far FUN_3F007(int a)
     }
     return v;
 }
+
 
