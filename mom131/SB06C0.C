@@ -16,6 +16,8 @@
  * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in g_C7FC a message from
  *            target's and caster's g_9ECA names, `name` and spell `spell`, and shows it with
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
+ * FUN_B1904: loads into g_9134 with FUN_08266 picture `base` of g_69D5, offset by spell
+ *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
  */
 #include "MOM.H"
 
@@ -459,6 +461,22 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_24A57();
     FUN_45064();
     FUN_07CF0(g_998E);
+}
+
+void far FUN_B1904(int spell, int base)
+{
+    if (g_912C[spell].f_17 == 3)
+        g_9134 = FUN_08266(g_69D5, base + 3, g_9390);
+    else if (g_912C[spell].f_17 == 2)
+        g_9134 = FUN_08266(g_69D5, base + 1, g_9390);
+    else if (g_912C[spell].f_17 == 1)
+        g_9134 = FUN_08266(g_69D5, base + 5, g_9390);
+    else if (g_912C[spell].f_17 == 4)
+        g_9134 = FUN_08266(g_69D5, base + 2, g_9390);
+    else if (g_912C[spell].f_17 == 0)
+        g_9134 = FUN_08266(g_69D5, base + 4, g_9390);
+    else
+        g_9134 = FUN_08266(g_69D5, base, g_9390);
 }
 
 
