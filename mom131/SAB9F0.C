@@ -20,6 +20,8 @@
    FUN_ACA3D: fails if a g_9EF8 entry has f_468 > 0; else flips f_02 of the g_9EC2 records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
+   FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
+   that are not within 2 of a g_9CBC entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
  */
 #include "MOM.H"
 
@@ -522,5 +524,45 @@ int far FUN_ACA3D(register int a)
     g_BD88 = save88;
     g_BD86 = save86;
     return r;
+}
+
+void far FUN_AD0C0(int arg)
+{
+    int k;
+    int n;
+    int tries;
+    int x;
+    int y;
+    int plane;
+    void *p1;
+    void *p2;
+    register int i;
+    register int ok;
+
+    p1 = FUN_07AD2(0x32);
+    p2 = FUN_07B09(0x32);
+    n = FUN_0FFA8(3) + 3;
+    for (k = 0; k < n; k++) {
+        tries = 0;
+        ok = 0;
+        while (ok == 0 && tries < 50) {
+            tries++;
+            ok = 1;
+            x = FUN_0FFA8(60) - 1;
+            y = FUN_0FFA8(40) - 1;
+            plane = FUN_0FFA8(2) - 1;
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 == arg
+                    && FUN_10A48(g_9CBC[i].f_0F, g_9CBC[i].f_10, x, y, 60) <= 2)
+                    ok = 0;
+            }
+            if (FUN_ED6A5(x, y, plane))
+                ok = 0;
+            if (FUN_EDAF6(x, y, plane))
+                ok = 0;
+            if (ok == 1)
+                g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 0x20;
+        }
+    }
 }
 
