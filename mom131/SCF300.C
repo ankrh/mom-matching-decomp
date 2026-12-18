@@ -21,6 +21,7 @@
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            g_6FE2-of-steps growth from that point, scaling the picture to match.
  * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter g_6FE2 to 1.
+ * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and g_998E, in two 0x8000-byte halves.
  */
 #include "MOM.H"
 
@@ -567,6 +568,18 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
 void far FUN_D209B(void)
 {
     g_6FE2 = 1;
+}
+
+void far FUN_D20A6(void)
+{
+    register int seg;
+
+    seg = FUN_EBE80();
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)(seg + 0x800) + (void near *)0,
+        (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
 }
 
 
