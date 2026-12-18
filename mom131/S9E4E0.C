@@ -22,6 +22,7 @@
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
    f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
+   FUN_9EFE3: returns 1 if a g_922A record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
  */
 #include "MOM.H"
 
@@ -256,5 +257,14 @@ void far FUN_9EFB5(int unit)
 {
     g_922A[unit].f_4E = 0;
     g_922A[unit].f_58 = 0;
+}
+int far FUN_9EFE3(int unit)
+{
+    if (g_922A[unit].f_44 >= 5 && g_922A[unit].f_46 >= 10
+        && g_922A[unit].f_44 <= 8 && g_922A[unit].f_46 <= 13) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
