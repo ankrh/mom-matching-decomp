@@ -2041,7 +2041,7 @@ void far FUN_0F95C(int, int, int, int);
 void far FUN_0F31B(int, int);
 void far FUN_4E9B0(int, int, int);
 int far FUN_4614F(int, int, int, int);
-void far FUN_7216E(int, int, int, int, int);
+int far FUN_7216E(int, int, int, int, int);
 void far FUN_6DA79(void);
 void far FUN_6E000(int, int, int);
 void far FUN_95BA0(int);
