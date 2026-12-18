@@ -18,6 +18,8 @@
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
  * FUN_92D88: packs the count g_C910 units whose f_16 (g_BDBA 1) or f_17 is kind (-1: any) into
  *            g_C8FA records of up to per units titled name, setting g_C924 to g_9F1C's slot.
+ * FUN_92F8D: packs each nonzero g_C916..g_C920 kind tally with FUN_92D88 in a g_BDBA-dependent
+ *            order and title, then pads g_C914 to an even count with an empty record.
  */
 #include "MOM.H"
 
@@ -592,4 +594,39 @@ void far FUN_92D88(int count, int kind, char *name, int per)
     }
     g_C8FA[g_C914].f_1C = k;
     g_C914++;
+}
+
+void far FUN_92F8D(register int per)
+{
+    if (g_BDBA == 1) {
+        if (g_C920 > 0)
+            FUN_92D88(g_C920, 1, "AAAAAAAAA", per);
+        if (g_C91E > 0)
+            FUN_92D88(g_C91E, 0, "BBBBBBBBBBBBBB", per);
+        if (g_C91C > 0)
+            FUN_92D88(g_C91C, 3, "CCCCCCCCCCC", per);
+        if (g_C918 > 0)
+            FUN_92D88(g_C918, 2, "DDDDDDDDDDD", per);
+        if (g_C91A > 0)
+            FUN_92D88(g_C91A, 4, "EEEEEEEEEEE", per);
+        if (g_C916 > 0)
+            FUN_92D88(g_C916, 5, "FFFFFFFFFFFFF", per);
+    } else {
+        if (g_C920 > 0)
+            FUN_92D88(g_C920, 5, "GGGGGG", per);
+        if (g_C91E > 0)
+            FUN_92D88(g_C91E, 2, "HHHHH", per);
+        if (g_C91C > 0)
+            FUN_92D88(g_C91C, 4, "IIIII", per);
+        if (g_C918 > 0)
+            FUN_92D88(g_C918, 3, "JJJJ", per);
+        if (g_C91A > 0)
+            FUN_92D88(g_C91A, 0, "KKKKKK", per);
+        if (g_C916 > 0)
+            FUN_92D88(g_C916, 1, "LLLLLL", per);
+    }
+    if (g_C914 % 2 == 1) {
+        g_C8FA[g_C914].f_1C = 0;
+        g_C914++;
+    }
 }
