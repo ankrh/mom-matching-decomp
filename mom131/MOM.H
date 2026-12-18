@@ -742,6 +742,7 @@ extern struct s_9BE8 g_9BE8[];
 extern char g_9C38;
 extern char g_9C4D;
 extern char g_9C62;
+extern char g_9C63[];
 extern char g_9C77;
 extern char g_9C78[];
 extern char g_9C8C;
