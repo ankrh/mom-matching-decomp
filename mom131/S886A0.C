@@ -4,6 +4,8 @@
  * FUN_89448: insertion-sorts a list of g_922A unit indices by their f_07 value, ascending.
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
  *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
+ * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
+ *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
  *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
  */
@@ -137,6 +139,70 @@ int far FUN_89505(int unit, int *x, int *y)
     *y = g_D13E[i - 1];
 }
 
+int far FUN_89AED(int unit, int mode)
+{
+    int target;
+    int order;
+    int fresh;
+    int player;
+    int i;
+
+    if (g_922A[unit].f_34 != 0)
+        return -1;
+    if (mode == 1)
+        order = 0x14D;
+    else
+        order = 0;
+    player = g_922A[unit].f_35;
+    target = -1;
+    fresh = FUN_9BB03(unit);
+    target = FUN_89ED6(unit, &order, fresh);
+    if (target > -1 && fresh == 1 && g_922A[unit].f_02 / 10 == 2 && (g_922A[target].f_18 & 4)
+        && g_922A[unit].f_00 * 3 >= g_922A[unit].f_01 * 2)
+        target = -1;
+    if (fresh == 1 && target == -1
+        && (order == 0 || order == 0x14D || order == 0x65 || order == 0x66)) {
+        fresh = 0;
+        target = FUN_89ED6(unit, &order, fresh);
+        if (order == 0x65 || order == 0x66)
+            order = 0x64;
+    }
+    if (order == 0 || order == 0x14D) {
+        if (fresh == 1)
+            g_922A[unit].f_54 = 0x65;
+        else
+            g_922A[unit].f_54 = 0x64;
+    } else
+        g_922A[unit].f_54 = order;
+    if ((g_922A[unit].f_54 == 0x65 || g_922A[unit].f_54 == 0x64)
+        && (g_922A[unit].f_35 == g_C584 || g_C8B4 == 0)) {
+        if (target > -1 && target < 36) {
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_34 != 0)
+                    continue;
+                if (g_922A[i].f_35 == g_922A[unit].f_35)
+                    continue;
+                if (g_9EC2[g_922A[target].f_30].f_05 == g_9EC2[g_922A[i].f_30].f_05
+                    && g_922A[target].f_05 == g_922A[i].f_05
+                    && FUN_9B50C(unit, i) < FUN_9B50C(unit, target))
+                    target = i;
+            }
+        }
+        if (fresh == 0) {
+            for (i = 0; i < unit; i++) {
+                if (g_922A[i].f_34 != 0)
+                    continue;
+                if (g_922A[i].f_35 != g_922A[unit].f_35)
+                    continue;
+                if (g_9EC2[g_922A[g_922A[i].f_43].f_30].f_05 == g_9EC2[g_922A[target].f_30].f_05
+                    && g_922A[g_922A[i].f_43].f_34 == 0
+                    && g_922A[g_922A[i].f_43].f_05 == g_922A[target].f_05)
+                    target = g_922A[i].f_43;
+            }
+        }
+    }
+    g_922A[unit].f_43 = target;
+}
 int far FUN_89ED6(int unit, int *order, int mode)
 {
     int own_val;
@@ -276,3 +342,4 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     return target;
 }
+
