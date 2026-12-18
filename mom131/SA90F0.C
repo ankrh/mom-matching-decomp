@@ -1,9 +1,142 @@
 /*
+   FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (g_922E),
+   the side's matching g_9CCC entries, g_D14E entries and global enchantments, then dispels at
+   every unit's square through FUN_A9746.
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's g_D14E entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
  */
 #include "MOM.H"
 
+void far FUN_A90F0(int c, int d)
+{
+    int k;
+    int j;
+    int spell;
+    unsigned char far *p;
+    int count;
+    int pic;
+    int side;
+    int other;
+    int spells[15];
+    int i;
+    int chance;
+
+    spells[0] = 0x80;
+    spells[1] = 0xA9;
+    spells[2] = 0x6C;
+    spells[3] = 0xAE;
+    spells[4] = 0xB6;
+    spells[5] = 0x66;
+    spells[6] = 0x8C;
+    spells[7] = 0x97;
+    spells[8] = 0xA8;
+    spells[9] = 0x23;
+    spells[10] = 0x30;
+    spells[11] = 0x4A;
+    spells[12] = 0x21;
+    spells[13] = 0xAA;
+    spells[14] = 0x33;
+    side = c > 19 ? c - 20 : g_922A[i].f_35;
+    count = 0;
+    FUN_127E3();
+    other = side == g_C586 ? (k = 1, g_C584) : (k = 0, g_C586);
+
+    if (other != 5) {
+        for (i = 0; i < 30; i += 2) {
+            if (g_922E[i + k] > 0) {
+                spell = spells[i / 2];
+                chance = FUN_B207C(g_912C[spell].f_1A, other, g_912C[spell].f_17) + d;
+                chance = 250L * d / chance;
+                if (FUN_0FFA8(250) <= chance) {
+                    if (i == 22) {
+                        for (j = 0; j < g_C588; j++) {
+                            if (g_922A[j].f_35 == other) {
+                                g_922A[j].f_3A = g_922A[j].f_3A ^ 0x8000L;
+                            }
+                        }
+                    }
+                    g_922E[i + k] = 0;
+                    FUN_07CC2(g_998E);
+                    pic = FUN_08283(g_6844, 0x34, g_998E);
+                    if (count < 5) {
+                        if (count < 4) {
+                            FUN_08211(g_C7FC, 0, &g_912C[spell]);
+                            FUN_065FE(g_C7FC, g_684B);
+                        } else {
+                            FUN_08C3F(g_6860, 0, g_C7FC, 0x2D, 1, 150);
+                        }
+                        FUN_D0CC4(160, count * 25 + 40, 3, g_C7FC, 0, pic, 0, 8, 0, 0, 0, 1,
+                                  0);
+                        count++;
+                    }
+                    FUN_07CF0(g_998E);
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < 30; i++) {
+        if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_03 == side &&
+            g_9CCC[i].f_00 == g_C480 && g_9CCC[i].f_01 == g_C47E &&
+            g_9CCC[i].f_02 == g_C47C) {
+            chance = FUN_B207C(g_912C[186].f_1A, -1, g_912C[186].f_17) + d;
+            chance = 250L * d / chance;
+            if (FUN_0FFA8(250) <= chance) {
+                g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
+            }
+        }
+    }
+
+    for (i = 0; i < g_D152; i++) {
+        if (g_D14E[i].f_0A != side) {
+            chance = FUN_B207C(g_912C[105].f_1A, g_D14E[i].f_0A, g_912C[105].f_17) + d;
+            chance = 250L * d / chance;
+            if (FUN_0FFA8(250) <= chance) {
+                FUN_101C2(i, g_D14E, 12, g_D152);
+                i--;
+                g_D152--;
+            }
+        }
+    }
+
+    p = (unsigned char far *)&g_9274->f_1558[4][3];
+    for (k = 0; k < 26; k++) {
+        if (p[k] > 0 && p[k] != side + 1) {
+            spell = FUN_B2010(k);
+            chance = FUN_B207C(g_912C[spell].f_1A, p[k] - 1, g_912C[spell].f_17) + d;
+            chance = 250L * d / chance;
+            if (FUN_0FFA8(250) <= chance) {
+                p[k] = 0;
+                FUN_07CC2(g_998E);
+                pic = FUN_08283(g_6868, 0x34, g_998E);
+                if (spell == 0x57) {
+                    g_9274->f_1558[4][0] = 0;
+                }
+                if (spell == 0xB2) {
+                    g_9274->f_1558[4][1] = 0;
+                }
+                if (count < 5) {
+                    if (count < 4) {
+                        FUN_08211(g_C7FC, 0, &g_912C[spell]);
+                        FUN_065FE(g_C7FC, g_684B);
+                    } else {
+                        FUN_08C3F(g_6860, 0, g_C7FC, 0x2E, 1, 150);
+                    }
+                    FUN_D0CC4(160, count * 25 + 40, 3, g_C7FC, 0, pic, 0, 8, 0, 0, 0, 1, 0);
+                    count++;
+                }
+                FUN_07CF0(g_998E);
+            }
+        }
+    }
+
+    count = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0) {
+            FUN_A9746(g_922A[i].f_44, g_922A[i].f_46, c, d, &count);
+        }
+    }
+}
 void far FUN_A9746(int x, int y, int c, int d, int *count)
 {
     int side;
@@ -245,3 +378,4 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     FUN_07AB6();
     FUN_F2840();
 }
+
