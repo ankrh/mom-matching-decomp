@@ -9,6 +9,8 @@
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
  *            segments, the unit's name and its value; blanks the unused rows.
+ * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
+ *            g_C90A (p <= 19) or a FUN_84EAD/g_A126 limit (p > 19), none for some unit kinds.
  */
 #include "MOM.H"
 
@@ -228,10 +230,107 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 FUN_06637(num, "Z");
             else
                 FUN_05CD0(val, num, 10);
-            FUN_065FE(num, "W");
+            FUN_065FE(num, "WWW");
             w = FUN_0E26A(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             FUN_0DCCC(0x79, i * 22, num, color);
+        } else {
+            FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
+        }
+    }
+}
+
+void far FUN_91CB6(struct s_C8FA rec, int color, int p)
+{
+    register int i;
+    register int j;
+    char marks[5];
+    int unit;
+    int val;
+    int bars;
+    int w;
+    char num[10];
+    char name[20];
+
+    FUN_13BBB(g_9452, color);
+    for (i = 0; i < 6; i++) {
+        if (rec.f_1C > i) {
+            unit = rec.f_10[i];
+            val = p < 0x13 ? g_912C[FUN_02CC8(unit)].f_1A : FUN_9807C(0, FUN_02CC8(unit), 1);
+            if (val == 0) {
+                bars = 40;
+            } else {
+                if (p > 0x13) {
+                    bars = FUN_84EAD(0);
+                    w = g_9EF8[0].f_1E;
+                    if ((int)(g_A126 * 10L / bars) < w)
+                        w = (int)(g_A126 * 10L / bars);
+                    if (val > w)
+                        bars = 0;
+                    else
+                        bars = w / val;
+                } else {
+                    if (val > g_C90A)
+                        bars = 0;
+                    else
+                        bars = g_C90A / val;
+                    if (g_922A[p].f_41 > 0 &&
+                        g_9136[g_9EF8[0].f_58[g_9EC2[g_922A[p].f_30].f_06].f_00].f_2B == unit) {
+                        bars = g_922A[p].f_41;
+                        val = 0x56CE;
+                    }
+                }
+                if (g_912C[FUN_02CC8(unit)].f_15 == 2 || FUN_02CC8(unit) == 3) {
+                    if (g_C586 == 0 || g_9284 != 1)
+                        bars = 0;
+                }
+                if (g_912C[FUN_02CC8(unit)].f_15 == 0 && g_C520 == 6 &&
+                    (g_01B4[g_912C[FUN_02CC8(unit)].f_20.w].f_00 & 8) == 0 &&
+                    !(g_01B4[g_912C[FUN_02CC8(unit)].f_20.w].f_06 & 0x800))
+                    bars = 0;
+                if (unit == 11 && g_C520 == 6)
+                    bars = 0;
+            }
+            if (bars > 40)
+                bars = 40;
+            if (bars < 1) {
+                for (j = 0; j < 5; j++)
+                    marks[j] = 0x1A;
+            } else {
+                if (bars < 20) {
+                    FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                } else {
+                    FUN_15896(0, i * 22 + 7, 0x79, i * 22 + 12, color);
+                    FUN_15896(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                }
+                for (j = 0; j < bars; j++) {
+                    if (j < 20)
+                        FUN_15438(j * 6 + 1, i * 22 + 7, color,
+                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                    else
+                        FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
+                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                }
+                marks[0] = 0xB8;
+                for (j = 1; j < 5; j++)
+                    marks[j] = 0xBB;
+            }
+            FUN_0C6BD(1, marks);
+            FUN_08211(name, 0, &g_912C[FUN_02CC8(unit)]);
+            w = FUN_0E26A(name);
+            FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
+            FUN_0D8F9(0, i * 22, name, color);
+            if (val == 0) {
+                FUN_06637(num, "Z");
+            } else if (val == 0x56CE) {
+                FUN_06637(num, "VVV");
+            } else {
+                FUN_05CD0(val, num, 10);
+                FUN_065FE(num, "WWW");
+            }
+            w = FUN_0E26A(num);
+            FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
+            FUN_0DCCC(0x78, i * 22, num, color);
         } else {
             FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
         }
