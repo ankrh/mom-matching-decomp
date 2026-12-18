@@ -30,6 +30,7 @@
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
    FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
+   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's g_9EF8 f_2A / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
  */
 #include "MOM.H"
 
@@ -1452,5 +1453,100 @@ int far FUN_C308C(int i, int *out)
         out[3] = 3;
     }
     out[5] = FUN_BFF9C(i);
+}
+int far FUN_C33BD(int i, int *out)
+{
+    int k;
+    int n;
+    int v;
+    int owner;
+    int p;
+    int f2;
+    int f1;
+    int pct;
+    int sum;
+    int xs[25];
+    int ys[25];
+
+    FUN_0AD61();
+    for (k = 0; k < 15; k++) {
+        out[k] = 0;
+    }
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    owner = g_9CBC[i].f_12;
+    p = g_9CBC[i].f_11;
+    n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    if (owner == 5) {
+        v = g_9CBC[i].f_14 - FUN_C22BC(i);
+    } else {
+        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9EF8[owner].f_2A / 2;
+    }
+    out[0] = v;
+    if (g_9CBC[i].f_0E == 4) {
+        f1 = 1;
+    } else {
+        f1 = 0;
+    }
+    sum = 0;
+    for (k = 0; k < n; k++) {
+        sum += FUN_ECDAC(xs[k], ys[k], p, 0, f1);
+    }
+    out[2] = sum;
+    sum = 0;
+    for (k = 0; k < n; k++) {
+        sum += FUN_ECE30(xs[k], ys[k], p, 0, f1);
+    }
+    out[3] = sum;
+    sum = 0;
+    for (k = 0; k < n; k++) {
+        sum += FUN_ECEB4(xs[k], ys[k], p, 0, f1);
+    }
+    out[4] = sum;
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        f2 = 1;
+    } else {
+        f2 = 0;
+    }
+    if (f2 == 1) {
+        out[5] = (out[2] + out[3] + out[4]) / 2;
+    }
+    for (k = 0; k < n; k++) {
+        v += FUN_ECDAC(xs[k], ys[k], p, f2, f1);
+        v += FUN_ECE30(xs[k], ys[k], p, f2, f1);
+        v += FUN_ECEB4(xs[k], ys[k], p, f2, f1);
+    }
+    if (g_9CBC[i].f_0E == 4) {
+        out[0] += out[0];
+    }
+    pct = FUN_ECB6F(i) + FUN_ECABC(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11);
+    if (g_9CBC[i].f_0E == 11) {
+        pct += 50;
+    }
+    if (g_9CBC[i].f_14 * 3 < pct) {
+        pct = g_9CBC[i].f_14 * 3;
+    }
+    out[6] = (long)v * pct / 100;
+    pct = 0;
+    if (g_9CBC[i].f_1F[0x1A] == 1 || g_9CBC[i].f_1F[0x1A] == 0) {
+        out[7] = (long)v * 50 / 100;
+    }
+    if (g_9CBC[i].f_1F[0x1B] == 1 || g_9CBC[i].f_1F[0x1B] == 0) {
+        out[8] = (long)v * 50 / 100;
+    }
+    if (g_9CBC[i].f_1F[0x1C] == 1 || g_9CBC[i].f_1F[0x1C] == 0) {
+        out[9] = out[0];
+    }
+    if ((signed char)g_9CBC[i].f_43[0x13] > 0) {
+        out[10] = out[0] + out[2] + out[3] + out[4] + out[5];
+        if (g_9CBC[i].f_0E == 4) {
+            out[10] += out[0];
+        }
+    }
+    if (g_9CBC[i].f_1C == 1) {
+        v += g_9CBC[i].f_43[0x1A] / 2;
+        out[1] = g_9CBC[i].f_43[0x1A] / 2;
+    }
 }
 
