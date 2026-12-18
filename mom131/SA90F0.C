@@ -8,6 +8,9 @@
    f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in g_9274 if FUN_9F046.
    FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (g_9EC2
    f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
+   FUN_AAB2B: for each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and
+   f_0B >= 15, makes f_0D rolls of FUN_98FCB at -2 (-7 if g_9EC2 f_17 has 0x20), each success
+   FUN_87389ing f_10 to it.
  */
 #include "MOM.H"
 
@@ -421,6 +424,37 @@ void far FUN_AAA4A(int side)
             !(flags & 0x40000000L)) {
             FUN_87036(0x6D, i, args, 0);
             FUN_87389(i, args);
+        }
+    }
+}
+void far FUN_AAB2B(int side)
+{
+    int i;
+    int j;
+    int n;
+    unsigned long flags;
+    int mod;
+    int args[3];
+
+    args[0] = 0;
+    args[1] = 0;
+    args[2] = 0;
+    for (i = 0; i < g_C588; i++) {
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if (g_922A[i].f_35 != side && g_922A[i].f_34 == 0 && !(flags & 0x20) &&
+            !(flags & 0x4000L) && g_922A[i].f_0B >= 15) {
+            mod = -2;
+            if (g_9EC2[g_922A[i].f_30].f_17 & 0x20) {
+                mod += -5;
+            }
+            n = g_922A[i].f_0D;
+            for (j = 0; j < n; j++) {
+                args[2] = 0;
+                if (FUN_98FCB(g_922A[i], mod, 3) > 0) {
+                    args[2] = g_922A[i].f_10;
+                    FUN_87389(i, args);
+                }
+            }
         }
     }
 }
