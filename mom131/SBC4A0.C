@@ -36,6 +36,9 @@
  *            g_9CBC records, or 0.
  * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds g_A126 plus its
  *            g_9ECA f_2B percent of f_26, or 0.
+ * FUN_BD98D: grows each g_9CBC record's f_18 by FUN_C0EF0, raising or lowering its size f_14
+ *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
+ *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
  */
 #include "MOM.H"
 
@@ -560,6 +563,99 @@ int far FUN_BD94A(void)
     } else {
         return 0;
     }
+}
+
+void far FUN_BD98D(void)
+{
+    int i;
+    int growth;
+    int size;
+    int change;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_14 == 0) {
+            if (g_9CBC[i].f_18 <= 0) {
+                if (g_9CBC[i].f_12 == 0 && g_99C2 < 20) {
+                    FUN_08211(g_99C3[g_99C2], 0, (struct s_912C far *)&g_9CBC[i]);
+                    g_99C2 = g_99C2 + 1;
+                }
+                FUN_3E82A(i);
+            }
+            if (g_9CBC[i].f_18 >= 10) {
+                g_9CBC[i].f_14 = 1;
+                g_9CBC[i].f_13 = 1;
+                g_9CBC[i].f_15 = FUN_C1A99(i);
+                FUN_95BA0(i);
+                if (g_9CBC[i].f_12 == 0 && g_9ADB < 20) {
+                    g_9ADC[g_9ADB] = i;
+                    g_9ADB = g_9ADB + 1;
+                }
+            }
+        } else {
+            growth = FUN_C0EF0(i);
+            g_9CBC[i].f_18 += growth;
+            if (g_9CBC[i].f_18 >= 100 && g_9CBC[i].f_14 < 25) {
+                change = FUN_C1A99(i);
+                change = g_9CBC[i].f_15 - change;
+                g_9CBC[i].f_14 = g_9CBC[i].f_14 + 1;
+                g_9CBC[i].f_18 = 0;
+                size = FUN_C1A99(i);
+                g_9CBC[i].f_15 = size + change;
+                if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+                    g_9CBC[i].f_15 = g_9CBC[i].f_14;
+                }
+                g_9CBC[i].f_13 = (g_9CBC[i].f_14 + 3) / 4;
+                if (g_9CBC[i].f_13 > 5) {
+                    g_9CBC[i].f_13 = 5;
+                }
+                if (g_9CBC[i].f_12 == 5 && g_9CBC[i].f_14 > 8) {
+                    g_9CBC[i].f_14 = 8;
+                }
+                if (g_9CBC[i].f_12 == 0 && g_9C38 < 20) {
+                    g_9C39[g_9C38] = i;
+                    g_9C38 = g_9C38 + 1;
+                }
+            }
+            if (g_9CBC[i].f_18 < 0) {
+                if (g_9CBC[i].f_14 > 1) {
+                    g_9CBC[i].f_14 = g_9CBC[i].f_14 - 1;
+                    g_9CBC[i].f_13 = (g_9CBC[i].f_14 + 3) / 4;
+                    if (g_9CBC[i].f_12 == 0 && g_9C4D < 20) {
+                        g_9C4E[g_9C4D] = i;
+                        g_9C4D++;
+                    }
+                    g_9CBC[i].f_18 = g_9CBC[i].f_18 + 100;
+                } else {
+                    g_9CBC[i].f_18 = 5;
+                }
+            }
+            if ((signed char)g_9CBC[i].f_43[0x48 - 0x43] > 0 &&
+                g_9CBC[i].f_14 > FUN_0FFA8(10)) {
+                g_9CBC[i].f_14 = g_9CBC[i].f_14 - 1;
+                if (g_9CBC[i].f_12 == 0 && g_9C4D < 20) {
+                    g_9C4E[g_9C4D] = i;
+                    g_9C4D++;
+                }
+            }
+            FUN_BC4F0(i);
+        }
+        if ((signed char)g_9CBC[i].f_43[0x59 - 0x43] > 0) {
+            FUN_A8CC9(i);
+        }
+        if ((signed char)g_9CBC[i].f_43[0x53 - 0x43] > 0) {
+            FUN_AC22E(i);
+        }
+        if ((signed char)g_9CBC[i].f_43[0x44 - 0x43] > 0) {
+            FUN_ABD91(i);
+        }
+        if ((signed char)g_9CBC[i].f_43[0x54 - 0x43] > 0) {
+            FUN_AD240(i);
+        }
+        if ((signed char)g_9CBC[i].f_43[0x5C - 0x43] > 0) {
+            FUN_AD71F(i);
+        }
+    }
+    FUN_C4655();
 }
 
 
