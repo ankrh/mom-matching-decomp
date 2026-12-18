@@ -32,6 +32,9 @@
    animates it if shown (g_BDBC == 1), then makes a g_9EC2 record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of g_912C[FUN_B2010(i)] + f_5C * 100).
+   FUN_AD83C: picks a g_9EC2 record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
+   f_05 is under 0x23, its g_019C f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
+   animates spell 0xAD there if shown, then sets f_05 to g_912C[173]'s and clears f_0E and f_0C.
  */
 #include "MOM.H"
 
@@ -723,5 +726,56 @@ void far FUN_AD71F(register int a)
                 p[i] = 0;
         }
     }
+}
+
+int far FUN_AD83C(register int a)
+{
+    int u;
+    int x;
+    int y;
+    int z;
+    int sx;
+    int ok;
+    register int r;
+
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (a == 0) {
+        r = 1;
+        ok = 0;
+        while (r == 1 && ok == 0) {
+            r = FUN_50200(0, &u, &x, &y, &z, &sx, g_68D2);
+            if (r != 1)
+                continue;
+            if (g_9EC2[u].f_05 < 0x23) {
+                FUN_B16B3();
+                FUN_08C3F(g_68A0, 0, g_C7FC, 0x3E, 1, 0x96);
+                FUN_CF636(g_C7FC);
+            } else if (g_019C[g_9EC2[u].f_05].f_1E & 1) {
+                FUN_B16B3();
+                FUN_08C3F(g_68A0, 0, g_C7FC, 0x3F, 1, 0x96);
+                FUN_CF636(g_C7FC);
+            } else if (g_9EC2[u].f_17 & 0x3C) {
+                FUN_B16B3();
+                FUN_08C3F(g_68A0, 0, g_C7FC, 0x40, 1, 0x96);
+                FUN_CF636(g_C7FC);
+            } else
+                ok = 1;
+        }
+    } else
+        r = FUN_E1330(0, &u, 0xAD, a);
+    if (r == 1) {
+        if (a == 0 || FUN_6D9A2(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02) != 0) {
+            FUN_B1D29(0xAD);
+            FUN_B1A03(0xAD);
+            FUN_B1D9F(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02);
+            FUN_B16B3();
+        }
+        g_9EC2[u].f_05 = g_912C[173].f_20.b;
+        g_9EC2[u].f_0E = 0;
+        g_9EC2[u].f_0C = 0;
+    }
+    FUN_07CF0(g_998E);
+    return r;
 }
 
