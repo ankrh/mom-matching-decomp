@@ -4,6 +4,8 @@
  *            randomly clears bit 0.
  * FUN_DA7F3: if p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
  *            g_9274->f_39C towards its right edge, marking each cell it visits with 3.
+ * FUN_DA9E1: over 10 passes, sets each empty cell of g_9274->f_39C to 2 when both its horizontal
+ *            or both its vertical neighbours are 2.
  */
 #include "MOM.H"
 
@@ -293,6 +295,26 @@ void far FUN_DA7F3(int *p)
                 x = nx;
                 y = ny;
                 g_9274->f_39C[y][x] = 3;
+            }
+        }
+    }
+}
+
+void far FUN_DA9E1(void)
+{
+    register int pass;
+    register int x;
+    register int y;
+
+    for (pass = 0; pass < 10; pass++) {
+        for (y = 0; y < 22; y++) {
+            for (x = 0; x < 21; x++) {
+                if (g_9274->f_39C[y][x] != 0)
+                    continue;
+                if (g_9274->f_39C[y][x + 1] == 2 && g_9274->f_39C[y][x - 1] == 2)
+                    g_9274->f_39C[y][x] = 2;
+                if (g_9274->f_39C[y - 1][x] == 2 && g_9274->f_39C[y + 1][x] == 2)
+                    g_9274->f_39C[y][x] = 2;
             }
         }
     }
