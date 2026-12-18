@@ -5,6 +5,8 @@
  *            by whether g_CB54 is set.
  * FUN_CFD81: draws the g_CAB8-row list box framed by g_CAC6..g_CAC0, the row g_CABC
  *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
+ * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
+ *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
  */
 #include "MOM.H"
 
@@ -132,4 +134,34 @@ void far FUN_CFD81(void)
                       g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
                       g_CAB6[i + g_CABA]);
     }
+}
+
+void far FUN_D04A1(int rows, char **items, char *title)
+{
+    int width;
+    int height;
+    int titleWidth;
+    int maxWidth;
+    int i;
+
+    for (g_CACA = 0; *items[g_CACA] != 0; g_CACA++)
+        ;
+    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    maxWidth = 0;
+    for (i = 0; i < g_CACA; i++) {
+        if (FUN_0E26A(items[i]) > maxWidth)
+            maxWidth = FUN_0E26A(items[i]);
+    }
+    if (g_CAC8 != 0)
+        maxWidth += FUN_13DD3(g_CB3E);
+    titleWidth = FUN_0E26A(title);
+    if (titleWidth > maxWidth)
+        maxWidth = titleWidth;
+    maxWidth += 8;
+    width = maxWidth + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB42);
+    height = FUN_13DE7(g_CB2A[0]) * rows + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB44);
+    g_CAC6 = (320 - width) / 2;
+    g_CAC4 = (200 - height) / 2;
+    g_CAC2 = g_CAC6 + width - 1;
+    g_CAC0 = g_CAC4 + height - 1;
 }
