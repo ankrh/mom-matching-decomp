@@ -27,6 +27,9 @@
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
    FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose g_9CDC value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a g_9CBC entry of side a on that plane; then FUN_C4655.
+   FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
+   FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
+   animates it if shown (g_BDBC == 1), then makes a g_9EC2 record there with FUN_97B30.
  */
 #include "MOM.H"
 
@@ -640,5 +643,61 @@ void far FUN_AD395(int arg)
         }
     }
     FUN_C4655();
+}
+
+void far FUN_AD52E(int arg)
+{
+    register int a = arg;
+    int x;
+    int y;
+    int z;
+    int sx;
+    int sy;
+    int ok;
+    int n;
+    int list[9];
+    register int r;
+
+    if (a == 0) {
+        ok = 0;
+        r = 1;
+        while (ok == 0 && r == 1) {
+            r = FUN_50200(4, &x, &y, &z, &sx, &sy, g_68C2);
+            if (r != 1)
+                continue;
+            ok = 1;
+            if (FUN_ED6A5(x, y, z) == 0) {
+                ok = 0;
+                FUN_08C3F(g_68A0, 0, g_C7FC, 0x3A, 1, 0x96);
+                FUN_CF636(g_C7FC);
+            }
+            FUN_96E87(x, y, z, &n, list);
+            if (n > 0) {
+                if (g_9EC2[list[0]].f_03 != a) {
+                    ok = 0;
+                    FUN_08C3F(g_68A0, 0, g_C7FC, 0x3B, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else if (n == 9) {
+                    ok = 0;
+                    FUN_08C3F(g_68A0, 0, g_C7FC, 0x3C, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                }
+            }
+        }
+    } else
+        r = FUN_E25A2(4, &x, &y, &z, 0x2B, a);
+    if (r == 1) {
+        if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && g_BDBC == 1) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B1A03(0x2B);
+            FUN_B1D29(0x2B);
+            FUN_B1D9F(x, y, z);
+            FUN_B16B3();
+            FUN_07CF0(g_998E);
+        }
+        FUN_97B30(g_912C[43].f_20.w, a, x, y, z, -1);
+    }
 }
 

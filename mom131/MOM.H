@@ -792,6 +792,7 @@ extern char g_68A8[];
 extern char g_68A0[];
 extern char g_68AE[];
 extern char g_68BA[];
+extern char g_68C2[];
 extern char g_6844[];
 extern char g_684B[];
 extern char g_6860[];
