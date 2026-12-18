@@ -32,6 +32,7 @@
  *            *sx = (x - y) * 16 + 158 + (sub_x - sub_y) * 2, *sy = (x + y) * 8 - 80 + sub_x + sub_y.
  * FUN_DB912: over the 5x5 cells around (x, y), marks each f_39C cell of 0 or 2 in g_9274->f_1324
  *            and sets its f_738, f_AD4 and f_CA2 cells to 12.
+ * FUN_DB9DC: converts screen position (sx, sy) to grid x: ((sx - 158) / 2 + sy + 80) / 16.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -1306,6 +1307,14 @@ void far FUN_DB912(int x, int y)
             }
         }
     }
+}
+
+int far FUN_DB9DC(int sx, int sy)
+{
+    int x;
+
+    x = ((sx - 158) / 2 + sy + 80) / 16;
+    return x;
 }
 
 
