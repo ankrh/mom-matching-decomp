@@ -6,6 +6,7 @@
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9EF8 f_22E; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and g_912C item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_22/(FUN_B207C(...)+f_22), move the item's g_9EF8 f_454 flag from the target to the player.
+   FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
  */
 #include "MOM.H"
 
@@ -273,4 +274,124 @@ int far FUN_A6F8F(int player)
         flags = g_9EF8[player].f_454;
         flags[g_912C[item].f_20.w] = player + 1;
     }
+}
+
+int far FUN_A70B8(int player)
+{
+    int x;
+    int y;
+    int p;
+    int vx;
+    int vy;
+    int done;
+    int tile;
+    int frames;
+    int saveX;
+    int saveY;
+    int saveP;
+    register int i;
+    register int ok;
+
+    saveX = g_BD8A;
+    saveY = g_BD88;
+    saveP = g_BD86;
+    ok = 1;
+    if (player == 0) {
+        done = 0;
+        while (done == 0 && ok == 1) {
+            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "xxxxxxxxxxxxxx");
+            if (ok == 1) {
+                if (FUN_EDA5A(x, y, p) || FUN_ED62B(x, y, p) || FUN_ED95D(x, y, p) ||
+                    FUN_EDAB1(x, y, p) || FUN_ED8B7(x, y, p) || FUN_ED904(x, y, p) ||
+                    FUN_EDA0F(x, y, p)) {
+                    tile = g_9CDC[p][y][x] % 0x2FA;
+                    if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
+                        FUN_08C3F("www", 0, g_C7FC, 0x22, 1, 0x96);
+                        FUN_CF636(g_C7FC);
+                    } else {
+                        done = 1;
+                    }
+                } else {
+                    FUN_08C3F("www", 0, g_C7FC, 0x23, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                }
+            }
+        }
+    } else {
+        ok = FUN_E25A2(4, &x, &y, &p, 0xF, player);
+    }
+    if (ok == 1) {
+        if ((player == 0 || g_9CB0[p][y][x] != 0) && g_BDBC == 1) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B1D29(0xF);
+            FUN_B1A03(0xF);
+            for (i = 0; i < 2; i++) {
+                FUN_1278A();
+                FUN_44927();
+                FUN_06DC3();
+            }
+            if (g_9132 != -1) {
+                FUN_2467B(g_9132);
+            }
+            frames = FUN_13DBE(g_9130);
+            if (frames < 12) {
+                frames = 12;
+            }
+            FUN_489B8(&g_BD8A, &g_BD88, x, y, p);
+            g_BD86 = p;
+            FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+            vx = x;
+            vy = y;
+            FUN_50C2C(g_BD8A, g_BD88, &vx, &vy);
+            for (i = 0; i < frames; i++) {
+                FUN_07246();
+                if (i == 8) {
+                    if (FUN_EDA5A(x, y, p)) {
+                        FUN_C4786(x, y, p);
+                    } else if (FUN_EDA0F(x, y, p) || FUN_ED62B(x, y, p) ||
+                               FUN_ED95D(x, y, p) || FUN_ED8B7(x, y, p)) {
+                        FUN_C46FA(x, y, p);
+                    }
+                    if (FUN_EDAB1(x, y, p)) {
+                        FUN_C489E(x, y, p);
+                        FUN_C4655();
+                    } else if (FUN_ED904(x, y, p)) {
+                        FUN_C4918(x, y, p);
+                    }
+                }
+                FUN_1278A();
+                FUN_D24E0();
+                FUN_44927();
+                FUN_13D2C(g_9130, i);
+                FUN_13A01(vx - 20, vy - 18, g_9130);
+                FUN_06DC3();
+                FUN_0726C(2);
+            }
+            FUN_B16B3();
+            FUN_07CF0(g_998E);
+        } else {
+            if (FUN_EDA5A(x, y, p)) {
+                FUN_C4786(x, y, p);
+            } else if (FUN_EDA0F(x, y, p) || FUN_ED62B(x, y, p) ||
+                       FUN_ED95D(x, y, p) || FUN_ED8B7(x, y, p)) {
+                FUN_C46FA(x, y, p);
+            }
+            if (FUN_EDAB1(x, y, p)) {
+                FUN_C489E(x, y, p);
+                FUN_C4655();
+            } else if (FUN_ED904(x, y, p)) {
+                FUN_C4918(x, y, p);
+            }
+        }
+    }
+    if (g_BD8A != saveX || g_BD88 != saveY || g_BD86 != saveP) {
+        g_BD8A = saveX;
+        g_BD88 = saveY;
+        g_BD86 = saveP;
+        FUN_489B8(&g_BD8A, &g_BD88, g_BD8A, g_BD88, g_BD86);
+        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    }
+    return ok;
 }
