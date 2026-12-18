@@ -21,6 +21,8 @@
    (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of g_607F (g_912C field 0x1E >= 0)
    or g_6087 (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
+   FUN_9EDAA: if g_9274 field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
+   FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a g_922A record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
    f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
@@ -306,6 +308,19 @@ void far FUN_9ED16(int wizard)
         FUN_07CF0(g_9D20);
     } else {
         g_9132 = -1;
+    }
+}
+void far FUN_9EDAA(int unit)
+{
+    int buf[3];
+
+    if (g_9274->f_1558[4][0] > 0 && (g_922A[unit].f_16 & 8) == 0
+        && (g_922A[unit].f_16 & 0x10) == 0 && (g_922A[unit].f_16 & 0x80) == 0
+        && !FUN_9EFE3(unit)
+        && g_922A[unit].f_48 >= 5 && g_922A[unit].f_48 <= 8
+        && g_922A[unit].f_4A >= 10 && g_922A[unit].f_4A <= 13) {
+        FUN_87036(0x60, unit, buf, 0);
+        FUN_87389(unit, buf);
     }
 }
 void far FUN_9EE85(int unit, int value)
