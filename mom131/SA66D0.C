@@ -9,6 +9,7 @@
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
    FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's counter at g_9EF8-6 and calls FUN_A33CE on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, g_A362 > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
+   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two g_9CBC units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
  */
 #include "MOM.H"
 
@@ -220,7 +221,7 @@ int far FUN_A6E16(int player)
     pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
     if (ok == 1 && player == 0) {
         FUN_0F31B(1, 4);
-        FUN_15BC0("zzzzzzz", 0x2D);
+        FUN_15BC0("zzzzzz", 0x2D);
         FUN_B1D29(10);
         if (g_9132 != -1) {
             FUN_2467B(g_9132);
@@ -523,7 +524,7 @@ int far FUN_A7AA2(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "rrrrrrrrrrrrrr");
+            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "rrrrrrrrr");
             if (ok == 1) {
                 if ((g_9CB8[p][y][x] & 0xF) == 2 || (g_9CB8[p][y][x] & 0xF) == 1 ||
                     (g_9CB8[p][y][x] & 0xF) == 3 || (g_9CB8[p][y][x] & 0xF) == 5 ||
@@ -576,6 +577,123 @@ int far FUN_A7AA2(int player)
         }
     }
     FUN_B16CC();
+    FUN_07CF0(g_998E);
+    return ok;
+}
+
+int far FUN_A8017(int player)
+{
+    int x;
+    int y;
+    int p;
+    int vx;
+    int vy;
+    int ok;
+    int done;
+    int tile;
+    int frames;
+    int stop;
+    int pic;
+    int saveP;
+    int saveX;
+    int saveY;
+    int list[2];
+    int count;
+    register int i;
+
+    stop = 0;
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    saveP = g_BD86;
+    saveX = g_BD8A;
+    saveY = g_BD88;
+    if (player == 0) {
+        pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
+        done = 0;
+        ok = 1;
+        while (done == 0 && ok == 1) {
+            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "ssssssssssssss");
+            if (ok == 1) {
+                tile = g_9CDC[p][y][x] % 0x2FA;
+                if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x29, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else if (g_9CB4[p][y][x] & 0x20) {
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2A, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else if (FUN_ED6A5(x, y, p)) {
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2B, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else {
+                    done = 1;
+                }
+            }
+        }
+    } else {
+        ok = FUN_E25A2(4, &x, &y, &p, 0x55, player);
+    }
+    count = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if ((FUN_02CC8(g_9CBC[i].f_0F - x) <= 2 || FUN_02CC8(g_9CBC[i].f_0F - x) >= 0x3A) &&
+            FUN_02CC8(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
+            list[count] = i;
+            if (g_9CBC[i].f_12 == 0) {
+                stop = 1;
+            }
+            count++;
+        }
+        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
+            ok = FUN_A4AEA(0x55, i, player, (g_9CBC[i].f_12 == 0 || player == 0) ? 1 : 0);
+        }
+    }
+    if (ok == 1) {
+        if (player == 0 || stop == 1 || (g_BDB8 == 1 && g_A362 > 0 && g_9CB0[p][y][x] != 0)) {
+            FUN_B1D29(0x55);
+            FUN_B1A03(0x55);
+            for (i = 0; i < 2; i++) {
+                FUN_1278A();
+                FUN_44927();
+                FUN_06DC3();
+            }
+            if (g_9132 != -1) {
+                FUN_2467B(g_9132);
+            }
+            frames = FUN_13DBE(g_9130);
+            if (frames < 12) {
+                frames = 12;
+            }
+            FUN_489B8(&g_BD8A, &g_BD88, x, y, p);
+            g_BD86 = p;
+            vx = x;
+            vy = y;
+            FUN_50C2C(g_BD8A, g_BD88, &vx, &vy);
+            for (i = 0; i < frames; i++) {
+                FUN_07246();
+                if (i == 11) {
+                    g_9CB4[p][y][x] = g_9CB4[p][y][x] | 0x20;
+                }
+                FUN_1278A();
+                FUN_D24E0();
+                FUN_44927();
+                FUN_13D2C(g_9130, i);
+                FUN_13A01(vx - 20, vy - 18, g_9130);
+                FUN_06DC3();
+                FUN_0726C(2);
+            }
+        } else {
+            g_9CB4[p][y][x] = g_9CB4[p][y][x] | 0x20;
+        }
+        if (count > 0) {
+            FUN_A33CE(player, 0x55, list[0]);
+            if (count > 1) {
+                FUN_A33CE(player, 0x55, list[1]);
+            }
+        }
+    }
+    FUN_B16B3();
+    g_BD8A = saveX;
+    g_BD88 = saveY;
+    g_BD86 = saveP;
     FUN_07CF0(g_998E);
     return ok;
 }
