@@ -2,6 +2,7 @@
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
+ * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
  */
 #include "MOM.H"
 
@@ -123,4 +124,26 @@ void far FUN_3E4F9(int a, int b)
     FUN_C56FA();
     FUN_BFDD7();
     FUN_C2D99();
+}
+
+void far FUN_3E82A(int a)
+{
+    int done;
+    int i;
+
+    done = 0;
+    i = 0;
+    FUN_C2F67(g_9CBC[a].f_0F, g_9CBC[a].f_10, g_9CBC[a].f_11);
+    while (i < g_BD94 && done == 0) {
+        if (i == a) {
+            FUN_101C2(i, g_9CBC, 0x72, g_BD94);
+            FUN_98EAF(a);
+            g_BD94--;
+            done = 1;
+            FUN_C2D99();
+            FUN_C56FA();
+        } else {
+            i++;
+        }
+    }
 }
