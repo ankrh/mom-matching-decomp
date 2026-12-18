@@ -14,6 +14,8 @@
  * FUN_BD217: from the last g_9EC2 record down, while the player's g_9ECA f_356 < count, calls
  *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
  *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
+ * FUN_BD3C4: up to four times while the player's g_9ECA f_25C < count, picks at random one of
+ *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
  * FUN_BD4A9: from g_BD92 down, while the player's g_9ECA f_25C < count, calls FUN_96984 on
  *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
  *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
@@ -30,6 +32,8 @@
  */
 #include "MOM.H"
 
+/* Word alignment: FUN_BD3C4's jump table follows a pad byte. */
+#pragma option -a
 void far FUN_BC4A0(void)
 {
     int i;
@@ -301,6 +305,43 @@ int far FUN_BD217(int player, int count)
     return count;
 }
 
+int far FUN_BD3C4(int player, int count)
+{
+    int i;
+    int done[4];
+    int tries;
+    int k;
+
+    tries = 0;
+    for (i = 0; i < 4; i++) {
+        done[i] = 0;
+    }
+    while (g_9ECA[player].f_25C < count && tries < 4) {
+        tries++;
+        for (k = FUN_0FFA8(4) - 1; done[k] > 0; k = (k + 1) % 4) {
+        }
+        switch (k) {
+        case 0:
+            count = FUN_BD793(player, count);
+            done[0] = 1;
+            break;
+        case 1:
+            count = FUN_BD63C(player, count);
+            done[1] = 1;
+            break;
+        case 2:
+            count = FUN_BD713(player, count);
+            done[2] = 1;
+            break;
+        case 3:
+            count = FUN_BD4A9(player, count);
+            done[3] = 1;
+            break;
+        }
+    }
+    return count;
+}
+
 int far FUN_BD4A9(int player, int count)
 {
     int list[9];
@@ -343,7 +384,6 @@ int far FUN_BD4A9(int player, int count)
     }
     return count;
 }
-
 int far FUN_BD63C(int player, int count)
 {
     int j;
@@ -404,6 +444,7 @@ int far FUN_BD713(int player, int count)
     return count;
 }
 
+
 int far FUN_BD793(int player, int count)
 {
     int i;
@@ -439,3 +480,4 @@ int far FUN_BD793(int player, int count)
     }
     return count;
 }
+
