@@ -595,6 +595,8 @@ extern int g_1F18[];
 extern int g_1F58[];
 extern int g_1F8C[];
 extern int g_1FF2[][8];
+extern char g_2D03[];
+extern char g_2D05[];
 extern char g_5892[];
 extern char g_58A7[];
 extern char g_58BA[];

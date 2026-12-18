@@ -31,6 +31,7 @@
  * FUN_40478: adds b to g_9ECA[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
  * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
+ * FUN_40624: appends g_2D03 to name via FUN_065FE if its last character (length from FUN_06699) is 's' or 'S', else g_2D05 (likely a possessive suffix).
  */
 #include "MOM.H"
 
@@ -1012,6 +1013,17 @@ int far FUN_40560(int a)
 }
 #pragma option -a-
 
+void far FUN_40624(char *name)
+{
+    int len;
+
+    len = FUN_06699(name);
+    if (name[len - 1] == 's' || name[len - 1] == 'S') {
+        FUN_065FE(name, g_2D03);
+    } else {
+        FUN_065FE(name, g_2D05);
+    }
+}
 
 
 
