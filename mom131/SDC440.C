@@ -93,6 +93,8 @@
    (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_24 is set and
    g_912C[f_24].f_1A - f_20 <= player p's f_22E - 50, else 0; for other spells calls FUN_E0C7A(type).
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
+   FUN_E37D5: counts the first g_BD94 g_9CBC records by plane (f_11 0 or not), those of owner 0 and
+   those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2326,6 +2328,33 @@ int far FUN_E36FC(int *out, int type, int p)
 int far FUN_E37BE(int *out, int *kind_out, int p)
 {
     return FUN_E08AD(p, out, kind_out);
+}
+int far FUN_E37D5(int owner)
+{
+    int i;
+    int own_1;
+    int own_0;
+    int other_0;
+    int other_1;
+
+    own_0 = 0;
+    own_1 = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == 0) {
+            if (g_9CBC[i].f_11 == 0)
+                other_0++;
+            else
+                other_1++;
+        } else if (g_9CBC[i].f_12 == owner) {
+            if (g_9CBC[i].f_11 == 0)
+                own_0++;
+            else
+                own_1++;
+        }
+    }
+    if (own_1 > other_1)
+        return 1;
+    return 0;
 }
 
 /* Placeholder: not matched yet. */
