@@ -527,6 +527,7 @@
     {"file": "SC4570.C", "routine": "_FUN_C56AE", "target": "0xC56AE"},
     {"file": "SC4570.C", "routine": "_FUN_C56FA", "target": "0xC56FA"},
     {"file": "SC4570.C", "routine": "_FUN_C5A51", "target": "0xC5A51"},
+    {"file": "SC4570.C", "routine": "_FUN_C5E36", "target": "0xC5E36"},
     {"file": "SC60E0.C", "routine": "_FUN_C60E0", "target": "0xC60E0"},
     {"file": "SC60E0.C", "routine": "_FUN_C60EB", "target": "0xC60EB"},
     {"file": "SC60E0.C", "routine": "_FUN_C6462", "target": "0xC6462"},

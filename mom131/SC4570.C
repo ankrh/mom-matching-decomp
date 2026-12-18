@@ -28,6 +28,8 @@
  * FUN_C56FA: clears each g_9CBC record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
  *   of its g_9CD0 type in g_9CA4, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
  * FUN_C5A51: like FUN_C56FA, but only for the g_9CBC records whose g_9CD0 type equals that of square (x, y, plane).
+ * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero g_9CD0 type, marks that type's squares in g_9CA4, runs
+ *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
 
@@ -571,4 +573,53 @@ void far FUN_C5A51(int x, int y, int plane)
             }
         }
     }
+}
+int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, signed char *ys)
+{
+    int type;
+    int x;
+    int y;
+    int cur;
+    register int i;
+    register int n;
+
+    FUN_0AD61();
+    type = g_9CD0[plane][y1][x1];
+    if (type == 0) {
+        return 0;
+    }
+    if (g_9CD0[plane][y2][x2] != type) {
+        return 0;
+    }
+    for (y = 0; y < 40; y++) {
+        for (x = 0; x < 60; x++) {
+            if (g_9CD0[plane][y][x] == type) {
+                if (g_9CB4[plane][y][x] & 8) {
+                    g_9CA4->f_0[y][x] = 1;
+                } else {
+                    g_9CA4->f_0[y][x] = 2;
+                }
+            } else {
+                g_9CA4->f_0[y][x] = -1;
+            }
+        }
+    }
+    if (g_9CA4->f_0[y2][x2] == -1) {
+        return 0;
+    }
+    FUN_CDC64(x1, y1, g_9CA4);
+    n = 0;
+    cur = x2 + y2 * 60;
+    while (g_9CA4->f_12C0[cur] != cur) {
+        ((int far *)g_9CA4[1].f_0)[n] = cur;
+        cur = g_9CA4->f_12C0[cur];
+        n++;
+    }
+    for (i = 0; i < n; i++) {
+        x = ((int far *)g_9CA4[1].f_0)[n - 1 - i] % 60;
+        y = ((int far *)g_9CA4[1].f_0)[n - 1 - i] / 60;
+        xs[i] = x;
+        ys[i] = y;
+    }
+    return n;
 }
