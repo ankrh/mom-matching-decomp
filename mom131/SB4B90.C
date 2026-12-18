@@ -17,6 +17,9 @@
    FUN_B54BD: caps the slider range g_CA10 (by g_9EF8[0].f_1E, g_A126 and FUN_9807C past unit
    0x13, else by g_922A[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
+   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by g_BD9C, loads g_CA30, g_CA2E,
+   g_958E[1..] (from g_9ECA[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
+   points g_CA06..g_CA0C at the running sums in g_C23C and clears g_CA1A.
  */
 #include "MOM.H"
 
@@ -283,4 +286,65 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_07CF0(g_998E);
     FUN_F2840();
     return g_CA12;
+}
+
+void far FUN_B57C8(int arg)
+{
+    int i;
+    int x;
+    int y;
+    int j;
+
+    FUN_07AC1();
+    FUN_4A5D0();
+    FUN_07AAB();
+    g_C23C = FUN_07B09(0x120);
+    g_C23A = FUN_07B09(0x90);
+    FUN_07CC2(g_998E);
+    g_CA30 = FUN_08283(g_6B6B, 1, g_998E);
+    x = 0x32;
+    y = (5 - g_BD9C) * 0x17;
+    FUN_1278A();
+    FUN_44927();
+    FUN_0B250(0, 0, 0x13F, y + (g_BD9C - 2) * 0x2E + 0x38);
+    FUN_13A01(x, y, g_CA30);
+    FUN_0B250(0, y + (g_BD9C - 2) * 0x2E + 0x38, 0x13F, 0xC7);
+    FUN_13A01(x, y + (g_BD9C - 2) * 0x2E - 0x8A, g_CA30);
+    if (y > 0) {
+        FUN_0BB1E(x, y - 1, x + 0xD0, y - 1, 1);
+        FUN_0BB1E(x, y + (g_BD9C - 2) * 0x2E + 0x3E, x + 0xD0,
+                  y + (g_BD9C - 2) * 0x2E + 0x3E, 1);
+    }
+    FUN_1291A();
+    FUN_12778();
+    FUN_07CF0(g_998E);
+    FUN_07CC2(g_998E);
+    g_CA2E = FUN_08283(g_6B6B, 7, g_998E);
+    FUN_B1A03(arg);
+    for (i = 1; i < g_BD9C; i++) {
+        g_958E[i] = FUN_08283(g_6B8A, g_9ECA[i].f_00 * 5 + g_9ECA[i].f_16, g_998E);
+    }
+    g_95C0 = FUN_08283(g_6B91, 6, g_998E);
+    g_95C2 = FUN_08283(g_6B91, 0x33, g_998E);
+    g_CA34 = FUN_07E1C(g_998E, 0x64);
+    g_CA36 = FUN_07E1C(g_998E, 0x64);
+    g_CB14 = FUN_08283(g_6B97, 0x20, g_998E);
+    g_CB12 = FUN_08283(g_6B97, 0x21, g_998E);
+    for (j = 0; j < g_BD9C; j++) {
+        g_C9FA[j] = 0;
+    }
+    for (j = 0; j < 0x90; j++) {
+        g_C23C[j] = -1;
+    }
+    FUN_56155();
+    for (j = 0; j < g_C238; j++) {
+        g_C9FA[g_C23A[j]]++;
+    }
+    g_CA06 = g_C23C + g_C9FA[0];
+    g_CA08 = g_C23C + (g_C9FA[0] + g_C9FA[1]);
+    g_CA0A = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2]);
+    g_CA0C = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2] + g_C9FA[3]);
+    for (j = 0; j < g_BD9C - 1; j++) {
+        g_CA1A[j] = 0;
+    }
 }
