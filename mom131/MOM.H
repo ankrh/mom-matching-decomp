@@ -960,6 +960,10 @@ extern int g_D18C[][8];
 extern unsigned char g_D280[];
 extern int g_D380;
 extern int g_D382;
+extern int *g_D384;
+extern int g_70C8[];
+extern int g_70D8[];
+extern int g_70E8[];
 
 /* Routines, by file offset */
 
@@ -1485,7 +1489,7 @@ int far FUN_DB9DC(int, int);
 int far FUN_DBA05(int, int);
 void far FUN_DBA32(int, int, int *, int *);
 void far FUN_DBA68(int, int, int *, int *);
-void far FUN_DBC80(int, int, int, int);
+int far FUN_DBC80(int, int, int, int);
 void far FUN_DC12F(int, int, int);
 void far FUN_D7ED5(void);
 void far FUN_CF636(char *);
