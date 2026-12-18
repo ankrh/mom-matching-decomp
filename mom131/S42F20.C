@@ -1,6 +1,8 @@
 /*
  * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while g_999C > 0 (g_C070's
  *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
+ * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
+ *   g_BB7A[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
  */
 #include "MOM.H"
 
@@ -33,5 +35,56 @@ void far FUN_443D1(void)
         if (g_9444 == 0) {
             g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, g_2F77, -1);
         }
+    }
+}
+
+void far FUN_444EF(void)
+{
+    if (g_999C > 0) {
+        FUN_13D2C(g_9964, 0);
+        FUN_13913(0xF6, 0xB0, g_9964);
+        g_BB7A[7].f_00 = 0xDF;
+        FUN_13D2C(g_9968, 0);
+        FUN_13913(0x118, 0xB0, g_9968);
+        g_BB7A[8].f_00 = 0xE0;
+        FUN_13D2C(g_9966, 0);
+        FUN_13913(0xF6, 0xBA, g_9966);
+        g_BB7A[9].f_00 = 0xE1;
+        if (g_C04E != -1) {
+            switch (g_C04E) {
+            case 2:
+                FUN_13D2C(g_995E, 0);
+                FUN_13913(0x118, 0xBA, g_995E);
+                g_BB7A[10].f_00 = 0xE3;
+                break;
+            case 9:
+                FUN_13D2C(g_995C, 0);
+                FUN_13913(0x118, 0xBA, g_995C);
+                g_BB7A[10].f_00 = 0xE4;
+                break;
+            default:
+                FUN_13D2C(g_9962, 0);
+                FUN_13913(0x118, 0xBA, g_9962);
+                g_BB7A[10].f_00 = 0xE2;
+                break;
+            }
+        } else {
+            FUN_13D2C(g_9954, 0);
+            FUN_13913(0x118, 0xBA, g_9954);
+            g_BB7A[10].f_00 = -1;
+        }
+    } else {
+        FUN_13D2C(g_995A, 0);
+        FUN_13913(0xF6, 0xB0, g_995A);
+        g_BB7A[7].f_00 = -1;
+        FUN_13D2C(g_9958, 0);
+        FUN_13913(0x118, 0xB0, g_9958);
+        g_BB7A[8].f_00 = -1;
+        FUN_13D2C(g_9954, 0);
+        FUN_13913(0x118, 0xBA, g_9954);
+        g_BB7A[10].f_00 = -1;
+        FUN_13D2C(g_9966, 0);
+        FUN_13913(0xF6, 0xBA, g_9966);
+        g_BB7A[9].f_00 = -1;
     }
 }
