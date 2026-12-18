@@ -3,6 +3,8 @@
  * FUN_BC4B9: clears ten byte globals (the counts g_9B42, g_9B94, g_9BE6 and seven others).
  * FUN_BC4F0: adds a g_9CBC record's f_5D to its progress f_5E and, once that reaches the
  *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
+ * FUN_BCA91: adds to each g_9ECA record's f_356 (clamped to 0..32000) 10 per qualifying hero,
+ *            its g_9CBC records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
  */
 #include "MOM.H"
 
@@ -109,6 +111,54 @@ void far FUN_BC4F0(int unit)
         }
         if (g_9CBC[unit].f_12 == 0 && g_9D22 == 1 && g_9CBC[unit].f_1C == -4) {
             FUN_E4ACD(unit);
+        }
+    }
+}
+
+void far FUN_BCA91(void)
+{
+    int extra;
+    int heroGain[6];
+    int cityGain[6];
+    int upkeep[6];
+    int i;
+    int j;
+
+    for (i = 0; i < g_BD9C; i++) {
+        heroGain[i] = 0;
+        cityGain[i] = 0;
+        for (j = 0; j < 6; j++) {
+            if (((int *)g_9ECA[i].f_78[j])[-1] > -1 &&
+                (g_9232[i][g_9EC2[((int *)g_9ECA[i].f_78[j])[-1]].f_05].f_02 &
+                 0x20000000L) > 0) {
+                heroGain[i] += 10;
+            }
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 > -1) {
+            heroGain[g_9CBC[i].f_12] = heroGain[g_9CBC[i].f_12] + g_9CBC[i].f_60 -
+                g_9CBC[i].f_61;
+            extra = g_9CBC[i].f_64 - g_9CBC[i].f_14;
+            if (extra < 0) {
+                extra = 0;
+            }
+            cityGain[g_9CBC[i].f_12] = cityGain[g_9CBC[i].f_12] + extra;
+        }
+    }
+    FUN_963F8(upkeep);
+    for (i = 0; i < g_BD9C; i++) {
+        cityGain[i] = (cityGain[i] - upkeep[i]) / 2;
+        if (cityGain[i] < 0) {
+            cityGain[i] = 0;
+        }
+        if (heroGain[i] + cityGain[i] > 32000 - g_9ECA[i].f_356) {
+            g_9ECA[i].f_356 = 32000;
+        } else {
+            g_9ECA[i].f_356 += heroGain[i] + cityGain[i];
+        }
+        if (g_9ECA[i].f_356 < 0) {
+            g_9ECA[i].f_356 = 0;
         }
     }
 }

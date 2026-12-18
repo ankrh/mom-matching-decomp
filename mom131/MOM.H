@@ -239,7 +239,11 @@ struct s_9CBC {
     unsigned char f_43[0x5D - 0x43];
     unsigned char f_5D;
     int f_5E;
-    char pad60[0x72 - 0x60];
+    unsigned char f_60;
+    unsigned char f_61;
+    char pad62[0x64 - 0x62];
+    unsigned char f_64;
+    char pad65[0x72 - 0x65];
 };
 
 struct s_9CC0 {
@@ -1760,6 +1764,7 @@ void far FUN_7216E(int, int, int, int, int);
 void far FUN_6DA79(void);
 void far FUN_6E000(int, int, int);
 void far FUN_95BA0(int);
+void far FUN_963F8(int *);
 void far FUN_BC4A0(void);
 void far FUN_BC4B9(void);
 void far FUN_C56FA(void);
