@@ -38,6 +38,9 @@
    FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
    which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, g_A362 > 0) place.
+   FUN_ADCA5: picks a g_9CBC entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
+   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to g_9EF8[a] and g_9CC8[a] (f_03 = 1)
+   and its f_0E to the byte 0x19 before g_9EF8[a]; returns the pick's result.
  */
 #include "MOM.H"
 
@@ -821,6 +824,40 @@ int far FUN_ADA97(register int a)
                 && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
                 && g_A362 > 0))
             FUN_B73AF(u, 3, a);
+    }
+    FUN_07CF0(g_998E);
+    return r;
+}
+
+int far FUN_ADCA5(int arg)
+{
+    register int a = arg;
+    int u;
+    int x;
+    int y;
+    int z;
+    int sx;
+    register int r;
+
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (a == 0) {
+        do
+            r = FUN_50200(5, &u, &x, &y, &z, &sx, g_68EC);
+        while (r == 0);
+    } else
+        r = FUN_E0F89(5, &u, 0x1C, a);
+    if (r == 1) {
+        FUN_B7148(u, 0xD6, a);
+        g_9EF8[a].f_00 = g_9CBC[u].f_0F;
+        g_9EF8[a].f_02 = g_9CBC[u].f_10;
+        g_9EF8[a].f_04 = g_9CBC[u].f_11;
+        g_9CC8[a].f_00 = g_9CBC[u].f_0F;
+        g_9CC8[a].f_01 = g_9CBC[u].f_10;
+        g_9CC8[a].f_02 = g_9CBC[u].f_11;
+        g_9CC8[a].f_03 = 1;
+        ((char *)&g_9EF8[a])[-0x19] = g_9CBC[u].f_0E;
+        FUN_B73AF(u, 0xD6, a);
     }
     FUN_07CF0(g_998E);
     return r;
