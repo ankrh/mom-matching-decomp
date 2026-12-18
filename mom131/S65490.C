@@ -1,8 +1,31 @@
 /*
+ * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  */
 #include "MOM.H"
 
+void far FUN_65490(void)
+{
+    int m;
+    int v;
+
+    m = FUN_65BFA();
+    v = g_A06A[g_C3FE] + g_A01C[g_C3FE] + m + g_1FC8[g_9EF8[g_C3FE - 1].f_4B2];
+    if (v - g_A01C[g_C3FE] <= -100) {
+        if (g_A022[g_C3FE] >= 3) {
+        } else {
+        }
+        g_C3EC = 0x2C;
+        g_C3EE = 1;
+    } else {
+        if (v > -50) {
+            g_C3EC = 0x2A;
+        } else {
+            g_C3EC = 0x2B;
+        }
+        g_C3EE = 0;
+    }
+}
 int far FUN_65BFA(void)
 {
     int m;
@@ -16,3 +39,4 @@ int far FUN_65BFA(void)
     if (g_A004[g_C3FE] < m) m = g_A004[g_C3FE];
     return m;
 }
+
