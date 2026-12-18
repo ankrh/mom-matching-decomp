@@ -10,6 +10,7 @@
  * FUN_D2E21: for each of the 30 g_9CCC records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[g_9ECA[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
  * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no g_9CBC record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no g_9CBC record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
+ * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  */
 #include "MOM.H"
 
@@ -367,6 +368,89 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     }
                     if (found == 0)
                         FUN_13913(sx, sy, g_CB6E[t]);
+                }
+            }
+            sx += 20;
+        }
+        sy += 18;
+    }
+}
+
+void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+{
+    int wx;
+    int x;
+    int y;
+    char a;
+    char b;
+    char far *p;
+    register int sy;
+    register int sx;
+
+    sy = scr_y;
+    for (y = y0; y < y0 + h; y++) {
+        sx = scr_x;
+        for (x = x0; x < x0 + w; x++) {
+            if (x >= 60)
+                wx = x - 60;
+            else
+                wx = x;
+            if (g_9CB0[plane][y][wx] != 0) {
+                p = &g_9CB4[plane][y - 1][wx - 1];
+                a = p[61] & 8;
+                if (a != 0) {
+                    b = p[61] & 0x10;
+                    if (b == 0) {
+                        if (p[1] & 8)
+                            FUN_13913(sx, sy, g_CBB2);
+                        if (p[2] & 8)
+                            FUN_13913(sx, sy, g_CBB4);
+                        if (p[62] & 8)
+                            FUN_13913(sx, sy, g_CBB6);
+                        if (p[122] & 8)
+                            FUN_13913(sx, sy, g_CBB8);
+                        if (p[121] & 8)
+                            FUN_13913(sx, sy, g_CBBA);
+                        if (p[120] & 8)
+                            FUN_13913(sx, sy, g_CBBC[0]);
+                        if (p[60] & 8)
+                            FUN_13913(sx, sy, g_CBBE);
+                        if (p[0] & 8)
+                            FUN_13913(sx, sy, g_CBC0);
+                    } else {
+                        if (p[1] & 8) {
+                            FUN_13D2C(g_CBA0, g_6FF6);
+                            FUN_13913(sx, sy, g_CBA0);
+                        }
+                        if (p[2] & 8) {
+                            FUN_13D2C(g_CBA2, g_6FF6);
+                            FUN_13913(sx, sy, g_CBA2);
+                        }
+                        if (p[62] & 8) {
+                            FUN_13D2C(g_CBA4, g_6FF6);
+                            FUN_13913(sx, sy, g_CBA4);
+                        }
+                        if (p[122] & 8) {
+                            FUN_13D2C(g_CBA6, g_6FF6);
+                            FUN_13913(sx, sy, g_CBA6);
+                        }
+                        if (p[121] & 8) {
+                            FUN_13D2C(g_CBA8, g_6FF6);
+                            FUN_13913(sx, sy, g_CBA8);
+                        }
+                        if (p[120] & 8) {
+                            FUN_13D2C(g_CBAA, g_6FF6);
+                            FUN_13913(sx, sy, g_CBAA);
+                        }
+                        if (p[60] & 8) {
+                            FUN_13D2C(g_CBAC, g_6FF6);
+                            FUN_13913(sx, sy, g_CBAC);
+                        }
+                        if (p[0] & 8) {
+                            FUN_13D2C(g_CBAE, g_6FF6);
+                            FUN_13913(sx, sy, g_CBAE);
+                        }
+                    }
                 }
             }
             sx += 20;
