@@ -591,6 +591,7 @@
     {"file": "SDBC80.C", "routine": "_FUN_DBC80", "target": "0xDBC80"},
     {"file": "SDBC80.C", "routine": "_FUN_DC12F", "target": "0xDC12F"},
     {"file": "SDC440.C", "routine": "_FUN_DC440", "target": "0xDC440"},
+    {"file": "SDC440.C", "routine": "_FUN_DCE25", "target": "0xDCE25"},
     {"file": "SDC440.C", "routine": "_FUN_DDCC8", "target": "0xDDCC8"},
     {"file": "SDC440.C", "routine": "_FUN_DDDD5", "target": "0xDDDD5"},
     {"file": "SDC440.C", "routine": "_FUN_DE6E2", "target": "0xDE6E2"},

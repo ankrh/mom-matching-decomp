@@ -1,6 +1,10 @@
 /*
    FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
    type and picks one by weighted chance into g_9EF8[p].f_234; with none, clears it and returns 0.
+   FUN_DCE25: weighs 11 choices for player p (index 1 by FUN_982E9, enemy nodes and FUN_E3CA0; 4 and
+   5 by own/other players' cities, nodes, units and f_454..f_469 flags; 7 by g_9EF8[p].f_48C, the
+   wizard FUN_06F96 picks from g_A01C/g_A06A/g_A022; 2, 3, 8, 9, 6, 10 by g_9120 kinds and spells
+   p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
    FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in g_D386, mostly by squared cost/10,
    damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DDCC8: lists in g_911C the unit types player p has with f_236 == 2, skipping a fixed set of
@@ -234,6 +238,269 @@ int far FUN_DC440(int p)
     g_9EF8[p].f_234 = units[sel];
 }
 
+/* Placeholder: not matched yet. FUN_DC440 ends at segment offset 0x8E6 and FUN_DCE25 starts at
+   0x9E5, so 0xFF bytes of code (an odd length) lie between them; this stand-in is kept odd too
+   (5 bytes): FUN_DDDD5 then starts on an odd offset as in the executable, which puts its switch
+   table after a 00 pad byte. */
+void far FUN_DCD26(void)
+{
+}
+int far FUN_DCE25(int p)
+{
+    int region;
+    int plane;
+    int found;
+    int flag;
+    int terrain;
+    int count;
+    long sum1;
+    long sum2;
+    char *has;
+    int w2[6];
+    int w[12];
+    int i;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    for (i = 0; i <= 10; i++)
+        w[i] = 0;
+    if (g_BD90 < 50)
+        w[0] = 50 - g_BD90;
+    plane = g_9EF8[p].f_04;
+    region = g_9CD0[plane][g_9EF8[p].f_02][g_9EF8[p].f_00];
+    found = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_0F == g_9EF8[p].f_00 && g_9CBC[i].f_10 == g_9EF8[p].f_02
+            && g_9CBC[i].f_11 == g_9EF8[p].f_04)
+            found = i;
+    w[1] = 100;
+    w[1] += (6 - FUN_982E9(p)) * 10;
+    if (g_9EF8[p].f_46C == 3)
+        w[1] += 30;
+    flag = 0;
+    g_D3EA = 0;
+    for (i = 0; i < g_BD92; i++)
+        if (g_9EC2[i].f_03 == p && g_9EC2[i].f_02 == plane
+            && (g_019C[g_9EC2[i].f_05].f_1E & 0x400))
+            flag = 1;
+    if (flag == 0) {
+        for (i = 0; i < 30 && g_D3EA == 0; i++)
+            if (g_9CCC[i].f_02 == plane && g_9CCC[i].f_03 != p)
+                g_D3EA = 1;
+        if (g_D3EA == 1)
+            w[1] += 30;
+    }
+    sum1 = 0;
+    for (i = 0; i < g_910C; i++)
+        sum1 += g_9108[i].f_04;
+    sum2 = 0;
+    for (i = 0; i < g_910A; i++)
+        sum2 += g_9106[i].f_04;
+    if (g_9EF8[p].f_45 != 0 || g_9EF8[p].f_3E != 0)
+        w[1] = w[1] * 3 / 2;
+    if (FUN_E3CA0(p) == 0)
+        w[1] *= 5;
+    if (has[0xCC] == 2 || has[0x34] == 2) {
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_12 == p) {
+                if (g_9CBC[i].f_43[0x44 - 0x43])
+                    w[4] += 40;
+                if (g_9CBC[i].f_43[0x46 - 0x43])
+                    w[4] += 40;
+                if (g_9CBC[i].f_43[0x47 - 0x43])
+                    w[4] += 40;
+                if (g_9CBC[i].f_43[0x48 - 0x43])
+                    w[4] += 40;
+                if (g_9CBC[i].f_43[0x4A - 0x43])
+                    w[4] += 40;
+            }
+            if (g_9CBC[i].f_12 == 0 && g_9CBC[i].f_43[0x4B - 0x43])
+                w[4] += 300;
+        }
+        for (i = 0; i < 30; i++)
+            if (g_9CCC[i].f_03 == p && (g_9CCC[i].f_2E & 1) > 0)
+                w[4] += 100;
+        terrain = g_9CD0[g_9CC8[p].f_02][g_9CC8[p].f_01][g_9CC8[p].f_00];
+        for (i = 0; i < g_BD92; i++)
+            if (g_9EC2[i].f_03 == 0 && g_9EC2[i].f_18 != 0
+                && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain)
+                w[4] += 5;
+    }
+    if (has[0xD2] == 2 || has[0x3D] == 2) {
+        for (i = 0; i < g_BD9C; i++) {
+            if (i == p)
+                continue;
+            if (g_9EF8[p].f_496 != 4 && g_9EF8[i].f_454[0])
+                w[5] += 100;
+            if (g_9EF8[i].f_454[1] && (g_9EF8[i].f_496 == 3 || g_9EF8[i].f_496 == 0))
+                w[5] += 300;
+            if (g_9EF8[i].f_454[1] && (g_9EF8[i].f_498 == 3 || g_9EF8[i].f_498 == 0))
+                w[5] += 150;
+            if (g_9EF8[i].f_454[2])
+                w[5] += 100;
+            if (g_9EF8[i].f_454[3])
+                w[5] += 25;
+            if (g_9EF8[i].f_454[4])
+                w[5] += 25;
+            if (g_9EF8[i].f_459)
+                w[5] += 2000;
+            if (g_9EF8[i].f_454[3])
+                w[5] += 25;
+            if (g_9EF8[i].f_45C && (g_9EF8[i].f_496 == 4 || g_9EF8[i].f_496 == 2))
+                w[5] += 400;
+            if (g_9EF8[i].f_45C && (g_9EF8[i].f_498 == 4 || g_9EF8[i].f_498 == 2))
+                w[5] += 200;
+            if (g_9EF8[i].f_45D)
+                w[5] += 50;
+            if (g_9EF8[i].f_45E && g_9EF8[i].f_496 != 2 && g_9EF8[i].f_498 != 2)
+                w[5] += 100;
+            if (g_9EF8[i].f_45F)
+                w[5] += 200;
+            if (g_9EF8[i].f_460)
+                w[5] += 50;
+            if (g_9EF8[i].f_461)
+                w[5] += 100;
+            if (g_9EF8[i].f_462)
+                w[5] += 200;
+            if (g_9EF8[i].f_463 && g_9EF8[i].f_496 == 2)
+                w[5] += 500;
+            if (g_9EF8[i].f_463 && g_9EF8[i].f_498 == 2)
+                w[5] += 250;
+            if (g_9EF8[i].f_464 && g_9EF8[i].f_496 == 4)
+                w[5] += 500;
+            if (g_9EF8[i].f_464 && g_9EF8[i].f_498 == 4)
+                w[5] += 250;
+            if (g_9EF8[i].f_465)
+                w[5] += 100;
+            if (g_9EF8[i].f_466)
+                w[5] += 10;
+            if (g_9EF8[i].f_467)
+                w[5] += 100;
+            if (g_9EF8[i].f_468 && (i == 0 || FUN_0FFA8(5) == 1))
+                w[5] += 200;
+            if (g_9EF8[i].f_468)
+                w[5] += 25;
+            if (g_9EF8[i].f_469)
+                w[5] += 200;
+        }
+    }
+    if (has[0xD5] == 2)
+        w[10] = 500;
+    if (g_911A > 0) {
+        for (i = 0; i < 6; i++)
+            w2[i] = 0;
+        for (i = 0; i < g_911A; i++) {
+            w2[i] = 100 - g_A01C[p * 0x4C8 + g_910E[i]] - g_A06A[p * 0x4C8 + g_910E[i]] * 2;
+            if (w2[i] < 0)
+                w2[i] = 0;
+            if (g_A022[p * 0x4C8 + g_910E[i]] >= 3)
+                w2[i] += 50;
+            if (g_910E[i] == 0)
+                w2[i] *= g_BD96 + 1;
+        }
+        g_9EF8[p].f_48C = FUN_06F96(w2, g_911A);
+    } else
+        g_9EF8[p].f_48C = -1;
+    if (g_9EF8[p].f_48C != -1) {
+        if (g_9120[0x0E] == 1 || g_9120[0x21] == 1 || g_9120[0x39] == 1 || g_9120[0x4F] == 1
+            || g_9120[0x29] == 1 || g_9120[0x27] == 1 || g_9120[0x09] == 1 || g_9120[0x1C] == 1
+            || g_9120[0x34] == 1 || g_9120[0x4A] == 1 || g_9120[0x54] == 1
+            || g_9EF8[p].f_334[0x387 - 0x334] == 1 || g_9120[0x56] == 1 || g_9120[0x26] == 1)
+            w[7] = (w2[g_9EF8[p].f_48C] + g_1FC8[g_9ECA[p].f_18 + 11]) / 4;
+    }
+    if (w[7] < 0)
+        w[7] = 0;
+    if (g_9120[0x08] == 1 || g_9120[0x1B] == 1) {
+        if (g_9FF2[p] == 1)
+            w[3] = 50;
+        else
+            w[3] = 5;
+    }
+    if (g_9120[0x33] == 1 || g_9120[0x49] == 1 || g_9120[0x25] == 1 || g_9120[0x42] == 1)
+        w[3] = 150;
+    if (g_9120[0x06] == 1 || g_9120[0x19] == 1 || g_9120[0x30] == 1 || g_9120[0x47] == 1) {
+        if (g_BD90 < 50)
+            w[2] = 0;
+        else if (g_BD90 < 200)
+            w[2] = 100;
+        else
+            w[2] = 200;
+    }
+    if (g_9120[0x07] == 1 || g_9120[0x1A] == 1 || g_9120[0x32] == 1 || g_9120[0x48] == 1
+        || g_9120[0x0A] == 1 || g_9120[0x1D] == 1 || g_9120[0x35] == 1 || g_9120[0x4B] == 1
+        || g_9120[0x12] == 1) {
+        if (g_BD90 > 20 && g_BD90 < 200)
+            w[2] += (250 - g_BD90) / 2;
+        else
+            w[2] += 25;
+    }
+    if (has[0x26] == 2 && g_9EF8[p].f_45D == 0)
+        w[9] += 100;
+    if (has[0x28] == 2 && g_9EF8[p].f_45C == 0
+        && (g_A38E == 4 || g_A390 == 4 || g_A38E == 2 || g_A390 == 2))
+        w[8] += 100;
+    if (has[0x39] == 2 && g_9EF8[p].f_454[4] == 0)
+        w[9] += 75;
+    if (has[0xD1] == 2 && g_9EF8[p].f_46B == 0)
+        w[9] += 500;
+    if (has[0x3B] == 2 && g_9EF8[p].f_454[3] == 0)
+        w[9] += 100;
+    if (has[0x4F] == 2 && g_9EF8[p].f_459 == 0)
+        w[8] += 100;
+    if (has[0x4C] == 2)
+        w[9] += 100;
+    if (has[0x72] == 2 && g_9EF8[p].f_460 == 0)
+        w[9] += 100;
+    if (has[0x74] == 2 && g_9EF8[p].f_45E == 0)
+        w[9] += 100;
+    if (has[0x75] == 2 && g_9EF8[p].f_45F == 0)
+        w[9] += 100;
+    if (has[0x71] == 2 && g_9EF8[p].f_461 == 0)
+        w[9] += 100;
+    if (has[0x78] == 2 && g_9EF8[p].f_462 == 0)
+        w[9] += 100;
+    if (has[0x7F] == 2 && g_9EF8[p].f_466 == 0)
+        w[9] += 100;
+    if (has[0x9A] == 2 && g_9EF8[p].f_467 == 0)
+        w[9] += 100;
+    if (has[0xA0] == 2 && g_9EF8[p].f_469 == 0)
+        w[9] += 100;
+    if (has[0x9E] == 2 && g_9EF8[p].f_465 == 0)
+        w[9] += 100;
+    if (has[0x4B] == 2)
+        w[9] += 100;
+    if (has[0xC7] == 2)
+        w[9] += 100;
+    if (has[0x9C] == 2 && g_9EF8[p].f_464 == 0 && (g_A38E == 4 || g_A390 == 4))
+        w[8] += 100;
+    if (has[0x9D] == 2 && g_9EF8[p].f_463 == 0 && (g_A38E == 2 || g_A390 == 2))
+        w[8] += 100;
+    if (has[0xC5] == 2 && g_9EF8[p].f_454[0] == 0)
+        w[9] += 100;
+    if (has[0xC6] == 2 && g_9EF8[p].f_454[1] == 0
+        && (g_A38E == 3 || g_A390 == 3 || g_A38E == 0 || g_A390 == 0))
+        w[8] += 100;
+    if (has[0xBC] == 2 && g_9EF8[p].f_454[2] == 0)
+        w[9] += 100;
+    if (w[9] > 400)
+        w[9] = 300;
+    if (has[0x87] == 2 && g_9EF8[p].f_468 == 0 && FUN_E37D5(p) == 1)
+        w[9] += 50;
+    if (g_9EF8[p].f_22E < 200) {
+        w[9] = 0;
+        w[8] = 0;
+    }
+    if (has[0xCB] == 2 && g_8F98[p] < 0) {
+        count = 0;
+        for (i = 0; i < g_BD94; i++)
+            if (g_9CBC[i].f_12 == p)
+                count++;
+        if (count > 0)
+            w[6] = 100;
+    }
+    w[0] = 1;
+    return FUN_06F96(w, 11);
+}
+
 void far FUN_DDCC8(int p)
 {
     int k;
@@ -263,7 +530,6 @@ void far FUN_DDCC8(int p)
             }
         }
 }
-
 int far FUN_DDDD5(int p)
 {
     char *has;
@@ -2697,6 +2963,8 @@ int far FUN_E3CA0(int owner)
     else
         return 1;
 }
+
+
 
 
 
