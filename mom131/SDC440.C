@@ -53,6 +53,7 @@
    FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
    kind 6 takes the g_9CBC record with the highest g_9126[i] that FUN_103A4 accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
+   FUN_E12F1: returns 1 if FUN_103A4(p, &f_1A) accepts any of the first g_BD94 g_9CBC records, else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1460,11 +1461,21 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
         FUN_E0C7A(type);
 }
 
+int far FUN_E12F1(int p)
+{
+    int i;
+
+    for (i = 0; i < g_BD94; i++)
+        if (FUN_103A4(p, &g_9CBC[i].f_1A) != 0)
+            return 1;
+    return 0;
+}
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
     return 0;
 }
+
 
 
 
