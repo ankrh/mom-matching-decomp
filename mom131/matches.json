@@ -287,6 +287,7 @@
     {"file": "SB06C0.C", "routine": "_FUN_B16E5", "target": "0xB16E5"},
     {"file": "SB06C0.C", "routine": "_FUN_B1904", "target": "0xB1904"},
     {"file": "SB06C0.C", "routine": "_FUN_B1A03", "target": "0xB1A03"},
+    {"file": "SB06C0.C", "routine": "_FUN_B1D29", "target": "0xB1D29"},
     {"file": "SB2010.C", "routine": "_FUN_B2010", "target": "0xB2010"},
     {"file": "SB2010.C", "routine": "_FUN_B207C", "target": "0xB207C"},
     {"file": "SB2010.C", "routine": "_FUN_B20F4", "target": "0xB20F4"},

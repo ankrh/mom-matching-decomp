@@ -20,6 +20,8 @@
  *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
  * FUN_B1A03: loads into g_9130 with FUN_08283 the animation for spell `spell` (a fixed picture
  *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
+ * FUN_B1D29: when g_BD9E is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
+ *            (from g_6A29, or from g_6A31 via FUN_02CC8 when negative); otherwise sets it to -1.
  */
 #include "MOM.H"
 
@@ -547,6 +549,18 @@ int far FUN_B1A03(int spell)
         break;
     }
     return big;
+}
+
+void far FUN_B1D29(int spell)
+{
+    if (g_BD9E == 1) {
+        if (g_912C[spell].f_1E > -1)
+            g_9132 = FUN_08283(g_6A29, g_912C[spell].f_1E, g_998E);
+        else
+            g_9132 = FUN_08283(g_6A31, FUN_02CC8(g_912C[spell].f_1E), g_998E);
+    } else {
+        g_9132 = -1;
+    }
 }
 
 

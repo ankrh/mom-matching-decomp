@@ -780,6 +780,8 @@ extern char g_6A0D[];
 extern char g_6A14[];
 extern char g_6A1B[];
 extern char g_6A22[];
+extern char g_6A29[];
+extern char g_6A31[];
 extern int g_9F1C;
 extern int g_9F1E;
 extern int g_A126;
