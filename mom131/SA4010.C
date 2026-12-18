@@ -22,6 +22,8 @@
    while its type's g_01B4 f_06 has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
    FUN_A5052: picks a g_9CCC node for spell 0xBA (FUN_50200 for player 0, re-asking with message
    0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
+   FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
+   else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
  */
 #include "MOM.H"
 
@@ -400,4 +402,74 @@ int far FUN_A5052(int p)
     return r;
 }
 
+int far FUN_A52C7(int p)
+{
+    int x;
+    int y;
+    int plane;
+    int d;
+    int e;
+    int own;
+    int ok;
+    int hit;
+    int i;
+    int r;
+
+    own = 0;
+    if (p == 0) {
+        ok = 0;
+        r = 1;
+        while (r == 1 && ok == 0) {
+            r = FUN_50200(3, &x, &y, &plane, &d, &e, "Stasis");
+            if (r == 1) {
+                hit = 0;
+                if ((g_9EC2[x].f_17 & 0xC0) == 0) {
+                    ok = 1;
+                } else {
+                    for (i = 0; i < g_BD92 && hit == 0; i++) {
+                        if (g_9EC2[i].f_00 == g_9EC2[x].f_00 &&
+                            g_9EC2[i].f_01 == g_9EC2[x].f_01 &&
+                            g_9EC2[i].f_02 == g_9EC2[x].f_02) {
+                            if ((g_9EC2[i].f_17 & 0xC0) == 0) ok = 1;
+                            hit = 1;
+                        }
+                    }
+                }
+            }
+        }
+        y = g_9EC2[x].f_01;
+        plane = g_9EC2[x].f_02;
+        x = g_9EC2[x].f_00;
+    } else {
+        r = FUN_E25A2(3, &x, &y, &plane, 0x44, p);
+    }
+    if (r == 1) {
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == plane)
+                r = FUN_A4AEA(0x44, i, p, 1);
+        }
+        if (r == 1) {
+            FUN_4A5D0();
+            g_C9F0 = 1;
+            FUN_07CC2(g_998E);
+            g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+            for (i = 0; i < g_BD92; i++) {
+                if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
+                    if (g_9EC2[i].f_03 == 0) own = 1;
+                    g_9EC2[i].f_17 = g_9EC2[i].f_17 | 0x40;
+                    g_9EC2[i].f_08 = 0;
+                    g_9EC2[i].f_07 = 1;
+                }
+            }
+            FUN_07CF0(g_998E);
+        }
+        if (p == 0 || g_9EC2[x].f_03 == 0 || FUN_6D9A2(x, y, plane) == 0) {
+            FUN_B1D29(0x44);
+            FUN_B1A03(0x44);
+            FUN_B1D9F(x, y, plane);
+            FUN_B16B3();
+        }
+    }
+    return r;
+}
 
