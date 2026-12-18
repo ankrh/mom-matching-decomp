@@ -5,6 +5,8 @@
    ranged attack type.
    FUN_9A587: unit a's defense f_05 plus ability bonuses against an attack with flags c of kind e,
    halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
+   FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
+   unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
@@ -132,7 +134,56 @@ int far FUN_9A587(int a, int b, int c, int d, int e)
         return 50;
     return r;
 }
-int far FUN_9A79E(int a, int b) { return 0; }
+int far FUN_9A79E(int a, int b)
+{
+    int r;
+
+    r = -1;
+    switch (a) {
+    case 0:
+        if (g_922A[b].f_0B < 15)
+            r = -1;
+        else if (g_922A[b].f_0B == 15)
+            r = 5;
+        else
+            r = g_922A[b].f_0B - 16;
+        break;
+    case 10:
+    none:
+        r = -1;
+        break;
+    case 11: goto none;
+    case 20: goto none;
+    case 21: goto none;
+    case 22: goto none;
+    case 30: goto two;
+    case 31: goto two;
+    case 32:
+        r = 1;
+        break;
+    case 33: goto two;
+    case 34: goto zero;
+    case 35: goto zero;
+    case 36: goto two;
+    case 37: goto zero;
+    case 38: goto zero;
+    case 100: goto none;
+    case 101: goto two;
+    case 102: goto two;
+    case 103:
+    zero:
+        r = 0;
+        break;
+    case 104:
+    two:
+        r = 2;
+        break;
+    case 105:
+        r = 4;
+        break;
+    }
+    return r;
+}
 
 int far FUN_9AD04(int a, int b, int x, int y)
 {
