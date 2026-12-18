@@ -65,6 +65,9 @@
    g_019C type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
    *out the g_9CCC node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
+   FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482..f_499 (some by the
+   player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
+   returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1723,6 +1726,200 @@ int far FUN_E1AEB(int *out, int spell)
         return 0;
     *out = best;
     return 1;
+}
+int far FUN_E1BB3(int *target, int *item, int type, int player)
+{
+    int p;
+    int i;
+    int j;
+    int best_item;
+    int best_p;
+    int max;
+    char w[6][25];
+
+    for (i = 0; i < 6; i++)
+        for (j = 0; j < 25; j++)
+            w[i][j] = 0;
+    p = 0;
+    if (type == 0x4C) {
+        for (i = 0; i < g_BD9C; i++) {
+            if (i == player)
+                continue;
+            p = i;
+            if (g_9ECA[p].f_482 != 0) {
+                if (g_9ECA[player].f_4C4 == 4 || g_9ECA[player].f_4C6 == 4)
+                    w[p][0] = 30;
+                else
+                    w[p][0] = 100;
+            }
+            if (g_9ECA[p].f_483 != 0)
+                w[p][1] = 10;
+            if (g_9ECA[p].f_484 != 0)
+                w[p][2] = 50;
+            if (g_9ECA[p].f_485 != 0)
+                w[p][3] = 20;
+            if (g_9ECA[p].f_486 != 0)
+                w[p][4] = 15;
+            if (g_9ECA[p].f_487 != 0)
+                w[p][5] = 100;
+            if (g_9ECA[p].f_488 != 0)
+                w[p][6] = 10;
+            if (g_9ECA[p].f_489 != 0)
+                w[p][7] = 10;
+            if (g_9ECA[p].f_48A != 0)
+                w[p][8] = 20;
+            if (g_9ECA[p].f_48B != 0)
+                w[p][9] = 20;
+            if (g_9ECA[p].f_48C != 0) {
+                if (g_9ECA[player].f_4C4 == 2 || g_9ECA[player].f_4C6 == 2)
+                    w[p][10] = 30;
+                else
+                    w[p][10] = 100;
+            }
+            if (g_9ECA[p].f_48D != 0)
+                w[p][11] = 50;
+            if (g_9ECA[p].f_48E != 0)
+                w[p][12] = 20;
+            if (g_9ECA[p].f_48F != 0)
+                w[p][13] = 30;
+            if (g_9ECA[p].f_490 != 0)
+                w[p][14] = 40;
+            if (g_9ECA[p].f_491 != 0)
+                w[p][15] = 30;
+            if (g_9ECA[p].f_492 != 0)
+                w[p][16] = 30;
+            if (g_9ECA[p].f_493 != 0)
+                w[p][17] = 20;
+            if (g_9ECA[p].f_494 != 0)
+                w[p][18] = 15;
+            if (g_9ECA[p].f_495 != 0)
+                w[p][19] = 30;
+            if (g_9ECA[p].f_496 != 0)
+                w[p][20] = 10;
+            if (g_9ECA[p].f_497 != 0)
+                w[p][21] = 60;
+            if (g_9ECA[p].f_498 != 0)
+                w[p][22] = 1;
+            if (g_9ECA[p].f_499 != 0)
+                w[p][23] = 1;
+        }
+        best_item = -1;
+        best_p = -1;
+        max = 0;
+        for (p = 0; p < 6; p++)
+            for (i = 0; i < 25; i++)
+                if (w[p][i] > max) {
+                    best_p = p;
+                    max = w[p][i];
+                    best_item = i;
+                }
+        if (best_item == -1) {
+fail:
+            return 0;
+        }
+        goto found;
+    } else if (type == 0xD2 || type == 0x3D) {
+        for (i = 0; i < g_BD9C; i++) {
+            if (i == player)
+                continue;
+            p = i;
+            if (g_9ECA[p].f_482 != 0) {
+                if (g_9ECA[player].f_4C4 == 3 || g_9ECA[player].f_4C6 == 3)
+                    w[p][0] = 200;
+                else
+                    w[p][0] = 50;
+            }
+            if (g_9ECA[p].f_483 != 0) {
+                if (g_9ECA[player].f_4C4 == 3 || g_9ECA[player].f_4C6 == 3
+                    || g_9ECA[player].f_4C4 == 0 || g_9ECA[player].f_4C6 == 0)
+                    w[p][1] = 200;
+                else
+                    w[p][1] = 0;
+            }
+            if (g_9ECA[p].f_484 != 0)
+                w[p][2] = 50;
+            if (g_9ECA[p].f_485 != 0)
+                w[p][3] = 20;
+            if (g_9ECA[p].f_486 != 0)
+                w[p][4] = 15;
+            if (g_9ECA[p].f_487 != 0)
+                w[p][5] = 250;
+            if (g_9ECA[p].f_488 != 0)
+                w[p][6] = 10;
+            if (g_9ECA[p].f_489 != 0)
+                w[p][7] = 10;
+            if (g_9ECA[p].f_48A != 0) {
+                if (g_9ECA[player].f_4C4 == 4 || g_9ECA[player].f_4C6 == 4
+                    || g_9ECA[player].f_4C4 == 2 || g_9ECA[player].f_4C6 == 2)
+                    w[p][8] = 200;
+                else
+                    w[p][8] = 0;
+            }
+            if (g_9ECA[p].f_48B != 0) {
+                if (g_9ECA[player].f_4C4 == 4)
+                    w[p][9] = 0;
+                else
+                    w[p][9] = 50;
+            }
+            if (g_9ECA[p].f_48C != 0) {
+                if (g_9ECA[player].f_4C4 == 2 || g_9ECA[player].f_4C6 == 2)
+                    w[p][10] = 0;
+                else
+                    w[p][10] = 100;
+            }
+            if (g_9ECA[p].f_48D != 0)
+                w[p][11] = 50;
+            if (g_9ECA[p].f_48E != 0)
+                w[p][12] = 20;
+            if (g_9ECA[p].f_48F != 0)
+                w[p][13] = 30;
+            if (g_9ECA[p].f_490 != 0)
+                w[p][14] = 40;
+            if (g_9ECA[p].f_491 != 0) {
+                if (g_9ECA[player].f_4C4 == 2 || g_9ECA[player].f_4C6 == 2)
+                    w[p][15] = 200;
+                else
+                    w[p][15] = 0;
+            }
+            if (g_9ECA[p].f_492 != 0) {
+                if (g_9ECA[player].f_4C4 == 2 || g_9ECA[player].f_4C6 == 2)
+                    w[p][16] = 200;
+                else
+                    w[p][16] = 0;
+            }
+            if (g_9ECA[p].f_493 != 0)
+                w[p][17] = 20;
+            if (g_9ECA[p].f_494 != 0)
+                w[p][18] = 15;
+            if (g_9ECA[p].f_495 != 0)
+                w[p][19] = 30;
+            if (g_9ECA[p].f_496 != 0)
+                w[p][20] = 10;
+            if (g_9ECA[p].f_497 != 0)
+                w[p][21] = 60;
+            if (g_9ECA[p].f_498 != 0)
+                w[p][22] = 1;
+            if (g_9ECA[p].f_499 != 0)
+                w[p][23] = 1;
+        }
+        best_item = -1;
+        best_p = -1;
+        max = 0;
+        for (p = 0; p < g_BD9C; p++)
+            for (i = 0; i < 25; i++)
+                if (w[p][i] > max) {
+                    best_p = p;
+                    max = w[p][i];
+                    best_item = i;
+                }
+        if (best_item == -1)
+            goto fail;
+found:
+        *target = best_p;
+        *item = best_item;
+        return 1;
+    }
+    FUN_E0C7A(type);
 }
 
 /* Placeholder: not matched yet. */
