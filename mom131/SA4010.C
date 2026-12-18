@@ -1,6 +1,9 @@
 /*
    FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
    the first (value - r, less 10 if f_40 > 0) even numbers plus 1 in f_230, and returns r.
+   FUN_A41C0: applies FUN_87036's three damage values to unit's record in g_922A (the first
+   ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its three f_58 entries into
+   list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
  */
 #include "MOM.H"
 
@@ -27,4 +30,43 @@ int far FUN_A4010(int p)
     }
     g_9EF8[p].f_230 = sum + 1;
     return r;
+}
+
+void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
+{
+    int i;
+    int j;
+    int dmg[3];
+    int total;
+    unsigned long flags;
+
+    g_C9F0 = 1;
+    for (i = 0; i < 3; i++) dmg[i] = 0;
+    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 8));
+    g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    for (i = 0; i < g_BD9C; i++) g_C89E[i] = 0;
+    FUN_8EAB9(unit, g_922A);
+    FUN_87036(a, 0, dmg, e);
+    flags = g_922A->f_3A | g_9EC2[unit].f_18 | g_922A->f_2C;
+    if ((flags & 0x40) || (g_922A->f_1C & 0x2000)) dmg[0] = 0;
+    total = 0;
+    for (j = 0; j < 3; j++) total += dmg[j];
+    total += g_922A->f_39;
+    g_922A->f_0D -= total / g_922A->f_10;
+    g_922A->f_39 = total % g_922A->f_10;
+    if (g_922A->f_0D <= 0) {
+        if (g_9EC2[unit].f_06 > -1) {
+            for (j = 0; j < 3; j++) {
+                if ((&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] > -1) {
+                    list[*count] = (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j];
+                    *count = *count + 1;
+                }
+                (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] = 0;
+            }
+        }
+        FUN_96984(unit, 0);
+    } else {
+        if (g_922A->f_39 < 0) g_922A->f_39 = 0;
+        g_9EC2[unit].f_11 = g_922A->f_39 + (g_922A->f_13 - g_922A->f_0D) * g_922A->f_10;
+    }
 }
