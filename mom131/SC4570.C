@@ -17,6 +17,8 @@
  *   classifies the plane's g_9CDC terrain value (mod 762) into a terrain class from 0 to 6.
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
  *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
+ * FUN_C5229: loads record `record` of 20 14-byte names from the g_6EC7 file, picks one at random
+ *   that no g_9CBC record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
  */
 #include "MOM.H"
 
@@ -276,4 +278,30 @@ int far FUN_C5146(int x, int y, int plane)
         break;
     }
     g_9CB8[plane][y][x] = (bonus + g_9CB8[plane][y][x]) & 0xE0;
+}
+void far FUN_C5229(int record, char *dst, int dst_seg)
+{
+    int tries;
+    int pick;
+    char name[20];
+    register int i;
+    register char *names;
+
+    names = FUN_07AD2(0x118);
+    FUN_08C3F(g_6EC7, 0, names, record, 1, 0x118);
+    tries = 0;
+retry:
+    tries++;
+    pick = FUN_0FFA8(20) - 1;
+    for (i = 0; i < g_BD94; i++) {
+        FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[i]);
+        if (FUN_06659(name, names + pick * 14) == 0) {
+            if (tries < 200) {
+                goto retry;
+            } else {
+                FUN_08C3F(g_6EC7, 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+            }
+        }
+    }
+    FUN_08211(dst, dst_seg, (struct s_912C _seg *)0 + (struct s_912C near *)(names + pick * 14));
 }
