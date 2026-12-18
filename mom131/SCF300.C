@@ -20,6 +20,7 @@
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            g_6FE2-of-steps growth from that point, scaling the picture to match.
+ * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter g_6FE2 to 1.
  */
 #include "MOM.H"
 
@@ -561,6 +562,11 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
         FUN_15AE7(pic, pct, pct);
     }
     g_6FE2++;
+}
+
+void far FUN_D209B(void)
+{
+    g_6FE2 = 1;
 }
 
 

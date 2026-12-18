@@ -1412,6 +1412,7 @@ int far FUN_D119D(int, int, int, int, int, int, int, int, int, int, int, int, in
 int far FUN_D1503(void);
 void far FUN_D1558(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_D1F53(int, int, int, int, int *, int *);
+void far FUN_D209B(void);
 int far FUN_07A3D(int, int);
 void far FUN_071F5(void);
 void far FUN_071FA(void);
