@@ -502,6 +502,8 @@ void far FUN_743C3(int, int, int, int);
 void far FUN_744A0(void);
 int far FUN_7458C(int);
 int far FUN_75B58(int);
+void far FUN_75BE4(int, int, int, int);
+void far FUN_75C69(int, int, int, int, int);
 int far FUN_74621(void);
 void far FUN_7464F(int);
 void far FUN_74699(void);

@@ -15,6 +15,8 @@
    FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
    g_56CC, pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is g_BD8C, else 8).
    FUN_75B58(idx): by battle unit idx's f_16: 2 if bit 8, else 5 if 4, else 1 if 0x20 or 0x40, else 4 if 2; else 1.
+   FUN_75BE4(player, unit, x, y): if g_C588 < 36, adds battle unit g_C588 with FUN_75C69 and increments g_C588;
+   else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with FUN_8EAB9, sets its f_0E to
    FUN_F2D72(unit's f_05, FUN_883E4()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
@@ -407,6 +409,22 @@ int far FUN_75B58(int battle_unit_idx)
         return 4;
 done:
     return 1;
+}
+void far FUN_75BE4(int player_idx, int unit_idx, int x, int y)
+{
+    int i;
+
+    if (g_C588 < 36) {
+        FUN_75C69(g_C588, player_idx, unit_idx, x, y);
+        g_C588++;
+    } else {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 > 0 && g_9EC2[g_922A[i].f_30].f_02 == 9) {
+                FUN_75C69(i, player_idx, unit_idx, x, y);
+                break;
+            }
+        }
+    }
 }
 void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int y)
 {
