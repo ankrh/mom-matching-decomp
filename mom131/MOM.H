@@ -1106,6 +1106,7 @@ extern int g_6F9A;
 extern int g_6ED6;
 extern int g_6ED8[];
 extern int g_6EE0[];
+extern int g_6EE8[][3][4];
 extern int g_9344;
 extern int g_CA80;
 extern int g_CA82;

@@ -15,6 +15,8 @@
  * FUN_C9D32: draws the backdrop of player's record of g_9CBC at (x, y) by its plane f_11, then
  *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
  *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
+ * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
+ *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
  */
 #pragma option -a
 #include "MOM.H"
@@ -1041,6 +1043,30 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
             if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_937C);
             else FUN_13913(x, y, g_9384);
         }
+    }
+}
+
+void far FUN_CA247(int x, int y, int v, int n)
+{
+    int hi;
+    int lo;
+    int i;
+
+    hi = 0;
+    lo = 1000;
+    for (i = 0; i < 3; i++) {
+        g_92B0[g_92B4].f_00 = v;
+        g_92B0[g_92B4].f_02 = x + g_6EE8[n][i][0];
+        g_92B0[g_92B4].f_04 = y + g_6EE8[n][i][1];
+        g_92B0[g_92B4].f_06 = x + g_6EE8[n][i][2];
+        g_92B0[g_92B4].f_08 = y + g_6EE8[n][i][3];
+        g_92B0[g_92B4].f_0C = y + 1;
+        if (g_92B0[g_92B4].f_02 < lo) lo = g_92B0[g_92B4].f_02;
+        if (g_92B0[g_92B4].f_06 > hi) hi = g_92B0[g_92B4].f_06;
+        g_92B4++;
+    }
+    for (i = g_92B4 - 3; i < g_92B4; i++) {
+        g_92B0[i].f_0A = (lo + hi) / 2 - 3;
     }
 }
 
