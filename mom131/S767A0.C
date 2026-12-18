@@ -1,4 +1,7 @@
 /*
+   FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
+              owner's hero name or its g_01B4 type name, and damage bar; with no unit, the
+              empty figure and four labels (label texts are guesses; only their lengths are known).
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
               and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard g_BD8C's f_1E and f_22E with three labels, then FUN_84EAD(g_BD8C)
@@ -14,6 +17,74 @@
  */
 #include "MOM.H"
 
+void far FUN_76D57(void)
+{
+    int hero;
+    int left;
+    int top;
+    int width;
+    int height;
+    int type;
+    int kind;
+    int owner;
+    char colors[4];
+    int x;
+    int y;
+
+    if (g_C582 != -1) {
+        FUN_D7E43(g_922A[g_C582].f_0E, 2, g_922A[g_C582].f_35, g_922A[g_C582].f_50, 0);
+        FUN_7B90E(g_922A[g_C582].f_60);
+        if (g_01B4[g_9EC2[g_922A[g_C582].f_30].f_05].f_06 & 0x40) {
+            FUN_15FEC(g_998C, 1);
+        }
+        type = g_922A[g_C582].f_30;
+        kind = g_9EC2[type].f_05;
+        x = 0x54;
+        y = 0xAD;
+        FUN_16368(g_998C, &left, &top, &width, &height);
+        x = x + ((0x20 - width) / 2 - left);
+        y = y + ((0x19 - height) / 2 - top);
+        FUN_15FD4(g_998C);
+        FUN_152D2(x, y, g_998C);
+        FUN_77379();
+        colors[0] = 0xE3;
+        colors[1] = 0xF3;
+        FUN_0C6BD(0, colors);
+        FUN_0C62F(0xE3);
+        FUN_0C54E(0, 0x0F, 0, 0);
+        FUN_0C662(1);
+        owner = g_9EC2[type].f_03;
+        hero = g_9EC2[type].f_06;
+        if (hero != -1) {
+            FUN_06637(g_BFBC, g_9EF8[owner].f_58[hero - 1].f_0E);
+        } else {
+            FUN_06637(g_BFBC, g_01B4[kind - 1].f_0C);
+        }
+        FUN_0CA11(0x70, 0xA7, g_BFBC);
+        FUN_13913(0x75, 0xC2, g_C7B0);
+        FUN_77729(g_C582, 0x76, 0xC3);
+    } else {
+        FUN_13D2C(g_D13C, 1);
+        FUN_13BBB(g_D13C, g_998C);
+        FUN_13D2C(g_D13C, g_7088);
+        x = 0x52;
+        y = 0xAA;
+        FUN_16368(g_998C, &left, &top, &width, &height);
+        x = x + ((0x20 - width) / 2 - left);
+        y = y + ((0x19 - height) / 2 - top);
+        FUN_1530B(x, y, g_998C);
+        colors[0] = 0xE3;
+        colors[1] = 0xF3;
+        FUN_0C6BD(0, colors);
+        FUN_0C62F(0xE3);
+        FUN_0C54E(0, 0x0F, 0, 0);
+        FUN_0C662(1);
+        FUN_0CC63(0x73, 0xAC, "Hits");
+        FUN_0CC63(0x73, 0xB2, "Melee");
+        FUN_0CC63(0x73, 0xB8, "Ranged");
+        FUN_0CC63(0x73, 0xBE, "Defense");
+    }
+}
 void far FUN_77093(void)
 {
     if (g_C432 == 1) {
@@ -200,3 +271,4 @@ void far FUN_77729(int unit, int x, int y)
         FUN_0BB1E(x, y, x + len, y, color);
     }
 }
+
