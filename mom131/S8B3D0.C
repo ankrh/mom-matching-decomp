@@ -1,6 +1,9 @@
 /*
  * FUN_8B3D0: allocates this screen's buffers, loads its background into one, and loads the
  *   picture entries of one LBX file into globals (string contents are guesses of the right length).
+ * FUN_8B5BD: draws the screen's three columns of entries, each twice (shadow and face) in one of two
+ *   color sets, then a total less a percentage, and shows the result (color and string contents
+ *   are guesses of the right length).
  */
 #include "MOM.H"
 
@@ -44,3 +47,114 @@ void far FUN_8B3D0(void)
     g_C8E0 = 0;
     g_C8F8 = 1;
 }
+
+void far FUN_8B5BD(void)
+{
+    static char colors_total[4] = { 0xB1, 0xB2, 0xB3, 0xB4 };
+    int row;
+    int k;
+    int y;
+    int x;
+    char colors_on[4] = { 0xB5, 0xB6, 0xB7, 0xB8 };
+    char colors_off[4] = { 0xB9, 0xBA, 0xBB, 0xBC };
+    int percent;
+    int total;
+    register int j;
+    register int base;
+
+    FUN_1295D();
+    for (row = 0; row < 3; row++) {
+        base = 0;
+        for (k = 0; k < row; k++) {
+            base += g_C8F0[k];
+        }
+        if (g_C8C8[base] == -1 && row != 2) {
+            y = 0x24;
+        } else {
+            y = 0x29;
+        }
+        x = row * 0x55 + 10;
+        if (row == 2) {
+            x += 0x11;
+        }
+        for (j = 0; j < g_C8F0[row]; j++) {
+            if (g_C8C8[j + base] == -1) {
+                y += 3;
+                continue;
+            }
+            if (g_C8C6[j + base] == 1) {
+                FUN_0C62F(0x12);
+                FUN_0C6BD(3, colors_on);
+                FUN_0C57B(3, 0xF, 0, 0);
+                if (g_C8C8[j + base] == 0x41) {
+                    k = FUN_0C863(x, y, (struct s_938C far *)&g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0CC63(k, y, " +");
+                    FUN_0C96B(k, y, g_9136[0x89].f_2C);
+                } else if (row != 2) {
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                    FUN_0CC63(x + 0xE, y, g_C8CA + g_C8C8[j + base] * 0x1E + 4);
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                }
+                FUN_0C62F(0x10);
+                FUN_0C6BD(3, colors_on);
+                FUN_0C54E(3, 0xF, 0, 0);
+                if (g_C8C8[j + base] == 0x41) {
+                    k = FUN_0C863(x, y, (struct s_938C far *)&g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0CC63(k, y, " +");
+                    FUN_0C96B(k, y, g_9136[0x89].f_2C);
+                } else if (row != 2) {
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                    FUN_0CC63(x + 0xE, y, g_C8CA + g_C8C8[j + base] * 0x1E + 4);
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                }
+            } else {
+                FUN_0C62F(0x12);
+                FUN_0C6BD(3, colors_off);
+                FUN_0C57B(3, 0xF, 0, 0);
+                if (row != 2) {
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                    FUN_0CC63(x + 0xE, y, g_C8CA + g_C8C8[j + base] * 0x1E + 4);
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                }
+                FUN_0C62F(0x10);
+                FUN_0C6BD(3, colors_off);
+                FUN_0C54E(3, 0xF, 0, 0);
+                if (row != 2) {
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                    FUN_0CC63(x + 0xE, y, g_C8CA + g_C8C8[j + base] * 0x1E + 4);
+                    (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_C8CA + g_C8C8[j + base] * 0x1E);
+                }
+            }
+            y += 0xB;
+        }
+    }
+    FUN_0C6BD(3, colors_total);
+    FUN_0C54E(3, 0xF, 4, 4);
+    FUN_0C62F(0x11);
+    x = FUN_0CC63(0xC6, 0xB9, "Total");
+    percent = FUN_98189(0, 0xCF);
+    total = g_C8F6;
+    total -= (long)total * percent / 100;
+    x = FUN_0C96B(x - 1, 0xB9, total);
+    FUN_61AD4(0x89, g_C8DC);
+    FUN_152D2(5, 4, g_C8DC);
+    FUN_61E5C();
+}
+
+/*
+ * Placeholder for the initialized data of the routines after FUN_8B5BD (ds:0x5BD8-0x5C4C),
+ * which comes before the file's pooled string literals.
+ */
+char g_5BD8[0x64] = { 0 };
