@@ -1371,6 +1371,8 @@ extern int g_6FCE[];
 extern int g_6FD8[];
 extern int g_6FE2;
 extern char g_6FE4[];
+extern int g_6FFE;
+extern int g_7000;
 extern char g_606D[];
 extern char g_60BD[];
 extern char g_60C6[];
