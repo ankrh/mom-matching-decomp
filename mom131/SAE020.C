@@ -8,6 +8,9 @@
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
  *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
+ * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
+ *   the unit's or wizard's possessive name and g_912C[item]'s text, then shows it with FUN_CF622
+ *   or, when g_C432 is set, for 30 frames.
  */
 #include "MOM.H"
 
@@ -184,4 +187,90 @@ void far FUN_AE656(int spell, int arg)
         FUN_06DC3();
     }
     g_9272 = 0;
+}
+
+void far FUN_AE73A(int unit, int player, int item, char *what)
+{
+    char name[20];
+    int i;
+    int kind;
+    int n;
+
+    if (player != 5) {
+        if (player == 0) {
+            FUN_06637(g_C7FC, "Your ");
+        } else {
+            FUN_06637(g_C7FC, g_9ECA[player].f_01);
+            n = FUN_06699(g_9ECA[player].f_01);
+            if (g_9ECA[player].f_01[n - 1] == 's') {
+                FUN_065FE(g_C7FC, "' ");
+            } else {
+                FUN_065FE(g_C7FC, "'s ");
+            }
+        }
+        FUN_065FE(g_C7FC, what);
+        FUN_065FE(g_C7FC, "AAAAAAAAAAAAAAAAAA");
+    } else {
+        FUN_06637(g_C7FC, "BBBBBBBBBBBBBthe ");
+        switch (g_9274->f_14F2) {
+        case 9:
+            FUN_065FE(g_C7FC, "Sorcery");
+            break;
+        case 10:
+            FUN_065FE(g_C7FC, "Chaos");
+            break;
+        case 11:
+            FUN_065FE(g_C7FC, "Nature");
+            break;
+        }
+        FUN_065FE(g_C7FC, "CCCCCCCCCCCCCCCCC");
+    }
+    if (unit == 20) {
+        FUN_065FE(g_C7FC, "DDDDD");
+    } else if (unit < 20) {
+        kind = g_9EC2[g_922A[unit].f_30].f_06;
+        if (kind > -1) {
+            FUN_06637(name, g_9ECA[g_922A[unit].f_35].f_78[kind]);
+            FUN_065FE(g_C7FC, name);
+            n = FUN_06699(name);
+            if (name[n - 1] == 's') {
+                FUN_065FE(g_C7FC, "' ");
+            } else {
+                FUN_065FE(g_C7FC, "'s ");
+            }
+        } else {
+            FUN_065FE(g_C7FC, "the ");
+            FUN_065FE(g_C7FC, *(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18));
+            n = FUN_06699(*(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18));
+            if ((*(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18))[n - 1] == 's') {
+                FUN_065FE(g_C7FC, "' ");
+            } else {
+                FUN_065FE(g_C7FC, "'s ");
+            }
+        }
+    } else {
+        FUN_065FE(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
+        n = FUN_06699(&g_9ECA[unit - 20].f_01[0]);
+        if (g_9ECA[unit - 20].f_01[n - 1] == 's') {
+            FUN_065FE(g_C7FC, "' ");
+        } else {
+            FUN_065FE(g_C7FC, "'s ");
+        }
+    }
+    FUN_08211(name, 0, &g_912C[item]);
+    FUN_065FE(g_C7FC, name);
+    FUN_065FE(g_C7FC, "E");
+    if (g_C432 == 0) {
+        FUN_CF622(g_C7FC);
+    } else {
+        FUN_07215();
+        for (i = 0; i < 30; i++) {
+            FUN_07246();
+            FUN_1278A();
+            FUN_767A0();
+            FUN_88041();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+    }
 }
