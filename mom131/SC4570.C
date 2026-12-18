@@ -1,4 +1,6 @@
 /*
+ * FUN_C4570: sets a square's g_9CDC tile to 0xB3, ORs player + 1 into its g_9CB4 value, re-picks
+ *   it and its neighbours with FUN_C4992, clears its g_9CB8 byte and lets FUN_C5146 roll a new one.
  * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
  *   map whose low three bits name that player (as player + 1), and stores each count in g_9EF8.
  * FUN_C46FA: sets a square's g_9CDC tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
@@ -20,12 +22,16 @@
 
 /* Word alignment: the target pads FUN_C5019's switch jump table to an even offset. */
 #pragma option -a
-void far FUN_C4570(int a, int b, int c, int d)
+void far FUN_C4570(int x, int y, int plane, int player)
 {
+    g_9CDC[plane][y][x] = 0xB3;
+    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | (player + 1);
+    FUN_C4992(x, y, plane);
+    g_9CB8[plane][y][x] = g_9CB8[plane][y][x] & 0x2F;
+    g_9CB8[plane][y][x] = 0;
+    FUN_C5146(x, y, plane);
 }
 
-/* Placeholder until it matches. The target's FUN_C4570 is 0xE5 bytes; this one's size is odd
- * too, so the routines after it keep their segment-offset parity and FUN_C5019's table its pad. */
 void far FUN_C4655(void)
 {
     int y;

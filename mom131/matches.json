@@ -501,6 +501,7 @@
     {"file": "SBFB90.C", "routine": "_FUN_C38C0", "target": "0xC38C0"},
     {"file": "SBFB90.C", "routine": "_FUN_C3CF3", "target": "0xC3CF3"},
     {"file": "SBFB90.C", "routine": "_FUN_C3E0C", "target": "0xC3E0C"},
+    {"file": "SC4570.C", "routine": "_FUN_C4570", "target": "0xC4570"},
     {"file": "SC4570.C", "routine": "_FUN_C4655", "target": "0xC4655"},
     {"file": "SC4570.C", "routine": "_FUN_C46FA", "target": "0xC46FA"},
     {"file": "SC4570.C", "routine": "_FUN_C4786", "target": "0xC4786"},
