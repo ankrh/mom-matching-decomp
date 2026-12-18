@@ -59,7 +59,8 @@ struct s_922A {
     char pad11;
     signed char f_12;
     signed char f_13;
-    char pad14[0x16 - 0x14];
+    char pad14;
+    signed char f_15;
     unsigned char f_16;
     char pad17;
     unsigned f_18;
@@ -236,7 +237,9 @@ struct s_9EF8 {
 struct s_9ECA {
     char pad0[0x72];
     signed char f_72;
-    char pad73[0x4C8 - 0x73];
+    char pad73[0x482 - 0x73];
+    signed char f_482;
+    char pad483[0x4C8 - 0x483];
 };
 struct s_C8FA {
     char pad0[0x10];

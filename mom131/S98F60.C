@@ -7,6 +7,9 @@
    halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
    FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
    unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
+   FUN_9A8AB: sets the g_922E flags, then fills the per-player tables g_C89E, g_C89A and g_C896
+   from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
+   g_C584's units' f_05), and adds g_C89E into g_C89A.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
@@ -185,6 +188,65 @@ int far FUN_9A79E(int a, int b)
     return r;
 }
 
+void far FUN_9A8AB(int a)
+{
+    int i, p;
+    int v2, v4;
+
+    if (((signed char far *)g_9274)[0x1584] > 0)
+        g_922E[3] = 2;
+    if (((signed char far *)g_9274)[0x1593] > 0)
+        g_922E[1] = 2;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_482 > 0 && g_922E[1] != 2) {
+            if (i == g_C586)
+                g_922E[2] = 3;
+            else if (i == g_C584)
+                g_922E[3] = 3;
+            else {
+                g_922E[3] = 3;
+                g_922E[2] = 3;
+            }
+        }
+    }
+    for (i = 0; i < 7; i++) {
+        g_C89E[i] = 0;
+        g_C89A[i] = 0;
+        g_C896[i] = 0;
+    }
+    for (i = 0; i < g_C588; i++) {
+        v4 = 0;
+        if (g_922A[i].f_34 != 0)
+            continue;
+        if (a == 1 && g_922A[i].f_35 == g_C584)
+            g_922A[i].f_05 = g_922A[i].f_05 + 3;
+        p = g_922A[i].f_35;
+        if ((g_922A[i].f_1A & 0x80) && g_922A[i].f_15 > g_C89E[p])
+            g_C89E[p] = g_922A[i].f_15;
+        if ((g_922A[i].f_1A & 0x40) && g_922A[i].f_15 > g_C89A[p])
+            g_C89A[p] = g_922A[i].f_15;
+        if (g_9EC2[g_922A[i].f_30].f_06 < 0)
+            continue;
+        if (g_9232[p][g_9EC2[g_922A[i].f_30].f_05].f_02 & 0x01000000L) {
+            v2 = g_9EC2[g_922A[i].f_30].f_0C + 1;
+            if (g_C89A[p] < v2)
+                g_C89A[p] = v2;
+        }
+        if (g_9232[p][g_9EC2[g_922A[i].f_30].f_05].f_02 & 0x02000000L) {
+            v2 = (g_9EC2[g_922A[i].f_30].f_0C + 1) * 3 / 2;
+            if (g_C89A[p] < v2)
+                g_C89A[p] = v2;
+        }
+        if (g_9232[p][g_9EC2[g_922A[i].f_30].f_05].f_02 & 1L)
+            v4 = (g_9EC2[g_922A[i].f_30].f_0C + 1) / 3;
+        if (g_9232[p][g_9EC2[g_922A[i].f_30].f_05].f_02 & 2L)
+            v4 = (g_9EC2[g_922A[i].f_30].f_0C + 1) / 2;
+        if (g_C896[p] < v4)
+            g_C896[p] = v4;
+    }
+    for (i = 0; i < g_BD9C; i++)
+        g_C89A[i] += g_C89E[i];
+}
 int far FUN_9AD04(int a, int b, int x, int y)
 {
     int i, sA, sB;
@@ -406,6 +468,7 @@ int far FUN_9B590(int a, int b, int f)
 
 /* Placeholder. */
 int far FUN_9BB03(int a) { return 0; }
+
 
 
 
