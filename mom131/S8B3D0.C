@@ -15,6 +15,10 @@
  *   or 20 times its g_912C f_1A by its f_2C for entry 0x41 (table values are guesses).
  * FUN_8C142: clears g_C8C0 and fills it with the g_912C numbers (row * 40 + column + 1) of the
  *   g_A12E cells that hold 2 and whose g_912C f_18 is neither 1 nor 5, counting them in g_C926.
+ * FUN_8C1E5: creates the screen's controls: one from g_C8CE, ten picture buttons (g_C8C2's
+ *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
+ *   of the three columns into g_C8D4 (-1000 for an empty entry); the string content is a guess of
+ *   the right length, and FUN_8BD00's " " separator is four spaces, as its address shows.
  */
 #include "MOM.H"
 
@@ -59,9 +63,9 @@ void far FUN_8B3D0(void)
     g_C8F8 = 1;
 }
 
+char g_5BCC[4] = { 0xB1, 0xB2, 0xB3, 0xB4 };
 void far FUN_8B5BD(void)
 {
-    static char colors_total[4] = { 0xB1, 0xB2, 0xB3, 0xB4 };
     int row;
     int k;
     int y;
@@ -151,7 +155,7 @@ void far FUN_8B5BD(void)
             y += 0xB;
         }
     }
-    FUN_0C6BD(3, colors_total);
+    FUN_0C6BD(3, g_5BCC);
     FUN_0C54E(3, 0xF, 4, 4);
     FUN_0C62F(0x11);
     x = FUN_0CC63(0xC6, 0xB9, "Total:");
@@ -279,7 +283,7 @@ char *far FUN_8BD00(int n)
         }
     }
     if (best > -1) {
-        FUN_065FE(text, " ");
+        FUN_065FE(text, "    ");
         if (best >= 0x21) {
             if (best == 0x41) {
                 FUN_08211(name, 0, &g_912C[g_9136[n].f_2B]);
@@ -351,6 +355,62 @@ void far FUN_8C142(void)
                 g_C8C0[g_C926] = entry;
                 g_C926++;
             }
+        }
+    }
+}
+
+
+void far FUN_8C1E5(void)
+{
+    int i;
+    int k;
+    int base;
+    int x;
+    register int row;
+    register int y;
+
+    FUN_1E9D3();
+    FUN_0C6BD(1, g_5BCC);
+    /* called with four arguments; MOM.H's prototype, which another file uses, has three */
+    ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 4, 4);
+    FUN_0C701(0x11);
+    g_C8D2 = FUN_1D008(0x1E, 0xD, 0x76, g_C7FC, 0x1A, 0, 0, 0, g_C8CE, "", -1);
+    for (i = 0; i < 10; i++) {
+        if ((1 << i) == g_C8F8) {
+            g_C8DA[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", g_C8C2[i], "", -1);
+        } else {
+            g_C8DA[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", g_C8C4[i], "", -1);
+        }
+    }
+    g_C8D8 = FUN_1DB79(0x119, 0xB4, "", g_C8E4, "Button1", -1);
+    g_C8D0 = FUN_1DB79(4, 0x18, "", g_CA42, "", -1);
+    g_C8D6 = FUN_1DB79(0x11, 0x18, "", g_CA40, "", -1);
+    for (row = 0; row < 3; row++) {
+        base = 0;
+        for (k = 0; k < row; k++) {
+            base += g_C8F0[k];
+        }
+        if (g_C8C8[base] == -1 && row != 2) {
+            y = 0x24;
+        } else {
+            y = 0x29;
+        }
+        x = row * 0x55 + 10;
+        if (row == 2) {
+            x += 0x11;
+        }
+        for (i = 0; i < g_C8F0[row]; i++) {
+            if (g_C8C8[i + base] == -1) {
+                g_C8D4[i + base] = -1000;
+                y += 3;
+                continue;
+            }
+            if (row != 2) {
+                g_C8D4[i + base] = FUN_1DCC9(x, y - 2, x + 0x4E, y + 7, "", -1);
+            } else {
+                g_C8D4[i + base] = FUN_1DCC9(x, y - 2, x + 0x62, y + 7, "", -1);
+            }
+            y += 0xB;
         }
     }
 }
