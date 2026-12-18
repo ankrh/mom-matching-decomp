@@ -23,6 +23,7 @@
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_B6C8 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
+ * FUN_3FFED: clamps g_9CBC[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  */
 #include "MOM.H"
 
@@ -771,6 +772,56 @@ void far FUN_3FEF6(int a, int b)
     }
     for (i = 0; i < g_BF92; i++) {
         ((int *)g_BFA0)[i] = FUN_1DCC9(a, b + i * 7, a + 0x3C, i * 7 + b + 6, g_2CA0, -1);
+    }
+}
+
+void far FUN_3FFED(int a, int x, int y)
+{
+    int i;
+    int n;
+    int v1;
+    int step;
+    int gap;
+    int v2;
+    int dx;
+
+    v1 = FUN_C1A99(a);
+    v2 = FUN_C22BC(a);
+    if (g_9CBC[a].f_15 < v1) {
+        g_9CBC[a].f_15 = v1;
+    }
+    if (g_9CBC[a].f_15 > g_9CBC[a].f_14 - v2) {
+        g_9CBC[a].f_15 = g_9CBC[a].f_14 - v2;
+    }
+    n = g_9CBC[a].f_15;
+    step = 9;
+    if (g_9CBC[a].f_14 > 0x13) {
+        step = 8;
+    }
+    dx = 0;
+    gap = 0;
+    if (g_9CBC[a].f_14 == 1) {
+        gap = 1;
+    }
+    for (i = 0; i < n; i++) {
+        if (i == v1 && gap == 0) {
+            dx += 4;
+            gap = 1;
+        }
+        FUN_13913(x + dx, y, g_94CA[g_9CBC[a].f_0E]);
+        dx += step;
+    }
+    if (gap == 0) {
+        dx += 4;
+    }
+    for (i = 0; g_9CBC[a].f_14 - n - v2 > i; i++) {
+        FUN_13913(x + dx, y, g_94F2[g_9CBC[a].f_0E]);
+        dx += step;
+    }
+    dx += 4;
+    for (i = 0; i < v2; i++) {
+        FUN_13913(x + dx, y - 2, g_94AE[g_9CBC[a].f_0E]);
+        dx += step;
     }
 }
 
