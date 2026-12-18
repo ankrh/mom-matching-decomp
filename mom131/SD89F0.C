@@ -11,7 +11,13 @@
  * FUN_DAC50: sets each g_9274->f_0 tile from its g_9274->f_39C cell and that cell's neighbours:
  *            edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one
  *            of 16 shapes for 1.
+ * FUN_DB3C8: sets the f_738, f_906, f_AD4 and f_CA2 grids of g_9274 from each f_39C cell's
+ *            type and the set f_56A cells, fills the four corner triangles with 0xFF and, unless
+ *            f_14F2 is 0 or 2, also cell (11, 6).
+ *
+ * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
+#pragma option -a
 #include "MOM.H"
 
 void far FUN_DA0AE(int a, int *p)
@@ -561,5 +567,102 @@ void far FUN_DAC50(void)
                 g_9274->f_0[y][x] = shape + base4 + 32;
             }
         }
+    }
+}
+
+void far FUN_DB3C8(void)
+{
+    register int y;
+    register int x;
+    register int cell;
+
+    for (y = 0; y < 22; y++) {
+        for (x = 0; x < 21; x++) {
+            cell = g_9274->f_39C[y][x];
+            switch (cell) {
+            case 0:
+                g_9274->f_738[y][x] = 2;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 2;
+                g_9274->f_CA2[y][x] = 0xFF;
+                break;
+            case 1:
+                g_9274->f_738[y][x] = 4;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 4;
+                g_9274->f_CA2[y][x] = 0xFF;
+                break;
+            case 2:
+                g_9274->f_738[y][x] = 2;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 2;
+                g_9274->f_CA2[y][x] = 0xFF;
+                break;
+            case 3:
+                g_9274->f_738[y][x] = 4;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 4;
+                g_9274->f_CA2[y][x] = 2;
+                break;
+            case 4:
+                g_9274->f_738[y][x] = 0xFF;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 0xFF;
+                g_9274->f_CA2[y][x] = 2;
+                break;
+            }
+        }
+    }
+
+    for (y = 0; y < 22; y++) {
+        for (x = 0; x < 21; x++) {
+            cell = g_9274->f_56A[y][x];
+            if (cell != 0 && cell != 0x81) {
+                g_9274->f_738[y][x] = 1;
+                g_9274->f_906[y][x] = 2;
+                g_9274->f_AD4[y][x] = 1;
+                g_9274->f_CA2[y][x] = 0xFF;
+            }
+        }
+    }
+
+    for (y = 0; y < 11; y++) {
+        for (x = 0; x < 11 - y; x++) {
+            g_9274->f_738[y][x] = 0xFF;
+            g_9274->f_906[y][x] = 0xFF;
+            g_9274->f_AD4[y][x] = 0xFF;
+            g_9274->f_CA2[y][x] = 0xFF;
+        }
+    }
+    for (y = 10; y < 22; y++) {
+        for (x = 0; x < y - 9; x++) {
+            g_9274->f_738[y][x] = 0xFF;
+            g_9274->f_906[y][x] = 0xFF;
+            g_9274->f_AD4[y][x] = 0xFF;
+            g_9274->f_CA2[y][x] = 0xFF;
+        }
+    }
+    for (y = 0; y < 12; y++) {
+        for (x = y + 10; x < 21; x++) {
+            g_9274->f_738[y][x] = 0xFF;
+            g_9274->f_906[y][x] = 0xFF;
+            g_9274->f_AD4[y][x] = 0xFF;
+            g_9274->f_CA2[y][x] = 0xFF;
+        }
+    }
+    for (y = 10; y < 22; y++) {
+        for (x = 32 - y; x < 21; x++) {
+            g_9274->f_738[y][x] = 0xFF;
+            g_9274->f_906[y][x] = 0xFF;
+            g_9274->f_AD4[y][x] = 0xFF;
+            g_9274->f_CA2[y][x] = 0xFF;
+        }
+    }
+
+    if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 2) {
+        g_9274->f_738[11][6] = 0xFF;
+        g_9274->f_906[11][6] = 0xFF;
+        g_9274->f_AD4[11][6] = 0xFF;
+        g_9274->f_CA2[11][6] = 0xFF;
     }
 }
