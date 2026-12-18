@@ -1,6 +1,8 @@
 /* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
    FUN_98F9D: rolls n d10 and counts the rolls that reach 8 - t.
    FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
+   FUN_99150: the attack flags of unit a's ranged (f > 0) or melee attack, from its abilities and
+   ranged attack type.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
@@ -45,7 +47,32 @@ int far FUN_9900D(struct s_922A u, int p)
     return r;
 }
 /* Placeholders for the segment's routines that are not matched yet. */
-int far FUN_99150(int a, int f) { return 0; }
+int far FUN_99150(int a, int f)
+{
+    int flags;
+
+    flags = 0;
+    if ((g_922A[a].f_1E & 0x40) > 0)
+        flags = flags | 8;
+    if (f > 0) {
+        if ((g_922A[a].f_2A & 0x40) > 0)
+            flags = flags | 8;
+        if (g_922A[a].f_02 / 10 == 2)
+            flags = flags | 4;
+        if (g_922A[a].f_02 == 101)
+            flags = flags | 1;
+        if (g_922A[a].f_02 / 10 == 3)
+            flags = flags | 0x20;
+        if ((g_922A[a].f_02 / 10 < 3 || g_922A[a].f_02 / 10 == 100) && g_922A[a].f_27 == 0)
+            flags = flags | 0x100;
+    } else {
+        if (g_922A[a].f_27 == 0)
+            flags = flags | 0x100;
+        if ((g_922A[a].f_28 & 0x40) > 0)
+            flags = flags | 8;
+    }
+    return flags;
+}
 
 int far FUN_98F9D(int n, int t)
 {
