@@ -1,10 +1,15 @@
-/* FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
+/* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, g_946E), then FUN_1291A.
+   FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. */
 #include "MOM.H"
 
-/* Placeholder. */
 void far FUN_83180(void)
 {
+    FUN_F2840();
+    FUN_1278A();
+    FUN_767A0();
+    FUN_13913(16, 10, g_946E);
+    FUN_1291A();
 }
 
 int far FUN_831CB(int unit)

@@ -299,6 +299,7 @@ extern int g_9282;
 extern int g_9284;
 extern int g_9286;
 extern int g_9444;
+extern int g_946E;
 extern int g_998C;
 extern int g_998E;
 extern int g_9990;
