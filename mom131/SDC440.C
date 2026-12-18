@@ -50,6 +50,9 @@
    type), FUN_065FE(g_D49A, string at ds:0x70F8; contents unknown, written "") and FUN_07689(g_D49A).
    FUN_E0CC8: clears player p's flag bytes f_454[0], f_454[1], f_45E, f_463, f_464 unless f_496/f_498
    allow them, then clears all of f_454..f_46B if f_22E is 0.
+   FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
+   kind 6 takes the g_9CBC record with the highest g_9126[i] that FUN_103A4 accepts and whose flags
+   for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -951,10 +954,12 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     return 1;
 }
 
-/* Placeholder: not matched yet. */
+/* Placeholder: not matched yet. The real routine is 0xFC bytes, an even length, so this
+   stand-in is kept even too: FUN_E0F89 then starts on an even offset as in the executable,
+   which puts its switch tables after a 00 pad byte. */
 int far FUN_E00BD(int owner, int *out)
 {
-    return 0;
+    return *out;
 }
 
 int far FUN_E01B9(int p, int *out)
@@ -1370,6 +1375,95 @@ void far FUN_E0CC8(int p)
         g_9EF8[p].f_46A = 0;
         g_9EF8[p].f_46B = 0;
     }
+}
+
+int far FUN_E0F89(int kind, int *out, int type, int p)
+{
+    int mode;
+    int blocked;
+    int i;
+    int best;
+    int max;
+
+    if (kind == 5) {
+        switch (type) {
+        case 0xB2: return FUN_E03FC(p, out);
+        case 0x03: return FUN_DFD6C(p, out);
+        case 0x1C: return FUN_E00BD(p, out);
+        case 0x25: return FUN_E0279(p, out);
+        case 0x4D: return FUN_E01B9(p, out);
+        case 0x57: return FUN_E037B(p, out);
+        case 0x8B: return FUN_E047D(p, out);
+        case 0x92: return FUN_E04FE(p, out);
+        case 0x98: return FUN_E0600(p, out);
+        case 0x94: return FUN_E057F(p, out);
+        case 0x99: return FUN_E0702(p, out);
+        case 0x91: return FUN_E0681(p, out);
+        case 0x9B: return FUN_E0B51(p, out);
+        case 0xB9: return FUN_E082C(p, out);
+        case 0xCB: return FUN_E38DE(p, out);
+        case 0xA3: return FUN_E0783(p, out);
+        case 0x1D: return FUN_E02FA(p, out);
+        default: FUN_E0C7A(type);
+        }
+    } else if (kind == 6) {
+        if (type == 0x1A || type == 0x6E || type == 0x77)
+            mode = 0;
+        else if (type == 0xB7 || type == 0xBE || type == 0xC4 || type == 0xBD)
+            mode = 1;
+        else
+            FUN_E0C7A(type);
+        best = -1;
+        max = 0;
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9126[i] > max && g_9CBC[i].f_12 != 5 && g_9CBC[i].f_43[0x59 - 0x43] == 0
+                && ((mode == 0 && g_9CBC[i].f_43[0x4E - 0x43] == 0)
+                    || (mode == 1 && g_9CBC[i].f_43[0x50 - 0x43] == 0))
+                && (type != 0xB7 || g_9EF8[g_9CBC[i].f_12].f_34 != 0)
+                && FUN_103A4(p, &g_9CBC[i].f_1A) != 0) {
+            blocked = 0;
+            switch (type) {
+            case 0x1A: break;
+            case 0x6E:
+                if (g_9CBC[i].f_43[0x44 - 0x43] != 0)
+                    blocked = 1;
+                break;
+            case 0x77: break;
+            case 0xB7:
+                if (g_9CBC[i].f_43[0x46 - 0x43] != 0)
+                    blocked = 1;
+                break;
+            case 0xBE:
+                if (g_9CBC[i].f_43[0x47 - 0x43] != 0)
+                    blocked = 1;
+                break;
+            case 0xC4:
+                if (g_9CBC[i].f_43[0x48 - 0x43] != 0)
+                    blocked = 1;
+                break;
+            case 0xBD:
+                if (g_9CBC[i].f_43[0x4A - 0x43] != 0)
+                    blocked = 1;
+                break;
+            }
+            if (blocked == 0) {
+                max = g_9126[i];
+                best = i;
+            }
+            }
+        }
+        if (best == -1)
+            return 0;
+        *out = best;
+        return 1;
+    } else
+        FUN_E0C7A(type);
+}
+
+/* Placeholder: not matched yet. */
+int far FUN_E38DE(int owner, int *out)
+{
+    return 0;
 }
 
 
