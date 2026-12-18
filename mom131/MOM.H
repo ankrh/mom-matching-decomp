@@ -908,6 +908,7 @@ void far FUN_AF380(int, int, int, int, int);
 void far FUN_AF6CA(int, int, int);
 void far FUN_DB8CE(int, int, int, int, int *, int *);
 void far FUN_DB912(int, int);
+void far FUN_8E039(int, struct s_922A far *);
 int far FUN_831CB(int);
 int far FUN_83F12(int, int *);
 int far FUN_846C8(int);
