@@ -10,6 +10,8 @@
    g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
    FUN_9DF98: for a g_9CBC record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of g_9ECA[f_12].f_356.
+   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
+   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by g_01A6).
  */
 #include "MOM.H"
 
@@ -305,6 +307,88 @@ int far FUN_9DF98(int city)
         result = (long)g_9CBC[city].f_14 * g_9ECA[g_9CBC[city].f_12].f_356 / total;
     }
     return result;
+}
+int far FUN_9E087(void)
+{
+    int count1;
+    int count2;
+    int race1;
+    int race2;
+    int found;
+    int race;
+    int slot;
+    int i;
+
+    slot = -1;
+    for (i = 0; i < 0x66 && slot == -1; i++) {
+        if (g_9CC0[i].f_03 == 0) {
+            slot = i;
+        }
+    }
+    race1 = 0;
+    race2 = 0;
+    count1 = 0;
+    count2 = 0;
+    if (FUN_0FFA8(2) == 1 || slot == -1 ||
+        FUN_451E0(g_9CBC[g_9286].f_12) == g_9286) {
+        return 0x29A;
+    } else {
+        FUN_3E4F9(g_9286, 5);
+        FUN_3E82A(g_9286);
+        found = 0;
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == 5) {
+                g_922A[i].f_34 = 4;
+                race = g_9EC2[g_922A[i].f_30].f_05;
+                if (race1 == race) {
+                    count1++;
+                } else if (race2 == race) {
+                    count2++;
+                } else if (found == 0) {
+                    race1 = race;
+                    count1 = 1;
+                    found = 1;
+                } else if (found == 1) {
+                    found = 2;
+                    if (g_01A6[race].f_00 < g_01A6[race1].f_00) {
+                        race2 = race;
+                        count2 = 1;
+                    } else {
+                        race2 = race1;
+                        count2 = count1;
+                        race1 = race;
+                        count1 = 1;
+                    }
+                } else if (g_01A6[race].f_00 > g_01A6[race1].f_00) {
+                    race2 = race1;
+                    count2 = count1;
+                    race1 = race;
+                    count1 = 1;
+                } else if (g_01A6[race].f_00 > g_01A6[race2].f_00) {
+                    race2 = race;
+                    count2 = 1;
+                }
+            }
+        }
+        g_9CC0[slot].f_05 = race1;
+        g_9CC0[slot].f_07 = race2;
+        g_9CC0[slot].f_06 = count1 * 0x11;
+        g_9CC0[slot].f_08 = count2 * 0x11;
+        g_9CC0[slot].f_00 = g_C480;
+        g_9CC0[slot].f_01 = g_C47E;
+        g_9CC0[slot].f_02 = g_C47C;
+        g_9CC0[slot].f_03 = 1;
+        g_9CC0[slot].f_04 = 9;
+        g_9CC0[slot].f_0A = g_C976;
+        g_9CC0[slot].f_0C = 0;
+        g_9CC0[slot].f_0E = 0;
+        g_9CC0[slot].f_0F = 0;
+        g_9CC0[slot].f_10 = 0;
+        g_9CC0[slot].f_12 = 0;
+        g_9CC0[slot].f_14 = 0;
+        g_9CC0[slot].f_16 = 0;
+    }
+    return 0x29C;
 }
 
 
