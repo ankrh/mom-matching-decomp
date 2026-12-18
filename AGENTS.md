@@ -27,7 +27,7 @@ routine it lists. A routine counts as reconstructed only when it matches. Matchi
 Claude Opus 5.5 on high effort (user, 2026-12-18).
 
 A matched source uses assembly, inline or as a module, only where the user has permitted it for
-that routine (user, 2026-12-18).
+that routine (user, 2026-12-18). Permitted: `FUN_0FFA8` (user, 2026-12-18).
 
 ## Names
 
