@@ -1796,6 +1796,7 @@ int far FUN_DFC46(void);
 int far FUN_DFC6F(void);
 int far FUN_DFCAA(void);
 int far FUN_DFCE5(void);
+int far FUN_DFD0E(int);
 
 
 
