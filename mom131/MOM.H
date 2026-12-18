@@ -919,6 +919,8 @@ extern int g_C258;
 extern int g_C25A;
 extern int g_C25C;
 extern int g_956E;
+extern int g_954A[];
+extern int g_C1EA[];
 extern char *g_0130[];
 extern char g_35C8[];
 extern int g_BD92;

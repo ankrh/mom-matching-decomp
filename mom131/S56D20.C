@@ -1,6 +1,8 @@
 /*
    FUN_56E4C: draws a wizard's mirror page (name, relations, treaty, personality, objective,
    gold, mana, fame, retorts and heroes) and sets the help areas for each line.
+   FUN_576CB: allocates the mirror's buffers, loads the wizard's portrait and the spellbook
+   images, and builds the row of book images from the wizard's spell books per realm.
  */
 #include "MOM.H"
 
@@ -180,6 +182,33 @@ void far FUN_56E4C(void)
             FUN_065FE(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
             FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
             count++;
+        }
+    }
+}
+
+void far FUN_576CB(void)
+{
+    int k;
+    int base;
+    register int i;
+    register int realm;
+
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(20);
+    g_C256 = FUN_07B09(40);
+    g_958E[0] = FUN_08266("LILWIZ", g_9ECA[g_C254].f_00 * 5 + g_9ECA[g_C254].f_16, g_998E);
+    for (i = 0; i < 18; i++)
+        g_954A[i] = FUN_08283("SPECIAL", i + 0x21, g_998E);
+    for (i = 0; i < 15; i++)
+        g_C1EA[i] = FUN_08283("SPECIAL", i + 0x3C, g_998E);
+    g_C25C = 0;
+    for (realm = 0; realm < 5; realm++) {
+        base = realm * 3;
+        k = 0;
+        for (i = 0; i < g_9ECA[g_C254].f_5A[realm]; i++) {
+            g_C256[g_C25C] = g_954A[base + k];
+            k = (k + 1) % 3;
+            g_C25C++;
         }
     }
 }
