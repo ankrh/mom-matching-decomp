@@ -295,8 +295,10 @@ DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[0-9A-F]{5})\s*\([^;]*$')
 def elements(text, source):
     """A file as [(key, text)]. MOM.H: a struct block keyed by its tag, a declaration line by the
     routine or global it declares. A segment's source: its top comment, and a routine's
-    definition keyed by the routine. Any other line is keyed by its own text."""
+    definition keyed by the routine, with the comment and #pragma lines just above it and the
+    #pragma lines just after it, so they move with it. Any other line is keyed by its own text."""
     out, seen, lines, i = [], {}, text.split('\n'), 0
+    attached = re.compile(r'#pragma\b|/\*.*\*/\s*$')
 
     def add(key, body):
         n = seen.get(key, 0)                    # a repeated line keeps its own key
@@ -318,7 +320,16 @@ def elements(text, source):
             elif not ('{' in ln and '}' in ln):
                 while lines[j] != '}' and j + 1 < len(lines):
                     j += 1
-            add(('struct ' + s.group(1)) if s else ('fn ' + f.group(1)), '\n'.join(lines[i:j + 1]))
+            head = []
+            if f:
+                while out and out[-1][0][0].startswith('line ') and attached.match(out[-1][1]):
+                    (key, n), body = out.pop()
+                    seen[key] = n
+                    head.insert(0, body)
+                while j + 1 < len(lines) and lines[j + 1].startswith('#pragma'):
+                    j += 1
+            add(('struct ' + s.group(1)) if s else ('fn ' + f.group(1)),
+                '\n'.join(head + lines[i:j + 1]))
             i = j + 1
             continue
         d = None if source else DECL.search(ln)
@@ -611,14 +622,15 @@ class Batch:
 
 
 def reintegrate(a):
-    """Integrate again, with no new agent, each routine whose runs matched but never merged."""
+    """Integrate again, with no new agent, each routine whose run matched but conflicted or broke
+    the version when merged, as after a fix to the merge."""
     log = os.path.join(a.runs_dir, 'batch.jsonl')
     rows = [json.loads(ln) for ln in open(log, encoding='utf-8')]
     matched = {int(r['target'], 0) for r in manifest()['routines']}
     done = {r['routine'] for r in rows if r['outcome'] == 'integrated'}
     runs = {}
-    for r in rows:                              # the latest conflicted run of each routine
-        if r['outcome'] == 'conflict' and r['routine'] not in done:
+    for r in rows:                              # the latest such run of each routine
+        if r['outcome'] in ('conflict', 'version_broke') and r['routine'] not in done:
             runs[r['routine']] = r
     for name, r in sorted(runs.items()):
         at = int(name[4:], 16)
