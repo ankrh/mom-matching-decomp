@@ -8,6 +8,9 @@
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its g_9EC2 f_05 equals g_912C[111].f_20.w), then to FUN_D7D7F.
+   FUN_77729: draws a damage bar for unit `unit` at (x, y) with FUN_0BB1E, its length the
+              lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
+              color by length.
  */
 #include "MOM.H"
 
@@ -169,4 +172,31 @@ void far FUN_774FB(void)
     FUN_D78AA();
     FUN_D66B0();
     FUN_49897();
+}
+
+void far FUN_77729(int unit, int x, int y)
+{
+    int len;
+    int full;
+    int lost;
+    int left;
+    int color;
+
+    full = g_922A[unit].f_10 * g_922A[unit].f_13;
+    left = (g_922A[unit].f_13 - g_922A[unit].f_0D) * g_922A[unit].f_10;
+    if (g_922A[unit].f_39 > 0) {
+        left += g_922A[unit].f_39;
+    }
+    lost = full - left;
+    if (lost > 0) {
+        len = lost * 20 / full - 1;
+        if (len >= 13) {
+            color = 0xD9;
+        } else if (len >= 6) {
+            color = 0xD3;
+        } else {
+            color = 0xCA;
+        }
+        FUN_0BB1E(x, y, x + len, y, color);
+    }
 }

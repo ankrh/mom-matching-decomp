@@ -24,6 +24,7 @@
     {"file": "S767A0.C", "routine": "_FUN_7724C", "target": "0x7724C"},
     {"file": "S767A0.C", "routine": "_FUN_77379", "target": "0x77379"},
     {"file": "S767A0.C", "routine": "_FUN_774FB", "target": "0x774FB"},
+    {"file": "S767A0.C", "routine": "_FUN_77729", "target": "0x77729"},
     {"file": "S799B0.C", "routine": "_FUN_79C5B", "target": "0x79C5B"},
     {"file": "S799B0.C", "routine": "_FUN_79F7B", "target": "0x79F7B"},
     {"file": "S799B0.C", "routine": "_FUN_7A10C", "target": "0x7A10C"},
