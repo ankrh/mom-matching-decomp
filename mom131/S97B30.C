@@ -1,5 +1,6 @@
 /*
    FUN_97B30: adds record g_BD92 to g_9EC2 (type, side, x, y, z; type traits from g_019C), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with g_019C f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_48D and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[FUN_02CC8(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
  */
 #include "MOM.H"
 
@@ -73,4 +74,22 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
     }
     g_BD92++;
     return 1;
+}
+
+int far FUN_9801A(int p)
+{
+    int step;
+    int n;
+    long sum;
+
+    step = 0;
+    n = 0;
+    sum = 0;
+    while (*(long *)(g_9ECA[p].f_78[17] + 0xA) > sum) {
+        n++;
+        step += 2;
+        sum += step;
+    }
+    if (g_9ECA[p].f_6E > 0) n += 10;
+    return n;
 }

@@ -306,7 +306,9 @@ struct s_9ECA {
     int f_24;
     char pad26[0x64 - 0x26];
     signed char f_64;
-    char pad65[0x72 - 0x65];
+    char pad65[0x6E - 0x65];
+    signed char f_6E;
+    char pad6F[0x72 - 0x6F];
     signed char f_72;
     char pad73[0x78 - 0x73];
     char f_78[26][0x1C];
