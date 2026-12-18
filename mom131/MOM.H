@@ -665,6 +665,7 @@ extern struct s_9BE8 g_9BE8[];
 extern int g_9C8E;
 extern int g_9D1A;
 extern int g_9D20;
+extern char (far *g_9CAC)[6][40][60];
 extern char (far *g_9CB0)[40][60];
 extern char (far *g_9CB4)[40][60];
 extern unsigned char (far *g_9CB8)[40][60];
