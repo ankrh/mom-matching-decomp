@@ -24,6 +24,8 @@
  *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
  * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
  *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
+ * FUN_CA3D8: draws the small view of player's record of g_9CBC at (x, y) (FUN_CA4E5) with the random
+ *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
  * FUN_CA4E5: draws the small view of player's record of g_9CBC at (x, y): a frame picture by
  *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
  *            g_9324 picture of its g_1D9C kind, between FUN_0B250 and FUN_0B2A7.
@@ -1278,6 +1280,26 @@ void far FUN_CA247(int x, int y, int v, int n)
     for (i = g_92B4 - 3; i < g_92B4; i++) {
         g_92B0[i].f_0A = (lo + hi) / 2 - 3;
     }
+}
+void far FUN_CA3D8(int player, int x, int y)
+{
+    int wx;
+    int wy;
+    int plane;
+    long seed;
+
+    seed = FUN_0FF59();
+    wx = g_9CBC[player].f_0F;
+    wy = g_9CBC[player].f_10;
+    plane = g_9CBC[player].f_11;
+    FUN_0FF48((long)wx * wy + 0x2895);
+    FUN_CA4E5(player, x, y);
+    g_6ED0 = (g_6ED0 + 1) % 10;
+    FUN_0FF48(seed);
+    FUN_0BB1E(x, y, x + 0x47, y, 0);
+    FUN_0BB1E(x, y + 0x41, x + 0x47, y + 0x41, 0);
+    FUN_0BB1E(x, y, x, y + 0x41, 0);
+    FUN_0BB1E(x + 0x47, y, x + 0x47, y + 0x41, 0);
 }
 
 void far FUN_CA4E5(int player, int x, int y)
