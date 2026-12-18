@@ -18,6 +18,8 @@
  *            (start rectangle g_CA96..g_CA90 to end rectangle g_CA9E..g_CA98).
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
+ * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
+ *            g_6FE2-of-steps growth from that point, scaling the picture to match.
  */
 #include "MOM.H"
 
@@ -513,6 +515,52 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
         }
     }
     FUN_0FF48(seed);
+}
+
+void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
+{
+    int left;
+    int h;
+    int w;
+    int top;
+    int right;
+    int bottom;
+    int pct;
+
+    w = FUN_07A3D(pic, 0);
+    h = FUN_07A3D(pic, 2);
+    left = x - w / 2;
+    top = y - h;
+    right = left + w - 1;
+    bottom = top + h - 1;
+    if (left < 5) {
+        left = 5;
+        right = w / 2 + 4;
+    }
+    if (top < 5) {
+        top = 5;
+        bottom = h / 2 + 4;
+    }
+    if (right > 0x13B) {
+        right = 0x13B;
+        left = 0x13B - w + 1;
+    }
+    if (bottom > 0x13B) {
+        bottom = 0x13B;
+        top = 0x13B - h + 1;
+    }
+    if (g_6FE2 > steps)
+        g_6FE2 = steps;
+    if (g_6FE2 == steps) {
+        *outX = left;
+        *outY = top;
+    } else {
+        *outX = (long)g_6FE2 * (left - x) / steps + x;
+        *outY = (long)g_6FE2 * (top - y) / steps + y;
+        pct = g_6FE2 * 100 / steps;
+        FUN_15AE7(pic, pct, pct);
+    }
+    g_6FE2++;
 }
 
 
