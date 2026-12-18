@@ -7,6 +7,9 @@
  *            STR_71D0 entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
  * FUN_F2B08: allocates g_9274, g_D15A, g_D154 and g_D14E from the g_998E heap and the near
  *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
+ * FUN_F2BC2: fills g_D154[0..count-1] with a missile from each source figure's screen point to
+ *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
+ *            FUN_17BF5 angle, and sets g_D158 to count.
  */
 #include "MOM.H"
 
@@ -143,4 +146,62 @@ void far FUN_F2B08(void)
     g_D144 = FUN_07B09(0x3F0);
     g_D140 = FUN_07B09(0x3C);
     g_D13E = FUN_07B09(0x3C);
+}
+
+void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell, int ty_cell,
+                   int fig)
+{
+    int i;
+    int dir;
+    int angle;
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    int sx;
+    int sy;
+    int tx;
+    int ty;
+    int ox;
+    int oy;
+
+    for (i = 0; i < count; i++) {
+        FUN_D808B(count, i, &x1, &y1);
+        FUN_D808B(count, i % count2, &x2, &y2);
+        FUN_DB8CE(sx_cell, sy_cell, 0, 0, &sx, &sy);
+        FUN_DB8CE(tx_cell, ty_cell, 0, 0, &tx, &ty);
+        y1 -= 8;
+        y2 -= 8;
+        ox = sx;
+        oy = sy + 8;
+        sx += x1;
+        sy += y1;
+        tx += x2;
+        ty += y2;
+        angle = FUN_17BF5(tx - ox, ty - oy);
+        if (angle < 0x16 || angle > 0x151)
+            dir = 2;
+        else if (angle < 0x45)
+            dir = 3;
+        else if (angle < 0x70)
+            dir = 4;
+        else if (angle < 0x9E)
+            dir = 5;
+        else if (angle < 0xCA)
+            dir = 6;
+        else if (angle < 0xF8)
+            dir = 7;
+        else if (angle < 0x124)
+            dir = 0;
+        else
+            dir = 1;
+        g_D154[i].f_00 = sx;
+        g_D154[i].f_02 = sy;
+        g_D154[i].f_04 = tx;
+        g_D154[i].f_06 = ty;
+        g_D154[i].f_08 = fig;
+        g_D154[i].f_0A = 10;
+        g_D154[i].f_0C = dir;
+    }
+    g_D158 = count;
 }
