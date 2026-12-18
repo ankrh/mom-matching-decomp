@@ -11,6 +11,9 @@
  * FUN_81810: returns the index of the g_922A record with f_35 != arg, f_34 zero, no 0x20 in f_18,
  *   no 0x40000000 in its combined flags, FUN_6D74C true and FUN_9900D at most 10 that scores
  *   highest ((f_00 + f_01) * f_0D), else -1.
+ * FUN_81987: returns the index of the g_922A record with f_34 zero that scores highest above 0,
+ *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
+ *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by g_92AE).
  */
 #include "MOM.H"
 
@@ -144,6 +147,81 @@ int far FUN_81810(int arg)
         penalty = FUN_9900D(g_922A[i], g_912C[112].f_17);
         if (penalty > 10) continue;
         score = (g_922A[i].f_00 + g_922A[i].f_01) * g_922A[i].f_0D;
+        if (score > best) {
+            best = score;
+            result = i;
+        }
+    }
+    return result;
+}
+
+int far FUN_81987(int arg)
+{
+    int result;
+    int best;
+    long flags;
+    int *own_list;
+    int *foe_list;
+    int foe;
+    int own;
+    int count;
+    register int score;
+    register int i;
+
+    best = 0;
+    result = -1;
+    if (arg == g_C586) {
+        own = g_92AC;
+        own_list = g_9298;
+        foe = g_92AE;
+        foe_list = g_92A2;
+    } else {
+        foe = g_92AE;
+        foe_list = g_92A2;
+        own = g_92AC;
+        own_list = g_9298;
+    }
+    count = g_9294;
+    for (i = 0; i < g_C588; i++) {
+        score = -1;
+        flags = g_922A[i].f_3A | g_9EC2[g_922A[i].f_30].f_18;
+        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == arg && (g_922A[i].f_22 & 0x87FF)) {
+            score = FUN_BB9DF(i);
+            if (g_922A[i].f_22 & 0x1) score += 20;
+            if ((g_922A[i].f_22 & 0x2) && g_922A[i].f_56 != 2) score += 30;
+            if (g_922A[i].f_22 & 0x8) score += 40;
+            if (g_922A[i].f_22 & 0x10) score += 10;
+            if (g_922A[i].f_22 & 0x20) score += 10;
+            if (g_922A[i].f_22 & 0x40) score += 40;
+            if (g_922A[i].f_22 & 0x80) score += 15;
+            if (g_922A[i].f_22 & 0x100) score += 10;
+            if (g_922A[i].f_22 & 0x200) score += 10;
+            if (g_922A[i].f_22 & 0x400) score += 10;
+        }
+        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 != arg) {
+            if (flags > 0 || (g_922A[i].f_22 & 0x6800)
+                || ((g_922A[i].f_22 & 0x2) && g_922A[i].f_56 == 2)) {
+                if (!FUN_6D74C(i)) continue;
+                score = FUN_BB9DF(i);
+                if (flags & 0x1L) score += 20;
+                if ((g_922A[i].f_22 & 0x2) && g_922A[i].f_56 != 2) score += 30;
+                if (flags & 0x2L) score += 10;
+                if (flags & 0x8L) score += 10;
+                if (flags & 0x20L) score += 10;
+                if ((flags & 0x400L) && ((foe & 2) || (foe & 0))) score += 20;
+                if (flags & 0x800L) score += 10;
+                if (flags & 0x1000L) score += 20;
+                if (flags & 0x4000L) score -= 10;
+                if (flags & 0x8000L) score += 10;
+                if (flags & 0x80000L) score += 25;
+                if ((flags & 0x400000L) && (foe & 1)) score += 30;
+                if (flags & 0x4000000L) score += 30;
+                if ((flags & 0x40000000L) && ((foe & 2) || (foe & 8))) score += 30;
+                if (flags & 0x80000000L) score += 40;
+                if (g_922A[i].f_22 & 0x2000) score += 70;
+                if (g_922A[i].f_22 & 0x4000) score += 70;
+            }
+        }
         if (score > best) {
             best = score;
             result = i;
