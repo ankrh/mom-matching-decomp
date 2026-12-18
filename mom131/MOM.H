@@ -29,7 +29,9 @@ struct s_019C {
     int f_0A;
     signed char f_0C;
     char f_0D;
-    char padE[0x12 - 0xE];
+    char padE;
+    char f_0F;
+    char pad10[0x12 - 0x10];
     signed char f_12;
     char f_13;
     signed char f_14;
@@ -1403,6 +1405,7 @@ int far FUN_A57CE(int);
 int far FUN_A5B60(int);
 int far FUN_A5DDF(int, int *, int *);
 void far FUN_A6061(int);
+void far FUN_A66D0(int, int *);
 int far FUN_A6741(int);
 int far FUN_A697D(int);
 int far FUN_A6BD1(int);
