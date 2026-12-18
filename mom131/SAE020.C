@@ -30,6 +30,8 @@
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
  * FUN_AF74B: sets g_C522[0] to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
  *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills g_C522[1..5] and calls FUN_181FC.
+ * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
+ *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  */
 #include "MOM.H"
 
@@ -738,5 +740,55 @@ void far FUN_AF74B(int index)
     g_C522[4] = 0x13F;
     g_C522[5] = 0xC7;
     FUN_181FC(1, (int)g_C522);
+}
+
+void far FUN_AFBDC(int index, int x, int y)
+{
+    int dist_x;
+    int dist_y;
+    int out[3];
+    unsigned long flags;
+    int old_x;
+    int old_y;
+    int i;
+
+    old_x = g_D14E[index].f_00;
+    old_y = g_D14E[index].f_02;
+    g_927C = 0;
+    g_D14E[index].f_04 = x;
+    g_D14E[index].f_06 = y;
+    if (g_BD9E == 1) {
+        FUN_2467B(g_9132);
+    }
+    for (i = 0; i < 8; i++) {
+        g_D14E[index].f_08 = i;
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+    }
+    g_D14E[index].f_00 = x;
+    g_D14E[index].f_02 = y;
+    if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {
+        g_C418 += 5;
+    }
+    g_D14E[index].f_04 = old_x;
+    g_D14E[index].f_06 = old_y;
+    g_D14E[index].f_08 = 0;
+    for (i = 0; i < g_C588; i++) {
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if (g_922A[i].f_44 == x && g_922A[i].f_46 == y && !(g_922A[i].f_18 & 0x20) &&
+            !(flags & 0x40000000L)) {
+            out[0] = 5;
+            out[1] = 0;
+            out[2] = 0;
+            FUN_87389(i, out);
+        }
+        dist_x = FUN_02CC8(g_922A[i].f_44 - x);
+        dist_y = FUN_02CC8(g_922A[i].f_46 - y);
+        if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
+            FUN_87036(0x5B, i, out, 0);
+            FUN_87389(i, out);
+        }
+    }
 }
 
