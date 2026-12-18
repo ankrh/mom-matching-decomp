@@ -148,6 +148,7 @@
     {"file": "S9E4E0.C", "routine": "_FUN_9EC30", "target": "0x9EC30"},
     {"file": "S9E4E0.C", "routine": "_FUN_9ECB2", "target": "0x9ECB2"},
     {"file": "S9E4E0.C", "routine": "_FUN_9EFB5", "target": "0x9EFB5"},
+    {"file": "SA4010.C", "routine": "_FUN_A4010", "target": "0xA4010"},
     {"file": "SB2010.C", "routine": "_FUN_B29D4", "target": "0xB29D4"}
   ]
 }
