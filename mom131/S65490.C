@@ -8,6 +8,7 @@
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
  * FUN_65CE3: for every i (1..g_BD9C-1) and j, k above i where g_A022 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
  * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
+ * FUN_65DE2: makes peace between a and b: FUN_65D6B(a, b, 0), raises g_A01C of a/b by 40 (capped at 100, mirrored), sets g_9EF8 f_482 of player 0 toward the other to 7..12, calls FUN_674E3(a, b), clears f_470 both ways, sets f_47C of a and b to 15..24 and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65F28: lowers g_9FF8, g_A010 and g_A004 of record pair a/b by 10 each.
  * FUN_65F71: unless g_9FF2 of a/b is 0, changes b's g_A01C opinion of a by v (scaled by that opinion, g_9ECA f_18 of b, f_74 of a and g_BD90/g_BD96, clamped to -100..100), adds it to g_9FF8/g_A010 and g_A004 of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in g_A028/g_A034/g_A03A/g_A046 (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps g_A01C by g_A022, sets g_9EF8 f_470 and g_9ECA f_4AA of b; returns 0 on the early exits.
  * FUN_6652C: sets g_A052 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or g_A022 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers g_A04C by 5, sets g_A01C to -75 minus 0..24, g_A022 and g_9EF8 f_470 to 3, g_9FF8 and g_A010 to -200, g_A004 to -130, and g_9ECA f_4AA of b and a to 15..24.
@@ -256,6 +257,24 @@ void far FUN_65D6B(int a, int b, int v)
     ((signed char (*)[0x4C8])g_A022)[b][a] = v;
     g_9EF8[a].f_470[b] = 0;
     g_9EF8[b].f_470[a] = 0;
+    if (a == g_BD8C || b == g_BD8C) {
+        FUN_F2632(a);
+        FUN_F2632(b);
+    }
+}
+void far FUN_65DE2(int a, int b)
+{
+    FUN_65D6B(a, b, 0);
+    ((signed char (*)[0x4C8])g_A01C)[a][b] = ((signed char (*)[0x4C8])g_A01C)[a][b] + 40;
+    if (((signed char (*)[0x4C8])g_A01C)[a][b] > 100) ((signed char (*)[0x4C8])g_A01C)[a][b] = 100;
+    ((signed char (*)[0x4C8])g_A01C)[b][a] = ((signed char (*)[0x4C8])g_A01C)[a][b];
+    if (a == 0) g_9EF8[a].f_482[b] = FUN_0FFA8(6) + 7;
+    if (b == 0) g_9EF8[b].f_482[a] = FUN_0FFA8(6) + 7;
+    FUN_674E3(a, b);
+    g_9EF8[a].f_470[b] = 0;
+    g_9EF8[b].f_470[a] = 0;
+    g_9EF8[a].f_47C = FUN_0FFA8(10) + 15;
+    g_9EF8[b].f_47C = FUN_0FFA8(10) + 15;
     if (a == g_BD8C || b == g_BD8C) {
         FUN_F2632(a);
         FUN_F2632(b);

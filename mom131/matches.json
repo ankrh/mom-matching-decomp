@@ -52,6 +52,7 @@
     {"file": "S65490.C", "routine": "_FUN_65CBF", "target": "0x65CBF"},
     {"file": "S65490.C", "routine": "_FUN_65CE3", "target": "0x65CE3"},
     {"file": "S65490.C", "routine": "_FUN_65D6B", "target": "0x65D6B"},
+    {"file": "S65490.C", "routine": "_FUN_65DE2", "target": "0x65DE2"},
     {"file": "S65490.C", "routine": "_FUN_65F28", "target": "0x65F28"},
     {"file": "S65490.C", "routine": "_FUN_65F71", "target": "0x65F71"},
     {"file": "S65490.C", "routine": "_FUN_6652C", "target": "0x6652C"},
