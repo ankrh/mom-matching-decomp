@@ -1,0 +1,9 @@
+{
+  "note": "OpenAI list prices in USD per million tokens, used to price Codex runs (output includes reasoning tokens). Taken 2026-12-17 from third-party price tables (bearly.ai, aigrow.gg, benchlm.ai), not from openai.com: confirm before relying on them. Claude runs use the cost Claude Code reports (costBasis list).",
+  "usd_per_mtok": {
+    "gpt-6.3-astra": {"input": 8.0, "cached": 0.40, "output": 40.0},
+    "gpt-6.2-sol": {"input": 2.0, "cached": 0.10, "output": 10.0},
+    "gpt-6.1-terra": {"input": 1.0, "cached": 0.05, "output": 5.0},
+    "gpt-6-luna": {"input": 0.10, "cached": 0.01, "output": 0.50}
+  }
+}

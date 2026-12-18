@@ -1,0 +1,730 @@
+"""Instrument: compiles a candidate C reconstruction with Borland C++ 3.1 (run in DOSBox-X) and
+compares one routine's code with a DOS WIZARDS.EXE build's; read by agents doing matching
+reconstruction of the DOS builds.
+
+    match_dos.py [--config match.json]           compile src/ and compare (the default in a task dir)
+    match_dos.py listing EXE OFFSET [--length N] [--symbols FILE] [--out FILE]
+                                                 print the routine at a file offset, symbolized
+    match_dos.py obj FILE.OBJ                    dump an object's segments, publics, externs, fixups
+    match_dos.py init DIR EXE OFFSET ROUTINE [--symbols FILE] [--bcc OPTS]
+                                                 make a task directory
+    match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists
+
+A verified directory holds its .C and .H files, matches.json ({"bcc": OPTS, "routines": [{"file":
+"RANDOM.C", "routine": "_Random", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
+listed routine's name joins the symbols at its target.
+
+The executable has no symbol table, so names come from the candidate: a routine matches when its
+code in the candidate object and the executable's bytes from OFFSET agree byte for byte, except in
+the fields the object leaves to the linker (its fixups) and in near calls and jumps that leave the
+routine. Each such field binds what the candidate names there (an extern, a segment or group, or a
+routine of the object, plus the fixup's addend) to what the executable holds there: a far or near
+call's target as a file offset, a data offset, a segment word. A name must bind to one value
+throughout and two names may not bind one value. Where the symbols file names a value, the
+candidate must use that name. The compared length is the candidate routine's (it runs to the next
+public in its segment, or the segment's end, so a jump table after the code is compared too), and
+must cover the executable routine's reachable code.
+
+TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a candidate far call
+there is compared with the target of that near call.
+
+match.json keys: exe (WIZARDS.EXE), target (file offset of the routine's entry, "0x..."), routine
+(the candidate's public name, e.g. _Random), src (directory of .C and .H files, 8.3 names), build
+(output directory), bcc (BCC options, e.g. "-mm -O"), symbols (optional JSON file: {"0xFFA8":
+"Random", "ds:0x7846": "rnd_state"}, code by file offset and data by DS offset; a C name's leading
+underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosbox-x.exe), which
+default to the machine's install.
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+_here = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
+from resolve_dos_overlays import Overlays  # noqa: E402
+
+BORLAND = r'C:\AI projects\borland-cpp-31\BORLANDC'
+DOSBOX = r'C:\AI projects\dosbox-x\bin\x64\Release\dosbox-x.exe'
+NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|C|H)$')
+
+
+# ---------------------------------------------------------------------------------------------
+# OMF object files (16-bit records, as BCC 3.1 writes them)
+
+class Obj:
+    """One OMF object: segments with their bytes, publics, externs and fixups."""
+
+    def __init__(self, path):
+        self.lnames, self.segs, self.grps, self.exts, self.pubs, self.fixups = [None], [None], [None], [None], [], []
+        d = open(path, 'rb').read()
+        p, last = 0, None          # last: (seg index, offset) of the latest LEDATA
+        threads = {False: {}, True: {}}   # frame?, number -> (method, index)
+        while p < len(d):
+            typ, ln = d[p], struct.unpack_from('<H', d, p + 1)[0]
+            body, p = d[p + 3:p + 2 + ln], p + 3 + ln     # body excludes the checksum
+            if typ in (0x91, 0x99, 0x9D, 0xA1, 0xA3, 0xB5, 0xB7):
+                raise ValueError(f'{path}: 32-bit OMF record 0x{typ:02X} not handled')
+            if typ == 0x96:                                # LNAMES
+                q = 0
+                while q < len(body):
+                    n = body[q]
+                    self.lnames.append(body[q + 1:q + 1 + n].decode('latin1'))
+                    q += 1 + n
+            elif typ == 0x98:                              # SEGDEF
+                acbp, q = body[0], 1
+                if acbp >> 5 == 0:
+                    q += 3
+                length = struct.unpack_from('<H', body, q)[0]
+                if acbp & 2:
+                    length = 0x10000
+                name, q = self._index(body, q + 2)
+                cls, q = self._index(body, q)
+                self.segs.append({'name': self.lnames[name], 'class': self.lnames[cls],
+                                  'data': bytearray(length)})
+            elif typ == 0x9A:                              # GRPDEF
+                name, q = self._index(body, 0)
+                members = []
+                while q < len(body):
+                    s, q = self._index(body, q + 1)
+                    members.append(s)
+                self.grps.append({'name': self.lnames[name], 'segs': members})
+            elif typ in (0x8C, 0xB4):                      # EXTDEF, LEXTDEF
+                q = 0
+                while q < len(body):
+                    n = body[q]
+                    self.exts.append(body[q + 1:q + 1 + n].decode('latin1'))
+                    _t, q = self._index(body, q + 1 + n)
+            elif typ == 0xB0:                              # COMDEF
+                q = 0
+                while q < len(body):
+                    n = body[q]
+                    self.exts.append(body[q + 1:q + 1 + n].decode('latin1'))
+                    _t, q = self._index(body, q + 1 + n)
+                    kind, q = body[q], q + 1
+                    for _ in range(2 if kind == 0x61 else 1):
+                        q += self._comlen(body, q)
+            elif typ in (0x90, 0xB6):                      # PUBDEF, LPUBDEF
+                _g, q = self._index(body, 0)
+                s, q = self._index(body, q)
+                if s == 0:
+                    q += 2
+                while q < len(body):
+                    n = body[q]
+                    name = body[q + 1:q + 1 + n].decode('latin1')
+                    off = struct.unpack_from('<H', body, q + 1 + n)[0]
+                    _t, q = self._index(body, q + 3 + n)
+                    self.pubs.append((name, s, off, typ == 0xB6))
+            elif typ == 0xA0:                              # LEDATA
+                s, q = self._index(body, 0)
+                off = struct.unpack_from('<H', body, q)[0]
+                chunk = body[q + 2:]
+                self.segs[s]['data'][off:off + len(chunk)] = chunk
+                last = (s, off)
+            elif typ == 0xA2:
+                raise ValueError(f'{path}: LIDATA not handled')
+            elif typ == 0x9C:                              # FIXUPP
+                q = 0
+                while q < len(body):
+                    b = body[q]
+                    if not b & 0x80:                       # THREAD
+                        frame, method, num = bool(b & 0x40), (b >> 2) & 7, b & 3
+                        q += 1
+                        idx = 0
+                        if method < 3:
+                            idx, q = self._index(body, q)
+                        threads[frame][num] = (method, idx)
+                        continue
+                    locat = (b << 8) | body[q + 1]
+                    m, loc, drec = bool(locat & 0x4000), (locat >> 10) & 0xF, locat & 0x3FF
+                    fixdat, q = body[q + 2], q + 3
+                    if fixdat & 0x80:
+                        fmeth, fidx = threads[True][(fixdat >> 4) & 3]
+                    else:
+                        fmeth, fidx = (fixdat >> 4) & 7, 0
+                        if fmeth < 3:
+                            fidx, q = self._index(body, q)
+                    if fixdat & 0x08:
+                        tmeth, tidx = threads[False][fixdat & 3]
+                        tmeth = (tmeth & 3) | (fixdat & 4)
+                    else:
+                        tmeth = fixdat & 7
+                        tidx, q = self._index(body, q)
+                    disp = 0
+                    if not tmeth & 4:
+                        disp, q = struct.unpack_from('<H', body, q)[0], q + 2
+                    if last is None:
+                        raise ValueError(f'{path}: FIXUPP before any LEDATA')
+                    self.fixups.append({'seg': last[0], 'off': last[1] + drec, 'self_rel': not m,
+                                        'loc': loc, 'frame': (fmeth, fidx),
+                                        'target': (tmeth & 3, tidx), 'disp': disp})
+
+    @staticmethod
+    def _index(b, q):
+        if b[q] & 0x80:
+            return ((b[q] & 0x7F) << 8) | b[q + 1], q + 2
+        return b[q], q + 1
+
+    @staticmethod
+    def _comlen(b, q):
+        return {0x81: 3, 0x84: 4, 0x88: 5}.get(b[q], 1)
+
+    def ref_name(self, kind, idx):
+        """What a fixup's target or frame names: an extern, a segment or a group."""
+        if kind == 0:
+            return 'seg:' + self.segs[idx]['name']
+        if kind == 1:
+            return 'grp:' + self.grps[idx]['name']
+        if kind == 2:
+            return self.exts[idx]
+        return f'frame:{idx}'
+
+    def frame_name(self, fx):
+        meth, idx = fx['frame']
+        if meth in (0, 1, 2):
+            return self.ref_name(meth, idx)
+        return {4: 'location', 5: 'target'}.get(meth, f'frame{meth}')
+
+    def routine(self, name):
+        """(segment index, start, end) of a public, up to the next public in its segment."""
+        hits = [(s, o) for n, s, o, _l in self.pubs if n == name]
+        if len(hits) != 1:
+            return None
+        s, start = hits[0]
+        later = [o for _n, s2, o, _l in self.pubs if s2 == s and o > start]
+        return s, start, min(later) if later else len(self.segs[s]['data'])
+
+    def code_name(self, seg, off):
+        """The public at a code offset, else segment+offset."""
+        for n, s, o, _l in self.pubs:
+            if s == seg and o == off:
+                return n
+        return f"seg:{self.segs[seg]['name']}+0x{off:X}"
+
+
+FIELD_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2}
+
+
+# ---------------------------------------------------------------------------------------------
+# The executable
+
+class Exe:
+    def __init__(self, path):
+        self.path = path
+        self.ov = Overlays(path)
+        self.d = self.ov.data
+        d, hdr = self.d, self.ov.hdr
+        n, tab = struct.unpack_from('<H', d, 0x06)[0], struct.unpack_from('<H', d, 0x18)[0]
+        self.relocs = set()                 # file offsets of MZ-relocated segment words
+        for k in range(n):
+            o, s = struct.unpack_from('<HH', d, tab + 4 * k)
+            self.relocs.add(hdr + s * 16 + o)
+
+    def resident(self, at):
+        return at < self.ov.load_end
+
+    def segment_base(self, at):
+        """File offset of offset 0 of the code segment holding `at`."""
+        ov = self.ov
+        if not self.resident(at):
+            for k in range(ov.segnum):
+                if ov.is_overlaid(k):
+                    base, size = ov.body(k)
+                    if base <= at < base + size:
+                        return base
+            return None
+        best = None
+        for k in range(ov.segnum):
+            if ov.is_overlaid(k):
+                continue
+            base = ov.stub_file(k)
+            if base <= at < base + ov.table[k][1] + 1 and (best is None or base > best):
+                best = base
+        return best
+
+    def far_target(self, at, field):
+        """File offset a far pointer at `field` (off:seg) in code at `at` points to, or None."""
+        off, seg = struct.unpack_from('<HH', self.d, field)
+        if self.resident(at):
+            if field + 2 not in self.relocs:
+                return None
+            return self.ov.hdr + seg * 16 + off
+        r = self.ov.resolve(seg, off)
+        return r.get('target')
+
+    def extent(self, start, limit=0x8000):
+        """End of the code reachable from `start`, following branches and jump tables."""
+        from capstone import CS_ARCH_X86, CS_MODE_16, Cs
+        md = Cs(CS_ARCH_X86, CS_MODE_16)
+        seen, todo, end = set(), [start], start
+        segbase = self.segment_base(start)
+        while todo:
+            pc = todo.pop()
+            recent = []
+            while start <= pc < start + limit and pc not in seen:
+                seen.add(pc)
+                ins = next(md.disasm(self.d[pc:pc + 16], 0), None)
+                if ins is None:
+                    break
+                end = max(end, pc + ins.size)
+                recent = (recent + [ins])[-6:]
+                mn, b = ins.mnemonic, bytes(ins.bytes)
+                if mn in ('ret', 'retf', 'iret'):
+                    break
+                if mn == 'jmp' and b[:2] == b'\x2E\xFF' and segbase is not None:
+                    n = next((int(r.op_str.split(',')[1], 0) for r in reversed(recent[:-1])
+                              if r.mnemonic == 'cmp' and ',' in r.op_str
+                              and re.fullmatch(r'\s*(0x[0-9a-f]+|\d+)', r.op_str.split(',')[1])), None)
+                    disp = struct.unpack_from('<H', b, ins.size - 2)[0]
+                    if n is not None and n < 256:
+                        tab = segbase + disp
+                        for k in range(n + 1):
+                            todo.append(segbase + struct.unpack_from('<H', self.d, tab + 2 * k)[0])
+                        if start <= tab < start + limit:
+                            end = max(end, tab + 2 * (n + 1))
+                    break
+                t = branch_target(ins)
+                if t is not None and mn != 'call':
+                    todo.append(pc + t)
+                if mn == 'jmp':
+                    break
+                pc += ins.size
+        return end
+
+
+def branch_target(ins):
+    """A relative branch's or near call's target as an offset from the instruction's start."""
+    b = bytes(ins.bytes)
+    k = 0
+    while k < len(b) - 1 and b[k] in (0x26, 0x2E, 0x36, 0x3E, 0x66, 0x67, 0xF2, 0xF3):
+        k += 1
+    op = b[k]
+    if 0x70 <= op <= 0x7F or 0xE0 <= op <= 0xE3 or op == 0xEB:
+        return len(b) + struct.unpack_from('<b', b, len(b) - 1)[0]
+    if op in (0xE8, 0xE9) or (op == 0x0F and 0x80 <= b[k + 1] <= 0x8F):
+        return len(b) + struct.unpack_from('<h', b, len(b) - 2)[0]
+    return None
+
+
+def load_symbols(path):
+    if not path:
+        return {}
+    out = {}
+    for k, v in json.load(open(path, encoding='utf-8')).items():
+        if k.startswith('ds:'):
+            out[('ds', int(k[3:], 0))] = v
+        else:
+            out[('code', int(k, 0))] = v
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Comparison
+
+def candidate_fields(obj, seg, start, end):
+    """{routine offset: field} for every byte range the comparison binds instead of comparing."""
+    from capstone import CS_ARCH_X86, CS_MODE_16, Cs
+    code = bytes(obj.segs[seg]['data'][start:end])
+    fields = {}
+    for fx in obj.fixups:
+        if fx['seg'] != seg or not start <= fx['off'] < end:
+            continue
+        size = FIELD_SIZE.get(fx['loc'])
+        if size is None:
+            raise ValueError(f"fixup location type {fx['loc']} not handled")
+        o = fx['off'] - start
+        stored = int.from_bytes(code[o:o + min(size, 2)], 'little') if fx['loc'] != 2 else 0
+        tkind, tidx = fx['target']
+        name = obj.ref_name(tkind, tidx)
+        addend = (fx['disp'] + stored) & 0xFFFF
+        if fx['self_rel']:
+            kind = 'near'
+        elif fx['loc'] == 3:
+            kind = 'far'
+        elif fx['loc'] == 2:
+            kind = 'seg'
+        else:
+            kind = 'ofs/' + obj.frame_name(fx)
+        fields[o] = {'size': size, 'kind': kind, 'name': name, 'addend': addend,
+                     'text': f'{name}+0x{addend:X}' if addend else name}
+    md = Cs(CS_ARCH_X86, CS_MODE_16)
+    for ins in md.disasm(code, start):
+        o = ins.address - start
+        if ins.bytes[0] in (0xE8, 0xE9) and ins.size == 3 and o + 1 not in fields:
+            t = (ins.address + 3 + struct.unpack_from('<h', bytes(ins.bytes), 1)[0]) & 0xFFFF
+            if not start <= t < end:
+                name = obj.code_name(seg, t)
+                fields[o + 1] = {'size': 2, 'kind': 'near', 'name': name, 'addend': 0, 'text': name}
+    return fields
+
+
+def compare(exe, obj, seg, start, end, target, symbols):
+    """Problems (list of (routine offset, message)) and the bindings made."""
+    code = bytes(obj.segs[seg]['data'][start:end])
+    n = len(code)
+    tcode = exe.d[target:target + n]
+    fields = candidate_fields(obj, seg, start, end)
+    problems, bind, owner = [], {}, {}
+    covered = set()
+    for o, f in sorted(fields.items()):
+        covered.update(range(o, o + f['size']))
+        if f['kind'] == 'far':
+            covered.add(o - 1)
+    reach = exe.extent(target)
+    if reach - target > n:
+        problems.append((n, f'the executable routine reaches +0x{reach - target:X}, past the '
+                            f'candidate\'s end +0x{n:X}'))
+    for o in range(n):
+        if o not in covered and code[o] != tcode[o]:
+            problems.append((o, f'byte {tcode[o]:02X} expected, candidate {code[o]:02X}'))
+    for o in sorted(set(range(target, target + n)) & exe.relocs):
+        if o - target not in covered:
+            problems.append((o - target, 'the executable relocates a segment word here; the '
+                                         'candidate has no fixup'))
+    for o, f in sorted(fields.items()):
+        at = target + o
+        if f['kind'] == 'far':
+            if code[o - 1] == 0x9A and tcode[o - 1] == 0x90 and tcode[o:o + 2] == b'\x0E\xE8':
+                val = ('code', (at + 4 + struct.unpack_from('<h', exe.d, at + 2)[0]) & 0xFFFFF)
+            elif code[o - 1] == 0x9A and tcode[o - 1] != 0x9A:
+                problems.append((o - 1, f'far call to {f["text"]}: the executable has '
+                                        f'{tcode[o - 1]:02X} here'))
+                continue
+            else:
+                t = exe.far_target(target, at)
+                if t is None:
+                    problems.append((o, f'far pointer {f["text"]}: the executable\'s does not resolve'))
+                    continue
+                val = ('code', t)
+        elif f['kind'] == 'near':
+            val = ('code', at + 2 + struct.unpack_from('<h', exe.d, at)[0])
+        elif f['kind'] == 'seg':
+            if exe.resident(target) and at not in exe.relocs:
+                problems.append((o, f'segment of {f["text"]}: the executable has no relocation here'))
+            val = ('seg', struct.unpack_from('<H', exe.d, at)[0])
+        elif f['size'] == 1:
+            val = ('byte', exe.d[at])
+        else:
+            word = struct.unpack_from('<H', exe.d, at)[0]
+            dgroup = f['kind'] == 'ofs/grp:DGROUP' or f['name'].startswith('seg:_DATA') \
+                or f['name'].startswith('seg:_BSS') or f['name'] == 'grp:DGROUP'
+            val = ('ds' if dgroup else f['kind'], word)
+        base = (val[0], (val[1] - f['addend']) & (0xFFFFF if val[0] == 'code' else 0xFFFF))
+        key = (f['name'], f['kind'] if f['kind'] in ('seg',) else val[0])
+        if key in bind and bind[key] != base:
+            problems.append((o, f'{f["name"]} is bound to {fmt(bind[key])} and here to {fmt(base)}'))
+            continue
+        if base in owner and owner[base] != key and val[0] != 'byte':
+            problems.append((o, f'{f["name"]} and {owner[base][0]} both bind {fmt(base)}'))
+            continue
+        bind[key], owner[base] = base, key
+        known = symbols.get(base)
+        if known is not None and f['name'] not in (known, '_' + known):
+            problems.append((o, f'{f["name"]} binds {fmt(base)}, which the symbols name {known}'))
+    return sorted(problems), bind, fields
+
+
+def fmt(v):
+    kind, x = v
+    return f'{kind}:0x{x:X}'
+
+
+# ---------------------------------------------------------------------------------------------
+# Listings
+
+def disasm(code):
+    """Instructions decoded at routine offsets (16-bit branch targets wrap at 64K)."""
+    from capstone import CS_ARCH_X86, CS_MODE_16, Cs
+    md = Cs(CS_ARCH_X86, CS_MODE_16)
+    out, covered = [], 0
+    for i in md.disasm(code, 0):
+        out.append(i)
+        covered += i.size
+    return out, covered
+
+
+def target_notes(exe, routine, ins, symbols):
+    """Annotation of one executable instruction: what its calls and data operands name."""
+    at, b = routine + ins.address, bytes(ins.bytes)
+    notes = []
+    if b[0] == 0x9A and len(b) == 5:
+        t = exe.far_target(routine, at + 1)
+        notes.append(f'-> {symbols.get(("code", t), f"fn_{t:05X}") if t is not None else "unresolved"}')
+    elif b[0] == 0xE8 and len(b) == 3:
+        t = at + 3 + struct.unpack_from('<h', b, 1)[0]
+        notes.append(f'-> {symbols.get(("code", t), f"fn_{t:05X}")}')
+    for m in re.finditer(r'\[(0x[0-9a-f]+)\]', ins.op_str):
+        v = int(m.group(1), 16)
+        if ('ds', v) in symbols and not ins.op_str.startswith('cs:'):
+            notes.append(f'[{m.group(1)}] = {symbols[("ds", v)]}')
+    for k in range(at, at + ins.size):
+        if k in exe.relocs:
+            notes.append(f'reloc +{k - at}')
+    return '  ; ' + ', '.join(notes) if notes else ''
+
+
+def listing(exe, start, length=None, symbols=None):
+    symbols = symbols or {}
+    end = start + length if length else exe.extent(start)
+    seg = exe.segment_base(start)
+    where = 'resident' if exe.resident(start) else 'overlay'
+    lines = [f'routine at file offset 0x{start:05X}, {where}, length 0x{end - start:X}'
+             + (f', segment offset 0x{start - seg:04X}' if seg is not None else ''), '']
+    ins, covered = disasm(exe.d[start:end])
+    for i in ins:
+        lines.append(f'{i.address:04X}  {bytes(i.bytes).hex():<14} {i.mnemonic} {i.op_str}'
+                     .rstrip() + target_notes(exe, start, i, symbols))
+    if covered != end - start:
+        lines.append(f'{covered:04X}  {exe.d[start + covered:end].hex()}  (undecodable)')
+    return '\n'.join(lines) + '\n'
+
+
+def obj_dump(obj):
+    lines = []
+    for k, s in enumerate(obj.segs[1:], 1):
+        lines.append(f'seg {k} {s["name"]} class {s["class"]} length 0x{len(s["data"]):X}')
+    for k, g in enumerate(obj.grps[1:], 1):
+        lines.append(f'grp {k} {g["name"]}: ' + ' '.join(obj.segs[s]['name'] for s in g['segs']))
+    for n, s, o, local in obj.pubs:
+        lines.append(f'{"local " if local else ""}public {n} = {obj.segs[s]["name"]}:0x{o:04X}')
+    for k, e in enumerate(obj.exts[1:], 1):
+        lines.append(f'extern {k} {e}')
+    for fx in obj.fixups:
+        lines.append(f'fixup {obj.segs[fx["seg"]]["name"]}:0x{fx["off"]:04X} loc {fx["loc"]} '
+                     f'{"self-rel" if fx["self_rel"] else "seg-rel"} -> {obj.ref_name(*fx["target"])}'
+                     f'+0x{fx["disp"]:X} frame {obj.frame_name(fx)}')
+    return '\n'.join(lines) + '\n'
+
+
+# ---------------------------------------------------------------------------------------------
+# Building
+
+def compile_candidate(cfg, root):
+    src = os.path.join(root, cfg.get('src', 'src'))
+    build = os.path.join(root, cfg.get('build', 'build'))
+    os.makedirs(build, exist_ok=True)
+    files = sorted(os.listdir(src))
+    bad = [f for f in files if not NAME83.match(f)]
+    if bad:
+        return None, 'source file names must be 8.3 .C or .H names: ' + ', '.join(bad)
+    cs = [f for f in files if f.lower().endswith('.c')]
+    if not cs:
+        return None, 'no .C files in ' + src
+    for f in os.listdir(build):
+        os.remove(os.path.join(build, f))
+    for f in files:
+        shutil.copy2(os.path.join(src, f), os.path.join(build, f.upper()))
+    opts = cfg.get('bcc', '-mm')
+    bat = ['@echo off', 'set PATH=C:\\BIN']
+    bat += [f'BCC -c {opts} -IC:\\INCLUDE {f.upper()} >> OUT.TXT' for f in cs]
+    open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
+    cmd = [cfg.get('dosbox', DOSBOX), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
+           '-set', 'dosbox memsize=16', '-set', 'sdl output=surface',
+           '-c', f'mount c "{cfg.get("borland", BORLAND)}"', '-c', f'mount d "{build}"',
+           '-c', 'd:', '-c', 'call RUN.BAT', '-c', 'exit']
+    subprocess.run(cmd, cwd=build, capture_output=True, timeout=300)
+    out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
+        if os.path.exists(os.path.join(build, 'OUT.TXT')) else ''
+    objs = [os.path.join(build, f[:-2].upper() + '.OBJ') for f in cs]
+    if re.search(r'^(Error|Fatal)', out, re.M) or not all(os.path.exists(o) for o in objs):
+        msgs = [l for l in out.splitlines() if l.strip() and not l.startswith('Borland C++')
+                and not l.strip().startswith('Available memory')]
+        return None, '\n'.join(msgs) or 'no object file was written'
+    warnings = [l for l in out.splitlines() if l.startswith('Warning')]
+    return (objs, warnings), None
+
+
+def check(cfg_path):
+    root = os.path.dirname(os.path.abspath(cfg_path))
+    cfg = json.load(open(cfg_path, encoding='utf-8'))
+    log = os.path.join(root, 'attempts.jsonl')
+    t0 = time.time()
+
+    def record(result, **kw):
+        with open(log, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'time': round(t0, 1), 'result': result, **kw}) + '\n')
+
+    built, err = compile_candidate(cfg, root)
+    if err:
+        record('compile_error')
+        print('COMPILE ERROR\n' + err)
+        return 2
+    objs, warnings = built
+    found = []
+    for path in objs:
+        obj = Obj(path)
+        r = obj.routine(cfg['routine'])
+        if r:
+            found.append((obj, r))
+    if len(found) != 1:
+        record('missing')
+        print(f"MISSING: {len(found)} objects define the public {cfg['routine']}; it must be "
+              f"defined, not static, in exactly one .C file.")
+        return 3
+    obj, (seg, start, end) = found[0]
+    exe = Exe(cfg['exe'])
+    target = int(str(cfg['target']), 0)
+    symbols = load_symbols(cfg.get('symbols') and os.path.join(root, cfg['symbols']))
+    problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
+    for w in warnings:
+        print(w)
+    if not problems:
+        record('match', bytes=end - start)
+        print(f"MATCH  {cfg['routine']}: {end - start} bytes")
+        for (name, _k), v in sorted(bind.items()):
+            print(f'  {name} = {fmt(v)}')
+        return 0
+    record('mismatch', bytes=end - start, problems=len(problems))
+    show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
+    return 1
+
+
+def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols):
+    code = bytes(obj.segs[seg]['data'][start:end])
+    reach = max(exe.extent(target), target + len(code))
+    t, _ = disasm(exe.d[target:reach])
+    c, _ = disasm(code)
+
+    def masked(ins, own):
+        b = bytearray(ins.bytes)
+        for k in range(len(b)):
+            o = ins.address + k
+            if own and any(f <= o < f + fields[f]['size'] for f in fields):
+                b[k] = 0
+        if not own and b[0] in (0x9A, 0xE8, 0xE9):
+            b[1:] = bytes(len(b) - 1)
+        return bytes(b)
+
+    def key(ins):
+        return (ins.mnemonic, re.sub(r'\b(0x[0-9a-f]+|\d+)\b', 'N', ins.op_str))
+
+    print(f'MISMATCH  target 0x{reach - target:X} bytes reachable, candidate 0x{len(code):X} bytes, '
+          f'{len(problems)} problems.')
+    for o, msg in problems[:12]:
+        print(f'  +{o:04X}  {msg}')
+    if len(problems) > 12:
+        print(f'  ... {len(problems) - 12} more')
+    print('Diff (- target, + candidate; offsets from routine start):')
+    sm = difflib.SequenceMatcher(a=[key(i) for i in t], b=[key(i) for i in c], autojunk=False)
+    bad = {o for o, _m in problems}
+
+    def tline(i):
+        return (f' - {i.address:04X}  {bytes(i.bytes).hex():<14} {i.mnemonic} {i.op_str}'
+                .rstrip() + target_notes(exe, target, i, symbols))
+
+    def cline(i):
+        o = i.address
+        notes = [fields[f]['text'] for f in sorted(fields) if o <= f < o + i.size]
+        return (f' + {o:04X}  {bytes(i.bytes).hex():<14} {i.mnemonic} {i.op_str}'.rstrip()
+                + ('  ; ' + ', '.join(notes) if notes else ''))
+
+    shown = 0
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
+            for a, b in zip(t[i1:i2], c[j1:j2]):
+                oa, ob = a.address, b.address
+                differs = any(oa <= o < oa + a.size for o in bad) if oa == ob \
+                    else masked(a, False) != masked(b, True)
+                if differs and shown < 40:
+                    print(tline(a))
+                    print(cline(b))
+                    shown += 2
+            continue
+        if shown >= 40:
+            print(' ... (more differences)')
+            break
+        for i in t[i1:i2]:
+            print(tline(i))
+            shown += 1
+        for i in c[j1:j2]:
+            print(cline(i))
+            shown += 1
+
+
+# ---------------------------------------------------------------------------------------------
+
+def init(a):
+    os.makedirs(os.path.join(a.dir, 'src'), exist_ok=True)
+    for f in ('match_dos.py',):
+        shutil.copy2(os.path.join(_here, f), a.dir)
+    shutil.copy2(os.path.join(os.path.dirname(_here), 'resolve_dos_overlays.py'), a.dir)
+    cfg = {'exe': os.path.abspath(a.exe), 'target': a.offset, 'routine': a.routine,
+           'src': 'src', 'build': 'build', 'bcc': a.bcc}
+    if a.symbols:
+        shutil.copy2(a.symbols, os.path.join(a.dir, 'symbols.json'))
+        cfg['symbols'] = 'symbols.json'
+    json.dump(cfg, open(os.path.join(a.dir, 'match.json'), 'w', encoding='utf-8'), indent=2)
+    exe = Exe(a.exe)
+    open(os.path.join(a.dir, 'target.txt'), 'w', encoding='utf-8').write(
+        listing(exe, int(a.offset, 0), symbols=load_symbols(a.symbols)))
+
+
+def verify(d, exe):
+    man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
+    sym_path = os.path.join(d, 'symbols.json')
+    syms = json.load(open(sym_path, encoding='utf-8')) if os.path.exists(sym_path) else {}
+    for r in man['routines']:
+        syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
+    headers = [f for f in os.listdir(d) if f.lower().endswith('.h')]
+    failed = []
+    for r in man['routines']:
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, 'src'))
+            for f in headers + [r['file']]:
+                shutil.copy2(os.path.join(d, f), os.path.join(tmp, 'src', f))
+            json.dump(syms, open(os.path.join(tmp, 'symbols.json'), 'w', encoding='utf-8'))
+            cfg = {'exe': os.path.abspath(exe), 'target': r['target'], 'routine': r['routine'],
+                   'bcc': man['bcc'], 'symbols': 'symbols.json'}
+            json.dump(cfg, open(os.path.join(tmp, 'match.json'), 'w', encoding='utf-8'))
+            print(f"== {r['file']} {r['routine']} at {r['target']}")
+            if check(os.path.join(tmp, 'match.json')) != 0:
+                failed.append(r['routine'])
+    print(f"{len(man['routines']) - len(failed)} of {len(man['routines'])} match"
+          + (': failed ' + ', '.join(failed) if failed else ''))
+    return 1 if failed else 0
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'listing':
+        ap = argparse.ArgumentParser(prog='match_dos.py listing')
+        ap.add_argument('exe')
+        ap.add_argument('offset', type=lambda x: int(x, 0))
+        ap.add_argument('--length', type=lambda x: int(x, 0))
+        ap.add_argument('--symbols')
+        ap.add_argument('--out')
+        a = ap.parse_args(sys.argv[2:])
+        text = listing(Exe(a.exe), a.offset, a.length, load_symbols(a.symbols))
+        if a.out:
+            open(a.out, 'w', encoding='utf-8').write(text)
+        else:
+            sys.stdout.write(text)
+        return 0
+    if len(sys.argv) > 1 and sys.argv[1] == 'obj':
+        sys.stdout.write(obj_dump(Obj(sys.argv[2])))
+        return 0
+    if len(sys.argv) > 1 and sys.argv[1] == 'init':
+        ap = argparse.ArgumentParser(prog='match_dos.py init')
+        ap.add_argument('dir')
+        ap.add_argument('exe')
+        ap.add_argument('offset')
+        ap.add_argument('routine')
+        ap.add_argument('--symbols')
+        ap.add_argument('--bcc', default='-mm')
+        init(ap.parse_args(sys.argv[2:]))
+        return 0
+    if len(sys.argv) > 1 and sys.argv[1] == 'verify':
+        return verify(sys.argv[2], sys.argv[3])
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--config', default='match.json')
+    return check(ap.parse_args().config)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

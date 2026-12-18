@@ -1,0 +1,20 @@
+{
+  "engines": {
+    "mom131": {
+      "script": "match_dos.py",
+      "helpers": ["resolve_dos_overlays.py"],
+      "prompt": "prompt_dos.md",
+      "cleanup_prompt": "prompt_dos_cleanup.md",
+      "exe": "C:/Program Files (x86)/Steam/steamapps/common/Master of Magic Classic/Master of Magic Official Release/WIZARDS.EXE",
+      "bcc": "-mm"
+    }
+  },
+  "tasks": {
+    "dos-76350": {"engine": "mom131", "target": "0x76350", "routine": "FUN_76350"},
+    "dos-9761f": {"engine": "mom131", "target": "0x9761F", "routine": "FUN_9761F"},
+    "dos-9b590": {"engine": "mom131", "target": "0x9B590", "routine": "FUN_9B590"},
+    "dos-9ad04": {"engine": "mom131", "target": "0x9AD04", "routine": "FUN_9AD04"},
+    "dos-831cb": {"engine": "mom131", "target": "0x831CB", "routine": "FUN_831CB"},
+    "dos-b29d4": {"engine": "mom131", "target": "0xB29D4", "routine": "FUN_B29D4"}
+  }
+}
