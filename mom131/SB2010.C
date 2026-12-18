@@ -5,7 +5,8 @@
    0/1/2, plus 1 if p has f_40 (no wizard if p is -1).
    FUN_B20F4 dispels at map square x,y,plane with the given power: each g_9CCC entry's f_2E bit 0,
    other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
-   with chance 250*power/(cost+power), listing what wizard 0 dispelled. */
+   with chance 250*power/(cost+power), listing what wizard 0 dispelled.
+   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active g_9CCC entry or a unit. */
 #include "MOM.H"
 
 int far FUN_B2010(int p)
@@ -173,9 +174,35 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     }
 }
 
-int far FUN_B28AD(int a, int b, int c)
+int far FUN_B28AD(int x, int y, int plane)
 {
-    return a - b - c;
+    int i, found;
+
+    found = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == plane) {
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        for (i = 0; i < 0x1e; i++) {
+            if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y &&
+                g_9CCC[i].f_02 == plane) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    if (!found) {
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    return found;
 }
 
 int far FUN_B29D4(int p)
