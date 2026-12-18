@@ -330,7 +330,7 @@ struct s_9ECA {
     int f_356;
     char pad358[0x482 - 0x358];
     signed char f_482;
-    char pad483;
+    signed char f_483;
     signed char f_484;
     char pad485[0x48D - 0x485];
     signed char f_48D;
