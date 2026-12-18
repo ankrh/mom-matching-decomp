@@ -8,6 +8,7 @@
    FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its g_9EC2 type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
+   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
  */
 #include "MOM.H"
 
@@ -292,4 +293,23 @@ int far FUN_7BFC0(int unit)
         return 7;
     }
     return -1;
+}
+
+void far FUN_7C12F(int unit)
+{
+    int flag;
+    int value;
+
+    flag = 0;
+    value = 0;
+    if ((g_922A[unit].f_18 & 0x200) != 0) {
+        flag = 1;
+        value = ((int (far *)(int, int))FUN_762FB)(unit, 0);
+    }
+    if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[39].f_20.w ||
+        g_9EC2[g_922A[unit].f_30].f_05 == g_912C[90].f_20.w) {
+        value = 1;
+    }
+    g_922A[unit].f_5C = value;
+    g_922A[unit].f_62 = flag;
 }
