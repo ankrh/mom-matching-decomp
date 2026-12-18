@@ -3,6 +3,7 @@
    FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the owner's three g_9EF8 f_58 slots of its f_06 and reports the cleared ones via FUN_7DAF0.
    FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the owner's three g_9EF8 f_58 slots of its f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
+   FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9EF8 f_22E; returns the amount taken.
  */
 #include "MOM.H"
 
@@ -173,4 +174,20 @@ int far FUN_A6BD1(int player)
         FUN_65F71(-3, player, g_9EC2[x].f_03, 8, 0, x);
     }
     return ok;
+}
+
+int far FUN_A6DBA(int player)
+{
+    int amount;
+    int i;
+
+    amount = 0;
+    for (i = 0; i < 10; i++) {
+        amount += FUN_0FFA8(20);
+    }
+    if (g_9EF8[player].f_22E < amount) {
+        amount = g_9EF8[player].f_22E;
+    }
+    g_9EF8[player].f_22E -= amount;
+    return amount;
 }
