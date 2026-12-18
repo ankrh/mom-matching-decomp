@@ -5,9 +5,40 @@
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
-   FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1. */
+   FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
+   FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
+   (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
 #include "MOM.H"
 
+void far FUN_744A0(void)
+{
+    int i, j, present;
+
+    g_C482 = 0;
+    g_C484 = 0;
+    for (i = 0; i < 30; i++) {
+        present = 0;
+        if (g_922E[i] == 1) present = 1;
+        if (i == 20 || i == 21) {
+            if (g_922E[i] > 0)
+                present = 1;
+            else
+                present = 0;
+        }
+        if (present == 1) {
+            j = i / 2;
+            if (i % 2 == 0) {
+                g_C4C2[g_C482][0] = g_C4FE[g_50AC[j][0]];
+                g_C4C2[g_C482][1] = g_50AC[j][1];
+                g_C482++;
+            } else {
+                g_C486[g_C484][0] = g_C4FE[g_50AC[j][0]];
+                g_C486[g_C484][1] = g_50AC[j][1];
+                g_C484++;
+            }
+        }
+    }
+}
 int far FUN_7458C(int battle_unit_idx)
 {
     if (g_922A[battle_unit_idx].f_1A & 1) return 1;

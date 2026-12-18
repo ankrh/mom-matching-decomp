@@ -162,6 +162,7 @@ struct s_C7C8 {
 
 extern struct s_01B4 g_01B4[];
 extern int g_1D74[];
+extern int g_50AC[][2];
 extern char g_5863[];
 extern char g_586B[];
 extern char g_5875[];
@@ -206,6 +207,11 @@ extern int g_C42C;
 extern int g_C42E;
 extern int g_C430;
 extern int g_C432;
+extern int g_C482;
+extern int g_C484;
+extern int g_C486[][2];
+extern int g_C4C2[][2];
+extern int g_C4FE[];
 extern int g_C434;
 extern int g_C436;
 extern int g_C438;
