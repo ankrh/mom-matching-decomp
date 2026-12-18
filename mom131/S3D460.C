@@ -22,6 +22,7 @@
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_B6C8 to 5 when an owner is 5.
+ * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
  */
 #include "MOM.H"
 
@@ -743,6 +744,33 @@ void far FUN_3FDDD(int a, int b)
         FUN_0C701(7);
         FUN_0C662(1);
         FUN_0CC63(a, b + i * 7, g_1EE4[((int *)g_BF9E)[i + g_BF98]]);
+    }
+}
+
+void far FUN_3FEF6(int a, int b)
+{
+    int i;
+
+    g_BF86 = -1000;
+    g_BF84 = -1000;
+    if (g_BF96 == 1) {
+        g_BF86 = FUN_1DB79(a + 0x3E, b - 1, g_2CA0, g_975C, g_2CA0, -1);
+        g_BF84 = FUN_1DB79(a + 0x3E, b + 0x22, g_2CA0, g_975A, g_2CA0, -1);
+    }
+    g_BF92 = 0;
+    g_BF92 = g_BF9A - g_BF98;
+    if (g_BF92 > 6) {
+        g_BF92 = 6;
+    }
+    if (g_BF92 <= 0) {
+        g_BF98 = 0;
+        g_BF92 = g_BF9A - g_BF98;
+        if (g_BF92 > 6) {
+            g_BF92 = 6;
+        }
+    }
+    for (i = 0; i < g_BF92; i++) {
+        ((int *)g_BFA0)[i] = FUN_1DCC9(a, b + i * 7, a + 0x3C, i * 7 + b + 6, g_2CA0, -1);
     }
 }
 
