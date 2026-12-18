@@ -12,6 +12,8 @@
    FUN_A48A2: sets bit 0x20 in g_9CB4 on a random half of the tiles within 2 of city c (x
    wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
+   FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
+   g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
  */
 #include "MOM.H"
 
@@ -198,5 +200,48 @@ int far FUN_A48A2(int c)
         }
     }
     return n;
+}
+
+int far FUN_A4AEA(int spell, int c, int p, int show)
+{
+    int ok;
+    int chance;
+
+    ok = 1;
+    if ((signed char)g_9CBC[c].f_43[0x59 - 0x43] > 0 &&
+        (g_912C[spell].f_17 == 4 || g_912C[spell].f_17 == 2)) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Consecration");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x50 - 0x43] > 0 && g_912C[spell].f_17 == 4) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Death Ward");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x4F - 0x43] > 0 && g_912C[spell].f_17 == 3) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Life Ward");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x4C - 0x43] > 0 && g_912C[spell].f_17 == 0) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Nature Ward");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x4E - 0x43] > 0 && g_912C[spell].f_17 == 2) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Chaos Ward");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x4D - 0x43] > 0 && g_912C[spell].f_17 == 1) {
+        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Sorcery Ward");
+        ok = 0;
+    }
+    if ((signed char)g_9CBC[c].f_43[0x5C - 0x43] > 0) {
+        chance = FUN_B207C(g_9EF8[p].f_22, p, g_912C[spell].f_17) +
+                 (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
+        chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
+        if (FUN_0FFA8(250) <= chance) {
+            if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Spell Ward");
+            ok = 0;
+        }
+    }
+    return ok;
 }
 
