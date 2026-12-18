@@ -6,6 +6,8 @@
  * FUN_89448: insertion-sorts a list of g_922A unit indices by their f_07 value, ascending.
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
  *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
+ * FUN_8972C: runs a player's turn: sets g_C8B4 flags, orders units (FUN_886A0), then targets
+ *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its g_9EC2 f_06 units.
  * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
  *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
@@ -287,6 +289,102 @@ int far FUN_89505(int unit, int *x, int *y)
     *y = g_D13E[i - 1];
 }
 
+void far FUN_8972C(int player)
+{
+    int count;
+    int x;
+    int y;
+    int own;
+    int other;
+    int blockers;
+    int list[36];
+    int i;
+
+    if (player == 5 && player == g_C586 && g_C8B0 > 3) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == 5)
+                g_922A[i].f_34 = 4;
+        }
+    }
+    own += FUN_9E4E0(player);
+    if (player == g_C586)
+        other += FUN_9E4E0(g_C584);
+    else
+        other += FUN_9E4E0(g_C586);
+    g_C8B4 = 0;
+    if (g_9274->f_1556 == 1)
+        g_C8B4 = g_C8B4 | 1;
+    if (g_9274->f_1558[4][1] == 1)
+        g_C8B4 = g_C8B4 | 4;
+    if (g_9274->f_1558[4][0] == 1)
+        g_C8B4 = g_C8B4 | 2;
+    if (player == g_C584) {
+        if (g_C8B2 == 1) {
+            blockers = 0;
+            if (g_D152 > 0) {
+                for (i = 0; i < g_D152; i++) {
+                    if (g_D14E[i].f_0A == g_C586)
+                        blockers++;
+                }
+            }
+            if (other > 30 && own == 0) {
+                g_C8B4 = 0;
+                g_C8B2 = 0;
+            }
+            if (blockers > 0 || g_922E[8] > 0 || g_922E[0x12] > 0
+                || (g_922E[0x1A] > 0 && player < g_BD9C)) {
+                g_C8B4 = 0;
+                g_C8B2 = 0;
+            }
+        } else
+            g_C8B4 = 0;
+    }
+    g_C972 = -1;
+    FUN_886A0(player);
+    if (own >= other) {
+        count = 0;
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == player && g_922A[i].f_34 == 0
+                && (g_922A[i].f_54 == 0x64 || g_922A[i].f_54 == 0x67)) {
+                list[count] = i;
+                count++;
+            }
+        }
+        FUN_89448(list, count);
+        FUN_89505(list[(count - 1) / 2], &x, &y);
+    } else {
+        x = 0;
+        y = 0;
+    }
+    g_C8AE = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 == player && g_922A[i].f_34 == 0 && g_922A[i].f_07 > 0
+            && !(g_922A[i].f_22 & 0x40)) {
+            FUN_6D18C(i);
+            FUN_6D3EE();
+            FUN_89AED(i, 0);
+            if (g_922A[i].f_35 == g_C584 && g_C8B4 > 0 && FUN_9EFE3(i) == 0)
+                FUN_889E4(i, 0, 0);
+            else
+                FUN_889E4(i, x, y);
+        }
+        if (g_C972 != -1)
+            break;
+    }
+    if (g_C8B0 != -1)
+        g_C8AE = 1;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 == player && g_922A[i].f_34 == 0 && g_922A[i].f_07 > 0
+            && g_9EC2[g_922A[i].f_30].f_06 > -1 && !(g_922A[i].f_22 & 0x40)) {
+            FUN_6D18C(i);
+            FUN_6D3EE();
+            FUN_89AED(i, 0);
+            FUN_889E4(i, x, y);
+        }
+        if (g_C972 != -1)
+            break;
+    }
+}
 int far FUN_89AED(int unit, int mode)
 {
     int target;
@@ -732,6 +830,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         : g_922A[unit].f_07 - 2;
     return 1;
 }
+
 
 
 
