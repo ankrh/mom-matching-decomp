@@ -34,6 +34,7 @@
  *            and sets its f_738, f_AD4 and f_CA2 cells to 12.
  * FUN_DB9DC: converts screen position (sx, sy) to grid x: ((sx - 158) / 2 + sy + 80) / 16.
  * FUN_DBA05: converts screen position (sx, sy) to grid y: (sy + 80 - (sx - 158) / 2) / 16.
+ * FUN_DBA32: splits v = (sx - 158) / 2 + sy + 80 into grid x *x = v / 16 and sub-cell *sub_x = v % 16.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -1324,6 +1325,15 @@ int far FUN_DBA05(int sx, int sy)
 
     y = (sy + 80 - (sx - 158) / 2) / 16;
     return y;
+}
+
+void far FUN_DBA32(int sx, int sy, int *x, int *sub_x)
+{
+    int v;
+
+    v = (sx - 158) / 2 + sy + 80;
+    *x = v / 16;
+    *sub_x = v % 16;
 }
 
 
