@@ -1,5 +1,7 @@
 /*
  * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
+ * FUN_D612C: draws the g_D15A entries in g_D280 order by f_0C (1: g_C550 shape, f_18/f_16 picture
+ *   g_CFBC; 0: f_04 with f_06; 4: FUN_D858D), then 3 (g_7086)/2, then FUN_DBA32/FUN_DBA68.
  * FUN_D65A6: fills the 20 entries of g_D160 with FUN_0FFA8(4) - 1 each.
  * FUN_D65CA: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_E72/f_F3A/f_1002.
  * FUN_D663D: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_10CC/f_1194, its
@@ -45,6 +47,62 @@ void far FUN_D5A00(int a, int b, int c)
 void far FUN_D5A1B(void)
 {
 }
+void far FUN_D612C(void)
+{
+    int dy;
+    int dx;
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+    register int n;
+    register int i;
+
+    for (i = 0; i < g_D15E; i++) {
+        n = g_D280[i];
+        if (g_D15A[n].f_0C == 1) {
+            if (g_D15A[n].f_18 != 0) {
+                if (g_D15A[n].f_16 != 3) {
+                    FUN_1530B(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                              g_C550[g_D15A[n].f_04]);
+                    if (g_D15A[n].f_16 >= 0) {
+                        FUN_13D2C(g_CFBC[g_D15A[n].f_18], g_D15A[n].f_16);
+                        dy = 11;
+                        dx = 3;
+                        FUN_13A01(g_D15A[n].f_00 - dx, g_D15A[n].f_02 - dy,
+                                  g_CFBC[g_D15A[n].f_18]);
+                    }
+                }
+            } else {
+                FUN_1530B(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                          g_C550[g_D15A[n].f_04]);
+            }
+        } else if (g_D15A[n].f_0C == 0) {
+            FUN_13D2C(g_D15A[n].f_04, g_D15A[n].f_06);
+            FUN_13A01(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                      g_D15A[n].f_04);
+        } else if (g_D15A[n].f_0C == 4) {
+            FUN_D858D();
+            FUN_13A01(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                      g_D15A[n].f_04);
+        }
+    }
+    for (i = 0; i < g_D15E; i++) {
+        n = g_D280[i];
+        if (g_D15A[n].f_0C == 3) {
+            FUN_13D2C(g_D15A[n].f_04, g_7086);
+            FUN_13A01(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                      g_D15A[n].f_04);
+        } else if (g_D15A[n].f_0C == 2) {
+            FUN_13D2C(g_D15A[n].f_04, (g_7090 + i) % 8);
+            FUN_13A01(g_D15A[n].f_00 - g_D15A[n].f_0A, g_D15A[n].f_02 - g_D15A[n].f_08,
+                      g_D15A[n].f_04);
+        }
+    }
+    FUN_DBA32(FUN_187EA(), FUN_187F5(), &x0, &x1);
+    FUN_DBA68(FUN_187EA(), FUN_187F5(), &y0, &y1);
+}
+
 void far FUN_D65A6(void)
 {
     int i;
@@ -53,7 +111,6 @@ void far FUN_D65A6(void)
         g_D160[i] = FUN_0FFA8(4) - 1;
     }
 }
-
 void far FUN_D65CA(void)
 {
     int i;
@@ -900,6 +957,7 @@ void far FUN_D858D(void)
     FUN_07A7D(g_760C, 8, 0xBFF);
     FUN_07A7D(g_760C, 10, 1);
 }
+
 
 
 
