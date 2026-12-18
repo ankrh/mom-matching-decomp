@@ -1,5 +1,6 @@
 /*
  * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
+ * FUN_6593A: picks the last i (1..g_BD9C-1, not g_C3FE) with g_A022 of g_C3FE/i at 3 or more and g_A022[i] 2 (returns 1 if none), sets g_C3EC to 0x2F, g_A070 of g_C3FE to i and g_C3EA to -1; if FUN_67DB6 succeeds lowers g_A01C of g_C3FE by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
  * FUN_65A1E: sums g_9FF8/g_A004/g_A010 (by k), g_A06A, g_A01C, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry g_C3FE; lowers the k value, stores the sum in g_C30E and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
@@ -31,6 +32,34 @@ void far FUN_65490(void)
         }
         g_C3EE = 0;
     }
+}
+int far FUN_6593A(void)
+{
+    int i;
+    int t;
+    int r;
+    int best;
+
+    best = 0;
+    for (i = 1; i < g_BD9C; i++) {
+        if (i != g_C3FE && ((signed char (*)[0x4C8])g_A022)[g_C3FE][i] >= 3 && g_A022[i] == 2) best = i;
+    }
+    t = best;
+    if (t == 0) return 1;
+    g_C3EC = 0x2F;
+    g_A070[g_C3FE] = t;
+    g_C3EA = -1;
+    r = FUN_67DB6();
+    if (r != 0) {
+        i = FUN_0FFA8(6) + 6;
+        g_A01C[g_C3FE] -= i;
+        if (g_A01C[g_C3FE] < -100) g_A01C[g_C3FE] = -100;
+        ((signed char (*)[0x4C8])g_A01C)[g_C3FE][0] = g_A01C[g_C3FE] = -100;
+        return 0;
+    } else {
+        FUN_66736(0, t);
+    }
+    return 1;
 }
 int far FUN_65A1E(int p, int k)
 {
