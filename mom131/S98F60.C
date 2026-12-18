@@ -11,7 +11,9 @@
    from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
    g_C584's units' f_05), and adds g_C89E into g_C89A.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
-   cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
+   cost.
+   FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
+   FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
 
 int far FUN_98F60(int n, int t)
@@ -378,8 +380,18 @@ int far FUN_9AD04(int a, int b, int x, int y)
     FUN_06DC3();
 }
 
+int far FUN_9B50C(int a, int b)
+{
+    int dx, dy;
+
+    dx = FUN_02CC8(g_922A[a].f_44 - g_922A[b].f_44);
+    dy = FUN_02CC8(g_922A[a].f_46 - g_922A[b].f_46);
+    if (dx > dy)
+        return dx;
+    else
+        return dy;
+}
 /* Placeholder. */
-int far FUN_9B50C(int a, int b) { return 0; }
 
 int far FUN_9B590(int a, int b, int f)
 {
@@ -466,7 +478,6 @@ int far FUN_9B590(int a, int b, int f)
   return r;
 }
 
-/* Placeholder. */
 int far FUN_9BB03(int a) { return 0; }
 
 
