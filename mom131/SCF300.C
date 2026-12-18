@@ -9,6 +9,8 @@
  *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
  * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
+ * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
+ *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
  */
 #include "MOM.H"
 
@@ -229,5 +231,48 @@ void far FUN_D0967(void)
     if (g_CAFE == 2) {
         FUN_0FA92(0xF7, 8, g_CB00);
         g_CB00 = (g_CB00 + 1) % 8;
+    }
+}
+
+void far FUN_D0EFB(void)
+{
+    int width;
+    int x;
+
+    if (g_CAFE == 1) {
+        FUN_0FA92(0xF4, 11, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 11;
+    }
+    FUN_1295D();
+    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    width = FUN_0ED06(0xAF, g_CB4E, 0);
+    x = width + g_CB52 + g_6FD8[g_CB4C];
+    FUN_1278A();
+    FUN_0B250(0, 0, x, 0xC7);
+    FUN_13A01(g_CB52, g_CB50, g_CAF6[g_CAE2]);
+    FUN_13913(g_CB52 + g_6FC4[g_CB4C] - 1, g_CB50 + g_6FCE[g_CB4C], g_9408[g_CB4C]);
+    FUN_0B2A7();
+    FUN_0B9E0(x + 2, g_CB50, x + 0x2F, g_CB50 + 0x37, 0);
+    if (g_CADC == 0)
+        FUN_13913(x + 1, g_CB50, g_CAEE[g_CAE2]);
+    else
+        FUN_13913(x + 1, g_CB50, g_CAE6[g_CAE2]);
+    if (g_CAE0 != 0) {
+        FUN_13BBB(g_CAE0, g_998C);
+        FUN_152D2(x + g_CADA + 7, g_CB50 + g_CAD8, g_998C);
+    }
+    if (g_CADE != 0) {
+        FUN_13BBB(g_CADE, g_998C);
+        FUN_152D2(g_CAD4 + x + 7, g_CB50 + g_CAD6, g_998C);
+    }
+    FUN_0C6BD(4, g_6F9C[g_CAE2]);
+    FUN_0DE88(4, 15, 15);
+    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C] + 1, g_CB50 + 9, width + 1, g_CB4E, 0);
+    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 9, width + 1, g_CB4E, 0);
+    FUN_0C6BD(4, g_6FB0[g_CAE2]);
+    FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 8, width + 1, g_CB4E, 0);
+    if (g_CAFE == 1) {
+        FUN_0FA92(0xF4, 11, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 11;
     }
 }

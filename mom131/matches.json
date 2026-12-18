@@ -300,6 +300,7 @@
     {"file": "SCF300.C", "routine": "_FUN_CFD81", "target": "0xCFD81"},
     {"file": "SCF300.C", "routine": "_FUN_D04A1", "target": "0xD04A1"},
     {"file": "SCF300.C", "routine": "_FUN_D0967", "target": "0xD0967"},
+    {"file": "SCF300.C", "routine": "_FUN_D0EFB", "target": "0xD0EFB"},
     {"file": "SD5A00.C", "routine": "_FUN_D5A00", "target": "0xD5A00"},
     {"file": "SD5A00.C", "routine": "_FUN_D65A6", "target": "0xD65A6"},
     {"file": "SD5A00.C", "routine": "_FUN_D7E27", "target": "0xD7E27"},
