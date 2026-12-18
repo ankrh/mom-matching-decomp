@@ -1,6 +1,8 @@
 /*
  * FUN_90C20: scans the 6x40 grid g_A12E and appends to out[g_C926++] each selected cell's
  *            record number (i*40+j+1), negated for kind 2, choosing cells by mode 0/1/2.
+ * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
+ *            g_912C f_18 is not 1.
  */
 #include "MOM.H"
 
@@ -40,6 +42,24 @@ void far FUN_90C20(int mode, int far *out)
                     out[g_C926] = -n;
                 g_C926++;
             }
+        }
+    }
+}
+
+void far FUN_90D4E(int far *out, int row)
+{
+    register int j;
+    register int n;
+    int i;
+    int kind;
+
+    i = row;
+    for (j = 0; j < 40; j++) {
+        kind = 0;
+        n = i * 40 + j + 1;
+        if (g_912C[n].f_18 != 1) {
+            out[g_C926] = n;
+            g_C926++;
         }
     }
 }
