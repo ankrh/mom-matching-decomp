@@ -18,6 +18,7 @@
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), the int 4 bytes before g_1D9C[f_0E], 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FF2[g_BD96][-3] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
    FUN_C219F: returns the int 8 bytes before g_9EF8 record player (f_4C0 of the record before it) minus 10, floored at 0.
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
+   FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
  */
 #include "MOM.H"
 
@@ -748,5 +749,21 @@ int far FUN_C21C1(int player)
         }
     }
     return sum / 5;
+}
+int far FUN_C2229(int player)
+{
+    int k;
+    int j;
+    int sum;
+
+    sum = 0;
+    for (j = 0; j < 6; j++) {
+        for (k = 0; k < 40; k++) {
+            if (g_9EF8[player].f_236[j][k] == 2) {
+                sum += k + 1;
+            }
+        }
+    }
+    return sum / 8;
 }
 
