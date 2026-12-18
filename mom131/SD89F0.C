@@ -1,4 +1,7 @@
 /*
+ * FUN_D89F0: gathers what the g_9CBC, g_9CC8, g_9CC4, g_9CCC and g_9CC0 records at map cell
+ *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
+ *            the 3x3 g_9CB4 cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
  * FUN_D8FC8: sets g_9274->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
  *            with f_1536 kinds from g_D11A; then builds the f_39C/f_56A grids (by terrain e)
  *            and the tile, cost and decoration grids through the routines below.
@@ -33,6 +36,130 @@
 #pragma option -a
 #include "MOM.H"
 
+void far FUN_D89F0(int x, int y, int plane)
+{
+    int k;
+    int xx;
+    int yy;
+    long saved;
+    int a;
+    int n;
+    int b;
+    int d;
+    int e;
+    int g;
+    int found;
+    int j;
+    int flags;
+    unsigned char far *src;
+    unsigned char far *dst;
+    int c[9];
+    int f[9];
+    register int i;
+
+    g_9272 = 0;
+    flags = 0;
+    src = (unsigned char far *)&g_9274->f_1558[4][3];
+    for (i = 0; i < 30; i++)
+        src[i] = 0;
+    a = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F != x)
+            continue;
+        if (g_9CBC[i].f_10 != y)
+            continue;
+        if (g_9CBC[i].f_11 != plane)
+            continue;
+        n = g_9CBC[i].f_14;
+        if (n == 0) {
+            a = 1;
+        } else {
+            a = 2;
+            for (k = 0; k < g_BD9C; k++) {
+                if (g_9CC8[k].f_03 == 1 && g_9CC8[k].f_00 == x && g_9CC8[k].f_01 == y &&
+                    g_9CC8[k].f_02 == plane) {
+                    a = 3;
+                    found = 1;
+                }
+            }
+            b = g_1D9C[g_9CBC[i].f_0E].f_00;
+            if (b == 1)
+                b = 2;
+            else if (b == 2)
+                b = 1;
+            if (g_9CBC[i].f_43[8] != 0)
+                g = 1;
+            else
+                g = 0;
+            flags = 0;
+            if (g_9CBC[i].f_43[0] != 0)
+                flags = 1;
+            if (g_9CBC[i].f_43[0x17] != 0)
+                flags += 2;
+            if (g_9CBC[i].f_1F[0x23] >= 0)
+                j = 1;
+            else
+                j = 0;
+        }
+        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)&g_9274->f_1558[4][3];
+             src <= &g_9CBC[i].f_43[0x19]; src++, dst++)
+            *dst = *src;
+    }
+    g_9274->f_1558[4][2] = plane;
+    for (i = 0; i < 6; i++)
+        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+            a = 4;
+    for (i = 0; i < 30; i++)
+        if (g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y && g_9CCC[i].f_02 == plane)
+            a = 7 - g_9CCC[i].f_2D;
+    for (i = 0; i < 102; i++)
+        if (g_9CC0[i].f_00 == x && g_9CC0[i].f_01 == y && g_9CC0[i].f_02 == plane &&
+            g_9CC0[i].f_03 == 1)
+            a = g_9CC0[i].f_04 + 4;
+    for (i = 0; i < 9; i++)
+        c[i] = 0;
+    for (i = 0; i < 9; i++)
+        f[i] = 0;
+    for (yy = y - 1; yy < y + 2; yy++)
+        for (xx = x - 1; xx < x + 2; xx++)
+            if (yy >= 0 && yy < 40 && xx >= 0 && xx < 60 && (g_9CB4[plane][yy][xx] & 8))
+                c[xx - x + (yy - y + 1) * 3 + 1] = 1;
+    if (g_9CB4[plane][y][x] & 0x10)
+        d = 1;
+    else
+        d = 0;
+    e = 0;
+    if (FUN_ED62B(x, y, plane) == 1)
+        e = 6;
+    else if (FUN_ED8B7(x, y, plane) == 1)
+        e = 2;
+    else if (FUN_ED904(x, y, plane) == 1) {
+        e = 4;
+        g_706E = 0;
+    } else if (FUN_ED95D(x, y, plane) == 1) {
+        e = 3;
+        g_706E = 0;
+    } else if (FUN_EDA0F(x, y, plane) == 1 || FUN_EDA5A(x, y, plane) == 1)
+        e = 1;
+    else if (FUN_ECC94(x, y, plane) == 1)
+        e = 1;
+    else if (FUN_ED9BC(x, y, plane) == 1)
+        e = 5;
+    else
+        e = 0;
+    if (a == 6)
+        e = 6;
+    if (plane == 1)
+        g_706E = 1;
+    saved = FUN_0FF59();
+    FUN_0FF48((long)x * y * (plane + 5) + 10039);
+    FUN_F2710(e, plane);
+    if (g_709C == 0)
+        FUN_D8FC8(a, b, c, d, e, f, g, g_D382, g_D380, j, n, flags);
+    g_D152 = 0;
+    FUN_0FF48(saved);
+    FUN_F2840();
+}
 void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int i, int j, int n,
                    int flags)
 {
@@ -1159,5 +1286,6 @@ void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
     *sx = px;
     *sy = py;
 }
+
 
 

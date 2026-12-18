@@ -212,6 +212,10 @@ struct s_9BE8 {
     char f_02;
     char f_03;
 };
+struct s_1D9C {
+    int f_00;
+    char pad2[0x18 - 2];
+};
 struct s_9CBC {
     char pad0[0x0E];
     char f_0E;
@@ -512,6 +516,7 @@ extern struct s_01A6 g_01A6[];
 extern struct s_01B4 g_01B4[];
 extern char g_1A29;
 extern int g_1D74[];
+extern struct s_1D9C g_1D9C[];
 extern int g_1F18[];
 extern int g_1F58[];
 extern int g_1F8C[];
@@ -1021,6 +1026,7 @@ extern int g_CFBC[];
 extern int g_D0C0[][12];
 extern int g_D27E;
 extern int g_706E;
+extern int g_709C;
 extern int g_D088[];
 extern int g_D0A4[];
 extern int g_7074;
@@ -1670,6 +1676,7 @@ int far FUN_ED8B7(int, int, int);
 int far FUN_ED904(int, int, int);
 int far FUN_EDA0F(int, int, int);
 int far FUN_ECC94(int, int, int);
+int far FUN_ED9BC(int, int, int);
 void far FUN_EC810(int, int, int);
 void far FUN_C4570(int, int, int, int);
 void far FUN_4DCE7(int, int, int);
