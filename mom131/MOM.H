@@ -1072,6 +1072,7 @@ extern char g_60D1[];
 extern int g_6F96;
 extern int g_6F98;
 extern int g_6F9A;
+extern int g_6ED6;
 extern int g_9F24[];
 extern int g_D13A;
 extern int g_D13C;
