@@ -1,6 +1,7 @@
 /*
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
+ * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  */
 #include "MOM.H"
 
@@ -77,4 +78,49 @@ int far FUN_3E165(void)
     g_9CBC[g_BD94].f_43[0x64 - 0x43] = 0;
     g_BD94++;
     return 1;
+}
+
+void far FUN_3E4F9(int a, int b)
+{
+    int old;
+    signed char far *p;
+    int x;
+    int y;
+    int n;
+    int i;
+
+    old = g_9CBC[a].f_12;
+    p = (signed char far *)g_9CBC[a].f_43;
+    for (i = 0; i < 26; i++) {
+        if (p[i] > 0 && p[i] - 1 == old) {
+            p[i] = 0;
+        }
+    }
+    x = FUN_451E0(old);
+    y = FUN_452A0(old);
+    n = 0;
+    for (i = 0; i < g_BD94 && n < 2; i++) {
+        if (g_9CBC[i].f_12 == old) {
+            n++;
+        }
+    }
+    if (old != 5 && (a == x || n < 2)) {
+        FUN_6E000(old, b, a);
+    }
+    if (a == y && x != -1) {
+        g_9EF8[old].f_04 = g_9CBC[x].f_11;
+        g_9EF8[old].f_00 = g_9CBC[x].f_0F;
+        g_9EF8[old].f_02 = g_9CBC[x].f_10;
+    }
+    if (b == g_BD8C) {
+        FUN_45B1F(g_9CBC[a].f_0F, g_9CBC[a].f_10, g_9CBC[a].f_11, 2);
+    }
+    g_9CBC[a].f_12 = b;
+    g_9CBC[a].f_1C = 1;
+    *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] = 0;
+    g_9CBC[a].f_16 = 0;
+    FUN_95BA0(a);
+    FUN_C56FA();
+    FUN_BFDD7();
+    FUN_C2D99();
 }
