@@ -1,7 +1,20 @@
-/* FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
+/* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
+   FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
 
+int far FUN_98F60(int n, int t)
+{
+    int i, count, r;
+
+    count = 0;
+    for (i = 0; i < n; i++) {
+        r = FUN_0FFA8(10);
+        if (8 - t <= r || r == 10)
+            count++;
+    }
+    return count;
+}
 /* Placeholders for the segment's routines that are not matched yet. */
 int far FUN_99150(int a, int f) { return 0; }
 
@@ -233,3 +246,4 @@ int far FUN_9B590(int a, int b, int f)
 
 /* Placeholder. */
 int far FUN_9BB03(int a) { return 0; }
+
