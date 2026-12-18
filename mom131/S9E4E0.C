@@ -35,6 +35,10 @@
    FUN_9F12D: returns a g_922A record's moves (0 if field 0x33 > 0): its g_01A6 type's byte at
    -1 plus its g_9136 items' f_27, x3/2 or /2 by g_9EF8 f_454[4] balance if f_0A > 0, at least
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
+   FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
+   f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, g_6090 refused
+   or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
+   via FUN_40478; loads g_922A with owner 5's units if g_01B4 f_06 bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's g_922A records with
    field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
@@ -482,8 +486,115 @@ int far FUN_9F12D(int unit)
     }
     return moves;
 }
-void far FUN_9F3E7(void)
+void far FUN_9F3E7(int count, int *units)
 {
+    int defender;
+    int i;
+    int attacker;
+
+    FUN_6A2A4();
+    FUN_1278A();
+    FUN_44927();
+    FUN_1291A();
+    attacker = g_9EC2[units[0]].f_03;
+    defender = g_9CBC[g_9286].f_12;
+    g_C926 = 0;
+    if (defender < g_BD9C) {
+        g_9ECA[defender].f_24 -= g_9CBC[g_9286].f_13;
+        if (defender == 0) {
+            g_C926 -= g_9CBC[g_9286].f_13;
+        }
+        if (g_9ECA[defender].f_24 < 0) {
+            g_9ECA[defender].f_24 = 0;
+        }
+    }
+    if (g_9CBC[g_9286].f_14 == 0) {
+        g_C974 = 1;
+    } else {
+        g_C974 = 0;
+        if (attacker == 0) {
+            if (g_BDAC == 1) {
+                i = FUN_9FACE(g_6090);
+                if (i == 0) {
+                    g_C974 = 1;
+                }
+            }
+        } else if (attacker < g_BD9C) {
+            g_C974 = FUN_9F89B(attacker, g_9286);
+        }
+    }
+    if (g_C974 == 0) {
+        g_C976 = g_9CBC[g_9286].f_13 - 2;
+        if (g_C976 < 0) {
+            g_C976 = 0;
+        }
+        g_9ECA[attacker].f_24 = g_9ECA[attacker].f_24 + g_C976;
+        if (attacker == 0) {
+            g_C926 += g_C976;
+        }
+        g_C976 = 0;
+        g_C976 = FUN_9DF98(g_9286);
+        if (attacker < g_BD9C) {
+            FUN_40478(attacker, g_C976);
+        }
+        if (defender < g_BD9C) {
+            g_9ECA[defender].f_356 -= g_C976;
+            if (g_9ECA[defender].f_356 < 0) {
+                g_9ECA[defender].f_356 = 0;
+            }
+        }
+    } else {
+        g_C976 = g_9CBC[g_9286].f_13;
+        if (attacker == 0) {
+            g_C926 -= g_C976;
+        }
+        if (attacker < g_BD9C) {
+            g_9ECA[attacker].f_24 -= g_C976;
+            if (g_9ECA[attacker].f_24 < 0) {
+                g_9ECA[attacker].f_24 = 0;
+            }
+        }
+        g_C976 = FUN_9DF98(g_9286);
+        if (defender < g_BD9C) {
+            g_9ECA[defender].f_356 -= g_C976;
+            if (g_9ECA[defender].f_356 < 0) {
+                g_9ECA[defender].f_356 = 0;
+            }
+        }
+        for (i = 3; i < 0x24; i++) {
+            if (g_9CBC[g_9286].f_1F[i] > -1) {
+                g_C976 += g_938C[i].f_2C / 10;
+            }
+        }
+        if (attacker < g_BD9C) {
+            FUN_40478(attacker, g_C976);
+        }
+    }
+    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
+    if (g_9EC2[units[0]].f_03 == 5 && (g_01B4[g_9EC2[units[0]].f_05].f_06 & 1)) {
+        for (i = 0; i < count; i++) {
+            g_922A[i].f_35 = 5;
+            g_922A[i].f_34 = 0;
+            g_922A[i].f_30 = units[i];
+        }
+        g_C588 = count;
+        g_C582 = FUN_9E087();
+        for (i = 0; i < count; i++) {
+            FUN_96984(units[i], 0);
+        }
+    }
+    g_C97C = 0;
+    if (attacker == 0) {
+        g_C97E = 1;
+    }
+    if (defender == 0) {
+        g_C97E = 12;
+    }
+    g_C97C = 0;
+    g_C978 = 0;
+    if (attacker == 0 || defender == 0) {
+        FUN_9D71C();
+    }
 }
 int far FUN_9F7B8(int owner)
 {
