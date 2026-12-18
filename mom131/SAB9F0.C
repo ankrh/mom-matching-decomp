@@ -35,6 +35,9 @@
    FUN_AD83C: picks a g_9EC2 record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
    f_05 is under 0x23, its g_019C f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to g_912C[173]'s and clears f_0E and f_0C.
+   FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
+   its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
+   which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, g_A362 > 0) place.
  */
 #include "MOM.H"
 
@@ -774,6 +777,50 @@ int far FUN_AD83C(register int a)
         g_9EC2[u].f_05 = g_912C[173].f_20.b;
         g_9EC2[u].f_0E = 0;
         g_9EC2[u].f_0C = 0;
+    }
+    FUN_07CF0(g_998E);
+    return r;
+}
+
+int far FUN_ADA97(register int a)
+{
+    int u;
+    int x;
+    int y;
+    int z;
+    int sx;
+    int r;
+    int ok;
+
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (a == 0) {
+        ok = 0;
+        r = 1;
+        while (ok == 0 && r == 1) {
+            r = FUN_50200(5, &u, &x, &y, &z, &sx, g_68DE);
+            if (r == 1) {
+                if (g_9CBC[u].f_1F[0x42 - 0x1F] > 0) {
+                    FUN_08C3F(g_68A0, 0, g_C7FC, 0x41, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else
+                    ok = 1;
+            }
+        }
+    } else
+        r = FUN_E0F89(5, &u, 3, a);
+    if (r == 1) {
+        if (a == 0 || g_9CBC[u].f_12 == 0
+            || (g_BDB8 == 1
+                && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
+                && g_A362 > 0))
+            FUN_B7148(u, 3, a);
+        g_9CBC[u].f_1F[0x42 - 0x1F] = 1;
+        if (a == 0 || g_9CBC[u].f_12 == 0
+            || (g_BDB8 == 1
+                && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
+                && g_A362 > 0))
+            FUN_B73AF(u, 3, a);
     }
     FUN_07CF0(g_998E);
     return r;
