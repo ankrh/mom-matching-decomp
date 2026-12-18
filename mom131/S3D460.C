@@ -5,6 +5,7 @@
  * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
+ * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of g_9CBC[a], or 0 if there is none.
  */
 #include "MOM.H"
 
@@ -205,4 +206,24 @@ void far FUN_3EA00(int a, int b)
 
     p = g_9CBC[a].f_43;
     p[b] = 0;
+}
+
+int far FUN_3EA2F(int a, int b)
+{
+    int found;
+    int n;
+    int i;
+
+    found = 0;
+    n = 0;
+    for (i = 1; i < 0x24; i++) {
+        if (g_9CBC[a].f_1F[i] >= 1) {
+            if (n == b) {
+                found = i;
+                break;
+            }
+            n++;
+        }
+    }
+    return found;
 }
