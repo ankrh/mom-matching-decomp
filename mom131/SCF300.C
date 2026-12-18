@@ -3,6 +3,7 @@
  *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
  * FUN_CF4F1: draws the g_CB4E string at (g_CB52, g_CB50) with a box sized to its width,
  *            then the text in shadow and face colours.
+ * FUN_CF636: clears g_CB54 (the plain box style) and shows the given message with FUN_CF64A.
  * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (g_CB08/g_CB06, g_CB04/g_CB02)
  *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
@@ -106,6 +107,11 @@ void far FUN_CF4F1(void)
     FUN_0E3D1(g_CB52 + 9, g_CB50 + 9, 0xA6, g_CB4E, 0);
 }
 
+void far FUN_CF636(char *msg)
+{
+    g_CB54 = 0;
+    FUN_CF64A(msg);
+}
 void far FUN_CF64A(char *msg)
 {
     int width;
@@ -714,6 +720,7 @@ void far FUN_D20F0(void)
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
+
 
 
 
