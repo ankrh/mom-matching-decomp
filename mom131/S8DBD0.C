@@ -10,6 +10,8 @@
  *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
  * FUN_8F881: raises the battle unit p's stats f_00, f_01 and f_04..f_06 by the level of
  *            g_9EC2[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
+ * FUN_8FB42: applies the g_9232[owner][type] ability bits of g_9EC2[n] to the battle unit p,
+ *            raising its stats by the level, clearing f_0A and setting f_3F from g_9232's f_06.
  */
 #include "MOM.H"
 
@@ -323,5 +325,34 @@ void far FUN_8F881(int n, struct s_922A far *p)
             if (p->f_01 > 0) p->f_01++;
             if (p->f_00 > 0) p->f_00++;
         }
+    }
+}
+
+void far FUN_8FB42(int n, struct s_922A far *p)
+{
+    int owner;
+    int type;
+
+    owner = g_9EC2[n].f_03;
+    type = g_9EC2[n].f_05;
+    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9EF8[owner].f_43 > 0) p->f_0A = 0;
+    if (g_9232[owner][type].f_02 & 0x80000000L) p->f_05 += g_9EC2[n].f_0C + 1;
+    if (g_9232[owner][type].f_02 & 0x4000000L) p->f_05 += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if (g_9232[owner][type].f_02 & 0x40L) p->f_04 += (g_9EC2[n].f_0C + 1) / 2;
+    if (g_9232[owner][type].f_02 & 0x80L) p->f_04 += (g_9EC2[n].f_0C + 1) * 3 / 4;
+    if (g_9232[owner][type].f_02 & 0x8000L) p->f_00 += g_9EC2[n].f_0C + 1;
+    if (g_9232[owner][type].f_02 & 0x10000L) p->f_00 += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if ((g_9232[owner][type].f_02 & 0x40000L) && p->f_02 / 10 == 3) p->f_01 += g_9EC2[n].f_0C + 1;
+    if ((g_9232[owner][type].f_02 & 0x80000L) && p->f_02 / 10 == 3) p->f_01 += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if (g_9232[owner][type].f_06 > 0) {
+        p->f_3F = (g_9232[owner][type].f_06 + 1) * (g_9EC2[n].f_0C + 1) * 5 / 2;
+    } else {
+        p->f_3F = 0;
+    }
+    if (g_9232[owner][type].f_02 & 0x8000000L) {
+        p->f_04 = p->f_04 + 1;
+        p->f_26 = p->f_26 + 1;
+        p->f_06 = p->f_06 + 1;
+        p->f_67 = p->f_67 + 1;
     }
 }

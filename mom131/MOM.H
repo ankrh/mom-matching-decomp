@@ -116,7 +116,7 @@ struct s_922A {
     signed char f_39;
     unsigned long f_3A;
     signed char f_3E;
-    char pad3F;
+    signed char f_3F;
     unsigned char f_40;
     signed char f_41;
     signed char f_42;
@@ -238,7 +238,7 @@ struct s_9EC2 {
 struct s_9232 {
     int f_00;
     long f_02;
-    char pad6;
+    signed char f_06;
     signed char f_07[4];
     char padB;
 };
@@ -273,7 +273,7 @@ struct s_9EF8 {
     signed char f_40;
     char pad41;
     char f_42;
-    char pad43;
+    signed char f_43;
     char f_44;
     char pad45[0x58 - 0x45];
     struct s_9EF8_58 f_58[16];
@@ -998,6 +998,7 @@ void far FUN_8EAB9(int, struct s_922A far *);
 void far FUN_8EDFD(struct s_922A far *);
 void far FUN_8F310(struct s_922A far *, long, char);
 void far FUN_8F881(int, struct s_922A far *);
+void far FUN_8FB42(int, struct s_922A far *);
 void far FUN_8FF09(struct s_922A far *);
 int far FUN_9122D(int);
 void far FUN_91CB6(struct s_C8FA, int, int);
