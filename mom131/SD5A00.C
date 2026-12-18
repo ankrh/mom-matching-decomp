@@ -34,6 +34,7 @@
  *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
  * FUN_D858D: calls FUN_09720(0, g_CF9A), then FUN_07A7D on g_760C with 4/6/8/10 and
  *   0x12FA/0x4ECF/0xBFF/1.
+ * FUN_D85F0: does nothing (an empty routine).
  */
 #include "MOM.H"
 
@@ -956,6 +957,9 @@ void far FUN_D858D(void)
     FUN_07A7D(g_760C, 6, 0x4ECF);
     FUN_07A7D(g_760C, 8, 0xBFF);
     FUN_07A7D(g_760C, 10, 1);
+}
+void far FUN_D85F0(void)
+{
 }
 
 
