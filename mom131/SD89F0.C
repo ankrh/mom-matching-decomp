@@ -30,6 +30,8 @@
  *            cell of g_9274->f_39C, clamped to the grid, setting each cell it visits to value.
  * FUN_DB8CE: converts grid cell (x, y) plus a sub-cell offset to isometric screen coordinates
  *            *sx = (x - y) * 16 + 158 + (sub_x - sub_y) * 2, *sy = (x + y) * 8 - 80 + sub_x + sub_y.
+ * FUN_DB912: over the 5x5 cells around (x, y), marks each f_39C cell of 0 or 2 in g_9274->f_1324
+ *            and sets its f_738, f_AD4 and f_CA2 cells to 12.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -1285,6 +1287,25 @@ void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
     py += sub_x + sub_y;
     *sx = px;
     *sy = py;
+}
+
+void far FUN_DB912(int x, int y)
+{
+    register int j;
+    register int i;
+    register int k;
+
+    k = x;
+    for (i = -2; i < 3; i++) {
+        for (j = -2; j < 3; j++) {
+            if (g_9274->f_39C[y + i][k + j] == 0 || g_9274->f_39C[y + i][k + j] == 2) {
+                g_9274->f_1324[y + i][k + j] = 1;
+                g_9274->f_738[y + i][k + j] = 12;
+                g_9274->f_AD4[y + i][k + j] = 12;
+                g_9274->f_CA2[y + i][k + j] = 12;
+            }
+        }
+    }
 }
 
 
