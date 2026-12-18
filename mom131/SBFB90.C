@@ -16,6 +16,7 @@
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), the int 4 bytes before g_1D9C[f_0E], 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FF2[g_BD96][-3] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
+   FUN_C219F: returns the int 8 bytes before g_9EF8 record player (f_4C0 of the record before it) minus 10, floored at 0.
  */
 #include "MOM.H"
 
@@ -723,5 +724,15 @@ void far FUN_C1C0B(void)
             }
         }
     }
+}
+int far FUN_C219F(int player)
+{
+    int n;
+
+    n = ((int *)&g_9EF8[player])[-4] - 10;
+    if (n < 0) {
+        n = 0;
+    }
+    return n;
 }
 
