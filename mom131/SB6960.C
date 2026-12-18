@@ -7,6 +7,9 @@
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
    g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with g_912C[a]'s.
+   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
+   value is g_CA2C: a g_009A text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
+   g_9CBC[g_CA50].f_1F[f_00] is 2.
  */
 #include "MOM.H"
 
@@ -163,4 +166,32 @@ void far FUN_B6DD9(int a, int b)
     FUN_1291A();
     FUN_07AAB();
     g_BF90 = FUN_07AD2(144);
+}
+
+void far FUN_B6F75(void)
+{
+    int x;
+    int y;
+    int i;
+
+    x = 53;
+    y = 38;
+    FUN_1295D();
+    FUN_C60EB(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
+    for (i = 0; i < g_BF8E; i++) {
+        if (((int *)g_BF90)[i] == g_CA2C) {
+            FUN_0C5D5(1, 0, 0, 0);
+            FUN_0C701(8);
+            if (g_92B0[i].f_00 >= 100) {
+                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_009A[g_92B0[i].f_00]);
+            } else if (g_9CBC[g_CA50].f_1F[g_92B0[i].f_00] == 2) {
+                FUN_0C5D5(1, 2, 0, 0);
+                FUN_0C701(166);
+                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_6CBA);
+                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C + 6, &g_938C[g_92B0[i].f_00]);
+            } else {
+                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C, &g_938C[g_92B0[i].f_00]);
+            }
+        }
+    }
 }
