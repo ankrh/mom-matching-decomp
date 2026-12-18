@@ -3,6 +3,9 @@
  *   the unit's f_22 flags for it, polling again if that bit was already set.
  * FUN_AE126: collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and
  *   plays an animation over each, calling FUN_87389 on the units halfway through.
+ * FUN_AE3E9: for FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another
+ *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
+ *   FUN_AF5D2 at its tile and FUN_87389, then waits FUN_0FFA8(10) + 3 ticks.
  * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - g_912C[167].f_1A) / 5), 4)
  *   and stores a positive result in out[1], adding 3 times it to g_9EF8[player - 20].f_230 for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
@@ -131,6 +134,45 @@ void far FUN_AE126(int player)
     FUN_07CF0(g_998E);
 }
 
+void far FUN_AE3E9(int player)
+{
+    unsigned long flags;
+    int count;
+    int out[3];
+    int unit;
+    int tries;
+
+    for (unit = 0; unit < 3; unit++) {
+        out[unit] = 0;
+    }
+    FUN_07CC2(g_998E);
+    FUN_B1A03(0x23);
+    FUN_9ED16(0x5B);
+    count = FUN_0FFA8(3) + 2;
+    tries = 0;
+    while (count > 0 && tries < 30) {
+        tries++;
+        unit = FUN_0FFA8(g_C588) - 1;
+        flags = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_3A | g_922A[unit].f_2C;
+        if (g_922A[unit].f_35 == player) continue;
+        if (g_922A[unit].f_34 != 0) continue;
+        if (!(flags & 0x20)) {
+            if (FUN_0FFA8(2) == 1) {
+                FUN_07246();
+                FUN_87036(3, unit, out, 0);
+                FUN_AF5D2(g_922A[unit].f_44, g_922A[unit].f_46, -1);
+                FUN_87389(unit, out);
+                FUN_0726C(FUN_0FFA8(10) + 3);
+                count--;
+                tries = 0;
+            }
+        }
+    }
+    FUN_07246();
+    FUN_0726C(12);
+    FUN_07CF0(g_998E);
+    FUN_07CF0(g_9D20);
+}
 void far FUN_AE597(int unit, int *out, int player, int value)
 {
     int result;
@@ -638,3 +680,8 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_07CF0(g_998E);
     FUN_07CF0(g_9D20);
 }
+
+void far FUN_AF5D2(int x, int y, int arg)
+{
+}
+
