@@ -27,6 +27,7 @@
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if g_BD9E is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
+   FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
    FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
    (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
 #include "MOM.H"
@@ -568,6 +569,12 @@ int far FUN_764C5(int arg)
     result = FUN_9EC30(arg);
     FUN_07CF0(g_9D20);
     return result;
+}
+void far FUN_76505(void)
+{
+    g_C432 = 0;
+    FUN_7A80A(g_BD8C);
+    FUN_6D3EE();
 }
 
 

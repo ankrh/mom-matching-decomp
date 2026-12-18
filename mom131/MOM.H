@@ -551,6 +551,8 @@ int far FUN_762FB(int);
 int far FUN_764C5(int);
 int far FUN_76350(int, int);
 int far FUN_7645F(int, int);
+void far FUN_76505(void);
+void far FUN_6D3EE(void);
 void far FUN_767A0(void);
 void far FUN_76D57(void);
 void far FUN_77093(void);
