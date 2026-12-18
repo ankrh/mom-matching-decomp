@@ -78,7 +78,7 @@ class Overlays:
         Only overlay code carries the VROOMM index encoding. Inside the load
         module the operand is an ordinary MZ-relocatable segment, so a resident
         caller's `9A off:seg` resolves directly and an index lookup there would
-        be nonsense -- `0x4B5` in `Random` is not even a multiple of 8.
+        be nonsense -- `0x4B5` in `FUN_0FFA8` is not even a multiple of 8.
         """
         if caller < self.load_end:
             return {'kind': 'resident-direct', 'seg': seg, 'off': off,

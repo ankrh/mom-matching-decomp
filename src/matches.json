@@ -1,9 +1,9 @@
 {
   "bcc": "-mm",
   "routines": [
-    {"file": "RANDOM.C", "routine": "_Random", "target": "0xFFA8"},
+    {"file": "RANDOM.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"},
     {"file": "UPPER.C", "routine": "_FUN_10038", "target": "0x10038"},
-    {"file": "REACH.C", "routine": "_BU_Can_Reach_Target", "target": "0x7645F"},
+    {"file": "REACH.C", "routine": "_FUN_7645F", "target": "0x7645F"},
     {"file": "PICK.C", "routine": "_FUN_635C8", "target": "0x635C8"}
   ]
 }

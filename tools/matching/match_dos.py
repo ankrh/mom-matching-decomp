@@ -11,7 +11,7 @@ reconstruction of the DOS builds.
     match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists
 
 A verified directory holds its .C and .H files, matches.json ({"bcc": OPTS, "routines": [{"file":
-"RANDOM.C", "routine": "_Random", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
+"RANDOM.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
 listed routine's name joins the symbols at its target.
 
 The executable has no symbol table, so names come from the candidate: a routine matches when its
@@ -29,9 +29,9 @@ TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a c
 there is compared with the target of that near call.
 
 match.json keys: exe (WIZARDS.EXE), target (file offset of the routine's entry, "0x..."), routine
-(the candidate's public name, e.g. _Random), src (directory of .C and .H files, 8.3 names), build
+(the candidate's public name, e.g. _FUN_0FFA8), src (directory of .C and .H files, 8.3 names), build
 (output directory), bcc (BCC options, e.g. "-mm -O"), symbols (optional JSON file: {"0xFFA8":
-"Random", "ds:0x7846": "rnd_state"}, code by file offset and data by DS offset; a C name's leading
+"FUN_0FFA8", "ds:0x7846": "g_7846"}, code by file offset and data by DS offset; a C name's leading
 underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosbox-x.exe), which
 default to the machine's install.
 """

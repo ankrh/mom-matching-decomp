@@ -1,7 +1,9 @@
 {
-  "0x76350": "Battle_Unit_Is_Flying",
+  "0x76350": "FUN_76350",
+  "0x7645F": "FUN_7645F",
   "0x7689": "FUN_07689",
-  "ds:0x7846": "random_seed",
-  "ds:0x922A": "_battle_units",
+  "0xFFA8": "FUN_0FFA8",
+  "ds:0x7846": "g_7846",
+  "ds:0x922A": "g_922A",
   "ds:0x9CC0": "g_9CC0"
 }
