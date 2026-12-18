@@ -13,6 +13,8 @@
  * FUN_8C045: returns a g_9136 record's total: a base from a ten-entry table by the bit position of
  *   g_C8F8, plus each used g_C8E8 slot's g_C8CA word (doubled for entries below 0x21 at position 6),
  *   or 20 times its g_912C f_1A by its f_2C for entry 0x41 (table values are guesses).
+ * FUN_8C142: clears g_C8C0 and fills it with the g_912C numbers (row * 40 + column + 1) of the
+ *   g_A12E cells that hold 2 and whose g_912C f_18 is neither 1 nor 5, counting them in g_C926.
  */
 #include "MOM.H"
 
@@ -328,6 +330,29 @@ int far FUN_8C045(int n)
         }
     }
     return total;
+}
+
+void far FUN_8C142(void)
+{
+    int col;
+    int unused;
+    unsigned char entry;
+    register int i;
+
+    g_C926 = 0;
+    for (i = 0; i < 0x5C; i++) {
+        g_C8C0[i] = 0;
+    }
+    for (i = 0; i < 6; i++) {
+        for (col = 0; col < 40; col++) {
+            unused = 0;
+            entry = i * 40 + col + 1;
+            if (g_A12E[i][col] == 2 && g_912C[entry].f_18 != 1 && g_912C[entry].f_18 != 5) {
+                g_C8C0[g_C926] = entry;
+                g_C926++;
+            }
+        }
+    }
 }
 
 

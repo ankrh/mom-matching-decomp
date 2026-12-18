@@ -1787,6 +1787,7 @@ int far FUN_9807C(int, int, int);
 int far FUN_98189(int, int);
 char *far FUN_8BC18(int);
 int far FUN_8C045(int);
+void far FUN_8C142(void);
 int far FUN_982E9(int);
 int far FUN_98369(int, int, int);
 int far FUN_A2144(int, int, int);
