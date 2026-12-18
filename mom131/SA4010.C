@@ -20,6 +20,8 @@
    g_01B4 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
    while its type's g_01B4 f_06 has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
+   FUN_A5052: picks a g_9CCC node for spell 0xBA (FUN_50200 for player 0, re-asking with message
+   0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
  */
 #include "MOM.H"
 
@@ -175,7 +177,7 @@ int far FUN_A471B(int p)
     g_C9F0 = 1;
     FUN_4A5D0();
     FUN_07CC2(g_998E);
-    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "");
+    if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
     else r = FUN_E0F89(6, &c, 0x77, p);
     if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
     if (r == 1) {
@@ -320,7 +322,7 @@ int far FUN_A4EEE(int p)
             FUN_CF636(g_C7FC);
         }
         again = 1;
-        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Warp Creature");
+        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Warp Creature ");
         if (r == 1) {
             if (g_01B4[g_9EC2[unit].f_05].f_06 & 1) goto retry;
             if (g_9EC2[unit].f_17 & 0x3C) goto retry;
@@ -340,6 +342,60 @@ int far FUN_A4EEE(int p)
             FUN_07CF0(g_998E);
         }
         FUN_A4DEF(unit);
+    }
+    return r;
+}
+
+int far FUN_A5052(int p)
+{
+    int node;
+    int d;
+    int c;
+    int b;
+    int a;
+    int done;
+    int r;
+
+    if (p == 0) {
+        FUN_4A5D0();
+        FUN_07CC2(g_998E);
+        done = 0;
+        r = 1;
+        while (done == 0 && r == 1) {
+            r = FUN_50200(7, &node, &d, &c, &b, &a, "Warp Node");
+            if (r == 1) {
+                if (g_9CCC[node].f_2E & 1) {
+                    FUN_08C3F("message", 0, g_C7FC, 0x1E, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else if (g_9CCC[node].f_03 == -1) {
+                    FUN_08C3F("message", 0, g_C7FC, 0x1F, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else if (g_9CCC[node].f_03 == 0) {
+                    FUN_08C3F("message", 0, g_C7FC, 0x20, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else {
+                    done = 1;
+                }
+            }
+        }
+    } else {
+        r = FUN_E1AEB(&node, 0xBA);
+    }
+    if (r == 1) {
+        if (p == 0 || g_9CCC[node].f_03 == 0 ||
+            (g_BDB8 == 1 &&
+             g_9CB0[g_9CCC[node].f_02][g_9CCC[node].f_01][g_9CCC[node].f_00] != 0 &&
+             g_A362 > 0)) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B1D29(0xBA);
+            FUN_B1A03(0xBA);
+            FUN_B1D9F(g_9CCC[node].f_00, g_9CCC[node].f_01, g_9CCC[node].f_02);
+            FUN_07CF0(g_998E);
+        }
+        g_9CCC[node].f_2E = g_9CCC[node].f_2E | 1;
+        FUN_B16B3();
     }
     return r;
 }
