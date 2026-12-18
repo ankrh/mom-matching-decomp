@@ -2,6 +2,7 @@
    FUN_BFB90: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 1, sets its g_9CB4 bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
    FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has g_9CB4 bit 0x8, sets its bit 0x10 and clears its five g_9CAC layers.
    FUN_BFDD7: for each g_9CBC record (of g_BD94) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
+   FUN_BFEC5: returns field f_18 of g_9CBC record i.
  */
 #include "MOM.H"
 
@@ -68,5 +69,9 @@ void far FUN_BFDD7(void)
             }
         }
     }
+}
+int far FUN_BFEC5(int i)
+{
+    return g_9CBC[i].f_18;
 }
 

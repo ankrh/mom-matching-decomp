@@ -1585,6 +1585,7 @@ void far FUN_BFDD2(int, int, int);
 void far FUN_BFB90(int, int, int);
 void far FUN_BFCC7(int, int, int);
 void far FUN_BFDD7(void);
+int far FUN_BFEC5(int);
 void far FUN_AEDF4(int, int, int);
 void far FUN_AF07F(int, int, int);
 void far FUN_AFA31(void);
