@@ -60,6 +60,8 @@
  * FUN_BEE1F: for each player, clears g_9ECA f_50 if f_52 is 0, and calls FUN_A34FB for f_52
  *            0xD5 and for each positive f_482..f_495 (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
  *            for f_48E/f_48F/f_490).
+ * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
+ *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
  */
 #include "MOM.H"
 
@@ -1129,6 +1131,26 @@ void far FUN_BEE1F(void)
             FUN_A34FB(i, 0x9A, 10);
         }
     }
+}
+
+void far FUN_BF5BF(void)
+{
+    int x;
+    int y;
+    int plane;
+    unsigned terrain;
+
+    for (plane = 0; plane < 2; plane++) {
+        for (x = 0; x < 60; x++) {
+            for (y = 0; y < 40; y++) {
+                terrain = g_9CDC[plane][y][x] % 0x2FA;
+                if (terrain == 0xB3 && FUN_0FFA8(100) < 3) {
+                    FUN_C489E(x, y, plane);
+                }
+            }
+        }
+    }
+    FUN_C4655();
 }
 
 
