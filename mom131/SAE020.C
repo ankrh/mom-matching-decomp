@@ -27,6 +27,7 @@
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
  *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
+ * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
  */
 #include "MOM.H"
 
@@ -683,5 +684,16 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
 
 void far FUN_AF5D2(int x, int y, int arg)
 {
+}
+
+void far FUN_AF6CA(int a, int x, int y)
+{
+    g_D14E[g_D152].f_00 = x;
+    g_D14E[g_D152].f_02 = y;
+    g_D14E[g_D152].f_04 = x;
+    g_D14E[g_D152].f_06 = y;
+    g_D14E[g_D152].f_08 = 0;
+    g_D14E[g_D152].f_0A = a;
+    g_D152++;
 }
 

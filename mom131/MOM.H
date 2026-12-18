@@ -327,7 +327,9 @@ struct s_BB7A {
 struct s_D14E {
     int f_00;
     int f_02;
-    char pad4[0x0A - 4];
+    int f_04;
+    int f_06;
+    int f_08;
     int f_0A;
 };
 struct s_D154 {
