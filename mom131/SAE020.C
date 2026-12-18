@@ -1,6 +1,8 @@
 /*
  * FUN_AE020: polls FUN_0FFA8(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in
  *   the unit's f_22 flags for it, polling again if that bit was already set.
+ * FUN_AE126: collects the figures of other players' units that FUN_98FCB(unit, 1, 4) affects and
+ *   plays an animation over each, calling FUN_87389 on the units halfway through.
  */
 #include "MOM.H"
 
@@ -35,4 +37,75 @@ void far FUN_AE020(int unit)
             break;
         }
     }
+}
+
+void far FUN_AE126(int player)
+{
+    int i;
+    int big;
+    unsigned long flags;
+    int unused_a;
+    int unused_b;
+    int count;
+    int n;
+    int x;
+    int y;
+    char units[0x24];
+    char counts[0x24];
+    int j;
+    int k;
+
+    count = 1;
+    unused_a = 0;
+    unused_b = 0;
+    n = 0;
+    for (i = 0; i < 0x24; i++) {
+        counts[i] = 0;
+    }
+    FUN_07CC2(g_998E);
+    big = FUN_B1A03(0xB6);
+    for (i = 0; i < g_C588; i++) {
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if (g_922A[i].f_35 == player) continue;
+        if (g_922A[i].f_34 != 0) continue;
+        if (flags & 0x20) continue;
+        if (!(g_922A[i].f_18 & 0x40)) {
+            for (j = 0; j < g_922A[i].f_0D; j++) {
+                if (FUN_98FCB(g_922A[i], 1, 4) > 0) {
+                    units[n] = i;
+                    counts[i] = counts[i] + 1;
+                    n++;
+                }
+            }
+        }
+    }
+    for (i = 0; i < FUN_13DBE(g_9130) + n; i++) {
+        if ((FUN_13DBE(g_9130) + n) / 2 == i) {
+            for (j = 0; j < n; j++) {
+                if (counts[units[j]] > 0) {
+                    count = counts[units[j]];
+                    FUN_87389(units[j], &count);
+                }
+            }
+        }
+        FUN_1278A();
+        FUN_767A0();
+        for (k = 0; k < n; k++) {
+            if (k > i) continue;
+            if (k + FUN_13DBE(g_9130) >= i) {
+                FUN_DB8CE(g_922A[units[k]].f_44, g_922A[units[k]].f_46, 4, 4, &x, &y);
+                if (big == 0) {
+                    x -= 14;
+                    y -= 21;
+                } else {
+                    x -= 28;
+                    y -= 30;
+                }
+                FUN_13D2C(g_9130, i - k);
+                FUN_13A01(x, y, g_9130);
+            }
+        }
+        FUN_06DC3();
+    }
+    FUN_07CF0(g_998E);
 }
