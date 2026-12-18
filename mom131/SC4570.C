@@ -21,6 +21,8 @@
  *   that no g_9CBC record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
  * FUN_C5309: looks for a random g_9CBC record of `player` (f_12) and a square within two of it (corners excluded)
  *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
+ * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose g_9CB8 low nibble is 0, and sets
+ *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
  */
 #include "MOM.H"
 
@@ -344,6 +346,54 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
                     if ((g_9CB8[*plane][*y][*x] & 0xF) < 8) {
                         found = idx;
                         *value = g_9CB8[*plane][*y][*x] & 0xF;
+                    }
+                }
+            }
+        }
+    }
+    return found;
+}
+int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int *value)
+{
+    int tries;
+    int found;
+    int idx;
+    int i;
+
+    found = -1;
+    for (tries = 0; tries < 100 && found == 0; tries++) {
+        idx = FUN_0FFA8(g_BD94) - 1;
+        if (g_9CBC[idx].f_12 == player) {
+            for (i = 0; i < 50 && found == -1; i++) {
+                *x = FUN_0FFA8(5) - 3;
+                *y = FUN_0FFA8(5) - 3;
+                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
+                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
+                    continue;
+                }
+                *x += g_9CBC[idx].f_0F;
+                *y += g_9CBC[idx].f_10;
+                if (*x < 0) {
+                    *x += 60;
+                }
+                if (*x >= 60) {
+                    *x -= 60;
+                }
+                if (*y <= 0) {
+                    continue;
+                }
+                if (*y >= 40) {
+                    continue;
+                }
+                *plane = g_9CBC[idx].f_11;
+                if (FUN_C5019(*x, *y, *plane) == 4 || FUN_C5019(*x, *y, *plane) == 5) {
+                    if ((g_9CB8[*plane][*y][*x] & 0xF) == 0) {
+                        found = idx;
+                        if (FUN_0FFA8(4) == 1) {
+                            *value = 2;
+                        } else {
+                            *value = FUN_0FFA8(4) + 3;
+                        }
                     }
                 }
             }
