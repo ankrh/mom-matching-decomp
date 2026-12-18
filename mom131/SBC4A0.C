@@ -14,6 +14,9 @@
  * FUN_BD217: from the last g_9EC2 record down, while the player's g_9ECA f_356 < count, calls
  *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
  *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
+ * FUN_BD4A9: from g_BD92 down, while the player's g_9ECA f_25C < count, calls FUN_96984 on
+ *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
+ *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
  */
 #include "MOM.H"
 
@@ -281,6 +284,49 @@ int far FUN_BD217(int player, int count)
         if (g_9B94 < 20 && g_9EC2[i].f_03 == 0) {
             g_9B96[g_9B94].f_00 = g_9EC2[i].f_05;
             g_9B96[g_9B94].f_02 = 1;
+            g_9B94++;
+        }
+        FUN_96984(i, 1);
+    }
+    return count;
+}
+
+int far FUN_BD4A9(int player, int count)
+{
+    int list[9];
+    int n;
+    int k;
+    int div;
+    int i;
+
+    if (g_9ECA[player].f_6C > 0) {
+        div = 2;
+    } else {
+        div = 1;
+    }
+    for (i = g_BD92; i > -1 && g_9ECA[player].f_25C < count; i--) {
+        if (g_9EC2[i].f_03 != player) {
+            continue;
+        }
+        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1)) {
+            continue;
+        }
+        count -= FUN_96718(i) / div;
+        FUN_6AEA4(i, &n, list);
+        if (n > 0) {
+            for (k = 0; k < n; k++) {
+                count -= FUN_96718(list[k]) / div;
+                if (g_9B94 < 20 && player == 0) {
+                    g_9B96[g_9B94].f_00 = g_9EC2[list[k]].f_05;
+                    g_9B96[g_9B94].f_02 = 4;
+                    g_9B94++;
+                }
+                FUN_96984(list[k], 0);
+            }
+        }
+        if (g_9B94 < 20 && player == 0) {
+            g_9B96[g_9B94].f_00 = g_9EC2[i].f_05;
+            g_9B96[g_9B94].f_02 = 2;
             g_9B94++;
         }
         FUN_96984(i, 1);

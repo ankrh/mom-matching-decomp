@@ -388,6 +388,7 @@
     {"file": "SBC4A0.C", "routine": "_FUN_BCD27", "target": "0xBCD27"},
     {"file": "SBC4A0.C", "routine": "_FUN_BD06D", "target": "0xBD06D"},
     {"file": "SBC4A0.C", "routine": "_FUN_BD217", "target": "0xBD217"},
+    {"file": "SBC4A0.C", "routine": "_FUN_BD4A9", "target": "0xBD4A9"},
     {"file": "SBFB90.C", "routine": "_FUN_BFB90", "target": "0xBFB90"},
     {"file": "SBFB90.C", "routine": "_FUN_BFCC7", "target": "0xBFCC7"},
     {"file": "SBFB90.C", "routine": "_FUN_BFDD7", "target": "0xBFDD7"},
