@@ -74,6 +74,10 @@
    FUN_E2AC4: of the first g_BD94 g_9CBC records, takes the one with the highest g_9124[i] (> 0) whose
    own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
+   FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a g_9CBC record of owner 0 with f_4B (1 in 2
+   each), else owner's best f_2E-bit-1 g_9CCC node, else owner's g_9CBC record with f_44/46/47/4A and
+   the highest g_9128[i], else (if an owner-0 unit stands on g_9CC8[owner]'s terrain) g_9EC2 at that
+   last index (a quirk of the code), and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2034,6 +2038,74 @@ int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
     *out_y = g_9CBC[best_i].f_10;
     *out_plane = g_9CBC[best_i].f_11;
     return 1;
+}
+/* The unit result reads g_9EC2 at best_stack, not best_unit, as the code does. */
+int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
+{
+    int max;
+    int best_node;
+    int best_stack;
+    int best_unit;
+    int terrain;
+    register int i;
+
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == 0 && g_9CBC[i].f_43[0x4B - 0x43] != 0 && FUN_0FFA8(2) == 1) {
+            *out_x = g_9CBC[i].f_0F;
+            *out_y = g_9CBC[i].f_10;
+            *out_plane = g_9CBC[i].f_11;
+            return 1;
+        }
+    best_node = -1;
+    max = 0;
+    for (i = 0; i < 30; i++)
+        if (g_9CCC[i].f_03 == owner && (g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_04 > max) {
+            best_node = i;
+            max = g_9CCC[i].f_04;
+        }
+    if (best_node != -1) {
+        *out_x = g_9CCC[best_node].f_00;
+        *out_y = g_9CCC[best_node].f_01;
+        *out_plane = g_9CCC[best_node].f_02;
+        return 1;
+    }
+    best_stack = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == owner
+            && (g_9CBC[i].f_43[0x47 - 0x43] != 0 || g_9CBC[i].f_43[0x4A - 0x43] != 0
+                || g_9CBC[i].f_43[0x44 - 0x43] != 0 || g_9CBC[i].f_43[0x46 - 0x43] != 0)
+            && g_9128[i] > max) {
+            best_stack = i;
+            max = g_9128[i];
+        }
+    if (best_stack != -1) {
+        *out_x = g_9CBC[best_stack].f_0F;
+        *out_y = g_9CBC[best_stack].f_10;
+        *out_plane = g_9CBC[best_stack].f_11;
+        return 1;
+    }
+    terrain = g_9CD0[g_9CC8[owner].f_02][g_9CC8[owner].f_01][g_9CC8[owner].f_00];
+    best_unit = -1;
+    max = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 != 0)
+            continue;
+        if (g_9EC2[i].f_18 == 0)
+            continue;
+        if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain
+            && g_01A6[g_9EC2[i].f_05].f_00 > max) {
+            best_unit = i;
+            max = g_01A6[g_9EC2[i].f_05].f_00;
+        }
+    }
+    if (best_unit != -1) {
+        *out_x = g_9EC2[best_stack].f_00;
+        *out_y = g_9EC2[best_stack].f_01;
+        *out_plane = g_9EC2[best_stack].f_02;
+        return 1;
+    }
+    return 0;
 }
 
 /* Placeholder: not matched yet. */
