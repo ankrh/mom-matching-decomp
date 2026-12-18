@@ -8,6 +8,8 @@
    FUN_DE6E2: gives fixed weights in g_D386 to 40 unit types player p has (f_236 == 2), some only
    while certain flags are clear, damps them when other players have certain settings, and returns
    the type FUN_06F96 picks (0 if none).
+   FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in g_D386 by cost/10, damped when other
+   players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DFC46: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0.
    FUN_DFC6F: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_491 or f_48A set, else 0.
    FUN_DFCAA: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_492 or f_48A set, else 0.
@@ -573,6 +575,45 @@ int far FUN_DE6E2(int p)
     return 0;
 }
 
+int far FUN_DECC8(int p)
+{
+    char *has;
+    int i;
+    int r;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    for (i = 0; i < 50; i++)
+        g_D386[i] = 0;
+    if (has[0x28] == 2)
+        g_D386[1] = g_912C[0x28].f_1A / 10;
+    if (has[0x9C] == 2)
+        g_D386[2] = g_912C[0x9C].f_1A / 10;
+    if (has[0x9D] == 2)
+        g_D386[3] = g_912C[0x9D].f_1A / 10;
+    if (has[0xC6] == 2)
+        g_D386[4] = g_912C[0xC6].f_1A / 10;
+    if (FUN_DFC46() == 1)
+        for (i = 2; i <= 3; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+    if (FUN_DFCE5() == 1)
+        for (i = 1; i <= 1; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+    if (FUN_DFCAA() == 1)
+        for (i = 4; i <= 4; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+    r = FUN_06F96(g_D386, 50);
+    switch (r) {
+    case 1: return 0x28;
+    case 2: return 0x9C;
+    case 3: return 0x9D;
+    case 4: return 0xC6;
+    }
+    return 0;
+}
 int far FUN_DFC46(void)
 {
     int i;
@@ -617,6 +658,7 @@ int far FUN_DFCE5(void)
             return 1;
     return 0;
 }
+
 
 
 
