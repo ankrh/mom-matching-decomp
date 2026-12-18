@@ -448,7 +448,10 @@ struct s_938C {
 };
 struct s_92B0 {
     int f_00;
-    char pad02[0x0A - 0x02];
+    int f_02;
+    int f_04;
+    int f_06;
+    int f_08;
     int f_0A;
     int f_0C;
 };
@@ -882,6 +885,7 @@ extern void *g_BF90;
 extern int g_BF8E;
 extern int g_CA52;
 extern struct s_92B0 far *g_92B0;
+extern int g_92B4;
 extern int g_CA14;
 extern int g_CA2C;
 extern int g_CA50;

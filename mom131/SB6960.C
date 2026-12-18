@@ -13,6 +13,9 @@
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
    position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
+   FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
+   area per g_92B0 entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
+   frames or until a key.
  */
 #include "MOM.H"
 
@@ -296,4 +299,56 @@ int far FUN_B7148(int a, int b, int c)
     FUN_1E9D3();
     FUN_22515();
     FUN_C60E0();
+}
+
+void far FUN_B73AF(int a, int b, int c)
+{
+    int key;
+    int x1;
+    int x2;
+    int y1;
+    int y2;
+    register int i;
+
+    g_CA50 = a;
+    if (b != 0x1a) {
+        FUN_07DE7(g_998E);
+        FUN_B1D29(b);
+    }
+    g_CA52 = 0;
+    g_9C8E = 3;
+    FUN_1278A();
+    FUN_B6F75();
+    FUN_06DC3();
+    if (b != 0x1a && g_9132 > -1) {
+        FUN_2467B(g_9132);
+    }
+    FUN_224B9(0x34, 0x448, 2);
+    FUN_1E9D3();
+    g_BF8E = 0;
+    for (i = 0; i < g_92B4; i++) {
+        x1 = g_92B0[i].f_02;
+        y1 = g_92B0[i].f_04;
+        x2 = g_92B0[i].f_06;
+        y2 = g_92B0[i].f_08;
+        ((int *)g_BF90)[g_BF8E] = FUN_1DCC9(x1, y1, x2, y2, g_6C52, -1);
+        g_BF8E++;
+    }
+    key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
+    for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
+        g_CA2C = FUN_1BDB9();
+        FUN_07246();
+        FUN_1278A();
+        FUN_B6F75();
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_07AB6();
+    FUN_07CF0(g_998E);
+    FUN_1E9D3();
+    FUN_24A57();
+    FUN_45064();
+    FUN_22515();
+    FUN_4A5D0();
+    FUN_B16CC();
 }
