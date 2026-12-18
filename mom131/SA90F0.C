@@ -6,6 +6,8 @@
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
    f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in g_9274 if FUN_9F046.
+   FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (g_9EC2
+   f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
  */
 #include "MOM.H"
 
@@ -405,6 +407,21 @@ void far FUN_AA5F3(int x, int y)
         dx = x - 5;
         dy = y - 10;
         g_9274->f_1558[dy][dx] = 2;
+    }
+}
+void far FUN_AAA4A(int side)
+{
+    int args[3];
+    unsigned long flags;
+    int i;
+
+    for (i = 0; i < g_C588; i++) {
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if (g_922A[i].f_35 != side && g_922A[i].f_34 == 0 && !(flags & 0x20) &&
+            !(flags & 0x40000000L)) {
+            FUN_87036(0x6D, i, args, 0);
+            FUN_87389(i, args);
+        }
     }
 }
 
