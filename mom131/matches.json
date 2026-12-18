@@ -46,6 +46,7 @@
     {"file": "S799B0.C", "routine": "_FUN_7A8C7", "target": "0x7A8C7"},
     {"file": "S799B0.C", "routine": "_FUN_7AAAE", "target": "0x7AAAE"},
     {"file": "S799B0.C", "routine": "_FUN_7AAD8", "target": "0x7AAD8"},
+    {"file": "S799B0.C", "routine": "_FUN_7AF70", "target": "0x7AF70"},
     {"file": "S7B750.C", "routine": "_FUN_7B750", "target": "0x7B750"},
     {"file": "S7B750.C", "routine": "_FUN_7B8A0", "target": "0x7B8A0"},
     {"file": "S7B750.C", "routine": "_FUN_7B8ED", "target": "0x7B8ED"},

@@ -16,7 +16,9 @@
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
-   there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0. */
+   there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
+   FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
+   rows and g_BFBC with FUN_07AD2 and FUN_07B09. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -659,4 +661,19 @@ void far FUN_7AAD8(int unitArg)
     g_922A[unit].f_07 = 0;
 }
 
+void far FUN_7AF70(void)
+{
+    register int i;
+
+    g_D148 = FUN_07AD2(0x1F8);
+    g_D146 = FUN_07B09(0x1F8);
+    g_D144 = FUN_07B09(0x3F0);
+    g_D140 = FUN_07B09(0x3C);
+    g_D13E = FUN_07B09(0x3C);
+    g_C522 = FUN_07B09(0xC);
+    for (i = 0; i < 22; i++) {
+        g_C524[i] = FUN_07B09(0x15);
+    }
+    g_BFBC = FUN_07B09(0x14);
+}
 
