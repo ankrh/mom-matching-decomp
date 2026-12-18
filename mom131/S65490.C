@@ -1,6 +1,7 @@
 /*
  * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
+ * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
  */
 #include "MOM.H"
 
@@ -38,5 +39,20 @@ int far FUN_65BFA(void)
     if (g_A010[g_C3FE] < m) m = g_A010[g_C3FE];
     if (g_A004[g_C3FE] < m) m = g_A004[g_C3FE];
     return m;
+}
+void far FUN_65C47(void)
+{
+    int i;
+    int j;
+
+    /* g_9FF8 is an int[] at offset 0x100 of each 0x4C8-byte g_9EF8 record */
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = 0; j < g_BD9C; j++) {
+            if (i != j) {
+                if (((int (*)[0x264])g_9FF8)[i][j] > 120) ((int (*)[0x264])g_9FF8)[i][j] = 120;
+                if (((int (*)[0x264])g_9FF8)[i][j] < -200) ((int (*)[0x264])g_9FF8)[i][j] = -200;
+            }
+        }
+    }
 }
 
