@@ -74,6 +74,9 @@
    FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
    owner's g_9CBC or g_9EC2 record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
+   FUN_E2904: picks a random g_9CBC record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
+   around its square for r up to 9 until FUN_E3861 returns 1 there, stores that x, y and the plane in
+   *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2AC4: of the first g_BD94 g_9CBC records, takes the one with the highest g_9124[i] (> 0) whose
    own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
@@ -2105,6 +2108,83 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
     *out_x = best_x;
     *out_y = best_y;
     *out_plane = best_plane;
+    return 1;
+}
+int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
+{
+    int x;
+    int y;
+    int dir;
+    int plane;
+    int side;
+    int found_x;
+    int found_y;
+    int o;
+    int tries;
+    int idx;
+    register int r;
+    register int found;
+
+    o = owner;
+    found = 0;
+    for (tries = 0; tries < 200 && found == 0; tries++) {
+        idx = FUN_0FFA8(g_BD94) - 1;
+        if (g_9CBC[idx].f_12 == owner) {
+            found = 1;
+            plane = g_9CBC[idx].f_11;
+            x = g_9CBC[idx].f_0F;
+            y = g_9CBC[idx].f_10;
+        }
+    }
+    if (found == 0)
+        return 0;
+    r = 0;
+    dir = 1;
+    side = 0;
+    found = 0;
+    while (found == 0 && r < 10) {
+        if (dir == 0) {
+            if (side == 0) {
+                if (FUN_E3861(x + r, y, plane) == 1) {
+                    found = 1;
+                    found_x = x + r;
+                    found_y = y;
+                }
+                side = 1;
+            } else {
+                if (FUN_E3861(x, y + r, plane) == 1) {
+                    found = 1;
+                    found_x = x;
+                    found_y = y + r;
+                }
+                side = 0;
+                dir = 1;
+            }
+        } else {
+            if (side == 0) {
+                if (FUN_E3861(x - r, y, plane) == 1) {
+                    found = 1;
+                    found_x = x - r;
+                    found_y = y;
+                }
+                side = 1;
+            } else {
+                if (FUN_E3861(x, y - r, plane) == 1) {
+                    found = 1;
+                    found_x = x;
+                    found_y = y - r;
+                }
+                side = 0;
+                r++;
+                dir = 0;
+            }
+        }
+    }
+    if (found == 0)
+        return 0;
+    *out_x = found_x;
+    *out_y = found_y;
+    *out_plane = plane;
     return 1;
 }
 /* The square tests use the record's own square for every dx, dy, as the code does. */
