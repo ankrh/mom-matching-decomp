@@ -9,6 +9,9 @@
    draws the bar and the markers at g_CA14 and g_CA18.
    FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a g_CA18 slider (from 3)
    and a g_6B88 button, then redraws it until the button is picked, leaving g_CA12 and g_9F1A/18.
+   FUN_B518E: loads the same g_998E/g_6B6B data as FUN_B4CDD (without FUN_4A5D0), sets g_CA34
+   from FUN_07E1C, fills g_C8FE[0..5] the same way, each passed to FUN_13BBB with g_9454[i], then
+   calls FUN_0F4C8.
  */
 #include "MOM.H"
 
@@ -145,4 +148,22 @@ void far FUN_B4FCD(int spell, int slot)
     FUN_1E9D3();
     FUN_22515();
     ((void (far *)(void))FUN_07CF0)();
+}
+
+void far FUN_B518E(void)
+{
+    int i;
+
+    FUN_07CC2(g_998E);
+    g_CA36 = FUN_07E1C(g_998E, 0x28);
+    g_CA26 = FUN_08283(g_6B6B, 5, g_998E);
+    g_CA42 = FUN_08283(g_6B6B, 3, g_998E);
+    g_CA40 = FUN_08283(g_6B6B, 4, g_998E);
+    g_CA30 = FUN_08283(g_6B6B, 0x2A, g_998E);
+    g_CA34 = FUN_07E1C(g_998E, 0x442);
+    for (i = 0; i < 6; i++) {
+        g_C8FE[i] = FUN_07E1C(g_998E, 4);
+        FUN_13BBB(g_9454[i], g_C8FE[i]);
+    }
+    FUN_0F4C8();
 }
