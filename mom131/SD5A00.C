@@ -35,6 +35,8 @@
  * FUN_D858D: calls FUN_09720(0, g_CF9A), then FUN_07A7D on g_760C with 4/6/8/10 and
  *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine).
+ * FUN_D85F5: for each g_922A unit with f_34 0, draws its g_760C picture as FUN_D7E43 does, facing
+ *   f_44/f_46 to f_48/f_4A, in a g_7094..g_709A colour, g_998C from g_C550[f_0E], restoring g_998C.
  */
 #include "MOM.H"
 
@@ -960,6 +962,91 @@ void far FUN_D858D(void)
 }
 void far FUN_D85F0(void)
 {
+}
+void far FUN_D85F5(void)
+{
+    int fx;
+    int tx;
+    int fy;
+    int ty;
+    int handle;
+    int offset;
+    int far *pictures;
+    int n;
+    int a;
+    int b;
+    int color;
+    int c;
+    int saved;
+    register int i;
+    register int dir;
+
+    saved = g_998C;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 != 0) {
+            continue;
+        }
+        n = g_922A[i].f_0E;
+        a = g_922A[i].f_35;
+        b = g_922A[i].f_50;
+        c = g_922A[i].f_60;
+        if (g_922A[i].f_5C == 1) {
+            color = g_7096;
+        } else if (g_922A[i].f_52 == 1) {
+            color = g_922A[i].f_62 == 1 ? g_7096 : g_7094;
+        } else {
+            color = 1;
+        }
+        if (g_922A[i].f_5E != 0) {
+            color = g_922A[i].f_5E == 1 ? g_7098 : g_709A;
+        }
+        fx = g_922A[i].f_44;
+        fy = g_922A[i].f_46;
+        tx = g_922A[i].f_48;
+        ty = g_922A[i].f_4A;
+        if (fx > tx) {
+            if (fy > ty) {
+                dir = 0;
+            } else if (fy < ty) {
+                dir = 6;
+            } else {
+                dir = 7;
+            }
+        } else if (fx < tx) {
+            if (fy > ty) {
+                dir = 2;
+            } else if (fy < ty) {
+                dir = 4;
+            } else {
+                dir = 3;
+            }
+        } else {
+            if (fy > ty) {
+                dir = 1;
+            } else if (fy < ty) {
+                dir = 5;
+            } else {
+                dir = 2;
+            }
+        }
+        FUN_D84F1(n);
+        if ((n & 1) == 0) {
+            offset = 0;
+        } else {
+            offset = 0x200;
+        }
+        offset += n * 0x38;
+        handle = FUN_07D1E(g_760C + offset, 2);
+        pictures = FUN_07F20(handle);
+        FUN_13D2C(pictures[dir], color);
+        g_998C = g_C550[g_922A[i].f_0E];
+        FUN_13BBB(pictures[dir], g_998C);
+        FUN_7B8A0(a);
+        FUN_7BD5E(b);
+        FUN_7B90E(c);
+        FUN_7B8ED(i);
+    }
+    g_998C = saved;
 }
 
 
