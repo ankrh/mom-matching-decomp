@@ -14,7 +14,9 @@
    FUN_851E5(pl, x, y): for a player pl other than g_C584, when g_9274->f_1556 is 1, stores the fixed square of the first set
    flag of five in g_9274->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1.
    FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged g_9274->f_1558
-   square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1. */
+   square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1.
+   FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
+   f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -758,6 +760,28 @@ int far FUN_8528D(int pl, int *px, int *py)
             *px = 7;
             *py = 10;
             ret = 99;
+        }
+    }
+    return ret;
+}
+int far FUN_854F9(int pl)
+{
+    int best, ret, num, den, i, score;
+
+    best = 0;
+    ret = -1;
+    for (i = 0; i < g_C588; i++) {
+        score = -1;
+        if (g_922A[i].f_35 == pl && g_922A[i].f_34 == 0 && g_922A[i].f_08 >= 200) {
+            score = FUN_BB9DF(i);
+            num = g_922A[i].f_13 * g_922A[i].f_10;
+            den = g_922A[i].f_0D * g_922A[i].f_10 - g_922A[i].f_39;
+            if (den != 0)
+                score = score * num / den;
+            if (score > best) {
+                best = score;
+                ret = i;
+            }
         }
     }
     return ret;

@@ -48,7 +48,8 @@ struct s_922A {
     signed char f_05;
     signed char f_06;
     signed char f_07;
-    char pad8[0xB - 0x8];
+    int f_08;
+    char padA;
     signed char f_0B;
     char padC;
     signed char f_0D;
