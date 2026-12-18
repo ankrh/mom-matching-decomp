@@ -2,6 +2,7 @@
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
+ * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive g_9CBC[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
  * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
@@ -134,6 +135,37 @@ void far FUN_3E4F9(int a, int b)
     FUN_C2D99();
 }
 
+void far FUN_3E6F2(int a, int b, int c, int *out)
+{
+    int n;
+    int r;
+    int i;
+
+    if (c > 0) {
+        n = 0;
+        for (i = 1; i < 0x24; i++) {
+            if (g_9CBC[a].f_1F[i] >= 1) {
+                r = FUN_0FFA8(100);
+                if (r <= c && FUN_3EA6C(i, a) == 1) {
+                    out[n] = i;
+                    n++;
+                }
+            }
+        }
+    }
+    if (b > 0) {
+        g_9CBC[a].f_14 -= b;
+    }
+    g_9CBC[a].f_13 = (g_9CBC[a].f_14 + 3) / 4;
+    if (g_9CBC[a].f_13 > 5) {
+        g_9CBC[a].f_13 = 5;
+    }
+    FUN_3EC9C(a);
+    if (g_9CBC[a].f_14 < 1 || g_9CBC[a].f_13 < 1) {
+        g_9CBC[a].f_13 = 0;
+        FUN_3E82A(a);
+    }
+}
 void far FUN_3E82A(int a)
 {
     int done;
@@ -337,4 +369,5 @@ void far FUN_3EE97(int a)
         g_9CBC[a].f_1C = -4;
     }
 }
+
 
