@@ -1,5 +1,7 @@
 /*
  * FUN_81353: returns 0x63 if any g_922A record has f_0B 0x13 or 0x14 with f_34 zero, else -1.
+ * FUN_813C3: returns the index of the g_922A record with f_35 == arg, f_34 zero and f_0B not 0x14
+ *   that scores highest ((f_13 - f_0D) * f_10 + f_39, times f_00 + f_01 if above 2), else -1.
  */
 #include "MOM.H"
 
@@ -18,6 +20,33 @@ int far FUN_81353(int arg)
     for (i = 0; i < g_C588; i++) {
         if ((g_922A[i].f_0B == 0x13 || g_922A[i].f_0B == 0x14) && g_922A[i].f_34 == 0) {
             result = 0x63;
+        }
+    }
+    return result;
+}
+
+int far FUN_813C3(int arg)
+{
+    int i;
+    int score;
+    int best;
+    int result;
+
+    best = 0;
+    result = -1;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 != arg) continue;
+        if (g_922A[i].f_34 != 0) continue;
+        if (g_922A[i].f_0B == 0x14) continue;
+        score = (g_922A[i].f_13 - g_922A[i].f_0D) * g_922A[i].f_10 + g_922A[i].f_39;
+        if (score > 2) {
+            score *= g_922A[i].f_00 + g_922A[i].f_01;
+        } else {
+            score = 0;
+        }
+        if (score > best) {
+            best = score;
+            result = i;
         }
     }
     return result;

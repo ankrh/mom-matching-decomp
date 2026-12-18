@@ -575,6 +575,7 @@ int far FUN_7FFC2(int, int, int);
 int far FUN_800CA(int, int, int, int, int);
 int far FUN_80330(int, int, int *, int *);
 int far FUN_81353(int);
+int far FUN_813C3(int);
 void far FUN_81DBE(int, int, int, int, int, int, int);
 void far FUN_83180(void);
 int far FUN_831CB(int);
