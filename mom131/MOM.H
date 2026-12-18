@@ -1009,6 +1009,7 @@ void far FUN_979A2(int);
 int far FUN_97B30(int, int, int, int, int, int);
 int far FUN_9807C(int, int, int);
 int far FUN_98189(int, int);
+int far FUN_982E9(int);
 int far FUN_986BD(int);
 int far FUN_98494(int);
 int far FUN_99150(int, int);

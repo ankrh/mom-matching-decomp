@@ -3,6 +3,7 @@
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
    FUN_9807C: returns player p's cost for a spell: g_912C f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_483 positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (g_912C f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
+   FUN_982E9: returns how many of player p's six 0x1C-byte slots at g_9ECA offset 0x76 hold a word other than -1.
  */
 #include "MOM.H"
 
@@ -140,5 +141,17 @@ int far FUN_98189(int p, int spell)
     if (g_9ECA[p].f_73 > 0 && g_912C[spell].f_15 == 0) pct += 25;
     if (g_912C[spell].f_17 == 5 && g_9ECA[p].f_72 > 0) pct += 25;
     return pct;
+}
+
+int far FUN_982E9(int p)
+{
+    int n;
+    int i;
+
+    n = 0;
+    for (i = 0; i < 6; i++) {
+        if (*(int *)(g_9ECA[p].f_78[i] - 2) != -1) n++;
+    }
+    return n;
 }
 
