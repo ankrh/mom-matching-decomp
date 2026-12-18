@@ -4,6 +4,7 @@
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
  * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
+ * FUN_65F28: lowers g_9FF8, g_A010 and g_A004 of record pair a/b by 10 each.
  */
 #include "MOM.H"
 
@@ -73,5 +74,12 @@ void far FUN_65D6B(int a, int b, int v)
         FUN_F2632(a);
         FUN_F2632(b);
     }
+}
+void far FUN_65F28(int a, int b)
+{
+    /* g_9FF8, g_A010 and g_A004 are int[]s in each 0x4C8-byte g_9EF8 record */
+    ((int (*)[0x264])g_9FF8)[a][b] -= 10;
+    ((int (*)[0x264])g_A010)[a][b] -= 10;
+    ((int (*)[0x264])g_A004)[a][b] -= 10;
 }
 
