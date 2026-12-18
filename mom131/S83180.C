@@ -812,8 +812,6 @@ int far FUN_85606(int pl)
     }
     return ret;
 }
-/* Placeholders. */
-int far FUN_85BF7(int a, int *b, int *c) { return 0; }
 
 
 

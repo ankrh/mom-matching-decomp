@@ -727,6 +727,15 @@ def verify(d, exe):
             return 1
         objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
         exe = Exe(exe)
+        owners = {}
+        for f, o in objs.items():
+            for name, _s, _o, local in o.pubs:
+                if not local:
+                    owners.setdefault(name, []).append(f)
+        for name, fs in sorted(owners.items()):         # one routine, one definition
+            if len(fs) > 1:
+                print(f'DUPLICATE: {name} is defined in {", ".join(sorted(fs))}')
+                failed.append(name)
         for r in man['routines']:
             print(f"== {r['file']} {r['routine']} at {r['target']}")
             obj = objs[os.path.splitext(r['file'])[0].upper() + '.OBJ']
