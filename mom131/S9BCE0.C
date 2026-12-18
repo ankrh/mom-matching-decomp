@@ -3,6 +3,9 @@
    the best one's type (10 by default, or if a linked g_9136 record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
+   FUN_9D71C: loads the g_C9D0 picture chosen by g_C97E, g_9284 and g_C586, shows the panel for
+   up to 400 input polls or until clicked, and on a confirmed g_5F80/g_5F82 key (picture 9 only)
+   pays g_9CBC[g_9286].f_13 + 1 from g_9ECA[0].f_24 and g_C926, adding g_938C f_2C / 10 to g_C976.
    FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
    g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
  */
@@ -55,6 +58,90 @@ void far FUN_9D6C2(void)
 }
 #pragma option -a
 
+void far FUN_9D71C(void)
+{
+    int result;
+    int done;
+    int skip;
+    int key1;
+    int key2;
+    int flag;
+    register int i;
+    register int input;
+
+    flag = 0;
+    if (g_C97E == 4) {
+        g_C9D0 = FUN_08283(g_5F74, 11, g_998E);
+    } else if (g_9284 == 1) {
+        if (g_C97E == 1 || g_C97E == 5 || g_C97E == 6) {
+            if (g_C586 == 0) {
+                g_C9D0 = FUN_08283(g_5F74, 9, g_998E);
+                flag = 1;
+            } else {
+                g_C9D0 = FUN_08283(g_5F74, 10, g_998E);
+            }
+        } else {
+            if (g_C586 == 0) {
+                g_C9D0 = FUN_08283(g_5F74, 10, g_998E);
+            } else {
+                g_C9D0 = FUN_08283(g_5F74, 9, g_998E);
+            }
+        }
+    } else {
+        if (g_C97E == 1 || g_C97E == 5 || g_C97E == 6) {
+            g_C9D0 = FUN_08283(g_5F74, 10, g_998E);
+        } else {
+            g_C9D0 = FUN_08283(g_5F74, 11, g_998E);
+        }
+    }
+    g_9470 = FUN_08283(g_5F7B, 1, g_998E);
+    FUN_1278A();
+    g_C9D6 = FUN_9D9FC();
+    g_C9DC = (0xC7 - (g_C9D6 + 0x16)) / 2;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_9D6C2();
+    g_9C8E = 3;
+    FUN_06DC3();
+    g_9C8E = 0;
+    FUN_127E3();
+    FUN_224B9(0x2A, 0x3D8, 1);
+    done = 0;
+    key1 = FUN_1DF57(g_5F80);
+    key2 = FUN_1DF57(g_5F82);
+    skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_5F84, -1);
+    for (i = 0; i < 400 && done == 0; i++) {
+        input = FUN_1FC38();
+        if (input == skip) {
+            done = 1;
+        }
+        if ((input == key1 || input == key2) && g_C974 == 0 && flag == 1) {
+            result = FUN_9FACE(g_5EA6);
+            if (result == 0) {
+                g_C974 = 1;
+                g_9ECA[0].f_24 -= g_9CBC[g_9286].f_13 + 1;
+                g_C926 -= g_9CBC[g_9286].f_13 + 1;
+                for (i = 3; i < 0x24; i++) {
+                    if (g_9CBC[g_9286].f_1F[i] > -1) {
+                        g_C976 += g_938C[i].f_2C / 10;
+                    }
+                }
+                FUN_40478(0, g_C976);
+                g_C9D6 = FUN_9D9FC();
+                g_C9DC = (0xC7 - (g_C9D6 + 0x16)) / 2;
+            }
+            FUN_1E9D3();
+            skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_5F84, -1);
+        }
+        if (done == 0) {
+            FUN_1278A();
+            FUN_9D6C2();
+            FUN_06DC3();
+        }
+    }
+    FUN_22515();
+    FUN_07CF0(g_998E);
+}
 int far FUN_9D9FC(void)
 {
     int width;
@@ -195,5 +282,6 @@ int far FUN_9D9FC(void)
     }
     return y;
 }
+
 
 
