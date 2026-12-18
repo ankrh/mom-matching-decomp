@@ -10,6 +10,9 @@
  * FUN_F2BC2: fills g_D154[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
  *            FUN_17BF5 angle, and sets g_D158 to count.
+ * FUN_F2D72: allocates 2 from the heap g_760C + (unit & 1) * 0x200 + unit * 0x38 and loads the
+ *            type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it,
+ *            then returns unit.
  */
 #include "MOM.H"
 
@@ -204,4 +207,35 @@ void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell,
         g_D154[i].f_0C = dir;
     }
     g_D158 = count;
+}
+
+int far FUN_F2D72(int type, int unit)
+{
+    int i;
+    int handle;
+    int base;
+    int off;
+    int far *pics;
+    char num[6];
+    char name[20];
+
+    FUN_D84F1(unit);
+    if ((unit & 1) == 0)
+        off = 0;
+    else
+        off = 0x200;
+    off += unit * 0x38;
+    handle = FUN_07D1E(g_760C + off, 2);
+    pics = FUN_07F20(handle);
+    FUN_05CD0(type / 15 + 1, num, 10);
+    FUN_06637(name, "STR_71D9");
+    if (type / 15 + 1 < 10)
+        FUN_065FE(name, "8");
+    FUN_065FE(name, num);
+    FUN_065FE(name, "");
+    base = type % 15 * 8;
+    for (i = 0; i < 8; i++)
+        pics[i] = FUN_08283(name, base + i, g_760C + off);
+    FUN_D7E43(unit, 0, 0, 0, 0);
+    return unit;
 }
