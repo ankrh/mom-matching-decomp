@@ -7,6 +7,8 @@
  *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
  * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
  *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
+ * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
+ *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
  */
 #include "MOM.H"
 
@@ -164,4 +166,68 @@ void far FUN_D04A1(int rows, char **items, char *title)
     g_CAC4 = (200 - height) / 2;
     g_CAC2 = g_CAC6 + width - 1;
     g_CAC0 = g_CAC4 + height - 1;
+}
+
+void far FUN_D0967(void)
+{
+    int off;
+    int width;
+
+    if (g_CAE2 == 2)
+        off = 50;
+    else
+        off = 0;
+    if (g_CAFE == 1) {
+        FUN_0FA92(0xF4, 11, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 11;
+    }
+    if (g_CAFE == 2) {
+        FUN_0FA92(0xF7, 8, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 8;
+    }
+    FUN_1295D();
+    ((void (far *)(int, int))FUN_0DE88)(4, 0);
+    width = FUN_0ED06(0xAF, g_CB4E, 0);
+    FUN_1278A();
+    FUN_0B250(0, 0, width + g_CB52 + off + 12, 0xC7);
+    FUN_13A01(g_CB52, g_CB50, g_CAF6[g_CAE2]);
+    if (g_CAE2 == 2)
+        FUN_13913(g_CB52 - 23, g_CB50 - 19, g_9408[g_CB4C]);
+    FUN_0B2A7();
+    FUN_0B9E0(g_CB52 + width + off + 12, g_CB50, g_CB52 + width + off + 0x3E, g_CB50 + 0x37, 0);
+    if (g_CADC == 0)
+        FUN_13913(g_CB52 + width + off + 12, g_CB50, g_CAEE[g_CAE2]);
+    else
+        FUN_13913(g_CB52 + width + off + 12, g_CB50, g_CAE6[g_CAE2]);
+    if (g_CAE0 != 0) {
+        FUN_13BBB(g_CAE0, g_998C);
+        FUN_152D2(g_CB52 + width + g_CADA + off + 16, g_CB50 + g_CAD8, g_998C);
+    }
+    if (g_CADE != 0) {
+        FUN_13BBB(g_CADE, g_998C);
+        FUN_152D2(g_CB52 + width + g_CAD4 + off + 16, g_CB50 + g_CAD6, g_998C);
+    }
+    if (g_CAE2 == 3) {
+        FUN_0C6BD(4, g_6F78);
+        FUN_0DE88(4, 15, 15);
+        FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
+        FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 9, width + 1, g_CB4E, 0);
+        FUN_0DE88(4, 4, 15);
+        FUN_0C701(0x15);
+    } else {
+        FUN_0C6BD(4, g_6F9C[g_CAE2]);
+        FUN_0DE88(4, 15, 15);
+        FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
+        FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 9, width + 1, g_CB4E, 0);
+        FUN_0C6BD(4, g_6FB0[g_CAE2]);
+    }
+    FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 8, width + 1, g_CB4E, 0);
+    if (g_CAFE == 1) {
+        FUN_0FA92(0xF4, 11, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 11;
+    }
+    if (g_CAFE == 2) {
+        FUN_0FA92(0xF7, 8, g_CB00);
+        g_CB00 = (g_CB00 + 1) % 8;
+    }
 }
