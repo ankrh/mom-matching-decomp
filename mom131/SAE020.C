@@ -16,6 +16,8 @@
  *   set, plays one frame of FUN_88174(arg, 11) per frame of g_9130, counting in g_708A.
  * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
  *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
+ * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
+ *   frame of g_9130 there over FUN_88174(a, b).
  */
 #include "MOM.H"
 
@@ -399,4 +401,34 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     }
     FUN_07CF0(g_998E);
     FUN_F2840();
+}
+
+void far FUN_AED48(int x, int y, int big, int a, int b)
+{
+    int count;
+    int sx;
+    int sy;
+    int i;
+
+    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    if (big == 0) {
+        sx -= 14;
+        sy -= 25;
+    } else {
+        sx -= 28;
+        sy -= 30;
+    }
+    if (g_9132 != -1) {
+        FUN_2467B(g_9132);
+    }
+    count = FUN_13DBE(g_9130);
+    FUN_13D92(g_9130);
+    for (i = 0; i < count; i++) {
+        FUN_07246();
+        FUN_767A0();
+        FUN_88174(a, b);
+        FUN_13A01(sx, sy, g_9130);
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
 }
