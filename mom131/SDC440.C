@@ -71,6 +71,8 @@
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482..f_499 (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
+   FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
+   FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
    FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
    owner's g_9CBC or g_9EC2 record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
@@ -2048,6 +2050,33 @@ found:
     FUN_E0C7A(type);
 }
 
+/* Stores kind in an unused local at the end, as the code does. */
+int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, int owner)
+{
+    int k;
+
+    if (type == 0x12)
+        return FUN_DFDED(owner, out_x, out_y, out_plane);
+    else if (type == 0x0F)
+        return FUN_DFF6C(owner, out_x, out_y, out_plane);
+    else if (type == 0x19 || type == 0x6B || type == 0xBB || type == 0x44)
+        return FUN_E26C4(owner, out_x, out_y, out_plane);
+    else if (type == 0x2B)
+        return FUN_E2904(owner, out_x, out_y, out_plane);
+    else if (type == 0x37)
+        return FUN_E2AC4(owner, out_x, out_y, out_plane);
+    else if (type == 0x34 || type == 0xCC)
+        return FUN_E2C5F(owner, out_x, out_y, out_plane);
+    else if (type == 0x55 || type == 0x62)
+        return FUN_E3016(owner, out_x, out_y, out_plane, type);
+    else if (type == 0x84)
+        return FUN_E34A0(owner, out_x, out_y, out_plane);
+    else if (type == 0x13)
+        return FUN_E3652(owner, out_x, out_y, out_plane);
+    else
+        FUN_E0C7A(type);
+    k = kind;
+}
 /* The distance checks index g_9CBC and g_9EC2 by i, not j, as the code does. */
 int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
 {
@@ -2563,6 +2592,7 @@ int far FUN_E38DE(int owner, int *out)
 {
     return 0;
 }
+
 
 
 
