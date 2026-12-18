@@ -44,6 +44,8 @@
  * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to g_9ECA f_54, sets f_56
  *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
  *            carries the f_54 debt into the next turn plus f_56.
+ * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a g_9136
+ *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
  */
 #include "MOM.H"
 
@@ -739,6 +741,127 @@ void far FUN_BE001(void)
             g_9ECA[i].f_54 += g_9ECA[i].f_56;
         } else {
             g_9ECA[i].f_54 = g_9ECA[i].f_56;
+        }
+    }
+}
+
+void far FUN_BE267(void)
+{
+    int k;
+    int r;
+    int a;
+    int b;
+    int x;
+    int y;
+    int z;
+    int count;
+    int cost;
+    int type;
+    int ok;
+    int price;
+    int weights[5];
+    int chance;
+    int i;
+
+    for (k = 0; k < 5; k++) {
+        weights[k] = 12;
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_52 == 0xD6 || g_9CC8[i].f_03 == 0) {
+            continue;
+        }
+        if (i == 0) {
+            r = FUN_9744E(i);
+            chance = r / 25 + 2;
+            if (g_9ECA[i].f_71 > 0) {
+                chance *= 2;
+            }
+            if (chance > 10) {
+                chance = 10;
+            }
+            if (FUN_0FFA8(100) <= chance) {
+                g_C9E0 = FUN_8D987(0, weights, 0);
+                price = g_9136[g_C9E0].f_22 * 3;
+                if (g_A220 >= price) {
+                    if (g_9ECA[0].f_74 > 0) {
+                        price /= 2;
+                    }
+                    FUN_181FC(1, 0xEE);
+                    FUN_A1D62();
+                    FUN_181FC(1, 0x106);
+                } else {
+                    FUN_7DB64(g_C9E0);
+                }
+            }
+        }
+        if (g_BD92 >= 947) {
+            continue;
+        }
+        chance = r / 20 + 1;
+        if (g_9ECA[i].f_71 > 0) {
+            chance *= 2;
+        }
+        if (chance > 10) {
+            chance = 10;
+        }
+        if (i > 0) {
+            chance += 10;
+        }
+        if (FUN_0FFA8(100) <= chance) {
+            a = 0;
+            FUN_C173B(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
+            x = g_9CC8[i].f_00;
+            y = g_9CC8[i].f_01;
+            z = g_9CC8[i].f_02;
+            if (count > 0 && g_BD92 + count < 1000 && g_9ECA[i].f_356 >= cost) {
+                ok = 1;
+                if (i == 0) {
+                    FUN_181FC(1, 0xEE);
+                    ok = FUN_A27A1(a, count, type, cost);
+                    FUN_181FC(1, 0x106);
+                }
+                if (ok == 1) {
+                    g_9ECA[i].f_356 -= cost;
+                    for (k = 0; k < count; k++) {
+                        FUN_97B30(a, i, x, y, z, -1);
+                        g_9EC2[g_BD92 - 1].f_0C = type;
+                        g_9EC2[g_BD92 - 1].f_0E = g_1D74[type];
+                        g_9EC2[g_BD92 - 1].f_07 = 0;
+                        g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
+                        FUN_979A2(g_BD92 - 1);
+                    }
+                    if (i == 0) {
+                        g_BD84 = x;
+                        g_BD82 = y;
+                        g_BD86 = z;
+                        FUN_485E0(i);
+                    }
+                }
+            }
+        }
+        chance = r / 25 + 3;
+        if (g_9ECA[i].f_71 > 0) {
+            chance *= 2;
+        }
+        if (chance > 10) {
+            chance = 10;
+        }
+        if (i > 0) {
+            chance += 10;
+        }
+        chance = chance / ((FUN_982E9(i) + 1) / 2 + 1);
+        if (FUN_0FFA8(100) <= chance && g_BD92 + 1 < 1000) {
+            b = FUN_97575(i);
+            a = FUN_98369(i, 0, 0);
+            if (b > -1 && a > -1) {
+                if (i == 0) {
+                    FUN_181FC(1, 0xEE);
+                    FUN_A2144(b, a, 0);
+                    FUN_181FC(1, 0x106);
+                } else {
+                    FUN_A2A35(i, b, a);
+                }
+            }
         }
     }
 }
