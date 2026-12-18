@@ -5,6 +5,7 @@
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
+ * FUN_65CE3: for every i (1..g_BD9C-1) and j, k above i where g_A022 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
  * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65F28: lowers g_9FF8, g_A010 and g_A004 of record pair a/b by 10 each.
  * FUN_66736: unless a or b is above 5 or g_A022 of b/a is 3 or more (returns 0), lowers g_A06A of a/b by a g_A022-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_A022 in g_A058 and clears g_A022 and g_A05E both ways, floors g_A04C/g_A01C at -100, sets g_9FF8, g_A010 and g_A004 of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
@@ -144,6 +145,25 @@ void far FUN_65CBF(int a, int b)
 {
     FUN_BE765(a, b, 0);
     if (a == g_BD8C) FUN_64E3C();
+}
+void far FUN_65CE3(void)
+{
+    int i;
+    int j;
+    int k;
+
+    for (i = 1; i < g_BD9C; i++) {
+        for (j = i + 1; j < g_BD9C; j++) {
+            for (k = i + 1; k < g_BD9C; k++) {
+                if (((signed char (*)[0x4C8])g_A022)[j][k] == 3
+                    && ((signed char (*)[0x4C8])g_A022)[i][j] == 2
+                    && ((signed char (*)[0x4C8])g_A022)[i][k] == 2) {
+                    FUN_66736(i, j);
+                    FUN_66736(i, k);
+                }
+            }
+        }
+    }
 }
 void far FUN_65D6B(int a, int b, int v)
 {

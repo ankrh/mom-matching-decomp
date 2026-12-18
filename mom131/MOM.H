@@ -1653,6 +1653,7 @@ void far FUN_65CBF(int, int);
 void far FUN_64E3C(void);
 void far FUN_65F71(int, int, int, int, int, int);
 int far FUN_66736(int, int);
+void far FUN_65CE3(void);
 void far FUN_6A2A4(void);
 void far FUN_6AEA4(int, int *, int *);
 void far FUN_6D18C(int);
