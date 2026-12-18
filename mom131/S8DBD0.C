@@ -6,6 +6,8 @@
  *            g_9232 ability bits, plus a quarter (at least 1) when g_9EF8[owner].f_469 > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its g_9EC2 entry p->f_30), also using p's
  *            flags, g_9EF8[p->f_35].f_465 and p->f_32, and adds its flag bonuses to p->f_68.
+ * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
+ *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
  */
 #include "MOM.H"
 
@@ -127,4 +129,113 @@ int far FUN_8E850(struct s_922A far *p)
     value += p->f_32;
     p->f_68 += p->f_32;
     return value;
+}
+
+void far FUN_8F310(struct s_922A far *p, long flags, char flags2)
+{
+    if (flags & 0x100L) p->f_16 = p->f_16 | 4;
+    if (flags & 0x400000L) p->f_18 = p->f_18 | 8;
+    if (flags & 0x80000000L) p->f_18 = p->f_18 | 0x100;
+    if (flags & 0x20000L) p->f_16 = p->f_16 | 8;
+    if (flags & 0x20L) {
+        p->f_1C = p->f_1C | 0x800;
+        p->f_18 = p->f_18 | 0x100;
+        p->f_16 = p->f_16 | 4;
+    }
+    if (flags2 & 0x20) {
+        p->f_0B = 0x14;
+        p->f_1C = p->f_1C | 1;
+    }
+    if (flags & 0x10L) {
+        if (p->f_00 > 0) {
+            p->f_00 = p->f_00 + 2;
+            p->f_64 = p->f_64 + 2;
+        }
+        if (p->f_02 != -1) {
+            p->f_01 = p->f_01 + 1;
+            p->f_65 = p->f_65 + 1;
+        }
+        p->f_05 = p->f_05 + 1;
+        p->f_66 = p->f_66 + 1;
+        p->f_06 = p->f_06 + 1;
+        p->f_67 = p->f_67 + 1;
+        p->f_0B = 0x14;
+        p->f_1C = p->f_1C | 1;
+        p->f_18 = p->f_18 | 0x98;
+    }
+    if (flags & 0x1000L) {
+        p->f_05 = p->f_05 + 5;
+        p->f_66 = p->f_66 + 5;
+    } else if (flags & 0x800L) {
+        p->f_05 = p->f_05 + 1;
+        p->f_66 = p->f_66 + 1;
+    }
+    if (flags & 0x2L) p->f_18 = p->f_18 | 4;
+    if (flags & 0x80000L) p->f_18 = p->f_18 | 0x20;
+    if (flags & 0x100000L) {
+        if (p->f_00 > 0) {
+            p->f_00 = p->f_00 + 2;
+            p->f_64 = p->f_64 + 2;
+        }
+        if (p->f_02 == 100 || p->f_02 / 10 == 2) {
+            p->f_01 = p->f_01 + 2;
+            p->f_65 = p->f_65 + 2;
+        }
+        if (p->f_27 == 0) p->f_27 = 1;
+    }
+    if (flags & 0x8000000L) {
+        if (p->f_00 > 0) {
+            p->f_00 = p->f_00 + 1;
+            p->f_64 = p->f_64 + 1;
+        }
+        if (p->f_02 == 100) {
+            p->f_01 = p->f_01 + 1;
+            p->f_65 = p->f_65 + 1;
+        }
+    }
+    if (flags & 0x1L) p->f_1A = p->f_1A | 8;
+    if (flags & 0x200000L) {
+        p->f_28 = p->f_28 | 0x4000;
+        if (p->f_02 / 10 == 2 || p->f_02 == 100) p->f_2A = p->f_2A | 0x4000;
+        if (p->f_27 == 0) p->f_27 = 1;
+    }
+    if (flags2 & 4) {
+        p->f_05 = p->f_05 + 3;
+        p->f_66 = p->f_66 + 3;
+        p->f_0B = 0x12;
+    }
+    if (flags2 & 8) {
+        p->f_16 = p->f_16 | 8;
+        p->f_0B = 0x12;
+    }
+    if (flags2 & 0x10) {
+        p->f_01 = 2;
+        p->f_02 = 0x65;
+        p->f_0B = 0x12;
+    }
+    if (flags & 0x4000000L) {
+        if (p->f_00 > 0) {
+            p->f_00 = p->f_00 + 3;
+            p->f_64 = p->f_64 + 3;
+        }
+        if (p->f_02 / 10 == 2 || p->f_02 / 10 == 1 || p->f_02 == 100) {
+            p->f_01 = p->f_01 + 3;
+            p->f_65 = p->f_65 + 3;
+        }
+        p->f_06 = p->f_06 + 3;
+        p->f_67 = p->f_67 + 3;
+    }
+    if (flags & 0x20000000L) {
+        p->f_05 = p->f_05 + 2;
+        p->f_66 = p->f_66 + 2;
+    }
+    if (p->f_0B == 0x14) p->f_18 = p->f_18 | 0x40;
+    if (flags & 0x4L) {
+        if (p->f_00 > 0) {
+            p->f_64 += p->f_00;
+            p->f_00 = p->f_00 * 2;
+        }
+        p->f_6B = p->f_05;
+        p->f_05 = -20;
+    }
 }
