@@ -52,6 +52,8 @@
  * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
  *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
  *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
+ * FUN_BE9A3: takes FUN_8E668 times g_019C's f_15 from a g_9EC2 record's f_11 (clamped at 0),
+ *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
  */
 #include "MOM.H"
 
@@ -951,6 +953,31 @@ void far FUN_BE765(int player, int spell, int flag)
         FUN_DC440(player);
         g_9ECA[player].f_25A = g_9ECA[player].f_262 == 0xD5 ?
             g_9ECA[player].f_22 : g_912C[g_9ECA[player].f_262].f_1C;
+    }
+}
+
+void far FUN_BE9A3(int unit, int amount, int flag)
+{
+    int value;
+
+    value = FUN_8E668(unit) * g_019C[g_9EC2[unit].f_05].f_15;
+    if (flag != 0) {
+        g_9EC2[unit].f_11 = g_9EC2[unit].f_11 - value / 5;
+        if (g_9EC2[unit].f_11 < 0) {
+            g_9EC2[unit].f_11 = 0;
+        }
+        g_CA66[unit] = 0x42;
+    } else if (g_9EC2[unit].f_11 < value && g_9EC2[unit].f_11 > 0) {
+        while (value > amount) {
+            g_9EC2[unit].f_11--;
+            value -= amount;
+        }
+        if (FUN_0FFA8(amount) <= value) {
+            g_9EC2[unit].f_11--;
+        }
+        if (g_9EC2[unit].f_11 < 0) {
+            g_9EC2[unit].f_11 = 0;
+        }
     }
 }
 

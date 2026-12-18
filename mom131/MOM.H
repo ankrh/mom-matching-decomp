@@ -990,6 +990,7 @@ extern int g_A390;
 extern int g_C914;
 extern int far *g_C910;
 extern int (far *g_CA7A)[23];
+extern char far *g_CA66;
 extern int g_C916;
 extern int g_C918;
 extern int g_C91A;
