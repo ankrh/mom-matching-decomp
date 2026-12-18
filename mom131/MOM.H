@@ -720,6 +720,7 @@ extern struct s_9BE8 g_9BE8[];
 extern int g_9C8E;
 extern int g_9D1A;
 extern int g_9D20;
+extern char far *g_9C9C;
 extern char far *g_9CA0;
 extern char (far *g_9CAC)[6][40][60];
 extern char (far *g_9CB0)[40][60];
@@ -1728,6 +1729,10 @@ int far FUN_C21C1(int player);
 int far FUN_C2229(int player);
 int far FUN_C2273(int player);
 int far FUN_C22BC(int);
+void far FUN_C2746(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *, int *,
+    int *, int *);
+int far FUN_ED18D(int, int, int);
+int far FUN_ED1CC(int, int, int);
 int far FUN_CAAF0(int, int);
 int far FUN_103A4(int, char far *);
 int far FUN_EC8B1(int, int, int);

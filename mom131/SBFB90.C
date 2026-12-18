@@ -25,6 +25,7 @@
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the g_9CBC records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
    FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9EF8 f_2A] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_3B or f_3C is set, unless byte 0x46 is set without the owner's f_34; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_460 or f_462; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_466, +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
+   FUN_C2746: after FUN_0AD61, finds the g_9CBC city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
  */
 #include "MOM.H"
 
@@ -1159,5 +1160,156 @@ int far FUN_C22BC(int i)
         g_9CBC[i].f_15 = 0;
     }
     return n;
+}
+void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *power, int *r4,
+    int *r5, int *r6, int *r7, int *r8, int *r9, int *r10)
+{
+    int tx;
+    int t;
+    int rem;
+    int v;
+    int found;
+    int i;
+    int city;
+    int wx;
+    int ty;
+
+    FUN_0AD61();
+    found = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
+            found = 1;
+            city = i;
+        }
+    }
+    *food = 0;
+    *prod = 0;
+    *gold = 0;
+    *power = 0;
+    *r4 = 0;
+    *r5 = 0;
+    *r6 = 0;
+    *r7 = 0;
+    *r8 = 0;
+    *r9 = 0;
+    *r10 = 0;
+    rem = 0;
+    *gold = FUN_ECABC(x, y, p);
+    for (ty = y - 2; ty < y + 3; ty++) {
+        if (ty > 0 && ty < 40) {
+            for (tx = x - 2; tx < x + 3; tx++) {
+                if ((y - 2 == ty && (x - 2 == tx || x + 2 == tx))
+                    || (y + 2 == ty && (x - 2 == tx || x + 2 == tx))) {
+                    continue;
+                }
+                wx = tx;
+                if (wx < 0) {
+                    wx += 60;
+                }
+                if (wx >= 60) {
+                    wx -= 60;
+                }
+                if (g_9CB0[p][ty][wx] != 0) {
+                    t = ty * 60 + wx;
+                    if (found == 0 && FUN_103A4(t, g_9C9C + p * 2400)) {
+                        v = FUN_EC8B1(wx, ty, p);
+                        if (g_9CB8[p][ty][wx] & 0x40) {
+                            v += 2;
+                        }
+                        *food += (v + rem) / 2;
+                        rem = (v + rem) % 2;
+                        *prod += FUN_EC9EA(wx, ty, p, 0) / 2;
+                        *power += FUN_ED20B(wx, ty, p, 0, 0) / 2;
+                        if (*power > 50) {
+                            *power = 50;
+                        }
+                        *r4 += FUN_ECD1F(wx, ty, p, 0, 0) / 2;
+                        *r5 += FUN_ECF38(wx, ty, p, 0, 0) / 2;
+                    } else {
+                        *food += FUN_EC8B1(wx, ty, p);
+                        if (g_9CB8[p][ty][wx] & 0x40) {
+                            *food += 2;
+                        }
+                        *prod += FUN_EC9EA(wx, ty, p, 0);
+                        *power += FUN_ED20B(wx, ty, p, 0, 0);
+                        if (*power > 50) {
+                            *power = 50;
+                        }
+                        *r4 += FUN_ECD1F(wx, ty, p, 0, 0);
+                        *r5 += FUN_ECF38(wx, ty, p, 0, 0);
+                    }
+                    if (g_9CB8[p][ty][wx] & 0x80) {
+                        *r6 = 1;
+                    }
+                    if (FUN_ED18D(wx, ty, p) == 1) {
+                        *r7 = 1;
+                    }
+                    if (FUN_ED1CC(wx, ty, p) == 1) {
+                        *r8 = 1;
+                        *r7 = 0;
+                    }
+                } else {
+                    *r10 = 1;
+                }
+            }
+        }
+    }
+    *food = *food / 4;
+    if (found == 1) {
+        *food = FUN_C030B(city);
+        if (g_9CBC[city].f_1F[0x1F] == 1 || g_9CBC[city].f_1F[0x1F] == 0) {
+            *prod += 25;
+        }
+        if (g_9CBC[city].f_1F[0x0F] == 1 || g_9CBC[city].f_1F[0x0F] == 0) {
+            *prod += 25;
+        }
+        if (g_9CBC[city].f_1F[0x22] == 1 || g_9CBC[city].f_1F[0x22] == 0) {
+            *prod += 50;
+        }
+        if (g_9CBC[city].f_1F[0x21] == 1 || g_9CBC[city].f_1F[0x21] == 0) {
+            *prod += 50;
+        }
+        if ((signed char)g_9CBC[city].f_43[0x12] > 0) {
+            *prod += 100;
+        }
+        if (g_9CBC[city].f_0E == 11) {
+            *gold += 50;
+        }
+        *gold += FUN_ECB6F(city);
+        if (g_9CBC[city].f_14 * 3 < *gold) {
+            *gold = g_9CBC[city].f_14 * 3;
+        }
+        if (g_9CBC[city].f_1F[0x1C] == 1 || g_9CBC[city].f_1F[0x1C] == 0) {
+            *gold += 100;
+        }
+        if (g_9CBC[city].f_1F[0x1B] == 1 || g_9CBC[city].f_1F[0x1B] == 0) {
+            *gold += 50;
+        }
+        if (g_9CBC[city].f_1F[0x1A] == 1 || g_9CBC[city].f_1F[0x1A] == 0) {
+            *gold += 50;
+        }
+        if ((signed char)g_9CBC[city].f_43[0x13] > 0) {
+            *gold += 100;
+        }
+    }
+    if (*food > 25) {
+        *food = 25;
+    }
+    for (ty = y - 1; ty < y + 2; ty++) {
+        if (ty > 0 && ty < 40) {
+            for (tx = x - 1; tx < x + 2; tx++) {
+                wx = tx;
+                if (wx < 0) {
+                    wx += 60;
+                }
+                if (wx >= 60) {
+                    wx -= 60;
+                }
+                if (g_9CB0[p][ty][wx] != 0 && FUN_ED6A5(wx, ty, p) != 0) {
+                    *r9 = 1;
+                }
+            }
+        }
+    }
 }
 
