@@ -4,6 +4,7 @@
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
+ * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
  */
 #include "MOM.H"
 
@@ -196,4 +197,12 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
         FUN_0CC63(x, y, g_1EE4[names[i]]);
     }
     FUN_0C62F(0);
+}
+
+void far FUN_3EA00(int a, int b)
+{
+    unsigned char far *p;
+
+    p = g_9CBC[a].f_43;
+    p[b] = 0;
 }

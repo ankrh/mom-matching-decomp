@@ -8,6 +8,7 @@
     {"file": "S3D460.C", "routine": "_FUN_3E4F9", "target": "0x3E4F9"},
     {"file": "S3D460.C", "routine": "_FUN_3E82A", "target": "0x3E82A"},
     {"file": "S3D460.C", "routine": "_FUN_3E8CB", "target": "0x3E8CB"},
+    {"file": "S3D460.C", "routine": "_FUN_3EA00", "target": "0x3EA00"},
     {"file": "S61F20.C", "routine": "_FUN_635C8", "target": "0x635C8"},
     {"file": "S6C580.C", "routine": "_FUN_6C580", "target": "0x6C580"},
     {"file": "S6C580.C", "routine": "_FUN_6C5C7", "target": "0x6C5C7"},
