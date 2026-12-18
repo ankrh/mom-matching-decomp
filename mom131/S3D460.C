@@ -16,6 +16,7 @@
  * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most g_9ECA[a].f_356, else 0.
  * FUN_3EFB1: subtracts FUN_3F007(b) from g_9ECA[a].f_356 and adds FUN_42BB1(g_9CBC[b].f_1C, b) to g_9CBC[b]'s int at 0x5E.
  * FUN_3F007: returns v = FUN_42BB1(g_9CBC[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
+ * FUN_3F079: draws five icon rows of g_9CBC[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two parts (f_14 vs f_64, f_60 vs f_61), storing each part's FUN_1DCC9 area in g_BF70[0..6].
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  */
 #include "MOM.H"
@@ -428,6 +429,91 @@ int far FUN_3F007(int a)
     return v;
 }
 
+void far FUN_3F079(int a, int x, int y)
+{
+    int k;
+    int d1;
+    int d2;
+    int vals[5];
+    int pos;
+    int v;
+    int i;
+
+    d1 = FUN_02CC8(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
+    d2 = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    vals[0] = g_9CBC[a].f_43[0x64 - 0x43] + 1;
+    vals[1] = g_9CBC[a].f_43[0x5D - 0x43];
+    vals[3] = g_9CBC[a].f_43[0x62 - 0x43];
+    vals[4] = g_9CBC[a].f_43[0x63 - 0x43];
+    if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
+        vals[2] = g_9CBC[a].f_43[0x61 - 0x43] +
+                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    } else {
+        vals[2] = g_9CBC[a].f_43[0x60 - 0x43] +
+                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    }
+    for (i = 0; i < 5; i++) {
+        switch (i) {
+        case 0:
+            if (g_9CBC[a].f_14 >= g_9CBC[a].f_43[0x64 - 0x43]) {
+                v = g_9CBC[a].f_43[0x64 - 0x43];
+            } else {
+                v = g_9CBC[a].f_14;
+            }
+            pos = x;
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            if (v > 0) {
+                pos = pos + 6;
+            }
+            g_BF70[0] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, g_2CA0, -1);
+            k = pos;
+            if (g_9CBC[a].f_43[0x64 - 0x43] >= g_9CBC[a].f_14) {
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94A0[i], g_94E6[i]);
+            } else {
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94AC, g_94F0);
+            }
+            g_BF70[1] = FUN_1DCC9(k, y + i * 8, 0x84, y + i * 8 + 7, g_2CA0, -1);
+            break;
+        case 2:
+            pos = x;
+            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
+                v = g_9CBC[a].f_43[0x61 - 0x43];
+            } else {
+                v = g_9CBC[a].f_43[0x60 - 0x43];
+            }
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            if (v > 0) {
+                pos = pos + 5;
+            }
+            g_BF70[3] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, g_2CA0, -1);
+            v = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+            k = pos;
+            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            } else {
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94AA, g_97A2);
+            }
+            g_BF70[4] = FUN_1DCC9(k, y + i * 8, 0x84, y + i * 8 + 7, g_2CA0, -1);
+            break;
+        default:
+            pos = x;
+            FUN_3FA07(&pos, y + i * 8, vals[i], vals[i], g_94A0[i], g_94E6[i]);
+            switch (i) {
+            case 1:
+                k = 2;
+                break;
+            case 3:
+                k = 5;
+                break;
+            case 4:
+                k = 6;
+                break;
+            }
+            g_BF70[k] = FUN_1DCC9(x, y + i * 8, 0x84, y + i * 8 + 7, g_2CA0, -1);
+            break;
+        }
+    }
+}
 void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
 {
     int x;
@@ -491,5 +577,6 @@ void far FUN_3FA07(int *pos, int y, int a, int b, int c1, int c2)
     }
     *pos = x + gap;
 }
+
 
 
