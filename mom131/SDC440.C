@@ -60,6 +60,9 @@
    FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
    and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
+   FUN_E1708: takes the g_9108 site with the highest f_04 that no g_9CBC record stands on (else
+   player p's g_9CC8 site), then of the g_9EC2 units there that pass the a/b/c/mask filters and
+   g_019C type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1621,10 +1624,78 @@ int far FUN_E1330(int kind, int *out, int type, int p)
     return 0;
 }
 
-/* Placeholder: not matched yet. */
 int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
 {
-    return 0;
+    int val;
+    int best;
+    int plane;
+    int max;
+    int found;
+    int site;
+    register int i;
+    register int j;
+
+    site = -1;
+    max = 0;
+    for (i = 0; i < g_910C; i++) {
+        found = 0;
+        /* The code compares these as ints (cwde on both sides), the g_9EC2 ones below as bytes. */
+        for (j = 0; j < g_BD94 && found == 0; j++)
+            if (g_9108[i].f_00 == (int)g_9CBC[j].f_0F && g_9108[i].f_01 == (int)g_9CBC[j].f_10
+                && g_9108[i].f_02 == (int)g_9CBC[j].f_11)
+                found = 1;
+        if (found == 0 && g_9108[i].f_04 > max) {
+            site = i;
+            max = g_9108[i].f_04;
+        }
+    }
+    if (site == -1)
+        for (i = 0; i < g_910C; i++)
+            if (g_9108[i].f_00 == (int)g_9CC8[p].f_00 && g_9108[i].f_01 == (int)g_9CC8[p].f_01
+                && g_9108[i].f_02 == (int)g_9CC8[p].f_02)
+                site = i;
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 != g_9108[site].f_00)
+            continue;
+        if (g_9EC2[i].f_01 != g_9108[site].f_01)
+            continue;
+        if (g_9EC2[i].f_02 != g_9108[site].f_02)
+            continue;
+        if (a != 0 && g_9EC2[i].f_05 >= 0x9A)
+            continue;
+        if (b != 0 && g_9EC2[i].f_05 < 0x9A)
+            continue;
+        if (g_019C[g_9EC2[i].f_05].f_14 != 0)
+            continue;
+        if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+            continue;
+        if (g_019C[g_9EC2[i].f_05].f_1E & 0x400)
+            continue;
+        if (c != 0 && g_9EC2[i].f_05 <= 0x28)
+            continue;
+        if (g_9EC2[i].f_18 & mask)
+            continue;
+        if (d != 1 && g_9EC2[i].f_05 == 0xBE)
+            continue;
+        val = g_019C[g_9EC2[i].f_05].f_0C;
+        plane = g_9EC2[i].f_02;
+        if (d == 1) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+                val *= 20;
+            if (g_019C[g_9EC2[i].f_05].f_18 & 8 || g_019C[g_9EC2[i].f_05].f_18 & 4)
+                val = 0;
+        }
+        if (val > max) {
+            best = i;
+            max = val;
+        }
+    }
+    if (best == -1)
+        return 0;
+    *out = best;
+    return 1;
 }
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
