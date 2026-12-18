@@ -15,6 +15,7 @@
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and g_A362 > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (g_9EC2) owned by player.
    FUN_A8CC9: clears g_9CBC record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
+   FUN_A8E11: for each wizard i below g_BD9C other than 0 and player, with g_9ECA[i] f_78[6][8+player] set to 1, lowers its f_78[7][22+player] by 25 (to no less than -100), copies it to player's f_78[7][22+i], and clears both f_4B0 entries between them.
  */
 #include "MOM.H"
 
@@ -940,4 +941,21 @@ void far FUN_A8CC9(int n)
         }
     }
     g_9C8E = 3;
+}
+
+void far FUN_A8E11(int player)
+{
+    register int i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (i == 0 || i == player) continue;
+        if (g_9ECA[i].f_78[6][8 + player] != 1) continue;
+        g_9ECA[i].f_78[7][22 + player] = g_9ECA[i].f_78[7][22 + player] - 25;
+        if (g_9ECA[i].f_78[7][22 + player] < -100) {
+            g_9ECA[i].f_78[7][22 + player] = -100;
+        }
+        g_9ECA[player].f_78[7][22 + i] = g_9ECA[i].f_78[7][22 + player];
+        g_9ECA[player].f_4B0[i] = 0;
+        g_9ECA[i].f_4B0[player] = 0;
+    }
 }
