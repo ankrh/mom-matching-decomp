@@ -4,6 +4,8 @@
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
+ * FUN_D8466: inserts entry g_D15E into the order list g_D280 before the first entry whose g_D15A
+ *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
  */
 #include "MOM.H"
 
@@ -168,4 +170,27 @@ void far FUN_D808B(int count, int index, int *x, int *y)
         }
         break;
     }
+}
+
+int far FUN_D8466(void)
+{
+    long value;
+    int i;
+    int j;
+    int k;
+
+    if (g_D15E == 0) {
+        return 0;
+    }
+    value = g_D15A[g_D15E].f_1A;
+    for (i = 0; i < g_D15E && g_D15A[g_D280[i]].f_1A < value; i++) {
+    }
+    if (i == g_D15E) {
+        return 0;
+    }
+    k = i;
+    for (j = g_D15E; j >= k; j--) {
+        g_D280[j] = g_D280[j - 1];
+    }
+    g_D280[k] = g_D15E;
 }

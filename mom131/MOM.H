@@ -445,6 +445,10 @@ struct s_D154 {
     int f_0A;
     char padC[0x0E - 0x0C];
 };
+struct s_D15A {
+    char pad0[0x1A];
+    long f_1A;
+};
 extern unsigned char g_00AA[][5];
 extern struct s_019C g_019C[];
 extern struct s_01A6 g_01A6[];
@@ -831,6 +835,7 @@ extern struct s_D14E far *g_D14E;
 extern int g_D152;
 extern struct s_D154 far *g_D154;
 extern int g_D158;
+extern struct s_D15A far *g_D15A;
 extern int g_D15E;
 extern int g_D160[];
 extern unsigned char g_D280[];
@@ -1310,6 +1315,7 @@ void far FUN_D663D(void);
 void far FUN_D66B0(void);
 void far FUN_D78AA(void);
 void far FUN_D808B(int, int, int *, int *);
+int far FUN_D8466(void);
 void far FUN_D84F1(int);
 void far FUN_D79CA(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_D7D7F(int, int, int, int, int, int);
