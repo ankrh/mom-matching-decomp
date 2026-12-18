@@ -24,6 +24,7 @@
  *            g_6FE2-of-steps growth from that point, scaling the picture to match.
  * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter g_6FE2 to 1.
  * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and g_998E, in two 0x8000-byte halves.
+ * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from g_998E to the FUN_EBE80 segment.
  */
 #include "MOM.H"
 
@@ -613,6 +614,18 @@ void far FUN_D20A6(void)
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)(seg + 0x800) + (void near *)0,
         (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
+}
+
+void far FUN_D20F0(void)
+{
+    register int seg;
+
+    seg = FUN_EBE80();
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)g_998E + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)(g_998E + 0x800) + (void near *)0,
+        (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
 
 
