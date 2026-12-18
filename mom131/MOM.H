@@ -879,6 +879,8 @@ extern int g_CFA2[];
 extern int g_D0C0[][12];
 extern int g_D27E;
 extern int g_706E;
+extern int g_D088[];
+extern int g_7074;
 extern int g_9408[];
 extern char g_6F9C[][5];
 extern char g_6FB0[][5];

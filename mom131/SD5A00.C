@@ -6,6 +6,8 @@
  *   third argument taken from g_CFDA by f_1002.
  * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by FUN_DB8CE (0..6 if its argument is
  *   0, 7..11 if it is 1), from g_CFA2 with g_9270, or else from g_D0C0[g_706E] by g_9274->f_1558.
+ * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
+ *   0, 7..13 if it is 1), from g_CFA2 with g_9270 if g_D27E is 2, or else from g_D088 with g_7074.
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
@@ -134,10 +136,86 @@ void far FUN_D690F(int all)
     }
 }
 /* placeholder: keeps FUN_D808B at an odd offset, as in the executable */
+void far FUN_D6F42(int all)
+{
+    int x;
+    int y;
+    int i;
+
+    for (i = 0; i < 1 && all == 0; i++) {
+        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        y++;
+        x++;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 15, 19, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], FUN_13DD3(g_D088[i]) / 2, 19, g_7074, 0, 0, 0, 0, 0, 0,
+                      0);
+        }
+    }
+    for (i = 1; i < 4 && all == 0; i++) {
+        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        x++;
+        if (i > 0) {
+            y++;
+        }
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 18, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 17, 18, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 4; i < 7 && all == 0; i++) {
+        FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
+        x++;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 17, 17, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 7; i < 10 && all == 1; i++) {
+        FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
+        y += 14;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 10; i < 12 && all == 1; i++) {
+        FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
+        y += 14;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 12; i < 13 && all == 1; i++) {
+        FUN_DB8CE(5, 13, 0, 0, &x, &y);
+        y += 14;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    for (i = 13; i < 14 && all == 1; i++) {
+        FUN_DB8CE(8, 10, 0, 0, &x, &y);
+        y += 14;
+        if (g_D27E == 2 && g_9272 == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            FUN_D82A8(x, y, g_D088[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+}
+#pragma option -a
 void far FUN_D78AA(void)
 {
 }
-#pragma option -a
+
 void far FUN_D7E27(void)
 {
     int i;
@@ -147,7 +225,6 @@ void far FUN_D7E27(void)
         g_D280[i] = i;
     }
 }
-
 /* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D690F's odd length */
 void far FUN_D808B(int count, int index, int *x, int *y)
 {
@@ -337,6 +414,7 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
 
 
 
