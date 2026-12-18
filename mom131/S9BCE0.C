@@ -8,6 +8,8 @@
    pays g_9CBC[g_9286].f_13 + 1 from g_9ECA[0].f_24 and g_C926, adding g_938C f_2C / 10 to g_C976.
    FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
    g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
+   FUN_9DF98: for a g_9CBC record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
+   otherwise its f_14 share, among the g_BD94 records of the same f_12, of g_9ECA[f_12].f_356.
  */
 #include "MOM.H"
 
@@ -281,6 +283,28 @@ int far FUN_9D9FC(void)
         }
     }
     return y;
+}
+int far FUN_9DF98(int city)
+{
+    int result;
+    int total;
+    int i;
+
+    result = 0;
+    if (g_9CBC[city].f_12 == 5) {
+        for (i = 0; i < g_9CBC[city].f_14; i++) {
+            result += FUN_0FFA8(10);
+        }
+    } else {
+        total = 0;
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_12 == g_9CBC[city].f_12) {
+                total += g_9CBC[i].f_14;
+            }
+        }
+        result = (long)g_9CBC[city].f_14 * g_9ECA[g_9CBC[city].f_12].f_356 / total;
+    }
+    return result;
 }
 
 
