@@ -63,9 +63,9 @@ NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|C|H)$')
 class Obj:
     """One OMF object: segments with their bytes, publics, externs and fixups."""
 
-    def __init__(self, path):
+    def __init__(self, path, data=None):
         self.lnames, self.segs, self.grps, self.exts, self.pubs, self.fixups = [None], [None], [None], [None], [], []
-        d = open(path, 'rb').read()
+        d = data if data is not None else open(path, 'rb').read()
         p, last = 0, None          # last: (seg index, offset) of the latest LEDATA
         threads = {False: {}, True: {}}   # frame?, number -> (method, index)
         while p < len(d):
@@ -129,8 +129,16 @@ class Obj:
                 chunk = body[q + 2:]
                 self.segs[s]['data'][off:off + len(chunk)] = chunk
                 last = (s, off)
-            elif typ == 0xA2:
-                raise ValueError(f'{path}: LIDATA not handled')
+            elif typ == 0xA2:                              # LIDATA
+                s, q = self._index(body, 0)
+                off = struct.unpack_from('<H', body, q)[0]
+                chunk = bytearray()
+                q += 2
+                while q < len(body):
+                    part, q = self._iterated(body, q)
+                    chunk += part
+                self.segs[s]['data'][off:off + len(chunk)] = chunk
+                last = (s, off)
             elif typ == 0x9C:                              # FIXUPP
                 q = 0
                 while q < len(body):
@@ -172,6 +180,21 @@ class Obj:
         if b[q] & 0x80:
             return ((b[q] & 0x7F) << 8) | b[q + 1], q + 2
         return b[q], q + 1
+
+    @classmethod
+    def _iterated(cls, b, q):
+        """One LIDATA data block, expanded, and the position after it."""
+        repeat, blocks = struct.unpack_from('<HH', b, q)
+        q += 4
+        if blocks == 0:
+            n = b[q]
+            part, q = bytes(b[q + 1:q + 1 + n]), q + 1 + n
+        else:
+            part = bytearray()
+            for _ in range(blocks):
+                sub, q = cls._iterated(b, q)
+                part += sub
+        return bytes(part) * repeat, q
 
     @staticmethod
     def _comlen(b, q):
