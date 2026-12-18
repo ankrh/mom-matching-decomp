@@ -997,7 +997,7 @@ void far FUN_07246(void);
 void far FUN_0726C(int);
 void *far FUN_07AD2(int);
 void *far FUN_07B09(int);
-void far FUN_07E1C(int, int);
+int far FUN_07E1C(int, int);
 int far FUN_07D1E(int, int);
 int far *far FUN_07F20(int);
 int far FUN_08283(char *, int, int);

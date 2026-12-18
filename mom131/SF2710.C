@@ -3,6 +3,8 @@
  *            g_939A, 48-52 into g_CFE4 and 53-57 into g_CFDA (kind 0 does nothing, returns 0).
  * FUN_F2840: draws the 22x11 diamond grid of g_9274->f_0 tiles with g_939A, steps the animation
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
+ * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
+ *            STR_71D0 entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
  */
 #include "MOM.H"
 
@@ -101,4 +103,29 @@ void far FUN_F2840(void)
         g_709A = 1;
     FUN_13913(0, 0xA4, g_973C);
     FUN_1291A();
+}
+
+void far FUN_F2A2D(int kind)
+{
+    int i;
+
+    g_D27E = kind;
+    FUN_07CC2(g_998E);
+    for (i = 0; i < 0x12; i++)
+        g_C550[i] = FUN_07E1C(g_998E, 0x37);
+    switch (kind) {
+    case 0:
+        for (i = 0; i < 0xC; i++)
+            g_CFA2[i] = FUN_08283("STR_71D0", g_706E * 12 + i, g_998E);
+        break;
+    case 1:
+        for (i = 0; i < 0xE; i++)
+            g_CFA2[i] = FUN_08283("STR_71D0", i + 0x24, g_998E);
+        break;
+    case 2:
+        for (i = 0; i < 0xE; i++)
+            g_CFA2[i] = FUN_08283("STR_71D0", i + 0x32, g_998E);
+        break;
+    }
+    FUN_07CF0(g_998E);
 }
