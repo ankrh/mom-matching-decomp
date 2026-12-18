@@ -2,6 +2,9 @@
    FUN_AB9F0: gets a slot (FUN_97575) and g_9232[a] entry (FUN_98369) for a, failing with a
    g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed g_9232[a] entry 34, failing if its f_00 is -20.
+   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of g_9CBC[arg]'s FUN_4533A list, passes
+   the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
+   and FUN_3E6F2's positive counts to g_9B44.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the g_9CBC entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to g_9B44, then the g_9EC2 records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
@@ -151,6 +154,65 @@ int far FUN_ABC11(register int a)
     }
 }
 
+void far FUN_ABD91(int arg)
+{
+    int idx;
+    int n;
+    int old_n;
+    int j;
+    int cnt;
+    int list[9];
+    int old_list[9];
+    int buf[18];
+    int arr[36];
+    int i;
+    int k;
+
+    FUN_4533A(arg, &n, list);
+    old_n = n;
+    FUN_100A4(old_list, list, 18);
+    cnt = 0;
+    for (i = 0; i < 5 && n > 0; i++) {
+        idx = FUN_0FFA8(n) - 1;
+        if (list[idx] > -1) {
+            FUN_A41C0(list[idx], 0x5B, &cnt, buf, 8);
+        }
+        FUN_4533A(arg, &n, list);
+    }
+    g_C306 = 1;
+    g_C304 = g_9CBC[arg].f_0F;
+    g_C302 = g_9CBC[arg].f_10;
+    g_C300 = g_9CBC[arg].f_11;
+    FUN_7DAF0(g_9CBC[arg].f_12, cnt, buf);
+    if (n != old_n && g_9CBC[arg].f_12 == 0) {
+        j = 0;
+        for (i = 0; i < old_n; i++) {
+            if (list[j] != old_list[i]) {
+                if (g_9BE6 < 20) {
+                    g_9BE8[g_9BE6].f_00 = g_9EC2[old_list[i]].f_05;
+                    g_9BE8[g_9BE6].f_02 = arg;
+                    g_9BE8[g_9BE6].f_03 = 110;
+                    g_9BE6 = g_9BE6 + 1;
+                }
+            } else {
+                j++;
+            }
+        }
+    }
+    for (k = 0; k < 36; k++) {
+        arr[k] = 0;
+    }
+    FUN_3E6F2(arg, 0, 5, arr);
+    if (g_9CBC[arg].f_12 == 0) {
+        for (k = 0; k < 36; k++) {
+            if (arr[k] > 0 && g_9B42 < 20) {
+                g_9B44[g_9B42].f_00 = arg;
+                g_9B44[g_9B42].f_02 = arr[k];
+                g_9B42++;
+            }
+        }
+    }
+}
 void far FUN_ABFDD(int arg)
 {
     int i;
@@ -862,4 +924,5 @@ int far FUN_ADCA5(int arg)
     FUN_07CF0(g_998E);
     return r;
 }
+
 
