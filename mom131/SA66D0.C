@@ -1,5 +1,6 @@
 /*
    FUN_A66D0: fills three ints for record n of g_019C by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
+   FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the owner's three g_9EF8 f_58 slots of its f_06 and reports the cleared ones via FUN_7DAF0.
  */
 #include "MOM.H"
 
@@ -21,5 +22,57 @@ void far FUN_A66D0(int n, int *out)
         out[0] = 1;
         out[1] = 5;
         out[2] = 6;
+    }
+}
+
+int far FUN_A6741(int player)
+{
+    char *flags;
+    int count;
+    int r;
+    int owner;
+    int n;
+    int found[3];
+    int list[9];
+    int i;
+    int j;
+
+    FUN_B79D0(player, 0xC7);
+    flags = FUN_07AD2(g_BD92);
+    for (j = 0; j < g_BD92; j++) {
+        flags[j] = 1;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        r = FUN_A4AEA(0xC7, i, player, 0);
+        if (r == 0) {
+            FUN_4533A(i, &count, list);
+            for (j = 0; j < count; j++) {
+                flags[list[j]] = 0;
+            }
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (flags[i] != 1) continue;
+        FUN_8EAB9(i, g_9226);
+        if (g_9226->f_35 == player) continue;
+        if (g_9226->f_1C & 1) continue;
+        n = 0;
+        owner = g_9EC2[i].f_03;
+        if (FUN_98FCB(*g_9226, 0, 4) <= 0) continue;
+        if (g_9EC2[i].f_06 > -1) {
+            for (j = 0; j < 3; j++) {
+                if ((&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] > -1) {
+                    found[n] = (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j];
+                    n++;
+                }
+                (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] = 0;
+            }
+        }
+        g_C306 = 1;
+        g_C304 = g_9EC2[i].f_00;
+        g_C302 = g_9EC2[i].f_01;
+        g_C300 = g_9EC2[i].f_02;
+        FUN_96984(i, 0);
+        FUN_7DAF0(owner, n, found);
     }
 }
