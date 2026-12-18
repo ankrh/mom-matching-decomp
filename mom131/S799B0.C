@@ -1,10 +1,90 @@
-/* FUN_79C5B: draws the panel sized by g_C7C4 and g_C7C0, the two players' names over their
+/* FUN_799B0: loads the panel's pictures and entries, centres the panel, then redraws it with
+   FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
+   FUN_79C5B: draws the panel sized by g_C7C4 and g_C7C0, the two players' names over their
    columns, and each g_C7C8 entry's picture and text, recording its hit box in g_BB7A.
    FUN_79F7B: for two players (g_C43E, g_BD8C), fills g_C7C8 entries for each of four
    per-player counts that is positive, then sets g_C7C0 to the larger player's entry count.
    FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4. */
 #include "MOM.H"
 
+void far FUN_799B0(void)
+{
+    int done;
+    int key;
+    int field;
+    register int i;
+    register int height;
+
+    g_C7B6 = g_9274->f_14F2;
+    g_C7B5 = ((char far *)g_9274->f_1558)[0x2C];
+    g_C7B4 = ((char far *)g_9274->f_1558)[0x3B];
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_224B9(0x25, 0x338, 1);
+    FUN_181FC(1, 0xEE);
+    FUN_127E3();
+    FUN_1291A();
+    g_BFBC = FUN_07AD2(0x50);
+    for (i = 0; i < 14; i++) {
+        g_C7C8[i] = FUN_07B09(0x1E);
+    }
+    FUN_07CC2(g_9D20);
+    FUN_07CC2(g_998E);
+    FUN_07E1C(g_998E, 0x3DE);
+    g_C7BA = FUN_08283(g_5852, 0x38, g_9D20);
+    g_C7BC = FUN_08283(g_5852, 0x39, g_9D20);
+    g_C7B8 = FUN_08283(g_5852, 0x3B, g_9D20);
+    for (i = 0; i < 14; i++) {
+        (&g_C58C)[i] = FUN_08283(g_5852, i + 0x2A, g_9D20);
+    }
+    g_C7BE = FUN_08283(g_5852, 0x3A, g_998E);
+    FUN_79F7B();
+    g_C7E6 = 0x32;
+    g_C7E4 = 0xA;
+    if (g_C7C4 > 0) {
+        height = g_C7C4 / 2 * 19 + 9;
+    } else {
+        height = 4;
+    }
+    if (g_C7C0 > 0) {
+        height = g_C7E4 + g_C7C0 * 20 + height + 0x15;
+    } else {
+        height = g_C7E4 + g_C7C0 * 20 + height;
+    }
+    g_C7E4 = 100 - height / 2;
+    height = g_C7E4 + height;
+    FUN_1A147();
+    for (i = 0; i < 20; i++) {
+        g_BB7A[i].f_00 = -1;
+        g_BB7A[i].f_02 = 0;
+        g_BB7A[i].f_04 = 0;
+        g_BB7A[i].f_06 = 0;
+        g_BB7A[i].f_08 = 0;
+    }
+    FUN_1A130(g_BB7A, 20);
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        field = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_5859, -1);
+        key = FUN_1FC38();
+        if (key == field) {
+            done = -1;
+        }
+        if (done == 0) {
+            FUN_1295D();
+            FUN_79C5B();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_07CF0(g_998E);
+    FUN_07CF0(g_9D20);
+    FUN_1E9D3();
+    FUN_22515();
+    g_9C8E = 3;
+    FUN_1A147();
+}
 void far FUN_79C5B(void)
 {
     int bottom;
@@ -227,4 +307,5 @@ void far FUN_7A10C(void)
     }
     g_C7C4 = n;
 }
+
 
