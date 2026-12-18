@@ -4,6 +4,7 @@
  * FUN_D250E: restores g_6FFE, g_7000 and g_7002 from g_CB58, g_CB56 and g_CB5A.
  * FUN_D2837: toggles g_6FFC; every second call advances the counters g_6FF4 (mod 4), g_6FF8 (mod 30000) and g_6FF6 (mod 6).
  * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[g_9CB0 value] at 20 x 18 pixel steps, unless the value is 0 or 15 or g_CB5C is not 1 and the square's g_CC22 entry (by g_9CDC tile) lacks bit 0x80.
+ * FUN_D2954: for each g_9CBC record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
  */
 #include "MOM.H"
 
@@ -65,5 +66,66 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             sx += 20;
         }
         sy += 18;
+    }
+}
+
+void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+{
+    int x;
+    int y;
+    int kind;
+    int pic;
+    int sx;
+    int sy;
+    int frame;
+    int i;
+    int j;
+
+    if (g_9990 == 0)
+        FUN_0B250(0xD7, 4, 0x1C6, 0xB7);
+    else
+        FUN_0B250(0, 0x14, 0xEF, 0xC7);
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_11 != plane)
+            continue;
+        x = g_9CBC[i].f_0F;
+        y = g_9CBC[i].f_10;
+        if (g_9CB0[plane][y][x] == 0)
+            continue;
+        x = x - x0;
+        if (x < 0)
+            x += 60;
+        y = y - y0;
+        if (y + 1 >= 0 && y - 1 < h && x + 1 >= 0 && x - 1 < w) {
+            kind = g_9CBC[i].f_12;
+            sx = x * 20 + scr_x - 6;
+            sy = y * 18 + scr_y - 6;
+            if (kind == 5) {
+                if (g_9CBC[i].f_1F[0x42 - 0x1F])
+                    pic = g_CBD8;
+                else
+                    pic = g_CBDA;
+                frame = (g_9CBC[i].f_14 - 1) / 4;
+                if (frame > 4)
+                    frame = 4;
+                FUN_13D2C(pic, frame);
+                FUN_13BBB(pic, g_CB60);
+                for (j = 0; j < 5; j++)
+                    FUN_173E7(g_CB60, j + 0xD6, j + 0x33);
+            } else {
+                if (g_9CBC[i].f_1F[0x42 - 0x1F])
+                    pic = g_CBD8;
+                else
+                    pic = g_CBDA;
+                frame = (g_9CBC[i].f_14 - 1) / 4;
+                if (frame > 4)
+                    frame = 4;
+                FUN_13D2C(pic, frame);
+                FUN_13BBB(pic, g_CB60);
+                for (j = 0; j < 5; j++)
+                    FUN_173E7(g_CB60, j + 0xD6, g_7011[g_9ECA[kind].f_16][j] - 1);
+            }
+            FUN_1530B(sx, sy, g_CB60);
+        }
     }
 }
