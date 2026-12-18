@@ -13,6 +13,7 @@
  *            g_C90A (p <= 19) or a FUN_84EAD/g_A126 limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
  *            after g_C924, then records g_C8FA[g_C924] and [g_C924 + 1] with FUN_917E0.
+ * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
  */
 #include "MOM.H"
 
@@ -377,4 +378,35 @@ void far FUN_921A7(int px, int y)
     FUN_0C6BD(4, marks);
     FUN_0CA11(x + 0xD0, y + 6, g_C8FA[g_C924 + 1].f_00);
     FUN_07CF0(g_998E);
+}
+
+void far FUN_923B5(int px, int y, int p)
+{
+    register int i;
+    register int x;
+    char marks[5];
+
+    x = px;
+    FUN_13913(x, y, g_946E);
+    if (g_C922 == 1) {
+        if (g_C924 != 0)
+            FUN_13913(x + 0xD, y + 4, g_9454[11]);
+        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+            FUN_13913(x + 0x102, y + 4, g_9454[10]);
+    }
+    FUN_91CB6(g_C8FA[g_C924], g_CA34, p);
+    FUN_152D2(x + 0x10, y + 0x15, g_CA34);
+    marks[0] = 0x35;
+    for (i = 1; i < 5; i++)
+        marks[i] = 0x2E;
+    FUN_0C6BD(4, marks);
+    FUN_0CA11(x + 0x46, y + 6, g_C8FA[g_C924].f_00);
+    FUN_13BBB(g_9452, g_CA34);
+    FUN_91CB6(g_C8FA[g_C924 + 1], g_CA34, p);
+    FUN_152D2(x + 0x94, y + 0x15, g_CA34);
+    marks[0] = 0x35;
+    for (i = 1; i < 5; i++)
+        marks[i] = 0x2E;
+    FUN_0C6BD(4, marks);
+    FUN_0CA11(x + 0xD0, y + 6, g_C8FA[g_C924 + 1].f_00);
 }
