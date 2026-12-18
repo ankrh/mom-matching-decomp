@@ -1,4 +1,6 @@
 /*
+   FUN_AB9F0: gets a slot (FUN_97575) and g_9232[a] entry (FUN_98369) for a, failing with a
+   g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the g_9CBC entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to g_9B44, then the g_9EC2 records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
@@ -9,6 +11,62 @@
  */
 #include "MOM.H"
 
+int far FUN_AB9F0(register int a, int b)
+{
+    int slot;
+    int r;
+    int j;
+
+    slot = FUN_97575(a);
+    if (slot == -1) {
+        if (a == 0) {
+            FUN_B16B3();
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x2F, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        return 0;
+    }
+    j = FUN_98369(a, 1, b);
+    if (j == -1 || (g_BD92 >= 950 && a != 0) || g_BD92 >= 980) {
+        if (a == 0) {
+            FUN_B16B3();
+            FUN_08C3F(g_68A0, 0, g_C7FC, 0x30, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        return 0;
+    }
+    if (a == 0) {
+        if (g_9232[a][j].f_02 & 0x40000000L) {
+            if (b == 1)
+                FUN_B6C92(-3, 3, a);
+            else
+                FUN_B6C92(-30, 3, a);
+        } else {
+            if (b == 1)
+                FUN_B6C92(-2, 3, a);
+            else
+                FUN_B6C92(-20, 3, a);
+        }
+        FUN_4A5D0();
+        r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
+        if (r == 1) {
+            g_BD84 = g_9EC2[g_BD92 - 1].f_00;
+            g_BD82 = g_9EC2[g_BD92 - 1].f_01;
+            g_BD86 = g_9EC2[g_BD92 - 1].f_02;
+            FUN_450AA();
+        }
+    } else {
+        if (g_BDB8 == 1 && g_A362 > 0 && g_9FF2[a] == 1) {
+            if (g_9232[a][j].f_02 & 0x40000000L)
+                FUN_B6C92(-3, 3, a);
+            else
+                FUN_B6C92(-2, 3, a);
+        }
+        FUN_AC2B6(a, j, slot, 0);
+        FUN_979A2(g_BD92 - 1);
+        g_9232[a][j].f_00 = -20;
+    }
+}
 void far FUN_ABFDD(int arg)
 {
     int i;
@@ -110,3 +168,4 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     }
     return 1;
 }
+
