@@ -1,6 +1,8 @@
 /*
  * FUN_886A0: sets the f_54 order of each active g_922A unit of a player from the strength
  *   and count of its own and the opposing units and the player's mode (FUN_9EAAF).
+ * FUN_889E4: carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its
+ *   f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
  * FUN_89448: insertion-sorts a list of g_922A unit indices by their f_07 value, ascending.
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
  *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
@@ -94,6 +96,148 @@ int far FUN_886A0(int player)
     }
 }
 
+void far FUN_889E4(int unit, int x, int y)
+{
+    int moves;
+    int result;
+    int found;
+
+    if (x == 0 && y == 0) {
+        x = g_922A[g_922A[unit].f_43].f_44;
+        y = g_922A[g_922A[unit].f_43].f_46;
+    }
+    FUN_6D18C(unit);
+    g_C582 = unit;
+    switch (g_922A[unit].f_54) {
+    case 0x64:
+        if (g_922A[unit].f_00 != 0) {
+            if ((g_C8B4 & 1) && g_922A[unit].f_43 == -1) {
+                found = 0;
+                if (g_922A[unit].f_35 == g_C586 && g_922A[unit].f_43 != -1) {
+                    for (moves = 0; moves < g_C588; moves++) {
+                        if (g_922A[moves].f_44 == 8 && g_922A[moves].f_46 == 12
+                            && g_922A[unit].f_35 != g_922A[moves].f_35 && g_922A[moves].f_34 == 0) {
+                            g_922A[unit].f_43 = moves;
+                            found = 1;
+                        }
+                    }
+                    if (found == 0)
+                        FUN_8A6F6(unit, 8, 12, -666, 8, 12);
+                } else
+                    FUN_8A6F6(unit, 8, 12, -666, 8, 12);
+            } else
+                found = 1;
+            if (found == 1) {
+                moves = 220;
+                if (g_922A[unit].f_43 == -1 && g_922A[unit].f_35 == 5 && g_922A[unit].f_35 == g_C586
+                    && g_9284 == 1)
+                    FUN_8A6F6(unit, 0, 0, -1, 0, 0);
+                else {
+                    while (g_922A[unit].f_07 < moves && g_922A[unit].f_43 > -1 && g_922A[unit].f_07 > 0
+                           && g_922A[unit].f_34 == 0) {
+                        moves = g_922A[unit].f_07;
+                        if (g_922A[unit].f_43 >= 0)
+                            FUN_8A6F6(unit, g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46,
+                                      g_922A[unit].f_43, x, y);
+                        if (g_922A[g_922A[unit].f_43].f_34 != 0)
+                            FUN_89AED(unit, 0);
+                    }
+                }
+            }
+        }
+        g_922A[unit].f_54 = 4;
+        break;
+    case 0x66:
+        if (g_922A[unit].f_43 >= 0) {
+            if (FUN_9B50C(unit, g_922A[unit].f_43) != 1) {
+                moves = g_922A[unit].f_07;
+                g_922A[unit].f_07 = 1;
+                FUN_8A6F6(unit, g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46,
+                          g_922A[unit].f_43, x, y);
+                g_922A[unit].f_07 = moves + g_922A[unit].f_07 - 1;
+            }
+            while (g_922A[unit].f_07 > 0 && g_922A[unit].f_43 > -1) {
+                FUN_9AD04(unit, g_922A[unit].f_43, 0, 0);
+                if (g_922A[g_922A[unit].f_43].f_34 != 0)
+                    FUN_89AED(unit, 0);
+            }
+        }
+        g_922A[unit].f_54 = 4;
+        break;
+    case 0x67:
+        if (g_922A[unit].f_43 >= 0) {
+            FUN_8A6F6(unit, g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46,
+                      g_922A[unit].f_43, x, y);
+            if (g_922A[g_922A[unit].f_43].f_34 != 0)
+                FUN_89AED(unit, 0);
+        }
+        g_922A[unit].f_54 = 4;
+        break;
+    case 0x65:
+        if (g_922A[unit].f_43 >= 0) {
+            moves = 220;
+            while (g_922A[unit].f_07 < moves && g_922A[unit].f_43 > -1 && g_922A[unit].f_07 > 0
+                   && g_922A[unit].f_34 == 0) {
+                moves = g_922A[unit].f_07;
+                if (g_922A[unit].f_02 == -1)
+                    FUN_8A6F6(unit, g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46,
+                              g_922A[unit].f_43, x, y);
+                else
+                    FUN_9AD04(unit, g_922A[unit].f_43, 0, 0);
+                if (g_922A[g_922A[unit].f_43].f_34 != 0)
+                    FUN_89AED(unit, 0);
+            }
+        }
+        g_922A[unit].f_54 = 4;
+        break;
+    case 0x68:
+        g_922A[unit].f_1A = g_922A[unit].f_1A ^ 4;
+        FUN_81DBE(0x68, g_922A[unit].f_43, unit, g_922A[g_922A[unit].f_43].f_44,
+                  g_922A[g_922A[unit].f_43].f_46, 0, 1);
+        g_922A[unit].f_07 = 0;
+        break;
+    case 0x69:
+        g_922A[unit].f_1A = g_922A[unit].f_1A ^ 2;
+        FUN_81DBE(0x60, g_922A[unit].f_43, unit, g_922A[g_922A[unit].f_43].f_44,
+                  g_922A[g_922A[unit].f_43].f_46, 0, 1);
+        g_922A[unit].f_07 = 0;
+        break;
+    case 0x6D:
+        FUN_87BAA(unit);
+        g_922A[unit].f_07 = 0;
+        break;
+    case 0x6E:
+        g_922A[unit].f_1A = g_922A[unit].f_1A ^ 0x10;
+        FUN_81DBE(5, g_922A[unit].f_43, unit, g_922A[g_922A[unit].f_43].f_44,
+                  g_922A[g_922A[unit].f_43].f_46, 0, 1);
+        g_922A[unit].f_07 = 0;
+        break;
+    case 0x6B:
+    case 0x6C:
+        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, g_C480, g_C47E, g_C47C);
+        if (result == 1) {
+            FUN_89AED(unit, 1);
+            if (g_922A[unit].f_43 >= 0) {
+                moves = 220;
+                while (g_922A[unit].f_07 < moves && g_922A[unit].f_43 > -1 && g_922A[unit].f_07 > 0) {
+                    moves = g_922A[unit].f_07;
+                    if (g_922A[unit].f_02 == -1)
+                        FUN_8A6F6(unit, g_922A[g_922A[unit].f_43].f_44, g_922A[g_922A[unit].f_43].f_46,
+                                  g_922A[unit].f_43, x, y);
+                    else
+                        FUN_9AD04(unit, g_922A[unit].f_43, 0, 0);
+                    if (g_922A[g_922A[unit].f_43].f_34 != 0)
+                        FUN_89AED(unit, 0);
+                }
+            }
+        } else
+            g_922A[unit].f_07 = 0;
+        g_922A[unit].f_54 = 4;
+        break;
+    }
+    if (g_922A[unit].f_07 < 0)
+        g_922A[unit].f_07 = 0;
+}
 void far FUN_89448(int *list, int count)
 {
     char key;
@@ -588,5 +732,6 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         : g_922A[unit].f_07 - 2;
     return 1;
 }
+
 
 
