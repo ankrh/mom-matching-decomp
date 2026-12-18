@@ -10,6 +10,9 @@
    the type FUN_06F96 picks (0 if none).
    FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in g_D386 by cost/10, damped when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+   FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in g_D386, each only when its target
+   search (FUN_DFD6C .. FUN_E0B51) finds one, damps them when other players have certain settings,
+   and returns the type FUN_06F96 picks (0 if none).
    FUN_DFC46: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0.
    FUN_DFC6F: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_491 or f_48A set, else 0.
    FUN_DFCAA: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_492 or f_48A set, else 0.
@@ -640,6 +643,118 @@ int far FUN_DECC8(int p)
     }
     return 0;
 }
+void far FUN_DEE53(void)
+{
+}
+int far FUN_DF758(int p)
+{
+    int x;
+    int y;
+    int idx;
+    int plane;
+    int kind;
+    int r;
+    char *has;
+    int i;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    for (i = 0; i < 50; i++)
+        g_D386[i] = 0;
+    if (has[0x03] == 2 && FUN_DFD6C(p, &idx) == 1)
+        g_D386[1] = g_BD90 / 6;
+    if (has[0x12] == 2 && FUN_DFDED(p, &x, &y, &plane) == 1)
+        g_D386[2] = 200;
+    if (has[0x0F] == 2 && FUN_DFF6C(p, &x, &y, &plane) == 1)
+        g_D386[3] = 50;
+    if (has[0x1C] == 2 && FUN_E00BD(p, &idx) == 1)
+        g_D386[5] = g_BD90 / 15;
+    if (has[0x25] == 2 && FUN_E0279(p, &idx) == 1)
+        g_D386[6] = g_BD90 / 15;
+    if (has[0x1D] == 2 && FUN_E02FA(p, &idx) == 1)
+        g_D386[7] = 300;
+    if (has[0x4D] == 2 && FUN_E01B9(p, &idx) == 1)
+        g_D386[8] = 100;
+    if (has[0x57] == 2 && FUN_E037B(p, &idx) == 1)
+        g_D386[9] = g_BD90 / 20;
+    if (has[0x8B] == 2 && FUN_E047D(p, &idx) == 1)
+        g_D386[10] = g_BD90 / 25;
+    if (has[0x94] == 2 && FUN_E057F(p, &idx) == 1)
+        g_D386[11] = g_BD90 / 10;
+    if (has[0x98] == 2 && FUN_E0600(p, &idx) == 1)
+        g_D386[12] = 300;
+    if (has[0x91] == 2 && FUN_E0681(p, &idx) == 1)
+        g_D386[13] = 300;
+    if (has[0x99] == 2 && FUN_E0702(p, &idx) == 1)
+        g_D386[14] = 0;
+    if (has[0xA3] == 2 && FUN_E0783(p, &idx) == 1)
+        g_D386[15] = 100;
+    if (has[0xB9] == 2 && FUN_E082C(p, &idx) == 1)
+        g_D386[16] = g_BD90 / 20;
+    if (has[0x48] == 2 && FUN_E08AD(p, &idx, &kind) == 1)
+        g_D386[17] = 100;
+    if (has[0x9B] == 2 && FUN_E0B51(p, &idx) == 1)
+        g_D386[18] = 100;
+    if (has[0xB2] == 2 && FUN_E03FC(p, &idx) == 1)
+        g_D386[19] = g_BD90 / 20;
+    if (has[0x92] == 2 && FUN_E04FE(p, &idx) == 1)
+        g_D386[20] = 50;
+    if (FUN_DFC46() == 1) {
+        for (i = 10; i <= 14; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+        g_D386[18] = g_D386[18] * 2 / 3;
+        g_D386[20] = g_D386[20] * 2 / 3;
+    }
+    if (FUN_DFCE5() == 1)
+        for (i = 1; i <= 7; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+    if (FUN_DFCAA() == 1) {
+        for (i = 15; i <= 16; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+        i = 19;
+        if (g_D386[i] < 20)
+            g_D386[i] = 0;
+        else
+            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+    }
+    if (FUN_DFC6F() == 1) {
+        i = 9;
+        if (g_D386[i] < 20)
+            g_D386[i] = 0;
+        else
+            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+    }
+    r = FUN_06F96(g_D386, 50);
+    switch (r) {
+    case 1: return 0x03;
+    case 2: return 0x12;
+    case 3: return 0x0F;
+    case 5: return 0x1C;
+    case 6: return 0x25;
+    case 7: return 0x1D;
+    case 8: return 0x4D;
+    case 9: return 0x57;
+    case 10: return 0x8B;
+    case 11: return 0x94;
+    case 12: return 0x98;
+    case 13: return 0x91;
+    case 14: return 0x99;
+    case 15: return 0xA3;
+    case 16: return 0xB9;
+    case 17: return 0x48;
+    case 18: return 0x9B;
+    case 19: return 0xB2;
+    case 20: return 0x92;
+    }
+    return 0;
+}
+
+/* Placeholder: not matched yet. The code from 0xDEE53 to FUN_DF758 is 0x905 bytes, an odd
+   length, so this stand-in is kept odd too (5 bytes): FUN_DF758 then starts on an even
+   offset as in the executable, which puts its switch table after a 00 pad byte. */
 int far FUN_DFC46(void)
 {
     int i;
@@ -674,7 +789,6 @@ int far FUN_DFCAA(void)
     }
     return 0;
 }
-
 int far FUN_DFCE5(void)
 {
     int i;
@@ -830,6 +944,12 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     return 1;
 }
 
+/* Placeholder: not matched yet. */
+int far FUN_E00BD(int owner, int *out)
+{
+    return 0;
+}
+
 int far FUN_E01B9(int p, int *out)
 {
     int r;
@@ -887,7 +1007,6 @@ int far FUN_E02FA(int owner, int *out)
     *out = best;
     return 1;
 }
-
 int far FUN_E037B(int owner, int *out)
 {
     int best;
@@ -1174,6 +1293,10 @@ int far FUN_E0B51(int owner, int *out)
     *out = best;
     return 1;
 }
+
+
+
+
 
 
 

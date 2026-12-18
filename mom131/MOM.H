@@ -1933,6 +1933,27 @@ int far FUN_DFC6F(void);
 int far FUN_DFCAA(void);
 int far FUN_DFCE5(void);
 int far FUN_DFD0E(int);
+void far FUN_DEE53(void);
+int far FUN_DF758(int);
+int far FUN_DFD6C(int, int *);
+int far FUN_DFDED(int, int *, int *, int *);
+int far FUN_DFF6C(int, int *, int *, int *);
+int far FUN_E00BD(int, int *);
+int far FUN_E01B9(int, int *);
+int far FUN_E0279(int, int *);
+int far FUN_E02FA(int, int *);
+int far FUN_E037B(int, int *);
+int far FUN_E03FC(int, int *);
+int far FUN_E047D(int, int *);
+int far FUN_E04FE(int, int *);
+int far FUN_E057F(int, int *);
+int far FUN_E0600(int, int *);
+int far FUN_E0681(int, int *);
+int far FUN_E0702(int, int *);
+int far FUN_E0783(int, int *);
+int far FUN_E082C(int, int *);
+int far FUN_E08AD(int, int *, int *);
+int far FUN_E0B51(int, int *);
 
 
 
