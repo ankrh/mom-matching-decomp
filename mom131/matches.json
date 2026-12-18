@@ -7,6 +7,7 @@
     {"file": "S6C580.C", "routine": "_FUN_6C580", "target": "0x6C580"},
     {"file": "S6C580.C", "routine": "_FUN_6D74C", "target": "0x6D74C"},
     {"file": "S6C580.C", "routine": "_FUN_6D85B", "target": "0x6D85B"},
+    {"file": "S6C580.C", "routine": "_FUN_6D8B4", "target": "0x6D8B4"},
     {"file": "S744A0.C", "routine": "_FUN_7458C", "target": "0x7458C"},
     {"file": "S744A0.C", "routine": "_FUN_74621", "target": "0x74621"},
     {"file": "S744A0.C", "routine": "_FUN_762FB", "target": "0x762FB"},

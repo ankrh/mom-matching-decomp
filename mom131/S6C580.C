@@ -5,6 +5,7 @@
      has FUN_9B50C(unit, other) below 2; else 1.
    FUN_6D85B: returns 0 unless g_9284 is 1; then adds to g_C418 one for each g_C586-owned unit
      with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
+   FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
  */
 #include "MOM.H"
 
@@ -55,4 +56,13 @@ int far FUN_6D85B(void)
                 g_C418++;
         }
     }
+}
+
+int far FUN_6D8B4(int unit)
+{
+    if (g_922A[unit].f_16 & 0x10)
+        return 6;
+    if (g_922A[unit].f_16 & 0x80)
+        return 7;
+    return 0;
 }
