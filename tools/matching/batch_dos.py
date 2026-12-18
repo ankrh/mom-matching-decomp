@@ -9,15 +9,17 @@ WIZARDS.EXE and integrates each match into the version's source.
 
 SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
-routines run in turn, callees first; up to --jobs segments run at once.
+routines run in turn, callees first, except library code and frameless assembly (needs_module),
+which only a TASM module rebuilds; up to --jobs segments run at once.
 
 An agent (Opus 5.5, high effort) works in its own directory under --runs-dir with copies of the
 segment's source, MOM.H, symbols.json and AGENTS.md, the target listing and the harness, and never
 sees the repository. A run counts when pristine harness copies match the target and every routine
-already matched in its file, and the lines it added hold no assembly. The driver then merges the
-run's source file and MOM.H into the version element by element (merge_elements; a conflict
-re-queues the routine once), adds the routine to matches.json and the names it bound to symbols.json, re-verifies the
-whole version, undoing the merge if anything stops matching, and with --commit commits those
+already matched in its file, it adds no file, writes no code as bytes, and uses assembly only in
+a routine where the inventory finds signs of it (else the run is held as asm_review). The driver
+then merges the run's source file and MOM.H into the version element by element (merge_elements;
+a conflict re-queues the routine once), adds the routine to matches.json and the names it bound to
+symbols.json, re-verifies the whole version, undoing the merge if anything stops matching, and with --commit commits those
 files. Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there
 that was not integrated is skipped unless --retry-failed.
 """
@@ -106,11 +108,18 @@ def segments(inv, spec):
     return out
 
 
+def needs_module(inv, at):
+    """Whether a routine looks like assembly with no C frame, which only a TASM module rebuilds
+    (BCC saves SI and DI around inline asm that uses them); the driver does not merge .ASM files."""
+    return inv.asm_verdict(at) == 'asm' and 'no frame' in inv.routines[at]['asm']
+
+
 def queue(inv, base, matched):
-    """The segment's unmatched routines, library code aside, each after the routines of the
-    segment it calls."""
+    """The segment's unmatched routines, library code and needs_module ones aside, each after the
+    routines of the segment it calls."""
     left = {at for at, r in inv.routines.items()
-            if inv.seg_of(at)[1] == base and at not in matched and not r['library']}
+            if inv.seg_of(at)[1] == base and at not in matched and not r['library']
+            and not needs_module(inv, at)}
     out = []
     while left:
         ready = sorted(a for a in left if not (inv.routines[a]['callees'] & (left - {a})))
@@ -182,7 +191,18 @@ def seed(run_dir, sf, name, attempt):
             f'from it if it helps.\n')
 
 
-def prepare(run_dir, base, at, exe_path, callers, runs_dir=None):
+def asm_evidence(inv, at):
+    """The task's sentence on the inventory's signs of assembly in the routine."""
+    signs = inv.routines[at]['asm']
+    if inv.asm_verdict(at) in ('asm', 'maybe'):
+        frame = ' (`no frame`: it does not start with `push bp; mov bp, sp`)' \
+            if 'no frame' in signs else ''
+        return f'The inventory finds these signs of assembly in {fun(at)}: {", ".join(signs)}{frame}.'
+    return (f'The inventory finds no sign of assembly in {fun(at)}, so a result that uses it is '
+            f'held for the user\'s review, not merged.')
+
+
+def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
     """Make a task directory: the target's segment file and MOM.H to edit, and, to check
     against only, the files of the matched routines in other segments that call it."""
     man = manifest()
@@ -228,18 +248,27 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None):
     if attempt:
         note += seed(run_dir, sf, fun(at), attempt)
     prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
-        target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note)
+        target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note,
+        asm_evidence=evidence)
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     return prompt, names
 
 
-def judge(run_dir, at, others, base):
-    """Check the run with pristine harness copies: (verdict, bindings, detail)."""
+BYTES = re.compile(r'__emit__|^\s*(?:asm\s+)?d[bwd]\s+[-0-9\'"]', re.I)
+
+
+def judge(run_dir, at, others, base, asm_ok):
+    """Check the run with pristine harness copies: (verdict, bindings, detail). Assembly in the
+    lines it adds is held for review ('asm_review') unless asm_ok, the inventory finding signs of
+    it in the routine."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
     shutil.copy2(os.path.join(run_dir, 'symbols.json'), vdir)
     sf = segfile(base)
+    new = sorted(set(os.listdir(os.path.join(vdir, 'src'))) - set(os.listdir(os.path.join(run_dir, '_base'))))
+    if new:
+        return 'new_file', {}, 'adds ' + ', '.join(new)
     for f in os.listdir(os.path.join(run_dir, '_base')):   # the files only to check against
         if f not in (sf, 'MOM.H') and \
                 read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
@@ -248,9 +277,12 @@ def judge(run_dir, at, others, base):
     added = [ln for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines() if ln not in old]
     added += [ln for ln in read_lf(os.path.join(vdir, 'src', 'MOM.H')).splitlines()
               if ln not in read_lf(os.path.join(run_dir, '_base', 'MOM.H')).splitlines()]
+    b = next((BYTES.search(ln) for ln in added if BYTES.search(ln)), None)
+    if b:
+        return 'not_c', {}, f'writes code as bytes: {b.group(0).strip()}'
     m = next((NOT_C.search(ln) for ln in added if NOT_C.search(ln)), None)
-    if m:
-        return 'not_c', {}, f'adds {m.group(0)}'
+    if m and not asm_ok:
+        return 'asm_review', {}, f'adds {m.group(0)}, but the inventory finds no sign of assembly'
     bindings, report = {}, []
     for name in [fun(at)] + others:
         cfg = json.load(open(os.path.join(run_dir, 'match.json' if name == fun(at)
@@ -585,9 +617,10 @@ class Batch:
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
         run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2], f'{fun(at)}-{stamp}')
         prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
-                                 self.a.runs_dir)
+                                 self.a.runs_dir, asm_evidence(self.inv, at))
         s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
-        verdict, bindings, detail = judge(run_dir, at, others, base)
+        verdict, bindings, detail = judge(run_dir, at, others, base,
+                                          self.inv.asm_verdict(at) in ('asm', 'maybe'))
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
@@ -628,7 +661,7 @@ def reintegrate(a):
     rows = [json.loads(ln) for ln in open(log, encoding='utf-8')]
     matched = {int(r['target'], 0) for r in manifest()['routines']}
     done = {r['routine'] for r in rows if r['outcome'] == 'integrated'}
-    runs = {}
+    runs, inv = {}, None
     for r in rows:                              # the latest such run of each routine
         if r['outcome'] in ('conflict', 'version_broke') and r['routine'] not in done:
             runs[r['routine']] = r
@@ -639,7 +672,11 @@ def reintegrate(a):
         base = int(r['segment'][1:-2], 16)
         others = sorted(f[6:-5] for f in os.listdir(r['run_dir'])
                         if re.fullmatch(r'match-FUN_\w+\.json', f))
-        verdict, bindings, detail = judge(r['run_dir'], at, others, base)
+        if inv is None:
+            inv = Inventory(a.exe)
+            inv.run()
+        verdict, bindings, detail = judge(r['run_dir'], at, others, base,
+                                          inv.asm_verdict(at) in ('asm', 'maybe'))
         outcome = verdict
         if verdict == 'match':
             outcome, detail = integrate(r['run_dir'], base, at, bindings, a.exe, a.commit)
@@ -686,7 +723,8 @@ def main():
         at = int(a.routine.upper().removeprefix('FUN_'), 16)
         if at not in inv.routines:
             sys.exit(f'{a.routine}: not a routine the inventory finds')
-        prepare(a.dir, inv.seg_of(at)[1], at, a.exe, inv.routines[at]['callers'], a.runs_dir)
+        prepare(a.dir, inv.seg_of(at)[1], at, a.exe, inv.routines[at]['callers'], a.runs_dir,
+                asm_evidence(inv, at))
         print('prepared', a.dir)
         return 0
     matched = {int(r['target'], 0) for r in manifest()['routines']}

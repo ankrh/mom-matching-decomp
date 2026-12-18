@@ -19,9 +19,10 @@ code pointers built at run time, and frameless ones among them, may be missing: 
 counts each segment's bytes no routine reaches.
 
 A routine is library code when libmatch_dos.py places a Borland library module there. The rest
-are game code, and each has the signs of assembly its instructions show (asm_signs): STRONG ones
-(no `push bp; mov bp, sp` at entry, or an instruction Borland C does not emit) make it `asm`,
-only WEAK ones `maybe`, and JUNK ones `junk?`, which suggest data decoded as code.
+are game code, and each has the signs of assembly its instructions show (asm_signs): a STRONG
+one (an instruction Borland C does not emit), or no `push bp; mov bp, sp` at entry with any other
+sign, makes it `asm`; only WEAK ones, or no frame alone, `maybe`; JUNK ones `junk?`, which
+suggest data decoded as code.
 
 With --version, routines listed in DIR/matches.json are marked matched and DIR/symbols.json
 names them. The printed table has one line per segment, then the coverage of game code by
@@ -257,9 +258,11 @@ class Inventory:
         return sorted(signs)
 
     def asm_verdict(self, at):
-        """'asm' (a strong sign), 'maybe' (only weak ones), 'junk?' (data decoded as code) or ''."""
+        """'asm' (a strong sign, or no frame with another sign), 'maybe' (only weak signs, or no
+        frame alone: BCC -k- drops the frame of a routine with no parameters and no locals),
+        'junk?' (data decoded as code) or ''."""
         s = set(self.routines[at]['asm'])
-        if s & ({'no frame'} | set(STRONG)):
+        if s & set(STRONG) or ('no frame' in s and len(s) > 1):
             return 'asm'
         if s & set(JUNK):
             return 'junk?'

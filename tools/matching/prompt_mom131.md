@@ -31,9 +31,12 @@ This directory holds everything you need:
   diff (`-` target, `+` your build). Bytes must agree exactly, except fields the linker fills in
   (calls, data addresses, segments), which are compared by the name you put there.
 {others}
-The build uses `BCC -c {bcc}`. Write C only: no `asm` statements, `__emit__` or pseudo-registers
-(`_AX` and the like). Do not change the code of matched routines, and change a declaration they
-use only if they still match. Do not edit `match.py` or the `.json` files; the result is checked
+The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
+like) only as AGENTS.md's Matching section allows: where the code shows that the original was
+very likely written in assembly, and then only for the smallest part that needs it, with a
+comment beside it giving that evidence. {asm_evidence} Never write code as bytes (`__emit__`,
+`asm db`/`dw`). Do not change the code of matched routines, and change a declaration they use
+only if they still match. Do not edit `match.py` or the `.json` files; the result is checked
 with the original copies.
 
 Write and change files only with your file tools (such as Write and Edit), never through the
