@@ -13,6 +13,7 @@
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures g_C7FC with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws g_C7FC inside it (FUN_0E3D1).
    FUN_88174: builds a caption in g_C7FC from a caster's name (a wizard's g_9ECA f_01 for 20 and up, else its hero name from g_9EF8 or its unit type's name from g_01B4) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
    FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
+   FUN_88470: counts combat units with f_34 0 on sides g_C586 and g_C584 into two tallies (a g_C586 unit with f_56 2, or a g_C584 unit with f_56 other than 2, counts for g_C586; the rest for g_C584), and returns g_C584 if g_C584's tally is 0, else g_C586 if g_C586's is 0, else -1.
  */
 #include "MOM.H"
 
@@ -985,4 +986,34 @@ int far FUN_883E4(void)
         if (used[i] == 0)
             return i;
     }
+}
+
+int far FUN_88470(void)
+{
+    int a;
+    int b;
+    int i;
+
+    a = 0;
+    b = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0) {
+            if (g_922A[i].f_35 == g_C586) {
+                if (g_922A[i].f_56 == 2)
+                    b++;
+                else
+                    a++;
+            } else if (g_922A[i].f_35 == g_C584) {
+                if (g_922A[i].f_56 == 2)
+                    a++;
+                else
+                    b++;
+            }
+        }
+    }
+    if (a == 0)
+        return g_C584;
+    if (b == 0)
+        return g_C586;
+    return -1;
 }
