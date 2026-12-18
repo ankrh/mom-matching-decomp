@@ -6,6 +6,7 @@
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
+   FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -157,6 +158,20 @@ int far FUN_96718(int idx)
         flags >>= 1;
     }
     return value;
+}
+int far FUN_9687A(int city, int value)
+{
+    int total;
+    unsigned char far *p;
+    int i;
+
+    total = 0;
+    p = g_9CBC[city].f_43;
+    for (i = 0; i < 26; i++) {
+        if ((signed char)p[i] == value + 1)
+            total += g_1F58[i];
+    }
+    return total;
 }
 int far FUN_9761F(int idx)
 {
