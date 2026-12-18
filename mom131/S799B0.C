@@ -13,7 +13,8 @@
    FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting g_C51E if none, else clearing
    g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
    FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
-   ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none. */
+   ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
+   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -615,5 +616,17 @@ int far FUN_7A8C7(int owner)
     return result;
 }
 
+void far FUN_7AAAE(int which)
+{
+    FUN_1E9D3();
+    switch (which) {
+    case 2:
+        FUN_CF622(g_5938);
+        break;
+    case 1:
+        FUN_CF622(g_5965);
+        break;
+    }
+}
 
 

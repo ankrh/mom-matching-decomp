@@ -229,6 +229,8 @@ extern char g_5901[];
 extern char g_5913[];
 extern char g_591E[];
 extern char g_592A[];
+extern char g_5938[];
+extern char g_5965[];
 extern int g_50AC[][2];
 extern char g_5863[];
 extern char g_586B[];
