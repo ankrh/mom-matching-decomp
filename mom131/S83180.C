@@ -1,7 +1,9 @@
 /* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, g_946E), then FUN_1291A.
    FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, g_C8AC).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
-   picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. */
+   picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
+   FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
+   castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -285,9 +287,143 @@ int far FUN_831CB(int unit)
     return ret;
 }
 
+int far FUN_83F12(int unit, int *slot)
+{
+    int i, x, done, input, y, ok, result, idx, next, prev, cost, right[6], left[6];
+
+    FUN_138DC(g_946E);
+    FUN_0F4C8();
+    FUN_07CC2(g_998E);
+    g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+    for (i = 0; i < 6; i++) {
+        g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        FUN_13BBB(g_9454[i], g_C8FE[i]);
+    }
+    g_C922 = 1;
+    g_C924 = g_944C;
+    FUN_224B9(0x48, 0x380, 2);
+    FUN_08C3F("SPELLSCR", 0, (char *)g_BB7A, 0, 15, 10);
+    FUN_1A130(g_BB7A, 15);
+    FUN_0C62F(0);
+    FUN_0C54E(0, 3, 0, 0);
+    FUN_1E9D3();
+    x = 16;
+    y = 12;
+    for (i = 0; i < 6; i++)
+        left[i] = FUN_1DCC9(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+    for (i = 0; i < 6; i++)
+        right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+    ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
+    next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "\x1d", -1);
+    prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "\x1c", -1);
+    done = 0;
+    while (done == 0) {
+        input = FUN_1FC38();
+        if (input == ok) {
+            FUN_0722B();
+            done = 1;
+            result = 0;
+        }
+        for (i = 0; i < 6; i++) {
+            if (g_C8FA[g_C924].f_1C > i)
+                g_BB7A[i + 3].f_00 = FUN_02CC8(g_C8FA[g_C924].f_10[i]);
+            else
+                g_BB7A[i + 3].f_00 = -1;
+        }
+        for (i = 0; i < 6; i++) {
+            if (g_C8FA[g_C924 + 1].f_1C > i)
+                g_BB7A[i + 9].f_00 = FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]);
+            else
+                g_BB7A[i + 9].f_00 = -1;
+        }
+        if (input == next && g_C914 - 2 > g_C924) {
+            FUN_07CF0(g_998E);
+            FUN_0722B();
+            FUN_92548(1, 1, unit);
+            g_C924 += 2;
+            FUN_07CC2(g_998E);
+            g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            for (i = 0; i < 6; i++) {
+                g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                FUN_13BBB(g_9454[i], g_C8FE[i]);
+            }
+        }
+        if (input == prev && g_C924 > 1) {
+            FUN_07CF0(g_998E);
+            FUN_0722B();
+            FUN_92548(0, 1, unit);
+            g_C924 -= 2;
+            FUN_07CC2(g_998E);
+            g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            for (i = 0; i < 6; i++) {
+                g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                FUN_13BBB(g_9454[i], g_C8FE[i]);
+            }
+        }
+        for (i = 0; i < 12; i++) {
+            if (left[i] == input) {
+                if (i < 6) {
+                    if (g_C8FA[g_C924].f_1C > i) {
+                        FUN_071FF();
+                        idx = i;
+                        result = g_C8FA[g_C924].f_10[i];
+                    } else
+                        result = -1;
+                } else {
+                    if (g_C8FA[g_C924 + 1].f_1C > i - 6) {
+                        FUN_071FF();
+                        result = g_C8FA[g_C924 + 1].f_10[i - 6];
+                        idx = i;
+                    } else
+                        result = -1;
+                }
+                if (unit < 19)
+                    cost = g_912C[FUN_02CC8(result)].f_1A;
+                else
+                    cost = FUN_9807C(0, FUN_02CC8(result), 1);
+                if (g_912C[FUN_02CC8(result)].f_15 == 0 && g_C520 == 6 &&
+                    (g_01B4[g_912C[FUN_02CC8(result)].f_20.w].f_00 & 8) == 0 &&
+                    (g_01B4[g_912C[FUN_02CC8(result)].f_20.w].f_06 & 0x800) == 0)
+                    result = -1;
+                if ((g_912C[FUN_02CC8(result)].f_15 == 2 || FUN_02CC8(result) == 3) &&
+                    (g_C586 == 0 || g_9284 != 1))
+                    result = -1;
+                if (cost > g_C90A && (unit > 19 ||
+                    g_9136[g_9EF8[g_922A[unit].f_35].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B != result))
+                    result = -1;
+                if (result > -1)
+                    done = 1;
+            }
+        }
+        if (done == 0) {
+            FUN_1E9D3();
+            x = 16;
+            y = 12;
+            for (i = 0; i < 6; i++)
+                left[i] = FUN_1DCC9(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+            for (i = 0; i < 6; i++)
+                right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+            ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
+            next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "\x1d", -1);
+            prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "\x1c", -1);
+            FUN_1278A();
+            FUN_831AD();
+            FUN_06DC3();
+        }
+    }
+    g_944C = g_C924;
+    FUN_22515();
+    FUN_1A147();
+    FUN_07AB6();
+    FUN_07CF0(g_998E);
+    FUN_1E9D3();
+    *slot = idx;
+    FUN_F2840();
+    return result;
+}
 /* Placeholders. */
-int far FUN_83F12(int a, int *b) { return 0; }
 int far FUN_846C8(int a) { return 0; }
 int far FUN_84EAD(int a) { return 0; }
 int far FUN_85BF7(int a, int *b, int *c) { return 0; }
+
 

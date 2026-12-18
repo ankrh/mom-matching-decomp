@@ -217,6 +217,12 @@ struct s_9EF8 {
     char pad4B1[0x4C8 - 0x4B1];
 };
 
+struct s_C8FA {
+    char pad0[0x10];
+    int f_10[6];
+    signed char f_1C;
+    char pad1D;
+};
 struct s_C7C8 {
     int f_00;
     int f_02;
@@ -304,6 +310,8 @@ extern int g_9282;
 extern int g_9284;
 extern int g_9286;
 extern int g_9444;
+extern int g_944C;
+extern int g_9454[];
 extern int g_946E;
 extern int g_998C;
 extern int g_998E;
@@ -424,7 +432,14 @@ extern int g_C8FC;
 extern int g_C8AC;
 extern int g_C8B0;
 extern int g_C8B4;
+extern struct s_C8FA *g_C8FA;
+extern int g_C8FE[];
+extern int g_C90A;
+extern int g_C914;
+extern int g_C922;
+extern int g_C924;
 extern int g_C9F0;
+extern int g_CA34;
 extern int g_CA16;
 extern int g_D13C;
 extern int *g_D13E;
@@ -449,6 +464,9 @@ int far FUN_06699(char *);
 void far FUN_06DC3(void);
 void far FUN_07689(char *);
 int far FUN_06F96(int *, int);
+void far FUN_071FF(void);
+void far FUN_0722B(void);
+void far FUN_07AB6(void);
 void far FUN_07CC2(int);
 void far FUN_07CF0(int);
 void far FUN_07246(void);
@@ -476,6 +494,7 @@ void far FUN_0CA11(int, int, char *);
 void far FUN_0CA4C(int, int, int);
 void far FUN_0CC63(int, int, char *);
 void far FUN_0E3D1(int, int, int, char *, int);
+void far FUN_0F4C8(void);
 void far FUN_0F4D3(int, int, int, int, int, int, int, int);
 int far FUN_0FFA8(int);
 void far FUN_10038(char *);
@@ -486,6 +505,7 @@ void far FUN_127E3(void);
 void far FUN_13913(int, int, int);
 void far FUN_13A01(int, int, int);
 void far FUN_1387D(int, int);
+void far FUN_138DC(int);
 void far FUN_13BBB(int, int);
 void far FUN_13D2C(int, int);
 void far FUN_13176(int, int, int);
@@ -626,6 +646,7 @@ void far FUN_8EDFD(struct s_922A far *);
 void far FUN_8FF09(struct s_922A far *);
 int far FUN_9122D(int);
 void far FUN_923B5(int, int, int);
+void far FUN_92548(int, int, int);
 int far FUN_9761F(int);
 int far FUN_9EC30(int);
 void far FUN_979A2(int);
@@ -746,6 +767,7 @@ int far FUN_E25A2(int, int *, int *, int *, int, int);
 int far FUN_E36FC(int *, int, int);
 void far FUN_F2840(void);
 int far FUN_F2D72(int, int);
+
 
 
 
