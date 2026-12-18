@@ -11,6 +11,8 @@
    FUN_AAB2B: for each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and
    f_0B >= 15, makes f_0D rolls of FUN_98FCB at -2 (-7 if g_9EC2 f_17 has 0x20), each success
    FUN_87389ing f_10 to it.
+   FUN_AACBE: for each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking
+   0x40, makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
  */
 #include "MOM.H"
 
@@ -452,6 +454,32 @@ void far FUN_AAB2B(int side)
                 args[2] = 0;
                 if (FUN_98FCB(g_922A[i], mod, 3) > 0) {
                     args[2] = g_922A[i].f_10;
+                    FUN_87389(i, args);
+                }
+            }
+        }
+    }
+}
+void far FUN_AACBE(int side)
+{
+    int n;
+    unsigned long flags;
+    int args[3];
+    int i;
+    int j;
+
+    args[0] = 0;
+    args[1] = 0;
+    args[2] = 0;
+    for (i = 0; i < g_C588; i++) {
+        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+        if (g_922A[i].f_35 != side && g_922A[i].f_34 == 0 && !(flags & 0x20) &&
+            !(g_922A[i].f_18 & 0x40)) {
+            n = g_922A[i].f_0D;
+            for (j = 0; j < n; j++) {
+                args[0] = 0;
+                if (FUN_98FCB(g_922A[i], -2, 4) > 0) {
+                    args[0] = g_922A[i].f_10;
                     FUN_87389(i, args);
                 }
             }

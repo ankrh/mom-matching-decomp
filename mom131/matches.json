@@ -170,6 +170,7 @@
     {"file": "SA90F0.C", "routine": "_FUN_AA5F3", "target": "0xAA5F3"},
     {"file": "SA90F0.C", "routine": "_FUN_AAA4A", "target": "0xAAA4A"},
     {"file": "SA90F0.C", "routine": "_FUN_AAB2B", "target": "0xAAB2B"},
+    {"file": "SA90F0.C", "routine": "_FUN_AACBE", "target": "0xAACBE"},
     {"file": "SAE020.C", "routine": "_FUN_AE020", "target": "0xAE020"},
     {"file": "SAE020.C", "routine": "_FUN_AE126", "target": "0xAE126"},
     {"file": "SAE020.C", "routine": "_FUN_AE597", "target": "0xAE597"},
