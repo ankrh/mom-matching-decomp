@@ -17,6 +17,8 @@
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
+   FUN_7AB77: loads g_998E's tables (g_922A, g_C89E/9A/96, a cleared g_922E) and pictures into
+   g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
    rows and g_BFBC with FUN_07AD2 and FUN_07B09. */
 #include "MOM.H"
@@ -661,6 +663,63 @@ void far FUN_7AAD8(int unitArg)
     g_922A[unit].f_07 = 0;
 }
 
+void far FUN_7AB77(void)
+{
+    register int i;
+
+    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xF9));
+    g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    g_C89A = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    g_C580 = FUN_08283(g_5852, 1, g_998E);
+    g_C57E = FUN_08283(g_5852, 2, g_998E);
+    g_C57C = FUN_08283(g_5852, 3, g_998E);
+    g_C57A = FUN_08283(g_5852, 4, g_998E);
+    g_C576 = FUN_08283(g_5852, 0x14, g_998E);
+    g_C578 = FUN_08283(g_5852, 0x15, g_998E);
+    g_922E = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    for (i = 0; i < 30; i++) {
+        g_922E[i] = 0;
+    }
+    g_C4FE[0] = FUN_08283(g_5852, 5, g_998E);
+    g_C4FE[1] = FUN_08283(g_5852, 6, g_998E);
+    g_C4FE[2] = FUN_08283(g_5852, 7, g_998E);
+    g_C4FE[3] = FUN_08283(g_5852, 8, g_998E);
+    g_C4FE[4] = FUN_08283(g_5852, 9, g_998E);
+    g_C4FE[5] = FUN_08283(g_5852, 0xA, g_998E);
+    g_C4FE[6] = FUN_08283(g_5852, 0xB, g_998E);
+    g_C4FE[7] = FUN_08283(g_5852, 0xC, g_998E);
+    g_C4FE[8] = FUN_08283(g_5852, 0xD, g_998E);
+    g_C4FE[9] = FUN_08283(g_5852, 0xE, g_998E);
+    g_C4FE[10] = FUN_08283(g_5852, 0xF, g_998E);
+    g_C4FE[11] = FUN_08283(g_5852, 0x29, g_998E);
+    g_C4FE[12] = FUN_08283(g_5852, 0x3C, g_998E);
+    g_C4FE[13] = FUN_08283(g_5852, 0x4F, g_998E);
+    g_C4FE[14] = FUN_08283(g_5852, 0x50, g_998E);
+    g_C422 = FUN_08283(g_5852, 0x16, g_998E);
+    g_C42E = FUN_08283(g_5852, 0x17, g_998E);
+    g_C42C = FUN_08283(g_5852, 0x18, g_998E);
+    g_C42A = FUN_08283(g_5852, 0x1C, g_998E);
+    g_C428 = FUN_08283(g_5852, 0x1A, g_998E);
+    g_C424 = FUN_08283(g_5852, 0x19, g_998E);
+    g_C426 = FUN_08283(g_5852, 0x1B, g_998E);
+    for (i = 0; i < 9; i++) {
+        g_C5A8[i] = FUN_08283(g_5852, i + 0x1D, g_998E);
+    }
+    for (i = 0; i < 3; i++) {
+        g_C7AA[i] = FUN_08283(g_5852, i + 0x26, g_998E);
+    }
+    for (i = 0; i < 18; i++) {
+        g_924C[i] = FUN_08283(g_5852, i + 0x3D, g_998E);
+    }
+    g_C7B0 = FUN_08283(g_5852, 0x12, g_998E);
+    FUN_07CC2(g_998E);
+    for (i = 0; i < 18; i++) {
+        g_C550[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x37);
+    }
+    FUN_07CF0(g_998E);
+    FUN_7AF70();
+}
 void far FUN_7AF70(void)
 {
     register int i;
@@ -676,4 +735,5 @@ void far FUN_7AF70(void)
     }
     g_BFBC = FUN_07B09(0x14);
 }
+
 
