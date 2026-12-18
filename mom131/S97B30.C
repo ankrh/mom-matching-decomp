@@ -1,0 +1,76 @@
+/*
+   FUN_97B30: adds record g_BD92 to g_9EC2 (type, side, x, y, z; type traits from g_019C), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with g_019C f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_48D and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[FUN_02CC8(src) - 1]; on success counts g_BD92 up and returns 1.
+ */
+#include "MOM.H"
+
+int far FUN_97B30(int type, int side, int x, int y, int z, int src)
+{
+    int i;
+
+    if (side != 0 && g_BD92 > 950 && src != 2000) return 0;
+    if (src != 2000 && g_BD92 > 980) return 0;
+    if (g_BD92 == 1000) return 0;
+    g_9EC2[g_BD92].f_00 = x;
+    g_9EC2[g_BD92].f_01 = y;
+    g_9EC2[g_BD92].f_02 = z;
+    g_9EC2[g_BD92].f_03 = side;
+    g_9EC2[g_BD92].f_04 = g_019C[type].f_09;
+    g_9EC2[g_BD92].f_05 = type;
+    g_9EC2[g_BD92].f_06 = -1;
+    g_9EC2[g_BD92].f_14 = 0;
+    g_9EC2[g_BD92].f_07 = 1;
+    g_9EC2[g_BD92].f_08 = 0;
+    g_9EC2[g_BD92].f_16 = g_019C[type].f_13;
+    g_9EC2[g_BD92].f_09 = 0;
+    g_9EC2[g_BD92].f_0A = 0;
+    g_9EC2[g_BD92].f_0B = 0;
+    g_9EC2[g_BD92].f_0C = 0;
+    g_9EC2[g_BD92].f_0E = 0;
+    g_9EC2[g_BD92].f_11 = 0;
+    g_9EC2[g_BD92].f_12 = 0;
+    g_9EC2[g_BD92].f_18 = 0;
+    g_9EC2[g_BD92].f_17 = 0;
+    g_9EC2[g_BD92].f_10 = 0;
+    g_9EC2[g_BD92].f_1C = -1;
+    if (src >= 0 && src < 2000) {
+        if (g_9CBC[src].f_1F[5] == 1 || g_9CBC[src].f_1F[5] == 0)
+            g_9EC2[g_BD92].f_0E = g_1D74[1];
+        if (g_9CBC[src].f_1F[7] == 1 || g_9CBC[src].f_1F[7] == 0)
+            g_9EC2[g_BD92].f_0E = g_1D74[2];
+        if ((signed char)g_9CBC[src].f_43[0x18] > 0)
+            g_9EC2[g_BD92].f_0E = g_1D74[3];
+        g_9EC2[g_BD92].f_17 = FUN_ED297(src);
+        if (g_019C[type].f_1E & 0x20) {
+            g_9CBC[src].f_14 = g_9CBC[src].f_14 - 1;
+            if (g_9CBC[src].f_14 == 0) {
+                g_9CBC[src].f_18 = 3;
+                if (g_9CBC[src].f_12 < g_BD9C) {
+                    for (i = 0; i < g_BD9C; i++) {
+                        if (g_9CBC[src].f_0F == g_9CC8[i].f_00
+                            && g_9CBC[src].f_10 == g_9CC8[i].f_01
+                            && g_9CBC[src].f_11 == g_9CC8[i].f_02) {
+                            g_9CBC[src].f_14 = g_9CBC[src].f_14 + 1;
+                            if (i == 0) {
+                                FUN_08C3F("message", 0, g_C7FC, 0xB, 1, 0x96);
+                                FUN_CF636(g_C7FC);
+                            }
+                            return 0;
+                        }
+                    }
+                }
+                FUN_3E82A(src);
+            }
+        }
+        if (g_9ECA[side].f_64 > 0 && g_9EC2[g_BD92].f_17 == 0)
+            g_9EC2[g_BD92].f_17 = 1;
+        if (g_9ECA[side].f_48D > 0 && !(g_019C[type].f_1E & 1))
+            FUN_A4DEF(g_BD92);
+        g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
+    } else if (src < -1) {
+        src = FUN_02CC8(src) - 1;
+        g_9EC2[g_BD92].f_0E = g_1D74[src];
+        g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
+    }
+    g_BD92++;
+    return 1;
+}
