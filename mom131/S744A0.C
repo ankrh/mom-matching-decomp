@@ -5,6 +5,8 @@
    FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, 0xEE) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_7510F(a, b, c, d): index of the first of g_BD94 g_9CBC records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
+   FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
+   else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and g_01B4 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets g_9EC2[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
@@ -124,6 +126,101 @@ int far FUN_762FB(int battle_unit_idx)
     return r;
 }
 
+int far FUN_7518B(int a, int b, int c, int player_idx)
+{
+    int count, placed, found, total, extra;
+    int units[9];
+    int i, unit;
+
+    FUN_45534(a, b, c, &count, units);
+    if (count > 0) {
+        if (g_9EC2[units[0]].f_03 != player_idx)
+            return 0;
+        if (count >= 9)
+            return 0;
+    }
+    found = 0;
+    for (i = 0; i < 6 && found == 0; i++) {
+        if (g_9CC4[i].f_00 == a && g_9CC4[i].f_01 == b)
+            return 0;
+    }
+    placed = 0;
+    if (FUN_ED6A5(a, b, c) == 1) {
+        found = 0;
+        for (i = 0; i < g_C588 && found == 0; i++) {
+            if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
+                unit = g_922A[i].f_30;
+                if (unit != -1 && FUN_51C3C(unit) == 1) {
+                    placed = 1;
+                    found = 1;
+                }
+            }
+        }
+        if (found == 0) {
+            found = 0;
+            for (i = 0; i < count && found == 0; i++) {
+                unit = units[i];
+                if (unit != -1 && FUN_51C3C(unit) == 1) {
+                    placed = 1;
+                    found = 1;
+                }
+            }
+        }
+        if (placed == 0) {
+            total = 0;
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
+                    unit = g_922A[i].f_30;
+                    if (((signed char *)&g_01B4[g_9EC2[unit].f_05])[-4] > 0)
+                        total = total + ((signed char *)&g_01B4[g_9EC2[unit].f_05])[-4];
+                }
+            }
+            found = 0;
+            extra = 0;
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
+                    unit = g_922A[i].f_30;
+                    if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1 || FUN_51E11(unit) == 1
+                        || FUN_51DB8(unit) == 1) {
+                        if (FUN_7555E(a, b, c, unit, count) == 1) {
+                            count++;
+                            g_922A[i].f_34 = 0;
+                        }
+                    } else {
+                        extra++;
+                        if (extra <= total) {
+                            if (FUN_7555E(a, b, c, unit, count) == 1) {
+                                count++;
+                                g_922A[i].f_34 = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
+                unit = g_922A[i].f_30;
+                if (FUN_51D11(unit) == 1)
+                    return 0;
+            }
+        }
+        placed = 1;
+    }
+    if (placed == 1) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
+                unit = g_922A[i].f_30;
+                if (FUN_7555E(a, b, c, unit, count) == 1) {
+                    count++;
+                    g_922A[i].f_34 = 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
 int far FUN_7555E(int a, int b, int c, int idx, int n)
 {
     int room;
@@ -170,5 +267,6 @@ int far FUN_7645F(int attacker_idx, int defender_idx)
         result = 1;
     return result;
 }
+
 
 
