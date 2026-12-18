@@ -22,6 +22,8 @@
  *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
  * FUN_AF07F: like FUN_AEDF4, but draws g_998C sliding down at the old tile for 4 frames, then up at
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
+ * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
+ *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
  */
 #include "MOM.H"
 
@@ -569,4 +571,70 @@ void far FUN_AF07F(int unit, int x, int y)
     FUN_1278A();
     FUN_767A0();
     FUN_06DC3();
+}
+
+void far FUN_AF380(int unit, int x, int y, int a, int b)
+{
+    int sx;
+    int sy;
+    int unused_x;
+    int unused_y;
+    int i;
+
+    g_D14C = g_922A[unit].f_44;
+    g_D14A = g_922A[unit].f_46;
+    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    unused_x = sx - 14;
+    unused_y = sy - 25;
+    sx -= 13;
+    sy -= 27;
+    FUN_07CC2(g_998E);
+    FUN_B1A03(0x5A);
+    g_D13A = g_9130;
+    g_708E = 1;
+    FUN_07CC2(g_9D20);
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        g_9132 = FUN_08283("SOUNDFX", 0x6B, g_9D20);
+    } else {
+        g_9132 = -1;
+    }
+    if (g_922A[unit].f_35 == g_C586) {
+        g_922A[unit].f_48 = 8;
+    } else {
+        g_922A[unit].f_48 = 14;
+    }
+    g_922A[unit].f_4A = 12;
+    FUN_7A50E(unit);
+    g_922A[unit].f_34 = 4;
+    if (g_9132 != -1) {
+        FUN_2467B(g_9132);
+    }
+    for (i = 0; i < 16; i++) {
+        g_708A = i;
+        FUN_07246();
+        if (i == 14) {
+            g_922A[unit].f_34 = 0;
+        }
+        FUN_1278A();
+        FUN_767A0();
+        FUN_88174(b, a);
+        FUN_13176(45, 42, g_998C);
+        FUN_1312F(g_998C, g_C7B2);
+        if (i > 6 && i < 14) {
+            FUN_17775(g_998C, (i - 6) * 14);
+            FUN_0B250(0, 0, 0x13F, sy + 30);
+            FUN_15FD4(g_998C);
+            FUN_1530B(sx, sy + 21 - (i - 6) * 3, g_998C);
+            FUN_0B2A7();
+        }
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+    g_708E = 0;
+    FUN_07CF0(g_998E);
+    FUN_07CF0(g_9D20);
 }
