@@ -1,5 +1,6 @@
 /*
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
+ * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_009A[f_00] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with g_2CEE beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive g_9CBC[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
@@ -51,6 +52,67 @@ void far FUN_3DD5A(void)
     g_BFE8 = FUN_07B09(18);
 }
 
+int far FUN_3DDE0(int a, int b, int c)
+{
+    int hi;
+    char buf[26];
+    register int lo;
+    register int i;
+
+    if (a == -1) {
+        return 0;
+    }
+    hi = 0xAF;
+    if (b == 1) {
+        lo = 0x26;
+    } else {
+        lo = b + 0x26;
+        hi = b + 0xAF;
+    }
+    for (i = 0; i < g_BF8E; i++) {
+        if (((int *)g_BF90)[i] != a) {
+            continue;
+        }
+        if (g_92B0[i].f_00 >= 100) {
+            FUN_0C5D5(1, 0, 0, 0);
+            if (g_92B0[i].f_0A <= lo || g_92B0[i].f_0A > hi) {
+                FUN_0C5D5(0, 0, 0, 0);
+                FUN_0C662(1);
+            }
+            FUN_0C701(8);
+            FUN_0C62F(0);
+            if (g_92B0[i].f_00 == 0x68) {
+                FUN_06637(buf, g_9ECB + c * 0x4C8);
+                FUN_40624(buf);
+                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C - 4, buf);
+                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 3, g_009A[g_92B0[i].f_00]);
+            } else {
+                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, g_009A[g_92B0[i].f_00]);
+            }
+        } else if (g_9CBC[g_9644].f_1F[g_92B0[i].f_00] == 2) {
+            if (g_92B0[i].f_0A <= lo || g_92B0[i].f_0A > hi) {
+                FUN_0C5D5(0, 2, 0, 0);
+                FUN_0C662(1);
+            } else {
+                FUN_0C5D5(1, 2, 0, 0);
+            }
+            FUN_0C701(0xA6);
+            FUN_0C62F(0);
+            FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, g_2CEE);
+            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 6, &g_938C[g_92B0[i].f_00]);
+        } else {
+            if (g_92B0[i].f_0A <= lo || g_92B0[i].f_0A > hi) {
+                FUN_0C5D5(0, 0, 0, 0);
+                FUN_0C662(1);
+            } else {
+                FUN_0C5D5(1, 0, 0, 0);
+            }
+            FUN_0C701(8);
+            FUN_0C62F(0);
+            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, &g_938C[g_92B0[i].f_00]);
+        }
+    }
+}
 int far FUN_3E165(void)
 {
     int i;
@@ -713,8 +775,10 @@ void far FUN_3FB79(int a)
     }
 }
 
+/* placeholder; its body is an odd size so that FUN_40560 starts at an even module offset, as in the target, where -a pads its jump table */
 void far FUN_3FC9A(int a, void *b, void *c, int *out)
 {
+    *out = 0;
 }
 
 void far FUN_3FDA8(void)
@@ -1024,6 +1088,7 @@ void far FUN_40624(char *name)
         FUN_065FE(name, g_2D05);
     }
 }
+
 
 
 
