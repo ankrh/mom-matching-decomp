@@ -16,6 +16,7 @@
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (g_9EC2) owned by player.
    FUN_A8CC9: clears g_9CBC record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
    FUN_A8E11: for each wizard i below g_BD9C other than 0 and player, with g_9ECA[i] f_78[6][8+player] set to 1, lowers its f_78[7][22+player] by 25 (to no less than -100), copies it to player's f_78[7][22+i], and clears both f_4B0 entries between them.
+   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(g_998E).
  */
 #include "MOM.H"
 
@@ -957,5 +958,15 @@ void far FUN_A8E11(int player)
         g_9ECA[player].f_78[7][22 + i] = g_9ECA[i].f_78[7][22 + player];
         g_9ECA[player].f_4B0[i] = 0;
         g_9ECA[i].f_4B0[player] = 0;
+    }
+}
+
+void far FUN_A8ECE(int player)
+{
+    if (player == 0) {
+        FUN_4A5D0();
+        FUN_45A86();
+        FUN_46755();
+        FUN_07CF0(g_998E);
     }
 }
