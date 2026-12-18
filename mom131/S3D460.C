@@ -35,6 +35,7 @@
  * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends g_2D03 to name via FUN_065FE if its last character (length from FUN_06699) is 's' or 'S', else g_2D05 (likely a possessive suffix).
+ * FUN_4065A: runs the FUN_40A89 screen for page g_BFE6 (0..6): allocates g_BFBC/g_BFBA/g_BFDC and the 15 g_BFBE labels, loads the g_BFE4/g_BFE2 box images from g_2D08 and, per page, labels from g_2D0D entries (0, 15, 30, 45 or 60 on) and g_BFDC values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in g_BFDE; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a g_2D15 area toggling g_BFE0 between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
  * FUN_40A89: draws a box at (0x32, y) sized for g_BFDE rows (at most 0x11) from g_BFE4/g_BFE2, then per page g_BFE6 (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero g_BFDC[i] (i < 15) followed by its g_BFBE[i] label, with g_2D1C appended when the page's matching g_9CBC[g_9644].f_1F entry is 0; page 3 lists g_938C names from g_BFDC[g_BFE0..] instead.
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
@@ -1307,6 +1308,146 @@ void far FUN_40624(char *name)
     }
 }
 
+#pragma option -a
+void far FUN_4065A(int page)
+{
+    int done;
+    int input;
+    int cancel;
+    int toggle;
+    int full;
+    register int i;
+    register int base;
+
+    g_BFE6 = page;
+    g_BFBC = FUN_07AD2(80);
+    g_BFBA = FUN_07B09(80);
+    g_BFDC = FUN_07B09(100);
+    for (i = 0; i < 0xF; i++) {
+        g_BFBE[i] = FUN_07B09(50);
+    }
+    g_BFE4 = FUN_08266(g_2D08, 0, g_998E);
+    g_BFE2 = FUN_08283(g_2D08, 1, g_998E);
+    FUN_1E9D3();
+    FUN_1A147();
+    FUN_22515();
+    ((void (far *)(int, int))FUN_224B9)(0xDE, 0x1B8);
+    FUN_127E3();
+    FUN_1291A();
+    full = 0;
+    g_BFE0 = 0;
+    g_BFDE = 0;
+    switch (g_BFE6) {
+    case 0:
+    case 1:
+        base = 0;
+        for (i = 0; i < 0xF; i++) {
+            FUN_08C3F(g_2D0D, 0, g_BFBC, base + i, 1, 200);
+            FUN_06637(g_BFBE[i], g_BFBC);
+        }
+        FUN_C308C(g_9644, g_BFDC);
+        for (i = 0; i < 0xF; i++) {
+            if (g_BFDC[i] != 0) {
+                g_BFDE++;
+            }
+        }
+        break;
+    case 2:
+        base = 0xF;
+        for (i = 0; i < 0xF; i++) {
+            FUN_08C3F(g_2D0D, 0, g_BFBC, base + i, 1, 200);
+            FUN_06637(g_BFBE[i], g_BFBC);
+        }
+        FUN_C38C0(g_9644, g_BFDC);
+        for (i = 0; i < 0xF; i++) {
+            if (g_BFDC[i] != 0) {
+                g_BFDE++;
+            }
+        }
+        break;
+    case 4:
+        base = 0x1E;
+        for (i = 0; i < 0xF; i++) {
+            FUN_08C3F(g_2D0D, 0, g_BFBC, base + i, 1, 200);
+            FUN_06637(g_BFBE[i], g_BFBC);
+        }
+        FUN_C33BD(g_9644, g_BFDC);
+        for (i = 0; i < 0xF; i++) {
+            if (g_BFDC[i] != 0) {
+                g_BFDE++;
+            }
+        }
+        break;
+    case 5:
+        base = 0x2D;
+        for (i = 0; i < 0xF; i++) {
+            FUN_08C3F(g_2D0D, 0, g_BFBC, base + i, 1, 200);
+            FUN_06637(g_BFBE[i], g_BFBC);
+        }
+        FUN_C3E0C(g_9644, g_BFDC);
+        for (i = 0; i < 0xF; i++) {
+            if (g_BFDC[i] != 0) {
+                g_BFDE++;
+            }
+        }
+        break;
+    case 6:
+        base = 0x3C;
+        for (i = 0; i < 0xF; i++) {
+            FUN_08C3F(g_2D0D, 0, g_BFBC, base + i, 1, 200);
+            FUN_06637(g_BFBE[i], g_BFBC);
+        }
+        FUN_C3CF3(g_9644, g_BFDC);
+        for (i = 0; i < 0xF; i++) {
+            if (g_BFDC[i] != 0) {
+                g_BFDE++;
+            }
+        }
+        break;
+    }
+    if (g_BFE6 == 3) {
+        g_BFDE = 0;
+        for (i = 1; i < 0x24; i++) {
+            if (g_9CBC[g_9644].f_1F[i] == 1 || g_9CBC[g_9644].f_1F[i] == 0) {
+                g_BFDC[g_BFDE] = i;
+                g_BFDE++;
+            }
+        }
+        if (g_BFDE > 0x11) {
+            full = 1;
+        }
+    }
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        toggle = -1000;
+        if (full == 1) {
+            toggle = FUN_1DCC9(0xD9, 0xA6, 0xF0, 0xAF, g_2D15, -1);
+        }
+        cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_2CA1, -1);
+        input = FUN_1FC38();
+        if (input == cancel) {
+            done = 1;
+        }
+        if (input == toggle) {
+            if (g_BFE0 == 0) {
+                g_BFE0 = 0x11;
+            } else {
+                g_BFE0 = 0;
+            }
+        }
+        if (done == 0) {
+            FUN_40A89();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_1E9D3();
+    FUN_1A147();
+    FUN_22515();
+}
+#pragma option -a-
 void far FUN_40A89(void)
 {
     int px;
@@ -1620,6 +1761,7 @@ int far FUN_41577(int x, int y, int n, int c2, int c1)
     }
     return x;
 }
+
 
 
 
