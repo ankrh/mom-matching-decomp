@@ -24,6 +24,8 @@
    0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
    FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
    else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
+   FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
+   seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
  */
 #include "MOM.H"
 
@@ -468,6 +470,41 @@ int far FUN_A52C7(int p)
             FUN_B1A03(0x44);
             FUN_B1D9F(x, y, plane);
             FUN_B16B3();
+        }
+    }
+    return r;
+}
+
+int far FUN_A5602(int p)
+{
+    int x;
+    int y;
+    int plane;
+    int d;
+    int e;
+    int r;
+    int i;
+
+    if (p == 0) r = FUN_50200(1, &x, &y, &plane, &d, &e, "Nature's Cures");
+    else r = FUN_E25A2(1, &x, &y, &plane, 0x13, p);
+    y = g_9EC2[x].f_01;
+    plane = g_9EC2[x].f_02;
+    x = g_9EC2[x].f_00;
+    if (r == 1) {
+        if (p == 0 || FUN_6D9A2(g_9EC2[x].f_00, g_9EC2[x].f_01, g_9EC2[x].f_02) != 0) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B1D29(0x13);
+            FUN_B1A03(0x13);
+            FUN_B1D9F(x, y, plane);
+            FUN_B16B3();
+            FUN_07CF0(g_998E);
+        }
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane &&
+                g_019C[g_9EC2[i].f_05].f_0D != 20 && (g_9EC2[i].f_17 & 0x20) == 0)
+                g_9EC2[i].f_11 = 0;
         }
     }
     return r;

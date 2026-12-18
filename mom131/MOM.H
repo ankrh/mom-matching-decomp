@@ -21,7 +21,9 @@ struct s_019C {
     char pad2;
     signed char f_03;
     signed char f_04;
-    char pad5[0x24 - 5];
+    char pad5[0x0D - 5];
+    char f_0D;
+    char padE[0x24 - 0x0E];
 };
 struct s_01A6 {
     int f_00;
