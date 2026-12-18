@@ -64,7 +64,7 @@ struct s_9106 {
 };
 struct s_9108 {
     char f_00, f_01, f_02;
-    char pad3;
+    unsigned char f_03;
     int f_04;
     char pad6[0x0A - 6];
 };

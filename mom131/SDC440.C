@@ -84,6 +84,9 @@
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
    FUN_E3269: as FUN_E3016 with no mode, testing FUN_103A4 before g_9126[i] and always requiring the
    square to fail FUN_ED8B7/ED904/EC85C (not FUN_ECC94).
+   FUN_E34A0: of the plane-0 g_9108 sites with f_03 bit 0x80 and no g_9CBC record on their x, y, takes
+   the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
+   for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2237,11 +2240,50 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
     return 0;
 }
 
+/* The loop index is the first parameter, overwritten before use, as the code does. */
+int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
+{
+    int max;
+    int val;
+    int j;
+    int best;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_910C; i++) {
+        val = g_9108[i].f_04;
+        if ((g_9108[i].f_03 & 0x80) == 0)
+            val = 0;
+        for (j = 0; j < g_BD94; j++)
+            if (g_9108[i].f_00 == g_9CBC[j].f_0F && g_9108[i].f_01 == g_9CBC[j].f_10)
+                val = 0;
+        if (g_9108[i].f_02 != 0)
+            continue;
+        if (val <= max)
+            continue;
+        if (g_9108[i].f_03 & 1) {
+            if (FUN_ED6A5(g_9108[i].f_00, g_9108[i].f_01, 1) == 1) {
+                best = i;
+                max = val;
+            }
+        } else if (FUN_EDDC7(g_9108[i].f_00, g_9108[i].f_01, 1) == 0) {
+            best = i;
+            max = val;
+        }
+    }
+    if (best == -1)
+        return 0;
+    *out_x = g_9108[best].f_00;
+    *out_y = g_9108[best].f_01;
+    *out_plane = g_9108[best].f_02;
+    return 1;
+}
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
     return 0;
 }
+
 
 
 
