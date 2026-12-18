@@ -33,6 +33,7 @@
    FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's g_9EF8 f_2A / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
    FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
    FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else breaks down FUN_C0985's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
+   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per g_9998 f_4C/f_50 and the owner's f_32/f_34, out[14] their total if byte 0x46 and the owner's f_34 are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) at the owner's g_9CC8 location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
  */
 #include "MOM.H"
 
@@ -1651,5 +1652,125 @@ int far FUN_C3CF3(int i, int *out)
     if (g_9CBC[i].f_1F[0x15] == 1 || g_9CBC[i].f_1F[0x15] == 0) {
         out[3] = 8;
     }
+}
+int far FUN_C3E0C(int i, int *out)
+{
+    int k;
+    int owner;
+    int n;
+    int pct;
+    int base;
+    int count;
+    int p;
+    int f1;
+    int f2;
+    int before;
+    int sum;
+    int xs[25];
+    int ys[25];
+
+    FUN_0AD61();
+    for (k = 0; k < 15; k++) {
+        out[k] = 0;
+    }
+    owner = g_9CBC[i].f_12;
+    if (g_9998->f_60 == 2) {
+        return 0;
+    }
+    if (g_9CBC[i].f_14 == 0 || owner == 5) {
+        return 0;
+    }
+    base = 0;
+    pct = 100;
+    if (g_9EF8[owner].f_3C != 0 || g_9EF8[owner].f_3B != 0) {
+        pct = 150;
+    }
+    if (g_9CBC[i].f_1F[0x16] == 1 || g_9CBC[i].f_1F[0x16] == 0) {
+        out[2] = 1;
+        base++;
+    }
+    if (g_9CBC[i].f_1F[0x17] == 1 || g_9CBC[i].f_1F[0x17] == 0) {
+        out[3] = pct * 2 / 100;
+        base += 2;
+    }
+    if (g_9CBC[i].f_1F[0x18] == 1 || g_9CBC[i].f_1F[0x18] == 0) {
+        out[4] = pct * 3 / 100;
+        base += 3;
+    }
+    if (g_9CBC[i].f_1F[0x19] == 1 || g_9CBC[i].f_1F[0x19] == 0) {
+        out[5] = pct * 4 / 100;
+        base += 4;
+    }
+    base = base * pct / 100;
+    if (g_9CBC[i].f_43[0x45 - 0x43] != 0) {
+        out[13] = base;
+        base *= 2;
+    }
+    if ((g_9EF8[owner].f_34 != 0 && g_9998->f_4C == 2)
+        || (g_9EF8[owner].f_32 != 0 && g_9998->f_50 == 2)) {
+        out[2] = (out[2] + 1) / 2;
+        out[3] = (out[3] + 1) / 2;
+        out[4] = (out[4] + 1) / 2;
+        out[5] = (out[5] + 1) / 2;
+        out[13] = (out[13] + 1) / 2;
+    }
+    if ((g_9EF8[owner].f_32 != 0 && g_9998->f_4C == 2)
+        || (g_9EF8[owner].f_34 != 0 && g_9998->f_50 == 2)) {
+        out[2] += out[2];
+        out[3] += out[3];
+        out[4] += out[4];
+        out[5] += out[5];
+        out[13] += out[13];
+    }
+    if (g_9CBC[i].f_43[0x46 - 0x43] != 0 && g_9EF8[owner].f_34 != 0) {
+        out[14] = out[2] + out[3] + out[4] + out[5] + out[13];
+    }
+    if (g_9CBC[i].f_1F[0x13] == 1 || g_9CBC[i].f_1F[0x13] == 0) {
+        out[6] = 3;
+    }
+    if (g_9CBC[i].f_1F[0x15] == 1 || g_9CBC[i].f_1F[0x15] == 0) {
+        out[7] = 3;
+    }
+    p = g_9CBC[i].f_11;
+    n = 0;
+    if (g_9CBC[i].f_0E == 2) {
+        n += g_9CBC[i].f_14;
+    }
+    if (g_9CBC[i].f_0E == 7 || g_9CBC[i].f_0E == 1 || g_9CBC[i].f_0E == 3) {
+        n += g_9CBC[i].f_14 / 2;
+    }
+    out[1] = n;
+    if (g_9CC8[owner].f_00 == g_9CBC[i].f_0F && g_9CC8[owner].f_01 == g_9CBC[i].f_10
+        && g_9CC8[owner].f_02 == p) {
+        sum = g_9EF8[owner].f_2C + g_9EF8[owner].f_2E + g_9EF8[owner].f_30
+            + g_9EF8[owner].f_32 + g_9EF8[owner].f_34;
+        out[0] = (p == 0) ? sum : sum + 5;
+    }
+    if (g_9CBC[i].f_0E == 4) {
+        f1 = 1;
+    } else {
+        f1 = 0;
+    }
+    count = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    for (k = 0; k < count; k++) {
+        out[8] += FUN_ECFCD(xs[k], ys[k], p, 0, f1);
+        out[9] += FUN_ED03D(xs[k], ys[k], p, 0, f1);
+        out[10] += FUN_ED0AD(xs[k], ys[k], p, 0, f1);
+        out[11] += FUN_ED11D(xs[k], ys[k], p, 0, f1);
+    }
+    before = 0;
+    for (k = 0; k < count; k++) {
+        before += FUN_ECF38(xs[k], ys[k], p, 0, f1);
+    }
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        f2 = 1;
+    } else {
+        f2 = 0;
+    }
+    n = 0;
+    for (k = 0; k < count; k++) {
+        n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
+    }
+    out[12] = n - before;
 }
 
