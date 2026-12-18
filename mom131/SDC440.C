@@ -23,6 +23,7 @@
    FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
    FUN_E01B9: finds the last of the first g_BD94 g_9CBC records at g_9CC8[p]'s x, y and plane; if its
    f_4B is set, stores its index in *out and returns 1, else returns 0.
+   FUN_E0279: as FUN_DFD6C, but takes owner's records with f_52 == 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -830,6 +831,25 @@ int far FUN_E01B9(int p, int *out)
     if (r == -1)
         return 0;
     *out = r;
+    return 1;
+}
+
+int far FUN_E0279(int owner, int *out)
+{
+    int best;
+    int max;
+    int i;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x52 - 0x43] == 0 && g_9128[i] > max) {
+            best = i;
+            max = g_9128[i];
+        }
+    if (best == -1)
+        return 0;
+    *out = best;
     return 1;
 }
 
