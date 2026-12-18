@@ -14,7 +14,9 @@
    g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
    FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
-   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1. */
+   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1.
+   FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
+   there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0. */
 #include "MOM.H"
 
 void far FUN_799B0(void)
@@ -627,6 +629,34 @@ void far FUN_7AAAE(int which)
         FUN_CF622(g_5965);
         break;
     }
+}
+
+void far FUN_7AAD8(int unitArg)
+{
+    int foundX;
+    int foundY;
+    int y;
+    int x;
+    int found;
+    register int unit;
+    register int i;
+
+    unit = unitArg;
+    found = 0;
+    for (i = 0; i < 600 && found == 0; i++) {
+        x = FUN_0FFA8(0x15) - 1;
+        y = FUN_0FFA8(0x16) - 1;
+        if (g_C524[y][x] == -1) {
+            foundX = x;
+            foundY = y;
+            found = 1;
+        }
+    }
+    if (found == 1) {
+        FUN_6CC78(unit, foundX, foundY);
+    }
+    g_922A[unit].f_54 = 4;
+    g_922A[unit].f_07 = 0;
 }
 
 
