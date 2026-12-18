@@ -3,6 +3,8 @@
    FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
    FUN_99150: the attack flags of unit a's ranged (f > 0) or melee attack, from its abilities and
    ranged attack type.
+   FUN_9A587: unit a's defense f_05 plus ability bonuses against an attack with flags c of kind e,
+   halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
@@ -89,7 +91,47 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 {
 }
 
-int far FUN_9A587(int a, int b, int c, int d, int e) { return 0; }
+int far FUN_9A587(int a, int b, int c, int d, int e)
+{
+    long flags;
+    int r, v;
+
+    v = 0;
+    flags = g_9EC2[g_922A[a].f_30].f_18 | g_922A[a].f_3A | g_922A[a].f_2C;
+    r = g_922A[a].f_05;
+    if ((c & g_922A[a].f_18) & 8)
+        c = c ^ 8;
+    if (c & 8)
+        return 0;
+    if ((g_922A[a].f_1C & 2) > 0 && b)
+        r += 2;
+    if ((g_922A[a].f_18 & c) && b)
+        v = 2;
+    if ((c & g_922A[a].f_18) & 0x100)
+        v = 1;
+    if ((g_922A[a].f_18 & 0x20) && e > -1 && b)
+        v = 2;
+    if (e == 2 || e == 4) {
+        if (flags & 0x02000000L)
+            r += 3;
+        if (((g_9EC2[g_922A[a].f_30].f_18 & 0x40000000L) ||
+             (g_922A[a].f_3A & 0x40000000L)) && b)
+            v = 2;
+    }
+    if ((e == 2 || e == 0) && b) {
+        if (flags & 0x400)
+            r += 10;
+        else if (flags & 0x200)
+            r += 3;
+    }
+    if (d & 1)
+        r = r / 2;
+    if (v == 1 && r < 10)
+        r = 10;
+    if (v == 2)
+        return 50;
+    return r;
+}
 int far FUN_9A79E(int a, int b) { return 0; }
 
 int far FUN_9AD04(int a, int b, int x, int y)
