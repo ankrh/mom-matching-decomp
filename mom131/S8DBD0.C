@@ -1,4 +1,6 @@
 /*
+ * FUN_8DBD0: applies the three g_9136 items of g_9EC2[unit]'s g_9EF8 f_58 entry to the battle unit p
+ *            (stat bonuses, flag bits via FUN_8E039/FUN_8E4C4) and returns p->f_2C, or 0 with no entry.
  * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
@@ -23,8 +25,67 @@
  */
 #include "MOM.H"
 
-void far FUN_8DBD0(int n, struct s_922A far *p)
+long far FUN_8DBD0(int unit, struct s_922A far *p)
 {
+    long flags;
+    int owner;
+    int slot;
+    register int n;
+    register int i;
+
+    p->f_2C = 0;
+    p->f_28 = 0;
+    p->f_2A = 0;
+    owner = g_9EC2[unit].f_03;
+    slot = g_9EC2[unit].f_06;
+    if (slot == -1) return 0;
+    flags = 0;
+    for (i = 0; i < 3; i++) {
+        if ((&g_9EF8[owner].f_58[slot].f_00)[i] == -1) continue;
+        n = (&g_9EF8[owner].f_58[slot].f_00)[i];
+        FUN_8E039(n, p);
+        if (g_9136[n].f_21 == 7) p->f_1C = p->f_1C | 2;
+        if (p->f_3F > 0) p->f_3F += g_9136[n].f_29;
+        p->f_05 += g_9136[n].f_26;
+        p->f_66 += g_9136[n].f_26;
+        p->f_07 += g_9136[n].f_27;
+        p->f_06 += g_9136[n].f_28;
+        p->f_67 += g_9136[n].f_28;
+        if (g_9136[n].f_21 <= 2 || g_9136[n].f_21 == 6) {
+            p->f_00 += g_9136[n].f_24;
+            p->f_64 += g_9136[n].f_24;
+            p->f_24 += g_9136[n].f_25;
+            if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
+                p->f_00 = p->f_00 + 3;
+                p->f_64 = p->f_64 + 3;
+            }
+            if (((long)g_9136[n].f_2E & 0x8000000L) > 0) {
+                p->f_00 = p->f_00 + 1;
+                p->f_64 = p->f_64 + 1;
+            }
+            FUN_8E4C4(&p->f_28, n);
+        }
+        if ((g_9136[n].f_21 == 3 && p->f_02 / 10 == 2) ||
+            (g_9136[n].f_21 == 4 && p->f_02 / 10 == 3) ||
+            (g_9136[n].f_21 == 5 && p->f_02 / 10 == 3) ||
+            (g_9136[n].f_21 == 2 && p->f_02 == 100) ||
+            g_9136[n].f_21 == 6) {
+            p->f_01 += g_9136[n].f_24;
+            p->f_65 += g_9136[n].f_24;
+            p->f_25 += g_9136[n].f_25;
+            if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
+                p->f_01 = p->f_01 + 3;
+                p->f_65 = p->f_65 + 3;
+            }
+            if (((long)g_9136[n].f_2E & 0x8000000L) > 0 && g_9136[n].f_21 == 2 && p->f_02 == 100) {
+                p->f_01 = p->f_01 + 1;
+                p->f_65 = p->f_65 + 1;
+            }
+            FUN_8E4C4(&p->f_2A, n);
+        }
+    }
+    flags = flags | p->f_2C;
+    return flags;
 }
 void far FUN_8E039(int n, struct s_922A far *p)
 {
