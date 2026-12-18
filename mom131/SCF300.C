@@ -8,6 +8,9 @@
  *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
  *            by whether g_CB54 is set.
+ * FUN_CF89D: loads the list box pictures and shows a FUN_CFD81 list of the given items and title,
+ *            scrolled by up/down arrows (g_CB14, g_CB12) if the mode is 1, until a row (returning
+ *            its item index) or Escape/a click elsewhere (returning -1) is picked.
  * FUN_CFD81: draws the g_CAB8-row list box framed by g_CAC6..g_CAC0, the row g_CABC
  *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
  * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
@@ -168,6 +171,111 @@ void far FUN_CF752(void)
         FUN_13913(g_CB52, g_CB50 + width + 10, g_CB02);
 }
 
+int far FUN_CF89D(int rows, char **items, int mode, char *title)
+{
+    int done;
+    int up;
+    int down;
+    int cancel;
+    int result;
+    int box;
+    register int i;
+    register int picked;
+
+    FUN_0C778();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_D20A6();
+    g_CB4A = FUN_08266(g_6FE4, 5, g_998E);
+    g_CB48 = FUN_08283(g_6FE4, 6, g_998E);
+    g_CB46 = FUN_08283(g_6FE4, 7, g_998E);
+    g_CB44 = FUN_08283(g_6FE4, 9, g_998E);
+    g_CB42 = FUN_08283(g_6FE4, 8, g_998E);
+    g_CB40 = FUN_08283(g_6FE4, 10, g_998E);
+    g_CB3E = FUN_08283(g_6FE4, 11, g_998E);
+    g_CB14 = FUN_08283(g_6FE4, 0x20, g_998E);
+    g_CB12 = FUN_08283(g_6FE4, 0x21, g_998E);
+    g_CB10 = FUN_08283(g_6FE4, 0x22, g_998E);
+    g_CB0E = FUN_08283(g_6FE4, 0x23, g_998E);
+    g_CB0C = FUN_08283(g_6FE4, 0x24, g_998E);
+    g_CB0A = FUN_08283(g_6FE4, 0x25, g_998E);
+    for (i = 0; i < 5; i++) {
+        g_CB2A[i] = FUN_08283(g_6FE4, i + 12, g_998E);
+        g_CB16[i] = FUN_08283(g_6FE4, 0x16, g_998E);
+    }
+    for (i = 5; i < 10; i++) {
+        g_CB2A[i] = g_CB2A[i - 5];
+        g_CB16[i] = g_CB16[i - 5];
+    }
+    g_CAC8 = mode;
+    g_CAB8 = rows;
+    g_CAB6 = items;
+    g_CAB4 = title;
+    g_CABA = 0;
+    g_CABC = 0;
+    FUN_D04A1(rows, g_CAB6, title);
+    FUN_224B9(0x43, 0x4A8, 1);
+    done = 0;
+    up = -1000;
+    down = -1000;
+    for (i = 0; i < 10; i++)
+        g_CAA0[i] = -1000;
+    cancel = -1000;
+    while (!done) {
+        picked = FUN_1FC38();
+        if (picked == cancel) {
+            done = 1;
+            result = -1;
+        }
+        for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
+            if (g_CAA0[i] == picked) {
+                done = 1;
+                result = i + g_CABA;
+            }
+        }
+        if (picked == up)
+            g_CABA--;
+        if (picked == down)
+            g_CABA++;
+        FUN_1278A();
+        FUN_CFD81();
+        FUN_1E9D3();
+        up = -1000;
+        down = -1000;
+        for (i = 0; i < 10; i++)
+            g_CAA0[i] = -1000;
+        for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
+            if (g_CAC8 == 1)
+                g_CAA0[i] = FUN_1DCC9(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
+                                      g_CAC2 - FUN_13DD3(g_CB42),
+                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+                                      "", -1);
+            else
+                g_CAA0[i] = FUN_1DCC9(g_CAC6 + FUN_13DD3(g_CB4A),
+                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
+                                      g_CAC2 - FUN_13DD3(g_CB42),
+                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+                                      "", -1);
+        }
+        if (g_CAC8 == 1) {
+            if (g_CABA > 0)
+                up = FUN_1DB79(g_CAC6 + FUN_13DD3(g_CB4A) + 4, g_CAC4 + FUN_13DE7(g_CB46) + 3,
+                               "", g_CB14, "", -1);
+            if (g_CABA + rows < g_CACA)
+                down = FUN_1DB79(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
+                                 g_CAC0 - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB12),
+                                 "", g_CB12, "", -1);
+        }
+        box = FUN_1DCC9(g_CAC6, g_CAC4, g_CAC2, g_CAC0, "", -1);
+        cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
+        FUN_06DC3();
+    }
+    FUN_22515();
+    FUN_0C7E6();
+    FUN_D20F0();
+    return result;
+}
 void far FUN_CFD81(void)
 {
     int i;
@@ -720,6 +828,7 @@ void far FUN_D20F0(void)
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
+
 
 
 
