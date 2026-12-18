@@ -8,6 +8,7 @@
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and g_912C item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_22/(FUN_B207C(...)+f_22), move the item's g_9EF8 f_454 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
    FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's counter at g_9EF8-6 and calls FUN_A33CE on the noted units; returns ok.
+   FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, g_A362 > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
  */
 #include "MOM.H"
 
@@ -307,13 +308,13 @@ int far FUN_A70B8(int player)
                     FUN_EDA0F(x, y, p)) {
                     tile = g_9CDC[p][y][x] % 0x2FA;
                     if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
-                        FUN_08C3F("www", 0, g_C7FC, 0x22, 1, 0x96);
+                        FUN_08C3F("wwwwwww", 0, g_C7FC, 0x22, 1, 0x96);
                         FUN_CF636(g_C7FC);
                     } else {
                         done = 1;
                     }
                 } else {
-                    FUN_08C3F("www", 0, g_C7FC, 0x23, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x23, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
             }
@@ -419,32 +420,32 @@ int far FUN_A7607(int player)
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "xxxxxxxxxxxxxx");
+            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "qqqqqqqqqqqqq");
             if (ok == 1) {
                 if (FUN_ED6A5(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("zzzzzzz", 0, g_C7FC, 0x24, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x24, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ED904(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("zzzzzzz", 0, g_C7FC, 0x25, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x25, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ED8B7(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("zzzzzzz", 0, g_C7FC, 0x26, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x26, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ECC94(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("zzzzzzz", 0, g_C7FC, 0x56, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x56, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 i = g_9CDC[p][y][x] % 0x2FA;
                 if (i == 0xAA || i == 0xA8 || i == 0xA9) {
                     done = 0;
-                    FUN_08C3F("zzzzzzz", 0, g_C7FC, 0x27, 1, 0x96);
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x27, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
             }
@@ -500,6 +501,81 @@ int far FUN_A7607(int player)
         }
     }
     FUN_B16B3();
+    FUN_07CF0(g_998E);
+    return ok;
+}
+
+int far FUN_A7AA2(int player)
+{
+    int x;
+    int y;
+    int p;
+    int v4;
+    int v5;
+    int done;
+    register int changed;
+    register int ok;
+
+    changed = 0;
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    ok = 1;
+    if (player == 0) {
+        done = 0;
+        while (done == 0 && ok == 1) {
+            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "rrrrrrrrrrrrrr");
+            if (ok == 1) {
+                if ((g_9CB8[p][y][x] & 0xF) == 2 || (g_9CB8[p][y][x] & 0xF) == 1 ||
+                    (g_9CB8[p][y][x] & 0xF) == 3 || (g_9CB8[p][y][x] & 0xF) == 5 ||
+                    (g_9CB8[p][y][x] & 0xF) == 4 || (g_9CB8[p][y][x] & 0xF) == 6) {
+                    done = 1;
+                } else {
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x28, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                }
+            }
+        }
+    } else {
+        ok = FUN_E25A2(4, &x, &y, &p, 0x12, player);
+    }
+    if (ok == 1) {
+        if (player == 0 || (g_BDB8 == 1 && g_A362 > 0 && g_9CB0[p][y][x] != 0)) {
+            FUN_B1D29(0x12);
+            FUN_B1A03(0x12);
+            FUN_B1D9F(x, y, p);
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 6) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 3;
+            changed = 1;
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 4) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 1;
+            changed = 1;
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 5) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 2;
+            changed = 1;
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 2 && changed == 0) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 5;
+            changed = 1;
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 1 && changed == 0) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 4;
+            changed = 1;
+        }
+        if ((g_9CB8[p][y][x] & 0xF) == 3 && changed == 0) {
+            g_9CB8[p][y][x] = 0;
+            g_9CB8[p][y][x] = g_9CB8[p][y][x] | 6;
+            changed = 1;
+        }
+    }
+    FUN_B16CC();
     FUN_07CF0(g_998E);
     return ok;
 }
