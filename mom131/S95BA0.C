@@ -40,7 +40,9 @@
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
    FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
-   its f_05 with 3 to g_9B96 (up to 20 entries, counted in g_9B94). */
+   its f_05 with 3 to g_9B96 (up to 20 entries, counted in g_9B94).
+   FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
+   FUN_961F3 + FUN_96718 + f_0C (FUN_96984 mode 1 if owner 5, else FUN_97921). */
 #include "MOM.H"
 
 void far FUN_95BA0(int city)
@@ -666,6 +668,39 @@ void far FUN_97921(int idx)
         g_9B96[g_9B94].f_00 = g_9EC2[idx].f_05;
         g_9B96[g_9B94].f_02 = 3;
         g_9B94++;
+    }
+}
+void far FUN_979A2(int idx)
+{
+    int min;
+    int value;
+    int best;
+    int count;
+    int x;
+    int y;
+    int plane;
+    int list[10];
+    int i;
+
+    best = -999;
+    min = 999;
+    x = g_9EC2[idx].f_00;
+    y = g_9EC2[idx].f_01;
+    plane = g_9EC2[idx].f_02;
+    FUN_96E87(g_9EC2[idx].f_00, g_9EC2[idx].f_01, g_9EC2[idx].f_02, &count, list);
+    if (count > 9) {
+        for (i = 0; i < count; i++) {
+            value = FUN_961F3(list[i]) + FUN_96718(list[i]);
+            value += g_9EC2[list[i]].f_0C;
+            if (value <= min) {
+                min = value;
+                best = list[i];
+            }
+        }
+        if (g_9EC2[best].f_03 == 5)
+            FUN_96984(best, 1);
+        else
+            FUN_97921(best);
     }
 }
 
