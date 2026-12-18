@@ -1433,6 +1433,7 @@ extern int g_CB62;
 extern int g_CB64;
 extern int g_CB66;
 extern int g_CB6A;
+extern int g_CB6E[];
 extern int g_CBBC[];
 extern int g_CBD4;
 extern int g_CBD6;
