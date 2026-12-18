@@ -1,6 +1,7 @@
 /*
  * FUN_886A0: sets the f_54 order of each active g_922A unit of a player from the strength
  *   and count of its own and the opposing units and the player's mode (FUN_9EAAF).
+ * FUN_89448: insertion-sorts a list of g_922A unit indices by their f_07 value, ascending.
  */
 #include "MOM.H"
 
@@ -80,5 +81,28 @@ int far FUN_886A0(int player)
                 g_922A[i].f_54 = 0x66;
             break;
         }
+    }
+}
+
+void far FUN_89448(int *list, int count)
+{
+    char key;
+    int i;
+    signed char cur;
+    signed char key_val;
+    signed char j;
+
+    for (i = 1; i < count; i++) {
+        key = list[i];
+        j = i - 1;
+        cur = g_922A[list[j]].f_07;
+        key_val = g_922A[key].f_07;
+        while (j > -1 && cur > key_val) {
+            list[j + 1] = list[j];
+            j--;
+            if (j > -1)
+                cur = g_922A[list[j]].f_07;
+        }
+        list[j + 1] = key;
     }
 }
