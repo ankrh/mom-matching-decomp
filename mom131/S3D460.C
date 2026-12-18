@@ -35,6 +35,7 @@
  * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends g_2D03 to name via FUN_065FE if its last character (length from FUN_06699) is 's' or 'S', else g_2D05 (likely a possessive suffix).
+ * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 #include "MOM.H"
 
@@ -1303,6 +1304,35 @@ void far FUN_40624(char *name)
     } else {
         FUN_065FE(name, g_2D05);
     }
+}
+
+int far FUN_41577(int x, int y, int n, int c2, int c1)
+{
+    int step;
+    int tens;
+    int i;
+
+    tens = n / 10;
+    if (tens > 0) {
+        step = 8;
+        for (i = 0; i < tens; i++) {
+            FUN_13913(x + i * step, y, c1);
+        }
+        x = x + tens * step + 6;
+        n = n - tens * 10;
+    }
+    if (n > 0) {
+        if (n > 3) {
+            step = 6;
+        } else {
+            step = 8;
+        }
+        for (i = 0; i < n; i++) {
+            FUN_13913(x + i * step, y, c2);
+        }
+        x = x + n * step + 4;
+    }
+    return x;
 }
 
 
