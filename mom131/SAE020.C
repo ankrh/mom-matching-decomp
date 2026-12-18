@@ -11,6 +11,7 @@
  * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and g_912C[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
+ * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
  */
 #include "MOM.H"
 
@@ -272,5 +273,19 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             FUN_06DC3();
             FUN_0726C(2);
         }
+    }
+}
+
+int far FUN_AEA76(int value, int a, int b, int c)
+{
+    int total;
+    int chance;
+
+    total = FUN_B207C(a, b, c) + value;
+    chance = (long)value * 250 / total;
+    if (FUN_0FFA8(250) <= chance) {
+        return 1;
+    } else {
+        return 0;
     }
 }
