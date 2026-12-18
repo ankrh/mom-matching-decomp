@@ -6,6 +6,8 @@
  *            g_9232 ability bits, plus a quarter (at least 1) when g_9EF8[owner].f_469 > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its g_9EC2 entry p->f_30), also using p's
  *            flags, g_9EF8[p->f_35].f_465 and p->f_32, and adds its flag bonuses to p->f_68.
+ * FUN_8EDFD: rebuilds the battle unit p's stats from g_019C's base for its g_9EC2 entry, applies
+ *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
  *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
  * FUN_8F881: raises the battle unit p's stats f_00, f_01 and f_04..f_06 by the level of
@@ -15,6 +17,9 @@
  */
 #include "MOM.H"
 
+void far FUN_8DBD0(int n, struct s_922A far *p)
+{
+}
 void far FUN_8E039(int n, struct s_922A far *p)
 {
     long flags;
@@ -135,6 +140,94 @@ int far FUN_8E850(struct s_922A far *p)
     return value;
 }
 
+void far FUN_8EDFD(struct s_922A far *p)
+{
+    int found;
+    long flags;
+    unsigned char flags2;
+    int bonus;
+    int n;
+    int i;
+
+    n = p->f_30;
+    flags2 = g_9EC2[n].f_17;
+    p->f_04 = g_019C[g_9EC2[p->f_30].f_05].f_06;
+    p->f_24 = 0;
+    p->f_25 = 0;
+    p->f_26 = 0;
+    p->f_64 = 0;
+    p->f_65 = 0;
+    p->f_66 = 0;
+    p->f_67 = 0;
+    p->f_68 = 0;
+    p->f_69 = 0;
+    p->f_6A = 0;
+    p->f_6B = 0;
+    p->f_6C = 0;
+    p->f_06 = g_019C[g_9EC2[n].f_05].f_08;
+    p->f_05 = g_019C[g_9EC2[n].f_05].f_07;
+    p->f_00 = g_019C[g_9EC2[n].f_05].f_02;
+    p->f_01 = g_019C[g_9EC2[n].f_05].f_03;
+    if (p->f_18 & 0x4000) p->f_3F = 0x28;
+    if (p->f_18 & 0x2000) p->f_3F = 0x14;
+    FUN_8F881(n, p);
+    if (p->f_18 & 0x400) {
+        p->f_04 = p->f_04 + 1;
+        p->f_26 = p->f_26 + 1;
+        p->f_06 = p->f_06 + 1;
+        p->f_67 = p->f_67 + 1;
+    }
+    if (g_9EC2[n].f_06 > -1) {
+        if (p->f_27 == 0) p->f_27 = 1;
+        FUN_8FB42(n, p);
+        FUN_8DBD0(n, p);
+    }
+    flags = g_9EC2[n].f_18 | p->f_2C;
+    bonus = (char)g_9EC2[n].f_17 & 3;
+    if (bonus > 0) {
+        if (p->f_00 > 0) {
+            p->f_00 = bonus + p->f_00 - 1;
+            p->f_64 = bonus + p->f_64 - 1;
+            p->f_24 = p->f_24 + 1;
+        }
+        if (p->f_02 / 10 == 2 || p->f_02 / 10 == 1 || p->f_02 == 100) {
+            p->f_01 = bonus + p->f_01 - 1;
+            p->f_65 = bonus + p->f_65 - 1;
+            p->f_25 = p->f_25 + 1;
+        }
+        p->f_05 = bonus + p->f_05 - 1;
+        p->f_66 = bonus + p->f_66 - 1;
+        p->f_27 = bonus + 1;
+    }
+    found = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9EF8[0].f_45E > 0) found = 1;
+    }
+    if (found == 1 && p->f_0B == 0x12) {
+        if (p->f_01 > 0) {
+            p->f_01 = p->f_01 + 2;
+            p->f_65 = p->f_65 + 2;
+        }
+        if (p->f_00 > 0) {
+            p->f_00 = p->f_00 + 2;
+            p->f_64 = p->f_64 + 2;
+        }
+    }
+    if ((g_9EF8[g_9EC2[n].f_03].f_467 > 0 && !(p->f_1C & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
+        p->f_3A = p->f_3A | 0x800000L;
+        p->f_24 = p->f_24 + 1;
+        if (p->f_02 == 100 || p->f_02 / 10 == 1 || p->f_02 / 10 == 2) p->f_25 = p->f_25 + 1;
+        if (p->f_27 == 0) p->f_27 = 1;
+    }
+    if (((p->f_1C & 1) || p->f_0B > 0x0D) && p->f_27 == 0) p->f_27 = 1;
+    if (p->f_1C & 0x800) p->f_16 = p->f_16 | 4;
+    FUN_8F310(p, flags, flags2);
+    p->f_07 = FUN_98494(n);
+    flags = g_9EC2[n].f_18 | p->f_2C;
+    if (p->f_07 < 3 && (flags & 0x20000L)) p->f_07 = 6;
+    p->f_10 = FUN_8E668(n);
+}
+
 void far FUN_8F310(struct s_922A far *p, long flags, char flags2)
 {
     if (flags & 0x100L) p->f_16 = p->f_16 | 4;
@@ -243,7 +336,6 @@ void far FUN_8F310(struct s_922A far *p, long flags, char flags2)
         p->f_05 = -20;
     }
 }
-
 void far FUN_8F881(int n, struct s_922A far *p)
 {
     int level;
@@ -328,6 +420,7 @@ void far FUN_8F881(int n, struct s_922A far *p)
     }
 }
 
+
 void far FUN_8FB42(int n, struct s_922A far *p)
 {
     int owner;
@@ -356,3 +449,4 @@ void far FUN_8FB42(int n, struct s_922A far *p)
         p->f_67 = p->f_67 + 1;
     }
 }
+

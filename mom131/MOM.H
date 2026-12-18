@@ -18,14 +18,17 @@ struct s_01B4 {
 
 struct s_019C {
     char *f_00;
-    char pad2;
+    signed char f_02;
     signed char f_03;
     signed char f_04;
-    char pad5[0x09 - 5];
+    char pad5;
+    signed char f_06;
+    signed char f_07;
+    signed char f_08;
     char f_09;
-    char padA[0x0D - 0x0A];
+    char padA[0xD - 0xA];
     char f_0D;
-    char padE[0x12 - 0x0E];
+    char padE[0x12 - 0xE];
     signed char f_12;
     char f_13;
     signed char f_14;
@@ -144,9 +147,11 @@ struct s_922A {
     signed char f_66;
     signed char f_67;
     signed char f_68;
-    char pad69[0x6B - 0x69];
+    signed char f_69;
+    signed char f_6A;
     signed char f_6B;
-    char pad6C[0x6E - 0x6C];
+    signed char f_6C;
+    char pad6D;
 };
 
 struct s_9274 {
@@ -963,6 +968,7 @@ void far FUN_AF380(int, int, int, int, int);
 void far FUN_AF6CA(int, int, int);
 void far FUN_DB8CE(int, int, int, int, int *, int *);
 void far FUN_DB912(int, int);
+void far FUN_8DBD0(int, struct s_922A far *);
 void far FUN_8E039(int, struct s_922A far *);
 void far FUN_8E4C4(int far *, int);
 int far FUN_8E668(int);
