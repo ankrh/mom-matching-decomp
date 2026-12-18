@@ -142,6 +142,8 @@ def best_attempt(runs_dir, name):
             rank = int(m.group(1))
         elif r['outcome'] in ('version_broke', 'conflict') or r['outcome'].startswith('broke_'):
             rank = 0
+        elif r['outcome'] == 'bad_name':
+            rank = 1
         else:
             continue
         if best is None or rank < best[0]:
@@ -168,6 +170,8 @@ def seed(run_dir, sf, name, attempt):
     write_lf(os.path.join(prev, 'notes.txt'), (r.get('final') or '') + '\n')
     how = {'mismatch': 'it did not match',
            'conflict': 'it matched, but could not be merged with later changes',
+           'bad_name': f'its bytes matched only by binding a name to the wrong address '
+                       f'({r.get("detail") or ""}), so a field offset in it is wrong',
            'version_broke': f'it matched, but broke other routines ({r.get("detail") or ""})'}
     state = how.get(r['outcome'], f'it matched, but {r["outcome"]}')
     return (f'- An earlier attempt at {name} is in `previous/`: its code (`{name}.c`), the MOM.H '

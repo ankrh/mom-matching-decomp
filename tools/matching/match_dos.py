@@ -21,9 +21,10 @@ routine. Each such field binds what the candidate names there (an extern, a segm
 routine of the object, plus the fixup's addend) to what the executable holds there: a far or near
 call's target as a file offset, a data offset, a segment word. A name must bind to one value
 throughout and two names may not bind one value. Where the symbols file names a value, the
-candidate must use that name. The compared length is the candidate routine's (it runs to the next
-public in its segment, or the segment's end, so a jump table after the code is compared too), and
-must cover the executable routine's reachable code.
+candidate must use that name, and a name the symbols file gives a value must bind that value.
+The compared length is the candidate routine's (it runs to the next public in its segment, or the
+segment's end, so a jump table after the code is compared too), and must cover the executable
+routine's reachable code.
 
 TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a candidate far call
 there is compared with the target of that near call.
@@ -377,6 +378,7 @@ def compare(exe, obj, seg, start, end, target, symbols):
     tcode = exe.d[target:target + n]
     fields = candidate_fields(obj, seg, start, end)
     problems, bind, owner = [], {}, {}
+    named = {name: value for value, name in symbols.items()}
     covered = set()
     for o, f in sorted(fields.items()):
         covered.update(range(o, o + f['size']))
@@ -433,6 +435,9 @@ def compare(exe, obj, seg, start, end, target, symbols):
         known = symbols.get(base)
         if known is not None and f['name'] not in (known, '_' + known):
             problems.append((o, f'{f["name"]} binds {fmt(base)}, which the symbols name {known}'))
+        at = named.get(f['name'].removeprefix('_'))
+        if at is not None and base[0] in ('ds', 'code') and at != base:
+            problems.append((o, f'{f["name"]} binds {fmt(base)}, but the symbols put it at {fmt(at)}'))
     return sorted(problems), bind, fields
 
 
