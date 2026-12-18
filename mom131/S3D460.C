@@ -20,6 +20,7 @@
  * FUN_3F5E1: draws the same five icon rows of g_9CBC[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
+ * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  */
 #include "MOM.H"
 
@@ -690,6 +691,20 @@ void far FUN_3FB79(int a)
                 FUN_0B2A7();
             }
         }
+    }
+}
+
+void far FUN_3FC9A(int a, void *b, void *c, int *out)
+{
+}
+
+void far FUN_3FDA8(void)
+{
+    FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
+    g_BF98 = 0;
+    g_BF96 = 0;
+    if (g_BF9A > 6) {
+        g_BF96 = 1;
     }
 }
 
