@@ -29,6 +29,7 @@
    FUN_E03FC: as FUN_DFD6C, but takes owner's records with f_5A == 0.
    FUN_E047D: as FUN_DFD6C, but takes owner's records with f_58 == 0.
    FUN_E04FE: as FUN_DFD6C, but takes owner's records with f_5B == 0.
+   FUN_E057F: as FUN_DFD6C, but takes owner's records with f_53 == 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -944,6 +945,25 @@ int far FUN_E04FE(int owner, int *out)
     max = 0;
     for (i = 0; i < g_BD94; i++)
         if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x5B - 0x43] == 0 && g_9128[i] > max) {
+            best = i;
+            max = g_9128[i];
+        }
+    if (best == -1)
+        return 0;
+    *out = best;
+    return 1;
+}
+
+int far FUN_E057F(int owner, int *out)
+{
+    int best;
+    int max;
+    int i;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x53 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
