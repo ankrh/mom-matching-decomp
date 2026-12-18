@@ -24,11 +24,12 @@ struct s_912C {
     char pad18[2];
     int f_1A;
     char pad1C[4];
-    union { long l; int w; } f_20;
+    union { long l; int w; unsigned char b; } f_20;
 };
 
 struct s_9136 {
-    char pad0[0x2B];
+    char pad0[0x2A];
+    signed char f_2A;
     unsigned char f_2B;
     char pad2C[0x32 - 0x2C];
 };
@@ -220,6 +221,11 @@ struct s_9EF8 {
     char pad4B1[0x4C8 - 0x4B1];
 };
 
+struct s_9ECA {
+    char pad0[0x72];
+    signed char f_72;
+    char pad73[0x4C8 - 0x73];
+};
 struct s_C8FA {
     char pad0[0x10];
     int f_10[6];
@@ -328,6 +334,7 @@ extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
 extern struct s_9EC2 far *g_9EC2;
+extern struct s_9ECA g_9ECA[];
 extern struct s_9EF8 g_9EF8[];
 extern char g_9FF2[];
 extern struct s_BB7A g_BB7A[];
@@ -635,6 +642,19 @@ int far FUN_81353(int);
 int far FUN_813C3(int);
 void far FUN_81DBE(int, int, int, int, int, int, int);
 void far FUN_83180(void);
+int far FUN_84DF8(int);
+void far FUN_A90F0(int, int);
+void far FUN_A9746(int, int, int, int, int *);
+void far FUN_AA5F3(int, int);
+void far FUN_AAE11(int, int, int, int, int, int);
+void far FUN_AB04D(int, int, int, int);
+void far FUN_AB474(int, int);
+void far FUN_AE020(int);
+void far FUN_AE597(int, int *, int, int);
+void far FUN_AE656(int, int);
+void far FUN_AF380(int, int, int, int, int);
+void far FUN_AF6CA(int, int, int);
+void far FUN_DB912(int, int);
 int far FUN_831CB(int);
 int far FUN_83F12(int, int *);
 int far FUN_846C8(int);

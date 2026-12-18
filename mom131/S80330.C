@@ -14,6 +14,8 @@
  * FUN_81987: returns the index of the g_922A record with f_34 zero that scores highest above 0,
  *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
  *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by g_92AE).
+ * FUN_81DBE: applies a combat spell to a unit by the spell's kind (g_912C f_15): damage, resisted
+ *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
  */
 #include "MOM.H"
 
@@ -228,4 +230,396 @@ int far FUN_81987(int arg)
         }
     }
     return result;
+}
+
+void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,
+                   int strength, int arg_12)
+{
+    int resisted;
+    int i;
+    int owner;
+    int count;
+    int modifier;
+    long flags;
+    int damage[3];
+    int value;
+    int same;
+
+    owner = caster >= 20 ? caster - 20 : g_922A[caster].f_35;
+    flags = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+    modifier = FUN_84DF8(spell);
+    if (caster < 19 && g_9EC2[g_922A[caster].f_30].f_06 > -1) {
+        for (i = 0; i < 3; i++) {
+            if ((&g_9EF8[owner].f_58[g_9EC2[g_922A[caster].f_30].f_06].f_00)[i] > -1) {
+                modifier -= g_9136[(&g_9EF8[owner].f_58[g_9EC2[g_922A[caster].f_30].f_06].f_00)[i]].f_2A;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        damage[i] = 0;
+    }
+    switch (g_912C[spell].f_15) {
+    case 4:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        FUN_87036(spell, unit, damage, 0);
+apply:
+        FUN_87389(unit, damage);
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+        break;
+    case 22:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        if (spell == 0xA7) {
+            FUN_AE597(unit, damage, caster, strength);
+        }
+        if (spell == 0x53 || spell == 0x0D || spell == 0x5B) {
+            value = g_912C[spell].f_20.b;
+            if (strength > 0) {
+                value += strength - g_912C[spell].f_1A;
+            }
+            FUN_87036(spell, unit, damage, value);
+        }
+        if (spell == 0x32) {
+            value = g_912C[spell].f_20.b;
+            if (strength > 0) {
+                value += (strength - g_912C[spell].f_1A) / 2;
+            }
+            FUN_87036(spell, unit, damage, value);
+        }
+        if (spell == 0x60) {
+            value = g_912C[spell].f_20.b;
+            if (strength > 0) {
+                value += (strength - g_912C[spell].f_1A) / 3;
+            }
+            FUN_87036(spell, unit, damage, value);
+        }
+        goto apply;
+    case 12:
+    case 23:
+        if ((spell == 0x40 || spell == 0x86) && (flags & 0x4000L)) {
+        } else {
+            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+            if (spell == 0x70) {
+                if (FUN_9900D(g_922A[unit], 2) + modifier < 10) {
+                    damage[2] = 200;
+                    FUN_87389(unit, damage);
+                }
+            } else {
+                if (spell == 0x86 && (g_9EC2[g_922A[unit].f_30].f_17 & 0x20)) {
+                    modifier -= 5;
+                }
+                if (spell == 0x40) {
+                    modifier -= (strength - g_912C[0x40].f_1A) / 15;
+                }
+                if (spell == 0x16 && (g_922A[unit].f_18 & 2)) {
+                } else {
+                    count = g_922A[unit].f_0D;
+                    for (i = 0; i < count; i++) {
+                        resisted = FUN_98FCB(g_922A[unit], modifier, g_912C[spell].f_17);
+                        if (resisted > 0) {
+                            damage[2] = g_922A[unit].f_10;
+                            FUN_87389(unit, damage);
+                        }
+                    }
+                }
+            }
+            FUN_1278A();
+            FUN_767A0();
+            FUN_06DC3();
+        }
+        break;
+    case 13:
+    case 16:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        resisted = FUN_98FCB(g_922A[unit], modifier, g_912C[spell].f_17);
+        if (resisted > 0) {
+            g_922A[unit].f_22 = g_922A[unit].f_22 | g_912C[spell].f_20.w;
+            if (spell == 0xAC || spell == 0x49) {
+                if (g_922A[unit].f_35 == g_C586) {
+                    g_922A[unit].f_35 = g_C584;
+                } else {
+                    g_922A[unit].f_35 = g_C586;
+                }
+                if (g_922A[unit].f_35 == 0) {
+                    g_922A[unit].f_54 = 0;
+                }
+            }
+            if (spell == 0xA5) {
+                g_922A[unit].f_54 = 4;
+                g_922A[unit].f_07 = 0;
+            }
+            FUN_1278A();
+            FUN_767A0();
+            FUN_06DC3();
+            value = FUN_9F12D(unit);
+            same = 0;
+            if (g_922A[unit].f_07 == value) {
+                same = 1;
+            } else {
+                value = g_922A[unit].f_07;
+            }
+            FUN_8EDFD(&g_922A[unit]);
+            FUN_8FF09(&g_922A[unit]);
+            if (same == 1) {
+                g_922A[unit].f_07 = FUN_9F12D(unit);
+            } else {
+                g_922A[unit].f_07 = value;
+            }
+        } else {
+            FUN_1278A();
+            FUN_767A0();
+            FUN_06DC3();
+        }
+        break;
+    case 14:
+        if ((!(g_922A[unit].f_18 & 0x20) || spell == 5)
+            && ((g_912C[spell].f_17 != 2 && g_912C[spell].f_17 != 4) || !(flags & 0x40000000L))
+            && (g_912C[spell].f_17 != 1 || !(g_922A[unit].f_18 & 8))) {
+            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+            g_922A[unit].f_22 = g_922A[unit].f_22 | g_912C[spell].f_20.w;
+            if (spell == 5) {
+                g_922A[unit].f_33 = 12;
+                g_922A[unit].f_54 = 4;
+                g_922A[unit].f_07 = 0;
+            }
+            FUN_1278A();
+            FUN_767A0();
+            FUN_06DC3();
+            value = FUN_9F12D(unit);
+            same = 0;
+            if (g_922A[unit].f_07 == value) {
+                same = 1;
+            } else {
+                value = g_922A[unit].f_07;
+            }
+            FUN_8EDFD(&g_922A[unit]);
+            FUN_8FF09(&g_922A[unit]);
+            if (same == 1) {
+                g_922A[unit].f_07 = FUN_9F12D(unit);
+            } else {
+                g_922A[unit].f_07 = value;
+            }
+        } else {
+            FUN_1278A();
+            FUN_767A0();
+            FUN_06DC3();
+        }
+        break;
+    case 1:
+    case 15:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        if (spell == 0x46) {
+            g_922A[unit].f_22 = g_922A[unit].f_22 | 0x800;
+        } else {
+            g_922A[unit].f_3A = g_922A[unit].f_3A | g_912C[spell].f_20.l;
+        }
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+        value = FUN_9F12D(unit);
+        same = 0;
+        if (g_922A[unit].f_07 == value) {
+            same = 1;
+        } else {
+            value = g_922A[unit].f_07;
+        }
+        FUN_8EDFD(&g_922A[unit]);
+        FUN_8FF09(&g_922A[unit]);
+        same = 0;
+        if (same == 1) {
+            g_922A[unit].f_07 = FUN_9F12D(unit);
+        } else {
+            g_922A[unit].f_07 = value;
+        }
+        break;
+    case 10:
+    case 21:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        if (spell != 0x6D && spell != 0x96 && spell != 0xC2 && spell != 0x73 && spell != 0x95) {
+            resisted = g_912C[spell].f_20.w;
+            if (owner != g_C586) {
+                resisted++;
+            }
+            if (spell == 0x30) {
+                g_922E[resisted] = strength;
+            } else {
+                g_922E[resisted] = 1;
+            }
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_34 != 0) continue;
+                same = 0;
+                value = FUN_9F12D(i);
+                if (g_922A[i].f_07 == value) {
+                    same = 1;
+                } else {
+                    value = g_922A[i].f_07;
+                }
+                FUN_8EDFD(&g_922A[i]);
+                FUN_8FF09(&g_922A[i]);
+                if (same == 1) {
+                    g_922A[i].f_07 = FUN_9F12D(i);
+                } else {
+                    g_922A[i].f_07 = value;
+                }
+            }
+        }
+        break;
+    case 19:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        g_9C8E = 3;
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+        g_9C8E = 0;
+        if (caster > 19 && g_9ECA[caster - 20].f_72 > 0) {
+            strength *= 2;
+        }
+        if (spell == 0x34) {
+            strength *= 3;
+        }
+        FUN_A90F0(caster, strength);
+        for (i = 0; i < g_C588; i++) {
+            same = 0;
+            if (g_922A[i].f_34 != 0) continue;
+            value = FUN_9F12D(i);
+            if (g_922A[i].f_07 == value) {
+                same = 1;
+            } else {
+                value = g_922A[i].f_07;
+            }
+            FUN_8EDFD(&g_922A[i]);
+            FUN_8FF09(&g_922A[i]);
+            if (same == 1) {
+                g_922A[i].f_07 = FUN_9F12D(i);
+            } else {
+                g_922A[i].f_07 = value;
+            }
+        }
+        break;
+    case 18:
+        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        g_9C8E = 3;
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+        g_9C8E = 0;
+        if (caster > 19 && g_9ECA[caster - 20].f_72 > 0) {
+            strength *= 2;
+        }
+        if (spell == 0x2A) {
+            strength *= 3;
+        }
+        modifier = 0;
+        FUN_A9746(x, y, caster, strength, &modifier);
+        value = FUN_9F12D(unit);
+        same = 0;
+        if (g_922A[unit].f_07 == value) {
+            same = 1;
+        } else {
+            value = g_922A[unit].f_07;
+        }
+        FUN_8EDFD(&g_922A[unit]);
+        FUN_8FF09(&g_922A[unit]);
+        if (same == 1) {
+            g_922A[unit].f_07 = FUN_9F12D(unit);
+        } else {
+            g_922A[unit].f_07 = value;
+        }
+        break;
+    case 2:
+        FUN_AE656(spell, caster);
+        break;
+    case 5:
+        if (spell != 3 && spell != 0x89 && spell != 0xC3) {
+            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        }
+        if (spell == 3) {
+            FUN_AE656(3, caster);
+        }
+        if (spell == 0x51) {
+            g_922A[unit].f_03 = 0;
+            g_922A[unit].f_02 = -1;
+            value = FUN_9F12D(unit);
+            same = 0;
+            if (g_922A[unit].f_07 == value) {
+                same = 1;
+            } else {
+                value = g_922A[unit].f_07;
+            }
+            FUN_8EDFD(&g_922A[unit]);
+            FUN_8FF09(&g_922A[unit]);
+            if (same == 1) {
+                g_922A[unit].f_07 = FUN_9F12D(unit);
+            } else {
+                g_922A[unit].f_07 = value;
+            }
+        }
+        if (spell == 0x7D) {
+            FUN_7FCBA(unit, 5, 0);
+        }
+        if (spell == 0x49) {
+            resisted = FUN_98FCB(g_922A[unit], modifier, g_912C[spell].f_17);
+            if (resisted > 0) {
+                g_922A[unit].f_22 = g_922A[unit].f_22 | 0x2000;
+                if (g_922A[unit].f_35 == g_C586) {
+                    g_922A[unit].f_35 = g_C584;
+                } else {
+                    g_922A[unit].f_35 = g_C586;
+                }
+            }
+        }
+        if (spell == 0x59) {
+            resisted = FUN_98FCB(g_922A[unit], modifier, g_912C[spell].f_17);
+            if (resisted > 0) {
+                FUN_AE020(unit);
+            }
+            value = FUN_9F12D(unit);
+            same = 0;
+            if (g_922A[unit].f_07 == value) {
+                same = 1;
+            } else {
+                value = g_922A[unit].f_07;
+            }
+            FUN_8EDFD(&g_922A[unit]);
+            FUN_8FF09(&g_922A[unit]);
+            if (same == 1) {
+                g_922A[unit].f_07 = FUN_9F12D(unit);
+            } else {
+                g_922A[unit].f_07 = value;
+            }
+        }
+        if (spell == 0xCD || spell == 0x2F) {
+            g_922A[unit].f_34 = 1;
+        }
+        if (spell == 0x69) {
+            FUN_AF6CA(owner, x, y);
+        }
+        if (spell == 1) {
+            FUN_DB912(x, y);
+        }
+        if (spell == 0x0B) {
+            FUN_AA5F3(x, y);
+        }
+        if (spell == 0x52) {
+            g_9274->f_1558[y - 10][x - 5] = 2;
+        }
+        if (spell == 0x89) {
+            FUN_AB04D(owner, caster, x, y);
+        }
+        if (spell == 0xC3) {
+            FUN_AB474(owner, caster);
+        }
+        break;
+    case 0:
+        count = ((int (far *)(int, int, int, int, int, int))FUN_97B30)(
+            g_912C[spell].f_20.w, owner, 0, 0, 9, 2000);
+        if (count == 1) {
+            FUN_75BE4(owner, g_BD92 - 1, x, y);
+            FUN_AF380(g_C588 - 1, x, y, spell, caster);
+        }
+        break;
+    }
+    FUN_767A0();
+    FUN_06DC3();
 }
