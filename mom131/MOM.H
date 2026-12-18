@@ -1243,6 +1243,7 @@ extern void *g_BF9E;
 extern void *g_BF9C;
 extern void *g_BFA0;
 extern int g_9644;
+extern int g_964C[][12];
 extern int g_BF9A;
 extern int g_BF98;
 extern int g_BF96;

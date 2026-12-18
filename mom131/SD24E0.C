@@ -11,6 +11,7 @@
  * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no g_9CBC record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no g_9CBC record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
+ * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  */
 #include "MOM.H"
 
@@ -452,6 +453,42 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                         }
                     }
                 }
+            }
+            sx += 20;
+        }
+        sy += 18;
+    }
+}
+
+void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
+{
+    int row;
+    int sx;
+    int sy;
+    int v;
+    int dy;
+    register int dx;
+    register int col;
+
+    if (w == 3) {
+        dx = x0 - g_BD8A;
+        if (dx < 0)
+            dx += 60;
+        if (dx >= 60)
+            dx -= 60;
+        dy = y0 - g_BD88;
+    } else {
+        dx = 0;
+        dy = 0;
+    }
+    sy = scr_y;
+    for (row = 0; row < h; row++) {
+        sx = scr_x;
+        for (col = 0; col < w; col++) {
+            v = g_964C[row + dy][col + dx];
+            if (v != -1 && v < 1000) {
+                FUN_498CB(sx, sy, v, 2);
+            } else {
             }
             sx += 20;
         }
