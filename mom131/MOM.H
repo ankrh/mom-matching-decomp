@@ -342,7 +342,9 @@ struct s_9EF8 {
     signed char f_43;
     char f_44;
     signed char f_45;
-    char pad46[0x58 - 0x46];
+    char pad46;
+    char f_47;
+    char pad48[0x58 - 0x48];
     struct s_9EF8_58 f_58[16];
     char pad218[0x22E - 0x218];
     int f_22E;
@@ -1121,6 +1123,10 @@ extern unsigned char g_D280[];
 extern int g_D380;
 extern int g_D382;
 extern int *g_D384;
+extern int g_D386[50];
+extern int g_D3EA;
+extern int g_9094;
+extern int g_BD90;
 extern int g_70A2[];
 extern int g_70AC[];
 extern int g_70C8[];
@@ -1771,7 +1777,11 @@ int far FUN_0702B(long *, int);
 void far FUN_CB353(int);
 int far FUN_DC440(int);
 void far FUN_DDCC8(int);
+int far FUN_DDDD5(int);
 int far FUN_DFC46(void);
+int far FUN_DFC6F(void);
+int far FUN_DFCAA(void);
+int far FUN_DFCE5(void);
 
 
 
