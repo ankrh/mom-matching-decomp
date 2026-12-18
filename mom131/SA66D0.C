@@ -12,6 +12,7 @@
    FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two g_9CBC units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's g_9EC2 coordinates to the player's g_9EF8 f_00/f_02/f_04, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or g_BDB8 1 and g_9CB0 set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
+   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and g_A362 > 0) around setting f_43[9+kind] to player + 1.
  */
 #include "MOM.H"
 
@@ -756,7 +757,7 @@ int far FUN_A8690(int player)
     FUN_07CC2(g_998E);
     pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
     if (player == 0) {
-        ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "uuuuuuuuuu");
+        ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "uuuuuuuuuuuu");
     } else {
         ok = FUN_E25A2(4, &x, &y, &p, 0x37, player);
     }
@@ -801,4 +802,98 @@ int far FUN_A8690(int player)
     g_BD8A = saveX;
     g_BD88 = saveY;
     return ok;
+}
+
+int far FUN_A889C(int player)
+{
+    int i;
+    int city;
+    int v2;
+    int v3;
+    int v4;
+    int v5;
+    int ok;
+    int done;
+    int choice;
+    char *names[5];
+    char *list[5];
+    signed char kinds[5];
+    unsigned char far *fp;
+    register int n;
+
+    names[0] = "aaaaaaaaaaa";
+    names[1] = "bbbbbbbbbbbb";
+    names[2] = "cccccccccc";
+    names[3] = "ddddddddd";
+    names[4] = "eeeeeeeeee";
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (player == 0) {
+        done = 0;
+        ok = 1;
+        while (done == 0 && ok == 1) {
+            ok = FUN_50200(5, &city, &v2, &v3, &v4, &v5, "ffffffffff");
+            if (ok == 1) {
+                if (((signed char far *)g_9CBC[city].f_43)[9] > 0 &&
+                    ((signed char far *)g_9CBC[city].f_43)[10] > 0 &&
+                    ((signed char far *)g_9CBC[city].f_43)[11] > 0 &&
+                    ((signed char far *)g_9CBC[city].f_43)[12] > 0 &&
+                    ((signed char far *)g_9CBC[city].f_43)[13] > 0) {
+                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2C, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else {
+                    for (i = 0; i < 5; i++) {
+                        list[i] = "";
+                        kinds[i] = -1;
+                    }
+                    n = 0;
+                    if (g_9CBC[city].f_43[9] == 0) {
+                        list[n] = names[0];
+                        kinds[n] = 0;
+                        n++;
+                    }
+                    if (g_9CBC[city].f_43[10] == 0) {
+                        list[n] = names[1];
+                        kinds[n] = 1;
+                        n++;
+                    }
+                    if (g_9CBC[city].f_43[11] == 0) {
+                        list[n] = names[2];
+                        kinds[n] = 2;
+                        n++;
+                    }
+                    if (g_9CBC[city].f_43[12] == 0) {
+                        list[n] = names[3];
+                        kinds[n] = 3;
+                        n++;
+                    }
+                    if (g_9CBC[city].f_43[13] == 0) {
+                        list[n] = names[4];
+                        kinds[n] = 4;
+                        n++;
+                    }
+                    choice = FUN_CF89D(n, list, 0, "gggggggggg");
+                    if (choice != -1) {
+                        done = 1;
+                        choice = kinds[choice] + 9;
+                    }
+                }
+            }
+        }
+    } else {
+        ok = FUN_E37BE(&city, &choice, player);
+        choice += 9;
+    }
+    if (ok == 1) {
+        if (player == 0 || g_9CBC[city].f_12 == 0 ||
+            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_A362 > 0)) {
+            FUN_B7148(city, 0x48, player);
+        }
+        fp = g_9CBC[city].f_43;
+        fp[choice] = player + 1;
+        if (player == 0 || g_9CBC[city].f_12 == 0 ||
+            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_A362 > 0)) {
+            FUN_B73AF(city, 0x48, player);
+        }
+    }
 }
