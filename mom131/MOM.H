@@ -46,7 +46,9 @@ struct s_01A6 {
     int f_00;
     char f_02;
     signed char f_03;
-    char pad4[0x0A - 4];
+    unsigned char f_04;
+    unsigned char f_05;
+    char pad6[0x0A - 6];
     signed char f_0A;
     char padB[0x18 - 0x0B];
     unsigned char f_18;
