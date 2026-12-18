@@ -28,6 +28,7 @@
    FUN_C2746: after FUN_0AD61, finds the g_9CBC city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each g_9CBC record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
+   FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
  */
 #include "MOM.H"
 
@@ -1375,5 +1376,16 @@ int far FUN_C2F24(int x, int y, int p)
         return 1;
     }
     return 0;
+}
+void far FUN_C2F67(int x, int y, int p)
+{
+    FUN_0AD61();
+    g_9CAC[p][0][y][x] = 2;
+    g_9CAC[p][1][y][x] = 2;
+    g_9CAC[p][2][y][x] = 2;
+    g_9CAC[p][3][y][x] = 2;
+    g_9CAC[p][4][y][x] = 2;
+    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xF7;
+    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xEF;
 }
 
