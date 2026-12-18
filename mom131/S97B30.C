@@ -4,6 +4,7 @@
    FUN_9807C: returns player p's cost for a spell: g_912C f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_483 positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (g_912C f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
    FUN_982E9: returns how many of player p's six 0x1C-byte slots at g_9ECA offset 0x76 hold a word other than -1.
+   FUN_9831B: returns how many of player p's 0x22 g_9232 records have a negative f_00 other than -20.
  */
 #include "MOM.H"
 
@@ -151,6 +152,18 @@ int far FUN_982E9(int p)
     n = 0;
     for (i = 0; i < 6; i++) {
         if (*(int *)(g_9ECA[p].f_78[i] - 2) != -1) n++;
+    }
+    return n;
+}
+
+int far FUN_9831B(int p)
+{
+    int i;
+    int n;
+
+    n = 0;
+    for (i = 0; i < 0x22; i++) {
+        if (g_9232[p][i].f_00 < 0 && g_9232[p][i].f_00 != -20) n++;
     }
     return n;
 }

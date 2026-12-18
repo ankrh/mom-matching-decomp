@@ -236,7 +236,7 @@ struct s_9EC2 {
 };
 
 struct s_9232 {
-    char pad0[2];
+    int f_00;
     long f_02;
     char pad6;
     signed char f_07[4];
@@ -1012,6 +1012,7 @@ int far FUN_97B30(int, int, int, int, int, int);
 int far FUN_9807C(int, int, int);
 int far FUN_98189(int, int);
 int far FUN_982E9(int);
+int far FUN_9831B(int);
 int far FUN_986BD(int);
 int far FUN_98494(int);
 int far FUN_99150(int, int);
