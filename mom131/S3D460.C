@@ -7,6 +7,7 @@
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of g_9CBC[a], or 0 if there is none.
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
+ * FUN_3EB4F: if g_9CBC[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
  */
 #include "MOM.H"
 
@@ -247,4 +248,31 @@ int far FUN_3EA6C(int a, int b)
     }
     g_9CBC[b].f_1F[a] = 2;
     return 1;
+}
+
+int far FUN_3EB4F(int a, int b, int *out)
+{
+    int ok;
+    int j;
+    int i;
+
+    if (g_9CBC[b].f_1F[a] == 2) {
+        *out = -1;
+        ok = 0;
+        return ok;
+    }
+    ok = 1;
+    for (i = 1; i < 0x24 && ok == 1; i++) {
+        if (g_9CBC[b].f_1F[i] == 1 || g_9CBC[b].f_1F[i] == 0) {
+            if (g_938C[i].f_14 == a || g_938C[i].f_16 == a) {
+                for (j = i; j < 0x24 && g_9CBC[b].f_1F[j] == 0; j++) {
+                }
+                if (j < 0x24) {
+                    *out = j;
+                    ok = 0;
+                }
+            }
+        }
+    }
+    return ok;
 }
