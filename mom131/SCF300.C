@@ -14,6 +14,8 @@
  * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
  * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
  *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
+ * FUN_D1503: if the last FUN_D119D zoom asked for hatching, hatches its full frame again
+ *            (start rectangle g_CA96..g_CA90 to end rectangle g_CA9E..g_CA98).
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  */
@@ -380,6 +382,14 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         FUN_0726C(1);
     }
     FUN_07CF0(g_998E);
+}
+int far FUN_D1503(void)
+{
+    if (g_CA8E == 0)
+        return 0;
+    FUN_1278A();
+    FUN_D1558(g_CA96, g_CA94, g_CA92, g_CA90, g_CA9E, g_CA9C, g_CA9A, g_CA98,
+              0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
 void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                    int c0a, int c0b, int c1a, int c1b, int c2a, int c2b)
