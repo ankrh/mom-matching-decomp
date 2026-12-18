@@ -3,6 +3,7 @@
    FUN_7B8A0: takes the byte at 0x4B0 of the player's g_9EF8 record (the player number counts from 1) and passes its five g_00AA bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
    FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
    FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
+   FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its g_9EC2 type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
  */
 #include "MOM.H"
 
@@ -99,4 +100,87 @@ void far FUN_7B90E(int mode)
         FUN_15708(g_998C, 0xE8, 0xE8);
         break;
     }
+}
+
+void far FUN_7B9EA(int unit)
+{
+    unsigned long flags;
+    int flags2;
+    int result;
+
+    result = -1;
+    flags = g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
+    flags2 = g_922A[unit].f_22;
+    if ((flags & 0x8000L) != 0 || (g_922A[unit].f_1C & 0x40) != 0) {
+        flags = 0;
+        flags2 = 0;
+    }
+    if (flags != 0 || flags2 != 0) {
+        if ((flags & 0x40L) != 0) {
+            result = 3;
+        } else if ((flags & 0x40000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x40000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x10000000L) != 0) {
+            result = 2;
+        } else if ((flags2 & 0x800) != 0) {
+            result = 4;
+        } else if ((flags & 0x10L) != 0) {
+            result = 1;
+        } else if ((flags & 0x4000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x1000L) != 0) {
+            result = 3;
+        } else if ((flags & 0x80000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x10000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x400L) != 0) {
+            result = 3;
+        } else if ((flags & 0x400000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x80000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x80L) != 0) {
+            result = 3;
+        } else if ((flags & 0x20000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x200000L) != 0) {
+            result = 0;
+        } else if ((flags & 0x20L) != 0) {
+            result = 1;
+        } else if ((flags & 0x8000000L) != 0) {
+            result = 3;
+        } else if ((flags & 0x1L) != 0) {
+            result = 0;
+        } else if ((flags & 0x2L) != 0) {
+            result = 4;
+        } else if ((flags & 0x4000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x1000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x4L) != 0) {
+            result = 1;
+        } else if ((flags & 0x20000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x100L) != 0) {
+            result = 3;
+        } else if ((flags & 0x2000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x8L) != 0) {
+            result = 1;
+        } else if ((flags & 0x800L) != 0) {
+            result = 3;
+        } else if ((flags & 0x100000L) != 0) {
+            result = 0;
+        } else if ((flags & 0x2000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x800000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x200L) != 0) {
+            result = 3;
+        }
+    }
+    g_922A[unit].f_50 = result;
 }
