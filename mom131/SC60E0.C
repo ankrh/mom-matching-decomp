@@ -1,5 +1,8 @@
 /*
  * FUN_C60E0: clears the word g_6ED6.
+ * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
+ *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
+ *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
  * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid g_CA7A that holds -2,
  *            zeroes a pattern at a fixed spot in picture pic (FUN_C7D85/C7E2A/C7ECF).
  * FUN_C7D85: zeroes a fixed 12-row pattern of bytes in picture pic's data (past its 0x12-byte
@@ -14,6 +17,307 @@ void far FUN_C60E0(void)
     g_6ED6 = 0;
 }
 
+void far FUN_C6462(int x0, int y0)
+{
+    int n;
+    int i;
+    int b;
+    int a;
+    int c;
+    int x;
+    int y;
+    int x2;
+    int y2;
+
+    for (i = 0; i < 4; i++) {
+        if (g_CA7A[1][i] > 0) {
+            for (a = 0; a < 4; a++) g_CA7A[0][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 5; i < 9; i++) {
+        if (g_CA7A[1][i] > 0) {
+            for (a = 5; a < 9; a++) g_CA7A[0][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 10; i < 13; i++) {
+        if (g_CA7A[1][i] > 0) {
+            for (a = 10; a < 13; a++) g_CA7A[0][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 14; i < 18; i++) {
+        if (g_CA7A[1][i] > 0) {
+            for (a = 14; a < 18; a++) g_CA7A[5][a] = -5;
+            i = 1000;
+        }
+    }
+
+    for (i = 1; i < 4; i++) {
+        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
+            for (a = 0; a < 4; a++) g_CA7A[5][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 5; i < 9; i++) {
+        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
+            for (a = 5; a < 9; a++) g_CA7A[5][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 10; i < 13; i++) {
+        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
+            for (a = 10; a < 13; a++) g_CA7A[5][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 19; i < 23; i++) {
+        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
+            for (a = 19; a < 23; a++) g_CA7A[5][a] = -5;
+            i = 1000;
+        }
+    }
+
+    for (i = 2; i < 4; i++) {
+        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
+            for (a = 2; a < 4; a++) g_CA7A[9][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 5; i < 9; i++) {
+        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
+            for (a = 5; a < 9; a++) g_CA7A[9][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 10; i < 13; i++) {
+        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
+            for (a = 10; a < 13; a++) g_CA7A[9][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 14; i < 18; i++) {
+        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
+            for (a = 14; a < 18; a++) g_CA7A[9][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 19; i < 23; i++) {
+        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
+            for (a = 19; a < 23; a++) g_CA7A[9][a] = -5;
+            i = 1000;
+        }
+    }
+
+    for (i = 5; i < 9; i++) {
+        if (g_CA7A[13][i] > 0) {
+            for (a = 5; a < 9; a++) g_CA7A[14][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 10; i < 13; i++) {
+        if (g_CA7A[13][i] > 0) {
+            for (a = 10; a < 13; a++) g_CA7A[14][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 14; i < 18; i++) {
+        if (g_CA7A[13][i] > 0) {
+            for (a = 14; a < 18; a++) g_CA7A[14][a] = -5;
+            i = 1000;
+        }
+    }
+    for (i = 19; i < 23; i++) {
+        if (g_CA7A[13][i] > 0) {
+            for (a = 19; a < 23; a++) g_CA7A[14][a] = -5;
+            i = 1000;
+        }
+    }
+
+    for (a = 0; a < 4; a++) {
+        switch (a) {
+        case 0: i = 4; break;
+        case 1: i = 9; break;
+        case 2: i = 13; break;
+        case 3: i = 18; break;
+        }
+        for (b = 1; b < 5; b++) {
+            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
+                for (c = 1; c < 5; c++) g_CA7A[c][i] = -5;
+                b = 1000;
+            }
+        }
+        for (b = 6; b < 9; b++) {
+            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
+                for (c = 6; c < 9; c++) g_CA7A[c][i] = -5;
+                b = 1000;
+            }
+        }
+        for (b = 10; b < 14; b++) {
+            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
+                for (c = 10; c < 14; c++) g_CA7A[c][i] = -5;
+                b = 1000;
+            }
+        }
+    }
+
+    for (c = 0; c < 4; c++) {
+        for (a = 0; a < 4; a++) {
+            x = g_6ED8[a];
+            y = g_6EE0[c];
+            n = 0;
+            if (g_CA7A[y - 1][x] == -5 && y > 0) n++;
+            if (g_CA7A[y + 1][x] == -5 && y < 14) n++;
+            if (g_CA7A[y][x - 1] == -5 && x > 0) n++;
+            if (g_CA7A[y][x + 1] == -5 && x < 22) n++;
+            if (n > 0) {
+                if (a > 0 && g_CA7A[y][x - 1] != -5) {
+                    x2 = g_6ED8[a - 1];
+                    y2 = y;
+                    n = 0;
+                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (n > 0) {
+                        for (i = x2 + 1; i < x; i++) g_CA7A[y][i] = -5;
+                    }
+                }
+                if (a < 3 && g_CA7A[y][x + 1] != -5) {
+                    x2 = g_6ED8[a + 1];
+                    y2 = y;
+                    n = 0;
+                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (n > 0) {
+                        for (i = x + 1; i < x2; i++) g_CA7A[y][i] = -5;
+                    }
+                }
+                if (c > 0 && g_CA7A[y - 1][x] != -5) {
+                    x2 = x;
+                    y2 = g_6EE0[c - 1];
+                    n = 0;
+                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (n > 0) {
+                        for (b = y2 + 1; b < y; b++) g_CA7A[b][x] = -5;
+                    }
+                }
+                if (c < 3 && g_CA7A[y + 1][x] != -5) {
+                    x2 = x;
+                    y2 = g_6EE0[c + 1];
+                    n = 0;
+                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (n > 0) {
+                        for (b = y + 1; b < y2; b++) g_CA7A[b][x] = -5;
+                    }
+                }
+            }
+        }
+    }
+
+    n = 0;
+    if (g_CA7A[0][3] == -5) n++;
+    if (g_CA7A[0][5] == -5) n++;
+    if (g_CA7A[1][4] == -5) n++;
+    if (n > 1) g_CA7A[0][4] = -5;
+    n = 0;
+    if (g_CA7A[0][8] == -5) n++;
+    if (g_CA7A[0][10] == -5) n++;
+    if (g_CA7A[1][9] == -5) n++;
+    if (n > 1) g_CA7A[0][9] = -5;
+    n = 0;
+    if (g_CA7A[0][12] == -5) n++;
+    if (g_CA7A[0][14] == -5) n++;
+    if (g_CA7A[1][13] == -5) n++;
+    if (n > 1) g_CA7A[0][13] = -5;
+
+    n = 0;
+    if (g_CA7A[5][3] == -5) n++;
+    if (g_CA7A[5][5] == -5) n++;
+    if (g_CA7A[6][4] == -5) n++;
+    if (g_CA7A[4][4] == -5) n++;
+    if (n > 1) g_CA7A[5][4] = -5;
+    n = 0;
+    if (g_CA7A[5][8] == -5) n++;
+    if (g_CA7A[5][10] == -5) n++;
+    if (g_CA7A[6][9] == -5) n++;
+    if (g_CA7A[4][9] == -5) n++;
+    if (n > 1) g_CA7A[5][9] = -5;
+    n = 0;
+    if (g_CA7A[5][12] == -5) n++;
+    if (g_CA7A[5][14] == -5) n++;
+    if (g_CA7A[6][13] == -5) n++;
+    if (g_CA7A[4][13] == -5) n++;
+    if (n > 1) g_CA7A[5][13] = -5;
+    n = 0;
+    if (g_CA7A[5][17] == -5) n++;
+    if (g_CA7A[5][19] == -5) n++;
+    if (g_CA7A[6][18] == -5) n++;
+    if (g_CA7A[4][18] == -5) n++;
+    if (n > 1) g_CA7A[5][18] = -5;
+
+    n = 0;
+    if (g_CA7A[9][3] == -5) n++;
+    if (g_CA7A[9][5] == -5) n++;
+    if (g_CA7A[10][4] == -5) n++;
+    if (g_CA7A[8][4] == -5) n++;
+    if (n > 1) g_CA7A[9][4] = -5;
+    n = 0;
+    if (g_CA7A[9][8] == -5) n++;
+    if (g_CA7A[9][10] == -5) n++;
+    if (g_CA7A[10][9] == -5) n++;
+    if (g_CA7A[8][9] == -5) n++;
+    if (n > 1) g_CA7A[9][9] = -5;
+    n = 0;
+    if (g_CA7A[9][12] == -5) n++;
+    if (g_CA7A[9][14] == -5) n++;
+    if (g_CA7A[10][13] == -5) n++;
+    if (g_CA7A[8][13] == -5) n++;
+    if (n > 1) g_CA7A[9][13] = -5;
+    n = 0;
+    if (g_CA7A[9][17] == -5) n++;
+    if (g_CA7A[9][19] == -5) n++;
+    if (g_CA7A[10][18] == -5) n++;
+    if (g_CA7A[8][18] == -5) n++;
+    if (n > 1) g_CA7A[9][18] = -5;
+
+    n = 0;
+    if (g_CA7A[14][3] == -5) n++;
+    if (g_CA7A[14][5] == -5) n++;
+    if (g_CA7A[13][4] == -5) n++;
+    if (n > 1) g_CA7A[14][4] = -5;
+    n = 0;
+    if (g_CA7A[14][8] == -5) n++;
+    if (g_CA7A[14][10] == -5) n++;
+    if (g_CA7A[13][9] == -5) n++;
+    if (n > 1) g_CA7A[14][9] = -5;
+    n = 0;
+    if (g_CA7A[14][12] == -5) n++;
+    if (g_CA7A[14][14] == -5) n++;
+    if (g_CA7A[13][13] == -5) n++;
+    if (n > 1) g_CA7A[14][13] = -5;
+    n = 0;
+    if (g_CA7A[14][17] == -5) n++;
+    if (g_CA7A[14][19] == -5) n++;
+    if (g_CA7A[13][18] == -5) n++;
+    if (n > 1) g_CA7A[14][18] = -5;
+
+    FUN_13D2C(g_9344, g_CA82);
+    FUN_13BBB(g_9344, g_CA88);
+    ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
+    FUN_13BBB(g_CA80, g_998C);
+    FUN_C73C3(g_CA88);
+    FUN_152D2(x0 + 1, y0 + 0x11, g_CA88);
+}
 void far FUN_C73C3(int pic)
 {
     int i;
@@ -340,4 +644,5 @@ void far FUN_C7ECF(int x, int y, int pic)
     pos += width;
     p[pos] = 0;
 }
+
 
