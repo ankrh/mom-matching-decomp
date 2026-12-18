@@ -12,6 +12,7 @@
  * FUN_3EC1F: returns 0 if b is g_01A6[t - 100].f_04 or f_05 (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
  * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (g_01A6[t - 100].f_04/f_05 when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
  * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
+ * FUN_3EF23: returns g_938C[a].f_2C / 3, halved for a = 0x23, at least 1.
  */
 #include "MOM.H"
 
@@ -368,6 +369,20 @@ void far FUN_3EE97(int a)
     } else {
         g_9CBC[a].f_1C = -4;
     }
+}
+
+int far FUN_3EF23(int a)
+{
+    int n;
+
+    n = g_938C[a].f_2C / 3;
+    if (a == 0x23) {
+        n = n / 2;
+    }
+    if (n < 1) {
+        n = 1;
+    }
+    return n;
 }
 
 
