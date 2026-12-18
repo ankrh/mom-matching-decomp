@@ -54,6 +54,9 @@
  *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
  * FUN_BE9A3: takes FUN_8E668 times g_019C's f_15 from a g_9EC2 record's f_11 (clamped at 0),
  *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
+ * FUN_BEAC2: fills a new g_CA66 per g_9EC2 record (20, or 10/6 inside a g_9CBC record, whose
+ *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
+ *            flag on the stack (thinned past 9 via FUN_96984) of each g_019C f_1E 0x10 record.
  */
 #include "MOM.H"
 
@@ -977,6 +980,73 @@ void far FUN_BE9A3(int unit, int amount, int flag)
         }
         if (g_9EC2[unit].f_11 < 0) {
             g_9EC2[unit].f_11 = 0;
+        }
+    }
+}
+
+void far FUN_BEAC2(void)
+{
+    int list[18];
+    int n;
+    int flag;
+    int k;
+    int i;
+
+    g_CA66 = (char far *)FUN_07F20(FUN_07D1E(g_998E, ((unsigned)g_BD92 >> 4) + 4));
+    for (i = 0; i < g_BD92; i++) {
+        g_CA66[i] = 20;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        FUN_4533A(i, &n, list);
+        for (k = 0; k < n; k++) {
+            if (g_9EC2[list[k]].f_03 != g_9CBC[i].f_12) {
+                FUN_96984(list[k], 2);
+            }
+        }
+        for (k = 0; k < n; k++) {
+            g_CA66[list[k]] = 10;
+        }
+        if (g_9CBC[i].f_1F[0x29 - 0x1F] > 0) {
+            for (k = 0; k < n; k++) {
+                g_CA66[list[k]] = 6;
+            }
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_912A != 0 && g_9EC2[i].f_03 != g_912A - 1) {
+            continue;
+        }
+        if (g_019C[g_9EC2[i].f_05].f_0D != 20 && (g_9EC2[i].f_17 & 0x20) == 0) {
+            FUN_BE9A3(i, g_CA66[i], 0);
+        }
+        if (!(g_019C[g_9EC2[i].f_05].f_1E & 0x10)) {
+            continue;
+        }
+        FUN_96E87(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02, &n, list);
+        if (n > 9) {
+            flag = 0;
+            for (k = 0; k < n; k++) {
+                if (g_9EC2[list[k]].f_03 == 5) {
+                    FUN_96984(list[k], 2);
+                }
+                if (g_9EC2[list[k]].f_03 == 0) {
+                    flag = 1;
+                }
+            }
+            if (flag == 1) {
+                for (k = 0; k < n; k++) {
+                    if (g_9EC2[list[k]].f_03 != 0) {
+                        FUN_96984(list[k], 2);
+                    }
+                }
+            }
+            FUN_96E87(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02, &n, list);
+        }
+        for (k = 0; k < n; k++) {
+            if (g_019C[g_9EC2[list[k]].f_05].f_0D != 20 &&
+                (g_9EC2[list[k]].f_17 & 0x20) == 0 && g_CA66[list[k]] != 0x42) {
+                FUN_BE9A3(list[k], 0, 1);
+            }
         }
     }
 }
