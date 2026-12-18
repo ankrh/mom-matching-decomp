@@ -1,6 +1,8 @@
 /*
    FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
    type and picks one by weighted chance into g_9EF8[p].f_234; with none, clears it and returns 0.
+   FUN_DDCC8: lists in g_911C the unit types player p has with f_236 == 2, skipping a fixed set of
+   f_13 kinds, and marks each listed kind in g_9120 (count in g_911E).
  */
 #include "MOM.H"
 
@@ -120,4 +122,34 @@ int far FUN_DC440(int p)
     }
     sel = FUN_0702B(w, n);
     g_9EF8[p].f_234 = units[sel];
+}
+
+void far FUN_DDCC8(int p)
+{
+    int k;
+    int idx;
+    int i;
+    int j;
+    int type;
+
+    g_911E = 0;
+    for (k = 0; k <= 90; k++)
+        g_9120[k] = 0;
+    for (i = 0; i < 6; i++)
+        for (j = 0; j < 40; j++) {
+            if (g_9EF8[p].f_236[i][j] == 2) {
+                idx = i * 40 + j + 1;
+                type = g_912C[idx].f_13;
+                if (type != 0x05 && type != 0x18 && type != 0x2F && type != 0x46
+                    && type != 0x0C && type != 0x1F && type != 0x37 && type != 0x4D
+                    && type != 0x10 && type != 0x23 && type != 0x3B && type != 0x51
+                    && type != 0x11 && type != 0x24 && type != 0x3C && type != 0x52
+                    && type != 0x01 && type != 0x14 && type != 0x2B && type != 0x13
+                    && type != 0x00) {
+                    g_911C[g_911E] = idx;
+                    g_9120[type] = 1;
+                    g_911E++;
+                }
+            }
+        }
 }

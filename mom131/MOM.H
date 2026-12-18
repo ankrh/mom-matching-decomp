@@ -618,6 +618,9 @@ extern int g_D086;
 extern int g_760C;
 extern unsigned long g_7846;
 extern int g_912A;
+extern char *g_911C;
+extern int g_911E;
+extern char *g_9120;
 extern struct s_912C far *g_912C;
 extern int g_9130;
 extern int g_9132;
@@ -1742,6 +1745,7 @@ void far FUN_B1427(int, int *);
 int far FUN_0702B(long *, int);
 void far FUN_CB353(int);
 int far FUN_DC440(int);
+void far FUN_DDCC8(int);
 
 
 
