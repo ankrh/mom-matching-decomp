@@ -159,8 +159,9 @@ def claude_cmd(model, effort, prompt, budget):
             '--setting-sources', 'project', '--tools', 'Bash,Read,Write,Edit,Glob,Grep',
             '--allowedTools', 'Bash(python match.py)', 'Bash(python match.py *)',
             'Read', 'Write', 'Edit', 'Glob', 'Grep',
-            '--permission-mode', 'dontAsk', '--max-budget-usd', str(budget),
-            '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}']
+            '--permission-mode', 'dontAsk',
+            '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}'] + \
+        (['--max-budget-usd', str(budget)] if budget is not None else [])
 
 
 def codex_launcher():

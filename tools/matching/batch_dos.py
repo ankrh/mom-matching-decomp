@@ -24,6 +24,7 @@ that was not integrated is skipped unless --retry-failed.
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import difflib
 import json
 import os
 import re
@@ -120,14 +121,75 @@ def queue(inv, base, matched):
 # ---------------------------------------------------------------------------------------------
 # One task directory
 
-def prepare(run_dir, base, at, exe_path):
+def best_attempt(runs_dir, name):
+    """The most promising earlier run of a routine from batch.jsonl, or None: one whose code
+    matched but could not be integrated, else the mismatch with the fewest problems. Runs that did
+    not compile do not count."""
+    log = os.path.join(runs_dir or '', 'batch.jsonl')
+    if not runs_dir or not os.path.exists(log):
+        return None
+    best = None
+    for ln in open(log, encoding='utf-8'):
+        r = json.loads(ln)
+        if r['routine'] != name or r['outcome'] == 'integrated':
+            continue
+        verdict = os.path.join(r['run_dir'], '_verify', 'verdict.txt')
+        report = read_lf(verdict) if os.path.exists(verdict) else ''
+        if r['outcome'] == 'mismatch':
+            m = re.search(r'MISMATCH .*?(\d+) problems', report)
+            if not m:
+                continue
+            rank = int(m.group(1))
+        elif r['outcome'] in ('version_broke', 'conflict') or r['outcome'].startswith('broke_'):
+            rank = 0
+        else:
+            continue
+        if best is None or rank < best[0]:
+            best = (rank, r, report)
+    return best and (best[1], best[2])
+
+
+def seed(run_dir, sf, name, attempt):
+    """Put an earlier attempt in previous/ of a task directory: its routine, its MOM.H changes,
+    the judge's report and the agent's closing notes. Returns the TASK.md line about it."""
+    r, report = attempt
+    old = os.path.join(r['run_dir'])
+    code = dict(elements(read_lf(os.path.join(old, 'src', sf)) or '', True)).get(('fn ' + name, 0))
+    if not code:
+        return ''
+    prev = os.path.join(run_dir, 'previous')
+    os.makedirs(prev)
+    write_lf(os.path.join(prev, name + '.c'), code + '\n')
+    diff = difflib.unified_diff(read_lf(os.path.join(old, '_base', 'MOM.H')).splitlines(),
+                                read_lf(os.path.join(old, 'src', 'MOM.H')).splitlines(),
+                                'MOM.H before', 'MOM.H after', lineterm='', n=1)
+    write_lf(os.path.join(prev, 'MOM.H.diff'), '\n'.join(diff) + '\n')
+    write_lf(os.path.join(prev, 'report.txt'), report)
+    write_lf(os.path.join(prev, 'notes.txt'), (r.get('final') or '') + '\n')
+    how = {'mismatch': 'it did not match',
+           'conflict': 'it matched, but could not be merged with later changes',
+           'version_broke': f'it matched, but broke other routines ({r.get("detail") or ""})'}
+    state = how.get(r['outcome'], f'it matched, but {r["outcome"]}')
+    return (f'- An earlier attempt at {name} is in `previous/`: its code (`{name}.c`), the MOM.H '
+            f'changes it made (`MOM.H.diff`), the check of it (`report.txt`) and its author\'s '
+            f'closing notes (`notes.txt`); {state}. The files here may have changed since. Start '
+            f'from it if it helps.\n')
+
+
+def prepare(run_dir, base, at, exe_path, callers, runs_dir=None):
+    """Make a task directory: the target's segment file and MOM.H to edit, and, to check
+    against only, the files of the matched routines in other segments that call it."""
     man = manifest()
     sf = segfile(base)
     src = os.path.join(run_dir, 'src')
     os.makedirs(src)
     os.makedirs(os.path.join(run_dir, '_base'))
     text = read_lf(os.path.join(VERSION, sf)) or '/*\n */\n#include "MOM.H"\n'
-    for f, t in ((sf, text), ('MOM.H', read_lf(os.path.join(VERSION, 'MOM.H')))):
+    outside = [r for r in man['routines']
+               if int(r['target'], 0) in callers and r['file'] != sf]
+    files = [(sf, text), ('MOM.H', read_lf(os.path.join(VERSION, 'MOM.H')))]
+    files += [(f, read_lf(os.path.join(VERSION, f))) for f in sorted({r['file'] for r in outside})]
+    for f, t in files:
         write_lf(os.path.join(src, f), t)
         write_lf(os.path.join(run_dir, '_base', f), read_lf(os.path.join(VERSION, f)))
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
@@ -140,7 +202,7 @@ def prepare(run_dir, base, at, exe_path):
                 'bcc': man['bcc'], 'src': 'src', 'build': 'build', 'symbols': 'symbols.json'}
     json.dump(config(at, fun(at)), open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     others = [r for r in man['routines'] if r['file'] == sf]
-    for r in others:
+    for r in others + outside:
         name = r['routine'].lstrip('_')
         json.dump(config(int(r['target'], 0), name),
                   open(os.path.join(run_dir, f'match-{name}.json'), 'w'), indent=1)
@@ -150,6 +212,15 @@ def prepare(run_dir, base, at, exe_path):
     note = ('- Already matched in this file, and must still match: '
             + ', '.join(names) + '. Check each with `python match.py --config match-NAME.json`.\n'
             if names else '')
+    if outside:
+        note += ('- Matched routines in other files call ' + fun(at) + ': '
+                 + ', '.join(f"{r['routine'].lstrip('_')} in `src/{r['file']}`" for r in outside)
+                 + '. They must still match, so its prototype in MOM.H must suit their calls; check'
+                 ' each the same way. Those files are here only for that check: do not edit them.\n')
+    names += [r['routine'].lstrip('_') for r in outside]
+    attempt = best_attempt(runs_dir, fun(at))
+    if attempt:
+        note += seed(run_dir, sf, fun(at), attempt)
     prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
         target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note)
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
@@ -163,6 +234,10 @@ def judge(run_dir, at, others, base):
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
     shutil.copy2(os.path.join(run_dir, 'symbols.json'), vdir)
     sf = segfile(base)
+    for f in os.listdir(os.path.join(run_dir, '_base')):   # the files only to check against
+        if f not in (sf, 'MOM.H') and \
+                read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
+            return 'edited_other', {}, f'edits {f}'
     old = read_lf(os.path.join(run_dir, '_base', sf)).splitlines()
     added = [ln for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines() if ln not in old]
     added += [ln for ln in read_lf(os.path.join(vdir, 'src', 'MOM.H')).splitlines()
@@ -465,8 +540,8 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
 # The batch
 
 class Batch:
-    def __init__(self, a):
-        self.a = a
+    def __init__(self, a, inv):
+        self.a, self.inv = a, inv
         self.lock = threading.Lock()            # integration, the log and the counters
         self.cost = 0.0
         self.started = 0
@@ -492,7 +567,8 @@ class Batch:
     def attempt(self, base, at):
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
         run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2], f'{fun(at)}-{stamp}')
-        prompt, others = prepare(run_dir, base, at, self.a.exe)
+        prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
+                                 self.a.runs_dir)
         s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
         verdict, bindings, detail = judge(run_dir, at, others, base)
         outcome = verdict
@@ -570,7 +646,7 @@ def main():
     r.add_argument('--jobs', type=int, default=1, help='segments at once')
     r.add_argument('--limit', type=int, help='agents to start in all')
     r.add_argument('--max-cost', type=float, help='USD; no agent starts past it')
-    r.add_argument('--budget', type=float, default=10, help='USD cap per agent')
+    r.add_argument('--budget', type=float, help='USD cap per agent (default: none)')
     r.add_argument('--timeout', type=float, default=60, help='minutes per agent')
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
     p = sub.add_parser('reintegrate')
@@ -581,6 +657,7 @@ def main():
     p.add_argument('routine')
     p.add_argument('dir')
     p.add_argument('--exe', default=EXE)
+    p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     a = ap.parse_args()
     if a.cmd == 'reintegrate':
         return reintegrate(a)
@@ -591,15 +668,15 @@ def main():
         at = int(a.routine.upper().removeprefix('FUN_'), 16)
         if at not in inv.routines:
             sys.exit(f'{a.routine}: not a routine the inventory finds')
-        prepare(a.dir, inv.seg_of(at)[1], at, a.exe)
+        prepare(a.dir, inv.seg_of(at)[1], at, a.exe, inv.routines[at]['callers'], a.runs_dir)
         print('prepared', a.dir)
         return 0
     matched = {int(r['target'], 0) for r in manifest()['routines']}
     only = {int(n.upper().removeprefix('FUN_'), 16) for n in a.only.split(',')} if a.only else None
     os.makedirs(a.runs_dir, exist_ok=True)
-    batch = Batch(a) if a.cmd == 'run' else None
+    batch = Batch(a, inv) if a.cmd == 'run' else None
     skip = set() if a.retry_failed or not os.path.exists(os.path.join(a.runs_dir, 'batch.jsonl')) \
-        else (batch or Batch(a)).failed_before()
+        else (batch or Batch(a, inv)).failed_before()
     work = {}
     for base in segments(inv, a.segs):
         todo = [at for at in queue(inv, base, matched)
