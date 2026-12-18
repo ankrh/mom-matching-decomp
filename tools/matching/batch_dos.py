@@ -4,6 +4,7 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py plan SEGS
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
                           [--budget USD] [--timeout MIN] [--retry-failed]
+    batch_dos.py reintegrate [--commit]    integrate again the runs that matched but conflicted
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
 
 SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
@@ -14,8 +15,8 @@ An agent (Opus 5.5, high effort) works in its own directory under --runs-dir wit
 segment's source, MOM.H, symbols.json and AGENTS.md, the target listing and the harness, and never
 sees the repository. A run counts when pristine harness copies match the target and every routine
 already matched in its file, and the lines it added hold no assembly. The driver then merges the
-run's source file and MOM.H into the version with git merge-file (a conflict re-queues the routine
-once), adds the routine to matches.json and the names it bound to symbols.json, re-verifies the
+run's source file and MOM.H into the version element by element (merge_elements; a conflict
+re-queues the routine once), adds the routine to matches.json and the names it bound to symbols.json, re-verifies the
 whole version, undoing the merge if anything stops matching, and with --commit commits those
 files. Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there
 that was not integrated is skipped unless --retry-failed.
@@ -206,6 +207,205 @@ def merge(ours, base, theirs, tmp):
     return r.stdout.decode('latin1'), r.returncode
 
 
+DECL = re.compile(r'\b(FUN_[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_[0-9A-F]{4})\b')
+DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[0-9A-F]{5})\s*\([^;]*$')
+
+
+def elements(text, source):
+    """A file as [(key, text)]. MOM.H: a struct block keyed by its tag, a declaration line by the
+    routine or global it declares. A segment's source: its top comment, and a routine's
+    definition keyed by the routine. Any other line is keyed by its own text."""
+    out, seen, lines, i = [], {}, text.split('\n'), 0
+
+    def add(key, body):
+        n = seen.get(key, 0)                    # a repeated line keeps its own key
+        seen[key] = n + 1
+        out.append(((key, n), body))
+    if source and text.startswith('/*'):
+        j = next((k for k, ln in enumerate(lines) if '*/' in ln), 0)
+        add('comment', '\n'.join(lines[:j + 1]))
+        i = j + 1
+    while i < len(lines):
+        ln = lines[i]
+        s = None if source else re.match(r'(?:struct|union)\s+(\w+)\s*\{', ln)
+        f = DEFN.match(ln) if source else None
+        if s or f:
+            j = i
+            if s:
+                while '};' not in lines[j] and j + 1 < len(lines):
+                    j += 1
+            elif not ('{' in ln and '}' in ln):
+                while lines[j] != '}' and j + 1 < len(lines):
+                    j += 1
+            add(('struct ' + s.group(1)) if s else ('fn ' + f.group(1)), '\n'.join(lines[i:j + 1]))
+            i = j + 1
+            continue
+        d = None if source else DECL.search(ln)
+        add('decl ' + (d.group(1) or d.group(2)) if d else 'line ' + ln, ln)
+        i += 1
+    return out
+
+
+def merge_comment(ours, base, theirs):
+    """The union of two edits of a top comment's lines, ours first."""
+    def lines(c):
+        c = c.strip()
+        c = c[2:] if c.startswith('/*') else c
+        c = c[:-2] if c.endswith('*/') else c
+        return [ln.strip() for ln in c.split('\n') if ln.strip()]
+    o, b, t = lines(ours), lines(base), lines(theirs)
+    keep = [ln for ln in o if ln in t or ln not in b] + [ln for ln in t if ln not in o and ln not in b]
+    if not keep:
+        return '/*\n */'
+    return '/* ' + '\n   '.join(keep) + ' */'
+
+
+MEMBER = re.compile(r'(\**\s*)\b(f_([0-9A-F]+)|pad([0-9A-Fa-f]+))\b(.*)$')
+SIZES = {'char': 1, 'signed char': 1, 'unsigned char': 1, 'int': 2, 'signed': 2, 'unsigned': 2,
+         'unsigned int': 2, 'long': 4, 'unsigned long': 4}
+
+
+def struct_fields(block):
+    """A struct block as ({offset: (declaration, size)}, end); None if a member does not parse.
+    A member's offset is in its name (f_<hex>, pad<hex>); its size runs to the next member's
+    offset, and the last member's comes from its pad expression or its type."""
+    members = []                                # (offset, declaration or None for a pad, size)
+    for ln in block.split('\n')[1:-1]:
+        s = ln.strip()
+        if not s:
+            continue
+        if not s.endswith(';'):
+            return None
+        s, depth, first = s[:-1], 0, None
+        for i, ch in enumerate(s):              # the first declarator outside braces
+            depth += (ch in '{[') - (ch in '}]')
+            if depth == 0 and MEMBER.match(s, i) and (i == 0 or not (s[i - 1].isalnum() or s[i - 1] == '_')):
+                first = i
+                break
+        if first is None:
+            return None
+        prefix, decls, depth, cur = s[:first].rstrip(), [], 0, ''
+        for ch in s[first:]:
+            if ch == ',' and depth == 0:
+                decls.append(cur.strip())
+                cur = ''
+                continue
+            depth += (ch == '[') - (ch == ']')
+            cur += ch
+        decls.append(cur.strip())
+        for d in decls:
+            m = MEMBER.fullmatch(d)
+            if not m:
+                return None
+            if m.group(4) is not None:
+                dims = re.findall(r'\[([^\]]+)\]', m.group(5))
+                size = eval(dims[0], {'__builtins__': {}}) if dims else 1
+                members.append((int(m.group(4), 16), None, size))
+            else:
+                members.append((int(m.group(3), 16), f'{prefix} {d}', None))
+    members.sort(key=lambda x: x[0])
+    fields, end = {}, 0
+    for i, (off, decl, size) in enumerate(members):
+        if i + 1 < len(members):
+            size = members[i + 1][0] - off
+        elif decl is not None:
+            prefix = re.sub(r'[\s*]*\bf_[0-9A-F]+\b.*$', '', decl)
+            if '*' in decl:
+                size = 4 if 'far' in decl else 2
+            elif prefix in SIZES:
+                size = SIZES[prefix]
+            else:
+                return None
+            for n in re.findall(r'\[([^\]]+)\]', decl):
+                size *= eval(n, {'__builtins__': {}})
+        if decl is not None:
+            fields[off] = (decl, size)
+        end = off + size
+    return fields, end
+
+
+def merge_struct(ours, base, theirs):
+    """A 3-way merge of a struct block by field offset, padding the gaps; None on a conflict:
+    a field both sides changed differently, overlapping fields, or a size both changed."""
+    parsed = [struct_fields(x) for x in (ours, base, theirs)]
+    if None in parsed:
+        return None
+    (o, oe), (b, be), (t, te) = parsed
+    end = oe if te in (oe, be) else te if oe == be else None
+    if end is None:
+        return None
+    fields = {}
+    for off in set(o) | set(b) | set(t):
+        ov, bv, tv = (x.get(off) for x in (o, b, t))
+        od, bd, td = (x and x[0] for x in (ov, bv, tv))
+        if od == td or td == bd:
+            v = ov
+        elif od == bd:
+            v = tv
+        else:
+            return None
+        if v:
+            fields[off] = v
+    head, tail = ours.split('\n')[0], ours.split('\n')[-1]
+    lines, at = [head], 0
+
+    def pad(a, z):
+        lines.append(f'    char pad{a:X};' if z - a == 1 else f'    char pad{a:X}[0x{z:X} - 0x{a:X}];')
+    for off in sorted(fields):
+        decl, size = fields[off]
+        if off < at:
+            return None
+        if off > at:
+            pad(at, off)
+        lines.append(f'    {decl};')
+        at = off + size
+    if at > end:
+        return None
+    if at < end:
+        pad(at, end)
+    return '\n'.join(lines + [tail])
+
+
+def merge_elements(ours, base, theirs, tmp, source, target):
+    """A 3-way merge by element: an element one side changed takes that side's text, one both
+    changed alike takes it. When both changed it differently, a top comment takes the union of
+    their lines, a struct merges by field (merge_struct, else git merge-file), the target
+    routine's definition takes theirs and another routine's ours; anything else conflicts. A new
+    element goes after the element before it on its side."""
+    o, b, t = (dict(elements(x, source)) for x in (ours, base, theirs))
+    order = [k for k, _ in elements(ours, source)]
+    t_order = [k for k, _ in elements(theirs, source)]
+    conflicts, result = 0, {}
+    for k in set(o) | set(t):
+        ov, bv, tv = o.get(k), b.get(k), t.get(k)
+        if ov == tv or tv == bv:
+            v = ov
+        elif ov == bv:
+            v = tv
+        elif k[0] == 'comment' and ov and tv:
+            v = merge_comment(ov, bv or '', tv)
+        elif k[0] == 'fn ' + target and tv:
+            v = tv
+        elif k[0].startswith('fn ') and ov:
+            v = ov
+        elif k[0].startswith('struct ') and ov and bv and tv:
+            v = merge_struct(ov, bv, tv)
+            if v is None:
+                v, c = merge(ov + '\n', bv + '\n', tv + '\n', tmp)
+                v = v.rstrip('\n')
+                conflicts += c
+        else:
+            conflicts += 1
+            v = ov
+        if v is not None:
+            result[k] = v
+    for i, k in enumerate(t_order):             # place what only their side has
+        if k in result and k not in order:
+            prev = next((p for p in reversed(t_order[:i]) if p in order), None)
+            order.insert(order.index(prev) + 1 if prev else 0, k)
+    return '\n'.join(result[k] for k in order if k in result), conflicts
+
+
 def integrate(run_dir, base, at, bindings, exe_path, commit):
     sf = segfile(base)
     files = [sf, 'MOM.H', 'matches.json', 'symbols.json']
@@ -215,8 +415,9 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
     os.makedirs(tmp, exist_ok=True)
     merged = {}
     for f in (sf, 'MOM.H'):
-        text, conflicts = merge(saved[f] or '', read_lf(os.path.join(run_dir, '_base', f)),
-                                read_lf(os.path.join(run_dir, 'src', f)), tmp)
+        text, conflicts = merge_elements(saved[f] or '', read_lf(os.path.join(run_dir, '_base', f)),
+                                         read_lf(os.path.join(run_dir, 'src', f)), tmp,
+                                         f != 'MOM.H', fun(at))
         if conflicts:
             return 'conflict', f'{conflicts} conflicts in {f}'
         merged[f] = text
@@ -319,6 +520,34 @@ class Batch:
                 todo.append(at)
 
 
+def reintegrate(a):
+    """Integrate again, with no new agent, each routine whose runs matched but never merged."""
+    log = os.path.join(a.runs_dir, 'batch.jsonl')
+    rows = [json.loads(ln) for ln in open(log, encoding='utf-8')]
+    matched = {int(r['target'], 0) for r in manifest()['routines']}
+    done = {r['routine'] for r in rows if r['outcome'] == 'integrated'}
+    runs = {}
+    for r in rows:                              # the latest conflicted run of each routine
+        if r['outcome'] == 'conflict' and r['routine'] not in done:
+            runs[r['routine']] = r
+    for name, r in sorted(runs.items()):
+        at = int(name[4:], 16)
+        if at in matched:
+            continue
+        base = int(r['segment'][1:-2], 16)
+        others = sorted(f[6:-5] for f in os.listdir(r['run_dir'])
+                        if re.fullmatch(r'match-FUN_\w+\.json', f))
+        verdict, bindings, detail = judge(r['run_dir'], at, others, base)
+        outcome = verdict
+        if verdict == 'match':
+            outcome, detail = integrate(r['run_dir'], base, at, bindings, a.exe, a.commit)
+        row = dict(r, outcome=outcome, detail=detail, cost_usd=0, reintegrated=True)
+        with open(log, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row) + '\n')
+        print(f'{name} ({r["segment"]}): {outcome} {detail}', flush=True)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -336,11 +565,17 @@ def main():
     r.add_argument('--budget', type=float, default=10, help='USD cap per agent')
     r.add_argument('--timeout', type=float, default=60, help='minutes per agent')
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
+    p = sub.add_parser('reintegrate')
+    p.add_argument('--exe', default=EXE)
+    p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+    p.add_argument('--commit', action='store_true')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
     p.add_argument('--exe', default=EXE)
     a = ap.parse_args()
+    if a.cmd == 'reintegrate':
+        return reintegrate(a)
 
     inv = Inventory(a.exe)
     inv.run()

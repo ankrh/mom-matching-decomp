@@ -20,7 +20,11 @@ This directory holds everything you need:
   `{routine}` calls is defined in this file, as a placeholder unless it is matched.
 - `src/MOM.H`: the declarations every file shares. Add what `{routine}` needs there, reusing what
   is already declared: prototypes, `extern` globals, struct fields (split a padding array to add
-  one). A field keeps one type in every routine.
+  one). A field keeps one type in every routine, and a struct keeps its size: it is the size of
+  one record of its table, so an offset past it is a field of a later record (`g_912C[n].f_X`).
+  MOM.H also declares the routines and globals of files that are not here; leave their
+  prototypes and the types they use as they are, since a change that breaks another file is
+  rejected.
 - `symbols.json`: the names of known addresses. Where it names an address, use that name.
 - `match.py`: `python match.py` compiles `src/` and compares `{routine}`. It prints `MATCH`,
   `COMPILE ERROR` with the compiler's messages, `MISSING`, or `MISMATCH` with its problems and a
