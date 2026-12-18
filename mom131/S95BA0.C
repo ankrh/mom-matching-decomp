@@ -1,4 +1,6 @@
-/* FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
+/* FUN_95BA0: recomputes city's g_9CBC f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
+   other than 0 or 5 scales each by its g_1FF2[g_BD96] percent.
+   FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
    g_9998 conditions and owner bonuses), scales it by g_1FF2[g_BD96] percent, adds g_9CBC
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
@@ -34,6 +36,27 @@
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
 
+void far FUN_95BA0(int city)
+{
+    int level;
+
+    FUN_0AD61();
+    g_9CBC[city].f_43[0x64 - 0x43] = FUN_C0162(city);
+    g_9CBC[city].f_43[0x5D - 0x43] = FUN_C039E(city);
+    g_9CBC[city].f_43[0x60 - 0x43] = FUN_C066D(city);
+    g_9CBC[city].f_43[0x61 - 0x43] = FUN_975AB(city);
+    g_9CBC[city].f_43[0x63 - 0x43] = FUN_C0985(city);
+    g_9CBC[city].f_43[0x62 - 0x43] = FUN_C0A7B(city);
+    if (g_9CBC[city].f_12 != 0 && g_9CBC[city].f_12 != 5) {
+        level = g_BD96;
+        g_9CBC[city].f_43[0x64 - 0x43] = (long)g_9CBC[city].f_43[0x64 - 0x43] * g_1FF2[level][2] / 100;
+        g_9CBC[city].f_43[0x5D - 0x43] = (long)g_9CBC[city].f_43[0x5D - 0x43] * g_1FF2[level][-2] / 100;
+        g_9CBC[city].f_43[0x62 - 0x43] = (long)g_9CBC[city].f_43[0x62 - 0x43] * g_1FF2[level][0] / 100;
+        g_9CBC[city].f_43[0x60 - 0x43] = (long)g_9CBC[city].f_43[0x60 - 0x43] * g_1FF2[level][-1] / 100;
+        g_9CBC[city].f_43[0x63 - 0x43] = (long)g_9CBC[city].f_43[0x63 - 0x43] * g_1FF2[level][1] / 100;
+        g_9CBC[city].f_43[0x61 - 0x43] = (long)g_9CBC[city].f_43[0x61 - 0x43] * g_1FF2[level][3] / 100;
+    }
+}
 void far FUN_95E3B(void)
 {
     int owner;

@@ -789,6 +789,13 @@ extern int g_D382;
 /* Routines, by file offset */
 
 int far FUN_02CC8(int);
+void far FUN_0AD61(void);
+int far FUN_C0162(int);
+int far FUN_C039E(int);
+int far FUN_C066D(int);
+int far FUN_C0985(int);
+int far FUN_C0A7B(int);
+int far FUN_975AB(int);
 void far FUN_49897(void);
 char *far FUN_05CD0(int, char *, int);
 void far FUN_065FE(char *, char *);
