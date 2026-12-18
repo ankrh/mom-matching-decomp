@@ -89,6 +89,9 @@
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E3652: of owner's g_9EC2 units, stores the x, y and plane of the one with the highest f_11 (> 0)
    in *out_x, *out_y, *out_plane and returns 1; else 0.
+   FUN_E36FC: returns 0 if g_911A is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out g_910E[0]
+   (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_24 is set and
+   g_912C[f_24].f_1A - f_20 <= player p's f_22E - 50, else 0; for other spells calls FUN_E0C7A(type).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2304,6 +2307,20 @@ int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
     *out_y = g_9EC2[best].f_01;
     *out_plane = g_9EC2[best].f_02;
     return 1;
+}
+int far FUN_E36FC(int *out, int type, int p)
+{
+    if (g_911A == 0)
+        return 0;
+    if (type == 0xAB || type == 0xB1 || type == 0xBF || type == 0x3A) {
+        *out = FUN_0FFA8(2) == 1 ? g_910E[0] : g_910E[FUN_0FFA8(g_911A) - 1];
+        if (g_9EF8[*out].f_24 == 0)
+            return 0;
+        if (g_912C[g_9EF8[*out].f_24].f_1A - g_9EF8[*out].f_20 > g_9EF8[p].f_22E - 50)
+            return 0;
+        return 1;
+    } else
+        FUN_E0C7A(type);
 }
 
 /* Placeholder: not matched yet. */
