@@ -1,12 +1,10 @@
 # Project: mom-matching-decomp
 
-Read the shared global contract at `~/.claude/CLAUDE.md` before working.
-
 ## Document tiers
 
 | Document | Tier |
 |---|---|
-| `CLAUDE.md` | CONTRACT |
+| `AGENTS.md` | CONTRACT |
 | `TASKS.md` | TASKS |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
@@ -27,6 +25,9 @@ A version's `matches.json` lists its matched routines and the compiler options e
 compiled with; `python tools/matching/match_dos.py verify mom131 WIZARDS.EXE` re-checks every
 routine it lists. A routine counts as reconstructed only when it matches. Matching agents are
 Claude Opus 5.5 on high effort (user, 2026-12-18).
+
+A matched source uses assembly, inline or as a module, only where the user has permitted it for
+that routine (user, 2026-12-18).
 
 ## Names
 
