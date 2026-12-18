@@ -44,7 +44,8 @@ struct s_019C {
 struct s_01A6 {
     int f_00;
     char f_02;
-    char pad3[0x0A - 3];
+    signed char f_03;
+    char pad4[0x0A - 4];
     signed char f_0A;
     char padB[0x18 - 0x0B];
     unsigned char f_18;
@@ -356,7 +357,7 @@ struct s_9EF8 {
 };
 
 struct s_9ECA {
-    char pad0;
+    signed char f_00;
     char f_01[20];
     char f_15;
     char pad16[0x18 - 0x16];
@@ -838,6 +839,13 @@ extern int g_C9D8;
 extern int g_C9DC;
 extern int g_C9F0;
 extern int g_CA34;
+extern int g_CA38;
+extern int g_CA3A;
+extern int g_CA3C;
+extern int g_CA3E;
+extern int g_CA54;
+extern char g_6C4A[];
+extern char g_6C53[];
 extern int g_CA16;
 extern int g_CAD0;
 extern int g_CAD2;
