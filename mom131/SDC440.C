@@ -105,6 +105,10 @@
    those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
    FUN_E3861: takes g_9CDC[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
    468..472 and 602 and up, else 1.
+   FUN_E38DE: finds the g_9CBC record on g_9CC8[owner]'s square (returns 0 if none); if it is not also
+   on g_9EF8[owner]'s f_00/f_02/f_04 square, sets g_8F98[owner] to 2d50 and stores it in *out; else
+   sets g_8F98[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
+   records, and stores in *out owner's record there with the highest f_14 (other than that record).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2587,10 +2591,87 @@ int far FUN_E3861(int x, int y, int plane)
     return 1;
 }
 
-/* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
-    return 0;
+    int best_unit;
+    int best;
+    int best_terrain;
+    int j;
+    int at_site;
+    int at_home;
+    int terrain;
+    int others;
+    int own;
+    int best_plane;
+    int plane;
+    int score;
+    register int i;
+
+    at_site = -1;
+    at_home = -1;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == g_9CC8[owner].f_00 && g_9CBC[i].f_10 == g_9CC8[owner].f_01
+            && g_9CBC[i].f_11 == g_9CC8[owner].f_02)
+            at_site = i;
+        if (g_9CBC[i].f_0F == g_9EF8[owner].f_00 && g_9CBC[i].f_10 == g_9EF8[owner].f_02
+            && g_9CBC[i].f_11 == g_9EF8[owner].f_04)
+            at_home = i;
+    }
+    if (at_site == -1)
+        return 0;
+    if (at_home == -1 || at_site != at_home) {
+        g_8F98[owner] = FUN_0FFA8(50) + FUN_0FFA8(50);
+        *out = at_site;
+        return 1;
+    } else {
+        g_8F98[owner] = FUN_0FFA8(30) + 20;
+        best = -100;
+        best_terrain = -1;
+        best_plane = 0;
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_12 != owner)
+                continue;
+            others = 0;
+            own = 0;
+            plane = g_9CBC[i].f_11;
+            terrain = g_9CD0[plane][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+            if (terrain == best_terrain)
+                continue;
+            for (j = 0; j < g_BD94; j++) {
+                if (g_9CBC[j].f_11 == plane
+                    && g_9CD0[plane][g_9CBC[j].f_10][g_9CBC[j].f_0F] == terrain) {
+                    if (g_9CBC[j].f_12 == owner)
+                        own++;
+                    else
+                        others++;
+                }
+            }
+            score = others - own;
+            if (score > best) {
+                best = score;
+                best_terrain = terrain;
+                best_plane = plane;
+            }
+        }
+        if (best_terrain == -1)
+            return 0;
+        best_unit = -1;
+        best = 0;
+        for (i = 0; i < g_BD94; i++) {
+            if (i == at_site)
+                continue;
+            if (g_9CD0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == best_terrain
+                && g_9CBC[i].f_11 == best_plane && g_9CBC[i].f_12 == owner
+                && g_9CBC[i].f_14 > best) {
+                best = g_9CBC[i].f_14;
+                best_unit = i;
+            }
+        }
+        if (best_unit == -1)
+            return 0;
+        *out = best_unit;
+        return 1;
+    }
 }
 
 

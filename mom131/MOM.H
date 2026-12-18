@@ -830,6 +830,7 @@ extern struct s_9EC2 far *g_9EC2;
 extern struct s_9EC6 far *g_9EC6;
 extern struct s_9ECA g_9ECA[];
 extern struct s_9EF8 g_9EF8[];
+extern int *g_8F98;
 extern char g_9FF2[];
 extern int g_9FF8[];
 extern int g_A004[];
