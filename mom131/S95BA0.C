@@ -17,6 +17,8 @@
    FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's g_9CBC cities.
    FUN_96F84: splits player's g_9ECA f_26 into f_2B and f_2C percent shares (rounded) and the rest,
    plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
+   FUN_972A8: player's percent bonus for g_912C[type] (f_3D, f_45 if f_15 is 0, then by f_17 the
+   g_9EF8 flag f_38/f_39/f_3A/f_44 and 10 per point of f_30/f_2C/f_2E/f_32/f_34 above 7).
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -316,6 +318,53 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     *first = a;
     *second = b;
     *rest = c;
+}
+int far FUN_972A8(int player, int type)
+{
+    int kind;
+    int bonus;
+
+    bonus = 0;
+    kind = g_912C[type].f_17;
+    if (g_9EF8[player].f_3D > 0)
+        bonus += 25;
+    if (g_9EF8[player].f_45 > 0 && g_912C[type].f_15 == 0)
+        bonus += 25;
+    switch (kind) {
+    case 2:
+        if (g_9EF8[player].f_38 > 0)
+            bonus += 15;
+        if (g_9EF8[player].f_30 > 7)
+            bonus += (g_9EF8[player].f_30 - 7) * 10;
+        break;
+    case 0:
+        if (g_9EF8[player].f_39 > 0)
+            bonus += 15;
+        if (g_9EF8[player].f_2C > 7)
+            bonus += (g_9EF8[player].f_2C - 7) * 10;
+        break;
+    case 1:
+        if (g_9EF8[player].f_3A > 0)
+            bonus += 15;
+        if (g_9EF8[player].f_2E > 7)
+            bonus += (g_9EF8[player].f_2E - 7) * 10;
+        break;
+    case 3:
+        if (g_9EF8[player].f_32 > 7)
+            bonus += (g_9EF8[player].f_32 - 7) * 10;
+        break;
+    case 4:
+        if (g_9EF8[player].f_34 > 7)
+            bonus += (g_9EF8[player].f_34 - 7) * 10;
+        break;
+    case 5:
+        if (g_9EF8[player].f_44 > 0)
+            bonus += 25;
+        break;
+    default:
+        break;
+    }
+    return bonus;
 }
 int far FUN_9761F(int idx)
 {
