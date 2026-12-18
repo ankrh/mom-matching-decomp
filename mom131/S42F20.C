@@ -1,4 +1,7 @@
 /*
+ * FUN_44287: sets its controls and g_C052[0..8] to -1000, re-creates them via FUN_448C7 (or
+ *   g_C050 via FUN_1DCC9 if g_9444 is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
+ *   FUN_446DA and FUN_443D1.
  * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while g_999C > 0 (g_C070's
  *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
@@ -10,6 +13,45 @@
  */
 #include "MOM.H"
 
+void far FUN_44287(void)
+{
+    int i;
+
+    g_C04C = -1000;
+    g_C04A = -1000;
+    g_C048 = -1000;
+    g_C046 = -1000;
+    g_9740 = -1000;
+    g_973E = -1000;
+    g_C050 = -1000;
+    g_C070 = -1000;
+    g_C06E = -1000;
+    g_C06C = -1000;
+    g_C06A = -1000;
+    g_C07E = -1000;
+    g_C07C = -1000;
+    g_C07A = -1000;
+    g_C078 = -1000;
+    g_C076 = -1000;
+    g_C074 = -1000;
+    g_C072 = -1000;
+    for (i = 0; i < 9; i++) {
+        g_C052[i] = -1000;
+    }
+    if (g_999C > 0) {
+        FUN_448C7();
+    } else if (g_9444 == 1) {
+        g_C050 = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
+    }
+    if (g_BD8A == g_974C && g_BD88 == g_974A) {
+        g_9740 = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &g_9750, &g_974E, -1);
+    }
+    if (g_BD8A == g_974C && g_BD88 == g_974A) {
+        g_973E = FUN_1E187(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &g_9744, &g_9742, -1);
+    }
+    FUN_446DA();
+    FUN_443D1();
+}
 void far FUN_443D1(void)
 {
     if (g_999C > 0) {
@@ -135,3 +177,4 @@ void far FUN_448C7(void)
         g_C052[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
     }
 }
+
