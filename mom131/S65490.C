@@ -6,6 +6,7 @@
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
  * FUN_65D6B: sets g_A022 of pair a/b both ways to v, clears f_470 both ways, and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65F28: lowers g_9FF8, g_A010 and g_A004 of record pair a/b by 10 each.
+ * FUN_66736: unless a or b is above 5 or g_A022 of b/a is 3 or more (returns 0), lowers g_A06A of a/b by a g_A022-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_A022 in g_A058 and clears g_A022 and g_A05E both ways, floors g_A04C/g_A01C at -100, sets g_9FF8, g_A010 and g_A004 of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
  */
 #include "MOM.H"
 
@@ -133,5 +134,47 @@ void far FUN_65F28(int a, int b)
     ((int (*)[0x264])g_9FF8)[a][b] -= 10;
     ((int (*)[0x264])g_A010)[a][b] -= 10;
     ((int (*)[0x264])g_A004)[a][b] -= 10;
+}
+int far FUN_66736(int a, int b)
+{
+    int pen;
+    int i;
+
+    /* g_A022, g_A06A, g_A04C, g_A058 and g_A01C are signed char[]s, g_A05E, g_9FF8, g_A010
+       and g_A004 int[]s, in each 0x4C8-byte g_9EF8 record */
+    if (b > 5 || a > 5) return 0;
+    if (((signed char (*)[0x4C8])g_A022)[b][a] >= 3) return 0;
+    pen = 0;
+    if (((signed char (*)[0x4C8])g_A022)[a][b] == 1) pen = -10;
+    if (((signed char (*)[0x4C8])g_A022)[a][b] == 2) pen = -20;
+    if (g_9ECA[a].f_18 == 4) pen = pen * 2;
+    ((signed char (*)[0x4C8])g_A06A)[a][b] -= pen;
+    for (i = 0; i < g_BD9C; i++) {
+        if (i != a && i != b) ((signed char (*)[0x4C8])g_A06A)[i][b] -= 5;
+    }
+    if (((signed char (*)[0x4C8])g_A022)[a][b] == 2) {
+        ((signed char (*)[0x4C8])g_A04C)[a][b] -= pen;
+        if (((signed char (*)[0x4C8])g_A04C)[a][b] < -100) ((signed char (*)[0x4C8])g_A04C)[a][b] = -100;
+        ((signed char (*)[0x4C8])g_A04C)[b][a] = ((signed char (*)[0x4C8])g_A04C)[a][b];
+    }
+    if (pen != 0) {
+        ((signed char (*)[0x4C8])g_A058)[a][b] = ((signed char (*)[0x4C8])g_A022)[a][b];
+        ((signed char (*)[0x4C8])g_A058)[b][a] = ((signed char (*)[0x4C8])g_A022)[a][b];
+        ((signed char (*)[0x4C8])g_A01C)[a][b] -= FUN_0FFA8(20);
+    }
+    ((signed char (*)[0x4C8])g_A022)[a][b] = 0;
+    ((signed char (*)[0x4C8])g_A022)[b][a] = 0;
+    ((int (*)[0x264])g_A05E)[a][b] = 0;
+    ((int (*)[0x264])g_A05E)[b][a] = 0;
+    if (((signed char (*)[0x4C8])g_A01C)[a][b] < -100) ((signed char (*)[0x4C8])g_A01C)[a][b] = -100;
+    ((signed char (*)[0x4C8])g_A01C)[b][a] = ((signed char (*)[0x4C8])g_A01C)[a][b];
+    ((int (*)[0x264])g_9FF8)[a][b] = -200;
+    ((int (*)[0x264])g_A010)[a][b] = -200;
+    ((int (*)[0x264])g_A004)[a][b] = -200;
+    ((int (*)[0x264])g_9FF8)[b][a] = -200;
+    ((int (*)[0x264])g_A010)[b][a] = -200;
+    ((int (*)[0x264])g_A004)[b][a] = -200;
+    g_9ECA[a].f_4AA = FUN_0FFA8(10) + 15;
+    g_9ECA[b].f_4AA = FUN_0FFA8(10) + 15;
 }
 
