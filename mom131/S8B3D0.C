@@ -32,6 +32,8 @@
  * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
  *   city is picked, then four choice buttons beside it into g_9136[0x89].f_2C; returns the
  *   g_912C number picked, or 0 if done (the arrow strings are guesses of one character).
+ * FUN_8D69B: unless n is -1, marks g_913A[n], loads record n of an LBX file (0x38 bytes; the name is
+ *   a guess), doubles its f_27 and copies it into g_9136[0x88]; then returns FUN_8D70B(0x88).
  * FUN_8D70B: copies g_9136 record n into the first of the 0x84 records whose f_22 is not positive;
  *   returns that record's number, or -1 if there is none.
  */
@@ -727,6 +729,20 @@ char far FUN_8D364(void)
     return result;
 }
 
+int far FUN_8D69B(int n)
+{
+    char record[0x38];
+    int result;
+
+    if (n != -1) {
+        g_913A[n] = 1;
+        FUN_08C3F("BUILDDAT", 0, record, n, 1, 0x38);
+        ((struct s_9136 *)record)->f_27 *= 2;
+        FUN_10336(&g_9136[0x88], (void far *)record, 0x32);
+    }
+    result = FUN_8D70B(0x88);
+    return result;
+}
 int far FUN_8D70B(int n)
 {
     register int i;
@@ -742,5 +758,6 @@ int far FUN_8D70B(int n)
     }
     return result;
 }
+
 
 
