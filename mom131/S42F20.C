@@ -14,6 +14,10 @@
  *   g_974C, g_974A and g_BD8C.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
  *   FUN_224B9 on 0x43, 0x1C8, 1 among them), then sets g_C088 to 1.
+ * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from g_9EC2[g_999E]'s x, y in
+ *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
+ *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows g_2F42 via
+ *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
  */
 #include "MOM.H"
 
@@ -205,5 +209,71 @@ void far FUN_44956(void)
     FUN_1A147();
     FUN_7B220();
     g_C088 = 1;
+}
+
+void far FUN_449C0(int dir)
+{
+    int count;
+    int y;
+    int x;
+
+    if (g_999C == 0) {
+        return;
+    }
+    count = FUN_4A278();
+    if (count <= 0) {
+        return;
+    }
+    if (g_9444 != 0) {
+        return;
+    }
+    switch (dir) {
+    case 1:
+        x = (g_9EC2[g_999E].f_00 - 1) % 60;
+        y = g_9EC2[g_999E].f_01 + 1;
+        break;
+    case 2:
+        x = g_9EC2[g_999E].f_00;
+        y = g_9EC2[g_999E].f_01 + 1;
+        break;
+    case 3:
+        x = (g_9EC2[g_999E].f_00 + 1) % 60;
+        y = g_9EC2[g_999E].f_01 + 1;
+        break;
+    case 4:
+        x = (g_9EC2[g_999E].f_00 - 1) % 60;
+        y = g_9EC2[g_999E].f_01;
+        break;
+    case 6:
+        x = (g_9EC2[g_999E].f_00 + 1) % 60;
+        y = g_9EC2[g_999E].f_01;
+        break;
+    case 7:
+        x = (g_9EC2[g_999E].f_00 - 1) % 60;
+        y = g_9EC2[g_999E].f_01 - 1;
+        break;
+    case 8:
+        x = g_9EC2[g_999E].f_00;
+        y = g_9EC2[g_999E].f_01 - 1;
+        break;
+    case 9:
+        x = (g_9EC2[g_999E].f_00 + 1) % 60;
+        y = g_9EC2[g_999E].f_01 - 1;
+        break;
+    }
+    if (y < 0) {
+        y = 0;
+    }
+    if (y >= 40) {
+        y = 39;
+    }
+    if (FUN_4A0CE() == 0) {
+        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    } else if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
+        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    } else {
+        FUN_CF636(g_2F42);
+    }
+    FUN_44956();
 }
 
