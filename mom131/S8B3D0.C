@@ -36,6 +36,10 @@
  *   a guess), doubles its f_27 and copies it into g_9136[0x88]; then returns FUN_8D70B(0x88).
  * FUN_8D70B: copies g_9136 record n into the first of the 0x84 records whose f_22 is not positive;
  *   returns that record's number, or -1 if there is none.
+ * FUN_8D76F: builds a random g_9136[0x88] record: a random kind (g_C8F8) and f_1E from a ten-entry
+ *   range table, then random g_C8CA entries of distinct groups into g_C8E8 until the count limit,
+ *   the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it; table
+ *   values are guesses).
  */
 #include "MOM.H"
 
@@ -229,10 +233,10 @@ char *far FUN_8BC18(int n)
     }
 }
 /*
- * Placeholder for the initialized data of the routines after FUN_8C045 (ds:0x5BEC-0x5C4C),
- * which comes before the file's pooled string literals.
+ * Placeholder for the initialized data between FUN_8C045's table and FUN_8D76F's
+ * (ds:0x5BEC-0x5C14), which comes before the file's pooled string literals.
  */
-char g_5BEC[0x50] = { 0 };
+char g_5BEC[0x28] = { 0 };
 
 char *far FUN_8BD00(int n)
 {
@@ -759,5 +763,78 @@ int far FUN_8D70B(int n)
     return result;
 }
 
+void far FUN_8D76F(int mode, int budget)
+{
+    int kind;
+    int maxcost;
+    int pick;
+    int more;
+    int maxcount;
+    int tries;
+    int ranges[10][2] = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+                          { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } };
+    register int i;
+    register int count;
 
-
+    count = 0;
+    g_C8F6 = 0;
+    for (i = 0; i < 4; i++) {
+        g_C8E8[i] = -2;
+    }
+    if (budget == 0) {
+        budget = FUN_0FFA8(10) * 100 + 700;
+    }
+    if (mode == 1) {
+        maxcost = 200;
+        maxcount = 2;
+    } else {
+        maxcost = 20000;
+        if (kind < 2 || kind == 4 || kind == 5) {
+            maxcount = 4;
+        } else {
+            maxcount = 3;
+        }
+    }
+    kind = FUN_0FFA8(10) - 1;
+    g_C8F8 = 1 << kind;
+    g_C8E2 = ranges[kind][0] + FUN_0FFA8(ranges[kind][1]) - 1;
+    g_9136[0x88].f_2B = 0;
+    g_9136[0x88].f_2C = 0;
+    g_9136[0x88].f_21 = kind;
+    g_9136[0x88].f_1E = g_C8E2;
+    g_C8CA = FUN_07AD2(0x7DA);
+    FUN_08C3F("MAPBACK", 0, g_C8CA, 0, 0x43, 0x1E);
+    more = 1;
+    tries = 0;
+    while (more) {
+        tries++;
+        pick = FUN_0FFA8(0x21) - 1;
+        if ((*(int *)(g_C8CA + pick * 0x1E + 0x12) & g_C8F8) > 0
+            && *(int *)(g_C8CA + pick * 0x1E + 0x14) <= maxcost) {
+            for (i = 0; i < count; i++) {
+                if ((g_C8CA + pick * 0x1E)[0x16] == (g_C8CA + g_C8E8[i] * 0x1E)[0x16]) {
+                    pick = -1;
+                    break;
+                }
+            }
+            if (pick >= 0) {
+                g_C8E8[count] = pick;
+                g_C8F6 = FUN_8C045(0x88);
+                FUN_06637(g_C7FC, FUN_8BD00(0x88));
+                FUN_8CB9C(0x88);
+                count++;
+            }
+        }
+        if (count > 0) {
+            if (count == maxcount) {
+                more = 0;
+            }
+            if (g_C8F6 > budget) {
+                more = 0;
+            }
+            if (tries > 50) {
+                more = 0;
+            }
+        }
+    }
+}
