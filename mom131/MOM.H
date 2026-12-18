@@ -506,7 +506,8 @@ struct s_92B0 {
 };
 struct s_9AF2 {
     signed char f_00;
-    char pad1[3];
+    char pad1;
+    int f_02;
 };
 struct s_BB7A {
     int f_00;

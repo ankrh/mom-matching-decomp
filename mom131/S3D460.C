@@ -9,6 +9,7 @@
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
  * FUN_3EB4F: if g_9CBC[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
  * FUN_3EC1F: returns 0 if b is g_01A6[t - 100].f_04 or f_05 (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
+ * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  */
 #include "MOM.H"
 
@@ -294,4 +295,19 @@ int far FUN_3EC1F(int a, int b)
         }
     }
     return 1;
+}
+
+void far FUN_3EE97(int a)
+{
+    if (g_9CBC[a].f_12 == g_BD8C) {
+        if (g_9AF0 < 20) {
+            g_9AF2[g_9AF0].f_00 = a;
+            g_9AF2[g_9AF0].f_02 = -g_9CBC[a].f_1C;
+            g_9AF0 = g_9AF0 + 1;
+        } else {
+            g_9CBC[a].f_1C = 2;
+        }
+    } else {
+        g_9CBC[a].f_1C = -4;
+    }
 }
