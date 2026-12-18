@@ -2215,7 +2215,7 @@ int far FUN_DFC6F(void);
 int far FUN_DFCAA(void);
 int far FUN_DFCE5(void);
 int far FUN_DFD0E(int);
-void far FUN_DEE53(void);
+int far FUN_DEE53(int);
 int far FUN_DF35C(int);
 int far FUN_DF758(int);
 int far FUN_E12F1(int);
