@@ -371,7 +371,8 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     changed alike takes it. When both changed it differently, a top comment takes the union of
     their lines, a struct merges by field (merge_struct, else git merge-file), the target
     routine's definition takes theirs and another routine's ours; anything else conflicts. A new
-    element goes after the element before it on its side."""
+    element goes after the element before it on its side; then a source's routine definitions
+    are put in address order in the places routine definitions hold."""
     o, b, t = (dict(elements(x, source)) for x in (ours, base, theirs))
     order = [k for k, _ in elements(ours, source)]
     t_order = [k for k, _ in elements(theirs, source)]
@@ -380,6 +381,8 @@ def merge_elements(ours, base, theirs, tmp, source, target):
         ov, bv, tv = o.get(k), b.get(k), t.get(k)
         if ov == tv or tv == bv:
             v = ov
+        elif tv is None and k[0].startswith(('decl ', 'struct ')):
+            v = ov                              # an agent's deletion of a declaration is ignored
         elif ov == bv:
             v = tv
         elif k[0] == 'comment' and ov and tv:
@@ -403,7 +406,12 @@ def merge_elements(ours, base, theirs, tmp, source, target):
         if k in result and k not in order:
             prev = next((p for p in reversed(t_order[:i]) if p in order), None)
             order.insert(order.index(prev) + 1 if prev else 0, k)
-    return '\n'.join(result[k] for k in order if k in result), conflicts
+    final = [k for k in order if k in result]
+    if source:                                  # routine definitions in address order
+        slots = [i for i, k in enumerate(final) if k[0].startswith('fn ')]
+        for i, k in zip(slots, sorted((final[i] for i in slots), key=lambda k: int(k[0][7:], 16))):
+            final[i] = k
+    return '\n'.join(result[k] for k in final), conflicts
 
 
 def integrate(run_dir, base, at, bindings, exe_path, commit):

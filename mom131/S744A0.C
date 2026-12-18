@@ -321,16 +321,6 @@ int far FUN_7510F(int a, int b, int c, int d)
     }
     return found;
 }
-int far FUN_762FB(int battle_unit_idx)
-{
-    int r = 0;
-
-    if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
-    if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
-    if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
-    return r;
-}
-
 int far FUN_7518B(int a, int b, int c, int player_idx)
 {
     int count, placed, found, total, extra;
@@ -426,6 +416,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
     }
     return 1;
 }
+
 int far FUN_7555E(int a, int b, int c, int idx, int n)
 {
     int room;
@@ -554,22 +545,6 @@ int far FUN_7592D(int attacker_idx, int defender_idx)
         r = 3;
     return r;
 }
-int far FUN_76350(int battle_unit_idx, int unused_arg)
-{
-    unsigned long f;
-    int r = 0;
-
-    f = g_922A[battle_unit_idx].f_3A | g_9EC2[g_922A[battle_unit_idx].f_30].f_18
-        | g_922A[battle_unit_idx].f_2C;
-    if (f & 0x10000L) r = 1;
-    if (f & 0x20000L) r = 1;
-    if (g_01B4[g_9EC2[g_922A[battle_unit_idx].f_30].f_05].f_00 & 8) r = 1;
-    if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
-    if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
-    if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
-    return r;
-}
-
 void far FUN_75A81(void)
 {
     int i, x;
@@ -604,6 +579,7 @@ int far FUN_75B58(int battle_unit_idx)
 done:
     return 1;
 }
+
 void far FUN_75BE4(int player_idx, int unit_idx, int x, int y)
 {
     int i;
@@ -729,6 +705,30 @@ int far FUN_75D93(int count, int *units)
     } else
         g_9EF8[g_C584].f_1E = 0;
     return n;
+}
+int far FUN_762FB(int battle_unit_idx)
+{
+    int r = 0;
+
+    if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
+    if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
+    if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
+    return r;
+}
+int far FUN_76350(int battle_unit_idx, int unused_arg)
+{
+    unsigned long f;
+    int r = 0;
+
+    f = g_922A[battle_unit_idx].f_3A | g_9EC2[g_922A[battle_unit_idx].f_30].f_18
+        | g_922A[battle_unit_idx].f_2C;
+    if (f & 0x10000L) r = 1;
+    if (f & 0x20000L) r = 1;
+    if (g_01B4[g_9EC2[g_922A[battle_unit_idx].f_30].f_05].f_00 & 8) r = 1;
+    if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
+    if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
+    if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
+    return r;
 }
 int far FUN_7645F(int attacker_idx, int defender_idx)
 {

@@ -35,6 +35,23 @@ int far FUN_98F60(int n, int t)
     }
     return count;
 }
+int far FUN_98F9D(int n, int t)
+{
+    int i, count;
+
+    count = 0;
+    for (i = 0; i < n; i++) {
+        if (FUN_0FFA8(10) >= 8 - t)
+            count++;
+    }
+    return count;
+}
+/* Placeholders for the segment's routines that are not matched yet. */
+int far FUN_98FCB(struct s_922A u, int a, int b)
+{
+    return 0;
+}
+
 int far FUN_9900D(struct s_922A u, int p)
 {
     int r, t;
@@ -62,7 +79,6 @@ int far FUN_9900D(struct s_922A u, int p)
         r += 5;
     return r;
 }
-/* Placeholders for the segment's routines that are not matched yet. */
 int far FUN_99150(int a, int f)
 {
     int flags;
@@ -88,22 +104,6 @@ int far FUN_99150(int a, int f)
             flags = flags | 8;
     }
     return flags;
-}
-
-int far FUN_98F9D(int n, int t)
-{
-    int i, count;
-
-    count = 0;
-    for (i = 0; i < n; i++) {
-        if (FUN_0FFA8(10) >= 8 - t)
-            count++;
-    }
-    return count;
-}
-int far FUN_98FCB(struct s_922A u, int a, int b)
-{
-    return 0;
 }
 void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 {
