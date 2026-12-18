@@ -6,6 +6,8 @@
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
    f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in g_9274 if FUN_9F046.
+   FUN_AA6DD: plays spell's combat animation over the target units (side's own for 0x95, else
+   the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
    FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (g_9EC2
    f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.
    FUN_AAB2B: for each unit not of the side given, with f_34 0, flags lacking 0x20 and 0x4000 and
@@ -412,6 +414,102 @@ void far FUN_AA5F3(int x, int y)
         dx = x - 5;
         dy = y - 10;
         g_9274->f_1558[dy][dx] = 2;
+    }
+}
+int far FUN_AA6DD(int side, int spell, int c, int d)
+{
+    int frame;
+    int frames;
+    int x;
+    int y;
+    int big;
+    int delay[36];
+    int i;
+
+    if (spell == 0x73) {
+        FUN_AFE51(d, c);
+    } else {
+        if (c == 0) {
+            if (spell == 0xC2 && (frames + 4) / 2 == frame) {
+                FUN_AACBE(side);
+            }
+            if (spell == 0x96 && (frames + 4) / 2 == frame) {
+                FUN_AAB2B(side);
+            }
+            if (spell == 0x6D && (frames + 4) / 2 == frame) {
+                FUN_AAA4A(side);
+            }
+            if (spell == 0x95 && (frames + 4) / 2 == frame) {
+                for (i = 0; i < g_C588; i++) {
+                    if (g_922A[i].f_35 == side && g_922A[i].f_34 == 0 &&
+                        g_922A[i].f_0B != 20) {
+                        FUN_7FCBA(i, 5, 0);
+                    }
+                }
+            }
+            return 0;
+        }
+        FUN_07CC2(g_998E);
+        big = FUN_B1A03(spell);
+        FUN_9ED16(spell);
+        frames = FUN_13DBE(g_9130);
+        if (g_9132 != -1) {
+            FUN_2467B(g_9132);
+        }
+        for (i = 0; i < g_C588; i++) {
+            if (((g_922A[i].f_35 != side && spell != 0x95) ||
+                 (g_922A[i].f_35 == side && spell == 0x95)) && g_922A[i].f_34 == 0) {
+                delay[i] = FUN_0FFA8(5) - 1;
+            } else {
+                delay[i] = -1;
+            }
+        }
+        for (frame = 0; frame < frames + 4; frame++) {
+            FUN_07246();
+            if ((frames + 4) / 2 == frame) {
+                if (spell == 0xC2) {
+                    FUN_AACBE(side);
+                }
+                if (spell == 0x96) {
+                    FUN_AAB2B(side);
+                }
+                if (spell == 0x6D) {
+                    FUN_AAA4A(side);
+                }
+                if (spell == 0x95) {
+                    for (i = 0; i < g_C588; i++) {
+                        if (g_922A[i].f_35 == side && g_922A[i].f_34 == 0 &&
+                            g_922A[i].f_0B != 20) {
+                            FUN_7FCBA(i, 5, 0);
+                        }
+                    }
+                }
+            }
+            FUN_767A0();
+            FUN_88174(d, spell);
+            for (i = 0; i < g_C588; i++) {
+                if (delay[i] > -1) {
+                    FUN_DB8CE(g_922A[i].f_44, g_922A[i].f_46, 4, 4, &x, &y);
+                    if (big == 0) {
+                        x -= 14;
+                        y -= 21;
+                    } else {
+                        x -= 28;
+                        y -= 30;
+                    }
+                    if (frame - delay[i] < frames && frame - delay[i] >= 0) {
+                        FUN_13D2C(g_9130, frame - delay[i]);
+                        FUN_13A01(x, y, g_9130);
+                    }
+                }
+            }
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+        FUN_07CF0(g_998E);
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
     }
 }
 void far FUN_AAA4A(int side)
