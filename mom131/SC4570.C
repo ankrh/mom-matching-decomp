@@ -1,6 +1,8 @@
 /*
  * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
  *   map whose low three bits name that player (as player + 1), and stores each count in g_9EF8.
+ * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
+ *   neighbours share (or, for 3 and 6, differ from) that class and picks its g_9CDC tile from g_CA76.
  * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
  *   classifies the plane's g_9CDC terrain value (mod 762) into a terrain class from 0 to 6.
  */
@@ -35,6 +37,86 @@ void far FUN_C4655(void)
     }
 }
 
+int far FUN_C4A65(int x, int y, int plane)
+{
+    register int mask;
+
+    if (y < 0) {
+        return 0;
+    }
+    if (y >= 40) {
+        return 0;
+    }
+    if (FUN_C5019(x, y, plane) == 3) {
+        mask = 0;
+        if (FUN_C5019(x - 1, y - 1, plane) != 3) mask += 1;
+        if (FUN_C5019(x, y - 1, plane) != 3) mask += 2;
+        if (FUN_C5019(x + 1, y - 1, plane) != 3) mask += 4;
+        if (FUN_C5019(x + 1, y, plane) != 3) mask += 8;
+        if (FUN_C5019(x + 1, y + 1, plane) != 3) mask += 0x10;
+        if (FUN_C5019(x, y + 1, plane) != 3) mask += 0x20;
+        if (FUN_C5019(x - 1, y + 1, plane) != 3) mask += 0x40;
+        if (FUN_C5019(x - 1, y, plane) != 3) mask += 0x80;
+        if (mask > 0) {
+            g_9CDC[plane][y][x] = g_CA76[0][mask] +0x122;
+        } else {
+            g_9CDC[plane][y][x] = 0xA5;
+        }
+    }
+    if (FUN_C5019(x, y, plane) == 6) {
+        mask = 0;
+        if (FUN_C5019(x - 1, y - 1, plane) != 6) mask += 1;
+        if (FUN_C5019(x, y - 1, plane) != 6) mask += 2;
+        if (FUN_C5019(x + 1, y - 1, plane) != 6) mask += 4;
+        if (FUN_C5019(x + 1, y, plane) != 6) mask += 8;
+        if (FUN_C5019(x + 1, y + 1, plane) != 6) mask += 0x10;
+        if (FUN_C5019(x, y + 1, plane) != 6) mask += 0x20;
+        if (FUN_C5019(x - 1, y + 1, plane) != 6) mask += 0x40;
+        if (FUN_C5019(x - 1, y, plane) != 6) mask += 0x80;
+        if (mask > 0) {
+            g_9CDC[plane][y][x] = g_CA76[0][mask] +0x258;
+        } else {
+            g_9CDC[plane][y][x] = 0xB5;
+        }
+    }
+    if (FUN_C5019(x, y, plane) == 5) {
+        mask = 0;
+        if (FUN_C5019(x - 1, y - 1, plane) == 5) mask += 1;
+        if (FUN_C5019(x, y - 1, plane) == 5) mask += 2;
+        if (FUN_C5019(x + 1, y - 1, plane) == 5) mask += 4;
+        if (FUN_C5019(x + 1, y, plane) == 5) mask += 8;
+        if (FUN_C5019(x + 1, y + 1, plane) == 5) mask += 0x10;
+        if (FUN_C5019(x, y + 1, plane) == 5) mask += 0x20;
+        if (FUN_C5019(x - 1, y + 1, plane) == 5) mask += 0x40;
+        if (FUN_C5019(x - 1, y, plane) == 5) mask += 0x80;
+        if (mask > 0) {
+            g_9CDC[plane][y][x] = g_CA76[1][mask];
+        } else {
+            g_9CDC[plane][y][x] = 0xA4;
+        }
+    }
+    FUN_0AD61();
+    if (FUN_C5019(x, y, plane) == 4) {
+        mask = 0;
+        if (FUN_C5019(x - 1, y - 1, plane) == 4) mask += 1;
+        if (FUN_C5019(x, y - 1, plane) == 4) mask += 2;
+        if (FUN_C5019(x + 1, y - 1, plane) == 4) mask += 4;
+        if (FUN_C5019(x + 1, y, plane) == 4) mask += 8;
+        if (FUN_C5019(x + 1, y + 1, plane) == 4) mask += 0x10;
+        if (FUN_C5019(x, y + 1, plane) == 4) mask += 0x20;
+        if (FUN_C5019(x - 1, y + 1, plane) == 4) mask += 0x40;
+        if (FUN_C5019(x - 1, y, plane) == 4) mask += 0x80;
+        if (mask > 0) {
+            if (g_CA76[1][mask] >= 0x103) {
+                g_9CDC[plane][y][x] = g_CA76[1][mask] + 0x10;
+            } else {
+                g_9CDC[plane][y][x] = 0xAB;
+            }
+        } else {
+            g_9CDC[plane][y][x] = 0xAB;
+        }
+    }
+}
 int far FUN_C5019(int x, int y, int plane)
 {
     int terrain;
@@ -90,4 +172,5 @@ int far FUN_C5019(int x, int y, int plane)
     }
     return 0;
 }
+
 
