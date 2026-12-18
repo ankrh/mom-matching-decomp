@@ -9,6 +9,7 @@
    FUN_C0162: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for g_9CBC record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C039E: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
+   FUN_C066D: returns 0 if g_9CBC record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's g_9EF8 f_2A / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
@@ -289,6 +290,72 @@ int far FUN_C039E(int i)
     v = (long)v * pct / 100;
     if ((signed char)g_9CBC[i].f_43[0x04] > 0) {
         v = (v + 1) / 2;
+    }
+    return v;
+}
+int far FUN_C066D(int i)
+{
+    int v;
+    int n;
+    int k;
+    int owner;
+    int p;
+    int f1;
+    int f2;
+    int pct;
+    int xs[25];
+    int ys[25];
+
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    owner = g_9CBC[i].f_12;
+    p = g_9CBC[i].f_11;
+    n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    pct = FUN_ECB6F(i) + FUN_ECABC(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11);
+    if (g_9CBC[i].f_0E == 11) {
+        pct += 50;
+    }
+    if (g_9CBC[i].f_14 * 3 < pct) {
+        pct = g_9CBC[i].f_14 * 3;
+    }
+    if (g_9CBC[i].f_1F[0x1C] == 1 || g_9CBC[i].f_1F[0x1C] == 0) {
+        pct += 100;
+    }
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        f1 = 1;
+    } else {
+        f1 = 0;
+    }
+    if (g_9CBC[i].f_1F[0x1B] == 1 || g_9CBC[i].f_1F[0x1B] == 0) {
+        pct += 50;
+    }
+    if (g_9CBC[i].f_1F[0x1A] == 1 || g_9CBC[i].f_1F[0x1A] == 0) {
+        pct += 50;
+    }
+    if ((signed char)g_9CBC[i].f_43[0x13] > 0) {
+        pct += 100;
+    }
+    if (owner == 5) {
+        v = g_9CBC[i].f_14 - FUN_C22BC(i);
+    } else {
+        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9EF8[owner].f_2A / 2;
+    }
+    if (g_9CBC[i].f_0E == 4) {
+        v += v;
+        f2 = 1;
+    } else {
+        f2 = 0;
+    }
+    for (k = 0; k < n; k++) {
+        v += FUN_ECD1F(xs[k], ys[k], p, f1, f2);
+    }
+    v = v * (pct + 100L) / 100;
+    if (g_9CBC[i].f_1C == 1) {
+        v += g_9CBC[i].f_43[0x1A] / 2;
+    }
+    if (v > 255) {
+        v = 255;
     }
     return v;
 }
