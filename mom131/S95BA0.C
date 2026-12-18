@@ -2,6 +2,7 @@
    g_9998 conditions and owner bonuses), scales it by g_1FF2[g_BD96] percent, adds g_9CBC
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
+   FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
@@ -122,6 +123,23 @@ int far FUN_961F3(int idx)
             value = value * 3 / 4;
     }
     return value;
+}
+int far FUN_9632E(int player)
+{
+    int bonus;
+    int i;
+    int total;
+
+    total = 0;
+    bonus = FUN_9744E(player);
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == player)
+            total += FUN_961F3(i);
+    }
+    total -= bonus;
+    if (total < 0)
+        total = 0;
+    return total;
 }
 int far FUN_96380(int owner)
 {
