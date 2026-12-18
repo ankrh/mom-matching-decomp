@@ -28,6 +28,8 @@
    f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
    FUN_9EFE3: returns 1 if a g_922A record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
+   FUN_9F046: returns 1 if g_9274 f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
+   inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
  */
 #include "MOM.H"
 
@@ -366,5 +368,17 @@ int far FUN_9EFE3(int unit)
     } else {
         return 0;
     }
+}
+int far FUN_9F046(int x, int y)
+{
+    int result;
+
+    result = 0;
+    if (g_9274->f_1556 == 1 && x >= 5 && x <= 8 && y >= 10 && y <= 13
+        && !((x == 6 || x == 7) && (y == 11 || y == 12))
+        && g_9274->f_1558[y - 10][x - 5] == 1) {
+        result = 1;
+    }
+    return result;
 }
 
