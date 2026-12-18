@@ -10,6 +10,7 @@
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when g_9274's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
    FUN_87E1D: picks a side from g_922E's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's g_9EF8 f_22E (or off both sides' when it is 0x29A), not going below 0.
+   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures g_C7FC with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws g_C7FC inside it (FUN_0E3D1).
  */
 #include "MOM.H"
 
@@ -890,4 +891,34 @@ void far FUN_87E1D(void)
         if (g_9EF8[g_C584].f_22E < 0)
             g_9EF8[g_C584].f_22E = 0;
     }
+}
+
+void far FUN_88041(void)
+{
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    char colors[2];
+    int width;
+    int height;
+
+    colors[0] = 0xB6;
+    colors[1] = 0xB1;
+    FUN_0C6BD(0, colors);
+    FUN_0C54E(1, 0xF, 0, 0);
+    FUN_0C701(0xB6);
+    FUN_0C62F(2);
+    width = FUN_0ED06(0x96, g_C7FC, 2);
+    height = FUN_0ECA8(0x96, g_C7FC, 2);
+    x1 = 0xA0 - width / 2 - 5;
+    x2 = width / 2 + 0xA8;
+    y1 = 5;
+    y2 = height + 8;
+    FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
+    FUN_0BB1E(x1, y1, x1, y2, 0xE6);
+    FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
+    FUN_0BB1E(x2, y1, x2, y2, 0xED);
+    FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
+    FUN_0E3D1(x1 + 6, 8, 0x96, g_C7FC, 2);
 }
