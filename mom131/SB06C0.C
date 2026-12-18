@@ -13,6 +13,9 @@
  *            (with 0 for spell 0x7C).
  * FUN_B16B3: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
  * FUN_B16CC: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
+ * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in g_C7FC a message from
+ *            target's and caster's g_9ECA names, `name` and spell `spell`, and shows it with
+ *            FUN_D0CC4 and a picture loaded by FUN_08283.
  */
 #include "MOM.H"
 
@@ -399,6 +402,63 @@ void far FUN_B16CC(void)
     FUN_D24E0();
     FUN_44927();
     FUN_11964();
+}
+
+int far FUN_B16E5(int caster, int target, int spell, char *name)
+{
+    int len;
+    int pic;
+    char buf[20];
+
+    if (caster != 0 && target != 0)
+        return 0;
+    FUN_4A5D0();
+    FUN_1278A();
+    FUN_44927();
+    FUN_06DC3();
+    FUN_127E3();
+    g_C9F0 = 1;
+    FUN_24A57();
+    FUN_07CC2(g_998E);
+    pic = FUN_08283(g_69CE, 0x32, g_998E);
+    g_9134 = FUN_08283(g_69D5, 0x11, g_998E);
+    if (g_BDA0 == 1)
+        FUN_2467B(g_9134);
+    if (target == 0) {
+        FUN_06637(g_C7FC, g_69DB);
+    } else {
+        FUN_06637(g_C7FC, g_9ECA[target].f_01);
+        len = FUN_06699(g_9ECA[target].f_01);
+        if (g_9ECA[target].f_01[len - 1] == 's')
+            FUN_065FE(g_C7FC, g_69E1);
+        else
+            FUN_065FE(g_C7FC, g_69E4);
+    }
+    FUN_065FE(g_C7FC, name);
+    FUN_065FE(g_C7FC, g_69E8);
+    if (caster == 0) {
+        FUN_065FE(g_C7FC, g_69B6);
+    } else {
+        FUN_065FE(g_C7FC, g_9ECA[caster].f_01);
+        len = FUN_06699(g_9ECA[caster].f_01);
+        if (g_9ECA[caster].f_01[len - 1] == 's')
+            FUN_065FE(g_C7FC, g_69E1);
+        else
+            FUN_065FE(g_C7FC, g_69E4);
+    }
+    FUN_08211(buf, 0, &g_912C[spell]);
+    FUN_065FE(g_C7FC, buf);
+    FUN_065FE(g_C7FC, g_69FB);
+    FUN_127E3();
+    FUN_06DC3();
+    FUN_D0CC4(0xA0, 0x50, 1, g_C7FC, 0, pic, -1, 7, 0, 0, 0, 1, 0);
+    FUN_4A5D0();
+    FUN_1278A();
+    FUN_44927();
+    FUN_06DC3();
+    FUN_24A57();
+    FUN_45064();
+    FUN_07CF0(g_998E);
 }
 
 
