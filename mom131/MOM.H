@@ -68,7 +68,8 @@ struct s_922A {
     int f_44, f_46, f_48, f_4A;
     char pad4C[2];
     int f_4E;
-    char pad50[0x54 - 0x50];
+    char pad50[0x52 - 0x50];
+    int f_52;
     int f_54;
     unsigned char f_56;
     char pad57;
@@ -275,6 +276,7 @@ void far FUN_58D6D(int, int *);
 void far FUN_5C048(int);
 int far FUN_635C8(int);
 void far FUN_65F71(int, int, int, int, int, int);
+void far FUN_6D18C(int);
 void far FUN_6C5C7(void);
 int far FUN_6D85B(void);
 int far FUN_6D9A2(int, int, int);

@@ -1,15 +1,14 @@
-/*
-   FUN_6C580: sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit.
+/* FUN_6C580: sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit.
    FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
-     each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
-     swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
+   each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
+   swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
-     owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
-     has FUN_9B50C(unit, other) below 2; else 1.
+   owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
+   has FUN_9B50C(unit, other) below 2; else 1.
    FUN_6D85B: returns 0 unless g_9284 is 1; then adds to g_C418 one for each g_C586-owned unit
-     with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
+   with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
    FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
- */
+   FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit. */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -17,6 +16,11 @@ void far FUN_6C580(int unit)
     g_922A[unit].f_0E = FUN_F2D72(g_9EC2[g_922A[unit].f_30].f_05, unit);
 }
 
+void far FUN_6D18C(int unit)
+{
+    g_922A[g_C582].f_52 = 0;
+    g_C582 = unit;
+}
 void far FUN_6C5C7(void)
 {
     int r;
