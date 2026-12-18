@@ -1,5 +1,7 @@
 /* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
    FUN_98F9D: rolls n d10 and counts the rolls that reach 8 - t.
+   FUN_98FCB: rolls a d10 against unit u's FUN_9900D value for case b plus a; returns by how much
+   the roll exceeds it, else 0.
    FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
    FUN_99150: the attack flags of unit a's ranged (f > 0) or melee attack, from its abilities and
    ranged attack type.
@@ -46,10 +48,16 @@ int far FUN_98F9D(int n, int t)
     }
     return count;
 }
-/* Placeholders for the segment's routines that are not matched yet. */
 int far FUN_98FCB(struct s_922A u, int a, int b)
 {
-    return 0;
+    int r, v;
+
+    v = FUN_9900D(u, b) + a;
+    r = FUN_0FFA8(10);
+    if (r > v)
+        return r - v;
+    else
+        return 0;
 }
 
 int far FUN_9900D(struct s_922A u, int p)

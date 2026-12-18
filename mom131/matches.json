@@ -125,6 +125,7 @@
     {"file": "S95BA0.C", "routine": "_FUN_9761F", "target": "0x9761F"},
     {"file": "S98F60.C", "routine": "_FUN_98F60", "target": "0x98F60"},
     {"file": "S98F60.C", "routine": "_FUN_98F9D", "target": "0x98F9D"},
+    {"file": "S98F60.C", "routine": "_FUN_98FCB", "target": "0x98FCB"},
     {"file": "S98F60.C", "routine": "_FUN_9900D", "target": "0x9900D"},
     {"file": "S98F60.C", "routine": "_FUN_99150", "target": "0x99150"},
     {"file": "S98F60.C", "routine": "_FUN_99292", "target": "0x99292"},
