@@ -6,7 +6,9 @@
    castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
    FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast
    in this combat (no valid target, wrong place, already in effect, too many units), else 0.
-   FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0. */
+   FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0.
+   FUN_84EAD(pl): returns player pl's combat casting cost factor in tenths: 1 for player 5, 5 at distance 0
+   from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -596,8 +598,38 @@ int far FUN_84DF8(int spell)
     if (spell == 0x4b) r = -3;
     return r;
 }
+int far FUN_84EAD(int pl)
+{
+    int dy, d, dist;
+
+    if (pl == 5)
+        return 1;
+    if (g_9CC8[pl].f_02 != g_C47C) {
+        dist = 30;
+    } else {
+        dy = FUN_02CC8(g_9CC8[pl].f_01 - g_C47E);
+        d = FUN_02CC8(g_9CC8[pl].f_00 - g_C480);
+        if (d > 30)
+            d = 60 - d;
+        if (d < dy)
+            dist = dy;
+        else
+            dist = d;
+    }
+    if (dist == 0) {
+        return 5;
+    } else {
+        if (g_9EF8[pl].f_3E > 0)
+            dist = 2;
+        d = 10;
+        if (dist > 5) d += 5;
+        if (dist > 10) d += 5;
+        if (dist > 15) d += 5;
+        if (dist > 20) d += 5;
+    }
+    return d;
+}
 /* Placeholders. */
-int far FUN_84EAD(int a) { return 0; }
 int far FUN_85BF7(int a, int *b, int *c) { return 0; }
 
 

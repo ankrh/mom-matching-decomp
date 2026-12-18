@@ -188,7 +188,9 @@ struct s_9EF8 {
     int f_34;
     char pad36;
     char f_37;
-    char pad38[0x42 - 0x38];
+    char pad38[0x3E - 0x38];
+    char f_3E;
+    char pad3F[0x42 - 0x3F];
     char f_42;
     char pad43;
     char f_44;
