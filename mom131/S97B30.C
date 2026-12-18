@@ -9,6 +9,7 @@
    FUN_98494: returns unit n's value from its type's g_019C f_09: raised to 6 if its flags (f_18 or'd with its g_9ECA slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with g_019C f_14 it is times 3/2 or halved as more or fewer players with g_9ECA f_486 are its owner than not.
    FUN_986BD: returns 0 if unit n's type has g_019C f_1E bit 1 or its f_17 has 0x20, else 1.
    FUN_98706: clears g_9ECA[0].f_34[0..7]; for each player sets the words at offsets 0x25C and f_356 and the long at 0x25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table at offset 0x264 into 2; then sets g_A362 to 1 and the word at g_9ECA offset 0x262 to 0.
+   FUN_987FF: returns type n's rating from its g_019C fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
  */
 #include "MOM.H"
 
@@ -282,5 +283,21 @@ void far FUN_98706(void)
     }
     g_A362 = 1;
     *(int *)(g_9ECA[0].f_78[17] + 0xE) = 0;
+}
+
+int far FUN_987FF(int n)
+{
+    int t;
+    int v;
+
+    v = 0;
+    t = g_019C[n].f_12 * g_019C[n].f_15;
+    v += FUN_7FF43(t, g_019C[n].f_07);
+    if (g_019C[n].f_04 / 10 <= 3)
+        v += FUN_7FFC2(g_019C[n].f_03, g_019C[n].f_15, g_019C[n].f_20) * 2;
+    v += FUN_800CA(g_019C[n].f_02, t, g_019C[n].f_15, g_019C[n].f_20,
+                   g_019C[n].f_04 >= 100 ? (t = g_019C[n].f_03, g_019C[n].f_04)
+                                         : (t = 0, -1));
+    return v;
 }
 

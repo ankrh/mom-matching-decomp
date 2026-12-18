@@ -153,6 +153,7 @@
     {"file": "S97B30.C", "routine": "_FUN_98494", "target": "0x98494"},
     {"file": "S97B30.C", "routine": "_FUN_986BD", "target": "0x986BD"},
     {"file": "S97B30.C", "routine": "_FUN_98706", "target": "0x98706"},
+    {"file": "S97B30.C", "routine": "_FUN_987FF", "target": "0x987FF"},
     {"file": "S98F60.C", "routine": "_FUN_98F60", "target": "0x98F60"},
     {"file": "S98F60.C", "routine": "_FUN_98F9D", "target": "0x98F9D"},
     {"file": "S98F60.C", "routine": "_FUN_98FCB", "target": "0x98FCB"},

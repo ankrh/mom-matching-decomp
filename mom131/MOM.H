@@ -32,9 +32,11 @@ struct s_019C {
     signed char f_12;
     char f_13;
     signed char f_14;
-    char pad15[0x1E - 0x15];
+    signed char f_15;
+    char pad16[0x1E - 0x16];
     int f_1E;
-    char pad20[0x24 - 0x20];
+    int f_20;
+    char pad22[0x24 - 0x22];
 };
 struct s_01A6 {
     int f_00;
