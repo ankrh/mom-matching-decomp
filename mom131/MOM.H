@@ -440,7 +440,9 @@ struct s_9ECA {
     signed char f_2C;
     char pad2D[0x34 - 0x2D];
     int f_34[8];
-    char pad44[0x4E - 0x44];
+    char pad44[0x48 - 0x44];
+    int f_48;
+    char pad4A[0x4E - 0x4A];
     int f_4E;
     int f_50;
     int f_52;

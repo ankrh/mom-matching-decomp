@@ -62,6 +62,8 @@
  *            for f_48E/f_48F/f_490).
  * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
  *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
+ * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean g_019C f_0A of its g_9EC2
+ *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
  */
 #include "MOM.H"
 
@@ -1151,6 +1153,35 @@ void far FUN_BF5BF(void)
         }
     }
     FUN_C4655();
+}
+
+void far FUN_BF8B1(void)
+{
+    int owner;
+    long sum[6];
+    int count[6];
+    int i;
+    int type;
+
+    for (i = 0; i < 6; i++) {
+        sum[i] = 0;
+        count[i] = 0;
+    }
+    for (i = 0; i < g_BD92; i++) {
+        owner = g_9EC2[i].f_03;
+        type = g_9EC2[i].f_05;
+        if (owner > 0 && owner < 5 && !(g_019C[type].f_1E & 0x20) &&
+            !(g_019C[type].f_1E & 0x400) && g_019C[type].f_16 == 0 &&
+            g_019C[type].f_14 == 0) {
+            sum[owner] += g_019C[type].f_0A;
+            count[owner]++;
+        }
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        if (count[i] != 0) {
+            g_9ECA[i].f_48 = sum[i] / count[i];
+        }
+    }
 }
 
 
