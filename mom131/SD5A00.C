@@ -4,6 +4,8 @@
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
+ * FUN_D82A8: fills entry g_D15E of g_D15A from its 13 arguments, sets its sort key f_1A from the
+ *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
  * FUN_D8466: inserts entry g_D15E into the order list g_D280 before the first entry whose g_D15A
  *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
  */
@@ -172,6 +174,36 @@ void far FUN_D808B(int count, int index, int *x, int *y)
     }
 }
 
+void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,
+                   int m, int k, int l)
+{
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+
+    if (g_D15E > 256) {
+        FUN_07689("Too many entries");
+    }
+    g_D15A[g_D15E].f_00 = a;
+    g_D15A[g_D15E].f_02 = b;
+    g_D15A[g_D15E].f_04 = c;
+    g_D15A[g_D15E].f_06 = d;
+    g_D15A[g_D15E].f_0A = f;
+    g_D15A[g_D15E].f_08 = e;
+    g_D15A[g_D15E].f_0C = g;
+    g_D15A[g_D15E].f_0E = h;
+    g_D15A[g_D15E].f_10 = i;
+    g_D15A[g_D15E].f_12 = j;
+    g_D15A[g_D15E].f_14 = k;
+    g_D15A[g_D15E].f_16 = l;
+    g_D15A[g_D15E].f_18 = m;
+    FUN_DBA32(a, b, &x0, &x1);
+    FUN_DBA68(a, b, &y0, &y1);
+    g_D15A[g_D15E].f_1A = (long)y0 * 8000 + (long)x0 * 320 + ((long)y1 << 4) + x1;
+    FUN_D8466();
+    g_D15E++;
+}
 int far FUN_D8466(void)
 {
     long value;
@@ -194,3 +226,4 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
