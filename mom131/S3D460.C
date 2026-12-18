@@ -26,6 +26,7 @@
  * FUN_3FFED: clamps g_9CBC[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps g_9CBC[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
+ * FUN_403C7: for each of the g_BD94 records of g_9CBC, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[g_938C[j].f_18] to 1 first when that is not -1.
  */
 #include "MOM.H"
 
@@ -883,6 +884,26 @@ void far FUN_40375(int a, int *x1, int *y1, int *x2, int *y2)
     *y1 = g_BFA2 + (a / 5) * 17;
     *x2 = *x1 + 17;
     *y2 = *y1 + 15;
+}
+
+void far FUN_403C7(void)
+{
+    int i;
+    int j;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == g_BD8C) {
+            g_9CBC[i].f_16 = 0;
+        }
+        for (j = 0; j < 0x24; j++) {
+            if (g_9CBC[i].f_1F[j] == 2) {
+                if (g_938C[j].f_18 != -1) {
+                    g_9CBC[i].f_1F[g_938C[j].f_18] = 1;
+                }
+                g_9CBC[i].f_1F[j] = -1;
+            }
+        }
+    }
 }
 
 

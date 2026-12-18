@@ -495,7 +495,8 @@ struct s_938C {
     char pad0[0x14];
     int f_14;
     int f_16;
-    char pad18[0x20 - 0x18];
+    int f_18;
+    char pad1A[0x20 - 0x1A];
     int f_20;
     char pad22[0x28 - 0x22];
     int f_28;
