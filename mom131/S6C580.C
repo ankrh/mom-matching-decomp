@@ -2,6 +2,8 @@
    FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
    each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
+   FUN_6CB64: picks a kind from FUN_75B58(unit), or FUN_6D8B4(unit) if positive, and fills
+   g_D148 with g_9274's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
    has FUN_9B50C(unit, other) below 2; else 1.
@@ -114,6 +116,44 @@ void far FUN_6C5C7(void)
     }
 }
 
+void far FUN_6CB64(int unit)
+{
+    int kind;
+    int i;
+    int j;
+
+    kind = FUN_75B58(unit);
+    i = FUN_6D8B4(unit);
+    if (i > 0)
+        kind = i;
+    switch (kind) {
+    case 0:
+    case 1:
+        FUN_10336(g_D148, g_9274->f_738, 0x1CE);
+        break;
+    case 2:
+        FUN_10336(g_D148, g_9274->f_906, 0x1CE);
+        break;
+    case 3:
+        FUN_10336(g_D148, g_9274->f_AD4, 0x1CE);
+        break;
+    case 4:
+        FUN_10336(g_D148, g_9274->f_CA2, 0x1CE);
+        break;
+    case 5:
+        for (i = 0; i < 22; i++) {
+            for (j = 0; j < 21; j++) {
+                g_D148[i * 21 + j] =g_9274->f_CA2[i][j] > g_9274->f_738[i][j] ?
+                    g_9274->f_738[i][j] : g_9274->f_CA2[i][j];
+            }
+        }
+        break;
+    case 6:
+    case 7:
+        FUN_10336(g_D148, g_9274->f_906, 0x1CE);
+        break;
+    }
+}
 int far FUN_6D74C(int unit)
 {
     unsigned long flags;
@@ -166,3 +206,4 @@ int far FUN_6D8B4(int unit)
         return 7;
     return 0;
 }
+

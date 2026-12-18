@@ -83,7 +83,12 @@ struct s_922A {
 };
 
 struct s_9274 {
-    char pad0[0x14F2];
+    char pad0[0x738];
+    unsigned char f_738[22][21];
+    unsigned char f_906[22][21];
+    unsigned char f_AD4[22][21];
+    unsigned char f_CA2[22][21];
+    char padE70[0x14F2 - 0xE70];
     int f_14F2;
     char pad14F4[0x1558 - 0x14F4];
     int f_1558[20][4];
@@ -305,6 +310,7 @@ extern int g_C8B0;
 extern int g_C8B4;
 extern int g_C9F0;
 extern int g_CA16;
+extern unsigned char *g_D148;
 
 /* Routines, by file offset */
 
@@ -331,6 +337,7 @@ void far FUN_0CA4C(int, int, int);
 void far FUN_0CC63(int, int, char *);
 int far FUN_0FFA8(int);
 void far FUN_10038(char *);
+void far FUN_10336(void far *, void far *, unsigned);
 void far FUN_1278A(void);
 void far FUN_127E3(void);
 void far FUN_13913(int, int, int);
@@ -347,6 +354,8 @@ int far FUN_635C8(int);
 void far FUN_65F71(int, int, int, int, int, int);
 void far FUN_6D18C(int);
 void far FUN_6C5C7(void);
+void far FUN_6CB64(int);
+int far FUN_6D8B4(int);
 int far FUN_6D85B(void);
 int far FUN_6D9A2(int, int, int);
 void far FUN_743C3(int, int, int, int);

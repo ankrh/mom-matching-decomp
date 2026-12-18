@@ -20,6 +20,7 @@
   "0xCA4C": "FUN_0CA4C",
   "0xCC63": "FUN_0CC63",
   "0xFFA8": "FUN_0FFA8",
+  "0x10336": "FUN_10336",
   "0x1278A": "FUN_1278A",
   "0x127E3": "FUN_127E3",
   "0x13913": "FUN_13913",
@@ -36,6 +37,7 @@
   "0x65F71": "FUN_65F71",
   "0x6C580": "FUN_6C580",
   "0x6C5C7": "FUN_6C5C7",
+  "0x6CB64": "FUN_6CB64",
   "0x6D18C": "FUN_6D18C",
   "0x6D74C": "FUN_6D74C",
   "0x6D85B": "FUN_6D85B",
@@ -312,5 +314,6 @@
   "ds:0xC8B0": "g_C8B0",
   "ds:0xC8B4": "g_C8B4",
   "ds:0xC9F0": "g_C9F0",
-  "ds:0xCA16": "g_CA16"
+  "ds:0xCA16": "g_CA16",
+  "ds:0xD148": "g_D148"
 }
