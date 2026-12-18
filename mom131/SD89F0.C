@@ -16,6 +16,8 @@
  *            f_14F2 is 0 or 2, also cell (11, 6).
  * FUN_DB7D5: count times, walks a random path of FUN_0FFA8(range) + base steps from a random
  *            cell of g_9274->f_39C, clamped to the grid, setting each cell it visits to value.
+ * FUN_DB8CE: converts grid cell (x, y) plus a sub-cell offset to isometric screen coordinates
+ *            *sx = (x - y) * 16 + 158 + (sub_x - sub_y) * 2, *sy = (x + y) * 8 - 80 + sub_x + sub_y.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -707,4 +709,17 @@ void far FUN_DB7D5(int value, int count, int range, int base)
             g_9274->f_39C[y][x] = value;
         }
     }
+}
+
+void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
+{
+    register int px;
+    register int py;
+
+    px = (x - y) * 16 + 158;
+    py = (x + y) * 8 - 80;
+    px += (sub_x - sub_y) * 2;
+    py += sub_x + sub_y;
+    *sx = px;
+    *sy = py;
 }
