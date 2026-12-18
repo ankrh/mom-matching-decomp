@@ -14,6 +14,8 @@
  * FUN_DB3C8: sets the f_738, f_906, f_AD4 and f_CA2 grids of g_9274 from each f_39C cell's
  *            type and the set f_56A cells, fills the four corner triangles with 0xFF and, unless
  *            f_14F2 is 0 or 2, also cell (11, 6).
+ * FUN_DB7D5: count times, walks a random path of FUN_0FFA8(range) + base steps from a random
+ *            cell of g_9274->f_39C, clamped to the grid, setting each cell it visits to value.
  *
  * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
@@ -664,5 +666,45 @@ void far FUN_DB3C8(void)
         g_9274->f_906[11][6] = 0xFF;
         g_9274->f_AD4[11][6] = 0xFF;
         g_9274->f_CA2[11][6] = 0xFF;
+    }
+}
+
+void far FUN_DB7D5(int value, int count, int range, int base)
+{
+    int i;
+    int rx;
+    int ry;
+    int x0;
+    int y0;
+    int dir;
+    int unused;
+    int len;
+    int j;
+    register int x;
+    register int y;
+
+    for (i = 0; i < count; i++) {
+        rx = FUN_0FFA8(21) - 1;
+        ry = FUN_0FFA8(22) - 1;
+        x0 = g_70A2[FUN_0FFA8(4) - 1] + rx;
+        y0 = g_70AC[FUN_0FFA8(4) - 1] + ry;
+        unused = -1;
+        len = FUN_0FFA8(range) + base;
+        for (j = 0; j < len; j++) {
+            dir = FUN_0FFA8(4) - 1;
+            x = x0 + g_70A2[dir];
+            y = y0 + g_70AC[dir];
+            if (x >= 21)
+                x = 20;
+            if (y >= 22)
+                y = 21;
+            if (x < 0)
+                x = 0;
+            if (y < 0)
+                y = 0;
+            x0 = x;
+            y0 = y;
+            g_9274->f_39C[y][x] = value;
+        }
     }
 }
