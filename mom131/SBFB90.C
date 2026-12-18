@@ -13,6 +13,7 @@
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
+   FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
  */
 #include "MOM.H"
 
@@ -600,5 +601,25 @@ retry:
     *pspell = spell;
     *pcost = cost;
     *ptier = tier;
+}
+void far FUN_C1A08(void)
+{
+    int p;
+    int x;
+    int y;
+
+    g_942C = 0;
+    for (p = 0; p < 2 && g_942C < 5; p++) {
+        for (y = 0; y < 40 && g_942C < 5; y++) {
+            for (x = 0; x < 60; x++) {
+                if ((g_9CB4[p][y][x] & 0x40) && g_942C < 5) {
+                    g_9426[g_942C] = x;
+                    g_9421[g_942C] = y;
+                    g_941C[g_942C] = p;
+                    g_942C++;
+                }
+            }
+        }
+    }
 }
 
