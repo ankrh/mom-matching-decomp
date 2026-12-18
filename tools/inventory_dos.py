@@ -1,0 +1,274 @@
+"""Instrument: lists the routines of a DOS WIZARDS.EXE build, segment by segment, with each
+routine's extent, the evidence that it is one, its callers, its callees and the DS offsets it
+addresses directly; read by agents choosing what to match next and by the user tracking
+coverage.
+
+    inventory_dos.py EXE [--version DIR] [--json FILE]
+
+Code segments are the FBOV table's resident code entries (flags 1) and its overlaid entries.
+Routines are found by recursive descent from:
+  thunk    an overlay stub's thunk: every routine of an overlay that is called far
+  far      the target of a far call (resident calls through MZ relocations, overlay calls through
+           the table index)
+  near     the target of a near call inside its segment
+  farptr   a relocated far pointer outside any instruction that points into code
+  prologue `push bp; mov bp, sp` at the start of bytes no routine reaches
+A routine's extent is the code reachable from its entry through jumps (not calls), cut at the
+next entry in its segment. Indirect calls are not followed, so routines reached only through
+code pointers built at run time, and frameless ones among them, may be missing: `uncovered`
+counts each segment's bytes no routine reaches.
+
+With --version, routines listed in DIR/matches.json are marked matched and DIR/symbols.json
+names them. The printed table has one line per segment; --json writes every routine.
+"""
+import argparse
+import json
+import os
+import re
+import struct
+import sys
+from collections import defaultdict
+
+_here = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [_here, os.path.join(_here, 'matching')]
+from resolve_dos_overlays import Overlays  # noqa: E402
+from match_dos import branch_target  # noqa: E402
+
+PROLOGUE = b'\x55\x8B\xEC'
+DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
+
+
+class Inventory:
+    def __init__(self, path):
+        from capstone import CS_ARCH_X86, CS_MODE_16, Cs
+        self.md = Cs(CS_ARCH_X86, CS_MODE_16)
+        self.ov = ov = Overlays(path)
+        self.d = d = ov.data
+        n, tab = struct.unpack_from('<H', d, 0x06)[0], struct.unpack_from('<H', d, 0x18)[0]
+        self.relocs = set()                 # file offsets of MZ-relocated segment words
+        for k in range(n):
+            o, s = struct.unpack_from('<HH', d, tab + 4 * k)
+            self.relocs.add(ov.hdr + s * 16 + o)
+        self.segs = []                      # (index, frame base, start, end, overlaid)
+        prev_end = 0
+        for k in sorted(range(ov.segnum), key=lambda k: ov.stub_file(k)):
+            if ov.is_overlaid(k) or ov.table[k][2] != 1 or ov.table[k][1] <= 1:
+                continue
+            base = ov.stub_file(k)
+            start = max(base, prev_end)
+            end = base + ov.table[k][1]
+            self.segs.append((k, base, start, end, False))
+            prev_end = end
+        self.stub_entry = {}                # stub thunk file offset -> overlay routine
+        for k in range(ov.segnum):
+            if ov.is_overlaid(k):
+                base, size = ov.body(k)
+                self.segs.append((k, base, base, base + size, True))
+                for so, oo in ov.thunks(k):
+                    self.stub_entry[ov.stub_file(k) + so] = base + oo
+        self.segs.sort(key=lambda s: s[2])
+        self.routines = {}                  # entry -> {'evidence', 'end', 'callees', 'callers'}
+
+    def seg_of(self, at):
+        for s in self.segs:
+            if s[2] <= at < s[3]:
+                return s
+        return None
+
+    def add(self, at, evidence, todo):
+        if self.seg_of(at) is None:
+            return False
+        r = self.routines.get(at)
+        if r is None:
+            r = self.routines[at] = {'evidence': set(), 'end': None, 'callees': set(),
+                                     'callers': set(), 'indirect': 0, 'data': set()}
+            todo.append(at)
+        r['evidence'].add(evidence)
+        return True
+
+    def far_target(self, pc, ins_at):
+        """The file offset a `9A off:seg` at `ins_at` calls, or None."""
+        off, seg = struct.unpack_from('<HH', self.d, ins_at + 1)
+        if ins_at < self.ov.load_end:
+            if ins_at + 3 not in self.relocs:
+                return None
+            t = self.ov.hdr + seg * 16 + off
+            return self.stub_entry.get(t, t)
+        return self.ov.resolve(seg, off).get('target')
+
+    def walk(self, entry):
+        """(end, calls, indirect calls, DS offsets) of the code reachable from `entry`."""
+        k, base, start, end, _o = self.seg_of(entry)
+        decoded, todo, last = {}, [entry], entry
+        calls, indirect, data = [], 0, set()
+        while todo:
+            pc = todo.pop()
+            while start <= pc < end and pc not in decoded:
+                ins = next(self.md.disasm(self.d[pc:pc + 16], 0), None)
+                if ins is None:
+                    break
+                decoded[pc] = ins
+                last = max(last, pc + ins.size)
+                mn, b = ins.mnemonic, bytes(ins.bytes)
+                m = DIRECT.search(ins.op_str)
+                if m:
+                    data.add(int(m.group(1), 16))
+                if mn in ('ret', 'retf', 'iret'):
+                    break
+                if mn in ('call', 'lcall'):
+                    if b[0] == 0xE8:
+                        rel = struct.unpack_from('<h', b, 1)[0]
+                        calls.append(('near', base + ((pc - base + 3 + rel) & 0xFFFF)))
+                    elif b[0] == 0x9A:
+                        t = self.far_target(pc, pc)
+                        if t is not None:
+                            calls.append(('far', t))
+                    else:
+                        indirect += 1
+                    pc += ins.size
+                    continue
+                if mn == 'ljmp' or b[0] == 0xEA:
+                    break
+                if mn == 'jmp' and b[:2] == b'\x2E\xFF':
+                    # the bound is a `cmp reg, imm` among the instructions just before, which an
+                    # earlier pass may have decoded when a branch jumps straight to this one
+                    recent = [decoded[a] for a in sorted(a for a in decoded if pc - 20 <= a < pc)]
+                    n = next((int(r.op_str.split(',')[1], 0) for r in reversed(recent[-5:])
+                              if r.mnemonic == 'cmp' and ',' in r.op_str
+                              and re.fullmatch(r'\s*(0x[0-9a-f]+|\d+)', r.op_str.split(',')[1])),
+                             None)
+                    disp = struct.unpack_from('<H', b, ins.size - 2)[0]
+                    if n is not None and n < 256:
+                        tab = base + disp
+                        for j in range(n + 1):
+                            todo.append(base + struct.unpack_from('<H', self.d, tab + 2 * j)[0])
+                        if start <= tab < end:
+                            last = max(last, tab + 2 * (n + 1))
+                    break
+                t = branch_target(ins)
+                if t is not None:
+                    todo.append(base + ((pc - base + t) & 0xFFFF))
+                if mn == 'jmp':
+                    break
+                pc += ins.size
+        return last, calls, indirect, data
+
+    def farptrs(self):
+        """Relocated far pointers that are not far-call operands and point into resident code."""
+        out = []
+        for r in self.relocs:
+            at = r - 2
+            if at - 1 >= 0 and self.d[at - 1] == 0x9A:
+                continue
+            off, seg = struct.unpack_from('<HH', self.d, at)
+            t = self.ov.hdr + seg * 16 + off
+            t = self.stub_entry.get(t, t)
+            s = self.seg_of(t)
+            if s is not None and self.seg_of(at) is None:   # the pointer itself lies in data
+                out.append(t)
+        return out
+
+    def run(self):
+        todo = []
+        for t in self.stub_entry.values():
+            self.add(t, 'thunk', todo)
+        for t in self.farptrs():
+            self.add(t, 'farptr', todo)
+        entry_ip, entry_cs = struct.unpack_from('<HH', self.d, 0x14)
+        self.add(self.ov.hdr + entry_cs * 16 + entry_ip, 'entry', todo)
+        while True:
+            while todo:
+                at = todo.pop()
+                end, calls, indirect, data = self.walk(at)
+                r = self.routines[at]
+                r['end'], r['indirect'], r['data'] = end, indirect, data
+                for kind, t in calls:
+                    if self.add(t, kind, todo):
+                        r['callees'].add(t)
+            for at in self.gaps_with_prologue():
+                self.add(at, 'prologue', todo)
+            if not todo:
+                break
+        for at, r in self.routines.items():         # cut each extent at the next entry
+            s = self.seg_of(at)
+            nxt = min((e for e in self.routines if at < e < s[3]), default=s[3])
+            r['end'] = min(r['end'], nxt)
+            for t in r['callees']:
+                self.routines[t]['callers'].add(at)
+
+    def covered(self, s):
+        cov = bytearray(s[3] - s[2])
+        for at, r in self.routines.items():
+            if s[2] <= at < s[3] and r['end']:
+                cov[at - s[2]:r['end'] - s[2]] = b'\x01' * (r['end'] - at)
+        return cov
+
+    def gaps_with_prologue(self):
+        out = []
+        for s in self.segs:
+            cov = self.covered(s)
+            code = self.d[s[2]:s[3]]
+            i = code.find(PROLOGUE)
+            while i >= 0:
+                if not cov[i]:
+                    out.append(s[2] + i)
+                i = code.find(PROLOGUE, i + 1)
+        return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('exe')
+    ap.add_argument('--version')
+    ap.add_argument('--json')
+    a = ap.parse_args()
+    inv = Inventory(a.exe)
+    inv.run()
+    matched, names = set(), {}
+    if a.version:
+        m = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
+        matched = {int(r['target'], 0) for r in m['routines']}
+        sp = os.path.join(a.version, 'symbols.json')
+        if os.path.exists(sp):
+            names = {int(k, 0): v for k, v in json.load(open(sp, encoding='utf-8')).items()
+                     if not k.startswith('ds:')}
+    by_seg = defaultdict(list)
+    for at in inv.routines:
+        by_seg[inv.seg_of(at)[0]].append(at)
+    print(f'{"seg":>4} {"kind":4} {"start":>6} {"size":>6} {"routines":>8} {"matched":>7} '
+          f'{"uncovered":>9}')
+    tot = defaultdict(int)
+    for s in inv.segs:
+        k, _b, start, end, ovl = s
+        unc = (end - start) - sum(inv.covered(s))
+        n = len(by_seg[k])
+        mt = sum(1 for at in by_seg[k] if at in matched)
+        print(f'{k:4d} {"ovl" if ovl else "res":4} {start:06X} {end - start:6X} {n:8d} {mt:7d} {unc:9d}')
+        tot['size'] += end - start
+        tot['routines'] += n
+        tot['matched'] += mt
+        tot['uncovered'] += unc
+    print(f'{len(inv.segs)} code segments, {tot["size"]} bytes, {tot["routines"]} routines, '
+          f'{tot["matched"]} matched, {tot["uncovered"]} bytes uncovered')
+    missing = matched - set(inv.routines)
+    if missing:
+        print('matched routines the inventory does not find: '
+              + ', '.join(f'{m:X}' for m in sorted(missing)))
+    if a.json:
+        out = []
+        for at in sorted(inv.routines):
+            r = inv.routines[at]
+            s = inv.seg_of(at)
+            out.append({'at': f'0x{at:X}', 'name': names.get(at, f'FUN_{at:05X}'),
+                        'seg': s[0], 'overlay': s[4], 'size': r['end'] - at,
+                        'evidence': sorted(r['evidence']), 'matched': at in matched,
+                        'indirect_calls': r['indirect'],
+                        'globals': [f'ds:0x{g:X}' for g in sorted(r['data'])],
+                        'callers': [f'0x{c:X}' for c in sorted(r['callers'])],
+                        'callees': [f'0x{c:X}' for c in sorted(r['callees'])]})
+        json.dump(out, open(a.json, 'w', encoding='utf-8'), indent=1)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
