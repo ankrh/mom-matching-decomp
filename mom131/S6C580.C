@@ -14,7 +14,9 @@
    FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
    FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit.
    FUN_6D1AB: acts on square (x, y) from g_C524: attacks via FUN_9AD04 a target (99 or a live
-   enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty. */
+   enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
+   FUN_6D3EE: builds g_C524 for unit g_C582: -2 everywhere, 99 where FUN_9F046 says so, unit
+   indices, -1 where FUN_DC12F's g_D144 reach map is 1 (range f_07, or 20 for kinds 6/7). */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -313,6 +315,75 @@ void far FUN_6D1AB(int unit, int x, int y)
         FUN_6CC78(unit, x, y);
     }
 }
+void far FUN_6D3EE(void)
+{
+    int j;
+    int row;
+    int x;
+    int y;
+    int count;
+    int type;
+    int moves;
+    int kind;
+    int special;
+    int i;
+    int range;
+
+    FUN_6CB64(g_C582);
+    for (j = 0; j < g_C588; j++) {
+        if (g_922A[j].f_34 == 0)
+            g_D148[g_922A[j].f_46 * 21 + g_922A[j].f_44] = 0xFF;
+    }
+    for (j = 0; j < g_D152; j++)
+        g_D148[g_D14E[j].f_02 * 21 + g_D14E[j].f_00] = 0xFF;
+    if (g_9274->f_14F2 != 0)
+        g_D148[0xED] = 0xFF;
+    if (g_9274->f_1556 == 1 || (signed char)g_9274->f_1558[5][3] > 0)
+        FUN_9E544(g_C582);
+    special = 0;
+    kind = FUN_6D8B4(g_C582);
+    if (kind == 6 || kind == 7)
+        special = 1;
+    moves = g_922A[g_C582].f_07;
+    type = FUN_98494(g_922A[g_C582].f_30);
+    x = g_922A[g_C582].f_44;
+    y = g_922A[g_C582].f_46;
+    for (i = 0; i < 22; i++) {
+        for (j = 0; j < 21; j++)
+            g_C524[i][j] = -2;
+    }
+    if (g_9274->f_1556 == 1 && g_922A[g_C582].f_35 == g_C586 &&
+        (g_922A[g_C582].f_1C & 8)) {
+        for (i = 0; i < 22; i++) {
+            for (j = 0; j < 21; j++) {
+                if (FUN_9F046(j, i) == 1)
+                    g_C524[i][j] = 99;
+            }
+        }
+    }
+    for (j = 0; j < g_C588; j++) {
+        if (g_922A[j].f_34 == 0 && g_922A[j].f_60 != 5)
+            g_C524[g_922A[j].f_46][g_922A[j].f_44] = j;
+    }
+    range = 0;
+    if (!special)
+        range = g_922A[g_C582].f_07;
+    else if (g_922A[g_C582].f_07 > 0)
+        range = 20;
+    count = 0;
+    FUN_DC12F(g_922A[g_C582].f_44, g_922A[g_C582].f_46, range);
+    for (i = 0; i < 22; i++) {
+        row = i * 21;
+        for (j = 0; j < 21; j++) {
+            if (g_D144[row + j] == 1) {
+                g_C524[i][j] = -1;
+                count++;
+            }
+        }
+    }
+    g_C524[g_922A[g_C582].f_46][g_922A[g_C582].f_44] = g_C582;
+}
+
 int far FUN_6D74C(int unit)
 {
     unsigned long flags;
@@ -342,7 +413,6 @@ int far FUN_6D74C(int unit)
     }
     return result;
 }
-
 int far FUN_6D85B(void)
 {
     int i;
@@ -364,6 +434,7 @@ int far FUN_6D8B4(int unit)
         return 7;
     return 0;
 }
+
 
 
 
