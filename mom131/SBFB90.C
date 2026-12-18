@@ -10,6 +10,7 @@
    FUN_C030B: takes FUN_BFEDE(i) for g_9CBC record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
+   FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
  */
 #include "MOM.H"
 
@@ -340,5 +341,65 @@ int far FUN_C0A7B(int i)
         n += base;
     }
     return n;
+}
+int far FUN_C1257(int i)
+{
+    int v;
+    int n;
+    int p;
+    int ok;
+    int f1;
+    int k;
+    int pct;
+    int f2;
+    int xs[25];
+    int ys[25];
+    int t;
+
+    FUN_0AD61();
+    t = g_9CBC[i].f_1C;
+    if (g_9CBC[i].f_0E == 4) {
+        f1 = 1;
+    } else {
+        f1 = 0;
+    }
+    if (t < 100) {
+        v = g_938C[t].f_2C;
+    } else {
+        v = g_019C[t - 100].f_0A;
+        p = g_9CBC[i].f_11;
+        n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+        pct = 100;
+        ok = 1;
+        if (g_019C[t - 100].f_1E & 0x4000) {
+            ok = 0;
+        }
+        if (g_019C[t - 100].f_14 != 0) {
+            ok = 0;
+        }
+        if (g_01B4[t - 100].f_04 & 2) {
+            ok = 0;
+        }
+        if (g_01B4[t - 100].f_04 & 4) {
+            ok = 0;
+        }
+        if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+            f2 = 1;
+        } else {
+            f2 = 0;
+        }
+        if (ok == 1) {
+            for (k = 0; k < n; k++) {
+                pct -= FUN_ED20B(xs[k], ys[k], p, f2, f1);
+            }
+            if (pct < 50) {
+                pct = 50;
+            }
+            if (pct != 100) {
+                v = (long)v * pct / 100;
+            }
+        }
+    }
+    return v;
 }
 
