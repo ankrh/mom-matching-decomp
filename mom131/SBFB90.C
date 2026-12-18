@@ -21,6 +21,7 @@
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the g_9CBC records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
+   FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9EF8 f_2A] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_3B or f_3C is set, unless byte 0x46 is set without the owner's f_34; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_460 or f_462; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_466, +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
  */
 #include "MOM.H"
 
@@ -857,5 +858,107 @@ int far FUN_C2273(int player)
         }
     }
     return sum / 10;
+}
+int far FUN_C22BC(int i)
+{
+    int n;
+    int owner;
+    int k;
+    int sum;
+    int x;
+    int y;
+    int pct;
+    int count;
+    int p;
+    int units;
+
+    owner = g_9CBC[i].f_12;
+    x = g_9CBC[i].f_0F;
+    y = g_9CBC[i].f_10;
+    p = g_9CBC[i].f_11;
+    pct = g_6E9E[g_9EF8[owner].f_2A]
+        + g_9CE0[g_9ECA[owner].f_15][g_9CBC[i].f_0E] * 10;
+    if (g_9CBC[i].f_43[0x07] != 0) {
+        pct += 25;
+    }
+    n = (long)g_9CBC[i].f_14 * pct / 100;
+    sum = 0;
+    if (g_9CBC[i].f_43[0x03] == 0 || g_9EF8[owner].f_34 != 0) {
+        count = 0;
+        if (g_9CBC[i].f_1F[0x16] == 1 || g_9CBC[i].f_1F[0x16] == 0) {
+            count++;
+        }
+        if (g_9CBC[i].f_1F[0x17] == 1 || g_9CBC[i].f_1F[0x17] == 0) {
+            count++;
+        }
+        if (g_9CBC[i].f_1F[0x18] == 1 || g_9CBC[i].f_1F[0x18] == 0) {
+            count++;
+        }
+        if (g_9CBC[i].f_1F[0x19] == 1 || g_9CBC[i].f_1F[0x19] == 0) {
+            count++;
+        }
+        if (g_9EF8[owner].f_3B != 0 || g_9EF8[owner].f_3C != 0) {
+            count += count / 2;
+        }
+        sum += count;
+    }
+    if (g_9CBC[i].f_1F[0x12] == 1) {
+        sum += 2;
+    }
+    if (g_9CBC[i].f_1F[0x0A] == 1) {
+        sum++;
+    }
+    for (k = 0; k < g_BD9C; k++) {
+        if (k != owner && g_9EF8[k].f_460 != 0) {
+            sum = -1;
+        }
+    }
+    for (k = 0; k < g_BD9C; k++) {
+        if (k != owner && g_9EF8[k].f_462 != 0) {
+            sum = -2;
+        }
+    }
+    if (g_9CBC[i].f_43[0x02] != 0) {
+        sum--;
+    }
+    if (g_9CBC[i].f_43[0x05] != 0) {
+        sum -= 2;
+    }
+    if (g_9CBC[i].f_43[0x04] != 0) {
+        sum--;
+    }
+    if (g_9EF8[owner].f_466 != 0) {
+        sum++;
+    }
+    if (g_9CBC[i].f_43[0x11] != 0) {
+        sum += 2;
+    }
+    if (sum < n) {
+        units = 0;
+        for (k = 0; k < g_BD92; k++) {
+            if (g_9EC2[k].f_03 == owner && g_9EC2[k].f_00 == x && g_9EC2[k].f_01 == y
+                && g_9EC2[k].f_02 == p && g_9EC2[k].f_05 < 0x9A) {
+                units++;
+            }
+        }
+        sum += units / 2;
+    }
+    n -= sum;
+    if (n < 0) {
+        n = 0;
+    }
+    if (g_9CBC[i].f_43[0x10] != 0) {
+        n = 0;
+    }
+    if (g_9CBC[i].f_14 < n) {
+        n = g_9CBC[i].f_14;
+    }
+    if (g_9CBC[i].f_15 + n > g_9CBC[i].f_14) {
+        g_9CBC[i].f_15 = g_9CBC[i].f_14 - n;
+    }
+    if (g_9CBC[i].f_15 < 0) {
+        g_9CBC[i].f_15 = 0;
+    }
+    return n;
 }
 
