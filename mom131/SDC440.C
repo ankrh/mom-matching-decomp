@@ -109,6 +109,8 @@
    on g_9EF8[owner]'s f_00/f_02/f_04 square, sets g_8F98[owner] to 2d50 and stores it in *out; else
    sets g_8F98[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
+   FUN_E3CA0: returns 1 if the last g_9CBC record on g_9CC8[owner]'s square is also the last on
+   g_9EF8[owner]'s f_00/f_02/f_04 square, else 0 (0 if either has none).
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2672,6 +2674,28 @@ int far FUN_E38DE(int owner, int *out)
         *out = best_unit;
         return 1;
     }
+}
+
+int far FUN_E3CA0(int owner)
+{
+    int at_site;
+    int at_home;
+    register int i;
+
+    at_site = -1;
+    at_home = -1;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == g_9CC8[owner].f_00 && g_9CBC[i].f_10 == g_9CC8[owner].f_01
+            && g_9CBC[i].f_11 == g_9CC8[owner].f_02)
+            at_site = i;
+        if (g_9CBC[i].f_0F == g_9EF8[owner].f_00 && g_9CBC[i].f_10 == g_9EF8[owner].f_02
+            && g_9CBC[i].f_11 == g_9EF8[owner].f_04)
+            at_home = i;
+    }
+    if (at_site == -1 || at_home == -1 || at_home != at_site)
+        return 0;
+    else
+        return 1;
 }
 
 

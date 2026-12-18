@@ -2256,6 +2256,7 @@ int far FUN_ED297(int);
 void far FUN_E0CC8(int);
 int far FUN_E0F89(int, int *, int, int);
 int far FUN_E38DE(int, int *);
+int far FUN_E3CA0(int);
 int far FUN_E1330(int, int *, int, int);
 int far FUN_E1708(int, long, int *, int, int, int, int, int);
 int far FUN_E1AEB(int *, int);
