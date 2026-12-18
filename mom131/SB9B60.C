@@ -1,4 +1,5 @@
 /*
+ * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the g_922A units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the g_922A record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active g_922A units, by figure strength and by ability/enchantment flags.
@@ -10,10 +11,34 @@
 #pragma option -a
 #include "MOM.H"
 
-/* placeholder */
-int far FUN_B9B60(int arg)
+int far FUN_B9B60(int unit)
 {
-    return 0;
+    int percent;
+    int best;
+    int best_slot;
+    int i;
+    int player;
+    int level;
+    int list[92];
+
+    player = unit > 19 ? unit - 20 : g_922A[unit].f_35;
+    best = 0;
+    best_slot = 0;
+    if (unit > 19) {
+        percent = FUN_84EAD(unit - 20);
+    } else {
+        percent = 1;
+    }
+    FUN_BC1C9(unit, list, percent);
+    level = FUN_9EAAF(player);
+    for (i = 0; i < g_C926; i++) {
+        percent = FUN_B9C1D(player, list[i], level);
+        if (percent > best) {
+            best = percent;
+            best_slot = list[i];
+        }
+    }
+    return best_slot;
 }
 int far FUN_B9C1D(int player, int spell, int level)
 {
