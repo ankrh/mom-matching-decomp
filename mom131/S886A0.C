@@ -8,6 +8,8 @@
  *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
  *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
+ * FUN_8A6F6: moves a unit via FUN_8A90D, first (for player g_C586, if the destination is blocked
+ *   or there is no target) to the nearest reachable square of x 5-8, y 10-13 by FUN_DBC80 path.
  * FUN_8A90D: moves a unit step by step along the FUN_DBC80 path while its f_07 lasts, animating
  *   each step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
  */
@@ -345,6 +347,46 @@ int far FUN_89ED6(int unit, int *order, int mode)
     return target;
 }
 
+void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
+{
+    int try_x;
+    int try_y;
+    int best;
+    int best_x;
+    int best_y;
+    int i;
+
+    FUN_6CB64(unit);
+    for (i = 0; i < g_C588; i++) {
+        if (i != target && g_922A[i].f_34 == 0)
+            g_D148[g_922A[i].f_46 * 21 + g_922A[i].f_44] = 0xFF;
+    }
+    FUN_9E544(unit);
+    if (g_922A[unit].f_35 == g_C584 && g_C8B2 == 1
+        && (g_9274->f_1558[4][0] > 0 || g_9274->f_1558[4][1] > 0)
+        && FUN_9EFE3(unit) == 1)
+        FUN_9E81B();
+    for (i = 0; i < g_D152; i++)
+        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+    FUN_DBC80(g_922A[unit].f_44, g_922A[unit].f_46, x, y);
+    if (((target > -1 && g_D148[y * 21 + x] == 0xFF) || target == -1)
+        && g_922A[unit].f_35 == g_C586) {
+        best = 999;
+        for (try_x = 5; try_x < 9; try_x++) {
+            for (try_y = 10; try_y < 14; try_y++) {
+                FUN_DBC80(g_922A[unit].f_44, g_922A[unit].f_46, try_x, try_y);
+                if (g_D142 > 0 && g_D142 < best) {
+                    best_x = try_x;
+                    best_y = try_y;
+                    best = g_D142;
+                }
+            }
+        }
+        if (best < 999)
+            FUN_8A90D(unit, best_x, best_y, -1, best_x, best_y);
+    }
+    FUN_8A90D(unit, x, y, target, max_x, max_y);
+}
 int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
 {
     int i;
@@ -546,4 +588,5 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         : g_922A[unit].f_07 - 2;
     return 1;
 }
+
 
