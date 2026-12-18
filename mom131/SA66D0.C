@@ -4,6 +4,7 @@
    FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the owner's three g_9EF8 f_58 slots of its f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9EF8 f_22E; returns the amount taken.
+   FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
  */
 #include "MOM.H"
 
@@ -190,4 +191,61 @@ int far FUN_A6DBA(int player)
     }
     g_9EF8[player].f_22E -= amount;
     return amount;
+}
+
+int far FUN_A6E16(int player)
+{
+    int v1;
+    int v2;
+    int v3;
+    int v4;
+    int v5;
+    int ok;
+    int wx;
+    int i;
+    int pic;
+    int x;
+    int y;
+
+    ok = 0;
+    if (player == 0) {
+        FUN_4A5D0();
+        FUN_07CC2(g_998E);
+        ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "xxxxxxxxxx");
+    }
+    pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
+    if (ok == 1 && player == 0) {
+        FUN_0F31B(1, 4);
+        FUN_15BC0("zzzzzzz", 0x2D);
+        FUN_B1D29(10);
+        if (g_9132 != -1) {
+            FUN_2467B(g_9132);
+        }
+        for (i = 0; i < 22; i++) {
+            FUN_07246();
+            FUN_1278A();
+            FUN_0B9E0(0, 0x14, 0xF0, 0xC7, 0);
+            FUN_D24E0();
+            FUN_44927();
+            FUN_15C35();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+        for (x = g_BD8A; x <= g_BD8A + 11; x++) {
+            if (x >= 60) {
+                wx = x - 60;
+            } else {
+                wx = x;
+            }
+            for (y = g_BD88; y <= g_BD88 + 9; y++) {
+                if (y >= 40) continue;
+                FUN_4E9B0(wx, y, v3);
+                FUN_BFDD2(wx, y, v3);
+            }
+        }
+    }
+    FUN_2467B(pic);
+    FUN_B16CC();
+    FUN_07CF0(g_998E);
+    return ok;
 }
