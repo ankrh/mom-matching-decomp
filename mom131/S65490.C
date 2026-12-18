@@ -1,5 +1,6 @@
 /*
  * FUN_65490: sums FUN_65BFA, g_A06A, g_A01C and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
+ * FUN_65A1E: sums g_9FF8/g_A004/g_A010 (by k), g_A06A, g_A01C, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry g_C3FE; lowers the k value, stores the sum in g_C30E and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of g_9FF8, g_A010 and g_A004 for entry g_C3FE.
  * FUN_65C47: clamps g_9FF8 of every record pair i != j below g_BD9C to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
@@ -29,6 +30,57 @@ void far FUN_65490(void)
         }
         g_C3EE = 0;
     }
+}
+int far FUN_65A1E(int p, int k)
+{
+    int unused;
+    int sum;
+    int sel;
+    long a;
+    long c;
+    int mod;
+    int v;
+
+    unused = 0;
+    switch (k) {
+    case 0:
+        sel = g_9FF8[g_C3FE];
+        break;
+    case 2:
+        sel = g_A004[g_C3FE];
+        break;
+    case 3:
+        sel = g_A010[g_C3FE];
+        break;
+    }
+    sum = g_A06A[g_C3FE] + g_A01C[g_C3FE] + g_1FC8[g_9EF8[g_C3FE - 1].f_4B2] + sel;
+    a = 0;
+    c = 0;
+    FUN_650B2(g_BD8C, g_C3FE, &a, &c);
+    if (c > a) {
+        if (a > 0) {
+            mod = -(c * 100 / a) - 50;
+        } else {
+            mod = -50;
+        }
+    } else {
+        if (c > 0) {
+            mod = a * 100 / c - 50;
+        } else {
+            mod = 50;
+        }
+    }
+    v = FUN_0FFA8(100) + sum - p + mod;
+    if (g_A022[g_C3FE] == 2) v += 40;
+    FUN_65F28(0, g_C3FE);
+    if (k == 0) g_9FF8[g_C3FE] -= FUN_0FFA8(30) + 20;
+    if (k == 2) g_A004[g_C3FE] -= FUN_0FFA8(50) + 50;
+    if (k == 3) g_A010[g_C3FE] -= FUN_0FFA8(50) + 20;
+    g_C30E = v;
+    if (v < -75) return 0;
+    if (v < -50) return 1;
+    if (v < 0) return 2;
+    return 3;
 }
 int far FUN_65BFA(void)
 {
