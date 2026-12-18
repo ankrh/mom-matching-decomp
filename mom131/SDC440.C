@@ -87,6 +87,8 @@
    FUN_E34A0: of the plane-0 g_9108 sites with f_03 bit 0x80 and no g_9CBC record on their x, y, takes
    the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
+   FUN_E3652: of owner's g_9EC2 units, stores the x, y and plane of the one with the highest f_11 (> 0)
+   in *out_x, *out_y, *out_plane and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2278,6 +2280,32 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
     *out_plane = g_9108[best].f_02;
     return 1;
 }
+int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
+{
+    int max;
+    int val;
+    int best;
+    int i;
+
+    best = -1;
+    max = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == owner) {
+            val = g_9EC2[i].f_11;
+            if (val > max) {
+                best = i;
+                max = val;
+            }
+        }
+    }
+    if (best == -1)
+        return 0;
+    *out_x = g_9EC2[best].f_00;
+    *out_y = g_9EC2[best].f_01;
+    *out_plane = g_9EC2[best].f_02;
+    return 1;
+}
+
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
