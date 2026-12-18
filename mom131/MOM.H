@@ -574,6 +574,7 @@ extern char g_6844[];
 extern char g_684B[];
 extern char g_6860[];
 extern char g_6868[];
+extern char g_686F[];
 extern int g_C8FC;
 extern int g_C8AC;
 extern int g_C8AE;

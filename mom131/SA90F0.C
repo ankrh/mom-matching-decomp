@@ -18,6 +18,9 @@
    FUN_AAE11: casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary
    ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps FUN_0F95C from 0 to 38 and 40 to 0 in
    an RGB chosen by the spell's f_17. Compiled with word alignment (pads its switch table).
+   FUN_AB04D: brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, g_9EC2 f_02
+   not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free
+   square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
  */
 #include "MOM.H"
 
@@ -672,4 +675,84 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
     }
 }
 #pragma option -a-
+void far FUN_AB04D(int side, int c, int x, int y)
+{
+    int count;
+    int choice;
+    int units[8];
+    char *names[8];
+    int i;
+    int u;
+
+    FUN_F2840();
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+    FUN_127E3();
+    FUN_1291A();
+    count = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 > 0 && g_922A[i].f_35 == side && g_922A[i].f_0B < 15 &&
+            g_922A[i].f_34 != 6 && g_9EC2[g_922A[i].f_30].f_02 != 9) {
+            units[count] = i;
+            FUN_06637(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
+            count++;
+        }
+    }
+    choice = -1;
+    if (count > 0) {
+        if (side != 0) {
+            choice = 0;
+        } else if (count == 1) {
+            choice = 0;
+        } else if (count < 7) {
+            choice = FUN_CF89D(count, names, 0, g_686F);
+        } else {
+            choice = FUN_CF89D(6, names, 1, g_686F);
+        }
+    }
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+    if (choice != -1) {
+        if (side != 0) {
+            do {
+                if (side == g_C586) {
+                    x = 14 - FUN_0FFA8(3);
+                } else {
+                    x = FUN_0FFA8(3) + 7;
+                }
+                y = FUN_0FFA8(3) + 8;
+            } while (g_C524[y][x] >= 0);
+        }
+        u = units[choice];
+        if (g_922A[u].f_13 > 1) {
+            g_922A[u].f_0D = g_922A[u].f_13 / 2;
+            g_922A[u].f_39 = 0;
+        } else {
+            g_922A[u].f_0D = g_922A[u].f_13;
+            g_922A[u].f_39 = g_922A[u].f_10 / 2;
+        }
+        g_922A[u].f_22 = 0;
+        g_922A[u].f_3A = 0;
+        g_9EC2[g_922A[u].f_30].f_18 = 0;
+        g_922A[u].f_44 = x;
+        g_922A[u].f_46 = y;
+        g_922A[u].f_48 = x;
+        g_922A[u].f_4A = y;
+        g_922A[u].f_4C = 0;
+        g_922A[u].f_50 = 0;
+        g_922A[u].f_4E = 0;
+        g_922A[u].f_52 = 0;
+        g_922A[u].f_54 = 0;
+        g_922A[u].f_0E = FUN_F2D72(g_9EC2[g_922A[u].f_30].f_05, FUN_883E4());
+        g_922A[u].f_34 = 0;
+        FUN_8EDFD(&g_922A[u]);
+        FUN_8FF09(&g_922A[u]);
+        FUN_AF380(u, x, y, 0x89, c);
+    }
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+}
 
