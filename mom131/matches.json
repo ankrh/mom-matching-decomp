@@ -177,6 +177,7 @@
     {"file": "S8B3D0.C", "routine": "_FUN_8CB9C", "target": "0x8CB9C"},
     {"file": "S8B3D0.C", "routine": "_FUN_8CF0D", "target": "0x8CF0D"},
     {"file": "S8B3D0.C", "routine": "_FUN_8D0D2", "target": "0x8D0D2"},
+    {"file": "S8B3D0.C", "routine": "_FUN_8D364", "target": "0x8D364"},
     {"file": "S8DBD0.C", "routine": "_FUN_8DBD0", "target": "0x8DBD0"},
     {"file": "S8DBD0.C", "routine": "_FUN_8E039", "target": "0x8E039"},
     {"file": "S8DBD0.C", "routine": "_FUN_8E4C4", "target": "0x8E4C4"},

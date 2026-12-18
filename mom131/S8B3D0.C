@@ -27,8 +27,11 @@
  *   if the player's g_9F24 value reaches their requirement, in column 2; counts per column in g_C8F0.
  * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 g_912C names from
  *   g_C8C0 (from g_C8CC on) in two columns of 14 with the g_C8DE entry highlighted, and a marker and
- *   label beside that entry (string contents are guesses; the title is seven characters, as the
- *   next string's address shows).
+ *   label beside that entry (string contents are guesses; the title and the label are seven
+ *   characters, and FUN_8C1E5's button string one, as FUN_8D364's string addresses show).
+ * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
+ *   city is picked, then four choice buttons beside it into g_9136[0x89].f_2C; returns the
+ *   g_912C number picked, or 0 if done (the arrow strings are guesses of one character).
  */
 #include "MOM.H"
 
@@ -392,7 +395,7 @@ void far FUN_8C1E5(void)
             g_C8DA[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", g_C8C4[i], "", -1);
         }
     }
-    g_C8D8 = FUN_1DB79(0x119, 0xB4, "", g_C8E4, "Button1", -1);
+    g_C8D8 = FUN_1DB79(0x119, 0xB4, "", g_C8E4, "\x1B", -1);
     g_C8D0 = FUN_1DB79(4, 0x18, "", g_CA42, "", -1);
     g_C8D6 = FUN_1DB79(0x11, 0x18, "", g_CA40, "", -1);
     for (row = 0; row < 3; row++) {
@@ -624,7 +627,102 @@ void far FUN_8D0D2(void)
     FUN_0C62F(0xC0);
     FUN_0C6BD(3, colors);
     ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
-    FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Sel");
+    FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Select:");
+}
+
+char far FUN_8D364(void)
+{
+    int result;
+    int input;
+    int ok;
+    int k;
+    int left;
+    int top;
+    int up;
+    int down;
+    int ctrls[0x1C];
+    char saved[30];
+    register int i;
+    register int done;
+
+    FUN_06637(saved, g_C7FC);
+    left = 0x1C;
+    top = 0xC;
+    FUN_138DC(g_946E);
+    FUN_0F280();
+    g_C8DE = -1;
+    FUN_1E9D3();
+    g_C8CC = 0;
+    FUN_224B9(0x52, 0x398, 2);
+    ok = FUN_1DCC9(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
+    up = FUN_1DCC9(left + 0x103, top + 2, left + 0x110, top + 0xF, "\x18", -1);
+    down = FUN_1DCC9(left + 0xD, top + 2, left + 0x1A, top + 0xE, "\x19", -1);
+    ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
+    for (i = 0; i < 0x1C; i++) {
+        ctrls[i] = FUN_1DCC9(left + i / 14 * 0x82 + 0x1C, top + i % 14 * 10 + 7,
+                             left + i / 14 * 0x82 + 0x85, top + i % 14 * 10 + 0x10, "", -1);
+    }
+    done = 0;
+    while (done == 0) {
+        input = FUN_1FC38();
+        if (input == ok) {
+            result = 0;
+            done = 1;
+        }
+        if (input == up && g_C8CC + 0x1C < g_C926) {
+            g_C8CC += 0x1C;
+        }
+        if (input == down && g_C8CC > 0) {
+            g_C8CC -= 0x1C;
+        }
+        for (i = 0; i < 0x1C; i++) {
+            if (ctrls[i] == input && (unsigned char)g_C8C0[i + g_C8CC] > 0) {
+                result = (unsigned char)g_C8C0[i + g_C8CC];
+                g_C8DE = i;
+                g_9136[0x89].f_2C = 0;
+                FUN_1E9D3();
+                if (i > 0xD) {
+                    done = 1;
+                    i = i - 0xE;
+                    if (i > 10) {
+                        i = 10;
+                    }
+                } else {
+                    done = 0;
+                    if (i > 0xB) {
+                        i = 0xB;
+                    }
+                }
+                for (k = 0; k < 4; k++) {
+                    ctrls[k] = FUN_1DB79(left + 0x9E - done * 0x8C + k * 0x17,
+                                         top + done * 10 + i * 10 + 0xB, "", g_C8B6[k], "", -1);
+                }
+                i = g_C926;
+                while (g_9136[0x89].f_2C == 0) {
+                    input = FUN_1FC38();
+                    for (k = 0; k < 4; k++) {
+                        if (ctrls[k] == input) {
+                            g_9136[0x89].f_2C = k + 1;
+                        }
+                    }
+                    if (g_9136[0x89].f_2C == 0) {
+                        FUN_1278A();
+                        FUN_8D0D2();
+                        FUN_06DC3();
+                    }
+                }
+                done = 1;
+                break;
+            }
+        }
+        if (done == 0) {
+            FUN_1278A();
+            FUN_8D0D2();
+            FUN_06DC3();
+        }
+    }
+    FUN_06637(g_C7FC, saved);
+    return result;
 }
 
 
