@@ -18,6 +18,8 @@
    g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's g_9EC2 f_17, rerolling 8 if its type's
    g_01B4 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
+   FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
+   while its type's g_01B4 f_06 has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
  */
 #include "MOM.H"
 
@@ -297,6 +299,49 @@ void far FUN_A4DEF(int unit)
     case 1: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 0x10; break;
     case 2: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 4; break;
     }
+}
+
+int far FUN_A4EEE(int p)
+{
+    int again;
+    int unit;
+    int a;
+    int b;
+    int c;
+    int d;
+    int r;
+
+    if (p == 0) {
+        again = 0;
+    retry:
+        if (again == 1) {
+            FUN_B16B3();
+            FUN_08C3F("message", 0, g_C7FC, 0x1D, 1, 0x96);
+            FUN_CF636(g_C7FC);
+        }
+        again = 1;
+        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Warp Creature");
+        if (r == 1) {
+            if (g_01B4[g_9EC2[unit].f_05].f_06 & 1) goto retry;
+            if (g_9EC2[unit].f_17 & 0x3C) goto retry;
+        }
+    } else {
+        r = FUN_E1330(0, &unit, 0x5D, p);
+    }
+    if (r == 1) {
+        if (p == 0) {
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            g_C9F0 = 1;
+            FUN_B1D29(0x5D);
+            FUN_B1A03(0x5D);
+            FUN_B1D9F(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+            FUN_B16B3();
+            FUN_07CF0(g_998E);
+        }
+        FUN_A4DEF(unit);
+    }
+    return r;
 }
 
 
