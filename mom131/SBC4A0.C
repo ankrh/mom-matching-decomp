@@ -32,6 +32,8 @@
  *            FUN_96718 less g_019C's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
  *            positive, subtracts it from count, clears the record's f_18, logs it in g_9C63
  *            for player 0, and returns count.
+ * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds g_A220 plus the f_60 of its
+ *            g_9CBC records, or 0.
  */
 #include "MOM.H"
 
@@ -521,6 +523,26 @@ int far FUN_BD793(int player, int count)
         }
     }
     return count;
+}
+
+int far FUN_BD8DE(void)
+{
+    int gold;
+    int sum;
+    int i;
+
+    sum = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == 0) {
+            sum += g_9CBC[i].f_60;
+        }
+    }
+    gold = FUN_9632E(0);
+    if (sum + g_A220 < gold) {
+        return gold - sum - g_A220;
+    } else {
+        return 0;
+    }
 }
 
 

@@ -957,6 +957,7 @@ extern char g_6A3A[];
 extern int g_9F1C;
 extern int g_9F1E;
 extern int g_A126;
+extern int g_A220;
 extern int g_A38E;
 extern int g_A390;
 extern int g_C914;
