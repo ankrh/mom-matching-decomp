@@ -26,6 +26,8 @@
  *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
  * FUN_D8466: inserts entry g_D15E into the order list g_D280 before the first entry whose g_D15A
  *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
+ * FUN_D84F1: calls FUN_09720(n * 3 / 2, g_CF9C), then FUN_07A7D on g_760C + n * 0x38 (+0x200 if
+ *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
  */
 #include "MOM.H"
 
@@ -847,6 +849,24 @@ int far FUN_D8466(void)
         g_D280[j] = g_D280[j - 1];
     }
     g_D280[k] = g_D15E;
+}
+void far FUN_D84F1(int n)
+{
+    int half;
+    register int offset;
+
+    half = n * 3 / 2;
+    if ((n & 1) == 0) {
+        offset = 0;
+    } else {
+        offset = 0x200;
+    }
+    offset += n * 0x38;
+    FUN_09720(half, g_CF9C);
+    FUN_07A7D(g_760C + offset, 4, 0x12FA);
+    FUN_07A7D(g_760C + offset, 6, 0x4ECF);
+    FUN_07A7D(g_760C + offset, 8, 0x637);
+    FUN_07A7D(g_760C + offset, 10, 1);
 }
 
 
