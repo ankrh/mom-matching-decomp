@@ -14,6 +14,8 @@
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
    FUN_9EC30: returns FUN_08283 of the g_01A6 field 0x18 / 16 of a g_922A record's g_9EC2 type
    (g_6066 entry 0x6A if 0, g_606E entry 0 if 13, else g_6066 entry of that value).
+   FUN_9ECB2: returns FUN_08283 of the g_01A6 field 0x18 & 0xF of a g_922A record's g_9EC2 type
+   (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -185,6 +187,18 @@ int far FUN_9EC30(int unit)
         result = FUN_08283(g_606E, 0, g_9D20);
     } else {
         result = FUN_08283(g_6066, result, g_9D20);
+    }
+    return result;
+}
+int far FUN_9ECB2(int unit)
+{
+    int result;
+
+    result = g_01A6[g_9EC2[g_922A[unit].f_30].f_05].f_18 & 0xF;
+    if (result == 8) {
+        result = FUN_08283(g_6066, 0x6A, g_9D20);
+    } else {
+        result = FUN_08283(g_6077, result, g_9D20);
     }
     return result;
 }

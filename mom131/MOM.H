@@ -355,6 +355,7 @@ extern char g_6034[];
 extern char g_6052[];
 extern char g_6066[];
 extern char g_606E[];
+extern char g_6077[];
 extern char *g_4AB4[];
 extern char g_56E7[];
 extern int g_707A;
