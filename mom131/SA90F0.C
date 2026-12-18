@@ -4,6 +4,8 @@
    every unit's square through FUN_A9746.
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's g_D14E entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
+   FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
+   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in g_9274 if FUN_9F046.
  */
 #include "MOM.H"
 
@@ -377,5 +379,32 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     }
     FUN_07AB6();
     FUN_F2840();
+}
+void far FUN_AA5F3(int x, int y)
+{
+    int args[3];
+    int dx;
+    int dy;
+    int i;
+    int j;
+
+    for (i = 0; i < g_C588; i++) {
+        for (j = 0; j < 3; j++) {
+            args[j] = 0;
+        }
+        if (g_922A[i].f_44 == x && g_922A[i].f_46 == y && (g_922A[i].f_16 & 8) == 0 &&
+            !(g_922A[i].f_1C & 0x800)) {
+            j = FUN_0FFA8(4);
+            if (j == 1) {
+                args[2] = 200;
+                FUN_87389(i, args);
+            }
+        }
+    }
+    if (FUN_9F046(x, y) == 1) {
+        dx = x - 5;
+        dy = y - 10;
+        g_9274->f_1558[dy][dx] = 2;
+    }
 }
 
