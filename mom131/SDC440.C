@@ -15,6 +15,7 @@
    FUN_DFCAA: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_492 or f_48A set, else 0.
    FUN_DFCE5: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0 (same as FUN_DFC46).
    FUN_DFD0E: returns unit type 0x34 if player p has it (f_236 == 2), else 0xCC if it has that, else 0.
+   FUN_DFD3D: returns unit type 0x3D if player p has it (f_236 == 2), else 0xD2 if it has that, else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -669,6 +670,18 @@ int far FUN_DFD0E(int p)
         return 0x34;
     if (has[0xCC] == 2)
         return 0xCC;
+    return 0;
+}
+
+int far FUN_DFD3D(int p)
+{
+    char *has;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    if (has[0x3D] == 2)
+        return 0x3D;
+    if (has[0xD2] == 2)
+        return 0xD2;
     return 0;
 }
 
