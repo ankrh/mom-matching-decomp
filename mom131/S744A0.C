@@ -1,7 +1,18 @@
-/* FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
+/* FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
+   FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1. */
 #include "MOM.H"
+
+int far FUN_762FB(int battle_unit_idx)
+{
+    int r = 0;
+
+    if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
+    if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
+    if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
+    return r;
+}
 
 int far FUN_76350(int battle_unit_idx, int unused_arg)
 {
