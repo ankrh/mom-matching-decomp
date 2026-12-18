@@ -38,6 +38,8 @@
    FUN_E08AD: of owner's records with g_9128[i] above the best so far, takes one whose flag
    (f_4C..f_50) for kind g_A38E, else for kind g_A390, is clear, else one in 10 at random with a
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
+   FUN_E0B51: when kind g_A38E or g_A390 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
+   for owner's records with f_59 == 0; else returns 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1146,6 +1148,30 @@ int far FUN_E08AD(int owner, int *out, int *kind_out)
         return 0;
     *out = best;
     *kind_out = kind;
+    return 1;
+}
+
+int far FUN_E0B51(int owner, int *out)
+{
+    int max;
+    int first;
+    int second;
+    int best;
+    int i;
+
+    best = -1;
+    max = 0;
+    first = g_A38E;
+    second = g_A390;
+    if (first == 4 || second == 4 || first == 2 || second == 2 || FUN_0FFA8(10) == 1)
+        for (i = 0; i < g_BD94; i++)
+            if (g_9CBC[i].f_12 == owner && g_9128[i] > max && g_9CBC[i].f_43[0x59 - 0x43] == 0) {
+                best = i;
+                max = g_9128[i];
+            }
+    if (best == -1)
+        return 0;
+    *out = best;
     return 1;
 }
 
