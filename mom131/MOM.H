@@ -138,7 +138,9 @@ struct s_922A {
     int f_5E;
     int f_60;
     int f_62;
-    char pad64[0x6E - 0x64];
+    char pad64[0x68 - 0x64];
+    signed char f_68;
+    char pad69[0x6E - 0x69];
 };
 
 struct s_9274 {
