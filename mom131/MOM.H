@@ -34,10 +34,15 @@ struct s_9136 {
 };
 
 struct s_922A {
-    signed char f_00, f_01, f_02, f_03, f_04, f_05;
+    signed char f_00;
+    signed char f_01;
+    signed char f_02;
+    signed char f_03;
+    signed char f_04;
+    signed char f_05;
     char pad6;
     signed char f_07;
-    char pad8[0x0D - 8];
+    char pad8[0xD - 0x8];
     signed char f_0D;
     int f_0E;
     signed char f_10;
@@ -51,9 +56,12 @@ struct s_922A {
     char pad1B;
     int f_1C;
     int f_1E;
-    char pad20[2];
+    char pad20[0x22 - 0x20];
     int f_22;
-    signed char f_24, f_25, f_26, f_27;
+    signed char f_24;
+    signed char f_25;
+    signed char f_26;
+    signed char f_27;
     int f_28;
     int f_2A;
     unsigned long f_2C;
@@ -71,7 +79,10 @@ struct s_922A {
     signed char f_41;
     char pad42;
     signed char f_43;
-    int f_44, f_46, f_48, f_4A;
+    int f_44;
+    int f_46;
+    int f_48;
+    int f_4A;
     int f_4C;
     int f_4E;
     int f_50;
@@ -80,9 +91,9 @@ struct s_922A {
     unsigned char f_56;
     char pad57;
     int f_58;
-    char pad5A[0x5C - 0x5A];
+    int f_5A;
     int f_5C;
-    char pad5E[0x60 - 0x5E];
+    int f_5E;
     int f_60;
     int f_62;
     char pad64[0x6E - 0x64];
@@ -137,14 +148,16 @@ struct s_9EC2 {
     unsigned char f_05;
     signed char f_06;
     char f_07, f_08;
-    char pad9[3];
+    char pad9[2];
+    char f_0B;
     char f_0C;
     char padD;
     int f_0E;
     char pad10[0x17 - 0x10];
     unsigned char f_17;
     long f_18;
-    char pad1C[0x20 - 0x1C];
+    char f_1C;
+    char pad1D[0x20 - 0x1D];
 };
 
 struct s_9EF8_58 {
@@ -162,7 +175,9 @@ struct s_9EF8 {
     int f_20;
     int f_22;
     int f_24;
-    char pad26[0x34 - 0x26];
+    char pad26[0x28 - 0x26];
+    int f_28;
+    char pad2A[0x34 - 0x2A];
     int f_34;
     char pad36;
     char f_37;
@@ -399,6 +414,8 @@ extern unsigned char *g_D146;
 extern unsigned char *g_D148;
 extern struct s_D14E far *g_D14E;
 extern int g_D152;
+extern int g_D380;
+extern int g_D382;
 
 /* Routines, by file offset */
 
@@ -503,6 +520,7 @@ int far FUN_7458C(int);
 int far FUN_75B58(int);
 void far FUN_75BE4(int, int, int, int);
 void far FUN_75C69(int, int, int, int, int);
+int far FUN_75D93(int, int *);
 int far FUN_74621(void);
 void far FUN_7464F(int);
 void far FUN_74699(void);
@@ -561,6 +579,7 @@ void far FUN_86E69(int, int, int, int, int, int);
 int far FUN_87036(int, int, int *, int);
 void far FUN_87389(int, int *);
 int far FUN_876C0(int, int);
+void far FUN_87823(int);
 void far FUN_87BAA(int);
 int far FUN_87D2D(int, int);
 void far FUN_87E1D(void);

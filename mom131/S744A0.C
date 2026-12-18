@@ -19,6 +19,8 @@
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with FUN_8EAB9, sets its f_0E to
    FUN_F2D72(unit's f_05, FUN_883E4()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
+   FUN_75D93(count, units): builds the battle units from g_C586's units and g_C584's at (g_C480, g_C47E, g_C47C),
+   sets g_C43E/g_C436/g_C434, zeroes f_44-f_62, calls FUN_87823 for both sides; returns g_C584's unit count.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
@@ -443,6 +445,98 @@ void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int
     g_922A[battle_unit_idx].f_4E = 0;
     g_922A[battle_unit_idx].f_52 = 0;
     g_922A[battle_unit_idx].f_54 = 0;
+}
+int far FUN_75D93(int count, int *units)
+{
+    int i, n;
+
+    for (i = 0; i < 36; i++) {
+        g_922A[i].f_34 = 6;
+        g_922A[i].f_0E = -1;
+    }
+    g_C588 = 0;
+    for (i = 0; i < count; i++) {
+        FUN_8EAB9(units[i], &g_922A[g_C588]);
+        if (g_9EC2[g_922A[g_C588].f_30].f_05 == g_912C[43].f_20.w) {
+            g_D382 = 1;
+            g_922A[g_C588].f_34 = 3;
+        }
+        g_922A[g_C588].f_0E = FUN_F2D72(g_9EC2[units[i]].f_05, i);
+        g_922A[g_C588].f_35 = g_C586;
+        if (g_922A[g_C588].f_35 != g_BD8C) {
+            g_9EC2[g_922A[g_C588].f_30].f_0B = 0;
+            g_9EC2[g_922A[g_C588].f_30].f_1C = -1;
+        }
+        g_C588++;
+    }
+    if (g_C586 != g_BD8C)
+        g_C43E = g_C586;
+    n = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == g_C480 && g_9EC2[i].f_01 == g_C47E && g_9EC2[i].f_02 == g_C47C
+            && g_9EC2[i].f_03 == g_C584) {
+            if (g_9EC2[i].f_03 != g_BD8C)
+                g_9EC2[i].f_0B = 0;
+            FUN_8EAB9(i, &g_922A[g_C588]);
+            if (g_9EC2[g_922A[g_C588].f_30].f_05 == g_912C[43].f_20.w) {
+                g_D380 = 1;
+                g_922A[g_C588].f_34 = 3;
+            }
+            g_922A[g_C588].f_0E = FUN_F2D72(g_9EC2[i].f_05, g_C588);
+            g_922A[g_C588].f_35 = g_C584;
+            n++;
+            g_C588++;
+        }
+    }
+    if (g_C584 == -1)
+        g_C584 = 6;
+    if (g_C586 == -1)
+        g_C586 = 6;
+    if (g_C584 != g_BD8C)
+        g_C43E = g_C584;
+    if (g_C43E == -1)
+        g_C43E = 6;
+    if (g_C586 == g_BD8C) {
+        g_C436 = g_C586;
+        g_C434 = g_C584;
+    } else {
+        g_C436 = g_C584;
+        g_C434 = g_C586;
+    }
+    for (i = 0; i < g_C588; i++) {
+        g_922A[i].f_44 = 0;
+        g_922A[i].f_46 = 0;
+        g_922A[i].f_48 = 0;
+        g_922A[i].f_4A = 0;
+        g_922A[i].f_4C = 0;
+        g_922A[i].f_50 = 0;
+        g_922A[i].f_4E = 0;
+        g_922A[i].f_52 = 0;
+        g_922A[i].f_54 = 0;
+        g_922A[i].f_58 = 0;
+        g_922A[i].f_5A = 0;
+        g_922A[i].f_5C = 0;
+        g_922A[i].f_5E = 0;
+        g_922A[i].f_60 = 0;
+        g_922A[i].f_62 = 0;
+        if (g_9284 == 1 && ((signed char *)&g_01B4[g_9EC2[g_922A[i].f_30].f_05])[-4] > 0
+            && (g_922A[i].f_16 & 2) && (g_922A[i].f_16 & 8) == 0)
+            g_922A[i].f_34 = 3;
+    }
+    FUN_87823(g_C586);
+    FUN_87823(g_C584);
+    if (g_9EF8[g_C586].f_24 == 0xD6)
+        g_9EF8[g_C586].f_1E = 0;
+    else
+        g_9EF8[g_C586].f_1E = g_9EF8[g_C586].f_28;
+    if (g_C584 != 6) {
+        if (g_9EF8[g_C584].f_24 == 0xD6)
+            g_9EF8[g_C584].f_1E = 0;
+        else
+            g_9EF8[g_C584].f_1E = g_9EF8[g_C584].f_28;
+    } else
+        g_9EF8[g_C584].f_1E = 0;
+    return n;
 }
 int far FUN_7645F(int attacker_idx, int defender_idx)
 {
