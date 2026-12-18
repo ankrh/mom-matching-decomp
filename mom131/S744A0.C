@@ -5,6 +5,7 @@
    FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, 0xEE) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_7510F(a, b, c, d): index of the first of g_BD94 g_9CBC records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
+   FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets g_9EC2[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
@@ -123,6 +124,18 @@ int far FUN_762FB(int battle_unit_idx)
     return r;
 }
 
+int far FUN_7555E(int a, int b, int c, int idx, int n)
+{
+    int room;
+
+    room = 9 - n;
+    if (room < 1)
+        return 0;
+    g_9EC2[idx].f_00 = a;
+    g_9EC2[idx].f_01 = b;
+    g_9EC2[idx].f_02 = c;
+    return 1;
+}
 int far FUN_76350(int battle_unit_idx, int unused_arg)
 {
     unsigned long f;
@@ -157,4 +170,5 @@ int far FUN_7645F(int attacker_idx, int defender_idx)
         result = 1;
     return result;
 }
+
 
