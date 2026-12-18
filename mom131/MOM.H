@@ -713,6 +713,7 @@ void far FUN_9BCE0(int, int, int, int);
 void far FUN_9E544(int);
 int far FUN_9E8C0(int, int, int, int);
 int far FUN_9E979(int);
+int far FUN_9ECB2(int);
 void far FUN_9EDAA(int);
 void far FUN_9EE85(int, int);
 void far FUN_9EFB5(int);

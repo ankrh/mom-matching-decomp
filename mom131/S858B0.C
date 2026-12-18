@@ -3,6 +3,7 @@
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
+   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
  */
 #include "MOM.H"
 
@@ -519,6 +520,52 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     g_D158 = 0;
     if (target != 99)
         FUN_9EFB5(target);
+    if (g_BD9E == 1)
+        FUN_07CF0(g_9D20);
+}
+
+void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
+{
+    int i;
+    int count;
+    int width;
+
+    if (g_BE7E == 1)
+        count = 5;
+    else
+        count = 1;
+    FUN_9EE85(unit, arg);
+    if (target != 99) {
+        FUN_9EE85(target, arg2);
+        g_922A[target].f_5E = 2;
+        g_922A[target].f_48 = g_922A[unit].f_44;
+        g_922A[target].f_4A = g_922A[unit].f_46;
+        g_922A[unit].f_48 = g_922A[target].f_44;
+        g_922A[unit].f_4A = g_922A[target].f_46;
+    } else {
+        g_922A[unit].f_48 = x;
+        g_922A[unit].f_4A = y;
+    }
+    g_922A[unit].f_5E = 1;
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        FUN_07CC2(g_9D20);
+        width = FUN_9ECB2(unit);
+        FUN_2467B(width);
+    }
+    for (i = 0; i < count; i++) {
+        FUN_07246();
+        FUN_1278A();
+        FUN_767A0();
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_9EFB5(unit);
+    if (target != 99) {
+        FUN_9EFB5(target);
+        g_922A[target].f_5E = 0;
+    }
+    g_922A[unit].f_5E = 0;
     if (g_BD9E == 1)
         FUN_07CF0(g_9D20);
 }
