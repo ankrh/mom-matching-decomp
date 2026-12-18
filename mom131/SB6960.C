@@ -16,6 +16,9 @@
    FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
    area per g_92B0 entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
    frames or until a key.
+   FUN_B753F: loads pictures for unit type a and record b: g_6CC4 by g_9ECA[b].f_00, g_6CCC 18,
+   two 0x302 buffers, then by g_CA12/g_BDBC the g_6CD5 picture f_20 + 15 (23/24/41 for 199/75/209)
+   or g_6CDC 1, and g_6CD5 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
  */
 #include "MOM.H"
 
@@ -351,4 +354,41 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_22515();
     FUN_4A5D0();
     FUN_B16CC();
+}
+
+void far FUN_B753F(int a, int b)
+{
+    register int pic;
+    register int unit;
+
+    unit = a;
+    g_CA44 = FUN_08283(g_6CC4, g_9ECA[b].f_00, g_998E);
+    g_9918 = FUN_08283(g_6CCC, 18, g_998E);
+    if (unit == 199) {
+        pic = 23;
+    } else if (unit == 75) {
+        pic = 24;
+    } else if (unit == 209) {
+        pic = 41;
+    } else {
+        pic = g_912C[unit].f_20.w;
+    }
+    g_CA34 = FUN_07E1C(g_998E, 0x302);
+    g_CA36 = FUN_07E1C(g_998E, 0x302);
+    if (g_CA12 == 20 || g_BDBC == 0) {
+        g_9130 = FUN_08283(g_6CD5, pic + 15, g_998E);
+        g_CA28 = FUN_08283(g_6CD5, 54, g_998E);
+        FUN_13D92(g_CA28);
+    } else if (g_CA12 == 30) {
+        g_9130 = FUN_08283(g_6CD5, pic + 15, g_998E);
+        g_CA28 = FUN_08283(g_6CD5, 55, g_998E);
+        FUN_13D92(g_CA28);
+    } else if (g_CA12 < 10) {
+        g_CA26 = FUN_08283(g_6CDC, 1, g_998E);
+        g_CA28 = FUN_08283(g_6CD5, 54, g_998E);
+    } else if (g_CA12 < 20) {
+        g_CA26 = FUN_08283(g_6CDC, 1, g_998E);
+        g_CA28 = FUN_08283(g_6CD5, 55, g_998E);
+        FUN_13D92(g_CA28);
+    }
 }
