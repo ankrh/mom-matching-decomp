@@ -11,6 +11,8 @@
  * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
  *   0, 7..13 if it is 1), from g_CFA2 with g_9270 if g_D27E is 2, or else from g_D088 with g_7074.
  * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with g_9270 if g_D27E is 1, or else from g_D0A4.
+ * FUN_D78AA: adds an FUN_D82A8 entry of picture g_D13C (frame (g_7088 + i) mod its frame count)
+ *   for each of the g_D152 g_D14E records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
@@ -372,10 +374,25 @@ void far FUN_D73F6(int all)
     }
 }
 #pragma option -a
-/* placeholder: its odd length keeps FUN_D808B at an odd offset after FUN_D66B0's odd length */
 void far FUN_D78AA(void)
 {
-    FUN_D7E27();
+    int x;
+    int y;
+    int x1;
+    int x2;
+    int y1;
+    int y2;
+    register int i;
+
+    for (i = 0; i < g_D152; i++) {
+        FUN_DB8CE(g_D14E[i].f_00, g_D14E[i].f_02, 0, 0, &x1, &y1);
+        FUN_DB8CE(g_D14E[i].f_04, g_D14E[i].f_06, 0, 0, &x2, &y2);
+        y1 += 8;
+        y2 += 8;
+        x = g_D14E[i].f_08 * (x2 - x1) / 8 + x1;
+        y = g_D14E[i].f_08 * (y2 - y1) / 8 + y1;
+        FUN_D82A8(x, y, g_D13C, 13, 25, (g_7088 + i) % FUN_13DBE(g_D13C), 0, 0, 0, 0, 0, 0, 0);
+    }
 }
 
 void far FUN_D7E27(void)
