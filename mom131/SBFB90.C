@@ -16,6 +16,7 @@
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), the int 4 bytes before g_1D9C[f_0E], 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FF2[g_BD96][-3] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
+   FUN_C1E32: for each of the g_BD9C players stores FUN_C219F/C21C1/C2229/C2273 in g_9EF8 f_32C/f_330/f_32E/f_332, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_334[g_BD90] (or appends it after shifting f_334 left once g_BD90 reaches 0x120).
    FUN_C219F: returns the int 8 bytes before g_9EF8 record player (f_4C0 of the record before it) minus 10, floored at 0.
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
@@ -725,6 +726,83 @@ void far FUN_C1C0B(void)
             if (FUN_0FFA8(100) <= chance) {
                 g_9CBC[i].f_18 -= FUN_0FFA8(2);
             }
+        }
+    }
+}
+void far FUN_C1E32(void)
+{
+    int m1;
+    int m2;
+    int m3;
+    int m4;
+    int k;
+    int a[6];
+    int i;
+    int total;
+
+    for (i = 0; i < g_BD9C; i++) {
+        g_9EF8[i].f_32C = FUN_C219F(i);
+        g_9EF8[i].f_330 = FUN_C21C1(i);
+        g_9EF8[i].f_32E = FUN_C2229(i);
+        g_9EF8[i].f_332 = FUN_C2273(i);
+        a[i] = g_9EF8[i].f_32C + g_9EF8[i].f_330 + g_9EF8[i].f_32E + g_9EF8[i].f_332;
+    }
+    m1 = 0;
+    m2 = 0;
+    m3 = 0;
+    m4 = 0;
+    total = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9EF8[i].f_32C > m1) {
+            m1 = g_9EF8[i].f_32C;
+        }
+        if (g_9EF8[i].f_330 > m2) {
+            m2 = g_9EF8[i].f_330;
+        }
+        if (g_9EF8[i].f_32E > m3) {
+            m3 = g_9EF8[i].f_32E;
+        }
+        if (g_9EF8[i].f_332 > m4) {
+            m4 = g_9EF8[i].f_332;
+        }
+        if (a[i] > total) {
+            total = a[i];
+        }
+    }
+    if (m1 > 200) {
+        for (i = 0; i < g_BD9C; i++) {
+            g_9EF8[i].f_32C = (long)g_9EF8[i].f_32C * 200 / m1;
+        }
+    }
+    if (m2 > 200) {
+        for (i = 0; i < g_BD9C; i++) {
+            g_9EF8[i].f_330 = (long)g_9EF8[i].f_330 * 200 / m2;
+        }
+    }
+    if (m3 > 200) {
+        for (i = 0; i < g_BD9C; i++) {
+            g_9EF8[i].f_32E = (long)g_9EF8[i].f_32E * 200 / m3;
+        }
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        a[i] = (long)a[i] / 7;
+    }
+    total = (long)total / 7;
+    if (total > 160) {
+        for (i = 0; i < g_BD9C; i++) {
+            a[i] = (long)a[i] * 160 / total;
+        }
+    }
+    if (g_BD90 < 0x120) {
+        for (i = 0; i < g_BD9C; i++) {
+            g_9EF8[i].f_334[g_BD90] = a[i];
+        }
+    } else {
+        for (i = 0; i < g_BD9C; i++) {
+            for (k = 0; k < 0x11F; k++) {
+                g_9EF8[i].f_334[k] = g_9EF8[i].f_334[k + 1];
+            }
+            g_9EF8[i].f_334[0x11F] = a[i];
         }
     }
 }
