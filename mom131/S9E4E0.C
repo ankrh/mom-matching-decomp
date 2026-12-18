@@ -35,6 +35,8 @@
    FUN_9F12D: returns a g_922A record's moves (0 if field 0x33 > 0): its g_01A6 type's byte at
    -1 plus its g_9136 items' f_27, x3/2 or /2 by g_9EF8 f_454[4] balance if f_0A > 0, at least
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
+   FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's g_922A records with
+   field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
  */
 #include "MOM.H"
 
@@ -470,5 +472,35 @@ int far FUN_9F12D(int unit)
         moves *= 2;
     }
     return moves;
+}
+int far FUN_9F7B8(int owner)
+{
+    int rating;
+    int equipped;
+    int ready;
+    int count;
+    int i;
+
+    equipped = 0;
+    ready = 0;
+    count = 0;
+    rating = FUN_9EAAF(owner);
+    if (rating == 0) {
+        for (i = 0; i < g_C588; i++) {
+            if ((g_922A[i].f_34 == 0 || g_922A[i].f_34 == 3) && g_922A[i].f_35 == owner) {
+                count++;
+                if (g_9EC2[g_922A[i].f_30].f_06 > -1) {
+                    equipped++;
+                }
+                if ((g_922A[i].f_1C & 0x20) || g_922A[i].f_14 > 0) {
+                    ready++;
+                }
+            }
+        }
+        if (equipped > 0 || count == ready) {
+            return 1;
+        }
+    }
+    return 0;
 }
 

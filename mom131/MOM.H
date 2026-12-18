@@ -79,7 +79,7 @@ struct s_922A {
     char pad11;
     signed char f_12;
     signed char f_13;
-    char pad14;
+    signed char f_14;
     signed char f_15;
     unsigned char f_16;
     char pad17;
