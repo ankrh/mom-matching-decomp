@@ -2,6 +2,7 @@
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
+   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
  */
 #include "MOM.H"
 
@@ -391,4 +392,133 @@ int far FUN_85BF7(int spell, int *px, int *py)
     FUN_1E9D3();
     FUN_224B9(0x20, 0x318, 2);
     return unit;
+}
+
+#pragma option -a
+void far FUN_86989(int unit, int target, int arg, int x, int y)
+{
+    int width;
+    int i;
+    int j;
+    int fig;
+    int dist;
+    int step;
+
+    if (target != 99) {
+        dist = FUN_9B50C(unit, target);
+        g_922A[unit].f_48 = g_922A[target].f_44;
+        g_922A[unit].f_4A = g_922A[target].f_46;
+    } else {
+        g_922A[unit].f_48 = x;
+        g_922A[unit].f_4A = y;
+        step = FUN_02CC8(g_922A[unit].f_44 - x);
+        dist = FUN_02CC8(g_922A[unit].f_46 - y);
+        if (step > dist)
+            dist = step;
+    }
+    if (dist < 3 || g_BE7E == 0)
+        step = 0x31;
+    else
+        step = 0x21;
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        FUN_07CC2(g_9D20);
+    }
+    switch (g_922A[unit].f_02) {
+    case 10:
+        fig = 4;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x0F, g_9D20);
+        break;
+    case 11:
+        fig = 0x0E;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x10, g_9D20);
+        break;
+    case 20:
+        fig = 1;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x11, g_9D20);
+        break;
+    case 21:
+        fig = 5;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x12, g_9D20);
+        break;
+    case 30:
+        fig = 0;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x13, g_9D20);
+        break;
+    case 31:
+        fig = 2;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x14, g_9D20);
+        break;
+    case 32:
+        fig = 3;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x15, g_9D20);
+        break;
+    case 33:
+        fig = 6;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x16, g_9D20);
+        break;
+    case 34:
+        fig = 7;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x17, g_9D20);
+        break;
+    case 35:
+        fig = 9;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x18, g_9D20);
+        break;
+    case 36:
+        fig = 0x0A;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x19, g_9D20);
+        break;
+    case 37:
+    case 38:
+        fig = 0x0B;
+        if (g_BD9E == 1)
+            width = FUN_08283(g_5B9B, 0x1A, g_9D20);
+        break;
+    }
+    if (g_BD9E == 0)
+        width = -1;
+    if (target != 99)
+        FUN_F2BC2(g_922A[unit].f_0D, g_922A[target].f_0D, g_922A[unit].f_44, g_922A[unit].f_46,
+                  g_922A[target].f_44, g_922A[target].f_46, fig);
+    else
+        FUN_F2BC2(g_922A[unit].f_0D, 1, g_922A[unit].f_44, g_922A[unit].f_46, x, y, fig);
+    g_7086 = 0;
+    g_7084 = 0;
+    if (width != -1)
+        FUN_2467B(width);
+    for (i = 0; i < 100; i += step) {
+        if (i + step > 99) {
+            g_7086 = 4;
+            g_7084 = 4;
+            if (target != 99)
+                FUN_9EE85(target, arg);
+        } else {
+            g_7086 = (g_7086 + 1) % 3;
+            g_7084 = (g_7084 + 1) % 3;
+        }
+        FUN_767A0();
+        FUN_06DC3();
+        for (j = 0; j < g_D158; j++) {
+            g_D154[j].f_0A += step;
+            if (g_D154[j].f_0A > 100)
+                g_D154[j].f_0A = 100;
+        }
+    }
+    g_D158 = 0;
+    if (target != 99)
+        FUN_9EFB5(target);
+    if (g_BD9E == 1)
+        FUN_07CF0(g_9D20);
 }
