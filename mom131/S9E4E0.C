@@ -37,6 +37,10 @@
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's g_922A records with
    field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
+   FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
+   (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
+   field 0x12), +10 if fewer than 3 active g_922A records, +ours*50/theirs - 50 over g_9EC2
+   records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
  */
 #include "MOM.H"
 
@@ -473,6 +477,9 @@ int far FUN_9F12D(int unit)
     }
     return moves;
 }
+void far FUN_9F3E7(void)
+{
+}
 int far FUN_9F7B8(int owner)
 {
     int rating;
@@ -502,5 +509,78 @@ int far FUN_9F7B8(int owner)
         }
     }
     return 0;
+}
+#pragma option -a
+int far FUN_9F89B(int wizard, int city)
+{
+    int i;
+    int count;
+    int terrain;
+    int ours;
+    int theirs;
+    int chance;
+
+    chance = 0;
+    if (g_9CBC[city].f_12 == 5) {
+        return 0;
+    }
+    switch (g_9ECA[wizard].f_18) {
+    case 0:
+        chance += 25;
+        break;
+    case 1:
+        chance += 10;
+        break;
+    case 2:
+        if (0) {
+            chance += 0;
+        }
+    case 3:
+        break;
+    case 4:
+        if (g_9ECA[wizard].f_78[10][0x10 + g_9CBC[city].f_12]) {
+            chance += 25;
+        } else {
+            chance -= 200;
+        }
+        break;
+    case 5:
+        chance -= 200;
+        break;
+    }
+    count = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0) {
+            count++;
+        }
+    }
+    if (count < 3) {
+        chance += 10;
+    }
+    terrain = g_9CD0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F];
+    ours = 0;
+    theirs = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain) {
+            if (g_9EC2[i].f_03 == wizard) {
+                ours++;
+            } else if (g_9EC2[i].f_03 == g_9CBC[city].f_12) {
+                theirs++;
+            }
+        }
+    }
+    if (theirs == 0) {
+        chance -= 200;
+    } else {
+        chance += ours * 50 / theirs - 50;
+    }
+    if (g_9ECA[wizard].f_18 == 3 && chance < 10) {
+        chance = 10;
+    }
+    if (FUN_0FFA8(100) <= chance) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 

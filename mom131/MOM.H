@@ -280,7 +280,9 @@ struct s_9EF8 {
 struct s_9ECA {
     char pad0;
     char f_01[20];
-    char pad15[0x24 - 0x15];
+    char pad15[0x18 - 0x15];
+    int f_18;
+    char pad1A[0x24 - 0x1A];
     int f_24;
     char pad26[0x72 - 0x26];
     signed char f_72;
@@ -449,6 +451,7 @@ extern struct s_9CC0 far *g_9CC0;
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
+extern unsigned char (far *g_9CD0)[40][60];
 extern unsigned (far *g_9CDC)[40][60];
 extern struct s_9EC2 far *g_9EC2;
 extern struct s_9ECA g_9ECA[];
