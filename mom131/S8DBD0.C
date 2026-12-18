@@ -8,6 +8,8 @@
  *            flags, g_9EF8[p->f_35].f_465 and p->f_32, and adds its flag bonuses to p->f_68.
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
  *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
+ * FUN_8F881: raises the battle unit p's stats f_00, f_01 and f_04..f_06 by the level of
+ *            g_9EC2[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
  */
 #include "MOM.H"
 
@@ -237,5 +239,89 @@ void far FUN_8F310(struct s_922A far *p, long flags, char flags2)
         }
         p->f_6B = p->f_05;
         p->f_05 = -20;
+    }
+}
+
+void far FUN_8F881(int n, struct s_922A far *p)
+{
+    int level;
+
+    level = g_9EC2[n].f_0C;
+    if (((g_9EC2[n].f_18 & 0x1000000L) || (p->f_3A & 0x1000000L)) && level < 3) level = 3;
+    if (g_9EC2[n].f_06 > -1) {
+        if (level > 0) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+            p->f_05++;
+        }
+        if (level > 1) {
+            p->f_04++;
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+        if (level > 2) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+            p->f_05++;
+        }
+        if (level > 3) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+        if (level > 4) {
+            p->f_04++;
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+            p->f_05++;
+        }
+        if (level > 5) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+        if (level > 6) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+            p->f_05++;
+        }
+        if (level > 7) {
+            p->f_04++;
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+    } else {
+        if (level > 0) {
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+        if (level > 1) {
+            p->f_06++;
+            p->f_05++;
+        }
+        if (level > 2) {
+            p->f_04++;
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
+        if (level > 3) {
+            p->f_04++;
+            p->f_06++;
+            p->f_05++;
+        }
+        if (level > 4) {
+            p->f_04++;
+            p->f_06++;
+            if (p->f_01 > 0) p->f_01++;
+            if (p->f_00 > 0) p->f_00++;
+        }
     }
 }

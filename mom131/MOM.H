@@ -997,6 +997,7 @@ int far FUN_8E850(struct s_922A far *);
 void far FUN_8EAB9(int, struct s_922A far *);
 void far FUN_8EDFD(struct s_922A far *);
 void far FUN_8F310(struct s_922A far *, long, char);
+void far FUN_8F881(int, struct s_922A far *);
 void far FUN_8FF09(struct s_922A far *);
 int far FUN_9122D(int);
 void far FUN_91CB6(struct s_C8FA, int, int);
