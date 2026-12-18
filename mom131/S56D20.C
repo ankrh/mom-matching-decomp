@@ -1,0 +1,185 @@
+/*
+   FUN_56E4C: draws a wizard's mirror page (name, relations, treaty, personality, objective,
+   gold, mana, fame, retorts and heroes) and sets the help areas for each line.
+ */
+#include "MOM.H"
+
+void far FUN_56E4C(void)
+{
+    int i;
+    int unused;
+    int left;
+    int hero;
+    signed char *retorts;
+    int fame;
+    char colors[6];
+    int relation;
+    int y;
+    int width;
+    int x0;
+    char space[4];
+    signed char list[18];
+    int helps[18];
+    register int count;
+    register int x;
+
+    FUN_06637(space, " ");
+    helps[0] = 0x2B5;
+    helps[1] = 0x2B6;
+    helps[2] = 0x2C1;
+    helps[3] = 0x2C2;
+    helps[4] = 0x2C3;
+    helps[5] = 0x2C4;
+    helps[6] = 0x2BD;
+    helps[7] = 0x2BB;
+    helps[8] = 0x2B7;
+    helps[9] = 0x2BC;
+    helps[10] = 0x2B8;
+    helps[11] = 0x2C5;
+    helps[12] = 0x2C6;
+    helps[13] = 0x2BE;
+    helps[14] = 0x2BF;
+    helps[15] = 0x2BA;
+    helps[16] = 0x2C0;
+    helps[17] = 0x2B9;
+    if (g_C254 != g_BD8C)
+        FUN_D1503();
+    FUN_1278A();
+    FUN_13913(g_C25A, g_C258, g_956E);
+    FUN_13913(g_C25A + 11, g_C258 + 11, g_958E[0]);
+    FUN_0C62F(0xEA);
+    colors[0] = 0x96;
+    for (i = 1; i < 6; i++)
+        colors[i] = i + 0xB1;
+    FUN_0C6BD(4, colors);
+    FUN_0C54E(4, 15, 0, 0);
+    FUN_0CA11(g_C25A + 0x72, g_C258 + 11, g_9ECA[g_C254].f_01);
+    g_BB7A[14].f_00 = -1;
+    g_BB7A[15].f_00 = -1;
+    g_BB7A[16].f_00 = -1;
+    g_BB7A[17].f_00 = -1;
+    if (g_C254 != g_BD8C) {
+        relation = (g_A01C[g_C254 * 0x4C8 + g_BD8C] + 100) / 20;
+        FUN_0C54E(1, 15, 0, 0);
+        FUN_06637(g_BFBC, "Relations:");
+        FUN_065FE(g_BFBC, space);
+        FUN_065FE(g_BFBC, g_35A4[relation]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x19, g_BFBC);
+        g_BB7A[14].f_00 = 0x10F;
+        g_BB7A[14].f_02 = g_C25A + 0x3B;
+        g_BB7A[14].f_04 = g_C258 + 0x19;
+        g_BB7A[14].f_06 = g_C25A + 0x9F;
+        g_BB7A[14].f_08 = g_C258 + 0x20;
+        FUN_06637(g_BFBC, "Treaties:");
+        FUN_065FE(g_BFBC, space);
+        FUN_065FE(g_BFBC, g_35A4[g_A022[g_C254 * 0x4C8 + g_BD8C] + 11]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, g_BFBC);
+        g_BB7A[15].f_00 = -1;
+        if (g_A022[g_C254 * 0x4C8 + g_BD8C] == 1)
+            g_BB7A[15].f_00 = 0x319;
+        if (g_A022[g_C254 * 0x4C8 + g_BD8C] == 2)
+            g_BB7A[15].f_00 = 0x31A;
+        g_BB7A[15].f_02 = g_C25A + 0x3B;
+        g_BB7A[15].f_04 = g_C258 + 0x21;
+        g_BB7A[15].f_06 = g_C25A + 0x9F;
+        g_BB7A[15].f_08 = g_C258 + 0x28;
+        FUN_06637(g_BFBC, "Personality:");
+        FUN_065FE(g_BFBC, space);
+        FUN_065FE(g_BFBC, (char *)g_1F8C[g_9ECA[g_C254].f_18 + 24]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x29, g_BFBC);
+        g_BB7A[16].f_00 = g_9ECA[g_C254].f_18 + 0x30E;
+        g_BB7A[16].f_02 = g_C25A + 0x3B;
+        g_BB7A[16].f_04 = g_C258 + 0x29;
+        g_BB7A[16].f_06 = g_C25A + 0x9F;
+        g_BB7A[16].f_08 = g_C258 + 0x30;
+        FUN_06637(g_BFBC, "Objective:");
+        FUN_065FE(g_BFBC, space);
+        FUN_065FE(g_BFBC, (char *)g_1FC8[g_9ECA[g_C254].f_1A + 6]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x31, g_BFBC);
+        g_BB7A[17].f_00 = g_9ECA[g_C254].f_1A + 0x314;
+        g_BB7A[17].f_02 = g_C25A + 0x3B;
+        g_BB7A[17].f_04 = g_C258 + 0x31;
+        g_BB7A[17].f_06 = g_C25A + 0x9F;
+        g_BB7A[17].f_08 = g_C258 + 0x38;
+    }
+    FUN_0C54E(1, 15, 0, 0);
+    FUN_0CA4C(g_C25A + 0x1F, g_C258 + 0x4B, g_9ECA[g_C254].f_356);
+    FUN_0CA4C(g_C25A + 0x9F, g_C258 + 0x4B, g_9ECA[g_C254].f_25C);
+    FUN_0C54E(0, 15, 0, 0);
+    FUN_0CC63(g_C25A + 0x22, g_C258 + 0x4B, "GP");
+    FUN_0CC63(g_C25A + 0xA2, g_C258 + 0x4B, "MP");
+    i = g_C25C * 8 / 2;
+    left = g_C25A + (90 - i);
+    for (i = 0; i < g_C25C; i++)
+        FUN_13913(left + i * 8, g_C258 + 0x42, g_C256[i]);
+    g_BB7A[7].f_00 = -1;
+    fame = FUN_9744E(g_C254);
+    if (fame > 0) {
+        g_BB7A[7].f_00 = 0x2FD;
+        FUN_0C54E(2, 15, 0, 0);
+        FUN_0CA4C(g_C25A + 0x4F, g_C258 + 0x60, fame);
+        FUN_0CC63(g_C25A + 0x55, g_C258 + 0x60, "Fame");
+    }
+    g_BB7A[8].f_00 = -1;
+    g_BB7A[9].f_00 = -1;
+    g_BB7A[10].f_00 = -1;
+    g_BB7A[11].f_00 = -1;
+    g_BB7A[12].f_00 = -1;
+    g_BB7A[13].f_00 = -1;
+    FUN_06637(g_BFBC, g_35C8);
+    count = 0;
+    retorts = &g_9ECA[g_C254].f_64;
+    for (i = 0; i < 18; i++) {
+        if (retorts[i] == 1)
+            list[count++] = i;
+    }
+    if (count > 0) {
+        FUN_0C62F(0xEA);
+        FUN_0C54E(1, 15, 0, 0);
+        FUN_0C662(1);
+        FUN_06637(g_BFBC, g_35C8);
+        x0 = g_C25A + 13;
+        x = x0;
+        y = g_C258 + 0x6F;
+        if (count > 5)
+            y = y - 2;
+        unused = 0;
+        for (i = 0; i < count; i++) {
+            FUN_06637(g_BFBC, g_0130[list[i]]);
+            if (i + 1 != count) {
+                FUN_065FE(g_BFBC, i + 2 == count ? (FUN_065FE(g_BFBC, space), "and") : ",");
+                FUN_065FE(g_BFBC, space);
+            }
+            width = FUN_0E26A(g_BFBC);
+            if (x + width > x0 + 0x9B) {
+                x = x0;
+                y += 7;
+            }
+            FUN_0CC63(x, y, g_BFBC);
+            g_BB7A[i + 8].f_02 = x;
+            g_BB7A[i + 8].f_04 = y;
+            g_BB7A[i + 8].f_06 = x + width;
+            g_BB7A[i + 8].f_08 = y + 5;
+            g_BB7A[i + 8].f_00 = helps[list[i]];
+            x = x + width + 1;
+            FUN_06637(g_BFBC, g_35C8);
+        }
+        FUN_0CC63(x, y, ".");
+    }
+    FUN_0C54E(2, 15, 0, 0);
+    FUN_0CC63(g_C25A + 0x4A, g_C258 + 0x83, "Heroes");
+    FUN_0C54E(1, 15, 0, 0);
+    count = 0;
+    for (i = 0; i < 6; i++) {
+        hero = *(int *)(g_9ECA[g_C254].f_78[i] - 2);
+        if (hero > -1 && g_9EC2[hero].f_03 != -1) {
+            FUN_06637(g_BFBC, g_9ECA[g_C254].f_78[i]);
+            FUN_065FE(g_BFBC, space);
+            FUN_065FE(g_BFBC, "the");
+            FUN_065FE(g_BFBC, space);
+            FUN_065FE(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
+            FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
+            count++;
+        }
+    }
+}
