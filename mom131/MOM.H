@@ -527,6 +527,7 @@ void far FUN_0F4C8(void);
 void far FUN_0F4D3(int, int, int, int, int, int, int, int);
 int far FUN_0FFA8(int);
 void far FUN_10038(char *);
+void far FUN_1014C(int, int *, int, int);
 int far FUN_10A48(int, int, int, int, int);
 void far FUN_10336(void far *, void far *, unsigned);
 void far FUN_1278A(void);

@@ -6,6 +6,7 @@
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
+   FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
  */
 #include "MOM.H"
 
@@ -685,4 +686,119 @@ int far FUN_876C0(int unit, int other)
         && FUN_9EFE3(unit) == 0)
         result = 2;
     return result;
+}
+
+void far FUN_87823(int side)
+{
+    int cnt1;
+    int cnt2;
+    int j;
+    int best;
+    int best_idx;
+    int limit;
+    int list1[9];
+    int list2[9];
+    int xs[12];
+    int ys[12];
+    int i;
+    int k;
+
+    FUN_9E979(side);
+    if (side == g_C584) {
+        xs[0] = 8;
+        xs[1] = 8;
+        xs[2] = 8;
+        xs[3] = 8;
+        xs[4] = 7;
+        xs[5] = 7;
+        xs[6] = 7;
+        xs[7] = 7;
+        xs[8] = 6;
+        xs[9] = 6;
+        xs[10] = 6;
+        xs[11] = 6;
+    } else {
+        xs[0] = 14;
+        xs[1] = 14;
+        xs[2] = 14;
+        xs[3] = 14;
+        xs[4] = 15;
+        xs[5] = 15;
+        xs[6] = 15;
+        xs[7] = 15;
+        xs[8] = 16;
+        xs[9] = 16;
+        xs[10] = 16;
+        xs[11] = 16;
+    }
+    ys[0] = 12;
+    ys[1] = 11;
+    ys[2] = 13;
+    ys[3] = 10;
+    ys[4] = 12;
+    ys[5] = 11;
+    ys[6] = 13;
+    ys[7] = 10;
+    ys[8] = 12;
+    ys[9] = 11;
+    ys[10] = 13;
+    ys[11] = 10;
+    cnt1 = 0;
+    cnt2 = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 == side) {
+            if (FUN_9BB03(i) != 0)
+                list2[cnt2++] = i;
+            else
+                list1[cnt1++] = i;
+        }
+    }
+    if (cnt2 > 5) {
+        limit = cnt2 - 4;
+        for (i = 0; i < limit && cnt1 < 4; i++) {
+            best = -1;
+            best_idx = -1;
+            for (j = 0; j < cnt2; j++) {
+                if (g_922A[j].f_00 > best) {
+                    best = g_922A[j].f_00;
+                    best_idx = j;
+                }
+            }
+            if (cnt1 < 4) {
+                list1[cnt1] = list2[best_idx];
+                cnt1++;
+                FUN_1014C(best_idx, list2, 2, cnt2);
+                cnt2--;
+            }
+        }
+    }
+    k = 0;
+    for (i = 0; i < cnt1; i++) {
+        if (g_C584 == side) {
+            while (g_9274->f_1556 == 1 && (k == 2 || k == 3))
+                k++;
+            if (g_9274->f_14F2 != 2 && k == 9)
+                k++;
+        }
+        g_922A[list1[i]].f_44 = xs[k];
+        g_922A[list1[i]].f_46 = ys[k];
+        k++;
+    }
+    for (i = 0; i < cnt2; i++) {
+        if (g_C584 == side) {
+            while (g_9274->f_1556 == 1 && (k == 2 || k == 3))
+                k++;
+            if (g_9274->f_14F2 != 2 && k == 9)
+                k++;
+        }
+        g_922A[list2[i]].f_44 = xs[k];
+        g_922A[list2[i]].f_46 = ys[k];
+        k++;
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 == side) {
+            g_922A[i].f_48 = g_C586 == side ? g_922A[i].f_44 - 1 : g_922A[i].f_44 + 1;
+            g_922A[i].f_4A = g_922A[i].f_46;
+        }
+    }
 }
