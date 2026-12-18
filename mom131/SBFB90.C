@@ -12,6 +12,7 @@
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
+   FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
  */
 #include "MOM.H"
 
@@ -486,5 +487,118 @@ int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
         }
     }
     return 0;
+}
+int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *pcost, int *ptier)
+{
+    int i;
+    int spell;
+    int base;
+    int tier;
+    int roll;
+    int cost;
+    int ok;
+    int arcanus;
+    int myrror;
+    int tries;
+
+    myrror = 0;
+    arcanus = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == player) {
+            if (g_9EC2[i].f_02 == 0) {
+                arcanus = 1;
+            } else {
+                myrror = 1;
+            }
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player) {
+            if (g_9CBC[i].f_11 == 0) {
+                arcanus = 1;
+            } else {
+                myrror = 1;
+            }
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_9CC4[i].f_02 == player) {
+            arcanus = 1;
+            myrror = 1;
+        }
+    }
+    base = FUN_9744E(player);
+    roll = FUN_0FFA8(100) + base;
+    if (roll > 90) {
+        tier = 3;
+    } else if (roll > 60) {
+        tier = 2;
+    } else {
+        tier = 1;
+    }
+    tries = 0;
+retry:
+    tries++;
+    if (tries > 20 || g_BD90 < 30) {
+        *pok = 0;
+        return 0;
+    }
+    spell = FUN_0FFA8(198) - 1;
+    if (g_019C[spell].f_1E & 1) {
+        goto retry;
+    }
+    if (g_019C[spell].f_1E & 0x20) {
+        goto retry;
+    }
+    if (g_01B4[spell].f_00 == 2) {
+        goto retry;
+    }
+    if (spell < 35) {
+        goto retry;
+    }
+    if (spell == 131) {
+        goto retry;
+    }
+    if (g_019C[spell].f_0D == 3 && g_019C[spell].f_16 > 0) {
+        goto retry;
+    }
+    if (g_019C[spell].f_0D == 1 || g_019C[spell].f_0D == 2 || g_019C[spell].f_0D == 3
+        || g_019C[spell].f_0D == 4 || g_019C[spell].f_0D == 13) {
+        if (myrror == 0) {
+            goto retry;
+        }
+    } else {
+        if (arcanus == 0) {
+            goto retry;
+        }
+    }
+    if (g_BD90 / 2 < cost) {
+        goto retry;
+    }
+    cost = g_019C[spell].f_0A * (tier + 3) / 2;
+    roll = FUN_0FFA8(100) + base;
+    if (roll > 90) {
+        ok = 3;
+    } else if (roll > 60) {
+        ok = 2;
+    } else {
+        ok = 1;
+    }
+    cost = cost * ok;
+    if (g_9EF8[player].f_328 <= cost) {
+        ok = 0;
+    }
+    if (g_9EF8[player].f_46 != 0) {
+        cost = cost / 2;
+    }
+    if (player != 0) {
+        if (FUN_CAAF0(player, cost) == 0) {
+            ok = 0;
+        }
+    }
+    *pok = ok;
+    *pspell = spell;
+    *pcost = cost;
+    *ptier = tier;
 }
 
