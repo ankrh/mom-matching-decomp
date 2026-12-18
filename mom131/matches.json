@@ -329,6 +329,7 @@
     {"file": "SD5A00.C", "routine": "_FUN_D79CA", "target": "0xD79CA"},
     {"file": "SD5A00.C", "routine": "_FUN_D7D7F", "target": "0xD7D7F"},
     {"file": "SD5A00.C", "routine": "_FUN_D7E27", "target": "0xD7E27"},
+    {"file": "SD5A00.C", "routine": "_FUN_D7ED5", "target": "0xD7ED5"},
     {"file": "SD5A00.C", "routine": "_FUN_D808B", "target": "0xD808B"},
     {"file": "SD5A00.C", "routine": "_FUN_D82A8", "target": "0xD82A8"},
     {"file": "SD5A00.C", "routine": "_FUN_D8466", "target": "0xD8466"}

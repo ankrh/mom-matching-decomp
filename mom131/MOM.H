@@ -451,9 +451,13 @@ struct s_D14E {
     int f_0A;
 };
 struct s_D154 {
-    char pad0[0x0A];
+    int f_00;
+    int f_02;
+    int f_04;
+    int f_06;
+    int f_08;
     int f_0A;
-    char padC[0x0E - 0x0C];
+    int f_0C;
 };
 struct s_D15A {
     int f_00;
@@ -938,6 +942,7 @@ extern int g_D158;
 extern struct s_D15A far *g_D15A;
 extern int g_D15E;
 extern int g_D160[];
+extern int g_D18C[][8];
 extern unsigned char g_D280[];
 extern int g_D380;
 extern int g_D382;
