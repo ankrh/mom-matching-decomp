@@ -1962,6 +1962,7 @@ void far FUN_E0CC8(int);
 int far FUN_E0F89(int, int *, int, int);
 int far FUN_E38DE(int, int *);
 int far FUN_E1330(int, int *, int, int);
+int far FUN_E1708(int, long, int *, int, int, int, int, int);
 int far FUN_E1AEB(int *, int);
 int far FUN_E1BB3(int *, int *, int, int);
 int far FUN_E25A2(int, int *, int *, int *, int, int);

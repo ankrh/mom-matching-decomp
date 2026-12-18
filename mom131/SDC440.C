@@ -57,6 +57,9 @@
    kind 6 takes the g_9CBC record with the highest g_9126[i] that FUN_103A4 accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
    FUN_E12F1: returns 1 if FUN_103A4(p, &f_1A) accepts any of the first g_BD94 g_9CBC records, else 0.
+   FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
+   and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
+   calls FUN_E0C7A(type) and returns 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1571,6 +1574,56 @@ int far FUN_E12F1(int p)
     for (i = 0; i < g_BD94; i++)
         if (FUN_103A4(p, &g_9CBC[i].f_1A) != 0)
             return 1;
+    return 0;
+}
+int far FUN_E1330(int kind, int *out, int type, int p)
+{
+    if (kind == 0) {
+        switch (type) {
+        case 0x02: return FUN_E1708(p, 0x00000200L, out, 0, 0, 0, 0, 0);
+        case 0x07: return FUN_E1708(p, 0x00000800L, out, 0, 0, 0, 0, 0);
+        case 0x08: return FUN_E1708(p, 0x00000100L, out, 0, 0, 0, 1, 0);
+        case 0x10: return FUN_E1708(p, 0x00000080L, out, 0, 0, 0, 0, 0);
+        case 0x15: return FUN_E1708(p, 0x00000400L, out, 0, 0, 0, 0, 0);
+        case 0x18: return FUN_E1708(p, 0x00001000L, out, 0, 0, 0, 0, 0);
+        case 0x1F: return FUN_E1708(p, 0x00000040L, out, 0, 0, 0, 0, 0);
+        case 0x29: return FUN_E1708(p, 0x00040000L, out, 0, 0, 0, 0, 0);
+        case 0x33: return 0;
+        case 0x38: return FUN_E1708(p, 0x00020000L, out, 0, 0, 0, 1, 0);
+        case 0x36: return FUN_E1708(p, 0x00004000L, out, 0, 1, 0, 0, 0);
+        case 0x3F: return FUN_E1708(p, 0x00010000L, out, 0, 0, 0, 0, 0);
+        case 0x45: return FUN_E1708(p, 0x00080000L, out, 0, 0, 0, 0, 0);
+        case 0x3E: return FUN_E1708(p, 0x00008000L, out, 0, 0, 0, 0, 0);
+        case 0x5D: return FUN_E1708(p, 0x00000000L, out, 1, 0, 0, 0, 0);
+        case 0x56: return FUN_E1708(p, 0x00200000L, out, 1, 0, 0, 0, 0);
+        case 0x63: return FUN_E1708(p, 0x00000001L, out, 0, 0, 0, 0, 0);
+        case 0x7C: return FUN_E1708(p, 0x00800000L, out, 1, 0, 0, 0, 0);
+        case 0x04: return FUN_E1708(p, 0x08000000L, out, 1, 0, 0, 0, 0);
+        case 0x79: return FUN_E1708(p, 0x02000000L, out, 0, 0, 0, 0, 0);
+        case 0x7B: return FUN_E1708(p, 0x00002000L, out, 0, 0, 0, 0, 0);
+        case 0x7E: return FUN_E1708(p, 0x20000000L, out, 0, 0, 0, 0, 0);
+        case 0x82: return FUN_E1708(p, 0x01000000L, out, 0, 0, 0, 0, 0);
+        case 0x83: return FUN_E1708(p, 0x00400000L, out, 0, 0, 0, 0, 0);
+        case 0x8F: return FUN_E1708(p, 0x80000000L, out, 0, 0, 0, 0, 0);
+        case 0x8A: return FUN_E1708(p, 0x10000000L, out, 0, 0, 0, 1, 0);
+        case 0x8D: return FUN_E1708(p, 0x04000000L, out, 0, 0, 0, 0, 0);
+        case 0x90: return FUN_E1708(p, 0x40000000L, out, 0, 0, 0, 0, 0);
+        case 0xA4: return FUN_E1708(p, 0x00000008L, out, 0, 0, 0, 0, 0);
+        case 0xAD: return FUN_E1708(p, 0x00000000L, out, 1, 0, 1, 0, 0);
+        case 0xAF: return FUN_E1708(p, 0x00000010L, out, 0, 0, 0, 0, 0);
+        case 0xB5: return FUN_E1708(p, 0x00000020L, out, 0, 0, 0, 0, 0);
+        case 0x5E: return FUN_E1708(p, 0x00100000L, out, 1, 0, 0, 0, 0);
+        case 0x2C: return FUN_E1708(p, 0x00000002L, out, 0, 0, 0, 0, 0);
+        default: FUN_E0C7A(type);
+        }
+    } else
+        FUN_E0C7A(type);
+    return 0;
+}
+
+/* Placeholder: not matched yet. */
+int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
+{
     return 0;
 }
 /* Placeholder: not matched yet. */
