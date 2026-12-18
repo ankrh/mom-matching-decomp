@@ -651,6 +651,7 @@ extern char g_59A6[];
 extern char g_59AB[];
 extern char g_59AE[];
 extern char g_6EBE[];
+extern int g_6EAA[];
 extern char g_9ECB[];
 extern int g_50AC[][2];
 extern char g_5863[];

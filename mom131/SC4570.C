@@ -1,6 +1,8 @@
 /*
  * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
  *   map whose low three bits name that player (as player + 1), and stores each count in g_9EF8.
+ * FUN_C46FA: sets a square's g_9CDC tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
+ *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its g_9CB4 value.
  * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the g_6EBE file into it, then
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
@@ -43,6 +45,12 @@ void far FUN_C4655(void)
     for (i = 0; i < g_BD9C; i++) {
         g_9EF8[i - 1].f_4C2 = counts[i];
     }
+}
+void far FUN_C46FA(int x, int y, int plane)
+{
+    g_9CDC[plane][y][x] = g_6EAA[FUN_0FFA8(2)];
+    FUN_C4992(x, y, plane);
+    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
 }
 void far FUN_C4992(int x, int y, int plane)
 {
