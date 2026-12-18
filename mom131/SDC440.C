@@ -5,6 +5,9 @@
    damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DDCC8: lists in g_911C the unit types player p has with f_236 == 2, skipping a fixed set of
    f_13 kinds, and marks each listed kind in g_9120 (count in g_911E).
+   FUN_DE6E2: gives fixed weights in g_D386 to 40 unit types player p has (f_236 == 2), some only
+   while certain flags are clear, damps them when other players have certain settings, and returns
+   the type FUN_06F96 picks (0 if none).
    FUN_DFC46: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0.
    FUN_DFC6F: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_491 or f_48A set, else 0.
    FUN_DFCAA: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_492 or f_48A set, else 0.
@@ -393,6 +396,183 @@ int far FUN_DDDD5(int p)
     }
     return 0;
 }
+int far FUN_DE6E2(int p)
+{
+    char *has;
+    int i;
+    int r;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    for (i = 0; i < 50; i++)
+        g_D386[i] = 0;
+    if (has[0x02] == 2)
+        g_D386[1] = 5;
+    if (has[0x07] == 2)
+        g_D386[2] = 15;
+    if (has[0x15] == 2)
+        g_D386[3] = 5;
+    if (has[0x18] == 2)
+        g_D386[4] = 30;
+    if (has[0x1F] == 2)
+        g_D386[5] = 10;
+    if (has[0x29] == 2)
+        g_D386[6] = 5;
+    if (has[0x33] == 2)
+        g_D386[7] = 0;
+    if (has[0x45] == 2)
+        g_D386[9] = 20;
+    if (has[0x5E] == 2)
+        g_D386[10] = 30;
+    if (has[0x56] == 2)
+        g_D386[11] = 15;
+    if (has[0x63] == 2)
+        g_D386[12] = 10;
+    if (has[0x7C] == 2)
+        g_D386[13] = 10;
+    if (has[0x79] == 2)
+        g_D386[14] = 5;
+    if (has[0x7E] == 2)
+        g_D386[15] = 10;
+    if (has[0x82] == 2)
+        g_D386[16] = 10;
+    if (has[0x83] == 2)
+        g_D386[17] = 5;
+    if (has[0x8F] == 2)
+        g_D386[18] = 20;
+    if (has[0x8D] == 2)
+        g_D386[19] = 30;
+    if (has[0x90] == 2)
+        g_D386[20] = 5;
+    if (has[0xA4] == 2)
+        g_D386[21] = 10;
+    if (has[0xB5] == 2)
+        g_D386[23] = 5;
+    if (has[0x08] == 2)
+        g_D386[24] = 30;
+    if (has[0x10] == 2)
+        g_D386[25] = 5;
+    if (has[0x21] == 2)
+        g_D386[26] = 0;
+    if (has[0x38] == 2)
+        g_D386[27] = 25;
+    if (has[0x3F] == 2)
+        g_D386[28] = 50;
+    if (has[0x7B] == 2)
+        g_D386[29] = 10;
+    if (has[0x84] == 2 && g_9EF8[0].f_468 == 0 && g_9EF8[1].f_468 == 0
+        && g_9EF8[2].f_468 == 0 && g_9EF8[3].f_468 == 0)
+        g_D386[30] = 20;
+    if (has[0x8A] == 2)
+        g_D386[31] = 5;
+    if (has[0x13] == 2)
+        g_D386[32] = 5;
+    if (has[0x37] == 2)
+        g_D386[33] = 10;
+    if (has[0x36] == 2)
+        g_D386[34] = 10;
+    if (has[0x3E] == 2)
+        g_D386[35] = 40;
+    if (has[0x5D] == 2 && g_9EF8[p].f_45F == 0)
+        g_D386[36] = 25;
+    if (has[0xAD] == 2 && g_9EF8[p].f_454[2] == 0)
+        g_D386[37] = 25;
+    if (has[0xAF] == 2)
+        g_D386[38] = 25;
+    if (has[0x2C] == 2)
+        g_D386[39] = 10;
+    if (has[0x04] == 2)
+        g_D386[40] = 10;
+    if (FUN_DFC46() == 1) {
+        for (i = 13; i <= 20; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+        g_D386[29] = g_D386[29] * 2 / 3;
+        g_D386[30] = g_D386[30] * 2 / 3;
+        g_D386[31] = g_D386[31] * 2 / 3;
+    }
+    if (FUN_DFCE5() == 1) {
+        for (i = 1; i <= 5; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+        g_D386[24] = g_D386[24] * 2 / 3;
+        g_D386[25] = g_D386[25] * 2 / 3;
+        g_D386[26] = g_D386[26] * 2 / 3;
+        g_D386[32] = g_D386[32] * 2 / 3;
+        g_D386[40] = g_D386[40] / 2;
+    }
+    if (FUN_DFCAA() == 1) {
+        for (i = 21; i <= 23; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+        i = 37;
+        if (g_D386[i] < 20)
+            g_D386[i] = 0;
+        else
+            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        i = 38;
+        if (g_D386[i] < 20)
+            g_D386[i] = 0;
+        else
+            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+    }
+    if (FUN_DFC6F() == 1) {
+        for (i = 10; i <= 12; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+        i = 36;
+        if (g_D386[i] < 20)
+            g_D386[i] = 0;
+        else
+            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+    }
+    r = FUN_06F96(g_D386, 50);
+    switch (r) {
+    case 1: return 0x02;
+    case 2: return 0x07;
+    case 3: return 0x15;
+    case 4: return 0x18;
+    case 5: return 0x1F;
+    case 6: return 0x29;
+    case 7: break;
+    case 9: return 0x45;
+    case 10: return 0x5E;
+    case 11: return 0x56;
+    case 12: return 0x63;
+    case 13: return 0x7C;
+    case 14: return 0x79;
+    case 15: return 0x7E;
+    case 16: return 0x82;
+    case 17: return 0x83;
+    case 18: return 0x8F;
+    case 19: return 0x8D;
+    case 20: return 0x90;
+    case 21: return 0xA4;
+    case 23: return 0xB5;
+    case 24: return 0x08;
+    case 25: return 0x10;
+    case 26: return 0x21;
+    case 27: return 0x38;
+    case 28: return 0x3F;
+    case 29: return 0x7B;
+    case 30: return 0x84;
+    case 31: return 0x8A;
+    case 32: return 0x13;
+    case 33: return 0x37;
+    case 34: return 0x36;
+    case 35: return 0x3E;
+    case 36: return 0x5D;
+    case 37: return 0xAD;
+    case 38: return 0xAF;
+    case 39: return 0x2C;
+    case 40: return 0x04;
+    }
+    return 0;
+}
+
 int far FUN_DFC46(void)
 {
     int i;
@@ -402,7 +582,6 @@ int far FUN_DFC46(void)
             return 1;
     return 0;
 }
-
 int far FUN_DFC6F(void)
 {
     int i;
@@ -438,4 +617,6 @@ int far FUN_DFCE5(void)
             return 1;
     return 0;
 }
+
+
 

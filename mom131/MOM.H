@@ -358,7 +358,8 @@ struct s_9EF8 {
     char f_45C;
     char pad45D;
     signed char f_45E;
-    char pad45F[0x463 - 0x45F];
+    char f_45F;
+    char pad460[0x463 - 0x460];
     char f_463;
     char f_464;
     char f_465;
@@ -1784,6 +1785,7 @@ void far FUN_CB353(int);
 int far FUN_DC440(int);
 void far FUN_DDCC8(int);
 int far FUN_DDDD5(int);
+int far FUN_DE6E2(int);
 int far FUN_DFC46(void);
 int far FUN_DFC6F(void);
 int far FUN_DFCAA(void);
