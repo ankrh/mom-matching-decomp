@@ -204,6 +204,7 @@
     {"file": "SAE020.C", "routine": "_FUN_AEDF4", "target": "0xAEDF4"},
     {"file": "SAE020.C", "routine": "_FUN_AF07F", "target": "0xAF07F"},
     {"file": "SAE020.C", "routine": "_FUN_AF380", "target": "0xAF380"},
+    {"file": "SAE020.C", "routine": "_FUN_AF5D2", "target": "0xAF5D2"},
     {"file": "SAE020.C", "routine": "_FUN_AF6CA", "target": "0xAF6CA"},
     {"file": "SAE020.C", "routine": "_FUN_AF74B", "target": "0xAF74B"},
     {"file": "SAE020.C", "routine": "_FUN_AF8BF", "target": "0xAF8BF"},

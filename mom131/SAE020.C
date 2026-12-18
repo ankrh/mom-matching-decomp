@@ -27,6 +27,8 @@
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
  *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
+ * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
+ *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
  * FUN_AF74B: sets g_C522[0] to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
  *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills g_C522[1..5] and calls FUN_181FC.
@@ -690,6 +692,41 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
 
 void far FUN_AF5D2(int x, int y, int arg)
 {
+    int sx;
+    int sy;
+    int i;
+
+    for (i = 0; i < 5; i++) {
+        FUN_767A0();
+        if (arg > -1) {
+            FUN_88174(arg, 0x5B);
+        }
+        FUN_06DC3();
+    }
+    for (i = 0; i < 2; i++) {
+        FUN_1278A();
+        FUN_767A0();
+        if (arg > -1) {
+            FUN_88174(arg, 0x5B);
+        }
+        FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+        if (i == 0 && g_BD9E == 1) {
+            FUN_2467B(g_9132);
+        }
+        FUN_13D2C(g_9130, FUN_0FFA8(4) - 1);
+        FUN_13A01(sx, sy - 0xC7, g_9130);
+        FUN_06DC3();
+    }
+    for (i = 0; i < 5; i++) {
+        FUN_767A0();
+        if (arg > -1) {
+            FUN_88174(arg, 0x5B);
+        }
+        FUN_06DC3();
+    }
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
 }
 
 void far FUN_AF6CA(int a, int x, int y)
