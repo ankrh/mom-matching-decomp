@@ -2,6 +2,9 @@
  * FUN_B06C0: runs a fixed sequence of calls, passing FUN_0B89D the full-screen rectangle
  *            0,0-319,199 with 3 and FUN_08C3F g_6994 and the g_BB7A table.
  * FUN_B072F: calls FUN_1295D, then FUN_921A7 with 16 and 10.
+ * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell g_9F1C, lets
+ *            the player page through with the arrows, confirms replacing the spell in progress,
+ *            checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.
  * FUN_B0F84: sets up spell `spell` for player `player` in g_9EF8 (f_20 from FUN_9807C or the
  *            0xCF/0xD3 special cases, f_22, f_24); for player 0, when f_20 fits within the
  *            smaller of f_26 and f_22E, takes it from both and returns 1, otherwise 0.
@@ -32,6 +35,206 @@ void far FUN_B072F(void)
     FUN_921A7(16, 10);
 }
 
+void far FUN_B0748(void)
+{
+    int i;
+    int x0;
+    int done;
+    int input;
+    int j;
+    int found;
+    int cast;
+    int y0;
+    int btn_ok;
+    int answer;
+    int spell;
+    int slot;
+    int btn_next;
+    int btn_prev;
+    int fields[12];
+    char buf[20];
+
+    cast = 0;
+    FUN_4AB89();
+    FUN_138DC(g_946E);
+    FUN_0F3BB(0, 0xDF);
+    FUN_0F3DE(0xE0, 0xFF);
+    FUN_0F280();
+    FUN_0F4C8();
+    FUN_B06C0();
+    FUN_90E8B(0, 6);
+    g_C922 = 1;
+    found = 0;
+    for (i = 0; i < g_C914 && found == 0; i++) {
+        for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
+            if (FUN_02CC8(g_C8FA[i].f_10[j]) == g_9F1C) {
+                if (i % 2 == 1)
+                    g_C924 = i - 1;
+                else
+                    g_C924 = i;
+                found = 1;
+            }
+        }
+    }
+    if (found == 0)
+        g_C924 = g_944A;
+    FUN_224B9(0x25, 0x430, 2);
+    FUN_0C62F(0);
+    FUN_0C54E(0, 3, 0, 0);
+    FUN_1E9D3();
+    FUN_1A130(g_BB7A, 15);
+    x0 = 16;
+    y0 = 12;
+    for (i = 0; i < 6; i++)
+        fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89, y0 + i * 0x16 + 0x22,
+                              g_699C, -1);
+    for (i = 0; i < 6; i++)
+        fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
+                                  y0 + i * 0x16 + 0x22, g_699C, -1);
+    btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, (char *)-1, -1);
+    btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, g_699D, -1);
+    btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, g_699F, -1);
+    done = 0;
+    while (done == 0) {
+        input = FUN_1FC38();
+        for (i = 0; i < 6; i++) {
+            if (g_C8FA[g_C924].f_1C > i) {
+                if (FUN_02CC8(g_C8FA[g_C924].f_10[i]) == 0xD6)
+                    g_BB7A[i + 3].f_00 = 0x291;
+                else
+                    g_BB7A[i + 3].f_00 = FUN_02CC8(g_C8FA[g_C924].f_10[i]);
+            } else {
+                g_BB7A[i + 3].f_00 = -1;
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            if (g_C8FA[g_C924 + 1].f_1C > i) {
+                if (FUN_02CC8(g_C8FA[g_C924].f_10[i]) == 0xD6)
+                    g_BB7A[i + 9].f_00 = 0x291;
+                else
+                    g_BB7A[i + 9].f_00 = FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]);
+            } else {
+                g_BB7A[i + 9].f_00 = -1;
+            }
+        }
+        if (input == btn_ok) {
+            FUN_0722B();
+            done = 1;
+        }
+        if (input == btn_next && g_C914 - 2 > g_C924) {
+            FUN_0722B();
+            FUN_92548(1, 0, 0);
+            g_C924 += 2;
+        }
+        if (input == btn_prev && g_C924 > 1) {
+            FUN_0722B();
+            FUN_92548(0, 0, 0);
+            g_C924 -= 2;
+        }
+        for (i = 0; i < 12; i++) {
+            if (fields[i] != input)
+                continue;
+            if (i < 6) {
+                if (g_C8FA[g_C924].f_1C > i) {
+                    FUN_071FF();
+                    slot = i;
+                    spell = g_C8FA[g_C924].f_10[i];
+                    if (spell == g_9F1C) {
+                        spell = -1;
+                        FUN_06637(g_C7FC, g_69A1);
+                        FUN_08211(buf, 0, &g_912C[g_9F1C]);
+                        FUN_065FE(g_C7FC, buf);
+                        FUN_065FE(g_C7FC, g_69BC);
+                        answer = FUN_CF300(g_C7FC);
+                        if (answer == 1) {
+                            g_9F18 = 0;
+                            g_9F1A = 0;
+                            g_9F1C = 0;
+                            spell = -1;
+                            done = 1;
+                        }
+                    }
+                } else {
+                    spell = -1;
+                }
+            } else {
+                if (g_C8FA[g_C924 + 1].f_1C > i - 6) {
+                    FUN_071FF();
+                    spell = g_C8FA[g_C924 + 1].f_10[i - 6];
+                    slot = i;
+                    if (spell == g_9F1C) {
+                        spell = -1;
+                        FUN_06637(g_C7FC, g_69A1);
+                        FUN_08211(buf, 0, &g_912C[g_9F1C]);
+                        FUN_065FE(g_C7FC, buf);
+                        FUN_065FE(g_C7FC, g_69BC);
+                        answer = FUN_CF300(g_C7FC);
+                        if (answer == 1) {
+                            g_9F18 = 0;
+                            g_9F1A = 0;
+                            g_9F1C = 0;
+                            done = 1;
+                        }
+                    }
+                } else {
+                    spell = -1;
+                }
+            }
+            if (spell > -1) {
+                if (g_9F1C > 0) {
+                    FUN_06637(g_C7FC, g_69A1);
+                    FUN_08211(buf, 0, &g_912C[g_9F1C]);
+                    FUN_065FE(g_C7FC, buf);
+                    FUN_065FE(g_C7FC, g_69BC);
+                    answer = FUN_CF300(g_C7FC);
+                    if (answer == 1) {
+                        g_9F18 = g_9F18 - g_9F1A;
+                        g_9F1A = 0;
+                        g_9F1C = 0;
+                    } else {
+                        spell = -1;
+                    }
+                } else {
+                    answer = 1;
+                }
+                FUN_B1427(spell, &answer);
+                if (answer == 1) {
+                    done = 1;
+                    cast = 1;
+                    g_9F1C = spell;
+                }
+            }
+        }
+        FUN_224B9(0x25, 0x430, 2);
+        if (done == 0) {
+            FUN_1E9D3();
+            x0 = 16;
+            y0 = 12;
+            for (i = 0; i < 6; i++)
+                fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89,
+                                      y0 + i * 0x16 + 0x22, g_699C, -1);
+            for (i = 0; i < 6; i++)
+                fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
+                                          y0 + i * 0x16 + 0x22, g_699C, -1);
+            btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, g_69C4, -1);
+            btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, g_699D, -1);
+            btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, g_699F, -1);
+            FUN_1278A();
+            FUN_B072F();
+            FUN_06DC3();
+        }
+    }
+    FUN_22515();
+    g_9990 = 5;
+    g_944A = g_C924;
+    FUN_1E9D3();
+    FUN_4AB94();
+    FUN_1A147();
+    if (cast == 1)
+        FUN_B0F84(0, spell, slot);
+    else
+        FUN_B16CC();
+}
 int far FUN_B0F84(int player, int spell, int arg)
 {
     int cost;
@@ -197,4 +400,5 @@ void far FUN_B16CC(void)
     FUN_44927();
     FUN_11964();
 }
+
 

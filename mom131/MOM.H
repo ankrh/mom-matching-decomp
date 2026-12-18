@@ -754,6 +754,14 @@ extern int *g_C90C;
 extern int g_C90E;
 extern int g_9448;
 extern int g_9F18;
+extern int g_9F1A;
+extern int g_944A;
+extern char g_699C[];
+extern char g_699D[];
+extern char g_699F[];
+extern char g_69A1[];
+extern char g_69BC[];
+extern char g_69C4[];
 extern int g_9F1C;
 extern int g_9F1E;
 extern int g_A126;
@@ -1389,6 +1397,16 @@ void far FUN_F2BC2(int, int, int, int, int, int, int);
 int far FUN_F2D72(int, int);
 void far FUN_F2B08(void);
 void far FUN_D89F0(int, int, int);
+void far FUN_4AB89(void);
+void far FUN_4AB94(void);
+void far FUN_0F280(void);
+void far FUN_0F3DE(int, int);
+void far FUN_90E8B(int, int);
+void far FUN_B06C0(void);
+void far FUN_B072F(void);
+void far FUN_B0748(void);
+int far FUN_B0F84(int, int, int);
+void far FUN_B1427(int, int *);
 
 
 
