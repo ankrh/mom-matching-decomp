@@ -98,6 +98,8 @@
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
    FUN_E37D5: counts the first g_BD94 g_9CBC records by plane (f_11 0 or not), those of owner 0 and
    those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
+   FUN_E3861: takes g_9CDC[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
+   468..472 and 602 and up, else 1.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2449,6 +2451,31 @@ int far FUN_E37D5(int owner)
     if (own_1 > other_1)
         return 1;
     return 0;
+}
+int far FUN_E3861(int x, int y, int plane)
+{
+    int t;
+
+    t = g_9CDC[plane][y][x] % 762;
+    if (t >= 602)
+        return 0;
+    if (t > 472)
+        return 1;
+    if (t > 467)
+        return 0;
+    if (t > 451)
+        return 1;
+    if (t > 232)
+        return 0;
+    if (t > 200)
+        return 1;
+    if (t > 161)
+        return 0;
+    if (t == 1)
+        return 0;
+    if (t == 18)
+        return 0;
+    return 1;
 }
 
 /* Placeholder: not matched yet. */

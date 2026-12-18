@@ -2184,6 +2184,7 @@ int far FUN_E25A2(int, int *, int *, int *, int, int);
 int far FUN_E36FC(int *, int, int);
 int far FUN_E37BE(int *, int *, int);
 int far FUN_E37D5(int);
+int far FUN_E3861(int, int, int);
 int far FUN_F2710(int, int);
 void far FUN_F2840(void);
 void far FUN_F2A2D(int);
