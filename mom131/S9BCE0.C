@@ -1,4 +1,8 @@
 /*
+   FUN_9BCE0: settles a battle won by player: updates the g_922A units' f_34/f_35, recruits f_34 5
+   units and raises f_34 4 ones as type 0xAE, moves g_9ECA f_24 and g_C926 for a g_9284 1 city,
+   removes the dead (their heroes go to the count/list arrays or FUN_7DB64), recomputes survivors'
+   f_11, adds experience to f_0E, then shows FUN_9D71C and the g_C7FC report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked g_9136 record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
@@ -15,9 +19,426 @@
  */
 #include "MOM.H"
 
-/* placeholder */
-void far FUN_9BCE0(int a, int b, int c, int d)
+void far FUN_9BCE0(int player, int count, int list, int heading)
 {
+    long flags;
+    int owner;
+    int alive;
+    int exp;
+    int raised;
+    int joined;
+    char num[10];
+    int lost;
+    int swap;
+    int chance2;
+    int chance;
+    int found;
+    int loss;
+    int fame;
+    int picks[0x24];
+    register int i;
+    register int j;
+
+    fame = 0;
+    g_C97E = heading;
+    g_C97C = 0;
+    g_C978 = 0;
+    g_C976 = 0;
+    if (player < 0 || player > 5) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == player) {
+                g_922A[i].f_34 = 6;
+            }
+        }
+    }
+    *(int *)count = 0;
+    exp = 0;
+    raised = 0;
+    joined = 0;
+    swap = 0;
+    if (g_9284 == 5) {
+        g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_06 & 0xF0;
+        if ((g_9CC0[g_9286].f_08 & 0xF) == 0) {
+            swap = 1;
+        }
+        g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 & 0xF0;
+    }
+    alive = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_22 & 2) {
+            if (g_9EC2[g_922A[i].f_30].f_03 == player) {
+                g_922A[i].f_35 = g_9EC2[g_922A[i].f_30].f_03;
+            } else {
+                g_922A[i].f_34 = 4;
+            }
+        }
+        if (g_922A[i].f_35 == player) {
+            if (g_922A[i].f_34 == 3) {
+                g_922A[i].f_34 = 0;
+            }
+        } else if (g_922A[i].f_34 == 3) {
+            g_922A[i].f_34 = 4;
+        }
+        flags = g_922A[i].f_3A | g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_2C;
+        if ((g_922A[i].f_22 & 0x4000) || (g_922A[i].f_22 & 0x2000)) {
+            if (g_922A[i].f_35 == player) {
+                g_922A[i].f_34 = 6;
+            } else if (g_922A[i].f_35 == g_C586) {
+                g_922A[i].f_35 = g_C584;
+            } else {
+                g_922A[i].f_35 = g_C586;
+            }
+        }
+        if ((g_922A[i].f_34 <= 4 || g_922A[i].f_34 == 2 || g_922A[i].f_34 == 1) &&
+            ((flags & 0x40) | (g_922A[i].f_1C & 0x2000))) {
+            if (g_922A[i].f_35 == player) {
+                g_922A[i].f_34 = 0;
+            }
+            g_922A[i].f_0D = g_922A[i].f_13;
+            g_922A[i].f_39 = 0;
+        }
+        if (g_922A[i].f_34 == 1) {
+            owner = g_922A[i].f_35;
+            g_9EC2[g_922A[i].f_30].f_00 = g_9EF8[owner].f_00;
+            g_9EC2[g_922A[i].f_30].f_01 = g_9EF8[owner].f_02;
+            g_9EC2[g_922A[i].f_30].f_02 = g_9EF8[owner].f_04;
+            g_9EC2[g_922A[i].f_30].f_07 = 1;
+            FUN_979A2(g_922A[i].f_30);
+            g_922A[i].f_34 = 0;
+            if (owner == player && owner == g_C586) {
+                g_9EC2[g_922A[i].f_30].f_03 = 100;
+            }
+        }
+        if (g_922A[i].f_35 == player && g_922A[i].f_34 == 0) {
+            alive++;
+        }
+    }
+    FUN_74727(player);
+    g_C926 = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 != player && g_922A[i].f_34 == 5 && g_922A[i].f_0B != 0x14 &&
+            g_9EC2[g_922A[i].f_30].f_06 == -1 && alive < 9) {
+            g_922A[i].f_0D = g_922A[i].f_13;
+            g_922A[i].f_39 = 0;
+            g_9EC2[g_922A[i].f_30].f_00 = g_C480;
+            g_9EC2[g_922A[i].f_30].f_01 = g_C47E;
+            g_9EC2[g_922A[i].f_30].f_02 = g_C47C;
+            g_9EC2[g_922A[i].f_30].f_03 = player;
+            g_9EC2[g_922A[i].f_30].f_17 = g_9EC2[g_922A[i].f_30].f_17 | 0x20;
+            g_922A[i].f_35 = player;
+            g_922A[i].f_34 = 0;
+            joined++;
+            alive++;
+            exp += 2;
+        }
+        if (g_9ECA[player].f_484 > 0 && g_922A[i].f_34 == 4 && g_922A[i].f_0B < 0xF &&
+            g_9EC2[g_922A[i].f_30].f_06 == -1 && alive < 9) {
+            if (g_922A[i].f_35 != player) {
+                exp += 2;
+            }
+            raised++;
+            g_9EC2[g_922A[i].f_30].f_05 = 0xAE;
+            g_9EC2[g_922A[i].f_30].f_03 = player;
+            g_9EC2[g_922A[i].f_30].f_0E = 0;
+            g_9EC2[g_922A[i].f_30].f_0C = 0;
+            g_9EC2[g_922A[i].f_30].f_00 = g_C480;
+            g_9EC2[g_922A[i].f_30].f_01 = g_C47E;
+            g_9EC2[g_922A[i].f_30].f_02 = g_C47C;
+            g_922A[i].f_0D = g_1A29;
+            g_922A[i].f_13 = g_1A29;
+            g_922A[i].f_39 = 0;
+            g_922A[i].f_34 = 0;
+            alive++;
+        }
+    }
+    if (g_9284 == 1) {
+        g_C97C = 0;
+        g_C978 = 0;
+        if (player == g_C586) {
+            if (g_C584 != 5) {
+                g_9ECA[g_C584].f_24 -= g_9CBC[g_9286].f_13;
+                if (g_9ECA[g_C584].f_24 < 0) {
+                    g_9ECA[g_C584].f_24 = 0;
+                }
+            }
+            if (g_C584 == 0) {
+                g_C926 -= g_9CBC[g_9286].f_13;
+            }
+            if (g_9CBC[g_9286].f_14 == 0) {
+                g_C974 = 1;
+            } else if (player == 0) {
+                if (g_BDAC == 1) {
+                    i = FUN_9FACE(g_5EA6);
+                    if (i == 0) {
+                        g_C974 = 1;
+                    }
+                }
+            } else if (player < g_BD9C) {
+                g_C974 = FUN_9F89B(player, g_9286);
+            }
+            if (g_C974 == 0) {
+                g_C976 = g_9CBC[g_9286].f_13 - 2;
+                if (g_C976 < 0) {
+                    g_C976 = 0;
+                }
+                g_9ECA[player].f_24 = g_9ECA[player].f_24 + g_C976;
+                if (player == 0) {
+                    g_C926 += g_C976;
+                }
+                g_C976 = 0;
+                g_C976 = FUN_9DF98(g_9286);
+                if (player < g_BD9C) {
+                    FUN_40478(player, g_C976);
+                }
+                if (g_9CBC[g_9286].f_12 < g_BD9C) {
+                    g_9ECA[g_C584].f_356 -= g_C976;
+                }
+            } else {
+                g_C976 = g_9CBC[g_9286].f_13;
+                if (player == 0) {
+                    g_C926 -= g_C976;
+                }
+                g_9ECA[player].f_24 -= g_C976;
+                if (g_9ECA[player].f_24 < 0) {
+                    g_9ECA[player].f_24 = 0;
+                }
+                g_C976 = FUN_9DF98(g_9286);
+                if (g_9CBC[g_9286].f_12 < g_BD9C) {
+                    g_9ECA[g_C584].f_356 -= g_C976;
+                }
+                for (i = 3; i < 0x24; i++) {
+                    if (g_9CBC[g_9286].f_1F[i] > -1) {
+                        g_C976 += g_938C[i].f_2C / 10;
+                    }
+                }
+                if (player < g_BD9C) {
+                    FUN_40478(player, g_C976);
+                }
+            }
+        } else {
+            g_C976 = 0;
+        }
+        if (g_9CBC[g_9286].f_14 != 0) {
+            chance = g_C418 * 2;
+            if (player == g_C586) {
+                if (player == 5) {
+                    for (i = 0; i < g_C588; i++) {
+                        if (g_922A[i].f_35 == 5) {
+                            if (g_922A[i].f_1C & 1) {
+                                found = 1;
+                            } else {
+                                found = 0;
+                            }
+                            break;
+                        }
+                    }
+                    if (found == 1) {
+                        chance += 50;
+                        g_C582 = FUN_9E087();
+                    } else {
+                        g_C582 = 0x29B;
+                    }
+                } else {
+                    chance += 10;
+                }
+            }
+            if (chance > 50) {
+                chance = 50;
+            }
+            j = 0;
+            for (i = 0; i < g_9CBC[g_9286].f_14 - 1; i++) {
+                if (FUN_0FFA8(100) <= chance) {
+                    j++;
+                }
+            }
+            for (i = 0; i < 0x24; i++) {
+                picks[i] = 0;
+            }
+            chance2 = g_C418;
+            if (player == g_C586) {
+                if (player == 5) {
+                    chance2 += 50;
+                } else {
+                    chance2 += 10;
+                }
+            }
+            if (chance2 > 75) {
+                chance2 = 75;
+            }
+            if (g_C582 != 0x29C) {
+                FUN_3E6F2(g_9286, j, chance2, picks);
+            }
+            if (player != g_C584) {
+                for (i = 0; i < g_9AF0; i++) {
+                    if (g_9AF2[i].f_00 == g_9286) {
+                        for (j = i; j < g_9AF0; j++) {
+                            g_9AF2[j].f_00 = g_9AF2[j + 1].f_00;
+                        }
+                        g_9AF0 = g_9AF0 - 1;
+                    }
+                }
+            }
+            g_C978 = 0;
+            for (i = 0; i < 0x24; i++) {
+                if (picks[i] > 0) {
+                    g_C978++;
+                }
+            }
+            g_C97C = j;
+            g_C97A = picks;
+        }
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_9284 == 5 && player == 5 && g_922A[i].f_35 == 5 && g_922A[i].f_34 == 0) {
+            if ((int)g_9EC2[g_922A[i].f_30].f_05 == g_9CC0[g_9286].f_05) {
+                g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_06 + 1;
+                g_922A[i].f_34 = 4;
+            } else if ((int)g_9EC2[g_922A[i].f_30].f_05 == g_9CC0[g_9286].f_07) {
+                g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 1;
+                g_922A[i].f_34 = 4;
+            } else if (swap == 1) {
+                g_9CC0[g_9286].f_07 = g_9EC2[g_922A[i].f_30].f_05;
+                g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 0x11;
+                g_922A[i].f_34 = 4;
+                swap = 0;
+            } else {
+                g_922A[i].f_34 = 4;
+            }
+        }
+        loss = 0;
+        if (g_922A[i].f_34 > 0 || g_9EC2[g_922A[i].f_30].f_02 == 9 ||
+            (g_9EC2[g_922A[i].f_30].f_03 == 5 && g_9284 != 0 &&
+             (g_9284 != 1 || (g_922A[i].f_1C & 1)))) {
+            if (g_922A[i].f_35 != player) {
+                exp += 2;
+                if (g_01A6[g_9EC2[g_922A[i].f_30].f_05].f_00 >= 600) {
+                    fame = 1;
+                }
+            }
+            if (g_922A[i].f_35 == g_C584 && g_9EC2[g_922A[i].f_30].f_02 != 9) {
+                if (g_9EC2[g_922A[i].f_30].f_06 > -1) {
+                    loss += 20;
+                } else {
+                    loss += FUN_0FFA8(20);
+                }
+                if (g_922A[i].f_14 > 0 || (g_922A[i].f_1C & 0x20)) {
+                    loss += FUN_0FFA8(10);
+                }
+            }
+            if (g_9EC2[g_922A[i].f_30].f_06 > -1) {
+                for (j = 0; j < 3; j++) {
+                    if ((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j] > -1) {
+                        if (g_922A[i].f_34 == 6) {
+                            FUN_7DB64((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j]);
+                        } else if (*(int *)count < 18) {
+                            ((int *)list)[*(int *)count] = (&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j];
+                            *(int *)count = *(int *)count + 1;
+                        } else {
+                            FUN_7DB64((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j]);
+                        }
+                    }
+                    (&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j] = -1;
+                }
+                if (g_922A[i].f_35 != player) {
+                    if (g_922A[i].f_35 == 0) {
+                        g_C926 -= (g_9EC2[g_922A[i].f_30].f_0C + 1) / 2;
+                    }
+                    g_9ECA[g_922A[i].f_35].f_24 -= (g_9EC2[g_922A[i].f_30].f_0C + 1) / 2;
+                }
+            }
+            FUN_96984(g_922A[i].f_30,
+                      g_922A[i].f_34 == 6 || (g_9EC2[g_922A[i].f_30].f_17 & 0x20) ? 2 : 0);
+        } else {
+            if (g_922A[i].f_39 < 0) {
+                g_922A[i].f_39 = 0;
+            }
+            g_922A[i].f_32 = 0;
+            g_922A[i].f_3A = 0;
+            lost = FUN_8E850(&g_922A[i]);
+            lost = g_922A[i].f_10 - lost;
+            g_922A[i].f_39 = g_922A[i].f_39 - lost;
+            if (g_922A[i].f_39 < 0) {
+                g_922A[i].f_39 = 0;
+            }
+            g_9EC2[g_922A[i].f_30].f_11 = g_922A[i].f_39 +
+                (g_922A[i].f_13 - g_922A[i].f_0D) * (g_922A[i].f_10 - lost);
+            g_9EC2[g_922A[i].f_30].f_08 = 0;
+        }
+    }
+    if (g_C584 != 0 && g_C584 != 5 && g_C586 != 5) {
+        FUN_65F71(-loss, g_C586, g_C584, 8, 0, 0);
+    }
+    if (g_9284 == 5 && player == 5) {
+        if ((g_9CC0[g_9286].f_06 & 0xF) == 0 && (g_9CC0[g_9286].f_08 & 0xF) > 0) {
+            g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_08;
+            g_9CC0[g_9286].f_05 = g_9CC0[g_9286].f_07;
+            g_9CC0[g_9286].f_08 = 0;
+            g_9CC0[g_9286].f_07 = 0x9C;
+        }
+        if (joined > 0 && g_9CC0[g_9286].f_05 >= 0x9A && g_9CC0[g_9286].f_07 >= 0x9A) {
+            joined = 0;
+        }
+    }
+    if (player != 5 && exp >= 8) {
+        if (player == 0) {
+            g_C926++;
+        }
+        g_9ECA[player].f_24 = g_9ECA[player].f_24 + 1;
+        if (player == g_C586) {
+            if (g_9ECA[g_C584].f_24 > 20) {
+                if (g_C584 == 0) {
+                    g_C926--;
+                }
+                g_9ECA[g_C584].f_24--;
+            }
+        } else if (g_9ECA[g_C586].f_24 > 20) {
+            if (g_C586 == 0) {
+                g_C926--;
+            }
+            g_9ECA[g_C586].f_24--;
+        }
+    }
+    if (player == 0) {
+        g_C926 += fame;
+    }
+    g_9ECA[player].f_24 += fame;
+    if (g_C586 == 0 || g_C584 == 0) {
+        FUN_9D71C();
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == player &&
+            (g_922A[i].f_0B < 0xF || g_9EC2[g_922A[i].f_30].f_05 == 0x22)) {
+            g_9EC2[g_922A[i].f_30].f_0E += exp;
+        }
+    }
+    if (g_C586 == 0 || g_C584 == 0) {
+        if (raised > 0) {
+            FUN_05CD0(raised, num, 10);
+            FUN_06637(g_C7FC, num);
+            FUN_065FE(g_C7FC, raised > 1 ? g_5ED3 : g_5EDF);
+            FUN_065FE(g_C7FC, g_5EE9);
+            FUN_B990D(0xAE);
+        }
+        if (joined > 0) {
+            FUN_05CD0(joined, num, 10);
+            FUN_06637(g_C7FC, num);
+            FUN_065FE(g_C7FC, joined > 1 ? g_5F09 : g_5F2D);
+            if (player == 0) {
+                FUN_065FE(g_C7FC, g_5F51);
+            } else if (player != 5) {
+                FUN_065FE(g_C7FC, g_9ECA[player].f_01);
+                FUN_065FE(g_C7FC, g_5F07);
+            } else if (joined > 1) {
+                FUN_065FE(g_C7FC, g_5F56);
+            } else {
+                FUN_065FE(g_C7FC, g_5F66);
+            }
+            FUN_B990D(FUN_9D535(player));
+        }
+    }
+    if (g_C586 != 0) {
+        FUN_181FC(1, 0x106);
+    }
 }
 int far FUN_9D535(int player)
 {

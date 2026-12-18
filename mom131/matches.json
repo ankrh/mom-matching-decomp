@@ -138,6 +138,7 @@
     {"file": "S98F60.C", "routine": "_FUN_9B590", "target": "0x9B590"},
     {"file": "S98F60.C", "routine": "_FUN_9BB03", "target": "0x9BB03"},
     {"file": "S98F60.C", "routine": "_FUN_9BB3E", "target": "0x9BB3E"},
+    {"file": "S9BCE0.C", "routine": "_FUN_9BCE0", "target": "0x9BCE0"},
     {"file": "S9BCE0.C", "routine": "_FUN_9D535", "target": "0x9D535"},
     {"file": "S9BCE0.C", "routine": "_FUN_9D6C2", "target": "0x9D6C2"},
     {"file": "S9BCE0.C", "routine": "_FUN_9D71C", "target": "0x9D71C"},
