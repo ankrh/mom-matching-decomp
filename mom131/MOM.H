@@ -422,9 +422,13 @@ struct s_9ECA {
     signed char f_484;
     char pad485[0x486 - 0x485];
     signed char f_486;
-    char pad487[0x48D - 0x487];
+    char pad487[0x48A - 0x487];
+    signed char f_48A;
+    char pad48B[0x48D - 0x48B];
     signed char f_48D;
-    char pad48E[0x494 - 0x48E];
+    char pad48E[0x491 - 0x48E];
+    signed char f_491;
+    char pad492[0x494 - 0x492];
     signed char f_494;
     char pad495[0x4B0 - 0x495];
     char f_4B0[6];
