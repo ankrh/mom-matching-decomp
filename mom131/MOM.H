@@ -1071,6 +1071,7 @@ int far FUN_9687A(int, int);
 int far FUN_968CA(int);
 int far FUN_96906(int, int);
 void far FUN_96E07(signed char *, int);
+void far FUN_96E87(int, int, int, int *, int *);
 int far FUN_961F3(int);
 void far FUN_923B5(int, int, int);
 void far FUN_92548(int, int, int);

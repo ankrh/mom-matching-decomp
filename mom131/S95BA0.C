@@ -12,6 +12,8 @@
    FUN_968CA: sums g_1F8C[i] over the first 24 g_9EF8[player] f_454 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same g_9EC2 f_00, f_01 and f_02, else 0.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
+   FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
+   into *count.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -238,6 +240,22 @@ void far FUN_96E07(signed char *arr, int n)
         }
         arr[j + 1] = key;
     }
+}
+void far FUN_96E87(int x, int y, int plane, int *count, int *list)
+{
+    int i;
+    int n;
+
+    n = 0;
+    *count = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_03 != -1 &&
+            g_9EC2[i].f_02 == plane) {
+            list[n] = i;
+            n = n + 1;
+        }
+    }
+    *count = n;
 }
 int far FUN_9761F(int idx)
 {
