@@ -20,6 +20,9 @@
  * FUN_BD63C: for each g_9CBC record while the player's g_9ECA f_25C < count, subtracts its
  *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
  *            marks in its f_43, logs it in g_9C78 for player 0, and returns count.
+ * FUN_BD713: subtracts the player's FUN_968CA (halved if f_6C > 0) from count when positive,
+ *            clears the positive bytes of its g_9ECA f_482[24], sets g_9C8C for player 0, and
+ *            returns count.
  */
 #include "MOM.H"
 
@@ -364,6 +367,34 @@ int far FUN_BD63C(int player, int count)
                 g_9C78[g_9C77] = j;
                 g_9C77 = g_9C77 + 1;
             }
+        }
+    }
+    return count;
+}
+
+int far FUN_BD713(int player, int count)
+{
+    int value;
+    signed char *p;
+    int div;
+    int i;
+
+    if (g_9ECA[player].f_6C > 0) {
+        div = 2;
+    } else {
+        div = 1;
+    }
+    value = FUN_968CA(player) / div;
+    if (value > 0) {
+        count -= value;
+        p = &g_9ECA[player].f_482;
+        for (i = 0; i < 24; i++) {
+            if ((int)p[i] > 0) {
+                p[i] = 0;
+            }
+        }
+        if (player == 0) {
+            g_9C8C = 1;
         }
     }
     return count;
