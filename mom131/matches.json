@@ -249,6 +249,7 @@
     {"file": "SA66D0.C", "routine": "_FUN_A66D0", "target": "0xA66D0"},
     {"file": "SA66D0.C", "routine": "_FUN_A6741", "target": "0xA6741"},
     {"file": "SA66D0.C", "routine": "_FUN_A697D", "target": "0xA697D"},
+    {"file": "SA66D0.C", "routine": "_FUN_A6BD1", "target": "0xA6BD1"},
     {"file": "SA90F0.C", "routine": "_FUN_A90F0", "target": "0xA90F0"},
     {"file": "SA90F0.C", "routine": "_FUN_A9746", "target": "0xA9746"},
     {"file": "SA90F0.C", "routine": "_FUN_AA5F3", "target": "0xAA5F3"},

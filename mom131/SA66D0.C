@@ -2,6 +2,7 @@
    FUN_A66D0: fills three ints for record n of g_019C by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
    FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the owner's three g_9EF8 f_58 slots of its f_06 and reports the cleared ones via FUN_7DAF0.
    FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the owner's three g_9EF8 f_58 slots of its f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
+   FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
  */
 #include "MOM.H"
 
@@ -130,4 +131,46 @@ int far FUN_A697D(int player)
         }
         FUN_96984(i, 0);
     }
+}
+
+int far FUN_A6BD1(int player)
+{
+    int x;
+    int y;
+    int p;
+    int v4;
+    int v5;
+    int ok;
+    int i;
+
+    if (player == 0) {
+        ok = FUN_50200(3, &x, &y, &p, &v4, &v5, "");
+        y = g_9EC2[x].f_01;
+        p = g_9EC2[x].f_02;
+        x = g_9EC2[x].f_00;
+    } else {
+        ok = FUN_E25A2(3, &x, &y, &p, 0xBB, player);
+    }
+    if (ok == 1) {
+        for (i = 0; i < g_BD94; i++) {
+            if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
+                ok = FUN_A4AEA(0xBB, i, player, (g_9CBC[i].f_12 == 0 || player == 0) ? 1 : 0);
+            }
+        }
+    }
+    if (ok == 1) {
+        if (player == 0 || g_9EC2[x].f_03 == 0 || FUN_6D9A2(x, y, p) != 0) {
+            g_C9F0 = 1;
+            FUN_4A5D0();
+            FUN_07CC2(g_998E);
+            FUN_B1D29(0xBB);
+            FUN_B1A03(0xBB);
+            FUN_B1D9F(x, y, p);
+            FUN_B16B3();
+            FUN_07CF0(g_998E);
+        }
+        FUN_A44A0(x, y, p, 0xBB);
+        FUN_65F71(-3, player, g_9EC2[x].f_03, 8, 0, x);
+    }
+    return ok;
 }
