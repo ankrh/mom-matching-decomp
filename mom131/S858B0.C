@@ -8,6 +8,7 @@
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
+   FUN_87D2D: returns 0 when g_9274's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
  */
 #include "MOM.H"
 
@@ -829,4 +830,16 @@ void far FUN_87BAA(int unit)
     } while (g_C524[y][x] >= 0);
     FUN_75BE4(g_922A[unit].f_35, g_BD92 - 1, x, y);
     FUN_AF380(g_C588 - 1, x, y, 0, unit);
+}
+
+int far FUN_87D2D(int unit, int other)
+{
+    if (g_9274->f_1556 == 1 && (g_922A[unit].f_16 & 8) == 0 && (g_922A[unit].f_16 & 0x10) == 0
+        && (g_922A[unit].f_16 & 0x80) == 0 && (g_922A[unit].f_1C & 0x800) == 0
+        && FUN_9EFE3(other) == 1 && FUN_9EFE3(unit) == 0
+        && !(g_922A[other].f_44 == 8 && g_922A[other].f_46 == 12)
+        && FUN_9F046(g_922A[other].f_44, g_922A[other].f_46) == 1)
+        return 0;
+    else
+        return 1;
 }
