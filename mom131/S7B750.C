@@ -10,6 +10,7 @@
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
+   FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
  */
 #include "MOM.H"
 
@@ -340,6 +341,50 @@ int far FUN_7C1EE(int unit)
             }
         } else {
             result = 0;
+        }
+    }
+    return result;
+}
+
+int far FUN_7C256(int unit)
+{
+    int result;
+    int kind;
+
+    result = -1;
+    kind = g_922A[unit].f_02;
+    if (kind != -1) {
+        if (kind / 10 == 1 || kind / 10 == 2 || kind / 10 == 3) {
+            switch (kind) {
+            case 100:
+                result = 8;
+                break;
+            case 30:
+            case 31:
+            case 32:
+            case 33:
+            case 34:
+            case 35:
+            case 36:
+            case 37:
+            case 38:
+                result = 1;
+                break;
+            case 101:
+            case 102:
+            case 103:
+                result = 7;
+                break;
+            case 10:
+            case 11:
+            case 21:
+            case 22:
+                result = 6;
+                break;
+            default:
+                result = 5;
+                break;
+            }
         }
     }
     return result;
