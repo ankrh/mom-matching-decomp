@@ -1138,6 +1138,7 @@ extern char g_6D03[];
 extern int g_CA44;
 extern int g_CA36;
 extern int g_CA12;
+extern int g_CA10;
 extern int g_CA28;
 extern int g_CA26;
 extern int g_946C;

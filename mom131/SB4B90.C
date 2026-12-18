@@ -12,6 +12,8 @@
    FUN_B518E: loads the same g_998E/g_6B6B data as FUN_B4CDD (without FUN_4A5D0), sets g_CA34
    from FUN_07E1C, fills g_C8FE[0..5] the same way, each passed to FUN_13BBB with g_9454[i], then
    calls FUN_0F4C8.
+   FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from g_CA18 and g_CA10,
+   and g_9F18 reduced by FUN_98189 only when g_CA28 is over 0x13.
  */
 #include "MOM.H"
 
@@ -166,4 +168,49 @@ void far FUN_B518E(void)
         FUN_13BBB(g_9454[i], g_C8FE[i]);
     }
     FUN_0F4C8();
+}
+
+void far FUN_B525C(void)
+{
+    char text[10];
+    char num[10];
+    int x;
+    int y;
+
+    if (g_CA50 > 5) {
+        x = 5;
+    } else {
+        x = 0xA5;
+    }
+    y = g_CA50 % 6 * 0x16 + 0x15;
+    g_CA14 = (g_CA14 + 1) % 8;
+    FUN_1295D();
+    FUN_923B5(0x10, 0xA, g_CA28);
+    FUN_13913(x - 4, y + 1, g_CA26);
+    g_CA12 = (g_CA18 - 3L) * g_CA10 / 100;
+    FUN_06637(text, g_6B74);
+    FUN_05CD0(g_CA12, num, 10);
+    FUN_065FE(text, num);
+    FUN_0C62F(0xF6);
+    FUN_0C57B(4, 4, 4, 4);
+    FUN_0C701(6);
+    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0C9DC(x + 0x90, y + 8, text);
+    FUN_0C62F(0xFB);
+    FUN_0C54E(4, 4, 4, 4);
+    FUN_0C701(6);
+    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0C9DC(x + 0x90, y + 8, text);
+    g_CA12 += g_912C[g_CA16].f_1A;
+    if (g_CA28 > 0x13) {
+        g_9F18 = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
+    } else {
+        g_9F18 = g_CA12;
+    }
+    FUN_13BBB(g_CA40, g_CA36);
+    FUN_0B250(x + 8, 0, x + g_CA18 + 8, 0xC7);
+    FUN_1530B(x + g_CA14 + 8, y + 0x17, g_CA36);
+    FUN_1530B(x + g_CA14 - 0x28, y + 0x17, g_CA36);
+    FUN_13913(x + g_CA18 + 5, y + 0x16, g_CA42);
+    FUN_0B2A7();
 }
