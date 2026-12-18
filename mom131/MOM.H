@@ -170,7 +170,7 @@ struct s_922A {
 
 struct s_9274 {
     int f_0[22][21];
-    char pad39C[0x56A - 0x39C];
+    unsigned char f_39C[22][21];
     unsigned char f_56A[22][21];
     unsigned char f_738[22][21];
     unsigned char f_906[22][21];
@@ -1688,6 +1688,7 @@ int far FUN_F2D72(int, int);
 void far FUN_F2B08(void);
 void far FUN_D89F0(int, int, int);
 void far FUN_DA0AE(int, int *);
+void far FUN_DA7F3(int *);
 void far FUN_4AB89(void);
 void far FUN_4AB94(void);
 void far FUN_0F280(void);

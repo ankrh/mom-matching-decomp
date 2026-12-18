@@ -2,6 +2,8 @@
  * FUN_DA0AE: clears the 22x21 byte grid g_9274->f_56A, walks random paths out from the centre
  *            for the flagged sides, sets connection bits from each marked cell's neighbours and
  *            randomly clears bit 0.
+ * FUN_DA7F3: if p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
+ *            g_9274->f_39C towards its right edge, marking each cell it visits with 3.
  */
 #include "MOM.H"
 
@@ -228,4 +230,70 @@ void far FUN_DA0AE(int a, int *p)
         for (x = 0; x < 21; x++)
             if (g_9274->f_56A[y][x] != 0 && FUN_0FFA8(2) == 1)
                 g_9274->f_56A[y][x] = g_9274->f_56A[y][x] & 0xFE;
+}
+
+void far FUN_DA7F3(int *p)
+{
+    int x;
+    int y;
+    int nx;
+    int ny;
+    int alt;
+    int ok;
+    int dir;
+
+    alt = 0;
+    if (p[4] != 1)
+        return;
+    if (p[5] == 1 || p[2] == 1 || p[3] == 1 || p[6] == 1) {
+        x = 7;
+        y = 20;
+        while (x < 20 && y > 0) {
+            if (FUN_0FFA8(2) != 1) {
+                if (alt == 0)
+                    dir = 3;
+                else
+                    dir = 2;
+            } else
+                dir = FUN_0FFA8(4) - 1;
+            alt = 1 - alt;
+            nx = x + g_70A2[dir];
+            ny = y + g_70AC[dir];
+            ok = 1;
+            if (dir == 1)
+                ok = 0;
+            if (dir == 0)
+                ok = 0;
+            if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
+                x = nx;
+                y = ny;
+                g_9274->f_39C[y][x] = 3;
+            }
+        }
+    } else if (p[0] == 1 || p[1] == 1 || p[7] == 1 || p[8] == 1) {
+        x = FUN_0FFA8(8) + 4;
+        y = 20;
+        while (x < 20 && y < 21) {
+            if (FUN_0FFA8(2) != 1) {
+                if (alt == 0)
+                    dir = 3;
+                else
+                    dir = 0;
+            } else
+                dir = FUN_0FFA8(4) - 1;
+            alt = 1 - alt;
+            nx = x + g_70A2[dir];
+            ny = y + g_70AC[dir];
+            ok = 1;
+            if (dir == 1)
+                ok = 0;
+            if (dir == 2)
+                ok = 0;
+            if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
+                x = nx;
+                y = ny;
+                g_9274->f_39C[y][x] = 3;
+            }
+        }
+    }
 }
