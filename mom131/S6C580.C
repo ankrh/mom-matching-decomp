@@ -12,7 +12,9 @@
    FUN_6D85B: returns 0 unless g_9284 is 1; then adds to g_C418 one for each g_C586-owned unit
    with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
    FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
-   FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit. */
+   FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit.
+   FUN_6D1AB: acts on square (x, y) from g_C524: attacks via FUN_9AD04 a target (99 or a live
+   enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty. */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -302,6 +304,58 @@ int far FUN_6D85B(void)
     }
 }
 
+void far FUN_6D1AB(int unit, int x, int y)
+{
+    int dx;
+    int dy;
+    int r;
+    int kind;
+    int tx;
+    int ty;
+    int other;
+
+    other = g_C524[y][x];
+    if (other == 99 || (other >= 0 && g_922A[other].f_35 != g_922A[unit].f_35 &&
+                        g_922A[other].f_34 == 0)) {
+        if (other == 99) {
+            tx = x;
+            ty = y;
+        } else {
+            tx = g_922A[other].f_44;
+            ty = g_922A[other].f_46;
+        }
+        dx = FUN_02CC8(tx - g_922A[unit].f_44);
+        dy = FUN_02CC8(ty - g_922A[unit].f_46);
+        r = -2;
+        if (g_922A[unit].f_07 > 0) {
+            if (other == 99) {
+                if (dx <= 1 && dy <= 1) {
+                    FUN_9AD04(unit, other, tx, ty);
+                } else {
+                    kind = g_922A[unit].f_02 / 10;
+                    if (kind == 1 || kind == 2 || kind == 3)
+                        FUN_9AD04(unit, other, tx, ty);
+                }
+            } else if (FUN_7645F(unit, other) == 1) {
+                if (dx <= 1 && dy <= 1) {
+                    if (FUN_87D2D(unit, other) == 1) {
+                        FUN_9AD04(unit, other, tx, ty);
+                    } else {
+                        kind = g_922A[unit].f_02 / 10;
+                        if (kind == 1 || kind == 2 || kind == 3)
+                            FUN_9AD04(unit, other, tx, ty);
+                    }
+                } else {
+                    kind = g_922A[unit].f_02 / 10;
+                    if (kind == 1 || kind == 2 || kind == 3)
+                        FUN_9AD04(unit, other, tx, ty);
+                }
+            }
+        }
+    } else if (other == -1 && g_922A[unit].f_07 > 0) {
+        FUN_6CC78(unit, x, y);
+    }
+}
 int far FUN_6D8B4(int unit)
 {
     if (g_922A[unit].f_16 & 0x10)
@@ -310,5 +364,6 @@ int far FUN_6D8B4(int unit)
         return 7;
     return 0;
 }
+
 
 
