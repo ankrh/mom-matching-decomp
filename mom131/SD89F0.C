@@ -2,8 +2,9 @@
  * FUN_D994E: scatters a random number of decorations (count set by a) in random clusters over
  *            free cells of g_9274's grid, recording their screen positions and random kinds in
  *            f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.
- * FUN_D9D83: placeholder for the routines up to FUN_DA0AE; its odd length keeps FUN_DB3C8's
- *            switch table aligned as in the executable.
+ * FUN_D9D83: places a random number of objects (count set by a) on random free cells of
+ *            g_9274's grid, recording their screen positions in f_10CC and f_1194 and a kind
+ *            from g_CFDA in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
  * FUN_DA0AE: clears the 22x21 byte grid g_9274->f_56A, walks random paths out from the centre
  *            for the flagged sides, sets connection bits from each marked cell's neighbours and
  *            randomly clears bit 0.
@@ -128,8 +129,65 @@ int far FUN_D994E(int a, int b)
         }
     }
 }
-void far FUN_D9D83(void)
+void far FUN_D9D83(int a, int b)
 {
+    int total;
+    int bad;
+    int k;
+    int sub_x;
+    int sub_y;
+    int sx;
+    int sy;
+    register int x;
+    register int y;
+
+    if (a == 1 || a == 2)
+        total = FUN_0FFA8(5) - 1;
+    else if (a == 3)
+        total = FUN_0FFA8(8) - 1;
+    else if (a == 4)
+        total = FUN_0FFA8(12);
+    else if (a == 5)
+        total = FUN_0FFA8(12) + 4;
+    else
+        total = FUN_0FFA8(8);
+    g_9274->f_10CA = 0;
+    for (k = 0; k < total; k++) {
+        x = FUN_0FFA8(21) - 1;
+        y = FUN_0FFA8(22) - 1;
+        sub_x = FUN_0FFA8(2) + 3;
+        sub_y = FUN_0FFA8(2) + 3;
+        bad = 0;
+        if (b == 0 || b == 4) {
+        } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
+            bad = 1;
+        if (g_9274->f_56A[y][x] != 0)
+            bad = 1;
+        if (g_9274->f_39C[y][x] != 0)
+            bad = 1;
+        if (g_9274->f_0[y][x] == 0xFF)
+            bad = 1;
+        if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 11 && x >= 5 && x <= 7 &&
+            y >= 10 && y <= 12)
+            bad = 1;
+        if (((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) && x == 8 && y == 10) ||
+            (x == 8 && y == 11) || (x == 8 && y == 12) || (x == 8 && y == 13) ||
+            (x == 5 && y == 13) || (x == 6 && y == 13) || (x == 7 && y == 13) ||
+            (x == 8 && y == 13))
+            bad = 1;
+        FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
+        if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
+            g_9274->f_10CC[g_9274->f_10CA] = sx - 5;
+            g_9274->f_1194[g_9274->f_10CA] = sy;
+            if (g_9274->f_738[y][x] < 4)
+                g_9274->f_738[y][x] = g_9274->f_738[y][x] + 1;
+            if (g_9274->f_AD4[y][x] < 4)
+                g_9274->f_AD4[y][x] = g_9274->f_AD4[y][x] + 1;
+            g_9274->f_125C[g_9274->f_10CA] = g_CFDA[FUN_0FFA8(5) - 1];
+            g_9274->f_10CA++;
+        } else
+            k--;
+    }
 }
 
 void far FUN_DA0AE(int a, int *p)
