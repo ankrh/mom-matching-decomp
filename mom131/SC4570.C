@@ -19,6 +19,8 @@
  *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  * FUN_C5229: loads record `record` of 20 14-byte names from the g_6EC7 file, picks one at random
  *   that no g_9CBC record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
+ * FUN_C5309: looks for a random g_9CBC record of `player` (f_12) and a square within two of it (corners excluded)
+ *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
  */
 #include "MOM.H"
 
@@ -304,4 +306,48 @@ retry:
         }
     }
     FUN_08211(dst, dst_seg, (struct s_912C _seg *)0 + (struct s_912C near *)(names + pick * 14));
+}
+int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)
+{
+    int tries;
+    int found;
+    int idx;
+    int i;
+
+    found = -1;
+    for (tries = 0; tries < 100 && found == 0; tries++) {
+        idx = FUN_0FFA8(g_BD94) - 1;
+        if (g_9CBC[idx].f_12 == player) {
+            for (i = 0; i < 50 && found == -1; i++) {
+                *x = FUN_0FFA8(5) - 3;
+                *y = FUN_0FFA8(5) - 3;
+                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
+                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
+                    continue;
+                }
+                *x += g_9CBC[idx].f_0F;
+                *y += g_9CBC[idx].f_10;
+                if (*x < 0) {
+                    *x += 60;
+                }
+                if (*x >= 60) {
+                    *x -= 60;
+                }
+                if (*y <= 0) {
+                    continue;
+                }
+                if (*y >= 40) {
+                    continue;
+                }
+                *plane = g_9CBC[idx].f_11;
+                if ((g_9CB8[*plane][*y][*x] & 0xF) != 0) {
+                    if ((g_9CB8[*plane][*y][*x] & 0xF) < 8) {
+                        found = idx;
+                        *value = g_9CB8[*plane][*y][*x] & 0xF;
+                    }
+                }
+            }
+        }
+    }
+    return found;
 }
