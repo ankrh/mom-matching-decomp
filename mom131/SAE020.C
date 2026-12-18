@@ -34,6 +34,8 @@
  *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills g_C522[1..5] and calls FUN_181FC.
  * FUN_AF8BF: unless g_D14E[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to g_D14E[index]'s moves it there with FUN_AFBDC.
+ * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each g_D14E record 3 times with
+ *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  */
@@ -822,6 +824,44 @@ void far FUN_AF8BF(int index)
         }
     }
 }
+void far FUN_AFA31(void)
+{
+    int i;
+    int nx;
+    int j;
+    int ny;
+    int x0;
+    int y0;
+    int tries;
+
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        FUN_07CC2(g_9D20);
+        g_9132 = FUN_08283("SOUNDFX", 7, g_9D20);
+        FUN_07CF0(g_9D20);
+    }
+    for (i = 0; i < g_D152; i++) {
+        for (j = 0; j < 3; j++) {
+            x0 = g_D14E[i].f_00;
+            y0 = g_D14E[i].f_02;
+            nx = x0;
+            ny = y0;
+            tries = 0;
+            while ((nx == x0 && ny == y0) || g_9274->f_906[ny][nx] == 0xFF ||
+                   nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
+                   (FUN_02CC8(nx - g_D14E[i].f_04) + FUN_02CC8(ny - g_D14E[i].f_06) <= 1 && tries < 50)) {
+                tries++;
+                nx = x0 + FUN_0FFA8(3) - 2;
+                ny = y0 + FUN_0FFA8(3) - 2;
+            }
+            FUN_AFBDC(i, nx, ny);
+        }
+        g_D14E[i].f_04 = g_D14E[i].f_00;
+        g_D14E[i].f_06 = g_D14E[i].f_02;
+        FUN_AF8BF(i);
+    }
+}
+
 void far FUN_AFBDC(int index, int x, int y)
 {
     int dist_x;
@@ -871,5 +911,6 @@ void far FUN_AFBDC(int index, int x, int y)
         }
     }
 }
+
 
 
