@@ -22,6 +22,9 @@
  * FUN_8CB9C: rebuilds g_9136 record n from the screen's choices: clears it (keeping f_2B and f_2C),
  *   sets f_1E, f_22, its kind f_21 (the bit position of g_C8F8) and a class f_20 by that kind, then
  *   each used g_C8E8 slot's level into f_24-f_2A by its range, or ORs its g_C8CA flags into f_2E.
+ * FUN_8CF0D: lists into g_C8C8 the g_C8CA entries allowed for g_C8F8 and costing at most the limit,
+ *   entries below 0x21 in columns 0-1 (a -1 between groups, a new column past 16 rows) and the rest,
+ *   if the player's g_9F24 value reaches their requirement, in column 2; counts per column in g_C8F0.
  */
 #include "MOM.H"
 
@@ -490,6 +493,58 @@ void far FUN_8CB9C(register int n)
     if (count == 9) {
         g_9136[n].f_26 += 2;
     }
+}
+
+int far FUN_8CF0D(int player, int limit)
+{
+    int group;
+    int mark;
+    register int col;
+    register int count;
+    register int i;
+
+    count = 0;
+    mark = 0;
+    col = 0;
+    for (i = 0; i < 3; i++) {
+        g_C8F0[i] = 0;
+    }
+    for (i = 0; i < 0x21; i++) {
+        if ((*(int *)(g_C8CA + i * 0x1E + 0x12) & g_C8F8) > 0
+            && *(int *)(g_C8CA + i * 0x1E + 0x14) <= limit) {
+            if (count != 0 && (g_C8CA + i * 0x1E)[0x16] != group) {
+                g_C8C8[count] = -1;
+                mark = count;
+                g_C8F0[col] = g_C8F0[col] + 1;
+                count++;
+            }
+            group = (g_C8CA + i * 0x1E)[0x16];
+            g_C8F0[col] = g_C8F0[col] + 1;
+            if (g_C8F0[col] > 0x11 && g_C8C8[count - 1] == -1) {
+                count--;
+                g_C8F0[col] = g_C8F0[col] - 1;
+            }
+            if (g_C8F0[col] > 0x10) {
+                g_C8F0[col + 1] = g_C8F0[col] - mark;
+                g_C8F0[col] = mark;
+                col++;
+            }
+            g_C8C8[count] = i;
+            count++;
+        }
+    }
+    col = 2;
+    for (i = 0x21; i < 0x42; i++) {
+        if ((*(int *)(g_C8CA + i * 0x1E + 0x12) & g_C8F8) > 0
+            && ((int *)((char *)g_9F24 + player * 0x4C8))[(g_C8CA + i * 0x1E)[0x17]]
+                >= (g_C8CA + i * 0x1E)[0x18]
+            && *(int *)(g_C8CA + i * 0x1E + 0x14) <= limit) {
+            g_C8C8[count] = i;
+            g_C8F0[col] = g_C8F0[col] + 1;
+            count++;
+        }
+    }
+    return count;
 }
 
 
