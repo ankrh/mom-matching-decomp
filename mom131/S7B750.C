@@ -6,6 +6,7 @@
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its g_9EC2 type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(g_998C, 0xFF), then passes FUN_161A8 the 8-byte g_3062 entry for that row and column g_305E, with 0xFF.
    FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
+   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its g_9EC2 type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
  */
 #include "MOM.H"
 
@@ -210,6 +211,46 @@ void far FUN_7BDA0(void)
             } else if (g_922A[i].f_35 == g_C584) {
                 if ((g_922A[i].f_18 & 8) != 0) {
                     g_C41E = 1;
+                }
+            }
+        }
+    }
+}
+
+void far FUN_7BE3B(int unit)
+{
+    int i;
+    unsigned long flags;
+    int side;
+    int r;
+    int found;
+
+    side = g_922A[unit].f_35;
+    flags = g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
+    found = 1;
+    if ((flags & 0x8000L) != 0 || (g_922A[unit].f_1C & 0x40) != 0) {
+        found = 0;
+        if (side == g_C584 && g_C420 == 1) {
+            found = 1;
+            g_922A[unit].f_60 = 4;
+        }
+        if (side == g_C586 && g_C41E == 1) {
+            found = 1;
+            g_922A[unit].f_60 = 4;
+        }
+        if (side == g_C436) {
+            found = 1;
+            g_922A[unit].f_60 = 4;
+        }
+        if (found == 0) {
+            g_922A[unit].f_60 = 5;
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_34 == 0 && g_922A[i].f_35 != side) {
+                    r = FUN_9B50C(unit, i);
+                    if (r < 2) {
+                        found = 1;
+                        g_922A[unit].f_60 = 4;
+                    }
                 }
             }
         }
