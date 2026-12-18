@@ -10,6 +10,8 @@
    flag 0x1000 in field 0x1C, g_9EC2 bit 0x10000 or g_9EC2 field 0x05 equal to g_912C[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
    clear, returning their count; else 0.
+   FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active g_922A
+   records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -118,6 +120,57 @@ int far FUN_9E979(int owner)
         }
     }
     return count;
+}
+int far FUN_9EAAF(int owner)
+{
+    int i;
+    int ours;
+    int theirs;
+    int result;
+    int strength;
+    int ours_sum;
+    int theirs_sum;
+
+    ours = 0;
+    theirs = 0;
+    ours_sum = 0;
+    theirs_sum = 0;
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 != 0) {
+            continue;
+        }
+        if (g_C51C >= 2 && g_922A[i].f_43 == -1 && g_922A[i].f_35 != 0) {
+            continue;
+        }
+        strength = FUN_BB9DF(i);
+        if (g_922A[i].f_35 == owner) {
+            ours += strength;
+            ours_sum += g_922A[i].f_00 + g_922A[i].f_01;
+        } else {
+            theirs += strength;
+            theirs_sum += g_922A[i].f_00 + g_922A[i].f_01;
+        }
+    }
+    if (ours == 0 || ours_sum == 0) {
+        return 0;
+    }
+    if (theirs == 0 || theirs_sum == 0) {
+        return 5;
+    }
+    if (theirs / ours > 3) {
+        result = 0;
+    } else if (theirs / ours > 2) {
+        result = 1;
+    } else if (theirs * 2 >= ours * 3) {
+        result = 2;
+    } else if (ours / theirs > 3) {
+        result = 5;
+    } else if (ours / theirs > 2) {
+        result = 4;
+    } else {
+        result = 3;
+    }
+    return result;
 }
 void far FUN_9EFB5(int unit)
 {
