@@ -1,6 +1,6 @@
 /*
  * FUN_7E920: allocates g_922A, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
- * FUN_7E9E9: placeholder for the routine after FUN_7E920 (keeps the odd start parity of the routines after it).
+ * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into g_922A, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds FUN_02CC8(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
  * FUN_7FFC2: returns 0 for level 0, else value * 40 x1/7, x1/3, x2/3 for levels 1-3 or (level-2) * value * 20 above, then applies flag bits: x2 (0x10) or x5/4 (1), +value*60 each for 4/8/0x20/0x80/0x200, x5 (0x40), x5/4 (0x4000).
@@ -24,8 +24,419 @@ void far FUN_7E920(void)
     g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
 }
 
-void far FUN_7E9E9(void)
+int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)
 {
+    register int i;
+    register int level;
+    int winner;
+    int other_count;
+    int unit;
+    int last;
+    int pick;
+    int args[3];
+    int mode;
+    long attack_a;
+    long attack_b;
+    long melee_a;
+    long ranged_a;
+    long attack_a0;
+    long melee_b;
+    long ranged_b;
+    long attack_b0;
+    long damage_b;
+    long damage_a;
+    int hp_a;
+    int hp_b;
+    int budget;
+    int limit;
+    int percent;
+    int tmp;
+    int mana_a;
+    int mana_b;
+    int spell_a1;
+    int spell_b1;
+    int spell_a2;
+    int spell_b2;
+    int spell_a3;
+    int spell_b3;
+    int spend_a;
+    int spend_b;
+    int bonus_a2;
+    int bonus_b2;
+    int bonus_a3;
+    int bonus_b3;
+    int bonus_a1;
+    int bonus_b1;
+    int weights[36];
+
+    bonus_a2 = 0;
+    bonus_a1 = 0;
+    bonus_a3 = 0;
+    bonus_b2 = 0;
+    bonus_b1 = 0;
+    bonus_b3 = 0;
+    FUN_1278A();
+    FUN_4A5D0();
+    FUN_44927();
+    FUN_1291A();
+    g_C480 = x;
+    g_C47E = y;
+    g_C47C = plane;
+    other_count = 0;
+    g_C588 = 0;
+    FUN_7E920();
+    mode = FUN_9E8C0(x, y, plane, 1);
+    for (i = g_BD92 - 1; i >= 0; i--) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane
+            && g_9EC2[i].f_03 != g_9EC2[units[0]].f_03) {
+            other_count++;
+            g_C584 = g_9EC2[i].f_03;
+            FUN_8EAB9(i, &g_922A[g_C588]);
+            if (g_922A[g_C588].f_35 == -1) {
+                g_922A[g_C588].f_35 = 6;
+            }
+            g_C588++;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        unit = units[i];
+        g_C586 = g_9EC2[unit].f_03;
+        FUN_8EAB9(unit, &g_922A[g_C588]);
+        g_C588++;
+    }
+    FUN_9A8AB(mode);
+    for (i = 0; i < g_C588; i++) {
+        FUN_8FF09(&g_922A[i]);
+    }
+    if (mode == 6) {
+        count -= FUN_9E979(g_C586);
+        other_count -= FUN_9E979(g_C584);
+    }
+    attack_a0 = 0;
+    attack_b0 = 0;
+    attack_a = 0;
+    attack_b = 0;
+    melee_a = 0;
+    melee_b = 0;
+    ranged_a = 0;
+    ranged_b = 0;
+    hp_a = 0;
+    hp_b = 0;
+    if (g_C586 < 0 || g_C586 > 5) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == g_C586) {
+                g_922A[i].f_34 = 6;
+            }
+        }
+    }
+    if (g_C584 < 0 || g_C584 > 5) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == g_C584) {
+                g_922A[i].f_34 = 6;
+            }
+        }
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_34 == 0) {
+            weights[i] = 30 - g_922A[i].f_05;
+            if (g_922A[i].f_35 == g_C586) {
+                tmp = g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+                attack_a += FUN_7FF43(tmp, g_922A[i].f_05);
+                if (FUN_9BB03(i)) {
+                    ranged_a += FUN_7FFC2(g_922A[i].f_01, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_2A);
+                }
+                if (g_922A[i].f_02 >= 100) {
+                    tmp = g_922A[i].f_01;
+                } else {
+                    tmp = 0;
+                }
+                melee_a += FUN_800CA(g_922A[i].f_00, tmp, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_28, g_922A[i].f_02);
+                hp_a += g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+            } else {
+                tmp = g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+                attack_b += FUN_7FF43(tmp, g_922A[i].f_05);
+                if (FUN_9BB03(i)) {
+                    ranged_b += FUN_7FFC2(g_922A[i].f_01, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_2A);
+                }
+                if (g_922A[i].f_02 >= 100) {
+                    tmp = g_922A[i].f_01;
+                } else {
+                    tmp = 0;
+                }
+                melee_b += FUN_800CA(g_922A[i].f_00, tmp, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_28, g_922A[i].f_02);
+                hp_b += g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+            }
+        }
+    }
+    if (g_C586 < g_BD9C) {
+        mana_a = 10L * g_9EF8[g_C586].f_22E / FUN_84EAD(g_C586);
+        if (g_9EF8[g_C586].f_28 < mana_a) {
+            mana_a = g_9EF8[g_C586].f_28;
+        }
+        spend_a = g_9EF8[g_C586].f_28 / 3;
+        if (spend_a > mana_a) {
+            spend_a = mana_a;
+        }
+        spell_a1 = 0;
+        spell_a2 = 0;
+        spell_a3 = 0;
+        if (mana_a >= 10) {
+            level = g_9EF8[g_C586].f_2C;
+            if (mode == 2 || mode == 4) {
+                level = 0;
+            }
+            if (level > 0) {
+                spell_a1 = level * 50;
+                spell_a2 = level * 10;
+                spell_a3 = level * 25;
+            }
+            level = g_9EF8[g_C586].f_2E;
+            if (mode == 3 || mode == 4) {
+                level = 0;
+            }
+            if (level > 0) {
+                spell_a1 = level * 75;
+                spell_a3 = level * 25;
+            }
+            level = g_9EF8[g_C586].f_30;
+            if (mode == 2 || mode == 3) {
+                level = 0;
+            }
+            if (level > 0) {
+                spell_a1 = level * 100;
+                spell_a2 = level * 30;
+            }
+            level = g_9EF8[g_C586].f_32;
+            if (mode == 2 || mode == 4 || mode == 3) {
+                level = 0;
+            }
+            if (level > 0) {
+                spell_a2 = level * 15;
+                spell_a3 = level * 40;
+            }
+            level = g_9EF8[g_C586].f_34;
+            if (mode == 2 || mode == 4 || mode == 3) {
+                level = 0;
+            }
+            if (level > 0) {
+                spell_a1 = level * 75;
+                spell_a3 = level * 15;
+            }
+            spell_a1 /= 10;
+            spell_a2 /= 10;
+            spell_a3 /= 20;
+        }
+    } else {
+        mana_a = 0;
+    }
+    if (g_C584 < g_BD9C) {
+        mana_b = 10L * g_9EF8[g_C584].f_22E / FUN_84EAD(g_C584);
+        if (g_9EF8[g_C584].f_28 < mana_b) {
+            mana_b = g_9EF8[g_C584].f_28;
+        }
+        spend_b = g_9EF8[g_C584].f_28 / 3;
+        if (spend_b > mana_b) {
+            spend_b = mana_b;
+        }
+        spell_b1 = 0;
+        spell_b2 = 0;
+        spell_b3 = 0;
+        if (mana_b >= 10) {
+            level = g_9EF8[g_C584].f_2C;
+            if (level > 0) {
+                spell_b1 = level * 50;
+                spell_b2 = level * 10;
+                spell_b3 = level * 25;
+            }
+            level = g_9EF8[g_C584].f_2E;
+            if (level > 0) {
+                spell_b1 = level * 75;
+                spell_b3 = level * 25;
+            }
+            level = g_9EF8[g_C584].f_30;
+            if (level > 0) {
+                spell_b1 = level * 100;
+                spell_b2 = level * 30;
+            }
+            level = g_9EF8[g_C584].f_32;
+            if (level > 0) {
+                spell_b2 = level * 15;
+                spell_b3 = level * 40;
+            }
+            level = g_9EF8[g_C584].f_34;
+            if (level > 0) {
+                spell_b1 = level * 75;
+                spell_b3 = level * 15;
+            }
+            spell_b1 /= 10;
+            spell_b2 /= 10;
+            spell_b3 /= 20;
+        }
+    } else {
+        mana_b = 0;
+    }
+    attack_a0 = attack_a;
+    attack_b0 = attack_b;
+    if (g_C586 != 0 && g_C584 != 0) {
+        if (g_C586 != 5) {
+            bonus_a2 += bonus_a2 / 2;
+            bonus_a1 += bonus_a1 / 2;
+            bonus_a3 += bonus_a3 / 2;
+            attack_a0 += attack_a0 / 2;
+            attack_a += attack_a / 2;
+            melee_a += melee_a / 2;
+            ranged_a += ranged_a / 2;
+            spell_a1 += spell_a1 / 2;
+            spell_a2 += spell_a2 / 2;
+            spell_a3 += spell_a3 / 2;
+        }
+        if (g_C584 != 5) {
+            bonus_b2 += bonus_b2 / 2;
+            bonus_b1 += bonus_b1 / 2;
+            bonus_b3 += bonus_b3 / 2;
+            attack_b0 += attack_b0 / 2;
+            attack_b += attack_b / 2;
+            melee_b += melee_b / 2;
+            ranged_b += ranged_b / 2;
+            spell_b1 += spell_b1 / 2;
+            spell_b2 += spell_b2 / 2;
+            spell_b3 += spell_b3 / 2;
+        }
+    }
+    for (i = 0; i < 3 && (ranged_a > 10 || ranged_b > 10) && attack_a > 0 && attack_b > 0; i++) {
+        if (mana_a > 10) {
+            bonus_a1 = spell_a1 * spend_a / 5;
+            bonus_a2 = spell_a2 * spend_a / 5;
+            bonus_a3 = spell_a3 * spend_a / 5;
+            bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
+            spell_a3 = spell_a3 / 2;
+            g_9EF8[g_C586].f_22E -= FUN_84EAD(g_C586) * spend_a / 10;
+            mana_a -= spend_a;
+            if (spend_a > mana_a) {
+                spend_a = mana_a;
+            }
+        } else {
+            bonus_a2 = 0;
+            bonus_a1 = 0;
+            bonus_a3 = 0;
+        }
+        if (mana_b > 10) {
+            bonus_b1 = spell_b1 * spend_b / 5;
+            bonus_b2 = spell_b2 * spend_b / 5;
+            bonus_b3 = spell_b3 * spend_b / 5;
+            bonus_b1 = ranged_b * bonus_b2 / 100;
+            spell_b3 = spell_b3 / 2;
+            g_9EF8[g_C584].f_22E -= FUN_84EAD(g_C584) * spend_b / 10;
+            mana_b -= spend_b;
+            if (spend_b > mana_b) {
+                spend_b = mana_b;
+            }
+        } else {
+            bonus_b2 = 0;
+            bonus_b1 = 0;
+            bonus_b3 = 0;
+        }
+        damage_b = FUN_0FFA8(10) * (ranged_a + bonus_a1) / 100;
+        damage_a = FUN_0FFA8(10) * (ranged_b + bonus_b1) / 100;
+        attack_a += bonus_a3;
+        attack_b += bonus_b3;
+        ranged_a -= ranged_a * damage_a / attack_a;
+        ranged_b -= ranged_b * damage_b / attack_b;
+        melee_a -= melee_a * damage_a / attack_a;
+        melee_b -= melee_b * damage_b / attack_b;
+        attack_a -= damage_a;
+        attack_b -= damage_b;
+        if (ranged_a < 0) {
+            ranged_a = 0;
+        }
+        if (ranged_b < 0) {
+            ranged_b = 0;
+        }
+    }
+    while (melee_a > 10 && melee_b > 10) {
+        if (mana_a > 10) {
+            bonus_a1 = spell_a1 * spend_a / 5;
+            bonus_a2 = spell_a2 * spend_a / 5;
+            bonus_a3 = spell_a2 * spend_a / 5;
+            bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
+            g_9EF8[g_C586].f_22E -= FUN_84EAD(g_C586) * spend_a / 10;
+            mana_a -= spend_a / 2;
+            if (mana_a / 2 < spend_a) {
+                spend_a = mana_a / 2;
+            }
+        } else {
+            bonus_a2 = 0;
+            bonus_a1 = 0;
+            bonus_a3 = 0;
+        }
+        if (mana_b > 10) {
+            bonus_b1 = spell_b1 * spend_b / 5;
+            bonus_b2 = spell_b2 * spend_b / 5;
+            bonus_b3 = spell_b2 * spend_b / 5;
+            bonus_b1 = ranged_b * bonus_b2 / 100;
+            g_9EF8[g_C584].f_22E -= FUN_84EAD(g_C584) * spend_b / 10;
+            mana_b -= spend_b / 2;
+            if (mana_b / 2 < spend_b) {
+                spend_b = mana_b / 2;
+            }
+        } else {
+            bonus_b2 = 0;
+            bonus_b1 = 0;
+            bonus_b3 = 0;
+        }
+        damage_b = FUN_0FFA8(10) * (melee_a + bonus_a1) / 100;
+        damage_a = FUN_0FFA8(10) * (melee_b + bonus_b1) / 100;
+        attack_a += bonus_a3;
+        attack_b += bonus_b3;
+        melee_a -= melee_a * damage_a / attack_a;
+        melee_b -= melee_b * damage_b / attack_b;
+        attack_a -= damage_a;
+        attack_b -= damage_b;
+    }
+    if (melee_a > 10) {
+        winner = g_C586;
+        percent = attack_a * 100 / attack_a0;
+        limit = (long)hp_a * percent / 100;
+        budget = hp_a;
+    } else if (melee_b > 10) {
+        winner = g_C584;
+        percent = attack_b * 100 / attack_b0;
+        limit = (long)hp_b * percent / 100;
+        budget = hp_b;
+    }
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 != winner) {
+            g_922A[i].f_34 = 4;
+            weights[i] = 0;
+        }
+    }
+    args[0] = 3;
+    args[1] = 0;
+    args[2] = 0;
+    if (winner != -1) {
+        for (last = -1; budget > limit; budget -= 3) {
+            pick = last > -1 ? last : FUN_06F96(weights, g_C588);
+            weights[pick] += 50;
+            FUN_87389(pick, args);
+            if (g_922A[pick].f_34 > 0) {
+                weights[pick] = 0;
+                last = -1;
+            } else {
+                last = pick;
+            }
+        }
+    }
+    if (winner == 0) {
+        last = 6;
+    } else {
+        last = 7;
+    }
+    FUN_9BCE0(winner, arg5, arg6, last);
+    if (winner == g_C586) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 void far FUN_7FCBA(int unit, int amount, int flag)
 {
