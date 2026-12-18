@@ -24,6 +24,9 @@
    that are not within 2 of a g_9CBC entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
    FUN_AD240: for each place within 2 of g_9CBC[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
    (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
+   FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
+   FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose g_9CDC value % 0x2FA is not 0xA8..0xAA and that are not
+   within 2 of a g_9CBC entry of side a on that plane; then FUN_C4655.
  */
 #include "MOM.H"
 
@@ -594,5 +597,48 @@ void far FUN_AD240(int a)
                 FUN_EC810(wx, y, plane);
         }
     }
+}
+
+void far FUN_AD395(int arg)
+{
+    int k;
+    int n;
+    int tries;
+    int x;
+    int y;
+    int plane;
+    int t;
+    register int i;
+    register int ok;
+
+    n = FUN_0FFA8(3) + 3;
+    for (k = 0; k < n; k++) {
+        tries = 0;
+        ok = 0;
+        while (ok == 0 && tries < 50) {
+            tries++;
+            ok = 1;
+            x = FUN_0FFA8(60) - 1;
+            y = FUN_0FFA8(40) - 1;
+            plane = FUN_0FFA8(2) - 1;
+            if (FUN_ED6A5(x, y, plane))
+                ok = 0;
+            if (FUN_EDAB1(x, y, plane))
+                ok = 0;
+            if (FUN_ECC94(x, y, plane))
+                ok = 0;
+            t = g_9CDC[plane][y][x] % 0x2FA;
+            if (t == 0xAA || t == 0xA8 || t == 0xA9)
+                ok = 0;
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 == arg
+                    && FUN_10A48(g_9CBC[i].f_0F, g_9CBC[i].f_10, x, y, 60) <= 2)
+                    ok = 0;
+            }
+            if (ok == 1)
+                FUN_C4570(x, y, plane, arg);
+        }
+    }
+    FUN_C4655();
 }
 

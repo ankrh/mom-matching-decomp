@@ -277,6 +277,7 @@
     {"file": "SAB9F0.C", "routine": "_FUN_ACA3D", "target": "0xACA3D"},
     {"file": "SAB9F0.C", "routine": "_FUN_AD0C0", "target": "0xAD0C0"},
     {"file": "SAB9F0.C", "routine": "_FUN_AD240", "target": "0xAD240"},
+    {"file": "SAB9F0.C", "routine": "_FUN_AD395", "target": "0xAD395"},
     {"file": "SAE020.C", "routine": "_FUN_AE020", "target": "0xAE020"},
     {"file": "SAE020.C", "routine": "_FUN_AE126", "target": "0xAE126"},
     {"file": "SAE020.C", "routine": "_FUN_AE3E9", "target": "0xAE3E9"},
