@@ -4,6 +4,7 @@
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
  *   g_BB7A[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
  * FUN_446DA: sets g_C07E..g_C072 from seven FUN_1DB79 calls along the row y = 4.
+ * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
  */
 #include "MOM.H"
 
@@ -99,4 +100,22 @@ void far FUN_446DA(void)
     g_C076 = FUN_1DB79(0xB8, 4, g_2E17, g_996E, g_2F7F, -1);
     g_C074 = FUN_1DB79(0xE2, 4, g_2E17, g_996C, g_2F81, -1);
     g_C072 = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
+}
+
+void far FUN_447D4(void)
+{
+    FUN_13D2C(g_9972, 0);
+    FUN_13913(7, 4, g_9972);
+    FUN_13D2C(g_996A, 0);
+    FUN_13913(0x2F, 4, g_996A);
+    FUN_13D2C(g_9974, 0);
+    FUN_13913(0x59, 4, g_9974);
+    FUN_13D2C(g_9970, 0);
+    FUN_13913(0x8C, 4, g_9970);
+    FUN_13D2C(g_996E, 0);
+    FUN_13913(0xB8, 4, g_996E);
+    FUN_13D2C(g_996C, 0);
+    FUN_13913(0xE2, 4, g_996C);
+    FUN_13D2C(g_9976, 0);
+    FUN_13913(0x10E, 4, g_9976);
 }
