@@ -10,7 +10,9 @@
    FUN_84EAD(pl): returns player pl's combat casting cost factor in tenths: 1 for player 5, 5 at distance 0
    from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set.
    FUN_84F81(pl, x, y): returns -1 when g_C520 is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
-   each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0. */
+   each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0.
+   FUN_851E5(pl, x, y): for a player pl other than g_C584, when g_9274->f_1556 is 1, stores the fixed square of the first set
+   flag of five in g_9274->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -672,6 +674,36 @@ int far FUN_84F81(int pl, int *px, int *py)
                 *py = y;
                 ret = 99;
             }
+        }
+    }
+    return ret;
+}
+int far FUN_851E5(int pl, int *px, int *py)
+{
+    int ret;
+
+    ret = -1;
+    if (g_C584 != pl && g_9274->f_1556 == 1) {
+        if (g_9274->f_1558[15][0] == 1) {
+            *px = 8;
+            *py = 13;
+            ret = 99;
+        } else if (g_9274->f_1558[13][0] == 1) {
+            *px = 8;
+            *py = 11;
+            ret = 99;
+        } else if (g_9274->f_1558[12][0] == 1) {
+            *px = 8;
+            *py = 10;
+            ret = 99;
+        } else if (g_9274->f_1558[14][3] == 1) {
+            *px = 7;
+            *py = 13;
+            ret = 99;
+        } else if (g_9274->f_1558[11][3] == 1) {
+            *px = 7;
+            *py = 10;
+            ret = 99;
         }
     }
     return ret;
