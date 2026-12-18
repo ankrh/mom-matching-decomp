@@ -28,6 +28,9 @@
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if g_BD9E is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
+   FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <g_01B4[id - 1]
+   name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); g_56CC if count < 1.
+   (Its literals' text is a guess of the right length.)
    FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
    (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
 #include "MOM.H"
@@ -575,6 +578,52 @@ void far FUN_76505(void)
     g_C432 = 0;
     FUN_7A80A(g_BD8C);
     FUN_6D3EE();
+}
+void far FUN_7651F(int count, int *ids)
+{
+    int j, found, n;
+    char buf[6];
+    int len;
+    int list[9][2];
+    int i;
+
+    if (count > 0) {
+        for (i = 0; i < 9; i++)
+            list[i][1] = 0;
+        n = 0;
+        for (i = 0; i < count; i++) {
+            found = 0;
+            for (j = 0; j < n; j++) {
+                if (list[j][0] == ids[i]) {
+                    list[j][1] = list[j][1] + 1;
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                list[n][0] = ids[i];
+                list[n][1] = list[n][1] + 1;
+                n++;
+            }
+        }
+        FUN_06637(g_C7FC, "This unit is immune to");
+        found = 0;
+        for (i = 0; i < n; i++) {
+            FUN_62B5C(&found, n, g_C7FC);
+            FUN_05CD0(list[i][1], buf, 10);
+            FUN_065FE(g_C7FC, buf);
+            FUN_065FE(g_C7FC, " ");
+            FUN_065FE(g_C7FC, g_01B4[list[i][0] - 1].f_0C);
+            if (list[i][1] == 1) {
+                if (list[i][0] == 8 || list[i][0] == 0x1B)
+                    continue;
+                len = FUN_06699(g_C7FC) - 1;
+                if (g_C7FC[len] == 's')
+                    g_C7FC[len] = 0;
+            }
+        }
+        FUN_065FE(g_C7FC, ".");
+    } else
+        FUN_06637(g_C7FC, g_56CC);
 }
 
 
