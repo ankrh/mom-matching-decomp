@@ -21,6 +21,9 @@
    or g_6CDC 1, and g_6CD5 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
    FUN_B76DE: unless g_CA4C is 1, draws that unit screen's frame by stage g_CA12 (if g_BDBC), with
    a caption g_6CE5 or g_9ECA[g_CA50]'s name + g_6D03, and from g_CA12 34 g_912C[g_CA16]'s name.
+   FUN_B79D0: plays the g_6C94 item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
+   pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
+   or until the key FUN_1DCC9 set up is pressed.
  */
 #include "MOM.H"
 
@@ -456,4 +459,71 @@ void far FUN_B76DE(void)
         FUN_13913(x + 10, y + 8, g_9130);
         FUN_0C88F(x + 62, y + 153, (struct s_938C far *)&g_912C[g_CA16]);
     }
+}
+
+void far FUN_B79D0(int a, int b)
+{
+    int key;
+    int done_key;
+    int pic;
+
+    FUN_24A57();
+    if (b == 199) {
+        pic = 23;
+    } else if (b == 75) {
+        pic = 24;
+    } else {
+        pic = g_912C[b].f_20.w;
+    }
+    if (pic > 21) {
+        g_9134 = FUN_08266(g_6C94, 40, g_9390);
+    } else {
+        g_9134 = FUN_08266(g_6C94, pic + 19, g_9390);
+    }
+    if (g_BDA0 == 1) {
+        FUN_2467B(g_9134);
+    }
+    g_CA12 = 0;
+    g_CA50 = a;
+    g_CA16 = b;
+    FUN_07DE7(g_998E);
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    FUN_B753F(b, a);
+    FUN_1E9D3();
+    done_key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
+    FUN_224B9(0x48, 0x448, 2);
+    g_CA4C = 0;
+    for (g_CA12 = 0; g_CA12 < 120 && g_CA4C == 0; g_CA12++) {
+        key = FUN_02CC8(FUN_1FC38());
+        if (key == done_key) {
+            g_CA4C = 1;
+        }
+        if (g_CA4C == 1) {
+            continue;
+        }
+        if (g_CA12 == 10) {
+            FUN_07CF0(g_998E);
+            FUN_07CC2(g_998E);
+            FUN_B753F(b, a);
+        } else if (g_CA12 == 20) {
+            FUN_07CF0(g_998E);
+            FUN_07CC2(g_998E);
+            FUN_B753F(b, a);
+        } else if (g_CA12 == 30) {
+            FUN_07CF0(g_998E);
+            FUN_07CC2(g_998E);
+            FUN_B753F(b, a);
+        }
+        if (g_CA12 == 34) {
+            g_9C8E = 3;
+        }
+        FUN_1278A();
+        FUN_B76DE();
+        FUN_06DC3();
+    }
+    FUN_07CF0(g_998E);
+    FUN_24A57();
+    FUN_45064();
+    FUN_B16CC();
 }
