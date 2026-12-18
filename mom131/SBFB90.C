@@ -31,6 +31,7 @@
    FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
    FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's g_9EF8 f_2A / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
+   FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
  */
 #include "MOM.H"
 
@@ -1548,5 +1549,80 @@ int far FUN_C33BD(int i, int *out)
         v += g_9CBC[i].f_43[0x1A] / 2;
         out[1] = g_9CBC[i].f_43[0x1A] / 2;
     }
+}
+int far FUN_C38C0(int i, int *out)
+{
+    int n;
+    int pct;
+    int k;
+    int workers;
+    int v;
+    int owner;
+    int p;
+    int flag;
+    int mult;
+    int pct2;
+    int xs[25];
+    int ys[25];
+
+    FUN_0AD61();
+    for (k = 0; k < 15; k++) {
+        out[k] = 0;
+    }
+    if (g_9CBC[i].f_14 == 0) {
+        return 0;
+    }
+    owner = g_9CBC[i].f_12;
+    p = g_9CBC[i].f_11;
+    n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+    if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+        g_9CBC[i].f_15 = g_9CBC[i].f_14;
+    }
+    workers = g_9CBC[i].f_14 - g_9CBC[i].f_15 - FUN_C22BC(i);
+    if (g_9CBC[i].f_0E == 4 || g_9CBC[i].f_0E == 9) {
+        mult = 6;
+    } else {
+        mult = 4;
+    }
+    v = (workers * mult + g_9CBC[i].f_15 + 1) / 2;
+    out[0] = workers * mult / 2;
+    out[1] = v - out[0];
+    flag = 0;
+    pct = 0;
+    for (k = 0; k < n; k++) {
+        pct += FUN_EC9EA(xs[k], ys[k], p, flag);
+    }
+    out[2] = (long)v * pct / 100;
+    if ((signed char)g_9CBC[i].f_43[0x11] > 0) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    pct2 = 0;
+    for (k = 0; k < n; k++) {
+        pct2 += FUN_EC9EA(xs[k], ys[k], p, flag);
+    }
+    out[7] = (long)v * pct2 / 100 - out[2];
+    if (g_9CBC[i].f_1F[0x1F] == 1 || g_9CBC[i].f_1F[0x1F] == 0) {
+        out[4] = (long)v * 25 / 100;
+    }
+    if (g_9CBC[i].f_1F[0x0F] == 1 || g_9CBC[i].f_1F[0x0F] == 0) {
+        out[3] = (long)v * 25 / 100;
+    }
+    if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
+        out[5] = (long)v * 50 / 100;
+    }
+    if (g_9CBC[i].f_1F[0x21] == 1 || g_9CBC[i].f_1F[0x21] == 0) {
+        out[6] = (long)v * 50 / 100;
+    }
+    if ((signed char)g_9CBC[i].f_43[0x12] > 0) {
+        pct += 100;
+        out[8] = out[0] + out[1];
+    }
+    v = (long)v * pct / 100;
+    if ((signed char)g_9CBC[i].f_43[0x04] > 0) {
+        out[9] = (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8]) / 2;
+    }
+    return v;
 }
 
