@@ -11,6 +11,8 @@
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
  *            g_C90A (p <= 19) or a FUN_84EAD/g_A126 limit (p > 19), none for some unit kinds.
+ * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
+ *            after g_C924, then records g_C8FA[g_C924] and [g_C924 + 1] with FUN_917E0.
  */
 #include "MOM.H"
 
@@ -335,4 +337,44 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
             FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
         }
     }
+}
+
+void far FUN_921A7(int px, int y)
+{
+    register int i;
+    register int x;
+    char marks[5];
+    int color;
+
+    x = px;
+    FUN_07CC2(g_998E);
+    color = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x41A);
+    for (i = 0; i < 6; i++) {
+        g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        FUN_13BBB(g_9454[i], g_C8FE[i]);
+    }
+    FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
+    FUN_13913(x, y, g_946E);
+    if (g_C922 == 1) {
+        if (g_C924 != 0)
+            FUN_13913(x + 0xD, y + 4, g_9454[11]);
+        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+            FUN_13913(x + 0x102, y + 4, g_9454[10]);
+    }
+    FUN_917E0(g_C8FA[g_C924], color);
+    FUN_152D2(x + 0x10, y + 0x15, color);
+    marks[0] = 0x35;
+    for (i = 1; i < 5; i++)
+        marks[i] = 0x2E;
+    FUN_0C6BD(4, marks);
+    FUN_0CA11(x + 0x46, y + 6, g_C8FA[g_C924].f_00);
+    FUN_13BBB(g_9452, color);
+    FUN_917E0(g_C8FA[g_C924 + 1], color);
+    FUN_152D2(x + 0x94, y + 0x15, color);
+    marks[0] = 0x35;
+    for (i = 1; i < 5; i++)
+        marks[i] = 0x2E;
+    FUN_0C6BD(4, marks);
+    FUN_0CA11(x + 0xD0, y + 6, g_C8FA[g_C924 + 1].f_00);
+    FUN_07CF0(g_998E);
 }
