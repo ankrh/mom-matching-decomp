@@ -20,6 +20,9 @@
    FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by g_BD9C, loads g_CA30, g_CA2E,
    g_958E[1..] (from g_9ECA[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
    points g_CA06..g_CA0C at the running sums in g_C23C and clears g_CA1A.
+   FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
+   g_95C2 picture per row 1..g_BD9C-1, up to 3 g_912C names per row from (&g_CA06)[i-1] past
+   g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
  */
 #include "MOM.H"
 
@@ -347,4 +350,64 @@ void far FUN_B57C8(int arg)
     for (j = 0; j < g_BD9C - 1; j++) {
         g_CA1A[j] = 0;
     }
+}
+
+void far FUN_B5AE5(void)
+{
+    int x;
+    int y;
+    int j;
+    int x2;
+    int y2;
+    char colors[6];
+    char name[20];
+    int i;
+
+    x = 0x32;
+    y = (5 - g_BD9C) * 0x17;
+    colors[0] = 0xF6;
+    for (j = 1; j < 6; j++) {
+        colors[j] = j + 0xB1;
+    }
+    FUN_1295D();
+    if (g_CA2C > 0 && (g_BD9C - 1) * 3 >= g_CA2C) {
+        FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        x2 = x + 8;
+        y2 = y + (i - 1) * 0x2E + 0xE;
+        if ((g_9FF2[i] == 1 && g_9CC8[i].f_03 == 1) || g_C9FA[i] > 0) {
+            FUN_13913(x2, y2, g_958E[i]);
+        } else if (g_9CC8[i].f_03 == 1) {
+            FUN_13913(x2, y2, g_95C0);
+        } else {
+            FUN_13913(x2 - 1, y2 - 1, g_95C2);
+        }
+        if (g_C9FA[i] != 0) {
+            x2 = x + 0x4C;
+            y2 = y + (i - 1) * 0x2E + 0x12;
+            for (j = 0; j < 3; j++) {
+                if (g_C9FA[i] <= j + g_CA1A[i - 1]) {
+                    break;
+                }
+                ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
+                FUN_0C701(0xBA);
+                FUN_08211(name, 0, &g_912C[(&g_CA06)[i - 1][j + g_CA1A[i - 1]]]);
+                FUN_0CC63(x2, y2 + j * 0xD, name);
+            }
+        }
+    }
+    FUN_0C6BD(4, colors);
+    if (g_CA4E == 1) {
+        FUN_06637(g_C7FC, g_6BA0);
+        FUN_065FE(g_C7FC, g_CA16 != 0x4C ? g_6BB3 : g_6BBD);
+    } else if (g_CA50 == 1) {
+        FUN_06637(g_C7FC, g_CA16 != 0x4C ? g_6BC3 : g_6BE0);
+        if (g_CA52 == 1) {
+            FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
+        }
+    } else {
+        FUN_06637(g_C7FC, g_CA16 != 0x4C ? g_6BF9 : g_6C11);
+    }
+    FUN_0CA11(x + 0x69, y + 3, g_C7FC);
 }

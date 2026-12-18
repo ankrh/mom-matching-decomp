@@ -1474,6 +1474,13 @@ extern int g_CA2E;
 extern char g_6B8A[];
 extern char g_6B91[];
 extern char g_6B97[];
+extern char g_6BA0[];
+extern char g_6BB3[];
+extern char g_6BBD[];
+extern char g_6BC3[];
+extern char g_6BE0[];
+extern char g_6BF9[];
+extern char g_6C11[];
 
 /* Routines, by file offset */
 
