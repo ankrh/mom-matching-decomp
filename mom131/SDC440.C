@@ -35,6 +35,9 @@
    FUN_E0702: as FUN_DFD6C, but takes owner's records with f_57 == 0.
    FUN_E0783: as FUN_DFD6C, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
    FUN_E082C: as FUN_DFD6C, but takes owner's records with f_49 == 0.
+   FUN_E08AD: of owner's records with g_9128[i] above the best so far, takes one whose flag
+   (f_4C..f_50) for kind g_A38E, else for kind g_A390, is clear, else one in 10 at random with a
+   random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1072,6 +1075,77 @@ int far FUN_E082C(int owner, int *out)
     if (best == -1)
         return 0;
     *out = best;
+    return 1;
+}
+
+int far FUN_E08AD(int owner, int *out, int *kind_out)
+{
+    int max;
+    int first;
+    int second;
+    int kind;
+    int best;
+    int i;
+
+    best = -1;
+    max = 0;
+    first = g_A38E;
+    second = g_A390;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 != owner)
+            continue;
+        if (g_9128[i] <= max)
+            continue;
+        if (first == 0 && g_9CBC[i].f_43[0x4C - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 0;
+        } else if (first == 2 && g_9CBC[i].f_43[0x4E - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 2;
+        } else if (first == 1 && g_9CBC[i].f_43[0x4D - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 1;
+        } else if (first == 4 && g_9CBC[i].f_43[0x50 - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 4;
+        } else if (first == 3 && g_9CBC[i].f_43[0x4F - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 3;
+        } else if (second == 0 && g_9CBC[i].f_43[0x4C - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 0;
+        } else if (second == 2 && g_9CBC[i].f_43[0x4E - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 2;
+        } else if (second == 1 && g_9CBC[i].f_43[0x4D - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 1;
+        } else if (second == 4 && g_9CBC[i].f_43[0x50 - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 4;
+        } else if (second == 3 && g_9CBC[i].f_43[0x4F - 0x43] == 0) {
+            best = i;
+            max = g_9128[i];
+            kind = 3;
+        } else if (FUN_0FFA8(10) == 1) {
+            best = i;
+            max = g_9128[i];
+            kind = FUN_0FFA8(5) - 1;
+        }
+    }
+    if (best == -1)
+        return 0;
+    *out = best;
+    *kind_out = kind;
     return 1;
 }
 
