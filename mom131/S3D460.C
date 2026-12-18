@@ -1,4 +1,5 @@
 /*
+ * FUN_3D460: runs the screen of city g_9CBC[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via FUN_02CC8) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey g_2CA3, clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets g_9C8E to 3.
  * FUN_3D97D: sets the g_BB7A help entries for city g_9CBC[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D9C race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else g_2CE4), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_009A[f_00] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with g_2CEE beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
@@ -37,6 +38,148 @@
  */
 #include "MOM.H"
 
+void far FUN_3D460(void)
+{
+    int done;
+    int redraw;
+    int cancel;
+    int key;
+    int x;
+    int y;
+    int input;
+    int i;
+
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_06DC3();
+    FUN_181FC(1, 0xEE);
+    FUN_22515();
+    FUN_224B9(0x25, 0x1B8, 1);
+    g_BFF0 = 0x3C;
+    g_BFEE = 0;
+    FUN_1A147();
+    FUN_7B4D1();
+    FUN_3DD5A();
+    FUN_453FB(g_9CBC[g_9644].f_0F, g_9CBC[g_9644].f_10, g_9CBC[g_9644].f_11,
+              g_9CBC[g_9644].f_12, &g_BFEC, (int *)g_BFEA);
+    i = 0;
+    while (i < g_BFEC) {
+        if (FUN_51E69(((int *)g_BFEA)[i]) == 1) {
+            FUN_1014C(i, (int *)g_BFEA, 2, g_BFEC);
+            g_BFEC--;
+        } else {
+            i++;
+        }
+    }
+    g_949E = FUN_08266(g_2C9A, 0x1A, g_998E);
+    FUN_3FDA8();
+    FUN_95BA0(g_9644);
+    g_9752 = -1;
+    g_92B4 = 0;
+    FUN_1E9D3();
+    FUN_1FC82(1);
+    redraw = 0;
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_3FEF6(g_BFF0 + 0x8B, g_BFEE + 0x33);
+        FUN_3C507();
+        for (i = 0; i < g_BFEC; i++) {
+            x = g_BFF0 + (i % 6) * 0x16 + 5;
+            y = g_BFEE + (i / 6) * 0x14 + 0x34;
+            ((int *)g_BFE8)[i] = FUN_1DCC9(x, y, x + 0x13, y + 0x12, g_2CA0, -1);
+        }
+        cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_2CA1, -1);
+        key = FUN_1DF57(g_2CA3);
+        input = FUN_1FC38();
+        g_9752 = FUN_1BDB9();
+        if (input == key) {
+            FUN_0D0F5(0, 0, g_9644, g_2CA5);
+            FUN_0D0F5(0, 1, g_9CBC[g_9644].f_0F, g_2CA3);
+            FUN_0D0F5(0, 2, g_9CBC[g_9644].f_10, g_2CAA);
+            FUN_0D0F5(0, 3, g_9CBC[g_9644].f_11, g_2CAC);
+            for (i = 0; i < 0x14; i++) {
+                FUN_0D1F0(i, 4, g_9CBC[g_9644].f_1F[i]);
+            }
+            for (i = 0x14; i < 0x24; i++) {
+                FUN_0D1F0(i - 0x14, 5, g_9CBC[g_9644].f_1F[i]);
+            }
+        }
+        if (FUN_02CC8(input) == cancel) {
+            FUN_071FF();
+            done = 1;
+        }
+        for (i = 0; i < g_BFEC; i++) {
+            if (((int *)g_BFE8)[i] == input) {
+                FUN_071FF();
+                done = -1;
+            }
+        }
+        for (i = 0; i < g_BF8E; i++) {
+            if (((int *)g_BF90)[i] == input) {
+                FUN_071FF();
+                done = -1;
+            }
+        }
+        for (i = 0; i < g_BF92; i++) {
+            if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
+                FUN_071FF();
+                FUN_1A147();
+                FUN_06637(g_BFBC, g_2CB2);
+                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                FUN_065FE(g_BFBC, g_2CD0);
+                if (FUN_CF300(g_BFBC) == 1) {
+                    FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
+                    FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
+                    g_BF96 = 0;
+                    if (g_BF9A > 6) {
+                        g_BF96 = 1;
+                    } else {
+                        g_BF98 = 0;
+                    }
+                }
+                FUN_22515();
+                FUN_224B9(0x25, 0x1B8, 1);
+                redraw = 1;
+                FUN_D24E0();
+                FUN_1A147();
+                FUN_7B4D1();
+                break;
+            }
+        }
+        if (input == g_BF86) {
+            FUN_071FF();
+            g_BF98 -= 6;
+            if (g_BF98 < 0) {
+                g_BF98 = (g_BF9A / 6) * 6;
+            }
+            redraw = 1;
+        }
+        if (input == g_BF84) {
+            FUN_071FF();
+            g_BF98 += 6;
+            if (g_BF98 >= g_BF9A) {
+                g_BF98 = 0;
+            }
+            redraw = 1;
+        }
+        if (done == 0 && redraw == 0) {
+            FUN_1295D();
+            FUN_3D97D();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+        redraw = 0;
+    }
+    g_9C8E = 3;
+    FUN_22515();
+    FUN_1A147();
+    FUN_0B2A7();
+    FUN_1E9D3();
+}
 void far FUN_3D97D(void)
 {
     int t;
@@ -851,7 +994,7 @@ void far FUN_3FB79(int a)
 /* placeholder; its body is sized so that FUN_40560 starts at an even module offset, as in the target, where -a pads its jump table */
 void far FUN_3FC9A(int a, void *b, void *c, int *out)
 {
-    *out = a;
+    *out = a + 1;
 }
 
 void far FUN_3FDA8(void)
@@ -1161,6 +1304,7 @@ void far FUN_40624(char *name)
         FUN_065FE(name, g_2D05);
     }
 }
+
 
 
 
