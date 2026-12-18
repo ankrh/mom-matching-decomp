@@ -5,6 +5,8 @@
  *            g_912C f_18 is not 1.
  * FUN_90DA1: for each of the g_C926 entries of g_C910, tallies into g_C916..g_C920 the
  *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its FUN_02CC8 record.
+ * FUN_90E8B: sets up the unit list: fills g_C910 with FUN_90C20, the limit g_C90A, tallies kinds,
+ *            allocates and clears g_C8FA pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets g_9EF8[p].f_28 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_22E
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
@@ -136,6 +138,77 @@ void far FUN_90DA1(void)
     }
 }
 
+void far FUN_90E8B(int mode, int per)
+{
+    register int i;
+    register int n;
+    int base;
+    int count;
+    int j;
+    int extra;
+
+    n = per;
+    g_C910 = FUN_07F20(FUN_07D1E(g_998E, 0xD));
+    g_C90C = FUN_07AD2(0xC);
+    g_C91C = 0;
+    g_C91E = 0;
+    g_C920 = 0;
+    g_C918 = 0;
+    g_C91A = 0;
+    g_C916 = 0;
+    g_C926 = 0;
+    g_C914 = 0;
+    FUN_95E3B();
+    FUN_96F84(&count, &count, &base, 0);
+    for (i = 0; i < 6; i++) {
+        count = FUN_972A8(0, i * 40 + 1);
+        g_C90C[i] = base + (int)((long)base * count / 100L);
+    }
+    g_9EF8[0].f_28 = FUN_9801A(0);
+    g_C90E = g_9ECA[0].f_2B * g_9ECA[0].f_26 / 100 - FUN_966A2(0);
+    extra = FUN_BDED6(0);
+    if (g_C90E + g_A126 > g_9EF8[0].f_28 + extra)
+        g_C90A = g_9EF8[0].f_28 + extra;
+    else if (g_C90E + g_A126 > 0)
+        g_C90A = g_C90E + g_A126;
+    else
+        g_C90A = 0;
+    FUN_90C20(mode, g_C910);
+    FUN_90DA1();
+    count = (g_C91C + n - 1) / n;
+    count += (g_C91E + n - 1) / n;
+    count += (g_C920 + n - 1) / n;
+    count += (g_C918 + n - 1) / n;
+    count += (g_C91A + n - 1) / n;
+    count += (g_C916 + n - 1) / n;
+    g_C8FA = FUN_07B09((count + 3) * 30);
+    for (i = 0; i < count + 3; i++) {
+        g_C8FA[i].f_1C = 0;
+        FUN_06637(g_C8FA[i].f_00, "");
+        for (j = 0; j < n; j++)
+            g_C8FA[i].f_10[j] = 0;
+    }
+    FUN_92F8D(n);
+    if (n == 4) {
+        g_9448 = g_C914;
+        j = 0;
+        for (i = 0; i < 4; i++) {
+            if (g_9EF8[0].f_06[i] > 0)
+                g_C910[i - j] = g_9EF8[0].f_06[i];
+            else
+                j++;
+        }
+        FUN_92D88(4 - j, -1, "MMMMMMMM", n);
+        j = 0;
+        for (i = 0; i < 4; i++) {
+            if (g_9EF8[0].f_0E[i] > 0)
+                g_C910[i - j] = g_9EF8[0].f_0E[i];
+            else
+                j++;
+        }
+        FUN_92D88(4 - j, -1, "NNNNNNNN", n);
+    }
+}
 int far FUN_91158(int p, int arg)
 {
     register int i;
@@ -630,3 +703,4 @@ void far FUN_92F8D(register int per)
         g_C914++;
     }
 }
+
