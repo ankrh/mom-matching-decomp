@@ -78,6 +78,10 @@
    each), else owner's best f_2E-bit-1 g_9CCC node, else owner's g_9CBC record with f_44/46/47/4A and
    the highest g_9128[i], else (if an owner-0 unit stands on g_9CC8[owner]'s terrain) g_9EC2 at that
    last index (a quirk of the code), and returns 1; else 0.
+   FUN_E3016: of the g_9CBC records not owned by owner or 5, with g_9126[i] above the best so far and
+   FUN_103A4(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
+   FUN_EDD57 and fail FUN_EDAB1/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
+   the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -2108,11 +2112,74 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     return 0;
 }
 
+/* The result's plane is the last tried record's, not best_plane, as the code does. */
+int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
+{
+    int max;
+    int found;
+    int dx;
+    int dy;
+    int done;
+    int tries;
+    int best_x;
+    int best_y;
+    int y;
+    int best_plane;
+    int plane;
+    int corner;
+    register int i;
+    register int x;
+
+    found = -1;
+    max = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == owner)
+            continue;
+        if (g_9CBC[i].f_12 == 5)
+            continue;
+        if (g_9126[i] <= max)
+            continue;
+        if (FUN_103A4(owner, &g_9CBC[i].f_1A) == 0)
+            continue;
+        plane = g_9CBC[i].f_11;
+        for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
+            dx = FUN_0FFA8(5) - 3;
+            dy = FUN_0FFA8(5) - 3;
+            if ((dx == -2 && (dy == -2 || dy == 2)) || (dx == 2 && (dy == -2 || dy == 2)))
+                corner = 1;
+            else
+                corner = 0;
+            x = dx + g_9CBC[i].f_0F;
+            y = dy + g_9CBC[i].f_10;
+            if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
+                && FUN_EDD57(x, y, plane) == 1 && FUN_EDAB1(x, y, plane) == 0
+                && FUN_EDAF6(x, y, plane) == 0
+                && (mode == 0x55
+                    || (FUN_ED904(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
+                        && FUN_ECC94(x, y, plane) == 0 && FUN_EC85C(x, y, plane) == 0))) {
+                found = i;
+                max = g_9126[i];
+                best_x = x;
+                best_y = y;
+                best_plane = plane;
+                done = 1;
+            }
+        }
+    }
+    if (found != -1) {
+        *out_x = best_x;
+        *out_y = best_y;
+        *out_plane = plane;
+        return 1;
+    }
+    return 0;
+}
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
     return 0;
 }
+
 
 
 
