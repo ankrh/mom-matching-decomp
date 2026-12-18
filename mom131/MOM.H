@@ -1426,6 +1426,7 @@ extern int g_CB5C;
 extern int g_CC02[];
 extern unsigned char (far *g_CC22)[2];
 extern int g_CB60;
+extern int g_CBBC[];
 extern int g_CBD4;
 extern int g_CBD6;
 extern int g_CBD8;
