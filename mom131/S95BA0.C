@@ -17,6 +17,8 @@
    FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's g_9CBC cities.
    FUN_96F84: splits player's g_9ECA f_26 into f_2B and f_2C percent shares (rounded) and the rest,
    plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
+   FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
+   the type at g_9ECA f_262; all 0 if the player's f_52 is 0xd6.
    FUN_972A8: player's percent bonus for g_912C[type] (f_3D, f_45 if f_15 is 0, then by f_17 the
    g_9EF8 flag f_38/f_39/f_3A/f_44 and 10 per point of f_30/f_2C/f_2E/f_32/f_34 above 7).
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
@@ -318,6 +320,32 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     *first = a;
     *second = b;
     *rest = c;
+}
+void far FUN_971E3(int *first, int *second, int *rest, int player)
+{
+    int bonus;
+    int a;
+    int b;
+    int c;
+
+    if (g_9ECA[player].f_52 != 0xd6) {
+        FUN_96F84(&a, &c, &b, player);
+        bonus = FUN_972A8(player, *(int *)&g_9ECA[player].f_78[17][14]);
+        if (b < 0)
+            b = 0;
+        if (a < 0)
+            a = 0;
+        if (c < 0)
+            c = 0;
+        b += (long)b * bonus / 100;
+        *first = a;
+        *second = b;
+        *rest = c;
+    } else {
+        *first = 0;
+        *second = 0;
+        *rest = 0;
+    }
 }
 int far FUN_972A8(int player, int type)
 {
