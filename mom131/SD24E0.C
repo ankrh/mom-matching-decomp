@@ -7,6 +7,7 @@
  * FUN_D2954: for each g_9CBC record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2BC3: for each of the 6 g_9CC4 records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by g_9ECA[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2D04: for each of the 0x66 g_9CC0 records on the plane with f_03 == 1 and f_04 > 3 whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
+ * FUN_D2E21: for each of the 30 g_9CCC records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[g_9ECA[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
  */
 #include "MOM.H"
 
@@ -193,6 +194,91 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 sx = x * 20 + scr_x;
                 sy = y * 18 + scr_y;
                 FUN_13913(sx, sy, g_CBBC[g_9CC0[i].f_04]);
+            }
+        }
+    }
+}
+
+void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+{
+    int x;
+    int y;
+    int i;
+    int owner;
+    int j;
+    int n;
+    int pic;
+    int k;
+    int sx;
+    int sy;
+    int v;
+    long saved;
+
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 != plane)
+            continue;
+        owner = g_9CCC[i].f_03;
+        if (owner == -1)
+            continue;
+        if (g_BDBE != 1)
+            continue;
+        pic = g_CB82[g_9ECA[owner].f_16];
+        n = g_9CCC[i].f_04;
+        for (j = 0; j < g_9CCC[i].f_04; j++) {
+            x = g_9CCC[i].f_05[j];
+            y = g_9CCC[i].f_19[j];
+            if (g_9CB0[plane][y][x] != 0) {
+                x = x - x0;
+                if (x < 0)
+                    x += 60;
+                y = y - y0;
+                if (y >= 0 && y < h && x >= 0 && x < w) {
+                    sx = x * 20 + scr_x;
+                    sy = y * 18 + scr_y;
+                    FUN_13D2C(pic, (g_6FF8 + j) % 6);
+                    FUN_13913(sx, sy, pic);
+                }
+            }
+        }
+        if ((g_9CCC[i].f_2E & 1) > 0) {
+            x = g_9CCC[i].f_05[0];
+            y = g_9CCC[i].f_19[0];
+            if (g_9CB0[plane][y][x] == 0)
+                continue;
+            x = x - x0;
+            if (x < 0)
+                x += 60;
+            y = y - y0;
+            if (y >= 0 && y < h && x >= 0 && x < w) {
+                sx = x * 20 + scr_x;
+                sy = y * 18 + scr_y;
+                FUN_13D2C(g_CB5E, 0);
+                FUN_13BBB(g_CB5E, g_CB60);
+                FUN_13D2C(g_CB5E, 0);
+                FUN_11317(sx, sy, sx + 0x13, sy + 0x11, g_CB90);
+                if (g_6FF4 >= 0) {
+                    g_7048 = FUN_0FF59();
+                    for (k = 0; k < 20; k++) {
+                        v = g_7034[k];
+                        if (FUN_0FFA8(4) == 1)
+                            v++;
+                        if (FUN_0FFA8(4) == 1)
+                            v--;
+                        if (v < -1)
+                            v = -1;
+                        if (v > 1)
+                            v = 1;
+                        g_7034[k] = v;
+                    }
+                }
+                saved = FUN_0FF59();
+                FUN_0FF48(g_7048);
+                FUN_17775(g_CB90, 0x32);
+                FUN_0FF48(saved);
+                FUN_1354E(g_7034, g_CB90);
+                FUN_133FD(g_7034, g_CB90);
+                FUN_155A0(0, 0, g_CB90, g_CB60);
+                FUN_152D2(sx, sy, g_CB90);
             }
         }
     }
