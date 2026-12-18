@@ -13,6 +13,8 @@
  *   neighbours share (or, for 3 and 6, differ from) that class and picks its g_9CDC tile from g_CA76.
  * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
  *   classifies the plane's g_9CDC terrain value (mod 762) into a terrain class from 0 to 6.
+ * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
+ *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  */
 #include "MOM.H"
 
@@ -233,4 +235,39 @@ int far FUN_C5019(int x, int y, int plane)
         return 4;
     }
     return 0;
+}
+int far FUN_C5146(int x, int y, int plane)
+{
+    int bonus;
+    int roll;
+
+    if (FUN_0FFA8(5) > 1) {
+        return 0;
+    }
+    roll = FUN_0FFA8(20);
+    bonus = 0;
+    switch (roll) {
+    case 1: case 2: case 3: case 4: case 5:
+        bonus = 1;
+        break;
+    case 6: case 7: case 8:
+        bonus = 2;
+        break;
+    case 9: case 10: case 11:
+        bonus = 3;
+        break;
+    case 12: case 13: case 14:
+        bonus = 4;
+        break;
+    case 15: case 16:
+        bonus = 5;
+        break;
+    case 17: case 18:
+        bonus = 6;
+        break;
+    case 19: case 20:
+        bonus = 7;
+        break;
+    }
+    g_9CB8[plane][y][x] = (bonus + g_9CB8[plane][y][x]) & 0xE0;
 }
