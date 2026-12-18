@@ -25,6 +25,8 @@
  *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
  * FUN_C565F: sets the low nibble of a square's g_9CB8 byte to value, keeping its top four bits.
  * FUN_C56AE: clears the low nibble of a square's g_9CB8 byte, keeping its top four bits.
+ * FUN_C56FA: clears each g_9CBC record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
+ *   of its g_9CD0 type in g_9CA4, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
  */
 #include "MOM.H"
 
@@ -410,4 +412,79 @@ void far FUN_C565F(int x, int y, int plane, int value)
 void far FUN_C56AE(int x, int y, int plane)
 {
     g_9CB8[plane][y][x] = g_9CB8[plane][y][x] & 0xF0;
+}
+void far FUN_C56FA(void)
+{
+    int j;
+    int type;
+    int plane;
+    int x;
+    int y;
+    int dx;
+    int dy;
+    int stride;
+    int count;
+    int i;
+    int k;
+    int flag;
+    int unused;
+    int list[100];
+    register int n;
+
+    FUN_0AD61();
+    unused = 0;
+    stride = 0x960;
+    for (n = 0; n < g_BD94; n++) {
+        for (i = 0; i < g_BD94 / 8 + 1; i++) {
+            g_9CBC[n].f_65[i] = 0;
+        }
+    }
+    for (n = 0; n < g_BD94; n++) {
+        plane = g_9CBC[n].f_11;
+        x = g_9CBC[n].f_0F;
+        y = g_9CBC[n].f_10;
+        type = g_9CD0[plane][y][x];
+        flag = 0;
+        for (dy = -1; dy < 2; dy++) {
+            for (dx = -1; dx < 2; dx++) {
+                if (dx != 0 || dy != 0) {
+                    if (g_9CB4[plane][dy + y][dx + x] & 8) {
+                        flag = 1;
+                    }
+                }
+            }
+        }
+        if (flag == 1) {
+            count = 0;
+            for (j = n + 1; j < g_BD94; j++) {
+                if (g_9CBC[n].f_11 == g_9CBC[j].f_11) {
+                    if (g_9CD0[g_9CBC[j].f_11][g_9CBC[j].f_10][g_9CBC[j].f_0F] == type) {
+                        list[count] = j;
+                        count++;
+                    }
+                }
+            }
+            if (count > 0) {
+                for (dy = 0; dy < 40; dy++) {
+                    for (dx = 0; dx < 60; dx++) {
+                        if (g_9CB4[plane][dy][dx] & 8) {
+                            if (g_9CD0[plane][dy][dx] == type) {
+                                g_9CA4->f_0[dy][dx] = 1;
+                            }
+                        } else {
+                            g_9CA4->f_0[dy][dx] = -1;
+                        }
+                    }
+                }
+                FUN_CDC64(x, y, g_9CA4);
+                for (i = 0; i < count; i++) {
+                    k = g_9CBC[list[i]].f_0F + g_9CBC[list[i]].f_10 * 60;
+                    if (g_9CA4->f_12C0[k] != k) {
+                        FUN_103D1(list[i], g_9CBC[n].f_65);
+                        FUN_103D1(n, g_9CBC[list[i]].f_65);
+                    }
+                }
+            }
+        }
+    }
 }
