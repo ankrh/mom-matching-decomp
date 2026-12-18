@@ -8,6 +8,8 @@
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and g_01B4 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets g_9EC2[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
+   FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
+   0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
@@ -232,6 +234,32 @@ int far FUN_7555E(int a, int b, int c, int idx, int n)
     g_9EC2[idx].f_01 = b;
     g_9EC2[idx].f_02 = c;
     return 1;
+}
+int far FUN_7592D(int attacker_idx, int defender_idx)
+{
+    int r;
+    int tier;
+    unsigned long attacker_flags, defender_flags;
+
+    r = 3;
+    tier = g_922A[attacker_idx].f_02 / 10;
+    if (tier == 1 || tier == 2 || tier == 3) {
+        r = 4;
+        defender_flags = g_922A[defender_idx].f_3A | g_922A[defender_idx].f_2C
+            | g_9EC2[g_922A[defender_idx].f_30].f_18;
+        attacker_flags = g_922A[attacker_idx].f_3A | g_922A[attacker_idx].f_2C
+            | g_9EC2[g_922A[attacker_idx].f_30].f_18;
+        if (attacker_flags & 0x400000L)
+            r = 4;
+        else if ((defender_flags & 0x8000L) || (g_922A[defender_idx].f_1C & 0x40)) {
+            if (g_C420 == 1)
+                r = 4;
+            else
+                r = 3;
+        }
+    } else
+        r = 3;
+    return r;
 }
 int far FUN_76350(int battle_unit_idx, int unused_arg)
 {
