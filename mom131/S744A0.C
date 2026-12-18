@@ -12,6 +12,8 @@
    distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, g_C522).
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
+   FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
+   g_56CC, pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is g_BD8C, else 8).
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
@@ -369,6 +371,25 @@ int far FUN_76350(int battle_unit_idx, int unused_arg)
     return r;
 }
 
+void far FUN_75A81(void)
+{
+    int i, x;
+
+    if (g_C586 == g_BD8C)
+        x = 0xF7;
+    else
+        x = 8;
+    for (i = 0; i + g_C43C < g_C482 && i < 4; i++)
+        g_C45E[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C4C2[i + g_C43C][0], g_56CC,
+                              g_C4C2[i + g_C43C][1]);
+    if (g_C584 == g_BD8C)
+        x = 0xF7;
+    else
+        x = 8;
+    for (i = 0; i + g_C43A < g_C484 && i < 4; i++)
+        g_C440[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C486[i + g_C43A][0], g_56CC,
+                              g_C486[i + g_C43A][1]);
+}
 int far FUN_7645F(int attacker_idx, int defender_idx)
 {
     int attacker_flying, defender_flying;
@@ -387,6 +408,7 @@ int far FUN_7645F(int attacker_idx, int defender_idx)
         result = 1;
     return result;
 }
+
 
 
 
