@@ -15,6 +15,9 @@
    FUN_87389ing f_10 to it.
    FUN_AACBE: for each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking
    0x40, makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
+   FUN_AAE11: casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary
+   ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps FUN_0F95C from 0 to 38 and 40 to 0 in
+   an RGB chosen by the spell's f_17. Compiled with word alignment (pads its switch table).
  */
 #include "MOM.H"
 
@@ -584,4 +587,89 @@ void far FUN_AACBE(int side)
         }
     }
 }
+#pragma option -a
+int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
+{
+    int big;
+    int r;
+    int g;
+    int bl;
+    int i;
+
+    if (!(g_912C[spell].f_15 == 10 || g_912C[spell].f_15 == 0x15 || g_912C[spell].f_15 == 0x13 ||
+          spell == 0x89 || spell == 0xC3)) {
+        if (c == 0) {
+            return 0;
+        }
+        FUN_9ED16(spell);
+        if (spell == 0x60 || spell == 0x53 || spell == 0x0D || spell == 0x68) {
+            FUN_AEB40(a, b, spell, d);
+        } else if (spell == 0x5B) {
+            FUN_B1A03(0x23);
+            FUN_AF5D2(a, b, d);
+        } else {
+            FUN_07CC2(g_998E);
+            big = FUN_B1A03(spell);
+            FUN_07CF0(g_998E);
+            if (spell == 0x0B) {
+                FUN_AEAD6(a, b, d);
+            } else {
+                FUN_AED48(a, b, big, d, spell);
+            }
+        }
+        FUN_07CF0(g_998E);
+    } else if (spell == 0x6D || spell == 0x96 || spell == 0xC2 || spell == 0x73 ||
+               spell == 0x95) {
+        FUN_AA6DD(side, spell, c, d);
+    } else {
+        if (c == 0) {
+            return 0;
+        }
+        switch (g_912C[spell].f_17) {
+        case 0:
+            r = 0;
+            g = 0x3F;
+            bl = 0;
+            break;
+        case 2:
+            r = 0x3F;
+            g = 0;
+            bl = 0;
+            break;
+        case 1:
+            r = 0;
+            g = 0;
+            bl = 0x3F;
+            break;
+        case 3:
+            r = 0x3F;
+            g = 0x3F;
+            bl = 0x3F;
+            break;
+        case 4:
+            r = 0;
+            g = 0;
+            bl = 0;
+            break;
+        case 5:
+            r = 0x3F;
+            g = 0x3F;
+            bl = 0x3F;
+            break;
+        }
+        FUN_1278A();
+        FUN_767A0();
+        FUN_88174(d, spell);
+        FUN_06DC3();
+        for (i = 0; i < 20; i++) {
+            FUN_0F3BB(0, 0xFF);
+            FUN_0F95C(i * 2, r, g, bl);
+        }
+        for (i = 20; i > -1; i--) {
+            FUN_0F3BB(0, 0xFF);
+            FUN_0F95C(i * 2, r, g, bl);
+        }
+    }
+}
+#pragma option -a-
 
