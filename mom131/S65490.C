@@ -13,6 +13,7 @@
  * FUN_6652C: sets g_A052 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or g_A022 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers g_A04C by 5, sets g_A01C to -75 minus 0..24, g_A022 and g_9EF8 f_470 to 3, g_9FF8 and g_A010 to -200, g_A004 to -130, and g_9ECA f_4AA of b and a to 15..24.
  * FUN_66736: unless a or b is above 5 or g_A022 of b/a is 3 or more (returns 0), lowers g_A06A of a/b by a g_A022-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_A022 in g_A058 and clears g_A022 and g_A05E both ways, floors g_A04C/g_A01C at -100, sets g_9FF8, g_A010 and g_A004 of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
  * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
+ * FUN_66AB0: offers entry g_C3FE up to four gold amounts (by g_9EF8 f_328, those above player g_BD8C's greyed out) via FUN_1F4B7; a paid amount comes off g_A220 and raises g_A01C of g_C3FE (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises g_A01C, g_A004 and g_A06A and is stored in g_A07C; ends with FUN_6423A.
  */
 #include "MOM.H"
 
@@ -440,5 +441,110 @@ int far FUN_66A49(int a, int b, int c)
     }
     g_C3C2 = n;
     for (i = 0; i < g_C3C2; i++) g_C3AE[i] = FUN_A312E(b, g_C3B8[i]);
+}
+void far FUN_66AB0(void)
+{
+    int choice;
+    int count;
+    int mult;
+    int v;
+    long gold;
+    int avail[10];
+    int amounts[10];
+    char buf[30];
+    int i;
+    int amt;
+
+    for (i = 0; i < 10; i++) avail[i] = 1;
+    gold = g_9EF8[g_C3FE].f_328;
+    if (gold > 32000) gold = 32000;
+    amt = (int)gold / 25 * 25;
+    if (amt < 100) {
+        count = amt / 25;
+        amounts[0] = 25;
+        amounts[1] = 50;
+        amounts[2] = 75;
+        amounts[3] = 100;
+    } else {
+        count = 4;
+        amounts[0] = amt / 4 / 25 * 25;
+        amounts[1] = amt / 2 / 25 * 25;
+        amounts[2] = (int)((long)amt * 3 / 4) / 25 * 25;
+        amounts[3] = amt / 25 * 25;
+    }
+    choice = 0;
+    FUN_06637(g_C3E4, g_4EBA);
+    for (i = 0; i < count; i++) {
+        FUN_05CD0(amounts[i], buf, 10);
+        FUN_06637(g_C3F0[i], g_4F1C);
+        FUN_065FE(g_C3F0[i], buf);
+        FUN_065FE(g_C3F0[i], g_4F1F);
+        if (amounts[i] > g_9EF8[g_BD8C].f_328) avail[i] = 0;
+    }
+    FUN_06637(g_C3F0[i], g_4F25);
+    FUN_06637(g_C3F0[i + 1], g_4F2E);
+    *g_C3F0[i + 2] = 0;
+    FUN_0DE88(1, 4, 3);
+    FUN_0C701(0xBB);
+    FUN_0C63A(2);
+    choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
+    if (choice == -1) return;
+    if (count + 1 == choice) return;
+    if (choice < count) {
+        if (g_9EF8[g_C3FE].f_330 != 0) {
+            mult = (choice + 1) << 2;
+        } else {
+            mult = 8;
+        }
+        i = FUN_0FFA8(3);
+        v = (long)(choice + 1) * i * mult / 10;
+        g_A220 -= amounts[choice];
+        FUN_40478(g_C3FE, amounts[choice]);
+        if (v > 100) v = 100;
+        if (g_A01C[g_C3FE] + v > 100) {
+            g_A01C[g_C3FE] = 100;
+        } else {
+            g_A01C[g_C3FE] += v;
+        }
+        if (g_A01C[g_C3FE] > 100) g_A01C[g_C3FE] = 100;
+        ((signed char (*)[0x4C8])g_A01C)[g_C3FE][0] = g_A01C[g_C3FE];
+        FUN_6423A(1, 3);
+        return;
+    }
+    FUN_66A49(0, g_C3FE, g_C399[i]);
+    if (g_C3C2 > 0) {
+        choice = 0;
+        for (i = 0; i < g_C3C2 && i < 4; i++) {
+            FUN_06637(g_C3F0[i], g_4F1C);
+            FUN_08211(buf, 0, g_912C + g_C3B8[i]);
+            FUN_065FE(g_C3F0[i], buf);
+        }
+        FUN_06637(g_C3F0[i], g_4F2E);
+        *g_C3F0[i + 1] = 0;
+        FUN_06637(g_C3E4, g_4EBA);
+        FUN_0DE88(1, 4, 3);
+        FUN_0C701(0xBB);
+        choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+        if (choice != -1 && g_C3C2 > choice && choice < 4) {
+            FUN_65CBF(g_C3FE, g_C3B8[choice]);
+            if (g_A01C[g_C3FE] < 0) {
+                mult = 20;
+            } else {
+                mult = (100 - g_A01C[g_C3FE]) / 10;
+            }
+            v = (FUN_0FFA8(8) + FUN_0FFA8(8)) * mult / 10;
+            g_A01C[g_C3FE] += v;
+            if (g_A01C[g_C3FE] > 100) g_A01C[g_C3FE] = 100;
+            ((signed char (*)[0x4C8])g_A01C)[g_C3FE][0] = g_A01C[g_C3FE];
+            g_A004[g_C3FE] += v;
+            if (g_A004[g_C3FE] > 200) g_A004[g_C3FE] = 200;
+            g_A06A[g_C3FE] += FUN_0FFA8(8) + 2;
+            if (g_A06A[g_C3FE] > 30) g_A06A[g_C3FE] = 30;
+            g_A07C[g_C3FE] = g_C3B8[choice];
+            FUN_6423A(1, 3);
+        }
+    } else {
+        FUN_6423A(0x47, 3);
+    }
 }
 
