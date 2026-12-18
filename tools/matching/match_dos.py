@@ -263,23 +263,24 @@ class Exe:
         """End of the code reachable from `start`, following branches and jump tables."""
         from capstone import CS_ARCH_X86, CS_MODE_16, Cs
         md = Cs(CS_ARCH_X86, CS_MODE_16)
-        seen, todo, end = set(), [start], start
+        decoded, todo, end = {}, [start], start
         segbase = self.segment_base(start)
         while todo:
             pc = todo.pop()
-            recent = []
-            while start <= pc < start + limit and pc not in seen:
-                seen.add(pc)
+            while start <= pc < start + limit and pc not in decoded:
                 ins = next(md.disasm(self.d[pc:pc + 16], 0), None)
                 if ins is None:
                     break
+                decoded[pc] = ins
                 end = max(end, pc + ins.size)
-                recent = (recent + [ins])[-6:]
                 mn, b = ins.mnemonic, bytes(ins.bytes)
                 if mn in ('ret', 'retf', 'iret'):
                     break
                 if mn == 'jmp' and b[:2] == b'\x2E\xFF' and segbase is not None:
-                    n = next((int(r.op_str.split(',')[1], 0) for r in reversed(recent[:-1])
+                    # the bound is a `cmp reg, imm` among the instructions just before, which an
+                    # earlier pass may have decoded when a branch jumps straight to this one
+                    recent = [decoded[a] for a in sorted(a for a in decoded if pc - 20 <= a < pc)]
+                    n = next((int(r.op_str.split(',')[1], 0) for r in reversed(recent[-5:])
                               if r.mnemonic == 'cmp' and ',' in r.op_str
                               and re.fullmatch(r'\s*(0x[0-9a-f]+|\d+)', r.op_str.split(',')[1])), None)
                     disp = struct.unpack_from('<H', b, ins.size - 2)[0]
