@@ -10,6 +10,9 @@
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
    value is g_CA2C: a g_009A text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
    g_9CBC[g_CA50].f_1F[f_00] is 2.
+   FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
+   the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
+   position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
  */
 #include "MOM.H"
 
@@ -194,4 +197,103 @@ void far FUN_B6F75(void)
             }
         }
     }
+}
+
+int far FUN_B7148(int a, int b, int c)
+{
+    int x;
+    int y;
+    int n;
+    register int i;
+
+    FUN_24A57();
+    if (g_912C[b].f_15 == 3) {
+        n = 6;
+    } else {
+        n = 0;
+    }
+    FUN_B1904(b, n);
+    if (g_BDA0 == 1) {
+        FUN_2467B(g_9134);
+    }
+    g_CA4E = 1;
+    g_CA50 = a;
+    g_CA2C = -1000;
+    switch (b) {
+    case 0x1c:
+    case 0xd6:
+        g_CA52 = 0x68;
+        break;
+    case 0x25:
+        g_CA52 = 0x65;
+        break;
+    case 0x94:
+        g_CA52 = 0x66;
+        break;
+    case 0x99:
+        g_CA52 = 0x67;
+        break;
+    case 0xcb:
+        g_CA52 = 0x64;
+        break;
+    case 0xa3:
+        g_CA52 = 0x69;
+        break;
+    case 0x92:
+        g_CA52 = 0x6a;
+        break;
+    default:
+        g_CA52 = 0;
+        break;
+    }
+    FUN_B6DD9(b, c);
+    FUN_07DE7(g_998E);
+    FUN_224B9(0x34, 0x448, 2);
+    g_CA4E = 0;
+    FUN_1278A();
+    FUN_B6F75();
+    FUN_129A0();
+    g_CA4E = 1;
+    FUN_1278A();
+    FUN_B6F75();
+    g_CA4E = 0;
+    if (g_BDBC == 0) {
+        return 0;
+    } else {
+        x = g_9CBC[a].f_0F;
+        y = g_9CBC[a].f_10;
+        FUN_50C2C(g_BD8A, g_BD88, &x, &y);
+        FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
+        FUN_1278A();
+        FUN_129E3();
+        FUN_1291A();
+        FUN_06DC3();
+        if (b == 0x1a) {
+            FUN_B1D29(b);
+            FUN_1278A();
+            FUN_B6F75();
+            FUN_1291A();
+            if (g_9132 != -1) {
+                FUN_2467B(g_9132);
+            }
+            for (i = 35; i > 5; i--) {
+                FUN_124D9(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
+                FUN_06DC3();
+            }
+            FUN_1278A();
+            FUN_B6F75();
+            FUN_06DC3();
+            g_9132 = -1;
+        } else {
+            for (i = 0; i < 8; i++) {
+                FUN_1278A();
+                FUN_B6F75();
+                FUN_06DC3();
+            }
+        }
+    }
+    FUN_07AB6();
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_C60E0();
 }
