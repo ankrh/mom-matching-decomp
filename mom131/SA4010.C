@@ -9,6 +9,9 @@
    FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
    its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its f_58 entries into a list and
    calls FUN_96984; then calls FUN_7DAF0 on the list.
+   FUN_A48A2: sets bit 0x20 in g_9CB4 on a random half of the tiles within 2 of city c (x
+   wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
+   counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
  */
 #include "MOM.H"
 
@@ -150,5 +153,50 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     g_C302 = y;
     g_C300 = plane;
     FUN_7DAF0(owner, count, list);
+}
+
+int far FUN_A48A2(int c)
+{
+    int count;
+    int n;
+    int wx;
+    int list[9];
+    int a[36];
+    int i;
+    int j;
+
+    for (i = g_9CBC[c].f_0F - 2; i <= g_9CBC[c].f_0F + 2; i++) {
+        if (i < 0) wx = i + 60;
+        else if (i > 60) wx = i - 60;
+        else wx = i;
+        for (j = g_9CBC[c].f_10 - 2; j <= g_9CBC[c].f_10 + 2; j++) {
+            if (j < 0 || j > 40) continue;
+            if (FUN_0FFA8(2) != 1) continue;
+            if (FUN_ED6A5(wx, j, g_9CBC[c].f_11) != 1)
+                g_9CB4[g_9CBC[c].f_11][j][wx] = g_9CB4[g_9CBC[c].f_11][j][wx] | 0x20;
+        }
+    }
+    FUN_4533A(c, &count, list);
+    if (count > 0) FUN_A40CE(list[0], 0x77);
+    for (i = 0; i < 36; i++) a[i] = 0;
+    j = 0;
+    for (i = 0; i < g_9CBC[c].f_14 - 1; i++) {
+        if (FUN_0FFA8(2) == 1) j++;
+    }
+    FUN_3E6F2(c, j, 50, a);
+    n = 0;
+    for (i = 0; i < 36; i++) {
+        if (a[i] > 0) n++;
+    }
+    if (g_9CBC[c].f_12 == 0) {
+        for (j = 0; j < 36; j++) {
+            if (a[j] > 0 && g_9B42 < 20) {
+                g_9B44[g_9B42].f_00 = c;
+                g_9B44[g_9B42].f_02 = a[j];
+                g_9B42++;
+            }
+        }
+    }
+    return n;
 }
 

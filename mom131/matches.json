@@ -157,6 +157,7 @@
     {"file": "SA4010.C", "routine": "_FUN_A40CE", "target": "0xA40CE"},
     {"file": "SA4010.C", "routine": "_FUN_A41C0", "target": "0xA41C0"},
     {"file": "SA4010.C", "routine": "_FUN_A44A0", "target": "0xA44A0"},
+    {"file": "SA4010.C", "routine": "_FUN_A48A2", "target": "0xA48A2"},
     {"file": "SAE020.C", "routine": "_FUN_AE020", "target": "0xAE020"},
     {"file": "SAE020.C", "routine": "_FUN_AE126", "target": "0xAE126"},
     {"file": "SB2010.C", "routine": "_FUN_B29D4", "target": "0xB29D4"}
