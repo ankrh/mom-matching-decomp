@@ -9,6 +9,9 @@
  *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
  * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
  * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
+ * FUN_C8021: draws the grid g_CA7A of player's record of g_9CBC at (x, y): random scenery for
+ *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
+ *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
  * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
  *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
  *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
@@ -659,6 +662,145 @@ void far FUN_C7ECF(int x, int y, int pic)
     p[pos] = 0;
 }
 
+void far FUN_C8021(int player, int x, int y, int extra)
+{
+    int col;
+    int row;
+    int plane;
+    int r;
+    int v;
+    int pic;
+    register int sx;
+    register int sy;
+
+    g_92B4 = 0;
+    plane = g_1D9C[g_9CBC[player].f_0E].f_00;
+    for (row = 1; row < 15; row++) {
+        for (col = 0; col < 23; col++) {
+            sy = (row - 1) * 5;
+            if (row > 4) sy -= 2;
+            if (row > 8) sy -= 2;
+            if (row > 13) sy -= 2;
+            sy += y + 0x1B;
+            sx = col * 10;
+            if (col > 3) sx -= 2;
+            if (col > 8) sx -= 2;
+            if (col > 13) sx -= 2;
+            if (col > 18) sx -= 2;
+            sx += x + 0x1B - (sy - y - 0x1B);
+            v = g_CA7A[row][col];
+            if (v == 2 && x + 0xC3 > sx) {
+                FUN_13913(sx, sy - 0x13, g_9324[plane][FUN_0FFA8(5)]);
+            }
+            if (v == -3) {
+                r = FUN_0FFA8(3) - 1;
+                if (x + 0xC3 > sx + r) {
+                    FUN_13913(sx + r, sy - 6 - r, g_931E[FUN_0FFA8(3)]);
+                }
+            }
+            if (v == -4) {
+                r = FUN_0FFA8(3) - 1;
+                if (x + 0xC3 > sx + r) {
+                    FUN_13913(sx + r, sy - 6, g_9318[FUN_0FFA8(3)]);
+                }
+            }
+            if (v >= 3 && v <= 0x22) {
+                FUN_CA247(sx, sy, v, g_938C[v].f_30);
+                if (g_9CBC[player].f_1F[v] == 2) {
+                    pic = g_943A[g_938C[v].f_30];
+                    FUN_13D2C(pic, g_6ED0);
+                    FUN_15FD4(g_998C);
+                    FUN_13BBB(pic, g_998C);
+                } else {
+                    FUN_13D2C(g_92B8[v], g_6ED0);
+                    FUN_13BBB(g_92B8[v], g_998C);
+                    if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                    FUN_15FD4(g_998C);
+                }
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                if (v >= 0x16 && v <= 0x18 && g_9CBC[player].f_43[0x46 - 0x43] != 0) {
+                    FUN_13D2C(g_930E, g_6ED0);
+                    FUN_13BBB(g_930E, g_998C);
+                    if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                    FUN_15FD4(g_998C);
+                    FUN_152D2(sx, sy - 0x20, g_998C);
+                }
+            }
+            if (v == 0x69 && extra != 0x69) {
+                FUN_13D2C(g_9310, g_6ED0);
+                FUN_13BBB(g_9310, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x69, 1);
+            }
+            if (v == 0x64 && extra != 0x64) {
+                FUN_13D2C(g_9318[0], g_6ED0);
+                FUN_13BBB(g_9318[0], g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x64, 1);
+            }
+            if (v == 0x65 && extra != 0x65) {
+                FUN_13D2C(g_9316, g_6ED0);
+                FUN_13BBB(g_9316, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x65, 0);
+            }
+            if (v == 0x66 && extra != 0x66) {
+                FUN_13D2C(g_9314, g_6ED0);
+                FUN_13BBB(g_9314, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x66, 0);
+            }
+            if (v == 0x67 && extra != 0x67) {
+                FUN_13D2C(g_9312, g_6ED0);
+                FUN_13BBB(g_9312, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x67, 0);
+            }
+            if (v == 0x68 && extra != 0x68) {
+                FUN_13D2C(g_9308, g_6ED0);
+                FUN_13BBB(g_9308, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x2F, g_998C);
+                FUN_CA247(sx, sy, 0x68, 4);
+            }
+            if (v == 0x6A && extra != 0x6A) {
+                FUN_13D2C(g_930C, g_6ED0);
+                FUN_13BBB(g_930C, g_998C);
+                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                FUN_15FD4(g_998C);
+                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_CA247(sx, sy, 0x6A, 1);
+            }
+        }
+    }
+    if (g_9CBC[player].f_1F[0x42 - 0x1F] == 1) {
+        FUN_13D2C(g_930A, 0);
+        FUN_13BBB(g_930A, g_998C);
+        if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+        FUN_15FD4(g_998C);
+        FUN_152D2(x, y + 0x52, g_998C);
+        g_92B0[g_92B4].f_00 = 0x23;
+        g_92B0[g_92B4].f_02 = x;
+        g_92B0[g_92B4].f_04 = y + 0x52;
+        g_92B0[g_92B4].f_06 = x + 0xCC;
+        g_92B0[g_92B4].f_08 = y + 0x5D;
+        g_92B0[g_92B4].f_0A = x + 0x66;
+        g_92B0[g_92B4].f_0C = y + 0x55;
+        g_92B4++;
+    }
+}
 
 void far FUN_C8765(int player, int extra)
 {

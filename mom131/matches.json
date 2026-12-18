@@ -369,6 +369,7 @@
     {"file": "SC60E0.C", "routine": "_FUN_C7D85", "target": "0xC7D85"},
     {"file": "SC60E0.C", "routine": "_FUN_C7E2A", "target": "0xC7E2A"},
     {"file": "SC60E0.C", "routine": "_FUN_C7ECF", "target": "0xC7ECF"},
+    {"file": "SC60E0.C", "routine": "_FUN_C8021", "target": "0xC8021"},
     {"file": "SC60E0.C", "routine": "_FUN_C8765", "target": "0xC8765"},
     {"file": "SC60E0.C", "routine": "_FUN_C9D32", "target": "0xC9D32"},
     {"file": "SC60E0.C", "routine": "_FUN_CA247", "target": "0xCA247"},
