@@ -62,9 +62,13 @@ struct s_922A {
     char pad42;
     signed char f_43;
     int f_44, f_46, f_48, f_4A;
-    char pad4C[0x54 - 0x4C];
+    char pad4C[2];
+    int f_4E;
+    char pad50[0x54 - 0x50];
     int f_54;
-    char pad56[0x6E - 0x56];
+    char pad56[2];
+    int f_58;
+    char pad5A[0x6E - 0x5A];
 };
 
 struct s_9274 {
@@ -237,6 +241,7 @@ int far FUN_9AD04(int, int, int, int);
 int far FUN_9B50C(int, int);
 int far FUN_9B590(int, int, int);
 int far FUN_9BB03(int);
+void far FUN_9EFB5(int);
 int far FUN_9EFE3(int);
 int far FUN_9F046(int, int);
 int far FUN_9F12D(int);
