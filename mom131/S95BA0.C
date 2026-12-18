@@ -14,6 +14,7 @@
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
+   FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's g_9CBC cities.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -256,6 +257,23 @@ void far FUN_96E87(int x, int y, int plane, int *count, int *list)
         }
     }
     *count = n;
+}
+int far FUN_96F0A(int player)
+{
+    int total;
+    int i;
+    int j;
+
+    total = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player) {
+            for (j = 0; j < 36; j++) {
+                if (g_9CBC[i].f_1F[j] >= 1)
+                    total += g_9CBC[i].f_1F[j] * g_938C[j].f_28;
+            }
+        }
+    }
+    return total;
 }
 int far FUN_9761F(int idx)
 {
