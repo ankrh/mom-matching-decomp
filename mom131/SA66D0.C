@@ -5,6 +5,7 @@
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9EF8 f_22E; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
+   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and g_912C item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_22/(FUN_B207C(...)+f_22), move the item's g_9EF8 f_454 flag from the target to the player.
  */
 #include "MOM.H"
 
@@ -248,4 +249,28 @@ int far FUN_A6E16(int player)
     FUN_B16CC();
     FUN_07CF0(g_998E);
     return ok;
+}
+
+int far FUN_A6F8F(int player)
+{
+    int item;
+    int target;
+    unsigned char far *flags;
+    int ok;
+    register int chance;
+
+    if (player == 0) {
+        FUN_B5DC0(0x4C, player);
+        return;
+    }
+    ok = FUN_E1BB3(&target, &item, 0x4C, player);
+    if (ok != 1) return;
+    chance = FUN_B207C(g_912C[item].f_1A, target, g_912C[item].f_17) + g_9EF8[player].f_22;
+    chance = (long)g_9EF8[player].f_22 * 250 / chance;
+    if (FUN_0FFA8(250) <= chance) {
+        flags = g_9EF8[target].f_454;
+        flags[g_912C[item].f_20.w] = 0;
+        flags = g_9EF8[player].f_454;
+        flags[g_912C[item].f_20.w] = player + 1;
+    }
 }
