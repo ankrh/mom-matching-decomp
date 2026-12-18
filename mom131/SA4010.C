@@ -26,6 +26,8 @@
    else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
    FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
    seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
+   FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
+   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9EF8 f_00..f_04 if equal) there.
  */
 #include "MOM.H"
 
@@ -505,6 +507,63 @@ int far FUN_A5602(int p)
             if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane &&
                 g_019C[g_9EC2[i].f_05].f_0D != 20 && (g_9EC2[i].f_17 & 0x20) == 0)
                 g_9EC2[i].f_11 = 0;
+        }
+    }
+    return r;
+}
+
+int far FUN_A57CE(int p)
+{
+    int c;
+    int a;
+    int b;
+    int d;
+    int e;
+    int r;
+    int done;
+
+    if (p == 0) {
+        done = 0;
+        r = 1;
+        while (done == 0 && r == 1) {
+            r = FUN_50200(5, &c, &a, &b, &d, &e, "Move Fortress");
+            if (r == 1) {
+                if (g_9CBC[c].f_0F == g_9CC8->f_00 && g_9CC8->f_01 == g_9CBC[c].f_10 &&
+                    g_9CC8->f_02 == g_9CBC[c].f_11) {
+                    FUN_08C3F("message", 0, g_C7FC, 0x21, 1, 0x96);
+                    FUN_CF636(g_C7FC);
+                } else {
+                    done = 1;
+                }
+            }
+        }
+    } else {
+        r = FUN_E0F89(5, &c, 0x1C, p);
+    }
+    if (r == 1) {
+        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+            (g_BDB8 == 1 &&
+             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_A362 > 0)) {
+            g_C9F0 = 1;
+            FUN_B7148(c, 0x1C, p);
+        }
+        if (g_9CC8[p].f_00 == g_9EF8[p].f_00 && g_9CC8[p].f_01 == g_9EF8[p].f_02 &&
+            g_9CC8[p].f_02 == g_9EF8[p].f_04) {
+            g_9EF8[p].f_00 = g_9CBC[c].f_0F;
+            g_9EF8[p].f_02 = g_9CBC[c].f_10;
+            g_9EF8[p].f_04 = g_9CBC[c].f_11;
+        }
+        g_9CC8[p].f_00 = g_9CBC[c].f_0F;
+        g_9CC8[p].f_01 = g_9CBC[c].f_10;
+        g_9CC8[p].f_02 = g_9CBC[c].f_11;
+        g_9ECA[p].f_15 = g_9CBC[c].f_0E;
+        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+            (g_BDB8 == 1 &&
+             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_A362 > 0)) {
+            FUN_B73AF(c, 0x1C, p);
+            FUN_07CF0(g_998E);
         }
     }
     return r;

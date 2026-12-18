@@ -152,7 +152,8 @@ struct s_9B44 {
     int f_02;
 };
 struct s_9CBC {
-    char pad0[0x0F];
+    char pad0[0x0E];
+    char f_0E;
     char f_0F, f_10, f_11, f_12;
     char f_13;
     signed char f_14;
@@ -282,7 +283,8 @@ struct s_9EF8 {
 struct s_9ECA {
     char pad0;
     char f_01[20];
-    char pad15[0x18 - 0x15];
+    char f_15;
+    char pad16[0x18 - 0x16];
     int f_18;
     char pad1A[0x24 - 0x1A];
     int f_24;
