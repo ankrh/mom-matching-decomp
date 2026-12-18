@@ -5,6 +5,8 @@
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
  *            STR_71D0 entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
+ * FUN_F2B08: allocates g_9274, g_D15A, g_D154 and g_D14E from the g_998E heap and the near
+ *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
  */
 #include "MOM.H"
 
@@ -128,4 +130,17 @@ void far FUN_F2A2D(int kind)
         break;
     }
     FUN_07CF0(g_998E);
+}
+
+void far FUN_F2B08(void)
+{
+    g_9274 = (struct s_9274 far *)FUN_07F20(FUN_07D1E(g_998E, 0x15C));
+    g_D15A = (struct s_D15A far *)FUN_07F20(FUN_07E1C(g_998E, 0x1E2));
+    g_D154 = (struct s_D154 far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
+    g_D14E = (struct s_D14E far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+    g_D148 = FUN_07AD2(0x1F8);
+    g_D146 = FUN_07B09(0x1F8);
+    g_D144 = FUN_07B09(0x3F0);
+    g_D140 = FUN_07B09(0x3C);
+    g_D13E = FUN_07B09(0x3C);
 }
