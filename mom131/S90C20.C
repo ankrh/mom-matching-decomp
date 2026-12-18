@@ -16,6 +16,8 @@
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
  * FUN_92548: animates in four frames the g_C8FA record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
+ * FUN_92D88: packs the count g_C910 units whose f_16 (g_BDBA 1) or f_17 is kind (-1: any) into
+ *            g_C8FA records of up to per units titled name, setting g_C924 to g_9F1C's slot.
  */
 #include "MOM.H"
 
@@ -545,4 +547,49 @@ void far FUN_92548(int dir, int mode, int p)
         FUN_224B9(0x25, 0x430, 2);
     else
         FUN_224B9(0x48, 0x380, 2);
+}
+
+void far FUN_92D88(int count, int kind, char *name, int per)
+{
+    int i;
+    int k;
+    int sel;
+
+    k = 0;
+    FUN_06637(g_C8FA[g_C914].f_00, name);
+    for (i = 0; count > 0; i++) {
+        sel = 0;
+        if (g_BDBA == 1) {
+            if (g_912C[FUN_02CC8(g_C910[i])].f_16 == kind || kind == -1)
+                sel = 1;
+        } else {
+            if (g_912C[FUN_02CC8(g_C910[i])].f_17 == kind || kind == -1)
+                sel = 1;
+        }
+        if (sel == 1) {
+            k++;
+            if (per + 1 == k) {
+                g_C8FA[g_C914].f_1C = per;
+                k = 1;
+                g_C914++;
+                if (g_C914 % 2 == 1) {
+                    if (g_BDBA == 1) {
+                        if (g_912C[g_C8FA[g_C914 - 1].f_10[0]].f_16 != kind)
+                            FUN_06637(g_C8FA[g_C914].f_00, name);
+                    } else {
+                        if (g_912C[g_C8FA[g_C914 - 1].f_10[0]].f_17 != kind)
+                            FUN_06637(g_C8FA[g_C914].f_00, name);
+                    }
+                } else {
+                    FUN_06637(g_C8FA[g_C914].f_00, name);
+                }
+            }
+            count--;
+            if (per != 4 && FUN_02CC8(g_C910[i]) == g_9F1C)
+                g_C924 = k;
+            g_C8FA[g_C914].f_10[k - 1] = g_C910[i];
+        }
+    }
+    g_C8FA[g_C914].f_1C = k;
+    g_C914++;
 }
