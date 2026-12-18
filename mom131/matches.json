@@ -75,6 +75,7 @@
     {"file": "S7E920.C", "routine": "_FUN_7FF43", "target": "0x7FF43"},
     {"file": "S7E920.C", "routine": "_FUN_7FFC2", "target": "0x7FFC2"},
     {"file": "S7E920.C", "routine": "_FUN_800CA", "target": "0x800CA"},
+    {"file": "S80330.C", "routine": "_FUN_80330", "target": "0x80330"},
     {"file": "S80330.C", "routine": "_FUN_81353", "target": "0x81353"},
     {"file": "S80330.C", "routine": "_FUN_813C3", "target": "0x813C3"},
     {"file": "S80330.C", "routine": "_FUN_814CD", "target": "0x814CD"},

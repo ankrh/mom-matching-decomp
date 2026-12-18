@@ -1,4 +1,7 @@
 /*
+ * FUN_80330: picks a target for a combat spell by its kind (g_912C f_15): the index of the best
+ *   scoring g_922A record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.
+ * The file is compiled with word alignment (-a), which pads FUN_80330's switch table.
  * FUN_81353: returns 0x63 if any g_922A record has f_0B 0x13 or 0x14 with f_34 zero, else -1.
  * FUN_813C3: returns the index of the g_922A record with f_35 == arg, f_34 zero and f_0B not 0x14
  *   that scores highest ((f_13 - f_0D) * f_10 + f_39, times f_00 + f_01 if above 2), else -1.
@@ -20,7 +23,277 @@
  *   0x0F and no 0x4000 in f_3A or its g_9EC2 f_18; computes 0x63 if found but returns nothing.
  */
 #include "MOM.H"
+#pragma option -a
 
+int far FUN_80330(int spell, int arg, int *x, int *y)
+{
+    int best;
+    int score;
+    int result;
+    int n;
+    unsigned long flags;
+    int modifier;
+    int damage[3];
+    register int i;
+
+    best = -1;
+    result = -1;
+    switch (g_912C[spell].f_15) {
+    case 4:
+    case 22:
+        for (i = 0; i < g_C588; i++) {
+            damage[0] = 0;
+            damage[1] = 0;
+            damage[2] = 0;
+            if (g_922A[i].f_18 & 0x20) continue;
+            if (spell == 0x7A && g_922A[i].f_0B != 0x14 && g_922A[i].f_0B != 0x12) continue;
+            if (spell == 0x32 && (g_922A[i].f_18 & 8)) continue;
+            if (spell == 0xA7 && (g_922A[i].f_0B == 0x14 || (g_922A[i].f_18 & 0x40))) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & 0x40000000L) != 0
+                && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
+            if (g_922A[i].f_35 == arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (!FUN_6D74C(i)) continue;
+            if (spell == 0xA7) {
+                damage[1] = 13 - FUN_9900D(g_922A[i], 4);
+                if (damage[1] < 0) {
+                    damage[1] = 0;
+                }
+            } else {
+                FUN_87036(spell, i, damage, 0x19);
+            }
+            score = damage[0] + damage[1] + damage[2];
+            if (score > 0) {
+                score += 100 - g_922A[i].f_0D * g_922A[i].f_10 + g_922A[i].f_39;
+            }
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+        break;
+    case 12:
+    case 23:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (g_922A[i].f_18 & 0x20) continue;
+            if ((g_922A[i].f_18 & 2) && spell == 0x16) continue;
+            if (spell == 0x86 && g_922A[i].f_0B != 0x14 && g_922A[i].f_0B != 0x12) continue;
+            if (spell == 0x40 && g_922A[i].f_0B < 0x0F) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & 0x40000000L) != 0
+                && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
+            if (FUN_6D74C(i)) {
+                modifier = FUN_84DF8(spell);
+                n = FUN_9900D(g_922A[i], g_912C[spell].f_17);
+                n += modifier;
+                if (n >= 10) continue;
+                score = spell == 0x70 ? FUN_BB9DF(i) : (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+                if (score > best) {
+                    best = score;
+                    result = i;
+                }
+            }
+        }
+        break;
+    case 1:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 != arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & g_912C[spell].f_20.l) != 0) continue;
+            if (spell == 7 && (flags & 0x1000L) != 0) continue;
+            if (spell == 2 && (flags & 0x400L) != 0) continue;
+            if (spell == 0x29 && (flags & 0x20L) != 0) continue;
+            if (spell == 0x38 && (g_922A[i].f_16 & 8)) continue;
+            if (spell == 0xB3) {
+                if (g_922A[i].f_43 == -1 || g_922A[i].f_43 == i
+                    || FUN_9B50C(i, g_922A[i].f_43) > g_922A[i].f_07
+                    || g_9EC2[g_922A[i].f_30].f_06 > -1) continue;
+            }
+            score = g_922A[i].f_0D * 10 + g_922A[i].f_00;
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+        break;
+    case 15:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 != arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (g_922A[i].f_0B >= 0x0F) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & g_912C[spell].f_20.l) != 0) continue;
+            if (spell == 0x82 && g_9EC2[g_922A[i].f_30].f_0C > 2) continue;
+            score = g_922A[i].f_0D * 10 + g_922A[i].f_00;
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+        break;
+    case 13:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (g_922A[i].f_22 & g_912C[spell].f_20.w) continue;
+            if (g_922A[i].f_18 & 0x20) continue;
+            if (g_912C[spell].f_17 == 1 && (g_922A[i].f_18 & 8)) continue;
+            if (g_912C[spell].f_17 == 4 && (g_922A[i].f_18 & 0x40)) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & 0x40000000L) != 0
+                && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
+            if (spell == 0x49 && g_922A[i].f_0B < 0x0F) continue;
+            if (spell == 0x58 && g_922A[i].f_00 <= 1 && g_922A[i].f_01 <= 1) continue;
+            if (!FUN_6D74C(i)) continue;
+            modifier = FUN_84DF8(spell);
+            n = FUN_9900D(g_922A[i], g_912C[spell].f_17);
+            n += modifier;
+            if (n >= 10) continue;
+            score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+        break;
+    case 16:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_18 & 0x20) continue;
+            if ((g_922A[i].f_22 & g_912C[spell].f_20.l) != 0) continue;
+            if (g_912C[spell].f_17 == 1 && (g_922A[i].f_18 & 8)) continue;
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & 0x40000000L) != 0
+                && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
+            if (g_922A[i].f_35 == arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (g_922A[i].f_0B < 0x0F) {
+                if (!FUN_6D74C(i)) continue;
+                n = FUN_9900D(g_922A[i], g_912C[spell].f_17);
+                if (n >= 10) continue;
+                score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+                if (score > best) {
+                    best = score;
+                    result = i;
+                }
+            }
+        }
+        break;
+    case 14:
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == arg) continue;
+            if (g_922A[i].f_34 != 0) continue;
+            if (spell == 5) {
+                if (g_922A[i].f_1C & 0x800) continue;
+                if (g_922A[i].f_33 > 0) continue;
+            } else {
+                if ((g_922A[i].f_22 & g_912C[spell].f_20.l) != 0) continue;
+                if (g_922A[i].f_18 & 0x20) continue;
+                if (g_912C[spell].f_17 == 1 && (g_922A[i].f_18 & 8)) continue;
+            }
+            flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
+            if ((flags & 0x40000000L) != 0
+                && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
+            if (!FUN_6D74C(i)) continue;
+            score = FUN_BB9DF(i);
+            if (spell == 5 && (g_922A[i].f_16 & 8)) {
+                score += 2000;
+            }
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+        break;
+    case 10:
+    case 21:
+        if (arg == g_C586) {
+            n = 0;
+        } else {
+            n = 1;
+        }
+        if (g_922E[g_912C[spell].f_20.w + n] > 0) {
+            return -1;
+        }
+        if (spell == 0x80 || spell == 0xA9) {
+            result = FUN_81353(spell);
+        } else if (spell == 0x96) {
+            result = FUN_82FA1(arg);
+        } else {
+            result = 0x63;
+        }
+        break;
+    case 5:
+        if (spell == 0x7D) {
+            result = FUN_813C3(arg);
+        }
+        if (spell == 0x95) {
+            result = FUN_813C3(arg);
+            if (result > -1) {
+                result = 0x63;
+            }
+        }
+        if (spell == 0x51) {
+            result = FUN_814CD(arg);
+        }
+        if (spell == 0x59) {
+            result = FUN_8162B(arg);
+        }
+        if (spell == 1) {
+            result = FUN_84F81(arg, x, y);
+        }
+        if (spell == 0x52) {
+            result = FUN_851E5(arg, x, y);
+        }
+        if (spell == 0xCD) {
+            result = FUN_85606(arg);
+        }
+        if (spell == 0x0B) {
+            result = FUN_8528D(arg, x, y);
+        }
+        if (spell == 0x89) {
+            result = 0x63;
+            *x = 0;
+            *y = 0;
+        }
+        break;
+    case 18:
+        result = FUN_81987(arg);
+        break;
+    case 0:
+        if (g_BD92 != 1000) {
+            n = 0;
+            for (i = 0; i < g_C588; i++) {
+                if (g_922A[i].f_35 == arg && g_922A[i].f_34 == 0) {
+                    n++;
+                }
+            }
+            if (n < 9 && g_C588 < 36) {
+                n = 0;
+                do {
+                    if (arg == g_C586) {
+                        *x = 14 - FUN_0FFA8(3);
+                    } else {
+                        *x = FUN_0FFA8(3) + 7;
+                    }
+                    *y = FUN_0FFA8(3) + 8;
+                    n++;
+                } while (g_C524[*y][*x] >= 0 && n < 200);
+                result = 0x63;
+            }
+        }
+        break;
+    case 19:
+        result = 0x63;
+        break;
+    default:
+        break;
+    }
+    return result;
+}
 int far FUN_81353(int arg)
 {
     int flag;
@@ -626,7 +899,7 @@ apply:
     FUN_06DC3();
 }
 
-void far FUN_82FA1(int arg)
+int far FUN_82FA1(int arg)
 {
     int i;
     int found;
@@ -640,3 +913,4 @@ void far FUN_82FA1(int arg)
         }
     }
 }
+
