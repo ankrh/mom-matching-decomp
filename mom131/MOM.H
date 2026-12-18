@@ -1747,6 +1747,7 @@ int far FUN_0702B(long *, int);
 void far FUN_CB353(int);
 int far FUN_DC440(int);
 void far FUN_DDCC8(int);
+int far FUN_DFC46(void);
 
 
 
