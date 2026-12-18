@@ -39,6 +39,7 @@
  * FUN_D85F0: does nothing (an empty routine).
  * FUN_D85F5: for each g_922A unit with f_34 0, draws its g_760C picture as FUN_D7E43 does, facing
  *   f_44/f_46 to f_48/f_4A, in a g_7094..g_709A colour, g_998C from g_C550[f_0E], restoring g_998C.
+ * FUN_D887C: does nothing (an empty routine).
  */
 #include "MOM.H"
 
@@ -1231,6 +1232,9 @@ void far FUN_D85F5(void)
         FUN_7B8ED(i);
     }
     g_998C = saved;
+}
+void far FUN_D887C(void)
+{
 }
 
 

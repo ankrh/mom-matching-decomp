@@ -1508,6 +1508,7 @@ void far FUN_D84F1(int);
 void far FUN_D858D(void);
 void far FUN_D85F0(void);
 void far FUN_D85F5(void);
+void far FUN_D887C(void);
 void far FUN_D79CA(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_D7D7F(int, int, int, int, int, int);
 void far FUN_D7E27(void);
