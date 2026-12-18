@@ -2,6 +2,7 @@
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the g_922A units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the g_922A record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active g_922A units, by figure strength and by ability/enchantment flags.
+ * FUN_BC1C9: lists in g_C926 entries the g_912C slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9EF8 known-spell table or the unit type's g_9232 entries.
  *
  * Word alignment (-a): FUN_B9C1D's jump table has a pad byte that only -a gives, with the
  * routine at an odd offset, as it is behind FUN_B9B60 (0xBD bytes).
@@ -973,6 +974,63 @@ void far FUN_BBCCC(int player, int *shares)
     if (total != 0) {
         for (i = 0; i < 5; i++) {
             shares[i] = (long)shares[i] * 100 / total;
+        }
+    }
+}
+
+void far FUN_BC1C9(int unit, int *list, int percent)
+{
+    int slot;
+    int player;
+    int row;
+    int col;
+    int cost;
+    int k;
+    int limit;
+
+    g_C926 = 0;
+    if (unit > 19) {
+        player = unit - 20;
+        limit = g_9EF8[player].f_1E;
+        if ((int)((long)g_9EF8[player].f_22E * 10 / percent) < limit) {
+            limit = (int)((long)g_9EF8[player].f_22E * 10 / percent);
+        }
+    } else {
+        player = g_922A[unit].f_35;
+        limit = g_922A[unit].f_40;
+    }
+    if (unit < 20 && (g_922A[unit].f_18 & 0x6000)) {
+        for (col = 0; col < 40; col++) {
+            slot = (g_922A[unit].f_0B - 16) * 40 + col + 1;
+            if (g_912C[slot].f_18 != 1) {
+                cost = g_912C[slot].f_1A;
+                if (cost <= limit) {
+                    list[g_C926] = slot;
+                    g_C926++;
+                }
+            }
+        }
+    } else {
+        for (row = 0; row < 6; row++) {
+            for (col = 0; col < 40; col++) {
+                slot = row * 40 + col + 1;
+                if (g_9EF8[player].f_236[row][col] == 2 && g_912C[slot].f_18 != 1) {
+                    cost = unit > 19 ? FUN_9807C(player, slot, 1) : g_912C[slot].f_1A;
+                    if (cost <= limit) {
+                        list[g_C926] = slot;
+                        g_C926++;
+                    }
+                }
+            }
+        }
+        if (unit < 19) {
+            for (k = 0; k < 4; k++) {
+                slot = g_9232[player][g_9EC2[g_922A[unit].f_30].f_05].f_07[k];
+                if (slot > 0 && g_912C[slot].f_18 != 1 && g_912C[slot].f_1A <= limit) {
+                    list[g_C926] = slot;
+                    g_C926++;
+                }
+            }
         }
     }
 }
