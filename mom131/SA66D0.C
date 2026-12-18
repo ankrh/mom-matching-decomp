@@ -10,6 +10,7 @@
    FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's counter at g_9EF8-6 and calls FUN_A33CE on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, g_A362 > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
    FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two g_9CBC units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
+   FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's g_9EC2 coordinates to the player's g_9EF8 f_00/f_02/f_04, then calls FUN_979A2; returns ok.
  */
 #include "MOM.H"
 
@@ -694,6 +695,38 @@ int far FUN_A8017(int player)
     g_BD8A = saveX;
     g_BD88 = saveY;
     g_BD86 = saveP;
+    FUN_07CF0(g_998E);
+    return ok;
+}
+
+int far FUN_A8518(int player)
+{
+    int city;
+    int v2;
+    int v3;
+    int v4;
+    int v5;
+    int ok;
+
+    FUN_4A5D0();
+    FUN_07CC2(g_998E);
+    if (player == 0) {
+        ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "tttttttt");
+    } else {
+        ok = FUN_E1330(0, &city, 0x2F, player);
+    }
+    if (ok == 1) {
+        if (player == 0 || FUN_6D9A2(g_9EC2[city].f_00, g_9EC2[city].f_01, g_9EC2[city].f_02)) {
+            FUN_B1D29(0x2F);
+            FUN_B1A03(0x2F);
+            FUN_B1D9F(g_9EC2[city].f_00, g_9EC2[city].f_01, g_9EC2[city].f_02);
+        }
+        g_9EC2[city].f_00 = g_9EF8[player].f_00;
+        g_9EC2[city].f_01 = g_9EF8[player].f_02;
+        g_9EC2[city].f_02 = g_9EF8[player].f_04;
+        FUN_979A2(city);
+    }
+    FUN_B16B3();
     FUN_07CF0(g_998E);
     return ok;
 }
