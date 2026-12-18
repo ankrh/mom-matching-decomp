@@ -22,6 +22,8 @@
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
    that are not within 2 of a g_9CBC entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
+   FUN_AD240: for each place within 2 of g_9CBC[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
+   (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
  */
 #include "MOM.H"
 
@@ -562,6 +564,34 @@ void far FUN_AD0C0(int arg)
                 ok = 0;
             if (ok == 1)
                 g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 0x20;
+        }
+    }
+}
+
+void far FUN_AD240(int a)
+{
+    int plane;
+    int wx;
+    register int y;
+    register int x;
+
+    plane = g_9CBC[a].f_11;
+    for (x = g_9CBC[a].f_0F - 2; x <= g_9CBC[a].f_0F + 2; x++) {
+        if (x < 0)
+            wx = x + 60;
+        else if (x > 60)
+            wx = x - 60;
+        else
+            wx = x;
+        for (y = g_9CBC[a].f_10 - 2; y <= g_9CBC[a].f_10 + 2; y++) {
+            if (y < 0 || y >= 40)
+                continue;
+            if (FUN_ED95D(wx, y, plane) && FUN_0FFA8(100) <= 10)
+                FUN_C46FA(wx, y, plane);
+            if (FUN_EDAB1(wx, y, plane) && FUN_0FFA8(100) <= 10)
+                FUN_C4918(wx, y, plane);
+            if (FUN_EDAF6(wx, y, plane) && FUN_0FFA8(100) <= 20)
+                FUN_EC810(wx, y, plane);
         }
     }
 }

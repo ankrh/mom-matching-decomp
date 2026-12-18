@@ -1641,6 +1641,7 @@ int far FUN_ED8B7(int, int, int);
 int far FUN_ED904(int, int, int);
 int far FUN_EDA0F(int, int, int);
 int far FUN_ECC94(int, int, int);
+void far FUN_EC810(int, int, int);
 void far FUN_C4570(int, int, int, int);
 void far FUN_4DCE7(int, int, int);
 void far FUN_C4786(int, int, int);
