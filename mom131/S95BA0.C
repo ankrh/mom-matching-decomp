@@ -21,6 +21,8 @@
    the type at g_9ECA f_262; all 0 if the player's f_52 is 0xd6.
    FUN_972A8: player's percent bonus for g_912C[type] (f_3D, f_45 if f_15 is 0, then by f_17 the
    g_9EF8 flag f_38/f_39/f_3A/f_44 and 10 per point of f_30/f_2C/f_2E/f_32/f_34 above 7).
+   FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
+   plus 10 if g_9ECA f_494 > 0, plus f_24.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -393,6 +395,27 @@ int far FUN_972A8(int player, int type)
         break;
     }
     return bonus;
+}
+int far FUN_9744E(int player)
+{
+    int i;
+    int hero;
+    int total;
+
+    total = 0;
+    for (i = 0; i < 6; i++) {
+        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
+            hero = ((int *)g_9ECA[player].f_78[i])[-1];
+            if (g_9232[player][g_9EC2[hero].f_05].f_02 & 8)
+                total += (g_9EC2[hero].f_0C + 1) * 3;
+            if (g_9232[player][g_9EC2[hero].f_05].f_02 & 0x10)
+                total += (g_9EC2[hero].f_0C + 1) * 9 / 2;
+        }
+    }
+    if (g_9ECA[player].f_494 > 0)
+        total += 10;
+    total += g_9ECA[player].f_24;
+    return total;
 }
 int far FUN_9761F(int idx)
 {
