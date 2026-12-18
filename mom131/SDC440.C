@@ -48,6 +48,8 @@
    and FUN_1BF7E.
    FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, g_912C record
    type), FUN_065FE(g_D49A, string at ds:0x70F8; contents unknown, written "") and FUN_07689(g_D49A).
+   FUN_E0CC8: clears player p's flag bytes f_454[0], f_454[1], f_45E, f_463, f_464 unless f_496/f_498
+   allow them, then clears all of f_454..f_46B if f_22E is 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1326,6 +1328,48 @@ int far FUN_E0C7A(int type)
     FUN_08211(g_D49A, 0, &g_912C[type]);
     FUN_065FE(g_D49A, "");
     FUN_07689(g_D49A);
+}
+
+void far FUN_E0CC8(int p)
+{
+    if (g_9EF8[p].f_454[0] != 0 && g_9EF8[p].f_496 != 4 && g_9EF8[p].f_498 != 4)
+        g_9EF8[p].f_454[0] = 0;
+    if (g_9EF8[p].f_454[1] != 0 &&
+        (g_9EF8[p].f_496 == 3 || g_9EF8[p].f_498 == 3 ||
+         g_9EF8[p].f_496 == 0 || g_9EF8[p].f_498 == 0))
+        g_9EF8[p].f_454[1] = 0;
+    if (g_9EF8[p].f_45E != 0 && g_9EF8[p].f_496 != 2 && g_9EF8[p].f_498 != 2)
+        g_9EF8[p].f_45E = 0;
+    if (g_9EF8[p].f_463 != 0 && (g_9EF8[p].f_496 == 2 || g_9EF8[p].f_498 == 2))
+        g_9EF8[p].f_463 = 0;
+    if (g_9EF8[p].f_464 != 0 && (g_9EF8[p].f_496 == 4 || g_9EF8[p].f_498 == 4))
+        g_9EF8[p].f_464 = 0;
+    if (g_9EF8[p].f_22E == 0) {
+        g_9EF8[p].f_454[0] = 0;
+        g_9EF8[p].f_454[1] = 0;
+        g_9EF8[p].f_454[2] = 0;
+        g_9EF8[p].f_454[3] = 0;
+        g_9EF8[p].f_454[4] = 0;
+        g_9EF8[p].f_459 = 0;
+        g_9EF8[p].f_45A = 0;
+        g_9EF8[p].f_45B = 0;
+        g_9EF8[p].f_45C = 0;
+        g_9EF8[p].f_45D = 0;
+        g_9EF8[p].f_45E = 0;
+        g_9EF8[p].f_45F = 0;
+        g_9EF8[p].f_460 = 0;
+        g_9EF8[p].f_461 = 0;
+        g_9EF8[p].f_462 = 0;
+        g_9EF8[p].f_463 = 0;
+        g_9EF8[p].f_464 = 0;
+        g_9EF8[p].f_465 = 0;
+        g_9EF8[p].f_466 = 0;
+        g_9EF8[p].f_467 = 0;
+        g_9EF8[p].f_468 = 0;
+        g_9EF8[p].f_469 = 0;
+        g_9EF8[p].f_46A = 0;
+        g_9EF8[p].f_46B = 0;
+    }
 }
 
 
