@@ -32,6 +32,8 @@
  * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
  *   city is picked, then four choice buttons beside it into g_9136[0x89].f_2C; returns the
  *   g_912C number picked, or 0 if done (the arrow strings are guesses of one character).
+ * FUN_8D70B: copies g_9136 record n into the first of the 0x84 records whose f_22 is not positive;
+ *   returns that record's number, or -1 if there is none.
  */
 #include "MOM.H"
 
@@ -722,6 +724,22 @@ char far FUN_8D364(void)
         }
     }
     FUN_06637(g_C7FC, saved);
+    return result;
+}
+
+int far FUN_8D70B(int n)
+{
+    register int i;
+    register int result;
+
+    result = -1;
+    for (i = 0; i < 0x84; i++) {
+        if (g_9136[i].f_22 <= 0) {
+            FUN_10336(&g_9136[i], &g_9136[n], 0x32);
+            result = i;
+            break;
+        }
+    }
     return result;
 }
 
