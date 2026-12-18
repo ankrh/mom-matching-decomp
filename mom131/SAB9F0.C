@@ -30,6 +30,8 @@
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (g_BDBC == 1), then makes a g_9EC2 record there with FUN_97B30.
+   FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
+   FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of g_912C[FUN_B2010(i)] + f_5C * 100).
  */
 #include "MOM.H"
 
@@ -698,6 +700,28 @@ void far FUN_AD52E(int arg)
             FUN_07CF0(g_998E);
         }
         FUN_97B30(g_912C[43].f_20.w, a, x, y, z, -1);
+    }
+}
+
+void far FUN_AD71F(register int a)
+{
+    int n;
+    int t;
+    unsigned char far *p;
+    int u;
+    register int i;
+
+    p = g_9CBC[a].f_43;
+    for (i = 0; i < 26; i++) {
+        if (p[i] > 0 && p[i] != g_9CBC[a].f_12 + 1) {
+            u = FUN_B2010(i);
+            t = p[i] - 1;
+            n = FUN_B207C(g_912C[u].f_1A, t, g_912C[u].f_17)
+                + (signed char)g_9CBC[a].f_43[0x19] * 100;
+            n = (long)(signed char)g_9CBC[a].f_43[0x19] * 25000L / n;
+            if (FUN_0FFA8(250) <= n)
+                p[i] = 0;
+        }
     }
 }
 
