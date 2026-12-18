@@ -21,7 +21,8 @@ then merges the run's source file and MOM.H into the version element by element 
 a conflict re-queues the routine once), adds the routine to matches.json and the names it bound to
 symbols.json, re-verifies the whole version, undoing the merge if anything stops matching, and with --commit commits those
 files. Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there
-that was not integrated is skipped unless --retry-failed.
+that was not integrated is skipped unless --retry-failed. An agent that ends with no compile and
+no answer (agent_error, as when a usage limit is hit) is retried after a pause.
 """
 import argparse
 import concurrent.futures as cf
@@ -34,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
@@ -49,6 +51,7 @@ EXE = json.load(open(os.path.join(MATCHING, 'bench', 'tasks.json'),
 AGENT = 'opus-high'                                     # AGENTS.md: Opus 5.5 on high effort
 DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
+PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent that does no work waits, up to six hours in a row
 TRAILER = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 
 
@@ -602,7 +605,8 @@ class Batch:
             for ln in open(self.log, encoding='utf-8'):
                 row = json.loads(ln)
                 seen.setdefault(row['routine'], set()).add(row['outcome'])
-        return {r for r, o in seen.items() if 'integrated' not in o and o - {'conflict'}}
+        return {r for r, o in seen.items()
+                if 'integrated' not in o and o - {'conflict', 'agent_error'}}
 
     def may_start(self):
         with self.lock:
@@ -619,8 +623,11 @@ class Batch:
         prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
                                  self.a.runs_dir, asm_evidence(self.inv, at))
         s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
-        verdict, bindings, detail = judge(run_dir, at, others, base,
-                                          self.inv.asm_verdict(at) in ('asm', 'maybe'))
+        if s['attempts'] == 0 and not s['timed_out'] and (s.get('agent_error') or not s.get('final')):
+            verdict, bindings, detail = 'agent_error', {}, (s.get('final') or '')[:200]
+        else:                                   # the agent ran: judge what it left
+            verdict, bindings, detail = judge(run_dir, at, others, base,
+                                              self.inv.asm_verdict(at) in ('asm', 'maybe'))
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
@@ -639,7 +646,7 @@ class Batch:
         return outcome
 
     def segment(self, base, todo):
-        requeued = set()
+        requeued, pauses = set(), 0
         while todo:
             at = todo.pop(0)
             if not self.may_start():
@@ -649,6 +656,16 @@ class Batch:
             except Exception as e:      # one broken attempt does not stop the segment
                 print(f'{fun(at)}: driver error {e!r}', flush=True)
                 continue
+            if outcome == 'agent_error':        # no work done, as when a usage limit is hit
+                pauses += 1
+                if pauses > MAX_PAUSES:
+                    print(f'{segfile(base)}: stopped after {MAX_PAUSES} pauses', flush=True)
+                    return
+                print(f'{segfile(base)}: agent failed to start; pausing {PAUSE_MIN} min', flush=True)
+                time.sleep(PAUSE_MIN * 60)
+                todo.insert(0, at)
+                continue
+            pauses = 0
             if outcome == 'conflict' and at not in requeued:
                 requeued.add(at)
                 todo.append(at)
