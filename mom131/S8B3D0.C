@@ -25,6 +25,10 @@
  * FUN_8CF0D: lists into g_C8C8 the g_C8CA entries allowed for g_C8F8 and costing at most the limit,
  *   entries below 0x21 in columns 0-1 (a -1 between groups, a new column past 16 rows) and the rest,
  *   if the player's g_9F24 value reaches their requirement, in column 2; counts per column in g_C8F0.
+ * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 g_912C names from
+ *   g_C8C0 (from g_C8CC on) in two columns of 14 with the g_C8DE entry highlighted, and a marker and
+ *   label beside that entry (string contents are guesses; the title is seven characters, as the
+ *   next string's address shows).
  */
 #include "MOM.H"
 
@@ -545,6 +549,82 @@ int far FUN_8CF0D(int player, int limit)
         }
     }
     return count;
+}
+
+void far FUN_8D0D2(void)
+{
+    int top;
+    int col;
+    int row;
+    char colors[5];
+    char colors_sel[5];
+    register int i;
+    register int left;
+
+    left = 0x1C;
+    top = 0xC;
+    FUN_8B5BD();
+    FUN_13D92(g_C8E4);
+    FUN_13913(0x119, 0xB4, g_C8E4);
+    FUN_13913(left, top, g_946E);
+    colors[0] = 0x13;
+    colors[1] = 0xB1;
+    colors[2] = 0xB2;
+    colors[3] = 0xB3;
+    colors[4] = 0xB3;
+    FUN_0C62F(0);
+    FUN_0C701(0x13);
+    FUN_0C6BD(4, colors);
+    /* called with two arguments; MOM.H's prototype, which another file uses, has four */
+    ((void (far *)(int, int))FUN_0C5D5)(4, 0xF);
+    FUN_08C3F("Cities:", 0, g_C7FC, 2, 1, 0x96);
+    FUN_0CA11(0xA0, 2, g_C7FC);
+    for (i = 1; i < 5; i++) {
+        colors[i] = 0x27;
+    }
+    for (i = 1; i < 5; i++) {
+        colors_sel[i] = 0xA6;
+    }
+    if (g_C8CC > 0) {
+        FUN_13913(left + 0xD, top + 4, g_946A);
+    }
+    if (g_C8CC + 0x1C < g_C926) {
+        FUN_13913(left + 0x102, top + 4, g_9468);
+    }
+    for (i = 0; i < 0x1C && i + g_C8CC < g_C926; i++) {
+        if (g_C8DE == i) {
+            FUN_0C62F(0xBA);
+            FUN_0C6BD(3, colors_sel);
+        } else {
+            FUN_0C62F(0xC0);
+            FUN_0C6BD(3, colors);
+        }
+        /* called with two arguments; MOM.H's prototype, which FUN_8B5BD uses, has four */
+        ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
+        FUN_0C863(left + i / 14 * 0x82 + 0x1E, top + i % 14 * 10 + 7,
+                  (struct s_938C far *)&g_912C[(unsigned char)g_C8C0[i + g_C8CC]]);
+    }
+    if (g_C8DE < 0) {
+        return;
+    }
+    if (g_C8DE > 0xD) {
+        row = g_C8DE - 0xD;
+        col = 1;
+    } else {
+        row = g_C8DE;
+        col = 0;
+    }
+    if (row > 0xB) {
+        row = 0xB;
+    }
+    if (g_C8DE == 0) {
+        row = 1;
+    }
+    FUN_13913(left + 0x9B - col * 0x8C, top + row * 10 - 4, g_C8BE);
+    FUN_0C62F(0xC0);
+    FUN_0C6BD(3, colors);
+    ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
+    FUN_0CA11(left + 0xCC - col * 0x8C, top + row * 10 + 1, "Sel");
 }
 
 
