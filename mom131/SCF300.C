@@ -11,6 +11,7 @@
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
  *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
+ * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
  * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
  *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
@@ -281,6 +282,10 @@ void far FUN_D0EFB(void)
     }
 }
 
+void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)
+{
+    FUN_D119D(x1, y1, x2, y2, x1, y1, x2, y2, sx1, sy1, sx2, sy2, hatch);
+}
 int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, int y2,
                   int sx1, int sy1, int sx2, int sy2, int hatch)
 {
@@ -499,4 +504,5 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
     }
     FUN_0FF48(seed);
 }
+
 
