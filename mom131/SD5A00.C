@@ -1,6 +1,7 @@
 /*
  * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
  * FUN_D65A6: fills the 20 entries of g_D160 with FUN_0FFA8(4) - 1 each.
+ * FUN_D65CA: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_E72/f_F3A/f_1002.
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
  *   built with word alignment (-a), which pads its switch table to an even address.
@@ -26,6 +27,20 @@ void far FUN_D65A6(void)
     }
 }
 
+void far FUN_D65CA(void)
+{
+    int i;
+
+    for (i = 0; i < g_9274->f_E70; i++) {
+        FUN_D82A8(g_9274->f_E72[i], g_9274->f_F3A[i], g_CFE4[g_9274->f_1002[i]], 8, 13, 0, 4,
+                  0, 0, 0, 0, 0, 0);
+    }
+}
+void far FUN_D663D(void)
+{
+}
+
+/* placeholder: keeps FUN_D808B at an odd offset, as in the executable */
 void far FUN_D7E27(void)
 {
     int i;
@@ -35,7 +50,6 @@ void far FUN_D7E27(void)
         g_D280[i] = i;
     }
 }
-
 #pragma option -a
 void far FUN_D808B(int count, int index, int *x, int *y)
 {
@@ -226,4 +240,6 @@ int far FUN_D8466(void)
     }
     g_D280[k] = g_D15E;
 }
+
+
 
