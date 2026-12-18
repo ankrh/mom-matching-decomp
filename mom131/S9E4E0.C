@@ -6,6 +6,10 @@
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if g_9284 is 1
    and the flag is 1 (also setting g_922E bytes 1 and 3 from g_9CBC fields 0x58 and 0x49),
    2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
+   FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no g_922A record of the owner has
+   flag 0x1000 in field 0x1C, g_9EC2 bit 0x10000 or g_9EC2 field 0x05 equal to g_912C[43].f_20,
+   sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
+   clear, returning their count; else 0.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -88,6 +92,32 @@ int far FUN_9E8C0(int x, int y, int plane, int flag)
         result = 4;
     }
     return result;
+}
+int far FUN_9E979(int owner)
+{
+    int i;
+    int count;
+
+    count = 0;
+    if (FUN_ED6A5(g_C480, g_C47E, g_C47C) == 1) {
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == owner) {
+                if ((g_922A[i].f_1C & 0x1000)
+                    || (g_9EC2[g_922A[i].f_30].f_18 & 0x10000L)
+                    || g_9EC2[g_922A[i].f_30].f_05 == g_912C[43].f_20.w) {
+                    return 0;
+                }
+            }
+        }
+        for (i = 0; i < g_C588; i++) {
+            if (g_922A[i].f_35 == owner && g_922A[i].f_12 == 0
+                && (g_922A[i].f_16 & 8) == 0 && (g_922A[i].f_16 & 4) == 0) {
+                g_922A[i].f_34 = 3;
+                count++;
+            }
+        }
+    }
+    return count;
 }
 void far FUN_9EFB5(int unit)
 {
