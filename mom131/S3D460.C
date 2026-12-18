@@ -6,6 +6,7 @@
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of g_9CBC[a], or 0 if there is none.
+ * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
  */
 #include "MOM.H"
 
@@ -226,4 +227,24 @@ int far FUN_3EA2F(int a, int b)
         }
     }
     return found;
+}
+
+int far FUN_3EA6C(int a, int b)
+{
+    int found;
+    int i;
+
+    found = 0;
+    for (i = 1; i < 0x24 && found == 0; i++) {
+        if (g_9CBC[b].f_1F[i] == 1 || g_9CBC[b].f_1F[i] == 0) {
+            if (g_938C[i].f_14 == a || g_938C[i].f_16 == a) {
+                found = 1;
+            }
+        }
+    }
+    if (found == 1) {
+        return 0;
+    }
+    g_9CBC[b].f_1F[a] = 2;
+    return 1;
 }

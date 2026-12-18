@@ -475,7 +475,10 @@ struct s_C7C8 {
 };
 
 struct s_938C {
-    char pad0[0x20];
+    char pad0[0x14];
+    int f_14;
+    int f_16;
+    char pad18[0x20 - 0x18];
     int f_20;
     char pad22[0x28 - 0x22];
     int f_28;
