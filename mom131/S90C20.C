@@ -7,6 +7,8 @@
  *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its FUN_02CC8 record.
  * FUN_91158: sets g_9EF8[p].f_28 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_22E
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
+ * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
+ *            segments, the unit's name and its value; blanks the unused rows.
  */
 #include "MOM.H"
 
@@ -144,4 +146,94 @@ int far FUN_91158(int p, int arg)
         return 999;
     else
         return total / d;
+}
+
+void far FUN_917E0(struct s_C8FA rec, int color)
+{
+    register int i;
+    register int j;
+    char marks[5];
+    int unit;
+    int val;
+    int limit;
+    int bars;
+    int w;
+    char num[10];
+    char name[20];
+
+    FUN_13BBB(g_9452, color);
+    for (i = 0; i < 6; i++) {
+        if (rec.f_1C > i) {
+            marks[0] = 0xB8;
+            for (j = 1; j < 5; j++)
+                marks[j] = 0xBB;
+            FUN_0C6BD(1, marks);
+            unit = rec.f_10[i];
+            val = FUN_02CC8(unit) == g_9F1C ? g_9F18 : FUN_9807C(0, FUN_02CC8(unit), 0);
+            if (g_C90A == 0)
+                bars = 40;
+            else
+                bars = val / g_C90A;
+            if (bars > 40)
+                bars = 40;
+            if (bars < 1) {
+                bars = 1;
+                limit = g_9F1E > g_A126 ? g_A126 : g_9F1E;
+                if (limit >= val) {
+                    if (g_912C[FUN_02CC8(unit)].f_15 == 11) {
+                        w = FUN_0E26A("XXXXXXX");
+                        FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
+                        FUN_0D8F9(9, i * 22 + 7, "XXXXXXX", color);
+                    } else {
+                        w = FUN_0E26A("YYYYYYY");
+                        FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
+                        FUN_0D8F9(9, i * 22 + 7, "YYYYYYY", color);
+                    }
+                }
+                FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
+                FUN_15438(1, i * 22 + 7, color, g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+            } else {
+                if (bars < 20) {
+                    FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                } else {
+                    FUN_15896(0, i * 22 + 7, 0x79, i * 22 + 12, color);
+                    FUN_15896(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                }
+                for (j = 0; j < bars; j++) {
+                    if (j < 20)
+                        FUN_15438(j * 6 + 1, i * 22 + 7, color,
+                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                    else
+                        FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
+                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                }
+            }
+            if (FUN_02CC8(unit) == g_9F1C) {
+                for (j = 0; j < 5; j++)
+                    marks[j] = 0xC6;
+            } else {
+                marks[0] = 0xB8;
+                for (j = 1; j < 5; j++)
+                    marks[j] = 0xBB;
+            }
+            FUN_0C6BD(1, marks);
+            FUN_08211(name, 0, &g_912C[FUN_02CC8(unit)]);
+            w = FUN_0E26A(name);
+            FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
+            FUN_0D8F9(0, i * 22, name, color);
+            val = FUN_02CC8(unit) == g_9F1C ? g_9F18 : FUN_9807C(0, FUN_02CC8(unit), 0);
+            if (val < 0)
+                val = 0;
+            if (val == 0 && g_912C[FUN_02CC8(unit)].f_15 == 11)
+                FUN_06637(num, "Z");
+            else
+                FUN_05CD0(val, num, 10);
+            FUN_065FE(num, "W");
+            w = FUN_0E26A(num);
+            FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
+            FUN_0DCCC(0x79, i * 22, num, color);
+        } else {
+            FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
+        }
+    }
 }
