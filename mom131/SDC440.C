@@ -5,6 +5,7 @@
    f_13 kinds, and marks each listed kind in g_9120 (count in g_911E).
    FUN_DFC46: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_483 set, else 0.
    FUN_DFC6F: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_491 or f_48A set, else 0.
+   FUN_DFCAA: returns 1 if any of the first g_BD9C players has g_9ECA[i].f_492 or f_48A set, else 0.
  */
 #include "MOM.H"
 
@@ -172,6 +173,19 @@ int far FUN_DFC6F(void)
 
     for (i = 0; i < g_BD9C; i++) {
         if (g_9ECA[i].f_491 != 0)
+            return 1;
+        if (g_9ECA[i].f_48A != 0)
+            return 1;
+    }
+    return 0;
+}
+
+int far FUN_DFCAA(void)
+{
+    int i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_492 != 0)
             return 1;
         if (g_9ECA[i].f_48A != 0)
             return 1;
