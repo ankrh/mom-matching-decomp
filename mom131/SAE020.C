@@ -18,6 +18,8 @@
  *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
  * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
  *   frame of g_9130 there over FUN_88174(a, b).
+ * FUN_AEDF4: teleports the unit to (x, y): plays a sound when g_BD9E is 1, fades g_998C out at its
+ *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
  */
 #include "MOM.H"
 
@@ -431,4 +433,69 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
         FUN_06DC3();
         FUN_0726C(2);
     }
+}
+
+void far FUN_AEDF4(int unit, int x, int y)
+{
+    int sx;
+    int sy;
+    int tx;
+    int ty;
+    int old_x;
+    int old_y;
+    int sound;
+    int step;
+    int i;
+
+    FUN_DB8CE(g_922A[unit].f_44, g_922A[unit].f_46, 4, 4, &sx, &sy);
+    FUN_DB8CE(x, y, 4, 4, &tx, &ty);
+    sx -= 13;
+    tx -= 13;
+    sy -= 27;
+    ty -= 27;
+    if (g_BE7E == 0) {
+        step = 50;
+    } else {
+        step = 20;
+    }
+    old_x = g_922A[unit].f_44;
+    old_y = g_922A[unit].f_46;
+    FUN_07CC2(g_9D20);
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        sound = FUN_08283("SOUNDFX", 11, g_9D20);
+        FUN_2467B(sound);
+    }
+    FUN_7A50E(unit);
+    g_922A[unit].f_34 = 4;
+    FUN_07CF0(g_9D20);
+    for (i = 150; i > 0; i -= step) {
+        FUN_07246();
+        FUN_1278A();
+        FUN_767A0();
+        if (i > 50) {
+            FUN_13176(45, 42, g_998C);
+            FUN_1312F(g_998C, g_C7B2);
+            FUN_17775(g_998C, i - 50);
+            FUN_15FD4(g_998C);
+            FUN_1530B(sx, sy, g_998C);
+        }
+        if (i <= 100) {
+            FUN_13176(45, 42, g_998C);
+            FUN_1312F(g_998C, g_C7B2);
+            FUN_17775(g_998C, 100 - i);
+            FUN_15FD4(g_998C);
+            FUN_1530B(tx, ty, g_998C);
+        }
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    g_922A[unit].f_34 = 0;
+    g_922A[unit].f_44 = x;
+    g_922A[unit].f_46 = y;
+    g_922A[unit].f_48 = g_922A[unit].f_48 - (old_x - x);
+    g_922A[unit].f_4A = g_922A[unit].f_4A - (old_y - y);
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
 }
