@@ -1,5 +1,6 @@
 /*
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
+   FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
  */
 #include "MOM.H"
 
@@ -83,4 +84,21 @@ void far FUN_858B0(void)
     g_C522[4] = 319;
     g_C522[5] = 199;
     FUN_181FC(1, (int)g_C522);
+}
+
+void far FUN_85B59(void)
+{
+    int width;
+
+    FUN_767A0();
+    FUN_07CC2(g_998E);
+    width = FUN_08283("", 0x1C, g_998E);
+    FUN_07CF0(g_998E);
+    FUN_13913(0xEE, 0xA4, width);
+    FUN_0C62F(0xF0);
+    FUN_0C701(0xE3);
+    FUN_0C54E(0, 0, 0, 0);
+    FUN_0C662(1);
+    FUN_0E3D1(0xF1, 0xA8, 0x4B, g_C7FC, 0);
+    FUN_858B0();
 }
