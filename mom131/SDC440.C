@@ -63,6 +63,8 @@
    FUN_E1708: takes the g_9108 site with the highest f_04 that no g_9CBC record stands on (else
    player p's g_9CC8 site), then of the g_9EC2 units there that pass the a/b/c/mask filters and
    g_019C type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
+   FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
+   *out the g_9CCC node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -1697,6 +1699,32 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
     *out = best;
     return 1;
 }
+int far FUN_E1AEB(int *out, int spell)
+{
+    int plane;
+    int max;
+    int best;
+    int i;
+
+    if (spell != 0xBA || g_911A == 0)
+        return 0;
+    if (FUN_0FFA8(2) == 1)
+        plane = 0;
+    else
+        plane = FUN_0FFA8(g_911A);
+    best = -1;
+    max = 0;
+    for (i = 0; i < 30; i++)
+        if (g_9CCC[i].f_03 == plane && g_9CCC[i].f_04 > max && (g_9CCC[i].f_2E & 1) == 1) {
+            max = g_9CCC[i].f_04;
+            best = i;
+        }
+    if (best == -1)
+        return 0;
+    *out = best;
+    return 1;
+}
+
 /* Placeholder: not matched yet. */
 int far FUN_E38DE(int owner, int *out)
 {
