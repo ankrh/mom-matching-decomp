@@ -3,6 +3,8 @@
  *            then the text in shadow and face colours.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
  *            by whether g_CB54 is set.
+ * FUN_CFD81: draws the g_CAB8-row list box framed by g_CAC6..g_CAC0, the row g_CABC
+ *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
  */
 #include "MOM.H"
 
@@ -51,4 +53,83 @@ void far FUN_CF752(void)
         FUN_13913(g_CB52, g_CB50 + width + 10, g_CB06);
     else
         FUN_13913(g_CB52, g_CB50 + width + 10, g_CB02);
+}
+
+void far FUN_CFD81(void)
+{
+    int i;
+    int picked;
+
+    picked = FUN_1BDB9();
+    if (picked > g_CACA || picked > g_CAB8)
+        picked = 0;
+    if (picked > 0)
+        g_CABC = picked - 1;
+    FUN_1295D();
+    FUN_0B250(g_CAC6, g_CAC4, g_CAC2, g_CAC0);
+    FUN_13A01(g_CAC6, g_CAC4, g_CB4A);
+    FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC4, g_CB46);
+    FUN_0B250(g_CAC6, g_CAC4, g_CAC2 - 5, g_CAC0);
+    if (g_CAC8 == 0) {
+        for (i = 0; i < g_CAB8 - 1; i++) {
+            FUN_13D2C(g_CB16[i], i == g_CABC ? (FUN_13D2C(g_CB2A[i], 1), 1)
+                                             : (FUN_13D2C(g_CB2A[i], 0), 0));
+            FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
+            FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+        }
+        FUN_13D2C(g_CB28, g_CAB8 - 1 == g_CABC ? (FUN_13D2C(g_CB3C, 1), 1)
+                                               : (FUN_13D2C(g_CB3C, 0), 0));
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
+                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB3C);
+        FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
+                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB28);
+    } else {
+        for (i = 0; i < g_CAB8 - 1; i++) {
+            FUN_13D2C(g_CB16[i], i == g_CABC ? (FUN_13D2C(g_CB2A[i], 1), 1)
+                                             : (FUN_13D2C(g_CB2A[i], 0), 0));
+            FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
+            FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+        }
+        FUN_13D2C(g_CB28, g_CAB8 - 1 == g_CABC ? (FUN_13D2C(g_CB3C, 1), 1)
+                                               : (FUN_13D2C(g_CB3C, 0), 0));
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB3C);
+        FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
+                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB28);
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
+                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB10), g_CB3E);
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + 4, g_CAC4 + FUN_13DE7(g_CB46) + 3, g_CB0C);
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
+                  g_CAC0 - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB0A), g_CB0A);
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC4 + FUN_13DE7(g_CB46), g_CB10);
+        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC0 - FUN_13DE7(g_CB44), g_CB0E);
+    }
+    FUN_0B250(g_CAC6, g_CAC4, g_CAC2, g_CAC0);
+    FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC0 - FUN_13DE7(g_CB44) + 1, g_CB44);
+    FUN_13A01(g_CAC6, g_CAC0 - FUN_13DE7(g_CB48) + 1, g_CB48);
+    FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1, g_CAC4, g_CB42);
+    FUN_13A01(g_CAC2 - FUN_13DD3(g_CB40) + 1, g_CAC0 - FUN_13DE7(g_CB40) + 1, g_CB40);
+    FUN_0C6BD(4, g_6F87);
+    FUN_0C701(0xFB);
+    FUN_0CA11((g_CAC6 + g_CAC2) / 2 + 1, g_CAC4 + 5, g_CAB4);
+    FUN_0C6BD(4, g_6F82);
+    FUN_0C701(0x14);
+    FUN_0CA11((g_CAC6 + g_CAC2) / 2, g_CAC4 + 4, g_CAB4);
+    FUN_0B2A7();
+    ((void (far *)(int, int))FUN_0C54E)(4, 1);
+    for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
+        FUN_0C701(i == g_CABC ? (FUN_0C62F(0xB2), 0xB6) : (FUN_0C62F(0xB6), 0x35));
+        if (g_CAC8 == 1)
+            FUN_0CC63(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E) + 4,
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+                      g_CAB6[i + g_CABA]);
+        else
+            FUN_0CC63(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
+                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+                      g_CAB6[i + g_CABA]);
+    }
 }
