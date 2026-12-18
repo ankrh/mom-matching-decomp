@@ -41,6 +41,9 @@
    (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active g_922A records, +ours*50/theirs - 50 over g_9EC2
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
+   FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
+   g_CAD2/g_CAD0 at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
+   offsets 9-10 from (g_CB52, g_CB50), with g_6F78/g_6F7D colours.
  */
 #include "MOM.H"
 
@@ -582,5 +585,25 @@ int far FUN_9F89B(int wizard, int city)
     } else {
         return 0;
     }
+}
+void far FUN_9FCBF(void)
+{
+    int width;
+
+    FUN_0DE88(4, 4, 15);
+    width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
+    FUN_1278A();
+    FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
+    FUN_13A01(g_CB52, g_CB50, g_CAD2);
+    FUN_0B2A7();
+    FUN_13913(g_CB52, g_CB50 + width + 10, g_CAD0);
+    FUN_0C6BD(4, g_6F78);
+    FUN_0DE88(4, 15, 15);
+    FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 0);
+    FUN_0E3D1(g_CB52 + 9, g_CB50 + 10, 0xA6, g_CB4E, 0);
+    FUN_0C701(0x12);
+    FUN_0C6BD(4, g_6F7D);
+    FUN_0DE88(4, 4, 15);
+    FUN_0E3D1(g_CB52 + 9, g_CB50 + 9, 0xA6, g_CB4E, 0);
 }
 
