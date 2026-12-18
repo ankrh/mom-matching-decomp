@@ -28,6 +28,8 @@
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
  *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
+ * FUN_AF74B: sets g_C522[0] to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
+ *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills g_C522[1..5] and calls FUN_181FC.
  */
 #include "MOM.H"
 
@@ -695,5 +697,46 @@ void far FUN_AF6CA(int a, int x, int y)
     g_D14E[g_D152].f_08 = 0;
     g_D14E[g_D152].f_0A = a;
     g_D152++;
+}
+
+void far FUN_AF74B(int index)
+{
+    int tx;
+    int mx;
+    int my;
+    int ty;
+    int off;
+
+    *g_C522 = 3;
+    off = 4;
+    mx = FUN_187EA() + off;
+    my = FUN_187F5() + off;
+    g_927C = 1;
+    g_927A = g_D14E[index].f_00;
+    g_9278 = g_D14E[index].f_02;
+    g_7080 = (g_7080 + 1) % 3;
+    if (off + 0xA8 > my) {
+        g_9282 = 0;
+        tx = FUN_DB9DC(mx, my);
+        ty = FUN_DBA05(mx, my);
+        if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
+            if (g_9274->f_906[ty][tx] != 0xFF) {
+                if (FUN_02CC8(tx - g_D14E[index].f_00) <= 1) {
+                    if (FUN_02CC8(ty - g_D14E[index].f_02) <= 1) {
+                        g_9282 = 1;
+                        g_9280 = tx;
+                        g_927E = ty;
+                        *g_C522 = 7;
+                    }
+                }
+            }
+        }
+    }
+    g_C522[1] = 2;
+    g_C522[2] = 0;
+    g_C522[3] = 0;
+    g_C522[4] = 0x13F;
+    g_C522[5] = 0xC7;
+    FUN_181FC(1, (int)g_C522);
 }
 
