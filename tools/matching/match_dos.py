@@ -54,7 +54,8 @@ from resolve_dos_overlays import Overlays  # noqa: E402
 
 BORLAND = r'C:\AI projects\borland-cpp-31\BORLANDC'
 DOSBOX = r'C:\AI projects\dosbox-x\bin\x64\Release\dosbox-x.exe'
-NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|C|H)$')
+NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
+TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
 
 
 # ---------------------------------------------------------------------------------------------
@@ -546,10 +547,14 @@ def compile_candidate(cfg, root):
     files = sorted(os.listdir(src))
     bad = [f for f in files if not NAME83.match(f)]
     if bad:
-        return None, 'source file names must be 8.3 .C or .H names: ' + ', '.join(bad)
+        return None, 'source file names must be 8.3 .C, .H, .ASM or .INC names: ' + ', '.join(bad)
     cs = [f for f in files if f.lower().endswith('.c')]
-    if not cs:
-        return None, 'no .C files in ' + src
+    asms = [f for f in files if f.lower().endswith('.asm')]
+    if not cs and not asms:
+        return None, 'no .C or .ASM files in ' + src
+    both = {f[:-2].upper() for f in cs} & {f[:-4].upper() for f in asms}
+    if both:
+        return None, 'a .C and a .ASM file share a name: ' + ', '.join(sorted(both))
     for f in os.listdir(build):
         os.remove(os.path.join(build, f))
     for f in files:
@@ -557,6 +562,7 @@ def compile_candidate(cfg, root):
     opts = cfg.get('bcc', '-mm')
     bat = ['@echo off', 'set PATH=C:\\BIN']
     bat += [f'BCC -c {opts} -IC:\\INCLUDE {f.upper()} >> OUT.TXT' for f in cs]
+    bat += [f'TASM {cfg.get("tasm", TASM_OPTS)} {f.upper()} >> OUT.TXT' for f in asms]
     open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
     cmd = [cfg.get('dosbox', DOSBOX), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
            '-set', 'dosbox memsize=16', '-set', 'sdl output=surface',
@@ -566,7 +572,9 @@ def compile_candidate(cfg, root):
     out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
         if os.path.exists(os.path.join(build, 'OUT.TXT')) else ''
     objs = [os.path.join(build, f[:-2].upper() + '.OBJ') for f in cs]
-    if re.search(r'^(Error|Fatal)', out, re.M) or not all(os.path.exists(o) for o in objs):
+    objs += [os.path.join(build, f[:-4].upper() + '.OBJ') for f in asms]
+    if re.search(r'^(Error|Fatal)( \S+ \d+)?:|^\*\*(Error|Fatal)\*\*', out, re.M) or \
+            not all(os.path.exists(o) for o in objs):
         msgs = [l for l in out.splitlines() if l.strip() and not l.startswith('Borland C++')
                 and not l.strip().startswith('Available memory')]
         return None, '\n'.join(msgs) or 'no object file was written'
@@ -707,7 +715,7 @@ def verify(d, exe):
         syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
     symbols = {(('ds', int(k[3:], 0)) if k.startswith('ds:') else ('code', int(k, 0))): v
                for k, v in syms.items()}
-    sources = [f for f in os.listdir(d) if f.lower().endswith(('.c', '.h'))]
+    sources = [f for f in os.listdir(d) if f.lower().endswith(('.c', '.h', '.asm', '.inc'))]
     failed = []
     with tempfile.TemporaryDirectory() as tmp:          # one build of every file
         os.makedirs(os.path.join(tmp, 'src'))
@@ -721,7 +729,7 @@ def verify(d, exe):
         exe = Exe(exe)
         for r in man['routines']:
             print(f"== {r['file']} {r['routine']} at {r['target']}")
-            obj = objs[r['file'][:-2].upper() + '.OBJ']
+            obj = objs[os.path.splitext(r['file'])[0].upper() + '.OBJ']
             found = obj.routine(r['routine'])
             if not found:
                 print(f"MISSING: {r['file']} does not define the public {r['routine']}")
