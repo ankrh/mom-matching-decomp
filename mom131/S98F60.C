@@ -3,6 +3,8 @@
    FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
    FUN_99150: the attack flags of unit a's ranged (f > 0) or melee attack, from its abilities and
    ranged attack type.
+   FUN_999C9: resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling
+   hits against defense plus the attack's special effects, and adds the damage to out[0..2].
    FUN_9A587: unit a's defense f_05 plus ability bonuses against an attack with flags c of kind e,
    halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
    FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
@@ -95,10 +97,205 @@ int far FUN_98F9D(int n, int t)
     }
     return count;
 }
+int far FUN_98FCB(struct s_922A u, int a, int b)
+{
+    return 0;
+}
 void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
 {
 }
 
+int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
+{
+    int i, j, k, dmg, va, def, atype, kind, str, aflags, aflags2, aflags3, tohit, v1c;
+    int tohitdef, total, carry;
+    int arr[3];
+    long flags;
+    int t;
+
+    carry = g_922A[b].f_39;
+    flags = g_9EC2[g_922A[b].f_30].f_18 | g_922A[b].f_3A | g_922A[b].f_2C;
+    v1c = 0;
+    str = 0;
+    dmg = 0;
+    tohit = g_922A[a].f_04;
+    for (i = 0; i < 3; i++)
+        out[i] = 0;
+    if (n <= 0)
+        return 0;
+    aflags = g_922A[a].f_1E;
+    tohitdef = g_922A[b].f_26;
+    aflags3 = FUN_99150(a, mode);
+    if (mode > 0) {
+        aflags = aflags | g_922A[a].f_2A;
+        aflags2 = g_922A[a].f_2A;
+        str = g_922A[a].f_01;
+        kind = FUN_9A79E(g_922A[a].f_02, a);
+        atype = g_922A[a].f_02;
+        if (atype == 0x66)
+            aflags = aflags | 1;
+        if (atype == 0x68)
+            aflags = aflags | 0x10;
+        if (mode == 2) {
+            if (FUN_9BB03(a)) {
+                tohit += g_922A[a].f_25;
+                if (g_922A[a].f_02 / 10 != 3) {
+                    va = FUN_9B50C(a, b) / 3;
+                    if ((g_922A[a].f_1C & 0x100) && va > 0)
+                        va = 1;
+                    tohit -= va;
+                }
+            } else
+                str = 0;
+        }
+    } else {
+        aflags = aflags | g_922A[a].f_28;
+        aflags2 = g_922A[a].f_28;
+        tohit = tohit + (g_922A[a].f_24 - g_922A[b].f_26);
+        str = g_922A[a].f_00;
+        kind = FUN_9A79E(0, a);
+        atype = 0;
+    }
+    for (i = 0; i < 3; i++)
+        arr[i] = 0;
+    if (((flags & 0x8000L) || (g_922A[b].f_1C & 0x40)) && !(g_922A[a].f_18 & 8))
+        tohit--;
+    if (f == 1)
+        tohit -= g_922A[a].f_3E / 2;
+    if ((g_922A[b].f_16 & 8) && mode == 0 && (g_922A[a].f_16 & 8) == 0 && f != 1 &&
+        g_922A[a].f_02 < 100)
+        return;
+    if (!(g_922A[b].f_18 & 0x20)) {
+        if (g_922A[a].f_1A & 8)
+            FUN_87036(0x60, b, arr, 4);
+        if ((atype == 0x67 || atype == 0x68) && !(g_922A[b].f_18 & 2)) {
+            for (i = 0; i < g_922A[b].f_0D; i++) {
+                if (FUN_98FCB(g_922A[b], -FUN_02CC8(g_922A[a].f_15), 0) > 0)
+                    arr[2] += g_922A[b].f_10;
+            }
+        }
+        if ((atype == 0x68 || atype == 0x69) && !(g_922A[b].f_18 & 0x40)) {
+            for (i = 0; i < g_922A[b].f_0D; i++) {
+                if (FUN_98FCB(g_922A[b], -FUN_02CC8(g_922A[a].f_15), 4) > 0)
+                    arr[0] += g_922A[b].f_10;
+            }
+        }
+    }
+    if (g_922A[b].f_22 & 0x40)
+        aflags = aflags | 0x10;
+    if (str <= 0)
+        return;
+    def = FUN_9A587(b, atype, aflags3, aflags, kind);
+    if (aflags & 0x4000)
+        tohitdef--;
+    if (FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0 && g_9274->f_1556 != 0) {
+        if (FUN_9F046(g_922A[b].f_44, g_922A[b].f_46))
+            def += 3;
+        else
+            def++;
+    }
+    for (i = 0; i < n; i++) {
+        if (!(g_922A[b].f_18 & 0x20)) {
+            if ((aflags & 0x800) && (g_922A[b].f_0B == 0x12 || g_922A[b].f_0B == 0x14)) {
+                t = -4;
+                if (g_9EC2[g_922A[b].f_30].f_17 & 0x20)
+                    t -= 5;
+                if (FUN_98FCB(g_922A[b], t, 3) > 0)
+                    arr[2] += g_922A[b].f_10;
+            }
+            if ((aflags & 0x80) && !(g_922A[b].f_18 & 2)) {
+                t = -FUN_02CC8(g_922A[a].f_15);
+                if (aflags2 & 0x80)
+                    t--;
+                if (FUN_98FCB(g_922A[b], t, 0) > 0)
+                    arr[2] += g_922A[b].f_10;
+            }
+            if ((aflags & 0x200) && !(g_922A[b].f_18 & 0x40)) {
+                t = -FUN_02CC8(g_922A[a].f_15);
+                if (aflags2 & 0x200)
+                    t -= 3;
+                if (FUN_98FCB(g_922A[b], t, 4) > 0)
+                    arr[0] += g_922A[b].f_10;
+            }
+            if ((aflags & 8) && !(g_922A[b].f_18 & 0x40)) {
+                t = -FUN_02CC8(g_922A[a].f_15);
+                j = FUN_98FCB(g_922A[b], t, 4);
+                arr[1] += j;
+                if (g)
+                    FUN_7FCBA(a, j, 1);
+            }
+            if (aflags & 0x20) {
+                if (FUN_98FCB(g_922A[b], 0, 2) > 0)
+                    arr[2] += g_922A[b].f_10;
+            }
+        }
+        if (aflags & 0x10) {
+            dmg = (aflags2 & 0x10) ? str / 2 : str;
+        } else {
+            dmg += FUN_98F60(str, tohit);
+            if ((g_922A[b].f_35 == g_C586 && g_922E[0x1C] > 0 && !(g_922A[b].f_18 & 8)) ||
+                (g_922A[b].f_35 == g_C584 && g_922E[0x1D] > 0 && !(g_922A[b].f_18 & 8))) {
+                for (k = 0; k < dmg; k++) {
+                    if (FUN_0FFA8(10) == 10)
+                        dmg--;
+                }
+            }
+            dmg -= FUN_98F9D(def, tohitdef);
+            if (flags & 0x80000000L)
+                dmg -= 2;
+            if (dmg < 0)
+                dmg = 0;
+        }
+        if ((g_922A[a].f_1E & 4) && !(g_922A[b].f_18 & 0x80)) {
+            for (j = 0; j < g_922A[a].f_42; j++) {
+                if (FUN_98FCB(g_922A[b], 0, -1) > 0) {
+                    if ((g_922A[a].f_1C & 0x80) && !(g_922A[b].f_18 & 0x20))
+                        arr[1]++;
+                    else
+                        arr[0]++;
+                }
+            }
+        }
+        total = 0;
+        for (j = 0; j < 3; j++)
+            total += arr[j];
+        total += carry;
+        while (g_922A[b].f_10 <= dmg + total) {
+            dmg -= g_922A[b].f_10;
+            if (dmg < 0) {
+                if ((g_922A[a].f_1C & 0x80) && !(g_922A[b].f_18 & 0x20))
+                    out[1] += g_922A[b].f_10 + dmg;
+                else
+                    out[0] += g_922A[b].f_10 + dmg;
+                total += dmg;
+                dmg = 0;
+            } else {
+                if ((g_922A[a].f_1C & 0x80) && !(g_922A[b].f_18 & 0x20))
+                    out[1] += g_922A[b].f_10;
+                else
+                    out[0] += g_922A[b].f_10;
+                if (!(aflags & 0x10)) {
+                    dmg -= FUN_98F9D(def, tohitdef);
+                    if (flags & 0x80000000L)
+                        dmg -= 2;
+                }
+                if (dmg < 0)
+                    dmg = 0;
+            }
+        }
+        if ((g_922A[a].f_1C & 0x80) && !(g_922A[b].f_18 & 0x20))
+            out[1] += dmg;
+        else
+            out[0] += dmg;
+        carry = total + dmg;
+        dmg = 0;
+        v1c = 0;
+        for (j = 0; j < 3; j++) {
+            out[j] += arr[j];
+            arr[j] = 0;
+        }
+    }
+}
 int far FUN_9A587(int a, int b, int c, int d, int e)
 {
     long flags;
@@ -488,6 +685,7 @@ int far FUN_9BB03(int a)
         r = 1;
     return r;
 }
+
 
 
 
