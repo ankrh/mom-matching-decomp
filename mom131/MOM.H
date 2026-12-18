@@ -467,7 +467,9 @@ struct s_938C {
     int f_28;
     char pad2A[0x2C - 0x2A];
     int f_2C;
-    char pad2E[0x34 - 0x2E];
+    char pad2E[0x30 - 0x2E];
+    int f_30;
+    char pad32[0x34 - 0x32];
 };
 struct s_92B0 {
     int f_00;
@@ -1099,6 +1101,8 @@ extern int g_6EE0[];
 extern int g_9344;
 extern int g_CA80;
 extern int g_CA82;
+extern int g_CA84;
+extern int g_CA86;
 extern int g_CA88;
 extern int g_9F24[];
 extern int g_D13A;
@@ -1651,6 +1655,7 @@ void far FUN_C73C3(int);
 void far FUN_C7D85(int, int, int);
 void far FUN_C7E2A(int, int, int);
 void far FUN_C7ECF(int, int, int);
+void far FUN_C8765(int, int);
 void far FUN_B73AF(int, int, int);
 void far FUN_B79D0(int, int);
 int far FUN_B8101(int);

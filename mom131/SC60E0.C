@@ -9,7 +9,11 @@
  *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
  * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
  * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
+ * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
+ *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
+ *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
  */
+#pragma option -a
 #include "MOM.H"
 
 void far FUN_C60E0(void)
@@ -17,6 +21,11 @@ void far FUN_C60E0(void)
     g_6ED6 = 0;
 }
 
+/* placeholder */
+#pragma argsused
+void far FUN_C60EB(int a, int b, int c, int d, int e)
+{
+}
 void far FUN_C6462(int x0, int y0)
 {
     int n;
@@ -645,4 +654,319 @@ void far FUN_C7ECF(int x, int y, int pic)
     p[pos] = 0;
 }
 
+
+void far FUN_C8765(int player, int extra)
+{
+    int j;
+    int k;
+    int cnt0;
+    int cnt2;
+    int cnt1;
+    int cnt3;
+    int n0;
+    int n2;
+    int n1;
+    int n3;
+    int tries;
+    int x;
+    int y;
+    int spread;
+    int count1;
+    int count2;
+    int v;
+    int count0;
+    int x0[14];
+    int y0[14];
+    int x2[8];
+    int y2[8];
+    int x1[8];
+    int y1[8];
+    int x3[8];
+    int y3[8];
+    int i;
+
+    for (i = 1; i < 15; i++)
+        for (j = 0; j < 23; j++)
+            g_CA7A[i][j] = 0;
+    for (i = 4; i < 15; i++) g_CA7A[i][0] = -1;
+    for (i = 7; i < 15; i++) g_CA7A[i][1] = -1;
+    for (i = 10; i < 15; i++) g_CA7A[i][2] = -1;
+    for (i = 12; i < 15; i++) g_CA7A[i][3] = -1;
+    for (j = 19; j < 23; j++)
+        for (i = 0; i < 5; i++)
+            g_CA7A[i][j] = -1;
+    g_CA7A[6][21] = -1;
+    g_CA7A[6][22] = -1;
+    g_CA7A[7][22] = -1;
+    g_CA7A[0][18] = -1;
+    if (g_CA86 == 1 || extra == 0x68) {
+        for (j = 10; j < 13; j++)
+            for (i = 6; i < 9; i++)
+                g_CA7A[i][j] = 1;
+        for (i = 1; i <= 2; i++) g_CA7A[i][7] = -1;
+        for (i = 1; i <= 2; i++) g_CA7A[i][8] = -1;
+        for (i = 3; i <= 4; i++) g_CA7A[i][10] = -1;
+    }
+    g_CA7A[7][22] = -1;
+    g_CA7A[8][22] = -1;
+    g_CA7A[7][21] = -1;
+    g_CA7A[8][21] = -1;
+    for (j = 0; j < 18; j++) g_CA7A[0][j] = -2;
+    for (j = 1; j < 23; j++) g_CA7A[5][j] = -2;
+    for (j = 3; j < 23; j++) g_CA7A[9][j] = -2;
+    for (j = 4; j < 23; j++) g_CA7A[14][j] = -2;
+    for (i = 0; i < 15; i++) g_CA7A[i][4] = -2;
+    for (i = 0; i < 15; i++) g_CA7A[i][9] = -2;
+    for (i = 0; i < 15; i++) g_CA7A[i][13] = -2;
+    for (i = 1; i < 15; i++) g_CA7A[i][18] = -2;
+
+    cnt0 = 0;
+    cnt2 = 0;
+    cnt1 = 0;
+    cnt3 = 0;
+    for (k = 3; k <= 0x22; k++) {
+        v = g_9CBC[player].f_1F[k];
+        if ((v >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
+            switch (g_938C[k].f_30) {
+            case 0: cnt0++; break;
+            case 1: cnt1++; break;
+            case 2: cnt2++; break;
+            case 3: cnt3++; break;
+            }
+        }
+    }
+    if (g_CA84 != 0 || extra == 0x64) cnt1++;
+    if (g_9CBC[player].f_43[0x52 - 0x43] != 0 || extra == 0x65) cnt0++;
+    if (g_9CBC[player].f_43[0x53 - 0x43] != 0 || extra == 0x66) cnt0++;
+    if (g_9CBC[player].f_43[0x57 - 0x43] != 0 || extra == 0x67) cnt0++;
+    if (g_9CBC[player].f_43[0x45 - 0x43] != 0 || extra == 0x69) cnt1++;
+    if (g_9CBC[player].f_43[0x5B - 0x43] != 0 || extra == 0x6A) cnt1++;
+    for (k = 12; k <= 14; k++) {
+        if (g_9CBC[player].f_1F[k] >= 1 || k == extra) {
+            for (i = 6; i < 9; i++)
+                for (j = 2; j < 4; j++)
+                    g_CA7A[i][j] = 1;
+        }
+    }
+
+    spread = 3;
+    k = 0;
+    tries = 0;
+    while (k < cnt3) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 20 && y >= 0 && y < 12) {
+            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0 && g_CA7A[y][x + 2] == 0
+                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0 && g_CA7A[y + 1][x + 2] == 0
+                && g_CA7A[y + 2][x] == 0 && g_CA7A[y + 2][x + 1] == 0 && g_CA7A[y + 2][x + 2] == 0) {
+                tries = 0;
+                x3[k] = x;
+                y3[k] = y;
+                k++;
+                for (i = 0; i < 3; i++)
+                    for (j = 0; j < 3; j++)
+                        g_CA7A[y + i][x + j] = 1;
+            }
+            tries++;
+            if (tries > 500) {
+                tries = 0;
+                cnt3--;
+            }
+        }
+        if (spread < 30) spread++;
+    }
+
+    spread = 3;
+    k = 0;
+    tries = 0;
+    while (k < cnt1) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 20 && y >= 0 && y < 13) {
+            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0 && g_CA7A[y][x + 2] == 0
+                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0 && g_CA7A[y + 1][x + 2] == 0) {
+                tries = 0;
+                x1[k] = x;
+                y1[k] = y;
+                k++;
+                for (i = 0; i < 2; i++)
+                    for (j = 0; j < 3; j++)
+                        g_CA7A[y + i][x + j] = 1;
+            }
+            tries++;
+            if (tries > 500) {
+                tries = 0;
+                cnt1--;
+            }
+        }
+        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+    }
+
+    spread = 3;
+    k = 0;
+    tries = 0;
+    while (k < cnt2) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 21 && y >= 0 && y < 12) {
+            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0
+                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0
+                && g_CA7A[y + 2][x] == 0 && g_CA7A[y + 2][x + 1] == 0) {
+                tries = 0;
+                x2[k] = x;
+                y2[k] = y;
+                k++;
+                for (i = 0; i < 3; i++)
+                    for (j = 0; j < 2; j++)
+                        g_CA7A[y + i][x + j] = 1;
+            }
+            tries++;
+            if (tries > 500) {
+                tries = 0;
+                cnt2--;
+            }
+        }
+        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+    }
+
+    spread = 3;
+    k = 0;
+    tries = 0;
+    while (k < cnt0) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 21 && y >= 0 && y < 13) {
+            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0
+                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0) {
+                tries = 0;
+                x0[k] = x;
+                y0[k] = y;
+                k++;
+                for (i = 0; i < 2; i++)
+                    for (j = 0; j < 2; j++)
+                        g_CA7A[y + i][x + j] = 1;
+            }
+            tries++;
+            if (tries > 500) {
+                tries = 0;
+                cnt0--;
+            }
+        }
+        if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
+    }
+
+    count0 = g_9CBC[player].f_14 << 3;
+    if (count0 == 0) count0 = 1;
+    spread = 3;
+    for (k = 0; k < count0; k++) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
+            g_CA7A[y][x] = 2;
+        } else {
+            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
+            if (FUN_0FFA8(4) != 1) k--;
+        }
+    }
+
+    if (FUN_ED62B(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1
+        || g_1D9C[g_9CBC[player].f_0E].f_00 == 1) {
+        count1 = FUN_0FFA8(20) + 80;
+    } else {
+        count1 = FUN_0FFA8(8) + FUN_0FFA8(8) + 5;
+    }
+    if (FUN_ED904(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1
+        || FUN_ED8B7(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1) {
+        count2 = FUN_0FFA8(10) + 20;
+    } else {
+        count2 = FUN_0FFA8(8) + FUN_0FFA8(8);
+    }
+
+    spread = 6;
+    for (k = 0; k < count1; k++) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
+            g_CA7A[y][x] = -3;
+        } else {
+            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
+            if (FUN_0FFA8(2) == 1) k--;
+        }
+    }
+    spread = 6;
+    for (k = 0; k < count2; k++) {
+        x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
+        y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
+            g_CA7A[y][x] = -4;
+        } else {
+            if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
+            if (FUN_0FFA8(2) == 1) k--;
+        }
+    }
+
+    g_92B4 = 0;
+    n0 = 0;
+    n2 = 0;
+    n1 = 0;
+    n3 = 0;
+    if (g_CA84 != 0 || extra == 0x64) {
+        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x64;
+        n1++;
+    }
+    if (g_9CBC[player].f_43[0x52 - 0x43] != 0 || extra == 0x65) {
+        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x65;
+        n0++;
+    }
+    if (g_9CBC[player].f_43[0x53 - 0x43] != 0 || extra == 0x66) {
+        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x66;
+        n0++;
+    }
+    if (g_9CBC[player].f_43[0x57 - 0x43] != 0 || extra == 0x67) {
+        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x67;
+        n0++;
+    }
+    if (g_9CBC[player].f_43[0x5B - 0x43] != 0 || extra == 0x6A) {
+        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x6A;
+        n1++;
+    }
+    if (g_9CBC[player].f_43[0x45 - 0x43] != 0 || extra == 0x69) {
+        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x69;
+        n1++;
+    }
+    for (k = 3; k <= 0x22; k++) {
+        if ((g_9CBC[player].f_1F[k] >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
+            switch (g_938C[k].f_30) {
+            case 0:
+                if (n0 < cnt0 && g_9CBC[player].f_1F[k] >= 1) {
+                    g_CA7A[y0[n0] + 1][x0[n0]] = k;
+                    n0++;
+                }
+                break;
+            case 2:
+                if (n2 < cnt2 && g_9CBC[player].f_1F[k] >= 1) {
+                    g_CA7A[y2[n2] + 2][x2[n2]] = k;
+                    n2++;
+                }
+                break;
+            case 1:
+                if (n1 < cnt1 && g_9CBC[player].f_1F[k] >= 1) {
+                    g_CA7A[y1[n1] + 1][x1[n1]] = k;
+                    n1++;
+                }
+                break;
+            case 3:
+                if (n3 < cnt3 && g_9CBC[player].f_1F[k] >= 1) {
+                    g_CA7A[y3[n3] + 2][x3[n3]] = k;
+                    n3++;
+                }
+                break;
+            }
+        }
+    }
+    if (g_CA86 != 0) g_CA7A[8][10] = 0x68;
+    for (k = 12; k <= 14; k++) {
+        if (g_9CBC[player].f_1F[k] >= 1 || k == extra) g_CA7A[8][2] = k;
+    }
+}
 
