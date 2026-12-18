@@ -38,7 +38,9 @@
    where that f_20 is negative.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
-   FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses. */
+   FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses.
+   FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
+   its f_05 with 3 to g_9B96 (up to 20 entries, counted in g_9B94). */
 #include "MOM.H"
 
 void far FUN_95BA0(int city)
@@ -650,5 +652,20 @@ int far FUN_97822(int idx)
     if (level > 8)
         level = 8;
     return level;
+}
+void far FUN_97921(int idx)
+{
+    int was_player;
+
+    if (g_9EC2[idx].f_03 == 0)
+        was_player = 1;
+    else
+        was_player = 0;
+    FUN_77F8D(idx);
+    if (g_9EC2[idx].f_03 == -1 && was_player == 1 && g_9B94 < 20) {
+        g_9B96[g_9B94].f_00 = g_9EC2[idx].f_05;
+        g_9B96[g_9B94].f_02 = 3;
+        g_9B94++;
+    }
 }
 
