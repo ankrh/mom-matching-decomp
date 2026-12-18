@@ -1,6 +1,7 @@
 /* FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
    g_9998 conditions and owner bonuses), scales it by g_1FF2[g_BD96] percent, adds g_9CBC
    f_62 and f_28, clamping at 0.
+   FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -76,6 +77,30 @@ void far FUN_95E3B(void)
                 g_9ECA[i].f_26 = 0;
         }
     }
+}
+int far FUN_961F3(int idx)
+{
+    int owner;
+    int value;
+
+    owner = g_9EC2[idx].f_03;
+    value = 0;
+    if (!(g_019C[g_9EC2[idx].f_05].f_1E & 1)) {
+        if (g_9EC2[idx].f_05 > 0x22) {
+            value += g_019C[g_9EC2[idx].f_05].f_0C;
+        } else if (!(g_9232[owner][g_9EC2[idx].f_05].f_02 & 0x20000000L) && g_9EC2[idx].f_05 != 0x22) {
+            value += g_019C[g_9EC2[idx].f_05].f_0C;
+        }
+    }
+    if (g_9EC2[idx].f_17 & 0x20)
+        value = 0;
+    if (g_9EC2[idx].f_03 != 0) {
+        if (g_BD96 == 4)
+            value /= 2;
+        if (g_BD96 == 3)
+            value = value * 3 / 4;
+    }
+    return value;
 }
 int far FUN_9761F(int idx)
 {
