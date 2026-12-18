@@ -380,6 +380,8 @@ extern int g_C7E6;
 extern char g_C7FC[];
 extern int far *g_C896;
 extern int far *g_C89A;
+extern int far *g_C89E;
+extern int far *g_C8A2;
 extern int g_C8AC;
 extern int g_C8B0;
 extern int g_C8B4;
