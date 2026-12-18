@@ -59,11 +59,11 @@ struct s_922A {
     int f_2A;
     unsigned long f_2C;
     int f_30;
-    char pad32;
+    signed char f_32;
     signed char f_33;
     signed char f_34;
     signed char f_35;
-    char pad36[0x39 - 0x36];
+    unsigned char f_36[3];
     signed char f_39;
     unsigned long f_3A;
     unsigned char f_3E;

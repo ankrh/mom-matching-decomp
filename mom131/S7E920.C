@@ -1,5 +1,6 @@
 /*
  * FUN_7E920: allocates g_922A, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
+ * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds FUN_02CC8(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  */
 #include "MOM.H"
 
@@ -16,4 +17,56 @@ void far FUN_7E920(void)
     g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     g_C89A = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+}
+
+void far FUN_7FCBA(int unit, int amount, int flag)
+{
+    int rest;
+    int total;
+    int saved;
+    int vals[3];
+    int i;
+
+    total = g_922A[unit].f_36[1] + g_922A[unit].f_36[0];
+    rest = 0;
+    if (!flag && amount > total) {
+        amount = total;
+    }
+    vals[0] = g_922A[unit].f_36[0];
+    vals[1] = g_922A[unit].f_36[1];
+    vals[2] = g_922A[unit].f_36[2];
+    vals[0] -= amount;
+    if (vals[0] < 0) {
+        vals[1] += vals[0];
+        vals[0] = 0;
+        if (vals[1] < 0) {
+            vals[1] = 0;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        g_922A[unit].f_36[i] = vals[i];
+    }
+    g_922A[unit].f_39 -= amount;
+    if (g_922A[unit].f_39 < 0) {
+        rest = g_922A[unit].f_39;
+        g_922A[unit].f_39 = 0;
+        while (rest < 0 && g_922A[unit].f_13 > g_922A[unit].f_0D) {
+            g_922A[unit].f_0D++;
+            rest += g_922A[unit].f_10;
+        }
+        if (rest > 0) {
+            g_922A[unit].f_39 = rest;
+        }
+    }
+    if (!flag && rest < 0) {
+        rest = 0;
+    }
+    rest = FUN_02CC8(rest);
+    if (g_922A[unit].f_13 <= rest) {
+        g_922A[unit].f_32 += rest / g_922A[unit].f_13;
+    }
+    saved = g_922A[unit].f_07;
+    FUN_8EDFD(&g_922A[unit]);
+    FUN_8FF09(&g_922A[unit]);
+    g_922A[unit].f_07 = saved;
 }
