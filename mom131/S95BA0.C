@@ -4,6 +4,8 @@
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
+   FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
+   cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8. */
 #include "MOM.H"
@@ -128,6 +130,33 @@ void far FUN_963F8(int *counts)
             g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
             counts[g_9EC2[i].f_03]++;
     }
+}
+int far FUN_96718(int idx)
+{
+    int i;
+    long flags;
+    int bit;
+    int value;
+
+    value = 0;
+    flags = g_9EC2[idx].f_18;
+    if (g_019C[g_9EC2[idx].f_05].f_1E & 1) {
+        if (g_9EC2[idx].f_17 & 0x20)
+            value += g_019C[g_9EC2[idx].f_05].f_0C * 3 / 2;
+        else
+            value += g_019C[g_9EC2[idx].f_05].f_0C;
+    }
+    if (g_9EC2[idx].f_05 == 0x22)
+        value += g_019C[g_9EC2[idx].f_05].f_0C;
+    if (g_9EC2[idx].f_03 < g_BD9C && g_9ECA[g_9EC2[idx].f_03].f_73 > 0)
+        value = (value * 3 + 3) / 4;
+    for (i = 0; i < 32; i++) {
+        bit = (int)flags & 1;
+        if (bit == 1)
+            value += g_1F18[i];
+        flags >>= 1;
+    }
+    return value;
 }
 int far FUN_9761F(int idx)
 {
