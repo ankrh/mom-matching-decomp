@@ -38,6 +38,8 @@
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
+ * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
+ *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
  * FUN_B02BC: for each active unit not owned by player, applies effect actions[unit] 1-7 to it
  *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a FUN_9900D check, then FUN_87389).
  */
@@ -914,6 +916,110 @@ void far FUN_AFBDC(int index, int x, int y)
     }
 }
 
+int far FUN_AFE51(int unit, int animate)
+{
+    int frame;
+    int longest;
+    int frames;
+    int player;
+    int x;
+    int y;
+    int actions[36];
+    int pics[8];
+    int delays[36];
+    int xs[36];
+    int ys[36];
+    int i;
+
+    player = unit > 19 ? unit - 20 : g_922A[unit].f_35;
+    longest = 0;
+    if (animate == 0) {
+        FUN_B02BC(player, actions);
+        return 0;
+    }
+    FUN_127E3();
+    FUN_1291A();
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 != player && g_922A[i].f_34 == 0) {
+            delays[i] = FUN_0FFA8(5) - 1;
+            xs[i] = g_922A[i].f_44;
+            ys[i] = g_922A[i].f_46;
+        } else {
+            delays[i] = -1;
+        }
+    }
+    FUN_F2840();
+    FUN_1278A();
+    FUN_767A0();
+    FUN_06DC3();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_D20A6();
+    pics[0] = FUN_08266("FFFFFFF", 0x2F, g_998E);
+    pics[1] = FUN_08283("GGGGGG", 3, g_998E);
+    pics[2] = FUN_08283("GGGGGG", 2, g_998E);
+    pics[3] = pics[2];
+    pics[4] = FUN_08283("HHHHHH", 0x21, g_998E);
+    pics[5] = FUN_08283("HHHHHH", 3, g_998E);
+    pics[6] = pics[2];
+    pics[7] = FUN_08283("HHHHHH", 4, g_998E);
+    for (i = 0; i < g_C588; i++) {
+        actions[i] = FUN_0FFA8(8) - 1;
+        frames = FUN_13DBE(pics[actions[i]]);
+        if (frames > longest) {
+            longest = frames;
+        }
+    }
+    if (g_BD9E == 1) {
+        FUN_9ED16(0x73);
+        if (g_9132 != -1) {
+            FUN_2467B(g_9132);
+        }
+    }
+    for (frame = 0; frame < longest + 4; frame++) {
+        FUN_07246();
+        FUN_1278A();
+        if ((longest + 4) / 2 == frame) {
+            FUN_D20F0();
+            FUN_B02BC(player, actions);
+            FUN_1278A();
+            FUN_767A0();
+            FUN_88174(unit, 0x73);
+            FUN_1291A();
+            FUN_D20A6();
+            pics[0] = FUN_08266("FFFFFFF", 0x2F, g_998E);
+            pics[1] = FUN_08283("GGGGGG", 3, g_998E);
+            pics[2] = FUN_08283("GGGGGG", 2, g_998E);
+            pics[3] = pics[2];
+            pics[4] = FUN_08283("HHHHHH", 0x21, g_998E);
+            pics[5] = FUN_08283("HHHHHH", 3, g_998E);
+            pics[6] = pics[2];
+            pics[7] = FUN_08283("HHHHHH", 4, g_998E);
+        }
+        FUN_1295D();
+        for (i = 0; i < g_C588; i++) {
+            if (delays[i] > -1) {
+                FUN_DB8CE(xs[i], ys[i], 4, 4, &x, &y);
+                if (actions[i] == 2 || actions[i] == 3 || actions[i] == 6) {
+                    x -= 28;
+                    y -= 30;
+                } else {
+                    x -= 14;
+                    y -= 27;
+                }
+                if (frame - delays[i] < longest && frame - delays[i] >= 0 &&
+                    FUN_13DBE(pics[actions[i]]) > frame - delays[i]) {
+                    FUN_13D2C(pics[actions[i]], frame - delays[i]);
+                    FUN_13A01(x, y, pics[actions[i]]);
+                }
+            }
+        }
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_D20F0();
+    FUN_F2840();
+}
 void far FUN_B02BC(int player, int *actions)
 {
     int out[3];
@@ -965,6 +1071,7 @@ void far FUN_B02BC(int player, int *actions)
         }
     }
 }
+
 
 
 

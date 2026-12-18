@@ -870,6 +870,7 @@ void far FUN_AAA4A(int);
 void far FUN_AAB2B(int);
 void far FUN_AACBE(int);
 int far FUN_AFE51(int, int);
+void far FUN_B02BC(int, int *);
 void far FUN_9ED16(int);
 int far FUN_AAE11(int, int, int, int, int, int);
 void far FUN_AB04D(int, int, int, int);
