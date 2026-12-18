@@ -6,6 +6,8 @@
  *            g_9232 ability bits, plus a quarter (at least 1) when g_9EF8[owner].f_469 > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its g_9EC2 entry p->f_30), also using p's
  *            flags, g_9EF8[p->f_35].f_465 and p->f_32, and adds its flag bonuses to p->f_68.
+ * FUN_8EAB9: sets up the battle unit p for g_9EC2[n]: copies g_019C's base, clears its state,
+ *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its g_9EF8 f_58 entry's g_9136 f_2C.
  * FUN_8EDFD: rebuilds the battle unit p's stats from g_019C's base for its g_9EC2 entry, applies
  *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
@@ -140,6 +142,75 @@ int far FUN_8E850(struct s_922A far *p)
     return value;
 }
 
+void far FUN_8EAB9(int n, struct s_922A far *p)
+{
+    int value;
+    int i;
+
+    FUN_10336(p, &g_019C[g_9EC2[n].f_05].f_02, 0x24);
+    p->f_22 = 0;
+    p->f_24 = 0;
+    p->f_25 = 0;
+    p->f_04 = 0;
+    p->f_26 = 0;
+    p->f_27 = 0;
+    p->f_28 = 0;
+    p->f_2A = 0;
+    p->f_2C = 0;
+    p->f_32 = 0;
+    p->f_30 = n;
+    p->f_33 = 0;
+    p->f_64 = 0;
+    p->f_65 = 0;
+    p->f_66 = 0;
+    p->f_67 = 0;
+    p->f_68 = 0;
+    p->f_69 = 0;
+    p->f_6A = 0;
+    p->f_6B = 0;
+    p->f_6C = 0;
+    p->f_0E = -1;
+    p->f_34 = 0;
+    p->f_35 = g_9EC2[n].f_03;
+    for (i = 0; i < 3; i++) p->f_36[i] = 0;
+    p->f_3A = 0;
+    p->f_3E = 0;
+    p->f_3F = 0;
+    p->f_41 = 0;
+    p->f_43 = -1;
+    p->f_42 = 0;
+    p->f_0A = FUN_961F3(n);
+    if (p->f_1E & 4) {
+        p->f_42 = p->f_15;
+        if (p->f_02 != 0x68) p->f_15 = 0;
+    }
+    FUN_8EDFD(p);
+    p->f_40 = p->f_3F;
+    p->f_36[0] = g_9EC2[n].f_11;
+    p->f_39 = g_9EC2[n].f_11 % p->f_10;
+    p->f_0D = p->f_13 - g_9EC2[n].f_11 / p->f_10;
+    p->f_4E = 0;
+    p->f_56 = 0;
+    p->f_58 = 0;
+    p->f_5A = 0;
+    p->f_5A = 0;
+    p->f_5E = 0;
+    p->f_50 = 0;
+    p->f_4C = 0;
+    p->f_52 = 0;
+    p->f_54 = 0;
+    p->f_5C = 0;
+    p->f_60 = 0;
+    p->f_62 = 0;
+    if (g_9EC2[n].f_06 > -1) {
+        if (g_9EF8[g_9EC2[n].f_03].f_58[g_9EC2[n].f_06].f_00 > -1) {
+            value = g_9136[g_9EF8[g_9EC2[n].f_03].f_58[g_9EC2[n].f_06].f_00].f_2C;
+        } else {
+            value = 0;
+        }
+        if (value > 0) p->f_41 = value;
+    }
+}
 void far FUN_8EDFD(struct s_922A far *p)
 {
     int found;
@@ -449,4 +520,5 @@ void far FUN_8FB42(int n, struct s_922A far *p)
         p->f_67 = p->f_67 + 1;
     }
 }
+
 

@@ -70,7 +70,8 @@ struct s_9136 {
     char pad28[0x2A - 0x28];
     signed char f_2A;
     unsigned char f_2B;
-    char pad2C[0x2E - 0x2C];
+    signed char f_2C;
+    char pad2D;
     unsigned long f_2E;
 };
 
@@ -1025,6 +1026,7 @@ int far FUN_9122D(int);
 void far FUN_91CB6(struct s_C8FA, int, int);
 void far FUN_921A7(int, int);
 int far FUN_966A2(int);
+int far FUN_961F3(int);
 void far FUN_923B5(int, int, int);
 void far FUN_92548(int, int, int);
 void far FUN_92D88(int, int, char *, int);
