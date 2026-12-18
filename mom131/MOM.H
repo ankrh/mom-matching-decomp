@@ -853,6 +853,7 @@ void far FUN_065FE(char *, char *);
 void far FUN_06637(char *, char *);
 int far FUN_06699(char *);
 void far FUN_06DC3(void);
+void far FUN_11964(void);
 int far FUN_08266(char *, int, int);
 void far FUN_0C778(void);
 void far FUN_0C7E6(void);

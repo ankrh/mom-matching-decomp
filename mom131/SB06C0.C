@@ -6,6 +6,7 @@
  *            into g_C7FC with FUN_08C3F, shows it and replaces *result with its answer
  *            (with 0 for spell 0x7C).
  * FUN_B16B3: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
+ * FUN_B16CC: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
  */
 #include "MOM.H"
 
@@ -101,4 +102,12 @@ void far FUN_B16B3(void)
     FUN_D24E0();
     FUN_44927();
     FUN_06DC3();
+}
+
+void far FUN_B16CC(void)
+{
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_44927();
+    FUN_11964();
 }
