@@ -2,7 +2,10 @@
    Magic, Tranquility or Life Force may counter it, else it takes effect by spell type.
    FUN_B2010 finds the spell of type 2 or 3 whose f_20 is the given value (0x48 for 9..13), or 0.
    FUN_B207C multiplies a value by 1, plus 1 if wizard p has the flag (f_39/f_3A/f_38) for kind
-   0/1/2, plus 1 if p has f_40 (no wizard if p is -1). */
+   0/1/2, plus 1 if p has f_40 (no wizard if p is -1).
+   FUN_B20F4 dispels at map square x,y,plane with the given power: each g_9CCC entry's f_2E bit 0,
+   other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
+   with chance 250*power/(cost+power), listing what wizard 0 dispelled. */
 #include "MOM.H"
 
 int far FUN_B2010(int p)
@@ -18,8 +21,6 @@ int far FUN_B2010(int p)
     }
     return r;
 }
-/* Placeholders for the routines FUN_B29D4 near-calls. FUN_B20F4's body names the strings the
-   real routine uses, in its order, so that they and FUN_B29D4's land at their data offsets. */
 int far FUN_B207C(int a, int p, int kind)
 {
     int m;
@@ -48,14 +49,128 @@ int far FUN_B207C(int a, int p, int kind)
     return a * m;
 }
 
-int far FUN_B20F4(int a, int b, int c, int d, int e)
+int far FUN_B20F4(int x, int y, int plane, int p, int power)
 {
-    char *s;
+    int j, id;
+    unsigned char far *fp;
+    int tmp, count, pic1, pic2;
+    long mask;
+    int spells[32];
+    register int i;
 
-    s = "SpEcFx";
-    s = " has been dispelled.";
-    s = "message";
-    return a + b + c + d + e;
+    count = 0;
+    pic1 = FUN_08283("SpEcFx", 0x33, g_998E);
+    pic2 = FUN_08283("SpEcFx", 0x34, g_998E);
+    spells[0] = 0x63;
+    spells[1] = 0x2c;
+    spells[2] = 0xb3;
+    spells[3] = 0xa4;
+    spells[4] = 0xaf;
+    spells[5] = 0xb5;
+    spells[6] = 0x1f;
+    spells[7] = 0x10;
+    spells[8] = 8;
+    spells[9] = 2;
+    spells[10] = 0x15;
+    spells[11] = 7;
+    spells[12] = 0x18;
+    spells[13] = 0x7b;
+    spells[14] = 0x36;
+    spells[15] = 0x3e;
+    spells[16] = 0x3f;
+    spells[17] = 0x38;
+    spells[18] = 0x29;
+    spells[19] = 0x45;
+    spells[20] = 0x5e;
+    spells[21] = 0x56;
+    spells[22] = 0x83;
+    spells[23] = 0x7c;
+    spells[24] = 0x82;
+    spells[25] = 0x79;
+    spells[26] = 0x8d;
+    spells[27] = 4;
+    spells[28] = 0x8a;
+    spells[29] = 0x7e;
+    spells[30] = 0x90;
+    spells[31] = 0x8f;
+
+    for (i = 0; i < 0x1e; i++) {
+        if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y &&
+            g_9CCC[i].f_02 == plane) {
+            tmp = FUN_B207C(g_912C[0xba].f_1A, -1, 2) + power;
+            tmp = 250L * power / tmp;
+            if (FUN_0FFA8(250) <= tmp)
+                g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
+        }
+    }
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == plane) {
+            fp = g_9CBC[i].f_43;
+            for (j = 0; j < 0x1a; j++) {
+                if (fp[j] > 0 && fp[j] != p + 1) {
+                    id = FUN_B2010(j);
+                    tmp = FUN_B207C(g_912C[id].f_1A, fp[j] - 1, g_912C[id].f_17) + power;
+                    tmp = 250L * power / tmp;
+                    if (FUN_0FFA8(250) <= tmp) {
+                        fp[j] = 0;
+                        if (p == 0 && count < 5) {
+                            if (count < 4) {
+                                FUN_08211(g_C7FC, 0, g_912C + id);
+                                FUN_065FE(g_C7FC, " has been dispelled.");
+                            } else
+                                FUN_08C3F("message", 0, g_C7FC, 0x12, 1, 0x96);
+                            FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic2, 0, 8, 0, 0, 0, 1, 0);
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
+            if (g_9EC2[i].f_03 != p) {
+                if (g_9EC2[i].f_18 & 0x4000L) {
+                    tmp = FUN_B207C(0x96, g_9EC2[i].f_03, 1) + power;
+                    tmp = 250L * power / tmp;
+                    if (FUN_0FFA8(250) <= tmp)
+                        g_9EC2[i].f_18 = g_9EC2[i].f_18 ^ 0x4000L;
+                } else {
+                    for (j = 0; j < 0x1f; j++) {
+                        mask = 1L << j;
+                        if ((g_9EC2[i].f_18 & mask) > 0) {
+                            tmp = FUN_B207C(g_912C[spells[j]].f_1A * 5, g_9EC2[i].f_03, g_912C[spells[j]].f_17) + power;
+                            tmp = 250L * power / tmp;
+                            if (FUN_0FFA8(250) <= tmp) {
+                                g_9EC2[i].f_18 = g_9EC2[i].f_18 ^ mask;
+                                if (p == 0 && count < 5) {
+                                    if (count < 4) {
+                                        FUN_08211(g_C7FC, 0, g_912C + spells[j]);
+                                        FUN_065FE(g_C7FC, " has been dispelled.");
+                                    } else
+                                        FUN_08C3F("message", 0, g_C7FC, 0x13, 1, 0x96);
+                                    FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
+                                    count++;
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (g_9EC2[i].f_17 & 0xc0) {
+                tmp = FUN_B207C(g_912C[0x44].f_1A, g_9EC2[i].f_03, g_912C[0x44].f_17) + power;
+                tmp = 250L * power / tmp;
+                if (FUN_0FFA8(250) <= tmp) {
+                    g_9EC2[i].f_17 = g_9EC2[i].f_17 == 0x40 ? g_9EC2[i].f_17 ^ 0x40 : g_9EC2[i].f_17 ^ 0x80;
+                    if (p == 0) {
+                        FUN_08C3F("message", 0, g_C7FC, 0x14, 1, 0x96);
+                        FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
+                    }
+                }
+            }
+        }
+    }
 }
 
 int far FUN_B28AD(int a, int b, int c)
@@ -661,6 +776,7 @@ int far FUN_B29D4(int p)
     g_9EF8[p].f_24 = 0;
 }
 
+/* Placeholder. */
 /* Placeholder. */
 int far FUN_B48EE(int a) { return 0; }
 
