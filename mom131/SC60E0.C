@@ -1,5 +1,9 @@
 /*
  * FUN_C60E0: clears the word g_6ED6.
+ * FUN_C60EB: draws the scene of player's record of g_9CBC at (x, y): picks g_CA82 by flags f_43[],
+ *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
+ *            g_CA86/g_CA84 from matching g_9CC8/g_9EF8 records, lays out and draws the grid, steps
+ *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
  * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
  *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
  *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
@@ -29,10 +33,66 @@ void far FUN_C60E0(void)
     g_6ED6 = 0;
 }
 
-/* placeholder */
-#pragma argsused
-void far FUN_C60EB(int a, int b, int c, int d, int e)
+void far FUN_C60EB(int player, int x, int y, int extra, int sel)
 {
+    int wx;
+    int wy;
+    int plane;
+    int i;
+    long seed;
+
+    FUN_0F31B(7, 7);
+    g_CA78 = sel;
+    if (g_9CBC[player].f_43[0x4B - 0x43] != 0) {
+        g_CA82 = 1;
+    } else if (g_9CBC[player].f_43[0x47 - 0x43] != 0) {
+        g_CA82 = 0;
+    } else if (g_9CBC[player].f_43[0x4A - 0x43] != 0) {
+        g_CA82 = 2;
+    } else if (g_9CBC[player].f_43[0x54 - 0x43] != 0) {
+        g_CA82 = 3;
+    } else {
+        g_CA82 = 4;
+    }
+    if (extra < 3) extra = 0;
+    if (extra > 0x22 && extra < 0x64) extra = 0;
+    seed = FUN_0FF59();
+    FUN_07CC2(g_998E);
+    g_CA88 = FUN_07E1C(g_998E, 0x4E2);
+    g_92B0 = (struct s_92B0 far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
+    g_CA7A = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
+    wx = g_9CBC[player].f_0F;
+    wy = g_9CBC[player].f_10;
+    plane = g_9CBC[player].f_11;
+    FUN_0FF48((long)wx * wy + 0x2895);
+    g_CA86 = 0;
+    g_CA84 = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9CC8[i].f_03 == 1) {
+            if (g_9CC8[i].f_00 == wx && g_9CC8[i].f_01 == wy && g_9CC8[i].f_02 == plane) {
+                g_CA86 = 1;
+            }
+            if (g_9CBC[player].f_0F == g_9EF8[i].f_00 && g_9CBC[player].f_10 == g_9EF8[i].f_02
+                && g_9CBC[player].f_11 == g_9EF8[i].f_04) {
+                g_CA84 = 1;
+            }
+        }
+    }
+    FUN_C9D32(player, x, y, wx, wy, plane);
+    FUN_C8765(player, extra);
+    FUN_C6462(x, y);
+    FUN_C8021(player, x, y, extra);
+    FUN_C9B02(player, x, y);
+    g_6ED0 = (g_6ED0 + 1) % 9;
+    g_6ED2 = (g_6ED2 + 1) % 12;
+    g_6ED4 = (g_6ED4 + 1) % 4;
+    FUN_0FF48(seed);
+    FUN_0BB1E(x, y, x + 0xCC, y, 0);
+    FUN_0BB1E(x, y + 0x5F, x + 0xCC, y + 0x5F, 0);
+    FUN_0BB1E(x, y, x, y + 0x5F, 0);
+    FUN_0BB1E(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
+    if (g_6ED6 < 100) g_6ED6 += 10;
+    FUN_07CF0(g_998E);
 }
 void far FUN_C6462(int x0, int y0)
 {
@@ -1117,6 +1177,12 @@ void far FUN_C8765(int player, int extra)
     }
 }
 
+/* placeholder */
+#pragma argsused
+void far FUN_C9B02(int player, int x, int y)
+{
+}
+
 void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
 {
     int i;
@@ -1187,7 +1253,6 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         }
     }
 }
-
 void far FUN_CA247(int x, int y, int v, int n)
 {
     int hi;
@@ -1211,4 +1276,6 @@ void far FUN_CA247(int x, int y, int v, int n)
         g_92B0[i].f_0A = (lo + hi) / 2 - 3;
     }
 }
+
+
 
