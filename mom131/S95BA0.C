@@ -17,6 +17,10 @@
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
    FUN_968CA: sums g_1F8C[i] over the first 24 g_9EF8[player] f_454 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same g_9EC2 f_00, f_01 and f_02, else 0.
+   FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
+   f_07; a hero (f_06 > -1) frees its g_9ECA f_78 slot and items (FUN_7DB64 if mode 1 or type
+   0x22), stores its level in g_9232 f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
+   owner 0, its f_0E into g_9EC6 and saves the slot with FUN_08211.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
@@ -323,6 +327,50 @@ int far FUN_96906(int a, int b)
         return 1;
     else
         return 0;
+}
+void far FUN_96984(int idx, int mode)
+{
+    int owner;
+    int i;
+
+    owner = g_9EC2[idx].f_03;
+    g_9EC2[idx].f_0C = FUN_97822(idx);
+    if (mode == 1 || g_9EC2[idx].f_05 == 0x22) {
+        g_9EC2[idx].f_07 = 1;
+        if (g_9EC2[idx].f_06 > -1) {
+            for (i = 0; i < 3; i++) {
+                if (((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] > -1)
+                    FUN_7DB64(((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i]);
+                ((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] = -1;
+            }
+            ((int *)g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06])[-1] = -1;
+            g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = g_9EC2[idx].f_0C;
+            if (g_9EC2[idx].f_03 == 0) {
+                g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
+                ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
+                    g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06], 0);
+            }
+        }
+    } else {
+        g_9EC2[idx].f_07 = 1;
+        if (g_9EC2[idx].f_06 > -1) {
+            for (i = 0; i < 3; i++)
+                ((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] = -1;
+            ((int *)g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06])[-1] = -1;
+            if (mode != 2) {
+                if (g_9EC2[idx].f_03 == 0) {
+                    g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
+                    ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
+                        g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06], 0);
+                }
+                g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = -(g_9EC2[idx].f_0C + 1);
+            } else {
+                g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = -20;
+            }
+        }
+    }
+    g_9EC2[idx].f_03 = -1;
+    g_9EC2[idx].f_02 = -1;
 }
 void far FUN_96E07(signed char *arr, int n)
 {
