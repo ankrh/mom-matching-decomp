@@ -92,7 +92,7 @@ struct s_912C {
 struct s_9136 {
     char pad0[0x1E];
     int f_1E;
-    char pad20;
+    signed char f_20;
     signed char f_21;
     int f_22;
     signed char f_24;
@@ -977,6 +977,7 @@ extern int g_C8D8;
 extern int *g_C8DA;
 extern int g_C8DC;
 extern int g_C8E0;
+extern int g_C8E2;
 extern int g_C8E4;
 extern int g_C8E8[];
 extern int g_C8F0[];
@@ -1493,6 +1494,7 @@ void far FUN_10038(char *);
 void far FUN_100A4(void *, void *, int);
 void far FUN_1014C(int, int *, int, int);
 void far FUN_101C2(int, void far *, int, int);
+void far FUN_10272(void far *, int);
 int far FUN_10A48(int, int, int, int, int);
 void far FUN_10336(void far *, void far *, unsigned);
 int far FUN_EBE80(void);

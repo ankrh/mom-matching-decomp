@@ -19,6 +19,9 @@
  *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
  *   of the three columns into g_C8D4 (-1000 for an empty entry); the string content is a guess of
  *   the right length, and FUN_8BD00's " " separator is four spaces, as its address shows.
+ * FUN_8CB9C: rebuilds g_9136 record n from the screen's choices: clears it (keeping f_2B and f_2C),
+ *   sets f_1E, f_22, its kind f_21 (the bit position of g_C8F8) and a class f_20 by that kind, then
+ *   each used g_C8E8 slot's level into f_24-f_2A by its range, or ORs its g_C8CA flags into f_2E.
  */
 #include "MOM.H"
 
@@ -412,6 +415,80 @@ void far FUN_8C1E5(void)
             }
             y += 0xB;
         }
+    }
+}
+
+void far FUN_8CB9C(register int n)
+{
+    int count;
+    int f2B;
+    int f2C;
+    int i;
+
+    f2B = g_9136[n].f_2B;
+    f2C = g_9136[n].f_2C;
+    FUN_10272(&g_9136[n], 0x32);
+    /* called with the record first; MOM.H's prototype, which FUN_8BD00 uses, takes it last */
+    ((void (far *)(struct s_9136 far *, char *, int))FUN_08211)(&g_9136[n], g_C7FC, 0);
+    g_9136[n].f_2B = f2B;
+    g_9136[n].f_2C = f2C;
+    i = g_C8F8;
+    count = 0;
+    while (i > 1) {
+        count++;
+        i = i >> 1;
+    }
+    g_9136[n].f_1E = g_C8E2;
+    g_9136[n].f_21 = count;
+    g_9136[n].f_22 = g_C8F6;
+    switch (count) {
+    case 0:
+    case 1:
+    case 2:
+        g_9136[n].f_20 = 1;
+        break;
+    case 3:
+        g_9136[n].f_20 = 2;
+        break;
+    case 4:
+    case 5:
+        g_9136[n].f_20 = 4;
+        break;
+    case 6:
+        g_9136[n].f_20 = 6;
+        break;
+    case 7:
+    case 8:
+    case 9:
+        g_9136[n].f_20 = 5;
+        break;
+    }
+    for (i = 0; i < 4; i++) {
+        if (g_C8E8[i] > -1) {
+            if (g_C8E8[i] < 6) {
+                g_9136[n].f_24 = g_C8E8[i] + 1;
+            } else if (g_C8E8[i] < 0xC) {
+                g_9136[n].f_26 = g_C8E8[i] - 5;
+            } else if (g_C8E8[i] < 0xF) {
+                g_9136[n].f_25 = g_C8E8[i] - 0xB;
+            } else if (g_C8E8[i] < 0x13) {
+                g_9136[n].f_27 = (g_C8E8[i] - 0xE) * 2;
+            } else if (g_C8E8[i] < 0x19) {
+                g_9136[n].f_28 = g_C8E8[i] - 0x12;
+            } else if (g_C8E8[i] < 0x1D) {
+                g_9136[n].f_29 = (g_C8E8[i] - 0x18) * 5;
+            } else if (g_C8E8[i] < 0x21) {
+                g_9136[n].f_2A = g_C8E8[i] - 0x1C;
+            } else {
+                g_9136[n].f_2E = g_9136[n].f_2E | *(long *)(g_C8CA + g_C8E8[i] * 0x1E + 0x1A);
+            }
+        }
+    }
+    if (count == 8) {
+        g_9136[n].f_26 += 1;
+    }
+    if (count == 9) {
+        g_9136[n].f_26 += 2;
     }
 }
 
