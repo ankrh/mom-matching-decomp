@@ -1,5 +1,6 @@
 /* FUN_98F60: rolls n d10 and counts the rolls that reach 8 - t or come up 10.
    FUN_98F9D: rolls n d10 and counts the rolls that reach 8 - t.
+   FUN_9900D: unit u's base value f_06 plus bonuses from its ability flags and type for case p.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost. FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a. */
 #include "MOM.H"
@@ -15,6 +16,33 @@ int far FUN_98F60(int n, int t)
             count++;
     }
     return count;
+}
+int far FUN_9900D(struct s_922A u, int p)
+{
+    int r, t;
+    long flags;
+
+    flags = g_9EC2[u.f_30].f_18 | u.f_3A | u.f_2C;
+    r = u.f_06;
+    t = u.f_30;
+    if (g_9EC2[t].f_06 > -1 &&
+        (g_9232[g_9EC2[t].f_03][g_9EC2[t].f_05].f_02 & 0x10000000L))
+        r += 30;
+    if ((u.f_18 & 0x20) && p >= 0)
+        r += 30;
+    if ((flags & 0x40000000L) && (p == 2 || p == 4))
+        r += 30;
+    if (p == 2 || p == 0) {
+        if (flags & 0x400)
+            r += 10;
+        else if (flags & 0x200)
+            r += 3;
+    }
+    if ((flags & 0x02000000L) && (p == 2 || p == 4))
+        r += 3;
+    if ((flags & 0x40000L) && p >= 0)
+        r += 5;
+    return r;
 }
 /* Placeholders for the segment's routines that are not matched yet. */
 int far FUN_99150(int a, int f) { return 0; }
@@ -258,5 +286,6 @@ int far FUN_9B590(int a, int b, int f)
 
 /* Placeholder. */
 int far FUN_9BB03(int a) { return 0; }
+
 
 
