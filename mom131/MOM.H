@@ -141,15 +141,28 @@ struct s_9EF8 {
     char f_45C;
     char pad45D[0x463 - 0x45D];
     char f_463, f_464, f_465;
-    char pad466[0x46A - 0x466];
+    char pad466;
+    char f_467;
+    char pad468;
+    char f_469;
     char f_46A;
     char pad46B[0x4C8 - 0x46B];
+};
+
+struct s_C7C8 {
+    int f_00;
+    int f_02;
+    char f_04[1];
 };
 
 /* Globals, by DS offset */
 
 extern struct s_01B4 g_01B4[];
 extern int g_1D74[];
+extern char g_5863[];
+extern char g_586B[];
+extern char g_5875[];
+extern char g_5883[];
 extern char g_5E9E[];
 extern unsigned long g_7846;
 extern int g_912A;
@@ -187,6 +200,7 @@ extern int g_C42C;
 extern int g_C42E;
 extern int g_C432;
 extern int g_C438;
+extern int g_C43E;
 extern int g_C576;
 extern int g_C578;
 extern int g_C57A;
@@ -197,8 +211,15 @@ extern int g_C582;
 extern int g_C584;
 extern int g_C586;
 extern int g_C588;
-extern char g_C7FC[];
+extern int g_C58C;
+extern int g_C58E;
+extern int g_C592;
+extern int g_C59E;
+extern int g_C7C0;
+extern int g_C7C4;
 extern int g_C7C6;
+extern struct s_C7C8 *g_C7C8[];
+extern char g_C7FC[];
 extern int far *g_C896;
 extern int g_C8AC;
 extern int g_C8B0;
@@ -246,6 +267,8 @@ int far FUN_762FB(int);
 int far FUN_76350(int, int);
 int far FUN_7645F(int, int);
 void far FUN_767A0(void);
+void far FUN_79F7B(void);
+void far FUN_7A10C(void);
 void far FUN_7DAF0(int, int, int *);
 int far FUN_80330(int, int, int *, int *);
 void far FUN_81DBE(int, int, int, int, int, int, int);
