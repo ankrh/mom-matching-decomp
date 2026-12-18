@@ -3,6 +3,7 @@
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9EF8 record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
+ * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
  */
 #include "MOM.H"
 
@@ -146,4 +147,53 @@ void far FUN_3E82A(int a)
             i++;
         }
     }
+}
+
+void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
+{
+    int unused;
+    char buf[6];
+    char colors[6];
+    int x;
+    int y;
+    unsigned char c;
+    int i;
+    int j;
+
+    colors[0] = 0xDD;
+    colors[1] = 0xDA;
+    colors[2] = 0x7D;
+    colors[3] = 0xC9;
+    colors[4] = 0xD3;
+    colors[5] = 0x32;
+    unused = 0;
+    x = a;
+    for (i = 0; i < n; i++) {
+        y = b + i * 7;
+        if (i > 3) {
+            x = a + 0x3F;
+            y = b + (i - 4) * 7;
+        }
+        if (owners[i] == 10) {
+            for (j = 0; j < 6; j++) {
+                buf[j] = 6;
+            }
+        } else {
+            c = g_9ECA[owners[i]].f_16;
+            for (j = 0; j < 6; j++) {
+                buf[j] = colors[c];
+            }
+        }
+        FUN_0C6BD(1, buf);
+        /* the call pushes four words, MOM.H declares three */
+        if (n > 4) {
+            ((void (far *)(int, int, int, int))FUN_0DE88)(0, 0xF, 0, 0);
+        } else {
+            ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 0, 0);
+        }
+        FUN_0C662(1);
+        FUN_0C701(2);
+        FUN_0CC63(x, y, g_1EE4[names[i]]);
+    }
+    FUN_0C62F(0);
 }

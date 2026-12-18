@@ -547,6 +547,7 @@ extern struct s_01B4 g_01B4[];
 extern char g_1A29;
 extern int g_1D74[];
 extern struct s_1D9C g_1D9C[];
+extern char *g_1EE4[];
 extern int g_1F18[];
 extern int g_1F58[];
 extern int g_1F8C[];
