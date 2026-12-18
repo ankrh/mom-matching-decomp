@@ -10,6 +10,9 @@
    the type FUN_06F96 picks (0 if none).
    FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in g_D386 by cost/10, damped when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
+   FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in g_D386 by cost/2..10 (two also need
+   f_22E >= 3000 or f_462 clear), zeroes ten of them unless FUN_E12F1(p), damps them when other
+   players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in g_D386, each only when its target
    search (FUN_DFD6C .. FUN_E0B51) finds one, damps them when other players have certain settings,
    and returns the type FUN_06F96 picks (0 if none).
@@ -657,6 +660,106 @@ int far FUN_DECC8(int p)
 void far FUN_DEE53(void)
 {
 }
+int far FUN_DF35C(int p)
+{
+    char *has;
+    int i;
+    int r;
+
+    has = g_9EF8[p].f_236[0] - 1;
+    for (i = 0; i < 50; i++)
+        g_D386[i] = 0;
+    if (has[0x19] == 2)
+        g_D386[1] = g_912C[0x19].f_1A / 10;
+    if (has[0x1A] == 2)
+        g_D386[2] = g_912C[0x1A].f_1A / 10;
+    if (has[0x3A] == 2)
+        g_D386[3] = g_912C[0x3A].f_1A / 2;
+    if (has[0x44] == 2)
+        g_D386[4] = g_912C[0x44].f_1A / 5;
+    if (has[0x50] == 2 && g_9EF8[p].f_22E >= 3000)
+        g_D386[5] = g_912C[0x50].f_1A / 10;
+    if (has[0x55] == 2)
+        g_D386[6] = g_912C[0x55].f_1A / 5;
+    if (has[0x6B] == 2)
+        g_D386[7] = g_912C[0x6B].f_1A / 10;
+    if (has[0x62] == 2 && g_9EF8[p].f_462 == 0)
+        g_D386[8] = g_912C[0x62].f_1A / 10;
+    if (has[0x6E] == 2)
+        g_D386[10] = g_912C[0x6E].f_1A / 3;
+    if (has[0x77] == 2)
+        g_D386[11] = g_912C[0x77].f_1A / 2;
+    if (has[0xBD] == 2)
+        g_D386[12] = g_912C[0xBD].f_1A / 5;
+    if (has[0xBA] == 2)
+        g_D386[13] = g_912C[0xBA].f_1A / 3;
+    if (has[0xBB] == 2)
+        g_D386[14] = g_912C[0xBB].f_1A / 10;
+    if (has[0xAB] == 2)
+        g_D386[15] = g_912C[0xAB].f_1A / 5;
+    if (has[0xB7] == 2)
+        g_D386[16] = g_912C[0xB7].f_1A / 5;
+    if (has[0xB1] == 2)
+        g_D386[17] = g_912C[0xB1].f_1A / 10;
+    if (has[0xC4] == 2)
+        g_D386[18] = g_912C[0xC4].f_1A / 2;
+    if (has[0xBE] == 2)
+        g_D386[19] = g_912C[0xBE].f_1A / 5;
+    if (has[0xBF] == 2)
+        g_D386[20] = g_912C[0xBF].f_1A / 5;
+    if (FUN_E12F1(p) == 0) {
+        g_D386[16] = 0;
+        g_D386[19] = 0;
+        g_D386[18] = 0;
+        g_D386[12] = 0;
+        g_D386[2] = 0;
+        g_D386[10] = 0;
+        g_D386[6] = 0;
+        g_D386[8] = 0;
+        g_D386[11] = 0;
+        g_D386[13] = 0;
+    }
+    if (FUN_DFCE5() == 1)
+        for (i = 1; i <= 2; i++)
+            g_D386[i] = g_D386[i] * 2 / 3;
+    if (FUN_DFCAA() == 1)
+        for (i = 12; i <= 20; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+    if (FUN_DFC6F() == 1)
+        for (i = 7; i <= 11; i++) {
+            if (g_D386[i] < 20)
+                g_D386[i] = 0;
+            else
+                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+        }
+    r = FUN_06F96(g_D386, 50);
+    switch (r) {
+    case 1: return 0x19;
+    case 2: return 0x1A;
+    case 3: return 0x3A;
+    case 4: return 0x44;
+    case 5: return 0x50;
+    case 6: return 0x55;
+    case 7: return 0x6B;
+    case 8: return 0x62;
+    case 10: return 0x6E;
+    case 11: return 0x77;
+    case 12: return 0xBD;
+    case 13: return 0xBA;
+    case 14: return 0xBB;
+    case 15: return 0xAB;
+    case 16: return 0xB7;
+    case 17: return 0xB1;
+    case 18: return 0xC4;
+    case 19: return 0xBE;
+    case 20: return 0xBF;
+    }
+    return 0;
+}
 int far FUN_DF758(int p)
 {
     int x;
@@ -763,9 +866,9 @@ int far FUN_DF758(int p)
     return 0;
 }
 
-/* Placeholder: not matched yet. The code from 0xDEE53 to FUN_DF758 is 0x905 bytes, an odd
-   length, so this stand-in is kept odd too (5 bytes): FUN_DF758 then starts on an even
-   offset as in the executable, which puts its switch table after a 00 pad byte. */
+/* Placeholder: not matched yet. The code from 0xDEE53 to FUN_DF35C is 0x509 bytes, an odd
+   length, so this stand-in is kept odd too (5 bytes): FUN_DF35C and FUN_DF758 then start on
+   even offsets as in the executable, which puts their switch tables after a 00 pad byte. */
 int far FUN_DFC46(void)
 {
     int i;
