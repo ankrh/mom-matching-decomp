@@ -6,6 +6,8 @@
  *            g_9274->f_39C towards its right edge, marking each cell it visits with 3.
  * FUN_DA9E1: over 10 passes, sets each empty cell of g_9274->f_39C to 2 when both its horizontal
  *            or both its vertical neighbours are 2.
+ * FUN_DAAB6: over 8 passes, clears each cell of g_9274->f_39C that is 1 and has a neighbour of 2
+ *            or a set f_56A cell; if a is set, also clears the 1s in rows 10-13, columns 5-8.
  */
 #include "MOM.H"
 
@@ -317,5 +319,34 @@ void far FUN_DA9E1(void)
                     g_9274->f_39C[y][x] = 2;
             }
         }
+    }
+}
+
+void far FUN_DAAB6(int a)
+{
+    register int pass;
+    register int x;
+    register int y;
+
+    for (pass = 0; pass < 8; pass++) {
+        for (y = 0; y < 22; y++) {
+            for (x = 0; x < 21; x++) {
+                if (g_9274->f_39C[y][x] != 1)
+                    continue;
+                if (g_9274->f_39C[y - 1][x - 1] == 2 || g_9274->f_39C[y - 1][x] == 2 ||
+                    g_9274->f_39C[y - 1][x + 1] == 2 || g_9274->f_39C[y][x - 1] == 2 ||
+                    g_9274->f_39C[y][x + 1] == 2 || g_9274->f_39C[y + 1][x - 1] == 2 ||
+                    g_9274->f_39C[y + 1][x] == 2 || g_9274->f_39C[y + 1][x + 1] == 2)
+                    g_9274->f_39C[y][x] = 0;
+                if (g_9274->f_56A[y][x] != 0)
+                    g_9274->f_39C[y][x] = 0;
+            }
+        }
+    }
+    if (a != 0) {
+        for (y = 10; y <= 13; y++)
+            for (x = 5; x <= 8; x++)
+                if (g_9274->f_39C[y][x] == 1)
+                    g_9274->f_39C[y][x] = 0;
     }
 }
