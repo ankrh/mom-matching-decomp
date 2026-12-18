@@ -38,6 +38,8 @@
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
+ * FUN_B02BC: for each active unit not owned by player, applies effect actions[unit] 1-7 to it
+ *   (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a FUN_9900D check, then FUN_87389).
  */
 #include "MOM.H"
 
@@ -908,6 +910,58 @@ void far FUN_AFBDC(int index, int x, int y)
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
             FUN_87036(0x5B, i, out, 0);
             FUN_87389(i, out);
+        }
+    }
+}
+
+void far FUN_B02BC(int player, int *actions)
+{
+    int out[3];
+    int result;
+    int i;
+
+    for (i = 0; i < g_C588; i++) {
+        if (g_922A[i].f_35 == player) continue;
+        if (g_922A[i].f_34 != 0) continue;
+        switch (actions[i]) {
+        case 0:
+            break;
+        case 1:
+            if (g_922A[i].f_0B != 0x14) {
+                FUN_7FCBA(i, 5, 0);
+            }
+            break;
+        case 2:
+            if (FUN_986BD(g_922A[i].f_30)) {
+                FUN_A4DEF(g_922A[i].f_30);
+            }
+            break;
+        case 3:
+            result = FUN_98FCB(g_922A[i], -1, 2);
+            if (result > 0) {
+                FUN_AE020(i);
+            }
+            break;
+        case 4:
+            FUN_87036(0x53, i, out, 15);
+            FUN_87389(i, out);
+            break;
+        case 5:
+            FUN_87036(0x65, i, out, 0);
+            FUN_87389(i, out);
+            break;
+        case 6:
+            FUN_87036(0x68, i, out, 0);
+            FUN_87389(i, out);
+            break;
+        case 7:
+            if (FUN_9900D(g_922A[i], 2) < 10) {
+                out[0] = 0;
+                out[1] = 0;
+                out[2] = 200;
+            }
+            FUN_87389(i, out);
+            break;
         }
     }
 }
