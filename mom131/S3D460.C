@@ -8,6 +8,7 @@
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of g_9CBC[a], or 0 if there is none.
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
+ * FUN_3EB10: if FUN_3EA6C(a, b) returns 1, adds c to the f_356 of g_9CBC[b]'s owner f_12 via FUN_40478 and returns 1; returns 0 otherwise.
  * FUN_3EB4F: if g_9CBC[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
  * FUN_3EC1F: returns 0 if b is g_01A6[t - 100].f_04 or f_05 (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
  * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (g_01A6[t - 100].f_04/f_05 when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
@@ -301,6 +302,14 @@ int far FUN_3EA6C(int a, int b)
     return 1;
 }
 
+int far FUN_3EB10(int a, int b, int c)
+{
+    if (FUN_3EA6C(a, b) == 1) {
+        FUN_40478(g_9CBC[b].f_12, c);
+        return 1;
+    }
+    return 0;
+}
 int far FUN_3EB4F(int a, int b, int *out)
 {
     int ok;
@@ -921,6 +930,7 @@ void far FUN_40478(int player, int amount)
         g_9ECA[player].f_356 += amount;
     }
 }
+
 
 
 
