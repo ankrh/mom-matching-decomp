@@ -9,6 +9,7 @@
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
  * FUN_3EB4F: if g_9CBC[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
  * FUN_3EC1F: returns 0 if b is g_01A6[t - 100].f_04 or f_05 (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
+ * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (g_01A6[t - 100].f_04/f_05 when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
  * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  */
 #include "MOM.H"
@@ -297,6 +298,31 @@ int far FUN_3EC1F(int a, int b)
     return 1;
 }
 
+void far FUN_3EC9C(int a)
+{
+    int t;
+
+    t = g_9CBC[a].f_1C;
+    if (t >= 100) {
+        t -= 100;
+        if ((g_9CBC[a].f_1F[g_01A6[t].f_04] == 1 || g_9CBC[a].f_1F[g_01A6[t].f_04] == 0) &&
+            (g_9CBC[a].f_1F[g_01A6[t].f_05] == 1 || g_9CBC[a].f_1F[g_01A6[t].f_05] == 0)) {
+        } else {
+            FUN_3EE97(a);
+        }
+    } else if (g_938C[t].f_14 > 100) {
+        if (g_9CBC[a].f_1F[g_938C[t].f_16] == 1 || g_9CBC[a].f_1F[g_938C[t].f_16] == 0) {
+        } else {
+            FUN_3EE97(a);
+        }
+    } else {
+        if ((g_9CBC[a].f_1F[g_938C[t].f_14] == 1 || g_9CBC[a].f_1F[g_938C[t].f_14] == 0) &&
+            (g_9CBC[a].f_1F[g_938C[t].f_16] == 1 || g_9CBC[a].f_1F[g_938C[t].f_16] == 0)) {
+        } else {
+            FUN_3EE97(a);
+        }
+    }
+}
 void far FUN_3EE97(int a)
 {
     if (g_9CBC[a].f_12 == g_BD8C) {
@@ -311,3 +337,4 @@ void far FUN_3EE97(int a)
         g_9CBC[a].f_1C = -4;
     }
 }
+
