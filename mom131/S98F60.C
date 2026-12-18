@@ -16,7 +16,9 @@
    cost.
    FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
    FUN_9B590: scores unit b as a melee (f 0) or ranged (f 1) target for unit a.
-   FUN_9BB03: 1 when battle unit a's ranged attack type f_02 is between 1 and 99, else 0. */
+   FUN_9BB03: 1 when battle unit a's ranged attack type f_02 is between 1 and 99, else 0.
+   FUN_9BB3E: when unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40
+   f_18 bit, calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0. */
 #include "MOM.H"
 
 int far FUN_98F60(int n, int t)
@@ -683,6 +685,21 @@ int far FUN_9BB03(int a)
     r = 0;
     if (g_922A[a].f_02 > 0 && g_922A[a].f_02 < 100)
         r = 1;
+    return r;
+}
+
+int far FUN_9BB3E(int a, int b)
+{
+    int r, i;
+
+    r = 0;
+    if (((g_922A[a].f_1A & 0x20) || (g_922A[a].f_3A & 8) || (g_922A[a].f_2C & 8) ||
+         (g_9EC2[g_922A[a].f_30].f_18 & 8)) && !(g_922A[b].f_18 & 0x40)) {
+        for (i = 0; i < g_922A[b].f_0D; i++) {
+            if (FUN_98FCB(g_922A[b], 0, 4) > 0)
+                r++;
+        }
+    }
     return r;
 }
 
