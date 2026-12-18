@@ -1,6 +1,8 @@
 /*
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked g_9136 record has bit 0 of f_2E set).
+   FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
+   g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
    g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
  */
@@ -42,6 +44,15 @@ int far FUN_9D535(int player)
     return result;
 }
 
+void far FUN_9D6C2(void)
+{
+    FUN_1295D();
+    FUN_0B250(0, 0, 0x13F, g_C9D6 + g_C9DC);
+    FUN_13A01(0x36, g_C9DC, g_C9D0);
+    FUN_0B2A7();
+    FUN_13913(0x36, g_C9DC + g_C9D6, g_9470);
+    FUN_9D9FC();
+}
 #pragma option -a
 
 int far FUN_9D9FC(void)
@@ -184,4 +195,5 @@ int far FUN_9D9FC(void)
     }
     return y;
 }
+
 
