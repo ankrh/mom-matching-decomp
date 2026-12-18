@@ -21,6 +21,8 @@
    FUN_DFDED: of owner's g_9CBC records with a g_9CB8 square (flag 1 or 2) within 2 of it, takes the
    one with the highest g_9128[i] (> 0), stores that square's x, y and plane and returns 1; else 0.
    FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
+   FUN_E01B9: finds the last of the first g_BD94 g_9CBC records at g_9CC8[p]'s x, y and plane; if its
+   f_4B is set, stores its index in *out and returns 1, else returns 0.
  */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
@@ -808,6 +810,26 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     *outX = bestX;
     *outY = bestY;
     *outPlane = bestPlane;
+    return 1;
+}
+
+int far FUN_E01B9(int p, int *out)
+{
+    int r;
+    int found;
+    int i;
+
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_0F == g_9CC8[p].f_00 && g_9CBC[i].f_10 == g_9CC8[p].f_01
+            && g_9CBC[i].f_11 == g_9CC8[p].f_02)
+            found = i;
+    if (g_9CBC[found].f_43[0x4B - 0x43] == 0)
+        r = -1;
+    else
+        r = found;
+    if (r == -1)
+        return 0;
+    *out = r;
     return 1;
 }
 
