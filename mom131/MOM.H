@@ -53,8 +53,7 @@ struct s_922A {
     int f_1E;
     char pad20[2];
     int f_22;
-    signed char f_24, f_25, f_26;
-    char pad27;
+    signed char f_24, f_25, f_26, f_27;
     int f_28;
     int f_2A;
     unsigned long f_2C;
