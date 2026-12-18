@@ -15,6 +15,8 @@
    FUN_AC84E: compares FUN_96E87's g_9EC2 lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
+   FUN_AC91B: flips f_02 of the g_9EC2 records FUN_96E87 lists at (a, b) for side c, redraws
+   (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
  */
 #include "MOM.H"
 
@@ -326,4 +328,27 @@ int far FUN_AC84E(register int a, int b, int c)
     return r;
 }
 
+void far FUN_AC91B(register int a, int b, int c)
+{
+    int n;
+    int x;
+    int y;
+    int list[9];
+    register int i;
+
+    x = a;
+    y = b;
+    FUN_50C2C(g_BD8A, g_BD88, &x, &y);
+    FUN_96E87(a, b, c, &n, list);
+    for (i = 0; i < n; i++)
+        g_9EC2[list[i]].f_02 = 1 - g_9EC2[list[i]].f_02;
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_1278A();
+    FUN_44927();
+    FUN_11317(x, y, x + 0x14, y + 0x12, g_9130);
+    for (i = 0; i < n; i++)
+        g_9EC2[list[i]].f_02 = (g_9EC2[list[i]].f_02 + 1) % 2;
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_12778();
+}
 
