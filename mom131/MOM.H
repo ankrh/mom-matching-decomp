@@ -29,7 +29,9 @@ struct s_912C {
     char f_17;
     char pad18[2];
     int f_1A;
-    char pad1C[4];
+    char pad1C[2];
+    char f_1E;
+    char pad1F;
     union {
         long l;
         int w;
@@ -359,6 +361,8 @@ extern char g_6052[];
 extern char g_6066[];
 extern char g_606E[];
 extern char g_6077[];
+extern char g_607F[];
+extern char g_6087[];
 extern char *g_4AB4[];
 extern char g_56E7[];
 extern int g_707A;
@@ -376,6 +380,7 @@ extern int g_760C;
 extern unsigned long g_7846;
 extern int g_912A;
 extern struct s_912C far *g_912C;
+extern int g_9132;
 extern struct s_9136 far *g_9136;
 extern struct s_922A far *g_922A;
 extern signed char far *g_922E;

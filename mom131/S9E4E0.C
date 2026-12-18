@@ -16,6 +16,8 @@
    (g_6066 entry 0x6A if 0, g_606E entry 0 if 13, else g_6066 entry of that value).
    FUN_9ECB2: returns FUN_08283 of the g_01A6 field 0x18 & 0xF of a g_922A record's g_9EC2 type
    (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
+   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of g_607F (g_912C field 0x1E >= 0)
+   or g_6087 (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a g_922A record.
  */
 #include "MOM.H"
@@ -201,6 +203,21 @@ int far FUN_9ECB2(int unit)
         result = FUN_08283(g_6077, result, g_9D20);
     }
     return result;
+}
+void far FUN_9ED16(int wizard)
+{
+    if (g_BD9E == 1) {
+        FUN_2467B(g_C41A);
+        FUN_07CC2(g_9D20);
+        if (g_912C[wizard].f_1E > -1) {
+            g_9132 = FUN_08283(g_607F, g_912C[wizard].f_1E, g_9D20);
+        } else {
+            g_9132 = FUN_08283(g_6087, FUN_02CC8(g_912C[wizard].f_1E), g_9D20);
+        }
+        FUN_07CF0(g_9D20);
+    } else {
+        g_9132 = -1;
+    }
 }
 void far FUN_9EFB5(int unit)
 {
