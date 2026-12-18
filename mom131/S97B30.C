@@ -7,6 +7,7 @@
    FUN_9831B: returns how many of player p's 0x22 g_9232 records have a negative f_00 other than -20.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose g_9ECA f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (g_01A6 f_00 - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
    FUN_98494: returns unit n's value from its type's g_019C f_09: raised to 6 if its flags (f_18 or'd with its g_9ECA slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with g_019C f_14 it is times 3/2 or halved as more or fewer players with g_9ECA f_486 are its owner than not.
+   FUN_986BD: returns 0 if unit n's type has g_019C f_1E bit 1 or its f_17 has 0x20, else 1.
  */
 #include "MOM.H"
 
@@ -247,5 +248,14 @@ int far FUN_98494(int n)
         if (balance < 0) v = v / 2;
     }
     return v;
+}
+
+int far FUN_986BD(int n)
+{
+    int ok;
+
+    ok = 1;
+    if ((g_019C[g_9EC2[n].f_05].f_1E & 1) || (g_9EC2[n].f_17 & 0x20)) ok = 0;
+    return ok;
 }
 
