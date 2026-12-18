@@ -5,7 +5,8 @@
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
    castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
    FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast
-   in this combat (no valid target, wrong place, already in effect, too many units), else 0. */
+   in this combat (no valid target, wrong place, already in effect, too many units), else 0.
+   FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -567,6 +568,33 @@ int far FUN_846C8(int spell)
         }
     }
     return ret;
+}
+int far FUN_84DF8(int spell)
+{
+    int r;
+
+    r = 0;
+    if (spell == 0x58) r = 0;
+    if (spell == 0x59) r = -1;
+    if (spell == 0xa2) r = -2;
+    if (spell == 0xa5) r = -2;
+    if (spell == 0xac) r = -1;
+    if (spell == 0xbb) r = -1;
+    if (spell == 0xa8) r = 1;
+    if (spell == 0xb6) r = 1;
+    if (spell == 0xc0) r = -5;
+    if (spell == 0xc2) r = -2;
+    if (spell == 0xc7) r = 0;
+    if (spell == 0x86) r = -4;
+    if (spell == 0x96) r = -2;
+    if (spell == 0x16) r = 0;
+    if (spell == 0x35) r = 0;
+    if (spell == 0x40) r = -3;
+    if (spell == 0x2e) r = -4;
+    if (spell == 0x44) r = -5;
+    if (spell == 0x49) r = -2;
+    if (spell == 0x4b) r = -3;
+    return r;
 }
 /* Placeholders. */
 int far FUN_84EAD(int a) { return 0; }
