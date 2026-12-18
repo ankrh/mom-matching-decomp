@@ -3,6 +3,8 @@
               and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard g_BD8C's f_1E and f_22E with three labels, then FUN_84EAD(g_BD8C)
               in tenths as "N.Nx" (label texts are guesses; only their lengths are known).
+   FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
+              FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
  */
 #include "MOM.H"
 
@@ -80,4 +82,44 @@ void far FUN_7724C(void)
         }
     }
     FUN_0C9DC(0xEC, 0xBE, text);
+}
+
+void far FUN_77379(void)
+{
+    int kind;
+    int value;
+    int state;
+    char colors[4];
+
+    colors[0] = 0xE3;
+    colors[1] = 0xF3;
+    FUN_0C6BD(0, colors);
+    FUN_0C62F(0xE3);
+    FUN_0C54E(0, 0x0F, 0, 0);
+    kind = FUN_7C1EE(g_C582);
+    if (kind != -1) {
+        value = g_922A[g_C582].f_00;
+        FUN_0CA4C(0x7E, 0xAE, value);
+        FUN_13913(0x80, 0xAC, g_C5A8[kind]);
+    }
+    kind = FUN_7C256(g_C582);
+    if (kind != -1) {
+        value = g_922A[g_C582].f_01;
+        FUN_0CA4C(0x7E, 0xB5, value);
+        FUN_13913(0x80, 0xB3, g_C5A8[kind]);
+    }
+    if (g_922A[g_C582].f_07 != 0) {
+        FUN_743C3(0x7E, 0xBC, g_922A[g_C582].f_07, 1);
+    } else {
+        FUN_0CA4C(0x7E, 0xBC, g_922A[g_C582].f_07);
+    }
+    state = FUN_75B58(g_C582);
+    kind = 0;
+    if (state == 2) {
+        kind = 1;
+    }
+    if (state == 4 || state == 5) {
+        kind = 2;
+    }
+    FUN_13913(0x80, 0xBA, g_C7AA[kind]);
 }
