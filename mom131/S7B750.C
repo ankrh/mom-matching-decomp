@@ -4,6 +4,7 @@
    FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
    FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its g_9EC2 type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
+   FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(g_998C, 0xFF), then passes FUN_161A8 the 8-byte g_3062 entry for that row and column g_305E, with 0xFF.
  */
 #include "MOM.H"
 
@@ -183,4 +184,12 @@ void far FUN_7B9EA(int unit)
         }
     }
     g_922A[unit].f_50 = result;
+}
+
+void far FUN_7BD5E(int row)
+{
+    if (row != -1) {
+        FUN_160C6(g_998C, 0xFF);
+        FUN_161A8(g_998C, 0xFF, g_3062[row][g_305E]);
+    }
 }
