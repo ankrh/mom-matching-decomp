@@ -23,8 +23,10 @@ Game files are not part of the repository.
 
 A version's `matches.json` lists its matched routines and the compiler options each file was
 compiled with; `python tools/matching/match_dos.py verify mom131 WIZARDS.EXE` re-checks every
-routine it lists. A routine counts as reconstructed only when it matches. Matching agents are
-Claude Opus 5.5 on high effort (user, 2026-12-18).
+routine it lists. A routine counts as reconstructed only when it matches. Borland C++ 3.1's own
+library code (C0M.OBJ, CM.LIB, OVERLAY.LIB and the like), as `tools/libmatch_dos.py` finds it,
+is linked, not reconstructed (user, 2026-12-18). Matching agents are Claude Opus 5.5 on high
+effort (user, 2026-12-18).
 
 A matched source uses assembly, inline or as a module, only where the user has permitted it for
 that routine (user, 2026-12-18). Permitted: `FUN_0FFA8` (user, 2026-12-18).
