@@ -1485,6 +1485,7 @@ extern char g_6BC3[];
 extern char g_6BE0[];
 extern char g_6BF9[];
 extern char g_6C11[];
+extern char g_6C2B[];
 
 /* Routines, by file offset */
 
@@ -2133,6 +2134,8 @@ void far FUN_B57C8(int);
 void far FUN_07AC1(void);
 void far FUN_56155(void);
 int far FUN_B5DC0(int, int);
+void far FUN_B6276(int, int, int, int);
+void far FUN_B6576(int, int, int, int);
 void far FUN_B6C92(int, int, int);
 void far FUN_B6DD9(int, int);
 void far FUN_B6F75(void);

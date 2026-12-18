@@ -23,6 +23,9 @@
    FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
    g_95C2 picture per row 1..g_BD9C-1, up to 3 g_912C names per row from (&g_CA06)[i-1] past
    g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
+   FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside g_C9FA[0] shows a
+   g_6C2B message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
+   buttons via g_CA1A) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
    FUN_B6276: multiplies g_9EF8[player].f_22 by 20, rolls it against the g_912C cost of the
    entry at pos of row (via FUN_B207C); on success moves that entry's g_9EF8 f_454 mark from row
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
@@ -418,6 +421,117 @@ void far FUN_B5AE5(void)
     FUN_0CA11(x + 0x69, y + 3, g_C7FC);
 }
 
+int far FUN_B5DC0(int spell, int player)
+{
+    int key;
+    int pos;
+    int x;
+    int y;
+    int picked;
+    int row;
+    int x2;
+    int y2;
+    int down[4];
+    int up[4];
+    int fields[12];
+    int i;
+
+    x = 0x32;
+    y = (5 - g_BD9C) * 0x17;
+    g_CA4E = 1;
+    g_CA52 = 0;
+    g_CA16 = spell;
+    FUN_B57C8(spell);
+    if (g_C238 - g_C9FA[0] <= 0) {
+        FUN_06637(g_C7FC, g_6C2B);
+        FUN_065FE(g_C7FC, spell != 0x4C ? g_6BB3 : g_6BBD);
+        FUN_CF636(g_C7FC);
+        picked = -1;
+        row = -1;
+    } else {
+        FUN_224B9(0x48, 0x440, 2);
+        FUN_1E9D3();
+        for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+            x2 = x + 0x4A;
+            y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
+            fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
+        }
+        for (i = 0; i < g_BD9C - 1; i++) {
+            if (g_CA1A[i] > 0) {
+                down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
+            } else {
+                down[i] = -1000;
+            }
+            if (g_CA1A[i] + 3 < g_C9FA[i + 1]) {
+                up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, g_6B4F, g_CB12, g_6B4F, -1);
+            } else {
+                up[i] = -1000;
+            }
+        }
+        g_CA4C = 0;
+        while (g_CA4C == 0) {
+            key = FUN_1FC38();
+            g_CA2C = FUN_1BDB9();
+            if ((g_CA2C - 1) % 3 >= g_C9FA[(g_CA2C - 1) / 3 + 1]) {
+                g_CA2C = 0;
+            }
+            for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+                if (fields[i] == key && g_CA2C != 0) {
+                    FUN_071FF();
+                    picked = (&g_CA06)[i / 3][i % 3 + g_CA1A[i / 3]];
+                    row = i / 3 + 1;
+                    pos = i;
+                    g_CA4C = 1;
+                }
+            }
+            for (i = 0; i < g_BD9C - 1; i++) {
+                if (down[i] == key && g_CA1A[i] > 0) {
+                    FUN_0722B();
+                    g_CA1A[i]--;
+                }
+                if (up[i] == key && g_CA1A[i] + 3 < g_C9FA[i + 1]) {
+                    FUN_0722B();
+                    g_CA1A[i]++;
+                }
+            }
+            FUN_1E9D3();
+            for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+                x2 = x + 0x4A;
+                y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
+                fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
+            }
+            for (i = 0; i < g_BD9C - 1; i++) {
+                if (g_CA1A[i] > 0) {
+                    down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
+                } else {
+                    down[i] = -1000;
+                }
+                if (g_CA1A[i] + 3 < g_C9FA[i + 1]) {
+                    up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, g_6B4F, g_CB12, g_6B4F, -1);
+                } else {
+                    up[i] = -1000;
+                }
+            }
+            if (g_CA4C == 0) {
+                FUN_1278A();
+                FUN_B5AE5();
+                FUN_06DC3();
+            }
+        }
+    }
+    FUN_1E9D3();
+    fields[0] = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_6B4F, -1);
+    if (picked > -1) {
+        if (spell != 0x4C) {
+            FUN_B6576(pos, player, spell, row);
+        } else {
+            FUN_B6276(pos, player, spell, row);
+        }
+    }
+    FUN_B16CC();
+    FUN_07CF0(g_998E);
+    FUN_07AB6();
+}
 void far FUN_B6276(int pos, int player, int other, int row)
 {
     int flag;
@@ -544,3 +658,4 @@ void far FUN_B6576(int pos, int player, int other, int row)
     g_CA52 = 1;
     FUN_1BF7E();
 }
+
