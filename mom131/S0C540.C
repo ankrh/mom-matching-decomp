@@ -107,6 +107,7 @@
    * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
    * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with FUN_06637
    *   and cuts off its trailing spaces.
+   * FUN_0D8F9: draws text at (x, y) in a colour: FUN_0D915(x, y, text, 0, colour).
    * FUN_0D915: FUN_0CC7C with a colour: draws the style's shadow copies in colour g_783C with FUN_0DB23,
    *   then the text with FUN_0DB23.
    * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
@@ -794,6 +795,10 @@ void far FUN_0D89A(char *s)
     }
     if (last != -1)
         s[last] = 0;
+}
+void far FUN_0D8F9(int x, int y, char *text, int colour)
+{
+    FUN_0D915(x, y, text, 0, colour);
 }
 void far FUN_0D915(int x, int y, char *text, int width, int colour)
 {
