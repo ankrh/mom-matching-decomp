@@ -60,6 +60,7 @@
     {"file": "S0C540.C", "routine": "_FUN_0C863", "target": "0xC863"},
     {"file": "S0C540.C", "routine": "_FUN_0C88F", "target": "0xC88F"},
     {"file": "S0C540.C", "routine": "_FUN_0C8BB", "target": "0xC8BB"},
+    {"file": "S0C540.C", "routine": "_FUN_0C8E7", "target": "0xC8E7"},
     {"file": "S0C540.C", "routine": "_FUN_0C96B", "target": "0xC96B"},
     {"file": "S0C540.C", "routine": "_FUN_0C9A2", "target": "0xC9A2"},
     {"file": "S0C540.C", "routine": "_FUN_0C9DC", "target": "0xC9DC"},
