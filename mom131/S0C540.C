@@ -20,6 +20,8 @@
    *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
    * FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it at (x, y) with
    *   FUN_0CC63; no return statement, so it returns FUN_0CC63's AX (the end x).
+   * FUN_0C8BB: the right-aligned FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and
+   *   draws it ending at x with FUN_0C9DC; no return statement, so it returns FUN_0C9DC's AX.
    * FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws it at (x, y) with
    *   FUN_0CC63, returning the end x.
    * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with FUN_05D12 (ltoa) and
@@ -145,6 +147,12 @@ int far FUN_0C863(int x, int y, struct s_938C far *unit)
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
     FUN_0CC63(x, y, g_D49A);
+}
+int far FUN_0C8BB(int x, int y, struct s_938C far *unit)
+{
+    FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
+    /* no return statement: callers take FUN_0C9DC's AX (the end x) as the result */
+    FUN_0C9DC(x, y, g_D49A);
 }
 int far FUN_0C96B(int x, int y, int value)
 {
