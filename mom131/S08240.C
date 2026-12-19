@@ -25,6 +25,8 @@
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
  *   into a 0, so the string ends before the extension.
+ * FUN_09396: sets g_E5CE, the free memory in K that FUN_0919A's "Insufficient memory" message
+ *   asks for.
  */
 #include "MOM.H"
 
@@ -443,6 +445,10 @@ void far FUN_09359(char *s)
             s[i] = 0;
         }
     }
+}
+void far FUN_09396(int n)
+{
+    g_E5CE = n;
 }
 
 

@@ -2839,6 +2839,7 @@ extern int g_E5F6;
 extern struct s_E5FC g_E5FC[];
 extern int g_7628;
 void far FUN_09359(char *);
+void far FUN_09396(int);
 int far FUN_074B0(char *, char *);
 int far FUN_0952C(int);
 int far FUN_09550(int, char *);
