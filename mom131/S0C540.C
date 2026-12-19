@@ -22,7 +22,9 @@
    *   g_783E is set), handling control codes 1-4 (FUN_0D040/0D04E/0D075 when flag is set), 0x0D and
    *   0x14 (new line), 0x19 and 0x1D (absolute x from the next byte) and 0x15 (stop); a nonzero width
    *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x.
-   * FUN_0D035: sets g_783E to 1 (selects FUN_0E042 for FUN_0CE6D's character drawing). */
+   * FUN_0D035: sets g_783E to 1 (selects FUN_0E042 for FUN_0CE6D's character drawing).
+   * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
+   *   then stores n at offset 0x13 with FUN_07A68. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -228,4 +230,15 @@ void far FUN_0D04E(void)
 }
 void far FUN_0D075(void)
 {
+}
+void far FUN_0D09C(int n)
+{
+    int base;
+    int i;
+
+    base = n * 16 + 0x14;
+    for (i = 0; i < 0x10; i += 2) {
+        FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
+    }
+    FUN_07A68(g_E820, 0x13, n);
 }
