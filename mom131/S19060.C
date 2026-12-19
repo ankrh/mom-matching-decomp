@@ -71,7 +71,8 @@
    FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument.
    FUN_1E9D3: clears the control table g_E8AC (g_E8A2 = 1) and resets g_8250, g_8268, g_8288 and
    g_828E.
-   FUN_1E9F6: sets g_826E to its argument if it is 1 to 14, otherwise to 0. */
+   FUN_1E9F6: sets g_826E to its argument if it is 1 to 14, otherwise to 0.
+   FUN_1F723: clears g_826A. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -860,4 +861,8 @@ void far FUN_1E9F6(int n)
     } else {
         g_826E = 0;
     }
+}
+void far FUN_1F723(void)
+{
+    g_826A = 0;
 }
