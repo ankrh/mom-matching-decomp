@@ -24,6 +24,8 @@
    *   FUN_0CC63, returning the end x.
    * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with FUN_05D12 (ltoa) and
    *   draws it at (x, y) with FUN_0CC63, returning the end x.
+   * FUN_0C9DC: draws a string right-aligned so it ends at x: starts it at x - (FUN_0E26A(text) - 1)
+   *   (the string's width less one) with FUN_0CC63, returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -162,11 +164,14 @@ int far FUN_0C9A2(int x, int y, long value)
     end = FUN_0CC63(x, y, number);
     return end;
 }
-/* Placeholder (called by FUN_8B5BD). The unmatched routines between FUN_0C9A2 and FUN_0CC41 are
-   0x265 bytes, an odd length, and FUN_0CE6D's word-aligned switch table depends on the parity of
-   the code before it; this 5-byte placeholder keeps that parity. */
-void far FUN_0C9DC(int x, int y, char *text)
+int far FUN_0C9DC(int x, int y, char *text)
 {
+    int w;
+    int end;
+
+    w = FUN_0E26A(text) - 1;
+    end = FUN_0CC63(x - w, y, text);
+    return end;
 }
 void far FUN_0CC41(int x, int y, char *text, int width)
 {
