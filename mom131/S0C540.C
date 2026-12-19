@@ -15,7 +15,9 @@
    * FUN_0C701: calls FUN_07A68(g_E828, 16*i, value) for i = 0..15, then FUN_07A68(g_E820, n, value)
    *   for n = 0, 0x14, 0x24, 0x34 (an unused local set to 0xF0 keeps the 2-byte frame).
    * FUN_0C778: the reverse of FUN_0C701: stores FUN_07A29(g_E828, 16*i) in g_E800[i] for
-   *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3]. */
+   *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3].
+   * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
+   *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -105,4 +107,16 @@ void far FUN_0C778(void)
     g_E810[1] = FUN_07A29(g_E820, 0x14);
     g_E810[2] = FUN_07A29(g_E820, 0x24);
     g_E810[3] = FUN_07A29(g_E820, 0x34);
+}
+void far FUN_0C7E6(void)
+{
+    int i;
+
+    for (i = 0; i < 0x10; i++) {
+        FUN_07A68(g_E828, i * 16, g_E800[i]);
+    }
+    FUN_07A68(g_E820, 0, g_E810[0]);
+    FUN_07A68(g_E820, 0x14, g_E810[1]);
+    FUN_07A68(g_E820, 0x24, g_E810[2]);
+    FUN_07A68(g_E820, 0x34, g_E810[3]);
 }
