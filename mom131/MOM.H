@@ -2823,6 +2823,7 @@ extern int g_E81C;
 extern int g_E81E;
 extern int g_783E;
 int far FUN_0CE6D(int, int, char *, int, int);
+void far FUN_0D035(void);
 void far FUN_0D040(void);
 void far FUN_0D04E(void);
 void far FUN_0D075(void);

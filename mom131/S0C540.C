@@ -21,7 +21,8 @@
    * FUN_0CE6D: draws a string at (x, y) one character at a time (FUN_0DFCE, or FUN_0E042 when
    *   g_783E is set), handling control codes 1-4 (FUN_0D040/0D04E/0D075 when flag is set), 0x0D and
    *   0x14 (new line), 0x19 and 0x1D (absolute x from the next byte) and 0x15 (stop); a nonzero width
-   *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x. */
+   *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x.
+   * FUN_0D035: sets g_783E to 1 (selects FUN_0E042 for FUN_0CE6D's character drawing). */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -215,6 +216,10 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
     return g_E81E;
 }
 #pragma option -a-
+void far FUN_0D035(void)
+{
+    g_783E = 1;
+}
 void far FUN_0D040(void)
 {
 }
