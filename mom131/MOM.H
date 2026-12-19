@@ -1480,6 +1480,7 @@ extern int g_E7E8;
 extern int g_E874;
 extern int g_E878;
 extern int g_E820;
+extern int g_E828;
 extern int g_CB60;
 extern int g_CB62;
 extern int g_CB64;
