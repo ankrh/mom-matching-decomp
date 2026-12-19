@@ -6,6 +6,7 @@
    FUN_09B76: loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to
    its offset, reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as
    size % 16 bytes, as the code has it), reporting errors through FUN_0919A.
+   FUN_09D59: loads part of entry b of LBX file a under name c, via FUN_09DA4 with mode 0.
    FUN_09DA4: like FUN_09B76, but skips the entry's first e bytes and loads at most f bytes of it.
    FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
@@ -168,6 +169,10 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
             FUN_081BC(dst, chunk, fh);
         }
     }
+}
+void far FUN_09D59(char *name, int entry, char *base_name, long skip, long max_size)
+{
+    FUN_09DA4(name, entry, 0, base_name, skip, max_size);
 }
 void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, long max_size)
 {
