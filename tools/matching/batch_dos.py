@@ -220,7 +220,7 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
     files += [(f, read_lf(os.path.join(VERSION, f))) for f in sorted({r['file'] for r in outside})]
     for f, t in files:
         write_lf(os.path.join(src, f), t)
-        write_lf(os.path.join(run_dir, '_base', f), read_lf(os.path.join(VERSION, f)))
+        write_lf(os.path.join(run_dir, '_base', f), t)
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
@@ -260,10 +260,11 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
 BYTES = re.compile(r'__emit__|^\s*(?:asm\s+)?d[bwd]\s+[-0-9\'"]', re.I)
 
 
-def judge(run_dir, at, others, base, asm_ok):
+def judge(run_dir, at, others, base, asm_ok, span):
     """Check the run with pristine harness copies: (verdict, bindings, detail). Assembly in the
     lines it adds is held for review ('asm_review') unless asm_ok, the inventory finding signs of
-    it in the routine."""
+    it in the routine. A routine defined in the segment file must lie in span, the segment's
+    [start, end)."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
@@ -277,6 +278,10 @@ def judge(run_dir, at, others, base, asm_ok):
                 read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
             return 'edited_other', {}, f'edits {f}'
     old = read_lf(os.path.join(run_dir, '_base', sf)).splitlines()
+    for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines():
+        d = DEFN.match(ln)
+        if d and not span[0] <= int(d.group(1)[4:], 16) < span[1]:
+            return 'foreign_def', {}, f'defines {d.group(1)}, which is not in this segment'
     added = [ln for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines() if ln not in old]
     added += [ln for ln in read_lf(os.path.join(vdir, 'src', 'MOM.H')).splitlines()
               if ln not in read_lf(os.path.join(run_dir, '_base', 'MOM.H')).splitlines()]
@@ -575,8 +580,9 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
                 os.remove(os.path.join(VERSION, f))
             else:
                 write_lf(os.path.join(VERSION, f), t)
-        lastline = (r.stdout.strip().splitlines() or [''])[-1]
-        return 'version_broke', lastline
+        lines = (r.stdout + r.stderr).strip().splitlines() or ['']
+        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE', ln)), lines[-1])
+        return 'version_broke', first
     if commit:
         paths = [os.path.join('mom131', f) for f in files]
         subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
@@ -620,14 +626,16 @@ class Batch:
     def attempt(self, base, at):
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
         run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2], f'{fun(at)}-{stamp}')
-        prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
-                                 self.a.runs_dir, asm_evidence(self.inv, at))
+        with self.lock:                         # the version's files as of one integration
+            prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
+                                     self.a.runs_dir, asm_evidence(self.inv, at))
         s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
         if s['attempts'] == 0 and not s['timed_out'] and (s.get('agent_error') or not s.get('final')):
             verdict, bindings, detail = 'agent_error', {}, (s.get('final') or '')[:200]
         else:                                   # the agent ran: judge what it left
             verdict, bindings, detail = judge(run_dir, at, others, base,
-                                              self.inv.asm_verdict(at) in ('asm', 'maybe'))
+                                              self.inv.asm_verdict(at) in ('asm', 'maybe'),
+                                              self.inv.seg_of(at)[2:4])
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
@@ -693,7 +701,7 @@ def reintegrate(a):
             inv = Inventory(a.exe)
             inv.run()
         verdict, bindings, detail = judge(r['run_dir'], at, others, base,
-                                          inv.asm_verdict(at) in ('asm', 'maybe'))
+                                          inv.asm_verdict(at) in ('asm', 'maybe'), inv.seg_of(at)[2:4])
         outcome = verdict
         if verdict == 'match':
             outcome, detail = integrate(r['run_dir'], base, at, bindings, a.exe, a.commit)
