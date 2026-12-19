@@ -82,6 +82,7 @@
     {"file": "S19060.C", "routine": "_FUN_1D577", "target": "0x1D577"},
     {"file": "S19060.C", "routine": "_FUN_1D6C7", "target": "0x1D6C7"},
     {"file": "S19060.C", "routine": "_FUN_1D80E", "target": "0x1D80E"},
+    {"file": "S19060.C", "routine": "_FUN_1D9DE", "target": "0x1D9DE"},
     {"file": "S3D460.C", "routine": "_FUN_3D460", "target": "0x3D460"},
     {"file": "S3D460.C", "routine": "_FUN_3D97D", "target": "0x3D97D"},
     {"file": "S3D460.C", "routine": "_FUN_3DD5A", "target": "0x3DD5A"},

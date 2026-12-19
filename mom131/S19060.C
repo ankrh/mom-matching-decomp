@@ -48,7 +48,8 @@
    FUN_1D6C7: appends a type 5 picture entry to g_E8AC (rectangle x, y sized by FUN_13DD3 and
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
    FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box g_76DA..g_76E0, returning
-   -10000 without adding an entry if the picture lies wholly outside it. */
+   -10000 without adding an entry if the picture lies wholly outside it.
+   FUN_1D9DE: stores its two arguments in g_8252 and g_8254. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -653,4 +654,9 @@ int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
     }
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;
+}
+void far FUN_1D9DE(int a, int b)
+{
+    g_8252 = a;
+    g_8254 = b;
 }
