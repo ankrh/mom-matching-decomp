@@ -1868,6 +1868,8 @@ void far FUN_1295D(void);
 void far FUN_1A125(void);
 void far FUN_1A130(struct s_BB7A *, int);
 void far FUN_1A147(void);
+int far FUN_1A15E(void);
+void far FUN_291F0(int);
 int far FUN_1A2D0(void);
 int far FUN_1A2BC(void);
 int far FUN_1D6C7(int, int, int, char *, int);
