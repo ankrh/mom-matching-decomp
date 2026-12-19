@@ -30,7 +30,11 @@
    passes it to FUN_18240, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32.
    * FUN_1BCE9: reads the point (FUN_187EA, FUN_187F5), passes it to FUN_18240, stores FUN_182A5's
    offset in g_E89E and returns the first entry of g_E8AC (from 1) whose rectangle holds the
-   offset point, or 0. */
+   offset point, or 0.
+   FUN_1BDB9: finds the entry of g_E8AC under the point (FUN_1BCE9); for type 9 stores f_18 at
+   pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
+   g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
+   f_1E; otherwise returns the entry's index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -442,4 +446,31 @@ int far FUN_1BCE9(void)
         }
     }
     return result;
+}
+int far FUN_1BDB9(void)
+{
+    int x;
+    int y;
+    int i;
+
+    x = FUN_187EA();
+    y = FUN_187F5();
+    i = 0;
+    FUN_18240(x, y);
+    g_E89E = FUN_182A5();
+    i = FUN_1BCE9();
+    if (g_E8AC[i].f_08 == 9) {
+        *(int *)g_E8AC[i].f_1A = g_E8AC[i].f_18;
+        return g_E8AC[i].f_16;
+    } else {
+        if (g_E8AC[i].f_08 == 10 && g_E8AC[i].f_12 == 0) {
+            return 0;
+        }
+        if (g_E8AC[i].f_08 == 12
+            && (g_8250 == -1 || g_E8AC[g_8250].f_08 != 12)) {
+            *g_E8AC[i].f_1C = (FUN_187EA() - g_E8AC[i].f_00) / g_E8AC[i].f_18;
+            *g_E8AC[i].f_1E = (FUN_187F5() - g_E8AC[i].f_02) / g_E8AC[i].f_1A;
+        }
+        return i;
+    }
 }
