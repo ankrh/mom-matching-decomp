@@ -317,7 +317,7 @@ int far FUN_83F12(int unit, int *slot)
     g_C922 = 1;
     g_C924 = g_944C;
     FUN_224B9(0x48, 0x380, 2);
-    FUN_08C3F("SPELLSCR", 0, (char *)g_BB7A, 0, 15, 10);
+    FUN_08C3F("hlpentry", 0, (char *)g_BB7A, 0, 15, 10);
     FUN_1A130(g_BB7A, 15);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
@@ -329,8 +329,8 @@ int far FUN_83F12(int unit, int *slot)
     for (i = 0; i < 6; i++)
         right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
     ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
-    next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "\x1d", -1);
-    prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "\x1c", -1);
+    next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+    prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();
@@ -419,8 +419,8 @@ int far FUN_83F12(int unit, int *slot)
             for (i = 0; i < 6; i++)
                 right[i] = FUN_1DCC9(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
             ok = FUN_1DCC9(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
-            next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "\x1d", -1);
-            prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "\x1c", -1);
+            next = FUN_1DCC9(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+            prev = FUN_1DCC9(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
             FUN_1278A();
             FUN_831AD();
             FUN_06DC3();
@@ -446,23 +446,23 @@ int far FUN_846C8(int spell)
     if (spell <= 0)
         return 0;
     if (spell == 0x69 && g_D152 == 10) {
-        FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4c, 1, 0x96);
+        FUN_08C3F("message", 0, g_C7FC, 0x4c, 1, 0x96);
         FUN_CF622(g_C7FC);
         ret = 1;
     }
     if (spell == 0x2f && g_9EF8[0].f_24 == 0xd6) {
-        FUN_08C3F("MESSAGE", 0, g_C7FC, 0x55, 1, 0x96);
+        FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
         FUN_CF622(g_C7FC);
         ret = 1;
     }
     if (spell == 0xcd) {
         found = 0;
         if (g_9EF8[0].f_24 == 0xd6) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x55, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         } else if (g_C480 == g_9EF8[0].f_00 && g_C47E == g_9EF8[0].f_02 && g_C47C == g_9EF8[0].f_04) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4d, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x4d, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         } else {
@@ -470,7 +470,7 @@ int far FUN_846C8(int spell)
                 if (g_922A[i].f_35 == 0 && g_9EC2[g_922A[i].f_30].f_06 > -1)
                     found = 1;
             if (found == 0) {
-                FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4e, 1, 0x96);
+                FUN_08C3F("message", 0, g_C7FC, 0x4e, 1, 0x96);
                 FUN_CF622(g_C7FC);
                 ret = 1;
             }
@@ -482,7 +482,7 @@ int far FUN_846C8(int spell)
             if (g_922A[i].f_35 != 0 && (g_922A[i].f_0B == 0x14 || g_922A[i].f_0B == 0x12))
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x4f, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x4f, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
@@ -499,11 +499,11 @@ int far FUN_846C8(int spell)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x50, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x50, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         } else if (count == 9) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x54, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
@@ -519,11 +519,11 @@ int far FUN_846C8(int spell)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x51, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x51, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         } else if (count == 9) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x54, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
@@ -535,7 +535,7 @@ int far FUN_846C8(int spell)
         else
             found = 1;
         if (g_922E[g_912C[spell].f_20.w + found] > 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x52, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x52, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
@@ -546,7 +546,7 @@ int far FUN_846C8(int spell)
             if (g_922A[i].f_35 == 0 && g_922A[i].f_0B < 0xf)
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x53, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x53, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
@@ -557,14 +557,14 @@ int far FUN_846C8(int spell)
             if (g_922A[i].f_35 != 0 && g_922A[i].f_0B < 0xf)
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x53, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x53, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
     }
     if (g_912C[spell].f_15 == 0) {
         if (g_BD92 == 1000) {
-            FUN_08C3F("MESSAGE", 0, g_C7FC, 0x32, 1, 0x96);
+            FUN_08C3F("message", 0, g_C7FC, 0x32, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         } else {
@@ -573,7 +573,7 @@ int far FUN_846C8(int spell)
                 if (g_922A[i].f_35 == 0 && g_922A[i].f_34 == 0)
                     count++;
             if (count == 9) {
-                FUN_08C3F("MESSAGE", 0, g_C7FC, 0x54, 1, 0x96);
+                FUN_08C3F("message", 0, g_C7FC, 0x54, 1, 0x96);
                 FUN_CF622(g_C7FC);
                 ret = 1;
             }
