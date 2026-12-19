@@ -4,7 +4,7 @@
  * FUN_F2840: draws the 22x11 diamond grid of g_9274->f_0 tiles with g_939A, steps the animation
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
- *            STR_71D0 entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
+ *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
  * FUN_F2B08: allocates g_9274, g_D15A, g_D154 and g_D14E from the g_998E heap and the near
  *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
  * FUN_F2BC2: fills g_D154[0..count-1] with a missile from each source figure's screen point to
@@ -26,13 +26,13 @@ int far FUN_F2710(int kind, int alt)
     if (kind == 0)
         return 0;
     if (kind == 1 || kind == 2 || kind == 6)
-        FUN_06637(name, alt == 0 ? "STR_7188" : "STR_7191");
+        FUN_06637(name, alt == 0 ? "CMBGRASS" : "CMBGRASC");
     else if (kind == 3)
-        FUN_06637(name, alt == 0 ? "STR_719A" : "STR_71A3");
+        FUN_06637(name, alt == 0 ? "CMBDESRT" : "CMBDESRC");
     else if (kind == 4)
-        FUN_06637(name, alt == 0 ? "STR_71AC" : "STR_71B5");
+        FUN_06637(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
     else if (kind == 5)
-        FUN_06637(name, alt == 0 ? "STR_71BE" : "STR_71C7");
+        FUN_06637(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
     handle = FUN_07D1E(g_760C, 1);
     for (i = 0; i < 0x30; i++)
         g_939A[i] = FUN_08283(name, i, g_760C);
@@ -124,15 +124,15 @@ void far FUN_F2A2D(int kind)
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)
-            g_CFA2[i] = FUN_08283("STR_71D0", g_706E * 12 + i, g_998E);
+            g_CFA2[i] = FUN_08283("WALLRISE", g_706E * 12 + i, g_998E);
         break;
     case 1:
         for (i = 0; i < 0xE; i++)
-            g_CFA2[i] = FUN_08283("STR_71D0", i + 0x24, g_998E);
+            g_CFA2[i] = FUN_08283("WALLRISE", i + 0x24, g_998E);
         break;
     case 2:
         for (i = 0; i < 0xE; i++)
-            g_CFA2[i] = FUN_08283("STR_71D0", i + 0x32, g_998E);
+            g_CFA2[i] = FUN_08283("WALLRISE", i + 0x32, g_998E);
         break;
     }
     FUN_07CF0(g_998E);
@@ -228,9 +228,9 @@ int far FUN_F2D72(int type, int unit)
     handle = FUN_07D1E(g_760C + off, 2);
     pics = FUN_07F20(handle);
     FUN_05CD0(type / 15 + 1, num, 10);
-    FUN_06637(name, "STR_71D9");
+    FUN_06637(name, "FIGURE");
     if (type / 15 + 1 < 10)
-        FUN_065FE(name, "8");
+        FUN_065FE(name, "S");
     FUN_065FE(name, num);
     FUN_065FE(name, "");
     base = type % 15 * 8;
