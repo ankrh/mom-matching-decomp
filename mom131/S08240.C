@@ -5,6 +5,8 @@
  * FUN_08283: like FUN_08266 but with arguments 2, 0 to FUN_08361; returns its result.
  * FUN_082A0: loads records of an LBX entry into new memory via FUN_08777 (mode 0) and returns
  *   its result.
+ * FUN_082C2: loads records of an LBX entry into the given block via FUN_08777 (mode 1) and
+ *   returns its result.
  * FUN_08308: calls FUN_08361 with the given name and entry and arguments 0, 0, 1.
  * FUN_08325: like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result.
  * FUN_08343: like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result.
@@ -35,6 +37,10 @@ int far FUN_08283(char *name, int entry, int seg)
 int far FUN_082A0(char *name, int entry, unsigned first, unsigned count, int recsize)
 {
     FUN_08777(name, entry, 0, 0, first, count, recsize);  /* result stays in AX: no return */
+}
+int far FUN_082C2(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)
+{
+    FUN_08777(name, entry, seg, 1, first, count, recsize);  /* result stays in AX: no return */
 }
 void far FUN_08308(char *name, int entry)
 {
