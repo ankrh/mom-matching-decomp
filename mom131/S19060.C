@@ -87,7 +87,8 @@
    FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
    FUN_1FCA1: clears f_12 of entry n of g_E8AC if it is a type 10 entry.
    FUN_1FCD0: sets f_12 of entry n of g_E8AC to 1 if it is a type 10 entry.
-   FUN_224A3: stores its argument in g_8256. */
+   FUN_224A3: stores its argument in g_8256.
+   FUN_224AE: resets g_8256 to -1. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1152,4 +1153,8 @@ void far FUN_1FCD0(int n)
 void far FUN_224A3(int n)
 {
     g_8256 = n;
+}
+void far FUN_224AE(void)
+{
+    g_8256 = -1;
 }
