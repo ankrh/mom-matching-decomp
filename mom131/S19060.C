@@ -49,7 +49,10 @@
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
    FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box g_76DA..g_76E0, returning
    -10000 without adding an entry if the picture lies wholly outside it.
-   FUN_1D9DE: stores its two arguments in g_8252 and g_8254. */
+   FUN_1D9DE: stores its two arguments in g_8252 and g_8254.
+   FUN_1D9EF: fills entry g_E8A2 of g_E8AC (without appending it) with a picture rectangle x, y
+   to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from FUN_0D7F5/FUN_0D80A, f_0A,
+   pic, f_1C from FUN_15F44(pic) and the upper-cased key char. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -659,4 +662,21 @@ void far FUN_1D9DE(int a, int b)
 {
     g_8252 = a;
     g_8254 = b;
+}
+void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
+{
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y;
+    g_E8AC[g_E8A2].f_16 = a3;
+    g_E8AC[g_E8A2].f_04 = g_E8AC[g_E8A2].f_00 + FUN_13DD3(pic) - 1;
+    g_E8AC[g_E8A2].f_06 = g_E8AC[g_E8A2].f_02 + FUN_13DE7(pic) - 1;
+    g_E8AC[g_E8A2].f_0C = FUN_0D7F5();
+    g_E8AC[g_E8A2].f_0E = FUN_0D80A();
+    g_E8AC[g_E8A2].f_0A = a6;
+    g_E8AC[g_E8A2].f_20 = pic;
+    g_E8AC[g_E8A2].f_1C = (int *)FUN_15F44(pic);
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
 }

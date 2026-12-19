@@ -1928,6 +1928,8 @@ int far FUN_1A26E(int);
 int far FUN_1D6C7(int, int, int, char *, int);
 int far FUN_1D80E(int, int, int, char *, int);
 void far FUN_1D9DE(int, int);
+void far FUN_1D9EF(int, int, int, int, char *, int);
+int far FUN_15F44(int);
 int far FUN_1D008(int, int, int, char *, int, int, int, int, char *, char *, int);
 int far FUN_1D1D7(int, int, int, int, int, int, int, int, char *);
 void far FUN_1D33A(int);
