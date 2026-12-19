@@ -1,6 +1,9 @@
 /* FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
    FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
+   FUN_09B76: loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to
+   its offset, reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as
+   size % 16 bytes, as the code has it), reporting errors through FUN_0919A.
    FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
    FUN_0A269: reads record b's offset from open file h, allocates one paragraph by mode d (calling
@@ -96,6 +99,64 @@ int far FUN_0992F(char *name, int kind)
         }
     }
     return handle;
+}
+void far FUN_09B76(char *name, int entry, int mode, char *base_name)
+{
+    int fh;
+    int handle;
+    int found;
+    int page;
+    int pages;
+    int dst;
+    int chunk;
+    long left;
+    long size;
+    long offset;
+    char lbx_name[20];
+    char base[20];
+    register int i;
+    register int j;
+
+    FUN_09359(name);
+    FUN_06637(lbx_name, name);
+    FUN_06637(base, base_name);
+    for (i = 0; base[i] != 0; i++)
+        ;
+    for (j = i; j < 9; j++)
+        base[j] = 0;
+    found = 0;
+    for (i = 0; i < g_762A; i++) {
+        if (FUN_06659(g_E5FC[i].f_00, base) == 0)
+            found = 1;
+    }
+    if (found != 0)
+        FUN_0919A((int)lbx_name, 11, 0);
+    if (g_E5FA != 0 && g_762A < 40) {
+        fh = FUN_08F6E(lbx_name, entry, &offset, &size, mode);
+        if (FUN_0816A(offset, fh) == 0)
+            FUN_0919A((int)lbx_name, 2, entry);
+        pages = size / 0x4000L;
+        if (size % 0x4000L)
+            pages++;
+        handle = FUN_0AA8A(pages, base, 0);
+        if (handle == 0)
+            FUN_0919A((int)lbx_name, 12, 0);
+        dst = FUN_096DA();
+        page = 0;
+        left = size;
+        chunk = 0x4000;
+        while (left >= 0x4000L) {
+            left -= 0x4000L;
+            FUN_096E5(handle, page);
+            FUN_081BC(dst, chunk, fh);
+            page++;
+        }
+        if (left > 0) {
+            chunk = left % 0x10L;
+            FUN_096E5(handle, page);
+            FUN_081BC(dst, chunk, fh);
+        }
+    }
 }
 int far FUN_09FCB(int a, int b, int c, int d, int e)
 {

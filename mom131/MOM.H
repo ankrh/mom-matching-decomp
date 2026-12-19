@@ -2767,6 +2767,9 @@ void far FUN_081BC(int, int, int);
 void far FUN_08156(int);
 void far FUN_0991C(char *);
 int far FUN_0992F(char *, int);
+int far FUN_08F6E(char *, int, long *, long *, int);
+int far FUN_0816A(long, int);
+void far FUN_09B76(char *, int, int, char *);
 
 
 
