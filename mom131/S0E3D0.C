@@ -1,4 +1,7 @@
 /*
+   FUN_0E3D1: lays out a string with FUN_0E978 and draws each line left-aligned (0, FUN_0CC63),
+   right-aligned (1, FUN_0C9DC), centred (2, FUN_0CA11) or justified (3, FUN_0CC41, last line
+   left-aligned), then restores the string's spaces (FUN_0EEF7) and clears the box count g_7842.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
    FUN_0EE34: clears the box count g_7842.
@@ -8,8 +11,41 @@
    picture, the same way as FUN_0EE3F.
    FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
  */
+/* Word alignment (-a): FUN_0E3D1's switch table follows a 00 pad byte that puts it on an even
+   offset of this object, which BCC emits only under -a. */
+#pragma option -a
 #include "MOM.H"
 
+void far FUN_0E3D1(int x, int y, int w, char *s, int align)
+{
+    int i;
+
+    FUN_0E978(x, y, w, s);
+    for (i = 0; i < g_E83A; i++) {
+        switch (align) {
+        case 0:
+            FUN_0CC63(g_E836[i], g_E82E[i], s + g_E82A[i]);
+            break;
+        case 1:
+            /* the target pushes w as a fourth argument to FUN_0C9DC and FUN_0CA11, whose
+               prototypes (used by other files) take three */
+            ((int (far *)(int, int, char *, int))FUN_0C9DC)(g_E832[i], g_E82E[i], s + g_E82A[i], w);
+            break;
+        case 2:
+            ((int (far *)(int, int, char *, int))FUN_0CA11)((g_E836[i] + g_E832[i]) / 2, g_E82E[i], s + g_E82A[i], w);
+            break;
+        case 3:
+            if (g_E83A - 1 != i) {
+                FUN_0CC41(g_E836[i], g_E82E[i], s + g_E82A[i], g_E832[i] - g_E836[i]);
+            } else {
+                FUN_0CC63(g_E836[i], g_E82E[i], s + g_E82A[i]);
+            }
+            break;
+        }
+    }
+    FUN_0EEF7(s);
+    g_7842 = 0;
+}
 int far FUN_0E978(int x, int y, int w, char *s)
 {
     int pos;
@@ -168,3 +204,4 @@ void far FUN_0EEF7(char *s)
         }
     }
 }
+
