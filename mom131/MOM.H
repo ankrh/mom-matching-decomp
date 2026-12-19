@@ -2586,6 +2586,8 @@ extern int g_82AA;
 extern int g_82B0;
 int far FUN_23314(int, int);
 void far FUN_2329C(int);
+extern int g_82BE;
+int far FUN_24ABB(void);
 void far FUN_11371(int, int, int, int, int);
 void far FUN_225C1(void);
 int far FUN_CF89D(int, char **, int, char *);

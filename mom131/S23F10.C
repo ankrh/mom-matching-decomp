@@ -7,6 +7,7 @@
    FUN_24A57: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, calls FUN_23326(g_82AE,
    g_82B2, 0, 1000) when FUN_23314(g_82AE, g_82B2) is 1, then calls FUN_2329C(g_82B0) if g_82B0
    is not -1 and g_82AA is positive (the original returns no value on that path).
+   FUN_24ABB: returns 2 if g_82AC is clear or g_82BE is below 2, else FUN_23314(g_82AE, g_82B2).
  */
 #include "MOM.H"
 
@@ -80,4 +81,15 @@ int far FUN_24A57(void)
     if (g_82B0 != -1 && g_82AA > 0) {
         FUN_2329C(g_82B0);
     }
+}
+
+int far FUN_24ABB(void)
+{
+    int result;
+
+    if (g_82AC == 0 || g_82BE < 2) {
+        return 2;
+    }
+    result = FUN_23314(g_82AE, g_82B2);
+    return result;
 }
