@@ -19,6 +19,8 @@
    * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
    *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
+   * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
+   *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
    * FUN_0CC7C: draws a string with FUN_0CE6D, first (if style FUN_07A29(g_E820, 0x12) is nonzero)
    *   its shadow/outline copies at offsets chosen by the style in colour g_783C, then the text.
    * FUN_0CE6D: draws a string at (x, y) one character at a time (FUN_0DFCE, or FUN_0E042 when
@@ -139,9 +141,10 @@ void far FUN_0CC41(int x, int y, char *text, int width)
     }
     FUN_0CC7C(x, y, text, width);
 }
-int far FUN_0CC63(int a, int b, char *c)
+int far FUN_0CC63(int x, int y, char *text)
 {
-    return 0;
+    /* no return statement: callers take FUN_0CC7C's AX (FUN_0CE6D's end x) as the result */
+    FUN_0CC7C(x, y, text, 0);
 }
 void far FUN_0CC7C(int x, int y, char *text, int width)
 {
