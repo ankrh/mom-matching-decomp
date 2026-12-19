@@ -5,6 +5,8 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
                           [--budget USD] [--timeout MIN] [--retry-failed]
     batch_dos.py reintegrate [--commit]    integrate again the runs that matched but conflicted
+    batch_dos.py repair[-plan] [--files S8B3D0,...] [--jobs N] [--commit]
+                                           one agent per file whose initialized data is wrong
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
 
 SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
@@ -571,23 +573,38 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
     for n, (k, v) in bindings.items():
         syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
     write_symbols(syms)
+    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}')
+
+
+def settle(run_dir, saved, exe_path, commit, message, data_of=None):
+    """Re-verify the version after a merge: undo it (restoring saved, {file: text or None}) if
+    anything fails, else commit those files with --commit. With data_of, a source file, only the
+    data faults of that file count."""
     r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
                         exe_path], capture_output=True, text=True)
     write_lf(os.path.join(run_dir, 'version-verify.txt'), r.stdout + r.stderr)
-    if r.returncode != 0:
+    failed = r.returncode != 0
+    if failed and data_of:
+        obj = data_of[:-2] + '.OBJ'
+        failed = 'COMPILE ERROR' in r.stdout or 'DUPLICATE' in r.stdout \
+            or re.search(r'^\d+ of \d+ match: failed', r.stdout, re.M) \
+            or re.search(rf'^DATA (MISMATCH )?{obj}:', r.stdout, re.M)
+    if failed:
         for f, t in saved.items():
             if t is None:
                 os.remove(os.path.join(VERSION, f))
             else:
                 write_lf(os.path.join(VERSION, f), t)
         lines = (r.stdout + r.stderr).strip().splitlines() or ['']
-        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE', ln)), lines[-1])
+        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|DATA (?!MATCH)', ln)
+                      and (not data_of or not ln.startswith('DATA') or data_of[:-2] + '.OBJ' in ln)),
+                     lines[-1])
         return 'version_broke', first
     if commit:
-        paths = [os.path.join('mom131', f) for f in files]
+        paths = [os.path.join('mom131', f) for f in saved]
         subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
         subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
-                       input=f'mom131: match {fun(at)} in {sf}\n\n{TRAILER}\n', text=True)
+                       input=f'{message}\n\n{TRAILER}\n', text=True)
         head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO,
                               capture_output=True, text=True).stdout.strip()
         return 'integrated', head
@@ -679,6 +696,170 @@ class Batch:
                 todo.append(at)
 
 
+# ---------------------------------------------------------------------------------------------
+# Data repair: one agent per source file whose initialized data differs from the executable's
+
+DATA_LINE = re.compile(r'^DATA (?:MISMATCH )?(\S+\.OBJ): (\d+) bytes(?:, which its routines place| at)'
+                       r'(?: at)? (.*?)(?:, \d+ problems)?$')
+
+
+def data_faults(exe_path):
+    """{source file: (its verify lines, size, [ds offsets its routines place _DATA at])} for the
+    files verify finds data faults in."""
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
+                        exe_path], capture_output=True, text=True)
+    lines, out = r.stdout.splitlines(), {}
+    for i, ln in enumerate(lines):
+        m = DATA_LINE.match(ln)
+        if not m or ln.startswith('DATA MATCH'):
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].startswith('  '):
+            j += 1
+        block = lines[i:j]
+        at = [int(x, 16) for x in re.findall(r'ds:0x([0-9A-F]+)', m.group(3))]
+        out[m.group(1)[:-4] + '.C'] = (block, int(m.group(2)), at)
+    return out
+
+
+def data_listing(exe, inv, sf, size, at, man):
+    """data.txt for a repair: the executable's bytes around the file's data and the routines of
+    its segment with the data offsets their code names."""
+    from capstone import CS_ARCH_X86, CS_MODE_16, Cs
+    lo, hi = max(0, min(at) - 0x40), max(at) + size + 0x200
+    out = [f'The executable\'s data from ds:0x{lo:04X} to ds:0x{hi:04X} (hex, then text):', '']
+    for a in range(lo, hi, 16):
+        b = exe.d[exe.ds + a:exe.ds + a + 16]
+        out.append(f'ds:{a:04X}  {b.hex(" "):47}  ' + ''.join(chr(c) if 32 <= c < 127 else '.' for c in b))
+    base = int(sf[1:6], 16)
+    seg = next(s for s in inv.segs if s[1] == base)
+    matched = {int(r['target'], 0) for r in man['routines'] if r['file'] == sf}
+    md = Cs(CS_ARCH_X86, CS_MODE_16)
+    out += ['', f'The routines of this segment, in address order, and the offsets in ds:0x{lo:04X}-'
+                f'0x{hi:04X} their code names (as an address or an immediate, which may be a number):']
+    for r in sorted(a for a in inv.routines if seg[2] <= a < seg[3]):
+        refs = set(inv.routines[r]['data'])
+        for ins in md.disasm(exe.d[r:inv.routines[r]['end']], 0):
+            refs.update(int(x, 16) for x in re.findall(r'0x([0-9a-f]+)', ins.op_str))
+        refs = sorted(x for x in refs if lo <= x < hi)
+        out.append(f'{fun(r)} ({"matched" if r in matched else "placeholder or absent"}): '
+                   + (', '.join(f'0x{x:04X}' for x in refs) or '-'))
+    return '\n'.join(out) + '\n'
+
+
+def repair_one(a, inv, lock, sf, fault):
+    stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
+    run_dir = os.path.join(a.runs_dir, 'repair', f'{sf[:-2]}-{stamp}')
+    block, size, at = fault
+    with lock:                                  # the version's files as of one integration
+        man = manifest()
+        src = os.path.join(run_dir, 'src')
+        os.makedirs(src)
+        os.makedirs(os.path.join(run_dir, '_base'))
+        for f in (sf, 'MOM.H'):
+            text = read_lf(os.path.join(VERSION, f))
+            write_lf(os.path.join(src, f), text)
+            write_lf(os.path.join(run_dir, '_base', f), text)
+    shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
+    shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
+    shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
+    shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
+    names = []
+    for r in man['routines']:
+        if r['file'] == sf:
+            name = r['routine'].lstrip('_')
+            names.append(name)
+            json.dump({'exe': a.exe, 'target': r['target'], 'routine': r['routine'], 'bcc': man['bcc'],
+                       'src': 'src', 'build': 'build', 'symbols': 'symbols.json'},
+                      open(os.path.join(run_dir, f'match-{name}.json'), 'w'), indent=1)
+    exe = Exe(a.exe)
+    write_lf(os.path.join(run_dir, 'data.txt'),
+             'What `match.py verify` finds:\n' + '\n'.join(block) + '\n\n'
+             + data_listing(exe, inv, sf, size, at, man))
+    prompt = open(os.path.join(MATCHING, 'prompt_data_mom131.md'), encoding='utf-8').read().format(
+        segfile=sf, bcc=man['bcc'], names=', '.join(names), first=names[0])
+    write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
+    s = run_agent(AGENT, prompt, run_dir, a.runs_dir, a.timeout, None)
+    verdict, detail = judge_repair(run_dir, sf, names)
+    with lock:
+        outcome = verdict
+        if verdict == 'match':
+            saved = {f: read_lf(os.path.join(VERSION, f)) for f in (sf, 'MOM.H')}
+            tmp = os.path.join(run_dir, '_merge')
+            os.makedirs(tmp, exist_ok=True)
+            merged, conflicts = {}, 0
+            for f in saved:
+                merged[f], c = merge_elements(saved[f], read_lf(os.path.join(run_dir, '_base', f)),
+                                              read_lf(os.path.join(run_dir, 'src', f)), tmp,
+                                              f != 'MOM.H', '')
+                conflicts += c
+            if conflicts:
+                outcome, detail = 'conflict', f'{conflicts} conflicts'
+            else:
+                for f, text in merged.items():
+                    write_lf(os.path.join(VERSION, f), text)
+                outcome, detail = settle(run_dir, saved, a.exe, a.commit,
+                                         f'mom131: correct the initialized data of {sf}', sf)
+        row = {'file': sf, 'started': stamp, 'run_dir': run_dir, 'outcome': outcome,
+               'detail': detail, 'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'],
+               'timed_out': s['timed_out'], 'compiles': s['attempts'], 'final': s.get('final'),
+               'agent_error': s.get('agent_error')}
+        with open(os.path.join(a.runs_dir, 'repair.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row) + '\n')
+        cost = s.get('cost_usd')
+        print(f"{sf}: {outcome} {detail}  ${cost if cost is None else round(cost, 2)}  "
+              f"{s['wall_s']:.0f}s", flush=True)
+    return cost or 0
+
+
+def judge_repair(run_dir, sf, names):
+    """A repair counts when it edits only its file and MOM.H, adds no assembly or code as bytes,
+    and pristine harness copies match every routine of the file, code and data."""
+    vdir = os.path.join(run_dir, '_verify')
+    shutil.rmtree(vdir, ignore_errors=True)
+    shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
+    shutil.copy2(os.path.join(run_dir, 'symbols.json'), vdir)
+    if sorted(os.listdir(os.path.join(vdir, 'src'))) != sorted(os.listdir(os.path.join(run_dir, '_base'))):
+        return 'new_file', 'adds or removes a file'
+    added = []
+    for f in (sf, 'MOM.H'):
+        old = set(read_lf(os.path.join(run_dir, '_base', f)).splitlines())
+        added += [ln for ln in read_lf(os.path.join(vdir, 'src', f)).splitlines() if ln not in old]
+    bad = next((m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
+    if bad:
+        return 'not_c', f'adds {bad.group(0).strip()}'
+    report = []
+    for name in names:
+        cfg = json.load(open(os.path.join(run_dir, f'match-{name}.json')))
+        path = os.path.join(vdir, f'match-{name}.json')
+        json.dump(cfg, open(path, 'w'))
+        r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), '--config', path],
+                           capture_output=True, text=True)
+        report.append(f'== {name}\n{r.stdout}{r.stderr}')
+        if r.returncode != 0:
+            write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
+            return 'mismatch', f'{name}: ' + (r.stdout.strip().splitlines() or [''])[0][:200]
+    write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
+    return 'match', ''
+
+
+def repair(a):
+    faults = data_faults(a.exe)
+    if a.files:
+        faults = {f: v for f, v in faults.items() if f[:-2] in a.files.upper().split(',')}
+    print(f'{len(faults)} files with data faults: ' + ', '.join(sorted(faults)), flush=True)
+    if a.cmd == 'repair-plan' or not faults:
+        return 0
+    inv = Inventory(a.exe)
+    inv.run()
+    ensure_python(a.runs_dir)
+    lock = threading.Lock()
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        costs = list(ex.map(lambda kv: repair_one(a, inv, lock, *kv), sorted(faults.items())))
+    print(f'spent ${sum(costs):.2f}')
+    return 0
+
+
 def reintegrate(a):
     """Integrate again, with no new agent, each routine whose run matched but conflicted or broke
     the version when merged, as after a fix to the merge."""
@@ -733,6 +914,14 @@ def main():
     p.add_argument('--exe', default=EXE)
     p.add_argument('--runs-dir', default=DEFAULT_RUNS)
     p.add_argument('--commit', action='store_true')
+    for name in ('repair', 'repair-plan'):
+        p = sub.add_parser(name)
+        p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
+        p.add_argument('--exe', default=EXE)
+        p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+        p.add_argument('--jobs', type=int, default=4)
+        p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
+        p.add_argument('--commit', action='store_true', help='commit each repaired file')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
@@ -741,6 +930,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'reintegrate':
         return reintegrate(a)
+    if a.cmd in ('repair', 'repair-plan'):
+        return repair(a)
 
     inv = Inventory(a.exe)
     inv.run()

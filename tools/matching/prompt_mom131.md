@@ -29,8 +29,19 @@ This directory holds everything you need:
 - `match.py`: `python match.py` compiles `src/` and compares `{routine}`. It prints `MATCH`,
   `COMPILE ERROR` with the compiler's messages, `MISSING`, or `MISMATCH` with its problems and a
   diff (`-` target, `+` your build). Bytes must agree exactly, except fields the linker fills in
-  (calls, data addresses, segments), which are compared by the name you put there.
+  (calls, data addresses, segments), which are compared by the name you put there. Once
+  `{routine}` uses the file's initialized data (a string literal, say), `match.py` compares that
+  data too, all of it, placed where `{routine}` puts it. `python match.py --data 0x5BCC 0x40`
+  prints the executable's data at ds:0x5BCC.
 {others}
+BCC puts a file's initialized data first, in source order (globals and statics with initializers,
+initializers of local arrays and structs), then its string literals, in order of first use, each
+stored once. Write `{routine}`'s literals and data exactly as the executable has them. Data of
+routines not yet matched holds its place there: a placeholder keeps its routine's literals as
+statements (`"text";`, which make no code), and other data is an array of the executable's bytes,
+`char g_XXXX[N] = {{ 0x.., ... }};`, at its ds offset XXXX. When `{routine}` replaces its
+placeholder, its literals replace those statements.
+
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
 like) only as AGENTS.md's Matching section allows: where the code shows that the original was
 very likely written in assembly, and then only for the smallest part that needs it, with a

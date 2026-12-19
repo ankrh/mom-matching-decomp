@@ -3,12 +3,15 @@ compares one routine's code with a DOS WIZARDS.EXE build's; read by agents doing
 reconstruction of the DOS builds.
 
     match_dos.py [--config match.json]           compile src/ and compare (the default in a task dir)
+    match_dos.py [--config match.json] --data OFFSET [LENGTH]
+                                                 print the executable's data at ds:OFFSET
     match_dos.py listing EXE OFFSET [--length N] [--symbols FILE] [--out FILE]
                                                  print the routine at a file offset, symbolized
     match_dos.py obj FILE.OBJ                    dump an object's segments, publics, externs, fixups
     match_dos.py init DIR EXE OFFSET ROUTINE [--symbols FILE] [--bcc OPTS]
                                                  make a task directory
-    match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists
+    match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists, and
+                                                 each file's initialized data
 
 A verified directory holds its .C and .H files, matches.json ({"bcc": OPTS, "routines": [{"file":
 "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
@@ -25,6 +28,13 @@ candidate must use that name, and a name the symbols file gives a value must bin
 The compared length is the candidate routine's (it runs to the next public in its segment, or the
 segment's end, so a jump table after the code is compared too), and must cover the executable
 routine's reachable code.
+
+A routine that uses its file's initialized data (_DATA) binds where that data starts; the data
+then matches when its bytes agree with the executable's from there (ds:0 is the DGROUP paragraph
+the startup code loads), except pointers in it, which must point where the executable's do when
+they point into that data or at a named global (pointers to code are not checked), and when each
+public g_XXXX in it lies at ds:XXXX. verify also requires the routines of one file to agree on
+where its data starts.
 
 TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a candidate far call
 there is compared with the target of that near call.
@@ -251,6 +261,10 @@ class Exe:
         for k in range(n):
             o, s = struct.unpack_from('<HH', d, tab + 4 * k)
             self.relocs.add(hdr + s * 16 + o)
+        ip, cs = struct.unpack_from('<HH', d, 0x14)    # C0M starts `mov dx, DGROUP`
+        entry = hdr + cs * 16 + ip
+        assert d[entry] == 0xBA and entry + 1 in self.relocs, 'no mov dx, DGROUP at the entry'
+        self.ds = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16   # file offset of ds:0
 
     def resident(self, at):
         return at < self.ov.load_end
@@ -354,7 +368,7 @@ def load_symbols(path):
 # ---------------------------------------------------------------------------------------------
 # Comparison
 
-def candidate_fields(obj, seg, start, end):
+def candidate_fields(obj, seg, start, end, code_seg=True):
     """{routine offset: field} for every byte range the comparison binds instead of comparing."""
     from capstone import CS_ARCH_X86, CS_MODE_16, Cs
     code = bytes(obj.segs[seg]['data'][start:end])
@@ -384,6 +398,8 @@ def candidate_fields(obj, seg, start, end):
             kind = 'ofs/' + obj.frame_name(fx)
         fields[o] = {'size': size, 'kind': kind, 'name': name, 'addend': addend,
                      'text': f'{name}+0x{addend:X}' if addend else name}
+    if not code_seg:
+        return fields
     md = Cs(CS_ARCH_X86, CS_MODE_16)
     for ins in md.disasm(code, start):
         o = ins.address - start
@@ -617,6 +633,14 @@ def check(cfg_path):
     for w in warnings:
         print(w)
     if not problems:
+        data = data_problems(exe, obj, bind[('seg:_DATA', 'ds')][1], symbols) \
+            if ('seg:_DATA', 'ds') in bind else []
+        if data:
+            record('data_mismatch', bytes=end - start, problems=len(data))
+            print(f"DATA MISMATCH  {cfg['routine']} matches, but its file's initialized data, "
+                  f"placed at {fmt(bind[('seg:_DATA', 'ds')])}, differs from the executable's:")
+            show_data(exe, obj, bind[('seg:_DATA', 'ds')][1], data)
+            return 1
         record('match', bytes=end - start)
         print(f"MATCH  {cfg['routine']}: {end - start} bytes")
         for (name, _k), v in sorted(bind.items()):
@@ -707,6 +731,53 @@ def init(a):
         listing(exe, int(a.offset, 0), symbols=load_symbols(a.symbols)))
 
 
+def data_problems(exe, obj, ds, symbols):
+    """Problems (list of (offset, message)) of an object's initialized data, _DATA, placed at ds:
+    its bytes against the executable's, its pointers to its own data or named data against their
+    addresses, its publics against their names. Other pointers (to code) are not checked."""
+    seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
+    if seg is None or not obj.segs[seg]['data']:
+        return []
+    data = bytes(obj.segs[seg]['data'])
+    want = exe.d[exe.ds + ds:exe.ds + ds + len(data)]
+    fields = candidate_fields(obj, seg, 0, len(data), code_seg=False)
+    named = {n: v[1] for v, n in symbols.items() if v[0] == 'ds'}
+    covered, problems = set(), []
+    for o, f in fields.items():
+        covered.update(range(o, o + f['size']))
+        word = struct.unpack_from('<H', want, o)[0] if f['size'] >= 2 else None
+        if f['kind'].startswith('ofs/') and word is not None:
+            base = ds if f['name'] == 'seg:_DATA' else named.get(f['name'].removeprefix('_'))
+            if base is not None and (base + f['addend']) & 0xFFFF != word:
+                problems.append((o, f'pointer to {f["text"]}: the executable has 0x{word:04X}'))
+    for o in range(len(data)):
+        if o not in covered and data[o] != want[o]:
+            problems.append((o, f'byte {want[o]:02X} expected, candidate {data[o]:02X}'))
+    for name, s, off, _l in obj.pubs:
+        if s == seg and re.fullmatch(r'_g_[0-9A-F]{4}', name) and int(name[3:], 16) != ds + off:
+            problems.append((off, f'{name} is at ds:0x{ds + off:04X}'))
+    return sorted(problems)
+
+
+def show_data(exe, obj, ds, problems):
+    """Print the differing runs of an object's data, at most eight."""
+    seg = next(k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA')
+    data = obj.segs[seg]['data']
+    runs = []
+    for o, msg in problems:
+        if runs and o <= runs[-1][1] + 4:
+            runs[-1][1] = o
+        else:
+            runs.append([o, o, msg])
+    for a, z, msg in runs[:8]:
+        z = min(z + 1, a + 32)
+        print(f'  ds:0x{ds + a:04X} ({z - a} bytes): {msg}')
+        print(f'    executable {exe.d[exe.ds + ds + a:exe.ds + ds + z].hex(" ")}')
+        print(f'    candidate  {bytes(data[a:z]).hex(" ")}')
+    if len(runs) > 8:
+        print(f'  and {len(runs) - 8} more runs')
+
+
 def verify(d, exe):
     man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
     sym_path = os.path.join(d, 'symbols.json')
@@ -736,9 +807,11 @@ def verify(d, exe):
             if len(fs) > 1:
                 print(f'DUPLICATE: {name} is defined in {", ".join(sorted(fs))}')
                 failed.append(name)
+        places = {}                                     # object -> {ds offset of its _DATA}
         for r in man['routines']:
             print(f"== {r['file']} {r['routine']} at {r['target']}")
-            obj = objs[os.path.splitext(r['file'])[0].upper() + '.OBJ']
+            objname = os.path.splitext(r['file'])[0].upper() + '.OBJ'
+            obj = objs[objname]
             found = obj.routine(r['routine'])
             if not found:
                 print(f"MISSING: {r['file']} does not define the public {r['routine']}")
@@ -754,9 +827,34 @@ def verify(d, exe):
             print(f"MATCH  {r['routine']}: {end - start} bytes")
             for (name, _k), v in sorted(bind.items()):
                 print(f'  {name} = {fmt(v)}')
+            if ('seg:_DATA', 'ds') in bind:
+                places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
+        bad_data = []
+        for objname, obj in sorted(objs.items()):       # each object's initialized data
+            seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
+            size = len(obj.segs[seg]['data']) if seg is not None else 0
+            at = places.get(objname, set())
+            if len(at) > 1:
+                print(f'DATA {objname}: {size} bytes, which its routines place at '
+                      + ', '.join(f'ds:0x{v:04X}' for v in sorted(at)))
+                bad_data.append(objname)
+            elif size and not at:
+                print(f'DATA {objname}: {size} bytes, not checked: no matched routine places them')
+            elif size:
+                ds = at.pop()
+                problems = data_problems(exe, obj, ds, symbols)
+                if problems:
+                    print(f'DATA MISMATCH {objname}: {size} bytes at ds:0x{ds:04X}, '
+                          f'{len(problems)} problems')
+                    show_data(exe, obj, ds, problems)
+                    bad_data.append(objname)
+                else:
+                    print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
     print(f"{len(man['routines']) - len(failed)} of {len(man['routines'])} match"
           + (': failed ' + ', '.join(failed) if failed else ''))
-    return 1 if failed else 0
+    if bad_data:
+        print('data differs in ' + ', '.join(bad_data))
+    return 1 if failed or bad_data else 0
 
 
 def main():
@@ -791,7 +889,17 @@ def main():
         return verify(sys.argv[2], sys.argv[3])
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='match.json')
-    return check(ap.parse_args().config)
+    ap.add_argument('--data', nargs='+', metavar=('OFFSET', 'LENGTH'), type=lambda x: int(x, 0),
+                    help='print the executable\'s data at ds:OFFSET (LENGTH bytes, default 0x100)')
+    a = ap.parse_args()
+    if a.data:
+        exe = Exe(json.load(open(a.config, encoding='utf-8'))['exe'])
+        start, n = a.data[0], a.data[1] if len(a.data) > 1 else 0x100
+        for at in range(start - start % 16, start + n, 16):
+            b = exe.d[exe.ds + at:exe.ds + at + 16]
+            print(f'ds:{at:04X}  {b.hex(" "):47}  ' + ''.join(chr(c) if 32 <= c < 127 else '.' for c in b))
+        return 0
+    return check(a.config)
 
 
 if __name__ == '__main__':
