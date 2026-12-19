@@ -36,7 +36,8 @@
    exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment g_760C and
    advances g_E5EE by n+2; returns the segment after the header.
    FUN_0AE1E: like FUN_0AD74 but without resetting g_E5EE: appends a block of n+1 paragraphs
-   with the same header at segment g_760C + g_E5EE and returns the segment after the header. */
+   with the same header at segment g_760C + g_E5EE and returns the segment after the header.
+   FUN_0AEC6: saves the current allocation offset g_E5EE into g_E5EA. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -686,4 +687,9 @@ int far FUN_0AE1E(int n)
     FUN_07A7D(seg, 14, 1);
     g_E5EE += n + 1;
     return seg + 1;
+}
+
+void far FUN_0AEC6(void)
+{
+    g_E5EA = g_E5EE;
 }
