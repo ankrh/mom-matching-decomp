@@ -1,15 +1,15 @@
 /*
    FUN_767A0: redraws the combat status bar: the two sides' g_C4C2/g_C486 pictures, the
               attacker's name (or g_9286's text, or "Monsters"/"Raiders") and wizard g_BD8C's
-              name in their colors, then FUN_7724C and the unit box, and steps four animation
-              counters (string texts are guesses; only the first two lengths are known).
+              name in their colors, then FUN_7724C and the unit box (or "All units are
+              immobilized..."), and steps four animation counters.
    FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
               owner's hero name or its g_01B4 type name, and damage bar; with no unit, the
-              empty figure and four labels (label texts are guesses; only their lengths are known).
+              empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
               and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard g_BD8C's f_1E and f_22E with three labels, then FUN_84EAD(g_BD8C)
-              in tenths as "N.Nx" (label texts are guesses; only their lengths are known).
+              in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
               FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
@@ -162,7 +162,7 @@ void far FUN_767A0(void)
             FUN_0C62F(0xE3);
             FUN_0C54E(0, 0x0F, 0, 0);
             FUN_0C63A(1);
-            FUN_0E3D1(0x54, 0xA7, 0x3A, "Waiting", 0);
+            FUN_0E3D1(0x54, 0xA7, 0x3A, "All units are immobilized. Select an action.", 0);
         }
     } else {
         FUN_76D57();
@@ -246,10 +246,10 @@ void far FUN_76D57(void)
         FUN_0C62F(0xE3);
         FUN_0C54E(0, 0x0F, 0, 0);
         FUN_0C662(1);
-        FUN_0CC63(0x73, 0xAC, "Hits");
-        FUN_0CC63(0x73, 0xB2, "Melee");
-        FUN_0CC63(0x73, 0xB8, "Ranged");
-        FUN_0CC63(0x73, 0xBE, "Defense");
+        FUN_0CC63(0x73, 0xAC, "Move");
+        FUN_0CC63(0x73, 0xB2, "Magic");
+        FUN_0CC63(0x73, 0xB8, "Vortex");
+        FUN_0CC63(0x73, 0xBE, "1 Space");
     }
 }
 void far FUN_77093(void)
@@ -302,12 +302,12 @@ void far FUN_7724C(void)
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
     FUN_0CA4C(0xEC, 0xAC, g_9EF8[g_BD8C].f_1E);
-    FUN_0CC63(0xC8, 0xAC, "Gold: ");
+    FUN_0CC63(0xC8, 0xAC, "Skill:");
     FUN_0CA4C(0xEC, 0xB5, g_9EF8[g_BD8C].f_22E);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
     value = FUN_84EAD(g_BD8C);
     FUN_05CD0(value, num, 10);
-    FUN_0CC63(0xC8, 0xBE, "Rate:");
+    FUN_0CC63(0xC8, 0xBE, "Range:");
     if (value < 10) {
         text[0] = '0';
         text[1] = '.';
