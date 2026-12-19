@@ -8,6 +8,8 @@
    centred or justified, passes each span between a pair of 0x04 marks to FUN_1E04D.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
+   FUN_0ECA8: lays out a string at (0, 0) in width w and returns the height of the text (last
+   line's y plus the font height), or 0 if it has no lines, restoring the string's spaces.
    FUN_0EE34: clears the box count g_7842.
    FUN_0EE3F: adds a box (left, top, right, bottom) to the g_E854/g_E84C/g_E844/g_E83C tables
    if fewer than 4 are set, and counts it in g_7842.
@@ -303,6 +305,20 @@ int far FUN_0E978(int x, int y, int w, char *s)
             cy += lineh;
         }
     }
+}
+int far FUN_0ECA8(int w, char *s, int unused)
+{
+    int h;
+    int bottom;
+
+    h = FUN_07A29(g_E820, 0x10);
+    FUN_0E978(0, 0, w, s);
+    if (g_E83A < 1) {
+        return 0;
+    }
+    bottom = g_E82E[g_E83A - 1] + h;
+    FUN_0EEF7(s);
+    return bottom;
 }
 void far FUN_0EE34(void)
 {
