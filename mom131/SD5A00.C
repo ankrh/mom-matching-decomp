@@ -1076,7 +1076,7 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     int y1;
 
     if (g_D15E > 256) {
-        FUN_07689("Too many entries");
+        FUN_07689("E1");
     }
     g_D15A[g_D15E].f_00 = a;
     g_D15A[g_D15E].f_02 = b;
