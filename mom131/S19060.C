@@ -17,6 +17,8 @@
    *            (FUN_187EA, FUN_187F5), calls FUN_291F0 with its id and returns 0; else returns 1.
    FUN_1A221: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_04 - f_00 + 1,
    or 0 if n is out of range.
+   FUN_1A26E: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_06 - f_02 + 1,
+   or 0 if n is out of range.
    * FUN_1A2BC: returns the global g_E878.
    FUN_1A2C6 returns g_E876.
    FUN_1A2D0 returns g_E874.
@@ -136,6 +138,15 @@ int far FUN_1A221(int n)
     if (n < 0) n = -n;
     if (n >= g_E8A2) return 0;
     count = g_E8AC[n].f_04 - g_E8AC[n].f_00 + 1;
+    return count;
+}
+int far FUN_1A26E(int n)
+{
+    int count;
+
+    if (n < 0) n = -n;
+    if (n >= g_E8A2) return 0;
+    count = g_E8AC[n].f_06 - g_E8AC[n].f_02 + 1;
     return count;
 }
 int far FUN_1A2BC(void)
