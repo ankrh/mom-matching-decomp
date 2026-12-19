@@ -46,7 +46,9 @@
    FUN_1D577: appends a type 8 hotkey-only entry to g_E8AC (off-screen rectangle at 500, the key
    string's length and upper-cased first char) and returns its index.
    FUN_1D6C7: appends a type 5 picture entry to g_E8AC (rectangle x, y sized by FUN_13DD3 and
-   FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index. */
+   FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
+   FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box g_76DA..g_76E0, returning
+   -10000 without adding an entry if the picture lies wholly outside it. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -599,6 +601,49 @@ int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
     g_E8AC[g_E8A2].f_02 = y;
     g_E8AC[g_E8A2].f_04 = g_E8AC[g_E8A2].f_00 + FUN_13DD3(pic);
     g_E8AC[g_E8A2].f_06 = g_E8AC[g_E8A2].f_02 + FUN_13DE7(pic);
+    g_E8AC[g_E8A2].f_0A = a5;
+    g_E8AC[g_E8A2].f_20 = pic;
+    g_E8AC[g_E8A2].f_08 = 5;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
+{
+    int x2;
+    int y2;
+
+    x2 = x + FUN_13DD3(pic);
+    y2 = y + FUN_13DE7(pic);
+    if (x2 < g_76DA || x > g_76DE) {
+        return -10000;
+    }
+    if (y2 < g_76DC || y > g_76E0) {
+        return -10000;
+    }
+    if (x >= g_76DA) {
+        g_E8AC[g_E8A2].f_00 = x;
+    } else {
+        g_E8AC[g_E8A2].f_00 = g_76DA;
+    }
+    if (x2 <= g_76DE) {
+        g_E8AC[g_E8A2].f_04 = x2;
+    } else {
+        g_E8AC[g_E8A2].f_04 = g_76DE;
+    }
+    if (y >= g_76DC) {
+        g_E8AC[g_E8A2].f_02 = y;
+    } else {
+        g_E8AC[g_E8A2].f_02 = g_76DC;
+    }
+    if (y2 <= g_76E0) {
+        g_E8AC[g_E8A2].f_06 = y2;
+    } else {
+        g_E8AC[g_E8A2].f_06 = g_76E0;
+    }
     g_E8AC[g_E8A2].f_0A = a5;
     g_E8AC[g_E8A2].f_20 = pic;
     g_E8AC[g_E8A2].f_08 = 5;
