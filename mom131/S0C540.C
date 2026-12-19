@@ -47,6 +47,8 @@
    *   at (x, y) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
    * FUN_0CB62: the clipped FUN_0C9DC: draws a string ending at x, starting it at
    *   x - (FUN_0E26A(text) - 1) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
+   * FUN_0CB97: the clipped FUN_0CA11: draws a string centred on x, starting it at
+   *   x - FUN_0E26A(text) / 2 with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -244,12 +246,11 @@ int far FUN_0CA4C(int x, int y, int value)
     end = FUN_0C9DC(x, y, number);
     return end;
 }
-/* placeholder: the unmatched code left before FUN_0CC41 (cs:0x542-0x578 and cs:0x657-0x701) is
-   even-sized, so this one must be even (10 bytes) for FUN_0CE6D's word-aligned switch table to
+/* placeholder: the unmatched code left before FUN_0CC41 (cs:0x542-0x578 and cs:0x692-0x701) is
+   odd-sized, so this one must be odd (5 bytes) for FUN_0CE6D's word-aligned switch table to
    keep the executable's parity */
 void far FUN_0CA82(int a)
 {
-    a = 0;
 }
 int far FUN_0CAB8(int x, int y, long value)
 {
@@ -288,6 +289,16 @@ int far FUN_0CB62(int x, int y, char *text)
     w = FUN_0E26A(text) - 1;
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x - w, y, text);
+    return end;
+}
+int far FUN_0CB97(int x, int y, char *text)
+{
+    int w;
+    int end;
+
+    w = FUN_0E26A(text);
+    /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
+    end = ((int (far *)(int, int, char *))FUN_0D400)(x - w / 2, y, text);
     return end;
 }
 void far FUN_0CC41(int x, int y, char *text, int width)
