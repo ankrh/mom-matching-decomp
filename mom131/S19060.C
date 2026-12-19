@@ -13,7 +13,8 @@
    * FUN_1A125: clears g_8274.
    * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1.
    FUN_1A221: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_04 - f_00 + 1,
-   or 0 if n is out of range. */
+   or 0 if n is out of range.
+   * FUN_1A2BC: returns the global g_E878. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -98,4 +99,8 @@ int far FUN_1A221(int n)
     if (n >= g_E8A2) return 0;
     count = g_E8AC[n].f_04 - g_E8AC[n].f_00 + 1;
     return count;
+}
+int far FUN_1A2BC(void)
+{
+    return g_E878;
 }
