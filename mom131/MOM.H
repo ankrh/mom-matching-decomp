@@ -3022,6 +3022,7 @@ int far FUN_0DFCE(int, int, int);
 int far FUN_0E042(int, int, int);
 int far FUN_0E0B6(int, int, int, int);
 int far FUN_0DB23(int, int, char *, int, int, int);
+void far FUN_0D915(int, int, char *, int, int);
 int far FUN_0D5BA(int, int, char *, int);
 int far FUN_0D6D3(int, int, int);
 extern int g_E5F8;

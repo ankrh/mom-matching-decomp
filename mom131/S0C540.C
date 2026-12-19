@@ -107,6 +107,8 @@
    * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
    * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with FUN_06637
    *   and cuts off its trailing spaces.
+   * FUN_0D915: FUN_0CC7C with a colour: draws the style's shadow copies in colour g_783C with FUN_0DB23,
+   *   then the text with FUN_0DB23.
    * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
    *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops. */
 #include "MOM.H"
@@ -792,6 +794,43 @@ void far FUN_0D89A(char *s)
     }
     if (last != -1)
         s[last] = 0;
+}
+void far FUN_0D915(int x, int y, char *text, int width, int colour)
+{
+    int style;
+    int i;
+
+    style = FUN_07A29(g_E820, 0x12);
+    if (style != 0) {
+        for (i = 0; i < 0x10; i++) {
+            FUN_07A68(g_E820, i, g_783C);
+        }
+        if (style != 2) {
+            FUN_0DB23(x + 1, y + 1, text, 0, width, colour);
+            FUN_0DB23(x, y + 1, text, 0, width, colour);
+            FUN_0DB23(x + 1, y, text, 0, width, colour);
+        }
+        if (style != 1 && style != 3) {
+            FUN_0DB23(x - 1, y, text, 0, width, colour);
+            FUN_0DB23(x - 1, y - 1, text, 0, width, colour);
+            FUN_0DB23(x, y - 1, text, 0, width, colour);
+        }
+        if (style == 3 || style == 5) {
+            FUN_0DB23(x + 2, y + 2, text, 0, width, colour);
+            FUN_0DB23(x + 1, y + 2, text, 0, width, colour);
+            FUN_0DB23(x + 2, y + 1, text, 0, width, colour);
+        }
+        if (style > 3) {
+            FUN_0DB23(x + 1, y - 1, text, 0, width, colour);
+            FUN_0DB23(x - 1, y + 1, text, 0, width, colour);
+        }
+        if (style == 5) {
+            FUN_0DB23(x + 2, y, text, 0, width, colour);
+            FUN_0DB23(x, y + 2, text, 0, width, colour);
+        }
+        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+    }
+    FUN_0DB23(x, y, text, 1, width, colour);
 }
 /* Word alignment (-a): FUN_0DB23's switch table starts at cs:0x176C, one byte past its retf. */
 #pragma option -a
