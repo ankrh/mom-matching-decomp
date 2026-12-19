@@ -1840,6 +1840,7 @@ int far FUN_0CAF1(int, int, int);
 int far FUN_0CB28(int, int, long);
 int far FUN_0CB62(int, int, char *);
 int far FUN_0CB97(int, int, char *);
+int far FUN_0CBD2(int, int, int);
 void far FUN_0CC41(int, int, char *, int);
 int far FUN_0CC63(int, int, char *);
 int far FUN_0C96B(int, int, int);
