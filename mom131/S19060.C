@@ -80,7 +80,9 @@
    the one under the point (or from g_E8AC[1]'s stored index), wrapping or flagging g_8270 when
    g_826C is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
    FUN_1FB53: truncates the control table g_E8AC to n + 1 entries (g_E8A2) and resets g_8250.
-   FUN_1FB65: returns g_E8A2, the number of entries in the control table g_E8AC. */
+   FUN_1FB65: returns g_E8A2, the number of entries in the control table g_E8AC.
+   FUN_1FB6F: allocates the control table g_E8AC, sets g_824E by mode (0/2: 0 and pointer to
+   158,100; 1: FUN_181FC(1, g_825C) then FUN_182F6's result as a flag), then resets the table. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1088,4 +1090,39 @@ void far FUN_1FB53(int n)
 int far FUN_1FB65(void)
 {
     return g_E8A2;
+}
+void far FUN_1FB6F(int mode)
+{
+    g_E8AC = (struct s_E8AC far *)FUN_07F20(FUN_07B8F(0x165));
+    switch (mode) {
+    case 0:
+    reset:
+        FUN_1838C();
+        g_824E = 0;
+        g_E89C = 158;
+        g_E89A = 100;
+        FUN_18800(158, 100);
+        break;
+    case 1:
+        FUN_181FC(1, (int)g_825C);
+        g_824E = FUN_182F6();
+        if (g_824E == 0) {
+            FUN_1838C();
+            g_E89C = 158;
+            g_E89A = 100;
+            FUN_18800(158, 100);
+        } else {
+            g_824E = 1;
+        }
+        break;
+    case 2:
+        goto reset;
+    default:
+        break;
+    }
+    FUN_18AB7(158, 100);
+    g_E898 = 0;
+    g_8250 = -1;
+    g_8272 = 0;
+    FUN_1E9D3();
 }
