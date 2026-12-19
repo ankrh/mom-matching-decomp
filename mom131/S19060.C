@@ -36,6 +36,9 @@
    g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
    f_1E; otherwise returns the entry's index.
    FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result.
+   FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
+   to FUN_1F72E when g_8258 is set, else moves the pointer to the centre of the g_E8AC entry
+   FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
    FUN_1D008: appends a type 4 entry to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(), its
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(),
@@ -520,6 +523,105 @@ int far FUN_1BF2B(void)
     while (!FUN_1856B()) {
     }
     return FUN_1858B();
+}
+int far FUN_1C109(char key)
+{
+    int x;
+    int y;
+    int best;
+    int dx;
+    int dy;
+    register int result;
+    register int i;
+
+    switch (key) {
+    case 'L':
+        dx = -1;
+        dy = 0;
+        break;
+    case 'R':
+        dx = 1;
+        dy = 0;
+        break;
+    case 'U':
+        dx = 0;
+        dy = -1;
+        break;
+    case 'D':
+        dx = 0;
+        dy = 1;
+        break;
+    case 'W':
+        dx = -1;
+        dy = -1;
+        break;
+    case 'X':
+        dx = 1;
+        dy = -1;
+        break;
+    case 'Y':
+        dx = -1;
+        dy = 1;
+        break;
+    case 'Z':
+        dx = 1;
+        dy = 1;
+        break;
+    default:
+        dx = 0;
+        dy = 0;
+        break;
+    }
+    if (g_8258 != 0 && dy != 0) {
+        result = 0;
+        result = FUN_1F72E(dy);
+        return result;
+    }
+    if (g_824E != 0) {
+        x = FUN_187EA();
+        y = FUN_187F5();
+    } else {
+        x = g_E89C;
+        y = g_E89A;
+    }
+    best = 0;
+    for (i = g_E8A2 - 1; i > 0; i--) {
+        if (g_E8AC[i].f_08 < 12) {
+            if (g_E8AC[i].f_02 <= y + g_E89E && g_E8AC[i].f_06 >= y + g_E89E &&
+                g_E8AC[i].f_00 <= x + g_E89E && g_E8AC[i].f_04 >= x + g_E89E) {
+                if (g_E8AC[i].f_08 != 10) {
+                    best = i;
+                } else if (g_E8AC[i].f_12 != 0) {
+                    best = i;
+                }
+            }
+        }
+    }
+    result = best;
+    if (dx != 0 || dy != 0) {
+        result = FUN_1AE25(dx, dy, best, x, y);
+        if (result != best && result != 0) {
+            g_E89C = g_E8AC[result].f_00 + (g_E8AC[result].f_04 - g_E8AC[result].f_00) / 2;
+            g_E89A = g_E8AC[result].f_02 + (g_E8AC[result].f_06 - g_E8AC[result].f_02) / 2;
+            FUN_1852C();
+            if (g_E89C > 0 && g_E89C < 320 && g_E89A > 0 && g_E89A < 200) {
+                FUN_18240(g_E89C, g_E89A);
+                g_E89E = FUN_182A5();
+                g_E89C = g_E89C - g_E89E;
+                g_E89A = g_E89A - g_E89E;
+                FUN_18B89();
+                FUN_18906(g_E89C, g_E89A);
+                FUN_18D32(g_E89C, g_E89A);
+                FUN_18800(g_E89C, g_E89A);
+            } else {
+                result = best;
+                g_E89C = x;
+                g_E89A = y;
+            }
+            FUN_18544();
+        }
+    }
+    return result;
 }
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
                   char *key, int a11)
