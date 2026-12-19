@@ -41,7 +41,8 @@
    FUN_0AED1: restores the allocation offset g_E5EE from g_E5EA, freeing what was added since.
    FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
    handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
-   FUN_0B03F: stores a in g_E7DC. */
+   FUN_0B03F: stores a in g_E7DC.
+   FUN_0B04A: writes "You must have at least <g_E7DC>K of expanded memory." into buffer a. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -763,4 +764,13 @@ void far FUN_0AEDC(char *name, int handle)
 void far FUN_0B03F(int value)
 {
     g_E7DC = value;
+}
+void far FUN_0B04A(char *buf)
+{
+    char text[20];
+
+    FUN_05CD0(g_E7DC, text, 10);
+    FUN_06637(buf, "You must have at least ");
+    FUN_065FE(buf, text);
+    FUN_065FE(buf, "K of expanded memory.");
 }
