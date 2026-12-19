@@ -10,6 +10,8 @@
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
    FUN_0ECA8: lays out a string at (0, 0) in width w and returns the height of the text (last
    line's y plus the font height), or 0 if it has no lines, restoring the string's spaces.
+   FUN_0ED06: lays out a string at (0, 0) in width w and returns the width its lines span when
+   aligned left, right, centred or justified (rightmost end - leftmost start + 1).
    FUN_0EE34: clears the box count g_7842.
    FUN_0EE3F: adds a box (left, top, right, bottom) to the g_E854/g_E84C/g_E844/g_E83C tables
    if fewer than 4 are set, and counts it in g_7842.
@@ -319,6 +321,52 @@ int far FUN_0ECA8(int w, char *s, int unused)
     bottom = g_E82E[g_E83A - 1] + h;
     FUN_0EEF7(s);
     return bottom;
+}
+int far FUN_0ED06(int w, char *s, int align)
+{
+    int width;
+    int right;
+    int mid;
+    int textw;
+    int minleft;
+    int maxright;
+    register int i;
+    register int left;
+
+    FUN_0E978(0, 0, w, s);
+    minleft = 1000;
+    maxright = 0;
+    for (i = 0; i < g_E83A; i++) {
+        textw = FUN_0E26A(s + g_E82A[i]) - 1;
+        switch (align) {
+        case 0:
+            left = g_E836[i];
+            right = left + textw;
+            break;
+        case 1:
+            right = g_E832[i];
+            left = right - textw;
+            break;
+        case 2:
+            mid = (g_E832[i] + g_E836[i]) / 2;
+            left = mid - textw / 2;
+            right = mid + textw / 2;
+            break;
+        case 3:
+            left = g_E836[i];
+            right = g_E832[i];
+            break;
+        }
+        if (left < minleft) {
+            minleft = left;
+        }
+        if (right > maxright) {
+            maxright = right;
+        }
+    }
+    FUN_0EEF7(s);
+    width = maxright - minleft + 1;
+    return width;
 }
 void far FUN_0EE34(void)
 {
