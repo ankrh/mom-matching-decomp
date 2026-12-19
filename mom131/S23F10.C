@@ -11,6 +11,8 @@
    FUN_24AEF: returns 0 if g_82AC, g_82A8 or g_82BE is clear; unless g_82A8 is 1 or g_82B2 is -2,
    calls FUN_23308(g_82AE, g_82B2) when FUN_23314 gives 1, then FUN_232D2, and sets g_82B2 to -2
    (its tests of g_82B0 and g_82AA have empty bodies; the original returns no value there).
+   FUN_24B6C: calls FUN_22D28(g_82E0) when g_82AC is set and g_82A8 or g_82AA is nonzero, then
+   sets g_82AE and g_82B0 to -1 and clears g_82AC.
  */
 #include "MOM.H"
 
@@ -119,4 +121,14 @@ int far FUN_24AEF(void)
         if (g_82B0 != -1) {
         }
     }
+}
+
+void far FUN_24B6C(void)
+{
+    if ((g_82A8 != 0 || g_82AA != 0) && g_82AC != 0) {
+        FUN_22D28(g_82E0);
+    }
+    g_82AE = -1;
+    g_82B0 = -1;
+    g_82AC = 0;
 }
