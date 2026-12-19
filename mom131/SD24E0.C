@@ -13,6 +13,7 @@
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no g_9CBC record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each g_9CBC record on it gets g_7010 for kind 5 or g_700A[g_9ECA[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  */
 #include "MOM.H"
 
@@ -525,6 +526,80 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
             sx += 20;
         }
         sy += 18;
+    }
+}
+
+void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x, int mark_y,
+                   int mark)
+{
+    int j;
+    int i;
+    int x;
+    int tile;
+    int y;
+    int k;
+    int kind;
+    int base;
+    char (far *vis)[60];
+    unsigned (far *tiles)[60];
+    char far *buf;
+    register int sx;
+    register int sy;
+
+    if (plane == 0)
+        base = 0;
+    else
+        base = 0x2FA;
+    vis = g_9CB0[plane];
+    tiles = g_9CDC[plane];
+    buf = (char far *)FUN_07F20(pic + 1);
+    FUN_136B6(w, h, pic, 1);
+    for (i = 0; i < h; i++) {
+        for (j = 0; j < w; j++) {
+            y = i + y0;
+            x = j + x0;
+            if (x < 0)
+                x += 60;
+            if (x >= 60)
+                x -= 60;
+            if (y >= 0 && y < 40 && vis[y][x] != 0) {
+                tile = tiles[y][x] + base;
+                buf[j * h + i] = g_9CA8[tile];
+            }
+        }
+    }
+    for (k = 0; k < g_BD94; k++) {
+        if (g_9CBC[k].f_11 != plane)
+            continue;
+        sx = g_9CBC[k].f_0F;
+        sy = g_9CBC[k].f_10;
+        if (vis[sy][sx] == 0)
+            continue;
+        sx = sx - x0;
+        if (sx < 0)
+            sx += 60;
+        sy = sy - y0;
+        if (sy >= 0 && sy < h && sx >= 0 && sx < w) {
+            kind = g_9CBC[k].f_12;
+            if (kind == 5)
+                buf[sx * h + sy] = g_7010;
+            else
+                buf[sx * h + sy] = g_700A[g_9ECA[kind].f_16];
+        }
+    }
+    if (mark != 0) {
+        sx = mark_x - x0;
+        sy = mark_y - y0;
+        if (sx < 0)
+            sx += 60;
+        if (sx >= 60)
+            sx -= 60;
+        if (sy < 0)
+            sy += 40;
+        if (sy >= 40)
+            sx -= 40;
+        if (sy >= 0 && sy < h && sx >= 0 && sx < w)
+            buf[sx * h + sy] = 15;
     }
 }
 
