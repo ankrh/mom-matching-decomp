@@ -652,7 +652,7 @@ void far FUN_D3A4A(int plane, int pic)
                 g_CC26 += g_6FF4;
                 flags = flags & 0x7F;
             }
-            /* hand assembly: mov bx,ax / add ax,bx in the 89/01 encodings, not the compiler's 8B/03 */
+            /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
             asm {
                 mov ax, g_CC26
                 mov bx, ax
@@ -666,7 +666,7 @@ void far FUN_D3A4A(int plane, int pic)
             tseg = _AX;
             if (last != flags)
                 FUN_09720(flags, g_CC28);
-            /* hand assembly: string ops (stosb) with DS and ES reloaded and saved on the stack */
+            /* Assembly: string work in drawing code, DS, ES and DI saved (ASSEMBLY.md). */
             asm {
                 push es
                 push ds
@@ -743,7 +743,7 @@ void far FUN_D3A4A(int plane, int pic)
                 continue;
             if (t == 15)
                 continue;
-            /* hand assembly, like the block above: ES and DI saved on the stack around each case */
+            /* Assembly: string work as above, ES and DI saved in each case (ASSEMBLY.md). */
             switch (t) {
             case 1:
                 asm {

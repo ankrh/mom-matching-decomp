@@ -9,6 +9,7 @@ is `src/{segfile}`.
 This directory holds everything you need:
 
 - `AGENTS.md`: the project's rules. Follow its Matching, Source layout and Names sections.
+- `ASSEMBLY.md`: the kinds of assembly found so far in this version's source, with the evidence.
 - `target.txt`: the target's disassembly. Offsets are from the routine's start. `-> FUN_XXXXX`
   marks a call and the file offset of the routine it reaches; `reloc` marks a segment word the
   loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
@@ -44,8 +45,9 @@ placeholder, its literals replace those statements.
 
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
 like) only as AGENTS.md's Matching section allows: where the code shows that the original was
-very likely written in assembly, and then only for the smallest part that needs it, with a
-comment beside it giving that evidence. {asm_evidence} Never write code as bytes (`__emit__`,
+very likely written in assembly, and then only for the smallest part that needs it. Beside it
+put a one-line comment naming its kind in `ASSEMBLY.md`, or, for a kind not there, the evidence.
+{asm_evidence} Never write code as bytes (`__emit__`,
 `asm db`/`dw`). Do not change the code of matched routines, and change a declaration they use
 only if they still match. Do not edit `match.py` or the `.json` files; the result is checked
 with the original copies.

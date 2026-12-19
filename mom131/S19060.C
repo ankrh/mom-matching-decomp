@@ -967,7 +967,7 @@ int far FUN_1E316(int x, int y, int px, int py, int a0E, int a10, int w, int h,
                   int *text, int tseg, char *key, int a1C)
 {
     if (tseg == 0) {
-        /* DS reaches tseg through AX, as in Simtex's library code (AGENTS.md). */
+        /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
         asm mov tseg, ax
     }
@@ -1037,11 +1037,7 @@ void far FUN_1E4F3(int n)
     }
     dst_seg = g_E8AC[n].f_1A;
     dst_off = (int)g_E8AC[n].f_22;
-    /* Hand-written store: BCC never saves ES (push es/pop es) and loads a
-       segment with les or mov es,mem, not through CX; the C forms tried
-       (_seg + near, far pointer) compile to les bx. Also, written in C, val
-       outranks pos for DI; the target keeps val on the stack, as BCC does
-       for a local the asm uses. */
+    /* Assembly: a far access that saves ES (ASSEMBLY.md). */
     asm push es
     asm mov ax, val
     asm mov cx, dst_seg
@@ -1061,9 +1057,7 @@ void far FUN_1E8A2(int n)
 
     vseg = g_E8AC[n].f_1A;
     voff = (int)g_E8AC[n].f_22;
-    /* Assembly: the code saves and restores ES around this read and the write below (push es ...
-       pop es), which BCC never emits for a far access; every C form (MK_FP, _seg, peek) gives
-       les bx instead. */
+    /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
     asm push es
     asm mov cx, vseg
     asm mov bx, voff

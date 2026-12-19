@@ -16,7 +16,7 @@ routines run in turn, callees first, except library code and frameless assembly 
 which only a TASM module rebuilds; up to --jobs segments run at once.
 
 An agent (Opus 5.5, high effort) works in its own directory under --runs-dir with copies of the
-segment's source, MOM.H, symbols.json and AGENTS.md, the target listing and the harness, and never
+segment's source, MOM.H, symbols.json, AGENTS.md and ASSEMBLY.md, the target listing and the harness, and never
 sees the repository. A run counts when pristine harness copies match the target and every routine
 already matched in its file, it adds no file, writes no code as bytes, and uses assembly only in
 a routine where the inventory finds signs of it (else the run is held as asm_review); comments,
@@ -231,6 +231,7 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
         write_lf(os.path.join(run_dir, '_base', f), t)
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
+    shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
 
@@ -775,6 +776,7 @@ def repair_one(a, inv, lock, sf, fault):
             write_lf(os.path.join(run_dir, '_base', f), text)
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
+    shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
     names = []

@@ -762,10 +762,7 @@ int far FUN_0D6D3(int x, int y, int c)
     if (glyph < 0 || glyph > 0x5E) {
         return x;
     }
-    /* assembly: the block switches DS to the font segment g_E820 and back (push ds / pop ds),
-       which C cannot express; its zero extension is "xor ah, ah" (30 E4), where BCC's code
-       generator emits "mov ah, 0" (B4 00), and C's "_DS = g_E820" gives "mov ds, [g_E820]"
-       where the executable has "mov ax, [g_E820]; mov ds, ax" */
+    /* Assembly: DS switched to the font segment g_E820 (ASSEMBLY.md). */
     asm {
         push ds
         mov ax, g_E820

@@ -6,6 +6,7 @@
 |---|---|
 | `AGENTS.md` | CONTRACT |
 | `TASKS.md` | TASKS |
+| `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
 ## Purpose
@@ -31,12 +32,13 @@ are Claude Opus 5.5 on high effort (user, 2026-12-18).
 
 A matched source uses assembly, inline or as a module, only where the code shows that the
 original was very likely written in assembly, and then only for the smallest part of the routine
-that needs it; a comment beside the assembly gives that evidence (user, 2026-12-18).
+that needs it (user, 2026-12-18). The version's `ASSEMBLY.md` gives the evidence for each kind of
+assembly in its source, for readers of the source as well as agents; a one-line comment beside
+each piece names its kind there, and a new kind is added there with its evidence (user,
+2026-12-19).
 
-Simtex's library code, which Master of Orion shares, copies DS into a variable through AX
-(`mov ax, ds; mov [bp+N], ax`), which no Borland compiler from Turbo C++ 1.00 to Borland C++ 3.1
-emits for C. A matched source writes it as `asm mov ax, ds` and `asm mov x, ax`: only that form
-also keeps the variable out of a register, as FUN_1E316 shows (user, 2026-12-19).
+A matched source writes Simtex's DS copy (`ASSEMBLY.md`) as `asm mov ax, ds` and `asm mov x, ax`
+(user, 2026-12-19).
 
 ## Source layout
 

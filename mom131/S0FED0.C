@@ -9,6 +9,7 @@ int far FUN_0FFA8(int faces)
     if (faces == 0)
         FUN_07689("RND no 0's");
     bits = 0;
+    /* Assembly: the 32-bit shift register (ASSEMBLY.md). */
     asm push si
     asm push di
     asm mov si, word ptr g_7846

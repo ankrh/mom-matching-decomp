@@ -48,6 +48,7 @@
    FUN_0B04A: writes "You must have at least <g_E7DC>K of expanded memory." into buffer a.
    FUN_0AD0B: calls FUN_0965B(a, DS, 0x10000L, b, g_E5F4), passing ds:a as the far address.
    FUN_0AD36: calls FUN_095DC(buf, DS, 0x10000L, len, g_E5F4), reading into the near buffer buf. */
+#include <dos.h>
 #include "MOM.H"
 
 char g_762C[] = "YO MOMA";
@@ -706,7 +707,7 @@ void far FUN_0AD0B(char *buf, int page)
 {
     int data_seg;
 
-    /* DS reaches the local through AX, as in Simtex's library code (AGENTS.md). */
+    /* Assembly: the DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
     FUN_0965B((int)buf, data_seg, 0x10000L, page, g_E5F4);
@@ -715,7 +716,7 @@ void far FUN_0AD36(char *buf, int len)
 {
     unsigned data_seg;
 
-    /* DS reaches the local through AX, as in Simtex's library code (AGENTS.md). */
+    /* Assembly: the DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
     FUN_095DC(buf, data_seg, 0x10000L, len, g_E5F4);
@@ -802,11 +803,10 @@ void far FUN_0AEDC(char *name, int handle)
     pages = size / 0x4000L;
     if (size % 0x4000L)
         pages++;
-    /* The code calls EMS function 4Ch (get handle pages) itself, with int 67h and
-       registers AH, DX and BX, as the original's inline assembly did. */
+    /* Pseudo-registers: EMS function 4Ch called in the routine itself (ASSEMBLY.md). */
     _AH = 0x4C;
     _DX = handle;
-    asm int 67h;
+    geninterrupt(0x67);
     emm_pages = _BX;
     if (pages > emm_pages)
         FUN_07689("EMM 2long");
