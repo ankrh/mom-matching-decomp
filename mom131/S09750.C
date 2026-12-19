@@ -3,6 +3,8 @@
    FUN_0A269: reads record b's offset from open file h, allocates one paragraph by mode d (calling
    FUN_0919A on error), reads a 16-byte header there and stores h and the offset's 16K page and
    remainder in it; returns the segment.
+   FUN_0A8D5: looks name a up among the g_762A 12-byte g_E5FC records; on a match sets g_E5F6
+   to the record's f_09 and returns its f_0A, else returns 0.
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
    g_E5EC if it is nonzero, to FUN_095C2.
    FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1.
@@ -139,7 +141,17 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
 }
 int far FUN_0A8D5(int a)
 {
-    return 0;
+    int i;
+    int result;
+
+    result = 0;
+    for (i = 0; i < g_762A && result == 0; i++) {
+        if (FUN_06659(g_E5FC[i].f_00, (char *)a) == 0) {
+            result = g_E5FC[i].f_0A;
+            g_E5F6 = g_E5FC[i].f_09;
+        }
+    }
+    return result;
 }
 void far FUN_0A92A(void)
 {

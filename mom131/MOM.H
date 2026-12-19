@@ -642,6 +642,11 @@ struct s_E606 {
     int f_00;
     char pad2[0x0C - 2];
 };
+struct s_E5FC {
+    char f_00[9];
+    char f_09;
+    int f_0A;
+};
 extern unsigned char g_00AA[][5];
 extern struct s_019C g_019C[];
 extern struct s_01A6 g_01A6[];
@@ -2737,6 +2742,7 @@ int far FUN_09FCB(int, int, int, int, int);
 int far FUN_0A269(int, int, int, int, int, int);
 int far FUN_0A8D5(int);
 extern int g_E5F6;
+extern struct s_E5FC g_E5FC[];
 
 
 
