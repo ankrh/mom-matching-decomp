@@ -627,6 +627,10 @@ struct s_D15A {
     int f_18;
     long f_1A;
 };
+struct s_E606 {
+    int f_00;
+    char pad2[0x0C - 2];
+};
 extern unsigned char g_00AA[][5];
 extern struct s_019C g_019C[];
 extern struct s_01A6 g_01A6[];
@@ -2673,6 +2677,10 @@ extern int g_9992;
 extern int g_9994;
 extern int g_9996;
 extern int g_BD8E;
+extern int g_762A;
+extern int g_E5EC;
+extern struct s_E606 g_E606[];
+void far FUN_095C2(int);
 /* No prototype: FUN_09FCB passes its long file offset 0 as two int words. */
 int far FUN_095DC();
 void far FUN_0919A(int, int, int);

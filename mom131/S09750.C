@@ -1,7 +1,7 @@
-/*
-   FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
+/* FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
- */
+   FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
+   g_E5EC if it is nonzero, to FUN_095C2. */
 #include "MOM.H"
 
 int far FUN_09FCB(int a, int b, int c, int d, int e)
@@ -84,7 +84,6 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
 done:
     return result;
 }
-
 int far FUN_0A269(int a, int b, int c, int d, int e, int f)
 {
     return 0;
@@ -93,4 +92,16 @@ int far FUN_0A269(int a, int b, int c, int d, int e, int f)
 int far FUN_0A8D5(int a)
 {
     return 0;
+}
+
+void far FUN_0A92A(void)
+{
+    int i;
+
+    for (i = 0; i < g_762A; i++) {
+        FUN_095C2(g_E606[i].f_00);
+    }
+    if (g_E5EC != 0) {
+        FUN_095C2(g_E5EC);
+    }
 }
