@@ -10,8 +10,10 @@ reconstruction of the DOS builds.
     match_dos.py obj FILE.OBJ                    dump an object's segments, publics, externs, fixups
     match_dos.py init DIR EXE OFFSET ROUTINE [--symbols FILE] [--bcc OPTS]
                                                  make a task directory
-    match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists, and
-                                                 each file's initialized data
+    match_dos.py verify DIR [EXE]                re-check every routine DIR/matches.json lists, its
+                                                 place in its segment, and each file's
+                                                 initialized data and code length (EXE: the
+                                                 toolchain's WIZARDS.EXE)
 
 A verified directory holds its .C, .H and .ASM files, matches.json ({"bcc": OPTS, "tasm": OPTS,
 "routines": [{"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an
@@ -35,6 +37,11 @@ the startup code loads), except pointers in it, which must point where the execu
 they point into that data or at a named global (pointers to code are not checked), and when each
 public g_XXXX in it lies at ds:XXXX. verify also requires the routines of one file to agree on
 where its data starts.
+
+verify also checks each file against its code segment, which the file's name gives (S07240.C:
+the segment at file offset 0x7240), as the inventory finds it: each listed routine must lie as
+far into the file's code as its target into the segment, and the file's code must be as long as
+the segment. With every routine of a file matched, that compares the whole segment.
 
 TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a candidate far call
 there is compared with the target of that near call.
@@ -858,6 +865,8 @@ def verify(d, exe):
                for k, v in syms.items()}
     sources = [f for f in os.listdir(d) if f.lower().endswith(('.c', '.h', '.asm', '.inc'))]
     failed = []
+    from layout_dos import segment_spans
+    spans = segment_spans(exe)
     with tempfile.TemporaryDirectory() as tmp:          # one build of every file
         os.makedirs(os.path.join(tmp, 'src'))
         for f in sources:
@@ -889,6 +898,12 @@ def verify(d, exe):
                 continue
             seg, start, end = found
             target = int(r['target'], 0)
+            seg_start = spans[int(objname[1:-4], 16)][0]
+            if start != target - seg_start:
+                print(f"MISPLACED {r['routine']}: it compiles at +0x{start:X} in {r['file']}, "
+                      f"the executable has it at +0x{target - seg_start:X} in its segment")
+                failed.append(r['routine'])
+                continue
             problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
             if problems:
                 show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
@@ -899,7 +914,14 @@ def verify(d, exe):
                 print(f'  {name} = {fmt(v)}')
             if ('seg:_DATA', 'ds') in bind:
                 places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
-        bad_data = []
+        bad_data, bad_length = [], []
+        for objname, obj in sorted(objs.items()):       # each object's code length
+            seg_start, seg_end, _entries = spans[int(objname[1:-4], 16)]
+            size = sum(len(s['data']) for s in obj.segs[1:] if s and s['class'] == 'CODE')
+            if size != seg_end - seg_start:
+                print(f'LENGTH {objname}: its code is {size} bytes, its segment '
+                      f'{seg_end - seg_start}')
+                bad_length.append(objname)
         for objname, obj in sorted(objs.items()):       # each object's initialized data
             seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
             size = len(obj.segs[seg]['data']) if seg is not None else 0
@@ -924,7 +946,9 @@ def verify(d, exe):
           + (': failed ' + ', '.join(failed) if failed else ''))
     if bad_data:
         print('data differs in ' + ', '.join(bad_data))
-    return 1 if failed or bad_data else 0
+    if bad_length:
+        print('code length differs in ' + ', '.join(bad_length))
+    return 1 if failed or bad_data or bad_length else 0
 
 
 def main():
@@ -956,7 +980,7 @@ def main():
         init(ap.parse_args(sys.argv[2:]))
         return 0
     if len(sys.argv) > 1 and sys.argv[1] == 'verify':
-        return verify(sys.argv[2], sys.argv[3])
+        return verify(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else game_exe())
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='match.json')
     ap.add_argument('--data', nargs='+', metavar=('OFFSET', 'LENGTH'), type=lambda x: int(x, 0),

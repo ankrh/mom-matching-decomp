@@ -26,5 +26,4 @@ python tools/setup_toolchain.py check
 ```
 
 The environment variables `MOM_BORLAND`, `MOM_DOSBOX` and `MOM_GAME` override `toolchain.json`.
-Then `python tools/matching/match_dos.py verify mom131 PATH/TO/GAME/WIZARDS.EXE` re-checks every
-matched routine.
+Then `python tools/matching/match_dos.py verify mom131` re-checks every matched routine.
