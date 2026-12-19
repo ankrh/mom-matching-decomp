@@ -1009,8 +1009,7 @@ void far FUN_3FC9A(int a, int *idx, int *val, int *count)
     for (i = 0; i < 26; i++) {
         if (p[i] > 0) {
             idx[n] = i;
-            /* the literal's text is unknown: only its address, ds:0x2CF8, is checked */
-            if (!FUN_06659(g_1EE4[i], "X")) {
+            if (!FUN_06659(g_1EE4[i], "Nightshade")) {
                 val[n] = 10;
             } else {
                 val[n] = p[i] - 1;
