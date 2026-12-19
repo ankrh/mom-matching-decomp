@@ -42,7 +42,9 @@
    its arguments) and returns its index.
    FUN_1D33A: decrements f_06 (the bottom edge) of entry n of g_E8AC.
    FUN_1D367: appends a type 10 entry to g_E8AC (rectangle x, y-1 to x+w, y+FUN_0EF1D()+1, its
-   arguments, upper-cased key char) and returns its index. */
+   arguments, upper-cased key char) and returns its index.
+   FUN_1D577: appends a type 8 hotkey-only entry to g_E8AC (off-screen rectangle at 500, the key
+   string's length and upper-cased first char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -562,6 +564,30 @@ int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, i
     g_E8AC[g_E8A2].f_20 = a11;
     g_E8AC[g_E8A2].f_22 = a12;
     g_E8AC[g_E8A2].f_08 = 10;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1D577(char *key)
+{
+    char buf[30];
+    int len;
+
+    FUN_06637(buf, key);
+    for (len = 0; buf[len] != 0 && len < 30; len++) {
+    }
+    g_E8AC[g_E8A2].f_00 = 500;
+    g_E8AC[g_E8A2].f_02 = 500;
+    g_E8AC[g_E8A2].f_04 = 500;
+    g_E8AC[g_E8A2].f_06 = 500;
+    g_E8AC[g_E8A2].f_08 = 8;
+    g_E8AC[g_E8A2].f_0A = -1;
+    g_E8AC[g_E8A2].f_16 = (int)key;
+    g_E8AC[g_E8A2].f_18 = 0;
+    g_E8AC[g_E8A2].f_1A = len;
+    g_E8AC[g_E8A2].f_24 = buf[0];
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;
 }
