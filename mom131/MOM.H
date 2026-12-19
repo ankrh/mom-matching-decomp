@@ -1968,6 +1968,8 @@ void far FUN_18AB7(int, int);
 extern int g_825C[];
 extern int g_E898;
 void far FUN_1FB6F(int);
+void far FUN_18862(void);
+void far FUN_18873(void);
 extern int g_E89A;
 extern int g_E89C;
 extern int g_E89E;
