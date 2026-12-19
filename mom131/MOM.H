@@ -632,6 +632,12 @@ struct s_D15A {
     int f_18;
     long f_1A;
 };
+struct s_E8AC {
+    int f_00;
+    int f_02;
+    int f_04;
+    char f_06[0x20];
+};
 struct s_E606 {
     int f_00;
     char pad2[0x0C - 2];
@@ -1672,6 +1678,8 @@ extern char g_5100[];
 extern char g_5102[];
 extern char g_5104[];
 extern char g_5106[];
+extern int g_E8A2;
+extern struct s_E8AC far *g_E8AC;
 extern int g_8246;
 extern int g_8248;
 extern int g_8292;

@@ -11,7 +11,9 @@
    * FUN_1A10F clears the word g_8272.
    * FUN_1A11A: sets the flag g_8274 to 1.
    * FUN_1A125: clears g_8274.
-   * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1. */
+   * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1.
+   FUN_1A221: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_04 - f_00 + 1,
+   or 0 if n is out of range. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -87,4 +89,13 @@ void far FUN_1A130(struct s_BB7A *p, int n)
     g_E872 = p;
     g_8296 = 1;
     g_8298 = n;
+}
+int far FUN_1A221(int n)
+{
+    int count;
+
+    if (n < 0) n = -n;
+    if (n >= g_E8A2) return 0;
+    count = g_E8AC[n].f_04 - g_E8AC[n].f_00 + 1;
+    return count;
 }
