@@ -33,10 +33,10 @@ A matched source uses assembly, inline or as a module, only where the code shows
 original was very likely written in assembly, and then only for the smallest part of the routine
 that needs it; a comment beside the assembly gives that evidence (user, 2026-12-18).
 
-Simtex's library code, which Master of Orion shares, copies DS into a local through AX
-(`mov ax, ds; mov [bp-N], ax`). No Borland compiler from Turbo C++ 1.00 to Borland C++ 3.1 emits
-that copy for `x = _DS`, so a matched source writes it as `_AX = _DS; x = _AX;`
-(user, 2026-12-19).
+Simtex's library code, which Master of Orion shares, copies DS into a variable through AX
+(`mov ax, ds; mov [bp+N], ax`), which no Borland compiler from Turbo C++ 1.00 to Borland C++ 3.1
+emits for C. A matched source writes it as `asm mov ax, ds` and `asm mov x, ax`: only that form
+also keeps the variable out of a register, as FUN_1E316 shows (user, 2026-12-19).
 
 ## Source layout
 

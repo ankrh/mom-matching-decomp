@@ -4,7 +4,8 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py plan SEGS
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
                           [--budget USD] [--timeout MIN] [--retry-failed]
-    batch_dos.py reintegrate [--commit]    integrate again the runs that matched but conflicted
+    batch_dos.py reintegrate [--only FUN_X,...] [--asm-ok] [--commit]
+                                           integrate again the runs that matched but conflicted
     batch_dos.py repair[-plan] [--files S8B3D0,...] [--jobs N] [--commit]
                                            one agent per file whose initialized data is wrong
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
@@ -18,13 +19,15 @@ An agent (Opus 5.5, high effort) works in its own directory under --runs-dir wit
 segment's source, MOM.H, symbols.json and AGENTS.md, the target listing and the harness, and never
 sees the repository. A run counts when pristine harness copies match the target and every routine
 already matched in its file, it adds no file, writes no code as bytes, and uses assembly only in
-a routine where the inventory finds signs of it (else the run is held as asm_review). The driver
-then merges the run's source file and MOM.H into the version element by element (merge_elements;
-a conflict re-queues the routine once), adds the routine to matches.json and the names it bound to
-symbols.json, re-verifies the whole version, undoing the merge if anything stops matching, and with --commit commits those
-files. Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there
-that was not integrated is skipped unless --retry-failed. An agent that ends with no compile and
-no answer (agent_error, as when a usage limit is hit) is retried after a pause.
+a routine where the inventory finds signs of it (else the run is held as asm_review); comments,
+and the copy of DS through AX that AGENTS.md has written as two asm lines, do not count. The
+driver then merges the run's source file and MOM.H into the version element by element
+(merge_elements; a conflict re-queues the routine once), adds the routine to matches.json and the
+names it bound to symbols.json, re-verifies the whole version, undoing the merge if anything stops
+matching, and with --commit commits those files. Every attempt appends a row to batch.jsonl in
+--runs-dir; a routine with an attempt there that was not integrated is skipped unless
+--retry-failed. An agent that ends with no compile and no answer (agent_error, as when a usage
+limit is hit) is retried after a pause.
 """
 import argparse
 import concurrent.futures as cf
@@ -55,6 +58,9 @@ DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
 PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent that does no work waits, up to six hours in a row
 TRAILER = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
+# AGENTS.md: Simtex's copy of DS through AX, which a matched source writes as two asm lines
+DS_COPY = re.compile(r'\basm\s+mov\s+ax\s*,\s*ds\s*[;\n]\s*asm\s+mov\s+\w+\s*,\s*ax\b', re.I)
+COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
 
 
 def fun(at):
@@ -262,6 +268,12 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
 BYTES = re.compile(r'__emit__|^\s*(?:asm\s+)?d[bwd]\s+[-0-9\'"]', re.I)
 
 
+def code(text):
+    """`text` with its comments blanked (line breaks kept) and each DS_COPY taken out."""
+    text = COMMENT.sub(lambda m: '\n' * m.group(0).count('\n'), text)
+    return DS_COPY.sub(lambda m: '\n' * m.group(0).count('\n'), text)
+
+
 def judge(run_dir, at, others, base, asm_ok, span):
     """Check the run with pristine harness copies: (verdict, bindings, detail). Assembly in the
     lines it adds is held for review ('asm_review') unless asm_ok, the inventory finding signs of
@@ -279,14 +291,15 @@ def judge(run_dir, at, others, base, asm_ok, span):
         if f not in (sf, 'MOM.H') and \
                 read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
             return 'edited_other', {}, f'edits {f}'
-    old = read_lf(os.path.join(run_dir, '_base', sf)).splitlines()
     for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines():
         d = DEFN.match(ln)
         if d and not span[0] <= int(d.group(1)[4:], 16) < span[1]:
             return 'foreign_def', {}, f'defines {d.group(1)}, which is not in this segment'
-    added = [ln for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines() if ln not in old]
-    added += [ln for ln in read_lf(os.path.join(vdir, 'src', 'MOM.H')).splitlines()
-              if ln not in read_lf(os.path.join(run_dir, '_base', 'MOM.H')).splitlines()]
+    added = []                                  # the code lines it adds, comments blanked
+    for f in (sf, 'MOM.H'):
+        was = set(code(read_lf(os.path.join(run_dir, '_base', f))).splitlines())
+        added += [ln for ln in code(read_lf(os.path.join(vdir, 'src', f))).splitlines()
+                  if ln not in was]
     b = next((BYTES.search(ln) for ln in added if BYTES.search(ln)), None)
     if b:
         return 'not_c', {}, f'writes code as bytes: {b.group(0).strip()}'
@@ -862,14 +875,19 @@ def repair(a):
 
 def reintegrate(a):
     """Integrate again, with no new agent, each routine whose run matched but conflicted or broke
-    the version when merged, as after a fix to the merge."""
+    the version when merged, as after a fix to the merge; with --only, the latest run of each
+    routine named, whatever its outcome, as after its source in the run was corrected by hand.
+    With --asm-ok, the assembly of the routines named was reviewed and is let through."""
     log = os.path.join(a.runs_dir, 'batch.jsonl')
     rows = [json.loads(ln) for ln in open(log, encoding='utf-8')]
     matched = {int(r['target'], 0) for r in manifest()['routines']}
     done = {r['routine'] for r in rows if r['outcome'] == 'integrated'}
     runs, inv = {}, None
+    only = set(a.only.split(',')) if a.only else None
     for r in rows:                              # the latest such run of each routine
-        if r['outcome'] in ('conflict', 'version_broke') and r['routine'] not in done:
+        if r['routine'] in done:
+            continue
+        if (r['routine'] in only) if only else r['outcome'] in ('conflict', 'version_broke'):
             runs[r['routine']] = r
     for name, r in sorted(runs.items()):
         at = int(name[4:], 16)
@@ -881,8 +899,9 @@ def reintegrate(a):
         if inv is None:
             inv = Inventory(a.exe)
             inv.run()
-        verdict, bindings, detail = judge(r['run_dir'], at, others, base,
-                                          inv.asm_verdict(at) in ('asm', 'maybe'), inv.seg_of(at)[2:4])
+        asm_ok = a.asm_ok or inv.asm_verdict(at) in ('asm', 'maybe')
+        verdict, bindings, detail = judge(r['run_dir'], at, others, base, asm_ok,
+                                          inv.seg_of(at)[2:4])
         outcome = verdict
         if verdict == 'match':
             outcome, detail = integrate(r['run_dir'], base, at, bindings, a.exe, a.commit)
@@ -911,6 +930,8 @@ def main():
     r.add_argument('--timeout', type=float, default=60, help='minutes per agent')
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
     p = sub.add_parser('reintegrate')
+    p.add_argument('--only', help='comma list of FUN_ names: their latest runs, whatever happened')
+    p.add_argument('--asm-ok', action='store_true', help="the named runs' assembly was reviewed")
     p.add_argument('--exe', default=EXE)
     p.add_argument('--runs-dir', default=DEFAULT_RUNS)
     p.add_argument('--commit', action='store_true')
