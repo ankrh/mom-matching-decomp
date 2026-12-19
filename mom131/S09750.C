@@ -31,7 +31,10 @@
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
    FUN_0ACC7: calls FUN_0965B(0, a, 0x10000L, 0x4000, g_E5F4).
    FUN_0ACE9: calls FUN_095DC(0, a, 0x10000L, 0x4000, g_E5F4).
-   FUN_0AD61: calls FUN_096E5(g_E5F0, 0), mapping page 0 of EMM handle g_E5F0. */
+   FUN_0AD61: calls FUN_096E5(g_E5F0, 0), mapping page 0 of EMM handle g_E5F0.
+   FUN_0AD74: resets g_E5EE, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs
+   exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment g_760C and
+   advances g_E5EE by n+2; returns the segment after the header. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -639,4 +642,25 @@ void far FUN_0ACE9(int a)
 void far FUN_0AD61(void)
 {
     FUN_096E5(g_E5F0, 0);
+}
+
+int far FUN_0AD74(int n)
+{
+    int seg;
+    int room;
+
+    g_E5EE = 0;
+    seg = g_760C + g_E5EE;
+    FUN_0AD61();
+    n = n + 1;
+    room = 0xFFA - g_E5EE;
+    if (room < n)
+        FUN_07F93(4, n - room);
+    FUN_07A7D(seg, 4, 0x12FA);
+    FUN_07A7D(seg, 6, 0x4ECF);
+    FUN_07A7D(seg, 8, n - 1);
+    FUN_07A7D(seg, 10, 1);
+    FUN_07A7D(seg, 14, 1);
+    g_E5EE += n + 1;
+    return seg + 1;
 }
