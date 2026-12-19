@@ -1993,6 +1993,7 @@ int far FUN_0D7F5(void);
 int far FUN_0D80A(void);
 int far FUN_0D81F(void);
 int far FUN_0EF1D(void);
+int far FUN_0EF3E(void);
 int far FUN_1DB79(int, int, char *, int, char *, int);
 int far FUN_1DBB8(int, int, char *, int, int, char *, int);
 int far FUN_1DC0C(int, int, char *, int, int, char *, int);

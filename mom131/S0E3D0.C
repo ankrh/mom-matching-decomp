@@ -19,6 +19,8 @@
    picture, the same way as FUN_0EE3F.
    FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
    FUN_0EF1D: returns the current font's height (FUN_07A3D(g_E820, 0x10)).
+   FUN_0EF3E: returns the current font's widest glyph width (of the 0x60 at offset 0x4A) plus
+   its letter gap (offset 0x48).
  */
 /* Word alignment (-a): FUN_0E3D1's switch table follows a 00 pad byte that puts it on an even
    offset of this object, which BCC emits only under -a. */
@@ -418,6 +420,23 @@ int far FUN_0EF1D(void)
 
     h = FUN_07A3D(g_E820, 0x10);
     return h;
+}
+
+int far FUN_0EF3E(void)
+{
+    int w;
+    register int widest;
+    register int i;
+
+    widest = 0;
+    for (i = 0; i < 0x60; i++) {
+        w = FUN_07A29(g_E820, i + 0x4A);
+        if (w > widest) {
+            widest = w;
+        }
+    }
+    widest += FUN_07A29(g_E820, 0x48);
+    return widest;
 }
 
 

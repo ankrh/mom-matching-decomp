@@ -110,6 +110,7 @@
     {"file": "S0E3D0.C", "routine": "_FUN_0EE83", "target": "0xEE83"},
     {"file": "S0E3D0.C", "routine": "_FUN_0EEF7", "target": "0xEEF7"},
     {"file": "S0E3D0.C", "routine": "_FUN_0EF1D", "target": "0xEF1D"},
+    {"file": "S0E3D0.C", "routine": "_FUN_0EF3E", "target": "0xEF3E"},
     {"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"},
     {"file": "S0FED0.C", "routine": "_FUN_10038", "target": "0x10038"},
     {"file": "S19060.C", "routine": "_FUN_19FF0", "target": "0x19FF0"},
