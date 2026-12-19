@@ -22,7 +22,9 @@
    * FUN_1A2BC: returns the global g_E878.
    FUN_1A2C6 returns g_E876.
    FUN_1A2D0 returns g_E874.
-   FUN_1A2DA: returns the word at g_8268. */
+   FUN_1A2DA: returns the word at g_8268.
+   FUN_1AE25: from point (x, y) finds the nearest enabled entry of g_E8AC in direction (dirx, diry),
+   skipping cur, and returns its index (cur if none, 0 if no entry is enabled). */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -164,4 +166,223 @@ int far FUN_1A2D0(void)
 int far FUN_1A2DA(void)
 {
     return g_8268;
+}
+int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
+{
+    int i;
+    int dx;
+    int dy;
+    int result;
+    int count;
+    int flag;
+    long ratio;
+    long best;
+    long dist;
+
+    dx = 500;
+    dy = 500;
+    ratio = 500;
+    best = 200000L;
+    result = cur;
+    for (i = 1, count = 0; i < g_E8A2; i++) {
+        if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+            if (g_E8AC[i].f_08 != 10) {
+                count++;
+            } else if (g_E8AC[i].f_12 != 0) {
+                count++;
+            }
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    if (diry != 0 && dirx == 0) {
+        for (i = 1; i < g_E8A2; i++) {
+            if (i == cur) {
+                if (g_E8A2 - 1 == i) break;
+                else i = i + 1;
+            }
+            flag = 0;
+            if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                if (g_E8AC[i].f_08 == 10) {
+                    if (g_E8AC[i].f_12 != 0) flag = 1;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (flag == 0) continue;
+            dy = (diry < 0)
+                ? y - g_E8AC[i].f_02 - (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2
+                : (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_E8AC[i].f_02 - y;
+            dx = (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 + g_E8AC[i].f_00 - x;
+            if (g_E8AC[i].f_00 <= x && g_E8AC[i].f_04 >= x && (dx < -6 || dx > 6)) dx = 6;
+            if (dx > -6 && dx < 6 && dy > 0 && dy < best) {
+                best = dy;
+                result = i;
+            }
+        }
+        if (result == cur) {
+            for (i = 1; i < g_E8A2; i++) {
+                if (i == cur) {
+                    if (g_E8A2 - 1 == i) break;
+                    else i = i + 1;
+                }
+                flag = 0;
+                if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                    if (g_E8AC[i].f_08 == 10) {
+                        if (g_E8AC[i].f_12 != 0) flag = 1;
+                    } else {
+                        flag = 1;
+                    }
+                }
+                if (flag == 0) continue;
+                dy = (diry < 0)
+                    ? y - g_E8AC[i].f_02 - (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2
+                    : (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_E8AC[i].f_02 - y;
+                dx = (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 + g_E8AC[i].f_00 - x;
+                if (g_E8AC[i].f_00 <= x && g_E8AC[i].f_04 >= x && (dx < -6 || dx > 6)) dx = 6;
+                if (dx < 0) dx = -dx;
+                if (dy < 0) dx = 500;
+                if (dy == 0) dy = 1;
+                ratio = (long)dx * 100 / dy;
+                if (ratio >= 0 && ratio < 44) {
+                    dist = (long)dx * dx + (long)dy * dy;
+                    if (dist < best) {
+                        best = dist;
+                        result = i;
+                    }
+                }
+            }
+        }
+    }
+    if (dirx != 0 && diry == 0) {
+        for (i = 1; i < g_E8A2; i++) {
+            if (i == cur) {
+                if (g_E8A2 - 1 == i) break;
+                else i = i + 1;
+            }
+            flag = 0;
+            if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                if (g_E8AC[i].f_08 == 10) {
+                    if (g_E8AC[i].f_12 != 0) flag = 1;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (flag == 0) continue;
+            dx = (dirx < 0)
+                ? x - g_E8AC[i].f_00 - (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2
+                : g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 - x;
+            dy = (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_E8AC[i].f_02 - y;
+            if (g_E8AC[i].f_02 <= y && g_E8AC[i].f_06 >= y && (dy < -6 || dy > 6)) dy = 6;
+            if (dy > -6 && dy < 6 && dx > 0 && dx < best) {
+                best = dx;
+                result = i;
+            }
+        }
+        if (result == cur) {
+            for (i = 1; i < g_E8A2; i++) {
+                if (i == cur) {
+                    if (g_E8A2 - 1 == i) break;
+                    else i = i + 1;
+                }
+                flag = 0;
+                if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                    if (g_E8AC[i].f_08 == 10) {
+                        if (g_E8AC[i].f_12 != 0) flag = 1;
+                    } else {
+                        flag = 1;
+                    }
+                }
+                if (flag == 0) continue;
+                dx = (dirx < 0)
+                    ? x - g_E8AC[i].f_00 - (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2
+                    : g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 - x;
+                dy = (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_E8AC[i].f_02 - y;
+                if (g_E8AC[i].f_02 <= y && g_E8AC[i].f_06 >= y && (dy < -6 || dy > 6)) dy = 6;
+                if (dy < 0) dy = -dy;
+                if (dx < 0) dy = 500;
+                if (dx == 0) dx = 1;
+                ratio = (long)dy * 100 / dx;
+                if (ratio >= 0 && ratio < 44) {
+                    dist = (long)dx * dx + (long)dy * dy;
+                    if (dist < best) {
+                        best = dist;
+                        result = i;
+                    }
+                }
+            }
+        }
+    }
+    if (dirx != 0 && diry < 0) {
+        for (i = 1; i < g_E8A2; i++) {
+            if (i == cur) {
+                if (g_E8A2 - 1 == i) break;
+                else i = i + 1;
+            }
+            flag = 0;
+            if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                if (g_E8AC[i].f_08 == 10) {
+                    if (g_E8AC[i].f_12 != 0) flag = 1;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (flag == 0) continue;
+            dx = (dirx > 0)
+                ? g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 - x
+                : x - g_E8AC[i].f_00 - (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2;
+            dy = y - (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 - g_E8AC[i].f_02;
+            if (dx < 0 || dy < 0) {
+                ratio = 500;
+                continue;
+            }
+            if (dx >= dy && dy != 0) ratio = (long)dy * 100 / dx;
+            if (dy > dx && dx != 0) ratio = (long)dx * 100 / dy;
+            if (dx == 0 || dy == 0) ratio = 500;
+            if (ratio >= 34 && ratio <= 105) {
+                dist = (long)dx * dx + (long)dy * dy;
+                if (dist < best) {
+                    best = dist;
+                    result = i;
+                }
+            }
+        }
+    }
+    if (dirx != 0 && diry > 0) {
+        for (i = 1; i < g_E8A2; i++) {
+            if (i == cur) {
+                if (g_E8A2 - 1 == i) break;
+                else i = i + 1;
+            }
+            flag = 0;
+            if (g_E8AC[i].f_08 < 12 && g_E8AC[i].f_24 == 0) {
+                if (g_E8AC[i].f_08 == 10) {
+                    if (g_E8AC[i].f_12 != 0) flag = 1;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (flag == 0) continue;
+            dx = (dirx > 0)
+                ? g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 - x
+                : x - g_E8AC[i].f_00 - (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2;
+            dy = (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_E8AC[i].f_02 - y;
+            if (dx < 0 || dy < 0) {
+                ratio = 500;
+                continue;
+            }
+            if (dx >= dy && dy != 0) ratio = (long)dy * 100 / dx;
+            if (dy > dx && dx != 0) ratio = (long)dx * 100 / dy;
+            if (dx == 0 || dy == 0) ratio = 500;
+            if (ratio >= 34 && ratio <= 105) {
+                dist = (long)dx * dx + (long)dy * dy;
+                if (dist < best) {
+                    best = dist;
+                    result = i;
+                }
+            }
+        }
+    }
+    return result;
 }

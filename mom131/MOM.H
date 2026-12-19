@@ -637,7 +637,12 @@ struct s_E8AC {
     int f_02;
     int f_04;
     int f_06;
-    char pad8[0x26 - 0x08];
+    int f_08;
+    char padA[0x12 - 0x0A];
+    int f_12;
+    char pad14[0x24 - 0x14];
+    char f_24;
+    char pad25[0x26 - 0x25];
 };
 struct s_E606 {
     int f_00;
