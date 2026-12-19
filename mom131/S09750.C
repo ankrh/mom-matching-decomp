@@ -1,6 +1,7 @@
 /* FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
    FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
+   FUN_09B43: loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 0.
    FUN_09B76: loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to
    its offset, reserves its 16K pages via FUN_0AA8A and reads it in page by page (the tail as
    size % 16 bytes, as the code has it), reporting errors through FUN_0919A.
@@ -99,6 +100,10 @@ int far FUN_0992F(char *name, int kind)
         }
     }
     return handle;
+}
+void far FUN_09B43(char *name, int entry, char *base_name)
+{
+    FUN_09B76(name, entry, 0, base_name);
 }
 void far FUN_09B76(char *name, int entry, int mode, char *base_name)
 {
