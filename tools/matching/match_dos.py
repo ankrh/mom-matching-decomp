@@ -44,7 +44,7 @@ match.json keys: exe (WIZARDS.EXE), target (file offset of the routine's entry, 
 (output directory), bcc (BCC options, e.g. "-mm -O"), symbols (optional JSON file: {"0xFFA8":
 "FUN_0FFA8", "ds:0x7846": "g_7846"}, code by file offset and data by DS offset; a C name's leading
 underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosbox-x.exe), which
-default to the machine's install.
+default to the toolchain's (setting()).
 """
 import argparse
 import difflib
@@ -62,10 +62,74 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
 from resolve_dos_overlays import Overlays  # noqa: E402
 
-BORLAND = r'C:\AI projects\borland-cpp-31\BORLANDC'
-DOSBOX = r'C:\AI projects\dosbox-x\bin\x64\Release\dosbox-x.exe'
 NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
 TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
+
+# The toolchain, which tools/setup_toolchain.py sets up: each path comes from a task's match.json,
+# else the environment variable PATHS names, else the repository's untracked toolchain.json.
+PATHS = {'borland': 'MOM_BORLAND', 'dosbox': 'MOM_DOSBOX', 'game': 'MOM_GAME'}
+SETTINGS = os.path.join(os.path.dirname(os.path.dirname(_here)), 'toolchain.json')
+# SHA-256 of the Borland C++ 3.1 files the tools use, by path in its BORLANDC directory: those a
+# build runs or includes, checked before a build, and the libraries libmatch_dos.py reads.
+BUILD_FILES = {
+    'BIN/BCC.EXE': '87c6dfbad817eeca31c069043f08063f7122663e51932ad089e6d1c563450d3b',
+    'BIN/DPMI16BI.OVL': 'ab194635a1b7dce76a5da94322dee0e4764e44c2695e95b8f78dd5add8871de2',
+    'BIN/DPMILOAD.EXE': '3532fa13f0bfae5b7942d4e969e009986993fcf694721ddc7efc320bf8c81fe6',
+    'BIN/DPMIMEM.DLL': '49cb706f2207f546e6f9c0a1a83885476b265edc5d64fbc3599e2997cec4c4d3',
+    'BIN/TASM.EXE': '80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea',
+    'INCLUDE/DOS.H': '62da21330e10b095897056e85c13d7d026da4006488e282752f018556ea5ed86',
+    'INCLUDE/_DEFS.H': '650a4264602e05373f4a89be0b0e3385ee029cd54c39090ab1d3a34b71735db9',
+}
+LIBRARY_FILES = {
+    'LIB/C0M.OBJ': '54e9630201745b88a0f2d22c3ba18743b54f351974b7bd67f2a0902ed1f7b480',
+    'LIB/CM.LIB': '8b658567c42c70e09543bd181ce4fff698d59d024b13e9e593c7003e08508e80',
+    'LIB/MATHM.LIB': 'beb50a63ff976cb95f7f5482cceb6b3ba5827d909327a176d9c305462f1a32e5',
+    'LIB/EMU.LIB': 'd5c8b31685c30fb351d23da2d3b22f6c7036e97889858bf86df9433385104ecc',
+    'LIB/FP87.LIB': 'b370a39f7b30fe5a19cb8c188ff76312f64473c01c3d09ea9a8fc5ebe2f58cb3',
+    'LIB/OVERLAY.LIB': '3504bd256c5564c52d73ea3b4b08ddbe113a016d7fcfbf2f186dcd83f7fc9b24',
+    'LIB/GRAPHICS.LIB': 'bbef799192dda112532ba5297d6132fd581488cff33c1f4a3eb0b4f2296aa685',
+}
+_checked = set()
+
+
+def setting(key, cfg=None):
+    """The toolchain path `key` (a key of PATHS) names."""
+    if cfg and cfg.get(key):
+        return cfg[key]
+    if os.environ.get(PATHS[key]):
+        return os.environ[PATHS[key]]
+    if os.path.exists(SETTINGS):
+        value = json.load(open(SETTINGS, encoding='utf-8')).get(key)
+        if value:
+            return value
+    raise SystemExit(f'No {key} path: set {PATHS[key]}, or run python tools/setup_toolchain.py setup')
+
+
+def game_exe(name='WIZARDS.EXE'):
+    return os.path.join(setting('game'), name)
+
+
+def toolchain():
+    """The build paths for a task directory's match.json, which is outside the repository."""
+    return {'borland': setting('borland'), 'dosbox': setting('dosbox')}
+
+
+def sha256(path):
+    import hashlib
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def file_problems(root, files):
+    """The files of {path under root: SHA-256} that are missing or differ, as lines."""
+    out = []
+    for rel, want in files.items():
+        path = os.path.join(root, *rel.split('/'))
+        if not os.path.exists(path):
+            out.append(f'{path}: missing')
+        elif sha256(path) != want:
+            out.append(f'{path}: not the expected file (its SHA-256 differs)')
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -576,13 +640,19 @@ def compile_candidate(cfg, root):
     for f in files:
         shutil.copy2(os.path.join(src, f), os.path.join(build, f.upper()))
     opts = cfg.get('bcc', '-mm')
+    borland = setting('borland', cfg)
+    if borland not in _checked:
+        bad = file_problems(borland, BUILD_FILES)
+        if bad:
+            return None, 'Borland C++ 3.1 is not the expected install:\n' + '\n'.join(bad)
+        _checked.add(borland)
     bat = ['@echo off', 'set PATH=C:\\BIN']
     bat += [f'BCC -c {opts} -IC:\\INCLUDE {f.upper()} >> OUT.TXT' for f in cs]
     bat += [f'TASM {cfg.get("tasm", TASM_OPTS)} {f.upper()} >> OUT.TXT' for f in asms]
     open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
-    cmd = [cfg.get('dosbox', DOSBOX), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
+    cmd = [setting('dosbox', cfg), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
            '-set', 'dosbox memsize=16', '-set', 'sdl output=surface',
-           '-c', f'mount c "{cfg.get("borland", BORLAND)}"', '-c', f'mount d "{build}"',
+           '-c', f'mount c "{borland}"', '-c', f'mount d "{build}"',
            '-c', 'd:', '-c', 'call RUN.BAT', '-c', 'exit']
     subprocess.run(cmd, cwd=build, capture_output=True, timeout=300)
     out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
@@ -721,7 +791,7 @@ def init(a):
         shutil.copy2(os.path.join(_here, f), a.dir)
     shutil.copy2(os.path.join(os.path.dirname(_here), 'resolve_dos_overlays.py'), a.dir)
     cfg = {'exe': os.path.abspath(a.exe), 'target': a.offset, 'routine': a.routine,
-           'src': 'src', 'build': 'build', 'bcc': a.bcc}
+           'src': 'src', 'build': 'build', 'bcc': a.bcc, **toolchain()}
     if a.symbols:
         shutil.copy2(a.symbols, os.path.join(a.dir, 'symbols.json'))
         cfg['symbols'] = 'symbols.json'

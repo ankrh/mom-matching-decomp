@@ -19,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'matching'))
-from match_dos import BORLAND, FIELD_SIZE, Obj  # noqa: E402
+from match_dos import FIELD_SIZE, LIBRARY_FILES, Obj, file_problems, setting  # noqa: E402
 
 LIBS = ['C0M.OBJ', 'CM.LIB', 'MATHM.LIB', 'EMU.LIB', 'FP87.LIB', 'OVERLAY.LIB', 'GRAPHICS.LIB']
 MIN_ANCHOR = 8
@@ -91,8 +91,14 @@ def find(exe, data, free):
         q += 1
 
 
-def run(exe, borland=BORLAND):
-    """The library code segments found in the executable's bytes, and a report per library."""
+def run(exe, borland=None):
+    """The library code segments found in the executable's bytes, and a report per library. With
+    no `borland` directory, the toolchain's, whose libraries must be the expected ones."""
+    if borland is None:
+        borland = setting('borland')
+        bad = file_problems(borland, LIBRARY_FILES)
+        if bad:
+            raise SystemExit('Borland C++ 3.1 is not the expected install:\n' + '\n'.join(bad))
     found, report = [], {}
     for lib in LIBS:
         path = os.path.join(borland, 'LIB', lib)
@@ -147,7 +153,7 @@ def main():
     from inventory_dos import Inventory
     ap = argparse.ArgumentParser()
     ap.add_argument('exe')
-    ap.add_argument('--borland', default=BORLAND)
+    ap.add_argument('--borland', help="a BORLANDC directory (default: the toolchain's)")
     ap.add_argument('--json')
     a = ap.parse_args()
     inv = Inventory(a.exe, a.borland)

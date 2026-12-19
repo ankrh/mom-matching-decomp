@@ -232,8 +232,8 @@ class Inventory:
 
     def mark_library(self):
         """Mark the routines that are Borland library code (libmatch_dos.py) in r['library']."""
-        from libmatch_dos import BORLAND, library_routines, run
-        self.library_found, self.library_report = run(self.d, self.borland or BORLAND)
+        from libmatch_dos import library_routines, run
+        self.library_found, self.library_report = run(self.d, self.borland)
         lib = library_routines(self.library_found, self.routines)
         for at, r in self.routines.items():
             r['library'] = lib.get(at)
