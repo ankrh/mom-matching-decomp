@@ -86,8 +86,9 @@ def manifest():
 
 def write_manifest(man):
     rows = sorted(man['routines'], key=lambda r: int(r['target'], 0))
+    head = ''.join(f'  {json.dumps(k)}: {json.dumps(v)},\n' for k, v in man.items() if k != 'routines')
     write_lf(os.path.join(VERSION, 'matches.json'),
-             '{\n  "bcc": ' + json.dumps(man['bcc']) + ',\n  "routines": [\n'
+             '{\n' + head + '  "routines": [\n'
              + ',\n'.join('    ' + json.dumps(r) for r in rows) + '\n  ]\n}\n')
 
 

@@ -4,10 +4,7 @@
   segment's bytes, alignment, padding and routine order included, so that a routine can no longer
   match only because the placeholder before it has the wrong size (FUN_D3A4A's switch-table pad
   does today).
-- **SUITES** Propose `match_dos.py verify` (and SEGCHECK, once it exists) as the project's
-  permanent suites in `TESTS.md`.
-- **ASM** `.ASM` segment support: assemble a segment's file with TASM, and match and verify its
-  routines, for the segments whose code shows that they were written in assembly.
+- **SUITES** Once SEGCHECK exists, propose its check as a permanent suite in `TESTS.md`.
 - **TOOLCHAIN** Reproducible toolchain: a setup script that downloads a pinned DOSBox-X release,
   SHA-256 hashes of the Borland C++ 3.1 files the tools use (checked before a build), the
   compiler, DOSBox-X and game paths from the environment or an untracked settings file instead of

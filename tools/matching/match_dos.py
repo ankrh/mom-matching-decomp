@@ -13,9 +13,9 @@ reconstruction of the DOS builds.
     match_dos.py verify DIR EXE                  re-check every routine DIR/matches.json lists, and
                                                  each file's initialized data
 
-A verified directory holds its .C and .H files, matches.json ({"bcc": OPTS, "routines": [{"file":
-"S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an optional symbols.json; each
-listed routine's name joins the symbols at its target.
+A verified directory holds its .C, .H and .ASM files, matches.json ({"bcc": OPTS, "tasm": OPTS,
+"routines": [{"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an
+optional symbols.json; each listed routine's name joins the symbols at its target.
 
 The executable has no symbol table, so names come from the candidate: a routine matches when its
 code in the candidate object and the executable's bytes from OFFSET agree byte for byte, except in
@@ -792,7 +792,7 @@ def verify(d, exe):
         os.makedirs(os.path.join(tmp, 'src'))
         for f in sources:
             shutil.copy2(os.path.join(d, f), os.path.join(tmp, 'src', f))
-        built, err = compile_candidate({'bcc': man['bcc']}, tmp)
+        built, err = compile_candidate({'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS)}, tmp)
         if err:
             print('COMPILE ERROR\n' + err)
             return 1

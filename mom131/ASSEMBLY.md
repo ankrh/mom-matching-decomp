@@ -1,14 +1,41 @@
 # Assembly in the MoM 1.31 source
 
-The reconstruction is C, compiled by Borland C++ 3.1 to the executable's exact bytes. A few
-routines contain inline assembly. Each is there because the executable holds instructions that no
-C source compiles to, not because C was harder to write. This file gives the evidence for each
-kind; a short comment beside each piece of assembly names its kind here.
+The reconstruction is C, compiled by Borland C++ 3.1 to the executable's exact bytes, and the
+segments written wholly in assembly, assembled by Turbo Assembler 3.1. A few C routines contain
+inline assembly. Each piece is there because the executable holds instructions that no C source
+compiles to, not because C was harder to write. This file gives the evidence for each kind; a
+short comment beside each piece of assembly, or at the top of an .ASM file, names its kind here.
+
+## TASM segments
+
+21 segments have no routine that Borland C++ compiled and no inline assembly, so each is an .ASM
+file (`tools/matching/translate_dos.py` writes it from the executable and checks every line):
+0x7240, 0x74B0, 0x7900, 0x7980, 0x8130, 0x9490, 0xB980, 0xB9C0, 0xDE20, 0xF7E0, 0x113F0, 0x117D0,
+0x12770, 0x12A60, 0x16440, 0x16970, 0x16F90, 0x17A00, 0x18190, 0x22610 and 0xCDC60.
+
+- **No compiled routine.** Of the 901 routines matched as C, all start with Borland's prologue:
+  `push bp; mov bp, sp`, an optional `sub sp, N`, then at most `push si; push di` (one follows it
+  with a `push cs` for a call). In these segments the routines have no frame, or save ES and DS
+  as well (`push es; push ds; push si; push di` and other orders), which compiled code never does.
+  The few routines with Borland's prologue (one each in 0x113F0, 0x12A60 and 0x18190, two in
+  0x7900, which use string instructions and `int`, and ten in 0x22610) lie between such routines,
+  so they are not a C object linked into the segment beside an assembly one.
+- **No inline assembler.** Borland's inline assembler encodes register-to-register instructions as
+  89/01 (FUN_D266B below), its code generator and TASM as 8B/03. No instruction in these segments
+  has the 89/01 form, and TASM assembles every one to the executable's bytes.
+- **TASM's far call.** TASM assembles in one pass: a far call to a routine later in its own
+  segment, for which it reserved five bytes, comes out as `push cs; call near; nop`, and one to an
+  earlier routine as `push cs; call near`. The form with the `nop` last is in 8 of these segments
+  (0xDE20, 0x113F0, 0x117D0, 0x12770, 0x12A60, 0x16970, 0x16F90, 0x18190) and in no segment of C,
+  where TLINK's rewrite of a far call puts the `nop` first.
+
+Segments 0x7550, 0xF190, 0x10E60 and 0x13120 hold assembly in the 89/01 encodings inside routines
+with Borland's prologue: C with inline assembly, like the kinds below.
 
 ## Why not another compiler
 
 A segment of the executable is one object file, compiled from one source file by one compiler.
-Every routine with assembly sits in a file whose other routines match Borland C++ 3.1 byte for
+Every C routine with assembly sits in a file whose other routines match Borland C++ 3.1 byte for
 byte, and the code around the assembly in the same routine is Borland's own: its prologue,
 register use, and constants such as `mov ax, 1; xor dx, dx; push ax; push dx` for a long argument
 (Turbo C 2.x pushes it as `mov dx, 1; xor ax, ax; push dx; push ax`). Another compiler would have
