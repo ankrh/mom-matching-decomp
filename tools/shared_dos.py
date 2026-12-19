@@ -21,10 +21,12 @@ routine's nearest paired neighbours in its segment, and the unpaired callees and
 paired routine's counterpart. Each new pair adds candidates, until none is found. A near score is
 a similarity, not proof: short routines and ones low in the range can pair by chance.
 
-The printed table has, per segment, its game routines, those shared, those near, and each run of
-consecutive paired routines (shared or near; a routine too short to look for does not end a run),
-with the near ones counted after `~` and, with --version, the matched ones after `*`. --json
-writes every paired routine with its counterparts and score. A run takes about four minutes.
+The printed table has, per segment with any routine paired, its game routines, those shared,
+those near, the share of the bytes of its routines looked for that are paired, its class by that
+share (CLASSES: library, mostly, mixed or game), and each run of consecutive paired routines
+(shared or near; a routine too short to look for does not end a run), with the near ones counted
+after `~` and, with --version, the matched ones after `*`. --json writes every paired routine
+with its counterparts and score. A run takes about four minutes.
 """
 import argparse
 import difflib
@@ -42,6 +44,7 @@ MIN_ADDR = 0x100
 NEAR = 0.75
 NEAR_MIN = 10              # the fewest instructions a near routine has
 MAX_GAP = 0x4000            # the most bytes between two counterparts that bound a gap
+CLASSES = [(0.95, 'library'), (0.6, 'mostly'), (0.2, 'mixed'), (0.0, 'game')]
 
 
 def instructions(md, d, at, end):
@@ -204,7 +207,8 @@ def main():
         matched = {int(r['target'], 0) for r in m['routines']}
     best = {at: max(s for _h, s in v.values()) for at, v in found.items()}
     print(f'routines of {mom.name} also in {" ".join(os.path.basename(p) for p in a.other)}')
-    print(f'{"seg":>4} {"start":>6} {"game":>5} {"shared":>6} {"near":>5} {"bytes":>6}  runs')
+    print(f'{"seg":>4} {"start":>6} {"game":>5} {"shared":>6} {"near":>5} {"bytes":>6} '
+          f'{"share":>5} {"class":7}  runs')
     tot = defaultdict(int)
     for s in mom.inv.segs:
         rs = [at for at in mom.game if s[2] <= at < s[3]]
@@ -222,6 +226,11 @@ def main():
             runs.append(cur)
         sh = sum(best[at] == 1.0 for at in pr)
         b = sum(mom.inv.routines[at]['end'] - at for at in pr)
+        size = [mom.inv.routines[at]['end'] - at for at in rs]
+        looked = sum(n for n in size if n >= MIN_SIZE)
+        share = sum(mom.inv.routines[at]['end'] - at for at in pr
+                    if mom.inv.routines[at]['end'] - at >= MIN_SIZE) / max(looked, 1)
+        cls = next(c for t, c in CLASSES if share >= t)
         tot['game'] += len(rs)
         tot['shared'] += sh
         tot['near'] += len(pr) - sh
@@ -233,7 +242,8 @@ def main():
             t += f', {n}~' if n else ''
             t += f', {sum(x in matched for x in r)}*' if a.version else ''
             return t + ')'
-        print(f'{s[0]:4d} {s[2]:06X} {len(rs):5d} {sh:6d} {len(pr) - sh:5d} {b:6X}  '
+        print(f'{s[0]:4d} {s[2]:06X} {len(rs):5d} {sh:6d} {len(pr) - sh:5d} {b:6X} '
+              f'{share:5.0%} {cls:7}  '
               + ', '.join(label(r) for r in runs))
     print(f'{tot["shared"]} shared and {tot["near"]} near of {len(mom.game)} game routines, '
           f'{tot["bytes"]} bytes')
