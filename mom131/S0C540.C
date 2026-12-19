@@ -52,7 +52,11 @@
    * FUN_0D075: toggles between colour blocks 0 and 2: FUN_0D09C(0) if FUN_07A29(g_E820, 0x13) is 2,
    *   else FUN_0D09C(2) (control code 3 in FUN_0CE6D).
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
-   *   then stores n at offset 0x13 with FUN_07A68. */
+   *   then stores n at offset 0x13 with FUN_07A68.
+   * FUN_0D5BA: the clipped FUN_0CE6D: returns 0 if the line is off the window's top or bottom
+   *   (g_76E0/g_76DC), x or x + width if it lies wholly right or left of it (g_76DE/g_76DA), else
+   *   draws characters with FUN_0D6D3 (codes 1-4 as in FUN_0CE6D) until 0, 0x0D, 0x14, 0x15, 0x19
+   *   or 0x1D, returning the end x. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -401,4 +405,69 @@ void far FUN_0D09C(int n)
         FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
     }
     FUN_07A68(g_E820, 0x13, n);
+}
+int far FUN_0D5BA(int x, int y, char *text, int flag)
+{
+    int i;
+    int h;
+    int w;
+    int c;
+
+    i = 0;
+    g_E81E = x;
+    g_E81C = y;
+    h = FUN_07A3D(g_E820, 0x10);
+    if (y > g_76E0) {
+        return 0;
+    }
+    if (y + h <= g_76DC) {
+        return 0;
+    }
+    if (x > g_76DE) {
+        return x;
+    }
+    w = FUN_0E26A(text);
+    if (x + w < g_76DA) {
+        return x + w;
+    }
+    for (; (c = text[i]) != 0; i++) {
+        switch (c) {
+        case 1:
+            if (flag) {
+                FUN_0D040();
+            }
+            break;
+        case 2:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 3:
+            if (flag) {
+                FUN_0D075();
+            }
+            break;
+        case 4:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 0x0D:
+        case 0x14:
+        case 0x19:
+        case 0x1D:
+        case 0x15:
+            goto done;
+        default:
+            g_E81E = FUN_0D6D3(g_E81E, g_E81C, c);
+            break;
+        }
+    }
+done:
+    return g_E81E;
+}
+/* placeholder */
+int far FUN_0D6D3(int x, int y, int c)
+{
+    return 0;
 }
