@@ -34,7 +34,8 @@
    FUN_1BDB9: finds the entry of g_E8AC under the point (FUN_1BCE9); for type 9 stores f_18 at
    pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
    g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
-   f_1E; otherwise returns the entry's index. */
+   f_1E; otherwise returns the entry's index.
+   FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -473,4 +474,10 @@ int far FUN_1BDB9(void)
         }
         return i;
     }
+}
+int far FUN_1BF2B(void)
+{
+    while (!FUN_1856B()) {
+    }
+    return FUN_1858B();
 }

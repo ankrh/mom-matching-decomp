@@ -1875,6 +1875,8 @@ int far FUN_17BF5(int, int);
 void far FUN_181FC(int, int);
 int far FUN_187EA(void);
 int far FUN_187F5(void);
+int far FUN_1856B(void);
+int far FUN_1858B(void);
 void far FUN_18240(int, int);
 int far FUN_182A5(void);
 void far FUN_18800(int, int);
