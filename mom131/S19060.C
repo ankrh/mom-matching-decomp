@@ -57,7 +57,9 @@
    and returns its index.
    FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
    FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2.
-   FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument. */
+   FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument.
+   FUN_1DCC9: appends a type 7 entry to g_E8AC (rectangle x1, y1 to x2, y2, its f_0A, and the key
+   *key, uppercased if a lowercase letter) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -714,6 +716,21 @@ int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, in
     g_E8AC[g_E8A2].f_08 = 3;
     g_E8AC[g_E8A2].f_1A = a5;
     g_E8AC[g_E8A2].f_18 = a6;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
+{
+    g_E8AC[g_E8A2].f_00 = x1;
+    g_E8AC[g_E8A2].f_02 = y1;
+    g_E8AC[g_E8A2].f_04 = x2;
+    g_E8AC[g_E8A2].f_06 = y2;
+    g_E8AC[g_E8A2].f_08 = 7;
+    g_E8AC[g_E8A2].f_0A = a6;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;
 }
