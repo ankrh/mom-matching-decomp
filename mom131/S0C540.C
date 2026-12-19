@@ -1,5 +1,6 @@
 /* * FUN_0C54E: passes its four arguments on to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 1).
-   * FUN_0C57B: passes its four arguments to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 2). */
+   * FUN_0C57B: passes its four arguments to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 2).
+   * FUN_0C5A8: passes its four arguments on to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 3). */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -12,4 +13,9 @@ void far FUN_0C57B(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 2);
+}
+void far FUN_0C5A8(int a, int b, int c, int d)
+{
+    ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
+    FUN_07A68(g_E820, 0x12, 3);
 }
