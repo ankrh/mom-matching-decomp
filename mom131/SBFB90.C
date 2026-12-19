@@ -1,6 +1,7 @@
 /*
    FUN_BFB90: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 1, sets its g_9CB4 bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
    FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has g_9CB4 bit 0x8, sets its bit 0x10 and clears its five g_9CAC layers.
+   FUN_BFDD2: does nothing (an empty stub taking x, y, p).
    FUN_BFDD7: for each g_9CBC record (of g_BD94) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
    FUN_BFEC5: returns field f_18 of g_9CBC record i.
    FUN_BFEDE: sums FUN_EC8B1 over the FUN_C008C tiles around g_9CBC record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
