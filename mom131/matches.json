@@ -38,6 +38,7 @@
     {"file": "S09750.C", "routine": "_FUN_0AA8A", "target": "0xAA8A"},
     {"file": "S09750.C", "routine": "_FUN_0ACC7", "target": "0xACC7"},
     {"file": "S09750.C", "routine": "_FUN_0ACE9", "target": "0xACE9"},
+    {"file": "S09750.C", "routine": "_FUN_0AD0B", "target": "0xAD0B"},
     {"file": "S09750.C", "routine": "_FUN_0AD61", "target": "0xAD61"},
     {"file": "S09750.C", "routine": "_FUN_0AD74", "target": "0xAD74"},
     {"file": "S09750.C", "routine": "_FUN_0AE1E", "target": "0xAE1E"},

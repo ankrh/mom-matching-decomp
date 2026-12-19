@@ -45,7 +45,8 @@
    FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
    handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
    FUN_0B03F: stores a in g_E7DC.
-   FUN_0B04A: writes "You must have at least <g_E7DC>K of expanded memory." into buffer a. */
+   FUN_0B04A: writes "You must have at least <g_E7DC>K of expanded memory." into buffer a.
+   FUN_0AD0B: calls FUN_0965B(a, DS, 0x10000L, b, g_E5F4), passing ds:a as the far address. */
 #include "MOM.H"
 
 char g_762C[] = "YO MOMA";
@@ -700,6 +701,15 @@ void far FUN_0ACE9(int a)
     FUN_095DC(0, a, 0x10000L, 0x4000, g_E5F4);
 }
 
+void far FUN_0AD0B(char *buf, int page)
+{
+    int data_seg;
+
+    /* DS reaches the local through AX, as in Simtex's library code (AGENTS.md). */
+    asm mov ax, ds
+    asm mov data_seg, ax
+    FUN_0965B((int)buf, data_seg, 0x10000L, page, g_E5F4);
+}
 void far FUN_0AD61(void)
 {
     FUN_096E5(g_E5F0, 0);
