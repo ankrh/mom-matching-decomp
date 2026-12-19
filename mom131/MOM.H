@@ -1852,7 +1852,7 @@ int far FUN_0CC63(int, int, char *);
 int far FUN_0C96B(int, int, int);
 void far FUN_61AD4(int, int);
 void far FUN_61E5C(void);
-void far FUN_0D192(int, int, char *);
+int far FUN_0D192(int, int, char *);
 int far FUN_0E26A(char *);
 void far FUN_0D8F9(int, int, char *, int);
 void far FUN_0DCCC(int, int, char *, int);

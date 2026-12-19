@@ -76,6 +76,8 @@
    *   (10x, 10y) with FUN_0D2B8: the text, then the value (FUN_05CD0, decimal) just right of it,
    *   with FUN_0DE88 set to (0, 0) meanwhile and then back to (g_E81A, g_E818) as saved; the
    *   text's length it counts goes unused.
+   * FUN_0D192: unless FUN_1130D() is 1 (then returns 0), draws a text in a box at (10x, 10y) with
+   *   FUN_0D2B8.
    * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
    *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
    *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
@@ -530,6 +532,13 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     FUN_05CD0(value, number, 10);
     FUN_0D2B8(x + w + 1, y, number);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
+}
+int far FUN_0D192(int x, int y, char *text)
+{
+    if (FUN_1130D() == 1) {
+        return 0;
+    }
+    FUN_0D2B8(x, y, text);
 }
 void far FUN_0D2B8(int x, int y, char *text)
 {
