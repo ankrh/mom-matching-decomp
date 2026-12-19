@@ -40,7 +40,9 @@
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(),
    its arguments) and returns its index.
-   FUN_1D33A: decrements f_06 (the bottom edge) of entry n of g_E8AC. */
+   FUN_1D33A: decrements f_06 (the bottom edge) of entry n of g_E8AC.
+   FUN_1D367: appends a type 10 entry to g_E8AC (rectangle x, y-1 to x+w, y+FUN_0EF1D()+1, its
+   arguments, upper-cased key char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -534,4 +536,32 @@ int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, c
 void far FUN_1D33A(int n)
 {
     g_E8AC[n].f_06 = g_E8AC[n].f_06 - 1;
+}
+int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, int *a9,
+                  int *a10, int a11, char *a12, char *key, int a14)
+{
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y - 1;
+    g_E8AC[g_E8A2].f_0C = FUN_0D7F5();
+    g_E8AC[g_E8A2].f_0E = FUN_0D80A();
+    g_E8AC[g_E8A2].f_14 = FUN_0D81F();
+    g_E8AC[g_E8A2].f_04 = x + w;
+    g_E8AC[g_E8A2].f_06 = y + FUN_0EF1D() + 1;
+    g_E8AC[g_E8A2].f_18 = a7;
+    g_E8AC[g_E8A2].f_24 = *key;
+    g_E8AC[g_E8A2].f_12 = a5;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8AC[g_E8A2].f_0A = a14;
+    g_E8AC[g_E8A2].f_16 = a4;
+    g_E8AC[g_E8A2].f_1A = a6;
+    g_E8AC[g_E8A2].f_10 = a8;
+    g_E8AC[g_E8A2].f_1C = a9;
+    g_E8AC[g_E8A2].f_1E = a10;
+    g_E8AC[g_E8A2].f_20 = a11;
+    g_E8AC[g_E8A2].f_22 = a12;
+    g_E8AC[g_E8A2].f_08 = 10;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
 }

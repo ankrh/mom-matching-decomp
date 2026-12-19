@@ -641,7 +641,7 @@ struct s_E8AC {
     int f_0A;
     int f_0C;
     int f_0E;
-    char pad10[0x12 - 0x10];
+    int f_10;
     int f_12;
     int f_14;
     int f_16;
@@ -1914,6 +1914,8 @@ int far FUN_1D6C7(int, int, int, char *, int);
 int far FUN_1D008(int, int, int, char *, int, int, int, int, char *, char *, int);
 int far FUN_1D1D7(int, int, int, int, int, int, int, int, char *);
 void far FUN_1D33A(int);
+int far FUN_1D367(int, int, int, int, int, int, int, int, int *, int *, int, char *, char *,
+                  int);
 int far FUN_0D7F5(void);
 int far FUN_0D80A(void);
 int far FUN_0D81F(void);
