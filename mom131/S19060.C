@@ -7,7 +7,8 @@
    *            calls FUN_18F6E and clears g_8290.
    * FUN_1A0BD: if g_8294 is set, writes g_8248 * 4 bytes at g_8246:0 to the named file ("wb")
    *            and clears g_8290.
-   * FUN_1A104: sets the flag g_8272 to 1. */
+   * FUN_1A104: sets the flag g_8272 to 1.
+   * FUN_1A10F clears the word g_8272. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -65,4 +66,8 @@ void far FUN_1A0BD(char *name)
 void far FUN_1A104(void)
 {
     g_8272 = 1;
+}
+void far FUN_1A10F(void)
+{
+    g_8272 = 0;
 }
