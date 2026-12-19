@@ -9,7 +9,8 @@
    *            and clears g_8290.
    * FUN_1A104: sets the flag g_8272 to 1.
    * FUN_1A10F clears the word g_8272.
-   * FUN_1A11A: sets the flag g_8274 to 1. */
+   * FUN_1A11A: sets the flag g_8274 to 1.
+   * FUN_1A125: clears g_8274. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -75,4 +76,8 @@ void far FUN_1A10F(void)
 void far FUN_1A11A(void)
 {
     g_8274 = 1;
+}
+void far FUN_1A125(void)
+{
+    g_8274 = 0;
 }
