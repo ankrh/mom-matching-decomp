@@ -96,7 +96,9 @@
    * FUN_0D5BA: the clipped FUN_0CE6D: returns 0 if the line is off the window's top or bottom
    *   (g_76E0/g_76DC), x or x + width if it lies wholly right or left of it (g_76DE/g_76DA), else
    *   draws characters with FUN_0D6D3 (codes 1-4 as in FUN_0CE6D) until 0, 0x0D, 0x14, 0x15, 0x19
-   *   or 0x1D, returning the end x. */
+   *   or 0x1D, returning the end x.
+   * FUN_0D7F5: returns g_E81A (FUN_0DE88's first setting, as FUN_0D0F5 restores it), copied
+   *   through a local. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -722,4 +724,11 @@ done:
 int far FUN_0D6D3(int x, int y, int c)
 {
     return 0;
+}
+int far FUN_0D7F5(void)
+{
+    int value;
+
+    value = g_E81A;
+    return value;
 }
