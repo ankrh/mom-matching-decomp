@@ -52,7 +52,9 @@
    FUN_1D9DE: stores its two arguments in g_8252 and g_8254.
    FUN_1D9EF: fills entry g_E8A2 of g_E8AC (without appending it) with a picture rectangle x, y
    to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from FUN_0D7F5/FUN_0D80A, f_0A,
-   pic, f_1C from FUN_15F44(pic) and the upper-cased key char. */
+   pic, f_1C from FUN_15F44(pic) and the upper-cased key char.
+   FUN_1DB79: fills entry g_E8A2 of g_E8AC with FUN_1D9EF, sets its type f_08 to 0, appends it
+   and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -679,4 +681,11 @@ void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
     if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
         g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
     }
+}
+int far FUN_1DB79(int x, int y, char *a3, int pic, char *key, int a6)
+{
+    FUN_1D9EF(x, y, (int)a3, pic, key, a6);
+    g_E8AC[g_E8A2].f_08 = 0;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
 }
