@@ -12,6 +12,9 @@
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
    g_E5EC if it is nonzero, to FUN_095C2.
    FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1.
+   FUN_0A995: looks name a up with FUN_0A8D5; if found and FUN_074B0(a".LBX", a) is nonzero,
+   adds FUN_0952C(h) to g_7628 when g_E5F6 is 1, passes h to FUN_095C2, and shifts the g_E5FC
+   records down from index h (the handle, as the code has it), dropping one from g_762A.
    FUN_0AA80: returns the word at ds:0xE5FA. */
 #include "MOM.H"
 
@@ -300,6 +303,35 @@ void far FUN_0A960(void)
             FUN_095C2(g_E605[i].f_01);
         }
     }
+}
+void far FUN_0A995(char *name)
+{
+    char lbx_name[20];
+    char base[30];
+    int i;
+    int idx;
+
+    FUN_06637(base, name);
+    FUN_09359(base);
+    idx = FUN_0A8D5((int)base);
+    FUN_06637(lbx_name, base);
+    FUN_065FE(lbx_name, ".LBX");
+    if (idx == 0) {
+        return;
+    }
+    if (FUN_074B0(lbx_name, base) == 0) {
+        return;
+    }
+    if (g_E5F6 == 1) {
+        g_7628 += FUN_0952C(idx);
+    }
+    FUN_095C2(idx);
+    for (i = idx; i < g_762A - 1; i++) {
+        FUN_06637(g_E5FC[i].f_00, g_E5FC[i + 1].f_00);
+        g_E5FC[i].f_0A = g_E5FC[i + 1].f_0A;
+        g_E5FC[i].f_09 = g_E5FC[i + 1].f_09;
+    }
+    g_762A--;
 }
 
 int far FUN_0AA80(void)
