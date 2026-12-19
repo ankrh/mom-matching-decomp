@@ -1,6 +1,7 @@
 /*
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
+   FUN_0EE34: clears the box count g_7842.
  */
 #include "MOM.H"
 
@@ -118,4 +119,9 @@ int far FUN_0E978(int x, int y, int w, char *s)
             cy += lineh;
         }
     }
+}
+
+void far FUN_0EE34(void)
+{
+    g_7842 = 0;
 }
