@@ -10,7 +10,8 @@
    * FUN_1A104: sets the flag g_8272 to 1.
    * FUN_1A10F clears the word g_8272.
    * FUN_1A11A: sets the flag g_8274 to 1.
-   * FUN_1A125: clears g_8274. */
+   * FUN_1A125: clears g_8274.
+   * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -80,4 +81,10 @@ void far FUN_1A11A(void)
 void far FUN_1A125(void)
 {
     g_8274 = 0;
+}
+void far FUN_1A130(struct s_BB7A *p, int n)
+{
+    g_E872 = p;
+    g_8296 = 1;
+    g_8298 = n;
 }
