@@ -19,6 +19,7 @@
   "0x7689": "FUN_07689",
   "0x7A02": "FUN_07A02",
   "0x7A3D": "FUN_07A3D",
+  "0x7A68": "FUN_07A68",
   "0x7A7D": "FUN_07A7D",
   "0x7AAB": "FUN_07AAB",
   "0x7AB6": "FUN_07AB6",
@@ -2132,5 +2133,6 @@
   "ds:0xE5FA": "g_E5FA",
   "ds:0xE605": "g_E605",
   "ds:0xE606": "g_E606",
-  "ds:0xE7E8": "g_E7E8"
+  "ds:0xE7E8": "g_E7E8",
+  "ds:0xE820": "g_E820"
 }
