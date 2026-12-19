@@ -2852,6 +2852,13 @@ void far FUN_0D04E(void);
 void far FUN_0D075(void);
 int far FUN_0DFCE(int, int, int);
 int far FUN_0E042(int, int, int);
+extern int g_E5F8;
+extern char g_762C[];
+extern char g_7634[];
+int far FUN_0949C(void);
+int far FUN_094F4(void);
+int far FUN_0958C(char *, int);
+void far FUN_0975B(void);
 
 
 

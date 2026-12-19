@@ -1,4 +1,7 @@
-/* FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
+/* FUN_0975B: sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM
+   handles (1..49) in the g_E5FC table, reports too little EMM via FUN_0B04A and FUN_07689, and
+   reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
+   FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
    FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
    FUN_09B43: loads entry b of LBX file a into EMM under name c, via FUN_09B76 with mode 0.
@@ -45,6 +48,56 @@
    FUN_0B04A: writes "You must have at least <g_E7DC>K of expanded memory." into buffer a. */
 #include "MOM.H"
 
+char g_762C[] = "YO MOMA";
+char g_7634[] = "YO MOMA";
+char g_763C[2] = { 0x00, 0x00 };
+void far FUN_0975B(void)
+{
+    int n;
+    char buf[100];
+    register int i;
+
+    if (FUN_0949C() != 0) {
+        n = FUN_094F4();
+        g_E5F8 = 0;
+        for (i = 1; i < n && g_E5F8 == 0; i++) {
+            if (FUN_0958C(buf, i) != 0 && FUN_06659(g_762C, buf) == 0)
+                g_E5F8 = i;
+        }
+        g_762A = 0;
+        if (g_E5F8 == 0) {
+            g_E5F8 = FUN_0AA8A(1, g_7634, 0);
+        } else {
+            FUN_06637(g_E5FC[g_762A].f_00, g_762C);
+            g_E5FC[g_762A].f_09 = 0;
+            g_E5FC[g_762A].f_0A = g_E5F8;
+            g_762A = 1;
+        }
+        if (g_E5F8 <= 0) {
+            FUN_0B04A(buf);
+            FUN_07689(buf);
+        }
+        g_E5FA = 1;
+        for (i = g_E5F8 + 1; i < 50 && g_762A < 40; i++) {
+            if (FUN_0958C(buf, i) != 0 && buf[0] != 0) {
+                g_E5FC[g_762A].f_09 = 0;
+                FUN_06637(g_E5FC[g_762A].f_00, buf);
+                g_E5FC[g_762A].f_0A = i;
+                g_762A++;
+            }
+        }
+        if ((int)FUN_09510() < g_7628) {
+            FUN_0B04A(buf);
+            FUN_07689(buf);
+        }
+        g_E5F4 = FUN_0AA8A(5, "VGAFILEH", 1);
+        g_E5F0 = FUN_0AA8A(4, "EMMDATAH", 1);
+        g_E5EE = 0;
+    } else {
+        FUN_0B04A(buf);
+        FUN_07689(buf);
+    }
+}
 void far FUN_0991C(char *name)
 {
     FUN_0992F(name, 1);
@@ -507,6 +560,7 @@ int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
     }
     return -1;
 }
+
 int far FUN_0A8D5(int a)
 {
     int i;
@@ -521,7 +575,6 @@ int far FUN_0A8D5(int a)
     }
     return result;
 }
-
 void far FUN_0A92A(void)
 {
     int i;
@@ -774,3 +827,4 @@ void far FUN_0B04A(char *buf)
     FUN_065FE(buf, text);
     FUN_065FE(buf, "K of expanded memory.");
 }
+
