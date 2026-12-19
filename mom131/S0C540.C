@@ -22,6 +22,8 @@
    *   FUN_0CC63; no return statement, so it returns FUN_0CC63's AX (the end x).
    * FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws it at (x, y) with
    *   FUN_0CC63, returning the end x.
+   * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with FUN_05D12 (ltoa) and
+   *   draws it at (x, y) with FUN_0CC63, returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -151,8 +153,17 @@ int far FUN_0C96B(int x, int y, int value)
     end = FUN_0CC63(x, y, number);
     return end;
 }
-/* Placeholder (called by FUN_8B5BD). The unmatched routines between FUN_0C96B and FUN_0CC41 are
-   0x29F bytes, an odd length, and FUN_0CE6D's word-aligned switch table depends on the parity of
+int far FUN_0C9A2(int x, int y, long value)
+{
+    char number[10];
+    int end;
+
+    FUN_05D12(value, number, 10);
+    end = FUN_0CC63(x, y, number);
+    return end;
+}
+/* Placeholder (called by FUN_8B5BD). The unmatched routines between FUN_0C9A2 and FUN_0CC41 are
+   0x265 bytes, an odd length, and FUN_0CE6D's word-aligned switch table depends on the parity of
    the code before it; this 5-byte placeholder keeps that parity. */
 void far FUN_0C9DC(int x, int y, char *text)
 {
