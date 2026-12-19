@@ -55,7 +55,8 @@
    pic, f_1C from FUN_15F44(pic) and the upper-cased key char.
    FUN_1DB79: fills entry g_E8A2 of g_E8AC with FUN_1D9EF, sets its type f_08 to 0, appends it
    and returns its index.
-   FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument. */
+   FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
+   FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -694,6 +695,14 @@ int far FUN_1DBB8(int x, int y, char *a3, int pic, int a5, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
     g_E8AC[g_E8A2].f_08 = 1;
+    g_E8AC[g_E8A2].f_1A = a5;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1DC0C(int x, int y, char *a3, int pic, int a5, char *key, int a6)
+{
+    FUN_1D9EF(x, y, (int)a3, pic, key, a6);
+    g_E8AC[g_E8A2].f_08 = 2;
     g_E8AC[g_E8A2].f_1A = a5;
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;

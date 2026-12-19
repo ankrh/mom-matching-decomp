@@ -1946,6 +1946,7 @@ int far FUN_0D81F(void);
 int far FUN_0EF1D(void);
 int far FUN_1DB79(int, int, char *, int, char *, int);
 int far FUN_1DBB8(int, int, char *, int, int, char *, int);
+int far FUN_1DC0C(int, int, char *, int, int, char *, int);
 int far FUN_1E187(int, int, int, int, int, int, int *, int *, int);
 int far FUN_1E2E5(int, int, int, int, int, int, int, int, int *, char *, int);
 int far FUN_1DCC9(int, int, int, int, char *, int);
