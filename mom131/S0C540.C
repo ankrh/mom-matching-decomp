@@ -32,6 +32,8 @@
    *   (the string's width less one) with FUN_0CC63, returning the end x.
    * FUN_0CA11: draws a string centred on x: starts it at x - FUN_0E26A(text) / 2 with FUN_0CC63,
    *   returning the end x.
+   * FUN_0CA4C: the right-aligned FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and
+   *   draws it ending at x with FUN_0C9DC, returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -199,9 +201,18 @@ int far FUN_0CA11(int x, int y, char *text)
     end = FUN_0CC63(x - w / 2, y, text);
     return end;
 }
-/* placeholder: the original routine is 0x1F5 bytes (odd), like this one (5), so FUN_0CE6D's
-   word-aligned switch table keeps the executable's parity */
-void far FUN_0CA4C(int a, int b, int c)
+int far FUN_0CA4C(int x, int y, int value)
+{
+    char number[10];
+    int end;
+
+    FUN_05CD0(value, number, 10);
+    end = FUN_0C9DC(x, y, number);
+    return end;
+}
+/* placeholder: the code from cs:0x542 to FUN_0CC41 is 0x1BF bytes (odd), like this one (5), so
+   FUN_0CE6D's word-aligned switch table keeps the executable's parity */
+void far FUN_0CA82(void)
 {
 }
 void far FUN_0CC41(int x, int y, char *text, int width)
