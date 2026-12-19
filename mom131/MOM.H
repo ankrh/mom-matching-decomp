@@ -1680,6 +1680,7 @@ extern char g_5100[];
 extern char g_5102[];
 extern char g_5104[];
 extern char g_5106[];
+extern int g_8268;
 extern int g_E8A2;
 extern struct s_E8AC far *g_E8AC;
 extern int g_8246;

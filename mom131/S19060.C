@@ -16,7 +16,8 @@
    or 0 if n is out of range.
    * FUN_1A2BC: returns the global g_E878.
    FUN_1A2C6 returns g_E876.
-   FUN_1A2D0 returns g_E874. */
+   FUN_1A2D0 returns g_E874.
+   FUN_1A2DA: returns the word at g_8268. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -113,4 +114,8 @@ int far FUN_1A2C6(void)
 int far FUN_1A2D0(void)
 {
     return g_E874;
+}
+int far FUN_1A2DA(void)
+{
+    return g_8268;
 }
