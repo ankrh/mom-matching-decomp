@@ -53,6 +53,8 @@
    *   else FUN_0D09C(2) (control code 3 in FUN_0CE6D).
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
    *   then stores n at offset 0x13 with FUN_07A68.
+   * FUN_0D400: the clipped FUN_0CC7C without width: draws the style's shadow/outline copies with
+   *   FUN_0D5BA in colour g_783C (restoring the colour block after), then the text with FUN_0D5BA.
    * FUN_0D5BA: the clipped FUN_0CE6D: returns 0 if the line is off the window's top or bottom
    *   (g_76E0/g_76DC), x or x + width if it lies wholly right or left of it (g_76DE/g_76DA), else
    *   draws characters with FUN_0D6D3 (codes 1-4 as in FUN_0CE6D) until 0, 0x0D, 0x14, 0x15, 0x19
@@ -405,6 +407,43 @@ void far FUN_0D09C(int n)
         FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
     }
     FUN_07A68(g_E820, 0x13, n);
+}
+void far FUN_0D400(int x, int y, char *text)
+{
+    int style;
+    int i;
+
+    style = FUN_07A29(g_E820, 0x12);
+    if (style != 0) {
+        for (i = 0; i < 0x10; i++) {
+            FUN_07A68(g_E820, i, g_783C);
+        }
+        if (style != 2) {
+            FUN_0D5BA(x + 1, y + 1, text, 0);
+            FUN_0D5BA(x, y + 1, text, 0);
+            FUN_0D5BA(x + 1, y, text, 0);
+        }
+        if (style != 1 && style != 3) {
+            FUN_0D5BA(x - 1, y, text, 0);
+            FUN_0D5BA(x - 1, y - 1, text, 0);
+            FUN_0D5BA(x, y - 1, text, 0);
+        }
+        if (style == 3 || style == 5) {
+            FUN_0D5BA(x + 2, y + 2, text, 0);
+            FUN_0D5BA(x + 1, y + 2, text, 0);
+            FUN_0D5BA(x + 2, y + 1, text, 0);
+        }
+        if (style > 3) {
+            FUN_0D5BA(x + 1, y - 1, text, 0);
+            FUN_0D5BA(x - 1, y + 1, text, 0);
+        }
+        if (style == 5) {
+            FUN_0D5BA(x + 2, y, text, 0);
+            FUN_0D5BA(x, y + 2, text, 0);
+        }
+        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+    }
+    FUN_0D5BA(x, y, text, 1);
 }
 int far FUN_0D5BA(int x, int y, char *text, int flag)
 {
