@@ -34,7 +34,9 @@
    FUN_0AD61: calls FUN_096E5(g_E5F0, 0), mapping page 0 of EMM handle g_E5F0.
    FUN_0AD74: resets g_E5EE, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs
    exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment g_760C and
-   advances g_E5EE by n+2; returns the segment after the header. */
+   advances g_E5EE by n+2; returns the segment after the header.
+   FUN_0AE1E: like FUN_0AD74 but without resetting g_E5EE: appends a block of n+1 paragraphs
+   with the same header at segment g_760C + g_E5EE and returns the segment after the header. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -650,6 +652,27 @@ int far FUN_0AD74(int n)
     int room;
 
     g_E5EE = 0;
+    seg = g_760C + g_E5EE;
+    FUN_0AD61();
+    n = n + 1;
+    room = 0xFFA - g_E5EE;
+    if (room < n)
+        FUN_07F93(4, n - room);
+    FUN_07A7D(seg, 4, 0x12FA);
+    FUN_07A7D(seg, 6, 0x4ECF);
+    FUN_07A7D(seg, 8, n - 1);
+    FUN_07A7D(seg, 10, 1);
+    FUN_07A7D(seg, 14, 1);
+    g_E5EE += n + 1;
+    return seg + 1;
+}
+
+int far FUN_0AE1E(int n)
+{
+    int seg;
+    int room;
+
+    FUN_0AD61();
     seg = g_760C + g_E5EE;
     FUN_0AD61();
     n = n + 1;
