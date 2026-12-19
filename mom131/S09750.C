@@ -1,4 +1,5 @@
-/* FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
+/* FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
+   FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
    FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
@@ -22,6 +23,10 @@
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle. */
 #include "MOM.H"
 
+void far FUN_0991C(char *name)
+{
+    FUN_0992F(name, 1);
+}
 int far FUN_0992F(char *name, int kind)
 {
     int fh;
@@ -471,4 +476,5 @@ int far FUN_0AA8A(int size, register char *name, int kind)
     }
     return handle;
 }
+
 
