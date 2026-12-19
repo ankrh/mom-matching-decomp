@@ -3,6 +3,8 @@
    FUN_0A269: reads record b's offset from open file h, allocates one paragraph by mode d (calling
    FUN_0919A on error), reads a 16-byte header there and stores h and the offset's 16K page and
    remainder in it; returns the segment.
+   FUN_0A46A: reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a
+   into memory allocated by mode d, in 32K chunks; returns the segment, or 0.
    FUN_0A8D5: looks name a up among the g_762A 12-byte g_E5FC records; on a match sets g_E5F6
    to the record's f_09 and returns its f_0A, else returns 0.
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
@@ -137,6 +139,84 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     FUN_07A68(result, 10, h);
     FUN_07A68(result, 11, quot);
     FUN_07A7D(result, 12, rem);
+    return result;
+}
+int far FUN_0A46A(int a, int b, int c, int d, int e, int f, int g)
+{
+    int result;
+    int n;
+    int chunk;
+    int dst;
+    unsigned paras;
+    int recsize;
+    unsigned nrecs;
+    long start;
+    long len;
+    long pos;
+    int h;
+
+    result = 0;
+    h = FUN_0A8D5(a);
+    if (h != 0) {
+        FUN_095DC(&n, 0, 0, 0, 2, h);
+        if (b >= n) {
+fail:
+            return 0;
+        }
+        pos = (long)b * 4 + 8;
+        FUN_095DC(&start, 0, pos, 4, h);
+        FUN_095DC(&len, 0, pos + 4, 4, h);
+        len -= start;
+        if (len > 0) {
+            pos = start;
+            FUN_095DC(&nrecs, 0, pos, 2, h);
+            FUN_095DC(&recsize, 0, pos + 2, 2, h);
+            if (recsize == 0 || g != recsize)
+                goto fail;
+            if (e + f > nrecs)
+                goto fail;
+            start += (long)e * (unsigned)recsize + 4;
+            len = (long)f * (unsigned)recsize;
+            paras = len / 16 + 1;
+            switch (d) {
+            case 0:
+                result = FUN_07C78(paras);
+                if (result == 0)
+                    goto fail;
+                break;
+            case 1:
+                if (FUN_07A02(c) == 0)
+                    goto fail;
+                if (FUN_07A3D(c, 8) - 1 < paras)
+                    goto fail;
+                result = c + 1;
+                FUN_07A7D(c, 10, paras + 1);
+                break;
+            case 2:
+                if (FUN_07A02(c == 0) != 0)
+                    goto fail;
+                if (FUN_07EED(c) < paras)
+                    goto fail;
+                result = c + FUN_07A3D(c, 10);
+                FUN_07A7D(c, 10, paras + FUN_07A3D(c, 10));
+                break;
+            }
+            if (result != 0) {
+                dst = result;
+                chunk = 0x8000;
+                while (len > 0x8000L) {
+                    len -= 0x8000L;
+                    FUN_095DC(0, dst, start, chunk, h);
+                    start += 0x8000L;
+                    dst += 0x800;
+                }
+                if (len > 0) {
+                    chunk = len % 0x8000L;
+                    FUN_095DC(0, dst, start, chunk, h);
+                }
+            }
+        }
+    }
     return result;
 }
 int far FUN_0A8D5(int a)
