@@ -8,6 +8,9 @@
    g_82B2, 0, 1000) when FUN_23314(g_82AE, g_82B2) is 1, then calls FUN_2329C(g_82B0) if g_82B0
    is not -1 and g_82AA is positive (the original returns no value on that path).
    FUN_24ABB: returns 2 if g_82AC is clear or g_82BE is below 2, else FUN_23314(g_82AE, g_82B2).
+   FUN_24AEF: returns 0 if g_82AC, g_82A8 or g_82BE is clear; unless g_82A8 is 1 or g_82B2 is -2,
+   calls FUN_23308(g_82AE, g_82B2) when FUN_23314 gives 1, then FUN_232D2, and sets g_82B2 to -2
+   (its tests of g_82B0 and g_82AA have empty bodies; the original returns no value there).
  */
 #include "MOM.H"
 
@@ -92,4 +95,28 @@ int far FUN_24ABB(void)
     }
     result = FUN_23314(g_82AE, g_82B2);
     return result;
+}
+
+int far FUN_24AEF(void)
+{
+    if (g_82AC == 0) {
+        return 0;
+    }
+    if (g_82A8 == 0 || g_82BE == 0) {
+        return 0;
+    }
+    if (g_82A8 == 1) {
+        if (g_82B0 != -1 && g_82AA > 0) {
+        }
+    } else {
+        if (g_82B2 != -2) {
+            if (FUN_23314(g_82AE, g_82B2) == 1) {
+                FUN_23308(g_82AE, g_82B2);
+            }
+            FUN_232D2(g_82AE, g_82B2);
+            g_82B2 = -2;
+        }
+        if (g_82B0 != -1) {
+        }
+    }
 }
