@@ -1,6 +1,9 @@
 /*
    FUN_23F14: seeks an open file's 6-byte index entries for the pair (b, a), reads the record it
    points to (a size word, then the rest) into the buffer g_E8E8 and returns that buffer, or 0.
+   FUN_23FD3: starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks
+   types 4/5), sets mode g_82BE, applies optional port/IRQ/DMA overrides, reports failures through
+   FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in g_E908 and returns 1.
    FUN_2467B: plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors
    9..16): in mode 2 (g_82BE) its type 1 starts it through FUN_232CC and feeds it entries read
    from file g_E908, its type 2 goes through g_82B0; mode 1 plays type 2 only; returns 1 if off.
@@ -45,6 +48,245 @@ int far *far FUN_23F14(int handle, int b, int a)
     return g_E8E8;
 }
 
+int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,
+                  int z2)
+{
+    int blaster;
+    int pic1;
+    int pic2;
+    int set1;
+    int handle;
+    int unused;
+    int handle2;
+    int handle3;
+    int set2;
+    int far *buf;
+    unsigned long size;
+    int newX1;
+    int newY1;
+    int newZ1;
+    int oldX1;
+    int oldY1;
+    int oldZ1;
+    int oldX2;
+    int oldZ2;
+    int oldY2;
+    int newX2;
+    int newY2;
+    int newZ2;
+    unsigned len;
+
+    set1 = 0;
+    set2 = 0;
+    /* The original frame keeps a word at bp-0xC that no code touches; BCC drops a local it
+       never sees named, and this statement names it without making code. */
+    unused;
+    g_82A8 = drv;
+    g_82AA = drv2;
+    if (g_82AC != 0) {
+        return 1;
+    }
+    if (x1 != -1 || y1 != -1 || z1 != -1) {
+        set1 = 1;
+        newX1 = x1;
+        newY1 = y1;
+        newZ1 = z1;
+    }
+    if (x2 != -1 || y2 != -1 || z2 != -1) {
+        set2 = 1;
+        newX2 = x2;
+        newY2 = y2;
+        newZ2 = z2;
+    }
+    if (drv == 0 && drv2 == 0) {
+        g_82BE = 0;
+        return 1;
+    } else if (drv == 1) {
+        g_82BE = 1;
+    } else {
+        if (mode == 1 && drv2 == 0) {
+            g_82BE = 0;
+            return 1;
+        } else {
+            g_82BE = 1;
+        }
+        if (mode == 2 && g_82A8 > 1) {
+            g_82BE = 2;
+        } else if (drv2 == 0) {
+            g_82BE = 0;
+            return 1;
+        } else {
+            g_82BE = 1;
+        }
+    }
+    if (g_82A8 == 4 || g_82A8 == 5) {
+        blaster = FUN_24C1B();
+        if (blaster == 0) {
+            FUN_24D5D(0);
+        }
+        switch (blaster) {
+        case 1:
+            g_82A8 = 3;
+            drv = 3;
+            break;
+        case 3:
+            g_82A8 = 3;
+            drv = 3;
+            break;
+        case 2:
+            g_82A8 = 4;
+            drv = 4;
+            break;
+        case 4:
+            g_82A8 = 5;
+            drv = 5;
+            break;
+        }
+    }
+    if (g_82A8 > 1) {
+        g_E8F4 = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
+    }
+    if (g_82AA > 0) {
+        g_E8F0 = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
+                                                                    (g_82AA - 1) * 2 + 1));
+    }
+    FUN_22CDD();
+    if (g_82A8 > 1) {
+        g_82AE = FUN_23031(g_E8F4);
+    }
+    if (g_82AA > 0) {
+        g_82B0 = FUN_23031(g_E8F0);
+    }
+    if (g_82AE == -1 && g_82A8 > 1) {
+        FUN_22D28(0L);
+        g_82BE = 0;
+        FUN_24D5D(1);
+    }
+    if (g_82B0 == -1 && g_82AA > 0) {
+        FUN_22D28(0L);
+        g_82BE = 0;
+        FUN_24D5D(2);
+    }
+    if (g_82A8 > 1) {
+        g_E8FC = FUN_2315B(g_82AE);
+    }
+    if (g_82AA > 0) {
+        g_E8F8 = FUN_2315B(g_82B0);
+    }
+    if (g_E8FC->f_02 != 3 && g_82A8 > 1) {
+        FUN_22D28(0L);
+        g_82BE = 0;
+        FUN_24D5D(3);
+    }
+    if (g_E8F8->f_02 != 2 && g_82AA > 0) {
+        FUN_22D28(0L);
+        g_82BE = 0;
+        FUN_24D5D(4);
+    }
+    if (set1) {
+        if (z1 != -1) {
+            oldZ1 = g_E8FC->f_10;
+            g_E8FC->f_10 = newZ1;
+        }
+        if (x1 != -1) {
+            oldX1 = g_E8FC->f_0C;
+            g_E8FC->f_0C = newX1;
+        }
+        if (y1 != -1) {
+            oldY1 = g_E8FC->f_0E;
+            g_E8FC->f_0E = newY1;
+        }
+    }
+    if (set2) {
+        if (z2 != -1) {
+            oldZ2 = g_E8F8->f_10;
+            g_E8F8->f_10 = newZ2;
+        }
+        if (x2 != -1) {
+            oldX2 = g_E8F8->f_0C;
+            g_E8F8->f_0C = newX2;
+        }
+        if (y2 != -1) {
+            oldY2 = g_E8F8->f_0E;
+            g_E8F8->f_0E = newY2;
+        }
+    }
+    if (g_82A8 > 1) {
+        if (FUN_23181(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10, g_E8FC->f_12) == 0) {
+            if (set1) {
+                g_E8FC->f_10 = oldZ1;
+                g_E8FC->f_0C = oldX1;
+                g_E8FC->f_0E = oldY1;
+                if (FUN_23181(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10,
+                              g_E8FC->f_12) == 0) {
+                    FUN_22D28(0L);
+                    g_82BE = 0;
+                    FUN_24D5D(5);
+                }
+            } else {
+                FUN_22D28(0L);
+                g_82BE = 0;
+                FUN_24D5D(6);
+            }
+        }
+    }
+    if (g_82AA > 0) {
+        if (FUN_23181(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10, g_E8F8->f_12) == 0) {
+            if (set2) {
+                g_E8F8->f_10 = oldZ2;
+                g_E8F8->f_0C = oldX2;
+                g_E8F8->f_0E = oldY2;
+                if (FUN_23181(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10,
+                              g_E8F8->f_12) == 0) {
+                    FUN_22D28(0L);
+                    g_82BE = 0;
+                    FUN_24D5D(7);
+                }
+            } else {
+                FUN_22D28(0L);
+                g_82BE = 0;
+                FUN_24D5D(8);
+            }
+        }
+    }
+    if (g_82AA > 0) {
+        FUN_23187(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10, g_E8F8->f_12);
+    }
+    if (g_82A8 > 1) {
+        FUN_23187(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10, g_E8FC->f_12);
+    }
+    size = FUN_232C6(g_82AE);
+    handle2 = FUN_07B8F((size >> 4) + 1);
+    g_82B6 = (long)FUN_07F20(handle2);
+    FUN_06637(g_E908, "FAT.");
+    FUN_08211(g_E8D2, 0, (struct s_912C far *)g_E8FC->f_04);
+    FUN_065FE(g_E908, g_E8D2);
+    len = FUN_232D8(g_82AE);
+    if (len > 2000) {
+        len = 2000;
+    }
+    if (len != 0) {
+        handle = FUN_07B8F(((unsigned long)len >> 4) + 1);
+        buf = FUN_07F20(handle);
+        FUN_232DE(g_82AE, buf, len);
+    }
+    g_82AC = 1;
+    handle3 = FUN_07B8F(20);
+    g_E8E8 = FUN_07F20(handle3);
+    if (g_82A8 == 9) {
+        pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
+        FUN_2467B(pic1);
+        while (FUN_24ABB() != 2) {
+        }
+    }
+    if (g_82A8 == 10) {
+        pic2 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 21);
+        FUN_2467B(pic2);
+        while (FUN_24ABB() != 2) {
+        }
+    }
+    return 1;
+}
 int far FUN_2467B(int pic)
 {
     int type;
@@ -322,4 +564,5 @@ int far FUN_24C1B(void)
 void far FUN_24D5D(int code)
 {
 }
+
 
