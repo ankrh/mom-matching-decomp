@@ -88,7 +88,9 @@
    FUN_1FCA1: clears f_12 of entry n of g_E8AC if it is a type 10 entry.
    FUN_1FCD0: sets f_12 of entry n of g_E8AC to 1 if it is a type 10 entry.
    FUN_224A3: stores its argument in g_8256.
-   FUN_224AE: resets g_8256 to -1. */
+   FUN_224AE: resets g_8256 to -1.
+   FUN_1E4F3: maps the pointer position along slider entry n of g_E8AC (horizontal if f_20 is 0,
+   else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -960,6 +962,61 @@ int far FUN_1E316(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int 
                   int a18, char *a1A, int a1C)
 {
     return 0;
+}
+void far FUN_1E4F3(int n)
+{
+    int w;
+    int val;
+    int dst_seg;
+    int dst_off;
+    long t;
+    int pos;
+
+    if (g_E8AC[n].f_20 == 0) {
+        w = g_E8AC[n].f_04 - g_E8AC[n].f_00;
+        pos = FUN_187EA() + g_E89E;
+        t = (long)(pos - g_E8AC[n].f_00)
+            * (long)((int)g_E8AC[n].f_1E - (int)g_E8AC[n].f_1C) / (long)w;
+        if (g_E8AC[n].f_04 <= pos) {
+            val = (int)g_E8AC[n].f_1E;
+        } else if (g_E8AC[n].f_00 >= pos) {
+            val = (int)g_E8AC[n].f_1C;
+        } else {
+            val = (int)g_E8AC[n].f_1C + (int)t;
+        }
+    } else {
+        w = g_E8AC[n].f_06 - g_E8AC[n].f_02;
+        pos = FUN_187F5() + g_E89E;
+        t = (long)(g_E8AC[n].f_06 - pos)
+            * (long)((int)g_E8AC[n].f_1E - (int)g_E8AC[n].f_1C) / (long)w;
+        if (g_E8AC[n].f_06 <= pos) {
+            val = (int)g_E8AC[n].f_1C;
+        } else if (g_E8AC[n].f_02 >= pos) {
+            val = (int)g_E8AC[n].f_1E;
+        } else {
+            val = (int)t;
+        }
+    }
+    if (g_E8AC[n].f_16 > val) {
+        val = g_E8AC[n].f_16;
+    }
+    if (g_E8AC[n].f_18 < val) {
+        val = g_E8AC[n].f_18;
+    }
+    dst_seg = g_E8AC[n].f_1A;
+    dst_off = (int)g_E8AC[n].f_22;
+    /* Hand-written store: BCC never saves ES (push es/pop es) and loads a
+       segment with les or mov es,mem, not through CX; the C forms tried
+       (_seg + near, far pointer) compile to les bx. Also, written in C, val
+       outranks pos for DI; the target keeps val on the stack, as BCC does
+       for a local the asm uses. */
+    asm push es
+    asm mov ax, val
+    asm mov cx, dst_seg
+    asm mov bx, dst_off
+    asm mov es, cx
+    asm mov es:[bx], ax
+    asm pop es
 }
 void far FUN_1E9D3(void)
 {

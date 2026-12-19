@@ -2023,6 +2023,7 @@ int far FUN_1DC60(int, int, char *, int, int, int, char *, int);
 int far FUN_1E187(int, int, int, int, int, int, int *, int *, int);
 void far FUN_1E2E5(int, int, int, int, int, int, int, int, int *, char *, int);
 int far FUN_1E316(int, int, int, int, int, int, int, int, int *, int, char *, int);
+void far FUN_1E4F3(int);
 int far FUN_1DCC9(int, int, int, int, char *, int);
 int far FUN_1DDC4(int, int, int, int, char *, int);
 int far FUN_1DF57(char *);
