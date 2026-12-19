@@ -35,7 +35,9 @@
    pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
    g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
    f_1E; otherwise returns the entry's index.
-   FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result. */
+   FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result.
+   FUN_1D008: appends a type 4 entry to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(), its
+   arguments, upper-cased key char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -480,4 +482,29 @@ int far FUN_1BF2B(void)
     while (!FUN_1856B()) {
     }
     return FUN_1858B();
+}
+int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
+                  char *key, int a11)
+{
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y;
+    g_E8AC[g_E8A2].f_0C = FUN_0D7F5();
+    g_E8AC[g_E8A2].f_0E = FUN_0D80A();
+    g_E8AC[g_E8A2].f_14 = FUN_0D81F();
+    g_E8AC[g_E8A2].f_04 = x + w;
+    g_E8AC[g_E8A2].f_06 = y + FUN_0EF1D();
+    g_E8AC[g_E8A2].f_20 = a5;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8AC[g_E8A2].f_0A = a11;
+    g_E8AC[g_E8A2].f_16 = (int)a4;
+    g_E8AC[g_E8A2].f_1A = a6;
+    g_E8AC[g_E8A2].f_1C = (int *)a7;
+    g_E8AC[g_E8A2].f_1E = (int *)a8;
+    g_E8AC[g_E8A2].f_22 = a9;
+    g_E8AC[g_E8A2].f_08 = 4;
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
 }
