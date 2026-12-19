@@ -56,7 +56,9 @@ files `S<file offset of the segment's start>.C` or `.ASM`; local variables may b
 the code does. Each routine and global has its name in one place, the version's `symbols.json`.
 The names are the project's own (user, 2026-12-18).
 
-Once every routine matches, passes over the whole source give names, improve readability, add
-comments and remove `goto`s, each change still matching. Names then follow a glossary of game
+Once every routine matches, passes over the whole source make it readable, each change still
+matching: first they give names and the types that go with them and add comments; then a
+code-elegance pass improves the code's structure wherever that makes it more readable, removing
+`goto`s being one example of many (user, 2026-12-19). Names then follow a glossary of game
 terms, taken from MoMwiki and the game's own strings; in those passes agents may look terms up
 on MoMwiki in a browser (user, 2026-12-18).
