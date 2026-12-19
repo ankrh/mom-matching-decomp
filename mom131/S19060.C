@@ -84,7 +84,8 @@
    FUN_1FB6F: allocates the control table g_E8AC, sets g_824E by mode (0/2: 0 and pointer to
    158,100; 1: FUN_181FC(1, g_825C) then FUN_182F6's result as a flag), then resets the table.
    FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873.
-   FUN_1FC97: returns g_E898, the value FUN_1FC82 sets. */
+   FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
+   FUN_1FCA1: clears f_12 of entry n of g_E8AC if it is a type 10 entry. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1137,4 +1138,8 @@ void far FUN_1FC82(int n)
 int far FUN_1FC97(void)
 {
     return g_E898;
+}
+void far FUN_1FCA1(int n)
+{
+    if (g_E8AC[n].f_08 == 10) g_E8AC[n].f_12 = 0;
 }
