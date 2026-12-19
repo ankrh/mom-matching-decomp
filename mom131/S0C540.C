@@ -106,7 +106,9 @@
    * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset.
    * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
    * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with FUN_06637
-   *   and cuts off its trailing spaces. */
+   *   and cuts off its trailing spaces.
+   * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
+   *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -728,10 +730,11 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
 done:
     return g_E81E;
 }
-/* placeholder */
+/* placeholder: the real routine (cs:0x1193-0x12B5) is even-sized, so this one must be even
+   (10 bytes) for FUN_0DB23's word-aligned switch table to keep the executable's parity */
 int far FUN_0D6D3(int x, int y, int c)
 {
-    return 0;
+    return x;
 }
 int far FUN_0D7F5(void)
 {
@@ -790,3 +793,88 @@ void far FUN_0D89A(char *s)
     if (last != -1)
         s[last] = 0;
 }
+/* Word alignment (-a): FUN_0DB23's switch table starts at cs:0x176C, one byte past its retf. */
+#pragma option -a
+int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
+{
+    int i;
+    int c;
+    int spaces;
+    int k;
+    int rem;
+    int extra;
+    int j;
+
+    i = 0;
+    g_E81E = x;
+    g_E81C = y;
+    if (width != 0) {
+        k = 0;
+        rem = 0;
+        j = 0;
+        spaces = 0;
+        for (; text[j] != 0 && text[j] != 0x0D && text[j] != 0x14 && text[j] != 0x19 &&
+               text[j] != 0x15 && text[j] != 0x1D; j++) {
+            if (text[j] == ' ') {
+                spaces++;
+            }
+        }
+        if (spaces == 0) {
+            width = 0;
+        }
+        width -= FUN_0E26A(text);
+        if (width <= 0) {
+            width = 0;
+        } else {
+            rem = width % spaces;
+            extra = width / spaces;
+        }
+    }
+    for (; (c = text[i]) != 0; i++) {
+        switch (c) {
+        case 1:
+            if (flag) {
+                FUN_0D040();
+            }
+            break;
+        case 2:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 3:
+            if (flag) {
+                FUN_0D075();
+            }
+            break;
+        case 4:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 0x0D:
+        case 0x14:
+            g_E81C += FUN_07A3D(g_E820, 0x44);
+            g_E81E = x;
+            break;
+        case 0x1D:
+            g_E81E = x + (unsigned char)text[i + 1];
+            i++;
+            break;
+        case 0x15:
+            return g_E81E;
+        default:
+            g_E81E = FUN_0E0B6(g_E81E, g_E81C, c, colour);
+            if (width != 0 && c == ' ') {
+                g_E81E += extra;
+                if (k < rem) {
+                    g_E81E++;
+                }
+                k++;
+            }
+            break;
+        }
+    }
+    return g_E81E;
+}
+#pragma option -a-
