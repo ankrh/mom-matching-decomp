@@ -1,5 +1,4 @@
-/*
-   FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
+/* FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
    type and picks one by weighted chance into g_9EF8[p].f_234; with none, clears it and returns 0.
    FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
    returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its g_912C f_1A/50
@@ -118,7 +117,8 @@
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
    FUN_E3CA0: returns 1 if the last g_9CBC record on g_9CC8[owner]'s square is also the last on
    g_9EF8[owner]'s f_00/f_02/f_04 square, else 0 (0 if either has none).
- */
+   FUN_E00BD: finds the g_9CBC record at player's g_9CC8 x, y, plane (home), stores in *out player's
+   other record with g_9124[i] above home's and highest, and returns 1; returns 0 if there is none. */
 /* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
 #pragma option -a
 #include "MOM.H"
@@ -1523,9 +1523,28 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
 /* Placeholder: not matched yet. The real routine is 0xFC bytes, an even length, so this
    stand-in is kept even too: FUN_E0F89 then starts on an even offset as in the executable,
    which puts its switch tables after a 00 pad byte. */
-int far FUN_E00BD(int owner, int *out)
+int far FUN_E00BD(int player, int *out)
 {
-    return *out;
+    int best;
+    int max;
+    int home;
+    int i;
+
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_0F == g_9CC8[player].f_00 && g_9CBC[i].f_10 == g_9CC8[player].f_01
+            && g_9CBC[i].f_11 == g_9CC8[player].f_02)
+            home = i;
+    best = -1;
+    max = g_9124[home];
+    for (i = 0; i < g_BD94; i++)
+        if (i != home && g_9CBC[i].f_12 == player && g_9124[i] > max) {
+            best = i;
+            max = g_9124[i];
+        }
+    if (best == -1)
+        return 0;
+    *out = best;
+    return 1;
 }
 
 int far FUN_E01B9(int p, int *out)
@@ -1547,7 +1566,6 @@ int far FUN_E01B9(int p, int *out)
     *out = r;
     return 1;
 }
-
 int far FUN_E0279(int owner, int *out)
 {
     int best;
@@ -1566,7 +1584,6 @@ int far FUN_E0279(int owner, int *out)
     *out = best;
     return 1;
 }
-
 int far FUN_E02FA(int owner, int *out)
 {
     int best;
@@ -1603,7 +1620,6 @@ int far FUN_E037B(int owner, int *out)
     *out = best;
     return 1;
 }
-
 int far FUN_E03FC(int owner, int *out)
 {
     int best;

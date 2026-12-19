@@ -1,74 +1,75 @@
-/*
- * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to g_BD94.
- * FUN_BC4B9: clears ten byte globals (the counts g_9B42, g_9B94, g_9BE6 and seven others).
- * FUN_BC4F0: adds a g_9CBC record's f_5D to its progress f_5E and, once that reaches the
- *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
- * FUN_BCA91: adds to each g_9ECA record's f_356 (clamped to 0..32000) 10 per qualifying hero,
- *            its g_9CBC records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
- * FUN_BCD27: for each g_9ECA record not f_52 == 0xD6, takes FUN_971E3's three amounts and
- *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
- *            third, times 1.5 if f_6E > 0, to the long f_25E.
- * FUN_BCE47: for each player, runs FUN_BD06D if its g_9CBC records' f_64 - f_14 fall short
- *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
- *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
- * FUN_BD06D: from the last g_9EC2 record down, while count > limit, calls FUN_96984 on each of
- *            the player's records of g_019C type above 0x22 without f_1E bit 0 or f_14, and on
- *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
- * FUN_BD217: from the last g_9EC2 record down, while the player's g_9ECA f_356 < count, calls
- *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
- *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
- * FUN_BD3C4: up to four times while the player's g_9ECA f_25C < count, picks at random one of
- *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
- * FUN_BD4A9: from g_BD92 down, while the player's g_9ECA f_25C < count, calls FUN_96984 on
- *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
- *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
- * FUN_BD63C: for each g_9CBC record while the player's g_9ECA f_25C < count, subtracts its
- *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
- *            marks in its f_43, logs it in g_9C78 for player 0, and returns count.
- * FUN_BD713: subtracts the player's FUN_968CA (halved if f_6C > 0) from count when positive,
- *            clears the positive bytes of its g_9ECA f_482[24], sets g_9C8C for player 0, and
- *            returns count.
- * FUN_BD793: for each of the player's g_9EC2 records while its g_9ECA f_25C < count, takes
- *            FUN_96718 less g_019C's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
- *            positive, subtracts it from count, clears the record's f_18, logs it in g_9C63
- *            for player 0, and returns count.
- * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds g_A220 plus the f_60 of its
- *            g_9CBC records, or 0.
- * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds g_A126 plus its
- *            g_9ECA f_2B percent of f_26, or 0.
- * FUN_BD98D: grows each g_9CBC record's f_18 by FUN_C0EF0, raising or lowering its size f_14
- *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
- *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
- * FUN_BDED6: sums half of g_9226's f_3F, as FUN_8EAB9 fills it, over the player's six hero
- *            slots whose g_9EC2 record stands at the player's g_9CC8 position (f_00..f_02).
- * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to g_9ECA f_54, sets f_56
- *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
- *            carries the f_54 debt into the next turn plus f_56.
- * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a g_9136
- *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
- * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
- *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
- *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
- * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
- *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
- *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
- * FUN_BE9A3: takes FUN_8E668 times g_019C's f_15 from a g_9EC2 record's f_11 (clamped at 0),
- *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
- * FUN_BEAC2: fills a new g_CA66 per g_9EC2 record (20, or 10/6 inside a g_9CBC record, whose
- *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
- *            flag on the stack (thinned past 9 via FUN_96984) of each g_019C f_1E 0x10 record.
- * FUN_BEE1F: for each player, clears g_9ECA f_50 if f_52 is 0, and calls FUN_A34FB for f_52
- *            0xD5 and for each positive f_482..f_495 (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
- *            for f_48E/f_48F/f_490).
- * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
- *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
- * FUN_BF643: from turn 100 (g_BD90), marks the g_9EC2 records in other players' g_9CBC records
- *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
- *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
- *            with g_019C f_0A below half its g_9ECA f_48, counting them in g_C926.
- * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean g_019C f_0A of its g_9EC2
- *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
- */
+/* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to g_BD94.
+   * FUN_BC4B9: clears ten byte globals (the counts g_9B42, g_9B94, g_9BE6 and seven others).
+   * FUN_BC4F0: adds a g_9CBC record's f_5D to its progress f_5E and, once that reaches the
+   *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
+   * FUN_BCA91: adds to each g_9ECA record's f_356 (clamped to 0..32000) 10 per qualifying hero,
+   *            its g_9CBC records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
+   * FUN_BCD27: for each g_9ECA record not f_52 == 0xD6, takes FUN_971E3's three amounts and
+   *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
+   *            third, times 1.5 if f_6E > 0, to the long f_25E.
+   * FUN_BCE47: for each player, runs FUN_BD06D if its g_9CBC records' f_64 - f_14 fall short
+   *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
+   *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
+   * FUN_BD06D: from the last g_9EC2 record down, while count > limit, calls FUN_96984 on each of
+   *            the player's records of g_019C type above 0x22 without f_1E bit 0 or f_14, and on
+   *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
+   * FUN_BD217: from the last g_9EC2 record down, while the player's g_9ECA f_356 < count, calls
+   *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
+   *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
+   * FUN_BD3C4: up to four times while the player's g_9ECA f_25C < count, picks at random one of
+   *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
+   * FUN_BD4A9: from g_BD92 down, while the player's g_9ECA f_25C < count, calls FUN_96984 on
+   *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
+   *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
+   * FUN_BD63C: for each g_9CBC record while the player's g_9ECA f_25C < count, subtracts its
+   *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
+   *            marks in its f_43, logs it in g_9C78 for player 0, and returns count.
+   * FUN_BD713: subtracts the player's FUN_968CA (halved if f_6C > 0) from count when positive,
+   *            clears the positive bytes of its g_9ECA f_482[24], sets g_9C8C for player 0, and
+   *            returns count.
+   * FUN_BD793: for each of the player's g_9EC2 records while its g_9ECA f_25C < count, takes
+   *            FUN_96718 less g_019C's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
+   *            positive, subtracts it from count, clears the record's f_18, logs it in g_9C63
+   *            for player 0, and returns count.
+   * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds g_A220 plus the f_60 of its
+   *            g_9CBC records, or 0.
+   * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds g_A126 plus its
+   *            g_9ECA f_2B percent of f_26, or 0.
+   * FUN_BD98D: grows each g_9CBC record's f_18 by FUN_C0EF0, raising or lowering its size f_14
+   *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
+   *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
+   * FUN_BDED6: sums half of g_9226's f_3F, as FUN_8EAB9 fills it, over the player's six hero
+   *            slots whose g_9EC2 record stands at the player's g_9CC8 position (f_00..f_02).
+   * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to g_9ECA f_54, sets f_56
+   *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
+   *            carries the f_54 debt into the next turn plus f_56.
+   * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a g_9136
+   *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
+   * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
+   *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
+   *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
+   * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
+   *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
+   *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
+   * FUN_BE9A3: takes FUN_8E668 times g_019C's f_15 from a g_9EC2 record's f_11 (clamped at 0),
+   *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
+   * FUN_BEAC2: fills a new g_CA66 per g_9EC2 record (20, or 10/6 inside a g_9CBC record, whose
+   *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
+   *            flag on the stack (thinned past 9 via FUN_96984) of each g_019C f_1E 0x10 record.
+   * FUN_BEE1F: for each player, clears g_9ECA f_50 if f_52 is 0, and calls FUN_A34FB for f_52
+   *            0xD5 and for each positive f_482..f_495 (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
+   *            for f_48E/f_48F/f_490).
+   * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
+   *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
+   * FUN_BF643: from turn 100 (g_BD90), marks the g_9EC2 records in other players' g_9CBC records
+   *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
+   *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
+   *            with g_019C f_0A below half its g_9ECA f_48, counting them in g_C926.
+   * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean g_019C f_0A of its g_9EC2
+   *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
+   * FUN_BF11F: updates each g_9EC2 record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
+   *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
+   *            g_9232 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
 
 /* Word alignment: FUN_BD3C4's jump table follows a pad byte. */
@@ -1139,6 +1140,93 @@ void far FUN_BEE1F(void)
     }
 }
 
+void far FUN_BF11F(void)
+{
+    int j;
+    int value;
+    int best;
+    int n;
+    int hero;
+    int level;
+    int list[9];
+    int done[6];
+    struct s_922A stats;
+    int i;
+    int k;
+
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9ECA[g_9EC2[i].f_03].f_48B > 0 && g_019C[g_9EC2[i].f_05].f_0D != 20 &&
+            (g_9EC2[i].f_17 & 0x20) == 0) {
+            g_9EC2[i].f_11 = 0;
+        }
+        if (g_9EC2[i].f_17 & 0x80) {
+            FUN_8EAB9(i, &stats);
+            if (FUN_98FCB(stats, -5, 1) == 0) {
+                g_9EC2[i].f_17 = g_9EC2[i].f_17 ^ 0x80;
+            }
+        }
+        if (g_9EC2[i].f_17 & 0x40) {
+            g_9EC2[i].f_17 = g_9EC2[i].f_17 | 0x80;
+            g_9EC2[i].f_17 = g_9EC2[i].f_17 ^ 0x40;
+        }
+        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
+            continue;
+        }
+        if (g_9EC2[i].f_17 & 0x20) {
+            continue;
+        }
+        if (g_912A == 0 || g_9EC2[i].f_03 == g_912A - 1) {
+            g_9EC2[i].f_0E++;
+            level = FUN_9761F(i);
+            if (g_9EC2[i].f_06 > -1 && g_9EC2[i].f_03 == 0 && g_9EC2[i].f_0C < level) {
+                FUN_78920(i);
+            }
+            g_9EC2[i].f_0C = FUN_9761F(i);
+        }
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = 0; j < 6; j++) {
+            done[j] = 0;
+        }
+        if (g_912A != 0 && g_912A - 1 != i) {
+            continue;
+        }
+        for (j = 0; j < 6; j++) {
+            if (((int *)g_9ECA[i].f_78[j])[-1] <= -1) {
+                continue;
+            }
+            if (done[j] != 0) {
+                continue;
+            }
+            hero = ((int *)g_9ECA[i].f_78[j])[-1];
+            best = 0;
+            FUN_96E87(g_9EC2[hero].f_00, g_9EC2[hero].f_01, g_9EC2[hero].f_02, &n, list);
+            done[j] = 1;
+            for (k = 0; k < n; k++) {
+                value = 0;
+                done[g_9EC2[list[k]].f_06] = 1;
+                if (g_9EC2[list[k]].f_06 > -1) {
+                    if (g_9232[i][g_9EC2[list[k]].f_05].f_02 & 0x200) {
+                        value = (g_9EC2[list[k]].f_0C + 1) * 2;
+                    } else if (g_9232[i][g_9EC2[list[k]].f_05].f_02 & 0x400) {
+                        value = (g_9EC2[list[k]].f_0C + 1) * 3;
+                    }
+                    if (value > best) {
+                        best = value;
+                    }
+                }
+            }
+            if (best > 0) {
+                for (k = 0; k < n; k++) {
+                    if (g_9EC2[list[k]].f_06 == -1) {
+                        g_9EC2[list[k]].f_0E += best;
+                        g_9EC2[list[k]].f_0C = FUN_9761F(list[k]);
+                    }
+                }
+            }
+        }
+    }
+}
 void far FUN_BF5BF(void)
 {
     int x;

@@ -1,35 +1,35 @@
-/*
- * FUN_C60E0: clears the word g_6ED6.
- * FUN_C60EB: draws the scene of player's record of g_9CBC at (x, y): picks g_CA82 by flags f_43[],
- *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
- *            g_CA86/g_CA84 from matching g_9CC8/g_9EF8 records, lays out and draws the grid, steps
- *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
- * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
- *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
- *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
- * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid g_CA7A that holds -2,
- *            zeroes a pattern at a fixed spot in picture pic (FUN_C7D85/C7E2A/C7ECF).
- * FUN_C7D85: zeroes a fixed 12-row pattern of bytes in picture pic's data (past its 0x12-byte
- *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
- * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
- * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
- * FUN_C8021: draws the grid g_CA7A of player's record of g_9CBC at (x, y): random scenery for
- *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
- *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
- * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
- *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
- *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
- * FUN_C9D32: draws the backdrop of player's record of g_9CBC at (x, y) by its plane f_11, then
- *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
- *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
- * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
- *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
- * FUN_CA3D8: draws the small view of player's record of g_9CBC at (x, y) (FUN_CA4E5) with the random
- *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
- * FUN_CA4E5: draws the small view of player's record of g_9CBC at (x, y): a frame picture by
- *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
- *            g_9324 picture of its g_1D9C kind, between FUN_0B250 and FUN_0B2A7.
- */
+/* * FUN_C60E0: clears the word g_6ED6.
+   * FUN_C60EB: draws the scene of player's record of g_9CBC at (x, y): picks g_CA82 by flags f_43[],
+   *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
+   *            g_CA86/g_CA84 from matching g_9CC8/g_9EF8 records, lays out and draws the grid, steps
+   *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
+   * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
+   *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
+   *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
+   * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid g_CA7A that holds -2,
+   *            zeroes a pattern at a fixed spot in picture pic (FUN_C7D85/C7E2A/C7ECF).
+   * FUN_C7D85: zeroes a fixed 12-row pattern of bytes in picture pic's data (past its 0x12-byte
+   *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
+   * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
+   * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
+   * FUN_C8021: draws the grid g_CA7A of player's record of g_9CBC at (x, y): random scenery for
+   *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
+   *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
+   * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
+   *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
+   *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
+   * FUN_C9D32: draws the backdrop of player's record of g_9CBC at (x, y) by its plane f_11, then
+   *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
+   *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
+   * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
+   *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
+   * FUN_CA3D8: draws the small view of player's record of g_9CBC at (x, y) (FUN_CA4E5) with the random
+   *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
+   * FUN_CA4E5: draws the small view of player's record of g_9CBC at (x, y): a frame picture by
+   *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
+   *            g_9324 picture of its g_1D9C kind, between FUN_0B250 and FUN_0B2A7.
+   * FUN_C9B02: for each flag byte set in player's record of g_9CBC, draws its picture at (x, y):
+   *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #pragma option -a
 #include "MOM.H"
 
@@ -1182,10 +1182,27 @@ void far FUN_C8765(int player, int extra)
     }
 }
 
-/* placeholder */
-#pragma argsused
 void far FUN_C9B02(int player, int x, int y)
 {
+    if (g_9CBC[player].f_43[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, g_935C);
+    if (g_9CBC[player].f_43[0x4E - 0x43] != 0) FUN_13913(x + 0x1D, y + 0x53, g_935A);
+    if (g_9CBC[player].f_43[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, g_9358);
+    if (g_9CBC[player].f_43[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, g_9356);
+    if (g_9CBC[player].f_43[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, g_9354);
+    if (g_9CBC[player].f_43[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, g_9352);
+    if (g_9CBC[player].f_43[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, g_9350);
+    if (g_9CBC[player].f_43[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, g_934E);
+    if (g_9CBC[player].f_43[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, g_934C);
+    if (g_9CBC[player].f_43[0x5A - 0x43] != 0) {
+        FUN_13D2C(g_9346, g_6ED4);
+        FUN_13BBB(g_9346, g_CA88);
+        FUN_152D2(x, y + 0x54, g_CA88);
+    }
+    if (g_9CBC[player].f_43[0x43 - 0x43] != 0) {
+        FUN_13D2C(g_934A, g_6ED4);
+        FUN_13BBB(g_934A, g_CA88);
+        FUN_152D2(x, y + 0x54, g_CA88);
+    }
 }
 
 void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
