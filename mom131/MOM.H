@@ -2563,6 +2563,16 @@ int far FUN_093A1(char *, char *);
 void far FUN_09418(int, int, int, int, int);
 void far FUN_09447(int, int, int, int, int);
 void far FUN_0948C(int);
+void far FUN_09476();
+struct s_E8CC {
+    char f_00;
+    char f_01;
+    long f_02;
+};
+extern struct s_E8CC g_E8CC;
+extern unsigned g_E8B0;
+extern int far *g_E8E8;
+int far *far FUN_23F14(int, int, int);
 void far FUN_11371(int, int, int, int, int);
 void far FUN_225C1(void);
 int far FUN_CF89D(int, char **, int, char *);
