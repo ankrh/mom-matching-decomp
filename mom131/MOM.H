@@ -1363,6 +1363,7 @@ extern int g_CA9A;
 extern int g_CA9C;
 extern int g_CA9E;
 extern int g_BDC0;
+extern int g_E5F0;
 extern int g_E5F4;
 extern int g_E5FA;
 extern struct s_E605 g_E605[];

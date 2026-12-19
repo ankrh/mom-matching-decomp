@@ -30,7 +30,8 @@
    FUN_0AA8A: registers LBX name b of size a and kind c in the g_E5FC table via FUN_09550 (or
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
    FUN_0ACC7: calls FUN_0965B(0, a, 0x10000L, 0x4000, g_E5F4).
-   FUN_0ACE9: calls FUN_095DC(0, a, 0x10000L, 0x4000, g_E5F4). */
+   FUN_0ACE9: calls FUN_095DC(0, a, 0x10000L, 0x4000, g_E5F4).
+   FUN_0AD61: calls FUN_096E5(g_E5F0, 0), mapping page 0 of EMM handle g_E5F0. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -633,4 +634,9 @@ void far FUN_0ACC7(int a)
 void far FUN_0ACE9(int a)
 {
     FUN_095DC(0, a, 0x10000L, 0x4000, g_E5F4);
+}
+
+void far FUN_0AD61(void)
+{
+    FUN_096E5(g_E5F0, 0);
 }
