@@ -1,5 +1,8 @@
 /* FUN_09FCB: opens a file, reads the offset table entry of record b, allocates memory for the
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
+   FUN_0A269: reads record b's offset from open file h, allocates one paragraph by mode d (calling
+   FUN_0919A on error), reads a 16-byte header there and stores h and the offset's 16K page and
+   remainder in it; returns the segment.
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
    g_E5EC if it is nonzero, to FUN_095C2.
    FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1.
@@ -86,9 +89,53 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
 done:
     return result;
 }
-int far FUN_0A269(int a, int b, int c, int d, int e, int f)
+int far FUN_0A269(int h, int a, int b, int c, int d, int e)
 {
-    return 0;
+    int n;
+    unsigned paras;
+    int rem;
+    int quot;
+    long start;
+    long pos;
+    register int s = c;
+    register int result = 0;
+
+    FUN_095DC(&n, 0, 0, 0, 2, h);
+    if (b >= n)
+        FUN_0919A(a, 8, b);
+    pos = ((long)b << 2) + 8;
+    FUN_095DC(&start, 0, pos, 4, h);
+    paras = 1;
+    switch (d) {
+    case 0:
+        result = FUN_07C78(paras);
+        if (result == 0)
+            FUN_0919A(a, 3, b);
+        break;
+    case 1:
+        if (FUN_07A02(s) == 0)
+            FUN_0919A(a, 4, b);
+        if (FUN_07A3D(s, 8) - 1 < paras)
+            FUN_0919A(a, 5, b, 1);
+        result = s + 1;
+        FUN_07A7D(s, 10, paras + 1);
+        break;
+    case 2:
+        if (FUN_07A02(s == 0 ? 1 : 0) != 0)
+            FUN_0919A(a, 4, b);
+        if (FUN_07EED(s) < paras)
+            FUN_0919A(a, 5, b, 1);
+        result = s + FUN_07A3D(s, 10);
+        FUN_07A7D(s, 10, paras + FUN_07A3D(s, 10));
+        break;
+    }
+    quot = start / 0x4000L;
+    rem = start % 0x4000L;
+    FUN_095DC(0, result, start, 16, h);
+    FUN_07A68(result, 10, h);
+    FUN_07A68(result, 11, quot);
+    FUN_07A7D(result, 12, rem);
+    return result;
 }
 int far FUN_0A8D5(int a)
 {
