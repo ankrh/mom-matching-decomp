@@ -72,6 +72,10 @@
    *   else FUN_0D09C(2) (control code 3 in FUN_0CE6D).
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
    *   then stores n at offset 0x13 with FUN_07A68.
+   * FUN_0D0F5: unless FUN_1130D() is 1 (then returns 0), draws a label and a number in boxes at
+   *   (10x, 10y) with FUN_0D2B8: the text, then the value (FUN_05CD0, decimal) just right of it,
+   *   with FUN_0DE88 set to (0, 0) meanwhile and then back to (g_E81A, g_E818) as saved; the
+   *   text's length it counts goes unused.
    * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
    *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
    *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
@@ -503,6 +507,29 @@ void far FUN_0D09C(int n)
         FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
     }
     FUN_07A68(g_E820, 0x13, n);
+}
+int far FUN_0D0F5(int x, int y, int value, char *text)
+{
+    char number[16];
+    int w;
+    int saved_E818;
+    int saved_E81A;
+    int i;
+
+    if (FUN_1130D() == 1) {
+        return 0;
+    }
+    for (i = 0; text[i] != 0; i++) {
+    }
+    saved_E81A = g_E81A;
+    saved_E818 = g_E818;
+    /* the call pushes two words, MOM.H declares three */
+    ((void (far *)(int, int))FUN_0DE88)(0, 0);
+    FUN_0D2B8(x, y, text);
+    w = (FUN_0E26A(text) + 2) / 10;
+    FUN_05CD0(value, number, 10);
+    FUN_0D2B8(x + w + 1, y, number);
+    ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
 }
 void far FUN_0D2B8(int x, int y, char *text)
 {
