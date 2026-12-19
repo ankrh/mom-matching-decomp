@@ -113,6 +113,8 @@
    * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
    *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops.
    * FUN_0DCCC: draws text in a colour right-aligned so it ends at x: FUN_0D8F9 at x - (FUN_0E26A(text) - 1),
+   *   returning what FUN_0D8F9 leaves in AX.
+   * FUN_0DD03: draws text in a colour centred on x: FUN_0D8F9 at x - FUN_0E26A(text) / 2,
    *   returning what FUN_0D8F9 leaves in AX. */
 #include "MOM.H"
 
@@ -932,5 +934,15 @@ int far FUN_0DCCC(int x, int y, char *text, int colour)
     w = FUN_0E26A(text) - 1;
     /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w, y, text, colour);
+    return end;
+}
+int far FUN_0DD03(int x, int y, char *text, int colour)
+{
+    int w;
+    int end;
+
+    w = FUN_0E26A(text);
+    /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
+    end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w / 2, y, text, colour);
     return end;
 }
