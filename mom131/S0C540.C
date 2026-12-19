@@ -103,7 +103,8 @@
    *   through a local.
    * FUN_0D81F: returns g_E816, copied through a local.
    * FUN_0D834: returns g_E814, copied through a local.
-   * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset. */
+   * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset.
+   * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -761,4 +762,11 @@ int far FUN_0D834(void)
 void far FUN_0D849(int offset, struct s_912C far *unit)
 {
     FUN_08211(g_D49A + offset, 0, unit);
+}
+int far FUN_0D866(void)
+{
+    int value;
+
+    value = FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10);
+    return value;
 }
