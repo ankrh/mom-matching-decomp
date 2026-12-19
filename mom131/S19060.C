@@ -92,7 +92,10 @@
    FUN_1E4F3: maps the pointer position along slider entry n of g_E8AC (horizontal if f_20 is 0,
    else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
    FUN_1E8A2: for entry n of g_E8AC, lowers the int at far f_1A:f_22 by 5 percent of the range
-   f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access. */
+   f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access.
+   FUN_1E316: appends a type 6 entry to g_E8AC (rectangle x, y to x+w, y+h, f_16, f_18, f_1C/f_1E
+   pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
+   key char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -960,10 +963,37 @@ void far FUN_1E2E5(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int
 {
     FUN_1E316(a6, a8, aA, aC, aE, a10, a12, a14, a16, 0, a18, a1A);
 }
-int far FUN_1E316(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int a14, int *a16,
-                  int a18, char *a1A, int a1C)
+int far FUN_1E316(int x, int y, int px, int py, int a0E, int a10, int w, int h,
+                  int *text, int tseg, char *key, int a1C)
 {
-    return 0;
+    if (tseg == 0) {
+        /* DS reaches tseg through AX, as in Simtex's library code (AGENTS.md). */
+        asm mov ax, ds
+        asm mov tseg, ax
+    }
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y;
+    g_E8AC[g_E8A2].f_04 = g_E8AC[g_E8A2].f_00 + w;
+    g_E8AC[g_E8A2].f_06 = g_E8AC[g_E8A2].f_02 + h;
+    g_E8AC[g_E8A2].f_16 = a0E;
+    g_E8AC[g_E8A2].f_18 = a10;
+    g_E8AC[g_E8A2].f_1C = (int *)px;
+    g_E8AC[g_E8A2].f_1E = (int *)py;
+    g_E8AC[g_E8A2].f_0A = a1C;
+    if (w > h) {
+        g_E8AC[g_E8A2].f_20 = 0;
+    } else {
+        g_E8AC[g_E8A2].f_20 = 1;
+    }
+    g_E8AC[g_E8A2].f_08 = 6;
+    g_E8AC[g_E8A2].f_1A = tseg;
+    g_E8AC[g_E8A2].f_22 = (char *)text;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
 }
 void far FUN_1E4F3(int n)
 {
