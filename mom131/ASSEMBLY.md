@@ -78,6 +78,13 @@ yet, does the same and saves ES, DS and DI on the stack around blocks that use `
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`
 in the middle of the routine, where Borland saves the registers it uses only in the prologue.
 
+**String moves.** FUN_100A4 to FUN_10336, FUN_10431 and FUN_108B9 (0xFED0) copy, fill, compare and
+swap bytes with `rep movsb`, `rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
+matched as C contains. The blocks push SI and DI again (most also ES, some DS) although the
+prologue has saved them, load ES and DS through AX or BX, and use the inline assembler's encodings
+(`mov di, ax` as 89 C7, `mov al, ah` as 88 E0, `and cx, 7` as 81 E1 07 00). The C around them
+checks the count and fills in a segment of 0 with DS.
+
 ## Pseudo-registers
 
 Borland's pseudo-registers (`_AX`, `_DS` and the like) and `geninterrupt` are compiled by the C
@@ -85,6 +92,9 @@ compiler, but they set registers directly, so the source holds them to the same 
 FUN_0AEDC calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrupt(0x67);
 pages = _BX;`): the executable loads the registers and runs `int 67h` in the routine itself, where
 the library's `int86` would be a call.
+
+FUN_101C2 keeps its row argument in BX (`_BX = row`): its compiled code reads it with
+`mov ax, bx` and `imul bx`, and Borland puts register variables only in SI and DI.
 
 ## Why Simtex wrote it this way (our interpretation)
 

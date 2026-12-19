@@ -105,49 +105,268 @@ void far FUN_1006E(void)
     __emit__(PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_100A4(void * p1, void * p2, int p3)
+int far FUN_100A4(void *dst, void *src, int n)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov di, dst
+    asm mov si, src
+    asm mov cx, n
+    asm rep movsb
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
-void far FUN_100CC(void)
+int far FUN_100CC(char *dst, char *src, int n)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov di, dst
+    asm mov si, src
+    asm mov cx, n
+next:
+    asm lodsb
+    asm cmp es:[di], al
+    asm jb keep
+    asm stosb
+    asm dec di
+keep:
+    asm inc di
+    asm loop next
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
-void far FUN_100FD(void)
+int far FUN_100FD(void *dst, int n)
 {
-    __emit__(PAD16, PAD16, 0, 0);
+    if (n == 0)
+        return 0;
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov di, dst
+    asm mov cx, n
+    asm mov al, 0
+    asm rep stosb
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
-void far FUN_10124(void)
+int far FUN_10124(void *dst, int n, int value)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov di, dst
+    asm mov cx, n
+    asm mov ax, value
+    asm rep stosb
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
-void far FUN_1014C(int p1, int * p2, int p3, int p4)
+int far FUN_1014C(int row, char *buf, int width, int rows)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int start;
+    int n;
+    start = width * row;
+    n = (rows - row - 1) * width;
+    if (n < 0)
+        return 0;
+    if (n == 0) {
+        /* Assembly: a string move (ASSEMBLY.md). */
+        asm push es
+        asm push si
+        asm push di
+        asm mov ax, ds
+        asm mov es, ax
+        asm mov ax, rows
+        asm dec ax
+        asm mov bx, width
+        asm mul bx
+        asm add ax, buf
+        asm mov di, ax
+        asm mov cx, width
+        asm mov al, 0
+        asm rep stosb
+        asm pop di
+        asm pop si
+        asm pop es
+    } else {
+        /* Assembly: a string move (ASSEMBLY.md). */
+        asm push es
+        asm push si
+        asm push di
+        asm mov ax, ds
+        asm mov es, ax
+        asm mov di, start
+        asm add di, buf
+        asm mov si, di
+        asm add si, width
+        asm mov cx, n
+        asm rep movsb
+        asm mov al, 0
+        asm mov cx, width
+        asm rep stosb
+        asm pop di
+        asm pop si
+        asm pop es
+    }
 }
 
-void far FUN_101C2(int p1, void far * p2, int p3, int p4)
+int far FUN_101C2(int row, void far *buf, int width, int rows)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int start;
+    int n;
+    _BX = row;
+    if (((unsigned *)&buf)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr buf+2, ax
+    }
+    if (_BX + 1 >= rows)
+        return 0;
+    start = width * _BX;
+    n = (rows - _BX - 1) * width;
+    if (n != 0) {
+        /* Assembly: a string move (ASSEMBLY.md). */
+        asm push ds
+        asm push es
+        asm push si
+        asm push di
+        asm mov di, start
+        asm add di, word ptr buf
+        asm mov si, di
+        asm add si, width
+        asm mov cx, n
+        asm mov ax, word ptr buf+2
+        asm mov es, ax
+        asm mov ds, ax
+        asm rep movsb
+        asm pop di
+        asm pop si
+        asm pop es
+        asm pop ds
+    }
 }
 
-void far FUN_10223(void)
+int far FUN_10223(void far *dst, void far *src, int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    if (((unsigned *)&dst)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr dst+2, ax
+    }
+    if (((unsigned *)&src)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr src+2, ax
+    }
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov di, word ptr dst
+    asm mov si, word ptr src
+    asm mov cx, n
+    asm mov bx, word ptr src+2
+    asm mov ax, word ptr dst+2
+    asm mov es, ax
+    asm mov ds, bx
+next:
+    asm lodsb
+    asm cmp es:[di], al
+    asm jb keep
+    asm stosb
+    asm dec di
+keep:
+    asm inc di
+    asm loop next
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
-void far FUN_10272(void far * p1, int p2)
+int far FUN_10272(void far *dst, int n)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    if (n == 0)
+        return 0;
+    if (((unsigned *)&dst)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr dst+2, ax
+    }
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov di, word ptr dst
+    asm mov cx, n
+    asm mov ax, word ptr dst+2
+    asm mov es, ax
+    asm mov ds, ax
+    asm mov al, 0
+    asm rep stosb
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
-void far FUN_102A9(void)
+int far FUN_102A9(void far *dst, int n, int value)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    if (((unsigned *)&dst)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr dst+2, ax
+    }
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov di, word ptr dst
+    asm mov cx, n
+    asm mov ax, value
+    asm mov bx, word ptr dst+2
+    asm mov es, bx
+    asm mov ds, bx
+    asm rep stosb
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
 void far FUN_102E1(int * p1, int * p2)
@@ -155,14 +374,83 @@ void far FUN_102E1(int * p1, int * p2)
     __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_10303(void)
+int far FUN_10303(char *a, char *b, int n)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (a == b)
+        return 0;
+    /* Assembly: a string move (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov si, a
+    asm mov di, b
+    asm mov cx, n
+next:
+    asm mov bl, es:[di]
+    asm movsb
+    asm dec si
+    asm mov es:[si], bl
+    asm inc si
+    asm loop next
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
-void far FUN_10336(void far * p1, void far * p2, unsigned p3)
+int far FUN_10336(void far *dst, void far *src, unsigned n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (n == 0)
+        return 0;
+    if (((unsigned *)&dst)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr dst+2, ax
+    }
+    if (((unsigned *)&src)[1] == 0)
+    {
+        asm mov ax, ds
+        asm mov word ptr src+2, ax
+    }
+    if (n & 1) {
+        /* Assembly: a string move (ASSEMBLY.md). */
+        asm push ds
+        asm push es
+        asm push si
+        asm push di
+        asm mov ax, word ptr dst+2
+        asm mov es, ax
+        asm mov di, word ptr dst
+        asm mov bx, word ptr src+2
+        asm mov si, word ptr src
+        asm mov cx, n
+        asm mov ds, bx
+        asm rep movsb
+        asm pop di
+        asm pop si
+        asm pop es
+        asm pop ds
+    } else {
+        /* Assembly: a string move (ASSEMBLY.md). */
+        asm push ds
+        asm push es
+        asm push si
+        asm push di
+        asm mov ax, word ptr dst+2
+        asm mov es, ax
+        asm mov di, word ptr dst
+        asm mov bx, word ptr src+2
+        asm mov si, word ptr src
+        asm mov cx, n
+        asm shr cx, 1
+        asm mov ds, bx
+        asm rep movsw
+        asm pop di
+        asm pop si
+        asm pop es
+        asm pop ds
+    }
 }
 
 int far FUN_103A4(int p1, char far * p2)
@@ -180,9 +468,30 @@ void far FUN_103FE(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_10431(void)
+int far FUN_10431(int bit, char *bits)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    int value;
+    /* Assembly: a string move, here a bit read with lodsb (ASSEMBLY.md). */
+    asm push si
+    asm mov si, bits
+    asm mov ax, bit
+    asm mov cx, ax
+    asm shr ax, 1
+    asm shr ax, 1
+    asm shr ax, 1
+    asm add si, ax
+    asm and cx, 7
+    asm lodsb
+    asm cmp cx, 0
+    asm je done
+shift:
+    asm shr al, 1
+    asm loop shift
+done:
+    asm and ax, 1
+    asm mov value, ax
+    asm pop si
+    return value;
 }
 
 void far FUN_10468(void)
@@ -213,8 +522,47 @@ void far FUN_10731(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_108B9(void)
+void far FUN_108B9(unsigned dst)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    /* Assembly: a string move through the VGA read planes (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, dst
+    asm mov es, ax
+    asm mov ax, word ptr g_76EC
+    asm mov ds, ax
+    asm mov bx, 140h
+    asm mov ah, 0
+    asm mov si, 0
+    asm mov di, 0
+column:
+    asm push si
+    asm mov al, 4
+    asm mov dx, 3CEh
+    asm out dx, al
+    asm inc dx
+    asm mov al, ah
+    asm out dx, al
+    asm mov cx, 200
+row:
+    asm lodsb
+    asm stosb
+    asm add si, 79
+    asm loop row
+    asm pop si
+    asm inc ah
+    asm cmp ah, 4
+    asm js same
+    asm mov ah, 0
+    asm inc si
+same:
+    asm dec bx
+    asm jne column
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
