@@ -1362,7 +1362,7 @@ void far FUN_DBAA0(void)
         rest = g_9D1A - 0x7FF;
     } else
         rest = 0;
-    fp = FUN_093A1("COMBAT.TMP", "wb");
+    fp = FUN_093A1("COMBAT.TMP", "rb");
     FUN_09418(0, g_9D20, n << 4, 1, fp);
     FUN_09418(n << 4, g_9D20, rest << 4, 1, fp);
     FUN_0948C(fp);
@@ -1380,7 +1380,7 @@ void far FUN_DBB1E(void)
         rest = g_9D1A - 0x7FF;
     } else
         rest = 0;
-    fp = FUN_093A1("COMBAT.TMP", "rb");
+    fp = FUN_093A1("COMBAT.TMP", "wb");
     FUN_09447(0, g_9D20, n << 4, 1, fp);
     FUN_09447(n << 4, g_9D20, rest << 4, 1, fp);
     FUN_0948C(fp);
