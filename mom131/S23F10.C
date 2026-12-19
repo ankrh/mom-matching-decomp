@@ -1,6 +1,8 @@
 /*
    FUN_23F14: seeks an open file's 6-byte index entries for the pair (b, a), reads the record it
    points to (a size word, then the rest) into the buffer g_E8E8 and returns that buffer, or 0.
+   FUN_249D8: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, clamps its argument to
+   0..100 and passes it with g_82AE and g_82B2 to FUN_23326 (the original returns no value there).
  */
 #include "MOM.H"
 
@@ -22,4 +24,23 @@ int far *far FUN_23F14(int handle, int b, int a)
     *g_E8E8 = g_E8B0;
     ((void (far *)())FUN_09418)(g_E8E8 + 1, g_E8B0 - 2, 1, handle);
     return g_E8E8;
+}
+
+int far FUN_249D8(int level)
+{
+    int clamped;
+
+    if (g_82AC == 0) {
+        return 0;
+    }
+    if (g_82B2 != -2) {
+        if (level < 0) {
+            level = 0;
+        }
+        if (level > 100) {
+            level = 100;
+        }
+        clamped = level;
+        FUN_23326(g_82AE, g_82B2, clamped, 0);
+    }
 }
