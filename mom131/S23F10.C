@@ -4,6 +4,9 @@
    FUN_249D8: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, clamps its argument to
    0..100 and passes it with g_82AE and g_82B2 to FUN_23326 (the original returns no value there).
    FUN_24A20: returns 0 if g_82AC is clear or g_82B2 is -2, else FUN_2331A(g_82AE, g_82B2).
+   FUN_24A57: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, calls FUN_23326(g_82AE,
+   g_82B2, 0, 1000) when FUN_23314(g_82AE, g_82B2) is 1, then calls FUN_2329C(g_82B0) if g_82B0
+   is not -1 and g_82AA is positive (the original returns no value on that path).
  */
 #include "MOM.H"
 
@@ -58,5 +61,23 @@ int far FUN_24A20(void)
         return result;
     } else {
         return 0;
+    }
+}
+
+int far FUN_24A57(void)
+{
+    int volume;
+
+    if (g_82AC == 0) {
+        return 0;
+    }
+    if (g_82B2 != -2) {
+        volume = 0;
+        if (FUN_23314(g_82AE, g_82B2) == 1) {
+            FUN_23326(g_82AE, g_82B2, volume, 1000);
+        }
+    }
+    if (g_82B0 != -1 && g_82AA > 0) {
+        FUN_2329C(g_82B0);
     }
 }
