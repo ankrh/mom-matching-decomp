@@ -1673,6 +1673,7 @@ void far FUN_D3452(int, int, int, int, int, int, int);
 void far FUN_D3724(int, int, int, int, int, int);
 void far FUN_D37D3(int, int, int, int, int, int, int, int, int);
 void far FUN_D3A4A(int, int);
+int far FUN_D3F24(int, int, int);
 void far FUN_136B6(int, int, int, int);
 void far FUN_07689(char *);
 void far FUN_07215(void);

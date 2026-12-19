@@ -15,6 +15,7 @@
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each g_9CBC record on it gets g_7010 for kind 5 or g_700A[g_9ECA[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  * FUN_D3A4A: builds a 160-wide overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
+ * FUN_D3F24: returns 1 if the g_9CDC tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  */
 #include "MOM.H"
 
@@ -973,4 +974,24 @@ void far FUN_D3A4A(int plane, int pic)
     }
 }
 #pragma option -a-
+
+int far FUN_D3F24(int x, int y, int plane)
+{
+    register int t;
+
+    t = g_9CDC[plane][y][x] % 0x2FA;
+    if (t == 1)
+        return 0;
+    if (t < 0xA2)
+        goto in_range;
+    if (t > 0xC4 && t < 0xE9)
+        goto in_range;
+    if (t > 0x1C3 && t < 0x1D4)
+        goto in_range;
+    if (t > 0x1D8 && t < 0x25A) {
+in_range:
+        return 1;
+    }
+    return 0;
+}
 
