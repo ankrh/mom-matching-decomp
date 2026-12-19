@@ -24,6 +24,7 @@
  * FUN_3F5E1: draws the same five icon rows of g_9CBC[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
+ * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of g_9CBC[a] is positive, val being that byte - 1 (10 where FUN_06659(g_1EE4[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_B6C8 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
@@ -994,10 +995,38 @@ void far FUN_3FB79(int a)
     }
 }
 
-/* placeholder; its body is sized so that FUN_40560 starts at an even module offset, as in the target, where -a pads its jump table */
-void far FUN_3FC9A(int a, void *b, void *c, int *out)
+void far FUN_3FC9A(int a, int *idx, int *val, int *count)
 {
-    *out = a + 1;
+    int k;
+    int v;
+    signed char far *p;
+    int i;
+    int n;
+
+    v = g_9CBC[a].f_12;
+    p = (signed char far *)g_9CBC[a].f_43;
+    n = 0;
+    for (i = 0; i < 26; i++) {
+        if (p[i] > 0) {
+            idx[n] = i;
+            /* the literal's text is unknown: only its address, ds:0x2CF8, is checked */
+            if (!FUN_06659(g_1EE4[i], "X")) {
+                val[n] = 10;
+            } else {
+                val[n] = p[i] - 1;
+            }
+            n++;
+        }
+    }
+    *count = n;
+    for (k = 0; k < n; k++) {
+        for (i = 0; n - 1 > i; i++) {
+            if (val[i] < val[i + 1]) {
+                FUN_102E1(&val[i], &val[i + 1]);
+                FUN_102E1(&idx[i], &idx[i + 1]);
+            }
+        }
+    }
 }
 
 void far FUN_3FDA8(void)

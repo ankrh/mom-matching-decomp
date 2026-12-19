@@ -1856,7 +1856,7 @@ void far FUN_3EFB1(int, int);
 int far FUN_3F007(int);
 void far FUN_3F5E1(int, int, int);
 void far FUN_3FA07(int *, int, int, int, int, int);
-void far FUN_3FC9A(int, void *, void *, int *);
+void far FUN_3FC9A(int, int *, int *, int *);
 void far FUN_3FDA8(void);
 void far FUN_3FDDD(int, int);
 void far FUN_3FEF6(int, int);

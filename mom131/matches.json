@@ -28,6 +28,7 @@
     {"file": "S3D460.C", "routine": "_FUN_3F5E1", "target": "0x3F5E1"},
     {"file": "S3D460.C", "routine": "_FUN_3FA07", "target": "0x3FA07"},
     {"file": "S3D460.C", "routine": "_FUN_3FB79", "target": "0x3FB79"},
+    {"file": "S3D460.C", "routine": "_FUN_3FC9A", "target": "0x3FC9A"},
     {"file": "S3D460.C", "routine": "_FUN_3FDA8", "target": "0x3FDA8"},
     {"file": "S3D460.C", "routine": "_FUN_3FDDD", "target": "0x3FDDD"},
     {"file": "S3D460.C", "routine": "_FUN_3FEF6", "target": "0x3FEF6"},
