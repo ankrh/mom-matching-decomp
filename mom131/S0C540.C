@@ -17,7 +17,11 @@
    * FUN_0C778: the reverse of FUN_0C701: stores FUN_07A29(g_E828, 16*i) in g_E800[i] for
    *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3].
    * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
-   *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34. */
+   *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
+   * FUN_0CE6D: draws a string at (x, y) one character at a time (FUN_0DFCE, or FUN_0E042 when
+   *   g_783E is set), handling control codes 1-4 (FUN_0D040/0D04E/0D075 when flag is set), 0x0D and
+   *   0x14 (new line), 0x19 and 0x1D (absolute x from the next byte) and 0x15 (stop); a nonzero width
+   *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -119,4 +123,104 @@ void far FUN_0C7E6(void)
     FUN_07A68(g_E820, 0x14, g_E810[1]);
     FUN_07A68(g_E820, 0x24, g_E810[2]);
     FUN_07A68(g_E820, 0x34, g_E810[3]);
+}
+/* Word alignment (-a): the executable has a 0x00 pad byte between FUN_0CE6D's retf and its
+   switch table (cs:0xAD0, table at cs:0xAD1), which BCC emits only with -a. */
+#pragma option -a
+int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
+{
+    int i;
+    int c;
+    int spaces;
+    int k;
+    int rem;
+    int extra;
+    int j;
+
+    i = 0;
+    g_E81E = x;
+    g_E81C = y;
+    if (width != 0) {
+        k = 0;
+        rem = 0;
+        j = 0;
+        spaces = 0;
+        for (; text[j] != 0 && text[j] != 0x0D && text[j] != 0x14 && text[j] != 0x19 &&
+               text[j] != 0x15 && text[j] != 0x1D; j++) {
+            if (text[j] == ' ') {
+                spaces++;
+            }
+        }
+        if (spaces == 0) {
+            width = 0;
+        }
+        width -= FUN_0E26A(text);
+        if (width <= 0) {
+            width = 0;
+        } else {
+            rem = width % spaces;
+            extra = width / spaces;
+        }
+    }
+    for (; (c = text[i]) != 0; i++) {
+        switch (c) {
+        case 1:
+            if (flag) {
+                FUN_0D040();
+            }
+            break;
+        case 2:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 3:
+            if (flag) {
+                FUN_0D075();
+            }
+            break;
+        case 4:
+            if (flag) {
+                FUN_0D04E();
+            }
+            break;
+        case 0x0D:
+        case 0x14:
+            g_E81C += FUN_07A3D(g_E820, 0x44);
+            g_E81E = x;
+            break;
+        case 0x19:
+        case 0x1D:
+            g_E81E = x + (unsigned char)text[i + 1];
+            i++;
+            break;
+        case 0x15:
+            return g_E81E;
+        default:
+            if (g_783E == 0) {
+                g_E81E = FUN_0DFCE(g_E81E, g_E81C, c);
+            } else {
+                g_E81E = FUN_0E042(g_E81E, g_E81C, c);
+            }
+            if (width != 0 && c == ' ') {
+                g_E81E += extra;
+                if (k < rem) {
+                    g_E81E++;
+                }
+                k++;
+            }
+            break;
+        }
+    }
+    return g_E81E;
+}
+#pragma option -a-
+void far FUN_0D040(void)
+{
+}
+void far FUN_0D04E(void)
+{
+}
+void far FUN_0D075(void)
+{
 }
