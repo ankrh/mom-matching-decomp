@@ -1714,6 +1714,8 @@ extern int g_E8A2;
 extern int g_8250;
 extern int g_8252;
 extern int g_8254;
+extern int g_8288;
+extern int g_828E;
 extern struct s_E8AC far *g_E8AC;
 extern int g_76DA;
 extern int g_76DC;

@@ -68,7 +68,9 @@
    and the upper-cased key char) and returns its index.
    FUN_1E187: appends a type 12 grid entry to g_E8AC (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
    f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index.
-   FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument. */
+   FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument.
+   FUN_1E9D3: clears the control table g_E8AC (g_E8A2 = 1) and resets g_8250, g_8268, g_8288 and
+   g_828E. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -841,4 +843,12 @@ int far FUN_1E316(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int 
                   int a18, char *a1A, int a1C)
 {
     return 0;
+}
+void far FUN_1E9D3(void)
+{
+    g_E8A2 = 1;
+    g_8250 = -1;
+    g_8268 = 0;
+    g_8288 = 0;
+    g_828E = -1;
 }
