@@ -200,7 +200,7 @@ void far FUN_90E8B(int mode, int per)
             else
                 j++;
         }
-        FUN_92D88(4 - j, -1, "MMMMMMMM", n);
+        FUN_92D88(4 - j, -1, "Research", n);
         j = 0;
         for (i = 0; i < 4; i++) {
             if (g_9EF8[0].f_0E[i] > 0)
@@ -208,7 +208,7 @@ void far FUN_90E8B(int mode, int per)
             else
                 j++;
         }
-        FUN_92D88(4 - j, -1, "NNNNNNNN", n);
+        FUN_92D88(4 - j, -1, "Spells", n);
     }
 }
 int far FUN_91158(int p, int arg)
@@ -378,13 +378,13 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 limit = g_9F1E > g_A126 ? g_A126 : g_9F1E;
                 if (limit >= val) {
                     if (g_912C[FUN_02CC8(unit)].f_15 == 11) {
-                        w = FUN_0E26A("XXXXXXX");
+                        w = FUN_0E26A("Special");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        FUN_0D8F9(9, i * 22 + 7, "XXXXXXX", color);
+                        FUN_0D8F9(9, i * 22 + 7, "Special", color);
                     } else {
-                        w = FUN_0E26A("YYYYYYY");
+                        w = FUN_0E26A("Instant");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        FUN_0D8F9(9, i * 22 + 7, "YYYYYYY", color);
+                        FUN_0D8F9(9, i * 22 + 7, "Instant", color);
                     }
                 }
                 FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
@@ -422,10 +422,10 @@ void far FUN_917E0(struct s_C8FA rec, int color)
             if (val < 0)
                 val = 0;
             if (val == 0 && g_912C[FUN_02CC8(unit)].f_15 == 11)
-                FUN_06637(num, "Z");
+                FUN_06637(num, "?");
             else
                 FUN_05CD0(val, num, 10);
-            FUN_065FE(num, "WWW");
+            FUN_065FE(num, " MP");
             w = FUN_0E26A(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             FUN_0DCCC(0x79, i * 22, num, color);
@@ -516,12 +516,12 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
             if (val == 0) {
-                FUN_06637(num, "Z");
+                FUN_06637(num, "?");
             } else if (val == 0x56CE) {
-                FUN_06637(num, "VVV");
+                FUN_06637(num, "Item");
             } else {
                 FUN_05CD0(val, num, 10);
-                FUN_065FE(num, "WWW");
+                FUN_065FE(num, " MP");
             }
             w = FUN_0E26A(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
@@ -620,6 +620,7 @@ void far FUN_92548(int dir, int mode, int p)
     pos[0] = pos[3] = 0x55;
     pos[1] = pos[2] = 0x37;
     FUN_22515();
+    "book";
     FUN_15BC0(g_5D48, 0);
     if (mode == 0)
         FUN_4A5D0();
@@ -786,30 +787,30 @@ void far FUN_92F8D(register int per)
 {
     if (g_BDBA == 1) {
         if (g_C920 > 0)
-            FUN_92D88(g_C920, 1, "AAAAAAAAA", per);
+            FUN_92D88(g_C920, 1, "Summoning", per);
         if (g_C91E > 0)
-            FUN_92D88(g_C91E, 0, "BBBBBBBBBBBBBB", per);
+            FUN_92D88(g_C91E, 0, "Special Spells", per);
         if (g_C91C > 0)
-            FUN_92D88(g_C91C, 3, "CCCCCCCCCCC", per);
+            FUN_92D88(g_C91C, 3, "City Spells", per);
         if (g_C918 > 0)
-            FUN_92D88(g_C918, 2, "DDDDDDDDDDD", per);
+            FUN_92D88(g_C918, 2, "Enchantment", per);
         if (g_C91A > 0)
-            FUN_92D88(g_C91A, 4, "EEEEEEEEEEE", per);
+            FUN_92D88(g_C91A, 4, "Unit Spells", per);
         if (g_C916 > 0)
-            FUN_92D88(g_C916, 5, "FFFFFFFFFFFFF", per);
+            FUN_92D88(g_C916, 5, "Combat Spells", per);
     } else {
         if (g_C920 > 0)
-            FUN_92D88(g_C920, 5, "GGGGGG", per);
+            FUN_92D88(g_C920, 5, "Arcane", per);
         if (g_C91E > 0)
-            FUN_92D88(g_C91E, 2, "HHHHH", per);
+            FUN_92D88(g_C91E, 2, "Chaos", per);
         if (g_C91C > 0)
-            FUN_92D88(g_C91C, 4, "IIIII", per);
+            FUN_92D88(g_C91C, 4, "Death", per);
         if (g_C918 > 0)
-            FUN_92D88(g_C918, 3, "JJJJ", per);
+            FUN_92D88(g_C918, 3, "Life", per);
         if (g_C91A > 0)
-            FUN_92D88(g_C91A, 0, "KKKKKK", per);
+            FUN_92D88(g_C91A, 0, "Nature", per);
         if (g_C916 > 0)
-            FUN_92D88(g_C916, 1, "LLLLLL", per);
+            FUN_92D88(g_C916, 1, "Sorcery", per);
     }
     if (g_C914 % 2 == 1) {
         g_C8FA[g_C914].f_1C = 0;
