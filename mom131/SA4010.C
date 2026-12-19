@@ -288,7 +288,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
                  (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {
-            if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Spell Ward");
+            if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Nightshade");
             ok = 0;
         }
     }
@@ -334,7 +334,7 @@ int far FUN_A4EEE(int p)
             FUN_CF636(g_C7FC);
         }
         again = 1;
-        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Warp Creature ");
+        r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
         if (r == 1) {
             if (g_01B4[g_9EC2[unit].f_05].f_06 & 1) goto retry;
             if (g_9EC2[unit].f_17 & 0x3C) goto retry;
@@ -687,12 +687,12 @@ void far FUN_A6061(int p)
     FUN_24A57();
     g_9134 = FUN_08266("music", 0x1B, g_9390);
     if (g_BDA0 == 1) FUN_2467B(g_9134);
-    FUN_06637(g_C7FC, "zzzzzzzzzzzzzzzzzzzzzzz");
-    FUN_065FE(g_C7FC, p == 0 ? "You" : g_9ECA[p].f_01);
+    FUN_06637(g_C7FC, "Nature's Wrath strikes ");
+    FUN_065FE(g_C7FC, p == 0 ? "you" : g_9ECA[p].f_01);
     FUN_4A5D0();
     g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
-    g_9130 = FUN_08283("xxxxxx", 0x17, g_998E);
-    g_9918 = FUN_08283("yyyyyy", 0x12, g_998E);
+    g_9130 = FUN_08283("Specfx", 0x17, g_998E);
+    g_9918 = FUN_08283("BACKGRND", 0x12, g_998E);
     FUN_B1D29(0x1A);
     if (g_9132 != -1) FUN_2467B(g_9132);
     FUN_1278A();
