@@ -215,13 +215,13 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
     src = os.path.join(run_dir, 'src')
     os.makedirs(src)
     os.makedirs(os.path.join(run_dir, '_base'))
-    text = read_lf(os.path.join(VERSION, sf)) or '/*\n */\n#include "MOM.H"\n'
+    text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
     outside = [r for r in man['routines']
                if int(r['target'], 0) in callers and r['file'] != sf]
     files = [(sf, text), ('MOM.H', read_lf(os.path.join(VERSION, 'MOM.H')))]
     files += [(f, read_lf(os.path.join(VERSION, f))) for f in sorted({r['file'] for r in outside})]
-    for f, t in files:
-        write_lf(os.path.join(src, f), t)
+    for f, t in files:                          # _base: the version's files as read, src: to edit
+        write_lf(os.path.join(src, f), t or '/*\n */\n#include "MOM.H"\n')
         write_lf(os.path.join(run_dir, '_base', f), t)
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
