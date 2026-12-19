@@ -61,7 +61,9 @@
    FUN_1DCC9: appends a type 7 entry to g_E8AC (rectangle x1, y1 to x2, y2, its f_0A, and the key
    *key, uppercased if a lowercase letter) and returns its index.
    FUN_1DDC4: like FUN_1DCC9 but returns -10000 if the rectangle misses the clip box g_76DA..g_76E0
-   and otherwise clips it to that box. */
+   and otherwise clips it to that box.
+   FUN_1DF57: appends a type 7 hotkey-only entry to g_E8AC (off-screen rectangle at 500, f_0A -1,
+   upper-cased key char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -766,6 +768,21 @@ int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
     }
     g_E8AC[g_E8A2].f_08 = 7;
     g_E8AC[g_E8A2].f_0A = a6;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1DF57(char *key)
+{
+    g_E8AC[g_E8A2].f_00 = 500;
+    g_E8AC[g_E8A2].f_02 = 500;
+    g_E8AC[g_E8A2].f_04 = 500;
+    g_E8AC[g_E8A2].f_06 = 500;
+    g_E8AC[g_E8A2].f_08 = 7;
+    g_E8AC[g_E8A2].f_0A = -1;
     g_E8AC[g_E8A2].f_24 = *key;
     if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
         g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
