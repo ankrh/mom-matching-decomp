@@ -72,7 +72,10 @@
    FUN_1E9D3: clears the control table g_E8AC (g_E8A2 = 1) and resets g_8250, g_8268, g_8288 and
    g_828E.
    FUN_1E9F6: sets g_826E to its argument if it is 1 to 14, otherwise to 0.
-   FUN_1F723: clears g_826A. */
+   FUN_1F723: clears g_826A.
+   FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of g_E8AC from
+   the one under the point (or from g_E8AC[1]'s stored index), wrapping or flagging g_8270 when
+   g_826C is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -865,4 +868,111 @@ void far FUN_1E9F6(int n)
 void far FUN_1F723(void)
 {
     g_826A = 0;
+}
+int far FUN_1F72E(int dir)
+{
+    int i;
+    int start;
+    int j;
+
+    start = FUN_1BDB9();
+    i = start;
+    if (start != 0) {
+        if (dir == 1) {
+            while ((i++, g_E8A2 - 1) > i && g_E8AC[i].f_08 == 10) {
+                if (g_E8AC[i].f_12 != 0) break;
+            }
+            if (i >= g_E8A2 - 1 || g_E8AC[i].f_08 != 10) {
+                if (g_826C == 0) {
+                    for (i = 1; g_E8AC[i].f_12 == 0 && i < g_E8A2 - 1; i++) ;
+                    if (i >= g_E8A2 - 1) i = start;
+                } else {
+                    i = start;
+                    g_8270 = 1;
+                }
+            }
+        } else if (g_826C != 0 && i == 1) {
+            g_8270 = -1;
+            i = 1;
+        } else {
+            if (i > 1) {
+                i--;
+            } else {
+                i = g_E8A2 - 2;
+            }
+            for (; g_E8AC[i].f_08 != 10 && i > 0; i--) ;
+            for (; i > 0; i--) {
+                if (g_E8AC[i].f_12 != 0) break;
+            }
+            if (i <= 0) {
+                if (g_826C != 0) {
+                    g_8270 = -1;
+                    i = 1;
+                } else {
+                    i = g_E8A2 - 2;
+                    for (; g_E8AC[i].f_08 != 10 && i > 0; i--) ;
+                    for (; g_E8AC[i].f_12 == 0 && i > 0; i--) ;
+                    if (i == 0) i = start;
+                }
+            }
+        }
+    } else if (*(int *)g_E8AC[1].f_1A >= 0) {
+        start = *(int *)g_E8AC[1].f_1A + 1;
+        if (start < 0 || start > g_E8A2 - 1) start = 0;
+        i = start;
+        if (dir == 1) {
+            while ((i++, g_E8A2 - 1) > i && g_E8AC[i].f_08 == 10) {
+                if (g_E8AC[i].f_12 != 0) break;
+            }
+            if ((i >= g_E8A2 || g_E8AC[i].f_08 != 10) && g_826C != 0) {
+                g_8270 = 1;
+            } else if (i >= g_E8A2 - 1) {
+                for (i = 1; g_E8AC[i].f_12 == 0 && i < g_E8A2 - 1; i++) ;
+                if (i >= g_E8A2 - 1) i = start;
+            }
+        } else if (i == 1 && g_826C != 0) {
+            g_8270 = -1;
+        } else {
+            if (i > 1) {
+                i--;
+            } else {
+                i = g_E8A2 - 2;
+            }
+            for (; i > 0; i--) {
+                if (g_E8AC[i].f_12 != 0) break;
+            }
+            if (i == 0) {
+                i = g_E8A2 - 2;
+                for (; g_E8AC[i].f_12 == 0 && i > 0; i--) ;
+                if (i == 0) i = start;
+            }
+        }
+    } else {
+        for (j = 1; j < g_E8A2; j++) {
+            if (g_E8AC[j].f_12 != 0) {
+                i = j;
+                break;
+            }
+        }
+        if (j >= g_E8A2) i = 0;
+    }
+    if (i < 0 || i > g_E8A2 - 1) i = 0;
+    if (i > 0) {
+        g_E89C = g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2;
+        g_E89A = g_E8AC[i].f_02 + (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2;
+        if (FUN_187EA() != g_E89C || FUN_187F5() != g_E89A) {
+            FUN_1852C();
+            FUN_18240(g_E89C, g_E89A);
+            g_E89E = FUN_182A5();
+            g_E89C = g_E89C - g_E89E;
+            g_E89A = g_E89A - g_E89E;
+            FUN_18B89();
+            FUN_18906(g_E89C, g_E89A);
+            FUN_18D32(g_E89C, g_E89A);
+            FUN_18800(g_E89C, g_E89A);
+            *(int *)g_E8AC[i].f_1A = g_E8AC[i].f_18;
+            FUN_18544();
+        }
+    }
+    return i;
 }
