@@ -26,9 +26,6 @@
    FUN_0F129: sets g_7840 and allocates the four line tables g_E836/g_E832/g_E82E/g_E82A,
    each FUN_07F20 of a block of 8 from FUN_07B8F.
  */
-/* Word alignment (-a): FUN_0E3D1's switch table follows a 00 pad byte that puts it on an even
-   offset of this object, which BCC emits only under -a. */
-#pragma option -a
 #include "MOM.H"
 
 void far FUN_0E3D1(int x, int y, int w, char *s, int align)

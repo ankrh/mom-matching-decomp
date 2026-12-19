@@ -2,6 +2,12 @@
    source file includes. A table's struct is named for its lowest known DS offset; fields are
    named for their offsets and keep one type throughout. */
 
+/* Zero bytes that tools/matching/layout_dos.py gives a placeholder, so that it is as long as its
+   routine and every routine compiles at its address. */
+#define PAD16 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+#define PAD256 PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, \
+    PAD16, PAD16, PAD16, PAD16, PAD16
+
 /* Records */
 
 struct s_01B4 {
@@ -947,6 +953,7 @@ extern int g_C3FE;
 extern struct s_BB7A g_BB7A[];
 extern struct s_BB7A *g_E872;
 extern int g_8296;
+extern int g_829A;
 extern int g_8298;
 extern signed char g_A362;
 extern char *g_BFBC;
@@ -1723,6 +1730,7 @@ extern char g_5104[];
 extern char g_5106[];
 extern int g_8268;
 extern int g_E8A2;
+extern int g_824C;
 extern int g_8250;
 extern int g_8252;
 extern int g_8254;

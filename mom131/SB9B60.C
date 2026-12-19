@@ -5,11 +5,7 @@
  * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by g_912C f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active g_922A units, by figure strength and by ability/enchantment flags.
  * FUN_BC1C9: lists in g_C926 entries the g_912C slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9EF8 known-spell table or the unit type's g_9232 entries.
- *
- * Word alignment (-a): FUN_B9C1D's jump table has a pad byte that only -a gives, with the
- * routine at an odd offset, as it is behind FUN_B9B60 (0xBD bytes).
  */
-#pragma option -a
 #include "MOM.H"
 
 int far FUN_B9B60(int unit)

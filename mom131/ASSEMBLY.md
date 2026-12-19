@@ -42,10 +42,10 @@ in FUN_0D6D3) for the length of a loop. C cannot change DS safely, and `_DS = x`
 `mov ds, x`, not through AX. The same blocks zero-extend with `xor ah, ah` (30 E4), where Borland's
 code generator emits `mov ah, 0` (B4 00).
 
-**String and register work in drawing code.** FUN_D3A4A saves ES, DS and DI on the stack around
-blocks that use `stosb`, and multiplies with `mov bx, ax; shl ax, 1; add ax, bx` in the 89 and 01
-encodings, where Borland's code generator emits 8B and 03 for the same register-to-register
-instructions; Borland's inline assembler picks 89/01.
+**String and register work in drawing code.** FUN_D266B multiplies with `mov bx, ax; shl ax, 1;
+add ax, bx` in the 89 and 01 encodings, where Borland's code generator emits 8B and 03 for the same
+register-to-register instructions; Borland's inline assembler picks 89/01. FUN_D3A4A, not matched
+yet, does the same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 
 **32-bit shift register.** FUN_0FFA8, the dice roll, runs nine steps of a 32-bit linear feedback
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`

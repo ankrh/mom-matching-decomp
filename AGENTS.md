@@ -44,9 +44,12 @@ A matched source writes Simtex's DS copy (`ASSEMBLY.md`) as `asm mov ax, ds` and
 
 A version's source has one file per code segment of the executable, with its routines in address
 order: a C file, or an assembly file for a segment whose code shows that it was written in
-assembly (user, 2026-12-18). A routine that a matched routine calls in the same segment is
-defined there, as a placeholder until it matches. Some resident segments hold several object
-files (the one at file offset 0x2A00 does); split such a segment only on evidence from its code.
+assembly (user, 2026-12-18). Every routine of the segment is defined there, as a placeholder until
+it matches, and `tools/matching/layout_dos.py` pads each placeholder to its routine's exact length,
+so that every routine compiles at its address: word alignment (-a), which the game was compiled
+with, puts a pad byte before a switch table by where the table falls (user, 2026-12-19). Some
+resident segments hold several object files (the one at file offset 0x2A00 does); split such a
+segment only on evidence from its code.
 Record layouts, global declarations and routine prototypes live in one header per version,
 `MOM.H`, which every file includes; each field keeps one type throughout (user, 2026-12-18).
 

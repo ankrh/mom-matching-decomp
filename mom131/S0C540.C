@@ -309,6 +309,7 @@ int far FUN_0CA4C(int x, int y, int value)
 void far FUN_0CA82(int a)
 {
     a = 0;
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 int far FUN_0CAB8(int x, int y, long value)
 {
@@ -428,9 +429,6 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
     g_783E = 0;
     FUN_0CE6D(x, y, text, 1, width);
 }
-/* Word alignment (-a): the executable has a 0x00 pad byte between FUN_0CE6D's retf and its
-   switch table (cs:0xAD0, table at cs:0xAD1), which BCC emits only with -a. */
-#pragma option -a
 int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 {
     int i;
@@ -518,7 +516,6 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
     }
     return g_E81E;
 }
-#pragma option -a-
 void far FUN_0D035(void)
 {
     g_783E = 1;
@@ -907,8 +904,6 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
     }
     FUN_0DB23(x, y, text, 1, width, colour);
 }
-/* Word alignment (-a): FUN_0DB23's switch table starts at cs:0x176C, one byte past its retf. */
-#pragma option -a
 int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
 {
     int i;
@@ -991,7 +986,6 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
     }
     return g_E81E;
 }
-#pragma option -a-
 int far FUN_0DCCC(int x, int y, char *text, int colour)
 {
     int w;
@@ -1029,3 +1023,13 @@ void far FUN_0DD92(int x, int y, struct s_938C far *unit, int colour)
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     FUN_0DCCC(x, y, g_D49A, colour);
 }
+void far FUN_0DDC0(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0DDEE(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

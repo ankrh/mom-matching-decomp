@@ -579,7 +579,6 @@ void far FUN_B7BA5(int a)
     FUN_08C3F(g_6D26, 0x25, (char *)g_BB7A, 0, 7, 10);
 }
 
-#pragma option -a
 void far FUN_B7D85(void)
 {
     register int x;

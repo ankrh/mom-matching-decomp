@@ -82,7 +82,6 @@ void far FUN_7B8ED(int side)
     }
 }
 
-#pragma option -a
 void far FUN_7B90E(int mode)
 {
     FUN_15FD4(g_998C);

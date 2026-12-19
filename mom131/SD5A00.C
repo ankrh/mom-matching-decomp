@@ -26,8 +26,7 @@
  *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into g_998C, then FUN_7B8A0/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture g_D18C[f_08][f_0C] for each of the g_D158 g_D154
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
- * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures;
- *   built with word alignment (-a), which pads its switch table to an even address.
+ * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures.
  * FUN_D82A8: fills entry g_D15E of g_D15A from its 13 arguments, sets its sort key f_1A from the
  *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
  * FUN_D8466: inserts entry g_D15E into the order list g_D280 before the first entry whose g_D15A
@@ -634,7 +633,6 @@ void far FUN_D73F6(int all)
         }
     }
 }
-#pragma option -a
 void far FUN_D78AA(void)
 {
     int x;

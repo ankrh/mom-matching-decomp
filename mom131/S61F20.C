@@ -2,6 +2,88 @@
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
 
+int far FUN_61F20(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_61F97(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_62050(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_62084(int p1, int p2)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_623EE(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_62617(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_62B1B(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_62B5C(int * p1, int p2, char * p3)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_62B9B(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_62BF2(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_62F3C(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_63138(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6334B(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
 int far FUN_635C8(int idx)
 {
     int r;

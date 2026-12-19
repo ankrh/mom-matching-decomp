@@ -16,18 +16,18 @@ routines run in turn, callees first, except library code and frameless assembly 
 which only a TASM module rebuilds; up to --jobs segments run at once.
 
 An agent (Opus 5.5, high effort) works in its own directory under --runs-dir with copies of the
-segment's source, MOM.H, symbols.json, AGENTS.md and ASSEMBLY.md, the target listing and the harness, and never
-sees the repository. A run counts when pristine harness copies match the target and every routine
-already matched in its file, it adds no file, writes no code as bytes, and uses assembly only in
-a routine where the inventory finds signs of it (else the run is held as asm_review); comments,
-and the copy of DS through AX that AGENTS.md has written as two asm lines, do not count. The
-driver then merges the run's source file and MOM.H into the version element by element
-(merge_elements; a conflict re-queues the routine once), adds the routine to matches.json and the
-names it bound to symbols.json, re-verifies the whole version, undoing the merge if anything stops
-matching, and with --commit commits those files. Every attempt appends a row to batch.jsonl in
---runs-dir; a routine with an attempt there that was not integrated is skipped unless
---retry-failed. An agent that ends with no compile and no answer (agent_error, as when a usage
-limit is hit) is retried after a pause.
+segment's source, MOM.H, symbols.json, AGENTS.md and ASSEMBLY.md, the target listing and the
+harness, and never sees the repository. A run counts when pristine harness copies match the target
+and every routine already matched in its file, it adds no file, writes no code as bytes, and uses
+assembly only in a routine where the inventory finds signs of it (else the run is held as
+asm_review); comments, and the copy of DS through AX that AGENTS.md has written as two asm lines, do
+not count. The driver then merges the run's source file and MOM.H into the version element by
+element (merge_elements; a conflict re-queues the routine once), adds the routine to matches.json
+and the names it bound to symbols.json, lays the file out again (layout_dos), re-verifies the whole
+version, undoing the merge if anything stops matching, and with --commit commits those files. Every
+attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there that was not
+integrated is skipped unless --retry-failed. An agent that ends with no compile and no answer
+(agent_error, as when a usage limit is hit) is retried after a pause.
 """
 import argparse
 import concurrent.futures as cf
@@ -48,6 +48,7 @@ REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import Exe, listing, load_symbols  # noqa: E402
 from inventory_dos import Inventory  # noqa: E402
+from layout_dos import FILL, lay_out_file  # noqa: E402
 from run_bench import NOT_C, ensure_python, run_agent  # noqa: E402
 
 VERSION = os.path.join(REPO, 'mom131')
@@ -222,12 +223,13 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
     os.makedirs(src)
     os.makedirs(os.path.join(run_dir, '_base'))
     text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
+    start = text or lay_out_file(sf, '/*\n */\n#include "MOM.H"\n', VERSION, exe_path)[0]
     outside = [r for r in man['routines']
                if int(r['target'], 0) in callers and r['file'] != sf]
     files = [(sf, text), ('MOM.H', read_lf(os.path.join(VERSION, 'MOM.H')))]
     files += [(f, read_lf(os.path.join(VERSION, f))) for f in sorted({r['file'] for r in outside})]
     for f, t in files:                          # _base: the version's files as read, src: to edit
-        write_lf(os.path.join(src, f), t or '/*\n */\n#include "MOM.H"\n')
+        write_lf(os.path.join(src, f), start if f == sf else t)     # a new file: placeholders
         write_lf(os.path.join(run_dir, '_base', f), t)
     shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
@@ -300,7 +302,7 @@ def judge(run_dir, at, others, base, asm_ok, span):
     for f in (sf, 'MOM.H'):
         was = set(code(read_lf(os.path.join(run_dir, '_base', f))).splitlines())
         added += [ln for ln in code(read_lf(os.path.join(vdir, 'src', f))).splitlines()
-                  if ln not in was]
+                  if ln not in was and not FILL.match(ln)]     # a new file's placeholders
     b = next((BYTES.search(ln) for ln in added if BYTES.search(ln)), None)
     if b:
         return 'not_c', {}, f'writes code as bytes: {b.group(0).strip()}'
@@ -521,6 +523,9 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     routine's definition takes theirs and another routine's ours; anything else conflicts. A new
     element goes after the element before it on its side; then a source's routine definitions
     are put in address order in the places routine definitions hold."""
+    if source:                                  # layout filler is not merged but laid out again
+        ours, base, theirs = ('\n'.join(l for l in x.split('\n') if not FILL.match(l))
+                              for x in (ours, base, theirs))
     o, b, t = (dict(elements(x, source)) for x in (ours, base, theirs))
     order = [k for k, _ in elements(ours, source)]
     t_order = [k for k, _ in elements(theirs, source)]
@@ -587,7 +592,17 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
     for n, (k, v) in bindings.items():
         syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
     write_symbols(syms)
+    relayout(sf, exe_path, run_dir)
     return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}')
+
+
+def relayout(sf, exe_path, run_dir):
+    """Lay out the version's sf again after a merge (layout_dos), noting any problem in the run."""
+    path = os.path.join(VERSION, sf)
+    text, problems = lay_out_file(sf, read_lf(path), VERSION, exe_path)
+    write_lf(path, text)
+    if problems:
+        write_lf(os.path.join(run_dir, 'layout.txt'), '\n'.join(problems) + '\n')
 
 
 def settle(run_dir, saved, exe_path, commit, message, data_of=None):
@@ -756,7 +771,7 @@ def data_listing(exe, inv, sf, size, at, man):
         for ins in md.disasm(exe.d[r:inv.routines[r]['end']], 0):
             refs.update(int(x, 16) for x in re.findall(r'0x([0-9a-f]+)', ins.op_str))
         refs = sorted(x for x in refs if lo <= x < hi)
-        out.append(f'{fun(r)} ({"matched" if r in matched else "placeholder or absent"}): '
+        out.append(f'{fun(r)} ({"matched" if r in matched else "placeholder"}): '
                    + (', '.join(f'0x{x:04X}' for x in refs) or '-'))
     return '\n'.join(out) + '\n'
 
@@ -813,6 +828,7 @@ def repair_one(a, inv, lock, sf, fault):
             else:
                 for f, text in merged.items():
                     write_lf(os.path.join(VERSION, f), text)
+                relayout(sf, a.exe, run_dir)
                 outcome, detail = settle(run_dir, saved, a.exe, a.commit,
                                          f'mom131: correct the initialized data of {sf}', sf)
         row = {'file': sf, 'started': stamp, 'run_dir': run_dir, 'outcome': outcome,

@@ -427,8 +427,6 @@ void far FUN_D05B4(int style, unsigned need)
     for (i = 0; i < 5; i++)
         g_9408[i] = FUN_08283(g_6FE4, i + 0x33, g_998E);
 }
-/* the target has a pad byte before FUN_D0744's switch table, which BCC emits only with -a */
-#pragma option -a
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
 {
@@ -508,7 +506,6 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_0B2A7();
     FUN_D20F0();
 }
-#pragma option -a-
 void far FUN_D0967(void)
 {
     int off;
@@ -573,8 +570,6 @@ void far FUN_D0967(void)
     }
 }
 
-/* the target has a pad byte before FUN_D0CC4's switch table, which BCC emits only with -a */
-#pragma option -a
 void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
 {
@@ -658,7 +653,6 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_0B2A7();
     FUN_D20F0();
 }
-#pragma option -a-
 
 void far FUN_D0EFB(void)
 {

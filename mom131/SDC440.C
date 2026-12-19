@@ -119,8 +119,6 @@
    g_9EF8[owner]'s f_00/f_02/f_04 square, else 0 (0 if either has none).
    FUN_E00BD: finds the g_9CBC record at player's g_9CC8 x, y, plane (home), stores in *out player's
    other record with g_9124[i] above home's and highest, and returns 1; returns 0 if there is none. */
-/* Word alignment: FUN_DDDD5's switch table sits on an even address after a 00 pad byte. */
-#pragma option -a
 #include "MOM.H"
 
 int far FUN_DC440(int p)
@@ -1328,9 +1326,6 @@ int far FUN_DF758(int p)
     return 0;
 }
 
-/* Placeholder: not matched yet. The code from 0xDEE53 to FUN_DF35C is 0x509 bytes, an odd
-   length, so this stand-in is kept odd too (5 bytes): FUN_DF35C and FUN_DF758 then start on
-   even offsets as in the executable, which puts their switch tables after a 00 pad byte. */
 int far FUN_DFC46(void)
 {
     int i;
@@ -1520,9 +1515,6 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     return 1;
 }
 
-/* Placeholder: not matched yet. The real routine is 0xFC bytes, an even length, so this
-   stand-in is kept even too: FUN_E0F89 then starts on an even offset as in the executable,
-   which puts its switch tables after a 00 pad byte. */
 int far FUN_E00BD(int player, int *out)
 {
     int best;

@@ -406,7 +406,6 @@ int far FUN_85BF7(int spell, int *px, int *py)
     return unit;
 }
 
-#pragma option -a
 void far FUN_86989(int unit, int target, int arg, int x, int y)
 {
     int width;

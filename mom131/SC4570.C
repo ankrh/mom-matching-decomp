@@ -33,8 +33,6 @@
  */
 #include "MOM.H"
 
-/* Word alignment: the target pads FUN_C5019's switch jump table to an even offset. */
-#pragma option -a
 void far FUN_C4570(int x, int y, int plane, int player)
 {
     g_9CDC[plane][y][x] = 0xB3;

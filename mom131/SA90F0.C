@@ -17,7 +17,7 @@
    0x40, makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
    FUN_AAE11: casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary
    ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps FUN_0F95C from 0 to 38 and 40 to 0 in
-   an RGB chosen by the spell's f_17. Compiled with word alignment (pads its switch table).
+   an RGB chosen by the spell's f_17.
    FUN_AB04D: brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, g_9EC2 f_02
    not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free
    square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.
@@ -593,7 +593,6 @@ void far FUN_AACBE(int side)
         }
     }
 }
-#pragma option -a
 int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
 {
     int big;
@@ -677,7 +676,6 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         }
     }
 }
-#pragma option -a-
 void far FUN_AB04D(int side, int c, int x, int y)
 {
     int count;

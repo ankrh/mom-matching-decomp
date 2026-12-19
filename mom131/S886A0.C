@@ -19,8 +19,6 @@
  */
 #include "MOM.H"
 
-/* word alignment: the switch table of FUN_886A0 is preceded by a pad byte */
-#pragma option -a
 
 int far FUN_886A0(int player)
 {

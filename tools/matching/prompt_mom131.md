@@ -13,12 +13,16 @@ This directory holds everything you need:
 - `target.txt`: the target's disassembly. Offsets are from the routine's start. `-> FUN_XXXXX`
   marks a call and the file offset of the routine it reaches; `reloc` marks a segment word the
   loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
-- `src/{segfile}`: the segment's source so far, its matched routines and placeholders in address
-  order. Put `{routine}` at its place in that order, as a public far function, replacing its
-  placeholder if it has one. A call written `push cs; call` (no `nop` before it) reaches a routine
-  defined earlier in this file; `nop; push cs; call` is a far call the linker shortened, to a
-  routine defined later in this file or in another file. A routine of this segment that
-  `{routine}` calls is defined in this file, as a placeholder unless it is matched.
+- `src/{segfile}`: the segment's source so far: every routine of the segment in address order,
+  matched or a placeholder. A placeholder ends in `__emit__` statements of zero bytes (MOM.H's
+  PAD16 and PAD256) that make it exactly as long as its routine, so that every routine compiles at
+  its address: word alignment (-a) puts a pad byte before a switch table or not by where the table
+  falls. Replace `{routine}`'s placeholder, filler included, with `{routine}` as a public far
+  function, and leave the other placeholders as they are. Until `{routine}` has its exact length,
+  the routines after it are out of place, and one with a switch table may not match for that
+  reason alone. A call written `push cs; call` (no `nop` before it) reaches a routine defined
+  earlier in this file; `nop; push cs; call` is a far call the linker shortened, to a routine
+  defined later in this file or in another file.
 - `src/MOM.H`: the declarations every file shares. Add what `{routine}` needs there, reusing what
   is already declared: prototypes, `extern` globals, struct fields (split a padding array to add
   one). A field keeps one type in every routine, and a struct keeps its size: it is the size of
@@ -44,13 +48,13 @@ statements (`"text";`, which make no code), and other data is an array of the ex
 placeholder, its literals replace those statements.
 
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
-like) only as AGENTS.md's Matching section allows: where the code shows that the original was
-very likely written in assembly, and then only for the smallest part that needs it. Beside it
-put a one-line comment naming its kind in `ASSEMBLY.md`, or, for a kind not there, the evidence.
-{asm_evidence} Never write code as bytes (`__emit__`,
-`asm db`/`dw`). Do not change the code of matched routines, and change a declaration they use
-only if they still match. Do not edit `match.py` or the `.json` files; the result is checked
-with the original copies.
+like) only as AGENTS.md's Matching section allows: where the code shows that the original was very
+likely written in assembly, and then only for the smallest part that needs it. Beside it put a
+one-line comment naming its kind in `ASSEMBLY.md`, or, for a kind not there, the evidence.
+{asm_evidence} Never write code as bytes (`__emit__`, `asm db`/`dw`) other than a placeholder's
+filler. Do not change the code of matched routines, and change a declaration they use only if they
+still match. Do not edit `match.py` or the `.json` files; the result is checked with the original
+copies.
 
 Write and change files only with your file tools (such as Write and Edit), never through the
 shell. The shell runs `python match.py` and refuses other commands. Work only inside this

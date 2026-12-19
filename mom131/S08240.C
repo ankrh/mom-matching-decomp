@@ -71,6 +71,11 @@ int far FUN_08343(char *name, int entry, int seg)
 int far FUN_08361(char *name, int entry, int a, int b, int c)
 {
     return 0;
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count,

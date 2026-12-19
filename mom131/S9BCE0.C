@@ -481,7 +481,6 @@ void far FUN_9D6C2(void)
     FUN_13913(0x36, g_C9DC + g_C9D6, g_9470);
     FUN_9D9FC();
 }
-#pragma option -a
 
 void far FUN_9D71C(void)
 {

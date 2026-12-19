@@ -98,6 +98,26 @@
    key char) and returns its index. */
 #include "MOM.H"
 
+void far FUN_1906C(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
 void far FUN_19FF0(void)
 {
     if (g_8294 != 0) {
@@ -238,6 +258,148 @@ int far FUN_1A2DA(void)
 {
     return g_8268;
 }
+void far FUN_1A2E4(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_1A959(int *field)
+{
+    char buf[30];
+    int result;
+    int j;
+    int scan;
+    char key;
+    char orig;
+    int i;
+
+    key = FUN_1858B();
+    if (g_824C >= g_E8A2) {
+        g_824C = 0;
+    }
+    i = g_824C + 1;
+    orig = key;
+    if (key > 0x60 && key < 0x7B) {
+        key -= 0x20;
+    }
+    if (g_829A != 0) {
+        i = g_829A;
+        key -= 0x5F;
+        if (g_E8AC[i].f_24 == key) {
+            key += 0x5F;
+        } else {
+            key += 0x5F;
+            i = g_E8A2;
+        }
+    } else {
+        i = g_E8A2;
+    }
+    if (i == g_E8A2) {
+        g_829A = 0;
+        for (i = g_824C + 1;
+             (g_E8AC[i].f_24 != key || g_E8AC[i].f_08 == 8) && i != g_E8A2; ) {
+            if (g_E8AC[i].f_08 == 8) {
+                key -= 0x5F;
+                if (g_E8AC[i].f_24 == key) {
+                    key += 0x5F;
+                    break;
+                } else {
+                    key += 0x5F;
+                    i++;
+                }
+            } else {
+                i++;
+            }
+        }
+        if (i == g_E8A2) {
+            for (i = 1;
+                 (g_E8AC[i].f_24 != key || g_E8AC[i].f_08 == 8) && i != g_E8A2; ) {
+                if (g_E8AC[i].f_08 == 8) {
+                    key -= 0x5F;
+                    if (g_E8AC[i].f_24 == key) {
+                        key += 0x5F;
+                        break;
+                    } else {
+                        key += 0x5F;
+                        i++;
+                    }
+                } else {
+                    i++;
+                }
+            }
+        }
+    }
+    g_824C = i;
+    scan = 1;
+    if (i < g_E8A2) {
+        *field = i;
+        if (g_E8AC[i].f_00 < 0x140 && g_E8AC[i].f_02 < 0xC8) {
+            FUN_1852C();
+            g_E89C = g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2;
+            g_E89A = g_E8AC[i].f_02 + (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2;
+            if (g_E89C < 0x140 && g_E89A < 0xC8) {
+                FUN_18240(g_E89C, g_E89A);
+                g_E89E = FUN_182A5();
+                g_E89C = g_E89C - g_E89E;
+                g_E89A = g_E89A - g_E89E;
+                FUN_18800(g_E89C, g_E89A);
+                FUN_18B89();
+                FUN_18906(g_E89C, g_E89A);
+                FUN_18D32(g_E89C, g_E89A);
+            }
+            FUN_18544();
+        }
+        if (g_E8AC[i].f_08 == 8) {
+            FUN_06637(buf, (char *)g_E8AC[i].f_16);
+            g_E8AC[i].f_18++;
+            if (g_E8AC[i].f_18 >= g_E8AC[i].f_1A) {
+                g_E8AC[i].f_18 = 0;
+                g_E8AC[i].f_24 = buf[0];
+                g_829A = 0;
+            } else {
+                g_E8AC[i].f_24 = buf[g_E8AC[i].f_18];
+                g_829A = i;
+                *field = 0;
+                key = 0;
+            }
+            scan = 0;
+        }
+    } else {
+        result = *field;
+        switch (key) {
+        case 1: result = FUN_1C109(0x4C); break;
+        case 2: result = FUN_1C109(0x52); break;
+        case 3: result = FUN_1C109(0x55); break;
+        case 4: result = FUN_1C109(0x44); break;
+        case 0x1A: result = FUN_1C109(0x57); break;
+        case 0x19: result = FUN_1C109(0x58); break;
+        case 0x1C: result = FUN_1C109(0x59); break;
+        case 0x1D: result = FUN_1C109(0x5A); break;
+        default: break;
+        }
+        *field = result;
+    }
+    if (scan) {
+        for (j = 0; j < g_E8A2; j++) {
+            if (g_E8AC[j].f_08 == 8) {
+                FUN_06637(buf, (char *)g_E8AC[j].f_16);
+                g_E8AC[j].f_18 = 0;
+                g_E8AC[j].f_24 = buf[0];
+            }
+        }
+    }
+    if (g_E8AC[*field].f_24 != key) {
+        key = orig;
+    }
+    return key;
+}
+
 int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
 {
     int i;
@@ -541,6 +703,17 @@ int far FUN_1BF2B(void)
     }
     return FUN_1858B();
 }
+void far FUN_1BF42(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_1BF7E(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
 int far FUN_1C109(char key)
 {
     int x;
@@ -640,6 +813,31 @@ int far FUN_1C109(char key)
     }
     return result;
 }
+void far FUN_1C3FF(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_1C841(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_1CC21(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
                   char *key, int a11)
 {
@@ -1046,6 +1244,12 @@ void far FUN_1E4F3(int n)
     asm mov es:[bx], ax
     asm pop es
 }
+void far FUN_1E770(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
 void far FUN_1E8A2(int n)
 {
     int pct;
@@ -1101,6 +1305,28 @@ void far FUN_1E9F6(int n)
         g_826E = 0;
     }
 }
+void far FUN_1EA13(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_1F4B7(int p1, int p2, int p3, char * p4, char * p5, int p6, int * p7, int * p8, int p9, int p10, int p11, int p12, int p13, int p14)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
 void far FUN_1F723(void)
 {
     g_826A = 0;
@@ -1256,6 +1482,11 @@ void far FUN_1FB6F(int mode)
     g_8272 = 0;
     FUN_1E9D3();
 }
+int far FUN_1FC38(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
 void far FUN_1FC82(int n)
 {
     g_E898 = n;
@@ -1274,6 +1505,58 @@ void far FUN_1FCD0(int n)
 {
     if (g_E8AC[n].f_08 == 10) g_E8AC[n].f_12 = 1;
 }
+void far FUN_1FCFF(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_21202(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_222C8(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
 void far FUN_224A3(int n)
 {
     g_8256 = n;
@@ -1282,3 +1565,53 @@ void far FUN_224AE(void)
 {
     g_8256 = -1;
 }
+void far FUN_224B9(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_224E9(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_224FC(void)
+{
+    __emit__(PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_22515(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_22520(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_2252B(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_2253B(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_22575(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_225AF(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_225C1(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

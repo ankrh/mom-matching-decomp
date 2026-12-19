@@ -40,10 +40,7 @@
  *            (at most 0x7FF paragraphs, then the rest), then closes it.
  * FUN_DBB1E: opens the same file for reading and reads g_9D1A paragraphs back into segment g_9D20,
  *            in the same two parts, then closes it.
- *
- * Compiled with word alignment (-a): it puts the pad byte before FUN_DB3C8's switch table.
  */
-#pragma option -a
 #include "MOM.H"
 
 void far FUN_D89F0(int x, int y, int plane)

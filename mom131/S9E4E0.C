@@ -626,7 +626,6 @@ int far FUN_9F7B8(int owner)
     }
     return 0;
 }
-#pragma option -a
 int far FUN_9F89B(int wizard, int city)
 {
     int i;

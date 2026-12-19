@@ -561,8 +561,81 @@ int far FUN_24C1B(void)
     return g_E8CA;
 }
 
-void far FUN_24D5D(int code)
+#pragma option -a
+void far FUN_24D5D(int error)
 {
+    char msg[120];
+
+    switch (error) {
+    case 0:
+        FUN_06637(msg, "You selected an invalid sound driver, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 1:
+        FUN_06637(msg, "You selected an invalid sound driver, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 2:
+        FUN_06637(msg, "You selected an invalid digi driver, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 3:
+        FUN_06637(msg, "Sound driver is not a valid XMIDI driver, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 4:
+        FUN_06637(msg, "Digi driver is not a valid DSP driver, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 5:
+        FUN_06637(msg, "Music ");
+        FUN_06637(msg, "I/O parameters are incorrect, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 6:
+        FUN_06637(msg, "Music I/O parameters are incorrect, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 7:
+        FUN_06637(msg, "Digi Driver ");
+        FUN_06637(msg, "I/O parameters are incorrect, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 8:
+        FUN_06637(msg, "Digi Driver ");
+        FUN_06637(msg, "I/O parameters are incorrect, ");
+        FUN_06637(msg, "reconfigure hardware options");
+        break;
+    case 9:
+        FUN_06637(msg, "Not a valid sound file");
+        break;
+    case 10:
+        FUN_06637(msg, "Couldn't load XMIDI file");
+        break;
+    case 11:
+        FUN_06637(msg, "Sequence did not register");
+        break;
+    case 12:
+        FUN_06637(msg, "Timbre not found");
+        break;
+    case 13:
+        FUN_06637(msg, "Could not load");
+        FUN_065FE(msg, " sound file");
+        break;
+    case 14:
+        FUN_06637(msg, "Not a valid");
+        FUN_065FE(msg, " sound file");
+        break;
+    case 15:
+        FUN_06637(msg, "Not a valid");
+        FUN_065FE(msg, " sound file");
+        break;
+    case 16:
+        FUN_06637(msg, "Could not load sound file");
+        break;
+    }
+    FUN_07689(msg);
 }
+#pragma option -a-
 
 

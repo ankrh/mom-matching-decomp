@@ -1,5 +1,5 @@
 {
-  "bcc": "-mm -d",
+  "bcc": "-mm -d -a",
   "routines": [
     {"file": "S08240.C", "routine": "_FUN_0824A", "target": "0x824A"},
     {"file": "S08240.C", "routine": "_FUN_08266", "target": "0x8266"},
@@ -149,6 +149,7 @@
     {"file": "S19060.C", "routine": "_FUN_1A2C6", "target": "0x1A2C6"},
     {"file": "S19060.C", "routine": "_FUN_1A2D0", "target": "0x1A2D0"},
     {"file": "S19060.C", "routine": "_FUN_1A2DA", "target": "0x1A2DA"},
+    {"file": "S19060.C", "routine": "_FUN_1A959", "target": "0x1A959"},
     {"file": "S19060.C", "routine": "_FUN_1AE25", "target": "0x1AE25"},
     {"file": "S19060.C", "routine": "_FUN_1BBD1", "target": "0x1BBD1"},
     {"file": "S19060.C", "routine": "_FUN_1BCE9", "target": "0x1BCE9"},
@@ -201,6 +202,7 @@
     {"file": "S23F10.C", "routine": "_FUN_24B6C", "target": "0x24B6C"},
     {"file": "S23F10.C", "routine": "_FUN_24BA4", "target": "0x24BA4"},
     {"file": "S23F10.C", "routine": "_FUN_24C1B", "target": "0x24C1B"},
+    {"file": "S23F10.C", "routine": "_FUN_24D5D", "target": "0x24D5D"},
     {"file": "S3D460.C", "routine": "_FUN_3D460", "target": "0x3D460"},
     {"file": "S3D460.C", "routine": "_FUN_3D97D", "target": "0x3D97D"},
     {"file": "S3D460.C", "routine": "_FUN_3DD5A", "target": "0x3DD5A"},
@@ -777,6 +779,7 @@
     {"file": "SD24E0.C", "routine": "_FUN_D24F1", "target": "0xD24F1"},
     {"file": "SD24E0.C", "routine": "_FUN_D250E", "target": "0xD250E"},
     {"file": "SD24E0.C", "routine": "_FUN_D2525", "target": "0xD2525"},
+    {"file": "SD24E0.C", "routine": "_FUN_D266B", "target": "0xD266B"},
     {"file": "SD24E0.C", "routine": "_FUN_D2837", "target": "0xD2837"},
     {"file": "SD24E0.C", "routine": "_FUN_D2877", "target": "0xD2877"},
     {"file": "SD24E0.C", "routine": "_FUN_D2954", "target": "0xD2954"},
@@ -788,7 +791,6 @@
     {"file": "SD24E0.C", "routine": "_FUN_D3452", "target": "0xD3452"},
     {"file": "SD24E0.C", "routine": "_FUN_D3724", "target": "0xD3724"},
     {"file": "SD24E0.C", "routine": "_FUN_D37D3", "target": "0xD37D3"},
-    {"file": "SD24E0.C", "routine": "_FUN_D3A4A", "target": "0xD3A4A"},
     {"file": "SD24E0.C", "routine": "_FUN_D3F24", "target": "0xD3F24"},
     {"file": "SD5A00.C", "routine": "_FUN_D5A00", "target": "0xD5A00"},
     {"file": "SD5A00.C", "routine": "_FUN_D5A1B", "target": "0xD5A1B"},

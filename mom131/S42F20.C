@@ -23,9 +23,6 @@
  */
 #include "MOM.H"
 
-/* FUN_42F20 was compiled with word alignment: its switch table follows a pad byte that only -a
-   emits, while FUN_449C0's table has none. */
-#pragma option -a
 void far FUN_42F20(void)
 {
     int done;
@@ -668,7 +665,6 @@ void far FUN_42F20(void)
     FUN_1A147();
     FUN_0B2A7();
 }
-#pragma option -a-
 void far FUN_44287(void)
 {
     int i;
@@ -859,6 +855,9 @@ void far FUN_44956(void)
     g_C088 = 1;
 }
 
+/* Without word alignment: at its address, -a puts a pad byte before the switch table, which the
+   executable does not have. */
+#pragma option -a-
 void far FUN_449C0(int dir)
 {
     int count;

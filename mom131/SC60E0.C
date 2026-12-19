@@ -30,7 +30,6 @@
    *            g_9324 picture of its g_1D9C kind, between FUN_0B250 and FUN_0B2A7.
    * FUN_C9B02: for each flag byte set in player's record of g_9CBC, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
-#pragma option -a
 #include "MOM.H"
 
 void far FUN_C60E0(void)

@@ -1260,8 +1260,6 @@ void far FUN_404EC(int player, int amount)
     }
 }
 
-/* the target pads its jump table to an even address, which BCC does under -a */
-#pragma option -a
 int far FUN_40560(int a)
 {
     switch (a) {
@@ -1322,7 +1320,6 @@ int far FUN_40560(int a)
         return -1;
     }
 }
-#pragma option -a-
 
 void far FUN_40624(char *name)
 {
@@ -1336,7 +1333,6 @@ void far FUN_40624(char *name)
     }
 }
 
-#pragma option -a
 void far FUN_4065A(int page)
 {
     int done;
@@ -1475,7 +1471,6 @@ void far FUN_4065A(int page)
     FUN_1A147();
     FUN_22515();
 }
-#pragma option -a-
 void far FUN_40A89(void)
 {
     int px;

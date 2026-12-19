@@ -72,8 +72,6 @@
    *            g_9232 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
 
-/* Word alignment: FUN_BD3C4's jump table follows a pad byte. */
-#pragma option -a
 void far FUN_BC4A0(void)
 {
     int i;

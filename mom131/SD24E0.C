@@ -68,7 +68,67 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
-    /* placeholder */
+    int flags;
+    int tile;
+    int last;
+    int wx;
+    int tseg;
+    int x;
+    int y;
+    int base;
+    register int sy;
+    register int sx;
+
+    if (plane == 0)
+        base = 0;
+    else
+        base = 0x2FA;
+    sy = scr_y;
+    last = -1;
+    for (y = y0; y < y0 + h; sy += 18, y++) {
+        sx = scr_x;
+        for (x = x0; x < x0 + w; sx += 20, x++) {
+            if (x >= 60)
+                wx = x - 60;
+            else
+                wx = x;
+            if (g_9CB0[plane][y][wx] != 0) {
+                tile = g_9CDC[plane][y][wx] + base;
+                flags = 0;
+                flags = g_CC22[tile][0];
+                g_CC26 = g_CC22[tile][1];
+                if (flags & 0x80) {
+                    g_CC26 += g_6FF4;
+                    flags = flags & 0x7F;
+                } else if (g_CB5C == 0)
+                    continue;
+                /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
+                _AX = g_CC26;
+                asm {
+                    mov bx, ax
+                    shl ax, 1
+                    add ax, bx
+                    shl ax, 1
+                    shl ax, 1
+                    shl ax, 1
+                    add ax, g_760C
+                }
+                tseg = _AX;
+                if (last != flags)
+                    FUN_09720(flags, g_CC28);
+                FUN_152D2(sx, sy, tseg);
+            } else {
+                FUN_0B9E0(sx, sy, sx + 0x13, sy + 0x11, 0);
+            }
+            if (g_7004 != 0) {
+                FUN_CD58D();
+                ((void (far *)(int, int))FUN_0DE88)(0, 0);
+                FUN_0C96B(sx, sy + 0xC, g_9CD0[g_BD86][y][wx]);
+                ((void (far *)(int, int))FUN_0DE88)(0, 2);
+                FUN_0C96B(sx, sy, wx);
+            }
+        }
+    }
 }
 
 void far FUN_D2837(void)
@@ -605,375 +665,16 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
     }
 }
 
-/* word alignment: the original has a 0 pad byte before this routine's switch table */
-#pragma option -a
+/* Not matched: the source that matched at a wrong address (git f0f3c21) compiles, at this
+   address, without the pad byte the executable has before its switch table. */
 void far FUN_D3A4A(int plane, int pic)
 {
-    int flags;
-    unsigned tile;
-    int last;
-    unsigned j;
-    int off;
-    unsigned y;
-    int tseg;
-    int v;
-    int t;
-    int i;
-    int img;
-    char far *pal;
-    char far *dst;
-    register unsigned x;
-
-    img = pic + 0x10;
-    FUN_13176(0xF0, 0xA0, img);
-    pal = (char far *)FUN_07F20(g_E7E8);
-    dst = (char far *)FUN_07F20(pic);
-    for (i = 0, j = 0; j < 0x300; i++, j += 3) {
-        if (i == 0x66)
-            dst[i] = 0;
-        else if (i == 0x67)
-            dst[i] = 0;
-        else {
-            v = pal[j] + pal[j + 1] + (pal[j + 2] >> 1);
-            dst[i] = v / 5 + 0xE0;
-        }
-    }
-    last = -1;
-    off = 0x110;
-    for (x = 0; x < 60; off += 0x1E0, x++) {
-        for (y = 0; y < 40; off += 4, y++) {
-            if (g_9CB0[plane][y][x] == 0)
-                continue;
-            tile = g_9CDC[plane][y][x];
-            flags = 0;
-            flags = g_CC22[tile][0];
-            g_CC26 = g_CC22[tile][1];
-            if (flags & 0x80) {
-                g_CC26 += g_6FF4;
-                flags = flags & 0x7F;
-            }
-            /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
-            asm {
-                mov ax, g_CC26
-                mov bx, ax
-                shl ax, 1
-                add ax, bx
-                shl ax, 1
-                shl ax, 1
-                shl ax, 1
-                add ax, g_760C
-            }
-            tseg = _AX;
-            if (last != flags)
-                FUN_09720(flags, g_CC28);
-            /* Assembly: string work in drawing code, DS, ES and DI saved (ASSEMBLY.md). */
-            asm {
-                push es
-                push ds
-                push di
-                mov di, off
-                mov ax, tseg
-                mov bx, pic
-                inc ax
-                mov ds, ax
-                mov es, bx
-                mov bx, 0
-                mov bl, byte ptr ds:[0]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[5]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[0Ah]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[0Fh]
-                mov al, es:[bx]
-                stosb
-                add di, 9Ch
-                mov bl, byte ptr ds:[5Ah]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[5Fh]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[64h]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[69h]
-                mov al, es:[bx]
-                stosb
-                add di, 9Ch
-                mov bl, byte ptr ds:[0B4h]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[0B9h]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[0BEh]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[0C3h]
-                mov al, es:[bx]
-                stosb
-                add di, 9Ch
-                mov bl, byte ptr ds:[10Eh]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[113h]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[118h]
-                mov al, es:[bx]
-                stosb
-                mov bl, byte ptr ds:[11Dh]
-                mov al, es:[bx]
-                stosb
-                pop di
-                pop ds
-                pop es
-            }
-        }
-    }
-    off = 0;
-    for (x = 0; x < 60; off += 0x1E0, x++) {
-        for (y = 0; y < 40; off += 4, y++) {
-            t = (unsigned char)g_9CB0[plane][y][x];
-            if (t == 0)
-                continue;
-            if (t == 15)
-                continue;
-            /* Assembly: string work as above, ES and DI saved in each case (ASSEMBLY.md). */
-            switch (t) {
-            case 1:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+0B0h], al
-                    mov es:[di+150h], al
-                    mov es:[di+1F0h], al
-                    mov es:[di+1F1h], al
-                    mov es:[di+1F2h], al
-                    mov es:[di+1F3h], al
-                    mov es:[di+151h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 2:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+13h], al
-                    mov es:[di+0B3h], al
-                    mov es:[di+153h], al
-                    mov es:[di+1F0h], al
-                    mov es:[di+1F1h], al
-                    mov es:[di+1F2h], al
-                    mov es:[di+1F3h], al
-                    mov es:[di+152h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 3:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+1F0h], al
-                    mov es:[di+1F1h], al
-                    mov es:[di+1F2h], al
-                    mov es:[di+1F3h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 4:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+11h], al
-                    mov es:[di+12h], al
-                    mov es:[di+13h], al
-                    mov es:[di+0B3h], al
-                    mov es:[di+153h], al
-                    mov es:[di+1F3h], al
-                    mov es:[di+0B2h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 5:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+13h], al
-                    mov es:[di+1F0h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 6:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+13h], al
-                    mov es:[di+0B3h], al
-                    mov es:[di+153h], al
-                    mov es:[di+1F3h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 7:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+1F3h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 8:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+11h], al
-                    mov es:[di+12h], al
-                    mov es:[di+13h], al
-                    mov es:[di+0B0h], al
-                    mov es:[di+150h], al
-                    mov es:[di+1F0h], al
-                    mov es:[di+0B1h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 9:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+0B0h], al
-                    mov es:[di+150h], al
-                    mov es:[di+1F0h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 10:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+1F3h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 11:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+13h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 12:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    mov es:[di+11h], al
-                    mov es:[di+12h], al
-                    mov es:[di+13h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 13:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+10h], al
-                    pop di
-                    pop es
-                }
-                break;
-            case 14:
-                asm {
-                    push es
-                    push di
-                    mov al, 0
-                    mov di, off
-                    mov bx, img
-                    mov es, bx
-                    mov es:[di+1F0h], al
-                    pop di
-                    pop es
-                }
-                break;
-            }
-        }
-    }
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
-#pragma option -a-
 
 int far FUN_D3F24(int x, int y, int plane)
 {

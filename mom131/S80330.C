@@ -1,7 +1,6 @@
 /*
  * FUN_80330: picks a target for a combat spell by its kind (g_912C f_15): the index of the best
  *   scoring g_922A record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.
- * The file is compiled with word alignment (-a), which pads FUN_80330's switch table.
  * FUN_81353: returns 0x63 if any g_922A record has f_0B 0x13 or 0x14 with f_34 zero, else -1.
  * FUN_813C3: returns the index of the g_922A record with f_35 == arg, f_34 zero and f_0B not 0x14
  *   that scores highest ((f_13 - f_0D) * f_10 + f_39, times f_00 + f_01 if above 2), else -1.
@@ -23,7 +22,6 @@
  *   0x0F and no 0x4000 in f_3A or its g_9EC2 f_18; computes 0x63 if found but returns nothing.
  */
 #include "MOM.H"
-#pragma option -a
 
 int far FUN_80330(int spell, int arg, int *x, int *y)
 {

@@ -11,7 +11,7 @@
    FUN_98706: clears g_9ECA[0].f_34[0..7]; for each player sets the words at offsets 0x25C and f_356 and the long at 0x25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table at offset 0x264 into 2; then sets g_A362 to 1 and the word at g_9ECA offset 0x262 to 0.
    FUN_987FF: returns type n's rating from its g_019C fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
    FUN_98918: returns 0 unless 0 <= n <= g_BD92; else loads record n into *g_9226 by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
-   FUN_98A30: sets g_01A6 f_02 for types 0..0x99 to (g_019C f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in g_01A6 f_18 for each of types 0..197 (built with #pragma option -a, which places the switch table as in the target).
+   FUN_98A30: sets g_01A6 f_02 for types 0..0x99 to (g_019C f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in g_01A6 f_18 for each of types 0..197.
    FUN_98EAF: for the g_9AF0 entries of g_9AF2, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering g_9AF0 (without rechecking the entry moved into its place).
  */
 #include "MOM.H"
@@ -322,7 +322,6 @@ int far FUN_98918(int n)
     return v;
 }
 
-#pragma option -a
 void far FUN_98A30(void)
 {
     int i;
@@ -536,7 +535,6 @@ void far FUN_98A30(void)
     g_01A6[196].f_18 = 0x70;
     g_01A6[197].f_18 = 0x92;
 }
-#pragma option -a-
 
 void far FUN_98EAF(int n)
 {

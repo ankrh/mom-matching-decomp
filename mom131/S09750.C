@@ -49,6 +49,8 @@
    FUN_0AD0B: calls FUN_0965B(a, DS, 0x10000L, b, g_E5F4), passing ds:a as the far address.
    FUN_0AD36: calls FUN_095DC(buf, DS, 0x10000L, len, g_E5F4), reading into the near buffer buf. */
 #include <dos.h>
+/* Compiled without word alignment: s_E605 has an int at offset 1. */
+#pragma option -a-
 #include "MOM.H"
 
 char g_762C[] = "YO MOMA";
@@ -101,6 +103,11 @@ void far FUN_0975B(void)
         FUN_07689(buf);
     }
 }
+void far FUN_0990A(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
 void far FUN_0991C(char *name)
 {
     FUN_0992F(name, 1);

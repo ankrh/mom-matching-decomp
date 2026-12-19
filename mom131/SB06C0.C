@@ -485,8 +485,6 @@ void far FUN_B1904(int spell, int base)
         g_9134 = FUN_08266(g_69D5, base, g_9390);
 }
 
-/* the target has a pad byte before FUN_B1A03's switch table, which BCC emits only with -a */
-#pragma option -a
 int far FUN_B1A03(int spell)
 {
     int big;
