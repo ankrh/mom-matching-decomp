@@ -141,6 +141,7 @@
     {"file": "S23F10.C", "routine": "_FUN_24AEF", "target": "0x24AEF"},
     {"file": "S23F10.C", "routine": "_FUN_24B6C", "target": "0x24B6C"},
     {"file": "S23F10.C", "routine": "_FUN_24BA4", "target": "0x24BA4"},
+    {"file": "S23F10.C", "routine": "_FUN_24C1B", "target": "0x24C1B"},
     {"file": "S3D460.C", "routine": "_FUN_3D460", "target": "0x3D460"},
     {"file": "S3D460.C", "routine": "_FUN_3D97D", "target": "0x3D97D"},
     {"file": "S3D460.C", "routine": "_FUN_3DD5A", "target": "0x3DD5A"},

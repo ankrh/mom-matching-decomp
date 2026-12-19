@@ -16,6 +16,9 @@
    FUN_24BA4: sets g_82BE by mode: 0 calls FUN_24AEF and clears it if g_82A8 is set; 1 calls
    FUN_24AEF and sets it to 1 if g_82A8 is set and g_82AA positive, else 0; 2 sets it to 2, 1 or
    0 as g_82A8 is above 1, 1 or neither.
+   FUN_24C1B: parses the BLASTER environment variable, storing each A, I, D and T setting (hex for
+   A, decimal for the rest, per g_82C0/g_82C6) through g_82CE; returns 0 if it is missing, empty
+   or has no T, else the T value g_E8CA capped at 4.
  */
 #include "MOM.H"
 
@@ -164,4 +167,57 @@ void far FUN_24BA4(int mode)
         }
         break;
     }
+}
+
+int far FUN_24C1B(void)
+{
+    int digit;
+    int key;
+    int ch;
+    int value;
+    int pos;
+    char *env;
+    char buf[128];
+    int i;
+    int j;
+
+    env = FUN_05C71("BLASTER");
+    if (env == 0) {
+        return 0;
+    }
+    FUN_066B3(buf, env, 127);
+    if (FUN_06699(buf) == 0) {
+        return 0;
+    }
+    FUN_066DF(buf);
+    for (i = 0; i < FUN_06699(buf); i++) {
+        if (i == 0 || buf[i] == ' ') {
+            i += buf[i] == ' ' ? 1 : 0;
+            key = buf[i];
+            for (j = 0; j < 4; j++) {
+                if (g_82C0[j] == key) {
+                    pos = i + 1;
+                    value = 0;
+                    do {
+                        ch = buf[pos];
+                        pos++;
+                        for (digit = 0; digit < g_82C6[j]; digit++) {
+                            if (FUN_038C4(ch) == "0123456789ABCDEF"[digit]) {
+                                value = g_82C6[j] * value + digit;
+                            }
+                        }
+                    } while (FUN_031F3(ch));
+                    *g_82CE[j] = value;
+                    break;
+                }
+            }
+        }
+    }
+    if (g_E8CA == 0) {
+        return 0;
+    }
+    if (g_E8CA > 4) {
+        g_E8CA = 4;
+    }
+    return g_E8CA;
 }
