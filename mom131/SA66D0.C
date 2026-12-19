@@ -158,7 +158,7 @@ int far FUN_A6BD1(int player)
     int i;
 
     if (player == 0) {
-        ok = FUN_50200(3, &x, &y, &p, &v4, &v5, "");
+        ok = FUN_50200(3, &x, &y, &p, &v4, &v5, "Black Wind");
         y = g_9EC2[x].f_01;
         p = g_9EC2[x].f_02;
         x = g_9EC2[x].f_00;
@@ -223,12 +223,12 @@ int far FUN_A6E16(int player)
     if (player == 0) {
         FUN_4A5D0();
         FUN_07CC2(g_998E);
-        ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "xxxxxxxxxx");
+        ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
-    pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
+    pic = FUN_08283("soundfx", 0x6A, g_998E);
     if (ok == 1 && player == 0) {
         FUN_0F31B(1, 4);
-        FUN_15BC0("zzzzzz", 0x2D);
+        FUN_15BC0("specfx", 0x2D);
         FUN_B1D29(10);
         if (g_9132 != -1) {
             FUN_2467B(g_9132);
@@ -309,20 +309,20 @@ int far FUN_A70B8(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "xxxxxxxxxxxxxx");
+            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "Change Terrain");
             if (ok == 1) {
                 if (FUN_EDA5A(x, y, p) || FUN_ED62B(x, y, p) || FUN_ED95D(x, y, p) ||
                     FUN_EDAB1(x, y, p) || FUN_ED8B7(x, y, p) || FUN_ED904(x, y, p) ||
                     FUN_EDA0F(x, y, p)) {
                     tile = g_9CDC[p][y][x] % 0x2FA;
                     if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
-                        FUN_08C3F("wwwwwww", 0, g_C7FC, 0x22, 1, 0x96);
+                        FUN_08C3F("message", 0, g_C7FC, 0x22, 1, 0x96);
                         FUN_CF636(g_C7FC);
                     } else {
                         done = 1;
                     }
                 } else {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x23, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x23, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
             }
@@ -428,32 +428,32 @@ int far FUN_A7607(int player)
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "qqqqqqqqqqqqq");
+            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Raise Volcano");
             if (ok == 1) {
                 if (FUN_ED6A5(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x24, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x24, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ED904(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x25, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x25, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ED8B7(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x26, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x26, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 if (FUN_ECC94(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x56, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x56, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
                 i = g_9CDC[p][y][x] % 0x2FA;
                 if (i == 0xAA || i == 0xA8 || i == 0xA9) {
                     done = 0;
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x27, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x27, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
             }
@@ -531,14 +531,14 @@ int far FUN_A7AA2(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "rrrrrrrrr");
+            ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Transmute");
             if (ok == 1) {
                 if ((g_9CB8[p][y][x] & 0xF) == 2 || (g_9CB8[p][y][x] & 0xF) == 1 ||
                     (g_9CB8[p][y][x] & 0xF) == 3 || (g_9CB8[p][y][x] & 0xF) == 5 ||
                     (g_9CB8[p][y][x] & 0xF) == 4 || (g_9CB8[p][y][x] & 0xF) == 6) {
                     done = 1;
                 } else {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x28, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x28, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 }
             }
@@ -615,21 +615,21 @@ int far FUN_A8017(int player)
     saveX = g_BD8A;
     saveY = g_BD88;
     if (player == 0) {
-        pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
+        pic = FUN_08283("soundfx", 0x6A, g_998E);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "ssssssssssssss");
+            ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "Corruption");
             if (ok == 1) {
                 tile = g_9CDC[p][y][x] % 0x2FA;
                 if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x29, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x29, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else if (g_9CB4[p][y][x] & 0x20) {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2A, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x2A, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else if (FUN_ED6A5(x, y, p)) {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2B, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x2B, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
                     done = 1;
@@ -717,7 +717,7 @@ int far FUN_A8518(int player)
     FUN_4A5D0();
     FUN_07CC2(g_998E);
     if (player == 0) {
-        ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "tttttttttt");
+        ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
     } else {
         ok = FUN_E1330(0, &city, 0x2F, player);
     }
@@ -759,9 +759,9 @@ int far FUN_A8690(int player)
     saveY = g_BD88;
     FUN_4A5D0();
     FUN_07CC2(g_998E);
-    pic = FUN_08283("yyyyyyy", 0x6A, g_998E);
+    pic = FUN_08283("soundfx", 0x6A, g_998E);
     if (player == 0) {
-        ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "uuuuuuuuuuuu");
+        ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
     } else {
         ok = FUN_E25A2(4, &x, &y, &p, 0x37, player);
     }
@@ -773,7 +773,7 @@ int far FUN_A8690(int player)
             FUN_0726C(3);
             FUN_B1D29(0x37);
             FUN_0F31B(1, 4);
-            FUN_15BC0("zzzzzz", 0x2E);
+            FUN_15BC0("specfx", 0x2E);
             for (i = 0; i < 22; i++) {
                 FUN_07246();
                 FUN_1278A();
@@ -825,25 +825,25 @@ int far FUN_A889C(int player)
     unsigned char far *fp;
     register int n;
 
-    names[0] = "aaaaaaaaaaa";
-    names[1] = "bbbbbbbbbbbb";
-    names[2] = "cccccccccc";
-    names[3] = "ddddddddd";
-    names[4] = "eeeeeeeeee";
+    names[0] = "Nature Ward";
+    names[1] = "Sorcery Ward";
+    names[2] = "Chaos Ward";
+    names[3] = "Life Ward";
+    names[4] = "Death Ward";
     FUN_4A5D0();
     FUN_07CC2(g_998E);
     if (player == 0) {
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = FUN_50200(5, &city, &v2, &v3, &v4, &v5, "ffffffffff");
+            ok = FUN_50200(5, &city, &v2, &v3, &v4, &v5, "Spell Ward");
             if (ok == 1) {
                 if (((signed char far *)g_9CBC[city].f_43)[9] > 0 &&
                     ((signed char far *)g_9CBC[city].f_43)[10] > 0 &&
                     ((signed char far *)g_9CBC[city].f_43)[11] > 0 &&
                     ((signed char far *)g_9CBC[city].f_43)[12] > 0 &&
                     ((signed char far *)g_9CBC[city].f_43)[13] > 0) {
-                    FUN_08C3F("wwwwwww", 0, g_C7FC, 0x2C, 1, 0x96);
+                    FUN_08C3F("message", 0, g_C7FC, 0x2C, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
                     for (i = 0; i < 5; i++) {
@@ -876,7 +876,7 @@ int far FUN_A889C(int player)
                         kinds[n] = 4;
                         n++;
                     }
-                    choice = FUN_CF89D(n, list, 0, "gggggggggg");
+                    choice = FUN_CF89D(n, list, 0, "Select a Spell Ward To Cast");
                     if (choice != -1) {
                         done = 1;
                         choice = kinds[choice] + 9;
