@@ -2887,6 +2887,7 @@ int far FUN_0958C(char *, int);
 void far FUN_0975B(void);
 extern int g_738E;
 extern int g_7390;
+extern int g_7392;
 extern int g_E5D0;
 extern int g_E5D2;
 extern int g_E5D4;
