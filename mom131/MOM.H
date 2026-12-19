@@ -1804,6 +1804,7 @@ int far *far FUN_07F20(int);
 int far FUN_08283(char *, int, int);
 int far FUN_082A0(char *, int, unsigned, unsigned, int);
 int far FUN_082C2(char *, int, int, unsigned, unsigned, int);
+int far FUN_082E5(char *, int, int, unsigned, unsigned, int);
 void far FUN_08211(char *, int, struct s_912C far *);
 void far FUN_08C3F(char *, int, char *, int, int, int);
 void far FUN_0B250(int, int, int, int);
