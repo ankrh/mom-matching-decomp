@@ -4,7 +4,9 @@
    * FUN_0C5D5: passes its four arguments to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 4).
    * FUN_0C602: passes its four words on to FUN_0DE88 (declared with three, hence the cast), then
    *   calls FUN_07A68(g_E820, 0x12, 5).
-   * FUN_0C62F: stores its argument in g_783C. */
+   * FUN_0C62F: stores its argument in g_783C.
+   * FUN_0C63A: adds its argument to FUN_07A3D(g_E820, 0x10) and passes the sum to
+   *   FUN_07A7D(g_E820, 0x44, sum). */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -36,4 +38,8 @@ void far FUN_0C602(int a, int b, int c, int d)
 void far FUN_0C62F(int value)
 {
     g_783C = value;
+}
+void far FUN_0C63A(int value)
+{
+    FUN_07A7D(g_E820, 0x44, FUN_07A3D(g_E820, 0x10) + value);
 }
