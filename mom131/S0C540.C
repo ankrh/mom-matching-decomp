@@ -26,6 +26,8 @@
    *   draws it ending at x with FUN_0C9DC; no return statement, so it returns FUN_0C9DC's AX.
    * FUN_0C8E7: the clipped FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws
    *   it at (x, y) with FUN_0D400.
+   * FUN_0C913: the clipped FUN_0C88F: formats a unit's name into g_D49A with FUN_08211 and draws
+   *   it centred on x with FUN_0CB97.
    * FUN_0C93F: the clipped FUN_0C8BB: formats a unit's name into g_D49A with FUN_08211 and draws
    *   it ending at x with FUN_0CB62.
    * FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws it at (x, y) with
@@ -195,6 +197,11 @@ void far FUN_0C8E7(int x, int y, struct s_938C far *unit)
 {
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     FUN_0D400(x, y, g_D49A);
+}
+void far FUN_0C913(int x, int y, struct s_938C far *unit)
+{
+    FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
+    FUN_0CB97(x, y, g_D49A);
 }
 void far FUN_0C93F(int x, int y, struct s_938C far *unit)
 {
