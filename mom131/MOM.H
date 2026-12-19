@@ -2893,7 +2893,7 @@ extern int g_E5D4;
 extern char g_E5D6[];
 int far FUN_07C2E(int);
 long far FUN_07A4F(int, int);
-void far FUN_081E9(void *, int, int);
+int far FUN_081E9(void *, int, int);
 void far FUN_07795(void);
 int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
 
