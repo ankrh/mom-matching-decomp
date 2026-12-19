@@ -21,6 +21,8 @@
    FUN_0EF1D: returns the current font's height (FUN_07A3D(g_E820, 0x10)).
    FUN_0EF3E: returns the current font's widest glyph width (of the 0x60 at offset 0x4A) plus
    its letter gap (offset 0x48).
+   FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
+   FUN_0D8F9), right-aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
  */
 /* Word alignment (-a): FUN_0E3D1's switch table follows a 00 pad byte that puts it on an even
    offset of this object, which BCC emits only under -a. */
@@ -437,6 +439,37 @@ int far FUN_0EF3E(void)
     }
     widest += FUN_07A29(g_E820, 0x48);
     return widest;
+}
+
+void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
+{
+    int i;
+
+    FUN_0E978(x, y, w, s);
+    for (i = 0; i < g_E83A; i++) {
+        switch (align) {
+        case 0:
+            FUN_0D8F9(g_E836[i], g_E82E[i], s + g_E82A[i], color);
+            break;
+        case 1:
+            /* the target pushes w and color as fourth and fifth arguments to FUN_0DCCC and
+               FUN_0DD03, whose prototypes (used by other files) take four */
+            ((void (far *)(int, int, char *, int, int))FUN_0DCCC)(g_E832[i], g_E82E[i], s + g_E82A[i], w, color);
+            break;
+        case 2:
+            ((void (far *)(int, int, char *, int, int))FUN_0DD03)((g_E836[i] + g_E832[i]) / 2, g_E82E[i], s + g_E82A[i], w, color);
+            break;
+        case 3:
+            if (g_E83A - 1 != i) {
+                FUN_0DD40(g_E836[i], g_E82E[i], s + g_E82A[i], g_E832[i] - g_E836[i], color);
+            } else {
+                FUN_0D8F9(g_E836[i], g_E82E[i], s + g_E82A[i], color);
+            }
+            break;
+        }
+    }
+    FUN_0EEF7(s);
+    g_7842 = 0;
 }
 
 
