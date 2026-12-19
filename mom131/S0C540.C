@@ -72,6 +72,10 @@
    *   else FUN_0D09C(2) (control code 3 in FUN_0CE6D).
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
    *   then stores n at offset 0x13 with FUN_07A68.
+   * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
+   *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
+   *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
+   *   restores what it saved.
    * FUN_0D400: the clipped FUN_0CC7C without width: draws the style's shadow/outline copies with
    *   FUN_0D5BA in colour g_783C (restoring the colour block after), then the text with FUN_0D5BA.
    * FUN_0D5BA: the clipped FUN_0CE6D: returns 0 if the line is off the window's top or bottom
@@ -499,6 +503,38 @@ void far FUN_0D09C(int n)
         FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
     }
     FUN_07A68(g_E820, 0x13, n);
+}
+void far FUN_0D2B8(int x, int y, char *text)
+{
+    int saved_E818;
+    int saved_E81A;
+    int left;
+    int top;
+    int right;
+    int bottom;
+    int saved_76EC;
+
+    saved_76EC = g_76EC;
+    x = x * 10;
+    y = y * 10;
+    left = g_76DA;
+    top = g_76DC;
+    right = g_76DE;
+    bottom = g_76E0;
+    FUN_0B250(0, 0, 0x13F, 0xC7);
+    saved_E81A = g_E81A;
+    saved_E818 = g_E818;
+    /* the call pushes two words, MOM.H declares three */
+    ((void (far *)(int, int))FUN_0DE88)(0, 0);
+    FUN_12778();
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
+    FUN_0D400(x + 1, y + 1, text);
+    FUN_1278A();
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
+    FUN_0D400(x + 1, y + 1, text);
+    FUN_0B250(left, top, right, bottom);
+    ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
+    g_76EC = saved_76EC;
 }
 void far FUN_0D400(int x, int y, char *text)
 {
