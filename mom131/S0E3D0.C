@@ -2,6 +2,8 @@
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
    FUN_0EE34: clears the box count g_7842.
+   FUN_0EE3F: adds a box (left, top, right, bottom) to the g_E854/g_E84C/g_E844/g_E83C tables
+   if fewer than 4 are set, and counts it in g_7842.
  */
 #include "MOM.H"
 
@@ -124,4 +126,15 @@ int far FUN_0E978(int x, int y, int w, char *s)
 void far FUN_0EE34(void)
 {
     g_7842 = 0;
+}
+
+void far FUN_0EE3F(int left, int top, int right, int bottom)
+{
+    if (g_7842 < 4) {
+        g_E854[g_7842] = left;
+        g_E84C[g_7842] = top;
+        g_E844[g_7842] = right;
+        g_E83C[g_7842] = bottom;
+        g_7842++;
+    }
 }
