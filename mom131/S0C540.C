@@ -101,7 +101,8 @@
    *   through a local.
    * FUN_0D80A: returns g_E818 (FUN_0DE88's second setting, as FUN_0D0F5 restores it), copied
    *   through a local.
-   * FUN_0D81F: returns g_E816, copied through a local. */
+   * FUN_0D81F: returns g_E816, copied through a local.
+   * FUN_0D834: returns g_E814, copied through a local. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -747,5 +748,12 @@ int far FUN_0D81F(void)
     int value;
 
     value = g_E816;
+    return value;
+}
+int far FUN_0D834(void)
+{
+    int value;
+
+    value = g_E814;
     return value;
 }

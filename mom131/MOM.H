@@ -1734,6 +1734,7 @@ extern int g_76DC;
 extern int g_76DE;
 extern int g_76E0;
 extern int g_76EC;
+extern int g_E814;
 extern int g_E816;
 extern int g_E818;
 extern int g_E81A;
@@ -1993,6 +1994,7 @@ int far FUN_1D367(int, int, int, int, int, int, int, int, int *, int *, int, cha
 int far FUN_0D7F5(void);
 int far FUN_0D80A(void);
 int far FUN_0D81F(void);
+int far FUN_0D834(void);
 int far FUN_0EF1D(void);
 int far FUN_0EF3E(void);
 int far FUN_1DB79(int, int, char *, int, char *, int);
