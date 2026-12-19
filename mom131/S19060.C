@@ -6,7 +6,8 @@
    * FUN_1A069: if g_8294 is set, reads g_8248 * 4 bytes of the named file into segment g_8246,
    *            calls FUN_18F6E and clears g_8290.
    * FUN_1A0BD: if g_8294 is set, writes g_8248 * 4 bytes at g_8246:0 to the named file ("wb")
-   *            and clears g_8290. */
+   *            and clears g_8290.
+   * FUN_1A104: sets the flag g_8272 to 1. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -60,4 +61,8 @@ void far FUN_1A0BD(char *name)
         FUN_0948C(fp);
         g_8290 = 0;
     }
+}
+void far FUN_1A104(void)
+{
+    g_8272 = 1;
 }

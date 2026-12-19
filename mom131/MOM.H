@@ -735,6 +735,7 @@ extern int g_7090;
 extern int g_7082;
 extern int g_7094;
 extern int g_7096;
+extern int g_8272;
 extern int g_7070;
 extern int g_7076;
 extern int g_7078;
