@@ -2759,6 +2759,13 @@ extern char g_D512[];
 extern char g_D530[];
 int far FUN_0AA8A(int, char *, int);
 void far FUN_0A995(char *);
+long far FUN_07396(char *);
+unsigned far FUN_09510(void);
+int far FUN_096DA(void);
+int far FUN_08136(char *);
+void far FUN_081BC(int, int, int);
+void far FUN_08156(int);
+int far FUN_0992F(char *, int);
 
 
 
