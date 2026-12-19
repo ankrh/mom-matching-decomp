@@ -24,7 +24,10 @@
    FUN_1A2D0 returns g_E874.
    FUN_1A2DA: returns the word at g_8268.
    FUN_1AE25: from point (x, y) finds the nearest enabled entry of g_E8AC in direction (dirx, diry),
-   skipping cur, and returns its index (cur if none, 0 if no entry is enabled). */
+   skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
+   FUN_1BBD1: unless g_824E is set, takes the centre of entry n of g_E8AC and, if it is on the
+   320x200 screen, stores it in g_E89C/g_E89A, offsets it by FUN_182A5's result (g_E89E) and
+   passes it to FUN_18240, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -385,4 +388,26 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
         }
     }
     return result;
+}
+void far FUN_1BBD1(int n)
+{
+    int x;
+    int y;
+
+    if (g_824E == 0) {
+        x = g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2;
+        y = g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2;
+        if (y >= 0 && y < 200 && x >= 0 && x < 320) {
+            g_E89C = x;
+            g_E89A = y;
+            FUN_18240(g_E89C, g_E89A);
+            g_E89E = FUN_182A5();
+            g_E89C = g_E89C - g_E89E;
+            g_E89A = g_E89A - g_E89E;
+            FUN_18800(g_E89C, g_E89A);
+            FUN_18B89();
+            FUN_18906(g_E89C, g_E89A);
+            FUN_18D32(g_E89C, g_E89A);
+        }
+    }
 }
