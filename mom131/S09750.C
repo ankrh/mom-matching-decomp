@@ -38,7 +38,9 @@
    FUN_0AE1E: like FUN_0AD74 but without resetting g_E5EE: appends a block of n+1 paragraphs
    with the same header at segment g_760C + g_E5EE and returns the segment after the header.
    FUN_0AEC6: saves the current allocation offset g_E5EE into g_E5EA.
-   FUN_0AED1: restores the allocation offset g_E5EE from g_E5EA, freeing what was added since. */
+   FUN_0AED1: restores the allocation offset g_E5EE from g_E5EA, freeing what was added since.
+   FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
+   handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger). */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -698,4 +700,61 @@ void far FUN_0AEC6(void)
 void far FUN_0AED1(void)
 {
     g_E5EE = g_E5EA;
+}
+
+void far FUN_0AEDC(char *name, int handle)
+{
+    int pages;
+    int dst;
+    int chunk;
+    int page;
+    long size;
+    long offset;
+    unsigned emm_pages;
+    char lbx_name[14];
+    register int i;
+    register int fh;
+
+    FUN_06637(lbx_name, name);
+    for (i = 0; i < 13; i++) {
+        if (lbx_name[i] == '.')
+            lbx_name[i] = 0;
+    }
+    FUN_065FE(lbx_name, ".LBX");
+    size = FUN_07396(lbx_name);
+    if (size == 0)
+        FUN_0919A((int)name, 15, 0);
+    pages = size / 0x4000L;
+    if (size % 0x4000L)
+        pages++;
+    /* The code calls EMS function 4Ch (get handle pages) itself, with int 67h and
+       registers AH, DX and BX, as the original's inline assembly did. */
+    _AH = 0x4C;
+    _DX = handle;
+    asm int 67h;
+    emm_pages = _BX;
+    if (pages > emm_pages)
+        FUN_07689("EMM 2long");
+    dst = FUN_096DA();
+    page = 0;
+    if (dst != 0) {
+        fh = FUN_08136(name);
+        if (fh != 0) {
+            offset = 0;
+            chunk = 0x4000;
+            while (size >= 0x4000L) {
+                size -= 0x4000L;
+                FUN_096E5(handle, page);
+                FUN_081BC(dst, chunk, fh);
+                page++;
+                offset += 0x4000L;
+            }
+            if (size > 0) {
+                chunk = size;
+                FUN_096E5(handle, page);
+                FUN_081BC(dst, chunk, fh);
+            }
+            FUN_08156(fh);
+        }
+    }
 }
