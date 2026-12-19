@@ -13,6 +13,10 @@ This directory holds everything you need:
 - `target.txt`: the target's disassembly. Offsets are from the routine's start. `-> FUN_XXXXX`
   marks a call and the file offset of the routine it reaches; `reloc` marks a segment word the
   loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
+- `src/`: the whole of this version's source, which you build and check as one, with its
+  `matches.json` (the routines matched so far) and `symbols.json` (the names of known
+  addresses: where it names an address, use that name). Edit only `src/{segfile}` and
+  `src/MOM.H`; the other files are there so that the check covers every file your changes reach.
 - `src/{segfile}`: the segment's source so far: every routine of the segment in address order,
   matched or a placeholder. A placeholder ends in `__emit__` statements of zero bytes (MOM.H's
   PAD16 and PAD256) that make it exactly as long as its routine, so that every routine compiles at
@@ -27,16 +31,18 @@ This directory holds everything you need:
   is already declared: prototypes, `extern` globals, struct fields (split a padding array to add
   one). A field keeps one type in every routine, and a struct keeps its size: it is the size of
   one record of its table, so an offset past it is a field of a later record (`g_912C[n].f_X`).
-  MOM.H also declares the routines and globals of files that are not here; leave their
-  prototypes and the types they use as they are, since a change that breaks another file is
-  rejected.
-- `symbols.json`: the names of known addresses. Where it names an address, use that name.
-- `match.py`: `python match.py` compiles `src/` and compares `{routine}`. It prints `MATCH`,
-  `COMPILE ERROR` with the compiler's messages, `MISSING`, or `MISMATCH` with its problems and a
-  diff (`-` target, `+` your build). Bytes must agree exactly, except fields the linker fills in
-  (calls, data addresses, segments), which are compared by the name you put there. Once
-  `{routine}` uses the file's initialized data (a string literal, say), `match.py` compares that
-  data too, all of it, placed where `{routine}` puts it. `python match.py --data 0x5BCC 0x40`
+  Every other file uses MOM.H too, so a change to a declaration they use must still suit them.
+- `match.py`: `python match.py` builds `src/` (only the files that changed since the last build
+  are compiled again) and checks it in one go. First `{routine}`, in full: `MATCH`,
+  `COMPILE ERROR` with the compiler's messages, `MISSING`, `MISPLACED` (it compiles at another
+  offset than its target's: a placeholder before it is not as long as its routine), or
+  `MISMATCH` with its problems and a diff (`-` target, `+` your build; where the code shifts, it
+  says where). Bytes must agree exactly, except fields the linker fills in (calls, data
+  addresses, segments), which are compared by the name you put there. Once `{routine}` uses the
+  file's initialized data (a string literal, say), that data is compared too, all of it, placed
+  where `{routine}` puts it. Then every routine matched before, every file's code length and
+  data: any that no longer match are listed (`python match.py --show FUN_X` shows one in full).
+  The last line, `RESULT:`, says whether everything matches. `python match.py --data 0x5BCC 0x40`
   prints the executable's data at ds:0x5BCC.
 {others}
 BCC puts a file's initialized data first, in source order (globals and statics with initializers,
@@ -50,17 +56,20 @@ placeholder, its literals replace those statements.
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
 like) only as AGENTS.md's Matching section allows: where the code shows that the original was very
 likely written in assembly, and then only for the smallest part that needs it. Beside it put a
-one-line comment naming its kind in `ASSEMBLY.md`, or, for a kind not there, the evidence.
+one-line comment naming its kind in `ASSEMBLY.md`, or, for a kind not there, the evidence. In
+`asm` statements the assembler's reserved words (`seg`, `offset`, `ptr`, `type`, `length`,
+`size`, `short`, `near`, `far`) cannot name a variable, and a memory operand with no register
+of its size needs `byte ptr` or `word ptr`.
 {asm_evidence} Never write code as bytes (`__emit__`, `asm db`/`dw`) other than a placeholder's
 filler. Do not change the code of matched routines, and change a declaration they use only if they
 still match. Do not edit `match.py` or the `.json` files; the result is checked with the original
-copies.
+copies. A file you create by mistake does no harm: the build ignores files that are not
+sources (.C, .H, .ASM, .INC), and the check ignores them too.
 
 Write and change files only with your file tools (such as Write and Edit), never through the
 shell. The shell runs `python match.py` and refuses other commands. Work only inside this
 directory: do not read files elsewhere on this computer or use the network.
 
-When `{routine}` matches and every routine listed above still does, add one line on what
-`{routine}` does to the comment at the top of `src/{segfile}`, run `python match.py` once more,
-and reply `MATCH`. If you conclude that you cannot make it match, reply `GIVE UP: ` and one
+When `python match.py` ends with `RESULT: MATCH`, add one line on what `{routine}` does to the
+comment at the top of `src/{segfile}`, run `python match.py` once more, and reply `MATCH`. If you conclude that you cannot make it match, reply `GIVE UP: ` and one
 sentence on why.

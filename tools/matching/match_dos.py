@@ -2,7 +2,8 @@
 compares one routine's code with a DOS WIZARDS.EXE build's; read by agents doing matching
 reconstruction of the DOS builds.
 
-    match_dos.py [--config match.json]           compile src/ and compare (the default in a task dir)
+    match_dos.py [--config match.json] [--show NAME]
+                                                 build src/ and check (the default in a task dir)
     match_dos.py [--config match.json] --data OFFSET [LENGTH]
                                                  print the executable's data at ds:OFFSET
     match_dos.py listing EXE OFFSET [--length N] [--symbols FILE] [--out FILE]
@@ -17,7 +18,14 @@ reconstruction of the DOS builds.
 
 A verified directory holds its .C, .H and .ASM files, matches.json ({"bcc": OPTS, "tasm": OPTS,
 "routines": [{"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an
-optional symbols.json; each listed routine's name joins the symbols at its target.
+optional symbols.json; each listed routine's name joins the symbols at its target. A task
+directory whose src/ is such a directory is checked the same way (check_tree), its target
+routine first and in full; --show NAME shows one matched routine in full.
+
+Builds are incremental: an object is kept in the object cache (MOM_OBJCACHE, else
+mom-objcache in the temporary directory) by the SHA-256 of its source, the headers and the
+options, and what depends only on the executable (segment spans, routine extents) is kept there
+too. Files not in the cache build in parallel DOSBox-X instances running at full speed.
 
 The executable has no symbol table, so names come from the candidate: a routine matches when its
 code in the candidate object and the executable's bytes from OFFSET agree byte for byte, except in
@@ -26,7 +34,8 @@ routine. Each such field binds what the candidate names there (an extern, a segm
 routine of the object, plus the fixup's addend) to what the executable holds there: a far or near
 call's target as a file offset, a data offset, a segment word. A name must bind to one value
 throughout and two names may not bind one value. Where the symbols file names a value, the
-candidate must use that name, and a name the symbols file gives a value must bind that value.
+candidate must use that name, and a name the symbols file gives a value must bind that value;
+a C name bound to an address the symbols do not name must be FUN_<file offset> or g_<ds offset>.
 The compared length is the candidate routine's (it runs to the next public in its segment, or the
 segment's end, so a jump table after the code is compared too), and must cover the executable
 routine's reachable code.
@@ -324,6 +333,7 @@ FIELD_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2}
 class Exe:
     def __init__(self, path):
         self.path = path
+        self._extents = None
         self.ov = Overlays(path)
         self.d = self.ov.data
         d, hdr = self.d, self.ov.hdr
@@ -371,6 +381,33 @@ class Exe:
 
     def extent(self, start, limit=0x8000):
         """End of the code reachable from `start`, following branches and jump tables."""
+        if limit == 0x8000:
+            if self._extents is None:
+                self._extents = {}
+            if start not in self._extents:
+                self._extents[start] = self._extent(start, limit)
+                self._extents_new = True
+            return self._extents[start]
+        return self._extent(start, limit)
+
+    def keep_extents(self, starts):
+        """The extents of the routines at starts (file offsets), from the object cache where an
+        earlier run computed them; the cache gains the others."""
+        path = derived('extents', self.path, [os.path.abspath(__file__)], lambda: None, path_only=True)
+        known = {}
+        if os.path.exists(path):
+            try:
+                known = {int(k): v for k, v in json.load(open(path, encoding='utf-8')).items()}
+            except ValueError:
+                pass
+        new = {a: self._extent(a, 0x8000) for a in set(starts) - set(known)}
+        self._extents = {**known, **new, **(self._extents or {})}
+        if new:
+            tmp = f'{path}.{os.getpid()}.tmp'
+            json.dump({str(k): v for k, v in self._extents.items()}, open(tmp, 'w', encoding='utf-8'))
+            os.replace(tmp, path)
+
+    def _extent(self, start, limit):
         from capstone import CS_ARCH_X86, CS_MODE_16, Cs
         md = Cs(CS_ARCH_X86, CS_MODE_16)
         decoded, todo, end = {}, [start], start
@@ -546,6 +583,11 @@ def compare(exe, obj, seg, start, end, target, symbols):
         known = symbols.get(base)
         if known is not None and f['name'] not in (known, '_' + known):
             problems.append((o, f'{f["name"]} binds {fmt(base)}, which the symbols name {known}'))
+        elif known is None and base[0] in ('code', 'ds') and f['name'].startswith('_'):
+            want = f'FUN_{base[1]:05X}' if base[0] == 'code' else f'g_{base[1]:04X}'
+            if f['name'].removeprefix('_') != want:     # AGENTS.md: Names
+                problems.append((o, f'{f["name"]} binds {fmt(base)}, which is named {want} '
+                                    f'(AGENTS.md: Names)'))
         at = named.get(f['name'].removeprefix('_'))
         if at is not None and base[0] in ('ds', 'code') and at != base:
             problems.append((o, f'{f["name"]} binds {fmt(base)}, but the symbols put it at {fmt(at)}'))
@@ -560,21 +602,60 @@ def fmt(v):
 # ---------------------------------------------------------------------------------------------
 # Listings
 
-def disasm(code):
-    """Instructions decoded at routine offsets (16-bit branch targets wrap at 64K)."""
+class Word:
+    """A jump table entry, decoded as `dw`."""
+
+    def __init__(self, address, b):
+        self.address, self.size, self.bytes = address, 2, bytearray(b)
+        self.mnemonic, self.op_str = 'dw', f'0x{struct.unpack_from("<H", b)[0]:x}'
+
+
+def disasm(code, table_of=None):
+    """Instructions decoded at routine offsets (16-bit branch targets wrap at 64K), and how many
+    bytes they cover. A `jmp cs:[reg+T]` after a `cmp reg, N` makes the N + 1 words of its table
+    Words, where table_of(jump's offset, T) gives the table's routine offset (or None)."""
     from capstone import CS_ARCH_X86, CS_MODE_16, Cs
     md = Cs(CS_ARCH_X86, CS_MODE_16)
-    out, covered = [], 0
-    for i in md.disasm(code, 0):
-        out.append(i)
-        covered += i.size
-    return out, covered
+    out, pos, tables = [], 0, {}
+    while pos < len(code):
+        if pos in tables:
+            for _ in range(tables.pop(pos)):
+                if pos + 2 > len(code):
+                    break
+                out.append(Word(pos, code[pos:pos + 2]))
+                pos += 2
+            continue
+        limit = min([t for t in tables if t > pos] + [len(code)])
+        ins = next(md.disasm(code[pos:limit], pos), None)
+        if ins is None:
+            break
+        out.append(ins)
+        pos += ins.size
+        b = bytes(ins.bytes)
+        if table_of and len(b) == 5 and b[:2] == b'\x2E\xFF' and b[2] in (0xA4, 0xA5, 0xA7):
+            n = next((int(r.op_str.split(',')[1], 0) for r in reversed(out[-6:-1])
+                      if r.mnemonic == 'cmp' and ',' in r.op_str
+                      and re.fullmatch(r'\s*(0x[0-9a-f]+|\d+)', r.op_str.split(',')[1])), None)
+            t = table_of(ins.address, struct.unpack_from('<H', b, 3)[0])
+            if n is not None and n < 256 and t is not None and t >= pos:
+                tables[t] = n + 1
+    return out, pos
+
+
+def target_tables(exe, target):
+    """table_of for disasm() of the executable's routine at target."""
+    segbase = exe.segment_base(target)
+    return None if segbase is None else (lambda _o, disp: disp - (target - segbase))
 
 
 def target_notes(exe, routine, ins, symbols):
     """Annotation of one executable instruction: what its calls and data operands name."""
     at, b = routine + ins.address, bytes(ins.bytes)
     notes = []
+    if isinstance(ins, Word):
+        segbase = exe.segment_base(routine)
+        v = struct.unpack_from('<H', b)[0]
+        return f'  ; case -> +0x{v - (routine - segbase):04X}' if segbase is not None else ''
     if b[0] == 0x9A and len(b) == 5:
         t = exe.far_target(routine, at + 1)
         notes.append(f'-> {symbols.get(("code", t), f"fn_{t:05X}") if t is not None else "unresolved"}')
@@ -598,7 +679,7 @@ def listing(exe, start, length=None, symbols=None):
     where = 'resident' if exe.resident(start) else 'overlay'
     lines = [f'routine at file offset 0x{start:05X}, {where}, length 0x{end - start:X}'
              + (f', segment offset 0x{start - seg:04X}' if seg is not None else ''), '']
-    ins, covered = disasm(exe.d[start:end])
+    ins, covered = disasm(exe.d[start:end], target_tables(exe, start))
     for i in ins:
         lines.append(f'{i.address:04X}  {bytes(i.bytes).hex():<14} {i.mnemonic} {i.op_str}'
                      .rstrip() + target_notes(exe, start, i, symbols))
@@ -627,55 +708,157 @@ def obj_dump(obj):
 # ---------------------------------------------------------------------------------------------
 # Building
 
-def compile_candidate(cfg, root):
+SOURCES = ('.c', '.h', '.asm', '.inc')
+FAILED = re.compile(r'^(Error|Fatal)( \S+ \d+)?:|^\*\*(Error|Fatal)\*\*', re.M)
+# DOSBox-X's default CPU speed throttles the compiler; at full speed it builds the same objects.
+DOSBOX_CPU = ['-set', 'cpu cycles=max', '-set', 'cpu core=dynamic']
+CHUNK = 12                          # files per DOSBox-X instance when several build at once
+
+
+def derived(name, exe_path, deps, compute, cfg=None, path_only=False):
+    """What compute() returns, a JSON value that depends only on the executable and the code
+    of the files deps: computed once, then kept in the object cache. With path_only, the path it
+    is kept at."""
+    import hashlib
+    h = hashlib.sha256(name.encode() + b'\0')
+    for path in [exe_path] + list(deps):
+        h.update(open(path, 'rb').read() + b'\0')
+    path = os.path.join(object_cache(cfg or {}), f'{name}-{h.hexdigest()[:24]}.json')
+    if path_only:
+        return path
+    if os.path.exists(path):
+        try:
+            return json.load(open(path, encoding='utf-8'))
+        except ValueError:
+            pass
+    value = compute()
+    tmp = f'{path}.{os.getpid()}.tmp'
+    json.dump(value, open(tmp, 'w', encoding='utf-8'))
+    os.replace(tmp, path)
+    return value
+
+
+def object_cache(cfg):
+    """The directory of built objects, by the SHA-256 of what each was built from."""
+    path = cfg.get('cache') or os.environ.get('MOM_OBJCACHE') or \
+        os.path.join(tempfile.gettempdir(), 'mom-objcache')
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def build_key(cfg, name, data, headers):
+    import hashlib
+    h = hashlib.sha256(b'obj1\0')
+    is_c = name.lower().endswith('.c')
+    h.update((cfg.get('bcc', '-mm') if is_c else cfg.get('tasm', TASM_OPTS)).encode() + b'\0')
+    h.update(name.upper().encode() + b'\0' + data)
+    for hname, hdata in headers:
+        if is_c or hname.lower().endswith('.inc'):
+            h.update(b'\0' + hname.upper().encode() + b'\0' + hdata)
+    return h.hexdigest()
+
+
+def run_dosbox(cfg, borland, build, names):
+    """Build NAMES (.C and .ASM files already in BUILD) in one DOSBox-X; each file's messages go
+    to <its name>.OUT."""
+    bat = ['@echo off', 'set PATH=C:\\BIN']
+    for f in names:
+        stem = os.path.splitext(f)[0]
+        if f.endswith('.C'):
+            bat.append(f'BCC -c {cfg.get("bcc", "-mm")} -IC:\\INCLUDE {f} > {stem}.OUT')
+        else:
+            bat.append(f'TASM {cfg.get("tasm", TASM_OPTS)} {f} > {stem}.OUT')
+    open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
+    cmd = [setting('dosbox', cfg), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
+           '-set', 'dosbox memsize=16', '-set', 'sdl output=surface', *DOSBOX_CPU,
+           '-c', f'mount c "{borland}"', '-c', f'mount d "{build}"',
+           '-c', 'd:', '-c', 'call RUN.BAT', '-c', 'exit']
+    subprocess.run(cmd, cwd=build, capture_output=True, timeout=600)
+
+
+def compile_candidate(cfg, root, cache=True):
+    """Build every .C and .ASM file of the src directory into the build directory: ((object
+    paths, warning lines), None), or (None, the compiler's messages). Files of other kinds there
+    are ignored. With cache, an object built before from the same file, headers and options is
+    taken from the object cache, and the rest build in parallel DOSBox-X instances."""
+    import concurrent.futures as cf
     src = os.path.join(root, cfg.get('src', 'src'))
     build = os.path.join(root, cfg.get('build', 'build'))
-    os.makedirs(build, exist_ok=True)
-    files = sorted(os.listdir(src))
+    files = sorted(f for f in os.listdir(src) if f.lower().endswith(SOURCES))
     bad = [f for f in files if not NAME83.match(f)]
     if bad:
         return None, 'source file names must be 8.3 .C, .H, .ASM or .INC names: ' + ', '.join(bad)
-    cs = [f for f in files if f.lower().endswith('.c')]
-    asms = [f for f in files if f.lower().endswith('.asm')]
-    if not cs and not asms:
+    units = [f for f in files if f.lower().endswith(('.c', '.asm'))]
+    if not units:
         return None, 'no .C or .ASM files in ' + src
-    both = {f[:-2].upper() for f in cs} & {f[:-4].upper() for f in asms}
+    both = {f[:-2].upper() for f in units if f.lower().endswith('.c')} & \
+        {f[:-4].upper() for f in units if f.lower().endswith('.asm')}
     if both:
         return None, 'a .C and a .ASM file share a name: ' + ', '.join(sorted(both))
-    for f in os.listdir(build):
-        os.remove(os.path.join(build, f))
-    for f in files:
-        shutil.copy2(os.path.join(src, f), os.path.join(build, f.upper()))
-    opts = cfg.get('bcc', '-mm')
     borland = setting('borland', cfg)
     if borland not in _checked:
         bad = file_problems(borland, BUILD_FILES)
         if bad:
             return None, 'Borland C++ 3.1 is not the expected install:\n' + '\n'.join(bad)
         _checked.add(borland)
-    bat = ['@echo off', 'set PATH=C:\\BIN']
-    bat += [f'BCC -c {opts} -IC:\\INCLUDE {f.upper()} >> OUT.TXT' for f in cs]
-    bat += [f'TASM {cfg.get("tasm", TASM_OPTS)} {f.upper()} >> OUT.TXT' for f in asms]
-    open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
-    cmd = [setting('dosbox', cfg), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
-           '-set', 'dosbox memsize=16', '-set', 'sdl output=surface',
-           '-c', f'mount c "{borland}"', '-c', f'mount d "{build}"',
-           '-c', 'd:', '-c', 'call RUN.BAT', '-c', 'exit']
-    subprocess.run(cmd, cwd=build, capture_output=True, timeout=300)
-    out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
-        if os.path.exists(os.path.join(build, 'OUT.TXT')) else ''
-    objs = [os.path.join(build, f[:-2].upper() + '.OBJ') for f in cs]
-    objs += [os.path.join(build, f[:-4].upper() + '.OBJ') for f in asms]
-    if re.search(r'^(Error|Fatal)( \S+ \d+)?:|^\*\*(Error|Fatal)\*\*', out, re.M) or \
-            not all(os.path.exists(o) for o in objs):
-        msgs = [l for l in out.splitlines() if l.strip() and not l.startswith('Borland C++')
-                and not l.strip().startswith('Available memory')]
-        return None, '\n'.join(msgs) or 'no object file was written'
-    warnings = [l for l in out.splitlines() if l.startswith('Warning')]
+    shutil.rmtree(build, ignore_errors=True)
+    os.makedirs(build)
+    data = {f: open(os.path.join(src, f), 'rb').read() for f in files}
+    headers = sorted((f, d) for f, d in data.items() if f.lower().endswith(('.h', '.inc')))
+    keys = {f: build_key(cfg, f, data[f], headers) for f in units}
+    store = object_cache(cfg) if cache else None
+    out, todo = {}, []
+    for f in units:
+        stem = os.path.splitext(f)[0].upper()
+        hit = store and os.path.join(store, keys[f])
+        if hit and os.path.exists(hit + '.OBJ') and os.path.exists(hit + '.OUT'):
+            shutil.copyfile(hit + '.OBJ', os.path.join(build, stem + '.OBJ'))
+            out[f] = open(hit + '.OUT', encoding='latin1').read()
+        else:
+            todo.append(f)
+    chunks = [todo[k:k + CHUNK] for k in range(0, len(todo), CHUNK)] if cache else [todo]
+    dirs = []
+    for k, chunk in enumerate(chunks):
+        d = os.path.join(build, f'_{k}') if len(chunks) > 1 else build
+        os.makedirs(d, exist_ok=True)
+        for f in chunk + [h for h, _d in headers]:
+            open(os.path.join(d, f.upper()), 'wb').write(data[f])
+        dirs.append((d, [f.upper() for f in chunk]))
+    with cf.ThreadPoolExecutor(max(1, min(len(dirs), os.cpu_count() or 1, 6))) as ex:
+        list(ex.map(lambda dn: run_dosbox(cfg, borland, *dn), dirs))
+    failed = []
+    for d, names in dirs:
+        for name in names:
+            f = next(x for x in todo if x.upper() == name)
+            stem = os.path.splitext(name)[0]
+            msg = os.path.join(d, stem + '.OUT')
+            out[f] = open(msg, encoding='latin1').read() if os.path.exists(msg) else ''
+            obj = os.path.join(d, stem + '.OBJ')
+            if FAILED.search(out[f]) or not os.path.exists(obj):
+                failed.append(f)
+                continue
+            if d != build:
+                shutil.copyfile(obj, os.path.join(build, stem + '.OBJ'))
+            if d != build and name.endswith('.ASM') and os.path.exists(os.path.join(d, stem + '.LST')):
+                shutil.copyfile(os.path.join(d, stem + '.LST'), os.path.join(build, stem + '.LST'))
+            if store:                           # written whole, then renamed: runs share the cache
+                for ext, src_path in (('.OBJ', obj), ('.OUT', msg)):
+                    tmp = os.path.join(store, f'{keys[f]}.{os.getpid()}.tmp')
+                    shutil.copyfile(src_path, tmp)
+                    os.replace(tmp, os.path.join(store, keys[f] + ext))
+    if failed:
+        msgs = [l for f in failed for l in out[f].splitlines()
+                if l.strip() and not l.startswith(('Borland C++', 'Turbo Assembler'))
+                and not l.strip().startswith(('Available memory', 'Copyright'))]
+        return None, '\n'.join(msgs) or 'no object file was written for ' + ', '.join(failed)
+    objs = [os.path.join(build, os.path.splitext(f)[0].upper() + '.OBJ') for f in units]
+    warnings = [l for f in units for l in out[f].splitlines() if l.startswith(('Warning', '*Warning*'))]
     return (objs, warnings), None
 
 
-def check(cfg_path):
+def check(cfg_path, show=None):
+    """match.json's check. In a task directory whose src holds a whole version (its matches.json),
+    check_tree() of it; otherwise compile src and compare the one target routine."""
     root = os.path.dirname(os.path.abspath(cfg_path))
     cfg = json.load(open(cfg_path, encoding='utf-8'))
     log = os.path.join(root, 'attempts.jsonl')
@@ -685,6 +868,14 @@ def check(cfg_path):
         with open(log, 'a', encoding='utf-8') as f:
             f.write(json.dumps({'time': round(t0, 1), 'result': result, **kw}) + '\n')
 
+    src = os.path.join(root, cfg.get('src', 'src'))
+    if os.path.exists(os.path.join(src, 'matches.json')):
+        spans = {int(k): v for k, v in json.load(open(os.path.join(root, cfg['spans']),
+                                                      encoding='utf-8')).items()}
+        target = int(str(cfg['target']), 0) if cfg.get('target') else None
+        return check_tree(src, cfg['exe'], spans, {**cfg, 'build': os.path.join(root, cfg.get(
+            'build', 'build'))}, target, cfg.get('routine'), record=None if show else record,
+            show=show)
     built, err = compile_candidate(cfg, root)
     if err:
         record('compile_error')
@@ -706,33 +897,225 @@ def check(cfg_path):
     exe = Exe(cfg['exe'])
     target = int(str(cfg['target']), 0)
     symbols = load_symbols(cfg.get('symbols') and os.path.join(root, cfg['symbols']))
-    problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
     for w in warnings:
         print(w)
-    if not problems:
-        data = data_problems(exe, obj, bind[('seg:_DATA', 'ds')][1], symbols) \
-            if ('seg:_DATA', 'ds') in bind else []
-        if data:
+    return 0 if check_routine(exe, obj, seg, start, end, target, cfg['routine'], symbols, record)[0] else 1
+
+
+def check_routine(exe, obj, seg, start, end, target, name, symbols, record=None):
+    """Compare one routine, code and then its file's data, and print the result: (whether it
+    matches, the ds offset its file's _DATA binds or None)."""
+    problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
+    ds = bind[('seg:_DATA', 'ds')][1] if ('seg:_DATA', 'ds') in bind else None
+    if problems:
+        if record:
+            record('mismatch', bytes=end - start, problems=len(problems))
+        show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
+        return False, ds
+    data = data_problems(exe, obj, ds, symbols) if ds is not None else []
+    if data:
+        if record:
             record('data_mismatch', bytes=end - start, problems=len(data))
-            print(f"DATA MISMATCH  {cfg['routine']} matches, but its file's initialized data, "
-                  f"placed at {fmt(bind[('seg:_DATA', 'ds')])}, differs from the executable's:")
-            show_data(exe, obj, bind[('seg:_DATA', 'ds')][1], data)
-            return 1
+        print(f"DATA MISMATCH  {name} matches, but its file's initialized data, placed at "
+              f"ds:0x{ds:04X}, differs from the executable's:")
+        show_data(exe, obj, ds, data)
+        return False, ds
+    if record:
         record('match', bytes=end - start)
-        print(f"MATCH  {cfg['routine']}: {end - start} bytes")
-        for (name, _k), v in sorted(bind.items()):
-            print(f'  {name} = {fmt(v)}')
-        return 0
-    record('mismatch', bytes=end - start, problems=len(problems))
-    show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
-    return 1
+    print(f"MATCH  {name}: {end - start} bytes")
+    for (n, _k), v in sorted(bind.items()):
+        print(f'  {n} = {fmt(v)}')
+    return True, ds
 
 
-def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols):
+def tree_symbols(d, man):
+    """A version's symbols.json, with each matched routine's name at its target."""
+    sym_path = os.path.join(d, 'symbols.json')
+    syms = json.load(open(sym_path, encoding='utf-8')) if os.path.exists(sym_path) else {}
+    for r in man['routines']:
+        syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
+    return {(('ds', int(k[3:], 0)) if k.startswith('ds:') else ('code', int(k, 0))): v
+            for k, v in syms.items()}
+
+
+def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False, record=None,
+               show=None):
+    """Build a whole version tree (directory d: its sources, matches.json, symbols.json) and
+    check it: every routine matches.json lists, each in its place in its segment; no public
+    defined twice; each file's code as long as its segment and its initialized data as the
+    executable's. With target, the routine `routine` at that file offset is checked first and in
+    full, and only failures of the rest are shown, briefly; verbose shows every routine in
+    full; show, a routine's name, shows only that routine in full. spans: segment_spans().
+    Returns 0 when everything matches."""
+    man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
+    symbols = tree_symbols(d, man)
+    bcfg = {**cfg, 'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS), 'src': os.path.abspath(d)}
+    with tempfile.TemporaryDirectory() as tmp:
+        bcfg.setdefault('build', os.path.join(tmp, 'build'))
+        built, err = compile_candidate(bcfg, tmp)
+        if err:
+            if record:
+                record('compile_error')
+            print('COMPILE ERROR\n' + err)
+            return 2
+        objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
+    exe = Exe(exe_path)
+    exe.keep_extents([int(r['target'], 0) for r in man['routines']] + ([target] if target else []))
+    failed, places, notes = [], {}, []
+
+    def place(objname, start, at):
+        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)
+        if b and int(b.group(1), 16) in spans:
+            want = at - spans[int(b.group(1), 16)][0]
+            if start != want:
+                return (f'it compiles at +0x{start:X} in {objname[:-4]}, and the executable has '
+                        f'it at +0x{want:X} in its segment: a routine before it is not as long as '
+                        f'its target')
+        return None
+
+    if show:
+        r = next((r for r in man['routines'] if r['routine'].lstrip('_') == show.lstrip('_')), None)
+        if r is None:
+            print(f'{show} is not a matched routine of this version (matches.json)')
+            return 1
+        objname = os.path.splitext(r['file'])[0].upper() + '.OBJ'
+        found = objs[objname].routine(r['routine'])
+        if not found:
+            print(f"MISSING: {r['file']} does not define the public {r['routine']}")
+            return 1
+        ok, _ds = check_routine(exe, objs[objname], *found, int(r['target'], 0), r['routine'], symbols)
+        where = place(objname, found[1], int(r['target'], 0))
+        if where:
+            print(f"MISPLACED {r['routine']}: {where}")
+        return 0 if ok and not where else 1
+
+    owners = {}
+    for f, o in objs.items():
+        for name, _s, _o, local in o.pubs:
+            if not local:
+                owners.setdefault(name, []).append(f)
+    for name, fs in sorted(owners.items()):             # one routine, one definition
+        if len(fs) > 1:
+            print(f'DUPLICATE: {name} is defined in {", ".join(sorted(fs))}')
+            failed.append(name)
+
+    target_ok = None
+    if target is not None:                              # the task's routine, in full
+        found = [(f, o, o.routine(routine)) for f, o in sorted(objs.items()) if o.routine(routine)]
+        if len(found) != 1:
+            if record:
+                record('missing')
+            print(f'MISSING: {len(found)} objects define the public {routine}; it must be '
+                  f'defined, not static, in exactly one .C file.')
+            target_ok = False
+        else:
+            objname, obj, (seg, start, end) = found[0]
+            stem = objname[:-4].lower()
+            for w in built[1]:
+                if f' {stem}.' in w.lower():
+                    print(w)
+            target_ok, ds = check_routine(exe, obj, seg, start, end, target, routine, symbols, record)
+            where = place(objname, start, target)
+            if where:
+                print(f'MISPLACED {routine}: {where}')
+                target_ok = False
+            if ds is not None:
+                places.setdefault(objname, set()).add(ds)
+        print()
+
+    for r in man['routines']:                           # the matched routines
+        if verbose:
+            print(f"== {r['file']} {r['routine']} at {r['target']}")
+        objname = os.path.splitext(r['file'])[0].upper() + '.OBJ'
+        obj = objs.get(objname)
+        found = obj.routine(r['routine']) if obj else None
+        if not found:
+            print(f"MISSING: {r['file']} does not define the public {r['routine']}")
+            failed.append(r['routine'])
+            continue
+        seg, start, end = found
+        at = int(r['target'], 0)
+        where = place(objname, start, at)
+        if where:
+            print(f"MISPLACED {r['routine']}: {where}")
+            failed.append(r['routine'])
+            continue
+        problems, bind, fields = compare(exe, obj, seg, start, end, at, symbols)
+        if problems:
+            if verbose:
+                show_mismatch(exe, obj, seg, start, end, at, problems, fields, symbols)
+            else:
+                print(f"MISMATCH {r['routine']} ({r['file']}): {len(problems)} problems, the first "
+                      f"+{problems[0][0]:04X} {problems[0][1]}")
+            failed.append(r['routine'])
+            continue
+        if verbose:
+            print(f"MATCH  {r['routine']}: {end - start} bytes")
+            for (name, _k), v in sorted(bind.items()):
+                print(f'  {name} = {fmt(v)}')
+        if ('seg:_DATA', 'ds') in bind:
+            places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
+    bad_data, bad_length = [], []
+    for objname, obj in sorted(objs.items()):           # each object's code length
+        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)
+        if not b or int(b.group(1), 16) not in spans:
+            continue
+        seg_start, seg_end, _entries = spans[int(b.group(1), 16)]
+        size = sum(len(s['data']) for s in obj.segs[1:] if s and s['class'] == 'CODE')
+        if size != seg_end - seg_start:
+            print(f'LENGTH {objname}: its code is {size} bytes, its segment {seg_end - seg_start}')
+            bad_length.append(objname)
+    for objname, obj in sorted(objs.items()):           # each object's initialized data
+        seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
+        size = len(obj.segs[seg]['data']) if seg is not None else 0
+        at = places.get(objname, set())
+        if len(at) > 1:
+            print(f'DATA {objname}: {size} bytes, which its routines place at '
+                  + ', '.join(f'ds:0x{v:04X}' for v in sorted(at)))
+            bad_data.append(objname)
+        elif size and not at:
+            if verbose:
+                print(f'DATA {objname}: {size} bytes, not checked: no matched routine places them')
+        elif size:
+            ds = at.pop()
+            problems = data_problems(exe, obj, ds, symbols)
+            if problems:
+                print(f'DATA MISMATCH {objname}: {size} bytes at ds:0x{ds:04X}, '
+                      f'{len(problems)} problems')
+                show_data(exe, obj, ds, problems)
+                bad_data.append(objname)
+            elif verbose:
+                print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
+    n = len(man['routines'])
+    print(f"{n - len(failed)} of {n} match" + (': failed ' + ', '.join(failed) if failed else ''))
+    if bad_data:
+        print('data differs in ' + ', '.join(bad_data))
+    if bad_length:
+        print('code length differs in ' + ', '.join(bad_length))
+    ok = not failed and not bad_data and not bad_length
+    if target is not None:
+        if not ok and record:
+            record('broke_other', failed=failed[:20], data=bad_data, length=bad_length)
+        print('RESULT: ' + ('MATCH' if ok and target_ok else
+                            'the routine does not match yet' if ok else
+                            'the routine matches, but the rest of the version does not'
+                            if target_ok else 'neither the routine nor the rest of the version matches'))
+        if failed and not show:
+            print('(`python match.py --show NAME` shows one matched routine in full)')
+        return 0 if ok and target_ok else 1
+    return 0 if ok else 1
+
+
+def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, lines=40):
     code = bytes(obj.segs[seg]['data'][start:end])
     reach = max(exe.extent(target), target + len(code))
-    t, _ = disasm(exe.d[target:reach])
-    c, _ = disasm(code)
+    t, _ = disasm(exe.d[target:reach], target_tables(exe, target))
+    own = 'seg:' + obj.segs[seg]['name']
+
+    def cand_table(o, disp):
+        f = fields.get(o + 3)
+        return f['addend'] - start if f and f['name'] == own else None
+    c, _ = disasm(code, cand_table)
 
     def masked(ins, own):
         b = bytearray(ins.bytes)
@@ -740,21 +1123,34 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols):
             o = ins.address + k
             if own and any(f <= o < f + fields[f]['size'] for f in fields):
                 b[k] = 0
-        if not own and b[0] in (0x9A, 0xE8, 0xE9):
+        if not own and b[0] in (0x9A, 0xE8, 0xE9) and not isinstance(ins, Word):
             b[1:] = bytes(len(b) - 1)
         return bytes(b)
 
     def key(ins):
         return (ins.mnemonic, re.sub(r'\b(0x[0-9a-f]+|\d+)\b', 'N', ins.op_str))
 
+    sm = difflib.SequenceMatcher(a=[key(i) for i in t], b=[key(i) for i in c], autojunk=False)
+    ops = sm.get_opcodes()
+    shift = None                                # (target offset, candidate offset) of a first shift
+    for op, i1, i2, j1, j2 in ops:
+        if op != 'equal' and sum(i.size for i in t[i1:i2]) != sum(i.size for i in c[j1:j2]):
+            shift = (t[i1].address if i1 < len(t) else reach - target,
+                     c[j1].address if j1 < len(c) else len(code),
+                     sum(i.size for i in c[j1:j2]) - sum(i.size for i in t[i1:i2]))
+            break
     print(f'MISMATCH  target 0x{reach - target:X} bytes reachable, candidate 0x{len(code):X} bytes, '
           f'{len(problems)} problems.')
-    for o, msg in problems[:12]:
+    if shift:
+        print(f'  The code shifts at target +{shift[0]:04X}, candidate +{shift[1]:04X}: the '
+              f'candidate has {abs(shift[2])} bytes {"more" if shift[2] > 0 else "fewer"} there, so '
+              f'problems past it are mostly the shift.')
+    before = [(o, m) for o, m in problems if not shift or o < shift[1]]
+    for o, msg in before[:12]:
         print(f'  +{o:04X}  {msg}')
-    if len(problems) > 12:
-        print(f'  ... {len(problems) - 12} more')
+    if len(problems) > min(12, len(before)):
+        print(f'  ... {len(problems) - min(12, len(before))} more' + (' past the shift' if shift else ''))
     print('Diff (- target, + candidate; offsets from routine start):')
-    sm = difflib.SequenceMatcher(a=[key(i) for i in t], b=[key(i) for i in c], autojunk=False)
     bad = {o for o, _m in problems}
 
     def tline(i):
@@ -768,20 +1164,20 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols):
                 + ('  ; ' + ', '.join(notes) if notes else ''))
 
     shown = 0
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
+    for op, i1, i2, j1, j2 in ops:
+        if shown >= lines:
+            print(' ... (more differences)')
+            break
         if op == 'equal':
             for a, b in zip(t[i1:i2], c[j1:j2]):
                 oa, ob = a.address, b.address
                 differs = any(oa <= o < oa + a.size for o in bad) if oa == ob \
                     else masked(a, False) != masked(b, True)
-                if differs and shown < 40:
+                if differs and shown < lines:
                     print(tline(a))
                     print(cline(b))
                     shown += 2
             continue
-        if shown >= 40:
-            print(' ... (more differences)')
-            break
         for i in t[i1:i2]:
             print(tline(i))
             shown += 1
@@ -856,99 +1252,9 @@ def show_data(exe, obj, ds, problems):
 
 
 def verify(d, exe):
-    man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
-    sym_path = os.path.join(d, 'symbols.json')
-    syms = json.load(open(sym_path, encoding='utf-8')) if os.path.exists(sym_path) else {}
-    for r in man['routines']:
-        syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
-    symbols = {(('ds', int(k[3:], 0)) if k.startswith('ds:') else ('code', int(k, 0))): v
-               for k, v in syms.items()}
-    sources = [f for f in os.listdir(d) if f.lower().endswith(('.c', '.h', '.asm', '.inc'))]
-    failed = []
+    """The version check of TESTS.md: check_tree() of version directory d, every routine shown."""
     from layout_dos import segment_spans
-    spans = segment_spans(exe)
-    with tempfile.TemporaryDirectory() as tmp:          # one build of every file
-        os.makedirs(os.path.join(tmp, 'src'))
-        for f in sources:
-            shutil.copy2(os.path.join(d, f), os.path.join(tmp, 'src', f))
-        built, err = compile_candidate({'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS)}, tmp)
-        if err:
-            print('COMPILE ERROR\n' + err)
-            return 1
-        objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
-        exe = Exe(exe)
-        owners = {}
-        for f, o in objs.items():
-            for name, _s, _o, local in o.pubs:
-                if not local:
-                    owners.setdefault(name, []).append(f)
-        for name, fs in sorted(owners.items()):         # one routine, one definition
-            if len(fs) > 1:
-                print(f'DUPLICATE: {name} is defined in {", ".join(sorted(fs))}')
-                failed.append(name)
-        places = {}                                     # object -> {ds offset of its _DATA}
-        for r in man['routines']:
-            print(f"== {r['file']} {r['routine']} at {r['target']}")
-            objname = os.path.splitext(r['file'])[0].upper() + '.OBJ'
-            obj = objs[objname]
-            found = obj.routine(r['routine'])
-            if not found:
-                print(f"MISSING: {r['file']} does not define the public {r['routine']}")
-                failed.append(r['routine'])
-                continue
-            seg, start, end = found
-            target = int(r['target'], 0)
-            seg_start = spans[int(objname[1:-4], 16)][0]
-            if start != target - seg_start:
-                print(f"MISPLACED {r['routine']}: it compiles at +0x{start:X} in {r['file']}, "
-                      f"the executable has it at +0x{target - seg_start:X} in its segment")
-                failed.append(r['routine'])
-                continue
-            problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
-            if problems:
-                show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
-                failed.append(r['routine'])
-                continue
-            print(f"MATCH  {r['routine']}: {end - start} bytes")
-            for (name, _k), v in sorted(bind.items()):
-                print(f'  {name} = {fmt(v)}')
-            if ('seg:_DATA', 'ds') in bind:
-                places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
-        bad_data, bad_length = [], []
-        for objname, obj in sorted(objs.items()):       # each object's code length
-            seg_start, seg_end, _entries = spans[int(objname[1:-4], 16)]
-            size = sum(len(s['data']) for s in obj.segs[1:] if s and s['class'] == 'CODE')
-            if size != seg_end - seg_start:
-                print(f'LENGTH {objname}: its code is {size} bytes, its segment '
-                      f'{seg_end - seg_start}')
-                bad_length.append(objname)
-        for objname, obj in sorted(objs.items()):       # each object's initialized data
-            seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
-            size = len(obj.segs[seg]['data']) if seg is not None else 0
-            at = places.get(objname, set())
-            if len(at) > 1:
-                print(f'DATA {objname}: {size} bytes, which its routines place at '
-                      + ', '.join(f'ds:0x{v:04X}' for v in sorted(at)))
-                bad_data.append(objname)
-            elif size and not at:
-                print(f'DATA {objname}: {size} bytes, not checked: no matched routine places them')
-            elif size:
-                ds = at.pop()
-                problems = data_problems(exe, obj, ds, symbols)
-                if problems:
-                    print(f'DATA MISMATCH {objname}: {size} bytes at ds:0x{ds:04X}, '
-                          f'{len(problems)} problems')
-                    show_data(exe, obj, ds, problems)
-                    bad_data.append(objname)
-                else:
-                    print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
-    print(f"{len(man['routines']) - len(failed)} of {len(man['routines'])} match"
-          + (': failed ' + ', '.join(failed) if failed else ''))
-    if bad_data:
-        print('data differs in ' + ', '.join(bad_data))
-    if bad_length:
-        print('code length differs in ' + ', '.join(bad_length))
-    return 1 if failed or bad_data or bad_length else 0
+    return check_tree(d, exe, segment_spans(exe), {}, verbose=True)
 
 
 def main():
@@ -983,6 +1289,7 @@ def main():
         return verify(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else game_exe())
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='match.json')
+    ap.add_argument('--show', metavar='NAME', help='show one matched routine of the version in full')
     ap.add_argument('--data', nargs='+', metavar=('OFFSET', 'LENGTH'), type=lambda x: int(x, 0),
                     help='print the executable\'s data at ds:OFFSET (LENGTH bytes, default 0x100)')
     a = ap.parse_args()
@@ -993,7 +1300,7 @@ def main():
             b = exe.d[exe.ds + at:exe.ds + at + 16]
             print(f'ds:{at:04X}  {b.hex(" "):47}  ' + ''.join(chr(c) if 32 <= c < 127 else '.' for c in b))
         return 0
-    return check(a.config)
+    return check(a.config, a.show)
 
 
 if __name__ == '__main__':

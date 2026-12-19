@@ -60,6 +60,11 @@ JUNK = {'386 prefix': set(), 'odd ops': {'bound', 'salc', 'ud0', 'ud2', 'bswap',
                                           'femms', 'packuswb', 'packsswb', 'subps', 'hlt',
                                           'arpl', 'lock', 'wait'},
         'fpu': set()}
+# Byte patterns of ASSEMBLY.md's kinds, which no compiled routine of this project has: the DS copy
+# (`mov ax, ds; mov [bp+N], ax`), DS loaded from a register, ES loaded from one other than DX
+# (Borland's far pointer returns come in DX:AX).
+KINDS = {'DS copy': 'DS copy', 'DS switched': 'DS switched',
+         'ES from a register': 'ES saved around a far access'}
 DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
 
 
@@ -248,7 +253,14 @@ class Inventory:
         signs = set()
         if self.d[at:at + 3] != PROLOGUE and self.d[at:at + 9] != INTERRUPT_PROLOGUE:
             signs.add('no frame')
-        for _a, mn, first in r['ops']:
+        d = self.d
+        for a, mn, first in r['ops']:
+            if mn == 'mov' and d[a] == 0x8C and d[a + 1] == 0xD8 and d[a + 2:a + 4] in (b'\x89\x46', b'\x89\x86'):
+                signs.add('DS copy')
+            elif mn == 'mov' and d[a] == 0x8E and 0xD8 <= d[a + 1] <= 0xDF:
+                signs.add('DS switched')
+            elif mn == 'mov' and d[a] == 0x8E and 0xC0 <= d[a + 1] <= 0xC7 and d[a + 1] != 0xC2:
+                signs.add('ES from a register')
             for kind, table in (('strong', STRONG), ('weak', WEAK), ('junk', JUNK)):
                 for sign, mns in table.items():
                     if mn in mns or (sign == '386 prefix' and first in (0x66, 0x67)):
@@ -262,7 +274,7 @@ class Inventory:
         frame alone: BCC -k- drops the frame of a routine with no parameters and no locals),
         'junk?' (data decoded as code) or ''."""
         s = set(self.routines[at]['asm'])
-        if s & set(STRONG) or ('no frame' in s and len(s) > 1):
+        if s & (set(STRONG) | set(KINDS)) or ('no frame' in s and len(s) > 1):
             return 'asm'
         if s & set(JUNK):
             return 'junk?'

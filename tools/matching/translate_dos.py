@@ -557,7 +557,7 @@ def assemble(seg, lines, outdir, fallback):
     for f in os.listdir(os.path.join(outdir, 'src')):
         os.remove(os.path.join(outdir, 'src', f))
     open(os.path.join(outdir, 'src', name + '.ASM'), 'w', newline='\r\n').write(src)
-    built, err = compile_candidate({'tasm': TASM_OPTS}, outdir)
+    built, err = compile_candidate({'tasm': TASM_OPTS}, outdir, cache=False)
     build = os.path.join(outdir, 'build')
     out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
         if os.path.exists(os.path.join(build, 'OUT.TXT')) else ''

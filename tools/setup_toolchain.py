@@ -79,7 +79,7 @@ def check():
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, 'src'))
             open(os.path.join(tmp, 'src', 'PROBE.C'), 'w', newline='\r\n').write(PROBE)
-            built, err = M.compile_candidate({'bcc': '-mm -d -a'}, tmp)
+            built, err = M.compile_candidate({'bcc': '-mm -d -a'}, tmp, cache=False)
             if err:
                 problems = [err]
             else:

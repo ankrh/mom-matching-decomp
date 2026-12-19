@@ -4,8 +4,6 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py plan SEGS
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
                           [--budget USD] [--timeout MIN] [--retry-failed]
-    batch_dos.py reintegrate [--only FUN_X,...] [--asm-ok] [--commit]
-                                           integrate again the runs that matched but conflicted
     batch_dos.py repair[-plan] [--files S8B3D0,...] [--jobs N] [--commit]
                                            one agent per file whose initialized data is wrong
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
@@ -15,19 +13,22 @@ least three routines address the battle-unit table g_922A directly. Each segment
 routines run in turn, callees first, except library code and frameless assembly (needs_module),
 which only a TASM module rebuilds; up to --jobs segments run at once.
 
-An agent (Opus 5.5, high effort) works in its own directory under --runs-dir with copies of the
-segment's source, MOM.H, symbols.json, AGENTS.md and ASSEMBLY.md, the target listing and the
-harness, and never sees the repository. A run counts when pristine harness copies match the target
-and every routine already matched in its file, it adds no file, writes no code as bytes, and uses
-assembly only in a routine where the inventory finds signs of it (else the run is held as
-asm_review); comments, and the copy of DS through AX that AGENTS.md has written as two asm lines, do
-not count. The driver then merges the run's source file and MOM.H into the version element by
-element (merge_elements; a conflict re-queues the routine once), adds the routine to matches.json
-and the names it bound to symbols.json, lays the file out again (layout_dos), re-verifies the whole
-version, undoing the merge if anything stops matching, and with --commit commits those files. Every
-attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt there that was not
-integrated is skipped unless --retry-failed. An agent that ends with no compile and no answer
-(agent_error, as when a usage limit is hit) is retried after a pause.
+A run starts only while the version verifies. An agent (Opus 5.5, high effort) works in its own
+directory under --runs-dir with a copy of the whole version in src/ (it edits the segment's file
+and MOM.H), AGENTS.md, ASSEMBLY.md, the target listing and the harness, and never sees the
+repository; match.py checks the target and the whole version in one build, as the judge does. A
+run counts when the pristine harness finds the same, it edits no other source, writes no code as
+bytes, and uses assembly only in a routine where the inventory finds signs of it (else the run is
+held as asm_review); comments, and the copy of DS through AX that AGENTS.md has written as two asm
+lines, do not count. The driver then takes the run's file and MOM.H as they are where the
+version's copies have not changed since the run started, else merges them element by element
+(merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
+adds the routine to matches.json and the names it bound to symbols.json, lays the file out again
+(layout_dos), re-verifies the whole version, undoing the merge if anything stops matching, and with
+--commit commits those files. A failure the version shows without the merge too stops the batch
+(version_red). Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt
+there that was not integrated is skipped unless --retry-failed. An agent that the service stops
+(agent_error: a usage limit, an expired login) is retried after a pause.
 """
 import argparse
 import concurrent.futures as cf
@@ -46,9 +47,9 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import Exe, game_exe, listing, load_symbols, toolchain  # noqa: E402
-from inventory_dos import Inventory  # noqa: E402
-from layout_dos import FILL, lay_out_file  # noqa: E402
+from match_dos import SOURCES, Exe, game_exe, listing, load_symbols, toolchain  # noqa: E402
+from inventory_dos import KINDS, Inventory  # noqa: E402
+from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
 from run_bench import NOT_C, ensure_python, run_agent  # noqa: E402
 
 VERSION = os.path.join(REPO, 'mom131')
@@ -194,12 +195,15 @@ def seed(run_dir, sf, name, attempt):
            'conflict': 'it matched, but could not be merged with later changes',
            'bad_name': f'its bytes matched only by binding a name to the wrong address '
                        f'({r.get("detail") or ""}), so a field offset in it is wrong',
+           'broke_other': f'it matched, but other routines of the version then did not '
+                          f'({r.get("detail") or ""})',
            'version_broke': f'it matched, but broke other routines ({r.get("detail") or ""})'}
     state = how.get(r['outcome'], f'it matched, but {r["outcome"]}')
     return (f'- An earlier attempt at {name} is in `previous/`: its code (`{name}.c`), the MOM.H '
             f'changes it made (`MOM.H.diff`), the check of it (`report.txt`) and its author\'s '
-            f'closing notes (`notes.txt`); {state}. The files here may have changed since. Start '
-            f'from it if it helps.\n')
+            f'closing notes (`notes.txt`); {state}. The files here may have changed since, and '
+            f'the notes are that author\'s reading, not established facts: test a claim in them '
+            f'before you rely on it. Start from the attempt if it helps.\n')
 
 
 def asm_evidence(inv, at):
@@ -208,64 +212,62 @@ def asm_evidence(inv, at):
     if inv.asm_verdict(at) in ('asm', 'maybe'):
         frame = ' (`no frame`: it does not start with `push bp; mov bp, sp`)' \
             if 'no frame' in signs else ''
-        return f'The inventory finds these signs of assembly in {fun(at)}: {", ".join(signs)}{frame}.'
+        named = [f'{s} (the kind "{KINDS[s]}" in ASSEMBLY.md)' if s in KINDS else s for s in signs]
+        return f'The inventory finds these signs of assembly in {fun(at)}: {", ".join(named)}{frame}.'
     return (f'The inventory finds no sign of assembly in {fun(at)}, so a result that uses it is '
             f'held for the user\'s review, not merged.')
 
 
-def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
-    """Make a task directory: the target's segment file and MOM.H to edit, and, to check
-    against only, the files of the matched routines in other segments that call it."""
-    man = manifest()
-    sf = segfile(base)
-    src = os.path.join(run_dir, 'src')
+def version_files(d):
+    """The files of a version directory that a task directory copies: its sources, matches.json
+    and symbols.json."""
+    return sorted(f for f in os.listdir(d)
+                  if f.lower().endswith(SOURCES) or f in ('matches.json', 'symbols.json'))
+
+
+def task_dir(run_dir, exe_path, edits=None):
+    """A task directory's version: the whole version in src/ to build and check, a copy as it
+    was in _base/, spans.json for match.py, and the harness. edits: {file: text} for src/ only
+    (a segment's new file, whose _base copy is empty)."""
+    src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     os.makedirs(src)
-    os.makedirs(os.path.join(run_dir, '_base'))
-    text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
-    start = text or lay_out_file(sf, '/*\n */\n#include "MOM.H"\n', VERSION, exe_path)[0]
-    outside = [r for r in man['routines']
-               if int(r['target'], 0) in callers and r['file'] != sf]
-    files = [(sf, text), ('MOM.H', read_lf(os.path.join(VERSION, 'MOM.H')))]
-    files += [(f, read_lf(os.path.join(VERSION, f))) for f in sorted({r['file'] for r in outside})]
-    for f, t in files:                          # _base: the version's files as read, src: to edit
-        write_lf(os.path.join(src, f), start if f == sf else t)     # a new file: placeholders
-        write_lf(os.path.join(run_dir, '_base', f), t)
-    shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
+    os.makedirs(base)
+    for f in version_files(VERSION):
+        text = read_lf(os.path.join(VERSION, f))
+        write_lf(os.path.join(src, f), text)
+        write_lf(os.path.join(base, f), text)
+    for f, text in (edits or {}).items():
+        write_lf(os.path.join(src, f), text)
+        if not os.path.exists(os.path.join(base, f)):
+            write_lf(os.path.join(base, f), '')
+    json.dump({str(b): v for b, v in segment_spans(exe_path).items()},
+              open(os.path.join(run_dir, 'spans.json'), 'w', encoding='utf-8'))
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
     shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
 
-    def config(target, name):
-        return {'exe': exe_path, 'target': f'0x{target:X}', 'routine': '_' + name,
-                'bcc': man['bcc'], 'src': 'src', 'build': 'build', 'symbols': 'symbols.json',
-                **toolchain()}
-    json.dump(config(at, fun(at)), open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
-    others = [r for r in man['routines'] if r['file'] == sf]
-    for r in others + outside:
-        name = r['routine'].lstrip('_')
-        json.dump(config(int(r['target'], 0), name),
-                  open(os.path.join(run_dir, f'match-{name}.json'), 'w'), indent=1)
+
+def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence=''):
+    """Make a task directory for the routine at `at`: the whole version, with the segment's file
+    (laid out with placeholders if it has none yet) and MOM.H to edit. Returns the prompt."""
+    man = manifest()
+    sf = segfile(base)
+    text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
+    new = {} if text else {sf: lay_out_file(sf, '/*\n */\n#include "MOM.H"\n', VERSION, exe_path)[0]}
+    task_dir(run_dir, exe_path, new)
+    json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'src': 'src',
+               'build': 'build', 'spans': 'spans.json', **toolchain()},
+              open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     write_lf(os.path.join(run_dir, 'target.txt'),
-             listing(Exe(exe_path), at, symbols=load_symbols(os.path.join(run_dir, 'symbols.json'))))
-    names = [r['routine'].lstrip('_') for r in others]
-    note = ('- Already matched in this file, and must still match: '
-            + ', '.join(names) + '. Check each with `python match.py --config match-NAME.json`.\n'
-            if names else '')
-    if outside:
-        note += ('- Matched routines in other files call ' + fun(at) + ': '
-                 + ', '.join(f"{r['routine'].lstrip('_')} in `src/{r['file']}`" for r in outside)
-                 + '. They must still match, so its prototype in MOM.H must suit their calls; check'
-                 ' each the same way. Those files are here only for that check: do not edit them.\n')
-    names += [r['routine'].lstrip('_') for r in outside]
+             listing(Exe(exe_path), at, symbols=load_symbols(os.path.join(run_dir, 'src', 'symbols.json'))))
     attempt = best_attempt(runs_dir, fun(at))
-    if attempt:
-        note += seed(run_dir, sf, fun(at), attempt)
+    note = seed(run_dir, sf, fun(at), attempt) if attempt else ''
     prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
         target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note,
         asm_evidence=evidence)
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
-    return prompt, names
+    return prompt
 
 
 BYTES = re.compile(r'__emit__|^\s*(?:asm\s+)?d[bwd]\s+[-0-9\'"]', re.I)
@@ -277,23 +279,47 @@ def code(text):
     return DS_COPY.sub(lambda m: '\n' * m.group(0).count('\n'), text)
 
 
-def judge(run_dir, at, others, base, asm_ok, span):
-    """Check the run with pristine harness copies: (verdict, bindings, detail). Assembly in the
-    lines it adds is held for review ('asm_review') unless asm_ok, the inventory finding signs of
-    it in the routine. A routine defined in the segment file must lie in span, the segment's
-    [start, end)."""
+def edits_check(run_dir, vdir, allowed):
+    """(verdict, detail) of what a run changed in its version copy, else None: no source file
+    added or removed, no file but `allowed` edited."""
+    def files(d):
+        return set(version_files(d))
+    new = sorted(files(os.path.join(vdir, 'src')) ^ files(os.path.join(run_dir, '_base')))
+    if new:
+        return 'new_file', 'adds or removes ' + ', '.join(new)
+    for f in files(os.path.join(run_dir, '_base')):
+        if f not in allowed and \
+                read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
+            return 'edited_other', f'edits {f}'
+    return None
+
+
+def run_check(run_dir, vdir):
+    """Pristine match_dos.py on the run's version copy in vdir, with the run's match.json:
+    (return code, output), the output also in vdir/verdict.txt."""
+    json.dump(json.load(open(os.path.join(run_dir, 'match.json'))),
+              open(os.path.join(vdir, 'match.json'), 'w'))
+    shutil.copy2(os.path.join(run_dir, 'spans.json'), vdir)
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), '--config',
+                        os.path.join(vdir, 'match.json')], capture_output=True, text=True)
+    write_lf(os.path.join(vdir, 'verdict.txt'), r.stdout + r.stderr)
+    return r.returncode, r.stdout + r.stderr
+
+
+def judge(run_dir, at, base, asm_ok, span):
+    """Check the run with the pristine harness: (verdict, bindings, detail). It may edit only its
+    segment's file and MOM.H, and assembly in the lines it adds is held for review
+    ('asm_review') unless asm_ok, the inventory finding signs of it in the routine. A routine
+    defined in the segment file must lie in span, the segment's [start, end). Then match_dos.py's
+    check of the whole version decides, as it did for the agent."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
+    os.makedirs(vdir)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
-    shutil.copy2(os.path.join(run_dir, 'symbols.json'), vdir)
     sf = segfile(base)
-    new = sorted(set(os.listdir(os.path.join(vdir, 'src'))) - set(os.listdir(os.path.join(run_dir, '_base'))))
-    if new:
-        return 'new_file', {}, 'adds ' + ', '.join(new)
-    for f in os.listdir(os.path.join(run_dir, '_base')):   # the files only to check against
-        if f not in (sf, 'MOM.H') and \
-                read_lf(os.path.join(vdir, 'src', f)) != read_lf(os.path.join(run_dir, '_base', f)):
-            return 'edited_other', {}, f'edits {f}'
+    bad = edits_check(run_dir, vdir, (sf, 'MOM.H'))
+    if bad:
+        return bad[0], {}, bad[1]
     for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines():
         d = DEFN.match(ln)
         if d and not span[0] <= int(d.group(1)[4:], 16) < span[1]:
@@ -309,27 +335,15 @@ def judge(run_dir, at, others, base, asm_ok, span):
     m = next((NOT_C.search(ln) for ln in added if NOT_C.search(ln)), None)
     if m and not asm_ok:
         return 'asm_review', {}, f'adds {m.group(0)}, but the inventory finds no sign of assembly'
-    bindings, report = {}, []
-    for name in [fun(at)] + others:
-        cfg = json.load(open(os.path.join(run_dir, 'match.json' if name == fun(at)
-                                          else f'match-{name}.json')))
-        path = os.path.join(vdir, f'match-{name}.json')
-        json.dump(cfg, open(path, 'w'))
-        r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), '--config', path],
-                           capture_output=True, text=True)
-        report.append(f'== {name}\n{r.stdout}{r.stderr}')
-        if r.returncode != 0:
-            write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
-            return ('mismatch' if name == fun(at) else 'broke_' + name), {}, r.stdout[-400:]
-        if name == fun(at):
-            bindings = {n: (k, int(v, 16)) for n, k, v in BIND.findall(r.stdout)}
-    write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
-    for n, (k, v) in bindings.items():          # the names AGENTS.md prescribes
-        if (k == 'code' and n.startswith('FUN_') and n != fun(v)) or \
-                (k == 'ds' and n.startswith('g_') and n != f'g_{v:04X}') or \
-                not re.fullmatch(r'FUN_[0-9A-F]{5}|g_[0-9A-F]{4}', n):
-            return 'bad_name', {}, f'{n} = {k}:0x{v:X}'
-    return 'match', bindings, ''
+    rc, out = run_check(run_dir, vdir)
+    if rc == 0:
+        head = out.split('\n\n', 1)[0]           # the target's section: its bindings
+        return 'match', {n: (k, int(v, 16)) for n, k, v in BIND.findall(head)}, ''
+    if 'RESULT: the routine matches, but' in out:
+        lines = [ln for ln in out.splitlines() if re.match(r'(MISMATCH|MISSING|MISPLACED|DUPLICATE|'
+                                                          r'LENGTH|DATA|\d+ of \d+ match)', ln)]
+        return 'broke_other', {}, '; '.join(lines[:3])[:400]
+    return 'mismatch', {}, out[-400:]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -568,6 +582,9 @@ def merge_elements(ours, base, theirs, tmp, source, target):
 
 
 def integrate(run_dir, base, at, bindings, exe_path, commit):
+    """Add a judged run to the version: its file and MOM.H as they are where the version's copy
+    is still the one the run started from, else merged element by element; then matches.json,
+    symbols.json, the layout, and settle()."""
     sf = segfile(base)
     files = [sf, 'MOM.H', 'matches.json', 'symbols.json']
     saved = {f: read_lf(os.path.join(VERSION, f)) if os.path.exists(os.path.join(VERSION, f)) else None
@@ -576,9 +593,11 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
     os.makedirs(tmp, exist_ok=True)
     merged = {}
     for f in (sf, 'MOM.H'):
-        text, conflicts = merge_elements(saved[f] or '', read_lf(os.path.join(run_dir, '_base', f)),
-                                         read_lf(os.path.join(run_dir, 'src', f)), tmp,
-                                         f != 'MOM.H', fun(at))
+        was, theirs = read_lf(os.path.join(run_dir, '_base', f)), read_lf(os.path.join(run_dir, 'src', f))
+        if (saved[f] or '') == was:
+            merged[f] = theirs
+            continue
+        text, conflicts = merge_elements(saved[f] or '', was, theirs, tmp, f != 'MOM.H', fun(at))
         if conflicts:
             return 'conflict', f'{conflicts} conflicts in {f}'
         merged[f] = text
@@ -605,30 +624,39 @@ def relayout(sf, exe_path, run_dir):
         write_lf(os.path.join(run_dir, 'layout.txt'), '\n'.join(problems) + '\n')
 
 
+def verify_version(exe_path):
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
+                        exe_path], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
 def settle(run_dir, saved, exe_path, commit, message, data_of=None):
     """Re-verify the version after a merge: undo it (restoring saved, {file: text or None}) if
     anything fails, else commit those files with --commit. With data_of, a source file, only the
-    data faults of that file count."""
-    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
-                        exe_path], capture_output=True, text=True)
-    write_lf(os.path.join(run_dir, 'version-verify.txt'), r.stdout + r.stderr)
-    failed = r.returncode != 0
-    if failed and data_of:
-        obj = data_of[:-2] + '.OBJ'
-        failed = 'COMPILE ERROR' in r.stdout or 'DUPLICATE' in r.stdout \
-            or re.search(r'^\d+ of \d+ match: failed', r.stdout, re.M) \
-            or re.search(rf'^DATA (MISMATCH )?{obj}:', r.stdout, re.M)
-    if failed:
+    data faults of that file count. A failure that the version without the merge shows too is
+    'version_red': the version was broken before, not by this run."""
+    def failed(rc, out):
+        if rc != 0 and data_of:
+            obj = data_of[:-2] + '.OBJ'
+            return bool('COMPILE ERROR' in out or 'DUPLICATE' in out
+                        or re.search(r'^\d+ of \d+ match: failed', out, re.M)
+                        or re.search(rf'^DATA (MISMATCH )?{obj}:', out, re.M))
+        return rc != 0
+    rc, out = verify_version(exe_path)
+    write_lf(os.path.join(run_dir, 'version-verify.txt'), out)
+    if failed(rc, out):
         for f, t in saved.items():
             if t is None:
                 os.remove(os.path.join(VERSION, f))
             else:
                 write_lf(os.path.join(VERSION, f), t)
-        lines = (r.stdout + r.stderr).strip().splitlines() or ['']
-        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|DATA (?!MATCH)', ln)
+        lines = out.strip().splitlines() or ['']
+        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|LENGTH|MISPLACED|DATA (?!MATCH)', ln)
                       and (not data_of or not ln.startswith('DATA') or data_of[:-2] + '.OBJ' in ln)),
                      lines[-1])
-        return 'version_broke', first
+        rc0, out0 = verify_version(exe_path)
+        write_lf(os.path.join(run_dir, 'version-before.txt'), out0)
+        return ('version_red' if failed(rc0, out0) else 'version_broke'), first
     if commit:
         paths = [os.path.join('mom131', f) for f in saved]
         subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
@@ -649,6 +677,7 @@ class Batch:
         self.lock = threading.Lock()            # integration, the log and the counters
         self.cost = 0.0
         self.started = 0
+        self.red = None                         # why the version stopped verifying, if it did
         self.log = os.path.join(a.runs_dir, 'batch.jsonl')
 
     def failed_before(self):
@@ -658,11 +687,11 @@ class Batch:
                 row = json.loads(ln)
                 seen.setdefault(row['routine'], set()).add(row['outcome'])
         return {r for r, o in seen.items()
-                if 'integrated' not in o and o - {'conflict', 'agent_error'}}
+                if 'integrated' not in o and o - {'conflict', 'agent_error', 'version_red'}}
 
     def may_start(self):
         with self.lock:
-            if self.a.max_cost is not None and self.cost >= self.a.max_cost:
+            if self.red or self.a.max_cost is not None and self.cost >= self.a.max_cost:
                 return False
             if self.a.limit is not None and self.started >= self.a.limit:
                 return False
@@ -673,20 +702,25 @@ class Batch:
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
         run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2], f'{fun(at)}-{stamp}')
         with self.lock:                         # the version's files as of one integration
-            prompt, others = prepare(run_dir, base, at, self.a.exe, self.inv.routines[at]['callers'],
-                                     self.a.runs_dir, asm_evidence(self.inv, at))
+            prompt = prepare(run_dir, base, at, self.a.exe, self.a.runs_dir, asm_evidence(self.inv, at))
         s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
         if s['attempts'] == 0 and not s['timed_out'] and (s.get('agent_error') or not s.get('final')):
             verdict, bindings, detail = 'agent_error', {}, (s.get('final') or '')[:200]
         else:                                   # the agent ran: judge what it left
-            verdict, bindings, detail = judge(run_dir, at, others, base,
+            verdict, bindings, detail = judge(run_dir, at, base,
                                               self.inv.asm_verdict(at) in ('asm', 'maybe'),
                                               self.inv.seg_of(at)[2:4])
+            if verdict != 'match' and s.get('agent_error'):     # stopped by the service (a login
+                verdict, detail = 'agent_error', (s.get('final') or '')[:200]   # or usage limit)
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
             if verdict == 'match':
                 outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit)
+                if outcome == 'version_red':
+                    self.red = detail
+                    print(f'The version no longer verifies, without this run either ({detail}); '
+                          f'no more agents start. Fix it, then run again.', flush=True)
             row = {'routine': fun(at), 'segment': segfile(base), 'started': stamp, 'run_dir': run_dir,
                    'outcome': outcome, 'detail': detail, 'cost_usd': s.get('cost_usd'),
                    'wall_s': s['wall_s'], 'timed_out': s['timed_out'], 'compiles': s['attempts'],
@@ -782,35 +816,19 @@ def repair_one(a, inv, lock, sf, fault):
     block, size, at = fault
     with lock:                                  # the version's files as of one integration
         man = manifest()
-        src = os.path.join(run_dir, 'src')
-        os.makedirs(src)
-        os.makedirs(os.path.join(run_dir, '_base'))
-        for f in (sf, 'MOM.H'):
-            text = read_lf(os.path.join(VERSION, f))
-            write_lf(os.path.join(src, f), text)
-            write_lf(os.path.join(run_dir, '_base', f), text)
-    shutil.copy2(os.path.join(VERSION, 'symbols.json'), run_dir)
-    shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
-    shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
-    shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
-    shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
-    names = []
-    for r in man['routines']:
-        if r['file'] == sf:
-            name = r['routine'].lstrip('_')
-            names.append(name)
-            json.dump({'exe': a.exe, 'target': r['target'], 'routine': r['routine'], 'bcc': man['bcc'],
-                       'src': 'src', 'build': 'build', 'symbols': 'symbols.json', **toolchain()},
-                      open(os.path.join(run_dir, f'match-{name}.json'), 'w'), indent=1)
+        task_dir(run_dir, a.exe)
+    json.dump({'exe': a.exe, 'src': 'src', 'build': 'build', 'spans': 'spans.json', **toolchain()},
+              open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
+    names = [r['routine'].lstrip('_') for r in man['routines'] if r['file'] == sf]
     exe = Exe(a.exe)
     write_lf(os.path.join(run_dir, 'data.txt'),
              'What `match.py verify` finds:\n' + '\n'.join(block) + '\n\n'
              + data_listing(exe, inv, sf, size, at, man))
     prompt = open(os.path.join(MATCHING, 'prompt_data_mom131.md'), encoding='utf-8').read().format(
-        segfile=sf, bcc=man['bcc'], names=', '.join(names), first=names[0])
+        segfile=sf, bcc=man['bcc'], names=', '.join(names))
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     s = run_agent(AGENT, prompt, run_dir, a.runs_dir, a.timeout, None)
-    verdict, detail = judge_repair(run_dir, sf, names)
+    verdict, detail = judge_repair(run_dir, sf)
     with lock:
         outcome = verdict
         if verdict == 'match':
@@ -819,9 +837,11 @@ def repair_one(a, inv, lock, sf, fault):
             os.makedirs(tmp, exist_ok=True)
             merged, conflicts = {}, 0
             for f in saved:
-                merged[f], c = merge_elements(saved[f], read_lf(os.path.join(run_dir, '_base', f)),
-                                              read_lf(os.path.join(run_dir, 'src', f)), tmp,
-                                              f != 'MOM.H', '')
+                was, theirs = read_lf(os.path.join(run_dir, '_base', f)), read_lf(os.path.join(run_dir, 'src', f))
+                if saved[f] == was:
+                    merged[f] = theirs
+                    continue
+                merged[f], c = merge_elements(saved[f], was, theirs, tmp, f != 'MOM.H', '')
                 conflicts += c
             if conflicts:
                 outcome, detail = 'conflict', f'{conflicts} conflicts'
@@ -843,15 +863,17 @@ def repair_one(a, inv, lock, sf, fault):
     return cost or 0
 
 
-def judge_repair(run_dir, sf, names):
+def judge_repair(run_dir, sf):
     """A repair counts when it edits only its file and MOM.H, adds no assembly or code as bytes,
-    and pristine harness copies match every routine of the file, code and data."""
+    and the pristine harness finds the file's routines matching, code and data. Faults of other
+    files that the version had before do not count against it."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
+    os.makedirs(vdir)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
-    shutil.copy2(os.path.join(run_dir, 'symbols.json'), vdir)
-    if sorted(os.listdir(os.path.join(vdir, 'src'))) != sorted(os.listdir(os.path.join(run_dir, '_base'))):
-        return 'new_file', 'adds or removes a file'
+    bad = edits_check(run_dir, vdir, (sf, 'MOM.H'))
+    if bad:
+        return bad
     added = []
     for f in (sf, 'MOM.H'):
         old = set(read_lf(os.path.join(run_dir, '_base', f)).splitlines())
@@ -859,18 +881,13 @@ def judge_repair(run_dir, sf, names):
     bad = next((m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
     if bad:
         return 'not_c', f'adds {bad.group(0).strip()}'
-    report = []
-    for name in names:
-        cfg = json.load(open(os.path.join(run_dir, f'match-{name}.json')))
-        path = os.path.join(vdir, f'match-{name}.json')
-        json.dump(cfg, open(path, 'w'))
-        r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), '--config', path],
-                           capture_output=True, text=True)
-        report.append(f'== {name}\n{r.stdout}{r.stderr}')
-        if r.returncode != 0:
-            write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
-            return 'mismatch', f'{name}: ' + (r.stdout.strip().splitlines() or [''])[0][:200]
-    write_lf(os.path.join(vdir, 'verdict.txt'), '\n'.join(report))
+    rc, out = run_check(run_dir, vdir)
+    obj = sf[:-2] + '.OBJ'
+    if 'COMPILE ERROR' in out or re.search(r'^\d+ of \d+ match: failed', out, re.M) \
+            or re.search(rf'^(DATA|LENGTH) .*{obj}', out, re.M):
+        first = next((ln for ln in out.splitlines() if re.match(r'COMPILE|MISMATCH|MISSING|MISPLACED|'
+                                                                 r'DUPLICATE|DATA|LENGTH', ln)), '')
+        return 'mismatch', first[:200]
     return 'match', ''
 
 
@@ -891,45 +908,6 @@ def repair(a):
     return 0
 
 
-def reintegrate(a):
-    """Integrate again, with no new agent, each routine whose run matched but conflicted or broke
-    the version when merged, as after a fix to the merge; with --only, the latest run of each
-    routine named, whatever its outcome, as after its source in the run was corrected by hand.
-    With --asm-ok, the assembly of the routines named was reviewed and is let through."""
-    log = os.path.join(a.runs_dir, 'batch.jsonl')
-    rows = [json.loads(ln) for ln in open(log, encoding='utf-8')]
-    matched = {int(r['target'], 0) for r in manifest()['routines']}
-    done = {r['routine'] for r in rows if r['outcome'] == 'integrated'}
-    runs, inv = {}, None
-    only = set(a.only.split(',')) if a.only else None
-    for r in rows:                              # the latest such run of each routine
-        if r['routine'] in done:
-            continue
-        if (r['routine'] in only) if only else r['outcome'] in ('conflict', 'version_broke'):
-            runs[r['routine']] = r
-    for name, r in sorted(runs.items()):
-        at = int(name[4:], 16)
-        if at in matched:
-            continue
-        base = int(r['segment'][1:-2], 16)
-        others = sorted(f[6:-5] for f in os.listdir(r['run_dir'])
-                        if re.fullmatch(r'match-FUN_\w+\.json', f))
-        if inv is None:
-            inv = Inventory(a.exe)
-            inv.run()
-        asm_ok = a.asm_ok or inv.asm_verdict(at) in ('asm', 'maybe')
-        verdict, bindings, detail = judge(r['run_dir'], at, others, base, asm_ok,
-                                          inv.seg_of(at)[2:4])
-        outcome = verdict
-        if verdict == 'match':
-            outcome, detail = integrate(r['run_dir'], base, at, bindings, a.exe, a.commit)
-        row = dict(r, outcome=outcome, detail=detail, cost_usd=0, reintegrated=True)
-        with open(log, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(row) + '\n')
-        print(f'{name} ({r["segment"]}): {outcome} {detail}', flush=True)
-    return 0
-
-
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -947,12 +925,6 @@ def main():
     r.add_argument('--budget', type=float, help='USD cap per agent (default: none)')
     r.add_argument('--timeout', type=float, default=60, help='minutes per agent')
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
-    p = sub.add_parser('reintegrate')
-    p.add_argument('--only', help='comma list of FUN_ names: their latest runs, whatever happened')
-    p.add_argument('--asm-ok', action='store_true', help="the named runs' assembly was reviewed")
-    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
-    p.add_argument('--runs-dir', default=DEFAULT_RUNS)
-    p.add_argument('--commit', action='store_true')
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
@@ -968,8 +940,6 @@ def main():
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     a = ap.parse_args()
     a.exe = a.exe or game_exe()
-    if a.cmd == 'reintegrate':
-        return reintegrate(a)
     if a.cmd in ('repair', 'repair-plan'):
         return repair(a)
 
@@ -979,8 +949,7 @@ def main():
         at = int(a.routine.upper().removeprefix('FUN_'), 16)
         if at not in inv.routines:
             sys.exit(f'{a.routine}: not a routine the inventory finds')
-        prepare(a.dir, inv.seg_of(at)[1], at, a.exe, inv.routines[at]['callers'], a.runs_dir,
-                asm_evidence(inv, at))
+        prepare(a.dir, inv.seg_of(at)[1], at, a.exe, a.runs_dir, asm_evidence(inv, at))
         print('prepared', a.dir)
         return 0
     matched = {int(r['target'], 0) for r in manifest()['routines']}
@@ -1003,6 +972,11 @@ def main():
         print(f'{sum(len(t) for t in work.values())} routines in {len(work)} segments'
               + (f'; {len(skip)} skipped after failed attempts' if skip else ''))
         return 0
+    rc, out = verify_version(a.exe)
+    if rc != 0:
+        sys.exit('The version does not verify, so no run could be judged fairly; fix it first '
+                 '(batch_dos.py repair for data faults):\n' + '\n'.join(
+                     ln for ln in out.splitlines() if not re.match(r'==|MATCH|  _|DATA MATCH', ln))[-2000:])
     ensure_python(a.runs_dir)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(lambda kv: batch.segment(*kv), work.items()))

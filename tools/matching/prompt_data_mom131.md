@@ -6,9 +6,8 @@ This directory holds everything you need:
 
 - `AGENTS.md`: the project's rules. Follow its Matching, Source layout and Names sections.
 - `data.txt`: what the check finds, the executable's data around this file's, and the routines of the segment with the data offsets their code names.
-- `src/{segfile}` and `src/MOM.H`, which every file includes.
-- `symbols.json`: the names of known addresses.
-- `match.py`: `python match.py --config match-NAME.json` compiles `src/` and compares the matched routine NAME. It compares the routine's code and, when the routine uses the file's data, the whole of that data placed where the routine puts it. The matched routines are {names}. Each must print `MATCH`. `python match.py --config match-{first}.json --data 0x5BCC 0x40` prints the executable's data at ds:0x5BCC.
+- `src/`: the whole of this version's source, with `matches.json` and `symbols.json` (the names of known addresses). Edit only `src/{segfile}` and `src/MOM.H`, which every file includes.
+- `match.py`: `python match.py` builds `src/` and checks every matched routine of the version, its code and, for each file, the whole of its data placed where its routines put it. The matched routines of this file are {names}. Problems are listed; `python match.py --show FUN_X` shows one routine in full, and `python match.py --data 0x5BCC 0x40` prints the executable's data at ds:0x5BCC.
 
 How BCC lays out a file's data (its `_DATA` segment):
 
@@ -25,4 +24,4 @@ Hold only what the file's data needs, from its start up to its last literal. Do 
 
 Write and change files only with your file tools (such as Write and Edit), never through the shell. The shell runs `python match.py` and refuses other commands. Work only inside this directory: do not read files elsewhere on this computer or use the network.
 
-When every matched routine prints `MATCH` with `python match.py --config match-{first}.json` and the others, reply `MATCH`. If you conclude that it cannot be done, reply `GIVE UP: ` and one sentence on why.
+When `python match.py` lists no problem for this file (it ends `N of N match` with no `DATA MISMATCH` or `LENGTH` line for it), reply `MATCH`. If you conclude that it cannot be done, reply `GIVE UP: ` and one sentence on why.
