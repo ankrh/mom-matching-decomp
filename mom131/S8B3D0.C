@@ -19,6 +19,9 @@
  *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
  *   of the three columns into g_C8D4 (-1000 for an empty entry); the string content is a guess of
  *   the right length, and FUN_8BD00's " " separator is four spaces, as its address shows.
+ * FUN_8C445: runs the screen that builds g_9136[0x89] (kind buttons, level arrows, up to four
+ *   entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming
+ *   an empty choice; returns its total less a percentage (its level table, ds:0x5BEC, is a guess).
  * FUN_8CB9C: rebuilds g_9136 record n from the screen's choices: clears it (keeping f_2B and f_2C),
  *   sets f_1E, f_22, its kind f_21 (the bit position of g_C8F8) and a class f_20 by that kind, then
  *   each used g_C8E8 slot's level into f_24-f_2A by its range, or ORs its g_C8CA flags into f_2E.
@@ -235,11 +238,6 @@ char *far FUN_8BC18(int n)
         return kinds[g_9136[n].f_21];
     }
 }
-/*
- * Placeholder for the initialized data between FUN_8C045's table and FUN_8D76F's
- * (ds:0x5BEC-0x5C14), which comes before the file's pooled string literals.
- */
-char g_5BEC[0x28] = { 0 };
 
 char *far FUN_8BD00(int n)
 {
@@ -439,6 +437,206 @@ void far FUN_8C1E5(void)
     }
 }
 
+int far FUN_8C445(int player, int full)
+{
+    int limit;
+    int i;
+    int group;
+    int input;
+    int done;
+    int named;
+    int toggled;
+    int percent;
+    int j;
+    int count;
+    char text[150];
+    int levels[10][2] = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+                          { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } };
+    register int k;
+
+    FUN_10272(&g_9136[0x89], 0x32);
+    if (full != 0) {
+        limit = 10000;
+    } else {
+        limit = 200;
+    }
+    g_C8E2 = 0;
+    count = 0;
+    g_C8F8 = 1;
+    named = 0;
+    FUN_8B3D0();
+    FUN_8CF0D(player, limit);
+    FUN_224B9(0x25, 0x398, 2);
+    g_C8E6 = 0;
+    for (k = 0; k < 4; k++) {
+        g_C8E8[k] = -2;
+    }
+    g_9C8E = 3;
+    done = 0;
+    for (j = 0; j < 0x36; j++) {
+        g_C8C6[j] = 0;
+    }
+    g_C8F6 = FUN_8C045(0x89);
+    /* called with three arguments; MOM.H's prototype, which FUN_8BD00 uses, has two */
+    ((void (far *)(char *, char *, int))FUN_06637)(g_C7FC, FUN_8BD00(0x89), 0);
+    FUN_8CB9C(0x89);
+    FUN_8C1E5();
+again:
+    while (done == 0) {
+        input = FUN_1FC38();
+        if (input == g_C8D8) {
+            done = 1;
+        }
+        for (i = 0; i < g_C8F0[0] + g_C8F0[1] + g_C8F0[2]; i++) {
+            if (g_C8D4[i] != input) {
+                continue;
+            }
+            if ((g_C8CA + g_C8C8[i] * 0x1E)[0x16] != 9) {
+                group = (g_C8CA + g_C8C8[i] * 0x1E)[0x16];
+                for (j = 0; (g_C8CA + g_C8C8[j] * 0x1E)[0x16] != group; j++) {
+                }
+                for (; (g_C8CA + g_C8C8[j] * 0x1E)[0x16] == group; j++) {
+                    if (i == j) {
+                        continue;
+                    }
+                    if (g_C8C6[j] > 0) {
+                        g_C8E6--;
+                        for (k = 0; k < 4; k++) {
+                            if (g_C8E8[k] == g_C8C8[j]) {
+                                g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                                    ^ *(long *)(g_C8CA + g_C8C8[j] * 0x1E + 0x1A);
+                                FUN_1014C(k, g_C8E8, 2, 4);
+                                g_C8E8[3] = -2;
+                            }
+                        }
+                    }
+                    g_C8C6[j] = 0;
+                }
+            }
+            for (k = 0; k < 4; k++) {
+                if (g_C8E8[k] == g_C8C8[i]) {
+                    g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                        ^ *(long *)(g_C8CA + g_C8C8[i] * 0x1E + 0x1A);
+                    FUN_1014C(k, g_C8E8, 2, 4);
+                    g_C8E8[3] = -2;
+                    g_C8E6--;
+                    g_C8C6[i] = 1 - g_C8C6[i];
+                    toggled = 1;
+                }
+            }
+            if (g_C8E6 == 4) {
+                FUN_1E9D3();
+                FUN_08C3F("Cities:", 0, text, 0, 1, 0x96);
+                FUN_CF636(text);
+            } else if (toggled == 1) {
+            } else if (g_C8C8[i] == 0x41) {
+                FUN_8C142();
+                j = (unsigned char)FUN_8D364();
+                if (j > 0) {
+                    g_9136[0x89].f_2B = j;
+                    g_C8E0 = 1;
+                    g_C8E8[g_C8E6] = g_C8C8[i];
+                    g_C8E6++;
+                    g_C8C6[i] = 1 - g_C8C6[i];
+                } else {
+                    g_9136[0x89].f_2C = 0;
+                    g_9136[0x89].f_2B = 0;
+                    g_C8E0 = 0;
+                }
+                FUN_224B9(0x25, 0x398, 2);
+            } else {
+                g_C8E8[g_C8E6] = g_C8C8[i];
+                g_C8E6++;
+                g_C8C6[i] = 1 - g_C8C6[i];
+            }
+            toggled = 0;
+            g_C8F6 = FUN_8C045(0x89);
+        }
+        for (i = 0; i < 10; i++) {
+            if (g_C8DA[i] != input) {
+                continue;
+            }
+            g_C8F8 = 1 << i;
+            j = g_C8F8;
+            count = 0;
+            while (j > 1) {
+                count++;
+                j = j >> 1;
+            }
+            g_C8E2 = levels[count][0];
+            g_9136[0x89].f_1E = g_C8E2;
+            FUN_8CF0D(player, limit);
+            for (j = 0; j < g_C8F0[0] + g_C8F0[1] + g_C8F0[2]; j++) {
+                g_C8C6[j] = 0;
+                for (k = 0; k < 4; k++) {
+                    if (g_C8C8[j] == g_C8E8[k]) {
+                        g_C8E8[k] += 100;
+                        g_C8C6[j] = 1;
+                    }
+                }
+            }
+            for (k = 0; k < 4; k++) {
+                if (g_C8E8[k] < 100) {
+                    if (g_C8E8[k] > -1) {
+                        if (g_C8E8[k] == 0x41) {
+                            g_9136[0x89].f_2C = 0;
+                            g_9136[0x89].f_2B = 0;
+                        }
+                        g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                            ^ *(long *)(g_C8CA + g_C8E8[k] * 0x1E + 0x1A);
+                        FUN_1014C(k, g_C8E8, 2, 4);
+                        k--;
+                        g_C8E8[3] = -2;
+                        g_C8E6--;
+                    }
+                } else {
+                    g_C8E8[k] -= 100;
+                }
+            }
+            g_C8F6 = FUN_8C045(0x89);
+            break;
+        }
+        if (input == g_C8D2) {
+            named = 1;
+        }
+        if (input == g_C8D0) {
+            g_C8E2--;
+            if (levels[count][0] > g_C8E2) {
+                g_C8E2 = g_C8E2 + levels[count][1];
+            }
+        }
+        if (input == g_C8D6) {
+            g_C8E2++;
+            if (levels[count][0] + levels[count][1] == g_C8E2) {
+                g_C8E2 = levels[count][0];
+            }
+        }
+        FUN_8C1E5();
+        FUN_8CB9C(0x89);
+        if (named == 0) {
+            ((void (far *)(char *, char *, int))FUN_06637)(g_C7FC, FUN_8BD00(0x89), 0);
+        }
+        if (done == 0) {
+            FUN_1278A();
+            FUN_8B5BD();
+            FUN_1FCFF();
+            FUN_06DC3();
+            g_9C8E = 0;
+        }
+    }
+    percent = FUN_98189(0, 0xCF);
+    g_C8F6 -= (long)g_C8F6 * percent / 100;
+    if (g_C8E6 == 0) {
+        FUN_08C3F("Cities:", 0, text, 1, 1, 0x96);
+        done = FUN_CF300(text);
+        g_C8F6 = 0;
+        if (done == 0) {
+            goto again;
+        }
+    }
+    FUN_1E9D3();
+    return g_C8F6;
+}
 void far FUN_8CB9C(register int n)
 {
     int count;
@@ -880,3 +1078,4 @@ int far FUN_8D987(int mode, int *limits, int budget)
     pick = FUN_8D69B(pick);
     return pick;
 }
+
