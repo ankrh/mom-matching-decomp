@@ -1,5 +1,7 @@
 /*
  * FUN_0824A: calls FUN_08361 with the given name and entry and three zero arguments.
+ * FUN_08266: loads the given LBX entry into the given segment via FUN_08361 (arguments 1, 0)
+ *   and returns its result.
  * FUN_09187: copies the given string into the buffer g_7394 via FUN_06637.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
@@ -12,6 +14,10 @@ char g_73C6[] = ".LBX";
 void far FUN_0824A(char *name, int entry)
 {
     FUN_08361(name, entry, 0, 0, 0);
+}
+int far FUN_08266(char *name, int entry, int seg)
+{
+    FUN_08361(name, entry, seg, 1, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
 /* placeholder */
 int far FUN_08361(char *name, int entry, int a, int b, int c)
