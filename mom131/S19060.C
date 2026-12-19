@@ -65,7 +65,9 @@
    FUN_1DF57: appends a type 7 hotkey-only entry to g_E8AC (off-screen rectangle at 500, f_0A -1,
    upper-cased key char) and returns its index.
    FUN_1E04D: appends a type 9 entry to g_E8AC (rectangle x1, y1 to x2, y2, f_0A, f_16, f_18, f_1A
-   and the upper-cased key char) and returns its index. */
+   and the upper-cased key char) and returns its index.
+   FUN_1E187: appends a type 12 grid entry to g_E8AC (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
+   f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -804,6 +806,25 @@ int far FUN_1E04D(int a6, int a8, int aA, int x1, int y1, int x2, int y2, char *
     g_E8AC[g_E8A2].f_16 = a6;
     g_E8AC[g_E8A2].f_1A = a8;
     g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1E187(int x, int y, int cols, int rows, int cw, int ch, int *px, int *py, int a16)
+{
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y;
+    g_E8AC[g_E8A2].f_04 = x + cols * cw - 1;
+    g_E8AC[g_E8A2].f_06 = y + rows * ch - 1;
+    g_E8AC[g_E8A2].f_0A = a16;
+    g_E8AC[g_E8A2].f_08 = 12;
+    g_E8AC[g_E8A2].f_18 = cols;
+    g_E8AC[g_E8A2].f_1A = rows;
+    g_E8AC[g_E8A2].f_24 = 0;
+    g_E8AC[g_E8A2].f_1C = px;
+    g_E8AC[g_E8A2].f_1E = py;
     if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
         g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
     }
