@@ -120,7 +120,10 @@
    * FUN_0DD64: the coloured FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it
    *   at (x, y) in a colour with FUN_0D8F9.
    * FUN_0DD92: the right-aligned FUN_0DD64: formats a unit's name into g_D49A with FUN_08211 and
-   *   draws it in a colour so it ends at x with FUN_0DCCC. */
+   *   draws it in a colour so it ends at x with FUN_0DCCC.
+   * FUN_0D6D3: draws character c (0x20..0x7E) of font g_E820 at (x, y): FUN_0DFCE when the glyph
+   *   lies inside the clip window g_76DA..g_76E0, else FUN_0E2BF with the glyph clipped to it;
+   *   returns the next x (x unchanged for a character outside the font). */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -746,7 +749,68 @@ done:
    (10 bytes) for FUN_0DB23's word-aligned switch table to keep the executable's parity */
 int far FUN_0D6D3(int x, int y, int c)
 {
-    return x;
+    int adv;
+    int skipx;
+    int h;
+    int w;
+    int spacing;
+    int glyph;
+    int skipy;
+    int rows;
+
+    glyph = c - 0x20;
+    if (glyph < 0 || glyph > 0x5E) {
+        return x;
+    }
+    /* assembly: the block switches DS to the font segment g_E820 and back (push ds / pop ds),
+       which C cannot express; its zero extension is "xor ah, ah" (30 E4), where BCC's code
+       generator emits "mov ah, 0" (B4 00), and C's "_DS = g_E820" gives "mov ds, [g_E820]"
+       where the executable has "mov ax, [g_E820]; mov ds, ax" */
+    asm {
+        push ds
+        mov ax, g_E820
+        mov ds, ax
+        mov ax, ds:[0x10]
+        mov h, ax
+        mov ax, ds:[0x48]
+        mov spacing, ax
+        mov bx, glyph
+        mov al, [bx+0x4A]
+        xor ah, ah
+        mov w, ax
+        pop ds
+    }
+    if (x >= g_76DA && x + w <= g_76DE && y >= g_76DC && y + h <= g_76E0) {
+        adv = FUN_0DFCE(x, y, c);
+    } else {
+        adv = x + w + spacing;
+        if (x < g_76DA) {
+            skipx = g_76DA - x;
+            if (skipx >= w) {
+                goto done;
+            }
+            x = g_76DA;
+            w -= skipx;
+        } else {
+            skipx = 0;
+        }
+        if (x + w > g_76DE) {
+            w = g_76DE + 1 - x;
+            if (w < 1) {
+                goto done;
+            }
+        }
+        if (y < g_76DC) {
+            skipy = g_76DC - y;
+            y = g_76DC;
+        } else {
+            skipy = 0;
+        }
+        rows = (y + h > g_76E0) ? g_76E0 + 1 - y : h;
+        FUN_0E2BF(x, y, glyph, skipx, w, skipy, rows);
+    }
+done:
+    return adv;
 }
 int far FUN_0D7F5(void)
 {
