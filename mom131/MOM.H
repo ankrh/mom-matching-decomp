@@ -2673,6 +2673,16 @@ extern int g_9992;
 extern int g_9994;
 extern int g_9996;
 extern int g_BD8E;
+/* No prototype: FUN_09FCB passes its long file offset 0 as two int words. */
+int far FUN_095DC();
+void far FUN_0919A(int, int, int);
+int far FUN_07C78(unsigned);
+int far FUN_07A02(int);
+unsigned far FUN_07EED(int);
+int far FUN_09FCB(int, int, int, int, int);
+int far FUN_0A269(int, int, int, int, int, int);
+int far FUN_0A8D5(int);
+extern int g_E5F6;
 
 
 

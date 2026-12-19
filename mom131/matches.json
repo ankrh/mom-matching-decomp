@@ -1,6 +1,7 @@
 {
   "bcc": "-mm -d",
   "routines": [
+    {"file": "S09750.C", "routine": "_FUN_09FCB", "target": "0x9FCB"},
     {"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"},
     {"file": "S0FED0.C", "routine": "_FUN_10038", "target": "0x10038"},
     {"file": "S3D460.C", "routine": "_FUN_3D460", "target": "0x3D460"},
