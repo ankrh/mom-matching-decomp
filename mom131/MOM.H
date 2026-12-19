@@ -2355,6 +2355,8 @@ void far FUN_B79D0(int, int);
 int far FUN_B8101(int);
 void far FUN_56D20(int, int, int, int, int);
 void far FUN_56E4C(void);
+void far FUN_576CB(void);
+void far FUN_7B352(void);
 void far FUN_B94AC(int);
 void far FUN_B990D(int);
 int far FUN_B9B60(int);

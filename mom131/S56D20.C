@@ -1,4 +1,6 @@
 /*
+   FUN_56D20: opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and
+   redraws it each frame until its click area is hit.
    FUN_56E4C: draws a wizard's mirror page (name, relations, treaty, personality, objective,
    gold, mana, fame, retorts and heroes) and sets the help areas for each line.
    FUN_576CB: allocates the mirror's buffers, loads the wizard's portrait and the spellbook
@@ -6,6 +8,54 @@
  */
 #include "MOM.H"
 
+void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
+{
+    int key;
+    int done_key;
+    register int done;
+
+    g_C254 = wizard;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_06DC3();
+    FUN_576CB();
+    FUN_1A147();
+    FUN_95E3B();
+    FUN_22515();
+    FUN_224B9(0x25, 0x250, 1);
+    FUN_7B352();
+    g_C25A = 0x4B;
+    g_C258 = 2;
+    if (g_C254 != g_BD8C) {
+        FUN_1278A();
+        FUN_56E4C();
+        FUN_D1167(g_C25A, g_C258, g_C25A + 0xB3, g_C258 + 0xC3, x1, y1, x2, y2, 1);
+    }
+    FUN_1FC82(1);
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        done_key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        key = FUN_1FC38();
+        if (key == done_key) {
+            FUN_071FF();
+            done = -1;
+        }
+        if (!done) {
+            FUN_1295D();
+            FUN_56E4C();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_1A147();
+    FUN_1E9D3();
+    FUN_22515();
+    g_9C8E = 3;
+}
 void far FUN_56E4C(void)
 {
     int i;
@@ -212,3 +262,4 @@ void far FUN_576CB(void)
         }
     }
 }
+
