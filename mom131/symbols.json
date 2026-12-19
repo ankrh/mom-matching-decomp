@@ -184,6 +184,7 @@
   "0x1A147": "FUN_1A147",
   "0x1A221": "FUN_1A221",
   "0x1A2BC": "FUN_1A2BC",
+  "0x1A2C6": "FUN_1A2C6",
   "0x1BDB9": "FUN_1BDB9",
   "0x1BF7E": "FUN_1BF7E",
   "0x1D008": "FUN_1D008",
@@ -2166,6 +2167,7 @@
   "ds:0xE7E8": "g_E7E8",
   "ds:0xE820": "g_E820",
   "ds:0xE872": "g_E872",
+  "ds:0xE876": "g_E876",
   "ds:0xE878": "g_E878",
   "ds:0xE8A2": "g_E8A2",
   "ds:0xE8AC": "g_E8AC"

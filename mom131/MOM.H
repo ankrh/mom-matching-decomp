@@ -2713,6 +2713,8 @@ extern int g_9992;
 extern int g_9994;
 extern int g_9996;
 extern int g_BD8E;
+extern int g_E876;
+int far FUN_1A2C6(void);
 extern int g_8290;
 extern int g_8294;
 void far FUN_18F24(void);
