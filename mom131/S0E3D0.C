@@ -4,6 +4,8 @@
    FUN_0EE34: clears the box count g_7842.
    FUN_0EE3F: adds a box (left, top, right, bottom) to the g_E854/g_E84C/g_E844/g_E83C tables
    if fewer than 4 are set, and counts it in g_7842.
+   FUN_0EE83: adds a box at (left, top) sized by the width and height FUN_07A3D gives for a
+   picture, the same way as FUN_0EE3F.
  */
 #include "MOM.H"
 
@@ -135,6 +137,22 @@ void far FUN_0EE3F(int left, int top, int right, int bottom)
         g_E84C[g_7842] = top;
         g_E844[g_7842] = right;
         g_E83C[g_7842] = bottom;
+        g_7842++;
+    }
+}
+
+void far FUN_0EE83(int left, int top, int pic)
+{
+    int w;
+    int h;
+
+    w = FUN_07A3D(pic, 0);
+    h = FUN_07A3D(pic, 2);
+    if (g_7842 < 4) {
+        g_E854[g_7842] = left;
+        g_E84C[g_7842] = top;
+        g_E844[g_7842] = left + w - 1;
+        g_E83C[g_7842] = top + h - 1;
         g_7842++;
     }
 }
