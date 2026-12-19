@@ -2881,6 +2881,7 @@ int far FUN_0CE6D(int, int, char *, int, int);
 void far FUN_0CC7C(int, int, char *, int);
 void far FUN_0D400(int, int, char *);
 void far FUN_0C8E7(int, int, struct s_938C far *);
+void far FUN_0C93F(int, int, struct s_938C far *);
 void far FUN_0D09C(int);
 void far FUN_0D035(void);
 void far FUN_0D040(void);
