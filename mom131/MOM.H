@@ -1726,6 +1726,7 @@ extern int g_E8A2;
 extern int g_8250;
 extern int g_8252;
 extern int g_8254;
+extern int g_8256;
 extern int g_8288;
 extern int g_828E;
 extern int g_826E;
