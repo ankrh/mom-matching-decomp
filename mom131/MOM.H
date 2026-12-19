@@ -679,6 +679,7 @@ extern char g_2CEE[];
 extern char g_2D03[];
 extern char g_2D05[];
 extern char g_5892[];
+extern char g_7394[];
 extern char g_58A7[];
 extern char g_58BA[];
 extern char g_58CE[];
