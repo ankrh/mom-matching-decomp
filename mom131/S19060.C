@@ -83,7 +83,8 @@
    FUN_1FB65: returns g_E8A2, the number of entries in the control table g_E8AC.
    FUN_1FB6F: allocates the control table g_E8AC, sets g_824E by mode (0/2: 0 and pointer to
    158,100; 1: FUN_181FC(1, g_825C) then FUN_182F6's result as a flag), then resets the table.
-   FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873. */
+   FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873.
+   FUN_1FC97: returns g_E898, the value FUN_1FC82 sets. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1132,4 +1133,8 @@ void far FUN_1FC82(int n)
     g_E898 = n;
     FUN_18862();
     FUN_18873();
+}
+int far FUN_1FC97(void)
+{
+    return g_E898;
 }
