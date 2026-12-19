@@ -11,7 +11,9 @@
    * FUN_0C67A: calls FUN_07A7D(g_E820, 0x48, value) with its argument.
    * FUN_0C692: for i = 0..7 calls FUN_07A7D(g_E820, 2*i, values[i]) with its eight signed bytes.
    * FUN_0C6BD: for i = 0..15 calls FUN_07A68(g_E828, 0xF0 + i, values[i]) with its sixteen signed
-   *   bytes, then calls FUN_0DE88(a, 0xF) (two words; MOM.H declares three, hence the cast). */
+   *   bytes, then calls FUN_0DE88(a, 0xF) (two words; MOM.H declares three, hence the cast).
+   * FUN_0C701: calls FUN_07A68(g_E828, 16*i, value) for i = 0..15, then FUN_07A68(g_E820, n, value)
+   *   for n = 0, 0x14, 0x24, 0x34 (an unused local set to 0xF0 keeps the 2-byte frame). */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -75,4 +77,18 @@ void far FUN_0C6BD(int a, char *values)
     }
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(a, 0xF);
+}
+void far FUN_0C701(int value)
+{
+    int base;
+    int i;
+
+    base = 0xF0;
+    for (i = 0; i < 0x10; i++) {
+        FUN_07A68(g_E828, i * 16, value);
+    }
+    FUN_07A68(g_E820, 0, value);
+    FUN_07A68(g_E820, 0x14, value);
+    FUN_07A68(g_E820, 0x24, value);
+    FUN_07A68(g_E820, 0x34, value);
 }
