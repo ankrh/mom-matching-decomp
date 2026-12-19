@@ -337,6 +337,11 @@ struct s_9232 {
     signed char f_07[4];
     char padB;
 };
+struct s_E605 {
+    char f_00;
+    int f_01;
+    char pad3[0x0C - 3];
+};
 struct s_9EF8_58 {
     int f_00;
     char pad2[0x06 - 2];
@@ -1326,6 +1331,7 @@ extern int g_CA9C;
 extern int g_CA9E;
 extern int g_BDC0;
 extern int g_E5F4;
+extern struct s_E605 g_E605[];
 extern char *g_CB4E;
 extern int g_CB50;
 extern int g_CB52;
