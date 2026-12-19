@@ -102,7 +102,8 @@
    * FUN_0D80A: returns g_E818 (FUN_0DE88's second setting, as FUN_0D0F5 restores it), copied
    *   through a local.
    * FUN_0D81F: returns g_E816, copied through a local.
-   * FUN_0D834: returns g_E814, copied through a local. */
+   * FUN_0D834: returns g_E814, copied through a local.
+   * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -756,4 +757,8 @@ int far FUN_0D834(void)
 
     value = g_E814;
     return value;
+}
+void far FUN_0D849(int offset, struct s_912C far *unit)
+{
+    FUN_08211(g_D49A + offset, 0, unit);
 }
