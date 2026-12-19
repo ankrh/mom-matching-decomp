@@ -1734,6 +1734,7 @@ extern int g_76DC;
 extern int g_76DE;
 extern int g_76E0;
 extern int g_76EC;
+extern int g_E816;
 extern int g_E818;
 extern int g_E81A;
 extern int g_8246;
