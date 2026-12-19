@@ -41,6 +41,8 @@
    * FUN_0CAF1: the clipped FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws
    *   it at (x, y) with FUN_0D400 (void, cast to int: it leaves FUN_0D5BA's end x in AX),
    *   returning the end x.
+   * FUN_0CB28: the clipped FUN_0C9A2: formats a long in decimal with FUN_05D12 (ltoa) and draws it
+   *   at (x, y) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -254,6 +256,16 @@ int far FUN_0CAF1(int x, int y, int value)
     int end;
 
     FUN_05CD0(value, number, 10);
+    /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
+    end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
+    return end;
+}
+int far FUN_0CB28(int x, int y, long value)
+{
+    char number[10];
+    int end;
+
+    FUN_05D12(value, number, 10);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
     return end;
