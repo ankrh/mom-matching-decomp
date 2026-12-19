@@ -90,7 +90,9 @@
    FUN_224A3: stores its argument in g_8256.
    FUN_224AE: resets g_8256 to -1.
    FUN_1E4F3: maps the pointer position along slider entry n of g_E8AC (horizontal if f_20 is 0,
-   else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22. */
+   else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
+   FUN_1E8A2: for entry n of g_E8AC, lowers the int at far f_1A:f_22 by 5 percent of the range
+   f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1016,6 +1018,47 @@ void far FUN_1E4F3(int n)
     asm mov bx, dst_off
     asm mov es, cx
     asm mov es:[bx], ax
+    asm pop es
+}
+void far FUN_1E8A2(int n)
+{
+    int pct;
+    int range;
+    int val;
+    int vseg;
+    int voff;
+    long step;
+
+    vseg = g_E8AC[n].f_1A;
+    voff = (int)g_E8AC[n].f_22;
+    /* Assembly: the code saves and restores ES around this read and the write below (push es ...
+       pop es), which BCC never emits for a far access; every C form (MK_FP, _seg, peek) gives
+       les bx instead. */
+    asm push es
+    asm mov cx, vseg
+    asm mov bx, voff
+    asm mov es, cx
+    asm mov ax, word ptr es:[bx]
+    asm mov val, ax
+    asm pop es
+    range = (int)g_E8AC[n].f_1E - (int)g_E8AC[n].f_1C;
+    pct = (int)((val - (int)g_E8AC[n].f_1C) * 100L / range);
+    pct -= 5;
+    if (pct < 0) {
+        val = g_E8AC[n].f_16;
+    } else {
+        step = pct * (long)range / 100;
+        val = (int)g_E8AC[n].f_1C + (int)step;
+    }
+    if (g_E8AC[n].f_16 > val) {
+        val = g_E8AC[n].f_16;
+    }
+    asm push es
+    asm mov ax, val
+    asm mov cx, vseg
+    asm mov bx, voff
+    asm mov es, cx
+    asm mov word ptr es:[bx], ax
     asm pop es
 }
 void far FUN_1E9D3(void)
