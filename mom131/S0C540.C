@@ -28,6 +28,8 @@
    *   draws it at (x, y) with FUN_0CC63, returning the end x.
    * FUN_0C9DC: draws a string right-aligned so it ends at x: starts it at x - (FUN_0E26A(text) - 1)
    *   (the string's width less one) with FUN_0CC63, returning the end x.
+   * FUN_0CA11: draws a string centred on x: starts it at x - FUN_0E26A(text) / 2 with FUN_0CC63,
+   *   returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -180,6 +182,20 @@ int far FUN_0C9DC(int x, int y, char *text)
     w = FUN_0E26A(text) - 1;
     end = FUN_0CC63(x - w, y, text);
     return end;
+}
+int far FUN_0CA11(int x, int y, char *text)
+{
+    int w;
+    int end;
+
+    w = FUN_0E26A(text);
+    end = FUN_0CC63(x - w / 2, y, text);
+    return end;
+}
+/* placeholder: the original routine is 0x1F5 bytes (odd), like this one (5), so FUN_0CE6D's
+   word-aligned switch table keeps the executable's parity */
+void far FUN_0CA4C(int a, int b, int c)
+{
 }
 void far FUN_0CC41(int x, int y, char *text, int width)
 {
