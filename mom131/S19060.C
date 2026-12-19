@@ -44,7 +44,9 @@
    FUN_1D367: appends a type 10 entry to g_E8AC (rectangle x, y-1 to x+w, y+FUN_0EF1D()+1, its
    arguments, upper-cased key char) and returns its index.
    FUN_1D577: appends a type 8 hotkey-only entry to g_E8AC (off-screen rectangle at 500, the key
-   string's length and upper-cased first char) and returns its index. */
+   string's length and upper-cased first char) and returns its index.
+   FUN_1D6C7: appends a type 5 picture entry to g_E8AC (rectangle x, y sized by FUN_13DD3 and
+   FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -585,6 +587,22 @@ int far FUN_1D577(char *key)
     g_E8AC[g_E8A2].f_18 = 0;
     g_E8AC[g_E8A2].f_1A = len;
     g_E8AC[g_E8A2].f_24 = buf[0];
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
+{
+    g_E8AC[g_E8A2].f_00 = x;
+    g_E8AC[g_E8A2].f_02 = y;
+    g_E8AC[g_E8A2].f_04 = g_E8AC[g_E8A2].f_00 + FUN_13DD3(pic);
+    g_E8AC[g_E8A2].f_06 = g_E8AC[g_E8A2].f_02 + FUN_13DE7(pic);
+    g_E8AC[g_E8A2].f_0A = a5;
+    g_E8AC[g_E8A2].f_20 = pic;
+    g_E8AC[g_E8A2].f_08 = 5;
+    g_E8AC[g_E8A2].f_24 = *key;
     if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
         g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
     }
