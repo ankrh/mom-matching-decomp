@@ -878,6 +878,7 @@
   "0xD3452": "FUN_D3452",
   "0xD3724": "FUN_D3724",
   "0xD37D3": "FUN_D37D3",
+  "0xD3A4A": "FUN_D3A4A",
   "0xD5A00": "FUN_D5A00",
   "0xD5A1B": "FUN_D5A1B",
   "0xD612C": "FUN_D612C",
@@ -2012,6 +2013,8 @@
   "ds:0xCBDA": "g_CBDA",
   "ds:0xCC02": "g_CC02",
   "ds:0xCC22": "g_CC22",
+  "ds:0xCC26": "g_CC26",
+  "ds:0xCC28": "g_CC28",
   "ds:0xCF9A": "g_CF9A",
   "ds:0xCF9C": "g_CF9C",
   "ds:0xCFA0": "g_CFA0",
@@ -2073,5 +2076,6 @@
   "ds:0xD386": "g_D386",
   "ds:0xD3EA": "g_D3EA",
   "ds:0xD49A": "g_D49A",
-  "ds:0xE5F4": "g_E5F4"
+  "ds:0xE5F4": "g_E5F4",
+  "ds:0xE7E8": "g_E7E8"
 }

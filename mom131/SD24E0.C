@@ -14,6 +14,7 @@
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each g_9CBC record on it gets g_7010 for kind 5 or g_700A[g_9ECA[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D3A4A: builds a 160-wide overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
  */
 #include "MOM.H"
 
@@ -602,4 +603,374 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
             buf[sx * h + sy] = 15;
     }
 }
+
+/* word alignment: the original has a 0 pad byte before this routine's switch table */
+#pragma option -a
+void far FUN_D3A4A(int plane, int pic)
+{
+    int flags;
+    unsigned tile;
+    int last;
+    unsigned j;
+    int off;
+    unsigned y;
+    int tseg;
+    int v;
+    int t;
+    int i;
+    int img;
+    char far *pal;
+    char far *dst;
+    register unsigned x;
+
+    img = pic + 0x10;
+    FUN_13176(0xF0, 0xA0, img);
+    pal = (char far *)FUN_07F20(g_E7E8);
+    dst = (char far *)FUN_07F20(pic);
+    for (i = 0, j = 0; j < 0x300; i++, j += 3) {
+        if (i == 0x66)
+            dst[i] = 0;
+        else if (i == 0x67)
+            dst[i] = 0;
+        else {
+            v = pal[j] + pal[j + 1] + (pal[j + 2] >> 1);
+            dst[i] = v / 5 + 0xE0;
+        }
+    }
+    last = -1;
+    off = 0x110;
+    for (x = 0; x < 60; off += 0x1E0, x++) {
+        for (y = 0; y < 40; off += 4, y++) {
+            if (g_9CB0[plane][y][x] == 0)
+                continue;
+            tile = g_9CDC[plane][y][x];
+            flags = 0;
+            flags = g_CC22[tile][0];
+            g_CC26 = g_CC22[tile][1];
+            if (flags & 0x80) {
+                g_CC26 += g_6FF4;
+                flags = flags & 0x7F;
+            }
+            /* hand assembly: mov bx,ax / add ax,bx in the 89/01 encodings, not the compiler's 8B/03 */
+            asm {
+                mov ax, g_CC26
+                mov bx, ax
+                shl ax, 1
+                add ax, bx
+                shl ax, 1
+                shl ax, 1
+                shl ax, 1
+                add ax, g_760C
+            }
+            tseg = _AX;
+            if (last != flags)
+                FUN_09720(flags, g_CC28);
+            /* hand assembly: string ops (stosb) with DS and ES reloaded and saved on the stack */
+            asm {
+                push es
+                push ds
+                push di
+                mov di, off
+                mov ax, tseg
+                mov bx, pic
+                inc ax
+                mov ds, ax
+                mov es, bx
+                mov bx, 0
+                mov bl, byte ptr ds:[0]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[5]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[0Ah]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[0Fh]
+                mov al, es:[bx]
+                stosb
+                add di, 9Ch
+                mov bl, byte ptr ds:[5Ah]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[5Fh]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[64h]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[69h]
+                mov al, es:[bx]
+                stosb
+                add di, 9Ch
+                mov bl, byte ptr ds:[0B4h]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[0B9h]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[0BEh]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[0C3h]
+                mov al, es:[bx]
+                stosb
+                add di, 9Ch
+                mov bl, byte ptr ds:[10Eh]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[113h]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[118h]
+                mov al, es:[bx]
+                stosb
+                mov bl, byte ptr ds:[11Dh]
+                mov al, es:[bx]
+                stosb
+                pop di
+                pop ds
+                pop es
+            }
+        }
+    }
+    off = 0;
+    for (x = 0; x < 60; off += 0x1E0, x++) {
+        for (y = 0; y < 40; off += 4, y++) {
+            t = (unsigned char)g_9CB0[plane][y][x];
+            if (t == 0)
+                continue;
+            if (t == 15)
+                continue;
+            /* hand assembly, like the block above: ES and DI saved on the stack around each case */
+            switch (t) {
+            case 1:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+0B0h], al
+                    mov es:[di+150h], al
+                    mov es:[di+1F0h], al
+                    mov es:[di+1F1h], al
+                    mov es:[di+1F2h], al
+                    mov es:[di+1F3h], al
+                    mov es:[di+151h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 2:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+13h], al
+                    mov es:[di+0B3h], al
+                    mov es:[di+153h], al
+                    mov es:[di+1F0h], al
+                    mov es:[di+1F1h], al
+                    mov es:[di+1F2h], al
+                    mov es:[di+1F3h], al
+                    mov es:[di+152h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 3:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+1F0h], al
+                    mov es:[di+1F1h], al
+                    mov es:[di+1F2h], al
+                    mov es:[di+1F3h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 4:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+11h], al
+                    mov es:[di+12h], al
+                    mov es:[di+13h], al
+                    mov es:[di+0B3h], al
+                    mov es:[di+153h], al
+                    mov es:[di+1F3h], al
+                    mov es:[di+0B2h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 5:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+13h], al
+                    mov es:[di+1F0h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 6:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+13h], al
+                    mov es:[di+0B3h], al
+                    mov es:[di+153h], al
+                    mov es:[di+1F3h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 7:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+1F3h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 8:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+11h], al
+                    mov es:[di+12h], al
+                    mov es:[di+13h], al
+                    mov es:[di+0B0h], al
+                    mov es:[di+150h], al
+                    mov es:[di+1F0h], al
+                    mov es:[di+0B1h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 9:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+0B0h], al
+                    mov es:[di+150h], al
+                    mov es:[di+1F0h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 10:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+1F3h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 11:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+13h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 12:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    mov es:[di+11h], al
+                    mov es:[di+12h], al
+                    mov es:[di+13h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 13:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+10h], al
+                    pop di
+                    pop es
+                }
+                break;
+            case 14:
+                asm {
+                    push es
+                    push di
+                    mov al, 0
+                    mov di, off
+                    mov bx, img
+                    mov es, bx
+                    mov es:[di+1F0h], al
+                    pop di
+                    pop es
+                }
+                break;
+            }
+        }
+    }
+}
+#pragma option -a-
 
