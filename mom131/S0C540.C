@@ -104,7 +104,9 @@
    * FUN_0D81F: returns g_E816, copied through a local.
    * FUN_0D834: returns g_E814, copied through a local.
    * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset.
-   * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local. */
+   * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
+   * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with FUN_06637
+   *   and cuts off its trailing spaces. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -769,4 +771,22 @@ int far FUN_0D866(void)
 
     value = FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10);
     return value;
+}
+void far FUN_0D89A(char *s)
+{
+    int i;
+    int last;
+    int j;
+
+    for (i = 0; s[i] == ' '; i++)
+        ;
+    FUN_06637(s, s + i);
+    for (j = 0, last = -1; s[j] != 0; j++) {
+        if (s[j] == ' ')
+            last = j;
+        else
+            last = -1;
+    }
+    if (last != -1)
+        s[last] = 0;
 }
