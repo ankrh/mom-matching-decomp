@@ -10,6 +10,7 @@
     {"file": "S09750.C", "routine": "_FUN_0A960", "target": "0xA960"},
     {"file": "S09750.C", "routine": "_FUN_0A995", "target": "0xA995"},
     {"file": "S09750.C", "routine": "_FUN_0AA80", "target": "0xAA80"},
+    {"file": "S09750.C", "routine": "_FUN_0AA8A", "target": "0xAA8A"},
     {"file": "S0C540.C", "routine": "_FUN_0C54E", "target": "0xC54E"},
     {"file": "S0C540.C", "routine": "_FUN_0C57B", "target": "0xC57B"},
     {"file": "S0C540.C", "routine": "_FUN_0C5A8", "target": "0xC5A8"},

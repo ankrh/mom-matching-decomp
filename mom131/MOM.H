@@ -2751,6 +2751,11 @@ extern int g_7628;
 void far FUN_09359(char *);
 int far FUN_074B0(char *, char *);
 int far FUN_0952C(int);
+int far FUN_09550(int, char *);
+extern char g_D4FE[];
+extern char g_D512[];
+extern char g_D530[];
+int far FUN_0AA8A(int, char *, int);
 void far FUN_0A995(char *);
 
 

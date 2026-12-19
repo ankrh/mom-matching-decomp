@@ -15,7 +15,9 @@
    FUN_0A995: looks name a up with FUN_0A8D5; if found and FUN_074B0(a".LBX", a) is nonzero,
    adds FUN_0952C(h) to g_7628 when g_E5F6 is 1, passes h to FUN_095C2, and shifts the g_E5FC
    records down from index h (the handle, as the code has it), dropping one from g_762A.
-   FUN_0AA80: returns the word at ds:0xE5FA. */
+   FUN_0AA80: returns the word at ds:0xE5FA.
+   FUN_0AA8A: registers LBX name b of size a and kind c in the g_E5FC table via FUN_09550 (or
+   finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle. */
 #include "MOM.H"
 
 int far FUN_09FCB(int a, int b, int c, int d, int e)
@@ -337,5 +339,64 @@ void far FUN_0A995(char *name)
 int far FUN_0AA80(void)
 {
     return g_E5FA;
+}
+
+int far FUN_0AA8A(int size, register char *name, int kind)
+{
+    int i;
+    int found;
+    char text[6];
+    int handle;
+
+    if (name[0] == 0) {
+        return 0;
+    }
+    found = -1;
+    for (i = 0; i < g_762A; i++) {
+        if (FUN_06659(name, g_E5FC[i].f_00) == 0) {
+            found = i;
+        }
+    }
+    if (found == -1) {
+        FUN_06637(g_E5FC[g_762A].f_00, name);
+        if (kind == 1) {
+            g_E5FC[g_762A].f_00[0] = -g_E5FC[g_762A].f_00[0];
+        }
+        handle = FUN_09550(size, g_E5FC[g_762A].f_00);
+        if (handle != 0) {
+            FUN_06637(g_E5FC[g_762A].f_00, name);
+            g_E5FC[g_762A].f_09 = kind;
+            g_E5FC[g_762A].f_0A = handle;
+            g_762A++;
+            if (kind == 1) {
+                g_7628 -= size;
+            }
+            if (g_7628 < 0) {
+                FUN_05CD0(-g_7628, text, 10);
+                FUN_06637(g_D49A, "EMM reserved exceeded by ");
+                FUN_065FE(g_D49A, text);
+                FUN_065FE(g_D49A, " blocks [");
+                FUN_065FE(g_D49A, name);
+                FUN_065FE(g_D49A, ".LBX]");
+                FUN_07689(g_D49A);
+            }
+        }
+    } else {
+        handle = g_E5FC[found].f_0A;
+        if (FUN_0952C(handle) < size) {
+            FUN_05CD0(g_E5FC[found].f_0A, g_D4FE, 10);
+            FUN_05CD0(handle, g_D512, 10);
+            FUN_05CD0(size, g_D530, 10);
+            FUN_06637(g_D49A, name);
+            FUN_065FE(g_D49A, " reloaded into EMM, diff size =");
+            FUN_065FE(g_D49A, g_D4FE);
+            FUN_065FE(g_D49A, "  ");
+            FUN_065FE(g_D49A, g_D512);
+            FUN_065FE(g_D49A, "  ");
+            FUN_065FE(g_D49A, g_D530);
+            FUN_07689(g_D49A);
+        }
+    }
+    return handle;
 }
 
