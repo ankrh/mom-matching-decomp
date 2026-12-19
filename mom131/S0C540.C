@@ -18,6 +18,8 @@
    *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3].
    * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
    *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
+   * FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it at (x, y) with
+   *   FUN_0CC63; no return statement, so it returns FUN_0CC63's AX (the end x).
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
    *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
@@ -131,6 +133,12 @@ void far FUN_0C7E6(void)
     FUN_07A68(g_E820, 0x14, g_E810[1]);
     FUN_07A68(g_E820, 0x24, g_E810[2]);
     FUN_07A68(g_E820, 0x34, g_E810[3]);
+}
+int far FUN_0C863(int x, int y, struct s_938C far *unit)
+{
+    FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
+    /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
+    FUN_0CC63(x, y, g_D49A);
 }
 /* Placeholder: the unmatched routines between FUN_0C7E6 and FUN_0CC7C are 0x419 bytes, an odd
    length, and FUN_0CE6D's word-aligned switch table depends on it; this stands for them. */
