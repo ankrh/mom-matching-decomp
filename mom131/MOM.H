@@ -2754,6 +2754,7 @@ extern struct s_E606 g_E606[];
 void far FUN_095C2(int);
 /* No prototype: FUN_09FCB passes its long file offset 0 as two int words. */
 int far FUN_095DC();
+void far FUN_0965B(int, int, long, int, int);
 /* Variadic: FUN_0A269 passes a fourth argument with error 5. */
 void far FUN_0919A(int, int, int, ...);
 int far FUN_07C78(unsigned);
