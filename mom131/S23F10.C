@@ -1,6 +1,9 @@
 /*
    FUN_23F14: seeks an open file's 6-byte index entries for the pair (b, a), reads the record it
    points to (a size word, then the rest) into the buffer g_E8E8 and returns that buffer, or 0.
+   FUN_2467B: plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors
+   9..16): in mode 2 (g_82BE) its type 1 starts it through FUN_232CC and feeds it entries read
+   from file g_E908, its type 2 goes through g_82B0; mode 1 plays type 2 only; returns 1 if off.
    FUN_249D8: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, clamps its argument to
    0..100 and passes it with g_82AE and g_82B2 to FUN_23326 (the original returns no value there).
    FUN_24A20: returns 0 if g_82AC is clear or g_82B2 is -2, else FUN_2331A(g_82AE, g_82B2).
@@ -42,6 +45,100 @@ int far *far FUN_23F14(int handle, int b, int a)
     return g_E8E8;
 }
 
+int far FUN_2467B(int pic)
+{
+    int type;
+    unsigned entry;
+
+    if (g_82AC == 0 || g_82BE == 0) {
+        return 1;
+    }
+    if (g_82BE == 2) {
+        if (FUN_07A3D(pic, 0) != 0xDEAF) {
+            FUN_22D28(0L);
+            FUN_24D5D(9);
+        }
+        type = FUN_07A3D(pic, 2);
+        pic++;
+        if (type == 1) {
+            if (g_82A8 < 2) {
+                return 1;
+            }
+            FUN_24AEF();
+            g_E904 = FUN_07F20(pic);
+            if (g_E904 == 0) {
+                FUN_22D28(0L);
+                FUN_24D5D(10);
+            }
+            if ((g_82B2 = FUN_232CC(g_82AE, g_E904, 0, g_82B6, 0L)) == -1) {
+                FUN_24D5D(11);
+            }
+            if (g_82A8 != 10) {
+                g_E918 = FUN_093A1(g_E908, "rb");
+                while ((entry = FUN_232E4(g_82AE, g_82B2)) != 0xFFFF) {
+                    g_E8EC = FUN_23F14(g_E918, entry >> 8, entry & 0xFF);
+                    if (g_E8EC != 0) {
+                        FUN_232EA(g_82AE, entry >> 8, entry & 0xFF, g_E8EC);
+                    } else {
+                        FUN_22D28(0L);
+                        FUN_24D5D(12);
+                    }
+                }
+                if (g_E918 != 0) {
+                    FUN_0948C(g_E918);
+                }
+            }
+            FUN_23302(g_82AE, g_82B2);
+        } else if (type == 2) {
+            if (g_82AA == 0) {
+                return 1;
+            }
+            g_E900 = FUN_07F20(pic);
+            if (g_E900 == 0) {
+                FUN_22D28(0L);
+                FUN_24D5D(13);
+            }
+            if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
+                if (g_82B0 != -1 && g_82AA > 0) {
+                    FUN_2329C(g_82B0);
+                }
+                FUN_07A7D(pic - 1, 4, 0xDEAD);
+                FUN_2328A(g_82B0, g_E900, -1);
+            }
+            FUN_23284(g_82B0, g_E900, -1);
+            FUN_23296(g_82B0);
+        } else {
+            FUN_24D5D(14);
+        }
+    }
+    if (g_82BE == 1) {
+        if (g_82AA == 0) {
+            return 1;
+        }
+        if (FUN_07A3D(pic, 0) != 0xDEAF) {
+            FUN_22D28(0L);
+            FUN_24D5D(15);
+        }
+        type = FUN_07A3D(pic, 2);
+        pic++;
+        if (type == 2) {
+            g_E900 = FUN_07F20(pic);
+            if (g_E900 == 0) {
+                FUN_22D28(0L);
+                FUN_24D5D(16);
+            }
+            if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
+                if (g_82B0 != -1 && g_82AA > 0) {
+                    FUN_2329C(g_82B0);
+                }
+                FUN_2328A(g_82B0, g_E900, -1);
+                FUN_07A7D(pic - 1, 4, 0xDEAD);
+            }
+            FUN_23284(g_82B0, g_E900, -1);
+            FUN_23296(g_82B0);
+        }
+    }
+}
 int far FUN_249D8(int level)
 {
     int clamped;
@@ -221,3 +318,8 @@ int far FUN_24C1B(void)
     }
     return g_E8CA;
 }
+
+void far FUN_24D5D(int code)
+{
+}
+
