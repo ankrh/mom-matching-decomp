@@ -118,7 +118,9 @@
    *   returning what FUN_0D8F9 leaves in AX.
    * FUN_0DD40: draws text justified to a width in a colour: FUN_0D915(x, y, text, width, colour), width clamped to >= 0.
    * FUN_0DD64: the coloured FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it
-   *   at (x, y) in a colour with FUN_0D8F9. */
+   *   at (x, y) in a colour with FUN_0D8F9.
+   * FUN_0DD92: the right-aligned FUN_0DD64: formats a unit's name into g_D49A with FUN_08211 and
+   *   draws it in a colour so it ends at x with FUN_0DCCC. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -960,4 +962,9 @@ void far FUN_0DD64(int x, int y, struct s_938C far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     FUN_0D8F9(x, y, g_D49A, colour);
+}
+void far FUN_0DD92(int x, int y, struct s_938C far *unit, int colour)
+{
+    FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
+    FUN_0DCCC(x, y, g_D49A, colour);
 }
