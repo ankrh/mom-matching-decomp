@@ -23,6 +23,8 @@
    its letter gap (offset 0x48).
    FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
    FUN_0D8F9), right-aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
+   FUN_0F129: sets g_7840 and allocates the four line tables g_E836/g_E832/g_E82E/g_E82A,
+   each FUN_07F20 of a block of 8 from FUN_07B8F.
  */
 /* Word alignment (-a): FUN_0E3D1's switch table follows a 00 pad byte that puts it on an even
    offset of this object, which BCC emits only under -a. */
@@ -472,5 +474,19 @@ void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
     g_7842 = 0;
 }
 
+void far FUN_0F129(void)
+{
+    register int seg;
+
+    g_7840 = 1;
+    seg = FUN_07B8F(8);
+    g_E836 = FUN_07F20(seg);
+    seg = FUN_07B8F(8);
+    g_E832 = FUN_07F20(seg);
+    seg = FUN_07B8F(8);
+    g_E82E = FUN_07F20(seg);
+    seg = FUN_07B8F(8);
+    g_E82A = FUN_07F20(seg);
+}
 
 

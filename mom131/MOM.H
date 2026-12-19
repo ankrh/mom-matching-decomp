@@ -1506,6 +1506,8 @@ extern int g_E844[4];
 extern int g_E84C[4];
 extern int g_E854[4];
 extern int g_7842;
+extern int g_7840;
+void far FUN_0F129(void);
 extern char g_E800[16];
 extern char g_E810[4];
 extern int g_CB60;
