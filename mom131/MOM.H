@@ -748,6 +748,7 @@ extern int g_D086;
 extern int g_760C;
 extern int g_783C;
 extern unsigned long g_7846;
+extern int g_8274;
 extern struct s_9106 *g_9106;
 extern struct s_9108 *g_9108;
 extern int g_910A;
