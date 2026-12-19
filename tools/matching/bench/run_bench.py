@@ -110,15 +110,17 @@ def engine(tasks, task):
 
 def match_config(tasks, task):
     t, e = tasks['tasks'][task], engine(tasks, task)
-    return {'exe': e['exe'], 'target': t['target'], 'routine': '_' + t['routine'],
-            'bcc': t.get('bcc', e['bcc']), 'src': 'src', 'build': 'build'}
+    sys.path[:0] = [MATCHING, TOOLS]
+    import match_dos  # noqa: E402
+    return {'exe': match_dos.game_exe(e['exe']), 'target': t['target'], 'routine': '_' + t['routine'],
+            'bcc': t.get('bcc', e['bcc']), 'src': 'src', 'build': 'build', **match_dos.toolchain()}
 
 
 def target_listing(tasks, task):
     sys.path[:0] = [MATCHING, TOOLS]
     t, e = tasks['tasks'][task], engine(tasks, task)
     import match_dos  # noqa: E402
-    return match_dos.listing(match_dos.Exe(e['exe']), int(t['target'], 0))
+    return match_dos.listing(match_dos.Exe(match_dos.game_exe(e['exe'])), int(t['target'], 0))
 
 
 def prepare(task, run_dir):

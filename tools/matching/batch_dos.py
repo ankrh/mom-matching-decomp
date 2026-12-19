@@ -46,14 +46,12 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import Exe, listing, load_symbols  # noqa: E402
+from match_dos import Exe, game_exe, listing, load_symbols, toolchain  # noqa: E402
 from inventory_dos import Inventory  # noqa: E402
 from layout_dos import FILL, lay_out_file  # noqa: E402
 from run_bench import NOT_C, ensure_python, run_agent  # noqa: E402
 
 VERSION = os.path.join(REPO, 'mom131')
-EXE = json.load(open(os.path.join(MATCHING, 'bench', 'tasks.json'),
-                     encoding='utf-8'))['engines']['mom131']['exe']
 AGENT = 'opus-high'                                     # AGENTS.md: Opus 5.5 on high effort
 DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
@@ -239,7 +237,8 @@ def prepare(run_dir, base, at, exe_path, callers, runs_dir=None, evidence=''):
 
     def config(target, name):
         return {'exe': exe_path, 'target': f'0x{target:X}', 'routine': '_' + name,
-                'bcc': man['bcc'], 'src': 'src', 'build': 'build', 'symbols': 'symbols.json'}
+                'bcc': man['bcc'], 'src': 'src', 'build': 'build', 'symbols': 'symbols.json',
+                **toolchain()}
     json.dump(config(at, fun(at)), open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     others = [r for r in man['routines'] if r['file'] == sf]
     for r in others + outside:
@@ -800,7 +799,7 @@ def repair_one(a, inv, lock, sf, fault):
             name = r['routine'].lstrip('_')
             names.append(name)
             json.dump({'exe': a.exe, 'target': r['target'], 'routine': r['routine'], 'bcc': man['bcc'],
-                       'src': 'src', 'build': 'build', 'symbols': 'symbols.json'},
+                       'src': 'src', 'build': 'build', 'symbols': 'symbols.json', **toolchain()},
                       open(os.path.join(run_dir, f'match-{name}.json'), 'w'), indent=1)
     exe = Exe(a.exe)
     write_lf(os.path.join(run_dir, 'data.txt'),
@@ -937,7 +936,7 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('segs')
         p.add_argument('--only', help='comma list of FUN_ names to restrict the work to')
-        p.add_argument('--exe', default=EXE)
+        p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--retry-failed', action='store_true')
     r = sub.choices['run']
@@ -950,13 +949,13 @@ def main():
     p = sub.add_parser('reintegrate')
     p.add_argument('--only', help='comma list of FUN_ names: their latest runs, whatever happened')
     p.add_argument('--asm-ok', action='store_true', help="the named runs' assembly was reviewed")
-    p.add_argument('--exe', default=EXE)
+    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS)
     p.add_argument('--commit', action='store_true')
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
-        p.add_argument('--exe', default=EXE)
+        p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--jobs', type=int, default=4)
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
@@ -964,9 +963,10 @@ def main():
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
-    p.add_argument('--exe', default=EXE)
+    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     a = ap.parse_args()
+    a.exe = a.exe or game_exe()
     if a.cmd == 'reintegrate':
         return reintegrate(a)
     if a.cmd in ('repair', 'repair-plan'):

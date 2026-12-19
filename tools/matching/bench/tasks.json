@@ -5,7 +5,7 @@
       "helpers": ["resolve_dos_overlays.py"],
       "prompt": "prompt_dos.md",
       "cleanup_prompt": "prompt_dos_cleanup.md",
-      "exe": "C:/Program Files (x86)/Steam/steamapps/common/Master of Magic Classic/Master of Magic Official Release/WIZARDS.EXE",
+      "exe": "WIZARDS.EXE",
       "bcc": "-mm"
     }
   },
