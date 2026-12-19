@@ -115,7 +115,8 @@
    * FUN_0DCCC: draws text in a colour right-aligned so it ends at x: FUN_0D8F9 at x - (FUN_0E26A(text) - 1),
    *   returning what FUN_0D8F9 leaves in AX.
    * FUN_0DD03: draws text in a colour centred on x: FUN_0D8F9 at x - FUN_0E26A(text) / 2,
-   *   returning what FUN_0D8F9 leaves in AX. */
+   *   returning what FUN_0D8F9 leaves in AX.
+   * FUN_0DD40: draws text justified to a width in a colour: FUN_0D915(x, y, text, width, colour), width clamped to >= 0. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -945,4 +946,11 @@ int far FUN_0DD03(int x, int y, char *text, int colour)
     /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w / 2, y, text, colour);
     return end;
+}
+void far FUN_0DD40(int x, int y, char *text, int width, int colour)
+{
+    if (width < 0) {
+        width = 0;
+    }
+    FUN_0D915(x, y, text, width, colour);
 }
