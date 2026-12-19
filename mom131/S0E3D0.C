@@ -6,6 +6,7 @@
    if fewer than 4 are set, and counts it in g_7842.
    FUN_0EE83: adds a box at (left, top) sized by the width and height FUN_07A3D gives for a
    picture, the same way as FUN_0EE3F.
+   FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
  */
 #include "MOM.H"
 
@@ -154,5 +155,16 @@ void far FUN_0EE83(int left, int top, int pic)
         g_E844[g_7842] = left + w - 1;
         g_E83C[g_7842] = top + h - 1;
         g_7842++;
+    }
+}
+
+void far FUN_0EEF7(char *s)
+{
+    int i;
+
+    for (i = 0; s[i] != 0; i++) {
+        if (s[i] == 0x15) {
+            s[i] = 0x20;
+        }
     }
 }
