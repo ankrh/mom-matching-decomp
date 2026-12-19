@@ -6,6 +6,7 @@
 |---|---|
 | `AGENTS.md` | CONTRACT |
 | `TASKS.md` | TASKS |
+| `SETUP.md` | REFERENCE: how to set up and check the toolchain; agents keep it current |
 | `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
