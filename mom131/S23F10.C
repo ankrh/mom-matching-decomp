@@ -13,6 +13,9 @@
    (its tests of g_82B0 and g_82AA have empty bodies; the original returns no value there).
    FUN_24B6C: calls FUN_22D28(g_82E0) when g_82AC is set and g_82A8 or g_82AA is nonzero, then
    sets g_82AE and g_82B0 to -1 and clears g_82AC.
+   FUN_24BA4: sets g_82BE by mode: 0 calls FUN_24AEF and clears it if g_82A8 is set; 1 calls
+   FUN_24AEF and sets it to 1 if g_82A8 is set and g_82AA positive, else 0; 2 sets it to 2, 1 or
+   0 as g_82A8 is above 1, 1 or neither.
  */
 #include "MOM.H"
 
@@ -131,4 +134,34 @@ void far FUN_24B6C(void)
     g_82AE = -1;
     g_82B0 = -1;
     g_82AC = 0;
+}
+
+void far FUN_24BA4(int mode)
+{
+    switch (mode) {
+    case 0:
+        if (g_82A8 != 0) {
+            FUN_24AEF();
+            g_82BE = 0;
+        }
+        break;
+    case 1:
+        if (g_82A8 != 0 && g_82AA > 0) {
+            FUN_24AEF();
+            g_82BE = 1;
+        } else {
+            FUN_24AEF();
+            g_82BE = 0;
+        }
+        break;
+    case 2:
+        if (g_82A8 > 1) {
+            g_82BE = 2;
+        } else if (g_82A8 == 1) {
+            g_82BE = 1;
+        } else {
+            g_82BE = 0;
+        }
+        break;
+    }
 }

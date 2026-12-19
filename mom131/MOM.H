@@ -2596,6 +2596,7 @@ int far FUN_24AEF(void);
 extern char g_82E0[];
 void far FUN_22D28(void far *);
 void far FUN_24B6C(void);
+void far FUN_24BA4(int);
 void far FUN_11371(int, int, int, int, int);
 void far FUN_225C1(void);
 int far FUN_CF89D(int, char **, int, char *);
