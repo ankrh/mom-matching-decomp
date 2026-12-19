@@ -67,7 +67,8 @@
    FUN_1E04D: appends a type 9 entry to g_E8AC (rectangle x1, y1 to x2, y2, f_0A, f_16, f_18, f_1A
    and the upper-cased key char) and returns its index.
    FUN_1E187: appends a type 12 grid entry to g_E8AC (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
-   f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index. */
+   f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index.
+   FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -830,4 +831,14 @@ int far FUN_1E187(int x, int y, int cols, int rows, int cw, int ch, int *px, int
     }
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;
+}
+void far FUN_1E2E5(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int a14, int *a16,
+                   char *a18, int a1A)
+{
+    FUN_1E316(a6, a8, aA, aC, aE, a10, a12, a14, a16, 0, a18, a1A);
+}
+int far FUN_1E316(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int a14, int *a16,
+                  int a18, char *a1A, int a1C)
+{
+    return 0;
 }
