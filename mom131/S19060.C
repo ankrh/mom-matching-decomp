@@ -78,7 +78,8 @@
    FUN_1F723: clears g_826A.
    FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of g_E8AC from
    the one under the point (or from g_E8AC[1]'s stored index), wrapping or flagging g_8270 when
-   g_826C is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it. */
+   g_826C is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
+   FUN_1FB53: truncates the control table g_E8AC to n + 1 entries (g_E8A2) and resets g_8250. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -1077,4 +1078,9 @@ int far FUN_1F72E(int dir)
         }
     }
     return i;
+}
+void far FUN_1FB53(int n)
+{
+    g_E8A2 = n + 1;
+    g_8250 = -1;
 }

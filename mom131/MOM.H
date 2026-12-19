@@ -1956,6 +1956,7 @@ void far FUN_1BBD1(int);
 extern int g_824E;
 extern int g_8258;
 int far FUN_1F72E(int);
+void far FUN_1FB53(int);
 extern int g_E89A;
 extern int g_E89C;
 extern int g_E89E;
