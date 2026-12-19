@@ -27,7 +27,10 @@
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless g_824E is set, takes the centre of entry n of g_E8AC and, if it is on the
    320x200 screen, stores it in g_E89C/g_E89A, offsets it by FUN_182A5's result (g_E89E) and
-   passes it to FUN_18240, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32. */
+   passes it to FUN_18240, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32.
+   * FUN_1BCE9: reads the point (FUN_187EA, FUN_187F5), passes it to FUN_18240, stores FUN_182A5's
+   offset in g_E89E and returns the first entry of g_E8AC (from 1) whose rectangle holds the
+   offset point, or 0. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -410,4 +413,33 @@ void far FUN_1BBD1(int n)
             FUN_18D32(g_E89C, g_E89A);
         }
     }
+}
+int far FUN_1BCE9(void)
+{
+    int i;
+    int x;
+    int y;
+    int result;
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+
+    x = FUN_187EA();
+    y = FUN_187F5();
+    result = 0;
+    FUN_18240(x, y);
+    g_E89E = FUN_182A5();
+    for (i = 1; i < g_E8A2; i = i + 1) {
+        x1 = g_E8AC[i].f_00;
+        y1 = g_E8AC[i].f_02;
+        x2 = g_E8AC[i].f_04;
+        y2 = g_E8AC[i].f_06;
+        if (x + g_E89E >= x1 && x + g_E89E <= x2 &&
+            y + g_E89E >= y1 && y + g_E89E <= y2) {
+            result = i;
+            break;
+        }
+    }
+    return result;
 }
