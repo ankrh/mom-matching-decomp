@@ -279,9 +279,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         }
         FUN_065FE(g_C7FC, what);
-        FUN_065FE(g_C7FC, "AAAAAAAAAAAAAAAAAA");
+        FUN_065FE(g_C7FC, " spell has caused ");
     } else {
-        FUN_06637(g_C7FC, "BBBBBBBBBBBBBthe ");
+        FUN_06637(g_C7FC, "The power of the ");
         switch (g_9274->f_14F2) {
         case 9:
             FUN_065FE(g_C7FC, "Sorcery");
@@ -293,10 +293,10 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             FUN_065FE(g_C7FC, "Nature");
             break;
         }
-        FUN_065FE(g_C7FC, "CCCCCCCCCCCCCCCCC");
+        FUN_065FE(g_C7FC, " Node has caused ");
     }
     if (unit == 20) {
-        FUN_065FE(g_C7FC, "DDDDD");
+        FUN_065FE(g_C7FC, "your ");
     } else if (unit < 20) {
         kind = g_9EC2[g_922A[unit].f_30].f_06;
         if (kind > -1) {
@@ -329,7 +329,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     }
     FUN_08211(name, 0, &g_912C[item]);
     FUN_065FE(g_C7FC, name);
-    FUN_065FE(g_C7FC, "E");
+    FUN_065FE(g_C7FC, " spell to fizzle.");
     if (g_C432 == 0) {
         FUN_CF622(g_C7FC);
     } else {
@@ -524,7 +524,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     FUN_07CC2(g_9D20);
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
-        sound = FUN_08283("SOUNDFX", 11, g_9D20);
+        sound = FUN_08283("soundfx", 11, g_9D20);
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
@@ -583,7 +583,7 @@ void far FUN_AF07F(int unit, int x, int y)
     FUN_07CC2(g_9D20);
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
-        sound = FUN_08283("SOUNDFX", 12, g_9D20);
+        sound = FUN_08283("soundfx", 12, g_9D20);
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
@@ -841,7 +841,7 @@ void far FUN_AFA31(void)
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
-        g_9132 = FUN_08283("SOUNDFX", 7, g_9D20);
+        g_9132 = FUN_08283("soundfx", 7, g_9D20);
         FUN_07CF0(g_9D20);
     }
     for (i = 0; i < g_D152; i++) {
@@ -955,14 +955,14 @@ int far FUN_AFE51(int unit, int animate)
     FUN_127E3();
     FUN_1291A();
     FUN_D20A6();
-    pics[0] = FUN_08266("FFFFFFF", 0x2F, g_998E);
-    pics[1] = FUN_08283("GGGGGG", 3, g_998E);
-    pics[2] = FUN_08283("GGGGGG", 2, g_998E);
+    pics[0] = FUN_08266("monster", 0x2F, g_998E);
+    pics[1] = FUN_08283("specfx", 3, g_998E);
+    pics[2] = FUN_08283("specfx", 2, g_998E);
     pics[3] = pics[2];
-    pics[4] = FUN_08283("HHHHHH", 0x21, g_998E);
-    pics[5] = FUN_08283("HHHHHH", 3, g_998E);
+    pics[4] = FUN_08283("cmbtfx", 0x21, g_998E);
+    pics[5] = FUN_08283("cmbtfx", 3, g_998E);
     pics[6] = pics[2];
-    pics[7] = FUN_08283("HHHHHH", 4, g_998E);
+    pics[7] = FUN_08283("cmbtfx", 4, g_998E);
     for (i = 0; i < g_C588; i++) {
         actions[i] = FUN_0FFA8(8) - 1;
         frames = FUN_13DBE(pics[actions[i]]);
@@ -987,14 +987,14 @@ int far FUN_AFE51(int unit, int animate)
             FUN_88174(unit, 0x73);
             FUN_1291A();
             FUN_D20A6();
-            pics[0] = FUN_08266("FFFFFFF", 0x2F, g_998E);
-            pics[1] = FUN_08283("GGGGGG", 3, g_998E);
-            pics[2] = FUN_08283("GGGGGG", 2, g_998E);
+            pics[0] = FUN_08266("monster", 0x2F, g_998E);
+            pics[1] = FUN_08283("specfx", 3, g_998E);
+            pics[2] = FUN_08283("specfx", 2, g_998E);
             pics[3] = pics[2];
-            pics[4] = FUN_08283("HHHHHH", 0x21, g_998E);
-            pics[5] = FUN_08283("HHHHHH", 3, g_998E);
+            pics[4] = FUN_08283("cmbtfx", 0x21, g_998E);
+            pics[5] = FUN_08283("cmbtfx", 3, g_998E);
             pics[6] = pics[2];
-            pics[7] = FUN_08283("HHHHHH", 4, g_998E);
+            pics[7] = FUN_08283("cmbtfx", 4, g_998E);
         }
         FUN_1295D();
         for (i = 0; i < g_C588; i++) {
