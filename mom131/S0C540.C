@@ -111,7 +111,9 @@
    * FUN_0D915: FUN_0CC7C with a colour: draws the style's shadow copies in colour g_783C with FUN_0DB23,
    *   then the text with FUN_0DB23.
    * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
-   *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops. */
+   *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops.
+   * FUN_0DCCC: draws text in a colour right-aligned so it ends at x: FUN_0D8F9 at x - (FUN_0E26A(text) - 1),
+   *   returning what FUN_0D8F9 leaves in AX. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -922,3 +924,13 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
     return g_E81E;
 }
 #pragma option -a-
+int far FUN_0DCCC(int x, int y, char *text, int colour)
+{
+    int w;
+    int end;
+
+    w = FUN_0E26A(text) - 1;
+    /* FUN_0D8F9 is defined void, but this routine returns the AX it leaves */
+    end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w, y, text, colour);
+    return end;
+}
