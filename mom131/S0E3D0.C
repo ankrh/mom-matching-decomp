@@ -4,6 +4,8 @@
    left-aligned), then restores the string's spaces (FUN_0EEF7) and clears the box count g_7842.
    FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
    right-aligned (1, FUN_0CB62) or centred (2, FUN_0CB97).
+   FUN_0E665: lays out a string with FUN_0E978 and, measuring each line as aligned left, right,
+   centred or justified, passes each span between a pair of 0x04 marks to FUN_1E04D.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
    the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
    FUN_0EE34: clears the box count g_7842.
@@ -72,6 +74,121 @@ void far FUN_0E565(int x, int y, int w, char *s, int align)
     g_7842 = 0;
 }
 
+void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg12, int arg14)
+{
+    int h;
+    int gap;
+    int cx;
+    int pos;
+    int extra;
+    int c;
+    int handle;
+    int cnt;
+    int n;
+    int toggle;
+    int k;
+    int rem;
+    int spaces;
+    int per;
+    int textw;
+    unsigned char far *widths;
+    int starts[10];
+    int ends[10];
+    register int p;
+    register int i;
+
+    widths = (unsigned char far *)((long)FUN_07F20(g_E820) + 0x4A);
+    h = FUN_07A29(g_E820, 0x10);
+    gap = FUN_07A29(g_E820, 0x48);
+    handle = FUN_1FB65();
+    cnt = 1;
+    FUN_0E978(x, y, w, s);
+    extra = 0;
+    for (i = 0; i < g_E83A; i++) {
+        textw = FUN_0E26A(s + g_E82A[i]);
+        if (g_E83A - 1 == i && align == 3) {
+            align = 0;
+        }
+        switch (align) {
+        case 0:
+            cx = g_E836[i];
+            break;
+        case 1:
+            cx = g_E832[i] - textw;
+            break;
+        case 2:
+            cx = (g_E836[i] + g_E832[i]) / 2 - textw / 2;
+            break;
+        case 3:
+            cx = g_E836[i];
+            extra = g_E832[i] - cx;
+            if (extra < 0) {
+                extra = 0;
+            }
+            if (extra != 0) {
+                k = 0;
+                rem = 0;
+                p = g_E82A[i];
+                spaces = 0;
+                while (s[p] != 0 && s[p] != 0x0D && s[p] != 0x14 && s[p] != 0x19 &&
+                       s[p] != 0x15 && p != 0x1D) {
+                    if (s[p] == ' ') {
+                        spaces++;
+                    }
+                    p++;
+                }
+                if (spaces == 0) {
+                    extra = 0;
+                }
+                extra -= textw;
+                if (extra <= 0) {
+                    extra = 0;
+                } else {
+                    rem = extra % spaces;
+                    per = extra / spaces;
+                }
+            }
+            break;
+        }
+        pos = g_E82A[i];
+        n = 0;
+        toggle = 0;
+        /* the target stores c and then compares it in memory; written as a for condition,
+           (c = s[pos]) != 0 compiles to or ax, ax instead */
+        goto test;
+        do {
+            if (c == 4) {
+                if (toggle == 0) {
+                    toggle = 1;
+                    starts[n] = cx;
+                } else {
+                    toggle = 0;
+                    ends[n] = cx;
+                    n++;
+                }
+            }
+            if (c >= 0x20) {
+                cx += widths[c - 0x20] + gap;
+                if (extra != 0 && c == 0x20) {
+                    cx += per;
+                    if (k < rem) {
+                        cx++;
+                    }
+                    k++;
+                }
+            }
+            pos++;
+        test:
+            c = s[pos];
+        } while (c != 0 && c != 0x15 && c != 0x0D && c != 0x14 && c != 0x19 && c != 0x1D);
+        for (p = 0; p < n; p++) {
+            FUN_1E04D(handle, arg10, cnt, starts[p] - 1, g_E82E[i] - 1, ends[p], g_E82E[i] + h,
+                      arg12, arg14);
+            cnt++;
+        }
+    }
+    FUN_0EEF7(s);
+}
 int far FUN_0E978(int x, int y, int w, char *s)
 {
     int pos;
@@ -229,5 +346,6 @@ void far FUN_0EEF7(char *s)
         }
     }
 }
+
 
 
