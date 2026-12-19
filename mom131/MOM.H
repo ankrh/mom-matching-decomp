@@ -1765,6 +1765,7 @@ void far FUN_49897(void);
 void far FUN_49959(int, int, int, int);
 char *far FUN_05CD0(int, char *, int);
 char *far FUN_05D12(long, char *, int);
+char *far FUN_05CF8(unsigned long, char *, int);
 void far FUN_065FE(char *, char *);
 void far FUN_06637(char *, char *);
 int far FUN_06659(char *, char *);
