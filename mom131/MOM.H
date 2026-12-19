@@ -45,10 +45,34 @@ struct s_019C {
     signed char f_16;
     char pad17[0x18 - 0x17];
     unsigned char f_18;
-    char pad19[0x1E - 0x19];
+    char pad19;
+    int f_1A;
+    signed char f_1C;
+    char pad1D;
     int f_1E;
     int f_20;
     char pad22[0x24 - 0x22];
+};
+/* A table of named flags: name, flag bit, g_97F8 index, value (FUN_5DDD5). */
+struct s_3B08 {
+    char *f_00;
+    int f_02;
+    unsigned char f_04;
+    char pad5;
+    int f_06;
+};
+struct s_3C74 {
+    char *f_00;
+    char f_02;
+    unsigned char f_03;
+    int f_04;
+};
+/* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
+struct s_5DDD5 {
+    char f_000[40][30];
+    long f_4B0[40];
+    int f_550[40];
+    int f_5A0[40];
 };
 struct s_01A6 {
     int f_00;
@@ -684,6 +708,23 @@ extern int g_1FF2[][8];
 extern char g_2CEE[];
 extern char g_2D03[];
 extern char g_2D05[];
+extern struct s_3B08 g_3B08[];
+extern struct s_3B08 g_3B80[];
+extern struct s_3B08 g_3BD0[];
+extern struct s_3B08 g_3C10[];
+extern struct s_3C74 g_3C7A[];
+extern char g_4070[];
+extern char g_454A[];
+extern char g_454C[];
+extern char g_454F[];
+extern char g_4553[];
+extern char g_45B1[];
+extern char g_4605[];
+extern char g_4612[];
+extern char g_461B[];
+extern char g_4633[];
+extern char g_463F[];
+extern int g_97F8[];
 extern char g_5892[];
 extern char g_7394[];
 extern char g_58A7[];
@@ -1943,6 +1984,7 @@ void far FUN_131FA(int, int, int, int, int);
 void far FUN_15AE7(int, int, int);
 void far FUN_15BC0(char *, int);
 void far FUN_15C35(void);
+int far FUN_15F16(void);
 void far FUN_15F2C(int);
 void far FUN_15438(int, int, int, int);
 void far FUN_15896(int, int, int, int, int);
@@ -2124,6 +2166,7 @@ int far FUN_51E11(int);
 void far FUN_58D6D(int, int *);
 int far FUN_61F20(int, int, int);
 void far FUN_5C048(int);
+void far FUN_5DDD5(int, struct s_5DDD5 *, int *);
 void far FUN_62B5C(int *, int, char *);
 int far FUN_635C8(int);
 void far FUN_65490(void);
