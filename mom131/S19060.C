@@ -2,7 +2,9 @@
    * FUN_1A00C: if g_8294 is set, calls FUN_18F42 and FUN_18F49 and sets g_8290 to -1.
    * FUN_1A028: clears g_8290, then calls FUN_18F50.
    FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in g_8246, sets g_8294 to 1,
-   g_8292 to b and g_8248 to a. */
+   g_8292 to b and g_8248 to a.
+   * FUN_1A069: if g_8294 is set, reads g_8248 * 4 bytes of the named file into segment g_8246,
+   *            calls FUN_18F6E and clears g_8290. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -32,4 +34,17 @@ void far FUN_1A038(int a, int b)
     g_8294 = 1;
     g_8292 = b;
     g_8248 = a;
+}
+void far FUN_1A069(char *name)
+{
+    int fh;
+    int result;
+
+    if (g_8294 != 0) {
+        fh = FUN_093A1(name, "rb");
+        FUN_09418(0, g_8246, g_8248 << 2, 1, fh);
+        FUN_0948C(fh);
+        result = FUN_18F6E();
+        g_8290 = 0;
+    }
 }
