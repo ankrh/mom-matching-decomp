@@ -2,6 +2,8 @@
  * FUN_09187: copies the given string into the buffer g_7394 via FUN_06637.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
+ * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
+ *   into a 0, so the string ends before the extension.
  */
 #include "MOM.H"
 
@@ -78,5 +80,19 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
         FUN_065FE(msg, " Vga file animation frames cannot exceed 65536 bytes");
     }
     FUN_07689(msg);
+}
+
+void far FUN_09359(char *s)
+{
+    int i;
+
+    for (i = 0; s[i] != 0; i++) {
+        if (s[i] > 0x60) {
+            s[i] -= 0x20;
+        }
+        if (s[i] == '.') {
+            s[i] = 0;
+        }
+    }
 }
 
