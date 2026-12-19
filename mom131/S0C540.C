@@ -47,6 +47,8 @@
    *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x.
    * FUN_0D035: sets g_783E to 1 (selects FUN_0E042 for FUN_0CE6D's character drawing).
    * FUN_0D040: selects colour block 0 with FUN_0D09C(0) (control code 1 in FUN_0CE6D).
+   * FUN_0D04E: toggles between colour blocks 0 and 1: FUN_0D09C(0) if FUN_07A29(g_E820, 0x13) is 1,
+   *   else FUN_0D09C(1) (control codes 2 and 4 in FUN_0CE6D).
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
    *   then stores n at offset 0x13 with FUN_07A68. */
 #include "MOM.H"
@@ -381,6 +383,7 @@ void far FUN_0D040(void)
 }
 void far FUN_0D04E(void)
 {
+    FUN_0D09C(FUN_07A29(g_E820, 0x13) == 1 ? 0 : 1);
 }
 void far FUN_0D075(void)
 {
