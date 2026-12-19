@@ -1955,6 +1955,7 @@ int far FUN_1DC60(int, int, char *, int, int, int, char *, int);
 int far FUN_1E187(int, int, int, int, int, int, int *, int *, int);
 int far FUN_1E2E5(int, int, int, int, int, int, int, int, int *, char *, int);
 int far FUN_1DCC9(int, int, int, int, char *, int);
+int far FUN_1DDC4(int, int, int, int, char *, int);
 int far FUN_1DF57(char *);
 void far FUN_1E9D3(void);
 int far FUN_1FC38(void);

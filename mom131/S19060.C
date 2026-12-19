@@ -59,7 +59,9 @@
    FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2.
    FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument.
    FUN_1DCC9: appends a type 7 entry to g_E8AC (rectangle x1, y1 to x2, y2, its f_0A, and the key
-   *key, uppercased if a lowercase letter) and returns its index. */
+   *key, uppercased if a lowercase letter) and returns its index.
+   FUN_1DDC4: like FUN_1DCC9 but returns -10000 if the rectangle misses the clip box g_76DA..g_76E0
+   and otherwise clips it to that box. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -725,6 +727,43 @@ int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
     g_E8AC[g_E8A2].f_02 = y1;
     g_E8AC[g_E8A2].f_04 = x2;
     g_E8AC[g_E8A2].f_06 = y2;
+    g_E8AC[g_E8A2].f_08 = 7;
+    g_E8AC[g_E8A2].f_0A = a6;
+    g_E8AC[g_E8A2].f_24 = *key;
+    if (g_E8AC[g_E8A2].f_24 > 96 && g_E8AC[g_E8A2].f_24 < 123) {
+        g_E8AC[g_E8A2].f_24 = g_E8AC[g_E8A2].f_24 - 32;
+    }
+    g_E8A2 = g_E8A2 + 1;
+    return g_E8A2 - 1;
+}
+int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
+{
+    if (x2 < g_76DA || x1 > g_76DE) {
+        return -10000;
+    }
+    if (y2 < g_76DC || y1 > g_76E0) {
+        return -10000;
+    }
+    if (x1 >= g_76DA) {
+        g_E8AC[g_E8A2].f_00 = x1;
+    } else {
+        g_E8AC[g_E8A2].f_00 = g_76DA;
+    }
+    if (x2 <= g_76DE) {
+        g_E8AC[g_E8A2].f_04 = x2;
+    } else {
+        g_E8AC[g_E8A2].f_04 = g_76DE;
+    }
+    if (y1 >= g_76DC) {
+        g_E8AC[g_E8A2].f_02 = y1;
+    } else {
+        g_E8AC[g_E8A2].f_02 = g_76DC;
+    }
+    if (y2 <= g_76E0) {
+        g_E8AC[g_E8A2].f_06 = y2;
+    } else {
+        g_E8AC[g_E8A2].f_06 = g_76E0;
+    }
     g_E8AC[g_E8A2].f_08 = 7;
     g_E8AC[g_E8A2].f_0A = a6;
     g_E8AC[g_E8A2].f_24 = *key;
