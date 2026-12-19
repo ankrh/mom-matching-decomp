@@ -1667,6 +1667,9 @@ extern char g_5100[];
 extern char g_5102[];
 extern char g_5104[];
 extern char g_5106[];
+extern int g_8246;
+extern int g_8248;
+extern int g_8292;
 
 /* Routines, by file offset */
 
@@ -1728,6 +1731,7 @@ void far FUN_07246(void);
 void far FUN_0726C(int);
 void *far FUN_07AD2(int);
 void *far FUN_07B09(int);
+int far FUN_07B8F(int);
 int far FUN_07E1C(int, int);
 int far FUN_07D1E(int, int);
 int far *far FUN_07F20(int);
