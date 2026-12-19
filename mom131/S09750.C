@@ -5,6 +5,8 @@
    remainder in it; returns the segment.
    FUN_0A46A: reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a
    into memory allocated by mode d, in 32K chunks; returns the segment, or 0.
+   FUN_0A72C: reads records d..d+e-1 (each f bytes long, as the header says) of entry b of file a
+   into the buffer at c in one read; returns -1, or 0 on failure.
    FUN_0A8D5: looks name a up among the g_762A 12-byte g_E5FC records; on a match sets g_E5F6
    to the record's f_09 and returns its f_0A, else returns 0.
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
@@ -219,6 +221,50 @@ fail:
     }
     return result;
 }
+int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
+{
+    int unused = 0;
+    int n;
+    int chunk;
+    int paras;
+    unsigned recsize;
+    unsigned nrecs;
+    long start;
+    long len;
+    long pos;
+    register int h;
+
+    h = FUN_0A8D5(a);
+    if (h != 0) {
+        FUN_095DC(&n, 0, 0, 0, 2, h);
+        if (b >= n) {
+            return 0;
+        }
+        pos = ((long)b << 2) + 8;
+        FUN_095DC(&start, 0, pos, 4, h);
+        FUN_095DC(&len, 0, pos + 4, 4, h);
+        len -= start;
+        if (len > 0) {
+            pos = start;
+            FUN_095DC(&nrecs, 0, pos, 2, h);
+            FUN_095DC(&recsize, 0, pos + 2, 2, h);
+            if (recsize == 0 || f != recsize) {
+                return 0;
+            }
+            if (d + e > nrecs) {
+                return 0;
+            }
+            start += (long)d * recsize + 4;
+            len = (long)e * recsize;
+            paras = len / 16 + 1;
+            chunk = len % 0x8000;
+            FUN_095DC(c, 0, start, chunk, h);
+        }
+    } else {
+        return 0;
+    }
+    return -1;
+}
 int far FUN_0A8D5(int a)
 {
     int i;
@@ -233,6 +279,7 @@ int far FUN_0A8D5(int a)
     }
     return result;
 }
+
 void far FUN_0A92A(void)
 {
     int i;
@@ -244,7 +291,6 @@ void far FUN_0A92A(void)
         FUN_095C2(g_E5EC);
     }
 }
-
 void far FUN_0A960(void)
 {
     int i;
@@ -260,3 +306,4 @@ int far FUN_0AA80(void)
 {
     return g_E5FA;
 }
+

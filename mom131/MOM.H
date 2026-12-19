@@ -2741,6 +2741,7 @@ unsigned far FUN_07EED(int);
 int far FUN_09FCB(int, int, int, int, int);
 int far FUN_0A269(int, int, int, int, int, int);
 int far FUN_0A46A(int, int, int, int, int, int, int);
+int far FUN_0A72C(int, int, int, int, int, int);
 int far FUN_0A8D5(int);
 extern int g_E5F6;
 extern struct s_E5FC g_E5FC[];
