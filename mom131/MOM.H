@@ -2803,8 +2803,11 @@ void far FUN_095C2(int);
 /* No prototype: FUN_09FCB passes its long file offset 0 as two int words. */
 int far FUN_095DC();
 void far FUN_0965B(int, int, long, int, int);
-/* Variadic: FUN_0A269 passes a fourth argument with error 5. */
-void far FUN_0919A(int, int, int, ...);
+/* No prototype: callers pass the name as an int and only error 5 passes the fourth argument,
+   which the routine reads as a plain parameter. */
+void far FUN_0919A();
+extern int g_E5CE;
+extern char g_73C6[];
 int far FUN_07C78(unsigned);
 int far FUN_07A02(int);
 unsigned far FUN_07EED(int);

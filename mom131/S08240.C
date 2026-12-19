@@ -1,9 +1,82 @@
 /*
  * FUN_09187: copies the given string into the buffer g_7394 via FUN_06637.
+ * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
+ *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  */
 #include "MOM.H"
 
+char g_73C6[] = ".LBX";
 void far FUN_09187(char *s)
 {
     FUN_06637(g_7394, s);
 }
+
+void far FUN_0919A(char *name, int code, int entry, int extra)
+{
+    char msg[120];
+    char num[20];
+
+    FUN_06637(msg, name);
+    FUN_05CD0(entry, num, 10);
+    FUN_065FE(msg, ".LBX [entry ");
+    FUN_065FE(msg, num);
+    FUN_065FE(msg, "] ");
+    switch (code) {
+    case 1:
+        FUN_065FE(msg, " could not be found.");
+        break;
+    case 2:
+        FUN_065FE(msg, " has been corrupted.");
+        break;
+    case 3:
+        FUN_06637(msg, "Insufficient memory. You need at least ");
+        FUN_05CD0(g_E5CE, num, 10);
+        FUN_065FE(msg, num);
+        FUN_065FE(msg, "K free. Try removing all TSR's.");
+        break;
+    case 4:
+        FUN_065FE(msg, " was not properly allocated or has been corrupted.");
+        break;
+    case 5:
+        FUN_065FE(msg, " failed to reload. Allocation too small by ");
+        FUN_05CD0(extra, num, 10);
+        FUN_065FE(msg, num);
+        FUN_065FE(msg, " pages");
+        break;
+    case 7:
+        FUN_065FE(msg, " is not an LBX file");
+        break;
+    case 8:
+        FUN_065FE(msg, " exceeds number of LBX entries");
+        break;
+    case 9:
+        FUN_065FE(msg, " has an incorrect record size");
+        break;
+    case 10:
+        FUN_065FE(msg, " exceeds number of defined records");
+        break;
+    case 11:
+        FUN_06637(msg, name);
+        FUN_065FE(msg, g_73C6);
+        FUN_065FE(msg, " cannot be reloaded into EMS w/o being first released.");
+        break;
+    case 12:
+        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
+        break;
+    case 13:
+        FUN_065FE(msg, " Only pictures may be loaded into reserved EMM");
+        break;
+    case 14:
+        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
+        FUN_065FE(msg, " (Reserved EMM) ");
+    case 15:
+        FUN_065FE(msg, " LBX to");
+        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
+        FUN_065FE(msg, " (Reserved EMM) ");
+        break;
+    case 16:
+        FUN_065FE(msg, " Vga file animation frames cannot exceed 65536 bytes");
+    }
+    FUN_07689(msg);
+}
+
