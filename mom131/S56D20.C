@@ -38,7 +38,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     while (!done) {
         FUN_07246();
         FUN_1E9D3();
-        done_key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        done_key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1b", -1);
         key = FUN_1FC38();
         if (key == done_key) {
             FUN_071FF();
@@ -227,7 +227,7 @@ void far FUN_56E4C(void)
         if (hero > -1 && g_9EC2[hero].f_03 != -1) {
             FUN_06637(g_BFBC, g_9ECA[g_C254].f_78[i]);
             FUN_065FE(g_BFBC, space);
-            FUN_065FE(g_BFBC, "the");
+            FUN_065FE(g_BFBC, "The");
             FUN_065FE(g_BFBC, space);
             FUN_065FE(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
             FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
@@ -248,9 +248,9 @@ void far FUN_576CB(void)
     g_C256 = FUN_07B09(40);
     g_958E[0] = FUN_08266("LILWIZ", g_9ECA[g_C254].f_00 * 5 + g_9ECA[g_C254].f_16, g_998E);
     for (i = 0; i < 18; i++)
-        g_954A[i] = FUN_08283("SPECIAL", i + 0x21, g_998E);
+        g_954A[i] = FUN_08283("MAGIC", i + 0x21, g_998E);
     for (i = 0; i < 15; i++)
-        g_C1EA[i] = FUN_08283("SPECIAL", i + 0x3C, g_998E);
+        g_C1EA[i] = FUN_08283("MAGIC", i + 0x3C, g_998E);
     g_C25C = 0;
     for (realm = 0; realm < 5; realm++) {
         base = realm * 3;
