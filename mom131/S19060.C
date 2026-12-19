@@ -39,7 +39,8 @@
    FUN_1D008: appends a type 4 entry to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(), its
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(),
-   its arguments) and returns its index. */
+   its arguments) and returns its index.
+   FUN_1D33A: decrements f_06 (the bottom edge) of entry n of g_E8AC. */
 #include "MOM.H"
 
 void far FUN_19FF0(void)
@@ -529,4 +530,8 @@ int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, c
     g_E8AC[g_E8A2].f_08 = 11;
     g_E8A2 = g_E8A2 + 1;
     return g_E8A2 - 1;
+}
+void far FUN_1D33A(int n)
+{
+    g_E8AC[n].f_06 = g_E8AC[n].f_06 - 1;
 }
