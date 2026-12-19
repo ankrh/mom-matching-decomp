@@ -106,7 +106,7 @@ void far FUN_85B59(void)
 
     FUN_767A0();
     FUN_07CC2(g_998E);
-    width = FUN_08283("Spells",0x1C, g_998E);
+    width = FUN_08283("cmbtfx",0x1C, g_998E);
     FUN_07CF0(g_998E);
     FUN_13913(0xEE, 0xA4, width);
     FUN_0C62F(0xF0);
@@ -188,7 +188,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     }
     FUN_1E9D3();
     cancel = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
-    click = FUN_1DB79(0x107, 0xBA, "", g_C422, "C", -1);
+    click = FUN_1DB79(0x107, 0xBA, "", g_C422, "\x1b", -1);
     done = 0;
     while (done == 0) {
         FUN_06637(g_C7FC, "Select a target for a ");
@@ -256,17 +256,17 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 if (g_922A[unit].f_33 > 0) {
                                     done = 0;
                                     FUN_08211(name, 0, &g_912C[spell]);
-                                    FUN_06637(g_C7FC, "This unit is immune to");
+                                    FUN_06637(g_C7FC, "That unit already has ");
                                     FUN_065FE(g_C7FC, name);
-                                    FUN_065FE(g_C7FC, " the spell.");
+                                    FUN_065FE(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
                             } else if (g_922A[unit].f_22 & g_912C[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &g_912C[spell]);
-                                FUN_06637(g_C7FC, "This unit is immune to");
+                                FUN_06637(g_C7FC, "That unit already has ");
                                 FUN_065FE(g_C7FC, name);
-                                FUN_065FE(g_C7FC, " the spell.");
+                                FUN_065FE(g_C7FC, " cast on it");
                                 FUN_CF622(g_C7FC);
                             } else {
                                 if (g_912C[spell].f_17 == 1 && (g_922A[unit].f_18 & 8)) {
@@ -276,7 +276,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 }
                                 if (g_912C[spell].f_17 == 4 && (g_922A[unit].f_18 & 0x40)) {
                                     done = 0;
-                                    FUN_CF622("This unit can not be targeted here.");
+                                    FUN_CF622("That unit is immune to Death spells");
                                 }
                             }
                         }
@@ -298,62 +298,62 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 if (g_922A[unit].f_22 & 0x800) {
                                     done = 0;
                                     FUN_08211(name, 0, &g_912C[spell]);
-                                    FUN_06637(g_C7FC, "This unit is immune to");
+                                    FUN_06637(g_C7FC, "That unit already has ");
                                     FUN_065FE(g_C7FC, name);
-                                    FUN_065FE(g_C7FC, " the spell.");
+                                    FUN_065FE(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
                             } else if (mask & g_912C[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &g_912C[spell]);
-                                FUN_06637(g_C7FC, "This unit is immune to");
+                                FUN_06637(g_C7FC, "That unit already has ");
                                 FUN_065FE(g_C7FC, name);
-                                FUN_065FE(g_C7FC, " the spell.");
+                                FUN_065FE(g_C7FC, " cast on it");
                                 FUN_CF622(g_C7FC);
                             } else {
                                 if (spell == 0x63 && (g_922A[unit].f_1A & 8)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0xA4 && (g_922A[unit].f_1A & 0x20)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x83 && (g_922A[unit].f_18 & 8)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x45 && (g_922A[unit].f_18 & 0x20)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x8A && (g_922A[unit].f_1C & 4)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x3E && (g_922A[unit].f_1C & 0x40)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0xB5 && (g_922A[unit].f_1C & 0x800)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x3F && (g_922A[unit].f_1C & 0x1000)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                                 if (spell == 0x1F && (g_922A[unit].f_1C & 0x2000)) {
                                     done = 0;
-                                    FUN_08C3F("hlpentry", 0, g_C7FC, 0x5A, 1, 0x96);
+                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
                             }
@@ -440,63 +440,63 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     case 10:
         fig = 4;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x0F, g_9D20);
+            width = FUN_08283("soundfx", 0x0F, g_9D20);
         break;
     case 11:
         fig = 0x0E;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x10, g_9D20);
+            width = FUN_08283("soundfx", 0x10, g_9D20);
         break;
     case 20:
         fig = 1;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x11, g_9D20);
+            width = FUN_08283("soundfx", 0x11, g_9D20);
         break;
     case 21:
         fig = 5;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x12, g_9D20);
+            width = FUN_08283("soundfx", 0x12, g_9D20);
         break;
     case 30:
         fig = 0;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x13, g_9D20);
+            width = FUN_08283("soundfx", 0x13, g_9D20);
         break;
     case 31:
         fig = 2;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x14, g_9D20);
+            width = FUN_08283("soundfx", 0x14, g_9D20);
         break;
     case 32:
         fig = 3;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x15, g_9D20);
+            width = FUN_08283("soundfx", 0x15, g_9D20);
         break;
     case 33:
         fig = 6;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x16, g_9D20);
+            width = FUN_08283("soundfx", 0x16, g_9D20);
         break;
     case 34:
         fig = 7;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x17, g_9D20);
+            width = FUN_08283("soundfx", 0x17, g_9D20);
         break;
     case 35:
         fig = 9;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x18, g_9D20);
+            width = FUN_08283("soundfx", 0x18, g_9D20);
         break;
     case 36:
         fig = 0x0A;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x19, g_9D20);
+            width = FUN_08283("soundfx", 0x19, g_9D20);
         break;
     case 37:
     case 38:
         fig = 0x0B;
         if (g_BD9E == 1)
-            width = FUN_08283(g_5B9B, 0x1A, g_9D20);
+            width = FUN_08283("soundfx", 0x1A, g_9D20);
         break;
     }
     if (g_BD9E == 0)
@@ -987,20 +987,20 @@ void far FUN_88174(int unit, int spell)
 
     if (unit >= 20) {
         FUN_06637(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
-        FUN_065FE(g_C7FC, "AAAAAAAAAA");
+        FUN_065FE(g_C7FC, " has cast ");
     } else if (g_9EC2[g_922A[unit].f_30].f_06 > -1) {
         FUN_06637(g_C7FC,
                   g_9EF8[g_922A[unit].f_35].f_58[g_9EC2[g_922A[unit].f_30].f_06 - 1].f_0E);
-        FUN_065FE(g_C7FC, "AAAAAAAAAA");
+        FUN_065FE(g_C7FC, " has cast ");
     } else {
-        FUN_06637(g_C7FC, "BBBB");
+        FUN_06637(g_C7FC, "The ");
         FUN_065FE(g_C7FC, g_01B4[g_9EC2[g_922A[unit].f_30].f_05 - 1].f_0C);
         if (g_922A[unit].f_13 > 1)
-            FUN_065FE(g_C7FC, "CCCCCCCCCCC");
+            FUN_065FE(g_C7FC, " have cast ");
         else
-            FUN_065FE(g_C7FC, "AAAAAAAAAA");
+            FUN_065FE(g_C7FC, " has cast ");
     }
-    FUN_065FE(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &g_912C[spell]), name) : "D");
+    FUN_065FE(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &g_912C[spell]), name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     FUN_0C6BD(0, colors);
