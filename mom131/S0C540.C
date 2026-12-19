@@ -7,7 +7,8 @@
    * FUN_0C62F: stores its argument in g_783C.
    * FUN_0C63A: adds its argument to FUN_07A3D(g_E820, 0x10) and passes the sum to
    *   FUN_07A7D(g_E820, 0x44, sum).
-   * FUN_0C662: calls FUN_07A68(g_E820, 0x4A, value) with its argument. */
+   * FUN_0C662: calls FUN_07A68(g_E820, 0x4A, value) with its argument.
+   * FUN_0C67A: calls FUN_07A7D(g_E820, 0x48, value) with its argument. */
 #include "MOM.H"
 
 void far FUN_0C54E(int a, int b, int c, int d)
@@ -47,4 +48,8 @@ void far FUN_0C63A(int value)
 void far FUN_0C662(int value)
 {
     FUN_07A68(g_E820, 0x4A, value);
+}
+void far FUN_0C67A(int value)
+{
+    FUN_07A7D(g_E820, 0x48, value);
 }
