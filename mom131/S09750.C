@@ -40,7 +40,8 @@
    FUN_0AEC6: saves the current allocation offset g_E5EE into g_E5EA.
    FUN_0AED1: restores the allocation offset g_E5EE from g_E5EA, freeing what was added since.
    FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
-   handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger). */
+   handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
+   FUN_0B03F: stores a in g_E7DC. */
 #include "MOM.H"
 
 void far FUN_0991C(char *name)
@@ -757,4 +758,9 @@ void far FUN_0AEDC(char *name, int handle)
             FUN_08156(fh);
         }
     }
+}
+
+void far FUN_0B03F(int value)
+{
+    g_E7DC = value;
 }
