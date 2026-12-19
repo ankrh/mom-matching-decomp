@@ -80,6 +80,8 @@
    *   FUN_0D2B8.
    * FUN_0D1B6: unless FUN_1130D() is 1 (then returns 0), formats a unit's name into g_D49A with
    *   FUN_08211 and draws it in a box at (10x, 10y) with FUN_0D2B8.
+   * FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a number in decimal with
+   *   FUN_05CD0 (itoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
    *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
    *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
@@ -549,6 +551,16 @@ int far FUN_0D1B6(int x, int y, struct s_938C far *unit)
     }
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     FUN_0D2B8(x, y, g_D49A);
+}
+int far FUN_0D1F0(int x, int y, int value)
+{
+    char number[16];
+
+    if (FUN_1130D() == 1) {
+        return 0;
+    }
+    FUN_05CD0(value, number, 10);
+    FUN_0D2B8(x, y, number);
 }
 void far FUN_0D2B8(int x, int y, char *text)
 {
