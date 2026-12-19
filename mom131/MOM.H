@@ -1723,6 +1723,7 @@ void far FUN_0AD61(void);
 int far FUN_0AD74(int);
 int far FUN_0AE1E(int);
 void far FUN_0AEC6(void);
+void far FUN_0AED1(void);
 void far FUN_07F93(int, int);
 int far FUN_C0162(int);
 int far FUN_C030B(int);
