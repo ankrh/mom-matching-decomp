@@ -18,6 +18,8 @@
    *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3].
    * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
    *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
+   * FUN_0CC7C: draws a string with FUN_0CE6D, first (if style FUN_07A29(g_E820, 0x12) is nonzero)
+   *   its shadow/outline copies at offsets chosen by the style in colour g_783C, then the text.
    * FUN_0CE6D: draws a string at (x, y) one character at a time (FUN_0DFCE, or FUN_0E042 when
    *   g_783E is set), handling control codes 1-4 (FUN_0D040/0D04E/0D075 when flag is set), 0x0D and
    *   0x14 (new line), 0x19 and 0x1D (absolute x from the next byte) and 0x15 (stop); a nonzero width
@@ -126,6 +128,51 @@ void far FUN_0C7E6(void)
     FUN_07A68(g_E820, 0x14, g_E810[1]);
     FUN_07A68(g_E820, 0x24, g_E810[2]);
     FUN_07A68(g_E820, 0x34, g_E810[3]);
+}
+/* Placeholder: the unmatched routines between FUN_0C7E6 and FUN_0CC7C are 0x419 bytes, an odd
+   length, and FUN_0CE6D's word-aligned switch table depends on it; this stands for them. */
+int far FUN_0CC63(int a, int b, char *c)
+{
+    return 0;
+}
+void far FUN_0CC7C(int x, int y, char *text, int width)
+{
+    int style;
+    int i;
+
+    style = FUN_07A29(g_E820, 0x12);
+    if (style != 0) {
+        for (i = 0; i < 0x10; i++) {
+            FUN_07A68(g_E820, i, g_783C);
+        }
+        g_783E = 1;
+        if (style != 2) {
+            FUN_0CE6D(x + 1, y + 1, text, 0, width);
+            FUN_0CE6D(x, y + 1, text, 0, width);
+            FUN_0CE6D(x + 1, y, text, 0, width);
+        }
+        if (style != 1 && style != 3) {
+            FUN_0CE6D(x - 1, y, text, 0, width);
+            FUN_0CE6D(x - 1, y - 1, text, 0, width);
+            FUN_0CE6D(x, y - 1, text, 0, width);
+        }
+        if (style == 3 || style == 5) {
+            FUN_0CE6D(x + 2, y + 2, text, 0, width);
+            FUN_0CE6D(x + 1, y + 2, text, 0, width);
+            FUN_0CE6D(x + 2, y + 1, text, 0, width);
+        }
+        if (style > 3) {
+            FUN_0CE6D(x + 1, y - 1, text, 0, width);
+            FUN_0CE6D(x - 1, y + 1, text, 0, width);
+        }
+        if (style == 5) {
+            FUN_0CE6D(x + 2, y, text, 0, width);
+            FUN_0CE6D(x, y + 2, text, 0, width);
+        }
+        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+    }
+    g_783E = 0;
+    FUN_0CE6D(x, y, text, 1, width);
 }
 /* Word alignment (-a): the executable has a 0x00 pad byte between FUN_0CE6D's retf and its
    switch table (cs:0xAD0, table at cs:0xAD1), which BCC emits only with -a. */
