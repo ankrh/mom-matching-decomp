@@ -2844,7 +2844,7 @@ long far FUN_07396(char *);
 unsigned far FUN_09510(void);
 int far FUN_096DA(void);
 int far FUN_08136(char *);
-void far FUN_081BC(int, int, int);
+int far FUN_081BC(int, int, int);
 void far FUN_08156(int);
 void far FUN_0991C(char *);
 int far FUN_0992F(char *, int);
@@ -2875,6 +2875,17 @@ int far FUN_0949C(void);
 int far FUN_094F4(void);
 int far FUN_0958C(char *, int);
 void far FUN_0975B(void);
+extern int g_738E;
+extern int g_7390;
+extern int g_E5D0;
+extern int g_E5D2;
+extern int g_E5D4;
+extern char g_E5D6[];
+int far FUN_07C2E(int);
+long far FUN_07A4F(int, int);
+void far FUN_081E9(void *, int, int);
+void far FUN_07795(void);
+int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
 
 
 
