@@ -82,6 +82,8 @@
    *   FUN_08211 and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a number in decimal with
    *   FUN_05CD0 (itoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
+   * FUN_0D22D: the long version of FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a
+   *   long in decimal with FUN_05D12 (ltoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
    *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
    *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
@@ -560,6 +562,16 @@ int far FUN_0D1F0(int x, int y, int value)
         return 0;
     }
     FUN_05CD0(value, number, 10);
+    FUN_0D2B8(x, y, number);
+}
+int far FUN_0D22D(int x, int y, long value)
+{
+    char number[16];
+
+    if (FUN_1130D() == 1) {
+        return 0;
+    }
+    FUN_05D12(value, number, 10);
     FUN_0D2B8(x, y, number);
 }
 void far FUN_0D2B8(int x, int y, char *text)
