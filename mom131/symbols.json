@@ -51,6 +51,7 @@
   "0xA8D5": "FUN_0A8D5",
   "0xA92A": "FUN_0A92A",
   "0xA960": "FUN_0A960",
+  "0xAA80": "FUN_0AA80",
   "0xAD61": "FUN_0AD61",
   "0xB250": "FUN_0B250",
   "0xB2A7": "FUN_0B2A7",
@@ -2128,6 +2129,7 @@
   "ds:0xE5EC": "g_E5EC",
   "ds:0xE5F4": "g_E5F4",
   "ds:0xE5F6": "g_E5F6",
+  "ds:0xE5FA": "g_E5FA",
   "ds:0xE605": "g_E605",
   "ds:0xE606": "g_E606",
   "ds:0xE7E8": "g_E7E8"

@@ -2,7 +2,8 @@
    record by mode d and reads it in 32K chunks; returns the segment, or 0.
    FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
    g_E5EC if it is nonzero, to FUN_095C2.
-   FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1. */
+   FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1.
+   FUN_0AA80: returns the word at ds:0xE5FA. */
 #include "MOM.H"
 
 int far FUN_09FCB(int a, int b, int c, int d, int e)
@@ -93,7 +94,6 @@ int far FUN_0A8D5(int a)
 {
     return 0;
 }
-
 void far FUN_0A92A(void)
 {
     int i;
@@ -115,4 +115,9 @@ void far FUN_0A960(void)
             FUN_095C2(g_E605[i].f_01);
         }
     }
+}
+
+int far FUN_0AA80(void)
+{
+    return g_E5FA;
 }

@@ -1331,6 +1331,7 @@ extern int g_CA9C;
 extern int g_CA9E;
 extern int g_BDC0;
 extern int g_E5F4;
+extern int g_E5FA;
 extern struct s_E605 g_E605[];
 extern char *g_CB4E;
 extern int g_CB50;
@@ -1668,6 +1669,7 @@ extern char g_5106[];
 /* Routines, by file offset */
 
 int far FUN_02CC8(int);
+int far FUN_0AA80(void);
 void far FUN_0AD61(void);
 int far FUN_C0162(int);
 int far FUN_C030B(int);
