@@ -355,6 +355,12 @@ class Exe:
     def resident(self, at):
         return at < self.ov.load_end
 
+    def near_target(self, routine, after, disp):
+        """The file offset a near call or jump reaches: `after`, the file offset just past it,
+        plus disp, wrapping within the 64K code segment of `routine`, as the CPU does."""
+        base = self.segment_base(routine)
+        return after + disp if base is None else base + ((after - base + disp) & 0xFFFF)
+
     def segment_base(self, at):
         """File offset of offset 0 of the code segment holding `at`."""
         ov = self.ov
@@ -556,7 +562,7 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
         at = target + o
         if f['kind'] == 'far':
             if code[o - 1] == 0x9A and tcode[o - 1] == 0x90 and tcode[o:o + 2] == b'\x0E\xE8':
-                val = ('code', (at + 4 + struct.unpack_from('<h', exe.d, at + 2)[0]) & 0xFFFFF)
+                val = ('code', exe.near_target(target, at + 4, struct.unpack_from('<h', exe.d, at + 2)[0]))
             elif code[o - 1] == 0x9A and tcode[o - 1] != 0x9A:
                 problems.append((o - 1, f'far call to {f["text"]}: the executable has '
                                         f'{tcode[o - 1]:02X} here'))
@@ -568,7 +574,7 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
                     continue
                 val = ('code', t)
         elif f['kind'] == 'near':
-            val = ('code', at + 2 + struct.unpack_from('<h', exe.d, at)[0])
+            val = ('code', exe.near_target(target, at + 2, struct.unpack_from('<h', exe.d, at)[0]))
         elif f['kind'] == 'seg':
             if exe.resident(target) and at not in exe.relocs:
                 problems.append((o, f'segment of {f["text"]}: the executable has no relocation here'))
@@ -675,7 +681,7 @@ def target_notes(exe, routine, ins, symbols):
         t = exe.far_target(routine, at + 1)
         notes.append(f'-> {symbols.get(("code", t), f"fn_{t:05X}") if t is not None else "unresolved"}')
     elif b[0] == 0xE8 and len(b) == 3:
-        t = at + 3 + struct.unpack_from('<h', b, 1)[0]
+        t = exe.near_target(routine, at + 3, struct.unpack_from('<h', b, 1)[0])
         notes.append(f'-> {symbols.get(("code", t), f"fn_{t:05X}")}')
     for m in re.finditer(r'\[(0x[0-9a-f]+)\]', ins.op_str):
         v = int(m.group(1), 16)
