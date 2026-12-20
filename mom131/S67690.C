@@ -1,5 +1,6 @@
 /*
  * FUN_67A20: unless g_9ECA[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (g_9CC8 f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
+ * FUN_6823F: prepares the display and draws g_C3E4 at (38, 140), adjusting text spacing if its height exceeds 39.
  */
 #include "MOM.H"
 void far FUN_67690(void)
@@ -90,7 +91,20 @@ int far FUN_67DB6(void)
 
 void far FUN_6823F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int height;
+    FUN_1278A();
+    FUN_1295D();
+    FUN_64AC1();
+    FUN_13913(95, 1, g_9918);
+    FUN_64FAD();
+    FUN_0C54E(4, 4);
+    FUN_0C62F(0);
+    FUN_0C701(187);
+    FUN_0C63A(1);
+    height = FUN_0ECA8(245, g_C3E4);
+    if (height > 39)
+        FUN_0C63A(0);
+    FUN_0E3D1(38, 140, 245, g_C3E4, 0);
 }
 
 void far FUN_682D9(void)
