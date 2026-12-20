@@ -602,6 +602,8 @@ struct s_BB7A {
 };
 /* Globals, by DS offset */
 extern signed char *g_C114;
+extern char *g_C112, *g_C116, *g_C118;
+void far FUN_4D327(void);
 extern int g_C0BA, *g_C110;
 extern int g_C0DE, g_C0E0;
 

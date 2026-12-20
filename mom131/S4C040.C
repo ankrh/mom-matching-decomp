@@ -1,6 +1,7 @@
 /*
  * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
+ * FUN_4D256 groups matching records into an index list and counts them per row.
  * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
  */
 #include "MOM.H"
@@ -78,7 +79,22 @@ void far FUN_4D14B(void)
 
 void far FUN_4D256(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    register int i, j;
+    FUN_4D327();
+    count = 0;
+    for (i = 0; i < g_C0C6; i++) {
+        g_C114[i] = 0;
+        for (j = 0; j < g_BD92; j++) {
+            if (g_9EC2[j].f_03 == g_BD8C &&
+                g_9EC2[j].f_00 == g_C118[i + g_C0C8] &&
+                g_9EC2[j].f_01 == g_C116[i + g_C0C8] &&
+                g_9EC2[j].f_02 == g_C112[i + g_C0C8]) {
+                g_C110[count++] = j;
+                g_C114[i] = g_C114[i] + 1;
+            }
+        }
+    }
 }
 
 void far FUN_4D327(void)
