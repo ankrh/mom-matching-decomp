@@ -1,4 +1,5 @@
 /* FUN_50AB2 resets interface handles and creates controls for the current view.
+   FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
  */
 #include "MOM.H"
 int far FUN_50200(int p1, int * p2, int * p3, int * p4, int * p5, int * p6, char * p7)
@@ -37,7 +38,33 @@ void far FUN_50B84(void)
 
 int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y, found;
+    int x;
+
+    found = 0;
+    y = *p4;
+    if (y >= p2 && y < p2 + 10) {
+        y = y - p2;
+        x = *p3;
+        if (x >= p1 && x < p1 + 12) {
+            x -= p1;
+            found = 1;
+        } else {
+            x += 60;
+            if (x >= p1 && x < p1 + 12) {
+                x -= p1;
+                found = 1;
+            }
+        }
+    }
+    if (found == 1) {
+        *p3 = x * 20;
+        *p4 = y * 18 + 20;
+    } else {
+        *p3 = 0;
+        *p4 = 0;
+    }
+    return found;
 }
 
 void far FUN_50CC9(void)
