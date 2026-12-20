@@ -948,6 +948,8 @@ extern struct s_9CCC far *g_9CCC;
 extern unsigned char (far *g_9CD0)[40][60];
 extern unsigned (far *g_9CDC)[40][60];
 extern int far *g_9D4C[];
+extern unsigned far *g_9C94[];
+int far FUN_EA19B(int, int, int, int, int);
 int far FUN_EA259(int, int, int);
 extern signed char far *g_9E8C;
 extern signed char far *g_9E90;

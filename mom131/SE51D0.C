@@ -2,6 +2,7 @@
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
+ * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  */
 #include "MOM.H"
@@ -266,9 +267,20 @@ void far FUN_E9DF8(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_EA19B(void)
+int far FUN_EA19B(int a, int b, int c, int d, int e)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int plane;
+    unsigned tile;
+    if (a < 0 || a > 1000) return 0;
+    plane = g_9EC2[a].f_02;
+    tile = g_9C94[plane][c * 60 + b];
+    if (!(tile & 0x8000) && (tile & 0x3fff))
+        g_9EC2[a].f_0B = 16;
+    else
+        g_9EC2[a].f_0B = 3;
+    g_9EC2[a].f_09 = b;
+    g_9EC2[a].f_0A = c;
+    g_9D4C[d][e] = -1;
 }
 
 int far FUN_EA259(int a, int b, int c)
