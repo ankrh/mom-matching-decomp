@@ -1,5 +1,6 @@
 /*
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
+ * FUN_0F280: calls FUN_0FBF9 with entry 0 and values 0, 0, 0, 0x32.
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
  *   words FUN_07A29(g_E7E2, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
@@ -65,7 +66,7 @@ same3:
 
 void far FUN_0F280(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0FBF9(0, 0, 0, 0, 0x32);
 }
 
 void far FUN_0F29D(void)
