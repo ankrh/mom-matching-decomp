@@ -25,7 +25,8 @@ lines, do not count. The driver then takes the run's file and MOM.H as they are 
 version's copies have not changed since the run started, else merges them element by element
 (merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
 adds the routine to matches.json and the names it bound to symbols.json, lays the file out again
-(layout_dos), re-verifies the whole version, undoing the merge if anything stops matching, and with
+(layout_dos), re-verifies the whole version, undoing the merge if anything stops matching, seeds
+the file's placeholders with their literals (seed_dos), and with
 --commit commits those files. A failure the version shows without the merge too stops the batch
 (version_red). Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt
 there that was not integrated is skipped unless --retry-failed. An agent that gives up before
@@ -57,6 +58,7 @@ sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import SOURCES, Exe, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
+from seed_dos import data_places, seed_file  # noqa: E402
 from run_bench import (MODELS, NOT_C, codex_home, codex_login_refreshed, ensure_python,  # noqa: E402
                        run_agent, run_nudged)
 
@@ -613,7 +615,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     return '\n'.join(result[k] for k in final), conflicts
 
 
-def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT):
+def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=None):
     """Add a judged run to the version: its file and MOM.H as they are where the version's copy
     is still the one the run started from, else merged element by element; then matches.json,
     symbols.json, the layout, and settle()."""
@@ -647,7 +649,8 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT):
     for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
         saved[f] = read_lf(os.path.join(VERSION, f))
         relayout(f, exe_path, run_dir)
-    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent])
+    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent],
+                  seed=(sf, inv) if inv else None)
 
 
 def stale_placeholders(old_h, new_h, exe_path, sf):
@@ -685,9 +688,11 @@ def verify_version(exe_path):
     return r.returncode, r.stdout + r.stderr
 
 
-def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATCHERS[AGENT]):
+def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATCHERS[AGENT], seed=None):
     """Re-verify the version after a merge: undo it (restoring saved, {file: text or None}) if
-    anything fails, else commit those files with --commit. With data_of, a source file, only the
+    anything fails, else, with seed (a file and the inventory), seed that file's placeholders with
+    their literals (seed_dos; kept only if the version still verifies), and commit the files with
+    --commit. With data_of, a source file, only the
     data faults of that file count. A failure that the version without the merge shows too is
     'version_red': the version was broken before, not by this run."""
     def failed(rc, out):
@@ -712,6 +717,14 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         rc0, out0 = verify_version(exe_path)
         write_lf(os.path.join(run_dir, 'version-before.txt'), out0)
         return ('version_red' if failed(rc0, out0) else 'version_broke'), first
+    if seed:
+        sf, inv = seed
+        before = read_lf(os.path.join(VERSION, sf))
+        if seed_file(VERSION, sf, Exe(exe_path), inv, data_places(out), manifest())[2]:
+            rc2, out2 = verify_version(exe_path)
+            if rc2 != 0:                    # the match stays; its file goes unseeded
+                write_lf(os.path.join(VERSION, sf), before)
+                write_lf(os.path.join(run_dir, 'seed-verify.txt'), out2)
     if commit:
         paths = [os.path.join('mom131', f) for f in saved]
         subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
@@ -778,7 +791,8 @@ class Batch:
         with self.lock:
             self.cost += s.get('cost_usd') or 0
             if verdict == 'match' and not self.a.judge_only:
-                outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit, agent)
+                outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit, agent,
+                                            self.inv)
                 if outcome == 'version_red':
                     self.red = detail
                     print(f'The version no longer verifies, without this run either ({detail}); '
