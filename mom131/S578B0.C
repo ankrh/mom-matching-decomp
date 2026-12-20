@@ -1,4 +1,5 @@
 /*
+ * FUN_57E31: draws the hero and item list, resources, and selected item.
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
  * FUN_5839E: compares hero positions, including the selected and current positions.
  * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
@@ -24,15 +25,80 @@ void far FUN_57E27(void)
 
 void far FUN_57E31(void)
 {
-    "Same Location";
-    "Item Teleport";
-    "GP";
-    "MP";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16);
+    int x, y, x1, y1, x2, y2;
+    struct s_9F40 *hero;
+    char colors[6];
+    int kind;
+    int i, j;
+    FUN_181FC(1, g_C294 > -1 ? 250 : 238);
+    FUN_1278A();
+    FUN_1295D();
+    FUN_13913(g_C28E, g_C28C, g_958C);
+    for (i = 0; i < 6; i++) {
+        hero = &g_9ECA[g_BD8C].f_76[i];
+        if (hero->f_00 > -1) {
+            kind = g_9EC2[hero->f_00].f_05;
+            FUN_58DD2(i, &x1, &y1, &x2, &y2);
+            FUN_13913(x1, y1, g_958A);
+            FUN_13913(x1 + 1, y1 + 1, g_95F4[i]);
+            colors[0] = 0xe1; colors[1] = 0xb3;
+            FUN_0C6BD(1, colors);
+            FUN_0C54E(1, 15, 0, 0);
+            FUN_0C62F(0);
+            FUN_0CC63(x1 + 37, y1, hero->f_02);
+            for (j = 0; j < 3; j++) {
+                if (hero->f_10[j] > -1) {
+                    FUN_61AD4(hero->f_10[j], g_C25E);
+                    FUN_152D2(x1 + j * 29 + 40, y1 + 15, g_C25E);
+                } else {
+                    FUN_13913(x1 + j * 29 + 41, y1 + 17, g_9578[hero->f_16[j]]);
+                    g_BB7A[5 + i * 3 + j].f_00 = hero->f_16[j] + 0x246;
+                }
+            }
+            if (g_C292 > -1) {
+                if (FUN_5839E(g_C292, i) == 1) {
+                    colors[0] = 0xe1; colors[1] = 0x9d;
+                    FUN_0C6BD(1, colors);
+                    FUN_0C54E(1, 15, 0, 0);
+                    FUN_0C62F(0);
+                    FUN_0CC63(x1 + 37, y1 + 7, "Same Location");
+                } else {
+                    FUN_0C54E(1, 2, 0, 0);
+                    FUN_0C701(0xe1);
+                    FUN_0CC63(x1 + 37, y1 + 7, "Item Teleport");
+                }
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (g_9ECA[g_BD8C].f_120[i] > -1) {
+            x = g_C28E + i * 21 + 52;
+            y = g_C28C + 170;
+            FUN_61AD4(g_9ECA[g_BD8C].f_120[i], g_C25E);
+            FUN_152D2(x, y, g_C25E);
+        }
+    }
+    if (g_9ECA[g_BD8C].f_356 > 19999 || g_9ECA[g_BD8C].f_25C > 19999)
+        FUN_0C54E(0, 0, 0, 0);
+    else FUN_0C54E(1, 0, 0, 0);
+    FUN_0C62F(0);
+    FUN_0C701(0xe1);
+    FUN_0CA4C(g_C28E + 166, g_C28C + 164, g_9ECA[0].f_356);
+    FUN_0CA4C(g_C28E + 200, g_C28C + 164, g_9ECA[0].f_25C);
+    FUN_0C54E(0, 0, 0, 0);
+    FUN_0C62F(0);
+    FUN_0CC63(g_C28E + 169, g_C28C + 164, "GP");
+    FUN_0CC63(g_C28E + 203, g_C28C + 164, "MP");
+    FUN_13D2C(g_9588, 0);
+    FUN_13913(g_C28E + 219, g_C28C + 155, g_9588);
+    FUN_13D2C(g_9586, 0);
+    FUN_13913(g_C28E + 219, g_C28C + 175, g_9586);
+    if (g_C294 > -1) {
+        x = FUN_187EA() - 5;
+        y = FUN_187F5() - 5;
+        FUN_58567(x, y, g_C294);
+    }
+    FUN_61E5C();
 }
 
 void far FUN_58266(void)
