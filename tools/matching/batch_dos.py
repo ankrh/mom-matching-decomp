@@ -54,6 +54,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 
 MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
@@ -640,20 +641,25 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
         if conflicts:
             return 'conflict', f'{conflicts} conflicts in {f}'
         merged[f] = text
-    for f, t in merged.items():
-        write_lf(os.path.join(VERSION, f), t)
-    man = manifest()
-    man['routines'].append({'file': sf, 'routine': '_' + fun(at), 'target': f'0x{at:X}'})
-    write_manifest(man)
-    syms = json.load(open(os.path.join(VERSION, 'symbols.json'), encoding='utf-8'))
-    syms[f'0x{at:X}'] = fun(at)
-    for n, (k, v) in bindings.items():
-        syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
-    write_symbols(syms)
-    relayout(sf, exe_path, run_dir)
-    for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
-        saved[f] = read_lf(os.path.join(VERSION, f))
-        relayout(f, exe_path, run_dir)
+    try:
+        for f, t in merged.items():
+            write_lf(os.path.join(VERSION, f), t)
+        man = manifest()
+        man['routines'].append({'file': sf, 'routine': '_' + fun(at), 'target': f'0x{at:X}'})
+        write_manifest(man)
+        syms = json.load(open(os.path.join(VERSION, 'symbols.json'), encoding='utf-8'))
+        syms[f'0x{at:X}'] = fun(at)
+        for n, (k, v) in bindings.items():
+            syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
+        write_symbols(syms)
+        relayout(sf, exe_path, run_dir)
+        for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
+            saved[f] = read_lf(os.path.join(VERSION, f))
+            relayout(f, exe_path, run_dir)
+    except Exception as e:              # the version is left as it was, its files uncommitted
+        restore(saved)
+        write_lf(os.path.join(run_dir, 'merge-error.txt'), traceback.format_exc())
+        return 'merge_failed', repr(e)[:200]
     return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent],
                   seed=(sf, inv) if inv else None)
 
@@ -687,6 +693,17 @@ def relayout(sf, exe_path, run_dir):
         write_lf(os.path.join(run_dir, 'layout.txt'), '\n'.join(problems) + '\n')
 
 
+def restore(saved):
+    """Put the version's files back as saved, {file: text, or None for one the merge added}."""
+    for f, t in saved.items():
+        path = os.path.join(VERSION, f)
+        if t is None:
+            if os.path.exists(path):
+                os.remove(path)
+        else:
+            write_lf(path, t)
+
+
 def verify_version(exe_path):
     r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
                         exe_path], capture_output=True, text=True)
@@ -710,11 +727,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
     rc, out = verify_version(exe_path)
     write_lf(os.path.join(run_dir, 'version-verify.txt'), out)
     if failed(rc, out):
-        for f, t in saved.items():
-            if t is None:
-                os.remove(os.path.join(VERSION, f))
-            else:
-                write_lf(os.path.join(VERSION, f), t)
+        restore(saved)
         lines = out.strip().splitlines() or ['']
         first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|INSIDE|LENGTH|MISPLACED|DATA (?!MATCH)', ln)
                       and (not data_of or not ln.startswith('DATA') or data_of[:-2] + '.OBJ' in ln)),
@@ -725,16 +738,27 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
     if seed:
         sf, inv = seed
         before = read_lf(os.path.join(VERSION, sf))
-        if seed_file(VERSION, sf, Exe(exe_path), inv, data_places(out), manifest())[2]:
+        try:
+            seeded = seed_file(VERSION, sf, Exe(exe_path), inv, data_places(out), manifest())[2]
+        except Exception:                   # the match stays; its file goes unseeded
+            write_lf(os.path.join(VERSION, sf), before)
+            write_lf(os.path.join(run_dir, 'seed-error.txt'), traceback.format_exc())
+            seeded = False
+        if seeded:
             rc2, out2 = verify_version(exe_path)
-            if rc2 != 0:                    # the match stays; its file goes unseeded
+            if rc2 != 0:
                 write_lf(os.path.join(VERSION, sf), before)
                 write_lf(os.path.join(run_dir, 'seed-verify.txt'), out2)
     if commit:
         paths = [os.path.join('mom131', f) for f in saved]
-        subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
-        subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
-                       input=f'{message}\n\n{trailer}\n', text=True)
+        try:
+            subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
+            subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
+                           input=f'{message}\n\n{trailer}\n', text=True, capture_output=True)
+        except subprocess.CalledProcessError as e:      # leave nothing for a later commit to sweep in
+            restore(saved)
+            subprocess.run(['git', 'reset', '-q', '--'] + paths, cwd=REPO, capture_output=True)
+            return 'merge_failed', f'git: {(e.stderr or e.stdout or "")[:200]}'.strip()
         head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO,
                               capture_output=True, text=True).stdout.strip()
         return 'integrated', head

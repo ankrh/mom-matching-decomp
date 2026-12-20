@@ -11,7 +11,8 @@ compiled length is not its length in the executable is reported, and the routine
 left where they fall. An inventory entry inside a matched routine's compiled extent is taken to be
 part of it and gets no placeholder, as does one shorter than the shortest routine BCC compiles,
 which is left to the routine before it; a routine the file defines counts even where the
-inventory does not list it.
+inventory does not list it. A routine defined as a label inside another (`asm _FUN_x label far`,
+a second entry point) is matched when the routine holding it is.
 """
 import argparse
 import json
@@ -25,6 +26,7 @@ sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import Obj, compile_candidate  # noqa: E402
 
 DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_([0-9A-F]{5}))\s*\(')
+LABEL = re.compile(r'^\s*asm\s+_?(FUN_[0-9A-F]{5})\s+label\b')
 FILL = re.compile(r'^\s*__emit__\((?:PAD256|PAD16|0)(?:, (?:PAD16|0))*\);\s*$')
 LEADING = re.compile(r'^\s*(/\*|\*|#pragma)|\*/\s*$')
 MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routine BCC compiles
@@ -108,6 +110,10 @@ def types(definition):
     return re.sub(r'\s+', ' ', m.group(1)) + '(' + ','.join(params) + ')'
 
 
+class LayoutError(Exception):
+    """A segment file that does not compile."""
+
+
 def build(text, mom_h, name, bcc):
     """Compile one segment file; {public: (offset, length)} of its code, in offset order."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -116,7 +122,7 @@ def build(text, mom_h, name, bcc):
         open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='\n').write(mom_h)
         built, err = compile_candidate({'bcc': bcc}, tmp)
         if err:
-            raise SystemExit(f'{name}: {err}')
+            raise LayoutError(f'{name}: {err}')
         obj = Obj(built[0][0])
     code = {k for k, s in enumerate(obj.segs) if s and s['class'] == 'CODE'}
     assert len(code) == 1, name
@@ -131,6 +137,8 @@ def build(text, mom_h, name, bcc):
 def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
     """`text` (LF line ends) laid out; also the problems found, as lines."""
     lines = [l for l in text.split('\n') if not FILL.match(l)]
+    matched = set(matched) | {n for n, _at, i, j in definitions(lines)     # holds a matched label
+                              if any((m := LABEL.match(l)) and m.group(1) in matched for l in lines[i:j])}
     for n, _at, i, j in definitions(lines):     # a placeholder is defined as MOM.H declares it
         if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
                 and types(lines[i]) != types(signature(n, mom_h)):
@@ -142,7 +150,7 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
     for n, at, _i, _j in have:
         if n in matched:
             inside |= {e for e in entries if at < e < at + sizes[n][1]}
-    defined = {at for _n, at, _i, _j in have}
+    defined = {at for _n, at, _i, _j in have} | {int(m.group(1)[4:], 16) for l in lines if (m := LABEL.match(l))}
     entries = sorted((set(entries) - inside) | defined)     # the file may know a routine more
     ends = entries[1:] + [end]
     entries = [e for e, nxt in zip(entries, ends) if e in defined or nxt - e >= MIN_PLACEHOLDER]
@@ -246,7 +254,10 @@ def main():
     for f in files:
         path = os.path.join(a.version, f)
         raw = open(path, encoding='latin1', newline='').read()
-        text, problems = lay_out_file(f, raw.replace('\r\n', '\n'), a.version, a.exe)
+        try:
+            text, problems = lay_out_file(f, raw.replace('\r\n', '\n'), a.version, a.exe)
+        except LayoutError as e:
+            text, problems = raw, [str(e)]
         if '\r\n' in raw:
             text = text.replace('\n', '\r\n')
         if text != raw:
