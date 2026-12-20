@@ -1,4 +1,5 @@
 /*
+ * FUN_7DB64: clears g_9136[p1].f_22.
  * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
@@ -9,7 +10,7 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
 
 void far FUN_7DB64(int p1)
 {
-    __emit__(PAD16, 0, 0, 0, 0);
+    g_9136[p1].f_22 = 0;
 }
 
 void far FUN_7DB7D(void)

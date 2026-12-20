@@ -813,6 +813,7 @@
     {"file": "S7CDC0.C", "routine": "_FUN_7CDC0", "target": "0x7CDC0"},
     {"file": "S7CDC0.C", "routine": "_FUN_7D1A1", "target": "0x7D1A1"},
     {"file": "S7DAD0.C", "routine": "_FUN_7DAD0", "target": "0x7DAD0"},
+    {"file": "S7DAF0.C", "routine": "_FUN_7DB64", "target": "0x7DB64"},
     {"file": "S7DAF0.C", "routine": "_FUN_7DDD5", "target": "0x7DDD5"},
     {"file": "S7E920.C", "routine": "_FUN_7E920", "target": "0x7E920"},
     {"file": "S7E920.C", "routine": "_FUN_7E9E9", "target": "0x7E9E9"},
