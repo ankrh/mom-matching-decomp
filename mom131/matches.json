@@ -442,6 +442,7 @@
     {"file": "S19060.C", "routine": "_FUN_224A3", "target": "0x224A3"},
     {"file": "S19060.C", "routine": "_FUN_224AE", "target": "0x224AE"},
     {"file": "S19060.C", "routine": "_FUN_224B9", "target": "0x224B9"},
+    {"file": "S19060.C", "routine": "_FUN_224E9", "target": "0x224E9"},
     {"file": "S22610.ASM", "routine": "_FUN_229CA", "target": "0x229CA"},
     {"file": "S22610.ASM", "routine": "_FUN_22A02", "target": "0x22A02"},
     {"file": "S22610.ASM", "routine": "_FUN_22AEB", "target": "0x22AEB"},

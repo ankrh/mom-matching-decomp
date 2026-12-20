@@ -1881,6 +1881,7 @@ extern int g_8246;
 extern int g_8248;
 extern int g_8292;
 extern long g_E8A8;
+extern long g_E8A4;
 extern int g_824A;
 extern int g_825A;
 
