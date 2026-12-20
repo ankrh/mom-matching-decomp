@@ -1140,7 +1140,8 @@ def main():
     if codex:
         codex_home(a.runs_dir)
     if a.split:
-        batch.assign = {base: a.agent[i % len(a.agent)] for i, base in enumerate(work)}
+        listed = segments(inv, a.segs)          # by the place in SEGS, a skipped segment included
+        batch.assign = {base: a.agent[listed.index(base) % len(a.agent)] for base in work}
     write_lf(os.path.join(a.runs_dir, 'plan.json'), json.dumps({       # for batch_watch.py
         'started': dt.datetime.now().strftime('%Y%m%d-%H%M%S'), 'agents': a.agent, 'jobs': a.jobs,
         'routines': [{'routine': fun(at), 'segment': segfile(base), 'bytes': inv.routines[at]['end'] - at,
