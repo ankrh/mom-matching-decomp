@@ -1,13 +1,50 @@
 /*
+ * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
  * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/g_9ECA records, numbers, "no", " thousand", plural "s") into g_C2EE.
  */
 #include "MOM.H"
-void far FUN_61010(void)
+int far FUN_61010(void)
 {
-    "MUSIC";
-    "EVENTS";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int pic;
+    int music;
+    int song;
+
+    if (g_C2DE != 99 && g_C2DE != g_BD8C && g_9ECA[g_BD8C].f_128[g_C2DE] != 1)
+        return 0;
+    FUN_24A57();
+    FUN_4A5D0();
+    FUN_4D9D7();
+    FUN_4E310();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_B16B3();
+    FUN_127E3();
+    g_C2EE = FUN_07AD2(500);
+    g_C2EC = FUN_07B09(500);
+    FUN_6118C();
+    FUN_1E9D3();
+    FUN_1FC82(1);
+    if (g_BDA2 == 1) {
+        if (g_4A0C[g_C2E6] == 1)
+            song = 0x6A;
+        else
+            song = 0x72;
+        if (g_C2E6 == 13 && g_9ECA[0].f_5A[4] > 0)
+            song = 0x72;
+        if (g_C2E6 == 14 && g_9ECA[0].f_5A[3] > 0)
+            song = 0x72;
+        music = FUN_08266("MUSIC", song, g_9390);
+        FUN_2467B(music);
+    }
+    pic = FUN_08266("EVENTS", g_C2E6 - 1, g_998E);
+    FUN_D0CC4(0xA0, 0x46, 2, g_C2EE, 1, pic, 0, 8, 0, 0, 0, 1, 1);
+    FUN_24A57();
+    FUN_0F3DE(0, 0xFF);
+    FUN_0F3BB(0, 0xDF);
+    FUN_0F280();
+    FUN_45064();
+    FUN_4A5D0();
+    if (g_C2E6 != 2)
+        FUN_B16CC();
 }
 
 void far FUN_6118C(void)
