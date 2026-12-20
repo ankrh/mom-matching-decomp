@@ -1,4 +1,5 @@
 /* FUN_EC474: draws the screen and highlights the selected control.
+ * FUN_EC64B: loads help entry 27 of hlpentry.lbx into g_BB7A and shows it.
  */
 #include "MOM.H"
 void far FUN_EBF00(void)
@@ -54,8 +55,8 @@ void far FUN_EC474(void)
 
 void far FUN_EC64B(void)
 {
-    "hlpentry.lbx";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry.lbx", 27, (char *)g_BB7A, 0, 6, 10);
+    FUN_1A130(g_BB7A, 27);
 }
 
 void far FUN_EC67E(void)
