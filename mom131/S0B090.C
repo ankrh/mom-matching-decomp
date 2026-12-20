@@ -1,0 +1,89 @@
+/*
+ * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
+ */
+#include "MOM.H"
+void far FUN_0B091(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B12E(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B188(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_0B250(int p1, int p2, int p3, int p4)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_0B2A7(void)
+{
+    g_76DA = 0;
+    g_76DE = 319;
+    g_76DC = 0;
+    g_76E0 = 199;
+}
+
+void far FUN_0B2C4(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B340(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B37E(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_0B3A6(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_0B3CF(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_0B695(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B6F6(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_0B76E(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B7E2(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B89D(int p1, int p2, int p3, int p4, int p5, ...)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_0B977(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
