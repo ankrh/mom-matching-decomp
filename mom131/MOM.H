@@ -950,6 +950,7 @@ extern int g_9D1C;
 extern int g_9D1E;
 extern int g_9648;
 extern int g_9EC0;
+struct s_9C90 { int f_00; char pad02[0x74]; };
 extern char far *g_9C90;
 void far FUN_D5540(int);
 extern unsigned char g_C320[][10];
