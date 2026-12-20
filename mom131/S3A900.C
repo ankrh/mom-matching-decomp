@@ -2,6 +2,7 @@
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
+ * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -132,7 +133,22 @@ void far FUN_3C5A6(void)
 
 void far FUN_3C62E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_BF80 == 0) {
+        FUN_13D2C(g_9942, 0);
+        FUN_13913(0xD6, 0xBC, g_9942);
+    } else {
+        FUN_13913(0xD6, 0xBC, g_993E);
+    }
+    FUN_13D2C(g_9944, 0);
+    FUN_13913(0xF7, 0xBC, g_9944);
+    FUN_13D2C(g_9940, 0);
+    FUN_13913(0x11E, 0xBC, g_9940);
+    if (g_BF96 == 1) {
+        FUN_13D2C(g_975C, 0);
+        FUN_13913(0xC9, 0x32, g_975C);
+        FUN_13D2C(g_975A, 0);
+        FUN_13913(0xC9, 0x55, g_975A);
+    }
 }
 
 void far FUN_3C6F1(void)

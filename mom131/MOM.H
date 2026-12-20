@@ -1332,6 +1332,7 @@ extern int g_BF94;
 extern int g_BF88;
 extern int g_BF80, g_BFAC, g_BFAA, g_BFA8, g_BFA6;
 extern int g_9940, g_9942, g_9944;
+extern int g_993E;
 extern char g_2A8B[];
 extern int g_BF70[];
 extern int g_94A0[];
