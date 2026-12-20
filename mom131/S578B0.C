@@ -3,6 +3,7 @@
  * FUN_5839E: compares hero positions, including the selected and current positions.
  * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
  *   below it at (x + 12, y + 19).
+ * FUN_58DD2: calculates the bounds of a 32 by 32 cell in a two-column grid.
  */
 #include "MOM.H"
 void far FUN_578B0(void)
@@ -125,9 +126,12 @@ void far FUN_58D6D(int p1, int * p2)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_58DD2(void)
+void far FUN_58DD2(int n, int *x1, int *y1, int *x2, int *y2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    *x1 = g_C28E + (n % 2) * 135 + 14;
+    *y1 = g_C28C + (n / 2) * 46 + 12;
+    *x2 = *x1 + 32;
+    *y2 = *y1 + 32;
 }
 
 void far FUN_58E29(void)
