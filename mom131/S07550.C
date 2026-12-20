@@ -1,6 +1,7 @@
 /* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (FUN_03F08,
    FUN_0795E, g_71EA, g_7628) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
+   FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
  */
 #include "MOM.H"
 int g_71EA = 64000;
@@ -46,9 +47,18 @@ void far FUN_07689(char * p1)
     FUN_07908(p1);
 }
 
-void far FUN_076B5(void)
+void far FUN_076B5(int value)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16);
+    char num[10];
+
+    FUN_05CD0(value, num, 10);
+    FUN_24AEF();
+    FUN_1839A();
+    FUN_24B6C();
+    FUN_0A92A();
+    FUN_07985();
+    FUN_07902();
+    FUN_07908(num);
 }
 
 void far FUN_076FA(void)
