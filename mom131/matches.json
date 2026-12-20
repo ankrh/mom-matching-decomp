@@ -253,6 +253,7 @@
     {"file": "S12A60.ASM", "routine": "_FUN_12F1F", "target": "0x12F1F"},
     {"file": "S12A60.ASM", "routine": "_FUN_12F46", "target": "0x12F46"},
     {"file": "S13120.C", "routine": "_FUN_1312F", "target": "0x1312F"},
+    {"file": "S13120.C", "routine": "_FUN_13176", "target": "0x13176"},
     {"file": "S16440.ASM", "routine": "_FUN_16452", "target": "0x16452"},
     {"file": "S16440.ASM", "routine": "_FUN_16687", "target": "0x16687"},
     {"file": "S16970.ASM", "routine": "_FUN_16980", "target": "0x16980"},

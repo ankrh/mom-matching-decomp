@@ -1,5 +1,6 @@
 /*
    FUN_1312F: copies a picture, including its 16-byte header, between segments.
+   FUN_13176: initializes a picture header and clears its pixel data.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -9,9 +10,26 @@ void far FUN_1312F(int p1, int p2)
     FUN_10336((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
 }
 
-void far FUN_13176(int p1, int p2, int p3)
+void far FUN_13176(register int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    FUN_07A7D(p3, 0, p1);
+    FUN_07A7D(p3, 2, p2);
+    FUN_07A7D(p3, 4, 0xDE0A);
+    FUN_07A7D(p3, 6, 0);
+    FUN_07A7D(p3, 8, 0);
+    count = p1 * p2;
+    /* String moves; ES saved around a far access. */
+    asm push es
+    asm push di
+    asm mov ax, p3
+    asm mov es, ax
+    asm mov di, 16
+    asm mov al, 0
+    asm mov cx, count
+    asm rep stosb
+    asm pop di
+    asm pop es
 }
 
 void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
