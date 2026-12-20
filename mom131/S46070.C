@@ -1,6 +1,7 @@
 /*
  * FUN_46070 removes every g_9EC2 record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each g_9ECA[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching g_9EC2 records, with a minimum of 1.
+ * FUN_46204 does nothing.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
  */
