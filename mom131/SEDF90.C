@@ -7,6 +7,7 @@
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
+   FUN_F055F: counts units on the given plane within one tile of the given x and y.
  */
 #include "MOM.H"
 void far FUN_EDF90(int n)
@@ -279,9 +280,21 @@ int far FUN_F04BA(register int n)
     return count;
 }
 
-void far FUN_F055F(void)
+int far FUN_F055F(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    register int dx, dy, i;
+    count = 0;
+    for (i = 0; i < g_BD92; i++) {
+        for (dx = -1; dx < 2; dx++) {
+            for (dy = -1; dy < 2; dy++) {
+                if (g_9EC2[i].f_02 == p && g_9EC2[i].f_00 + dx == x &&
+                    g_9EC2[i].f_01 + dy == y)
+                    count++;
+            }
+        }
+    }
+    return count;
 }
 
 int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
