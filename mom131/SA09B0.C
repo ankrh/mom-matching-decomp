@@ -2,6 +2,7 @@
    FUN_A09B0: calls FUN_127E3, then draws g_C9CE at (0x9C, 0x0D) when g_C9DC is negative and
    g_C9CC at (0x9C, 0xAC) when g_C9DC exceeds 0x7F - g_C9DA (FUN_13913).
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
+   FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
    events from g_9998, then the g_9B96, g_9BE8, g_9C39, g_9C4E, g_9B44, g_9C63, g_9C78 and
    g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
@@ -22,22 +23,135 @@ void far FUN_A09F7(void)
     g_C9CC = FUN_08283("Scroll", 1, g_998E);
 }
 
-void far FUN_A0A45(void)
+int far FUN_A0A45(int show_empty)
 {
-    "The outpost of ";
-    " has been deserted.";
-    " has grown into a hamlet.";
-    "scroll";
-    "U";
-    "D";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j, total, key, done, all, up, down, random;
+    char name[20];
+    int i, sections;
+    sections = 0;
+    total = 0;
+    random = 0;
+    g_C9DC = 0;
+    g_C9D2 = 0;
+    FUN_A09F7();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_B16B3();
+    FUN_127E3();
+    for (i = 0; i < g_99C2; i++) {
+        FUN_06637(g_C7FC, "The outpost of ");
+        FUN_065FE(g_C7FC, g_99C3[i]);
+        FUN_065FE(g_C7FC, " has been deserted.");
+        FUN_CF636(g_C7FC);
+    }
+    for (i = 0; i < g_9ADB; i++) {
+        FUN_06637(g_C7FC, "The outpost of ");
+        FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[(unsigned char)g_9ADC[i]]);
+        FUN_065FE(g_C7FC, name);
+        FUN_065FE(g_C7FC, " has grown into a hamlet.");
+        FUN_CF636(g_C7FC);
+    }
+    for (i = 0; i < g_9C38; i++) {
+        for (j = 0; j < g_9C4D; j++) {
+            if (g_9C39[i] == g_9C4E[j]) {
+                FUN_1014C(j, (char *)g_9C4E, 1, g_9C4D);
+                g_9C4D = g_9C4D - 1;
+                j--;
+            }
+        }
+    }
+    total = g_9B94 + g_9C38 + g_9B42 + g_9C62 + g_9C77 + g_9BE6 + g_9C8C + g_9C4D;
+    if (show_empty == 1) {
+        if (g_9998->f_24 == 2 && g_9998->f_26 == 0) random++;
+        if (g_9998->f_44 == 2 && g_9998->f_48 == 0) random++;
+        if (g_9998->f_4C == 2) random++;
+        if (g_9998->f_50 == 2) random++;
+        if (g_9998->f_54 == 2) random++;
+        if (g_9998->f_58 == 2) random++;
+        if (g_9998->f_5C == 2) random++;
+        if (g_9998->f_60 == 2) random++;
+        total += random;
+    }
+    if (total == 0) {
+        if (show_empty == 1) sections++;
+        else return 1;
+    }
+    if (random > 0) sections++;
+    if (g_9B94 > 0) sections++;
+    if (g_9BE6 > 0) sections++;
+    if (g_9C38 > 0) sections++;
+    if (g_9C4D > 0) sections++;
+    if (g_9B42 > 0) sections++;
+    if (g_9C62 > 0) sections++;
+    if (g_9C77 > 0) sections++;
+    if (g_9C8C > 0) sections++;
+    g_C9D6 = total * 7 + sections * 12;
+    g_C9DA = g_C9D6;
+    if (g_C9D6 > 127) g_C9D6 = 127;
+    g_C9D8 = 99 - g_C9D6 / 2 + 2;
+    FUN_1E9D3();
+    FUN_15BC0("scroll", 2);
+    for (i = 0; i <= (g_C9D6 + 7) / 8; i++) {
+        FUN_1278A(); FUN_D24E0(); FUN_44927();
+        FUN_0B250(0, 88 - i * 4, 319, i * 4 + 108);
+        FUN_13A01(62, 29, g_C9D0);
+        FUN_A1129(show_empty);
+        FUN_0B2A7(); FUN_15C35();
+        if (i == 0) { FUN_0F818(); FUN_11964(); }
+        else FUN_06DC3();
+    }
+    FUN_127E3();
+    FUN_224B9(32, 1008, 1);
+    done = 0;
+    if (g_C9DA > 127) {
+        up = FUN_1DCC9(28, 9, 288, 25, "U", -1);
+        down = FUN_1DCC9(28, 170, 288, 190, "D", -1);
+    } else { up = -1000; down = -1000; }
+    all = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+    while (!done) {
+        key = FUN_1FC38();
+        if (key == all) done = 1;
+        if (key == up && g_C9DC < 0) {
+            FUN_0722B(); FUN_15BC0("Scroll", 3);
+            for (i = 0; i < 5 && g_C9DC < 0; i++) {
+                FUN_07246();
+                g_C9DC = g_C9DC + 5;
+                if (g_C9DC > 0) g_C9DC = 0;
+                FUN_1278A(); FUN_D24E0(); FUN_44927();
+                FUN_0B250(0, 29, 319, g_C9DC + 156);
+                FUN_13A01(62, g_C9DC + 29, g_C9D0);
+                FUN_0B250(0, g_C9DC + 156, 319, 177);
+                FUN_13A01(62, g_C9DC + 156, g_C9D0);
+                FUN_0B250(0, 22, 319, 176);
+                FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
+                if (g_C9DC < 0) FUN_13913(156, 13, g_C9CE);
+                if (-g_C9DA + 127 < g_C9DC) FUN_13913(156, 172, g_C9CC);
+                FUN_06DC3(); FUN_0726C(2);
+            }
+            FUN_127E3();
+        }
+        if (key == down && -g_C9DA + 127 < g_C9DC) {
+            FUN_0722B(); FUN_15BC0("Scroll", 4);
+            for (i = 0; i < 5 && -g_C9DA + 127 < g_C9DC; i++) {
+                FUN_07246();
+                g_C9DC = g_C9DC - 6;
+                if (g_C9DC < -g_C9DA + 127) g_C9DC = -g_C9DA + 127;
+                else g_C9D2 = (g_C9D2 + 1) % 7;
+                FUN_1278A(); FUN_D24E0(); FUN_44927();
+                FUN_0B250(0, 29, 319, g_C9DC + 156);
+                FUN_13A01(62, g_C9DC + 29, g_C9D0);
+                FUN_0B250(0, g_C9DC + 156, 319, 177);
+                FUN_13A01(62, g_C9DC + 156, g_C9D0);
+                FUN_0B250(0, 22, 319, 176);
+                FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
+                if (g_C9DC < 0) FUN_13913(156, 13, g_C9CE);
+                if (-g_C9DA + 127 < g_C9DC) FUN_13913(156, 172, g_C9CC);
+                FUN_06DC3(); FUN_0726C(2);
+            }
+            FUN_127E3();
+        }
+        if (!done) { FUN_1278A(); FUN_A09B0(); FUN_06DC3(); }
+    }
+    FUN_22515(); FUN_07CF0(g_998E); FUN_B16B3(); FUN_127E3();
 }
 
 /* FUN_0D400 and FUN_0C8E7 are void but leave the end x in AX, which this routine uses */
