@@ -3205,6 +3205,7 @@ extern int g_C174;
 extern int g_C166, g_C168, g_C16A;
 void far FUN_50DFF(int);
 void far FUN_50E16(int);
+void far FUN_50E2D(int);
 extern int g_C11E;
 extern int g_C120;
 extern int g_C122;
