@@ -37,7 +37,7 @@ struct s_019C {
     signed char f_14;
     signed char f_15;
     signed char f_16;
-    signed char f_17;
+    unsigned char f_17;
     unsigned char f_18;
     char pad19;
     int f_1A;
@@ -338,7 +338,7 @@ struct s_9EC2 {
     char pad13;
     int f_14;
     char f_16;
-    unsigned char f_17;
+    signed char f_17;
     long f_18;
     char f_1C;
     char f_1D;
