@@ -665,15 +665,346 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
     }
 }
 
-/* Not matched: the source that matched at a wrong address (git f0f3c21) compiles, at this
-   address, without the pad byte the executable has before its switch table. */
 void far FUN_D3A4A(int plane, int pic)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int flags;
+    int tile;
+    int last;
+    unsigned j;
+    unsigned off;
+    unsigned y;
+    int tseg;
+    int grey;
+    int t;
+    int n;
+    int pseg;
+    char far *pal;
+    char far *dst;
+    register unsigned x;
+
+    pseg = pic + 0x10;
+    FUN_13176(0xF0, 0xA0, pseg);
+    pal = (char far *)FUN_07F20(g_E7E8);
+    dst = (char far *)FUN_07F20(pic);
+    n = 0;
+    for (j = 0; j < 0x300; n++, j += 3) {
+        if (n == 0x66)
+            dst[n] = 0;
+        else if (n == 0x67)
+            dst[n] = 0;
+        else {
+            grey = pal[j] + pal[j + 1] + (pal[j + 2] >> 1);
+            dst[n] = grey / 5 + 0xE0;
+        }
+    }
+    last = -1;
+    off = 0x110;
+    for (x = 0; x < 60; off += 0x1E0, x++) {
+        for (y = 0; y < 40; off += 4, y++) {
+            /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
+               pad byte before the switch table below. */
+            if (g_9CB0[plane][y][x] != 0) {
+                tile = g_9CDC[plane][y][x];
+                flags = 0;
+                flags = g_CC22[tile][0];
+                g_CC26 = g_CC22[tile][1];
+                if (flags & 0x80) {
+                    g_CC26 += g_6FF4;
+                    flags = flags & 0x7F;
+                }
+                /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
+                _AX = g_CC26;
+                asm {
+                    mov bx, ax
+                    shl ax, 1
+                    add ax, bx
+                    shl ax, 1
+                    shl ax, 1
+                    shl ax, 1
+                    add ax, g_760C
+                }
+                tseg = _AX;
+                if (last != flags)
+                    FUN_09720(flags, g_CC28);
+                /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
+                asm {
+                    push es
+                    push ds
+                    push di
+                    mov di, off
+                    mov ax, tseg
+                    mov bx, pic
+                    inc ax
+                    mov ds, ax
+                    mov es, bx
+                    mov bx, 0
+                    mov bl, ds:[0]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[5]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x0A]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x0F]
+                    mov al, es:[bx]
+                    stosb
+                    add di, 0x9C
+                    mov bl, ds:[0x5A]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x5F]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x64]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x69]
+                    mov al, es:[bx]
+                    stosb
+                    add di, 0x9C
+                    mov bl, ds:[0xB4]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0xB9]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0xBE]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0xC3]
+                    mov al, es:[bx]
+                    stosb
+                    add di, 0x9C
+                    mov bl, ds:[0x10E]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x113]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x118]
+                    mov al, es:[bx]
+                    stosb
+                    mov bl, ds:[0x11D]
+                    mov al, es:[bx]
+                    stosb
+                    pop di
+                    pop ds
+                    pop es
+                }
+            }
+        }
+    }
+    off = 0;
+    for (x = 0; x < 60; off += 0x1E0, x++) {
+        for (y = 0; y < 40; off += 4, y++) {
+            t = (unsigned char)g_9CB0[plane][y][x];
+            if (t == 0)
+                continue;
+            if (t == 15)
+                continue;
+            /* Assembly: ES saved around far writes (ASSEMBLY.md). */
+            switch (t) {
+            case 1:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0xB0], al
+                asm mov es:[di+0x150], al
+                asm mov es:[di+0x1F0], al
+                asm mov es:[di+0x1F1], al
+                asm mov es:[di+0x1F2], al
+                asm mov es:[di+0x1F3], al
+                asm mov es:[di+0x151], al
+                asm pop di
+                asm pop es
+                break;
+            case 2:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x13], al
+                asm mov es:[di+0xB3], al
+                asm mov es:[di+0x153], al
+                asm mov es:[di+0x1F0], al
+                asm mov es:[di+0x1F1], al
+                asm mov es:[di+0x1F2], al
+                asm mov es:[di+0x1F3], al
+                asm mov es:[di+0x152], al
+                asm pop di
+                asm pop es
+                break;
+            case 3:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x1F0], al
+                asm mov es:[di+0x1F1], al
+                asm mov es:[di+0x1F2], al
+                asm mov es:[di+0x1F3], al
+                asm pop di
+                asm pop es
+                break;
+            case 4:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0x11], al
+                asm mov es:[di+0x12], al
+                asm mov es:[di+0x13], al
+                asm mov es:[di+0xB3], al
+                asm mov es:[di+0x153], al
+                asm mov es:[di+0x1F3], al
+                asm mov es:[di+0xB2], al
+                asm pop di
+                asm pop es
+                break;
+            case 5:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x13], al
+                asm mov es:[di+0x1F0], al
+                asm pop di
+                asm pop es
+                break;
+            case 6:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x13], al
+                asm mov es:[di+0xB3], al
+                asm mov es:[di+0x153], al
+                asm mov es:[di+0x1F3], al
+                asm pop di
+                asm pop es
+                break;
+            case 7:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x1F3], al
+                asm pop di
+                asm pop es
+                break;
+            case 8:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0x11], al
+                asm mov es:[di+0x12], al
+                asm mov es:[di+0x13], al
+                asm mov es:[di+0xB0], al
+                asm mov es:[di+0x150], al
+                asm mov es:[di+0x1F0], al
+                asm mov es:[di+0xB1], al
+                asm pop di
+                asm pop es
+                break;
+            case 9:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0xB0], al
+                asm mov es:[di+0x150], al
+                asm mov es:[di+0x1F0], al
+                asm pop di
+                asm pop es
+                break;
+            case 10:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0x1F3], al
+                asm pop di
+                asm pop es
+                break;
+            case 11:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x13], al
+                asm pop di
+                asm pop es
+                break;
+            case 12:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm mov es:[di+0x11], al
+                asm mov es:[di+0x12], al
+                asm mov es:[di+0x13], al
+                asm pop di
+                asm pop es
+                break;
+            case 13:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x10], al
+                asm pop di
+                asm pop es
+                break;
+            case 14:
+                asm push es
+                asm push di
+                asm mov al, 0
+                asm mov di, off
+                asm mov bx, pseg
+                asm mov es, bx
+                asm mov es:[di+0x1F0], al
+                asm pop di
+                asm pop es
+                break;
+            }
+        }
+    }
 }
 
 int far FUN_D3F24(int x, int y, int plane)

@@ -1146,6 +1146,7 @@
     {"file": "SD24E0.C", "routine": "_FUN_D3452", "target": "0xD3452"},
     {"file": "SD24E0.C", "routine": "_FUN_D3724", "target": "0xD3724"},
     {"file": "SD24E0.C", "routine": "_FUN_D37D3", "target": "0xD37D3"},
+    {"file": "SD24E0.C", "routine": "_FUN_D3A4A", "target": "0xD3A4A"},
     {"file": "SD24E0.C", "routine": "_FUN_D3F24", "target": "0xD3F24"},
     {"file": "SD4040.C", "routine": "_FUN_D4040", "target": "0xD4040"},
     {"file": "SD5A00.C", "routine": "_FUN_D5A00", "target": "0xD5A00"},
