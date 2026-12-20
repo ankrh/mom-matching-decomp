@@ -1,4 +1,5 @@
 /*
+ * FUN_77930: processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.
  * FUN_77EB7: returns the available unit slots at a location if its owner and terrain permit them.
  * FUN_77A15: returns 0 if unit g_9EC2[p1] has f_07 == 1; otherwise lists via FUN_453FB the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
  * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
@@ -8,9 +9,34 @@
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
-void far FUN_77930(void)
+int far FUN_77930(int owner)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int x, y, plane;
+    int i;
+
+    x = g_BD8A;
+    y = g_BD88;
+    plane = g_BD86;
+    if (g_912A > 0 && owner + 1 != g_912A)
+        return 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == owner) {
+            switch (g_9EC2[i].f_0B) {
+            case 9: FUN_77A15(i); break;
+            case 8: break;
+            case 10: FUN_77ADB(i); break;
+            case 2: FUN_783B3(i); goto action;
+            case 3: goto action;
+            case 11: FUN_782C4(i); break;
+            case 16: action: FUN_77CDA(i); break;
+            }
+        }
+    }
+    g_BD8A = x;
+    g_BD88 = y;
+    g_974C = g_BD8A;
+    g_974A = g_BD88;
+    g_BD86 = plane;
 }
 
 int far FUN_77A15(int unit)
@@ -181,7 +207,7 @@ int far FUN_782C4(int unit)
     }
 }
 
-void far FUN_783B3(void)
+void far FUN_783B3(int unit)
 {
     __emit__(PAD256);
     __emit__(PAD256);
