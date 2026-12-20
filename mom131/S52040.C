@@ -4,6 +4,7 @@
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
+ * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
@@ -345,10 +346,14 @@ void far FUN_541D9()
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_54314(void)
+void far FUN_54314(register int x, register int y)
 {
-    "U";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C180 = -1000;
+    g_C17E = -1000;
+    if (g_C18E == 1) {
+        g_C180 = FUN_1DB79(x, y, "", g_97B6, "U", -1);
+        g_C17E = FUN_1DB79(x, y + 0x3f, "", g_97B4, "D", -1);
+    }
 }
 
 void far FUN_54375(void)
