@@ -1,5 +1,6 @@
 /*
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
+ * FUN_5BC64: calculates the bounds of a grid cell from its index.
  */
 #include "MOM.H"
 void far FUN_5B320(void)
@@ -37,9 +38,15 @@ void far FUN_5BC07(void)
     r = FUN_07D1E(g_998E, 1);
 }
 
-void far FUN_5BC64(void)
+void far FUN_5BC64(int n, int *x1, int *y1, int *x2, int *y2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int x, y;
+    x = 30;
+    y = 50;
+    *x1 = x + (n % 5) * 20 + 6;
+    *y1 = y + (n / 5) * 24 + 53;
+    *x2 = *x1 + 17;
+    *y2 = *y1 + 15;
 }
 
 void far FUN_5BCC9(void)
