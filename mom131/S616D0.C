@@ -1,4 +1,5 @@
 /*
+   FUN_616D0 displays the selected record's panel until the escape key is pressed.
    FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates.
    FUN_617FC draws a g_9136 record's panel: its image and icon (FUN_61AD4), its name, then up to five
      name/value text rows from FUN_5E5CF, spaced closer when there are five.
@@ -6,9 +7,36 @@
    FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
  */
 #include "MOM.H"
-void far FUN_616D0()
+void far FUN_616D0(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int input, key;
+    int done;
+    g_C2F8 = p1;
+    g_C2F6 = p2;
+    g_C2F4 = p3;
+    FUN_224B9(0x25, 0x290, 1);
+    FUN_129A0();
+    g_C2FA = FUN_07E1C(g_998E, 0x4B0);
+    g_C25E = FUN_07E1C(g_998E, 0x32);
+    FUN_D209B();
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+        input = FUN_1FC38();
+        if (input == key) {
+            FUN_071FF();
+            done = -1;
+        }
+        if (!done) {
+            FUN_6179D();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_22515();
+    FUN_1E9D3();
 }
 
 void far FUN_6179D(void)
