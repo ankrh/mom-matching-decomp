@@ -1,6 +1,7 @@
 /*
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
+ * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
  */
 #include "MOM.H"
 void far FUN_0B091(void)
@@ -46,9 +47,9 @@ void far FUN_0B37E(int p1, int p2, int p3, int p4, int p5)
     FUN_0B3CF(p1, p2, p3, p4, 0, p5, 0, 0, 0);
 }
 
-void far FUN_0B3A6(void)
+void far FUN_0B3A6(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    FUN_0B3CF(p1, p2, p3, p4, 1, 0, p5, p6, p7);
 }
 
 void far FUN_0B3CF(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9)
