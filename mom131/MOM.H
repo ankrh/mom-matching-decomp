@@ -28,6 +28,8 @@ void far FUN_07F72(int);
 void far FUN_122DD(int);
 void far FUN_127AF(void);
 int far FUN_CE470(void);
+int far FUN_CE47A(int, int, int, int, int, signed char *, signed char *, signed char *, int, int, int, int, int, int);
+void far FUN_CEC7F(int, int, int, int, int, int, int);
 int far FUN_EFF3A(int);
 void far FUN_0B37E(int, int, int, int, int);
 void far FUN_0B3A6(int, int, int, int, int, int, int);

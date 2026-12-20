@@ -1366,6 +1366,7 @@
     {"file": "SCDC30.C", "routine": "_FUN_CDC49", "target": "0xCDC49"},
     {"file": "SCDC60.ASM", "routine": "_FUN_CDC64", "target": "0xCDC64"},
     {"file": "SCE470.C", "routine": "_FUN_CE470", "target": "0xCE470"},
+    {"file": "SCE470.C", "routine": "_FUN_CE47A", "target": "0xCE47A"},
     {"file": "SCE470.C", "routine": "_FUN_CEA78", "target": "0xCEA78"},
     {"file": "SCE470.C", "routine": "_FUN_CEB6B", "target": "0xCEB6B"},
     {"file": "SCE470.C", "routine": "_FUN_CF036", "target": "0xCF036"},
