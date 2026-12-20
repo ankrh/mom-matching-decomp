@@ -4,6 +4,7 @@
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
+ * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
  */
 #include "MOM.H"
 void far FUN_E51D0(void)
@@ -291,9 +292,16 @@ int far FUN_EA259(int a, int b, int c)
     g_9D4C[b][c] = -1;
 }
 
-void far FUN_EA297(void)
+int far FUN_EA297(int a, int b, int c, int d, int e)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    if (a < 0 || a >= 1000)
+        return 0;
+    g_9EC2[a].f_1D = g_9EC2[a].f_00;
+    g_9EC2[a].f_1E = g_9EC2[a].f_01;
+    g_9EC2[a].f_0B = 2;
+    g_9EC2[a].f_09 = b;
+    g_9EC2[a].f_0A = c;
+    g_9D4C[d][e] = -1;
 }
 
 void far FUN_EA33D(void)
