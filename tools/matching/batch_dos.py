@@ -640,7 +640,30 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT):
         syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
     write_symbols(syms)
     relayout(sf, exe_path, run_dir)
+    for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
+        saved[f] = read_lf(os.path.join(VERSION, f))
+        relayout(f, exe_path, run_dir)
     return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent])
+
+
+def stale_placeholders(old_h, new_h, exe_path, sf):
+    """The other segment files with a placeholder whose prototype the merge changed in MOM.H: a
+    placeholder is defined as its prototype says (layout_dos.signature), so they are laid out
+    again."""
+    lines = set(old_h.splitlines()) ^ set(new_h.splitlines())
+    names = set(re.findall(r'\bFUN_([0-9A-F]{5})\s*\(', '\n'.join(lines)))
+    matched = {r['routine'].lstrip('_') for r in manifest()['routines']}
+    spans = segment_spans(exe_path)
+    out = set()
+    for n in names:
+        if 'FUN_' + n in matched:
+            continue
+        at = int(n, 16)
+        for base, (start, end, _) in spans.items():
+            f = segfile(base)
+            if start <= at < end and f != sf and os.path.exists(os.path.join(VERSION, f)):
+                out.add(f)
+    return sorted(out)
 
 
 def relayout(sf, exe_path, run_dir):

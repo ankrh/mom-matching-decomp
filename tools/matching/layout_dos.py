@@ -93,6 +93,21 @@ def signature(name, mom_h):
     return f'{m.group(1)}{name}({", ".join(params)})'
 
 
+def types(definition):
+    """A definition or prototype line without its parameter names, spaces normalized."""
+    m = re.match(r'([^(]*\w)\s*\((.*)\)\s*;?\s*$', definition.strip())
+    if not m:
+        return definition.strip()
+    params = []
+    for p in split_params(m.group(2)):
+        if re.search(r'\(\s*(far\s+|near\s+)?\*', p):
+            p = re.sub(r'\(\s*(far\s+|near\s+)?\*\s*\w*\s*\)', r'(\1*)', p)
+        elif p not in ('void', '...') and re.search(r'[\w\]]\s+\**\s*\w+(\[[^\]]*\])*$', p):
+            p = re.sub(r'\s*\b\w+((\[[^\]]*\])*)$', r'\1', p)
+        params.append(re.sub(r'\s+', ' ', p).strip())
+    return re.sub(r'\s+', ' ', m.group(1)) + '(' + ','.join(params) + ')'
+
+
 def build(text, mom_h, name, bcc):
     """Compile one segment file; {public: (offset, length)} of its code, in offset order."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -116,6 +131,10 @@ def build(text, mom_h, name, bcc):
 def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
     """`text` (LF line ends) laid out; also the problems found, as lines."""
     lines = [l for l in text.split('\n') if not FILL.match(l)]
+    for n, _at, i, j in definitions(lines):     # a placeholder is defined as MOM.H declares it
+        if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
+                and types(lines[i]) != types(signature(n, mom_h)):
+            lines[i] = signature(n, mom_h)
     have = definitions(lines)
     sizes = build('\n'.join(lines), mom_h, name, bcc)
     problems = []
