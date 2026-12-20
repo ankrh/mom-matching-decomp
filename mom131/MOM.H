@@ -878,6 +878,7 @@ extern struct s_9136 far *g_9136;
 extern char far *g_913A;
 extern int g_C2F0;
 extern int g_C2F2;
+extern int g_C2F4, g_C2F6, g_C2F8, g_C2FA;
 extern struct s_922A far *g_9226;
 extern struct s_922A far *g_922A;
 extern signed char far *g_922E;
