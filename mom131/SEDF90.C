@@ -194,14 +194,14 @@ void far FUN_F055F(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F05E0(void)
+int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
 {
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F086F(void)
+int far FUN_F086F(int p1, int p2, int * p3)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }

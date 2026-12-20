@@ -1326,6 +1326,7 @@
     {"file": "SF2710.C", "routine": "_FUN_F2B08", "target": "0xF2B08"},
     {"file": "SF2710.C", "routine": "_FUN_F2BC2", "target": "0xF2BC2"},
     {"file": "SF2710.C", "routine": "_FUN_F2D72", "target": "0xF2D72"},
-    {"file": "SF2EF0.C", "routine": "_FUN_F2EF0", "target": "0xF2EF0"}
+    {"file": "SF2EF0.C", "routine": "_FUN_F2EF0", "target": "0xF2EF0"},
+    {"file": "SF2EF0.C", "routine": "_FUN_F3092", "target": "0xF3092"}
   ]
 }
