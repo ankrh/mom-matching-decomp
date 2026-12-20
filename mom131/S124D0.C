@@ -2,6 +2,7 @@
    FUN_124D9: calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
+   FUN_12718: calls FUN_122DD for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
  */
 #include "MOM.H"
 void far FUN_124D9(int p1, int p2)
@@ -69,7 +70,13 @@ void far FUN_1268D(void)
 
 void far FUN_12718(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+
+    for (i = 0; i < 40; i++) {
+        FUN_122DD(i);
+    }
+    FUN_127AF();
+    FUN_18906(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_12748(void)
