@@ -675,6 +675,7 @@
     {"file": "S46890.C", "routine": "_FUN_47441", "target": "0x47441"},
     {"file": "S46890.C", "routine": "_FUN_47FD1", "target": "0x47FD1"},
     {"file": "S485E0.C", "routine": "_FUN_485E0", "target": "0x485E0"},
+    {"file": "S485E0.C", "routine": "_FUN_48ACF", "target": "0x48ACF"},
     {"file": "S485E0.C", "routine": "_FUN_48B72", "target": "0x48B72"},
     {"file": "S493B0.C", "routine": "_FUN_493B0", "target": "0x493B0"},
     {"file": "S493B0.C", "routine": "_FUN_49897", "target": "0x49897"},
