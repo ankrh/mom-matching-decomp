@@ -1,4 +1,5 @@
 /*
+ * FUN_77EB7: returns the available unit slots at a location if its owner and terrain permit them.
  * FUN_77A15: returns 0 if unit g_9EC2[p1] has f_07 == 1; otherwise lists via FUN_453FB the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
  * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
@@ -119,9 +120,34 @@ void far FUN_77DBA(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_77EB7(void)
+int far FUN_77EB7(int x, int y, int plane, int owner)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int count, result, found, units[9];
+    int i, allowed;
+
+    FUN_45534(x, y, plane, &count, units);
+    if (count > 0) {
+        if (g_9EC2[units[0]].f_03 != owner)
+            return 0;
+        if (count >= 9)
+            return 0;
+    }
+    allowed = 0;
+    result = 0;
+    if (FUN_ED6A5(x, y, plane) == 1)
+        allowed = 0;
+    else
+        allowed = 1;
+    found = 0;
+    for (i = 0; i < 6 && found == 0; i++) {
+        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+            found = 1;
+    }
+    if (found == 1)
+        allowed = 0;
+    if (allowed == 1)
+        result = 9 - count;
+    return result;
 }
 
 void far FUN_77F8D(int p1)
