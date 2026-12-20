@@ -1,6 +1,7 @@
 /*
  * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
  * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest g_9ECA f_362 entry of players 1..g_BD9C-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
+ * FUN_45064: calls FUN_24A57; when g_BDA0 is 1, also stores FUN_44F71's track in g_C08A and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
  */
 #include "MOM.H"
 int far FUN_44E70(void)
@@ -71,7 +72,17 @@ int far FUN_44F71(void)
 
 void far FUN_45064(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0);
+    int pic;
+    int track;
+    if (g_BDA0 == 1) {
+        FUN_24A57();
+        track = FUN_44F71();
+        g_C08A = track;
+        pic = FUN_08266("MUSIC", track, g_9390);
+        FUN_2467B(pic);
+    } else {
+        FUN_24A57();
+    }
 }
 
 void far FUN_450AA(void)
