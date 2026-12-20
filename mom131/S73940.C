@@ -1,5 +1,6 @@
 /* FUN_73F07 finds the first record matching three fields and excluding a fourth value.
    FUN_73F83 finds the first record matching three fields.
+   FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
  */
 #include "MOM.H"
 void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)
@@ -38,7 +39,26 @@ int far FUN_73F83(int p1, int p2, int p3)
 
 int far FUN_73FE8(int * p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int result = 1000;
+    int i;
+    register int unit;
+    for (i = 0; i < p2; i++) {
+        unit = p1[i];
+        if (g_9EC2[unit].f_08 < result)
+            result = g_9EC2[unit].f_08;
+        if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+            result = g_9EC2[unit].f_08;
+            break;
+        }
+        if (FUN_51C3C(unit) == 1) {
+            result = g_9EC2[unit].f_08;
+            break;
+        }
+    }
+    if (result == 1000)
+        result = 0;
+    g_C08E = result;
+    return g_C08E;
 }
 
 void far FUN_74096(void)
