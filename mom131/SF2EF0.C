@@ -1,6 +1,7 @@
 /*
  * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest g_019C[f_05].f_0A.
  * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
+ * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -91,12 +92,59 @@ int far FUN_F3092(void)
     for (i = 0; i < n; i++) FUN_97B30(units[i], 5, tx, ty, plane, -1);
 }
 
-void far FUN_F34EA(void)
+int far FUN_F34EA(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, x, y, plane, unused, tx, ty, owner, region, count, strength, found;
+    int done, attempts, candidate, other, unit, spawned, nearby;
+    int units[9];
+    register int j;
+    found = 0;
+    for (i = 0; i < g_BD94; i++)
+        if (g_9CBC[i].f_12 == 5) found = 1;
+    if (!found) return 0;
+    g_B702 += FUN_0FFA8(g_BD96 + 1);
+    if (g_B702 < 30) return 0;
+    g_B702 = 0;
+    unused = 0;
+    done = 0;
+    attempts = 0;
+    for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
+        candidate = FUN_0FFA8(g_BD94) - 1;
+        if (g_9CBC[candidate].f_12 != 5) continue;
+        x = g_9CBC[candidate].f_0F;
+        y = g_9CBC[candidate].f_10;
+        plane = g_9CBC[candidate].f_11;
+        region = g_9CD0[plane][y][x];
+        nearby = 0;
+        for (i = 1; i < g_BD9C; i++)
+            if (g_9CD0[g_9CC8[i].f_02][g_9CC8[i].f_01][g_9CC8[i].f_00] == region) nearby = 1;
+        other = 0;
+        for (j = 0; j < g_BD94 && other == 0; j++)
+            if (g_9CBC[j].f_12 != 5 && g_9CD0[g_9CBC[j].f_11][g_9CBC[j].f_10][g_9CBC[j].f_0F] == region) other = 1;
+        if (other != 1) continue;
+        if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
+        FUN_45534(x, y, plane, &count, units);
+        if (count <= 0) continue;
+        strength = count * g_BD96 / 6;
+        if (nearby == 1) strength = strength * 2 / 3;
+        if (plane == 1 && g_BD90 < 200) strength /= 2;
+        if (strength < 1) strength = 1;
+        if (g_BD90 > 250) owner = -4;
+        else if (g_BD90 > 120) owner = -3;
+        else if (g_BD90 > 40) owner = -2;
+        else owner = -1;
+        spawned = 0;
+        for (j = 0; j < strength; j++) {
+            unit = g_9EC2[units[FUN_0FFA8(count) - 1]].f_05;
+            if (unit > 40 && g_019C[unit].f_14 == 0 && !(g_019C[unit].f_1E & 0x20)) {
+                FUN_97B30(unit, 5, tx, ty, plane, owner);
+                spawned++;
+            }
+        }
+        for (j = 0; j < spawned / 3; j++) FUN_96984(units[j], 0);
+        done = 1;
+    }
+    if (done == 0) g_B6FA += 15;
 }
 
 void far FUN_F3877(void)
