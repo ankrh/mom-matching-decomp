@@ -193,10 +193,55 @@ def codex_cmd(model, effort, run_dir, session=None):
             '-m', model, '-c', f'model_reasoning_effort="{effort}"', '-']
 
 
+def claude_limit(lines):
+    """From Claude's last rate_limit_event: {'windows': {name: (utilization 0..1, unix time it
+    resets)} for the five-hour and seven-day windows, 'resets_at': when the window that refused
+    the run resets, if one did}."""
+    ev = next((e['rate_limit_info'] for e in reversed(lines) if e.get('type') == 'rate_limit_event'
+               and isinstance(e.get('rate_limit_info'), dict)), None)
+    if not ev:
+        return {}
+    windows = ev.get('unifiedWindows') or {}
+    refused = [w.get('resetsAt') for w in windows.values()
+               if w.get('resetsAt') and not str(w.get('status', 'allowed')).startswith('allowed')]
+    if not refused and not str(ev.get('status', 'allowed')).startswith('allowed') and ev.get('resetsAt'):
+        refused = [ev['resetsAt']]
+    return {'windows': {k: (w.get('utilization'), w.get('resetsAt')) for k, w in windows.items()
+                        if isinstance(w, dict) and w.get('utilization') is not None and w.get('resetsAt')},
+            'resets_at': max(refused) if refused else None}
+
+
+TRY_AGAIN = re.compile(r'try again (?:at|after) ([^."]+?(?:AM|PM|am|pm))', re.I)
+
+
+def codex_resets_at(message, now=None):
+    """The unix time in Codex's 'try again at 10:18 AM' (or 'at Dec 21st, 2026 10:18 AM'), or None."""
+    m = TRY_AGAIN.search(message or '')
+    if not m:
+        return None
+    text = re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', m.group(1).strip())
+    now = now or dt.datetime.now()
+    for fmt in ('%I:%M %p', '%b %d, %Y %I:%M %p', '%b %d, %Y, %I:%M %p', '%b %d %I:%M %p',
+                '%b %d, %I:%M %p'):
+        try:
+            t = dt.datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+        if fmt == '%I:%M %p':
+            t = now.replace(hour=t.hour, minute=t.minute, second=0, microsecond=0)
+            if t < now - dt.timedelta(minutes=1):
+                t += dt.timedelta(days=1)
+        elif '%Y' not in fmt:
+            t = t.replace(year=now.year)
+        return t.timestamp()
+    return None
+
+
 def parse_claude(lines):
     res = next((e for e in reversed(lines) if e.get('type') == 'result'), None)
     if not res:
-        return {}
+        limit = claude_limit(lines)
+        return {'limit': limit} if limit else {}
     u = {'input': 0, 'cached': 0, 'cache_write': 0, 'output': 0, 'reasoning': 0}
     for mu in (res.get('modelUsage') or {}).values():
         u['input'] += mu.get('inputTokens', 0)
@@ -208,12 +253,12 @@ def parse_claude(lines):
     u['input'] += u['cached'] + u['cache_write']
     return {'usage': u, 'cost_usd': res.get('total_cost_usd'), 'turns': res.get('num_turns'),
             'final': res.get('result'), 'agent_error': res.get('is_error') or None,
-            'models_used': sorted(res.get('modelUsage') or {})}
+            'models_used': sorted(res.get('modelUsage') or {}), 'limit': claude_limit(lines)}
 
 
 def parse_codex(lines, model, prices):
     u = {'input': 0, 'cached': 0, 'cache_write': 0, 'output': 0, 'reasoning': 0}
-    final, turns, err = None, 0, None
+    final, turns, err, limit = None, 0, None, {}
     for e in lines:
         if e.get('type') == 'turn.completed':
             x = e.get('usage', {})
@@ -230,13 +275,16 @@ def parse_codex(lines, model, prices):
                 turns += 1
         elif e.get('type') in ('error', 'turn.failed'):
             err = json.dumps(e)[:300]
+            at = codex_resets_at(e.get('message') or (e.get('error') or {}).get('message'))
+            if at:
+                limit = {'resets_at': at}
     p = prices.get(model)
     cost = None
     if p:
         cost = ((u['input'] - u['cached']) * p['input'] + u['cached'] * p['cached']
                 + u['output'] * p['output']) / 1e6
     return {'usage': u, 'cost_usd': cost, 'turns': turns, 'final': final, 'agent_error': err,
-            'models_used': [model]}
+            'models_used': [model], 'limit': limit}
 
 
 def agent_cmd(config, prompt, run_dir, runs_dir, budget, session=None):
@@ -331,7 +379,7 @@ def run_nudged(config, prompt, run_dir, runs_dir, timeout_min, budget, min_check
         for key in ('usage',):
             if s.get(key):
                 total[key] = {u: total.get(key, {}).get(u, 0) + v for u, v in s[key].items()}
-        for key in ('attempts', 'timed_out', 'final', 'agent_error', 'gave_up'):
+        for key in ('attempts', 'timed_out', 'final', 'agent_error', 'gave_up', 'limit'):
             total[key] = s.get(key) if key != 'final' or s.get(key) else total.get(key)
         total['leak'] |= s['leak']
         total['read_global'] |= s['read_global']

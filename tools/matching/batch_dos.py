@@ -35,7 +35,10 @@ there that was not integrated is skipped unless --retry-failed. An agent that gi
 opus-high; terra-high is the other AGENTS.md accepts). With --judge-only, which judges runs and
 integrates none, it may list several run_bench.py configs (luna-high, opus-low, ...), each run
 on every routine. An agent that the service stops
-(agent_error: a usage limit, an expired login) is retried after a pause. Each run writes the
+(agent_error: a usage limit, an expired login) is retried once its usage window resets (Codex
+gives the time when it stops a run, Claude in every run), or after PAUSE_MIN minutes when no time
+is given; and no run of an agent starts while a window it reports is past HOLD (95%) used, till
+that window resets. Each kind of agent (Claude, Codex) waits on its own. Each run writes the
 batch's routines to plan.json in --runs-dir, which batch_watch.py shows live.
 """
 import argparse
@@ -70,7 +73,8 @@ MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com
 NUDGE = (8, 10, 2)      # an agent that gives up before 8 checks and 10 minutes is resumed, twice at most
 DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
-PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent that does no work waits, up to six hours in a row
+PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent stopped with no reset time waits; at most this many
+HOLD, MARGIN_S = 0.95, 60            # in a row. Past HOLD of a window, no run starts till it resets
 # AGENTS.md: Simtex's copy of DS through AX, which a matched source writes as two asm lines
 DS_COPY = re.compile(r'\basm\s+mov\s+ax\s*,\s*ds\s*[;\n]\s*asm\s+mov\s+\w+\s*,\s*ax\b', re.I)
 COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
@@ -747,6 +751,37 @@ class Batch:
         self.started = 0
         self.red = None                         # why the version stopped verifying, if it did
         self.log = os.path.join(a.runs_dir, 'batch.jsonl')
+        self.gate = {}                          # harness: (unix time no run starts before, why)
+
+    def hold(self, agent, until, why):
+        """Start no run of agent's harness before until (called with the lock held)."""
+        harness = MODELS[agent.split('-')[0]][0]
+        if until > self.gate.get(harness, (0, ''))[0]:
+            self.gate[harness] = (until, why)
+            print(f'{harness}: {why}; no {harness} run starts before '
+                  f'{dt.datetime.fromtimestamp(until):%a %H:%M}', flush=True)
+
+    def note_limits(self, agent, s, outcome):
+        """Hold agent's harness after a run the service stopped, or one that found a usage window
+        past HOLD (Claude reports the five-hour and seven-day windows; Codex only the time to try
+        again, once it stops a run)."""
+        limit = s.get('limit') or {}
+        if outcome == 'agent_error':
+            if limit.get('resets_at'):
+                self.hold(agent, limit['resets_at'] + MARGIN_S, 'usage limit reached')
+            else:
+                self.hold(agent, time.time() + PAUSE_MIN * 60, 'the agent was stopped with no reset time')
+        for name, (used, resets) in (limit.get('windows') or {}).items():
+            if used >= HOLD:
+                self.hold(agent, resets + MARGIN_S, f'the {name.replace("_", "-")} window is {used:.0%} used')
+
+    def wait_gate(self, agent):
+        harness = MODELS[agent.split('-')[0]][0]
+        while True:
+            until = self.gate.get(harness, (0, ''))[0]
+            if time.time() >= until:
+                return
+            time.sleep(min(until - time.time(), 300))
 
     def failed_before(self):
         seen = {}
@@ -790,6 +825,7 @@ class Batch:
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
+            self.note_limits(agent, s, verdict)
             if verdict == 'match' and not self.a.judge_only:
                 outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit, agent,
                                             self.inv)
@@ -817,6 +853,7 @@ class Batch:
         todo = [(at, agent) for at in todo for agent in self.a.agent]
         while todo:
             at, agent = todo.pop(0)
+            self.wait_gate(agent)
             if not self.may_start():
                 return
             try:
@@ -824,13 +861,11 @@ class Batch:
             except Exception as e:      # one broken attempt does not stop the segment
                 print(f'{fun(at)}: driver error {e!r}', flush=True)
                 continue
-            if outcome == 'agent_error':        # no work done, as when a usage limit is hit
+            if outcome == 'agent_error':        # stopped by the service: again after the gate
                 pauses += 1
                 if pauses > MAX_PAUSES:
-                    print(f'{segfile(base)}: stopped after {MAX_PAUSES} pauses', flush=True)
+                    print(f'{segfile(base)}: stopped after {MAX_PAUSES} agent errors in a row', flush=True)
                     return
-                print(f'{segfile(base)}: agent failed to start; pausing {PAUSE_MIN} min', flush=True)
-                time.sleep(PAUSE_MIN * 60)
                 todo.insert(0, (at, agent))
                 continue
             pauses = 0
