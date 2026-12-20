@@ -647,6 +647,9 @@ struct s_BB7A {
 extern signed char *g_C114;
 extern char *g_C112, *g_C116, *g_C118;
 void far FUN_4D327(void);
+void far FUN_4D256(void);
+int far FUN_4D0E7(int);
+extern int g_C0CC;
 extern int g_C0BA, *g_C110;
 extern int g_C0DE, g_C0E0;
 
