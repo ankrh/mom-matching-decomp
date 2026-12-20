@@ -202,6 +202,7 @@
     {"file": "S0E3D0.C", "routine": "_FUN_0EF3E", "target": "0xEF3E"},
     {"file": "S0E3D0.C", "routine": "_FUN_0EF89", "target": "0xEF89"},
     {"file": "S0E3D0.C", "routine": "_FUN_0F129", "target": "0xF129"},
+    {"file": "S0F190.C", "routine": "_FUN_0F19E", "target": "0xF19E"},
     {"file": "S0F190.C", "routine": "_FUN_0F29D", "target": "0xF29D"},
     {"file": "S0F190.C", "routine": "_FUN_0F31B", "target": "0xF31B"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0F818", "target": "0xF818"},

@@ -1535,6 +1535,8 @@ extern int g_CDD8[];
 int far FUN_D4040(int, int, int, int, int, int, unsigned char *, char *, char *);
 extern int g_E7E2;
 extern int g_E7E8;
+extern char g_E7EA[];
+extern int g_E7FC, g_E7FE, g_E826, g_E824;
 extern int g_E874;
 extern int g_E878;
 extern int g_E820;

@@ -1,12 +1,65 @@
 /*
+ * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
  *   words FUN_07A29(g_E7E2, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
  */
 #include "MOM.H"
-void far FUN_0F19E()
+void far FUN_0F19E(int p, int first, int last)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count, start;
+    g_E7FC = FUN_08266(g_E7EA, p + 2, g_E7FE);
+    g_E828 = g_E7FC + 0x30;
+    g_E826 = g_E828 + 0x10;
+    g_E824 = g_E826 + 0x10;
+    g_E7E2 = g_E824 + 0x100;
+    if (first == -1) { start = 0; count = 0x100; }
+    else { start = first; count = last - first + 1; }
+    /* DS switched; string moves. */
+    asm push si
+    asm push di
+    asm push es
+    asm push ds
+    asm mov di, start
+    asm mov bx, di
+    asm add bx, 300h
+    asm mov ax, di
+    asm shl di, 1
+    asm add di, ax
+    asm mov si, di
+    asm mov cx, count
+    asm mov ax, g_E7FC
+    asm mov dx, g_E7E8
+    asm mov ds, ax
+    asm mov es, dx
+copy_loop:
+    asm lodsb
+    asm cmp al, es:[di]
+    asm je same1
+    asm mov byte ptr es:[bx], 1
+same1:
+    asm stosb
+    asm lodsb
+    asm cmp al, es:[di]
+    asm je same2
+    asm mov byte ptr es:[bx], 1
+same2:
+    asm stosb
+    asm lodsb
+    asm cmp al, es:[di]
+    asm je same3
+    asm mov byte ptr es:[bx], 1
+same3:
+    asm stosb
+    asm inc bx
+    asm loop copy_loop
+    asm pop ds
+    asm pop es
+    asm pop di
+    asm pop si
+    FUN_0DE88(0, 0);
+    if (first == -1) FUN_0F3BB(0, 255);
+    else FUN_0F3BB(first, last);
 }
 
 void far FUN_0F280(void)
