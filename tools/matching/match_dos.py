@@ -67,7 +67,9 @@ underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosb
 default to the toolchain's (setting()).
 """
 import argparse
+import bisect
 import contextlib
+import functools
 import difflib
 import json
 import os
@@ -808,7 +810,7 @@ def table_extents(header, cfg):
     decls = [(m.group(1), int(m.group(2), 16), m.group(3))
              for m in GLOBAL_DECL.finditer(open(header, encoding='latin1').read())]
     if not decls:
-        return []
+        return Extents()
     with scratch('_sizes') as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
         shutil.copy(header, os.path.join(tmp, 'src', 'MOM.H'))
@@ -817,16 +819,37 @@ def table_extents(header, cfg):
                 f'sizeof({n}[0])' if b == '[]' else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
         built, err = compile_candidate({k: v for k, v in cfg.items() if k not in ('src', 'build')}, tmp)
         if err:
-            return []                   # MOM.H does not compile: the build says so itself
+            return Extents()                 # MOM.H does not compile: the build says so itself
         obj = Obj(built[0][0])
         data = next(sg['data'] for sg in obj.segs[1:] if sg and sg['name'] == '_DATA')
-    return [(a, a + int.from_bytes(data[2 * k:2 * k + 2], 'little'), n)
-            for k, (n, a, _b) in enumerate(decls)]
+    return Extents((a, a + int.from_bytes(data[2 * k:2 * k + 2], 'little'), n)
+                   for k, (n, a, _b) in enumerate(decls))
+
+
+class Extents(list):
+    """table_extents()' [(start, end, name)], indexed by start for inside()."""
+    def __init__(self, items=()):
+        super().__init__(items)
+        self.by_start = sorted((a, e, n, k) for k, (a, e, n) in enumerate(self))
+        self.starts = [t[0] for t in self.by_start]
+        self.reach, m = [], -1          # the furthest end of any global starting at or before
+        for t in self.by_start:
+            m = max(m, t[1])
+            self.reach.append(m)
 
 
 def inside(tables, at, name):
-    """The global of tables whose bytes hold ds:at strictly after its start, other than name."""
-    return next(((a, e, n) for a, e, n in tables if a < at < e and n != name), None)
+    """The global of tables whose bytes hold ds:at strictly after its start, other than name; the
+    first declared, of several."""
+    if not isinstance(tables, Extents):
+        tables = Extents(tables)
+    hits, i = [], bisect.bisect_left(tables.starts, at) - 1
+    while i >= 0 and tables.reach[i] > at:
+        a, e, n, k = tables.by_start[i]
+        if e > at and n != name:
+            hits.append((k, (a, e, n)))
+        i -= 1
+    return min(hits)[1] if hits else None
 
 
 def cached(cfg, name):
@@ -890,9 +913,28 @@ def split_params(s):
     return out
 
 
+@functools.lru_cache(maxsize=4)
+def called(mom_h):
+    """{name: where in mom_h a name is first followed by '('}: where a search for its prototype
+    may start."""
+    first = {}
+    for m in re.finditer(r'\b(\w+)\s*\(', mom_h):
+        first.setdefault(m.group(1), m.start())
+    return first
+
+
+def prototype(name, mom_h, pattern, flags=0):
+    """re's search of mom_h for pattern (a format with {name}), from the line where name is first
+    followed by '(': no match can start before it."""
+    at = called(mom_h).get(name)
+    if at is None:
+        return None
+    return re.compile(pattern.format(name=name), flags).search(mom_h, mom_h.rfind('\n', 0, at) + 1)
+
+
 def signature(name, mom_h):
     """The placeholder's definition line, from its prototype in MOM.H if it has one."""
-    m = re.search(r'^([^\n;]*?)\b' + name + r'\s*\(([^;]*)\)\s*;', mom_h, re.M)
+    m = prototype(name, mom_h, r'^([^\n;]*?)\b{name}\s*\(([^;]*)\)\s*;', re.M)
     if not m:
         return f'void far {name}(void)'
     params = []
@@ -937,7 +979,7 @@ def follow_prototypes(text, mom_h):
         while k < len(lines) and FILL.match(lines[k]):
             k += 1
         if k >= len(lines) or lines[k].strip() != '}' \
-                or not re.search(r'\b' + m.group(1) + r'\s*\([^;]*\)\s*;', mom_h):
+                or not prototype(m.group(1), mom_h, r'\b{name}\s*\([^;]*\)\s*;'):
             continue
         want = signature(m.group(1), mom_h)
         if types(line) != types(want):
@@ -1169,7 +1211,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             return 2
         objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
     header = os.path.join(d, 'MOM.H')
-    tables = table_extents(header, bcfg) if os.path.exists(header) else []
+    tables = table_extents(header, bcfg) if os.path.exists(header) else Extents()
     exe = Exe(exe_path)
     exe.keep_extents([int(r['target'], 0) for r in man['routines']] + ([target] if target else []))
     failed, places, notes = [], {}, []
@@ -1217,7 +1259,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                   f'0x{t[1] - t[0]:X} bytes per record): it is a field of {t[2]}')
             bad_inside.append(name)
 
-    target_ok = None
+    target_ok, target_obj = None, None
     if target is not None:                              # the task's routine, in full
         found = [(f, o, o.routine(routine)) for f, o in sorted(objs.items()) if o.routine(routine)]
         if len(found) != 1:
@@ -1228,7 +1270,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             target_ok = False
         else:
             objname, obj, (seg, start, end) = found[0]
-            stem = objname[:-4].lower()
+            target_obj, stem = objname, objname[:-4].lower()
             for w in built[1]:
                 if f' {stem}.' in w.lower():
                     print(w)
@@ -1328,7 +1370,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                       f'{len(problems)} problems')
                 show_data(exe, obj, ds, problems)
                 bad_data.append(objname)
-            elif verbose:
+            elif verbose or objname == target_obj:     # the judge's place for seed_dos
                 print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
     n = len(man['routines'])
     print(f"{n - len(failed)} of {n} match" + (': failed ' + ', '.join(failed) if failed else ''))

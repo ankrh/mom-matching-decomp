@@ -25,9 +25,9 @@ lines, do not count. The driver then takes the run's file and MOM.H as they are 
 version's copies have not changed since the run started, else merges them element by element
 (merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
 adds the routine to matches.json and the names it bound to symbols.json, lays the file out again
-(layout_dos), re-verifies the whole version, undoing the merge if anything stops matching, seeds
-the file's placeholders with their literals (seed_dos), and with
---commit commits those files. A failure the version shows without the merge too stops the batch
+(layout_dos), seeds the file's placeholders with their literals (seed_dos), re-verifies the whole
+version, undoing the seeding and then the merge if anything stops matching, and with --commit
+commits those files. A failure the version shows without the merge too stops the batch
 (version_red). Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt
 there that was not integrated is skipped unless --retry-failed. An agent that gives up before
 8 checks and 10 minutes is resumed in its session and told to keep going, twice at most
@@ -730,10 +730,11 @@ def verify_version(exe_path):
 
 
 def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATCHERS[AGENT], seed=None):
-    """Re-verify the version after a merge: undo it (restoring saved, {file: text or None}) if
-    anything fails, else, with seed (a file and the inventory), seed that file's placeholders with
-    their literals (seed_dos; kept only if the version still verifies), and commit the files with
-    --commit. With data_of, a source file, only the
+    """Re-verify the version after a merge, undoing it (restoring saved, {file: text or None}) if
+    anything fails, and commit the files with --commit. With seed (a file and the inventory), that
+    file's placeholders are first seeded with their literals (seed_dos), at the place the judge's
+    check found its data (run_dir/_verify/verdict.txt); if the version then fails, it is checked
+    again unseeded. With data_of, a source file, only the
     data faults of that file count. A failure that the version without the merge shows too is
     'version_red': the version was broken before, not by this run."""
     def failed(rc, out):
@@ -743,7 +744,20 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
                         or re.search(r'^\d+ of \d+ match: failed', out, re.M)
                         or re.search(rf'^DATA (MISMATCH )?{obj}:', out, re.M))
         return rc != 0
+    sf, seeded = seed[0] if seed else None, False
+    if seed:
+        before = read_lf(os.path.join(VERSION, sf))
+        try:
+            verdict = read_lf(os.path.join(run_dir, '_verify', 'verdict.txt'))
+            seeded = seed_file(VERSION, sf, Exe(exe_path), seed[1], data_places(verdict), manifest())[2]
+        except Exception:                   # the match stays; its file goes unseeded
+            write_lf(os.path.join(VERSION, sf), before)
+            write_lf(os.path.join(run_dir, 'seed-error.txt'), traceback.format_exc())
     rc, out = verify_version(exe_path)
+    if seeded and failed(rc, out):          # the seeding's fault, or the merge's: check unseeded
+        write_lf(os.path.join(run_dir, 'seed-verify.txt'), out)
+        write_lf(os.path.join(VERSION, sf), before)
+        rc, out = verify_version(exe_path)
     write_lf(os.path.join(run_dir, 'version-verify.txt'), out)
     if failed(rc, out):
         restore(saved)
@@ -754,20 +768,6 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         rc0, out0 = verify_version(exe_path)
         write_lf(os.path.join(run_dir, 'version-before.txt'), out0)
         return ('version_red' if failed(rc0, out0) else 'version_broke'), first
-    if seed:
-        sf, inv = seed
-        before = read_lf(os.path.join(VERSION, sf))
-        try:
-            seeded = seed_file(VERSION, sf, Exe(exe_path), inv, data_places(out), manifest())[2]
-        except Exception:                   # the match stays; its file goes unseeded
-            write_lf(os.path.join(VERSION, sf), before)
-            write_lf(os.path.join(run_dir, 'seed-error.txt'), traceback.format_exc())
-            seeded = False
-        if seeded:
-            rc2, out2 = verify_version(exe_path)
-            if rc2 != 0:
-                write_lf(os.path.join(VERSION, sf), before)
-                write_lf(os.path.join(run_dir, 'seed-verify.txt'), out2)
     if commit:
         paths = [os.path.join('mom131', f) for f in saved]
         try:
