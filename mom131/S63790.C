@@ -1,6 +1,7 @@
 /*
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
+ * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  */
 #include "MOM.H"
 void far FUN_63790(void)
@@ -80,11 +81,55 @@ void far FUN_6423A(int p1, int p2)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_643DB(void)
+int far FUN_643DB(int mode)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int amount, available;
+    int unit, choice, unused, kind, height;
+    char text[80], name[30];
+    unused = 0;
+    amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * g_BD90 / 25) * 25;
+    if (amount > g_9ECA[0].f_356) amount = 0;
+    FUN_66A49(0, g_C3FE, g_BD90);
+    if (g_C3C2 > 0) unit = g_C3B8[0];
+    else available = 0;
+    if (!amount && !available) return 0;
+    if ((available && mode == 1) || !amount) {
+        FUN_08211(name, 0, &g_912C[unit]);
+        FUN_06637(text, name);
+        FUN_065FE(text, " spell");
+        kind = 0;
+    } else {
+        FUN_05CD0(amount, text, 10);
+        FUN_065FE(text, " gold");
+        kind = 1;
+    }
+    if (FUN_0FFA8(2) == 1) {
+        FUN_06637(g_C3E4, "Perhaps if you were to throw in ");
+        FUN_065FE(g_C3E4, text);
+        FUN_065FE(g_C3E4, " we could deal.");
+    } else {
+        FUN_06637(g_C3E4, "If you also offer me ");
+        FUN_065FE(g_C3E4, text);
+        FUN_065FE(g_C3E4, " I would accept.");
+    }
+    FUN_224B9(77, 672, 3);
+    FUN_1FC82(1);
+    choice = 0;
+    ((void (far *)(int, int))FUN_0DE88)(4, 4);
+    FUN_0C62F(0);
+    FUN_0C701(187);
+    FUN_0C63A(1);
+    height = FUN_0ECA8(245, g_C3E4, 0);
+    FUN_0DE88(1, 4, 3);
+    FUN_0C701(187);
+    choice = FUN_1F4B7(38, height + 142, 245, g_4CB6, g_4CB6 - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
+    if (choice == -1 || choice == 1) return 1;
+    if (kind == 0) FUN_65CBF(g_C3FE, unit);
+    else {
+        g_9ECA[0].f_356 -= amount;
+        FUN_40478(g_C3FE, amount);
+    }
+    return 3;
 }
 
 void far FUN_6462E(void)
