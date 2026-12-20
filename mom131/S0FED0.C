@@ -10,6 +10,7 @@
    FUN_103A4(bit, bits): tests the indexed bit in a far byte array.
    FUN_103D1(bit, bits): sets the indexed bit in a far byte array.
    FUN_10468(bit, bits): sets the indexed bit in a near byte array.
+   FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
    FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860. */
 #include "MOM.H"
 
@@ -557,9 +558,27 @@ done:
     asm mov [bx], al
 }
 
-void far FUN_10492(void)
+void far FUN_10492(unsigned bit, unsigned char *bits)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
+    /* Assembly: String moves, with inline-assembler register encodings and loop. */
+    asm mov bx, bits
+    asm mov ax, bit
+    asm mov cx, ax
+    asm shr ax, 1
+    asm shr ax, 1
+    asm shr ax, 1
+    asm add bx, ax
+    asm and cx, 7
+    asm mov al, 1
+    asm cmp cx, 0
+    asm je done
+shift_bit:
+    asm shl al, 1
+    asm loop shift_bit
+done:
+    asm mov cl, byte ptr [bx]
+    asm xor al, cl
+    asm mov byte ptr [bx], al
 }
 
 void far FUN_104BC(int a, int b, int c, int d)
