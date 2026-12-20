@@ -1,4 +1,5 @@
-/* FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
+/* FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
+   FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
    FUN_2252B: calls the far function at g_E8A8 if g_824A is set.
    FUN_22520: sets g_824A to 1.
    FUN_22515: clears g_824A.
@@ -2287,6 +2288,17 @@ void far FUN_225AF(void)
 
 void far FUN_225C1(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    FUN_1852C();
+    x = FUN_187EA();
+    y = FUN_187F5();
+    FUN_1FCFF();
+    FUN_18240(x, y);
+    FUN_189D9(x, y);
+    FUN_18D58(x, y);
+    FUN_127AF();
+    FUN_18C19();
+    FUN_18B6E();
+    FUN_18544();
 }
 
