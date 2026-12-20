@@ -1,5 +1,6 @@
 /*
  * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (g_BD8C) sets f_188[i] to 1 and clears f_158 both ways.
+ * FUN_68EE4: when g_9ECA[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  */
 #include "MOM.H"
 void far FUN_687F0(void)
@@ -30,10 +31,29 @@ void far FUN_68A41()
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_68EE4(void)
+int far FUN_68EE4(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    if (g_9ECA[a].f_158[b] == 2 || g_9ECA[a].f_158[b] == 1) {
+        if (g_BD96 < 2) return 0;
+        if ((g_9ECA[a].f_158[b] == 2 &&
+             (FUN_0FFA8(4) == 1 || (FUN_0FFA8(2) == 1 && g_9ECA[b].f_1A == 4))) ||
+            (g_9ECA[a].f_158[b] == 1 &&
+             (FUN_0FFA8(2) == 1 || g_9ECA[b].f_1A == 4))) {
+            FUN_65F71(-10000, a, b, 30, 0, 0);
+            FUN_66736(b, a);
+            if (g_9ECA[a].f_152[b] > 30) {
+                g_9ECA[a].f_152[b] = 30;
+                g_9ECA[b].f_152[a] = 30;
+            }
+        }
+    } else if (g_9ECA[a].f_4B0[b] < 1) {
+        if (g_9ECA[a].f_152[b] < 0) {
+            FUN_65F71(-10000, a, b, 39, 0, 0);
+        } else {
+            FUN_65F71(-10000, a, b, 41, 0, 0);
+        }
+        FUN_6652C(b, a);
+    }
 }
 
 void far FUN_6903C(void)

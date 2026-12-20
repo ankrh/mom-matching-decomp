@@ -449,7 +449,7 @@ struct s_9ECA {
     int f_4AA;
     char pad4AC[0x4AE - 0x4AC];
     int f_4AE;
-    char f_4B0[6];
+    signed char f_4B0[6];
     char pad4B6[0x4BA - 0x4B6];
     int f_4BA;
     char pad4BC[0x4C4 - 0x4BC];
