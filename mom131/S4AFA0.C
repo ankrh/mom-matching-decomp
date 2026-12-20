@@ -1,6 +1,7 @@
 /*
  * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city g_9CBC[g_C0B8[g_C098]].
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
+ * FUN_4BE46: updates the count and copies entries from g_C0B6 into g_C0B8 starting at g_C0C8.
  * FUN_4BEE6: sets g_C0C6 to g_C0C8 plus 9, capped at 9 and g_C09C.
  */
 #include "MOM.H"
@@ -74,7 +75,11 @@ void far FUN_4BDE0(void)
 
 void far FUN_4BE46(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+
+    FUN_4BEE6();
+    for (i = 0; i < g_C0C6; i++)
+        g_C0B8[i] = g_C0B6[i + g_C0C8];
 }
 
 void far FUN_4BE79(void)
