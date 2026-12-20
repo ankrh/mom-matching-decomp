@@ -1,6 +1,7 @@
 /*
  * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
  * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
+ * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
@@ -29,7 +30,29 @@ int far FUN_EC8B1(int p1, int p2, int p3)
 
 int far FUN_EC9EA(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int tile;
+    register int cost = 0;
+    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    if (tile > 0x1C3)
+        return 0;
+    if (tile > 0x112)
+        cost = 3;
+    else if (tile > 0x102)
+        cost = 5;
+    else if (tile == 0xA4 || tile == 0xAA)
+        cost = 5;
+    else if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) {
+        if (p4 == 1)
+            cost = 6;
+        else
+            cost = 3;
+    } else if (tile == 0xAB || tile == 0xAE || tile == 0xAF || tile == 0xB0)
+        cost = 3;
+    else
+        return 0;
+    if (FUN_C2F24(p1, p2, p3))
+        cost /= 2;
+    return cost;
 }
 
 int far FUN_ECABC(int p1, int p2, int p3)
