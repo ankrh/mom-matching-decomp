@@ -1,4 +1,5 @@
 /* FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
+   FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
  */
 #include "MOM.H"
 void far FUN_07AAB(void)
@@ -28,7 +29,13 @@ void *far FUN_07AD2(int p1)
 
 void *far FUN_07B09(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    register unsigned size = p1;
+    unsigned old;
+    if (size > 0x1130 - g_727C)
+        FUN_07B45(size - 0x1130 + g_727C);
+    old = g_727C;
+    g_727C += size;
+    return (void *)((unsigned)g_D49A + old);
 }
 
 void far FUN_07B45()
