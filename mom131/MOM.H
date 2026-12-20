@@ -56,6 +56,14 @@ struct s_3B08 {
     char pad5;
     int f_06;
 };
+struct s_3A50 {
+    long f_00;
+    unsigned char f_04;
+    char pad5;
+    int f_06;
+};
+extern struct s_3A50 g_3A50[];
+extern char *g_3F52[];
 struct s_3C74 {
     char *f_00;
     char f_02;

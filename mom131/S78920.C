@@ -1,4 +1,5 @@
 /* FUN_78C3C: draws a hero's level-up panel and lists the resulting improvements.
+ * FUN_78FA1: builds the list of a hero's level, abilities, and casting points.
  */
 #include "MOM.H"
 void far FUN_78920(int p1)
@@ -70,36 +71,187 @@ void far FUN_78C3C(void)
     }
 }
 
-void far FUN_78FA1(void)
+void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
 {
-    " To Hit";
-    "Leadership";
-    "}";
-    "Legendary";
-    "Blademaster";
-    "Armsmaster";
-    "Constitution";
-    "Might";
-    "Arcane Power";
-    "Sage";
-    " ";
-    " rp";
-    "Prayermaster";
-    "Agility";
-    " +";
-    "Caster";
-    " (";
-    ")";
-    " mp";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    long flags;
+    int hero, i, owner, value, show;
+    char text[20];
+    register int n;
+    *count = 0;
+    n = 0;
+    hero = g_9EC2[unit].f_05;
+    owner = g_9EC2[unit].f_03;
+    FUN_06637(list->f_000[n], g_3F52[g_9EC2[unit].f_0C]);
+    list->f_4B0[n] = -1L;
+    list->f_550[n] = g_97F8[102 + g_9EC2[unit].f_0C];
+    list->f_5A0[n] = 0x215 + g_9EC2[unit].f_0C;
+    n++;
+    if (g_9EC2[unit].f_0C == 2 || g_9EC2[unit].f_0C == 5 || g_9EC2[unit].f_0C == 8) {
+        FUN_06637(list->f_000[n], "+");
+        value = 1;
+        FUN_05CD0(value, text, 10);
+        FUN_065FE(list->f_000[n], text);
+        FUN_065FE(list->f_000[n], " To Hit");
+        list->f_4B0[n] = -1L;
+        list->f_550[n] = g_97F8[125];
+        list->f_5A0[n] = 0x21f;
+        n++;
+    }
+    for (i = 0; i < 23; i++) {
+        value = -1;
+        show = 1;
+        flags = g_9232[owner][hero].f_02 & g_3A50[i].f_00;
+        if (flags) {
+            switch (flags) {
+            case 1L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Leadership");
+                    value = (g_9EC2[unit].f_0C + 1) / 3;
+                }
+                break;
+            case 2L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Leadership");
+                    FUN_065FE(list->f_000[n], "}");
+                    value = (g_9EC2[unit].f_0C + 1) / 2;
+                }
+                break;
+            case 8L:
+                FUN_06637(list->f_000[n], "Legendary");
+                value = (g_9EC2[unit].f_0C + 1) * 3;
+                break;
+            case 16L:
+                FUN_06637(list->f_000[n], "Legendary");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 9 / 2;
+                break;
+            case 0x40L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Blademaster");
+                    value = (g_9EC2[unit].f_0C + 1) / 2;
+                }
+                break;
+            case 0x80L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Blademaster");
+                    FUN_065FE(list->f_000[n], "}");
+                    value = (g_9EC2[unit].f_0C + 1) * 3 / 4;
+                }
+                break;
+            case 0x200L:
+                FUN_06637(list->f_000[n], "Armsmaster");
+                value = (g_9EC2[unit].f_0C + 1) * 2;
+                break;
+            case 0x400L:
+                FUN_06637(list->f_000[n], "Armsmaster");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 3;
+                break;
+            case 0x1000L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Constitution");
+                    value = g_9EC2[unit].f_0C + 1;
+                }
+                break;
+            case 0x2000L:
+                if (g_9EC2[unit].f_0C % 2 == 0) {
+                    FUN_06637(list->f_000[n], "Constitution");
+                    FUN_065FE(list->f_000[n], "}");
+                    value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                }
+                break;
+            case 0x8000L:
+                FUN_06637(list->f_000[n], "Might");
+                value = g_9EC2[unit].f_0C + 1;
+                break;
+            case 0x10000L:
+                FUN_06637(list->f_000[n], "Might");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                break;
+            case 0x40000L:
+                FUN_06637(list->f_000[n], "Arcane Power");
+                value = g_9EC2[unit].f_0C + 1;
+                break;
+            case 0x80000L:
+                FUN_06637(list->f_000[n], "Arcane Power");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                break;
+            case 0x200000L:
+                FUN_06637(list->f_000[n], "Sage");
+                FUN_065FE(list->f_000[n], " ");
+                value = (g_9EC2[unit].f_0C + 1) * 3;
+                FUN_05CD0(value, text, 10);
+                FUN_065FE(list->f_000[n], text);
+                FUN_065FE(list->f_000[n], " rp");
+                show = 0;
+                break;
+            case 0x400000L:
+                FUN_06637(list->f_000[n], "Sage");
+                FUN_065FE(list->f_000[n], "}");
+                FUN_065FE(list->f_000[n], " ");
+                value = (g_9EC2[unit].f_0C + 1) * 9 / 2;
+                FUN_05CD0(value, text, 10);
+                FUN_065FE(list->f_000[n], text);
+                FUN_065FE(list->f_000[n], " rp");
+                show = 0;
+                break;
+            case 0x1000000L:
+                FUN_06637(list->f_000[n], "Prayermaster");
+                value = g_9EC2[unit].f_0C + 1;
+                break;
+            case 0x2000000L:
+                FUN_06637(list->f_000[n], "Prayermaster");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                break;
+            case 0x80000000UL:
+                FUN_06637(list->f_000[n], "Agility");
+                value = g_9EC2[unit].f_0C + 1;
+                break;
+            case 0x04000000L:
+                FUN_06637(list->f_000[n], "Agility");
+                FUN_065FE(list->f_000[n], "}");
+                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                break;
+            }
+            if (value > 0) {
+                if (show == 1) {
+                    FUN_05CD0(value, text, 10);
+                    FUN_065FE(list->f_000[n], " +");
+                    FUN_065FE(list->f_000[n], text);
+                }
+                list->f_4B0[n] = -1L;
+                list->f_550[n] = g_97F8[g_3A50[i].f_04];
+                list->f_5A0[n] = g_3A50[i].f_06;
+                n++;
+            }
+        }
+    }
+    if (g_9232[owner][hero].f_06 > 0) {
+        FUN_06637(list->f_000[n], "Caster");
+        FUN_065FE(list->f_000[n], " ");
+        if (g_9226->f_3F > g_9226->f_40) {
+            value = g_9226->f_40;
+            FUN_05CD0(value, text, 10);
+            FUN_065FE(list->f_000[n], text);
+            FUN_065FE(list->f_000[n], " (");
+            value = g_9226->f_3F;
+            FUN_05CD0(value, text, 10);
+            FUN_065FE(list->f_000[n], text);
+            FUN_065FE(list->f_000[n], ")");
+        } else {
+            value = g_9226->f_3F;
+            FUN_05CD0(value, text, 10);
+            FUN_065FE(list->f_000[n], text);
+        }
+        FUN_065FE(list->f_000[n], " mp");
+        list->f_4B0[n] = -1L;
+        list->f_550[n] = g_97F8[55];
+        list->f_5A0[n] = 0x22b;
+        n++;
+    }
+    *count = n;
 }
 
