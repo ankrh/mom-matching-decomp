@@ -964,6 +964,7 @@ extern unsigned far *g_9C94[];
 int far FUN_EA19B(int, int, int, int, int);
 int far FUN_EA259(int, int, int);
 int far FUN_EA297(int, int, int, int, int);
+int far FUN_EA33D(int, int, int);
 extern signed char far *g_9E8C;
 extern signed char far *g_9E90;
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
