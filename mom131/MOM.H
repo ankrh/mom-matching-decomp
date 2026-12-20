@@ -2104,6 +2104,7 @@ void far FUN_0EEF7(char *);
 void far FUN_0F4C8(void);
 void far FUN_0F4D3(int, int, int, int, int, int, int, int);
 int far FUN_0FFA8(int);
+int far FUN_615C4(int);
 long far FUN_0FF59(void);
 void far FUN_0FF48(long);
 void far FUN_102E1(int *, int *);

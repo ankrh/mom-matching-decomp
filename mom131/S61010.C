@@ -1,6 +1,7 @@
 /*
  * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
  * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/g_9ECA records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
 #include "MOM.H"
 int far FUN_61010(void)
@@ -164,8 +165,23 @@ void far FUN_61475(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_615C4(void)
+int far FUN_615C4(int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int found;
+    int index;
+
+    if (g_BD94 < 1)
+        return -1;
+    index = FUN_0FFA8(g_BD94) - 1;
+    found = -1;
+    for (count = 0; count < g_BD94 && found == -1; count++) {
+        if (g_9CBC[index].f_12 == player)
+            found = index;
+        if (found != -1 && g_9CE0[g_9ECA[player].f_15][g_9CBC[index].f_0E] > 1)
+            found = -1;
+        index = (index + 1) % g_BD94;
+    }
+    return found;
 }
 
