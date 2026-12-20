@@ -3,6 +3,7 @@
    FUN_EE083: sets f_0B of every unit at g_9108[n]'s x, y, plane to 8, then sets g_9108[n].f_04 to -1.
    FUN_EE329: sets f_0B of every unit at g_9108[n]'s x, y, plane to 1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
+   FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
  */
 #include "MOM.H"
@@ -182,9 +183,25 @@ void far FUN_EF9B6(void)
     __emit__(PAD16, 0);
 }
 
-void far FUN_EFACC(void)
+int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int i;
+    register int xx, yy;
+    for (yy = y - 1; yy < y + 2; yy++) {
+        if (yy > 0 && yy < 40) {
+            for (i = x - 1; i < x + 2; i++) {
+                xx = i;
+                if (xx < 0) xx += 60;
+                if (xx >= 60) xx -= 60;
+                if (FUN_EDD57(xx, yy, p) == 1 && g_9C94[p][yy * 60 + xx] == 0) {
+                    *outx = xx;
+                    *outy = yy;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 void far FUN_EFB62(void)
