@@ -5,6 +5,7 @@
  *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with g_C086.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  * FUN_4AB36: sets a help region and draws graphics when g_9444 is 1.
+ * FUN_4AB89: sets g_C092 to -1.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by g_C04E.
  */
 #include "MOM.H"
@@ -110,7 +111,7 @@ void far FUN_4AB36(void)
 
 void far FUN_4AB89(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0);
+    g_C092 = -1;
 }
 
 void far FUN_4AB94(void)
