@@ -35,6 +35,7 @@ int far FUN_4E426(int, int, int);
 void far FUN_7DAD5(void);
 extern int g_C980, g_C99A, g_C99C[], g_C9AC, g_C9AE, g_C9B0, g_C9B2, g_C9B4, g_C9B6;
 extern int g_C28C, g_C28E;
+extern int g_C260[], g_C26C, g_C26E, g_C270, g_C272;
 extern int g_C0C4, g_C0C6, g_C0C8;
 extern int g_C2A8, g_C2AA, g_C2AC[];
 extern int g_C292, g_C294, g_9578[];
