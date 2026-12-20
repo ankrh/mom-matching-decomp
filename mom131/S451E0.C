@@ -1,0 +1,163 @@
+/* FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
+ */
+#include "MOM.H"
+int far FUN_451E0(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_452A0(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4533A(int p1, int * p2, int * p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_453FB(int p1, int p2, int p3, int p4, int * p5, int * p6)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4548C(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_45534(int p1, int p2, int p3, int * p4, int * p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_455C7(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_45642(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_456D0(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_45798(void)
+{
+}
+
+void far FUN_4579D(void)
+{
+}
+
+void far FUN_457A2(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_45805(int p1, int * p2, int p3)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_459C4(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_45A73(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_45A86(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_45B1A(void)
+{
+}
+
+void far FUN_45B1F(int p1, int p2, int p3, int p4)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
+{
+    int old, i, unit, status, x, y, result, choice, found;
+    g_C068 = 0;
+    old = *p4;
+    *p4 = (*p4 + 1) % 2;
+    status = 0;
+    if (g_9444 == 0 && g_999C > 0) {
+        status = FUN_4A0CE();
+        if (status == 1 && FUN_4A4FB() == 1) {
+            FUN_CF636("Planar Seal prevents your units from changing planes.");
+            *p4 = old;
+            status = 99;
+        }
+    }
+    if (status == 1) {
+        choice = FUN_45E34(g_999E, *p4);
+        switch (choice) {
+        case -2:
+            *p4 = old;
+            FUN_CF636("The selected units cannot Planar Travel at this location.");
+            FUN_D24E0();
+            break;
+        case -1:
+            for (i = 0; i < g_999C; i++) {
+                if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+                    unit = ((struct s_999E *)&g_999E)[i].f_00;
+                    g_9EC2[unit].f_02 = *p4;
+                }
+            }
+            unit = g_999E;
+            x = g_9EC2[unit].f_00;
+            y = g_9EC2[unit].f_01;
+            FUN_485E9(p1, p2, p3, *p4, x, y);
+            result = FUN_4614F(p1, x, y, *p4);
+            FUN_45B1F(x, y, *p4, result);
+            FUN_7216E(p1, x, y, *p4, result);
+            FUN_6DA79();
+            FUN_D24E0();
+            break;
+        }
+    } else if (status != 99) {
+        if (*p4 == old) {
+            *p4 = (*p4 + 1) % 2;
+            g_999C = 0;
+        }
+        if (g_999C > 0 && FUN_4A4FB() == 1) {
+            found = 0;
+            unit = g_999E;
+            x = g_9EC2[unit].f_00;
+            y = g_9EC2[unit].f_01;
+            for (i = 0; i < 6 && found == 0; i++) {
+                if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+                    found = 1;
+            }
+            if (found == 1) {
+                *p4 = old;
+                FUN_CF636("Planar Seal prevents your units from changing planes.");
+            }
+        }
+    }
+    FUN_4E310();
+    FUN_4E3F2();
+    FUN_4DCE7(*p2, *p3, *p4);
+}
+
+int far FUN_45E34(int p1, int p2)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
