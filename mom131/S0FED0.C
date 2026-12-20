@@ -1,4 +1,5 @@
 /* FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
+   FUN_0FF7D(): seeds g_7846 from the BIOS timer tick count.
    FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
    FUN_10038(s): upper-cases a string in place, ASCII letters only. */
 #include "MOM.H"
@@ -38,7 +39,18 @@ long far FUN_0FF59(void)
 
 void far FUN_0FF7D(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    unsigned low, high;
+    /* Assembly: ES saved around a far access (ASSEMBLY.md). */
+    asm push es
+    asm mov ax, 0
+    asm mov es, ax
+    asm mov ax, es:[046Ch]
+    asm mov low, ax
+    asm mov ax, es:[046Eh]
+    asm mov high, ax
+    asm pop es
+    ((unsigned *)&g_7846)[0] = low;
+    ((unsigned *)&g_7846)[1] = high;
 }
 
 int far FUN_0FFA8(int faces)
