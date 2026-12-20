@@ -1,6 +1,7 @@
 /*
  * FUN_A1BD0 initializes resources for the HIRE screen.
  * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
+ * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  */
 #include "MOM.H"
 void far FUN_A1BD0(void)
@@ -43,10 +44,44 @@ void far FUN_A1C40(void)
 
 void far FUN_A1D62(void)
 {
-    "Buy";
-    "Reject";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int reject, buy, x, y;
+    register int done, input;
+    FUN_4AB89();
+    FUN_1D9DE(1, 1);
+    FUN_A1BD0();
+    x = 5;
+    y = 15;
+    FUN_1E9D3();
+    g_C9EE = g_9136[g_C9E0].f_22;
+    if (g_9ECA[0].f_74 > 0) g_C9EE /= 2;
+    FUN_0DE88(4, 4, 0, 0);
+    buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", g_C9E6, "HIRE" + 4, -1);
+    reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", g_C9E6, (char *)-1, -1);
+    FUN_224B9(0x25, 0x3f8, 2);
+    done = 0;
+    FUN_1FC82(2);
+    while (!done) {
+        input = FUN_1FC38();
+        if (input == reject) {
+            FUN_7DB64(g_C9E0);
+            done = 1;
+        }
+        if (input == buy) {
+            g_9ECA[0].f_356 -= g_C9EE;
+            FUN_B16CC();
+            FUN_58D6D(1, &g_C9E0);
+            g_9990 = 5;
+            done = 1;
+        }
+        if (!done) {
+            FUN_1278A();
+            FUN_A1C40();
+            FUN_06DC3();
+        }
+    }
+    FUN_07CF0(g_998E);
+    FUN_1E9D3();
+    FUN_22515();
 }
 
 void far FUN_A1EB4(void)
