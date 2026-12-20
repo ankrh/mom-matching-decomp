@@ -846,6 +846,7 @@
     {"file": "S695A0.C", "routine": "_FUN_69AFD", "target": "0x69AFD"},
     {"file": "S695A0.C", "routine": "_FUN_69CE8", "target": "0x69CE8"},
     {"file": "S695A0.C", "routine": "_FUN_69FAF", "target": "0x69FAF"},
+    {"file": "S695A0.C", "routine": "_FUN_6A0CA", "target": "0x6A0CA"},
     {"file": "S6A210.C", "routine": "_FUN_6A210", "target": "0x6A210"},
     {"file": "S6A210.C", "routine": "_FUN_6A2A4", "target": "0x6A2A4"},
     {"file": "S6A210.C", "routine": "_FUN_6A2D5", "target": "0x6A2D5"},
