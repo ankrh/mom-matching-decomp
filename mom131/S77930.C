@@ -1,5 +1,6 @@
 /*
  * FUN_77A15: returns 0 if unit g_9EC2[p1] has f_07 == 1; otherwise lists via FUN_453FB the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
+ * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  */
@@ -31,9 +32,26 @@ int far FUN_77A15(int unit)
         g_9EC2[units[i]].f_0B = 0;
 }
 
-void far FUN_77ADB(void)
+int far FUN_77ADB(int unit)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int count;
+    int x;
+    int y;
+    int plane;
+    int owner;
+    int units[9];
+    int i;
+
+    if (g_9EC2[unit].f_07 == 1)
+        return 0;
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    plane = g_9EC2[unit].f_02;
+    owner = g_9EC2[unit].f_03;
+    FUN_453FB(x, y, plane, owner, &count, units);
+    FUN_77BCA(count, units);
+    for (i = 0; i < count; i++)
+        g_9EC2[units[i]].f_0B = 0;
 }
 
 int far FUN_77BA1(void)
