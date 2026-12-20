@@ -8,6 +8,7 @@
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
+   FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
  */
 #include "MOM.H"
 void far FUN_EDF90(int n)
@@ -306,7 +307,20 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
 
 int far FUN_F086F(int p1, int p2, int * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int i, n;
+    register int budget, count;
+    budget = p1;
+    if (budget < 0) budget = 0;
+    count = 0;
+    for (i = 0; budget >= 25 && i < 2000; i++) {
+        n = FUN_0FFA8(47) + 150;
+        if (g_019C[n].f_0D == p2 && g_019C[n].f_0A <= budget &&
+            g_019C[n].f_14 == 0 && count < 9) {
+            budget -= g_019C[n].f_0A;
+            p3[count++] = n;
+        }
+    }
+    return count;
 }
 
 void far FUN_F0909(void)
