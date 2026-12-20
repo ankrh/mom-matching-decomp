@@ -5,6 +5,7 @@
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
+ * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
 void far FUN_77930(void)
@@ -162,9 +163,22 @@ void far FUN_7813D(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
-void far FUN_782C4(void)
+int far FUN_782C4(int unit)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count, x, y, plane, owner, units[9];
+
+    if (g_9EC2[unit].f_07 == 1)
+        return 0;
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    plane = g_9EC2[unit].f_02;
+    owner = g_9EC2[unit].f_03;
+    FUN_453FB(x, y, plane, owner, &count, units);
+    g_9EC2[unit].f_09 = g_9EC2[unit].f_09 - 1;
+    if (g_9EC2[unit].f_09 < 1 || count > 1) {
+        g_9EC2[unit].f_0B = 0;
+        g_9EC2[unit].f_09 = 0;
+    }
 }
 
 void far FUN_783B3(void)
