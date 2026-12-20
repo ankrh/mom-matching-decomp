@@ -1,5 +1,6 @@
 /*
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
+ * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
  */
 #include "MOM.H"
 void far FUN_10E66(void)
@@ -33,9 +34,60 @@ void far FUN_1127E(int block, int buffer)
     asm pop es
 }
 
-void far FUN_112A7(void)
+void far FUN_112A7(int row, int buffer)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    /* DS switched; ES saved around a far access; string and register work in drawing code. */
+    asm push si
+    asm push di
+    asm push ds
+    asm push es
+    asm mov di, buffer
+    asm mov ax, row
+    asm mov dx, 0x50
+    asm mul dx
+    asm mov si, ax
+    asm mov ax, ds
+    asm mov es, ax
+    asm mov ax, g_76EC
+    asm mov ds, ax
+    asm mov cx, 0x50
+copy_planes:
+    asm mov al, 4
+    asm mov dx, 0x3ce
+    asm out dx, al
+    asm inc dx
+    asm mov al, 0
+    asm out dx, al
+    asm movsb
+    asm dec si
+    asm mov al, 4
+    asm mov dx, 0x3ce
+    asm out dx, al
+    asm inc dx
+    asm mov al, 1
+    asm out dx, al
+    asm movsb
+    asm dec si
+    asm mov al, 4
+    asm mov dx, 0x3ce
+    asm out dx, al
+    asm inc dx
+    asm mov al, 2
+    asm out dx, al
+    asm movsb
+    asm dec si
+    asm mov al, 4
+    asm mov dx, 0x3ce
+    asm out dx, al
+    asm inc dx
+    asm mov al, 3
+    asm out dx, al
+    asm movsb
+    asm loop copy_planes
+    asm pop es
+    asm pop ds
+    asm pop di
+    asm pop si
 }
 
 void far FUN_11302(void)
