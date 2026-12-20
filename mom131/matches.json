@@ -42,6 +42,7 @@
     {"file": "S08240.C", "routine": "_FUN_08308", "target": "0x8308"},
     {"file": "S08240.C", "routine": "_FUN_08325", "target": "0x8325"},
     {"file": "S08240.C", "routine": "_FUN_08343", "target": "0x8343"},
+    {"file": "S08240.C", "routine": "_FUN_08361", "target": "0x8361"},
     {"file": "S08240.C", "routine": "_FUN_08777", "target": "0x8777"},
     {"file": "S08240.C", "routine": "_FUN_08C3F", "target": "0x8C3F"},
     {"file": "S08240.C", "routine": "_FUN_08F6E", "target": "0x8F6E"},
