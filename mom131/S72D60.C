@@ -1,18 +1,196 @@
 /*
+ * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city g_9286 or lair g_9286 by g_9284): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
  * FUN_734F2 creates units from two unit types, up to a total of nine.
  * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
  */
 #include "MOM.H"
-int far FUN_72D60(int p1, int p2, int p3, int * p4)
+int far FUN_72D60(int p1, int p2, int count, int *units)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result;
+    int attacker;
+    int stacks;
+    int l8;
+    int flag;
+    int buf[18];
+    register int i;
+    register int defender;
+
+    flag = 0;
+    g_C974 = 0;
+    g_999C = 0;
+    attacker = p1;
+    defender = p2;
+    for (i = 0; i < count; i++) {
+        g_9EC2[units[i]].f_00 = g_C5E0;
+        g_9EC2[units[i]].f_01 = g_C5DE;
+    }
+    if (attacker == 5) {
+        switch (g_9284) {
+        case 0:
+            if (g_9EC2[defender].f_03 == 5) {
+                for (i = 0; i < count; i++)
+                    g_9EC2[units[i]].f_0B = 0;
+                g_9286 = -1;
+                g_9284 = -1;
+                return 0;
+            }
+            break;
+        case 1:
+            if (g_9CBC[g_9286].f_12 == 5) {
+                for (i = 0; i < count; i++)
+                    g_9EC2[units[i]].f_0B = 0;
+                g_9286 = -1;
+                g_9284 = -1;
+                return 0;
+            }
+            break;
+        case 5:
+            for (i = 0; i < count; i++)
+                g_9EC2[units[i]].f_0B = 0;
+            g_9286 = -1;
+            g_9284 = -1;
+            return 0;
+            break;
+        }
+    }
+    switch (g_9284) {
+    case 0:
+        g_C480 = g_9EC2[defender].f_00;
+        g_C47E = g_9EC2[defender].f_01;
+        g_C47C = g_9EC2[defender].f_02;
+        defender = g_9EC2[defender].f_03;
+        break;
+    case 1:
+        g_9ECA[5].f_16 = 5;
+        g_C480 = g_9CBC[g_9286].f_0F;
+        g_C47E = g_9CBC[g_9286].f_10;
+        g_C47C = g_9CBC[g_9286].f_11;
+        stacks = 0;
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_00 == g_C480 && g_9EC2[i].f_01 == g_C47E &&
+                g_9EC2[i].f_02 == g_C47C && g_9EC2[i].f_03 == defender)
+                stacks++;
+        }
+        break;
+    case 5:
+        g_9ECA[5].f_16 = 5;
+        FUN_734F2(g_9286);
+        g_C480 = g_9CC0[g_9286].f_00;
+        g_C47E = g_9CC0[g_9286].f_01;
+        g_C47C = g_9CC0[g_9286].f_02;
+        break;
+    }
+    if (attacker < 5 && defender < 5 && (g_9284 == 1 || g_9284 == 0) &&
+        (g_9ECA[defender].f_158[attacker] == 2 || g_9ECA[defender].f_158[attacker] == 1)) {
+        if (attacker == g_BD8C) {
+            FUN_06637(g_C7FC, "You have a treaty with ");
+            FUN_065FE(g_C7FC, g_9ECA[defender].f_01);
+            FUN_065FE(g_C7FC, ".  Do you still wish to attack?");
+            if (FUN_CF300(g_C7FC) == 0) {
+                g_9286 = -1;
+                g_9284 = -1;
+                return 0;
+            } else if (attacker < 6 && defender < 6) {
+                FUN_65F71(-40, attacker, defender, 5, 0, 0);
+                FUN_66736(defender, attacker);
+            }
+        } else {
+            for (i = 0; i < count; i++)
+                g_9EC2[units[i]].f_0B = 0;
+            g_9286 = -1;
+            g_9284 = -1;
+            return 0;
+        }
+    }
+    if (g_9284 == 1 && stacks < 1) {
+        result = 1;
+        l8 = 0;
+        FUN_9F3E7(count, units);
+    } else if ((attacker == g_BD8C || defender == g_BD8C) && g_BDB2 == 0) {
+        FUN_24A57();
+        result = FUN_6B110(attacker, defender, units, count, g_C480, g_C47E, g_C47C, (int)&l8,
+            (int)buf);
+        FUN_45064();
+    } else {
+        result = FUN_7E9E9(units, count, g_C480, g_C47E, g_C47C, (int)&l8, (int)buf);
+        l8 = 0;
+    }
+    if (result == 1) {
+        for (i = 0; i < count; i++) {
+            if (g_9EC2[units[i]].f_03 == 100) {
+                g_9EC2[units[i]].f_03 = attacker;
+                g_9EC2[units[i]].f_07 = 1;
+            } else {
+                g_9EC2[units[i]].f_00 = g_C480;
+                g_9EC2[units[i]].f_01 = g_C47E;
+                g_9EC2[units[i]].f_02 = g_C47C;
+            }
+        }
+        g_C306 = 1;
+        g_C304 = g_C480;
+        g_C302 = g_C47E;
+        g_C300 = g_C47C;
+        FUN_7DAF0(attacker, l8, buf);
+        g_C306 = 0;
+        if (g_9284 == 1 && g_9CBC[g_9286].f_12 != attacker) {
+            if (g_9CBC[g_9286].f_13 != 0) {
+                if (attacker < 6 && defender < 6)
+                    FUN_65F71(-40, attacker, defender, 9, g_9286, 0);
+                if (attacker == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
+                } else {
+                    if (attacker < 6 && defender < 6)
+                        FUN_6652C(attacker, defender);
+                    if (g_C974 == 0) {
+                        FUN_3E4F9(g_9286, attacker);
+                        if (attacker != g_BD8C)
+                            g_9CBC[g_9286].f_1C = -4;
+                    }
+                }
+            } else {
+                if (attacker == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
+                } else
+                    flag = 1;
+            }
+        }
+    } else {
+        FUN_7DAF0(defender, l8, buf);
+        g_C306 = 0;
+        if (g_9284 == 1) {
+            if (g_9CBC[g_9286].f_12 != defender) {
+                if (g_9CBC[g_9286].f_13 != 0) {
+                    if (g_C974 == 0)
+                        FUN_3E4F9(g_9286, defender);
+                } else
+                    flag = 1;
+            } else if (attacker < 6 && defender < 6 && g_9CBC[g_9286].f_13 != 0) {
+                if (FUN_451E0(defender) == g_9286)
+                    FUN_65F71(-60, attacker, defender, 9, g_9286, 0);
+                else
+                    FUN_65F71(-20, attacker, defender, 9, g_9286, 0);
+            }
+        }
+    }
+    FUN_737AA(attacker, defender);
+    if (flag == 1) {
+        FUN_3E4F9(g_9286, attacker);
+        FUN_3E82A(g_9286);
+        g_C974 = 0;
+    }
+    if (g_C974 == 1) {
+        FUN_3E4F9(g_9286, attacker);
+        FUN_3E82A(g_9286);
+        g_C974 = 0;
+    }
+    g_9286 = -1;
+    g_9284 = -1;
+    FUN_D887C();
+    FUN_4A5D0();
+    if (attacker == g_BD8C || defender == g_BD8C) {
+        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+        FUN_B16B3();
+        FUN_127E3();
+    }
+    return result;
 }
 
 void far FUN_734F2(int unit)
