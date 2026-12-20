@@ -10,6 +10,7 @@
 
 void far FUN_6AB74(int, long);
 void far FUN_1597C(int, int, int);
+void far FUN_1599C(int, int, int, int, int);
 void far FUN_159CF(int, int, int, int, int);
 extern int g_E5CA, g_E5CC;
 void far *far FUN_0481B(unsigned long);

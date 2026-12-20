@@ -12,6 +12,7 @@
    FUN_13DE7: reads the word at offset 2 in a picture header.
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
+   FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -334,9 +335,11 @@ void far FUN_1597C(int p1, int p2, register int p3)
     FUN_159CF(p1, p2, p3, 0, p3 - 1);
 }
 
-void far FUN_1599C(void)
+void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (p4 < 0) p4 = 0;
+    if (p5 >= p3) p5 = p3 - 1;
+    FUN_159CF(p1, p2, p3, p4, p5);
 }
 
 void far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
