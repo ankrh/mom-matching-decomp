@@ -896,6 +896,16 @@ void far FUN_544B9();
 void far FUN_544FB();
 void far FUN_53E02();
 extern int *g_8F98;
+extern int *g_8F9A, *g_8F9C, *g_8F9E, *g_8FA0, *g_8FA2, *g_8FA4, *g_8FA6, *g_8FA8, *g_8FAA, *g_8FAC,
+    *g_8FAE, *g_8FB0, *g_8FB2;
+extern int g_B916[], g_B922[], g_B92E[], g_B93E[], g_B952[], g_B966[], g_B97A[], g_B98E[], g_B9A2[],
+    g_B9B6[], g_B9CA[], g_B9DE[], g_B9EA[], g_B9F6[];
+extern int g_9D1C;
+extern int g_9D1E;
+extern int g_9648;
+extern int g_9EC0;
+extern char far *g_9C90;
+void far FUN_D5540(int);
 extern unsigned char g_C320[][10];
 extern unsigned char g_C384[];
 extern unsigned char g_C38E[];

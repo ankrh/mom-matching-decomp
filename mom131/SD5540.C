@@ -1,0 +1,68 @@
+/*
+ * FUN_D5540: allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and points g_8F98..g_8FB2 at the static arrays g_B916..g_B9F6.
+ */
+#include "MOM.H"
+void far FUN_D5540(int size)
+{
+    register int seg;
+
+    g_CF9C = FUN_0AA8A(0x1C, "FIGUREX", 1);
+    g_CF9A = FUN_0AA8A(3, "TILEXXX", 1);
+    g_9D1A = 0xDBF;
+    g_998E = FUN_07B8F(size + 0x203);
+    g_998C = FUN_07B8F(0x96);
+    g_9D1E = FUN_07B8F(0x27B);
+    seg = FUN_07B8F(g_9D1A);
+    g_9D20 = seg;
+    g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(seg, 0x2CA));
+    g_9CDC = (unsigned (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x25A));
+    g_9CD8 = (char far *)FUN_07F20(FUN_07E1C(seg, 0xE));
+    g_9CD4 = (char far *)FUN_07F20(FUN_07E1C(seg, 0xE));
+    g_9CD0 = (unsigned char (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x12E));
+    g_9CB8 = (unsigned char (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x12E));
+    g_9CB4 = (char (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x12E));
+    g_9CB0 = (char (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x12E));
+    g_9396 = (char far *)FUN_07F20(FUN_07E1C(seg, 0x13));
+    g_9392 = (char far *)FUN_07F20(FUN_07E1C(seg, 0x13));
+    g_9D1C = FUN_07E1C(seg, FUN_07EED(seg) - 1);
+    g_9CA4 = (struct s_9CA4 far *)FUN_07F20(FUN_0AD74(0x278));
+    g_9CAC = (char (far *)[6][40][60])FUN_07F20(FUN_0AE1E(0x70A));
+    g_9CA0 = (char far *)FUN_07F20(FUN_0AE1E(0x12D));
+    g_9C9C = (char far *)FUN_07F20(FUN_0AE1E(0x12D));
+    g_9C90 = (char far *)FUN_07F20(FUN_0AE1E(0x409));
+    g_9232[0] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1C));
+    g_9232[1] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
+    g_9232[2] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
+    g_9232[3] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
+    g_9232[4] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
+    g_9232[5] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
+    g_9EC2 = (struct s_9EC2 far *)FUN_07F20(FUN_07B8F(0x7EC));
+    g_9226 = (struct s_922A far *)FUN_07F20(FUN_07B8F(8));
+    g_9CCC = (struct s_9CCC far *)FUN_07F20(FUN_07B8F(0x5C));
+    g_9CC8 = (struct s_9CC8 far *)FUN_07F20(FUN_07B8F(3));
+    g_9CC4 = (struct s_9CC4 far *)FUN_07F20(FUN_07B8F(3));
+    g_9CC0 = (struct s_9CC0 far *)FUN_07F20(FUN_07B8F(0x15F));
+    g_9998 = (struct s_9998 far *)FUN_07F20(FUN_07B8F(7));
+    g_9EC6 = (struct s_9EC6 far *)FUN_07F20(FUN_07B8F(0x25));
+    g_9136 = (struct s_9136 far *)FUN_07F20(FUN_07B8F(0x1B1));
+    g_913A = (char far *)FUN_07F20(FUN_07B8F(0x11));
+    g_912C = (struct s_912C far *)FUN_07F20(FUN_07B8F(0x1E5));
+    g_9648 = FUN_07B8F(0x3C);
+    g_9390 = FUN_07B8F(0x15E);
+    g_8FB0 = g_B916;
+    g_8FB2 = g_B922;
+    g_8FAA = g_B92E;
+    g_8FA6 = g_B93E;
+    g_8FA8 = g_B952;
+    g_8FA2 = g_B966;
+    g_8FA4 = g_B97A;
+    g_8FAC = g_B98E;
+    g_8FAE = g_B9A2;
+    g_8F9E = g_B9B6;
+    g_8FA0 = g_B9CA;
+    g_8F9A = g_B9DE;
+    g_8F9C = g_B9EA;
+    g_8F98 = g_B9F6;
+    g_9EC0 = FUN_0AA8A(4, "CONTXXX", 1);
+}
+
