@@ -10,6 +10,7 @@
    FUN_13DBE: reads the word at offset 6 in a picture header.
    FUN_13DD3: reads the word at offset 0 in a picture header.
    FUN_13DE7: reads the word at offset 2 in a picture header.
+   FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
  */
 #include "MOM.H"
@@ -289,9 +290,9 @@ void far FUN_15073(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_152D2(int p1, int p2, int p3)
+void far FUN_152D2(int p1, int p2, register int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    FUN_171E3(p1, p2, 16, p3, FUN_07A3D(p3, 0), FUN_07A3D(p3, 2), 0);
 }
 
 void far FUN_1530B(int p1, int p2, int p3)

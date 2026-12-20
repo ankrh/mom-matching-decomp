@@ -2889,6 +2889,7 @@ void far FUN_D1558(int, int, int, int, int, int, int, int, int, int, int, int, i
 void far FUN_D1F53(int, int, int, int, int *, int *);
 void far FUN_D209B(void);
 int far FUN_07A3D(int, int);
+void far FUN_171E3(int, int, int, int, int, int, int);
 void far FUN_07A7D(int, int, int);
 void far FUN_07A68(int, int, int);
 extern int g_E7E0;
