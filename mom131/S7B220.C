@@ -53,7 +53,8 @@ void far FUN_7B352(void)
 
 void far FUN_7B385(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry", 8, (char *)g_BB7A, 0, 5, 10);
+    FUN_1A130(g_BB7A, 5);
 }
 
 void far FUN_7B3B8(void)
