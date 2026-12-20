@@ -1,12 +1,14 @@
 /*
+ * FUN_10E66: invokes the memory report unless g_7876 is 1.
  * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
  */
 #include "MOM.H"
-void far FUN_10E66(void)
+int far FUN_10E66(void)
 {
-    __emit__(PAD16);
+    if (g_7876 == 1) return 0;
+    FUN_07552();
 }
 
 int far FUN_10E7B(void)
