@@ -1,5 +1,6 @@
 /* FUN_0FEF3(): calls FUN_07246, then FUN_0726C with 30.
    FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
+   FUN_0FF48(seed): sets the random number generator state to seed.
    FUN_0FF7D(): seeds g_7846 from the BIOS timer tick count.
    FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
    FUN_10038(s): upper-cases a string in place, ASCII letters only.
@@ -33,7 +34,8 @@ void far FUN_0FF07(void)
 
 void far FUN_0FF48(long p1)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ((unsigned *)&g_7846)[0] = ((unsigned *)&p1)[0];
+    ((unsigned *)&g_7846)[1] = ((unsigned *)&p1)[1];
 }
 
 long far FUN_0FF59(void)
