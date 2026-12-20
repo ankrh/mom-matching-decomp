@@ -1,4 +1,5 @@
 /*
+ * FUN_515F8: determines movement capabilities shared or supplied by a group of units.
  * FUN_51BBC: returns 1 if unit's type has g_019C flag 8 in f_18, or the unit has f_18 bits 0x30000 or f_17 flag 8, else 0.
  */
 #include "MOM.H"
@@ -9,12 +10,66 @@ void far FUN_51540(void)
 
 void far FUN_515F8(int * p1, int * p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j, unit, type, count;
+    long flags;
+    int air, water;
+    int masks[6] = {1, 0x20, 0x40, 4, 2, 8};
+    register int i;
+
+    air = 0;
+    water = 0;
+    for (i = 0; i < 6; i++) {
+        p1[i] = 0;
+        count = 0;
+        flags = 0;
+        for (j = 0; j < p3; j++) {
+            unit = p2[j];
+            type = g_9EC2[unit].f_05;
+            flags = 0;
+            if (g_9EC2[unit].f_06 != -1) {
+                flags = FUN_8DBD0(unit, g_9226);
+                flags = g_9226->f_2C;
+            }
+            if (((char)g_019C[type].f_18 & masks[i]) == 0x20) p1[i] = 1;
+            if (((char)g_019C[type].f_18 & masks[i]) == 0x40) p1[i] = 1;
+            if (((char)g_019C[type].f_18 & masks[i]) == 2) p1[i] = 1;
+            if (((char)g_019C[type].f_18 & masks[i]) == 8 && g_019C[type].f_14 > 0) p1[i] = 1;
+            if (masks[i] == 0x20 && ((g_9EC2[unit].f_18 & 0x80L) || (flags & 0x80L))) p1[i] = 1;
+            if (masks[i] == 0x40 && ((g_9EC2[unit].f_18 & 0x80L) || (flags & 0x80L))) p1[i] = 1;
+            if (masks[i] == 8 && ((g_9EC2[unit].f_18 & 0x10000L) || (g_019C[type].f_1E & 0x1000))) p1[i] = 1;
+            if (masks[i] == 8 && (g_9EC2[unit].f_18 & 0x30000L) && g_019C[type].f_14 > 0) p1[i] = 1;
+            if (((char)g_019C[type].f_18 & masks[i]) == masks[i]) {
+                count++;
+                if (masks[i] == 4) water++;
+                if (masks[i] == 8) air++;
+                if ((g_019C[type].f_1E & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) count--;
+                if ((masks[i] == 8 && (g_019C[type].f_1E & 0x800)) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) water--;
+            }
+            if (masks[i] == 4 && ((g_9EC2[unit].f_18 & 0x100L) || (flags & 0x100L))) { count++; water++; }
+            if (masks[i] == 4 && ((g_019C[type].f_1E & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L))) { count++; water++; }
+            if (masks[i] == 8 && ((g_9EC2[unit].f_18 & 0x30000L) || (flags & 0x30000L) || ((char)g_9EC2[unit].f_17 & 8) == 8)) {
+                count++; air++;
+                if ((g_9EC2[unit].f_18 & 0x100L) || (flags & 0x100L) || (g_019C[type].f_1E & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) water--;
+            }
+        }
+        if (count >= p3) p1[i] = 1;
+    }
+    if (air + water >= p3) {
+        p1[3] = 1;
+        if (air < 1 || water < 1) {
+            p1[3] = 1; p1[5] = 1;
+            if (air == 0) p1[5] = 0;
+            if (water == 0) p1[3] = 0;
+        }
+    }
+    p1[0] = 0;
+    count = 0;
+    for (j = 0; j < p3; j++) {
+        unit = p2[j];
+        type = g_9EC2[unit].f_05;
+        if ((g_019C[type].f_1E & 0x800) || (g_9EC2[unit].f_18 & 0x20L)) count++;
+    }
+    if (count == p3) { p1[1] = 1; p1[2] = 1; }
 }
 
 int far FUN_51BBC(int unit)
