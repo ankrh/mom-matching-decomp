@@ -10,6 +10,7 @@
  * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
  * FUN_0F454: copies 0x300 bytes from segment g_E7E6 to g_E7E8 and updates all palette entries.
  * FUN_0F4C8: sets g_7844 to -1.
+ * FUN_0F69F: moves g_E85E between two bounds, reversing direction at each bound.
  */
 #include "MOM.H"
 void far FUN_0F19E(int p, int first, int last)
@@ -172,9 +173,37 @@ void far FUN_0F4D3(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_0F69F(void)
+void far FUN_0F69F(register int *a, register int *b)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_7844 == 0) {
+        if (*b > *a) {
+            g_E85E += g_E85C;
+            if (*b < g_E85E) {
+                g_E85E = *b - 1;
+                g_7844 = 1;
+            }
+        } else {
+            g_E85E -= g_E85C;
+            if (*a > g_E85E) {
+                g_E85E = *a + 1;
+                g_7844 = 1;
+            }
+        }
+    } else {
+        if (*b > *a) {
+            g_E85E -= g_E85C;
+            if (*a > g_E85E) {
+                g_E85E = *a + 1;
+                g_7844 = 0;
+            }
+        } else {
+            g_E85E += g_E85C;
+            if (*b < g_E85E) {
+                g_E85E = *b - 1;
+                g_7844 = 0;
+            }
+        }
+    }
 }
 
 void far FUN_0F733(void)
