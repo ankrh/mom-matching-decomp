@@ -884,6 +884,8 @@ extern struct s_9ECA g_9ECA[];
 extern int g_C2C2;
 extern int g_C2C0, g_C2C6, g_C2CE, g_C2D0, g_C2D2, g_C2D4;
 extern int *g_C2CA;
+extern int *g_C2C8;
+extern int g_C00E, g_C010;
 extern int g_9754, g_9756;
 extern int g_97DA[];
 void far FUN_544B9();
