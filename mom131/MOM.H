@@ -1151,6 +1151,8 @@ extern int g_C9D6;
 extern int g_C9D8;
 extern int g_C9DC;
 extern int g_C9E0;
+extern int g_C9E6;
+extern int g_C9E8;
 extern int g_C9F0;
 extern int g_CA34;
 extern int g_CA38;
