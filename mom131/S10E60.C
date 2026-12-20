@@ -4,6 +4,7 @@
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
  * FUN_11302: sets g_7876 to 1, disabling the memory report and screen capture.
+ * FUN_1130D: returns the memory report and screen capture disable flag.
  */
 #include "MOM.H"
 int far FUN_10E66(void)
@@ -164,7 +165,7 @@ void far FUN_11302(void)
 
 int far FUN_1130D(void)
 {
-    __emit__(0, 0, 0, 0, 0);
+    return g_7876;
 }
 
 void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
