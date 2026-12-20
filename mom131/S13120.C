@@ -6,6 +6,7 @@
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
    FUN_13D92: clears the word at offset 4 in a picture header.
    FUN_13DA9: reads the word at offset 4 in a picture header.
+   FUN_13DBE: reads the word at offset 6 in a picture header.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -229,7 +230,7 @@ int far FUN_13DA9(int p1)
 
 int far FUN_13DBE(int p1)
 {
-    __emit__(PAD16);
+    return FUN_07A3D(p1, 6);
 }
 
 int far FUN_13DD3(int p1)
