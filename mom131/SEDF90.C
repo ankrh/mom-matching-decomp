@@ -1,0 +1,260 @@
+/*
+   FUN_EDF90: sets f_0B of every unit at g_9108[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets g_9108[n].f_04 to -1.
+ */
+#include "MOM.H"
+void far FUN_EDF90(int n)
+{
+    int i;
+    int x, y, p;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20) {
+                g_9EC2[i].f_0B = 10;
+            } else {
+                g_9EC2[i].f_0B = 1;
+            }
+        }
+    }
+    g_9108[n].f_04 = -1;
+}
+
+void far FUN_EE083(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EE13E(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_EE236(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EE329(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_EE3D2(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_EE4C8(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EE6C5(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_EE7ED(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EE92F(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EEAD2(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_EEC69(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_EEE4F(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EEF72(void)
+{
+    __emit__(PAD256);
+    __emit__(0, 0, 0);
+}
+
+void far FUN_EF07A(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EF1F6(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EF413(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EF55F(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EF68C(void)
+{
+    __emit__(PAD256);
+    __emit__(0, 0, 0);
+}
+
+void far FUN_EF794(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_EF84A(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EF9B6(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, 0);
+}
+
+void far FUN_EFACC(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_EFB62(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EFDBD(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EFF3A(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EFF69(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F0046(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+}
+
+void far FUN_F034B(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F04BA(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+void far FUN_F055F(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F05E0(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F086F(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F0909(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_F0AB2(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_F1A3B(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_F1EA4(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_F2632(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
