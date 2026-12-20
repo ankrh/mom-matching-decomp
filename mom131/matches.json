@@ -2,6 +2,7 @@
   "bcc": "-mm -d -a",
   "tasm": "/ml",
   "routines": [
+    {"file": "S068C0.C", "routine": "_FUN_06CCF", "target": "0x6CCF"},
     {"file": "S07240.ASM", "routine": "_FUN_07246", "target": "0x7246"},
     {"file": "S07240.ASM", "routine": "_FUN_0725C", "target": "0x725C"},
     {"file": "S07240.ASM", "routine": "_FUN_0726C", "target": "0x726C"},

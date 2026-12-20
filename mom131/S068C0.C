@@ -1,0 +1,145 @@
+/*
+   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, 0xEE)) and calling the screen routine g_9990 selects; for 1, after FUN_29225 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_26B8E (now 1) or FUN_24AEF.
+ */
+#include "MOM.H"
+void far FUN_068C7(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(0, 0, 0);
+}
+
+void far FUN_06CCF(void)
+{
+    int done;
+    int old;
+
+    done = 0;
+    while (done == 0) {
+        FUN_1E9D3();
+        FUN_181FC(1, 0xEE);
+        switch (g_9990) {
+        case 0:
+            FUN_26940();
+            break;
+        case 1:
+            old = g_BDA0;
+            FUN_29225();
+            g_CA56 = -1;
+            g_C974 = 0;
+            if (old != g_BDA0) {
+                if (g_BDA0 == 1)
+                    FUN_26B8E();
+                else
+                    FUN_24AEF();
+            }
+            break;
+        case 4:
+            done = 1;
+            break;
+        case 5:
+            FUN_26B10();
+            break;
+        case 2:
+            FUN_26E90();
+            break;
+        case 3:
+            FUN_26E40();
+            break;
+        case 6:
+            FUN_27160();
+            break;
+        case 7:
+            FUN_26FB0();
+            break;
+        case 8:
+            FUN_26AB0();
+            break;
+        case 9:
+            FUN_271E0();
+            break;
+        case 10:
+            FUN_26C5F();
+            break;
+        case 12:
+            FUN_286BA();
+            break;
+        case 14:
+            FUN_27240(-1);
+            break;
+        case 15:
+            FUN_27480();
+            break;
+        }
+    }
+}
+
+void far FUN_06DC3(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+void far FUN_06E38(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_06E70(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_06EA7(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_06F96(int * p1, int p2)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_0702B(long * p1, int p2)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_070F5(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07159(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_071F5(void)
+{
+}
+
+void far FUN_071FA(void)
+{
+}
+
+void far FUN_071FF(void)
+{
+    __emit__(PAD16, 0);
+}
+
+void far FUN_07215(void)
+{
+    __emit__(PAD16, 0);
+}
+
+void far FUN_0722B(void)
+{
+    __emit__(PAD16, 0);
+}
+
+void far FUN_07241(void)
+{
+}
+
