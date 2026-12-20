@@ -1,6 +1,7 @@
 /*
  * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets g_BD8A.
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  */
 #include "MOM.H"
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7, int p8, int p9, int p10)
@@ -88,10 +89,27 @@ void far FUN_4DB8C()
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4DB9D(void)
+void far FUN_4DB9D(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int color;
+    int x, y;
+    color = 13;
+    FUN_0B2A7();
+    FUN_152D2(p1, p2, g_C086);
+    x = p3 / 2;
+    y = p4 / 2;
+    x -= 6;
+    y -= 5;
+    x = p1 + x;
+    y = p2 + y;
+    FUN_0BB1E(x - 1, y - 1, x + 1, y - 1, color);
+    FUN_0BB1E(x - 1, y - 1, x - 1, y + 1, color);
+    FUN_0BB1E(x + 10, y - 1, x + 12, y - 1, color);
+    FUN_0BB1E(x + 12, y - 1, x + 12, y + 1, color);
+    FUN_0BB1E(x - 1, y + 10, x - 1, y + 8, color);
+    FUN_0BB1E(x - 1, y + 10, x + 1, y + 10, color);
+    FUN_0BB1E(x + 12, y + 10, x + 12, y + 8, color);
+    FUN_0BB1E(x + 12, y + 10, x + 10, y + 10, color);
 }
 
 void far FUN_4DCE7(int p1, int p2, int p3)
