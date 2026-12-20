@@ -863,6 +863,7 @@ extern int g_911A;
 extern char *g_911C;
 extern int g_911E;
 extern char *g_9120;
+extern int *g_9122;
 extern struct s_912C far *g_912C;
 extern int g_9130;
 extern int g_9132;

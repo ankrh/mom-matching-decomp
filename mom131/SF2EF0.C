@@ -2,6 +2,7 @@
  * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest g_019C[f_05].f_0A.
  * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
+ * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -159,7 +160,24 @@ void far FUN_F3877(void)
 
 void far FUN_F3E70(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_9128 = FUN_07AD2(200);
+    g_9126 = FUN_07B09(200);
+    g_9124 = FUN_07B09(200);
+    g_9122 = FUN_07B09(200);
+    g_9108 = FUN_07B09(800);
+    g_9106 = FUN_07B09(1440);
+    g_9120 = FUN_07B09(92);
+    g_911C = FUN_07B09(50);
+    g_9102[0] = FUN_07B09(120);
+    g_9102[1] = FUN_07B09(120);
+    g_90FE[0] = FUN_07B09(120);
+    g_90FE[1] = FUN_07B09(120);
+    g_90FA[0] = FUN_07B09(120);
+    g_90FA[1] = FUN_07B09(120);
+    g_90F6[0] = FUN_07B09(120);
+    g_90F6[1] = FUN_07B09(120);
+    g_90F2[0] = g_90FE[0];
+    g_90F2[1] = g_90FE[1];
 }
 
 void far FUN_F3F51(void)
