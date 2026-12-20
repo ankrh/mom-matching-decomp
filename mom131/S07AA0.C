@@ -1,4 +1,5 @@
 /* FUN_07AAB: saves the current buffer size in g_D498.
+   FUN_07AB6: restores the saved buffer size from g_D498.
    FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
  */
@@ -10,7 +11,7 @@ void far FUN_07AAB(void)
 
 void far FUN_07AB6(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0);
+    g_727C = g_D498;
 }
 
 void far FUN_07AC1(void)
