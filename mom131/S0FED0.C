@@ -2,7 +2,8 @@
    FUN_0FF7D(): seeds g_7846 from the BIOS timer tick count.
    FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
    FUN_10038(s): upper-cases a string in place, ASCII letters only.
-   FUN_1006E(s): lower-cases a string in place, ASCII letters only. */
+   FUN_1006E(s): lower-cases a string in place, ASCII letters only.
+   FUN_103A4(bit, bits): tests the indexed bit in a far byte array. */
 #include "MOM.H"
 
 void far FUN_0FEDE(void)
@@ -475,7 +476,9 @@ int far FUN_10336(void far *dst, void far *src, unsigned n)
 
 int far FUN_103A4(int p1, char far * p2)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (p2[p1 >> 3] & g_784A[p1 & 7])
+        return 1;
+    return 0;
 }
 
 void far FUN_103D1(int p1, char far * p2)
