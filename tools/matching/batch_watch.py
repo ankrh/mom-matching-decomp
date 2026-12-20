@@ -1,0 +1,177 @@
+"""Instrument: a window that shows a matching batch's progress live, for the user to watch.
+
+    batch_watch.py [--runs-dir DIR]
+
+It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's routines), each run's
+directory (its checks in attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
+Without plan.json it shows the runs of the last six hours.
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+import time
+import tkinter as tk
+from tkinter import ttk
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from batch_dos import DEFAULT_RUNS  # noqa: E402
+
+REFRESH_MS = 3000
+STAMP = re.compile(r'(\d{8}-\d{6})$')
+COLUMNS = [('routine', 'Routine', 100), ('bytes', 'Bytes', 60), ('state', 'State', 150),
+           ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
+           ('cost', 'List cost', 75)]
+
+
+def when(stamp):
+    return dt.datetime.strptime(stamp, '%Y%m%d-%H%M%S')
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def finished_rows(runs_dir):
+    """{run directory: its batch.jsonl row}"""
+    rows = {}
+    try:
+        with open(os.path.join(runs_dir, 'batch.jsonl'), encoding='utf-8') as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue                # a row being written
+                rows[os.path.normcase(os.path.normpath(r['run_dir']))] = r
+    except OSError:
+        pass
+    return rows
+
+
+def checks(run_dir):
+    """(number of checks, the last one's result as text)"""
+    n, last = 0, ''
+    try:
+        with open(os.path.join(run_dir, 'attempts.jsonl'), encoding='utf-8') as f:
+            for line in f:
+                try:
+                    a = json.loads(line)
+                except ValueError:
+                    continue
+                if a.get('result') == 'broke_other':
+                    continue
+                n += 1
+                last = a.get('result', '?').replace('_', ' ')
+                if a.get('problems') is not None:
+                    last += f", {a['problems']} problems"
+    except OSError:
+        pass
+    return n, last
+
+
+def length(run_dir):
+    try:
+        with open(os.path.join(run_dir, 'target.txt'), encoding='utf-8') as f:
+            m = re.search(r'length 0x([0-9A-F]+)', f.readline(), re.I)
+            return int(m.group(1), 16) if m else None
+    except OSError:
+        return None
+
+
+def snapshot(runs_dir):
+    """(heading, [row values], totals line)"""
+    plan = read_json(os.path.join(runs_dir, 'plan.json'), None)
+    since = when(plan['started']) if plan else dt.datetime.now() - dt.timedelta(hours=6)
+    latest = {}                             # routine: its newest run directory since the start
+    for d in glob.glob(os.path.join(runs_dir, 'S*', 'FUN_*')):
+        m = STAMP.search(d)
+        if m and when(m.group(1)) >= since - dt.timedelta(seconds=5):
+            name = os.path.basename(d).split('-')[0]
+            if name not in latest or m.group(1) > STAMP.search(latest[name]).group(1):
+                latest[name] = d
+    order = [r['routine'] for r in plan['routines']] if plan else sorted(latest)
+    size = {r['routine']: r['bytes'] for r in plan['routines']} if plan else {}
+    done = finished_rows(runs_dir)
+    rows, tally, spent = [], {'matched': 0, 'failed': 0, 'running': 0, 'waiting': 0}, 0.0
+    for name in order:
+        d = latest.get(name)
+        n_bytes = size.get(name) or (length(d) if d else None)
+        if d is None:
+            rows.append(((name, n_bytes or '', 'waiting', '', '', '', ''), 'waiting'))
+            tally['waiting'] += 1
+            continue
+        n, last = checks(d)
+        r = done.get(os.path.normcase(os.path.normpath(d)))
+        if r:
+            ok = r['outcome'] in ('integrated', 'match')
+            tally['matched' if ok else 'failed'] += 1
+            spent += r.get('cost_usd') or 0
+            state = r['outcome'].replace('_', ' ') + (f", {r['nudges']} nudge{'s' if r['nudges'] > 1 else ''}" if r.get('nudges') else '')
+            secs = r.get('wall_s') or 0
+            cost = f"${r['cost_usd']:.2f}" if r.get('cost_usd') is not None else ''
+            rows.append(((name, n_bytes or '', state, f'{secs / 60:.1f} min', n, last, cost),
+                         'matched' if ok else 'failed'))
+        else:
+            nudges = len(glob.glob(os.path.join(d, 'transcript-nudge*.jsonl')))
+            secs = (dt.datetime.now() - when(STAMP.search(d).group(1))).total_seconds()
+            idle = time.time() - max((os.path.getmtime(p) for p in glob.glob(os.path.join(d, '*'))),
+                                     default=time.time())
+            state = 'running' + (f', nudge {nudges}' if nudges else '') \
+                + (f', quiet {idle / 60:.0f} min' if idle > 300 else '')
+            tally['running'] += 1
+            rows.append(((name, n_bytes or '', state, f'{secs / 60:.1f} min', n, last, ''), 'running'))
+    heading = (f"Batch started {since:%H:%M}" + (f", agent {', '.join(plan['agents'])}" if plan else
+                                                  ' (no plan.json: runs of the last six hours)'))
+    totals = (f"{tally['matched']} matched, {tally['failed']} failed, {tally['running']} running, "
+              f"{tally['waiting']} waiting; spent ${spent:.2f} at list prices")
+    return heading, rows, totals
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+    a = p.parse_args()
+    if not os.path.isdir(a.runs_dir):
+        sys.exit(f'{a.runs_dir}: no such directory')
+
+    root = tk.Tk()
+    root.title('Matching batch')
+    head = ttk.Label(root, font=('Segoe UI', 10, 'bold'))
+    head.pack(anchor='w', padx=8, pady=(8, 4))
+    tree = ttk.Treeview(root, columns=[c[0] for c in COLUMNS], show='headings', height=14)
+    for key, title, width in COLUMNS:
+        tree.heading(key, text=title)
+        tree.column(key, width=width, anchor='w')
+    for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
+                        ('waiting', '#ffffff')):
+        tree.tag_configure(tag, background=colour)
+    tree.pack(fill='both', expand=True, padx=8)
+    foot = ttk.Label(root)
+    foot.pack(anchor='w', padx=8, pady=(4, 8))
+
+    def refresh():
+        try:
+            heading, rows, totals = snapshot(a.runs_dir)
+        except Exception as e:              # a file caught mid-write: try again next time
+            foot.config(text=f'read error: {e!r}')
+        else:
+            head.config(text=heading)
+            tree.delete(*tree.get_children())
+            for values, tag in rows:
+                tree.insert('', 'end', values=values, tags=(tag,))
+            foot.config(text=f'{totals}   (updated {dt.datetime.now():%H:%M:%S})')
+        root.after(REFRESH_MS, refresh)
+
+    refresh()
+    root.mainloop()
+
+
+if __name__ == '__main__':
+    main()
