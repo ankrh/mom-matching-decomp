@@ -20,6 +20,8 @@ int far FUN_5839E(int, int);
 void far FUN_58567(int, int, int);
 void far FUN_5BC64(int, int *, int *, int *, int *);
 extern char *g_C3E2;
+extern char *g_C312[], *g_C31E;
+extern int *g_C3CC, *g_C3CA;
 extern int g_C3C4, g_C3C6, g_C3C8, g_C3E6, g_C400, g_C402, g_C404;
 int far FUN_64A7C(int);
 char *far FUN_62B9B(int);

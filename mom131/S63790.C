@@ -4,6 +4,7 @@
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
+ * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
  */
 #include "MOM.H"
 void far FUN_63790(void)
@@ -239,10 +240,24 @@ void far FUN_64C83(void)
 
 void far FUN_64E3C(void)
 {
-    "MOODWIZ";
-    "BACKGRND";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int mood, unused;
+    register int i;
+    mood = g_9ECA[g_C3FE].f_00 + 24;
+    unused = (g_9ECA[0].f_152[g_C3FE] + 100) / 20;
+    g_C3E4 = FUN_07AD2(220);
+    g_C3E2 = FUN_07B09(220);
+    for (i = 0; i < 7; i++) g_C3F0[i] = FUN_07B09(100);
+    for (i = 0; i < 6; i++) g_C312[i] = FUN_07B09(50);
+    g_C31E = FUN_07B09(20);
+    g_C30C = FUN_07B09(20);
+    g_C30A = FUN_07B09(20);
+    g_C3CC = FUN_07B09(22);
+    g_C3CA = FUN_07B09(22);
+    g_979A = FUN_08266("MOODWIZ", g_9ECA[g_C3FE].f_00, g_998E);
+    g_9918 = FUN_08283("BACKGRND", 18, g_998E);
+    g_C3D2 = FUN_08283("DIPLOMAC", mood, g_998E);
+    for (i = 0; i < 11; i++) g_C3CC[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
+    for (i = 0; i < 11; i++) g_C3CA[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
 }
 
 void far FUN_64FAD(void)
