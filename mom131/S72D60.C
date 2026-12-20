@@ -1,6 +1,7 @@
 /*
  * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city g_9286 or lair g_9286 by g_9284): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
  * FUN_734F2 creates units from two unit types, up to a total of nine.
+ * FUN_736A0 gathers a player's units at a lair and resolves their attack on it.
  * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
  */
 #include "MOM.H"
@@ -216,9 +217,16 @@ void far FUN_734F2(int unit)
     }
 }
 
-void far FUN_736A0(void)
+int far FUN_736A0(register int lair, register int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int result;
+    int count;
+    int units[9];
+
+    FUN_453FB(g_9CC0[lair].f_00, g_9CC0[lair].f_01, g_9CC0[lair].f_02,
+        player, &count, units);
+    result = FUN_72D60(player, 5, count, units);
+    return result;
 }
 
 void far FUN_73718(void)
