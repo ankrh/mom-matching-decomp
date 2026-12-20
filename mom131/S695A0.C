@@ -1,5 +1,6 @@
 /*
    FUN_69AFD evaluates a player's relationship and may trigger an event.
+   FUN_69CE8 adjusts relationship values and clears per-player temporary state.
  */
 #include "MOM.H"
 void far FUN_695A0(void)
@@ -66,9 +67,39 @@ int far FUN_69AFD(int player)
 
 void far FUN_69CE8(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int value;
+    int k;
+    register int j, i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = 1; j < g_BD9C; j++) {
+            if (j == i) continue;
+            value = g_9ECA[i].f_16A[j];
+            if (g_9ECA[i].f_158[j] == 4) continue;
+            if (g_9ECA[i].f_12E[j] < 0) g_9ECA[i].f_12E[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_12E[j] < 50) g_9ECA[i].f_12E[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_146[j] < 0) g_9ECA[i].f_146[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_146[j] < 50) g_9ECA[i].f_146[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_13A[j] < 0) g_9ECA[i].f_13A[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_13A[j] < 50) g_9ECA[i].f_13A[j] += FUN_0FFA8(5);
+            if (g_9ECA[i].f_13A[j] < -200) g_9ECA[i].f_13A[j] = -200;
+            if (g_9ECA[i].f_13A[j] > 200) g_9ECA[i].f_13A[j] = 200;
+        }
+    }
+    for (k = 0; k < g_BD9C; k++) {
+        for (j = 0; j < g_BD9C; j++) {
+            g_9ECA[j].f_15E[k] = 0;
+            g_9ECA[j].f_16A[k] = 0;
+            if (g_9ECA[j].f_248[k] != 0) {
+                g_9ECA[j].f_194[k] = 0;
+                g_9ECA[j].f_248[k] = 0;
+            }
+            g_9ECA[j].f_218[k] = 0;
+            g_9ECA[j].f_1BE[k] = 0;
+            g_9ECA[j].f_1C4[k] = 0;
+            g_9ECA[j].f_21E[k] = 0;
+        }
+    }
 }
 
 void far FUN_69FAF(void)
