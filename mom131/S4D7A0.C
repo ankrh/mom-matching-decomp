@@ -7,6 +7,7 @@
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
+ * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
  */
 #include "MOM.H"
@@ -139,7 +140,27 @@ void far FUN_4E10C(void)
 
 void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int x, y, mapx, width;
+    register int height, mapy;
+    width = 3;
+    height = 3;
+    x = p1 - 20;
+    y = p2 - 18;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    mapx = (p4 + x / 20) % 60;
+    mapy = p5 + (y - 20) / 18;
+    if (mapy + height >= 39) height--;
+    if (mapy - p5 + height > 10) height--;
+    if (mapy + height >= 39) mapy = 40 - (height + 1);
+    FUN_D24F1();
+    FUN_D24E0();
+    if (mapy - g_BD88 < 0) {
+        mapy++;
+        y += 18;
+    }
+    FUN_D2525(x, y, width, height, mapx, mapy, p3);
+    FUN_D250E();
 }
 
 void far FUN_4E310(void)

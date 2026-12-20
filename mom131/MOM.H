@@ -2028,6 +2028,7 @@ void far FUN_CF64A(char *);
 void far FUN_D20F0(void);
 void far FUN_D24E0(void);
 void far FUN_D24F1(void);
+void far FUN_D250E(void);
 void far FUN_D2837(void);
 void far FUN_D2525(int, int, int, int, int, int, int);
 void far FUN_D266B(int, int, int, int, int, int, int);
