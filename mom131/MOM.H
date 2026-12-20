@@ -1021,6 +1021,8 @@ extern int g_973E;
 extern int g_9740;
 extern int g_9742;
 extern int g_9744;
+extern int g_9746;
+extern int g_9748;
 extern int g_974A;
 extern int g_974C;
 extern int g_974E;

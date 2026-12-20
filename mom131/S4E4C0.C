@@ -1,0 +1,85 @@
+/*
+ * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to g_974C/g_974A (and *20/*18 to g_9748/g_9746), then redraws via FUN_4E310, FUN_4E3F2 and FUN_4DCE7.
+ */
+#include "MOM.H"
+void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
+{
+    int tx;
+    int ty;
+
+    if (x >= 60)
+        x = x - 60;
+    if (x < 0)
+        x = x + 60;
+    ty = y;
+    tx = x - 6;
+    if (tx > 0)
+        *px = tx;
+    else
+        *px = (tx + 60) % 60;
+    ty = y - 5;
+    if (ty > 0)
+        *py = ty;
+    else
+        *py = 0;
+    if (*py + 10 >= 40)
+        *py = 30;
+    g_974C = *px;
+    g_974A = *py;
+    g_9748 = g_974C * 20;
+    g_9746 = g_974A * 18;
+    FUN_4E310();
+    FUN_4E3F2();
+    FUN_4DCE7(*px, *py, plane);
+}
+
+void far FUN_4E57D(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4E61C(int * p1, int * p2, int p3, int p4, int p5, int p6)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_4E9B0(int p1, int p2, int p3)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4EC8E(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4EE31(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
