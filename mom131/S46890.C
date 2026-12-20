@@ -1,0 +1,164 @@
+/*
+ * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
+ */
+#include "MOM.H"
+void far FUN_46890(int p1)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_46AAC(int p1, int p2, int p3, int * p4, int * p5, int * p6)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_46C43(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_46F75(int p1, int * p2, int * p3, int * p4)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+int far FUN_4716D(int p1, int *p2)
+{
+    int done, result, distance, i, best5, index5, best, index, j, retry, unused;
+    register int current;
+    register int plane;
+    best5 = 1000;
+    index5 = -1;
+    best = 1000;
+    index = -1;
+    retry = 0;
+    plane = *p2;
+    unused = -1;
+    result = 0;
+    done = 0;
+    i = 0;
+    while (done == 0) {
+        current = i;
+        if (g_9EC2[current].f_03 == p1 &&
+            (g_9EC2[current].f_02 == plane || g_9EC2[current].f_14 == 1) &&
+            g_9EC2[current].f_03 != -1 && g_9EC2[current].f_07 == 0) {
+            distance = FUN_10A48(g_BD84, g_BD82, g_9EC2[current].f_00, g_9EC2[current].f_01, 60);
+            switch (g_9EC2[current].f_0B) {
+            case 8: break;
+            case 5:
+                if (best5 > distance) { best5 = distance; index5 = current; }
+                break;
+            case 100: break;
+            default:
+                if (best > distance) { best = distance; index = current; }
+                break;
+            }
+        }
+        i++;
+        if (i == g_BD92) {
+            if (index == -1) {
+                if (index5 == -1) {
+                    if (retry == 1) { done = 1; result = 1; }
+                    else {
+                        retry = 1;
+                        plane = (plane + 1) % 2;
+                        best5 = 1000; index5 = -1; best = 1000; index = -1;
+                        unused = -1; i = 0;
+                    }
+                } else {
+                    if (plane == 2) plane = 0;
+                    *p2 = plane;
+                    g_BD8E = index5;
+                    done = 1;
+                    g_BD84 = g_9EC2[g_BD8E].f_00;
+                    g_BD82 = g_9EC2[g_BD8E].f_01;
+                    for (j = 0; j < g_BD92; j++)
+                        if (g_9EC2[j].f_03 == p1 && g_9EC2[j].f_0B == 5)
+                            g_9EC2[j].f_0B = 0;
+                }
+            } else {
+                done = 1;
+                if (plane == 2) plane = 0;
+                *p2 = plane;
+                g_BD8E = index;
+                g_BD84 = g_9EC2[g_BD8E].f_00;
+                g_BD82 = g_9EC2[g_BD8E].f_01;
+            }
+        }
+    }
+    return result;
+}
+
+void far FUN_473EA(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_47441(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4747F(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_47856(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_47D06(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_47DBA(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_47E7A(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_47FD1(void)
+{
+    __emit__(PAD16, PAD16, 0);
+}
+
+void far FUN_47FF7(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_481ED(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_484DF(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
