@@ -5,6 +5,7 @@
  * FUN_0B250 clamps and orders the given bounds and stores them.
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
  * FUN_0B2C4 clips a rectangle to the stored bounds and fills it.
+ * FUN_0B340 draws a pixel if its coordinates lie within the stored bounds.
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
  */
@@ -101,9 +102,14 @@ int far FUN_0B2C4(int a, int b, int p3, int p4, int p5)
     FUN_0B9E0(p1, p2, p3, p4, p5);
 }
 
-void far FUN_0B340(void)
+int far FUN_0B340(int a, int b, int color)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x = a, y = b;
+    if (x < g_76DA) return 0;
+    if (x > g_76DE) return 0;
+    if (y < g_76DC) return 0;
+    if (y > g_76E0) return 0;
+    FUN_0BAE4(x, y, color);
 }
 
 void far FUN_0B37E(int p1, int p2, int p3, int p4, int p5)

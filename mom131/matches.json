@@ -133,6 +133,7 @@
     {"file": "S0B090.C", "routine": "_FUN_0B250", "target": "0xB250"},
     {"file": "S0B090.C", "routine": "_FUN_0B2A7", "target": "0xB2A7"},
     {"file": "S0B090.C", "routine": "_FUN_0B2C4", "target": "0xB2C4"},
+    {"file": "S0B090.C", "routine": "_FUN_0B340", "target": "0xB340"},
     {"file": "S0B090.C", "routine": "_FUN_0B37E", "target": "0xB37E"},
     {"file": "S0B090.C", "routine": "_FUN_0B3A6", "target": "0xB3A6"},
     {"file": "S0B980.ASM", "routine": "_FUN_0B988", "target": "0xB988"},
