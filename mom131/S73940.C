@@ -2,6 +2,7 @@
    FUN_73F83 finds the first record matching three fields.
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
    FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
+   FUN_7433F displays the reasons troops cannot enter the city.
  */
 #include "MOM.H"
 void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)
@@ -85,11 +86,27 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
 
 void far FUN_7433F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i, count;
+    int current;
+    count = 0;
+    for (i = 0; i < 5; i++)
+        if (g_C6E0[0xB4 + i])
+            count++;
+    FUN_06637(g_C7FC, "A ");
+    current = 0;
+    for (i = 0; i < 5; i++) {
+        if (g_C6E0[0xB4 + i]) {
+            FUN_62B5C(&current, count, g_C7FC);
+            FUN_065FE(g_C7FC, g_1EE4[9 + i]);
+        }
+    }
+    FUN_065FE(g_C7FC, " prevents your troops from entering the city.");
+    FUN_CF636(g_C7FC);
 }
 
 void far FUN_743C3(int p1, int p2, int p3, int p4)
 {
+    ".5";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
