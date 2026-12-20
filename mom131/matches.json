@@ -351,6 +351,7 @@
     {"file": "S18190.ASM", "routine": "_FUN_18F6E", "target": "0x18F6E"},
     {"file": "S18190.ASM", "routine": "_FUN_18FA5", "target": "0x18FA5"},
     {"file": "S18190.ASM", "routine": "_FUN_18FF3", "target": "0x18FF3"},
+    {"file": "S19060.C", "routine": "_FUN_1906C", "target": "0x1906C"},
     {"file": "S19060.C", "routine": "_FUN_19FF0", "target": "0x19FF0"},
     {"file": "S19060.C", "routine": "_FUN_1A00C", "target": "0x1A00C"},
     {"file": "S19060.C", "routine": "_FUN_1A028", "target": "0x1A028"},
