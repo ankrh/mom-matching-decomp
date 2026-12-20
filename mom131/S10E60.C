@@ -5,6 +5,7 @@
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
  * FUN_11302: sets g_7876 to 1, disabling the memory report and screen capture.
  * FUN_1130D: returns the memory report and screen capture disable flag.
+ * FUN_11317: computes absolute inclusive dimensions, sets them up, and passes the rectangle on.
  */
 #include "MOM.H"
 int far FUN_10E66(void)
@@ -170,7 +171,15 @@ int far FUN_1130D(void)
 
 void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int width, height;
+
+    FUN_1278A();
+    width = p3 - p1 + 1;
+    height = p4 - p2 + 1;
+    if (width < 0) width = -width;
+    if (height < 0) height = -height;
+    FUN_13176(width, height, p5);
+    FUN_11371(p5 + 1, p1, p2, p3, p4);
 }
 
 void far FUN_11371(int p1, int p2, int p3, int p4, int p5)
