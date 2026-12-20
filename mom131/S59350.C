@@ -1,5 +1,6 @@
 /*
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with g_3838, shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+   FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
  */
 #include "MOM.H"
 void far FUN_59350(int p1)
@@ -127,9 +128,34 @@ void far FUN_59AA4(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_5A027(void)
+void far FUN_5A027(int player, int end, int start)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int oldx, x, y, limit, n;
+    unsigned char colors[5];
+    register int i, oldy;
+
+    colors[0] = 0xac;
+    colors[1] = 0xd8;
+    colors[2] = 0x7c;
+    colors[3] = 0xc9;
+    colors[4] = 0xd3;
+    limit = end;
+    n = 0;
+    for (i = start; i < limit; i++) {
+        x = n + 16;
+        y = 181 - (unsigned char)g_9ECA[player].f_362[i];
+        if (y < 22) y = 22;
+        if (i > start) {
+            FUN_0BB1E(oldx, oldy, x, y, colors[g_9ECA[player].f_16]);
+            oldx = x;
+            oldy = y;
+        } else {
+            oldx = 16;
+            oldy = 181 - (unsigned char)g_9ECA[player].f_362[0];
+            if (oldy < 22) oldy = 22;
+        }
+        n++;
+    }
 }
 
 void far FUN_5A0F5(void)
