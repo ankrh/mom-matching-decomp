@@ -1,6 +1,7 @@
 /*
    FUN_124D9: calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
+   FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
  */
 #include "MOM.H"
 void far FUN_124D9(int p1, int p2)
@@ -37,9 +38,23 @@ void far FUN_1257E(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_125D6(void)
+void far FUN_125D6(int p1, int p2, int inset)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x, y;
+    int right, bottom;
+
+    x = p1;
+    y = p2;
+    right = x + 19;
+    bottom = y + 19;
+    x += inset;
+    y += inset;
+    right -= inset;
+    bottom -= inset;
+    FUN_120EA(x, y, right, y, 0);
+    FUN_120EA(x, y, x, bottom, 0);
+    FUN_120EA(x, bottom, right, bottom, 0);
+    FUN_120EA(right, y, right, bottom, 0);
 }
 
 void far FUN_12658(void)
