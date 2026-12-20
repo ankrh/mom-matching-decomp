@@ -1,5 +1,6 @@
 /*
  * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets g_BD8A.
+ * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  */
 #include "MOM.H"
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7, int p8, int p9, int p10)
@@ -42,10 +43,44 @@ void far FUN_4D9ED(void)
     __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4DA0B(void)
+void far FUN_4DA0B(int p1, int p2, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    int k;
+    int r;
+    int u;
+    int i;
+
+    if (g_9442 == -2)
+        return;
+    if (g_9EC2[g_999E].f_03 == -1)
+        return;
+    u = g_999E;
+    if (g_9EC2[u].f_02 != plane && g_9EC2[u].f_14 != 1)
+        return;
+    x = g_9EC2[u].f_00;
+    y = g_9EC2[u].f_01;
+    r = FUN_50C2C(p1, p2, &x, &y);
+    if (g_9442 != -1)
+        g_9442 = (g_9442 + 1) % 8;
+    if (g_9442 != -1 && g_9442 <= 3)
+        return;
+    if ((g_9442 != -1 || g_964C[y - p2][x] != -1) && g_9442 == -1)
+        return;
+    if (r == 1) {
+        k = 0;
+        for (i = 0; i < g_999C; i++) {
+            if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+                k = i;
+                break;
+            }
+        }
+        u = ((struct s_999E *)&g_999E)[k].f_00;
+        FUN_498CB(x, y, u, 2);
+    }
+    u = g_999E;
+    FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C,
+              g_9EC2[u].f_00, g_9EC2[u].f_01, 1);
 }
 
 void far FUN_4DB8C()
