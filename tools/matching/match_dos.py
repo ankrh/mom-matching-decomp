@@ -1269,6 +1269,31 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     return 0 if ok else 1
 
 
+def pad_only(t, c, cmask):
+    """Where t (the target's bytes) and c (the candidate's) differ only by a zero pad byte before a
+    switch table, which word alignment places: (offset in the longer, 'target' or 'candidate' as
+    the one that has it), else None. cmask: candidate offsets compared by name, not by byte; a
+    table jump's displacement (2E FF A4/A5/A7 lo hi) may differ by the shift."""
+    def disp(x):
+        return {i + k for i in range(len(x) - 4) for k in (3, 4)
+                if x[i] == 0x2E and x[i + 1] == 0xFF and x[i + 2] in (0xA4, 0xA5, 0xA7)}
+    for x, y, who in ((t, c, 'target'), (c, t, 'candidate')):
+        if len(x) != len(y) + 1:
+            continue
+        xmask, ymask = (cmask, set()) if who == 'candidate' else (set(), cmask)
+        loose = disp(x) | disp(y)
+
+        def same(i, j):         # x[i] against y[j]
+            return x[i] == y[j] or i in xmask or j in ymask or i in loose or j in loose
+        head = 0
+        while head < len(y) and same(head, head):
+            head += 1
+        for p in range(head, -1, -1):           # the pad at p: x[p + 1:] against y[p:]
+            if x[p] == 0 and all(same(i + 1, i) for i in range(p, len(y))):
+                return p, who
+    return None
+
+
 def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, lines=40):
     code = bytes(obj.segs[seg]['data'][start:end])
     reach = max(exe.extent(target), target + len(code))
@@ -1318,7 +1343,17 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
     print(f'MISMATCH  target 0x{reach - target:X} bytes reachable, candidate 0x{len(code):X} bytes, '
           f"{len(problems)} problems; {same} of the target's {len(t)} instructions in place, "
           f'{near} more with other registers or values.')
-    if shift:
+    cmask = {o + k for o, f in fields.items() for k in range(f['size'])} | \
+        {o - 1 for o, f in fields.items() if f['kind'] == 'far'}
+    pad = pad_only(exe.d[target:exe.extent(target)], code, cmask)
+    if pad:
+        print(f'  PAD ONLY: every instruction matches; only the pad byte before the switch table differs: '
+              f'the {pad[1]} has one at +{pad[0]:04X}, the {"candidate" if pad[1] == "target" else "target"} '
+              f'not. BCC places that pad before it settles the size of each jump, so a jump is written '
+              f'in another form than the original\'s (`if (c) continue;` against `if (!c) {{ ... }}`, '
+              f'`break` against `return`, a loop\'s test): try the forms the segment\'s matched '
+              f'routines use.')
+    elif shift:
         print(f'  The code shifts at target +{shift[0]:04X}, candidate +{shift[1]:04X}: the '
               f'candidate has {abs(shift[2])} bytes {"more" if shift[2] > 0 else "fewer"} there, so '
               f'problems past it are mostly the shift.')

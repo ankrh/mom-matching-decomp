@@ -60,6 +60,12 @@ jump to one shared sequence (indexing, pushes, a call), the original very likely
 whole statement in each branch (`if (m) f(a[i]); else f(b[i]);`), not chose the value first
 (`f((m ? a : b)[i])`).
 
+When the check reports `PAD ONLY`, every instruction is right and only the pad byte that word
+alignment puts before a switch table is not: BCC places it before it settles the size of each
+jump, so the original wrote some jump in another form that compiles to the same bytes (`if (c)
+continue;` against `if (!c) {{ ... }}`, `break` against `return`, how a loop tests). Rewrite the
+jumps the way the segment's matched routines write them rather than hunting for the cause.
+
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
 like) only as AGENTS.md's Matching section allows: where the code shows that the original was very
 likely written in assembly, and then only for the smallest part that needs it. Beside it put a
