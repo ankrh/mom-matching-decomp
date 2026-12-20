@@ -9,6 +9,7 @@
  * FUN_0F400: zeroes the 3-byte palette entries first..last in segment g_E7E8 with rep stosb.
  * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
  * FUN_0F454: copies 0x300 bytes from segment g_E7E6 to g_E7E8 and updates all palette entries.
+ * FUN_0F4C8: sets g_7844 to -1.
  */
 #include "MOM.H"
 void far FUN_0F19E(int p, int first, int last)
@@ -162,7 +163,7 @@ void far FUN_0F480(void)
 
 void far FUN_0F4C8(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0);
+    g_7844 = -1;
 }
 
 void far FUN_0F4D3(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8)
