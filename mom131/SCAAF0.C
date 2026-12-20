@@ -1,5 +1,6 @@
 /*
  * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
+ * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -17,13 +18,64 @@ void far FUN_CAB1F(void)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_CAE63(void)
+void far FUN_CAE63(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int area, plane, value;
+    register int i;
+    for (i = 0; i < 60; i++) {
+        g_9102[0][i] = 0; g_9102[1][i] = 0;
+        g_90FE[0][i] = 0; g_90FE[1][i] = 0;
+        g_90FA[0][i] = 0; g_90FA[1][i] = 0;
+        g_90F6[0][i] = 0; g_90F6[1][i] = 0;
+    }
+    for (i = 0; i < g_910C; i++) {
+        plane = g_9108[i].f_02;
+        area = g_9CD0[plane][g_9108[i].f_01][g_9108[i].f_00];
+        if (area < 60) g_9102[plane][area] += g_9108[i].f_04 / 10;
+    }
+    for (i = 0; i < g_910A; i++) {
+        plane = g_9106[i].f_02;
+        area = g_9CD0[plane][g_9106[i].f_01][g_9106[i].f_00];
+        if (area < 60) g_90FE[plane][area] += g_9106[i].f_04 / 10;
+    }
+    for (i = 0; i < 102; i++) {
+        if (g_9CC0[i].f_03 == 1) {
+            plane = g_9CC0[i].f_02;
+            area = g_9CD0[plane][g_9CC0[i].f_01][g_9CC0[i].f_00];
+            if (area < 60) {
+                g_90FE[plane][area] += (g_9CC0[i].f_06 & 15) * (g_019C[g_9CC0[i].f_05].f_0A / 10);
+                g_90FE[plane][area] += (g_9CC0[i].f_08 & 15) * (g_019C[g_9CC0[i].f_07].f_0A / 10);
+            }
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        plane = g_9CBC[i].f_11;
+        area = g_9CD0[plane][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+        if (area < 60) {
+            g_90FA[plane][area] += g_9128[i];
+            g_90F6[plane][area] += g_9126[i];
+        }
+    }
+    for (i = 0; i < 30; i++) {
+        plane = g_9CCC[i].f_02;
+        area = g_9CD0[plane][g_9CCC[i].f_01][g_9CCC[i].f_00];
+        if (area < 60) {
+            if (g_9CCC[i].f_03 == p1)
+                g_90FA[plane][area] += g_9CCC[i].f_04 * (g_BD98 + 1) * 2;
+            else
+                g_90F6[plane][area] += g_9CCC[i].f_04 * (g_BD98 + 1) * 2;
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (area = 0; area < 60; area++) {
+            value = g_9102[plane][area] - g_90FA[plane][area] / 10 - g_90FE[plane][area];
+            if (value > 0) {
+                value -= 25;
+                if (value < 0) value = 0;
+            }
+            g_90F2[plane][area] = value;
+        }
+    }
 }
 
 void far FUN_CB353(int p1)
