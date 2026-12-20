@@ -3046,6 +3046,7 @@ extern int g_C084;
 extern int g_C086;
 extern int g_C11C;
 extern int g_C12C, g_C130, g_951E, g_9526;
+extern int g_9522, g_951C, g_951A, g_C134;
 extern int g_C174;
 extern int g_C11E;
 extern int g_C120;

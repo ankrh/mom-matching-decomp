@@ -1,5 +1,6 @@
 /*
  * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
+ * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
  */
 #include "MOM.H"
 void far FUN_4F4F0(void)
@@ -34,15 +35,35 @@ void far FUN_4F98D(void)
 
 void far FUN_4FA0E(void)
 {
-    "Road";
-    "Building";
-    "Blocked.  Roads can not be built across large bodies of water.";
-    "It will take ";
-    " turn";
-    "s";
-    " to complete the construction of this road.";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char colors[3];
+    FUN_13913(242, 173, g_9522);
+    FUN_13913(240, 76, g_951C);
+    FUN_13913(240, 173, g_951A);
+    FUN_0C54E(1, 0, 0, 0);
+    FUN_0C62F(166);
+    colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
+    FUN_0C6BD(1, colors);
+    FUN_0C54E(4, 0, 0, 0);
+    FUN_0C62F(148);
+    FUN_0CA11(280, 80, "Road");
+    FUN_0CA11(280, 90, "Building");
+    colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
+    FUN_0C6BD(1, colors);
+    FUN_0C54E(1, 15, 0, 0);
+    FUN_0C62F(148);
+    FUN_06637(g_BFBC, "");
+    if (g_C134 == -1)
+        FUN_06637(g_BFBC, "Blocked.  Roads can not be built across large bodies of water.");
+    else if (g_C134 > 0) {
+        FUN_06637(g_BFBC, "It will take ");
+        FUN_05CD0(g_C134, g_BFBA, 10);
+        FUN_065FE(g_BFBC, g_BFBA);
+        FUN_065FE(g_BFBC, " turn");
+        if (g_C134 > 1)
+            FUN_065FE(g_BFBC, "s");
+        FUN_065FE(g_BFBC, " to complete the construction of this road.");
+    }
+    FUN_0E3D1(250, 106, 60, g_BFBC, 0);
 }
 
 void far FUN_4FBBF(void)
