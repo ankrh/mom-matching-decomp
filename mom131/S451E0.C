@@ -70,7 +70,7 @@ void far FUN_459C4(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_45A73(void)
+void far FUN_45A73(int p1)
 {
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

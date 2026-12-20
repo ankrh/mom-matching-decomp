@@ -2,7 +2,7 @@
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its g_019C flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or g_9226 numbers appended) and of g_9226's g_3C7A entries, and stores how many in *count.
  */
 #include "MOM.H"
-void far FUN_5C1E0(void)
+void far FUN_5C1E0()
 {
     __emit__(PAD256);
     __emit__(PAD256);

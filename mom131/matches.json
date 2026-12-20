@@ -521,6 +521,7 @@
     {"file": "S451E0.C", "routine": "_FUN_45BD4", "target": "0x45BD4"},
     {"file": "S46070.C", "routine": "_FUN_46509", "target": "0x46509"},
     {"file": "S51540.C", "routine": "_FUN_51BBC", "target": "0x51BBC"},
+    {"file": "S52040.C", "routine": "_FUN_5219F", "target": "0x5219F"},
     {"file": "S56D20.C", "routine": "_FUN_56D20", "target": "0x56D20"},
     {"file": "S56D20.C", "routine": "_FUN_56E4C", "target": "0x56E4C"},
     {"file": "S56D20.C", "routine": "_FUN_576CB", "target": "0x576CB"},
