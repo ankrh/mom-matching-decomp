@@ -1,6 +1,7 @@
 /* FUN_485E0 returns zero.
    FUN_48ACF adjusts a viewport to keep a position inside it and updates its pixel offsets.
    FUN_48B72 returns zero for any argument.
+   FUN_49323 resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
 int far FUN_485E0(void)
@@ -92,6 +93,9 @@ int far FUN_49009(int p1, int p2, int p3)
 
 void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int unit = p1;
+    FUN_181FC(1, 0xEE);
+    FUN_8EAB9(unit, g_9226);
+    FUN_520E4(31, 6, p2, p3, p4, p5, 1, unit);
 }
 

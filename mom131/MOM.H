@@ -3262,6 +3262,7 @@ void far FUN_7B64A(void);
 extern char g_37C3[];
 extern char g_3838[];
 void far FUN_52040(int, int, int, int, int, int, int, int);
+void far FUN_520E4(int, int, int, int, int, int, int, int);
 void far FUN_0F29D(void);
 void far FUN_0FBF9(int, int, int, int, int);
 void far FUN_7AB77(void);
