@@ -3,6 +3,7 @@
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
+   FUN_071FF: plays sound g_9414 when g_BD9E is 1.
  */
 #include "MOM.H"
 void far FUN_068C7(void)
@@ -135,7 +136,8 @@ void far FUN_071FA(void)
 
 void far FUN_071FF(void)
 {
-    __emit__(PAD16, 0);
+    if (g_BD9E == 1)
+        FUN_2467B(g_9414);
 }
 
 void far FUN_07215(void)
