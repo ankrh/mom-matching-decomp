@@ -8,10 +8,10 @@ short comment beside each piece of assembly, or at the top of an .ASM file, name
 
 ## TASM segments
 
-21 segments have no routine that Borland C++ compiled and no inline assembly, so each is an .ASM
+22 segments have no routine that Borland C++ compiled and no inline assembly, so each is an .ASM
 file (`tools/matching/translate_dos.py` writes it from the executable and checks every line):
-0x7240, 0x74B0, 0x7900, 0x7980, 0x8130, 0x9490, 0xB980, 0xB9C0, 0xDE20, 0xF7E0, 0x113F0, 0x117D0,
-0x12770, 0x12A60, 0x16440, 0x16970, 0x16F90, 0x17A00, 0x18190, 0x22610 and 0xCDC60.
+0x7240, 0x7310, 0x74B0, 0x7900, 0x7980, 0x8130, 0x9490, 0xB980, 0xB9C0, 0xDE20, 0xF7E0, 0x113F0,
+0x117D0, 0x12770, 0x12A60, 0x16440, 0x16970, 0x16F90, 0x17A00, 0x18190, 0x22610 and 0xCDC60.
 
 - **No compiled routine.** Of the 901 routines matched as C, all start with Borland's prologue:
   `push bp; mov bp, sp`, an optional `sub sp, N`, then at most `push si; push di` (one follows it
