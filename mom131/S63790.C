@@ -1,4 +1,5 @@
 /*
+ * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
@@ -17,7 +18,23 @@ void far FUN_63790(void)
 
 void far FUN_6395A(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    FUN_1295D();
+    if (g_C3EE != 1) FUN_64AC1();
+    FUN_13913(95, 1, g_9918);
+    FUN_64FAD();
+    switch (g_C3EE) {
+    case 0:
+    case 1:
+    case 2:
+        FUN_0C54E(4, 4);
+        FUN_0C62F(0);
+        FUN_0C701(187);
+        FUN_0C63A(1);
+        FUN_682D9(g_C3EC, g_C3FE);
+        FUN_0E3D1(38, 140, 245, g_C3E4, 0);
+        break;
+    }
 }
 
 int far FUN_639F9(int unit, int amount)
