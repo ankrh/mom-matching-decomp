@@ -11,6 +11,7 @@
    FUN_13DBE: reads the word at offset 6 in a picture header.
    FUN_13DD3: reads the word at offset 0 in a picture header.
    FUN_13DE7: reads the word at offset 2 in a picture header.
+   FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
@@ -260,12 +261,18 @@ int far FUN_13DE7(int p1)
     return FUN_07A3D(p1, 2);
 }
 
-void far FUN_13DFC(void)
+void far FUN_13DFC(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int a, b, c, d, e, f, width;
+    register int picture, height;
+    picture = p4;
+    width = FUN_07A3D(picture, 0);
+    height = FUN_07A3D(picture, 2);
+    FUN_15073(p3, width, height, &p1, &p2, &a, &b, &c, &d, &e, &f);
+    FUN_13E7D(p1, p2, a, b, c, d, e, f, picture, height, width);
 }
 
-void far FUN_13E7D(void)
+void far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -292,7 +299,7 @@ void far FUN_14F38(void)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_15073(void)
+void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9, int *p10, int *p11)
 {
     __emit__(PAD256);
     __emit__(PAD256);
