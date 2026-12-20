@@ -1,10 +1,30 @@
 /*
+ * FUN_46070 removes every g_9EC2 record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each g_9ECA[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_46509 resets movement and status fields for units outside the current player.
  */
 #include "MOM.H"
 void far FUN_46070(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int p;
+    int j;
+    int type;
+    i = 0;
+    while (i < g_BD92) {
+        type = g_9EC2[i].f_05;
+        if (g_9EC2[i].f_03 < 0 || g_9EC2[i].f_03 > 5) {
+            FUN_101C2(i, g_9EC2, 0x20, g_BD92);
+            for (p = 0; p < g_BD9C; p++) {
+                for (j = 0; j < 6; j++) {
+                    if (g_9ECA[p].f_76[j].f_00 != -1 && g_9ECA[p].f_76[j].f_00 > i)
+                        g_9ECA[p].f_76[j].f_00--;
+                }
+            }
+            g_BD92--;
+        } else {
+            i++;
+        }
+    }
 }
 
 int far FUN_4614F(int p1, int p2, int p3, int p4)
