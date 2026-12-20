@@ -1,5 +1,6 @@
 /*
  * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
+ * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest g_9ECA f_362 entry of players 1..g_BD9C-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
  */
 #include "MOM.H"
 int far FUN_44E70(void)
@@ -40,9 +41,32 @@ void far FUN_44F3E(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_44F71(void)
+int far FUN_44F71(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result, max;
+    int i, min, turn;
+    result = 100;
+    if (g_BD90 < 0x120)
+        turn = g_BD90 - 1;
+    else
+        turn = 0x11F;
+    if (turn < 0)
+        turn = 0;
+    max = 0;
+    min = 0xFF;
+    for (i = 1; i < g_BD9C; i++) {
+        if ((unsigned char)g_9ECA[i].f_362[turn] > max)
+            max = (unsigned char)g_9ECA[i].f_362[turn];
+        if ((unsigned char)g_9ECA[i].f_362[turn] < min)
+            min = (unsigned char)g_9ECA[i].f_362[turn];
+    }
+    if (min == 0xFF)
+        min = 0;
+    if ((unsigned char)g_9ECA[g_BD8C].f_362[turn] + max / 10 >= max)
+        result = 99;
+    if (min > 0 && (unsigned char)g_9ECA[g_BD8C].f_362[turn] - min / 10 <= min)
+        result = 101;
+    return result;
 }
 
 void far FUN_45064(void)
