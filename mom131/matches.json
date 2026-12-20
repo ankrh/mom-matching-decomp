@@ -1328,6 +1328,7 @@
     {"file": "SDC440.C", "routine": "_FUN_E3CA0", "target": "0xE3CA0"},
     {"file": "SE3F00.C", "routine": "_FUN_E3FE8", "target": "0xE3FE8"},
     {"file": "SE3F00.C", "routine": "_FUN_E475C", "target": "0xE475C"},
+    {"file": "SE3F00.C", "routine": "_FUN_E4A28", "target": "0xE4A28"},
     {"file": "SE51D0.C", "routine": "_FUN_E7D55", "target": "0xE7D55"},
     {"file": "SE51D0.C", "routine": "_FUN_E7D99", "target": "0xE7D99"},
     {"file": "SEB900.C", "routine": "_FUN_EB900", "target": "0xEB900"},
