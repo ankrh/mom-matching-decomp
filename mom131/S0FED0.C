@@ -8,7 +8,8 @@
    FUN_1006E(s): lower-cases a string in place, ASCII letters only.
    FUN_102E1(a, b): swaps the integers pointed to by a and b.
    FUN_103A4(bit, bits): tests the indexed bit in a far byte array.
-   FUN_103D1(bit, bits): sets the indexed bit in a far byte array. */
+   FUN_103D1(bit, bits): sets the indexed bit in a far byte array.
+   FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860. */
 #include "MOM.H"
 
 void far FUN_0FEDE(void)
@@ -542,9 +543,12 @@ void far FUN_10492(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_104BC(void)
+void far FUN_104BC(int a, int b, int c, int d)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_7860 = c;
+    g_785A = a;
+    g_785C = b;
+    g_785E = d;
 }
 
 void far FUN_104D9(void)

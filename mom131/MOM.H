@@ -9,6 +9,8 @@
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 extern int g_E5CA, g_E5CC;
+extern int g_785A, g_785C, g_785E, g_7860;
+void far FUN_104BC(int, int, int, int);
 void far FUN_04711(int, int);
 void far FUN_07F72(int);
 void far FUN_122DD(int);
