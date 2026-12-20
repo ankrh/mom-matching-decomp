@@ -1,11 +1,38 @@
 /*
+ * FUN_51540: collects the units of the g_999E entries with f_02 == 1 (all of them if none is set) and passes them to FUN_515F8 to fill p1.
  * FUN_515F8: determines movement capabilities shared or supplied by a group of units.
  * FUN_51BBC: returns 1 if unit's type has g_019C flag 8 in f_18, or the unit has f_18 bits 0x30000 or f_17 flag 8, else 0.
  */
 #include "MOM.H"
-void far FUN_51540(void)
+void far FUN_51540(int * p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int list[9];
+    int n;
+    int none;
+    register int i;
+
+    none = 1;
+    for (i = 0; i < g_999C && none == 1; i++) {
+        if (((struct s_999E *)&g_999E)[i].f_02 != 0) none = 0;
+    }
+    if (none == 1) {
+        for (i = 0; i < g_999C; i++) {
+            ((struct s_999E *)&g_999E)[i].f_02 = 1;
+        }
+    }
+    n = 0;
+    for (i = 0; i < g_999C; i++) {
+        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+            list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+            n++;
+        }
+    }
+    FUN_515F8(p1, list, n);
+    if (none == 1) {
+        for (i = 0; i < g_999C; i++) {
+            ((struct s_999E *)&g_999E)[i].f_02 = 0;
+        }
+    }
 }
 
 void far FUN_515F8(int * p1, int * p2, int p3)
