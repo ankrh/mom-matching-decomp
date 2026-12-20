@@ -9,6 +9,7 @@
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 void far FUN_389F2(void);
+void far FUN_57E31(void);
 int far FUN_69FAF(void);
 int far FUN_4E426(int, int, int);
 void far FUN_7DAD5(void);

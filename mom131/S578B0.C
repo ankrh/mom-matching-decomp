@@ -1,4 +1,5 @@
 /*
+ * FUN_57E27: draws the hero and item screen via FUN_57E31.
  * FUN_57E31: draws the hero and item list, resources, and selected item.
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
  * FUN_5839E: compares hero positions, including the selected and current positions.
@@ -20,7 +21,7 @@ void far FUN_578B0(void)
 
 void far FUN_57E27(void)
 {
-    __emit__(0, 0, 0, 0, 0);
+    FUN_57E31();
 }
 
 void far FUN_57E31(void)
