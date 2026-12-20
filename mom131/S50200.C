@@ -1,6 +1,7 @@
 /* FUN_50AB2 resets interface handles and creates controls for the current view.
    FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
    FUN_50CC9 allocates a heap block and two buffers.
+   FUN_50CFA builds a spell target selection prompt.
    FUN_50DE8 resets three values to -1.
    FUN_50DFF sets one value and resets the other two to -1.
    FUN_50E16 sets one value and resets the other two to -1.
@@ -80,21 +81,24 @@ void far FUN_50CC9(void)
     g_C148 = FUN_07B09(100);
 }
 
-void far FUN_50CFA(void)
+void far FUN_50CFA(int kind, char *spell)
 {
-    "Select a";
-    " friendly unit ";
-    " friendly group ";
-    "n enemy unit ";
-    "n enemy group ";
-    " space ";
-    " friendly city ";
-    "n enemy city ";
-    " magic node ";
-    "as the target for ";
-    " \002";
-    "\001 spell.";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    FUN_06637(g_C148, "Select a");
+    switch (kind) {
+    case 0: FUN_065FE(g_C148, " friendly unit "); break;
+    case 1: FUN_065FE(g_C148, " friendly group "); break;
+    case 2: FUN_065FE(g_C148, "n enemy unit "); break;
+    case 3: FUN_065FE(g_C148, "n enemy group "); break;
+    case 4: FUN_065FE(g_C148, " space "); break;
+    case 5: FUN_065FE(g_C148, " friendly city "); break;
+    case 6: FUN_065FE(g_C148, "n enemy city "); break;
+    case 7: FUN_065FE(g_C148, " magic node "); break;
+    }
+    FUN_065FE(g_C148, "as the target for ");
+    FUN_065FE(g_C148, FUN_62B9B((int)spell));
+    FUN_065FE(g_C148, " \002");
+    FUN_065FE(g_C148, spell);
+    FUN_065FE(g_C148, "\001 spell.");
 }
 
 void far FUN_50DB3(void)
