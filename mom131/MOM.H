@@ -576,6 +576,8 @@ struct s_E5FC {
     int f_0A;
 };
 extern unsigned char g_00AA[][5];
+extern void *g_C282, *g_C276[], *g_C274;
+extern int g_C25E, g_958C, g_958A, g_9588, g_9586, g_95F4[];
 extern struct s_019C g_019C[];
 extern int g_1D74[];
 extern struct s_1D9C g_1D9C[];
