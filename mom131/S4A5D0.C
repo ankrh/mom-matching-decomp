@@ -1,5 +1,6 @@
 /*
  * FUN_4A5D0: sets g_C086 to the result of FUN_07D1E(g_998E, 0x12f).
+ * FUN_4A5E7: sets g_C086 to the result of FUN_07D1E(g_998E, 0x12f).
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
  *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with g_C086.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
@@ -14,7 +15,7 @@ void far FUN_4A5D0(void)
 
 void far FUN_4A5E7(void)
 {
-    __emit__(PAD16, 0, 0);
+    g_C086 = FUN_07D1E(g_998E, 0x12f);
 }
 
 void far FUN_4A5FE(void)
