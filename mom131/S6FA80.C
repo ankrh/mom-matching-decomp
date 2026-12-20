@@ -1,5 +1,6 @@
 /*
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
+ * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E6B calls four setup routines with fixed arguments.
  */
 #include "MOM.H"
@@ -136,9 +137,15 @@ void far FUN_70B11(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
 }
 
-void far FUN_70DAA(void)
+int far FUN_70DAA(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int result = 0;
+    int i;
+
+    for (i = 0; i < g_BD94 && result == 0; i++)
+        if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y)
+            result = i + 300;
+    return result;
 }
 
 void far FUN_70E12(void)

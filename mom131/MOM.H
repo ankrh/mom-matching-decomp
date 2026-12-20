@@ -1085,6 +1085,7 @@ extern char *g_0130[];
 extern char g_35C8[];
 extern int g_BD92;
 extern int g_BD94;
+int far FUN_70DAA(int, int, int);
 extern int g_BD96;
 extern int g_B6FA;
 int far FUN_F05E0(int, int, int, int *, int *);
