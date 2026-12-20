@@ -1,5 +1,6 @@
 /*
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
+   FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
  */
 #include "MOM.H"
 void far FUN_9FE90(void)
@@ -114,7 +115,7 @@ void far FUN_A07DE(void)
 
 void far FUN_A08C3(void)
 {
-    "hlpentry.lbx";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry.lbx", 0x22, (char *)g_BB7A, 0, 21, 10);
+    FUN_1A130(g_BB7A, 21);
 }
 
