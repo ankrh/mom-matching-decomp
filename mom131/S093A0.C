@@ -3,6 +3,7 @@
    3C00h create, else 3D02h read/write), stores the handle (or error) in g_E5E8 and returns it.
    FUN_09418: reads size*count bytes (stored in g_E5E6) from the DOS file handle g_E5E8 into
    buf_seg:buf (DS when buf_seg is 0) with int 21h function 3Fh.
+   FUN_09447: writes size*count bytes from buf_seg:buf to g_E5E8 using DOS int 21h function 40h.
  */
 #include "MOM.H"
 int far FUN_093A1(char * name, char * mode)
@@ -58,9 +59,26 @@ void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
     }
 }
 
-void far FUN_09447()
+int far FUN_09447(int buf, int buf_seg, int size, int count)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_E5E6 = size * count;
+    if (buf_seg == 0) {
+        /* Assembly: the DS copy (ASSEMBLY.md). */
+        asm mov ax, ds
+        asm mov buf_seg, ax
+    }
+    /* Assembly: DS switched to the buffer's segment for DOS write (ASSEMBLY.md). */
+    asm {
+        push ds
+        mov bx, g_E5E8
+        mov cx, g_E5E6
+        mov ax, buf_seg
+        mov ds, ax
+        mov dx, buf
+        mov ah, 0x40
+        int 0x21
+        pop ds
+    }
 }
 
 void far FUN_09476()
