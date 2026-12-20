@@ -3267,6 +3267,8 @@ extern char g_2E52[];
 extern char g_2E9C[];
 extern char g_2EC3[];
 extern char g_2F70[];
+extern int g_2F84;
+int far FUN_44F71(void);
 extern int g_BDB0;
 extern int g_BDB2;
 extern int g_9920;

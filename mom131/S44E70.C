@@ -3,6 +3,7 @@
  * FUN_44F1A: resets input by calling FUN_181FC(1, 0xEE).
  * FUN_44F2E: returns without doing anything.
  * FUN_44F33: resets g_C044 to zero.
+ * FUN_44F3E: periodically checks the music track and updates it when it changes.
  * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest g_9ECA f_362 entry of players 1..g_BD9C-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
  * FUN_45064: calls FUN_24A57; when g_BDA0 is 1, also stores FUN_44F71's track in g_C08A and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
  */
@@ -42,7 +43,15 @@ void far FUN_44F33(void)
 
 void far FUN_44F3E(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int track;
+    if (g_2F84 > 3) {
+        g_2F84 = 0;
+        track = FUN_44F71();
+        if (track != g_C08A)
+            FUN_45064();
+    } else {
+        g_2F84++;
+    }
 }
 
 int far FUN_44F71(void)
