@@ -2,8 +2,9 @@
 
     batch_watch.py [--runs-dir DIR]
 
-It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's routines), each run's
-directory (its checks in attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
+It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's routines), holds.json
+(until when an agent waits for its usage window), each run's directory (its checks in
+attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
 Without plan.json it shows the runs of the last six hours.
 """
 import argparse
@@ -18,7 +19,7 @@ import tkinter as tk
 from tkinter import ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from batch_dos import DEFAULT_RUNS  # noqa: E402
+from batch_dos import DEFAULT_RUNS, MODELS  # noqa: E402
 
 REFRESH_MS = 3000
 STAMP = re.compile(r'(\d{8}-\d{6})$')
@@ -109,20 +110,29 @@ def snapshot(runs_dir):
     size = {r['routine']: r['bytes'] for r in plan['routines']} if plan else {}
     agent_of = {r['routine']: r.get('agent', '') for r in plan['routines']} if plan else {}
     done = finished_rows(runs_dir)
+    holds = {h: v for h, v in read_json(os.path.join(runs_dir, 'holds.json'), {}).items()
+             if v.get('until', 0) > time.time()}
+
+    def wait_text(agent):           # a waiting routine's state: when its agent may start again
+        h = holds.get(MODELS.get(agent.split('-')[0], ('',))[0]) if agent else None
+        return f"waiting, from {dt.datetime.fromtimestamp(h['until']):%a %H:%M}" if h else 'waiting'
     rows, tally, spent = [], {'matched': 0, 'failed': 0, 'running': 0, 'waiting': 0}, 0.0
     for name in order:
         d = latest.get(name)
         n_bytes = size.get(name) or (length(d) if d else None)
         if d is None:
-            rows.append(((name, agent_of.get(name, ''), n_bytes or '', 'waiting', '', '', '', '', ''), 'waiting'))
+            rows.append(((name, agent_of.get(name, ''), n_bytes or '', wait_text(agent_of.get(name)),
+                          '', '', '', '', ''), 'waiting'))
             tally['waiting'] += 1
             continue
         n, last, best = checks(d)
         r = done.get(os.path.normcase(os.path.normpath(d)))
         if r and r['outcome'] == 'agent_error':     # stopped by the service: it runs again
             tally['waiting'] += 1                   # once the usage window resets
-            rows.append(((name, r.get('agent', ''), n_bytes or '', 'held: usage limit or login', '', '', '', '', ''),
-                         'waiting'))
+            held = wait_text(r.get('agent'))
+            rows.append(((name, r.get('agent', ''), n_bytes or '',
+                          'held: usage limit or login' if held == 'waiting' else held.replace('waiting', 'held'),
+                          '', '', '', '', ''), 'waiting'))
         elif r:
             ok = r['outcome'] in ('integrated', 'match')
             tally['matched' if ok else 'failed'] += 1
@@ -144,6 +154,8 @@ def snapshot(runs_dir):
                          'running'))
     heading = (f"Batch started {since:%H:%M}" + (f", agent {', '.join(plan['agents'])}" if plan else
                                                   ' (no plan.json: runs of the last six hours)'))
+    for h, v in sorted(holds.items()):
+        heading += f"; {h.capitalize()} waits until {dt.datetime.fromtimestamp(v['until']):%a %H:%M} ({v['why']})"
     totals = (f"{tally['matched']} matched, {tally['failed']} failed, {tally['running']} running, "
               f"{tally['waiting']} waiting; spent ${spent:.2f} at list prices")
     return heading, rows, totals

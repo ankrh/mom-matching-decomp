@@ -39,7 +39,8 @@ on every routine. An agent that the service stops
 (agent_error: a usage limit, an expired login) is retried once its usage window resets (Codex
 gives the time when it stops a run, Claude in every run), or after PAUSE_MIN minutes when no time
 is given; and no run of an agent starts while a window it reports is past HOLD (95%) used, till
-that window resets. Each kind of agent (Claude, Codex) waits on its own. Each agent takes its
+that window resets. Each kind of agent (Claude, Codex) waits on its own, and holds.json in
+--runs-dir says until when, for batch_watch.py. Each agent takes its
 segments largest first, then smallest, then the next largest, and so on, at most --jobs of them
 running an agent at once; a run's place frees when its agent stops, before it is judged and
 merged, and its setup goes before integrations waiting for the version. Each run writes the
@@ -875,6 +876,8 @@ class Batch:
         harness = MODELS[agent.split('-')[0]][0]
         if until > self.gate.get(harness, (0, ''))[0]:
             self.gate[harness] = (until, why)
+            write_lf(os.path.join(self.a.runs_dir, 'holds.json'), json.dumps(      # batch_watch.py
+                {h: {'until': u, 'why': w} for h, (u, w) in self.gate.items()}, indent=1) + '\n')
             print(f'{harness}: {why}; no {harness} run starts before '
                   f'{dt.datetime.fromtimestamp(until):%a %H:%M}', flush=True)
 
@@ -1243,6 +1246,7 @@ def main():
     if a.split:
         listed = segments(inv, a.segs)          # by the place in SEGS, a skipped segment included
         batch.assign = {base: a.agent[listed.index(base) % len(a.agent)] for base in work}
+    write_lf(os.path.join(a.runs_dir, 'holds.json'), '{}\n')    # this batch's usage holds, none yet
     write_lf(os.path.join(a.runs_dir, 'plan.json'), json.dumps({       # for batch_watch.py
         'started': dt.datetime.now().strftime('%Y%m%d-%H%M%S'), 'agents': a.agent, 'jobs': a.jobs,
         'routines': [{'routine': fun(at), 'segment': segfile(base), 'bytes': inv.routines[at]['end'] - at,
