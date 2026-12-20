@@ -1,9 +1,12 @@
 /*
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
+ * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  */
 #include "MOM.H"
 void far FUN_932C0(void)
 {
+    "book";
+    "scroll";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -14,6 +17,7 @@ void far FUN_932C0(void)
 
 void far FUN_93854(void)
 {
+    "Choose a new spell to research";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
@@ -35,11 +39,29 @@ void far FUN_93A17(void)
 
 void far FUN_93A35(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    signed char value;
+    value = g_9ECA[0].f_4C4;
+    g_C968 = FUN_08266("Wizlab", g_9ECA[0].f_00, g_998E);
+    FUN_138DC(g_C968);
+    g_C96E = FUN_08266("Wizlab", 19, g_998E);
+    FUN_1278A();
+    FUN_13913(0, 0, g_C96E);
+    FUN_1291A();
+    FUN_12778();
+    g_C96E = FUN_08266("Wizlab", 20, g_998E);
+    g_C96A = FUN_08283("Wizlab", value + 14, g_998E);
+    g_C96C = FUN_08283("Wizlab", 21, g_998E);
+    g_C968 = FUN_08283("Wizlab", g_9ECA[0].f_00, g_998E);
 }
 
 void far FUN_93B00(int p1, int p2)
 {
+    "music";
+    "Scroll";
+    "SPECFX";
+    "SP Cost :";
+    "Spellscr";
+    "You have mastered the spell of ";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -59,12 +81,15 @@ void far FUN_94275(void)
 
 void far FUN_944E5(void)
 {
+    "Desc";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
 void far FUN_946DC(void)
 {
+    "hlpentry";
+    "\033";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -73,6 +98,11 @@ void far FUN_946DC(void)
 
 void far FUN_94AA1(void)
 {
+    "Casting Cost:";
+    " (";
+    " turn)";
+    " turns)";
+    "Research Cost:";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
