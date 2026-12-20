@@ -769,6 +769,8 @@ extern int g_9130;
 extern int g_9132;
 extern int g_9134;
 extern int g_9390;
+extern char far *g_9392, far *g_9396;
+void far FUN_6D960(int);
 extern int g_939A[];
 extern int g_9918;
 extern struct s_9136 far *g_9136;

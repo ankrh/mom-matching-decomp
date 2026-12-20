@@ -1,0 +1,56 @@
+/* FUN_6D960 clears 300 bytes of the selected buffer.
+ */
+#include "MOM.H"
+void far FUN_6D960(int p1)
+{
+    register int size = 2400;
+    register int i;
+    size = size / 8;
+    if (p1 == 0) {
+        for (i = 0; i < size; i++)
+            g_9396[i] = 0;
+    } else {
+        for (i = 0; i < size; i++)
+            g_9392[i] = 0;
+    }
+}
+
+int far FUN_6D9A2(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6DA0F(void)
+{
+    __emit__(PAD16, PAD16, PAD16);
+}
+
+void far FUN_6DA44(void)
+{
+    __emit__(PAD16, PAD16, PAD16);
+}
+
+void far FUN_6DA79(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6DDF3(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6DE9D(void)
+{
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6DFB1(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
