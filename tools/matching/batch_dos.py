@@ -34,7 +34,8 @@ there that was not integrated is skipped unless --retry-failed. An agent that gi
 opus-high; terra-high is the other AGENTS.md accepts). With --judge-only, which judges runs and
 integrates none, it may list several run_bench.py configs (luna-high, opus-low, ...), each run
 on every routine. An agent that the service stops
-(agent_error: a usage limit, an expired login) is retried after a pause.
+(agent_error: a usage limit, an expired login) is retried after a pause. Each run writes the
+batch's routines to plan.json in --runs-dir, which batch_watch.py shows live.
 """
 import argparse
 import concurrent.futures as cf
