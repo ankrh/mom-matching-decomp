@@ -2,6 +2,7 @@
    FUN_452A0: finds the first record matching a player's coordinates and plane.
    FUN_4533A: lists in p3 (up to 9) the g_9EC2 records at city g_9CBC[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
    FUN_453FB: lists in p6 the g_9EC2 records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
+   FUN_45798: returns without doing anything.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
