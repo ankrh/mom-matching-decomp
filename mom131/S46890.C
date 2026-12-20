@@ -1,6 +1,7 @@
 /*
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
+ * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  */
 #include "MOM.H"
 void far FUN_46890(int p1)
@@ -152,10 +153,14 @@ void far FUN_47E7A(void)
 
 void far FUN_47FD1(void)
 {
-    __emit__(PAD16, PAD16, 0);
+    int count;
+    int list[9];
+
+    FUN_47441(&count, list);
+    FUN_47FF7(count, list);
 }
 
-void far FUN_47FF7()
+void far FUN_47FF7(int p1, int * p2)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
