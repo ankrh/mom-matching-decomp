@@ -6,6 +6,7 @@
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
+ * FUN_543D4: handles list navigation and determines the number of entries to display.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
@@ -373,9 +374,37 @@ void far FUN_54375(void)
     }
 }
 
-void far FUN_543D4()
+void far FUN_543D4(register int input, register int *count)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    if (input == g_C17E) {
+        FUN_071FF();
+        if (g_C18C == 0 && g_C178 == 1)
+            g_C18C += 4;
+        else
+            g_C18C += 8;
+        if (g_C18C >= g_C190)
+            g_C18C = 0;
+    }
+    if (input == g_C180) {
+        FUN_071FF();
+        if (g_C18C == 0 && g_C178 == 1) {
+            g_C18C = ((g_C190 - 4) / 8) * 8 + 4;
+            if (g_C18C != 4 && g_C18C == g_C190)
+                g_C18C -= 8;
+        } else
+            g_C18C -= 8;
+        if (g_C18C < 0) {
+            if (g_C18C == -4 && g_C178 == 1)
+                g_C18C = 0;
+            else
+                g_C18C = (g_C190 / 8) * 8;
+        }
+    }
+    *count = 8;
+    if (g_C18C + *count > g_C190)
+        *count = g_C190 - g_C18C;
+    if (g_C18C == 0 && g_C178 == 1)
+        *count = 4;
 }
 
 void far FUN_544B9(int value, register int *out)

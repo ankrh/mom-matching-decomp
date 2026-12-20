@@ -2276,7 +2276,7 @@ extern long g_C194[];
 void far FUN_6A2D5(int, int);
 int far FUN_6A7C0(int, long, char *);
 void far FUN_45A73(int);
-void far FUN_543D4();
+void far FUN_543D4(int, int *);
 void far FUN_616D0();
 void far FUN_54033();
 void far FUN_529D6();
