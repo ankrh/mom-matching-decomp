@@ -5,6 +5,7 @@
    FUN_4548C: lists in p6 the g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1), excluding owner p4 and unowned records, storing the count in *p5.
    FUN_45534: lists up to 9 owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
    FUN_455C7: lists owned g_9EC2 records at (p1, p2) on plane p3 in p5, storing the count in *p4.
+   FUN_45642: lists owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
@@ -129,9 +130,21 @@ void far FUN_455C7(int p1, int p2, int p3, register int *p4, int *p5)
     *p4 = n;
 }
 
-void far FUN_45642(void)
+void far FUN_45642(int p1, int p2, int p3, register int *p4, int *p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int n;
+    register int i;
+    n = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if ((g_9EC2[i].f_02 == p3 || g_9EC2[i].f_14 == 1) &&
+            g_9EC2[i].f_00 == p1 &&
+            g_9EC2[i].f_01 == p2 &&
+            g_9EC2[i].f_03 != -1) {
+            p5[n] = i;
+            n++;
+        }
+    }
+    *p4 = n;
 }
 
 void far FUN_456D0(void)
