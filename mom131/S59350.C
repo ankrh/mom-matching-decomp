@@ -1,5 +1,6 @@
 /*
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with g_3838, shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+   FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
  */
 #include "MOM.H"
@@ -107,25 +108,72 @@ void far FUN_599B1(void)
 
 void far FUN_59AA4(void)
 {
-    "January";
-    "February";
-    "March";
-    "April";
-    "May";
-    "June";
-    "July";
-    "August";
-    "September";
-    "October";
-    "November";
-    "December";
-    "History Of Wizards Power";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char palette[6], colors[6];
+    int month, year, i, limit, x, y, start;
+    char space[4], months[12][12];
+    register int first, turn;
+
+    FUN_06637(space, " ");
+    FUN_06637(months[0], "January");
+    FUN_06637(months[1], "February");
+    FUN_06637(months[2], "March");
+    FUN_06637(months[3], "April");
+    FUN_06637(months[4], "May");
+    FUN_06637(months[5], "June");
+    FUN_06637(months[6], "July");
+    FUN_06637(months[7], "August");
+    FUN_06637(months[8], "September");
+    FUN_06637(months[9], "October");
+    FUN_06637(months[10], "November");
+    FUN_06637(months[11], "December");
+    colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
+    FUN_1278A();
+    FUN_13913(0, 0, g_C2A4);
+    for (i=1;i<6;i++) palette[i]=i+0xb1;
+    FUN_0C6BD(4,palette);
+    FUN_0C54E(4,15,0,0);
+    FUN_0C701(0xf6); FUN_0C62F(0xfe);
+    FUN_0CA11(160,10,"History Of Wizards Power");
+    year=g_BD90/12; month=g_BD90%12;
+    FUN_06637(g_BFBC,months[month]);
+    FUN_05CD0(year+1400,g_BFBA,10);
+    FUN_065FE(g_BFBC,space); FUN_065FE(g_BFBC,g_BFBA);
+    FUN_0C54E(2,15,0,0); FUN_0C62F(0xfe);
+    FUN_0C9DC(309,11,g_BFBC);
+    FUN_0BB1E(16,183,303,183,180);
+    FUN_0B89D(16,184,303,184,3);
+    first=0; start=0;
+    if(year>23) { first=year-23; start=11-month; }
+    if((first+1)%5==0) { first++; start=23-month; }
+    FUN_0C54E(1,0,0,0); FUN_0C62F(0xfe);
+    FUN_0C96B(10,186,first+1400);
+    turn=1;
+    if(g_BD90<288) limit=g_BD90; else limit=287;
+    for(i=0;i<limit;i++) {
+        if(turn%12==0) {
+            x=(turn/12)*12+16; y=182;
+            FUN_0BB1E(x,y,x,y+2,180);
+            if((first+turn/12)%5==0)
+                FUN_0C96B((turn/12)*12+10,186,first+turn/12+1400);
+        }
+        turn++;
+    }
+    for(i=1;i<g_BD9C;i++)
+        if(g_9CC8[i].f_03==1 && g_9ECA[g_BD8C].f_128[i]==1)
+            FUN_5A027(i,limit,start);
+    FUN_5A027(g_BD8C,limit,start);
+    palette[0]=colors[g_9ECA[0].f_16]; palette[1]=colors[g_9ECA[0].f_16];
+    palette[2]=colors[g_9ECA[0].f_16]; palette[3]=colors[g_9ECA[0].f_16];
+    palette[4]=colors[g_9ECA[0].f_16]; palette[5]=colors[g_9ECA[0].f_16];
+    FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); FUN_0C62F(0xfe);
+    FUN_0CC63(10,23,g_9ECA[0].f_01);
+    for(i=1;i<g_BD9C;i++) if(g_9ECA[g_BD8C].f_128[i]==1) {
+        palette[0]=colors[g_9ECA[i].f_16]; palette[1]=colors[g_9ECA[i].f_16];
+        palette[2]=colors[g_9ECA[i].f_16]; palette[3]=colors[g_9ECA[i].f_16];
+        palette[4]=colors[g_9ECA[i].f_16]; palette[5]=colors[g_9ECA[i].f_16];
+        FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); FUN_0C62F(0xfe);
+        FUN_0CC63(10,i*9+23,g_9ECA[i].f_01);
+    }
 }
 
 void far FUN_5A027(int player, int end, int start)
