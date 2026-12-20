@@ -1,5 +1,6 @@
 /* Displays the current player's gold and mana totals.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
+ * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
@@ -46,7 +47,25 @@ void far FUN_49897(void)
 
 void far FUN_498CB(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int player, color;
+    switch (p4) {
+    case 0:
+        break;
+    case 1:
+    default:
+        player = g_9EC2[p3].f_03;
+        if (player > -1) {
+            if (player == 5) {
+                color = 5;
+                g_9ECA[player].f_16 = 5;
+            } else {
+                color = g_9ECA[player].f_16;
+            }
+            FUN_13913(p1, p2, g_CB92[color]);
+        }
+        break;
+    }
+    FUN_49959(p1, p2, p3, p4);
 }
 
 void far FUN_49959(int p1, int p2, int p3, int p4)
