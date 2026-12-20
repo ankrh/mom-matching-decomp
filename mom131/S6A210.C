@@ -2,6 +2,7 @@
  * FUN_6A210: fills a battle unit record from unit type g_019C[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
+ * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct s_922A far *p)
@@ -77,9 +78,9 @@ int far FUN_6A7C0(int p1, long p2, char * p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6AB74(void)
+void far FUN_6AB74(int index, long flags)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    g_9EC2[index].f_18 = g_9EC2[index].f_18 ^ flags;
 }
 
 void far FUN_6ABAE(void)
