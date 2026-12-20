@@ -1,4 +1,5 @@
-/* FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
+/* FUN_62B5C increments a count and appends a list separator when needed.
+   FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
    FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
    FUN_61F97 deactivates a record and, if its type is zero, the first active record at its coordinates.
    Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
@@ -42,6 +43,7 @@ void far FUN_62050(void)
 
 int far FUN_62084(int p1, int p2)
 {
+    "MUSIC";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -50,6 +52,13 @@ int far FUN_62084(int p1, int p2)
 
 void far FUN_623EE(void)
 {
+    "You have found ";
+    ".";
+    "  Scouts have spotted ";
+    " within the ";
+    ".  Do you wish to enter?";
+    "RELOAD";
+    "RESOURCE";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, 0, 0, 0, 0);
@@ -57,6 +66,14 @@ void far FUN_623EE(void)
 
 void far FUN_62617(void)
 {
+    "Inside you find ";
+    "absolutely nothing";
+    " gold";
+    " mana crystals";
+    "a prisoner";
+    " spell";
+    " spell book";
+    "a retort of ";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -74,7 +91,16 @@ void far FUN_62B1B(int p1, int p2)
 
 void far FUN_62B5C(int * p1, int p2, char * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int *count = p1;
+    register char *text = p3;
+    *count = *count + 1;
+    if (*count == p2) {
+        if (*count > 1)
+            FUN_065FE(text, " and ");
+    } else {
+        if (*count > 1)
+            FUN_065FE(text, ", ");
+    }
 }
 
 char *far FUN_62B9B(int p1)
@@ -92,6 +118,9 @@ void far FUN_62BF2(void)
 
 void far FUN_62F3C(void)
 {
+    "Y";
+    "N";
+    "\033";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
