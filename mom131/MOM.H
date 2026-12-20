@@ -124,6 +124,11 @@ struct s_3C74 {
     unsigned char f_03;
     int f_04;
 };
+struct s_3C68 { char *f_00; unsigned char f_02; char pad3[3]; };
+struct s_3C9E { char *f_00; long f_02; char pad6[4]; };
+extern struct s_3C68 g_3C68[];
+extern struct s_3C9E g_3C9E[];
+void far FUN_6A390(int, char **, int *);
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
 struct s_5DDD5 {
     char f_000[40][30];
