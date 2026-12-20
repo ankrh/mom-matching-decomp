@@ -7,6 +7,7 @@
  * FUN_0F3BB: calls FUN_07A68(g_E7E0, i, 1) for each index from first through last.
  * FUN_0F3DE: calls FUN_07A68(g_E7E0, i, 0) for each index from first through last.
  * FUN_0F400: zeroes the 3-byte palette entries first..last in segment g_E7E8 with rep stosb.
+ * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
  */
 #include "MOM.H"
 void far FUN_0F19E(int p, int first, int last)
@@ -142,7 +143,8 @@ void far FUN_0F400(int first, int last)
 
 void far FUN_0F435(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_10336((void _seg *)g_E7E6 + (void near *)0,
+              (void _seg *)g_E7E8 + (void near *)0, 0x300);
 }
 
 void far FUN_0F454(void)
