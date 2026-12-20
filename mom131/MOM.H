@@ -72,6 +72,8 @@ char *far FUN_62B9B(int);
 extern char g_4B61[], g_4B63[];
 extern int g_C08C, g_9D18, g_BFB4;
 extern int g_C08E;
+int far FUN_74096(int, int *, int *);
+int far FUN_740F9(int, int *, int *, int *, int *);
 void far FUN_3C6F1(int, int, int, int);
 void far FUN_64AC1(void);
 extern int g_C3D2, g_C3DE, g_C3E0, g_979A;
