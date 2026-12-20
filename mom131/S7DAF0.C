@@ -1,11 +1,27 @@
 /*
+ * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears g_9136[p1].f_22.
  * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
 void far FUN_7DAF0(int p1, int p2, int * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int a = p1;
+    register int b = p2;
+    if (b > 0) {
+        if (a == 0) {
+            FUN_4A5D0();
+            FUN_B16B3();
+            FUN_08C3F("message", 0, g_C7FC, 0x43, 1, 150);
+            FUN_CF636(g_C7FC);
+            FUN_B16CC();
+            FUN_58D6D(b, p3);
+            g_9990 = 5;
+            FUN_B16CC();
+        } else {
+            FUN_7DB7D(a, b, p3);
+        }
+    }
 }
 
 void far FUN_7DB64(int p1)
@@ -13,7 +29,7 @@ void far FUN_7DB64(int p1)
     g_9136[p1].f_22 = 0;
 }
 
-void far FUN_7DB7D(void)
+void far FUN_7DB7D(int p1, int p2, int *p3)
 {
     __emit__(PAD256);
     __emit__(PAD256);
