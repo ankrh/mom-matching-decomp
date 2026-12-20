@@ -9,6 +9,7 @@
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 int far FUN_CE470(void);
+int far FUN_EFF3A(int);
 void far FUN_0B37E(int, int, int, int, int);
 void far FUN_0B3CF(int, int, int, int, int, int, int, int, int);
 void far FUN_389F2(void);
@@ -105,7 +106,7 @@ struct s_5DDD5 {
 };
 struct s_9106 {
     char f_00, f_01, f_02;
-    char pad3;
+    signed char f_03;
     unsigned f_04;
 };
 struct s_9108 {
