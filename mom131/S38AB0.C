@@ -2,6 +2,7 @@
  * FUN_38BA0 scales each table entry's word into its byte field, using a divisor based on its index.
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
  * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
+ * FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -150,9 +151,41 @@ void far FUN_38F1B(void)
 
 void far FUN_392B5(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int i;
+    g_9936 = FUN_08283("BACKGRND", 6, g_9D1E);
+    g_9942 = FUN_08283("BACKGRND", 7, g_9D1E);
+    g_9944 = FUN_08283("BACKGRND", 8, g_9D1E);
+    g_9940 = FUN_08283("BACKGRND", 9, g_9D1E);
+    g_9758 = FUN_08283("BACKGRND", 10, g_9D1E);
+    g_993C = FUN_08283("BACKGRND", 11, g_9D1E);
+    g_993A = FUN_08283("BACKGRND", 12, g_9D1E);
+    g_9938 = FUN_08283("BACKGRND", 13, g_9D1E);
+    g_993E = FUN_08283("BACKGRND", 14, g_9D1E);
+    g_975C = FUN_08283("BACKGRND", 15, g_9D1E);
+    g_975A = FUN_08283("BACKGRND", 16, g_9D1E);
+    g_9498 = FUN_08283("BACKGRND", 24, g_9D1E);
+    for (i = 0; i < 14; i++)
+        g_94F2[i] = FUN_08283("BACKGRND", i + 45, g_9D1E);
+    for (i = 0; i < 14; i++)
+        g_94CA[i] = FUN_08283("BACKGRND", i + 59, g_9D1E);
+    for (i = 0; i < 14; i++)
+        g_94AE[i] = FUN_08283("BACKGRND", i + 74, g_9D1E);
+    for (i = 0; i < 5; i++)
+        g_94E6[i] = FUN_08283("BACKGRND", i + 40, g_9D1E);
+    g_94F0 = FUN_08283("BACKGRND", 94, g_9D1E);
+    for (i = 0; i < 6; i++)
+        g_94A0[i] = FUN_08283("BACKGRND", i + 88, g_9D1E);
+    g_94AC = FUN_08283("BACKGRND", 95, g_9D1E);
+    g_953E = FUN_08283("BACKGRND", 32, g_9D1E);
+    g_953C = FUN_08283("BACKGRND", 33, g_9D1E);
+    for (i = 0; i < 3; i++)
+        g_9536[i] = FUN_08283("BACKGRND", i + 34, g_9D1E);
+    for (i = 0; i < 3; i++)
+        g_9530[i] = FUN_08283("BACKGRND", i + 37, g_9D1E);
+    g_991A = FUN_08283("BACKGRND", 25, g_9D1E);
+    g_991E = FUN_08283("BACKGRND", 26, g_9D1E);
+    g_991C = FUN_08283("BACKGRND", 27, g_9D1E);
+    g_95F0 = FUN_08283("BACKGRND", 0, g_9D1E);
 }
 
 void far FUN_3959F(void)

@@ -1371,6 +1371,8 @@ extern int g_94F0;
 extern int g_97A2;
 extern int g_993A;
 extern int g_993C;
+extern int g_9936, g_9938, g_9758, g_953E, g_953C, g_9536[], g_9530[];
+extern int g_991A, g_991E, g_991C, g_95F0;
 extern char g_2CA0[];
 extern int g_CA52;
 extern struct s_92B0 far *g_92B0;
