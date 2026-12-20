@@ -32,7 +32,8 @@ the file's placeholders with their literals (seed_dos), and with
 there that was not integrated is skipped unless --retry-failed. An agent that gives up before
 8 checks and 10 minutes is resumed in its session and told to keep going, twice at most
 (run_bench.run_nudged; --no-nudge turns it off); --timeout bounds all its rounds together. --agent picks the agent (default
-opus-high; terra-high is the other AGENTS.md accepts). With --judge-only, which judges runs and
+opus-high; terra-high is the other AGENTS.md accepts); with --split it may list both, and each
+segment goes to one of them in turn. With --judge-only, which judges runs and
 integrates none, it may list several run_bench.py configs (luna-high, opus-low, ...), each run
 on every routine. An agent that the service stops
 (agent_error: a usage limit, an expired login) is retried once its usage window resets (Codex
@@ -752,6 +753,10 @@ class Batch:
         self.red = None                         # why the version stopped verifying, if it did
         self.log = os.path.join(a.runs_dir, 'batch.jsonl')
         self.gate = {}                          # harness: (unix time no run starts before, why)
+        self.assign = {}                        # segment: its agent, with --split
+
+    def agents_for(self, base):
+        return [self.assign[base]] if base in self.assign else self.a.agent
 
     def hold(self, agent, until, why):
         """Start no run of agent's harness before until (called with the lock held)."""
@@ -850,7 +855,7 @@ class Batch:
 
     def segment(self, base, todo):
         requeued, pauses = set(), 0
-        todo = [(at, agent) for at in todo for agent in self.a.agent]
+        todo = [(at, agent) for at in todo for agent in self.agents_for(base)]
         while todo:
             at, agent = todo.pop(0)
             self.wait_gate(agent)
@@ -1042,6 +1047,9 @@ def main():
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
     r.add_argument('--agent', default=AGENT,
                    help=f'comma list of run_bench.py configs, each run on every routine (default {AGENT})')
+    r.add_argument('--split', action='store_true',
+                   help='give each segment one of the --agent list, in turn in the order SEGS lists them; '
+                        'each agent runs up to --jobs segments at once')
     r.add_argument('--judge-only', action='store_true', help='judge the runs, integrate none')
     r.add_argument('--no-nudge', action='store_true',
                    help='do not resume an agent that gives up early (NUDGE)')
@@ -1062,9 +1070,10 @@ def main():
     a.exe = a.exe or game_exe()
     if a.cmd == 'run':
         a.agent = a.agent.split(',')
-        if not a.judge_only and (len(a.agent) > 1 or a.agent[0] not in MATCHERS):
-            sys.exit(f'Without --judge-only, run one agent of those AGENTS.md accepts: '
-                     f'{", ".join(MATCHERS)}')
+        if not a.judge_only and (len(a.agent) > 1 and not a.split
+                                 or any(x not in MATCHERS for x in a.agent)):
+            sys.exit(f'Without --judge-only, run agents AGENTS.md accepts ({", ".join(MATCHERS)}), '
+                     f'and several only with --split')
     if a.cmd in ('repair', 'repair-plan'):
         return repair(a)
 
@@ -1106,12 +1115,22 @@ def main():
     codex = any(MODELS[c.split('-')[0]][0] == 'codex' for c in a.agent)
     if codex:
         codex_home(a.runs_dir)
+    if a.split:
+        batch.assign = {base: a.agent[i % len(a.agent)] for i, base in enumerate(work)}
     write_lf(os.path.join(a.runs_dir, 'plan.json'), json.dumps({       # for batch_watch.py
         'started': dt.datetime.now().strftime('%Y%m%d-%H%M%S'), 'agents': a.agent, 'jobs': a.jobs,
-        'routines': [{'routine': fun(at), 'segment': segfile(base), 'bytes': inv.routines[at]['end'] - at}
+        'routines': [{'routine': fun(at), 'segment': segfile(base), 'bytes': inv.routines[at]['end'] - at,
+                      'agent': ','.join(batch.agents_for(base))}
                      for base, todo in work.items() for at in todo]}, indent=1) + '\n')
-    with cf.ThreadPoolExecutor(a.jobs) as ex:
-        list(ex.map(lambda kv: batch.segment(*kv), work.items()))
+    groups = {}                         # with --split, each agent its own pool: one held at its
+    for base, todo in work.items():     # usage limit does not hold up the others' segments
+        groups.setdefault(batch.assign.get(base), []).append((base, todo))
+
+    def pool(items):
+        with cf.ThreadPoolExecutor(a.jobs) as ex:
+            list(ex.map(lambda kv: batch.segment(*kv), items))
+    with cf.ThreadPoolExecutor(len(groups)) as ex:
+        list(ex.map(pool, groups.values()))
     print(f'spent ${batch.cost:.2f}' + (' (Codex runs priced at list prices)' if codex else ''))
     if codex and codex_login_refreshed(a.runs_dir):
         print('Codex refreshed the copied login, which may have retired your own: run `codex login` '

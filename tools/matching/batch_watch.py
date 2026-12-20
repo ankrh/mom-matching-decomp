@@ -22,7 +22,7 @@ from batch_dos import DEFAULT_RUNS  # noqa: E402
 
 REFRESH_MS = 3000
 STAMP = re.compile(r'(\d{8}-\d{6})$')
-COLUMNS = [('routine', 'Routine', 100), ('bytes', 'Bytes', 60), ('state', 'State', 150),
+COLUMNS = [('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes', 60), ('state', 'State', 150),
            ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
            ('cost', 'List cost', 75)]
 
@@ -98,25 +98,30 @@ def snapshot(runs_dir):
                 latest[name] = d
     order = [r['routine'] for r in plan['routines']] if plan else sorted(latest)
     size = {r['routine']: r['bytes'] for r in plan['routines']} if plan else {}
+    agent_of = {r['routine']: r.get('agent', '') for r in plan['routines']} if plan else {}
     done = finished_rows(runs_dir)
     rows, tally, spent = [], {'matched': 0, 'failed': 0, 'running': 0, 'waiting': 0}, 0.0
     for name in order:
         d = latest.get(name)
         n_bytes = size.get(name) or (length(d) if d else None)
         if d is None:
-            rows.append(((name, n_bytes or '', 'waiting', '', '', '', ''), 'waiting'))
+            rows.append(((name, agent_of.get(name, ''), n_bytes or '', 'waiting', '', '', '', ''), 'waiting'))
             tally['waiting'] += 1
             continue
         n, last = checks(d)
         r = done.get(os.path.normcase(os.path.normpath(d)))
-        if r:
+        if r and r['outcome'] == 'agent_error':     # stopped by the service: it runs again
+            tally['waiting'] += 1                   # once the usage window resets
+            rows.append(((name, r.get('agent', ''), n_bytes or '', 'held: usage limit or login', '', '', '', ''),
+                         'waiting'))
+        elif r:
             ok = r['outcome'] in ('integrated', 'match')
             tally['matched' if ok else 'failed'] += 1
             spent += r.get('cost_usd') or 0
             state = r['outcome'].replace('_', ' ') + (f", {r['nudges']} nudge{'s' if r['nudges'] > 1 else ''}" if r.get('nudges') else '')
             secs = r.get('wall_s') or 0
             cost = f"${r['cost_usd']:.2f}" if r.get('cost_usd') is not None else ''
-            rows.append(((name, n_bytes or '', state, f'{secs / 60:.1f} min', n, last, cost),
+            rows.append(((name, r.get('agent', ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, cost),
                          'matched' if ok else 'failed'))
         else:
             nudges = len(glob.glob(os.path.join(d, 'transcript-nudge*.jsonl')))
@@ -126,7 +131,8 @@ def snapshot(runs_dir):
             state = 'running' + (f', nudge {nudges}' if nudges else '') \
                 + (f', quiet {idle / 60:.0f} min' if idle > 300 else '')
             tally['running'] += 1
-            rows.append(((name, n_bytes or '', state, f'{secs / 60:.1f} min', n, last, ''), 'running'))
+            rows.append(((name, agent_of.get(name, ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, ''),
+                         'running'))
     heading = (f"Batch started {since:%H:%M}" + (f", agent {', '.join(plan['agents'])}" if plan else
                                                   ' (no plan.json: runs of the last six hours)'))
     totals = (f"{tally['matched']} matched, {tally['failed']} failed, {tally['running']} running, "
