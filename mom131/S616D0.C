@@ -2,6 +2,7 @@
    FUN_617FC draws a g_9136 record's panel: its image and icon (FUN_61AD4), its name, then up to five
      name/value text rows from FUN_5E5CF, spaced closer when there are five.
    FUN_61AD4 draws a unit image and an icon selected from its flags.
+   FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
  */
 #include "MOM.H"
 void far FUN_616D0()
@@ -120,6 +121,13 @@ void far FUN_61AD4(int p1, int p2)
 
 void far FUN_61E5C(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C2F2 = g_C2F2 + 1;
+    if (g_C2F2 > 1)
+        g_C2F2 = 0;
+    if (g_C2F2 < 1) {
+        g_C2F0 = g_C2F0 + 1;
+        if (g_C2F0 > 7)
+            g_C2F0 = 0;
+    }
 }
 
