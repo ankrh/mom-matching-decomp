@@ -3,6 +3,7 @@
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
+ * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
 void far FUN_932C0(void)
@@ -151,8 +152,28 @@ void far FUN_95103(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_9545B(void)
+void far FUN_9545B(int mode)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int m = mode, spell;
+    spell = FUN_02CC8(g_9ECA[0].f_262);
+    if (g_9ECA[0].f_264[(spell - 1) / 40][(spell - 1) % 40] == 2) {
+        if (m == 1) {
+            FUN_1278A();
+            FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+            FUN_225C1();
+            FUN_127E3();
+            FUN_06E70();
+        }
+        FUN_95103();
+        g_9ECA[0].f_25A = g_9ECA[0].f_262 == 0xD5 ? g_9ECA[0].f_22 : g_912C[g_9ECA[0].f_262].f_1C;
+        if (m == 1) {
+            FUN_06E38();
+            FUN_1278A();
+            FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+            FUN_225C1();
+            FUN_127E3();
+            FUN_0F19E(0, -1);
+        }
+    }
 }
 
