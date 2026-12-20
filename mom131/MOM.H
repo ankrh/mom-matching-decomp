@@ -2754,7 +2754,7 @@ void far FUN_071FA(void);
 void far FUN_096E5(int, int);
 void far FUN_09720(int, int);
 int far FUN_093A1(char *, char *);
-void far FUN_09418(int, int, int, int, int);
+void far FUN_09418();
 void far FUN_09447();
 extern char far *g_9CD4, far *g_9CD8;
 extern int g_BDCE[];
