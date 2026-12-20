@@ -124,7 +124,7 @@ void far FUN_4E3F2(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4E426(void)
+int far FUN_4E426(int p1, int p2, int p3)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }

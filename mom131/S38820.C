@@ -1,11 +1,37 @@
 /*
+ * FUN_38820 initializes state, updates entries, and prepares the current position.
  * FUN_389F2 initializes state and processes the entries counted by g_BD94 and g_BD9C.
  */
 #include "MOM.H"
 void far FUN_38820(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    FUN_389F2();
+    for (i = 0; i < g_BD94; i++)
+        g_9CBC[i].f_1F[0] = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_02 == 2) g_9EC2[i].f_02 = 0;
+        if (FUN_4E426(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02) == 1)
+            g_9EC2[i].f_14 = 1;
+        else g_9EC2[i].f_14 = 0;
+    }
+    g_9482 = 0; g_947E = 0; g_9480 = 0;
+    g_9ECA[0].f_56 = FUN_9801A(0);
+    g_9748 = 0; g_9746 = 0; g_974C = 0; g_974A = 0;
+    g_BD8A = 0; g_BD88 = 0;
+    FUN_485E0(g_BD8C);
+    g_BD8E = 0;
+    g_BD84 = g_9CC8->f_00; g_BD82 = g_9CC8->f_01;
+    g_C084 = 247; g_C082 = 79;
+    g_BD86 = g_9CC8->f_02;
+    FUN_46755(); FUN_4A5D0();
+    FUN_4E4C0(&g_BD8A, &g_BD88, g_9CC8->f_00, g_9CC8->f_01, g_BD86);
+    FUN_4E310(); FUN_4E3F2();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_3A631();
+    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    FUN_7DAD5(); FUN_BC4A0();
+    if (!FUN_1130D()) FUN_0FF48(10039L);
 }
 
 void far FUN_389F2(void)
