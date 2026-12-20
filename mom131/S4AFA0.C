@@ -1,9 +1,15 @@
 /*
  * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city g_9CBC[g_C0B8[g_C098]].
+ * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  */
 #include "MOM.H"
 void far FUN_4AFA0(void)
 {
+    "";
+    "O";
+    "\033";
+    "U";
+    "D";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -26,11 +32,30 @@ void far FUN_4B4E3(void)
 
 void far FUN_4B56E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C0B6 = FUN_07AD2(200);
+    g_C0B8 = FUN_07B09(18);
+    g_BFBC = FUN_07B09(80);
+    g_BF9E = FUN_07B09(52);
+    g_BF9C = FUN_07B09(52);
+    g_C086 = FUN_07D1E(g_998E, 0x99);
+    g_9514 = FUN_08283("RELOAD", 0x15, g_998E);
+    g_950E = FUN_08283("RELOAD", 0x16, g_998E);
+    g_9512 = FUN_08283("ARMYLIST", 1, g_998E);
+    g_9510 = FUN_08283("ARMYLIST", 2, g_998E);
 }
 
 void far FUN_4B622(void)
 {
+    "The Cities Of ";
+    "Name";
+    "Race";
+    "Pop";
+    "Gold";
+    "Prd";
+    "Producing";
+    "Time";
+    "GP";
+    "MP";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
