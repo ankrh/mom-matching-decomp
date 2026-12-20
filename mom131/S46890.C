@@ -1,6 +1,7 @@
 /*
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
+ * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  */
 #include "MOM.H"
@@ -135,9 +136,26 @@ void far FUN_47856(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_47D06(void)
+int far FUN_47D06(int count, int *list)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int unit, type, found;
+    register int *p = list;
+    register int i;
+
+    if (FUN_ED6A5(g_9EC2[*p].f_00, g_9EC2[*p].f_01, g_9EC2[*p].f_02) == 1)
+        return 0;
+    found = 0;
+    for (i = 0; i < count && found == 0; i++) {
+        unit = p[i];
+        type = g_9EC2[unit].f_05;
+        if (g_019C[type].f_16 > 0)
+            found = 1;
+    }
+    if (found == 1) {
+        g_C04E = 0;
+        return 1;
+    }
+    return 0;
 }
 
 void far FUN_47DBA(void)
