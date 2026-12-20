@@ -40,8 +40,9 @@ on every routine. An agent that the service stops
 gives the time when it stops a run, Claude in every run), or after PAUSE_MIN minutes when no time
 is given; and no run of an agent starts while a window it reports is past HOLD (95%) used, till
 that window resets. Each kind of agent (Claude, Codex) waits on its own. Each agent takes its
-segments largest first, then smallest, then the next largest, and so on, and a run's setup goes
-before integrations waiting for the version. Each run writes the
+segments largest first, then smallest, then the next largest, and so on, at most --jobs of them
+running an agent at once; a run's place frees when its agent stops, before it is judged and
+merged, and its setup goes before integrations waiting for the version. Each run writes the
 batch's routines to plan.json in --runs-dir, which batch_watch.py shows live.
 """
 import argparse
@@ -818,6 +819,29 @@ class Turn:
             self.__exit__()
 
 
+class Slots:
+    """n places for running agents, given to waiters by rank, lowest first: a segment's thread
+    holds one only while its agent runs, not while the run is judged and merged."""
+    def __init__(self, n):
+        self.cv = threading.Condition()
+        self.free = n
+        self.waiting = []
+
+    def acquire(self, rank):
+        with self.cv:
+            self.waiting.append(rank)
+            while not self.free or min(self.waiting) != rank:
+                self.cv.wait()
+            self.waiting.remove(rank)
+            self.free -= 1
+            self.cv.notify_all()
+
+    def release(self):
+        with self.cv:
+            self.free += 1
+            self.cv.notify_all()
+
+
 def interleave(items, size):
     """items with the largest first, then the smallest, the next largest, ..., so that hard and
     easy routines alternate: a pool is never left with only long runs, nor runs only short ones
@@ -841,6 +865,7 @@ class Batch:
         self.log = os.path.join(a.runs_dir, 'batch.jsonl')
         self.gate = {}                          # harness: (unix time no run starts before, why)
         self.assign = {}                        # segment: its agent, with --split
+        self.slots = {}                         # its agent (None without --split): Slots
 
     def agents_for(self, base):
         return [self.assign[base]] if base in self.assign else self.a.agent
@@ -866,6 +891,9 @@ class Batch:
         for name, (used, resets) in (limit.get('windows') or {}).items():
             if used >= HOLD:
                 self.hold(agent, resets + MARGIN_S, f'the {name.replace("_", "-")} window is {used:.0%} used')
+
+    def gate_open(self, agent):
+        return time.time() >= self.gate.get(MODELS[agent.split('-')[0]][0], (0, ''))[0]
 
     def wait_gate(self, agent):
         harness = MODELS[agent.split('-')[0]][0]
@@ -893,19 +921,29 @@ class Batch:
             self.started += 1
             return True
 
-    def attempt(self, base, at, agent=AGENT):
-        stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
-        run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2],
-                               f'{fun(at)}-{stamp}' if agent == AGENT else f'{fun(at)}-{agent}-{stamp}')
-        with self.lock.first():                 # the version's files as of one integration
-            prompt = prepare(run_dir, base, at, self.a.exe,     # judge-only runs start unseeded
-                             None if self.a.judge_only else self.a.runs_dir,
-                             asm_evidence(self.inv, at), agent)
-        if self.a.no_nudge:
-            s = run_agent(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
-        else:
-            s = run_nudged(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget,
-                           *NUDGE)
+    def attempt(self, base, at, agent=AGENT, rank=0):
+        slots = self.slots[self.assign.get(base)]
+        while True:                             # a place to run, while the agent's window is open
+            self.wait_gate(agent)
+            slots.acquire(rank)
+            if self.gate_open(agent):
+                break
+            slots.release()
+        try:
+            stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
+            run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2],
+                                   f'{fun(at)}-{stamp}' if agent == AGENT else f'{fun(at)}-{agent}-{stamp}')
+            with self.lock.first():             # the version's files as of one integration
+                prompt = prepare(run_dir, base, at, self.a.exe,     # judge-only runs start unseeded
+                                 None if self.a.judge_only else self.a.runs_dir,
+                                 asm_evidence(self.inv, at), agent)
+            if self.a.no_nudge:
+                s = run_agent(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
+            else:
+                s = run_nudged(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget,
+                               *NUDGE)
+        finally:                                # judging and merging hold no place
+            slots.release()
         if s['attempts'] == 0 and not s['timed_out'] and (s.get('agent_error') or not s.get('final')):
             verdict, bindings, detail = 'agent_error', {}, (s.get('final') or '')[:200]
         else:                                   # the agent ran: judge what it left
@@ -940,7 +978,7 @@ class Batch:
                   f"total ${self.cost:.2f}", flush=True)
         return outcome
 
-    def segment(self, base, todo):
+    def segment(self, base, todo, rank=0):
         requeued, pauses = set(), 0
         todo = [(at, agent) for at in todo for agent in self.agents_for(base)]
         while todo:
@@ -949,7 +987,7 @@ class Batch:
             if not self.may_start():
                 return
             try:
-                outcome = self.attempt(base, at, agent)
+                outcome = self.attempt(base, at, agent, rank)
             except Exception as e:      # one broken attempt does not stop the segment
                 print(f'{fun(at)}: driver error {e!r}', flush=True)
                 continue
@@ -1213,14 +1251,13 @@ def main():
     groups = {}                         # with --split, each agent its own pool: one held at its
     for base, todo in work.items():     # usage limit does not hold up the others' segments
         groups.setdefault(batch.assign.get(base), []).append((base, todo))
+    jobs = []                           # (segment, routines, rank in its agent's order)
     for k, items in groups.items():
-        groups[k] = interleave(items, lambda kv: sum(inv.routines[at]['end'] - at for at in kv[1]))
-
-    def pool(items):
-        with cf.ThreadPoolExecutor(a.jobs) as ex:
-            list(ex.map(lambda kv: batch.segment(*kv), items))
-    with cf.ThreadPoolExecutor(len(groups)) as ex:
-        list(ex.map(pool, groups.values()))
+        batch.slots[k] = Slots(a.jobs)
+        items = interleave(items, lambda kv: sum(inv.routines[at]['end'] - at for at in kv[1]))
+        jobs += [(base, todo, rank) for rank, (base, todo) in enumerate(items)]
+    with cf.ThreadPoolExecutor(max(1, len(jobs))) as ex:    # a thread per segment; Slots bounds
+        list(ex.map(lambda job: batch.segment(*job), jobs))   # the agents running at once
     print(f'spent ${batch.cost:.2f}' + (' (Codex runs priced at list prices)' if codex else ''))
     if codex and codex_login_refreshed(a.runs_dir):
         print('Codex refreshed the copied login, which may have retired your own: run `codex login` '
