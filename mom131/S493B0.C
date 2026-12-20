@@ -1,6 +1,7 @@
 /* Displays the current player's gold and mana totals.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
+ * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A496 finds the first record matching three field values, or returns -1.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
@@ -106,9 +107,17 @@ int far FUN_4A0CE(void)
     __emit__(0, 0, 0, 0, 0);
 }
 
-void far FUN_4A1D8(void)
+int far FUN_4A1D8(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result, unit, city;
+    result = 0;
+    unit = g_999E;
+    city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 0);
+    if (city == -1)
+        city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 1);
+    if (city != -1 && g_9CBC[city].f_43[0x57 - 0x43] == 1)
+        result = 1;
+    return result;
 }
 
 int far FUN_4A278(void)
