@@ -3,6 +3,7 @@
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
  * FUN_5BE73: draws the New Outpost label over its background.
+ * FUN_5C048: updates each record's visibility for the given player.
  */
 #include "MOM.H"
 void far FUN_5B320(void)
@@ -120,6 +121,12 @@ void far FUN_5BEBE(void)
 
 void far FUN_5C048(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    for (i = 0; i < g_BD94; i++) {
+        if (p1 == g_BD8C)
+            FUN_45B1F(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11, 1);
+        else
+            FUN_103D1(p1, &g_9CBC[i].f_1A);
+    }
 }
 
