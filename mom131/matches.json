@@ -47,6 +47,7 @@
     {"file": "S07AA0.C", "routine": "_FUN_07AD2", "target": "0x7AD2"},
     {"file": "S07AA0.C", "routine": "_FUN_07B09", "target": "0x7B09"},
     {"file": "S07AA0.C", "routine": "_FUN_07C2E", "target": "0x7C2E"},
+    {"file": "S07AA0.C", "routine": "_FUN_07C78", "target": "0x7C78"},
     {"file": "S07AA0.C", "routine": "_FUN_07CC2", "target": "0x7CC2"},
     {"file": "S07AA0.C", "routine": "_FUN_07CF0", "target": "0x7CF0"},
     {"file": "S07AA0.C", "routine": "_FUN_07F20", "target": "0x7F20"},
