@@ -945,6 +945,36 @@ def compile_candidate(cfg, root, cache=True):
     return (objs, warnings), None
 
 
+def best_key(c):
+    """How close a check came: a match first, then the share of the target's instructions in
+    place, then those with other registers or values, then the fewest differing bytes."""
+    if c['result'] == 'match':
+        return (1, 1.0, 0.0, 0)
+    return (0, c['same'] / c['insns'], c['near'] / c['insns'], -c['problems'])
+
+
+def keep_best(root, src, c):
+    """Copy the files a task directory's run has changed (from their _base/ copies) to best/ when
+    check c is its closest yet, with c in best/check.json, so the run's best version outlives later
+    experiments."""
+    base, best = os.path.join(root, '_base'), os.path.join(root, 'best')
+    if not os.path.isdir(base):
+        return
+    try:
+        old = json.load(open(os.path.join(best, 'check.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        old = None
+    if old and best_key(old) >= best_key(c):
+        return
+    shutil.rmtree(os.path.join(best, 'src'), ignore_errors=True)
+    os.makedirs(os.path.join(best, 'src'))
+    for f in os.listdir(base):
+        mine = os.path.join(root, src, f)
+        if os.path.isfile(mine) and open(mine, 'rb').read() != open(os.path.join(base, f), 'rb').read():
+            shutil.copy2(mine, os.path.join(best, 'src', f))
+    json.dump(c, open(os.path.join(best, 'check.json'), 'w', encoding='utf-8'))
+
+
 def check(cfg_path, show=None):
     """match.json's check. In a task directory whose src holds a whole version (its matches.json),
     check_tree() of it; otherwise compile src and compare the one target routine."""
@@ -958,6 +988,8 @@ def check(cfg_path, show=None):
     def record(result, **kw):
         with open(log, 'a', encoding='utf-8') as f:
             f.write(json.dumps({'time': round(t0, 1), 'result': result, **kw}) + '\n')
+        if result == 'match' or result == 'mismatch' and kw.get('insns'):
+            keep_best(root, cfg.get('src', 'src'), {'time': round(t0, 1), 'result': result, **kw})
 
     src = os.path.join(root, cfg.get('src', 'src'))
     if os.path.exists(os.path.join(src, 'matches.json')):

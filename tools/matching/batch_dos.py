@@ -60,7 +60,7 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import SOURCES, Exe, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
+from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
@@ -168,8 +168,9 @@ def queue(inv, base, matched):
 
 def best_attempt(runs_dir, name):
     """The most promising earlier run of a routine from batch.jsonl, or None: one whose code
-    matched but could not be integrated, else the mismatch with the fewest problems. Runs that did
-    not compile do not count."""
+    matched but could not be integrated, else the one whose best check (best/, kept by match.py)
+    came closest, else the mismatch with the fewest problems. Runs that did not compile do not
+    count."""
     log = os.path.join(runs_dir or '', 'batch.jsonl')
     if not runs_dir or not os.path.exists(log):
         return None
@@ -180,15 +181,23 @@ def best_attempt(runs_dir, name):
             continue
         verdict = os.path.join(r['run_dir'], '_verify', 'verdict.txt')
         report = read_lf(verdict) if os.path.exists(verdict) else ''
-        if r['outcome'] == 'mismatch':
+        kept = os.path.join(r['run_dir'], 'best', 'check.json')
+        if r['outcome'] in ('version_broke', 'conflict') or r['outcome'].startswith('broke_'):
+            rank = (0,)
+        elif r['outcome'] == 'bad_name':
+            rank = (1,)
+        elif os.path.exists(kept):
+            c = json.load(open(kept, encoding='utf-8'))
+            rank = (2, tuple(-x for x in best_key(c)))
+            report = (f"Its closest check: {c['result']}" + (
+                f", {c['same']} of the target's {c['insns']} instructions in place, {c['near']} more "
+                f"with other registers or values, {c['problems']} problems" if c['result'] != 'match' else '')
+                + '. Run python match.py for the full report.\n')
+        elif r['outcome'] == 'mismatch':
             m = re.search(r'MISMATCH .*?(\d+) problems', report)
             if not m:
                 continue
-            rank = int(m.group(1))
-        elif r['outcome'] in ('version_broke', 'conflict') or r['outcome'].startswith('broke_'):
-            rank = 0
-        elif r['outcome'] == 'bad_name':
-            rank = 1
+            rank = (3, int(m.group(1)))
         else:
             continue
         if best is None or rank < best[0]:
@@ -201,14 +210,19 @@ def seed(run_dir, sf, name, attempt):
     the judge's report and the agent's closing notes. Returns the TASK.md line about it."""
     r, report = attempt
     old = os.path.join(r['run_dir'])
-    code = dict(elements(read_lf(os.path.join(old, 'src', sf)) or '', True)).get(('fn ' + name, 0))
+    def source(f):              # the run's best version (best/ holds the files it had changed)
+        if not os.path.exists(os.path.join(old, 'best', 'check.json')):
+            return read_lf(os.path.join(old, 'src', f))
+        kept = os.path.join(old, 'best', 'src', f)
+        return read_lf(kept if os.path.exists(kept) else os.path.join(old, '_base', f))
+    code = dict(elements(source(sf) or '', True)).get(('fn ' + name, 0))
     if not code:
         return ''
     prev = os.path.join(run_dir, 'previous')
     os.makedirs(prev)
     write_lf(os.path.join(prev, name + '.c'), code + '\n')
     diff = difflib.unified_diff(read_lf(os.path.join(old, '_base', 'MOM.H')).splitlines(),
-                                read_lf(os.path.join(old, 'src', 'MOM.H')).splitlines(),
+                                source('MOM.H').splitlines(),
                                 'MOM.H before', 'MOM.H after', lineterm='', n=1)
     write_lf(os.path.join(prev, 'MOM.H.diff'), '\n'.join(diff) + '\n')
     write_lf(os.path.join(prev, 'report.txt'), report)
