@@ -1,4 +1,5 @@
 /* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
+   FUN_EBE7B: does nothing.
  */
 #include "MOM.H"
 
