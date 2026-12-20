@@ -59,7 +59,7 @@ void far FUN_62B5C(int * p1, int p2, char * p3)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_62B9B(void)
+char *far FUN_62B9B(int p1)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }

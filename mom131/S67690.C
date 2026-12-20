@@ -1,10 +1,12 @@
 /*
  * FUN_67A20: unless g_9ECA[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (g_9CC8 f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
  * FUN_6823F: prepares the display and draws g_C3E4 at (38, 140), adjusting text spacing if its height exceeds 39.
+ * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
  */
 #include "MOM.H"
 void far FUN_67690(void)
 {
+    "";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -82,6 +84,16 @@ int far FUN_67A20(void)
 
 int far FUN_67DB6(void)
 {
+    "[ ";
+    "Accept";
+    "Reject";
+    "Agree";
+    "Forget It";
+    "In exchange you will receive:";
+    "What if we were to also offer ";
+    "Perhaps you would reconsider if we also provided ";
+    " as an incentive";
+    "?";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -107,11 +119,49 @@ void far FUN_6823F(void)
     FUN_0E3D1(38, 140, 245, g_C3E4, 0);
 }
 
-void far FUN_682D9(void)
+void far FUN_682D9(int message, int player)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i, unused, entry;
+    char buf[30];
+    register int pos = 0;
+    unused = 0;
+    entry = message;
+    if (g_C3EA == -1) {
+        FUN_08C3F("DIPLOMSG", 0, (char *)&g_C400, message, 1, 6);
+        if (g_BD9C == 2) g_C3EA = FUN_0FFA8(g_C404) - 2;
+        else g_C3EA = FUN_0FFA8(g_C404) - 1;
+        if (g_C3EA < 0) g_C3EA = 0;
+        FUN_08C3F("DIPLOMSG", 1, g_C3E2, g_C3EA + entry * 15, 1, 200);
+        for (i = 0; i < 200 && g_C3E2[i] != 0; i++) {
+            g_C3E4[pos] = g_C3E2[i];
+            switch ((unsigned char)g_C3E4[pos]) {
+            case 128: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[0].f_01); pos = FUN_06699(g_C3E4); break;
+            case 129: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[player].f_01); pos = FUN_06699(g_C3E4); break;
+            case 130: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_170[player]].f_01); pos = FUN_06699(g_C3E4); break;
+            case 131: FUN_08211(g_C3E4 + pos, 0, (struct s_912C far *)&g_9CBC[g_9ECA[0].f_17C[player]]); pos = FUN_06699(g_C3E4); break;
+            case 132: FUN_06637(g_C3E4 + pos, g_0156[g_9CBC[g_9ECA[0].f_17C[player]].f_13]); pos = FUN_06699(g_C3E4); break;
+            case 133: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_22A[player]].f_01); pos = FUN_06699(g_C3E4); break;
+            case 135: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_194[player]].f_01); pos = FUN_06699(g_C3E4); break;
+            case 136: g_C3E4[pos] = 0; FUN_05CD0(g_9ECA[0].f_23C[player], buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 137: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_1C4[player]]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 138: g_C3E4[pos] = 0; FUN_05CD0(g_9ECA[0].f_23C[player], buf, 10); FUN_065FE(g_C3E4, buf); FUN_065FE(g_C3E4, " gold"); pos = FUN_06699(g_C3E4); break;
+            case 139: g_C3E4[pos] = 0; if (g_9ECA[0].f_18E[player] == 2) FUN_065FE(g_C3E4, "Alliance"); else if (g_9ECA[0].f_18E[player] == 1) FUN_065FE(g_C3E4, "Wizard Pact"); else FUN_065FE(g_C3E4, "treaty"); pos = FUN_06699(g_C3E4); break;
+            case 140: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_170[player]]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 141: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_019C[g_9ECA[0].f_170[player]].f_00); pos = FUN_06699(g_C3E4); break;
+            case 142: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, FUN_62B9B((int)g_019C[g_9ECA[0].f_170[player]].f_00)); pos = FUN_06699(g_C3E4); break;
+            case 143: g_C3E4[pos] = 0; if (g_9ECA[0].f_158[player] == 2) FUN_065FE(g_C3E4, "Alliance"); else if (g_9ECA[0].f_158[player] == 1) FUN_065FE(g_C3E4, "Wizard Pact"); else FUN_065FE(g_C3E4, "treaty"); pos = FUN_06699(g_C3E4); break;
+            case 144: g_C3E4[pos] = 0; FUN_05CD0(g_BD90 / 12 + 1400, buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 145: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_C3C8]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 146: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_C3C4].f_01); pos = FUN_06699(g_C3E4); break;
+            case 147: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_C3E6].f_01); pos = FUN_06699(g_C3E4); break;
+            case 148: g_C3E4[pos] = 0; FUN_05CD0(g_C3C6, buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            default: pos++; break;
+            }
+        }
+        g_C3E4[pos] = 0;
+        FUN_06637(g_C3E2, g_C3E4);
+        FUN_64A7C(g_C400);
+        g_C3E0 = g_C402;
+    } else FUN_06637(g_C3E4, g_C3E2);
 }
 

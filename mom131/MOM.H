@@ -9,6 +9,10 @@
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 extern int g_C980, g_C99A, g_C99C[], g_C9AC, g_C9AE, g_C9B0, g_C9B2, g_C9B4, g_C9B6;
+extern char *g_C3E2;
+extern int g_C3C4, g_C3C6, g_C3C8, g_C3E6, g_C400, g_C402, g_C404;
+int far FUN_64A7C(int);
+char *far FUN_62B9B(int);
 void far FUN_64AC1(void);
 extern int g_C3D2, g_C3DE, g_C3E0, g_979A;
 void far FUN_64FAD(void);
@@ -440,7 +444,9 @@ struct s_9ECA {
     char pad1D0[0x218 - 0x1D0];
     char f_218[6];
     int f_21E[6];
-    char pad22A[0x248 - 0x22A];
+    signed char f_22A[6];
+    char pad230[0x23C - 0x230];
+    int f_23C[6];
     char f_248[6];
     signed char f_24E[6];
     char pad254[0x25A - 0x254];
