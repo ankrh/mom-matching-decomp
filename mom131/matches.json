@@ -487,6 +487,7 @@
     {"file": "S23F10.C", "routine": "_FUN_24BA4", "target": "0x24BA4"},
     {"file": "S23F10.C", "routine": "_FUN_24C1B", "target": "0x24C1B"},
     {"file": "S23F10.C", "routine": "_FUN_24D5D", "target": "0x24D5D"},
+    {"file": "S38820.C", "routine": "_FUN_389F2", "target": "0x389F2"},
     {"file": "S38AB0.C", "routine": "_FUN_38BA0", "target": "0x38BA0"},
     {"file": "S38AB0.C", "routine": "_FUN_38BEE", "target": "0x38BEE"},
     {"file": "S3A900.C", "routine": "_FUN_3C421", "target": "0x3C421"},

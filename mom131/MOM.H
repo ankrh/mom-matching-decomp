@@ -790,6 +790,8 @@ extern char g_9421[];
 extern char g_9426[];
 extern int g_942C;
 extern int g_9444;
+extern int g_9446;
+void far FUN_0FF7D(void);
 extern int g_944C;
 extern int g_9452;
 extern int g_9454[];
