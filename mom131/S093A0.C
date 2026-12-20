@@ -35,7 +35,7 @@ void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
     }
 }
 
-void far FUN_09447(int p1, int p2, int p3, int p4, int p5)
+void far FUN_09447()
 {
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
