@@ -3,6 +3,7 @@
  * FUN_77ADB: lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
+ * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
  */
 #include "MOM.H"
 void far FUN_77930(void)
@@ -92,9 +93,25 @@ done:
     return 0;
 }
 
-void far FUN_77CDA(void)
+int far FUN_77CDA(int unit)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int a, b, x, y, plane, owner, ux, uy, result;
+
+    if (g_9EC2[unit].f_07 == 1)
+        return 0;
+    FUN_4A5D0();
+    FUN_4A5FE();
+    a = g_9EC2[unit].f_09;
+    b = g_9EC2[unit].f_0A;
+    plane = g_9EC2[unit].f_02;
+    owner = g_9EC2[unit].f_03;
+    ux = g_9EC2[unit].f_00;
+    uy = g_9EC2[unit].f_01;
+    x = g_BD8A;
+    y = g_BD88;
+    g_BD8A = x;
+    g_BD88 = y;
+    result = FUN_46C43(owner, unit, a, b, &x, &y, plane);
 }
 
 void far FUN_77DBA(void)

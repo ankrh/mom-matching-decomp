@@ -17,7 +17,7 @@ void far FUN_46AAC(int p1, int p2, int p3, int * p4, int * p5, int * p6)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
-void far FUN_46C43(void)
+int far FUN_46C43(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7)
 {
     __emit__(PAD256);
     __emit__(PAD256);
