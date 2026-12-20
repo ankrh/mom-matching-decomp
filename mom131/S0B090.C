@@ -1,13 +1,27 @@
 /*
+ * FUN_0B091 initializes resources and sound, then starts the selected music and display setup.
  * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
  */
 #include "MOM.H"
-void far FUN_0B091(void)
+void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0797C();
+    FUN_0975B();
+    FUN_0B988();
+    if (p1 == -1) {
+        FUN_0B188("FONTS.LBX");
+        ((int (far *)())FUN_23FD3)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+        FUN_1FB6F(1);
+    } else {
+        FUN_0B188(p3);
+        FUN_23FD3(p4, p2, p5, p6, p7, p8, p9, p10, p11);
+        FUN_1FB6F(p1);
+    }
+    FUN_0FF7D();
+    FUN_1278A();
 }
 
 void far FUN_0B12E(void)
