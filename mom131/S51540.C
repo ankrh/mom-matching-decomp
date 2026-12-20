@@ -3,6 +3,7 @@
  * FUN_515F8: determines movement capabilities shared or supplied by a group of units.
  * FUN_51BBC: returns 1 if unit's type has g_019C flag 8 in f_18, or the unit has f_18 bits 0x30000 or f_17 flag 8, else 0.
  * FUN_51C3C: returns whether the unit has f_18 flag 0x10000 or its type has f_1E flag 0x1000.
+ * FUN_51C9B: returns whether the unit's type has f_18 flag 2 or 4, or the unit has f_18 flag 0x100.
  * FUN_51D11: returns whether the unit's type has flag 2 in f_18.
  * FUN_51DAF: returns 0.
  * FUN_51F04: returns whether the unit's f_18 has flag 0x2000 set.
@@ -130,7 +131,17 @@ int far FUN_51C3C(int p1)
 
 int far FUN_51C9B(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int type;
+    register int unit;
+    register int result;
+
+    unit = p1;
+    result = 0;
+    type = g_9EC2[unit].f_05;
+    if (g_019C[type].f_18 & 2) result = 1;
+    if (g_019C[type].f_18 & 4) result = 1;
+    if (g_9EC2[unit].f_18 & 0x100L) result = 1;
+    return result;
 }
 
 int far FUN_51D11(int p1)
