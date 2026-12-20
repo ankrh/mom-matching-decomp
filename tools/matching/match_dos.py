@@ -999,9 +999,10 @@ def check_routine(exe, obj, seg, start, end, target, name, symbols, record=None,
     problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols, tables)
     ds = bind[('seg:_DATA', 'ds')][1] if ('seg:_DATA', 'ds') in bind else None
     if problems:
+        same, near, total = show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
         if record:
-            record('mismatch', bytes=end - start, problems=len(problems))
-        show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols)
+            record('mismatch', bytes=end - start, problems=len(problems), same=same, near=near,
+                   insns=total)
         return False, ds
     data = data_problems(exe, obj, ds, symbols) if ds is not None else []
     if data:
@@ -1269,8 +1270,22 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
                      c[j1].address if j1 < len(c) else len(code),
                      sum(i.size for i in c[j1:j2]) - sum(i.size for i in t[i1:i2]))
             break
+    bad = {o for o, _m in problems}
+
+    def differs(a, b):
+        oa, ob = a.address, b.address
+        return any(oa <= o < oa + a.size for o in bad) if oa == ob else masked(a, False) != masked(b, True)
+    same = near = 0             # target instructions the alignment pairs with an identical one, or
+    for op, i1, i2, j1, j2 in ops:      # with one of the same mnemonic (other registers or values)
+        if op == 'equal':
+            d = sum(differs(a, b) for a, b in zip(t[i1:i2], c[j1:j2]))
+            same += i2 - i1 - d
+            near += d
+        elif op == 'replace' and i2 - i1 == j2 - j1:
+            near += sum(a.mnemonic == b.mnemonic for a, b in zip(t[i1:i2], c[j1:j2]))
     print(f'MISMATCH  target 0x{reach - target:X} bytes reachable, candidate 0x{len(code):X} bytes, '
-          f'{len(problems)} problems.')
+          f"{len(problems)} problems; {same} of the target's {len(t)} instructions in place, "
+          f'{near} more with other registers or values.')
     if shift:
         print(f'  The code shifts at target +{shift[0]:04X}, candidate +{shift[1]:04X}: the '
               f'candidate has {abs(shift[2])} bytes {"more" if shift[2] > 0 else "fewer"} there, so '
@@ -1281,7 +1296,6 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
     if len(problems) > min(12, len(before)):
         print(f'  ... {len(problems) - min(12, len(before))} more' + (' past the shift' if shift else ''))
     print('Diff (- target, + candidate; offsets from routine start):')
-    bad = {o for o, _m in problems}
 
     def tline(i):
         return (f' - {i.address:04X}  {bytes(i.bytes).hex():<14} {i.mnemonic} {i.op_str}'
@@ -1300,10 +1314,7 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
             break
         if op == 'equal':
             for a, b in zip(t[i1:i2], c[j1:j2]):
-                oa, ob = a.address, b.address
-                differs = any(oa <= o < oa + a.size for o in bad) if oa == ob \
-                    else masked(a, False) != masked(b, True)
-                if differs and shown < lines:
+                if differs(a, b) and shown < lines:
                     print(tline(a))
                     print(cline(b))
                     shown += 2
@@ -1314,6 +1325,7 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
         for i in c[j1:j2]:
             print(cline(i))
             shown += 1
+    return same, near, len(t)
 
 
 # ---------------------------------------------------------------------------------------------

@@ -24,6 +24,7 @@ REFRESH_MS = 3000
 STAMP = re.compile(r'(\d{8}-\d{6})$')
 COLUMNS = [('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes', 60), ('state', 'State', 150),
            ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
+           ('best', 'Best in place', 110),
            ('cost', 'List cost', 75)]
 
 
@@ -56,8 +57,10 @@ def finished_rows(runs_dir):
 
 
 def checks(run_dir):
-    """(number of checks, the last one's result as text)"""
-    n, last = 0, ''
+    """(number of checks, the last one's result as text, the best share of the target's instructions
+    in place as text): the share rises as a routine nears its match, where the count of
+    differing bytes jumps with every shift"""
+    n, last, best = 0, '', None
     try:
         with open(os.path.join(run_dir, 'attempts.jsonl'), encoding='utf-8') as f:
             for line in f:
@@ -69,11 +72,17 @@ def checks(run_dir):
                     continue
                 n += 1
                 last = a.get('result', '?').replace('_', ' ')
-                if a.get('problems') is not None:
+                if a.get('insns'):
+                    last += f", {a['same']} of {a['insns']} in place"
+                    share = a['same'] / a['insns']
+                    best = share if best is None else max(best, share)
+                elif a.get('problems') is not None:
                     last += f", {a['problems']} problems"
+                if a.get('result') == 'match':
+                    best = 1.0
     except OSError:
         pass
-    return n, last
+    return n, last, '' if best is None else f'{best:.0%}'
 
 
 def length(run_dir):
@@ -105,14 +114,14 @@ def snapshot(runs_dir):
         d = latest.get(name)
         n_bytes = size.get(name) or (length(d) if d else None)
         if d is None:
-            rows.append(((name, agent_of.get(name, ''), n_bytes or '', 'waiting', '', '', '', ''), 'waiting'))
+            rows.append(((name, agent_of.get(name, ''), n_bytes or '', 'waiting', '', '', '', '', ''), 'waiting'))
             tally['waiting'] += 1
             continue
-        n, last = checks(d)
+        n, last, best = checks(d)
         r = done.get(os.path.normcase(os.path.normpath(d)))
         if r and r['outcome'] == 'agent_error':     # stopped by the service: it runs again
             tally['waiting'] += 1                   # once the usage window resets
-            rows.append(((name, r.get('agent', ''), n_bytes or '', 'held: usage limit or login', '', '', '', ''),
+            rows.append(((name, r.get('agent', ''), n_bytes or '', 'held: usage limit or login', '', '', '', '', ''),
                          'waiting'))
         elif r:
             ok = r['outcome'] in ('integrated', 'match')
@@ -121,7 +130,7 @@ def snapshot(runs_dir):
             state = r['outcome'].replace('_', ' ') + (f", {r['nudges']} nudge{'s' if r['nudges'] > 1 else ''}" if r.get('nudges') else '')
             secs = r.get('wall_s') or 0
             cost = f"${r['cost_usd']:.2f}" if r.get('cost_usd') is not None else ''
-            rows.append(((name, r.get('agent', ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, cost),
+            rows.append(((name, r.get('agent', ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, cost),
                          'matched' if ok else 'failed'))
         else:
             nudges = len(glob.glob(os.path.join(d, 'transcript-nudge*.jsonl')))
@@ -131,7 +140,7 @@ def snapshot(runs_dir):
             state = 'running' + (f', nudge {nudges}' if nudges else '') \
                 + (f', quiet {idle / 60:.0f} min' if idle > 300 else '')
             tally['running'] += 1
-            rows.append(((name, agent_of.get(name, ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, ''),
+            rows.append(((name, agent_of.get(name, ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, ''),
                          'running'))
     heading = (f"Batch started {since:%H:%M}" + (f", agent {', '.join(plan['agents'])}" if plan else
                                                   ' (no plan.json: runs of the last six hours)'))

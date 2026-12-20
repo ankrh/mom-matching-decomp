@@ -38,8 +38,8 @@ This directory holds everything you need:
   are compiled again) and checks it in one go. First `{routine}`, in full: `MATCH`,
   `COMPILE ERROR` with the compiler's messages, `MISSING`, `MISPLACED` (it compiles at another
   offset than its target's: a placeholder before it is not as long as its routine), or
-  `MISMATCH` with its problems and a diff (`-` target, `+` your build; where the code shifts, it
-  says where). Bytes must agree exactly, except fields the linker fills in (calls, data
+  `MISMATCH` with its problems, how many of the target's instructions are in place, and a diff
+  (`-` target, `+` your build; where the code shifts, it says where). Bytes must agree exactly, except fields the linker fills in (calls, data
   addresses, segments), which are compared by the name you put there. Once `{routine}` uses the
   file's initialized data (a string literal, say), that data is compared too, all of it, placed
   where `{routine}` puts it. Then every routine matched before, every file's code length and
