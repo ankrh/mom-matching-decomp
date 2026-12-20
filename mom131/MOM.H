@@ -970,7 +970,7 @@ extern int g_9754, g_9756;
 extern int g_97DA[];
 void far FUN_544B9();
 void far FUN_544FB();
-void far FUN_53E02();
+void far FUN_53E02(int, int *);
 extern int *g_8F98;
 extern int *g_8F9A, *g_8F9C, *g_8F9E, *g_8FA0, *g_8FA2, *g_8FA4, *g_8FA6, *g_8FA8, *g_8FAA, *g_8FAC,
     *g_8FAE, *g_8FB0, *g_8FB2;

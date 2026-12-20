@@ -3,6 +3,7 @@
  * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
+ * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
@@ -311,9 +312,19 @@ void far FUN_53B82(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_53E02()
+void far FUN_53E02(int flags, register int *out)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int value = 11;
+    if (flags & 0) value = 11;
+    else if (flags & 1) value = 11;
+    else if (flags & 2) value = 13;
+    else if (flags & 8) value = 12;
+    else if (flags & 4) value = 13;
+    else if (flags & 16) value = 11;
+    else if (flags & 32) value = 11;
+    else if (flags & 64) value = 11;
+    else if (flags & 128) value = 11;
+    *out = value;
 }
 
 void far FUN_53E75(void)
