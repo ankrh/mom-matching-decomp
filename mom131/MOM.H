@@ -3210,6 +3210,7 @@ extern int g_C120;
 extern int g_C122;
 void far FUN_4DB8C();
 extern int g_C098;
+extern int g_C09C, g_C0C6, g_C0C8;
 extern void *g_C0B6;
 extern int g_950E, g_9510, g_9512, g_9514;
 extern int g_C09A;
