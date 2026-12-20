@@ -1,4 +1,5 @@
 /* FUN_6D960 clears 300 bytes of the selected buffer.
+   FUN_6DA0F sets the bit for a coordinate in the selected buffer.
  */
 #include "MOM.H"
 void far FUN_6D960(int p1)
@@ -20,9 +21,13 @@ int far FUN_6D9A2(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6DA0F(void)
+void far FUN_6DA0F(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16);
+    register int index = p2 * 60 + p1;
+    if (p3 == 0)
+        FUN_103D1(index, g_9396);
+    else
+        FUN_103D1(index, g_9392);
 }
 
 void far FUN_6DA44(void)
