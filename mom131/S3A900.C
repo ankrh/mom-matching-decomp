@@ -1,4 +1,5 @@
 /*
+ * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  */
@@ -78,7 +79,29 @@ void far FUN_3BE07(void)
 
 void far FUN_3C421(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int x1, y1, x2, y2;
+    int i;
+
+    FUN_1E9D3();
+    g_BF8E = 0;
+    g_9740 = -1000;
+    g_973E = -1000;
+    g_BF94 = 0;
+    for (i = 0; i < 9; i++)
+        g_C052[i] = -100;
+    g_BFAC = -1000;
+    g_BFAA = -1000;
+    g_BFA8 = -1000;
+    g_BF88 = -1000;
+    for (i = 0; i < g_999C; i++) {
+        FUN_40375(i, &x1, &y1, &x2, &y2);
+        g_C052[i] = FUN_1DCC9(x1 + 1, y1 + 1, x2 + 1, y2 + 1, g_2A8B, -1);
+    }
+    FUN_3FEF6(0x8B, 0x33);
+    FUN_3C507();
+    FUN_3C5A6();
+    FUN_401DF(g_9644, 4, 0x1B);
+    FUN_3F079(g_9644, 6, 0x34);
 }
 
 void far FUN_3C507(void)
