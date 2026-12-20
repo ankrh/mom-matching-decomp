@@ -30,7 +30,7 @@
    g_CA16 is 0x3A, unit g_912C[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
    g_912C[g_CA16]'s name, or g_9ECA[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
    FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
-   g_A126, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
+   g_9ECA[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
  */
 #include "MOM.H"
 
@@ -42,7 +42,7 @@ void far FUN_B6960(int a, int b)
     if (a < 0) {
         pic = 15;
     } else {
-        pic = g_01A6[a].f_03;
+        pic = g_019C[a].f_0D;
     }
     pic = pic + 46;
     FUN_07CC2(g_998E);
@@ -98,7 +98,7 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        FUN_06637(g_C7FC, g_019C[g_912C[g_9EF8[g_CA50].f_24].f_20.w].f_00);
+        FUN_06637(g_C7FC, g_019C[g_912C[g_9ECA[g_CA50].f_52].f_20.w].f_00);
         FUN_065FE(g_C7FC, g_6C5B);
     } else if (g_CA2C == -1) {
         FUN_06637(g_C7FC, g_6C65);
@@ -566,7 +566,7 @@ void far FUN_B7BA5(int a)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
             FUN_13913(px, py, g_958E[i + 1]);
         } else if (g_9CC8[i + 1].f_03 == 1) {
             FUN_13913(px, py, g_95C0);
@@ -603,9 +603,9 @@ void far FUN_B7D85(void)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
             if (g_CA16 != 0x3a) {
-                rel = (g_9ECA[i + 1].f_78[7][22 + g_BD8C] + 100) / 20;
+                rel = (g_9ECA[i + 1].f_152[g_BD8C] + 100) / 20;
                 FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
             } else {
                 if (g_C20C[i] == g_CA2C) {
@@ -710,12 +710,12 @@ int far FUN_B8101(int a)
             done = 1;
         }
         for (i = 0; i < 4; i++) {
-            if (g_C20C[i] == key && g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (g_C20C[i] == key && g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
                 FUN_071FF();
                 target = i + 1;
                 if (a == 0x3a) {
                     cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
-                    if (cost > g_A126) {
+                    if (cost > g_9ECA[0].f_25C) {
                         FUN_08C3F(g_6DC2, 0, g_C7FC, 0x44, 1, 0x96);
                         FUN_CF622(g_C7FC);
                     } else {
@@ -725,7 +725,7 @@ int far FUN_B8101(int a)
                     g_CA4C = 1;
                 }
             }
-            if (-g_C20C[i] == key && g_9FF2[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (-g_C20C[i] == key && g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
                 FUN_071FF();
                 target = i + 1;
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -779,8 +779,8 @@ int far FUN_B8101(int a)
         switch (g_912C[a].f_20.w) {
         case 0:
             cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
-            if (cost <= g_A126) {
-                g_A126 -= cost;
+            if (cost <= g_9ECA[0].f_25C) {
+                g_9ECA[0].f_25C -= cost;
                 if (g_9ECA[target].f_52 != 0xd6) {
                     g_9ECA[target].f_52 = 0;
                     g_9ECA[target].f_4E = 0;

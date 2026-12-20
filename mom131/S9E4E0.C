@@ -15,9 +15,9 @@
    clear, returning their count; else 0.
    FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active g_922A
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
-   FUN_9EC30: returns FUN_08283 of the g_01A6 field 0x18 / 16 of a g_922A record's g_9EC2 type
+   FUN_9EC30: returns FUN_08283 of the g_019C f_22 / 16 of a g_922A record's g_9EC2 type
    (g_6066 entry 0x6A if 0, g_606E entry 0 if 13, else g_6066 entry of that value).
-   FUN_9ECB2: returns FUN_08283 of the g_01A6 field 0x18 & 0xF of a g_922A record's g_9EC2 type
+   FUN_9ECB2: returns FUN_08283 of the g_019C f_22 & 0xF of a g_922A record's g_9EC2 type
    (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of g_607F (g_912C field 0x1E >= 0)
    or g_6087 (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
@@ -32,13 +32,13 @@
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
    FUN_9F0B2: returns 1 if a g_922A record's g_9EC2 field 0x05 is 0xA9 or equals f_20 of
    g_912C records 90, 30, 60, 45 or 66, else 0.
-   FUN_9F12D: returns a g_922A record's moves (0 if field 0x33 > 0): its g_01A6 type's byte at
-   -1 plus its g_9136 items' f_27, x3/2 or /2 by g_9EF8 f_454[4] balance if f_0A > 0, at least
+   FUN_9F12D: returns a g_922A record's moves (0 if field 0x33 > 0): its g_019C type's f_09
+   plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
    f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, g_6090 refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
-   via FUN_40478; loads g_922A with owner 5's units if g_01B4 f_06 bit 1, then sets g_C97C-g_C97E.
+   via FUN_40478; loads g_922A with owner 5's units if g_019C f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's g_922A records with
    field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
@@ -295,7 +295,7 @@ int far FUN_9EC30(int unit)
 {
     int result;
 
-    result = g_01A6[g_9EC2[g_922A[unit].f_30].f_05].f_18 / 16;
+    result = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_22 / 16;
     if (result == 0) {
         result = FUN_08283(g_6066, 0x6A, g_9D20);
     } else if (result == 13) {
@@ -309,7 +309,7 @@ int far FUN_9ECB2(int unit)
 {
     int result;
 
-    result = g_01A6[g_9EC2[g_922A[unit].f_30].f_05].f_18 & 0xF;
+    result = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_22 & 0xF;
     if (result == 8) {
         result = FUN_08283(g_6066, 0x6A, g_9D20);
     } else {
@@ -442,7 +442,7 @@ int far FUN_9F12D(int unit)
     flags = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_3A | g_922A[unit].f_2C;
     item_moves = 0;
     if (g_9EC2[g_922A[unit].f_30].f_06 > -1) {
-        items = &g_9EF8[g_922A[unit].f_35].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00;
+        items = g_9ECA[g_922A[unit].f_35].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(g_9136[items[i]].f_2E & 0x2000) > 0) {
@@ -452,12 +452,12 @@ int far FUN_9F12D(int unit)
             }
         }
     }
-    moves = g_01A6[g_9EC2[g_922A[unit].f_30].f_05 - 1].f_23;
+    moves = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_09;
     moves += item_moves;
-    if (g_01A6[g_9EC2[g_922A[unit].f_30].f_05].f_0A > 0) {
+    if (g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_14 > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
-            if ((signed char)g_9EF8[i].f_454[4] > 0) {
+            if (g_9ECA[i].f_482[4] > 0) {
                 if (g_922A[unit].f_35 == i) {
                     balance++;
                 } else {
@@ -571,7 +571,7 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
-    if (g_9EC2[units[0]].f_03 == 5 && (g_01B4[g_9EC2[units[0]].f_05].f_06 & 1)) {
+    if (g_9EC2[units[0]].f_03 == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
         for (i = 0; i < count; i++) {
             g_922A[i].f_35 = 5;
             g_922A[i].f_34 = 0;
@@ -653,7 +653,7 @@ int far FUN_9F89B(int wizard, int city)
     case 3:
         break;
     case 4:
-        if (g_9ECA[wizard].f_78[10][0x10 + g_9CBC[city].f_12]) {
+        if (g_9ECA[wizard].f_1A0[g_9CBC[city].f_12]) {
             chance += 25;
         } else {
             chance -= 200;

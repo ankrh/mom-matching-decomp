@@ -4,11 +4,11 @@
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
    FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
-              owner's hero name or its g_01B4 type name, and damage bar; with no unit, the
+              owner's hero name or its g_019C type name, and damage bar; with no unit, the
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
               and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
-   FUN_7724C: prints wizard g_BD8C's f_1E and f_22E with three labels, then FUN_84EAD(g_BD8C)
+   FUN_7724C: prints wizard g_BD8C's f_4C and f_25C with three labels, then FUN_84EAD(g_BD8C)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
               FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
@@ -72,7 +72,7 @@ void far FUN_767A0(void)
     if (g_C43E == 5) {
         for (i = 0; i < g_C588; i++) {
             if (g_922A[i].f_35 == g_C43E) {
-                if (g_01B4[g_9EC2[g_922A[i].f_30].f_05].f_06 & 1) {
+                if (g_019C[g_9EC2[g_922A[i].f_30].f_05].f_1E & 1) {
                     side = 1;
                     break;
                 } else {
@@ -84,13 +84,13 @@ void far FUN_767A0(void)
     }
     if (g_9284 == 0) {
         for (i = 1; i < 5; i++) {
-            colors[i] = g_56E7[g_9EF8[g_C43E - 1].f_4B0 * 4 + i];
+            colors[i] = g_56E7[g_9ECA[g_C43E].f_16 * 4 + i];
         }
         FUN_0C6BD(4, colors);
         FUN_0C54E(4, 0x0F, 0, 0);
         FUN_0C62F(0xF1);
         if (g_C43E != 5) {
-            FUN_0CA11(0x28, 0xA8, g_9EF8[g_C43E].f_49B - 0x4C8);
+            FUN_0CA11(0x28, 0xA8, g_9ECA[g_C43E].f_01);
         } else {
             do {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
@@ -100,13 +100,13 @@ void far FUN_767A0(void)
         switch (g_9284) {
         case 1:
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E7[g_9EF8[g_C43E - 1].f_4B0 * 4 + i];
+                colors[i] = g_56E7[g_9ECA[g_C43E].f_16 * 4 + i];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
             FUN_0C62F(0xF1);
             if (g_C43E != 5) {
-                FUN_0CA11(0x28, 0xA8, g_9EF8[g_C43E].f_49B - 0x4C8);
+                FUN_0CA11(0x28, 0xA8, g_9ECA[g_C43E].f_01);
             } else if (side != 0 && g_C586 == 5) {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
             } else {
@@ -141,12 +141,12 @@ void far FUN_767A0(void)
         }
     }
     for (i = 1; i < 5; i++) {
-        colors[i] = g_56E7[g_9EF8[g_BD8C - 1].f_4B0 * 4 + i];
+        colors[i] = g_56E7[g_9ECA[g_BD8C].f_16 * 4 + i];
     }
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0x0F, 0, 0);
     FUN_0C62F(0xF1);
-    FUN_0CA11(0x116, 0xA7, g_9EF8[g_BD8C].f_49B - 0x4C8);
+    FUN_0CA11(0x116, 0xA7, g_9ECA[g_BD8C].f_01);
     FUN_7724C();
     if (g_BDB4 == 1) {
         FUN_7C326();
@@ -201,7 +201,7 @@ void far FUN_76D57(void)
     if (g_C582 != -1) {
         FUN_D7E43(g_922A[g_C582].f_0E, 2, g_922A[g_C582].f_35, g_922A[g_C582].f_50, 0);
         FUN_7B90E(g_922A[g_C582].f_60);
-        if (g_01B4[g_9EC2[g_922A[g_C582].f_30].f_05].f_06 & 0x40) {
+        if (g_019C[g_9EC2[g_922A[g_C582].f_30].f_05].f_1E & 0x40) {
             FUN_15FEC(g_998C, 1);
         }
         type = g_922A[g_C582].f_30;
@@ -223,9 +223,9 @@ void far FUN_76D57(void)
         owner = g_9EC2[type].f_03;
         hero = g_9EC2[type].f_06;
         if (hero != -1) {
-            FUN_06637(g_BFBC, g_9EF8[owner].f_58[hero - 1].f_0E);
+            FUN_06637(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
         } else {
-            FUN_06637(g_BFBC, g_01B4[kind - 1].f_0C);
+            FUN_06637(g_BFBC, g_019C[kind].f_00);
         }
         FUN_0CA11(0x70, 0xA7, g_BFBC);
         FUN_13913(0x75, 0xC2, g_C7B0);
@@ -301,9 +301,9 @@ void far FUN_7724C(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
-    FUN_0CA4C(0xEC, 0xAC, g_9EF8[g_BD8C].f_1E);
+    FUN_0CA4C(0xEC, 0xAC, g_9ECA[g_BD8C].f_4C);
     FUN_0CC63(0xC8, 0xAC, "Skill:");
-    FUN_0CA4C(0xEC, 0xB5, g_9EF8[g_BD8C].f_22E);
+    FUN_0CA4C(0xEC, 0xB5, g_9ECA[g_BD8C].f_25C);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
     value = FUN_84EAD(g_BD8C);
     FUN_05CD0(value, num, 10);

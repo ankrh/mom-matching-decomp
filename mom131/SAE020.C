@@ -7,7 +7,7 @@
  *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
  *   FUN_AF5D2 at its tile and FUN_87389, then waits FUN_0FFA8(10) + 3 ticks.
  * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - g_912C[167].f_1A) / 5), 4)
- *   and stores a positive result in out[1], adding 3 times it to g_9EF8[player - 20].f_230 for
+ *   and stores a positive result in out[1], adding 3 times it to g_9ECA[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
  *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
@@ -207,7 +207,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
     if (result > 0) {
         out[1] = result;
         if (player >= 20) {
-            g_9EF8[player - 20].f_230 += result * 3;
+            g_9ECA[player - 20].f_25E += result * 3;
         } else {
             FUN_7FCBA(player, result, 1);
         }
@@ -300,7 +300,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     } else if (unit < 20) {
         kind = g_9EC2[g_922A[unit].f_30].f_06;
         if (kind > -1) {
-            FUN_06637(name, g_9ECA[g_922A[unit].f_35].f_78[kind]);
+            FUN_06637(name, g_9ECA[g_922A[unit].f_35].f_76[kind].f_02);
             FUN_065FE(g_C7FC, name);
             n = FUN_06699(name);
             if (name[n - 1] == 's') {
@@ -310,9 +310,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         } else {
             FUN_065FE(g_C7FC, "the ");
-            FUN_065FE(g_C7FC, *(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18));
-            n = FUN_06699(*(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18));
-            if ((*(char **)((char *)&g_01B4[g_9EC2[g_922A[unit].f_30].f_05] - 0x18))[n - 1] == 's') {
+            FUN_065FE(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
+            n = FUN_06699(g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
+            if (g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00[n - 1] == 's') {
                 FUN_065FE(g_C7FC, "' ");
             } else {
                 FUN_065FE(g_C7FC, "'s ");

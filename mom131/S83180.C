@@ -92,7 +92,7 @@ int far FUN_831CB(int unit)
     } else {
         FUN_BBB4E();
         if (unit < 20 && g_922A[unit].f_41 > 0 && g_922A[unit].f_54 == 0x6b)
-            spell = g_9136[g_9EF8[pl].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B;
+            spell = g_9136[g_9ECA[pl].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10[0]].f_2B;
         else
             spell = FUN_B9B60(unit);
         if (spell > 0 && unit < 20) {
@@ -105,32 +105,32 @@ int far FUN_831CB(int unit)
     if (spell != 0) {
         if (g_912C[spell].f_15 >= 0x11 && flag == 0) {
             if (pl == 0 && g_C432 == 0) {
-                v2 = g_9EF8[0].f_20;
-                v4 = g_9EF8[0].f_24;
-                g_9EF8[0].f_24 = spell;
+                v2 = g_9ECA[0].f_4E;
+                v4 = g_9ECA[0].f_52;
+                g_9ECA[0].f_52 = spell;
                 if (unit > 19)
-                    g_9EF8[0].f_20 = FUN_9807C(0, spell, 1);
+                    g_9ECA[0].f_4E = FUN_9807C(0, spell, 1);
                 else
-                    g_9EF8[0].f_20 = g_912C[spell].f_1A;
+                    g_9ECA[0].f_4E = g_912C[spell].f_1A;
                 amt = FUN_B54BD(spell, v8, unit);
                 if (unit > 19)
                     v6 = amt - (int)(amt * (long)FUN_98189(pl, spell) / 100);
                 else
                     v6 = amt;
-                g_9EF8[0].f_20 = v2;
-                g_9EF8[0].f_24 = v4;
+                g_9ECA[0].f_4E = v2;
+                g_9ECA[0].f_52 = v4;
                 FUN_F2840();
                 FUN_1278A();
                 FUN_767A0();
                 FUN_06DC3();
             } else {
                 if (unit > 19) {
-                    amt = g_9EF8[pl].f_1E;
+                    amt = g_9ECA[pl].f_4C;
                     if (g_912C[spell].f_1A << 2 < amt)
                         amt = g_912C[spell].f_1A << 2;
                     v12 = FUN_84EAD(pl);
-                    if ((int)(10L * g_9EF8[pl].f_22E / v12) < amt + g_912C[spell].f_1A)
-                        amt = (int)(10L * g_9EF8[pl].f_22E / v12) - g_912C[spell].f_1A;
+                    if ((int)(10L * g_9ECA[pl].f_25C / v12) < amt + g_912C[spell].f_1A)
+                        amt = (int)(10L * g_9ECA[pl].f_25C / v12) - g_912C[spell].f_1A;
                 } else {
                     amt = hits - g_912C[spell].f_1A;
                     if (g_912C[spell].f_1A << 2 < amt)
@@ -175,8 +175,8 @@ int far FUN_831CB(int unit)
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
                         vc = FUN_84EAD(unit - 20);
-                        g_9EF8[unit - 20].f_1E -= v6;
-                        g_9EF8[unit - 20].f_22E -= v6 * vc / 10;
+                        g_9ECA[unit - 20].f_4C -= v6;
+                        g_9ECA[unit - 20].f_25C -= v6 * vc / 10;
                     } else {
                         if (flag == 1) {
                             if (spell == 0x68) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 4;
@@ -184,7 +184,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 1;
                         } else {
                             if (g_922A[unit].f_41 > 0 &&
-                                g_9136[g_9EF8[pl].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B == spell)
+                                g_9136[g_9ECA[pl].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10[0]].f_2B == spell)
                                 g_922A[unit].f_41 = g_922A[unit].f_41 - 1;
                             else
                                 hits -= v6;
@@ -211,7 +211,7 @@ int far FUN_831CB(int unit)
                 vc = 0;
             else
                 vc = -1;
-            if (pl < g_BD9C && g_9EF8[pl].f_42 > 0)
+            if (pl < g_BD9C && g_9ECA[pl].f_70 > 0)
                 vc = -1;
 
             if (vc > -1 && spell > -1 && g_912C[spell].f_17 != vc) {
@@ -223,8 +223,8 @@ int far FUN_831CB(int unit)
                     FUN_AE73A(unit, 5, spell, "");
                     if (unit > 19) {
                         vc = FUN_84EAD(unit - 20);
-                        g_9EF8[unit - 20].f_1E -= amt;
-                        g_9EF8[unit - 20].f_22E -= amt * vc / 10;
+                        g_9ECA[unit - 20].f_4C -= amt;
+                        g_9ECA[unit - 20].f_25C -= amt * vc / 10;
                     } else {
                         if (flag == 1) {
                             if (spell == 0x68) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 4;
@@ -232,7 +232,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 1;
                         } else {
                             if (g_922A[unit].f_41 > 0 &&
-                                g_9136[g_9EF8[pl].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B == spell)
+                                g_9136[g_9ECA[pl].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10[0]].f_2B == spell)
                                 g_922A[unit].f_41 = g_922A[unit].f_41 - 1;
                             else
                                 hits -= v6;
@@ -270,8 +270,8 @@ int far FUN_831CB(int unit)
             ret = 2;
             if (unit > 19) {
                 vc = FUN_84EAD(unit - 20);
-                g_9EF8[unit - 20].f_1E -= v6;
-                g_9EF8[unit - 20].f_22E -= v6 * vc / 10;
+                g_9ECA[unit - 20].f_4C -= v6;
+                g_9ECA[unit - 20].f_25C -= v6 * vc / 10;
             } else {
                 if (flag == 1) {
                     if (spell == 0x68) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 4;
@@ -280,7 +280,7 @@ int far FUN_831CB(int unit)
                     if (spell == 0x7d) g_922A[unit].f_1A = g_922A[unit].f_1A ^ 1;
                 } else {
                     if (g_922A[unit].f_41 > 0 &&
-                        g_9136[g_9EF8[pl].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B == spell)
+                        g_9136[g_9ECA[pl].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10[0]].f_2B == spell)
                         g_922A[unit].f_41 = g_922A[unit].f_41 - 1;
                     else
                         hits -= v6;
@@ -397,14 +397,14 @@ int far FUN_83F12(int unit, int *slot)
                 else
                     cost = FUN_9807C(0, FUN_02CC8(result), 1);
                 if (g_912C[FUN_02CC8(result)].f_15 == 0 && g_C520 == 6 &&
-                    (g_01B4[g_912C[FUN_02CC8(result)].f_20.w].f_00 & 8) == 0 &&
-                    (g_01B4[g_912C[FUN_02CC8(result)].f_20.w].f_06 & 0x800) == 0)
+                    (g_019C[g_912C[FUN_02CC8(result)].f_20.w].f_18 & 8) == 0 &&
+                    (g_019C[g_912C[FUN_02CC8(result)].f_20.w].f_1E & 0x800) == 0)
                     result = -1;
                 if ((g_912C[FUN_02CC8(result)].f_15 == 2 || FUN_02CC8(result) == 3) &&
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
-                    g_9136[g_9EF8[g_922A[unit].f_35].f_58[g_9EC2[g_922A[unit].f_30].f_06].f_00].f_2B != result))
+                    g_9136[g_9ECA[g_922A[unit].f_35].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_10[0]].f_2B != result))
                     result = -1;
                 if (result > -1)
                     done = 1;
@@ -450,18 +450,18 @@ int far FUN_846C8(int spell)
         FUN_CF622(g_C7FC);
         ret = 1;
     }
-    if (spell == 0x2f && g_9EF8[0].f_24 == 0xd6) {
+    if (spell == 0x2f && g_9ECA[0].f_52 == 0xd6) {
         FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
         FUN_CF622(g_C7FC);
         ret = 1;
     }
     if (spell == 0xcd) {
         found = 0;
-        if (g_9EF8[0].f_24 == 0xd6) {
+        if (g_9ECA[0].f_52 == 0xd6) {
             FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
-        } else if (g_C480 == g_9EF8[0].f_00 && g_C47E == g_9EF8[0].f_02 && g_C47C == g_9EF8[0].f_04) {
+        } else if (g_C480 == g_9ECA[0].f_2E && g_C47E == g_9ECA[0].f_30 && g_C47C == g_9ECA[0].f_32) {
             FUN_08C3F("message", 0, g_C7FC, 0x4d, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
@@ -629,7 +629,7 @@ int far FUN_84EAD(int pl)
     if (dist == 0) {
         return 5;
     } else {
-        if (g_9EF8[pl].f_3E > 0)
+        if (g_9ECA[pl].f_6C > 0)
             dist = 2;
         d = 10;
         if (dist > 5) d += 5;

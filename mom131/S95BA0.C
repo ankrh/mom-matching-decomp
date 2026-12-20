@@ -11,14 +11,14 @@
    (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
    FUN_96380, the costs scaled by g_1FF2[g_BD96][3]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
-   FUN_968CA, halved if g_9EF8 f_3E > 0.
+   FUN_968CA, halved if g_9ECA f_6C > 0.
    FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
-   FUN_968CA: sums g_1F8C[i] over the first 24 g_9EF8[player] f_454 entries that are nonzero.
+   FUN_968CA: sums g_1F8C[i] over the first 24 g_9ECA[player] f_482 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same g_9EC2 f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
-   f_07; a hero (f_06 > -1) frees its g_9ECA f_78 slot and items (FUN_7DB64 if mode 1 or type
+   f_07; a hero (f_06 > -1) frees its g_9ECA f_76 slot and items (FUN_7DB64 if mode 1 or type
    0x22), stores its level in g_9232 f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into g_9EC6 and saves the slot with FUN_08211.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
@@ -29,11 +29,11 @@
    plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
    FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
    the type at g_9ECA f_262; all 0 if the player's f_52 is 0xd6.
-   FUN_972A8: player's percent bonus for g_912C[type] (f_3D, f_45 if f_15 is 0, then by f_17 the
-   g_9EF8 flag f_38/f_39/f_3A/f_44 and 10 per point of f_30/f_2C/f_2E/f_32/f_34 above 7).
+   FUN_972A8: player's percent bonus for g_912C[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
+   g_9ECA flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
    FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
-   plus 10 if g_9ECA f_494 > 0, plus f_24.
-   FUN_97575: player's first of 6 g_9ECA f_78 hero slots whose unit is -1 (empty), else -1.
+   plus 10 if g_9ECA f_482[18] > 0, plus f_24.
+   FUN_97575: player's first of 6 g_9ECA f_76 hero slots whose unit is -1 (empty), else -1.
    FUN_975AB: sums FUN_02CC8(g_938C[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
@@ -242,8 +242,8 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
-            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x20000000L)
+        if (g_9ECA[player].f_76[i].f_00 > -1) {
+            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x20000000L)
                 food_total += 10;
         }
     }
@@ -265,7 +265,7 @@ int far FUN_966A2(int player)
     for (i = 0; i < g_BD94; i++)
         total += FUN_9687A(i, player);
     total += FUN_968CA(player);
-    if (g_9EF8[player].f_3E > 0)
+    if (g_9ECA[player].f_6C > 0)
         total /= 2;
     return total;
 }
@@ -317,7 +317,7 @@ int far FUN_968CA(int player)
     int i;
 
     total = 0;
-    p = g_9EF8[player].f_454;
+    p = (unsigned char *)g_9ECA[player].f_482;
     for (i = 0; i < 24; i++) {
         if (p[i] > 0)
             total += g_1F8C[i];
@@ -343,29 +343,29 @@ void far FUN_96984(int idx, int mode)
         g_9EC2[idx].f_07 = 1;
         if (g_9EC2[idx].f_06 > -1) {
             for (i = 0; i < 3; i++) {
-                if (((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] > -1)
-                    FUN_7DB64(((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i]);
-                ((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] = -1;
+                if (g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] > -1)
+                    FUN_7DB64(g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i]);
+                g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] = -1;
             }
-            ((int *)g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06])[-1] = -1;
+            g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_00 = -1;
             g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = g_9EC2[idx].f_0C;
             if (g_9EC2[idx].f_03 == 0) {
                 g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
                 ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
-                    g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06], 0);
+                    g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_02, 0);
             }
         }
     } else {
         g_9EC2[idx].f_07 = 1;
         if (g_9EC2[idx].f_06 > -1) {
             for (i = 0; i < 3; i++)
-                ((int *)&g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06][0x0E])[i] = -1;
-            ((int *)g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06])[-1] = -1;
+                g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] = -1;
+            g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_00 = -1;
             if (mode != 2) {
                 if (g_9EC2[idx].f_03 == 0) {
                     g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
                     ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
-                        g_9ECA[g_9EC2[idx].f_03].f_78[g_9EC2[idx].f_06], 0);
+                        g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_02, 0);
                 }
                 g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = -(g_9EC2[idx].f_0C + 1);
             } else {
@@ -460,11 +460,11 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     }
     c += sum;
     for (i = 0; i < 6; i++) {
-        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
-            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x200000L)
-                c += (g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_0C + 1) * 3;
-            if (g_9232[player][g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_05].f_02 & 0x400000L)
-                c += (g_9EC2[((int *)g_9ECA[player].f_78[i])[-1]].f_0C + 1) * 9 / 2;
+        if (g_9ECA[player].f_76[i].f_00 > -1) {
+            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x200000L)
+                c += (g_9EC2[g_9ECA[player].f_76[i].f_00].f_0C + 1) * 3;
+            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x400000L)
+                c += (g_9EC2[g_9ECA[player].f_76[i].f_00].f_0C + 1) * 9 / 2;
         }
     }
     *first = a;
@@ -480,7 +480,7 @@ void far FUN_971E3(int *first, int *second, int *rest, int player)
 
     if (g_9ECA[player].f_52 != 0xd6) {
         FUN_96F84(&a, &c, &b, player);
-        bonus = FUN_972A8(player, *(int *)&g_9ECA[player].f_78[17][14]);
+        bonus = FUN_972A8(player, g_9ECA[player].f_262);
         if (b < 0)
             b = 0;
         if (a < 0)
@@ -504,39 +504,39 @@ int far FUN_972A8(int player, int type)
 
     bonus = 0;
     kind = g_912C[type].f_17;
-    if (g_9EF8[player].f_3D > 0)
+    if (g_9ECA[player].f_6B > 0)
         bonus += 25;
-    if (g_9EF8[player].f_45 > 0 && g_912C[type].f_15 == 0)
+    if (g_9ECA[player].f_73 > 0 && g_912C[type].f_15 == 0)
         bonus += 25;
     switch (kind) {
     case 2:
-        if (g_9EF8[player].f_38 > 0)
+        if (g_9ECA[player].f_66 > 0)
             bonus += 15;
-        if (g_9EF8[player].f_30 > 7)
-            bonus += (g_9EF8[player].f_30 - 7) * 10;
+        if (g_9ECA[player].f_5A[2] > 7)
+            bonus += (g_9ECA[player].f_5A[2] - 7) * 10;
         break;
     case 0:
-        if (g_9EF8[player].f_39 > 0)
+        if (g_9ECA[player].f_67 > 0)
             bonus += 15;
-        if (g_9EF8[player].f_2C > 7)
-            bonus += (g_9EF8[player].f_2C - 7) * 10;
+        if (g_9ECA[player].f_5A[0] > 7)
+            bonus += (g_9ECA[player].f_5A[0] - 7) * 10;
         break;
     case 1:
-        if (g_9EF8[player].f_3A > 0)
+        if (g_9ECA[player].f_68 > 0)
             bonus += 15;
-        if (g_9EF8[player].f_2E > 7)
-            bonus += (g_9EF8[player].f_2E - 7) * 10;
+        if (g_9ECA[player].f_5A[1] > 7)
+            bonus += (g_9ECA[player].f_5A[1] - 7) * 10;
         break;
     case 3:
-        if (g_9EF8[player].f_32 > 7)
-            bonus += (g_9EF8[player].f_32 - 7) * 10;
+        if (g_9ECA[player].f_5A[3] > 7)
+            bonus += (g_9ECA[player].f_5A[3] - 7) * 10;
         break;
     case 4:
-        if (g_9EF8[player].f_34 > 7)
-            bonus += (g_9EF8[player].f_34 - 7) * 10;
+        if (g_9ECA[player].f_5A[4] > 7)
+            bonus += (g_9ECA[player].f_5A[4] - 7) * 10;
         break;
     case 5:
-        if (g_9EF8[player].f_44 > 0)
+        if (g_9ECA[player].f_72 > 0)
             bonus += 25;
         break;
     default:
@@ -552,15 +552,15 @@ int far FUN_9744E(int player)
 
     total = 0;
     for (i = 0; i < 6; i++) {
-        if (((int *)g_9ECA[player].f_78[i])[-1] > -1) {
-            hero = ((int *)g_9ECA[player].f_78[i])[-1];
+        if (g_9ECA[player].f_76[i].f_00 > -1) {
+            hero = g_9ECA[player].f_76[i].f_00;
             if (g_9232[player][g_9EC2[hero].f_05].f_02 & 8)
                 total += (g_9EC2[hero].f_0C + 1) * 3;
             if (g_9232[player][g_9EC2[hero].f_05].f_02 & 0x10)
                 total += (g_9EC2[hero].f_0C + 1) * 9 / 2;
         }
     }
-    if (g_9ECA[player].f_494 > 0)
+    if (g_9ECA[player].f_482[18] > 0)
         total += 10;
     total += g_9ECA[player].f_24;
     return total;
@@ -572,7 +572,7 @@ int far FUN_97575(int player)
 
     slot = -1;
     for (i = 0; i < 6; i++) {
-        if (((int *)g_9ECA[player].f_78[i])[-1] == -1) {
+        if (g_9ECA[player].f_76[i].f_00 == -1) {
             slot = i;
             break;
         }
@@ -619,9 +619,9 @@ int far FUN_9761F(int idx)
             g_9EC2[idx].f_18 = g_9EC2[idx].f_18 ^ 0x1000000L;
         if ((g_9EC2[idx].f_18 & 0x1000000L) && level < 3)
             level = 3;
-        if (g_9EF8[g_9EC2[idx].f_03].f_37 > 0)
+        if (g_9ECA[g_9EC2[idx].f_03].f_65 > 0)
             level++;
-        if (g_9EF8[g_9EC2[idx].f_03].f_465 > 0 && g_9EC2[idx].f_05 < 0x9a && (g_9EC2[idx].f_17 & 0x20) == 0)
+        if (g_9ECA[g_9EC2[idx].f_03].f_482[17] > 0 && g_9EC2[idx].f_05 < 0x9a && (g_9EC2[idx].f_17 & 0x20) == 0)
             level++;
     }
     if (level > 8)

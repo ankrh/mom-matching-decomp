@@ -1,6 +1,6 @@
 /*
    FUN_7B750: counts the units still in play on the g_C586 and g_C584 sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B8A0: takes the byte at 0x4B0 of the player's g_9EF8 record (the player number counts from 1) and passes its five g_00AA bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
+   FUN_7B8A0: takes the player's g_9ECA f_16 and passes its five g_00AA bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
    FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
    FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its g_9EC2 type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
@@ -11,7 +11,7 @@
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
-   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9EF8 entry) or of its g_01B4 kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9ECA f_76 slot) or of its g_019C kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -69,7 +69,7 @@ void far FUN_7B8A0(int player)
     int k;
     int i;
 
-    k = g_9EF8[player - 1].f_4B0;
+    k = g_9ECA[player].f_16;
     for (i = 0; i < 5; i++) {
         FUN_173E7(g_998C, i + 0xD6, g_00AA[k][i]);
     }
@@ -434,9 +434,9 @@ void far FUN_7C326(void)
     n = g_9EC2[type].f_06;
     kind = g_9EC2[type].f_05;
     if (n != -1) {
-        FUN_06637(g_BFBC, g_9EF8[owner].f_58[n - 1].f_0E);
+        FUN_06637(g_BFBC, g_9ECA[owner].f_76[n].f_02);
     } else {
-        FUN_06637(g_BFBC, g_01B4[kind - 1].f_0C);
+        FUN_06637(g_BFBC, g_019C[kind].f_00);
     }
     FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
     n = FUN_7C1EE(g_C58A);

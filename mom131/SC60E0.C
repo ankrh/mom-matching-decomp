@@ -1,7 +1,7 @@
 /* * FUN_C60E0: clears the word g_6ED6.
    * FUN_C60EB: draws the scene of player's record of g_9CBC at (x, y): picks g_CA82 by flags f_43[],
    *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
-   *            g_CA86/g_CA84 from matching g_9CC8/g_9EF8 records, lays out and draws the grid, steps
+   *            g_CA86/g_CA84 from matching g_9CC8/g_9ECA records, lays out and draws the grid, steps
    *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
    * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
    *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
@@ -76,8 +76,8 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
             if (g_9CC8[i].f_00 == wx && g_9CC8[i].f_01 == wy && g_9CC8[i].f_02 == plane) {
                 g_CA86 = 1;
             }
-            if (g_9CBC[player].f_0F == g_9EF8[i].f_00 && g_9CBC[player].f_10 == g_9EF8[i].f_02
-                && g_9CBC[player].f_11 == g_9EF8[i].f_04) {
+            if (g_9CBC[player].f_0F == g_9ECA[i].f_2E && g_9CBC[player].f_10 == g_9ECA[i].f_30
+                && g_9CBC[player].f_11 == g_9ECA[i].f_32) {
                 g_CA84 = 1;
             }
         }

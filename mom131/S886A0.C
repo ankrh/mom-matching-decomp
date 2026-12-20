@@ -512,7 +512,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if (g_9EC2[g_922A[unit].f_30].f_06 > -1 && !done) {
         own_val = g_9EC2[g_922A[unit].f_30].f_06;
-        val = g_9136[g_9EF8[g_922A[unit].f_35].f_58[own_val].f_00].f_2B;
+        val = g_9136[g_9ECA[g_922A[unit].f_35].f_76[own_val].f_10[0]].f_2B;
         if (val > 0 && g_922A[unit].f_41 > 0) {
             kind = val;
             target = FUN_80330(kind, g_922A[unit].f_35, &x, &y);

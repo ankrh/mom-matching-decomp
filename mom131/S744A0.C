@@ -9,7 +9,7 @@
    FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
    FUN_7510F(a, b, c, d): index of the first of g_BD94 g_9CBC records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
-   else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and g_01B4 counts), returns 1.
+   else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and g_019C f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets g_9EC2[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_755BB(): sets the combat mouse cursor g_C522[0] for the tile under the pointer (g_C524 grid: 3, 7, or by
    distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, g_C522).
@@ -26,12 +26,12 @@
    sets g_C43E/g_C436/g_C434, zeroes f_44-f_62, calls FUN_87823 for both sides; returns g_C584's unit count.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
-   0x20000, or its type's g_01B4 entry or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
+   0x20000, or its type's g_019C f_18 or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if g_BD9E is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
-   FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <g_01B4[id - 1]
+   FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <g_019C[id]
    name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); g_56CC if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
    FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
@@ -366,8 +366,8 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             for (i = 0; i < g_C588; i++) {
                 if (g_922A[i].f_34 == 2 && g_922A[i].f_35 == player_idx) {
                     unit = g_922A[i].f_30;
-                    if (((signed char *)&g_01B4[g_9EC2[unit].f_05])[-4] > 0)
-                        total = total + ((signed char *)&g_01B4[g_9EC2[unit].f_05])[-4];
+                    if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+                        total = total + g_019C[g_9EC2[unit].f_05].f_14;
                 }
             }
             found = 0;
@@ -687,23 +687,23 @@ int far FUN_75D93(int count, int *units)
         g_922A[i].f_5E = 0;
         g_922A[i].f_60 = 0;
         g_922A[i].f_62 = 0;
-        if (g_9284 == 1 && ((signed char *)&g_01B4[g_9EC2[g_922A[i].f_30].f_05])[-4] > 0
+        if (g_9284 == 1 && g_019C[g_9EC2[g_922A[i].f_30].f_05].f_14 > 0
             && (g_922A[i].f_16 & 2) && (g_922A[i].f_16 & 8) == 0)
             g_922A[i].f_34 = 3;
     }
     FUN_87823(g_C586);
     FUN_87823(g_C584);
-    if (g_9EF8[g_C586].f_24 == 0xD6)
-        g_9EF8[g_C586].f_1E = 0;
+    if (g_9ECA[g_C586].f_52 == 0xD6)
+        g_9ECA[g_C586].f_4C = 0;
     else
-        g_9EF8[g_C586].f_1E = g_9EF8[g_C586].f_28;
+        g_9ECA[g_C586].f_4C = g_9ECA[g_C586].f_56;
     if (g_C584 != 6) {
-        if (g_9EF8[g_C584].f_24 == 0xD6)
-            g_9EF8[g_C584].f_1E = 0;
+        if (g_9ECA[g_C584].f_52 == 0xD6)
+            g_9ECA[g_C584].f_4C = 0;
         else
-            g_9EF8[g_C584].f_1E = g_9EF8[g_C584].f_28;
+            g_9ECA[g_C584].f_4C = g_9ECA[g_C584].f_56;
     } else
-        g_9EF8[g_C584].f_1E = 0;
+        g_9ECA[g_C584].f_4C = 0;
     return n;
 }
 int far FUN_762FB(int battle_unit_idx)
@@ -724,7 +724,7 @@ int far FUN_76350(int battle_unit_idx, int unused_arg)
         | g_922A[battle_unit_idx].f_2C;
     if (f & 0x10000L) r = 1;
     if (f & 0x20000L) r = 1;
-    if (g_01B4[g_9EC2[g_922A[battle_unit_idx].f_30].f_05].f_00 & 8) r = 1;
+    if (g_019C[g_9EC2[g_922A[battle_unit_idx].f_30].f_05].f_18 & 8) r = 1;
     if (g_922A[battle_unit_idx].f_16 & 8) r = 1;
     if (g_922A[battle_unit_idx].f_22 & 0x1000) r = 0;
     if (g_922A[battle_unit_idx].f_22 & 0x40) r = 0;
@@ -798,7 +798,7 @@ void far FUN_7651F(int count, int *ids)
             FUN_05CD0(list[i][1], buf, 10);
             FUN_065FE(g_C7FC, buf);
             FUN_065FE(g_C7FC, " ");
-            FUN_065FE(g_C7FC, g_01B4[list[i][0] - 1].f_0C);
+            FUN_065FE(g_C7FC, g_019C[list[i][0]].f_00);
             if (list[i][1] == 1) {
                 if (list[i][0] == 8 || list[i][0] == 0x1B)
                     continue;

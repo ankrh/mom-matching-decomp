@@ -523,8 +523,8 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     modifier = FUN_84DF8(spell);
     if (caster < 19 && g_9EC2[g_922A[caster].f_30].f_06 > -1) {
         for (i = 0; i < 3; i++) {
-            if ((&g_9EF8[owner].f_58[g_9EC2[g_922A[caster].f_30].f_06].f_00)[i] > -1) {
-                modifier -= g_9136[(&g_9EF8[owner].f_58[g_9EC2[g_922A[caster].f_30].f_06].f_00)[i]].f_2A;
+            if (g_9ECA[owner].f_76[g_9EC2[g_922A[caster].f_30].f_06].f_10[i] > -1) {
+                modifier -= g_9136[g_9ECA[owner].f_76[g_9EC2[g_922A[caster].f_30].f_06].f_10[i]].f_2A;
             }
         }
     }

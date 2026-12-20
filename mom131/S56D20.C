@@ -111,7 +111,7 @@ void far FUN_56E4C(void)
     g_BB7A[16].f_00 = -1;
     g_BB7A[17].f_00 = -1;
     if (g_C254 != g_BD8C) {
-        relation = (g_A01C[g_C254 * 0x4C8 + g_BD8C] + 100) / 20;
+        relation = (g_9ECA[g_C254].f_152[g_BD8C] + 100) / 20;
         FUN_0C54E(1, 15, 0, 0);
         FUN_06637(g_BFBC, "Relations:");
         FUN_065FE(g_BFBC, space);
@@ -124,12 +124,12 @@ void far FUN_56E4C(void)
         g_BB7A[14].f_08 = g_C258 + 0x20;
         FUN_06637(g_BFBC, "Treaties:");
         FUN_065FE(g_BFBC, space);
-        FUN_065FE(g_BFBC, g_35A4[g_A022[g_C254 * 0x4C8 + g_BD8C] + 11]);
+        FUN_065FE(g_BFBC, g_35A4[g_9ECA[g_C254].f_158[g_BD8C] + 11]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, g_BFBC);
         g_BB7A[15].f_00 = -1;
-        if (g_A022[g_C254 * 0x4C8 + g_BD8C] == 1)
+        if (g_9ECA[g_C254].f_158[g_BD8C] == 1)
             g_BB7A[15].f_00 = 0x319;
-        if (g_A022[g_C254 * 0x4C8 + g_BD8C] == 2)
+        if (g_9ECA[g_C254].f_158[g_BD8C] == 2)
             g_BB7A[15].f_00 = 0x31A;
         g_BB7A[15].f_02 = g_C25A + 0x3B;
         g_BB7A[15].f_04 = g_C258 + 0x21;
@@ -223,9 +223,9 @@ void far FUN_56E4C(void)
     FUN_0C54E(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
-        hero = *(int *)(g_9ECA[g_C254].f_78[i] - 2);
+        hero = g_9ECA[g_C254].f_76[i].f_00;
         if (hero > -1 && g_9EC2[hero].f_03 != -1) {
-            FUN_06637(g_BFBC, g_9ECA[g_C254].f_78[i]);
+            FUN_06637(g_BFBC, g_9ECA[g_C254].f_76[i].f_02);
             FUN_065FE(g_BFBC, space);
             FUN_065FE(g_BFBC, "The");
             FUN_065FE(g_BFBC, space);

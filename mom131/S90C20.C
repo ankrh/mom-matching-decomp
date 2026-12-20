@@ -1,5 +1,5 @@
 /*
- * FUN_90C20: scans the 6x40 grid g_A12E and appends to out[g_C926++] each selected cell's
+ * FUN_90C20: scans the 6x40 grid g_9ECA f_264 and appends to out[g_C926++] each selected cell's
  *            record number (i*40+j+1), negated for kind 2, choosing cells by mode 0/1/2.
  * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
  *            g_912C f_18 is not 1.
@@ -7,21 +7,21 @@
  *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its FUN_02CC8 record.
  * FUN_90E8B: sets up the unit list: fills g_C910 with FUN_90C20, the limit g_C90A, tallies kinds,
  *            allocates and clears g_C8FA pages of per units, packs them (and for per 4 two extras).
- * FUN_91158: sets g_9EF8[p].f_28 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_22E
+ * FUN_91158: sets g_9ECA[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
  * FUN_9122D: builds the unit list for column p into g_C8FA pages of 6, with limit g_C90A, and
  *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
- *            g_C90A (p <= 19) or a FUN_84EAD/g_A126 limit (p > 19), none for some unit kinds.
+ *            g_C90A (p <= 19) or a FUN_84EAD/g_9ECA[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
  *            after g_C924, then records g_C8FA[g_C924] and [g_C924 + 1] with FUN_917E0.
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
  * FUN_92548: animates in four frames the g_C8FA record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
  * FUN_92D88: packs the count g_C910 units whose f_16 (g_BDBA 1) or f_17 is kind (-1: any) into
- *            g_C8FA records of up to per units titled name, setting g_C924 to g_9F1C's slot.
+ *            g_C8FA records of up to per units titled name, setting g_C924 to g_9ECA[0].f_52's slot.
  * FUN_92F8D: packs each nonzero g_C916..g_C920 kind tally with FUN_92D88 in a g_BDBA-dependent
  *            order and title, then pads g_C914 to an even count with an empty record.
  */
@@ -40,16 +40,16 @@ void far FUN_90C20(int mode, int far *out)
             n = i * 40 + j + 1;
             switch (mode) {
             case 0:
-                if (g_A12E[i][j] == 2 && g_912C[n].f_18 > -1 && g_912C[n].f_18 != 5)
+                if (g_9ECA[0].f_264[i][j] == 2 && g_912C[n].f_18 > -1 && g_912C[n].f_18 != 5)
                     kind = 1;
                 break;
             case 1:
-                if (g_A12E[i][j] == 2 && g_912C[n].f_18 != 1 && g_912C[n].f_18 != 5)
+                if (g_9ECA[0].f_264[i][j] == 2 && g_912C[n].f_18 != 1 && g_912C[n].f_18 != 5)
                     kind = 1;
                 break;
             case 2:
-                if (g_A12E[i][j] > 0) {
-                    if (g_A12E[i][j] == 2)
+                if (g_9ECA[0].f_264[i][j] > 0) {
+                    if (g_9ECA[0].f_264[i][j] == 2)
                         kind = 1;
                     else
                         kind = 2;
@@ -166,13 +166,13 @@ void far FUN_90E8B(int mode, int per)
         count = FUN_972A8(0, i * 40 + 1);
         g_C90C[i] = base + (int)((long)base * count / 100L);
     }
-    g_9EF8[0].f_28 = FUN_9801A(0);
+    g_9ECA[0].f_56 = FUN_9801A(0);
     g_C90E = g_9ECA[0].f_2B * g_9ECA[0].f_26 / 100 - FUN_966A2(0);
     extra = FUN_BDED6(0);
-    if (g_C90E + g_A126 > g_9EF8[0].f_28 + extra)
-        g_C90A = g_9EF8[0].f_28 + extra;
-    else if (g_C90E + g_A126 > 0)
-        g_C90A = g_C90E + g_A126;
+    if (g_C90E + g_9ECA[0].f_25C > g_9ECA[0].f_56 + extra)
+        g_C90A = g_9ECA[0].f_56 + extra;
+    else if (g_C90E + g_9ECA[0].f_25C > 0)
+        g_C90A = g_C90E + g_9ECA[0].f_25C;
     else
         g_C90A = 0;
     FUN_90C20(mode, g_C910);
@@ -195,16 +195,16 @@ void far FUN_90E8B(int mode, int per)
         g_9448 = g_C914;
         j = 0;
         for (i = 0; i < 4; i++) {
-            if (g_9EF8[0].f_06[i] > 0)
-                g_C910[i - j] = g_9EF8[0].f_06[i];
+            if (g_9ECA[0].f_34[i] > 0)
+                g_C910[i - j] = g_9ECA[0].f_34[i];
             else
                 j++;
         }
         FUN_92D88(4 - j, -1, "Research", n);
         j = 0;
         for (i = 0; i < 4; i++) {
-            if (g_9EF8[0].f_0E[i] > 0)
-                g_C910[i - j] = g_9EF8[0].f_0E[i];
+            if (g_9ECA[0].f_34[i + 4] > 0)
+                g_C910[i - j] = g_9ECA[0].f_34[i + 4];
             else
                 j++;
         }
@@ -219,12 +219,12 @@ int far FUN_91158(int p, int arg)
     int net;
 
     i = p;
-    g_9EF8[i].f_28 = FUN_9801A(i);
+    g_9ECA[i].f_56 = FUN_9801A(i);
     net = g_9ECA[i].f_2B * g_9ECA[i].f_26 / 100 - FUN_966A2(i);
-    if (net + g_9EF8[i].f_22E > g_9EF8[i].f_28)
-        d = g_9EF8[i].f_28;
-    else if (net + g_9EF8[i].f_22E > 0)
-        d = net + g_9EF8[i].f_22E;
+    if (net + g_9ECA[i].f_25C > g_9ECA[i].f_56)
+        d = g_9ECA[i].f_56;
+    else if (net + g_9ECA[i].f_25C > 0)
+        d = net + g_9ECA[i].f_25C;
     else
         d = 0;
     total = FUN_9807C(i, arg, 0);
@@ -257,9 +257,9 @@ int far FUN_9122D(int p)
     g_C914 = 0;
     if (p > 0x13) {
         n = FUN_84EAD(0);
-        g_C90A = g_9EF8[0].f_1E;
-        if ((int)(g_A126 * 10L / n) < g_C90A)
-            g_C90A = (int)(g_A126 * 10L / n);
+        g_C90A = g_9ECA[0].f_4C;
+        if ((int)(g_9ECA[0].f_25C * 10L / n) < g_C90A)
+            g_C90A = (int)(g_9ECA[0].f_25C * 10L / n);
     } else {
         g_C90A = g_922A[p].f_40;
     }
@@ -286,7 +286,7 @@ int far FUN_9122D(int p)
             }
             if (g_922A[p].f_41 > 0) {
                 n = g_9EC2[g_922A[p].f_30].f_06;
-                val = g_9136[g_9EF8[g_922A[p].f_35].f_58[n].f_00].f_2B;
+                val = g_9136[g_9ECA[g_922A[p].f_35].f_76[n].f_10[0]].f_2B;
                 if (val > 0) {
                     found = 0;
                     for (k = 0; k < g_C926; k++) {
@@ -308,8 +308,8 @@ int far FUN_9122D(int p)
         for (i = 0; i < g_C926; i++) {
             if (FUN_9807C(p - 20, FUN_02CC8(g_C910[i]), 1) <= g_C90A &&
                 (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_00 & 8) != 0 ||
-                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_06 & 0x800)) &&
+                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
+                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_1E & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -319,8 +319,8 @@ int far FUN_9122D(int p)
         for (i = 0; i < g_C926; i++) {
             if (g_912C[FUN_02CC8(g_C910[i])].f_1A <= g_C90A &&
                 (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_00 & 8) != 0 ||
-                 (g_01B4[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_06 & 0x800)) &&
+                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
+                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_1E & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -366,7 +366,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 marks[j] = 0xBB;
             FUN_0C6BD(1, marks);
             unit = rec.f_10[i];
-            val = FUN_02CC8(unit) == g_9F1C ? g_9F18 : FUN_9807C(0, FUN_02CC8(unit), 0);
+            val = FUN_02CC8(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, FUN_02CC8(unit), 0);
             if (g_C90A == 0)
                 bars = 40;
             else
@@ -375,7 +375,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 bars = 40;
             if (bars < 1) {
                 bars = 1;
-                limit = g_9F1E > g_A126 ? g_A126 : g_9F1E;
+                limit = g_9ECA[0].f_54 > g_9ECA[0].f_25C ? g_9ECA[0].f_25C : g_9ECA[0].f_54;
                 if (limit >= val) {
                     if (g_912C[FUN_02CC8(unit)].f_15 == 11) {
                         w = FUN_0E26A("Special");
@@ -405,7 +405,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                                   g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
                 }
             }
-            if (FUN_02CC8(unit) == g_9F1C) {
+            if (FUN_02CC8(unit) == g_9ECA[0].f_52) {
                 for (j = 0; j < 5; j++)
                     marks[j] = 0xC6;
             } else {
@@ -418,7 +418,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
-            val = FUN_02CC8(unit) == g_9F1C ? g_9F18 : FUN_9807C(0, FUN_02CC8(unit), 0);
+            val = FUN_02CC8(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, FUN_02CC8(unit), 0);
             if (val < 0)
                 val = 0;
             if (val == 0 && g_912C[FUN_02CC8(unit)].f_15 == 11)
@@ -457,9 +457,9 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
             } else {
                 if (p > 0x13) {
                     bars = FUN_84EAD(0);
-                    w = g_9EF8[0].f_1E;
-                    if ((int)(g_A126 * 10L / bars) < w)
-                        w = (int)(g_A126 * 10L / bars);
+                    w = g_9ECA[0].f_4C;
+                    if ((int)(g_9ECA[0].f_25C * 10L / bars) < w)
+                        w = (int)(g_9ECA[0].f_25C * 10L / bars);
                     if (val > w)
                         bars = 0;
                     else
@@ -470,7 +470,7 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                     else
                         bars = g_C90A / val;
                     if (g_922A[p].f_41 > 0 &&
-                        g_9136[g_9EF8[0].f_58[g_9EC2[g_922A[p].f_30].f_06].f_00].f_2B == unit) {
+                        g_9136[g_9ECA[0].f_76[g_9EC2[g_922A[p].f_30].f_06].f_10[0]].f_2B == unit) {
                         bars = g_922A[p].f_41;
                         val = 0x56CE;
                     }
@@ -480,8 +480,8 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                         bars = 0;
                 }
                 if (g_912C[FUN_02CC8(unit)].f_15 == 0 && g_C520 == 6 &&
-                    (g_01B4[g_912C[FUN_02CC8(unit)].f_20.w].f_00 & 8) == 0 &&
-                    !(g_01B4[g_912C[FUN_02CC8(unit)].f_20.w].f_06 & 0x800))
+                    (g_019C[g_912C[FUN_02CC8(unit)].f_20.w].f_18 & 8) == 0 &&
+                    !(g_019C[g_912C[FUN_02CC8(unit)].f_20.w].f_1E & 0x800))
                     bars = 0;
                 if (unit == 11 && g_C520 == 6)
                     bars = 0;
@@ -774,7 +774,7 @@ void far FUN_92D88(int count, int kind, char *name, int per)
                 }
             }
             count--;
-            if (per != 4 && FUN_02CC8(g_C910[i]) == g_9F1C)
+            if (per != 4 && FUN_02CC8(g_C910[i]) == g_9ECA[0].f_52)
                 g_C924 = k;
             g_C8FA[g_C914].f_10[k - 1] = g_C910[i];
         }

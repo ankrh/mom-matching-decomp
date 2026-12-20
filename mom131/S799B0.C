@@ -21,7 +21,7 @@
    g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
    rows and g_BFBC with FUN_07AD2 and FUN_07B09.
-   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's g_01B4 entry) whether to run
+   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's g_019C entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
@@ -153,11 +153,11 @@ void far FUN_79C5B(void)
             row = 0xB;
         }
         if (g_C43E < 5) {
-            FUN_06637(g_BFBC, (char *)&g_9EF8[g_C43E] - 0x2D);
+            FUN_06637(g_BFBC, g_9ECA[g_C43E].f_01);
             FUN_065FE(g_BFBC, g_585B);
             FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, g_BFBC);
         }
-        FUN_06637(g_BFBC, (char *)&g_9EF8[g_C436] - 0x2D);
+        FUN_06637(g_BFBC, g_9ECA[g_C436].f_01);
         FUN_065FE(g_BFBC, g_585B);
         FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, g_BFBC);
     }
@@ -201,28 +201,28 @@ void far FUN_79F7B(void)
     player = g_C43E;
     for (pass = 0; pass < 2; pass++) {
         if (player < 5) {
-            if (g_9EF8[player].f_465 > 0) {
+            if (g_9ECA[player].f_482[17] > 0) {
                 g_C7C8[slot]->f_00 = g_C58C;
                 g_C7C8[slot]->f_02 = 0x26E;
                 FUN_06637(g_C7C8[slot]->f_04, g_5863);
                 g_C7C6++;
                 slot += 2;
             }
-            if (g_9EF8[player].f_467 > 0) {
+            if (g_9ECA[player].f_482[19] > 0) {
                 g_C7C8[slot]->f_00 = g_C58E;
                 g_C7C8[slot]->f_02 = 0x26F;
                 FUN_06637(g_C7C8[slot]->f_04, g_586B);
                 g_C7C6++;
                 slot += 2;
             }
-            if (g_9EF8[player].f_469 > 0) {
+            if (g_9ECA[player].f_482[21] > 0) {
                 g_C7C8[slot]->f_00 = g_C592;
                 g_C7C8[slot]->f_02 = 0x270;
                 FUN_06637(g_C7C8[slot]->f_04, g_5875);
                 g_C7C6++;
                 slot += 2;
             }
-            if ((signed char)g_9EF8[player].f_454[2] > 0) {
+            if (g_9ECA[player].f_482[2] > 0) {
                 g_C7C8[slot]->f_00 = g_C59E;
                 g_C7C8[slot]->f_02 = 0x271;
                 FUN_06637(g_C7C8[slot]->f_04, g_5883);
@@ -303,7 +303,7 @@ void far FUN_7A10C(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9EF8[i].f_45E > 0) {
+        if (g_9ECA[i].f_482[10] > 0) {
             g_C7C8[n]->f_00 = g_C594;
             g_C7C8[n]->f_02 = 0x26C;
             FUN_06637(g_C7C8[n]->f_04, g_591E);
@@ -312,7 +312,7 @@ void far FUN_7A10C(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if ((signed char)g_9EF8[i].f_454[0] > 0) {
+        if (g_9ECA[i].f_482[0] > 0) {
             g_C7C8[n]->f_00 = g_C59A;
             g_C7C8[n]->f_02 = 0x26D;
             FUN_06637(g_C7C8[n]->f_04, g_592A);
@@ -337,16 +337,16 @@ int far FUN_7A36B(void)
     player = g_C43E;
     for (i = 0; i < 2; i++) {
         if (player < 5) {
-            if (g_9EF8[player].f_465 > 0) {
+            if (g_9ECA[player].f_482[17] > 0) {
                 n++;
             }
-            if (g_9EF8[player].f_467 > 0) {
+            if (g_9ECA[player].f_482[19] > 0) {
                 n++;
             }
-            if (g_9EF8[player].f_469 > 0) {
+            if (g_9ECA[player].f_482[21] > 0) {
                 n++;
             }
-            if ((signed char)g_9EF8[player].f_454[2] > 0) {
+            if (g_9ECA[player].f_482[2] > 0) {
                 n++;
             }
         }
@@ -383,13 +383,13 @@ int far FUN_7A36B(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9EF8[i].f_45E > 0) {
+        if (g_9ECA[i].f_482[10] > 0) {
             n++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        if ((signed char)g_9EF8[i].f_454[0] > 0) {
+        if (g_9ECA[i].f_482[0] > 0) {
             n++;
             break;
         }
@@ -745,8 +745,8 @@ void far FUN_7AFEE(int unit)
     register int result;
 
     if (g_C438 == 1) {
-        list[0] = g_9ECB;
-        list[1] = *(char **)((char *)g_01B4 - 0x18 + g_9EC2[g_922A[unit].f_30].f_05 * 0x24);
+        list[0] = g_9ECA[0].f_01;
+        list[1] = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00;
         list[2] = g_5986;
         list[3] = g_5858;
         FUN_1E9D3();

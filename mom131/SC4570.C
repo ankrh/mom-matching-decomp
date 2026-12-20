@@ -2,7 +2,7 @@
  * FUN_C4570: sets a square's g_9CDC tile to 0xB3, ORs player + 1 into its g_9CB4 value, re-picks
  *   it and its neighbours with FUN_C4992, clears its g_9CB8 byte and lets FUN_C5146 roll a new one.
  * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
- *   map whose low three bits name that player (as player + 1), and stores each count in g_9EF8.
+ *   map whose low three bits name that player (as player + 1), and stores each count in g_9ECA f_28.
  * FUN_C46FA: sets a square's g_9CDC tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
  *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its g_9CB4 value.
  * FUN_C4786: like FUN_C46FA, but picks the square's tile from g_6EB0 by FUN_0FFA8(3).
@@ -66,7 +66,7 @@ void far FUN_C4655(void)
         }
     }
     for (i = 0; i < g_BD9C; i++) {
-        g_9EF8[i - 1].f_4C2 = counts[i];
+        g_9ECA[i].f_28 = counts[i];
     }
 }
 void far FUN_C46FA(int x, int y, int plane)

@@ -1,13 +1,13 @@
 /*
    FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
-   the first (value - r, less 10 if f_40 > 0) even numbers plus 1 in f_230, and returns r.
+   the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
    FUN_A40CE: stores unit's g_9EC2 f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
    FUN_A41C0 with e on every unit of g_9EC2 at that same spot, then calls FUN_7DAF0 on the list.
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in g_922A (the first
-   ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its three f_58 entries into
+   ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
    list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
    FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
-   its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its f_58 entries into a list and
+   its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and
    calls FUN_96984; then calls FUN_7DAF0 on the list.
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
@@ -17,9 +17,9 @@
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's g_9EC2 f_17, rerolling 8 if its type's
-   g_01B4 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
+   g_019C f_18 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
-   while its type's g_01B4 f_06 has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
+   while its type's g_019C f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
    FUN_A5052: picks a g_9CCC node for spell 0xBA (FUN_50200 for player 0, re-asking with message
    0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
    FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
@@ -27,11 +27,11 @@
    FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
    seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
-   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9EF8 f_00..f_04 if equal) there.
+   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9ECA f_2E..f_32 if equal) there.
    FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
-   roll, moving its f_58 entries into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
+   roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
    FUN_A6061: plays a message animation naming p (up to 120 frames, 16 FUN_124D9 flashes first),
    then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
  */
@@ -51,14 +51,14 @@ int far FUN_A4010(int p)
     r = (long)x * r / 100;
     if (r == 0) r = 1;
     n = x - r;
-    if (g_9EF8[p].f_40 > 0) n -= 10;
+    if (g_9ECA[p].f_6E > 0) n -= 10;
     sum = 0;
     k = 0;
     for (i = 0; i < n; i++) {
         sum += k;
         k += 2;
     }
-    g_9EF8[p].f_230 = sum + 1;
+    g_9ECA[p].f_25E = sum + 1;
     return r;
 }
 
@@ -113,11 +113,11 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     if (g_922A->f_0D <= 0) {
         if (g_9EC2[unit].f_06 > -1) {
             for (j = 0; j < 3; j++) {
-                if ((&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] > -1) {
-                    list[*count] = (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j];
+                if (g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] > -1) {
+                    list[*count] = g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j];
                     *count = *count + 1;
                 }
-                (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] = 0;
+                g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] = 0;
             }
         }
         FUN_96984(unit, 0);
@@ -160,11 +160,11 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         if (g_922A->f_34 <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
-                if ((&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] > -1) {
-                    list[count] = (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j];
+                if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
+                    list[count] = g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j];
                     count++;
                 }
-                (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] = 0;
+                g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] = 0;
             }
         }
         FUN_96984(i, 0);
@@ -284,7 +284,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
         ok = 0;
     }
     if ((signed char)g_9CBC[c].f_43[0x5C - 0x43] > 0) {
-        chance = FUN_B207C(g_9EF8[p].f_22, p, g_912C[spell].f_17) +
+        chance = FUN_B207C(g_9ECA[p].f_50, p, g_912C[spell].f_17) +
                  (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {
@@ -304,7 +304,7 @@ void far FUN_A4DEF(int unit)
     t = g_9EC2[unit].f_05;
     while (r == -1) {
         r = FUN_0FFA8(3) - 1;
-        if (r == 0 && ((g_01B4[t].f_00 & 8) || (g_01B4[t].f_00 & 2))) r = -1;
+        if (r == 0 && ((g_019C[t].f_18 & 8) || (g_019C[t].f_18 & 2))) r = -1;
         if (r == 1 && (g_019C[t].f_03 > 3 ||
                        (g_019C[t].f_04 != -1 && g_019C[t].f_04 != 100))) r = -1;
     }
@@ -336,7 +336,7 @@ int far FUN_A4EEE(int p)
         again = 1;
         r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
         if (r == 1) {
-            if (g_01B4[g_9EC2[unit].f_05].f_06 & 1) goto retry;
+            if (g_019C[g_9EC2[unit].f_05].f_1E & 1) goto retry;
             if (g_9EC2[unit].f_17 & 0x3C) goto retry;
         }
     } else {
@@ -397,7 +397,7 @@ int far FUN_A5052(int p)
         if (p == 0 || g_9CCC[node].f_03 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CCC[node].f_02][g_9CCC[node].f_01][g_9CCC[node].f_00] != 0 &&
-             g_A362 > 0)) {
+             g_9ECA[0].f_482[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -550,15 +550,15 @@ int far FUN_A57CE(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_A362 > 0)) {
+             g_9ECA[0].f_482[22] > 0)) {
             g_C9F0 = 1;
             FUN_B7148(c, 0x1C, p);
         }
-        if (g_9CC8[p].f_00 == g_9EF8[p].f_00 && g_9CC8[p].f_01 == g_9EF8[p].f_02 &&
-            g_9CC8[p].f_02 == g_9EF8[p].f_04) {
-            g_9EF8[p].f_00 = g_9CBC[c].f_0F;
-            g_9EF8[p].f_02 = g_9CBC[c].f_10;
-            g_9EF8[p].f_04 = g_9CBC[c].f_11;
+        if (g_9CC8[p].f_00 == g_9ECA[p].f_2E && g_9CC8[p].f_01 == g_9ECA[p].f_30 &&
+            g_9CC8[p].f_02 == g_9ECA[p].f_32) {
+            g_9ECA[p].f_2E = g_9CBC[c].f_0F;
+            g_9ECA[p].f_30 = g_9CBC[c].f_10;
+            g_9ECA[p].f_32 = g_9CBC[c].f_11;
         }
         g_9CC8[p].f_00 = g_9CBC[c].f_0F;
         g_9CC8[p].f_01 = g_9CBC[c].f_10;
@@ -567,7 +567,7 @@ int far FUN_A57CE(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_A362 > 0)) {
+             g_9ECA[0].f_482[22] > 0)) {
             FUN_B73AF(c, 0x1C, p);
             FUN_07CF0(g_998E);
         }
@@ -594,7 +594,7 @@ int far FUN_A5B60(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_A362 > 0)) {
+             g_9ECA[0].f_482[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -608,7 +608,7 @@ int far FUN_A5B60(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_A362 > 0)) {
+             g_9ECA[0].f_482[22] > 0)) {
             FUN_B73AF(c, 0x1A, p);
             FUN_07CF0(g_998E);
         }
@@ -643,11 +643,11 @@ int far FUN_A5DDF(int c, int *count, int *list)
             unit = units[i];
             if (g_9EC2[unit].f_06 > -1) {
                 for (j = 0; j < 3; j++) {
-                    if ((&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] > -1) {
-                        list[*count] = (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j];
+                    if (g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] > -1) {
+                        list[*count] = g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j];
                         *count = *count + 1;
                     }
-                    (&g_9EF8[g_9EC2[unit].f_03].f_58[g_9EC2[unit].f_06].f_00)[j] = -1;
+                    g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] = -1;
                 }
             }
             FUN_96984(units[i], 0);
@@ -732,11 +732,11 @@ void far FUN_A6061(int p)
                 if (FUN_0FFA8(100) > 15) continue;
                 if (g_9EC2[units[k]].f_06 > -1) {
                     for (j = 0; j < 3; j++) {
-                        if ((&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j] > -1) {
-                            list[n] = (&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j];
+                        if (g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j] > -1) {
+                            list[n] = g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j];
                             n++;
                         }
-                        (&g_9EF8[g_9EC2[units[k]].f_03].f_58[g_9EC2[units[k]].f_06].f_00)[j] = 0;
+                        g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j] = 0;
                     }
                 }
                 FUN_96984(units[k], 0);

@@ -15,7 +15,7 @@
    FUN_9DF98: for a g_9CBC record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of g_9ECA[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
-   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by g_01A6).
+   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by g_019C f_0A).
  */
 #include "MOM.H"
 
@@ -99,9 +99,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
         if (g_922A[i].f_34 == 1) {
             owner = g_922A[i].f_35;
-            g_9EC2[g_922A[i].f_30].f_00 = g_9EF8[owner].f_00;
-            g_9EC2[g_922A[i].f_30].f_01 = g_9EF8[owner].f_02;
-            g_9EC2[g_922A[i].f_30].f_02 = g_9EF8[owner].f_04;
+            g_9EC2[g_922A[i].f_30].f_00 = g_9ECA[owner].f_2E;
+            g_9EC2[g_922A[i].f_30].f_01 = g_9ECA[owner].f_30;
+            g_9EC2[g_922A[i].f_30].f_02 = g_9ECA[owner].f_32;
             g_9EC2[g_922A[i].f_30].f_07 = 1;
             FUN_979A2(g_922A[i].f_30);
             g_922A[i].f_34 = 0;
@@ -131,7 +131,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             alive++;
             exp += 2;
         }
-        if (g_9ECA[player].f_484 > 0 && g_922A[i].f_34 == 4 && g_922A[i].f_0B < 0xF &&
+        if (g_9ECA[player].f_482[2] > 0 && g_922A[i].f_34 == 4 && g_922A[i].f_0B < 0xF &&
             g_9EC2[g_922A[i].f_30].f_06 == -1 && alive < 9) {
             if (g_922A[i].f_35 != player) {
                 exp += 2;
@@ -144,8 +144,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             g_9EC2[g_922A[i].f_30].f_00 = g_C480;
             g_9EC2[g_922A[i].f_30].f_01 = g_C47E;
             g_9EC2[g_922A[i].f_30].f_02 = g_C47C;
-            g_922A[i].f_0D = g_1A29;
-            g_922A[i].f_13 = g_1A29;
+            g_922A[i].f_0D = g_019C[0xAE].f_15;
+            g_922A[i].f_13 = g_019C[0xAE].f_15;
             g_922A[i].f_39 = 0;
             g_922A[i].f_34 = 0;
             alive++;
@@ -311,7 +311,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
              (g_9284 != 1 || (g_922A[i].f_1C & 1)))) {
             if (g_922A[i].f_35 != player) {
                 exp += 2;
-                if (g_01A6[g_9EC2[g_922A[i].f_30].f_05].f_00 >= 600) {
+                if (g_019C[g_9EC2[g_922A[i].f_30].f_05].f_0A >= 600) {
                     fame = 1;
                 }
             }
@@ -327,17 +327,17 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             if (g_9EC2[g_922A[i].f_30].f_06 > -1) {
                 for (j = 0; j < 3; j++) {
-                    if ((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j] > -1) {
+                    if (g_9ECA[g_9EC2[g_922A[i].f_30].f_03].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j] > -1) {
                         if (g_922A[i].f_34 == 6) {
-                            FUN_7DB64((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j]);
+                            FUN_7DB64(g_9ECA[g_9EC2[g_922A[i].f_30].f_03].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j]);
                         } else if (*(int *)count < 18) {
-                            ((int *)list)[*(int *)count] = (&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j];
+                            ((int *)list)[*(int *)count] = g_9ECA[g_9EC2[g_922A[i].f_30].f_03].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j];
                             *(int *)count = *(int *)count + 1;
                         } else {
-                            FUN_7DB64((&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j]);
+                            FUN_7DB64(g_9ECA[g_9EC2[g_922A[i].f_30].f_03].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j]);
                         }
                     }
-                    (&g_9EF8[g_9EC2[g_922A[i].f_30].f_03].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j] = -1;
+                    g_9ECA[g_9EC2[g_922A[i].f_30].f_03].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j] = -1;
                 }
                 if (g_922A[i].f_35 != player) {
                     if (g_922A[i].f_35 == 0) {
@@ -461,7 +461,7 @@ int far FUN_9D535(int player)
             }
         } else if (best < 10 && player < 6 && g_9EC2[g_922A[i].f_30].f_06 > -1) {
             for (j = 0; j < 3; j++) {
-                unit = (&g_9EF8[player].f_58[g_9EC2[g_922A[i].f_30].f_06].f_00)[j];
+                unit = g_9ECA[player].f_76[g_9EC2[g_922A[i].f_30].f_06].f_10[j];
                 if (unit > -1 && (g_9136[unit].f_2E & 1)) {
                     best = 10;
                     result = 10;
@@ -770,7 +770,7 @@ int far FUN_9E087(void)
                     found = 1;
                 } else if (found == 1) {
                     found = 2;
-                    if (g_01A6[race].f_00 < g_01A6[race1].f_00) {
+                    if (g_019C[race].f_0A < g_019C[race1].f_0A) {
                         race2 = race;
                         count2 = 1;
                     } else {
@@ -779,12 +779,12 @@ int far FUN_9E087(void)
                         race1 = race;
                         count1 = 1;
                     }
-                } else if (g_01A6[race].f_00 > g_01A6[race1].f_00) {
+                } else if (g_019C[race].f_0A > g_019C[race1].f_0A) {
                     race2 = race1;
                     count2 = count1;
                     race1 = race;
                     count1 = 1;
-                } else if (g_01A6[race].f_00 > g_01A6[race2].f_00) {
+                } else if (g_019C[race].f_0A > g_019C[race2].f_0A) {
                     race2 = race;
                     count2 = 1;
                 }

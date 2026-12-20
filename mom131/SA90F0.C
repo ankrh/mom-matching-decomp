@@ -284,7 +284,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     } else {
                         if (g_922E[0x17] > 0 && mask == 0x8000L) continue;
                     }
-                    if (mask == 0x800000L && g_9EF8[side].f_467 > 0) continue;
+                    if (mask == 0x800000L && g_9ECA[side].f_482[19] > 0) continue;
                     if ((long)(g_922A[u].f_3A & mask) > 0) {
                         chance = FUN_B207C(g_912C[g_C8AA[j]].f_1A, g_922A[u].f_35,
                                            g_912C[g_C8AA[j]].f_17) + d;

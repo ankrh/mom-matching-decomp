@@ -4,7 +4,7 @@
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the g_922A record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
  * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by g_912C f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active g_922A units, by figure strength and by ability/enchantment flags.
- * FUN_BC1C9: lists in g_C926 entries the g_912C slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9EF8 known-spell table or the unit type's g_9232 entries.
+ * FUN_BC1C9: lists in g_C926 entries the g_912C slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9ECA f_264 known-spell table or the unit type's g_9232 entries.
  */
 #include "MOM.H"
 
@@ -240,7 +240,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 47:
-        if (g_9EF8[player].f_24 == 0xD6) {
+        if (g_9ECA[player].f_52 == 0xD6) {
             score = -100;
         } else if (player == 0) {
             score = -100;
@@ -859,7 +859,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             if (g_922A[i].f_34 == 0 && g_922A[i].f_35 != player
                 && ((long)g_922A[i].f_3A > 0 || (g_922A[i].f_22 & 0x6800) > 0
                     || g_9EC2[g_922A[i].f_30].f_18 > 0)
-                && (g_9EF8[g_922A[i].f_35].f_467 == 0
+                && (g_9ECA[g_922A[i].f_35].f_482[19] == 0
                     || g_922A[i].f_3A != 0x800000L
                     || (g_922A[i].f_22 & 0x6800) > 0
                     || g_9EC2[g_922A[i].f_30].f_18 > 0)) {
@@ -887,7 +887,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         break;
     case 205:
-        if (g_9EF8[player].f_24 == 0xD6) {
+        if (g_9ECA[player].f_52 == 0xD6) {
             score = -100;
         }
         if (player == 0) {
@@ -1041,9 +1041,9 @@ void far FUN_BC1C9(int unit, int *list, int percent)
     g_C926 = 0;
     if (unit > 19) {
         player = unit - 20;
-        limit = g_9EF8[player].f_1E;
-        if ((int)((long)g_9EF8[player].f_22E * 10 / percent) < limit) {
-            limit = (int)((long)g_9EF8[player].f_22E * 10 / percent);
+        limit = g_9ECA[player].f_4C;
+        if ((int)((long)g_9ECA[player].f_25C * 10 / percent) < limit) {
+            limit = (int)((long)g_9ECA[player].f_25C * 10 / percent);
         }
     } else {
         player = g_922A[unit].f_35;
@@ -1064,7 +1064,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         for (row = 0; row < 6; row++) {
             for (col = 0; col < 40; col++) {
                 slot = row * 40 + col + 1;
-                if (g_9EF8[player].f_236[row][col] == 2 && g_912C[slot].f_18 != 1) {
+                if (g_9ECA[player].f_264[row][col] == 2 && g_912C[slot].f_18 != 1) {
                     cost = unit > 19 ? FUN_9807C(player, slot, 1) : g_912C[slot].f_1A;
                     if (cost <= limit) {
                         list[g_C926] = slot;

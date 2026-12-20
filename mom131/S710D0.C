@@ -5,7 +5,7 @@
    FUN_719EF: moves a player's stack of units along a path (g_C6E0, g_C668), animating each step
    on the map when it can be seen and calling FUN_7216E for contacts at each square.
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (g_9EC2) and
-   cities (g_9CBC) within range, marks each pair of players as having met (g_9FF2), calls
+   cities (g_9CBC) within range, marks each pair of players as having met (g_9ECA f_128), calls
    FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, g_9CC0 sites or other players' cities stand, and as 2 where an own
@@ -464,8 +464,8 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
         dist = FUN_10A48(x, y, g_9EC2[i].f_00, g_9EC2[i].f_01, 60);
         if (dist <= lim) {
             if (a != g_BD8C && g_9EC2[i].f_03 != g_BD8C) {
-                g_9FF2[a * 0x4C8 + g_9EC2[i].f_03] = 1;
-                g_9FF2[g_9EC2[i].f_03 * 0x4C8 + a] = 1;
+                g_9ECA[a].f_128[g_9EC2[i].f_03] = 1;
+                g_9ECA[g_9EC2[i].f_03].f_128[a] = 1;
             }
             found = i;
         }
@@ -482,8 +482,8 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
             continue;
         FUN_103D1(a, &g_9CBC[i].f_1A);
         if (a != g_BD8C && g_9CBC[i].f_12 != g_BD8C) {
-            g_9FF2[a * 0x4C8 + g_9CBC[i].f_12] = 1;
-            g_9FF2[g_9CBC[i].f_12 * 0x4C8 + a] = 1;
+            g_9ECA[a].f_128[g_9CBC[i].f_12] = 1;
+            g_9ECA[g_9CBC[i].f_12].f_128[a] = 1;
         }
     }
     return found;
@@ -570,7 +570,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
             else if (map[uy][ux] == -1)
                 ;
             else {
-                j = (g_A01C[g_9EC2[i].f_03 * 0x4C8 + player] + 100) / 20;
+                j = (g_9ECA[g_9EC2[i].f_03].f_152[player] + 100) / 20;
                 if (j > 2)
                     map[uy][ux] = -1;
                 else {

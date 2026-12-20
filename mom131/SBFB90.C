@@ -10,31 +10,31 @@
    FUN_C0162: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for g_9CBC record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C039E: returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
-   FUN_C066D: returns 0 if g_9CBC record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's g_9EF8 f_2A / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
+   FUN_C066D: returns 0 if g_9CBC record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's g_9ECA f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
-   FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9EF8 f_3B or f_3C is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_32/f_34, floors at 0 and returns it.
+   FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9ECA f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9ECA f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
    FUN_C0EF0: returns 0 if g_9CBC record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus the int 2 bytes before g_1D9C[f_0E], +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if g_9998 f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FF2[g_BD96][-4] percent for owners other than 0, floors it at 0 and returns it.
-   FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_01B4 f_04 bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
-   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_01B4[k] f_00 is 8, 4 or 2) and returns 0.
-   FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C/g_01B4 filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9EF8 f_328 or FUN_CAAF0 rejects it, halves cost if f_46 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
+   FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_019C f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
+   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_019C[k] f_18 is 8, 4 or 2) and returns 0.
+   FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9ECA f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), the int 4 bytes before g_1D9C[f_0E], 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FF2[g_BD96][-3] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
-   FUN_C1E32: for each of the g_BD9C players stores FUN_C219F/C21C1/C2229/C2273 in g_9EF8 f_32C/f_330/f_32E/f_332, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_334[g_BD90] (or appends it after shifting f_334 left once g_BD90 reaches 0x120).
-   FUN_C219F: returns the int 8 bytes before g_9EF8 record player (f_4C0 of the record before it) minus 10, floored at 0.
+   FUN_C1E32: for each of the g_BD9C players stores FUN_C219F/C21C1/C2229/C2273 in g_9ECA f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[g_BD90] (or appends it after shifting f_362 left once g_BD90 reaches 0x120).
+   FUN_C219F: returns g_9ECA[player].f_26 minus 10, floored at 0.
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
-   FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9EF8 record player's f_236 that are 2, and returns an eighth of it.
+   FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9ECA record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the g_9CBC records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
-   FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9EF8 f_2A] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_3B or f_3C is set, unless byte 0x46 is set without the owner's f_34; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_460 or f_462; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_466, +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
+   FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9ECA f_58] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
    FUN_C2746: after FUN_0AD61, finds the g_9CBC city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each g_9CBC record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
    FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
-   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's g_9EF8 f_2A / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
+   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's g_9ECA f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
    FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
    FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else breaks down FUN_C0985's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
-   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per g_9998 f_4C/f_50 and the owner's f_32/f_34, out[14] their total if byte 0x46 and the owner's f_34 are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's g_9EF8 f_2C..f_34 (plus 5 off plane 0) at the owner's g_9CC8 location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
+   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's g_9ECA f_5A[0..4] (plus 5 off plane 0) at the owner's g_9CC8 location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
  */
 #include "MOM.H"
 
@@ -350,7 +350,7 @@ int far FUN_C066D(int i)
     if (owner == 5) {
         v = g_9CBC[i].f_14 - FUN_C22BC(i);
     } else {
-        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9EF8[owner].f_2A / 2;
+        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9ECA[owner].f_58 / 2;
     }
     if (g_9CBC[i].f_0E == 4) {
         v += v;
@@ -418,7 +418,7 @@ int far FUN_C0A7B(int i)
     }
     base = 0;
     pct = 100;
-    if (g_9EF8[owner].f_3C != 0 || g_9EF8[owner].f_3B != 0) {
+    if (g_9ECA[owner].f_6A != 0 || g_9ECA[owner].f_69 != 0) {
         pct = 150;
     }
     if (g_9CBC[i].f_43[0x45 - 0x43] != 0) {
@@ -453,8 +453,8 @@ int far FUN_C0A7B(int i)
     }
     if (g_9CC8[owner].f_00 == g_9CBC[i].f_0F && g_9CC8[owner].f_01 == g_9CBC[i].f_10
         && g_9CC8[owner].f_02 == p) {
-        sum = g_9EF8[owner].f_2C + g_9EF8[owner].f_2E + g_9EF8[owner].f_30
-            + g_9EF8[owner].f_32 + g_9EF8[owner].f_34;
+        sum = g_9ECA[owner].f_5A[0] + g_9ECA[owner].f_5A[1] + g_9ECA[owner].f_5A[2]
+            + g_9ECA[owner].f_5A[3] + g_9ECA[owner].f_5A[4];
         if (p == 0) {
             n += sum;
         } else {
@@ -475,19 +475,19 @@ int far FUN_C0A7B(int i)
     for (k = 0; k < count; k++) {
         n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
     }
-    if (g_9EF8[owner].f_34 != 0 && g_9998->f_4C == 2) {
+    if (g_9ECA[owner].f_5A[4] != 0 && g_9998->f_4C == 2) {
         n -= base / 2;
     }
-    if (g_9EF8[owner].f_32 != 0 && g_9998->f_50 == 2) {
+    if (g_9ECA[owner].f_5A[3] != 0 && g_9998->f_50 == 2) {
         n -= base / 2;
     }
     if (n < 0) {
         n = 0;
     }
-    if (g_9EF8[owner].f_32 != 0 && g_9998->f_4C == 2) {
+    if (g_9ECA[owner].f_5A[3] != 0 && g_9998->f_4C == 2) {
         n += base;
     }
-    if (g_9EF8[owner].f_34 != 0 && g_9998->f_50 == 2) {
+    if (g_9ECA[owner].f_5A[4] != 0 && g_9998->f_50 == 2) {
         n += base;
     }
     return n;
@@ -597,10 +597,10 @@ int far FUN_C1257(int i)
         if (g_019C[t - 100].f_14 != 0) {
             ok = 0;
         }
-        if (g_01B4[t - 100].f_04 & 2) {
+        if (g_019C[t - 100].f_1C & 2) {
             ok = 0;
         }
-        if (g_01B4[t - 100].f_04 & 4) {
+        if (g_019C[t - 100].f_1C & 4) {
             ok = 0;
         }
         if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
@@ -690,7 +690,7 @@ int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
         return 1;
     }
     flag = 0;
-    if (g_01B4[k].f_00 == 8 || g_01B4[k].f_00 == 4 || g_01B4[k].f_00 == 2) {
+    if (g_019C[k].f_18 == 8 || g_019C[k].f_18 == 4 || g_019C[k].f_18 == 2) {
         flag = 1;
     }
     for (i = -1; i <= 1; i++) {
@@ -768,7 +768,7 @@ retry:
     if (g_019C[spell].f_1E & 0x20) {
         goto retry;
     }
-    if (g_01B4[spell].f_00 == 2) {
+    if (g_019C[spell].f_18 == 2) {
         goto retry;
     }
     if (spell < 35) {
@@ -803,10 +803,10 @@ retry:
         ok = 1;
     }
     cost = cost * ok;
-    if (g_9EF8[player].f_328 <= cost) {
+    if (g_9ECA[player].f_356 <= cost) {
         ok = 0;
     }
-    if (g_9EF8[player].f_46 != 0) {
+    if (g_9ECA[player].f_74 != 0) {
         cost = cost / 2;
     }
     if (player != 0) {
@@ -951,11 +951,11 @@ void far FUN_C1E32(void)
     int total;
 
     for (i = 0; i < g_BD9C; i++) {
-        g_9EF8[i].f_32C = FUN_C219F(i);
-        g_9EF8[i].f_330 = FUN_C21C1(i);
-        g_9EF8[i].f_32E = FUN_C2229(i);
-        g_9EF8[i].f_332 = FUN_C2273(i);
-        a[i] = g_9EF8[i].f_32C + g_9EF8[i].f_330 + g_9EF8[i].f_32E + g_9EF8[i].f_332;
+        g_9ECA[i].f_35A = FUN_C219F(i);
+        g_9ECA[i].f_35E = FUN_C21C1(i);
+        g_9ECA[i].f_35C = FUN_C2229(i);
+        g_9ECA[i].f_360 = FUN_C2273(i);
+        a[i] = g_9ECA[i].f_35A + g_9ECA[i].f_35E + g_9ECA[i].f_35C + g_9ECA[i].f_360;
     }
     m1 = 0;
     m2 = 0;
@@ -963,17 +963,17 @@ void far FUN_C1E32(void)
     m4 = 0;
     total = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9EF8[i].f_32C > m1) {
-            m1 = g_9EF8[i].f_32C;
+        if (g_9ECA[i].f_35A > m1) {
+            m1 = g_9ECA[i].f_35A;
         }
-        if (g_9EF8[i].f_330 > m2) {
-            m2 = g_9EF8[i].f_330;
+        if (g_9ECA[i].f_35E > m2) {
+            m2 = g_9ECA[i].f_35E;
         }
-        if (g_9EF8[i].f_32E > m3) {
-            m3 = g_9EF8[i].f_32E;
+        if (g_9ECA[i].f_35C > m3) {
+            m3 = g_9ECA[i].f_35C;
         }
-        if (g_9EF8[i].f_332 > m4) {
-            m4 = g_9EF8[i].f_332;
+        if (g_9ECA[i].f_360 > m4) {
+            m4 = g_9ECA[i].f_360;
         }
         if (a[i] > total) {
             total = a[i];
@@ -981,17 +981,17 @@ void far FUN_C1E32(void)
     }
     if (m1 > 200) {
         for (i = 0; i < g_BD9C; i++) {
-            g_9EF8[i].f_32C = (long)g_9EF8[i].f_32C * 200 / m1;
+            g_9ECA[i].f_35A = (long)g_9ECA[i].f_35A * 200 / m1;
         }
     }
     if (m2 > 200) {
         for (i = 0; i < g_BD9C; i++) {
-            g_9EF8[i].f_330 = (long)g_9EF8[i].f_330 * 200 / m2;
+            g_9ECA[i].f_35E = (long)g_9ECA[i].f_35E * 200 / m2;
         }
     }
     if (m3 > 200) {
         for (i = 0; i < g_BD9C; i++) {
-            g_9EF8[i].f_32E = (long)g_9EF8[i].f_32E * 200 / m3;
+            g_9ECA[i].f_35C = (long)g_9ECA[i].f_35C * 200 / m3;
         }
     }
     for (i = 0; i < g_BD9C; i++) {
@@ -1005,14 +1005,14 @@ void far FUN_C1E32(void)
     }
     if (g_BD90 < 0x120) {
         for (i = 0; i < g_BD9C; i++) {
-            g_9EF8[i].f_334[g_BD90] = a[i];
+            g_9ECA[i].f_362[g_BD90] = a[i];
         }
     } else {
         for (i = 0; i < g_BD9C; i++) {
             for (k = 0; k < 0x11F; k++) {
-                g_9EF8[i].f_334[k] = g_9EF8[i].f_334[k + 1];
+                g_9ECA[i].f_362[k] = g_9ECA[i].f_362[k + 1];
             }
-            g_9EF8[i].f_334[0x11F] = a[i];
+            g_9ECA[i].f_362[0x11F] = a[i];
         }
     }
 }
@@ -1020,7 +1020,7 @@ int far FUN_C219F(int player)
 {
     int n;
 
-    n = ((int *)&g_9EF8[player])[-4] - 10;
+    n = g_9ECA[player].f_26 - 10;
     if (n < 0) {
         n = 0;
     }
@@ -1048,7 +1048,7 @@ int far FUN_C2229(int player)
     sum = 0;
     for (j = 0; j < 6; j++) {
         for (k = 0; k < 40; k++) {
-            if (g_9EF8[player].f_236[j][k] == 2) {
+            if (g_9ECA[player].f_264[j][k] == 2) {
                 sum += k + 1;
             }
         }
@@ -1085,14 +1085,14 @@ int far FUN_C22BC(int i)
     x = g_9CBC[i].f_0F;
     y = g_9CBC[i].f_10;
     p = g_9CBC[i].f_11;
-    pct = g_6E9E[g_9EF8[owner].f_2A]
+    pct = g_6E9E[g_9ECA[owner].f_58]
         + g_9CE0[g_9ECA[owner].f_15][g_9CBC[i].f_0E] * 10;
     if (g_9CBC[i].f_43[0x07] != 0) {
         pct += 25;
     }
     n = (long)g_9CBC[i].f_14 * pct / 100;
     sum = 0;
-    if (g_9CBC[i].f_43[0x03] == 0 || g_9EF8[owner].f_34 != 0) {
+    if (g_9CBC[i].f_43[0x03] == 0 || g_9ECA[owner].f_5A[4] != 0) {
         count = 0;
         if (g_9CBC[i].f_1F[0x16] == 1 || g_9CBC[i].f_1F[0x16] == 0) {
             count++;
@@ -1106,7 +1106,7 @@ int far FUN_C22BC(int i)
         if (g_9CBC[i].f_1F[0x19] == 1 || g_9CBC[i].f_1F[0x19] == 0) {
             count++;
         }
-        if (g_9EF8[owner].f_3B != 0 || g_9EF8[owner].f_3C != 0) {
+        if (g_9ECA[owner].f_69 != 0 || g_9ECA[owner].f_6A != 0) {
             count += count / 2;
         }
         sum += count;
@@ -1118,12 +1118,12 @@ int far FUN_C22BC(int i)
         sum++;
     }
     for (k = 0; k < g_BD9C; k++) {
-        if (k != owner && g_9EF8[k].f_460 != 0) {
+        if (k != owner && g_9ECA[k].f_482[12] != 0) {
             sum = -1;
         }
     }
     for (k = 0; k < g_BD9C; k++) {
-        if (k != owner && g_9EF8[k].f_462 != 0) {
+        if (k != owner && g_9ECA[k].f_482[14] != 0) {
             sum = -2;
         }
     }
@@ -1136,7 +1136,7 @@ int far FUN_C22BC(int i)
     if (g_9CBC[i].f_43[0x04] != 0) {
         sum--;
     }
-    if (g_9EF8[owner].f_466 != 0) {
+    if (g_9ECA[owner].f_482[18] != 0) {
         sum++;
     }
     if (g_9CBC[i].f_43[0x11] != 0) {
@@ -1485,7 +1485,7 @@ int far FUN_C33BD(int i, int *out)
     if (owner == 5) {
         v = g_9CBC[i].f_14 - FUN_C22BC(i);
     } else {
-        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9EF8[owner].f_2A / 2;
+        v = (g_9CBC[i].f_14 - FUN_C22BC(i)) * g_9ECA[owner].f_58 / 2;
     }
     out[0] = v;
     if (g_9CBC[i].f_0E == 4) {
@@ -1683,7 +1683,7 @@ int far FUN_C3E0C(int i, int *out)
     }
     base = 0;
     pct = 100;
-    if (g_9EF8[owner].f_3C != 0 || g_9EF8[owner].f_3B != 0) {
+    if (g_9ECA[owner].f_6A != 0 || g_9ECA[owner].f_69 != 0) {
         pct = 150;
     }
     if (g_9CBC[i].f_1F[0x16] == 1 || g_9CBC[i].f_1F[0x16] == 0) {
@@ -1707,23 +1707,23 @@ int far FUN_C3E0C(int i, int *out)
         out[13] = base;
         base *= 2;
     }
-    if ((g_9EF8[owner].f_34 != 0 && g_9998->f_4C == 2)
-        || (g_9EF8[owner].f_32 != 0 && g_9998->f_50 == 2)) {
+    if ((g_9ECA[owner].f_5A[4] != 0 && g_9998->f_4C == 2)
+        || (g_9ECA[owner].f_5A[3] != 0 && g_9998->f_50 == 2)) {
         out[2] = (out[2] + 1) / 2;
         out[3] = (out[3] + 1) / 2;
         out[4] = (out[4] + 1) / 2;
         out[5] = (out[5] + 1) / 2;
         out[13] = (out[13] + 1) / 2;
     }
-    if ((g_9EF8[owner].f_32 != 0 && g_9998->f_4C == 2)
-        || (g_9EF8[owner].f_34 != 0 && g_9998->f_50 == 2)) {
+    if ((g_9ECA[owner].f_5A[3] != 0 && g_9998->f_4C == 2)
+        || (g_9ECA[owner].f_5A[4] != 0 && g_9998->f_50 == 2)) {
         out[2] += out[2];
         out[3] += out[3];
         out[4] += out[4];
         out[5] += out[5];
         out[13] += out[13];
     }
-    if (g_9CBC[i].f_43[0x46 - 0x43] != 0 && g_9EF8[owner].f_34 != 0) {
+    if (g_9CBC[i].f_43[0x46 - 0x43] != 0 && g_9ECA[owner].f_5A[4] != 0) {
         out[14] = out[2] + out[3] + out[4] + out[5] + out[13];
     }
     if (g_9CBC[i].f_1F[0x13] == 1 || g_9CBC[i].f_1F[0x13] == 0) {
@@ -1743,8 +1743,8 @@ int far FUN_C3E0C(int i, int *out)
     out[1] = n;
     if (g_9CC8[owner].f_00 == g_9CBC[i].f_0F && g_9CC8[owner].f_01 == g_9CBC[i].f_10
         && g_9CC8[owner].f_02 == p) {
-        sum = g_9EF8[owner].f_2C + g_9EF8[owner].f_2E + g_9EF8[owner].f_30
-            + g_9EF8[owner].f_32 + g_9EF8[owner].f_34;
+        sum = g_9ECA[owner].f_5A[0] + g_9ECA[owner].f_5A[1] + g_9ECA[owner].f_5A[2]
+            + g_9ECA[owner].f_5A[3] + g_9ECA[owner].f_5A[4];
         out[0] = (p == 0) ? sum : sum + 5;
     }
     if (g_9CBC[i].f_0E == 4) {

@@ -1,21 +1,21 @@
 /*
    FUN_A66D0: fills three ints for record n of g_019C by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
-   FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the owner's three g_9EF8 f_58 slots of its f_06 and reports the cleared ones via FUN_7DAF0.
-   FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the owner's three g_9EF8 f_58 slots of its f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
+   FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's g_9ECA f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
+   FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's g_9ECA f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
-   FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9EF8 f_22E; returns the amount taken.
+   FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's g_9ECA f_25C; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
-   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and g_912C item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_22/(FUN_B207C(...)+f_22), move the item's g_9EF8 f_454 flag from the target to the player.
+   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and g_912C item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(FUN_B207C(...)+f_50), move the item's g_9ECA f_482 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
-   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's counter at g_9EF8-6 and calls FUN_A33CE on the noted units; returns ok.
-   FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, g_A362 > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
+   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's g_9ECA f_28 and calls FUN_A33CE on the noted units; returns ok.
+   FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, g_9ECA[0].f_482[22] > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
    FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two g_9CBC units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
-   FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's g_9EC2 coordinates to the player's g_9EF8 f_00/f_02/f_04, then calls FUN_979A2; returns ok.
+   FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's g_9EC2 coordinates to the player's g_9ECA f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or g_BDB8 1 and g_9CB0 set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
-   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and g_A362 > 0) around setting f_43[9+kind] to player + 1.
+   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and g_9ECA[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (g_9EC2) owned by player.
    FUN_A8CC9: clears g_9CBC record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
-   FUN_A8E11: for each wizard i below g_BD9C other than 0 and player, with g_9ECA[i] f_78[6][8+player] set to 1, lowers its f_78[7][22+player] by 25 (to no less than -100), copies it to player's f_78[7][22+i], and clears both f_4B0 entries between them.
+   FUN_A8E11: for each wizard i below g_BD9C other than 0 and player, with g_9ECA[i] f_128[player] set to 1, lowers its f_152[player] by 25 (to no less than -100), copies it to player's f_152[i], and clears both f_4B0 entries between them.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(g_998E).
  */
 #include "MOM.H"
@@ -77,11 +77,11 @@ int far FUN_A6741(int player)
         if (FUN_98FCB(*g_9226, 0, 4) <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
-                if ((&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] > -1) {
-                    found[n] = (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j];
+                if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
+                    found[n] = g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j];
                     n++;
                 }
-                (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] = 0;
+                g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] = 0;
             }
         }
         g_C306 = 1;
@@ -129,11 +129,11 @@ int far FUN_A697D(int player)
         if (FUN_98FCB(*g_9226, -3, 1) <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
-                if ((&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] > -1) {
-                    found[n] = (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j];
+                if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
+                    found[n] = g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j];
                     n++;
                 }
-                (&g_9EF8[owner].f_58[g_9EC2[i].f_06].f_00)[j] = 0;
+                g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] = 0;
             }
             if (n > 0) {
                 g_C306 = 1;
@@ -198,10 +198,10 @@ int far FUN_A6DBA(int player)
     for (i = 0; i < 10; i++) {
         amount += FUN_0FFA8(20);
     }
-    if (g_9EF8[player].f_22E < amount) {
-        amount = g_9EF8[player].f_22E;
+    if (g_9ECA[player].f_25C < amount) {
+        amount = g_9ECA[player].f_25C;
     }
-    g_9EF8[player].f_22E -= amount;
+    g_9ECA[player].f_25C -= amount;
     return amount;
 }
 
@@ -266,7 +266,7 @@ int far FUN_A6F8F(int player)
 {
     int item;
     int target;
-    unsigned char far *flags;
+    signed char far *flags;
     int ok;
     register int chance;
 
@@ -276,12 +276,12 @@ int far FUN_A6F8F(int player)
     }
     ok = FUN_E1BB3(&target, &item, 0x4C, player);
     if (ok != 1) return;
-    chance = FUN_B207C(g_912C[item].f_1A, target, g_912C[item].f_17) + g_9EF8[player].f_22;
-    chance = (long)g_9EF8[player].f_22 * 250 / chance;
+    chance = FUN_B207C(g_912C[item].f_1A, target, g_912C[item].f_17) + g_9ECA[player].f_50;
+    chance = (long)g_9ECA[player].f_50 * 250 / chance;
     if (FUN_0FFA8(250) <= chance) {
-        flags = g_9EF8[target].f_454;
+        flags = g_9ECA[target].f_482;
         flags[g_912C[item].f_20.w] = 0;
-        flags = g_9EF8[player].f_454;
+        flags = g_9ECA[player].f_482;
         flags[g_912C[item].f_20.w] = player + 1;
     }
 }
@@ -499,7 +499,7 @@ int far FUN_A7607(int player)
         }
         FUN_C4570(x, y, p, player);
         FUN_B16B3();
-        (&g_9EF8[player].f_00)[-3]++;
+        g_9ECA[player].f_28++;
         FUN_C4655();
         if (count > 0) {
             FUN_A33CE(player, 0x62, list[0]);
@@ -547,7 +547,7 @@ int far FUN_A7AA2(int player)
         ok = FUN_E25A2(4, &x, &y, &p, 0x12, player);
     }
     if (ok == 1) {
-        if (player == 0 || (g_BDB8 == 1 && g_A362 > 0 && g_9CB0[p][y][x] != 0)) {
+        if (player == 0 || (g_BDB8 == 1 && g_9ECA[0].f_482[22] > 0 && g_9CB0[p][y][x] != 0)) {
             FUN_B1D29(0x12);
             FUN_B1A03(0x12);
             FUN_B1D9F(x, y, p);
@@ -654,7 +654,7 @@ int far FUN_A8017(int player)
         }
     }
     if (ok == 1) {
-        if (player == 0 || stop == 1 || (g_BDB8 == 1 && g_A362 > 0 && g_9CB0[p][y][x] != 0)) {
+        if (player == 0 || stop == 1 || (g_BDB8 == 1 && g_9ECA[0].f_482[22] > 0 && g_9CB0[p][y][x] != 0)) {
             FUN_B1D29(0x55);
             FUN_B1A03(0x55);
             for (i = 0; i < 2; i++) {
@@ -727,9 +727,9 @@ int far FUN_A8518(int player)
             FUN_B1A03(0x2F);
             FUN_B1D9F(g_9EC2[city].f_00, g_9EC2[city].f_01, g_9EC2[city].f_02);
         }
-        g_9EC2[city].f_00 = g_9EF8[player].f_00;
-        g_9EC2[city].f_01 = g_9EF8[player].f_02;
-        g_9EC2[city].f_02 = g_9EF8[player].f_04;
+        g_9EC2[city].f_00 = g_9ECA[player].f_2E;
+        g_9EC2[city].f_01 = g_9ECA[player].f_30;
+        g_9EC2[city].f_02 = g_9ECA[player].f_32;
         FUN_979A2(city);
     }
     FUN_B16B3();
@@ -890,13 +890,13 @@ int far FUN_A889C(int player)
     }
     if (ok == 1) {
         if (player == 0 || g_9CBC[city].f_12 == 0 ||
-            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_A362 > 0)) {
+            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_9ECA[0].f_482[22] > 0)) {
             FUN_B7148(city, 0x48, player);
         }
         fp = g_9CBC[city].f_43;
         fp[choice] = player + 1;
         if (player == 0 || g_9CBC[city].f_12 == 0 ||
-            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_A362 > 0)) {
+            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && g_9ECA[0].f_482[22] > 0)) {
             FUN_B73AF(city, 0x48, player);
         }
     }
@@ -950,12 +950,12 @@ void far FUN_A8E11(int player)
 
     for (i = 0; i < g_BD9C; i++) {
         if (i == 0 || i == player) continue;
-        if (g_9ECA[i].f_78[6][8 + player] != 1) continue;
-        g_9ECA[i].f_78[7][22 + player] = g_9ECA[i].f_78[7][22 + player] - 25;
-        if (g_9ECA[i].f_78[7][22 + player] < -100) {
-            g_9ECA[i].f_78[7][22 + player] = -100;
+        if (g_9ECA[i].f_128[player] != 1) continue;
+        g_9ECA[i].f_152[player] = g_9ECA[i].f_152[player] - 25;
+        if (g_9ECA[i].f_152[player] < -100) {
+            g_9ECA[i].f_152[player] = -100;
         }
-        g_9ECA[player].f_78[7][22 + i] = g_9ECA[i].f_78[7][22 + player];
+        g_9ECA[player].f_152[i] = g_9ECA[i].f_152[player];
         g_9ECA[player].f_4B0[i] = 0;
         g_9ECA[i].f_4B0[player] = 0;
     }

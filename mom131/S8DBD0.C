@@ -1,15 +1,15 @@
 /*
- * FUN_8DBD0: applies the three g_9136 items of g_9EC2[unit]'s g_9EF8 f_58 entry to the battle unit p
+ * FUN_8DBD0: applies the three g_9136 items of g_9EC2[unit]'s g_9ECA f_76 slot to the battle unit p
  *            (stat bonuses, flag bits via FUN_8E039/FUN_8E4C4) and returns p->f_2C, or 0 with no entry.
  * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
  * FUN_8E668: returns a value for g_9EC2[n] from g_019C's base, its flag bits, level and
- *            g_9232 ability bits, plus a quarter (at least 1) when g_9EF8[owner].f_469 > 0.
+ *            g_9232 ability bits, plus a quarter (at least 1) when g_9ECA[owner].f_482[21] > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its g_9EC2 entry p->f_30), also using p's
- *            flags, g_9EF8[p->f_35].f_465 and p->f_32, and adds its flag bonuses to p->f_68.
+ *            flags, g_9ECA[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
  * FUN_8EAB9: sets up the battle unit p for g_9EC2[n]: copies g_019C's base, clears its state,
- *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its g_9EF8 f_58 entry's g_9136 f_2C.
+ *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its g_9ECA f_76 slot's g_9136 f_2C.
  * FUN_8EDFD: rebuilds the battle unit p's stats from g_019C's base for its g_9EC2 entry, applies
  *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
@@ -41,8 +41,8 @@ long far FUN_8DBD0(int unit, struct s_922A far *p)
     if (slot == -1) return 0;
     flags = 0;
     for (i = 0; i < 3; i++) {
-        if ((&g_9EF8[owner].f_58[slot].f_00)[i] == -1) continue;
-        n = (&g_9EF8[owner].f_58[slot].f_00)[i];
+        if (g_9ECA[owner].f_76[slot].f_10[i] == -1) continue;
+        n = g_9ECA[owner].f_76[slot].f_10[i];
         FUN_8E039(n, p);
         if (g_9136[n].f_21 == 7) p->f_1C = p->f_1C | 2;
         if (p->f_3F > 0) p->f_3F += g_9136[n].f_29;
@@ -155,7 +155,7 @@ int far FUN_8E668(int n)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9EF8[g_9EC2[n].f_03].f_469 > 0) {
+    if (g_9ECA[g_9EC2[n].f_03].f_482[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -175,7 +175,7 @@ int far FUN_8E850(struct s_922A far *p)
     level = g_9EC2[n].f_0C;
     flags = g_9EC2[n].f_18 | p->f_3A | p->f_2C;
     if ((flags & 0x1000000L) && level < 3) level = 3;
-    if (g_9EF8[p->f_35].f_465 > 0 && !(g_019C[g_9EC2[n].f_05].f_1E & 1)) level++;
+    if (g_9ECA[p->f_35].f_482[17] > 0 && !(g_019C[g_9EC2[n].f_05].f_1E & 1)) level++;
     value = g_019C[g_9EC2[n].f_05].f_12;
     if (flags & 0x10L) {
         value++;
@@ -197,7 +197,7 @@ int far FUN_8E850(struct s_922A far *p)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9EF8[g_9EC2[n].f_03].f_469 > 0) {
+    if (g_9ECA[g_9EC2[n].f_03].f_482[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -268,8 +268,8 @@ void far FUN_8EAB9(int n, struct s_922A far *p)
     p->f_60 = 0;
     p->f_62 = 0;
     if (g_9EC2[n].f_06 > -1) {
-        if (g_9EF8[g_9EC2[n].f_03].f_58[g_9EC2[n].f_06].f_00 > -1) {
-            value = g_9136[g_9EF8[g_9EC2[n].f_03].f_58[g_9EC2[n].f_06].f_00].f_2C;
+        if (g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[0] > -1) {
+            value = g_9136[g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[0]].f_2C;
         } else {
             value = 0;
         }
@@ -337,7 +337,7 @@ void far FUN_8EDFD(struct s_922A far *p)
     }
     found = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9EF8[0].f_45E > 0) found = 1;
+        if (g_9ECA[0].f_482[10] > 0) found = 1;
     }
     if (found == 1 && p->f_0B == 0x12) {
         if (p->f_01 > 0) {
@@ -349,7 +349,7 @@ void far FUN_8EDFD(struct s_922A far *p)
             p->f_64 = p->f_64 + 2;
         }
     }
-    if ((g_9EF8[g_9EC2[n].f_03].f_467 > 0 && !(p->f_1C & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
+    if ((g_9ECA[g_9EC2[n].f_03].f_482[19] > 0 && !(p->f_1C & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
         p->f_3A = p->f_3A | 0x800000L;
         p->f_24 = p->f_24 + 1;
         if (p->f_02 == 100 || p->f_02 / 10 == 1 || p->f_02 / 10 == 2) p->f_25 = p->f_25 + 1;
@@ -564,7 +564,7 @@ void far FUN_8FB42(int n, struct s_922A far *p)
 
     owner = g_9EC2[n].f_03;
     type = g_9EC2[n].f_05;
-    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9EF8[owner].f_43 > 0) p->f_0A = 0;
+    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9ECA[owner].f_71 > 0) p->f_0A = 0;
     if (g_9232[owner][type].f_02 & 0x80000000L) p->f_05 += g_9EC2[n].f_0C + 1;
     if (g_9232[owner][type].f_02 & 0x4000000L) p->f_05 += (g_9EC2[n].f_0C + 1) * 3 / 2;
     if (g_9232[owner][type].f_02 & 0x40L) p->f_04 += (g_9EC2[n].f_0C + 1) / 2;
@@ -630,7 +630,7 @@ void far FUN_8FF09(struct s_922A far *p)
     p->f_66 = p->f_66 + g_C89E[p->f_35];
     if (g_9EC2[n].f_06 > -1) {
         for (i = 0; i < 3; i++) {
-            item = (&g_9EF8[g_9EC2[n].f_03].f_58[g_9EC2[n].f_06].f_00)[i];
+            item = g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[i];
             if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->f_22 = p->f_22 | 0x800;
         }
     }

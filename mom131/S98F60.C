@@ -523,7 +523,7 @@ void far FUN_9A8AB(int a)
     if (((signed char far *)g_9274)[0x1593] > 0)
         g_922E[1] = 2;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[i].f_482 > 0 && g_922E[1] != 2) {
+        if (g_9ECA[i].f_482[0] > 0 && g_922E[1] != 2) {
             if (i == g_C586)
                 g_922E[2] = 3;
             else if (i == g_C584)

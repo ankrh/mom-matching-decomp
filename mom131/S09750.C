@@ -23,9 +23,9 @@
    into the buffer at c in one read; returns -1, or 0 on failure.
    FUN_0A8D5: looks name a up among the g_762A 12-byte g_E5FC records; on a match sets g_E5F6
    to the record's f_09 and returns its f_0A, else returns 0.
-   FUN_0A92A: passes the first word of each of the g_762A 12-byte records at g_E606, then
+   FUN_0A92A: passes f_0A of each of the g_762A 12-byte g_E5FC records, then
    g_E5EC if it is nonzero, to FUN_095C2.
-   FUN_0A960: calls FUN_095C2 with f_01 of each g_E605 record, of g_762A, whose f_00 is 1.
+   FUN_0A960: calls FUN_095C2 with f_0A of each of the g_762A g_E5FC records whose f_09 is 1.
    FUN_0A995: looks name a up with FUN_0A8D5; if found and FUN_074B0(a".LBX", a) is nonzero,
    adds FUN_0952C(h) to g_7628 when g_E5F6 is 1, passes h to FUN_095C2, and shifts the g_E5FC
    records down from index h (the handle, as the code has it), dropping one from g_762A.
@@ -49,8 +49,6 @@
    FUN_0AD0B: calls FUN_0965B(a, DS, 0x10000L, b, g_E5F4), passing ds:a as the far address.
    FUN_0AD36: calls FUN_095DC(buf, DS, 0x10000L, len, g_E5F4), reading into the near buffer buf. */
 #include <dos.h>
-/* Compiled without word alignment: s_E605 has an int at offset 1. */
-#pragma option -a-
 #include "MOM.H"
 
 char g_762C[] = "YO MOMA";
@@ -590,7 +588,7 @@ void far FUN_0A92A(void)
     int i;
 
     for (i = 0; i < g_762A; i++) {
-        FUN_095C2(g_E606[i].f_00);
+        FUN_095C2(g_E5FC[i].f_0A);
     }
     if (g_E5EC != 0) {
         FUN_095C2(g_E5EC);
@@ -601,8 +599,8 @@ void far FUN_0A960(void)
     int i;
 
     for (i = 0; i < g_762A; i++) {
-        if (g_E605[i].f_00 == 1) {
-            FUN_095C2(g_E605[i].f_01);
+        if (g_E5FC[i].f_09 == 1) {
+            FUN_095C2(g_E5FC[i].f_0A);
         }
     }
 }

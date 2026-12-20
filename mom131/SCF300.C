@@ -22,7 +22,7 @@
  *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
  * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
  *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
- * FUN_D0CC4: loads a style's box pictures, picks the g_CB4C portrait from the largest g_9F24
+ * FUN_D0CC4: loads a style's box pictures, picks the g_CB4C portrait from the largest g_9ECA f_5A
  *            entry, stores the message, icons and animation in g_CB4E..g_CAD4 and shows it at
  *            the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
@@ -435,13 +435,13 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
 
     FUN_D05B4(style, pic1);
     g_CB4C = 3;
-    if (g_9F24[g_CB4C] < g_9F24[2])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[2])
         g_CB4C = 2;
-    if (g_9F24[g_CB4C] < g_9F24[4])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[4])
         g_CB4C = 4;
-    if (g_9F24[g_CB4C] < g_9F24[0])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[0])
         g_CB4C = 0;
-    if (g_9F24[g_CB4C] < g_9F24[1])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[1])
         g_CB4C = 1;
     switch (g_CB4C) {
     case 2:
@@ -579,13 +579,13 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_D05B4(style, pic1);
     fade = 0;
     g_CB4C = 3;
-    if (g_9F24[g_CB4C] < g_9F24[2])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[2])
         g_CB4C = 2;
-    if (g_9F24[g_CB4C] < g_9F24[4])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[4])
         g_CB4C = 4;
-    if (g_9F24[g_CB4C] < g_9F24[0])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[0])
         g_CB4C = 0;
-    if (g_9F24[g_CB4C] < g_9F24[1])
+    if (g_9ECA[0].f_5A[g_CB4C] < g_9ECA[0].f_5A[1])
         g_CB4C = 1;
     switch (g_CB4C) {
     case 2:
