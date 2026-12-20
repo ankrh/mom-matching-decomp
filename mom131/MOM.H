@@ -1133,6 +1133,8 @@ extern int g_C7F6;
 extern int g_C7EA;
 extern int g_C7E8;
 extern int g_CA56;
+extern int g_CA58;
+extern int g_CA5A;
 extern int g_CA74;
 int far FUN_10431(int, char *);
 void far FUN_10468();
