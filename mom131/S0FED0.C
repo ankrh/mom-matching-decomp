@@ -9,6 +9,7 @@
    FUN_102E1(a, b): swaps the integers pointed to by a and b.
    FUN_103A4(bit, bits): tests the indexed bit in a far byte array.
    FUN_103D1(bit, bits): sets the indexed bit in a far byte array.
+   FUN_103FE(bit, bits): clears the indexed bit in a far byte array.
    FUN_10468(bit, bits): sets the indexed bit in a near byte array.
    FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
    FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860. */
@@ -504,9 +505,11 @@ void far FUN_103D1(int p1, char far * p2)
     p2[index] = p2[index] | g_784A[p1 & 7];
 }
 
-void far FUN_103FE(void)
+void far FUN_103FE(int p1, char far *p2)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int bit = p1;
+    register int index = bit >> 3;
+    p2[index] = p2[index] & (255 - g_784A[bit & 7]);
 }
 
 int far FUN_10431(int bit, char *bits)
