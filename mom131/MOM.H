@@ -3340,6 +3340,7 @@ extern int g_C174;
 extern int g_C166, g_C168, g_C16A;
 extern void *g_C16E, *g_C148;
 void far FUN_50CFA(int, char *);
+void far FUN_50DB3(int *, int *, int, int);
 void far FUN_50DFF(int);
 void far FUN_50E16(int);
 void far FUN_50E2D(int);

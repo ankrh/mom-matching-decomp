@@ -2,6 +2,7 @@
    FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
    FUN_50CC9 allocates a heap block and two buffers.
    FUN_50CFA builds a spell target selection prompt.
+   FUN_50DB3 copies two coordinates and moves boundary values inward.
    FUN_50DE8 resets three values to -1.
    FUN_50DFF sets one value and resets the other two to -1.
    FUN_50E16 sets one value and resets the other two to -1.
@@ -101,9 +102,14 @@ void far FUN_50CFA(int kind, char *spell)
     FUN_065FE(g_C148, "\001 spell.");
 }
 
-void far FUN_50DB3(void)
+void far FUN_50DB3(int *x, int *y, int a, int b)
 {
-    __emit__(PAD16, PAD16, PAD16);
+    *x = a;
+    *y = b;
+    if (*x == 0) ++*x;
+    if (*x == 11) --*x;
+    if (*y == 0) ++*y;
+    if (*y == 9) --*y;
 }
 
 void far FUN_50DE8(void)
