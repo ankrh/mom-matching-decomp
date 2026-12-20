@@ -22,10 +22,7 @@ import tempfile
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from match_dos import Obj, compile_candidate  # noqa: E402
-
-DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_([0-9A-F]{5}))\s*\(')
-FILL = re.compile(r'^\s*__emit__\((?:PAD256|PAD16|0)(?:, (?:PAD16|0))*\);\s*$')
+from match_dos import DEF, FILL, Obj, compile_candidate, signature, types  # noqa: E402
 LEADING = re.compile(r'^\s*(/\*|\*|#pragma)|\*/\s*$')
 MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routine BCC compiles
 
@@ -60,52 +57,6 @@ def fill_lines(n):
         parts = ['PAD16'] * (n // 16) + ['0'] * (n % 16)
         out.append('    __emit__(' + ', '.join(parts) + ');')
     return out
-
-
-def split_params(s):
-    out, depth, cur = [], 0, ''
-    for ch in s:
-        if ch == ',' and depth == 0:
-            out.append(cur.strip())
-            cur = ''
-            continue
-        depth += ch in '(['
-        depth -= ch in ')]'
-        cur += ch
-    if cur.strip():
-        out.append(cur.strip())
-    return out
-
-
-def signature(name, mom_h):
-    """The placeholder's definition line, from its prototype in MOM.H if it has one."""
-    m = re.search(r'^([^\n;]*?)\b' + name + r'\s*\(([^;]*)\)\s*;', mom_h, re.M)
-    if not m:
-        return f'void far {name}(void)'
-    params = []
-    for k, p in enumerate(split_params(m.group(2)), 1):
-        if p in ('void', '...'):
-            params.append(p)
-        elif '(*)' in p or '*)' in p:
-            params.append(p.replace('*)', f'*p{k})', 1))
-        else:
-            params.append(f'{p} p{k}')
-    return f'{m.group(1)}{name}({", ".join(params)})'
-
-
-def types(definition):
-    """A definition or prototype line without its parameter names, spaces normalized."""
-    m = re.match(r'([^(]*\w)\s*\((.*)\)\s*;?\s*$', definition.strip())
-    if not m:
-        return definition.strip()
-    params = []
-    for p in split_params(m.group(2)):
-        if re.search(r'\(\s*(far\s+|near\s+)?\*', p):
-            p = re.sub(r'\(\s*(far\s+|near\s+)?\*\s*\w*\s*\)', r'(\1*)', p)
-        elif p not in ('void', '...') and re.search(r'[\w\]]\s+\**\s*\w+(\[[^\]]*\])*$', p):
-            p = re.sub(r'\s*\b\w+((\[[^\]]*\])*)$', r'\1', p)
-        params.append(re.sub(r'\s+', ' ', p).strip())
-    return re.sub(r'\s+', ' ', m.group(1)) + '(' + ','.join(params) + ')'
 
 
 class LayoutError(Exception):

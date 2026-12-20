@@ -34,6 +34,9 @@ This directory holds everything you need:
   one). A field keeps one type in every routine, and a struct keeps its size: it is the size of
   one record of its table, so an offset past it is a field of a later record (`g_912C[n].f_X`).
   Every other file uses MOM.H too, so a change to a declaration they use must still suit them.
+  Declare a routine there as its code shows it (parameters read at `[bp+6]` on, a value left in
+  AX), never in `{segfile}`, even when it is still a placeholder in another file: the check builds
+  every placeholder as MOM.H declares it, as the version will once your routine is merged.
 - `match.py`: `python match.py` builds `src/` (only the files that changed since the last build
   are compiled again) and checks it in one go. First `{routine}`, in full: `MATCH`,
   `COMPILE ERROR` with the compiler's messages, `MISSING`, `MISPLACED` (it compiles at another

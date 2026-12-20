@@ -865,6 +865,80 @@ def run_dosbox(cfg, borland, build, names):
     subprocess.run(cmd, cwd=build, capture_output=True, timeout=600)
 
 
+DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_([0-9A-F]{5}))\s*\(')
+FILL = re.compile(r'^\s*__emit__\((?:PAD256|PAD16|0)(?:, (?:PAD16|0))*\);\s*$')
+
+
+def split_params(s):
+    out, depth, cur = [], 0, ''
+    for ch in s:
+        if ch == ',' and depth == 0:
+            out.append(cur.strip())
+            cur = ''
+            continue
+        depth += ch in '(['
+        depth -= ch in ')]'
+        cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def signature(name, mom_h):
+    """The placeholder's definition line, from its prototype in MOM.H if it has one."""
+    m = re.search(r'^([^\n;]*?)\b' + name + r'\s*\(([^;]*)\)\s*;', mom_h, re.M)
+    if not m:
+        return f'void far {name}(void)'
+    params = []
+    for k, p in enumerate(split_params(m.group(2)), 1):
+        if p in ('void', '...'):
+            params.append(p)
+        elif '(*)' in p or '*)' in p:
+            params.append(p.replace('*)', f'*p{k})', 1))
+        else:
+            params.append(f'{p} p{k}')
+    return f'{m.group(1)}{name}({", ".join(params)})'
+
+
+def types(definition):
+    """A definition or prototype line without its parameter names, spaces normalized."""
+    m = re.match(r'([^(]*\w)\s*\((.*)\)\s*;?\s*$', definition.strip())
+    if not m:
+        return definition.strip()
+    params = []
+    for p in split_params(m.group(2)):
+        if re.search(r'\(\s*(far\s+|near\s+)?\*', p):
+            p = re.sub(r'\(\s*(far\s+|near\s+)?\*\s*\w*\s*\)', r'(\1*)', p)
+        elif p not in ('void', '...') and re.search(r'[\w\]]\s+\**\s*\w+(\[[^\]]*\])*$', p):
+            p = re.sub(r'\s*\b\w+((\[[^\]]*\])*)$', r'\1', p)
+        params.append(re.sub(r'\s+', ' ', p).strip())
+    return re.sub(r'\s+', ' ', m.group(1)) + '(' + ','.join(params) + ')'
+
+
+def follow_prototypes(text, mom_h):
+    """text with each placeholder (a routine whose body only pads, FILL lines) that MOM.H declares
+    defined as MOM.H declares it (signature()), as layout_dos lays it out when a match is merged:
+    a run may declare a routine of another file in MOM.H as its code shows it, though that file's
+    placeholder, which the run may not edit, still has the old definition line. The padding
+    compiles to the same bytes either way."""
+    nl = '\r\n' if '\r\n' in text else '\n'
+    lines = text.replace('\r\n', '\n').split('\n')
+    for i, line in enumerate(lines):
+        m = DEF.match(line)
+        if not m or line.rstrip().endswith(';') or i + 1 >= len(lines) or lines[i + 1].strip() != '{':
+            continue
+        k = i + 2
+        while k < len(lines) and FILL.match(lines[k]):
+            k += 1
+        if k >= len(lines) or lines[k].strip() != '}' \
+                or not re.search(r'\b' + m.group(1) + r'\s*\([^;]*\)\s*;', mom_h):
+            continue
+        want = signature(m.group(1), mom_h)
+        if types(line) != types(want):
+            lines[i] = want
+    return nl.join(lines)
+
+
 def compile_candidate(cfg, root, cache=True):
     """Build every .C and .ASM file of the src directory into the build directory: ((object
     paths, warning lines), None), or (None, the compiler's messages). Files of other kinds there
@@ -893,6 +967,11 @@ def compile_candidate(cfg, root, cache=True):
     shutil.rmtree(build, ignore_errors=True)
     os.makedirs(build)
     data = {f: open(os.path.join(src, f), 'rb').read() for f in files}
+    mom_h = next((data[f].decode('latin1') for f in files if f.upper() == 'MOM.H'), None)
+    if mom_h:                           # placeholders built as MOM.H declares them
+        for f in units:
+            if f.lower().endswith('.c'):
+                data[f] = follow_prototypes(data[f].decode('latin1'), mom_h).encode('latin1')
     headers = sorted((f, d) for f, d in data.items() if f.lower().endswith(('.h', '.inc')))
     keys = {f: build_key(cfg, f, data[f], headers) for f in units}
     store = object_cache(cfg) if cache else None
