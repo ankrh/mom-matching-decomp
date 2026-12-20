@@ -3,6 +3,7 @@
    FUN_CDC3A does nothing.
    FUN_CDC3F does nothing.
    FUN_CDC44 does nothing.
+   FUN_CDC49 does nothing.
  */
 #include "MOM.H"
 void far FUN_CDC30(void)
