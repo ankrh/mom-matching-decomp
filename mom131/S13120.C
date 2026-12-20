@@ -4,6 +4,7 @@
    FUN_131FA: shears a picture's columns p1..p3 vertically by an offset interpolated from p2 to p4.
    FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
+   FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13D92: clears the word at offset 4 in a picture header.
    FUN_13DA9: reads the word at offset 4 in a picture header.
    FUN_13DBE: reads the word at offset 6 in a picture header.
@@ -194,9 +195,12 @@ void far FUN_1387D(int p1, int p2)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_138DC(int p1)
+void far FUN_138DC(register int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    int header[9];
+    FUN_10336((void _seg *)0 + (void near *)header, (void _seg *)p1 + (void near *)0, 16);
+    if (header[7] != 0)
+        FUN_0FE29(p1, 0);
 }
 
 void far FUN_13913(int p1, int p2, int p3)
