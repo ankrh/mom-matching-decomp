@@ -1,0 +1,213 @@
+/*
+ * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
+ */
+#include "MOM.H"
+void far FUN_EC810(int x, int y, int p)
+{
+    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xDF;
+}
+
+int far FUN_EC85C(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_EC8B1(int p1, int p2, int p3)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+int far FUN_EC9EA(int p1, int p2, int p3, int p4)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECABC(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECB6F(int p1)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16);
+}
+
+int far FUN_ECC94(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECDAC(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECE30(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECEB4(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_ECFCD(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED03D(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED0AD(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED11D(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED18D(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED1CC(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED20B(int p1, int p2, int p3, int p4, int p5)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED297(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED393(int p1, int p2, int p3)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_ED4C4(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_ED5AE(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED62B(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED6A5(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+}
+
+void far FUN_ED71B(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_ED75E(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_ED7D9(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED8B7(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED904(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+int far FUN_ED95D(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_ED9BC(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_EDA0F(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_EDA5A(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+int far FUN_EDAB1(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_EDAF6(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EDB27(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EDB58(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_EDD57(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_EDDC7(int p1, int p2, int p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_EDE68(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

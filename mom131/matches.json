@@ -1306,6 +1306,7 @@
     {"file": "SEB900.C", "routine": "_FUN_EB900", "target": "0xEB900"},
     {"file": "SEBF00.C", "routine": "_FUN_EC474", "target": "0xEC474"},
     {"file": "SEBF00.C", "routine": "_FUN_EC64B", "target": "0xEC64B"},
+    {"file": "SEC810.C", "routine": "_FUN_EC810", "target": "0xEC810"},
     {"file": "SEDF90.C", "routine": "_FUN_EDF90", "target": "0xEDF90"},
     {"file": "SF2710.C", "routine": "_FUN_F2710", "target": "0xF2710"},
     {"file": "SF2710.C", "routine": "_FUN_F2840", "target": "0xF2840"},
