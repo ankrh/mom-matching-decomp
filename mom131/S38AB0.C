@@ -4,6 +4,7 @@
  * FUN_38F16 does nothing.
  * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
  * FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables.
+ * FUN_3959F does nothing.
  * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
  */
 #include "MOM.H"
