@@ -2,6 +2,7 @@
    FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and g_9ECA[0].f_4C4 + 0x1E,
    draws the first, puts the casting wizard g_CA56's name + " has cast the" into g_C7FC and sets g_CA34 = FUN_07E1C(g_998E, 900).
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter g_CA14: titles, then g_CA5A, a growing wave over g_CA34 and g_CA58, then g_CA58 alone, and g_C96A.
+   FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
  */
@@ -89,11 +90,36 @@ void far FUN_B8AF2(void)
 
 void far FUN_B8F98(void)
 {
-    "music";
-    "MAGIC.EXE";
-    "JENNY";
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0);
+    FUN_1E9D3();
+    FUN_24A57();
+    g_9134 = FUN_08266("music", 0x6F, g_9390);
+    if (g_BDA0 == 1)
+        FUN_2467B(g_9134);
+    FUN_06E38();
+    FUN_181FC(1, 0xFA);
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_127E3();
+    FUN_B8A10(g_9ECA[0].f_00);
+    FUN_224B9(0x34, 0x450, 2);
+    g_CA14 = 0;
+    g_9C8E = 3;
+    FUN_1278A();
+    FUN_B8AF2();
+    FUN_06DC3();
+    for (g_CA14 = 0; g_CA14 < 0x2B; g_CA14++) {
+        FUN_07246();
+        FUN_1278A();
+        FUN_B8AF2();
+        FUN_06DC3();
+        FUN_0726C(2);
+    }
+    FUN_DBAA0();
+    FUN_6F208(0);
+    FUN_7CDC0();
+    FUN_07241();
+    FUN_076FA("MAGIC.EXE", "JENNY", "", "");
 }
 
 void far FUN_B90A3(void)
