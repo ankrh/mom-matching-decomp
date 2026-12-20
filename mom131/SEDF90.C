@@ -6,6 +6,7 @@
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
+   FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
  */
 #include "MOM.H"
 void far FUN_EDF90(int n)
@@ -263,9 +264,19 @@ void far FUN_F034B(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F04BA(void)
+int far FUN_F04BA(register int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int x, y, p, count;
+    register int i;
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    count = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_02 == p && g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y)
+            count++;
+    }
+    return count;
 }
 
 void far FUN_F055F(void)
