@@ -1907,6 +1907,7 @@ void far FUN_06DC3(void);
 void far FUN_11964(void);
 int far FUN_08266(char *, int, int);
 void far FUN_0824A(char *, int);
+extern int g_941A, g_9414;
 void far FUN_08308(char *, int);
 int far FUN_08325(char *, int, int);
 int far FUN_08343(char *, int, int);

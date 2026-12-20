@@ -3,6 +3,7 @@
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
  * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
  * FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables.
+ * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -214,8 +215,8 @@ void far FUN_395B8(void)
 
 void far FUN_395BD(void)
 {
-    "SOUNDFX";
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    g_941A = LBX_LOAD("SOUNDFX", 0);
+    g_9414 = LBX_LOAD("SOUNDFX", 2);
 }
 
 void far FUN_395E5(void)
