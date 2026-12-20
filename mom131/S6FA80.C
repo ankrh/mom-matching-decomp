@@ -1,0 +1,157 @@
+/*
+ * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
+ */
+#include "MOM.H"
+void far FUN_6FA80(void)
+{
+    "\033";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_6FCAF(void)
+{
+    g_9740 = -1000;
+    g_973E = -1000;
+    FUN_446DA();
+    if (g_BD8A == g_974C && g_BD88 == g_974A)
+        g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
+    if (g_BD8A == g_974C && g_BD88 == g_974A)
+        g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
+    "\x1b";
+    g_C130 = FUN_1DB79(263, 181, "", g_9526, "C", -1);
+}
+
+void far FUN_6FD69(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_6FE21(void)
+{
+    "Surveyor";
+    "City Resources";
+    "Maximum Pop";
+    "Prod Bonus";
+    "+";
+    "%";
+    "Gold Bonus";
+    "on water.";
+    "on lairs.";
+    "on towers.";
+    "on magic nodes.";
+    "less than 3 squares from any other city.";
+    "Cities cannot be built ";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_703E4(void)
+{
+    "River";
+    "2 food";
+    "+20% gold";
+    "River Mouth";
+    "1/2 food";
+    "+30% gold";
+    "Grasslands";
+    "1   1/2 food";
+    "Forest";
+    "+3% production";
+    "Mountain";
+    "+5% production";
+    "Desert";
+    "Swamp";
+    "Tundra";
+    "Hills";
+    "Plains";
+    "1 food";
+    "Ocean";
+    "Shore";
+    "+10% gold";
+    "Volcano";
+    "Corruption";
+    " of";
+    "Gold Ore";
+    "+3 gold";
+    "Silver Ore";
+    "+2 gold";
+    "Gems";
+    "+5 gold";
+    "Mithril Ore";
+    "+1 power";
+    "Adamantium Ore";
+    "+2 power";
+    "Quork Crystals";
+    "+3 power";
+    "Crysx Crystals";
+    "+5 power";
+    "Iron Ore";
+    "Reduces normal unit cost by 5%";
+    "Coal";
+    "Reduces normal unit cost by 10%";
+    "Wild Game";
+    "+2 food";
+    "Nightshade";
+    "Protects city from spells";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0);
+}
+
+void far FUN_7090B(void)
+{
+    "Tower";
+    "Cave";
+    "Dungeon";
+    "Temple";
+    "Keep";
+    "Lair";
+    "Ruins";
+    "Unexplored";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(0);
+}
+
+void far FUN_70B11(void)
+{
+    "Sorcery Node";
+    "Nature Node";
+    "Chaos Node";
+    "Warped";
+    "Guardian Spirit";
+    "Magic Spirit";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_70DAA(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_70E12(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_70E6B(void)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_70EA3(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
