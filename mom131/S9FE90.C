@@ -1,5 +1,6 @@
 /*
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
+   FUN_A07DE: initializes settings and clears player names and associated arrays.
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
  */
 #include "MOM.H"
@@ -110,7 +111,39 @@ void far FUN_A06B7(void)
 
 void far FUN_A07DE(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int i;
+    g_BD9E = 1;
+    g_BDA0 = 1;
+    g_BDA2 = 1;
+    g_BDB6 = 1;
+    g_BDB8 = 1;
+    g_BDAE = 1;
+    g_BDB0 = 1;
+    g_BDAA = 1;
+    g_BDAC = 1;
+    g_BDBA = 1;
+    g_BDB2 = 0;
+    g_BDBC = 1;
+    g_BDA4 = 1;
+    g_BDA6 = 1;
+    g_BDA8 = 1;
+    g_BDB4 = 1;
+    g_BDBE = 1;
+    g_BDC0 = 1;
+    g_BE7E = 1;
+    g_BDC6 = 0;
+    g_BDC8 = 4;
+    g_BDCC = 1;
+    g_BDCA = 1;
+    g_BDC4 = 1;
+    g_BDC2 = 2;
+    for (i = 0; i < 8; i++)
+        g_BDCE[i] = 0;
+    for (i = 0; i < 10; i++) {
+        g_BF48[i] = 0;
+        g_BF5C[i] = 0;
+        FUN_06637(g_BE80[i], "");
+    }
 }
 
 void far FUN_A08C3(void)
