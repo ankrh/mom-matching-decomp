@@ -932,6 +932,7 @@ extern int g_C214, g_C232, g_C23E, g_C240, g_C248, g_C24A, g_C24C;
 extern int *g_C22E, *g_C230;
 extern int g_BD9E;
 extern int g_BDA0;
+extern int g_C3D4, g_C3D6, g_C3D8;
 extern int g_BDAC;
 extern int g_BDB4;
 extern int g_BDB6;

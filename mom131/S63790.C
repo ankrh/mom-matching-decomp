@@ -2,6 +2,7 @@
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
+ * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  */
 #include "MOM.H"
 void far FUN_63790(void)
@@ -145,9 +146,23 @@ void far FUN_646A2(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_64A7C(void)
+int far FUN_64A7C(int mode)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16);
+    if (mode == g_C3D4) return 0;
+    if (g_BDA0 == 1) {
+        switch (mode) {
+        case 0:
+            FUN_2467B(g_C3D8);
+            break;
+        case 1:
+            FUN_2467B(g_C3D8);
+            break;
+        case 2:
+            FUN_2467B(g_C3D6);
+            break;
+        }
+    }
+    g_C3D4 = mode;
 }
 
 void far FUN_64AC1(void)
