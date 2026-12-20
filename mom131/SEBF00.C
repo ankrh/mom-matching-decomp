@@ -1,5 +1,6 @@
 /* FUN_EC474: draws the screen and highlights the selected control.
  * FUN_EC64B: loads help entry 27 of hlpentry.lbx into g_BB7A and shows it.
+ * FUN_EC67E: initializes game state and clears per-player and record entries.
  */
 #include "MOM.H"
 void far FUN_EBF00(void)
@@ -61,6 +62,31 @@ void far FUN_EC64B(void)
 
 void far FUN_EC67E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    g_BD8C = 0;
+    g_9C8E = 0;
+    FUN_C2D99();
+    FUN_38820();
+    FUN_98A30();
+    FUN_BFDD7();
+    FUN_C1A08();
+    FUN_95A5C();
+    g_999C = 0;
+    FUN_45064();
+    FUN_3A631();
+    FUN_C56FA();
+    FUN_46070();
+    FUN_46509();
+    FUN_788C0();
+    if (g_BD96 == 0) g_BDAE = 0;
+    for (i = 0; i < 100; i++)
+        ((struct s_9C90 far *)g_9C90)[i].f_00 = -1;
+    g_6F76 = -1;
+    FUN_CD798();
+    FUN_CD965();
+    for (i = 0; i < g_BD9C; i++) g_8FAA[i] = 0;
+    g_912A = 0;
+    for (i = 0; i < g_BD9C; i++)
+        if (g_9ECA[i].f_482[6] > 0) g_912A = i + 1;
 }
 

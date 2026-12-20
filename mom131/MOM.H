@@ -8,6 +8,15 @@
 #define PAD256 PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, \
     PAD16, PAD16, PAD16, PAD16, PAD16
 
+extern int g_6F76;
+void far FUN_38820(void);
+void far FUN_46070(void);
+void far FUN_46509(void);
+void far FUN_788C0(void);
+void far FUN_95A5C(void);
+void far FUN_C1A08(void);
+void far FUN_CD798(void);
+void far FUN_CD965(void);
 void far FUN_13DFC(int, int, int, int);
 void far FUN_13E7D(int, int, int, int, int, int, int, int, int, int, int);
 void far FUN_15073(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *);
