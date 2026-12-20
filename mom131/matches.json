@@ -230,6 +230,7 @@
     {"file": "S0F190.C", "routine": "_FUN_0F3DE", "target": "0xF3DE"},
     {"file": "S0F190.C", "routine": "_FUN_0F400", "target": "0xF400"},
     {"file": "S0F190.C", "routine": "_FUN_0F435", "target": "0xF435"},
+    {"file": "S0F190.C", "routine": "_FUN_0F454", "target": "0xF454"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0F818", "target": "0xF818"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0F878", "target": "0xF878"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0F95C", "target": "0xF95C"},
