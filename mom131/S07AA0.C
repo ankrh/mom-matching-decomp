@@ -5,6 +5,7 @@
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
    FUN_07CC2: copies the value at index 10 to index 14 for the given argument.
    FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
+   FUN_07F20: returns a far pointer with the given segment and offset zero.
  */
 #include "MOM.H"
 void far FUN_07AAB(void)
@@ -102,7 +103,14 @@ unsigned far FUN_07EED(int p1)
 
 int far *far FUN_07F20(int p1)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    union {
+        int far *pointer;
+        struct { unsigned offset_word, segment_word; } words;
+    } result;
+    int segment = p1;
+    result.words.segment_word = segment;
+    result.words.offset_word = 0;
+    return result.pointer;
 }
 
 void far FUN_07F43(void)
