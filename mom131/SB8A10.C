@@ -1,6 +1,7 @@
 /*
    FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and g_9ECA[0].f_4C4 + 0x1E,
    draws the first, puts the casting wizard g_CA56's name + " has cast the" into g_C7FC and sets g_CA34 = FUN_07E1C(g_998E, 900).
+   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter g_CA14: titles, then g_CA5A, a growing wave over g_CA34 and g_CA58, then g_CA58 alone, and g_C96A.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
  */
@@ -24,12 +25,66 @@ void far FUN_B8A10(int p1)
 
 void far FUN_B8AF2(void)
 {
-    "Spell of Mastery";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int x;
+    int y;
+    int w;
+    int h;
+    int bar_x;
+    int text_x;
+    char colors[16];
+    register int i;
+    register int ny;
+
+    for (i = 0; i < 16; i++)
+        colors[i] = 5;
+    FUN_1295D();
+    FUN_13D92(g_C968);
+    FUN_13BBB(g_C968, g_CA34);
+    FUN_16368(g_CA34, &x, &y, &w, &h);
+    text_x = x + w / 2 + 0x23;
+    FUN_13D92(g_C968);
+    FUN_0C6BD(5, colors);
+    FUN_0C62F(0);
+    FUN_0C5D5(5, 0xF, 0, 0);
+    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, g_C7FC, 2);
+    FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
+    if (g_CA14 < 0xC) {
+        FUN_13913(0x3D, 0x44, g_C968);
+        FUN_13D2C(g_CA5A, g_CA14 / 2);
+        FUN_13913(text_x, 0x22, g_CA5A);
+    } else if (g_CA14 < 0x18) {
+        FUN_13D2C(g_CA5A, 5);
+        FUN_13913(text_x, 0x22, g_CA5A);
+        bar_x = 0x3D;
+        ny = -y;
+        if ((g_CA14 - 0xC) / 2 < 2) {
+            FUN_131FA(x, 0, x + w / 4, ny / 6, g_CA34);
+            FUN_131FA(x + w / 4 + 1, ny / 6, x + w / 2, ny / 3, g_CA34);
+            FUN_131FA(x + w / 2 + 1, ny / 3, x + w * 3 / 4, ny / 6, g_CA34);
+            FUN_131FA(x + w * 3 / 4 + 1, ny / 6, x + w, 0, g_CA34);
+        } else if ((g_CA14 - 0xC) / 2 < 4) {
+            FUN_131FA(x, 0, x + w / 4, ny / 4, g_CA34);
+            FUN_131FA(x + w / 4 + 1, ny / 4, x + w / 2, ny / 2, g_CA34);
+            FUN_131FA(x + w / 2 + 1, ny / 2, x + w * 3 / 4, ny / 4, g_CA34);
+            FUN_131FA(x + w * 3 / 4 + 1, ny / 4, x + w, 0, g_CA34);
+        } else {
+            FUN_131FA(x, 0, x + w / 4, ny / 2, g_CA34);
+            FUN_131FA(x + w / 2 + 1, ny / 2, x + w / 2, ny, g_CA34);
+            FUN_131FA(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, g_CA34);
+            FUN_131FA(x + w * 3 / 4 + 1, ny / 2, x + w, 0, g_CA34);
+        }
+        FUN_15AE7(g_CA34, 100 - (g_CA14 - 0xC) * 6, 100);
+        bar_x = (g_CA14 - 0xC) * 0x2CA / 200 + 0x3D;
+        FUN_152D2(bar_x, 0x44, g_CA34);
+        FUN_13D92(g_CA58);
+        FUN_13BBB(g_CA58, g_CA34);
+        FUN_17775(g_CA34, (g_CA14 - 0xC) * 8);
+        FUN_152D2(text_x, 0x22, g_CA34);
+    } else if (g_CA14 < 0x24) {
+        FUN_13D2C(g_CA58, (g_CA14 - 0x18) / 2);
+        FUN_13913(text_x, 0x22, g_CA58);
+    }
+    FUN_13913(0xBE, 0xA0, g_C96A);
 }
 
 void far FUN_B8F98(void)
