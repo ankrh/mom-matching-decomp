@@ -1,4 +1,5 @@
 /* Displays the current player's gold and mana totals.
+ * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
@@ -33,7 +34,14 @@ void far FUN_49568(void)
 
 void far FUN_49897(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_3060 = g_3060 + 1;
+    if (g_3060 > 1)
+        g_3060 = 0;
+    if (g_3060 < 1) {
+        g_305E = g_305E + 1;
+        if (g_305E > 7)
+            g_305E = 0;
+    }
 }
 
 void far FUN_498CB(int p1, int p2, int p3, int p4)

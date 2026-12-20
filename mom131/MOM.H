@@ -773,6 +773,7 @@ extern char *g_4AB4[];
 extern char g_56E7[];
 extern int g_707A;
 extern int g_305E;
+extern int g_3060;
 extern unsigned char g_3062[][8][8];
 extern int g_7080;
 extern int g_7084;
