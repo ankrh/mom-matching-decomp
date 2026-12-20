@@ -1,6 +1,7 @@
 /*
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
  *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with g_C086.
+ * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  */
 #include "MOM.H"
 void far FUN_4A5D0(void)
@@ -29,11 +30,64 @@ void far FUN_4A5FE(void)
 
 void far FUN_4A662(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int gold, food, mana;
+    char colors[4];
+    int list[6];
+    int selected, i;
+    g_BB7A[15].f_00 = -1;
+    g_BB7A[16].f_00 = -1;
+    g_BB7A[24].f_00 = -1;
+    if (g_999C >= 1) return;
+    g_BB7A[7].f_00 = -1;
+    g_BB7A[8].f_00 = -1;
+    g_BB7A[9].f_00 = -1;
+    g_BB7A[10].f_00 = -1;
+    g_BB7A[15].f_00 = 0xe9;
+    g_BB7A[16].f_00 = 0xea;
+    g_BB7A[24].f_00 = 0xeb;
+    FUN_13913(0xf0, 0x4c, g_952E);
+    FUN_96496(g_BD8C, &gold, &food, &mana);
+    colors[0] = 0xc6;
+    colors[1] = 0xc6;
+    colors[2] = 0xc6;
+    FUN_0C6BD(0, colors);
+    FUN_0C62F(0);
+    if (gold < 0) {
+        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        FUN_0C701(0);
+    } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
+    FUN_0CA4C(0x111,0x65,gold); FUN_0CC63(0x116,0x65,"Gold");
+    if (food < 0) {
+        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        FUN_0C701(0);
+    } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
+    FUN_0CA4C(0x111,0x85,food); FUN_0CC63(0x116,0x85,"Food");
+    if (mana < 0) {
+        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        FUN_0C701(0);
+    } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
+    FUN_0CA4C(0x111,0xa5,mana); FUN_0CC63(0x116,0xa5,"Mana");
+    FUN_0C662(1);
+    selected = 0;
+    for (i = 0; i < 6; i++) list[i] = -1;
+    g_BB7A[18].f_00 = -1; g_BB7A[19].f_00 = -1;
+    g_BB7A[20].f_00 = -1; g_BB7A[21].f_00 = -1;
+    g_BB7A[22].f_00 = -1; g_BB7A[23].f_00 = -1;
+    selected = -1;
+    if (g_9998->f_5C == 2) { colors[0]=0; colors[1]=0xac; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9d,"Conjunction"); selected=0; }
+    if (g_9998->f_54 == 2) { colors[0]=0; colors[1]=0xc9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=1; }
+    if (g_9998->f_58 == 2) { colors[0]=0; colors[1]=0xd9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=2; }
+    if (g_9998->f_50 == 2) { colors[0]=0; colors[1]=9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Bad Moon"); selected=3; }
+    if (g_9998->f_4C == 2) { colors[0]=0; colors[1]=15; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Good Moon"); selected=4; }
+    if (g_9998->f_60 == 2) { colors[0]=0; colors[1]=0x7b; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Mana Short"); selected=5; }
+    if (selected > -1) {
+        g_BB7A[selected+18].f_00 = selected + 0x302;
+        g_BB7A[selected+18].f_02 = 0x104;
+        g_BB7A[selected+18].f_04 = 0x9d;
+        g_BB7A[selected+18].f_06 = 0x12c;
+        g_BB7A[selected+18].f_08 = 0xa3;
+    }
+    if (g_C092 > -1) FUN_0F4D3(0xc6,0x28,0,0,0x3f,0,0,3);
 }
 
 void far FUN_4AB36(void)

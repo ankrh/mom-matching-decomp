@@ -492,6 +492,7 @@ struct s_9998 {
     int f_60;
 };
 extern int g_C2D8, g_C2DA, g_C2DC, g_C2DE, g_C2E0, g_C2E2;
+extern int g_952E, g_C092;
 extern int g_C2E4, g_C2E6, g_C2E8, g_C2EA;
 extern char *g_C2EC, *g_C2EE;
 extern char *g_4A34[];
