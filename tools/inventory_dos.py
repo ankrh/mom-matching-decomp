@@ -5,7 +5,8 @@ coverage.
 
     inventory_dos.py EXE [--version DIR] [--json FILE]
 
-Code segments are the FBOV table's resident code entries (flags 1) and its overlaid entries.
+Code segments are the FBOV table's resident code entries (flags 1) and its overlaid entries; in
+an executable without overlays, the frames of its relocated far calls below DGROUP (Resident).
 Routines are found by recursive descent from:
   thunk    an overlay stub's thunk: every routine of an overlay that is called far
   far      the target of a far call (resident calls through MZ relocations, overlay calls through
@@ -72,12 +73,41 @@ KINDS = {'DS copy': 'DS copy', 'DS switched': 'DS switched',
 DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
 
 
+class Resident:
+    """An executable without overlays, in place of Overlays: everything is in the load module."""
+    segnum = 0
+
+    def __init__(self, path):
+        self.data = d = open(path, 'rb').read()
+        self.hdr = struct.unpack_from('<H', d, 0x08)[0] * 16
+        self.load_end = len(d)
+
+    def segments(self, relocs):
+        """Its code segments, (index, frame base, start, end, False): the frames of the entry
+        point and of relocated far calls below DGROUP, which the startup code loads first
+        (`mov dx, DGROUP`), each ending at the next. With no table of the segments' lengths, a
+        segment whose code runs past the next frame's paragraph is cut there."""
+        d, hdr = self.data, self.hdr
+        ip, cs = struct.unpack_from('<HH', d, 0x14)
+        entry = hdr + cs * 16 + ip
+        if d[entry] != 0xBA or entry + 1 not in relocs:
+            raise ValueError('the entry point does not load DGROUP: not a Borland C program')
+        code_end = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16
+        frames = {cs} | {struct.unpack_from('<H', d, r)[0] for r in relocs
+                         if r >= 3 and d[r - 3] == 0x9A and r < code_end}
+        bases = sorted(b for b in (hdr + f * 16 for f in frames) if hdr <= b < code_end)
+        return [(k, b, b, e, False) for k, (b, e) in enumerate(zip(bases, bases[1:] + [code_end]))]
+
+
 class Inventory:
     def __init__(self, path, borland=None):
         from capstone import CS_ARCH_X86, CS_MODE_16, Cs
         self.md = Cs(CS_ARCH_X86, CS_MODE_16)
         self.borland = borland
-        self.ov = ov = Overlays(path)
+        try:
+            self.ov = ov = Overlays(path)
+        except ValueError:                  # no FBOV: an executable without overlays
+            self.ov = ov = Resident(path)
         self.d = d = ov.data
         n, tab = struct.unpack_from('<H', d, 0x06)[0], struct.unpack_from('<H', d, 0x18)[0]
         self.relocs = set()                 # file offsets of MZ-relocated segment words
@@ -85,6 +115,8 @@ class Inventory:
             o, s = struct.unpack_from('<HH', d, tab + 4 * k)
             self.relocs.add(ov.hdr + s * 16 + o)
         self.segs = []                      # (index, frame base, start, end, overlaid)
+        if isinstance(ov, Resident):
+            self.segs = ov.segments(self.relocs)
         prev_end = 0
         for k in sorted(range(ov.segnum), key=lambda k: ov.stub_file(k)):
             if ov.is_overlaid(k) or ov.table[k][2] != 1 or ov.table[k][1] <= 1:
