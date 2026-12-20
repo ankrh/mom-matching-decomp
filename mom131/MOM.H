@@ -2313,6 +2313,7 @@ void far FUN_40624(char *);
 void far FUN_4065A(int);
 void far FUN_40A89(void);
 void far FUN_40478(int, int);
+void far FUN_62B1B(int, int);
 void far FUN_404EC(int, int);
 int far FUN_40560(int);
 int far FUN_41577(int, int, int, int, int);

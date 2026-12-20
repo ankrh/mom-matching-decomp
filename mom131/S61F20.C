@@ -1,4 +1,5 @@
-/* FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
+/* FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
+   FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
    FUN_61F97 deactivates a record and, if its type is zero, the first active record at its coordinates.
    Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
@@ -63,9 +64,12 @@ void far FUN_62617(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_62B1B(void)
+void far FUN_62B1B(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int idx = p1;
+    register int player = p2;
+    FUN_40478(player, g_9CC0[idx].f_0A);
+    FUN_404EC(player, g_9CC0[idx].f_0C);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)
