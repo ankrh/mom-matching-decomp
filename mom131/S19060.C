@@ -87,6 +87,7 @@
    FUN_1FB65: returns g_E8A2, the number of entries in the control table g_E8AC.
    FUN_1FB6F: allocates the control table g_E8AC, sets g_824E by mode (0/2: 0 and pointer to
    158,100; 1: FUN_181FC(1, g_825C) then FUN_182F6's result as a flag), then resets the table.
+   FUN_1FC38: counts down g_E898 or handles a control using the selected input mode.
    FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873.
    FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
    FUN_1FCA1: clears f_12 of entry n of g_E8AC if it is a type 10 entry.
@@ -2119,7 +2120,24 @@ void far FUN_1FB6F(int mode)
 }
 int far FUN_1FC38(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int result;
+
+    if (g_E898 > 0) {
+        g_E898--;
+        return 0;
+    } else if (g_E898 < 0) {
+        g_E898 = 0;
+    }
+    if (g_E8A2 <= 1) {
+        return 0;
+    }
+    if (g_824E != 0) {
+        result = FUN_1906C();
+    } else {
+        result = FUN_1A2E4();
+    }
+    FUN_1278A();
+    return result;
 }
 
 void far FUN_1FC82(int n)
