@@ -226,6 +226,7 @@
     {"file": "S0FED0.C", "routine": "_FUN_10431", "target": "0x10431"},
     {"file": "S0FED0.C", "routine": "_FUN_108B9", "target": "0x108B9"},
     {"file": "S10900.C", "routine": "_FUN_10902", "target": "0x10902"},
+    {"file": "S10900.C", "routine": "_FUN_109FD", "target": "0x109FD"},
     {"file": "S10E60.C", "routine": "_FUN_1127E", "target": "0x1127E"},
     {"file": "S113F0.ASM", "routine": "_FUN_113FE", "target": "0x113FE"},
     {"file": "S113F0.ASM", "routine": "_FUN_115C5", "target": "0x115C5"},

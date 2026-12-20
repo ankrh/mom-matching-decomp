@@ -1,5 +1,6 @@
 /*
  * FUN_10902: steps (*px, *py) toward (tx, ty) by speed along the FUN_17BF5 angle (halving deltas over 255), via FUN_17CFB/FUN_17D89, clamped so it never overshoots; returns 0 if speed <= 0 or already there.
+ * FUN_109FD: approximate distance between (x1, y1) and (x2, y2): the larger of |dx|, |dy| plus half the smaller.
  */
 #include "MOM.H"
 int far FUN_10902(int *px, int *py, int tx, int ty, int speed)
@@ -36,9 +37,23 @@ int far FUN_10902(int *px, int *py, int tx, int ty, int speed)
     }
 }
 
-void far FUN_109FD(void)
+int far FUN_109FD(int x1, int y1, int x2, int y2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int dist;
+    int dx;
+    int dy;
+
+    dx = x2 - x1;
+    dy = y2 - y1;
+    if (dx < 0)
+        dx = -dx;
+    if (dy < 0)
+        dy = -dy;
+    if (dx > dy)
+        dist = dx + dy / 2;
+    else
+        dist = dy + dx / 2;
+    return dist;
 }
 
 int far FUN_10A48(int p1, int p2, int p3, int p4, int p5)
