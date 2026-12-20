@@ -1,13 +1,62 @@
 /*
+   FUN_7C8F0: displays the Hall of Fame screen until the exit key is pressed.
    FUN_7CA92: draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and percentage.
  */
 #include "MOM.H"
 void far FUN_7C8F0(void)
 {
-    "HALOFAM";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int picture;
+    int key;
+    int exit_key;
+    int done;
+
+    FUN_22515();
+    FUN_181FC(1, 250);
+    FUN_1E9D3();
+    FUN_06E38();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_225C1();
+    FUN_1278A();
+    picture = FUN_08266("HALOFAM", 0, g_998E);
+    FUN_13913(0, 0, picture);
+    FUN_0F818();
+    FUN_1291A();
+    FUN_129A0();
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    FUN_1A147();
+    FUN_224B9(32, 848, 2);
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        exit_key = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        key = FUN_1FC38();
+        if (key == exit_key)
+            done = -1;
+        if (!done) {
+            FUN_7CA92();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+    }
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_0F4C8();
+    FUN_0F3DE(0, 255);
+    FUN_0F3BB(0, 223);
+    FUN_0F29D();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_225C1();
+    FUN_0F818();
+    FUN_181FC(1, 238);
 }
 
 void far FUN_7CA92(void)

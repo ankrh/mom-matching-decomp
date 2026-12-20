@@ -2812,6 +2812,7 @@ void far FUN_232DE(int, int far *, unsigned);
 int far FUN_23FD3(int, int, int, int, int, int, int, int, int);
 void far FUN_11371(int, int, int, int, int);
 void far FUN_225C1(void);
+void far FUN_7CA92(void);
 int far FUN_CF89D(int, char **, int, char *);
 void far FUN_CFD81(void);
 void far FUN_D04A1(int, char **, char *);
