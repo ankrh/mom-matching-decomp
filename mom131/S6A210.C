@@ -1,6 +1,7 @@
 /*
  * FUN_6A210: fills a battle unit record from unit type g_019C[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
+ * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct s_922A far *p)
@@ -29,7 +30,22 @@ void far FUN_6A2A4(void)
 
 void far FUN_6A2D5(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int item;
+    char number[6];
+    char name[20];
+    register int index;
+    if (p2 == 1)
+        index = p1;
+    else
+        index = g_9EC2[p1].f_05;
+    FUN_05CD0(index / 15 + 1, number, 10);
+    FUN_06637(name, "FIGURE");
+    if (index / 15 + 1 < 10)
+        FUN_065FE(name, "S");
+    FUN_065FE(name, number);
+    FUN_065FE(name, ".LBX");
+    item = (index % 15) * 8 + 2;
+    g_C17C = FUN_08283(name, item, g_998E);
 }
 
 void far FUN_6A390(void)
@@ -51,6 +67,10 @@ void far FUN_6A5E2(void)
 
 int far FUN_6A7C0(int p1, long p2, char * p3)
 {
+    "Do you wish to turn off the \002";
+    "\001 spell?";
+    "  This unit will die if the spell is removed!";
+    "  This unit and other units will die if the spell is removed!";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
