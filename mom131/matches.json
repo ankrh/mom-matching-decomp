@@ -679,6 +679,7 @@
     {"file": "S451E0.C", "routine": "_FUN_453FB", "target": "0x453FB"},
     {"file": "S451E0.C", "routine": "_FUN_4548C", "target": "0x4548C"},
     {"file": "S451E0.C", "routine": "_FUN_45534", "target": "0x45534"},
+    {"file": "S451E0.C", "routine": "_FUN_455C7", "target": "0x455C7"},
     {"file": "S451E0.C", "routine": "_FUN_45798", "target": "0x45798"},
     {"file": "S451E0.C", "routine": "_FUN_4579D", "target": "0x4579D"},
     {"file": "S451E0.C", "routine": "_FUN_45A73", "target": "0x45A73"},
