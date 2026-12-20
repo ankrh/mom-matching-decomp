@@ -3,6 +3,7 @@
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
+   FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
  */
 #include "MOM.H"
 void far FUN_418B0(void)
@@ -122,7 +123,18 @@ void far FUN_42A30(void)
 
 int far FUN_42BB1(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int saved;
+    register int result, index;
+    index = p2;
+    result = 0;
+    saved = g_9CBC[index].f_1C;
+    g_9CBC[index].f_1C = p1;
+    result = FUN_C1257(index);
+    result = result - g_9CBC[index].f_5E;
+    if (result < 0)
+        result = 0;
+    g_9CBC[index].f_1C = saved;
+    return result;
 }
 
 void far FUN_42C28(void)
