@@ -1,5 +1,6 @@
 /*
  * FUN_0B091 initializes resources and sound, then starts the selected music and display setup.
+ * FUN_0B12E initializes resources and display settings, then starts the selected music.
  * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
@@ -24,9 +25,20 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
     FUN_1278A();
 }
 
-void far FUN_0B12E(void)
+void far FUN_0B12E(int p1, int p2, int p3, char *p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    FUN_0797C();
+    FUN_0975B();
+    if (p1 == -1) {
+        FUN_0B188("FONTS.LBX");
+        ((int (far *)(int, int))FUN_23FD3)(2, 2);
+        FUN_1FB6F(1);
+    } else {
+        FUN_0B188(p4);
+        ((int (far *)(int, int))FUN_23FD3)(p2, p3);
+        FUN_1FB6F(p1);
+    }
+    FUN_0FF7D();
 }
 
 void far FUN_0B188(char *name)
