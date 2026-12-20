@@ -8,6 +8,7 @@
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
  * FUN_543D4: handles list navigation and determines the number of entries to display.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
+ * FUN_544FB: maps unit type values to an output category.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
 #include "MOM.H"
@@ -421,9 +422,15 @@ void far FUN_544B9(int value, register int *out)
         *out = 0;
 }
 
-void far FUN_544FB()
+void far FUN_544FB(int value, int *out)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+      switch (value) {
+      case 100: *out = 8; break;
+      case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *out = 1; break;
+      case 101: case 102: case 103: *out = 7; break;
+      case 10: case 11: case 21: case 22: *out = 6; break;
+      default: *out = 5; break;
+      }
 }
 
 void far FUN_5458B(void)
