@@ -61,6 +61,7 @@ extern int g_C3D2, g_C3DE, g_C3E0, g_979A;
 void far FUN_64FAD(void);
 extern int g_C9BA, g_C9BE, g_C9C0, g_C9C2, g_C9C4, g_C9C6, g_C9C8, g_C9CA, g_D496;
 extern int g_C98C[], g_C992[], *g_C998;
+int far FUN_EF794(int, int, int);
 int far FUN_1A2DA(void);
 extern int g_B702;
 int far FUN_F34EA(void);
