@@ -1,14 +1,85 @@
 /*
+ * FUN_5EC80: shows a list of units at the selected unit's location and returns the chosen unit.
  * FUN_5EF82: draws a unit list and its statistics, and sets up their help regions.
  * FUN_5F637: sets the 9 unit-row click areas g_C2C8[] and g_C00E to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in g_C00E; always makes a full-screen Esc area in g_C010.
  */
 #include "MOM.H"
-void far FUN_5EC80(int p1, int p2, int p3, int p4)
+int far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
-    "X";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int click, other, flag, result, saved, key;
+    register int i, done;
+    FUN_3A663();
+    FUN_138DC(g_9756);
+    FUN_0F818();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_1291A();
+    result = -1;
+    g_C2CC = p1;
+    FUN_181FC(1, 238);
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    g_C2CA = FUN_07B09(18);
+    g_C2C8 = FUN_07B09(18);
+    g_C2C2 = g_9EC2[g_C2CC].f_03;
+    g_C2C6 = 0;
+    for (i = 0; i < g_BD92 && g_C2C6 < 9; i++) {
+        if (g_9EC2[i].f_03 == g_9EC2[g_C2CC].f_03 &&
+            (g_9EC2[i].f_02 == g_9EC2[g_C2CC].f_02 || g_9EC2[i].f_14 == 1) &&
+            g_9EC2[i].f_00 == g_9EC2[g_C2CC].f_00 &&
+            g_9EC2[i].f_01 == g_9EC2[g_C2CC].f_01) {
+            if (g_C2C2 != g_BD8C && FUN_51E69(i) == 1)
+                continue;
+            g_C2CA[g_C2C6] = i;
+            g_C2C6++;
+        }
+    }
+    g_C2D4 = 45;
+    g_C2D2 = 0;
+    g_C2D0 = 8;
+    g_C2CE = 24;
+    g_C2C0 = g_C2CE + g_C2C6 * 19;
+    g_C2D2 = 97 - g_C2C0 / 2;
+    g_C2C0 = g_C2D2 + g_C2C0;
+    saved = FUN_07D1E(g_998E, 1);
+    FUN_1278A();
+    FUN_5EF82();
+    FUN_D1167(g_C2D4, g_C2D2, g_C2D4 + 238, g_C2C0 + 5, p3, p4, p3 + 19, p4 + 16, 1);
+    FUN_22515();
+    FUN_224B9(37, 632, 1);
+    FUN_1FC82(1);
+    FUN_1A147();
+    FUN_7B537();
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_5F637(p2);
+        key = FUN_1DF57("X");
+        click = FUN_1FC38();
+        other = FUN_1BDB9();
+        if (click == g_C010) done = 1;
+        for (i = 0; i < g_C2C6; i++) {
+            if (g_C2C8[i] == click) {
+                result = g_C2CA[i];
+                done = -1;
+            }
+        }
+        if (!done && !flag) {
+            FUN_1295D();
+            FUN_5EF82();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+        flag = 0;
+    }
+    g_9C8E = 3;
+    FUN_22515();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_1A147();
+    FUN_3A631();
+    return result;
 }
 
 void far FUN_5EF82(void)
