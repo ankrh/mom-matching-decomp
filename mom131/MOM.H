@@ -878,6 +878,8 @@ extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
 extern unsigned char (far *g_9CD0)[40][60];
 extern unsigned (far *g_9CDC)[40][60];
+extern int far *g_9D4C[];
+extern signed char far *g_9E8C;
 extern struct s_9EC2 far *g_9EC2;
 extern struct s_9EC6 far *g_9EC6;
 extern struct s_9ECA g_9ECA[];
@@ -2573,6 +2575,8 @@ void far FUN_4D9ED(void);
 int far FUN_73FE8(int *, int);
 int far FUN_CE51E(int, int, int, int, int, int, int, int, int, int, int, signed char *,
     signed char *, signed char *, int, int, int, int, int);
+int far FUN_98918(int);
+void far FUN_CD58D(void);
 int far FUN_10C2A(int, int, int, int, signed char *, signed char *, int);
 int far FUN_C5E36(int, int, int, int, int, signed char *, signed char *);
 int far FUN_51F04(int);

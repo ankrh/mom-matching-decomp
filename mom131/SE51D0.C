@@ -1,5 +1,6 @@
 /*
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
+ * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  */
 #include "MOM.H"
 void far FUN_E51D0(void)
@@ -102,10 +103,56 @@ void far FUN_E7D55(int a, int b, int c, int d)
     }
 }
 
-void far FUN_E7D99(void)
+int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int v;
+    int sum;
+    int best;
+    int bestIdx;
+    int ratio;
+    int dist;
+    int tmp;
+    int f2;
+    int f3;
+    int f10;
+    int i;
+
+    count = g_9E8C[idx];
+    sum = 0;
+    for (n = 0; n < count; n++) {
+        v = g_9D4C[idx][n];
+        if (v != -1) {
+            f2 = g_9EC2[v].f_02;
+            f3 = g_9EC2[v].f_03;
+            f10 = (unsigned char)g_9EC2[v].f_10;
+            tmp = FUN_98918(v) / 10;
+            sum += tmp;
+        }
+    }
+    best = 0;
+    bestIdx = -1;
+    for (i = 0; i < g_9092; i++) {
+        if (g_8FC8[i] > 0 && g_8FFA[i] * 3 / 4 < sum) {
+            dist = FUN_10A48(g_905E[i], g_902C[i], a, b, 60);
+            if (dist < 1) dist = 1;
+            ratio = g_8FC8[i] / (dist * 4);
+            if (ratio < 1) ratio = 1;
+            if (ratio > best) {
+                if (f10 == 0 || FUN_CE51E(0, 0, 0, 0, 0, 0, a, b, g_905E[i], g_902C[i], f2,
+                        g_C6E0, g_C668, g_C5F0, 1, 4, count, count, f3) > 0) {
+                    best = ratio;
+                    bestIdx = i;
+                }
+                FUN_CD58D();
+            }
+        }
+    }
+    if (bestIdx == -1) return 0;
+    *outA = g_905E[bestIdx];
+    *outB = g_902C[bestIdx];
+    g_8FC8[bestIdx] = 0;
+    return 1;
 }
 
 void far FUN_E7F76(void)
