@@ -3,6 +3,7 @@
  * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
+ * FUN_11302: sets g_7876 to 1, disabling the memory report and screen capture.
  */
 #include "MOM.H"
 int far FUN_10E66(void)
@@ -158,7 +159,7 @@ copy_planes:
 
 void far FUN_11302(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0);
+    g_7876 = 1;
 }
 
 int far FUN_1130D(void)
