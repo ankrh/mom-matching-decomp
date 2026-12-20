@@ -3218,7 +3218,7 @@ void far FUN_50E44(int);
 extern int g_C11E;
 extern int g_C120;
 extern int g_C122;
-void far FUN_4DB8C();
+void far FUN_4DB8C(int, int);
 extern int g_C098;
 extern int g_C09C, g_C0C6, g_C0C8;
 extern void *g_C0B6;

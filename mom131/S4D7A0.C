@@ -5,6 +5,7 @@
  * FUN_4D9E2 sets g_9442 to -2.
  * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  */
 #include "MOM.H"
@@ -91,9 +92,10 @@ void far FUN_4DA0B(int p1, int p2, int plane)
               g_9EC2[u].f_00, g_9EC2[u].f_01, 1);
 }
 
-void far FUN_4DB8C()
+void far FUN_4DB8C(int p1, int p2)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C11E = p1;
+    g_C11C = p2;
 }
 
 void far FUN_4DB9D(int p1, int p2, int p3, int p4)
