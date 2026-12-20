@@ -6,6 +6,7 @@
    FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
    FUN_10038(s): upper-cases a string in place, ASCII letters only.
    FUN_1006E(s): lower-cases a string in place, ASCII letters only.
+   FUN_102E1(a, b): swaps the integers pointed to by a and b.
    FUN_103A4(bit, bits): tests the indexed bit in a far byte array. */
 #include "MOM.H"
 
@@ -399,7 +400,12 @@ int far FUN_102A9(void far *dst, int n, int value)
 
 void far FUN_102E1(int * p1, int * p2)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int *a = p1;
+    register int *b = p2;
+    int temp;
+    temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
 int far FUN_10303(char *a, char *b, int n)

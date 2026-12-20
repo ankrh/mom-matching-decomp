@@ -251,6 +251,7 @@
     {"file": "S0FED0.C", "routine": "_FUN_10223", "target": "0x10223"},
     {"file": "S0FED0.C", "routine": "_FUN_10272", "target": "0x10272"},
     {"file": "S0FED0.C", "routine": "_FUN_102A9", "target": "0x102A9"},
+    {"file": "S0FED0.C", "routine": "_FUN_102E1", "target": "0x102E1"},
     {"file": "S0FED0.C", "routine": "_FUN_10303", "target": "0x10303"},
     {"file": "S0FED0.C", "routine": "_FUN_10336", "target": "0x10336"},
     {"file": "S0FED0.C", "routine": "_FUN_103A4", "target": "0x103A4"},
