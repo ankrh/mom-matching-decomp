@@ -1403,6 +1403,7 @@ extern int g_C926;
 extern int g_C968;
 extern int g_C96A;
 extern int g_C96C;
+extern int g_C9F4, g_C9F6, g_CA24;
 extern int g_C96E;
 extern int g_C972;
 extern int g_C974;

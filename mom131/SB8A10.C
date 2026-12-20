@@ -5,6 +5,7 @@
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
+   FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
  */
 #include "MOM.H"
 void far FUN_B8A10(int p1)
@@ -151,9 +152,14 @@ void far FUN_B9123(int p1)
 
 void far FUN_B931A(void)
 {
-    "wizlab";
-    "splmastr";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    g_C9F4 = FUN_08266("wizlab", 0x13, g_998E);
+    FUN_13913(0, 0, g_C9F4);
+    FUN_1291A();
+    FUN_12778();
+    g_C96C = FUN_08266("splmastr", 0x1D, g_998E);
+    g_CA54 = FUN_08266("splmastr", g_9ECA[g_C9F6].f_00 + 0xE, g_9D20);
+    g_CA24 = FUN_08283("splmastr", 0x1C, g_9D20);
 }
 
 void far FUN_B93AB(void)
