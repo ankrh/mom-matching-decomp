@@ -1,5 +1,6 @@
 /*
  * FUN_A1BD0 initializes resources for the HIRE screen.
+ * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
  */
 #include "MOM.H"
 void far FUN_A1BD0(void)
@@ -17,11 +18,27 @@ void far FUN_A1BD0(void)
 
 void far FUN_A1C40(void)
 {
-    "A merchant arrives and offers a magic ";
-    " for sale.  The price is only ";
-    " gold pieces.";
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    char buf[30];
+    x = 5;
+    y = 15;
+    FUN_61E5C();
+    FUN_617FC(g_C9E0, g_C8DC, g_CA36);
+    FUN_1295D();
+    FUN_13913(x, y, g_C9E8);
+    FUN_06637(g_C7FC, "A merchant arrives and offers a magic ");
+    FUN_08211(buf, 0, (struct s_912C far *)&g_9136[g_C9E0]);
+    FUN_065FE(g_C7FC, buf);
+    FUN_065FE(g_C7FC, " for sale.  The price is only ");
+    FUN_05CD0(g_C9EE, buf, 10);
+    FUN_065FE(g_C7FC, buf);
+    FUN_065FE(g_C7FC, " gold pieces.");
+    FUN_0C701(0xA3);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C62F(0xFD);
+    FUN_0E3D1(x + 0x39, y + 9, 0xB6, g_C7FC, 0);
+    FUN_152D2(x + 0x0E, y + 0x41, g_C8DC);
 }
 
 void far FUN_A1D62(void)
