@@ -1,6 +1,7 @@
 /*
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
+ * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  */
 #include "MOM.H"
 void far FUN_932C0(void)
@@ -79,11 +80,40 @@ void far FUN_94275(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_944E5(void)
+void far FUN_944E5(int start)
 {
-    "Desc";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int i, j;
+    char buf[110];
+    for (i = 0; i < 16; i++)
+        FUN_08211(g_C928[i], "", 0);
+    for (i = g_C924; i <= g_C924 + 1; i++) {
+        if (i >= 0 && i < g_C914) {
+            for (j = 0; j < 4; j++) {
+                if (j < g_C8FA[i].f_1C) {
+                    FUN_08C3F("Desc", 0, buf, FUN_02CC8(g_C8FA[i].f_10[j]), 1, 110);
+                    FUN_08211(g_C928[(i - g_C924) * 4 + j], buf, 0);
+                } else
+                    FUN_08211(g_C928[(i - g_C924) * 4 + j], "", 0);
+            }
+        } else {
+            for (j = 0; j < 4; j++)
+                FUN_08211(g_C928[(i - g_C924) * 4 + j], "", 0);
+        }
+    }
+    for (i = start; i <= start + 1; i++) {
+        if (i >= 0 && i < g_C914) {
+            for (j = 0; j < 4; j++) {
+                if (j < g_C8FA[i].f_1C) {
+                    FUN_08C3F("Desc", 0, buf, FUN_02CC8(g_C8FA[i].f_10[j]), 1, 110);
+                    FUN_08211(g_C928[(i - start + 2) * 4 + j], buf, 0);
+                } else
+                    FUN_08211(g_C928[(i - start + 2) * 4 + j], "", 0);
+            }
+        } else {
+            for (j = 0; j < 4; j++)
+                FUN_08211(g_C928[(i - start + 2) * 4 + j], "", 0);
+        }
+    }
 }
 
 void far FUN_946DC(void)
