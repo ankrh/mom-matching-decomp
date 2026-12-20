@@ -1214,7 +1214,7 @@ extern int g_CA58;
 extern int g_CA5A;
 extern int g_CA74;
 int far FUN_10431(int, char *);
-void far FUN_10468();
+void far FUN_10468(unsigned, char *);
 void far FUN_7B6B0();
 void far FUN_7C8F0();
 void far FUN_0F19E();
