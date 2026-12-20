@@ -3,6 +3,7 @@
   "tasm": "/ml",
   "routines": [
     {"file": "S068C0.C", "routine": "_FUN_06CCF", "target": "0x6CCF"},
+    {"file": "S068C0.C", "routine": "_FUN_06DC3", "target": "0x6DC3"},
     {"file": "S068C0.C", "routine": "_FUN_06E38", "target": "0x6E38"},
     {"file": "S068C0.C", "routine": "_FUN_06E70", "target": "0x6E70"},
     {"file": "S068C0.C", "routine": "_FUN_071F5", "target": "0x71F5"},

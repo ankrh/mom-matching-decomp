@@ -1,5 +1,6 @@
 /*
    FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, 0xEE)) and calling the screen routine g_9990 selects; for 1, after FUN_29225 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_26B8E (now 1) or FUN_24AEF.
+   FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
    FUN_071F5: returns without doing anything.
@@ -83,7 +84,30 @@ void far FUN_06CCF(void)
 
 void far FUN_06DC3(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    switch (g_9C8E) {
+    case 1:
+        FUN_11C93();
+        break;
+    case 2:
+        FUN_225C1();
+        FUN_06E70();
+        break;
+    case 3:
+        FUN_0F818();
+        FUN_11964();
+        break;
+    case 5:
+        FUN_0F818();
+        break;
+    case 4:
+        FUN_10731(g_9996, g_9994, g_9992, g_998E + 0x190);
+        break;
+    default:
+        FUN_0F818();
+        FUN_225C1();
+        break;
+    }
+    g_9C8E = 0;
 }
 
 void far FUN_06E38(void)
