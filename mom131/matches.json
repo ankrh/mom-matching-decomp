@@ -697,6 +697,7 @@
     {"file": "S72D60.C", "routine": "_FUN_734F2", "target": "0x734F2"},
     {"file": "S72D60.C", "routine": "_FUN_736A0", "target": "0x736A0"},
     {"file": "S72D60.C", "routine": "_FUN_737AA", "target": "0x737AA"},
+    {"file": "S73940.C", "routine": "_FUN_73F07", "target": "0x73F07"},
     {"file": "S744A0.C", "routine": "_FUN_744A0", "target": "0x744A0"},
     {"file": "S744A0.C", "routine": "_FUN_7458C", "target": "0x7458C"},
     {"file": "S744A0.C", "routine": "_FUN_74621", "target": "0x74621"},
