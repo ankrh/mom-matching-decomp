@@ -1,0 +1,188 @@
+/*
+   FUN_E3FE8 picks a new g_9CBC f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
+ */
+#include "MOM.H"
+void far FUN_E3F00(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+int far FUN_E3FE8(int player, int unit)
+{
+    int a2;
+    int a4;
+    int count;
+    int pick;
+    int lucky;
+    int noA;
+    int tile;
+    int val;
+    int t12;
+    int noB;
+    int t16;
+    int chance;
+    int plane;
+    int x;
+    int y;
+    int total;
+    int busy;
+    int owner;
+    int targets[50];
+    int weights[50];
+    register int i;
+
+    busy = 0;
+    total = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player) {
+            if (g_9CBC[unit].f_1C == 1)
+                busy++;
+            total++;
+        }
+    }
+    chance = (total / 8 - busy) * 10 + 40;
+    if (player == 0)
+        chance = 0;
+    if (g_BD90 > 200)
+        owner = -1;
+    else
+        owner = g_9CD0[g_9CC8->f_02][g_9CC8->f_01][g_9CC8->f_00];
+    plane = g_9CBC[unit].f_11;
+    x = g_9CBC[unit].f_0F;
+    y = g_9CBC[unit].f_10;
+    FUN_424B4(unit, &count, &a2, &a4, targets);
+    tile = g_9CD0[plane][y][x];
+    noA = 1;
+    noB = 1;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == player && g_9EC2[i].f_02 == plane
+            && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == tile) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+                noA = 0;
+            if (g_019C[g_9EC2[i].f_05].f_16 > 0)
+                noB = 0;
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == player && i != unit) {
+            t16 = g_9CBC[i].f_1C;
+            if (t16 >= 100) {
+                t16 = t16 - 100;
+                if (g_019C[t16].f_1E & 0x20)
+                    noA = 0;
+                if (g_019C[t16].f_16 > 0)
+                    noB = 0;
+            }
+        }
+    }
+    val = FUN_CCB59(x, y, plane);
+    if (tile == owner) {
+        if (FUN_0FFA8(30) > val)
+            lucky = 1;
+        else
+            lucky = 0;
+    } else {
+        if (FUN_0FFA8(15) > val)
+            lucky = 1;
+        else
+            lucky = 0;
+        if (val > 0 && g_9CBC[unit].f_1F[0x22 - 0x1F] == -1) {
+            g_9CBC[unit].f_1C = 3;
+            return 0;
+        }
+        if (val > 1 && g_9CBC[unit].f_1F[0x3F - 0x1F] == -1) {
+            g_9CBC[unit].f_1C = 0x20;
+            return 0;
+        }
+        if (val > 2 && g_9CBC[unit].f_1F[0x35 - 0x1F] == -1) {
+            g_9CBC[unit].f_1C = 0x16;
+            return 0;
+        }
+        if (val > 3 && g_9CBC[unit].f_1F[0x27 - 0x1F] == -1) {
+            g_9CBC[unit].f_1C = 8;
+            return 0;
+        }
+        if (val > 4 && g_9CBC[unit].f_1F[0x3C - 0x1F] == -1) {
+            g_9CBC[unit].f_1C = 0x1D;
+            return 0;
+        }
+    }
+    if (FUN_0FFA8(100) <= chance) {
+        g_9CBC[unit].f_1C = 1;
+        return 0;
+    }
+    for (i = 0; i < count; i++) {
+        if (targets[i] >= 100) {
+            weights[i] = g_019C[targets[i] - 100].f_0A / 10;
+            weights[i] *= weights[i];
+        } else {
+            weights[i] = g_206C[g_938C[targets[i]].f_32]
+                + g_203A[g_938C[targets[i]].f_32][g_9ECA[player].f_1A];
+        }
+    }
+    if (g_9CBC[i].f_14 < 5) {
+        for (i = 0; i < count; i++) {
+            if (targets[i] == 2)
+                weights[i] *= 2;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (targets[i] >= 100) {
+            t12 = targets[i] - 100;
+            if (g_019C[t12].f_1E & 0x20) {
+                if (noA == 1 && g_9CBC[unit].f_14 > 2) {
+                    if (g_BD90 < 50)
+                        weights[i] = weights[i] * 3 / 2;
+                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                } else {
+                    weights[i] = 0;
+                }
+            } else if (g_019C[t12].f_16 > 0) {
+                if (noB == 1) {
+                    if (g_BD90 < 50)
+                        weights[i] = weights[i] * 3 / 2;
+                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                } else {
+                    weights[i] = 0;
+                }
+            } else if (g_019C[t12].f_14 > 0) {
+                if (g_BD90 / 40 >= g_9094 && g_9094 <= 8)
+                    weights[i] = weights[i] * (g_BD90 / 40 - g_9094);
+                else
+                    weights[i] = 0;
+            } else if (lucky == 0) {
+                weights[i] = 0;
+            } else {
+                weights[i] = (g_203A[8][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+            }
+        } else if (lucky == 1) {
+            weights[i] = 0;
+        }
+    }
+    pick = FUN_06F96(weights, count);
+    g_9CBC[unit].f_1C = targets[pick];
+}
+
+void far FUN_E475C(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_E4A28(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+void far FUN_E4ACD(int p1)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

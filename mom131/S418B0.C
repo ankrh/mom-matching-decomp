@@ -58,7 +58,7 @@ void far FUN_422A0(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_424B4(void)
+void far FUN_424B4()
 {
     __emit__(PAD256);
     __emit__(PAD256);
