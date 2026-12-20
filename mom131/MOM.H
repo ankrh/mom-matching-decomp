@@ -1681,6 +1681,15 @@ extern int g_D386[50];
 extern int g_D3EA;
 extern char g_D49A[];
 extern unsigned g_727C, g_D498;
+struct s_D494 {
+    char f_00[0x1E];
+    char f_1E[0x0E];
+    int f_2C;
+    int f_2E;
+    char f_30[0x3E8];
+};
+extern struct s_D494 *g_D494;
+void far FUN_EB900(int);
 void far FUN_07B45();
 extern int g_9094;
 extern int g_8FC8[25];

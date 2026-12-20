@@ -1,0 +1,137 @@
+/* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
+ */
+#include "MOM.H"
+
+void far FUN_EB900(int entry)
+{
+    int pic1, pic2, height, seg, i, padT, padB, x, top, bottom, count;
+    int textX, textDy, lineH, next, maxW, maxH, ox, picDy, fontH, save, cur;
+    int h, w, savedE8A2, oy, pic;
+    int pics[10];
+    register int y;
+    register int e;
+
+    FUN_127E3();
+    FUN_181FC(1, 0xee);
+    seg = FUN_EBE80();
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)(seg + 0x800) + (void near *)0,
+        (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
+    savedE8A2 = g_E8A2;
+    g_E8A2 = 0;
+    save = FUN_07D1E(g_998E, 0xfc);
+    FUN_10336((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)g_D49A, 0xfa0);
+    pic = FUN_07E1C(g_998E, 0xfa);
+    FUN_07AAB();
+    g_D494 = FUN_07AD2(0x418);
+    count = 0;
+    next = 1;
+    maxW = 0;
+    maxH = 0;
+    for (e = entry; next != 0; count++) {
+        FUN_08C3F("HELP", 2, (char *)g_D494, e, 1, 0x418);
+        next = g_D494->f_2E;
+        if (next == -1) e++;
+        else e = next;
+        if (g_D494->f_1E[0] != 0) {
+            pics[count] = FUN_08283(g_D494->f_1E, g_D494->f_2C, g_998E);
+            FUN_13D92(pics[count]);
+            FUN_13BBB(pics[count], pic);
+            FUN_16368(pic, &ox, &picDy, &w, &h);
+            if (w > maxW) maxW = w;
+            if (h > maxH) maxH = h;
+        } else {
+            pics[count] = 0;
+        }
+    }
+    if (maxW != 0) maxW += 6;
+    fontH = 9;
+    if (maxH > fontH) {
+        textDy = (maxH - fontH) / 2;
+        picDy = 0;
+        lineH = maxH + 2;
+    } else {
+        picDy = (fontH - maxH) / 2;
+        textDy = 0;
+        lineH = fontH + 2;
+    }
+    textX = maxW;
+    pic1 = FUN_08283("help", 0, g_998E);
+    pic2 = FUN_08283("help", 1, g_998E);
+    y = 2;
+    e = entry;
+    for (i = 0; i < count; i++) {
+        FUN_0C6BD(1, g_711D);
+        FUN_08C3F("help", 2, (char *)g_D494, e, 1, 0x418);
+        if (g_D494->f_30[0] == 0) y += lineH + 4;
+        else y += lineH + FUN_0ECA8(0xb4, g_D494->f_30) + 6;
+        next = g_D494->f_2E;
+        if (next == -1) e++;
+        else e = next;
+    }
+    y -= 5;
+    height = y;
+    padT = 0x18;
+    padB = 0x18;
+    x = 0x32;
+    top = 100 - (height + padT + padB) / 2;
+    bottom = top + padT + height - 1;
+    FUN_1278A();
+    FUN_0B250(0, 0, 0x13f, bottom);
+    FUN_13A01(x, top, pic1);
+    FUN_0B2A7();
+    FUN_13A01(x, top + padT + height, pic2);
+    FUN_0B2A7();
+    y = top + padT + 2;
+    e = entry;
+    for (i = 0; i < count; i++) {
+        cur = e;
+        FUN_08C3F("help", 2, (char *)g_D494, e, 1, 0x418);
+        next = g_D494->f_2E;
+        if (next == -1) e++;
+        else e = next;
+        if (pics[i] != 0) {
+            pics[i] = FUN_08283(g_D494->f_1E, g_D494->f_2C, g_998E);
+            FUN_13D92(pics[i]);
+            FUN_13BBB(pics[i], pic);
+            FUN_16368(pic, &ox, &oy, &w, &h);
+            if (cur < 0xfa) FUN_15FD4(pic);
+            FUN_152D2(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
+        }
+        FUN_0C6BD(4, g_7118);
+        FUN_0CC63(textX + x + 0x12, y + textDy, (char *)g_D494);
+        FUN_0C6BD(1, g_711D);
+        y += lineH;
+        FUN_0E3D1(x + 0x14, y, 0xb4, g_D494->f_30, 0);
+        if (g_D494->f_30[0] == 0) y += 4;
+        else y += FUN_0ECA8(0xb4, g_D494->f_30) + 6;
+    }
+    y -= 5;
+    FUN_225C1();
+    FUN_127E3();
+    FUN_224E9();
+    FUN_224B9(0x25, 0x4f8, 1);
+    FUN_1BF7E();
+    FUN_224FC();
+    FUN_10336((void _seg *)0 + (void near *)g_D49A, (void _seg *)save + (void near *)0, 0xfa0);
+    FUN_07AB6();
+    seg = FUN_EBE80();
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)g_998E + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+    ((void (far *)(void far *, void far *, long))FUN_10336)(
+        (void _seg *)(g_998E + 0x800) + (void near *)0,
+        (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
+    g_E8A2 = savedE8A2;
+}
+
+void far FUN_EBE7B(void)
+{
+}
+
+int far FUN_EBE80(void)
+{
+    __emit__(PAD16, 0, 0, 0, 0);
+}
+
