@@ -15,7 +15,9 @@ This directory holds everything you need:
   loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
 - `src/`: the whole of this version's source, which you build and check as one, with its
   `matches.json` (the routines matched so far) and `symbols.json` (the names of known
-  addresses: where it names an address, use that name). Edit only `src/{segfile}` and
+  addresses: where it names an address, use that name). An address inside a global that MOM.H
+  declares, which `target.txt` shows as `g_9ECA +0x2E`, is a field of that global: write it as
+  one (`g_9ECA[i].f_2E`), never as a new global. Edit only `src/{segfile}` and
   `src/MOM.H`; the other files are there so that the check covers every file your changes reach.
 - `src/{segfile}`: the segment's source so far: every routine of the segment in address order,
   matched or a placeholder. A placeholder ends in `__emit__` statements of zero bytes (MOM.H's
@@ -66,9 +68,8 @@ still match. Do not edit `match.py` or the `.json` files; the result is checked 
 copies. A file you create by mistake does no harm: the build ignores files that are not
 sources (.C, .H, .ASM, .INC), and the check ignores them too.
 
-Write and change files only with your file tools (such as Write and Edit), never through the
-shell. The shell runs `python match.py` and refuses other commands. Work only inside this
-directory: do not read files elsewhere on this computer or use the network.
+{tools} Work only inside this directory: do not read files elsewhere on this computer or use the
+network.
 
 When `python match.py` ends with `RESULT: MATCH`, add one line on what `{routine}` does to the
 comment at the top of `src/{segfile}`, run `python match.py` once more, and reply `MATCH`. If you conclude that you cannot make it match, reply `GIVE UP: ` and one

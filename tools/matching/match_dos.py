@@ -35,7 +35,10 @@ routine of the object, plus the fixup's addend) to what the executable holds the
 call's target as a file offset, a data offset, a segment word. A name must bind to one value
 throughout and two names may not bind one value. Where the symbols file names a value, the
 candidate must use that name, and a name the symbols file gives a value must bind that value;
-a C name bound to an address the symbols do not name must be FUN_<file offset> or g_<ds offset>.
+a C name bound to an address the symbols do not name must be FUN_<file offset> or g_<ds offset>,
+and no name may bind an address inside another global that MOM.H declares (its extent is BCC's
+sizeof of it, one element of an array declared with []): such an address is that global's field.
+The version check also reports each global MOM.H declares inside another (INSIDE).
 The compared length is the candidate routine's (it runs to the next public in its segment, or the
 segment's end, so a jump table after the code is compared too), and must cover the executable
 routine's reachable code.
@@ -63,6 +66,7 @@ underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosb
 default to the toolchain's (setting()).
 """
 import argparse
+import contextlib
 import difflib
 import json
 import os
@@ -403,6 +407,7 @@ class Exe:
         new = {a: self._extent(a, 0x8000) for a in set(starts) - set(known)}
         self._extents = {**known, **new, **(self._extents or {})}
         if new:
+            path = os.path.join(object_cache({}), os.path.basename(path))
             tmp = f'{path}.{os.getpid()}.tmp'
             json.dump({str(k): v for k, v in self._extents.items()}, open(tmp, 'w', encoding='utf-8'))
             os.replace(tmp, path)
@@ -519,8 +524,9 @@ def candidate_fields(obj, seg, start, end, code_seg=True):
     return fields
 
 
-def compare(exe, obj, seg, start, end, target, symbols):
-    """Problems (list of (routine offset, message)) and the bindings made."""
+def compare(exe, obj, seg, start, end, target, symbols, tables=()):
+    """Problems (list of (routine offset, message)) and the bindings made. tables:
+    table_extents(), for the rule that no name binds an address inside another global."""
     code = bytes(obj.segs[seg]['data'][start:end])
     n = len(code)
     tcode = exe.d[target:target + n]
@@ -588,6 +594,12 @@ def compare(exe, obj, seg, start, end, target, symbols):
             if f['name'].removeprefix('_') != want:     # AGENTS.md: Names
                 problems.append((o, f'{f["name"]} binds {fmt(base)}, which is named {want} '
                                     f'(AGENTS.md: Names)'))
+        if base[0] == 'ds' and f['name'].startswith('_'):
+            t = inside(tables, base[1], f['name'].removeprefix('_'))
+            if t:
+                problems.append((o, f'{f["name"]} binds {fmt(base)}, which lies 0x{base[1] - t[0]:X} '
+                                    f'bytes into {t[2]} (ds:0x{t[0]:04X}, 0x{t[1] - t[0]:X} bytes per '
+                                    f'record): name it as a field of {t[2]}'))
         at = named.get(f['name'].removeprefix('_'))
         if at is not None and base[0] in ('ds', 'code') and at != base:
             problems.append((o, f'{f["name"]} binds {fmt(base)}, but the symbols put it at {fmt(at)}'))
@@ -723,7 +735,7 @@ def derived(name, exe_path, deps, compute, cfg=None, path_only=False):
     h = hashlib.sha256(name.encode() + b'\0')
     for path in [exe_path] + list(deps):
         h.update(open(path, 'rb').read() + b'\0')
-    path = os.path.join(object_cache(cfg or {}), f'{name}-{h.hexdigest()[:24]}.json')
+    path = cached(cfg or {}, f'{name}-{h.hexdigest()[:24]}.json')
     if path_only:
         return path
     if os.path.exists(path):
@@ -732,23 +744,96 @@ def derived(name, exe_path, deps, compute, cfg=None, path_only=False):
         except ValueError:
             pass
     value = compute()
+    path = os.path.join(object_cache(cfg or {}), os.path.basename(path))
     tmp = f'{path}.{os.getpid()}.tmp'
     json.dump(value, open(tmp, 'w', encoding='utf-8'))
     os.replace(tmp, path)
     return value
 
 
+LOCAL = None     # a task directory's own folder, where it may write when nothing else is writable
+
+
 def object_cache(cfg):
-    """The directory of built objects, by the SHA-256 of what each was built from."""
+    """The directory the object cache is written to: the shared one, or, where a sandbox forbids
+    writing there, the task directory's own .objcache."""
     path = cfg.get('cache') or os.environ.get('MOM_OBJCACHE') or \
         os.path.join(tempfile.gettempdir(), 'mom-objcache')
-    os.makedirs(path, exist_ok=True)
-    return path
+    try:
+        os.makedirs(path, exist_ok=True)
+        probe = os.path.join(path, f'.probe{os.getpid()}')
+        open(probe, 'w').close()
+        os.remove(probe)
+        return path
+    except OSError:
+        if LOCAL is None:
+            raise
+        path = os.path.join(LOCAL, '.objcache')
+        os.makedirs(path, exist_ok=True)
+        return path
+
+
+@contextlib.contextmanager
+def scratch(name='_scratch'):
+    """A directory for one build: a temporary one, or in a task directory its own _scratch, since
+    Python's temporary directories carry an access list that a sandboxed agent's processes fail."""
+    if LOCAL is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            yield tmp
+        return
+    path = os.path.join(LOCAL, name)
+    shutil.rmtree(path, ignore_errors=True)
+    os.makedirs(path)
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+GLOBAL_DECL = re.compile(r'^extern\s+[^;(]*?\b(g_([0-9A-F]{4}))\s*(\[[^\]]*\])?[^;(]*;', re.M)
+
+
+def table_extents(header, cfg):
+    """[(start, end, name)]: the ds bytes each global MOM.H declares takes, as BCC's sizeof gives
+    them. An array declared with [] counts as one element long."""
+    decls = [(m.group(1), int(m.group(2), 16), m.group(3))
+             for m in GLOBAL_DECL.finditer(open(header, encoding='latin1').read())]
+    if not decls:
+        return []
+    with scratch('_sizes') as tmp:
+        os.makedirs(os.path.join(tmp, 'src'))
+        shutil.copy(header, os.path.join(tmp, 'src', 'MOM.H'))
+        with open(os.path.join(tmp, 'src', 'SIZES.C'), 'w', encoding='latin1') as f:
+            f.write('#include "MOM.H"\nunsigned zz_sizes[] = {\n' + ',\n'.join(
+                f'sizeof({n}[0])' if b == '[]' else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
+        built, err = compile_candidate({k: v for k, v in cfg.items() if k not in ('src', 'build')}, tmp)
+        if err:
+            return []                   # MOM.H does not compile: the build says so itself
+        obj = Obj(built[0][0])
+        data = next(sg['data'] for sg in obj.segs[1:] if sg and sg['name'] == '_DATA')
+    return [(a, a + int.from_bytes(data[2 * k:2 * k + 2], 'little'), n)
+            for k, (n, a, _b) in enumerate(decls)]
+
+
+def inside(tables, at, name):
+    """The global of tables whose bytes hold ds:at strictly after its start, other than name."""
+    return next(((a, e, n) for a, e, n in tables if a < at < e and n != name), None)
+
+
+def cached(cfg, name):
+    """The path of a cache entry: in the shared cache or the task's own, wherever it exists,
+    else where it is to be written."""
+    shared = cfg.get('cache') or os.environ.get('MOM_OBJCACHE') or \
+        os.path.join(tempfile.gettempdir(), 'mom-objcache')
+    for d in [shared] + ([os.path.join(LOCAL, '.objcache')] if LOCAL else []):
+        if os.path.exists(os.path.join(d, name)):
+            return os.path.join(d, name)
+    return os.path.join(object_cache(cfg), name)
 
 
 def build_key(cfg, name, data, headers):
     import hashlib
-    h = hashlib.sha256(b'obj1\0')
+    h = hashlib.sha256(b'obj2\0')
     is_c = name.lower().endswith('.c')
     h.update((cfg.get('bcc', '-mm') if is_c else cfg.get('tasm', TASM_OPTS)).encode() + b'\0')
     h.update(name.upper().encode() + b'\0' + data)
@@ -765,7 +850,8 @@ def run_dosbox(cfg, borland, build, names):
     for f in names:
         stem = os.path.splitext(f)[0]
         if f.endswith('.C'):
-            bat.append(f'BCC -c {cfg.get("bcc", "-mm")} -IC:\\INCLUDE {f} > {stem}.OUT')
+            # -g0: no limit on warnings, which placeholders give many of; the code is the same
+            bat.append(f'BCC -c -g0 {cfg.get("bcc", "-mm")} -IC:\\INCLUDE {f} > {stem}.OUT')
         else:
             bat.append(f'TASM {cfg.get("tasm", TASM_OPTS)} {f} > {stem}.OUT')
     open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
@@ -810,7 +896,7 @@ def compile_candidate(cfg, root, cache=True):
     out, todo = {}, []
     for f in units:
         stem = os.path.splitext(f)[0].upper()
-        hit = store and os.path.join(store, keys[f])
+        hit = store and cached(cfg, keys[f] + '.OBJ')[:-4]
         if hit and os.path.exists(hit + '.OBJ') and os.path.exists(hit + '.OUT'):
             shutil.copyfile(hit + '.OBJ', os.path.join(build, stem + '.OBJ'))
             out[f] = open(hit + '.OUT', encoding='latin1').read()
@@ -859,7 +945,9 @@ def compile_candidate(cfg, root, cache=True):
 def check(cfg_path, show=None):
     """match.json's check. In a task directory whose src holds a whole version (its matches.json),
     check_tree() of it; otherwise compile src and compare the one target routine."""
+    global LOCAL
     root = os.path.dirname(os.path.abspath(cfg_path))
+    LOCAL = root
     cfg = json.load(open(cfg_path, encoding='utf-8'))
     log = os.path.join(root, 'attempts.jsonl')
     t0 = time.time()
@@ -902,10 +990,10 @@ def check(cfg_path, show=None):
     return 0 if check_routine(exe, obj, seg, start, end, target, cfg['routine'], symbols, record)[0] else 1
 
 
-def check_routine(exe, obj, seg, start, end, target, name, symbols, record=None):
+def check_routine(exe, obj, seg, start, end, target, name, symbols, record=None, tables=()):
     """Compare one routine, code and then its file's data, and print the result: (whether it
     matches, the ds offset its file's _DATA binds or None)."""
-    problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols)
+    problems, bind, fields = compare(exe, obj, seg, start, end, target, symbols, tables)
     ds = bind[('seg:_DATA', 'ds')][1] if ('seg:_DATA', 'ds') in bind else None
     if problems:
         if record:
@@ -950,7 +1038,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
     symbols = tree_symbols(d, man)
     bcfg = {**cfg, 'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS), 'src': os.path.abspath(d)}
-    with tempfile.TemporaryDirectory() as tmp:
+    with scratch() as tmp:
         bcfg.setdefault('build', os.path.join(tmp, 'build'))
         built, err = compile_candidate(bcfg, tmp)
         if err:
@@ -959,6 +1047,8 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             print('COMPILE ERROR\n' + err)
             return 2
         objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
+    header = os.path.join(d, 'MOM.H')
+    tables = table_extents(header, bcfg) if os.path.exists(header) else []
     exe = Exe(exe_path)
     exe.keep_extents([int(r['target'], 0) for r in man['routines']] + ([target] if target else []))
     failed, places, notes = [], {}, []
@@ -983,13 +1073,14 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         if not found:
             print(f"MISSING: {r['file']} does not define the public {r['routine']}")
             return 1
-        ok, _ds = check_routine(exe, objs[objname], *found, int(r['target'], 0), r['routine'], symbols)
+        ok, _ds = check_routine(exe, objs[objname], *found, int(r['target'], 0), r['routine'], symbols,
+                                tables=tables)
         where = place(objname, found[1], int(r['target'], 0))
         if where:
             print(f"MISPLACED {r['routine']}: {where}")
         return 0 if ok and not where else 1
 
-    owners = {}
+    owners, bad_inside = {}, []
     for f, o in objs.items():
         for name, _s, _o, local in o.pubs:
             if not local:
@@ -998,6 +1089,12 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         if len(fs) > 1:
             print(f'DUPLICATE: {name} is defined in {", ".join(sorted(fs))}')
             failed.append(name)
+    for a, _e, name in tables:                          # one address, one global
+        t = inside(tables, a, name)
+        if t:
+            print(f'INSIDE: MOM.H declares {name} 0x{a - t[0]:X} bytes into {t[2]} (ds:0x{t[0]:04X}, '
+                  f'0x{t[1] - t[0]:X} bytes per record): it is a field of {t[2]}')
+            bad_inside.append(name)
 
     target_ok = None
     if target is not None:                              # the task's routine, in full
@@ -1014,7 +1111,8 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             for w in built[1]:
                 if f' {stem}.' in w.lower():
                     print(w)
-            target_ok, ds = check_routine(exe, obj, seg, start, end, target, routine, symbols, record)
+            target_ok, ds = check_routine(exe, obj, seg, start, end, target, routine, symbols, record,
+                                          tables)
             where = place(objname, start, target)
             if where:
                 print(f'MISPLACED {routine}: {where}')
@@ -1040,7 +1138,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             print(f"MISPLACED {r['routine']}: {where}")
             failed.append(r['routine'])
             continue
-        problems, bind, fields = compare(exe, obj, seg, start, end, at, symbols)
+        problems, bind, fields = compare(exe, obj, seg, start, end, at, symbols, tables)
         if problems:
             if verbose:
                 show_mismatch(exe, obj, seg, start, end, at, problems, fields, symbols)
@@ -1092,7 +1190,9 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         print('data differs in ' + ', '.join(bad_data))
     if bad_length:
         print('code length differs in ' + ', '.join(bad_length))
-    ok = not failed and not bad_data and not bad_length
+    if bad_inside:
+        print('globals declared inside other globals: ' + ', '.join(bad_inside))
+    ok = not failed and not bad_data and not bad_length and not bad_inside
     if target is not None:
         if not ok and record:
             record('broke_other', failed=failed[:20], data=bad_data, length=bad_length)

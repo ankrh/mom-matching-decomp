@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MATCHING = os.path.dirname(HERE)
@@ -155,9 +156,13 @@ def expand(spec):
     return out
 
 
-def claude_cmd(model, effort, prompt, budget):
+def claude_cmd(model, effort, prompt, budget, session=None):
+    """session: None for a run that saves no session; ('new', id) or ('resume', id) to save one
+    or continue it."""
+    keep = {None: ['--no-session-persistence'], 'new': ['--session-id'],
+            'resume': ['--resume']}[session and session[0]] + ([session[1]] if session else [])
     return ['claude', '-p', prompt, '--model', model, '--effort', effort,
-            '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
+            '--output-format', 'stream-json', '--verbose'] + keep + [
             '--setting-sources', 'project', '--tools', 'Bash,Read,Write,Edit,Glob,Grep',
             '--allowedTools', 'Bash(python match.py)', 'Bash(python match.py *)',
             'Read', 'Write', 'Edit', 'Glob', 'Grep',
@@ -176,9 +181,14 @@ def codex_launcher():
     sys.exit('no npm-installed codex (node_modules/@openai/codex) found on PATH')
 
 
-def codex_cmd(model, effort, run_dir):
-    """The prompt goes on stdin (`-`)."""
-    return codex_launcher() + ['exec', '--skip-git-repo-check', '--ephemeral', '--json',
+def codex_cmd(model, effort, run_dir, session=None):
+    """The prompt goes on stdin (`-`). session: as claude_cmd's; Codex names a new session itself."""
+    if session and session[0] == 'resume':
+        return codex_launcher() + ['exec', 'resume', '--skip-git-repo-check', '--json',
+                '-c', 'sandbox_mode="workspace-write"', '-c', 'approval_policy="never"',
+                '-m', model, '-c', f'model_reasoning_effort="{effort}"', session[1], '-']
+    return codex_launcher() + ['exec', '--skip-git-repo-check', '--json'] + \
+        ([] if session else ['--ephemeral']) + [
             '-s', 'workspace-write', '-c', 'approval_policy="never"', '-C', run_dir,
             '-m', model, '-c', f'model_reasoning_effort="{effort}"', '-']
 
@@ -229,24 +239,26 @@ def parse_codex(lines, model, prices):
             'models_used': [model]}
 
 
-def agent_cmd(config, prompt, run_dir, budget):
+def agent_cmd(config, prompt, run_dir, runs_dir, budget, session=None):
     """The command, environment additions and stdin that run CONFIG on PROMPT in RUN_DIR."""
     name, effort = config.split('-', 1)
     harness, model = MODELS[name]
     if harness == 'claude':
         # No MCP servers and no claude.ai connectors: the runs reach nothing but their directory.
-        return (claude_cmd(model, effort, prompt, budget),
+        return (claude_cmd(model, effort, prompt, budget, session),
                 {'CLAUDE_CODE_DISABLE_CLAUDE_MDS': '1', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY': '1',
                  'ENABLE_CLAUDEAI_MCP_SERVERS': 'false'}, '')
-    return codex_cmd(model, effort, run_dir), {'CODEX_HOME': os.path.join(os.path.dirname(
-        os.path.dirname(run_dir)), '_codex_home')}, prompt
+    return codex_cmd(model, effort, run_dir, session), {'CODEX_HOME': os.path.join(runs_dir, '_codex_home')}, prompt
 
 
-def run_agent(config, prompt, run_dir, runs_dir, timeout_min, budget, suffix=''):
-    """Run one agent in RUN_DIR; its transcript goes to transcript{suffix}.jsonl."""
+def run_agent(config, prompt, run_dir, runs_dir, timeout_min, budget, suffix='', session=None):
+    """Run one agent in RUN_DIR; its transcript goes to transcript{suffix}.jsonl. session: as
+    claude_cmd's; the session's id is returned as session_id."""
     name, effort = config.split('-', 1)
     harness, model = MODELS[name]
-    cmd, extra, stdin = agent_cmd(config, prompt, run_dir, budget)
+    if session == 'new':
+        session = ('new', str(uuid.uuid4()))
+    cmd, extra, stdin = agent_cmd(config, prompt, run_dir, runs_dir, budget, session)
     env = dict(os.environ, PATH=ensure_python(runs_dir) + os.pathsep + os.environ['PATH'], **extra)
     t0 = time.time()
     timed_out = False
@@ -272,14 +284,60 @@ def run_agent(config, prompt, run_dir, runs_dir, timeout_min, budget, suffix='')
     attempts = 0
     if os.path.exists(ap):
         attempts = sum(1 for x in open(ap, encoding='utf-8') if x.strip())
-        if suffix:
+        if suffix and not session:
             os.replace(ap, os.path.join(run_dir, f'attempts{suffix}.jsonl'))
+    sid = next((e.get('session_id') or e.get('thread_id') for e in lines
+                if e.get('type') == 'thread.started' or e.get('subtype') == 'init'), None)
     if isinstance(info.get('final'), str):
+        info['gave_up'] = info['final'].lstrip(' *`').upper().startswith('GIVE UP')
         info['final'] = info['final'][-300:]
     return {'config': config, 'harness': harness, 'model': model, 'effort': effort,
             'wall_s': round(wall, 1), 'timed_out': timed_out, 'attempts': attempts,
             'leak': bool(LEAK.search(raw)), 'read_global': bool(GLOBAL_READ.search(raw)),
-            'connector_seen': bool(CONNECTOR.search(raw)), **info}
+            'connector_seen': bool(CONNECTOR.search(raw)), 'session_id': sid, **info}
+
+
+NUDGE = ('You gave up after {checks} checks and {minutes:.0f} minutes. Keep going: a routine like '
+         'this one usually matches only after several rounds of small changes. Read the diff of '
+         'your last check, change one thing at a time, and run `python match.py` after each '
+         'change. Do not give up before at least {min_checks} checks and {min_minutes} minutes of '
+         'work in all; then reply as the task says.')
+
+
+def run_nudged(config, prompt, run_dir, runs_dir, timeout_min, budget, min_checks, min_minutes,
+               max_nudges):
+    """run_agent(), resumed with NUDGE up to max_nudges times while the agent gives up (its answer
+    starts GIVE UP) before
+    min_checks checks or min_minutes minutes. timeout_min bounds all rounds together. Returns
+    run_agent's summary over all rounds, with the number of nudges."""
+    total = run_agent(config, prompt, run_dir, runs_dir, timeout_min, budget, session='new')
+    total['nudges'] = 0
+    for k in range(1, max_nudges + 1):
+        minutes = total['wall_s'] / 60
+        if not total.get('gave_up') or total['timed_out'] or total.get('agent_error') \
+                or not total.get('session_id') \
+                or (total['attempts'] >= min_checks and minutes >= min_minutes) \
+                or timeout_min - minutes < 1:
+            break
+        s = run_agent(config, NUDGE.format(checks=total['attempts'], minutes=minutes,
+                                           min_checks=min_checks, min_minutes=min_minutes),
+                      run_dir, runs_dir, timeout_min - minutes, budget, suffix=f'-nudge{k}',
+                      session=('resume', total['session_id']))
+        for key in ('wall_s',):
+            total[key] = round(total[key] + s[key], 1)
+        for key in ('cost_usd', 'turns'):
+            if s.get(key) is not None:
+                total[key] = (total.get(key) or 0) + s[key]
+        for key in ('usage',):
+            if s.get(key):
+                total[key] = {u: total.get(key, {}).get(u, 0) + v for u, v in s[key].items()}
+        for key in ('attempts', 'timed_out', 'final', 'agent_error', 'gave_up'):
+            total[key] = s.get(key) if key != 'final' or s.get(key) else total.get(key)
+        total['leak'] |= s['leak']
+        total['read_global'] |= s['read_global']
+        total['connector_seen'] |= s['connector_seen']
+        total['nudges'] = k
+    return total
 
 
 def quality(src_dir):

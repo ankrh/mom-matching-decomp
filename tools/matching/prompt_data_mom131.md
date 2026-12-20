@@ -22,6 +22,6 @@ All routines of a file must agree on where its data starts, so every literal and
 
 Hold only what the file's data needs, from its start up to its last literal. Do not change the code of matched routines, and do not use assembly or write code as bytes (`__emit__`, `asm db`). Do not edit `match.py` or the `.json` files; the result is checked with the original copies.
 
-Write and change files only with your file tools (such as Write and Edit), never through the shell. The shell runs `python match.py` and refuses other commands. Work only inside this directory: do not read files elsewhere on this computer or use the network.
+{tools} Work only inside this directory: do not read files elsewhere on this computer or use the network.
 
 When `python match.py` lists no problem for this file (it ends `N of N match` with no `DATA MISMATCH` or `LENGTH` line for it), reply `MATCH`. If you conclude that it cannot be done, reply `GIVE UP: ` and one sentence on why.

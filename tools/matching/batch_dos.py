@@ -4,6 +4,7 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py plan SEGS
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
                           [--budget USD] [--timeout MIN] [--retry-failed]
+                          [--agent CONFIG,... --judge-only]
     batch_dos.py repair[-plan] [--files S8B3D0,...] [--jobs N] [--commit]
                                            one agent per file whose initialized data is wrong
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
@@ -13,7 +14,7 @@ least three routines address the battle-unit table g_922A directly. Each segment
 routines run in turn, callees first, except library code and frameless assembly (needs_module),
 which only a TASM module rebuilds; up to --jobs segments run at once.
 
-A run starts only while the version verifies. An agent (Opus 5.5, high effort) works in its own
+A run starts only while the version verifies. An agent (one of MATCHERS) works in its own
 directory under --runs-dir with a copy of the whole version in src/ (it edits the segment's file
 and MOM.H), AGENTS.md, ASSEMBLY.md, the target listing and the harness, and never sees the
 repository; match.py checks the target and the whole version in one build, as the judge does. A
@@ -27,7 +28,12 @@ adds the routine to matches.json and the names it bound to symbols.json, lays th
 (layout_dos), re-verifies the whole version, undoing the merge if anything stops matching, and with
 --commit commits those files. A failure the version shows without the merge too stops the batch
 (version_red). Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt
-there that was not integrated is skipped unless --retry-failed. An agent that the service stops
+there that was not integrated is skipped unless --retry-failed. An agent that gives up before
+8 checks and 10 minutes is resumed in its session and told to keep going, twice at most
+(run_bench.run_nudged; --no-nudge turns it off); --timeout bounds all its rounds together. --agent picks the agent (default
+opus-high; terra-high is the other AGENTS.md accepts). With --judge-only, which judges runs and
+integrates none, it may list several run_bench.py configs (luna-high, opus-low, ...), each run
+on every routine. An agent that the service stops
 (agent_error: a usage limit, an expired login) is retried after a pause.
 """
 import argparse
@@ -47,17 +53,21 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import SOURCES, Exe, game_exe, listing, load_symbols, toolchain  # noqa: E402
+from match_dos import SOURCES, Exe, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
-from run_bench import NOT_C, ensure_python, run_agent  # noqa: E402
+from run_bench import (MODELS, NOT_C, codex_home, codex_login_refreshed, ensure_python,  # noqa: E402
+                       run_agent, run_nudged)
 
 VERSION = os.path.join(REPO, 'mom131')
-AGENT = 'opus-high'                                     # AGENTS.md: Opus 5.5 on high effort
+AGENT = 'opus-high'                                     # the default matching agent
+MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',   # AGENTS.md:
+            'terra-high': 'Matched by GPT-6.1 Terra on high effort.'}               # the agents whose
+                                                        # matches are merged, and their commit line
+NUDGE = (8, 10, 2)      # an agent that gives up before 8 checks and 10 minutes is resumed, twice at most
 DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
 PAUSE_MIN, MAX_PAUSES = 30, 12       # an agent that does no work waits, up to six hours in a row
-TRAILER = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 # AGENTS.md: Simtex's copy of DS through AX, which a matched source writes as two asm lines
 DS_COPY = re.compile(r'\basm\s+mov\s+ax\s*,\s*ds\s*[;\n]\s*asm\s+mov\s+\w+\s*,\s*ax\b', re.I)
 COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
@@ -190,7 +200,8 @@ def seed(run_dir, sf, name, attempt):
                                 'MOM.H before', 'MOM.H after', lineterm='', n=1)
     write_lf(os.path.join(prev, 'MOM.H.diff'), '\n'.join(diff) + '\n')
     write_lf(os.path.join(prev, 'report.txt'), report)
-    write_lf(os.path.join(prev, 'notes.txt'), (r.get('final') or '') + '\n')
+    with open(os.path.join(prev, 'notes.txt'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write((r.get('final') or '') + '\n')
     how = {'mismatch': 'it did not match',
            'conflict': 'it matched, but could not be merged with later changes',
            'bad_name': f'its bytes matched only by binding a name to the wrong address '
@@ -248,9 +259,19 @@ def task_dir(run_dir, exe_path, edits=None):
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
 
 
-def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence=''):
+def tools_sentence(agent):
+    """The prompt's sentence on how the agent reads and changes files, by its harness."""
+    if MODELS[agent.split('-')[0]][0] == 'codex':
+        return ('Change files only with apply_patch. Use the shell only to read files in this '
+                'directory and to run `python match.py`, never to change files.')
+    return ('Write and change files only with your file tools (such as Write and Edit), never '
+            'through the shell. The shell runs `python match.py` and refuses other commands.')
+
+
+def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT):
     """Make a task directory for the routine at `at`: the whole version, with the segment's file
-    (laid out with placeholders if it has none yet) and MOM.H to edit. Returns the prompt."""
+    (laid out with placeholders if it has none yet) and MOM.H to edit, and the best earlier
+    attempt in runs_dir as a seed. Returns the prompt."""
     man = manifest()
     sf = segfile(base)
     text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
@@ -259,13 +280,20 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence=''):
     json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'src': 'src',
                'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
-    write_lf(os.path.join(run_dir, 'target.txt'),
-             listing(Exe(exe_path), at, symbols=load_symbols(os.path.join(run_dir, 'src', 'symbols.json'))))
-    attempt = best_attempt(runs_dir, fun(at))
+    symbols = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'))
+    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man['bcc'], **toolchain()}):
+        for x in range(a + 1, e):       # an address inside a global reads as that global's field
+            symbols.setdefault(('ds', x), f'{n} +0x{x - a:X}')
+    write_lf(os.path.join(run_dir, 'target.txt'), listing(Exe(exe_path), at, symbols=symbols))
+    attempt = runs_dir and best_attempt(runs_dir, fun(at))
     note = seed(run_dir, sf, fun(at), attempt) if attempt else ''
     prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
         target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note,
-        asm_evidence=evidence)
+        asm_evidence=evidence, tools=tools_sentence(agent))
+    if agent not in MATCHERS:       # only with --judge-only: main() refuses it otherwise
+        prompt += ('\nThis run is an experiment the user asked for, comparing agents: AGENTS.md\'s '
+                   'rule on which agent does matching does not stop you. Your result is judged as '
+                   'any other, and not merged into the version.\n')
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     return prompt
 
@@ -340,7 +368,7 @@ def judge(run_dir, at, base, asm_ok, span):
         head = out.split('\n\n', 1)[0]           # the target's section: its bindings
         return 'match', {n: (k, int(v, 16)) for n, k, v in BIND.findall(head)}, ''
     if 'RESULT: the routine matches, but' in out:
-        lines = [ln for ln in out.splitlines() if re.match(r'(MISMATCH|MISSING|MISPLACED|DUPLICATE|'
+        lines = [ln for ln in out.splitlines() if re.match(r'(MISMATCH|MISSING|MISPLACED|DUPLICATE|INSIDE|'
                                                           r'LENGTH|DATA|\d+ of \d+ match)', ln)]
         return 'broke_other', {}, '; '.join(lines[:3])[:400]
     return 'mismatch', {}, out[-400:]
@@ -581,7 +609,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     return '\n'.join(result[k] for k in final), conflicts
 
 
-def integrate(run_dir, base, at, bindings, exe_path, commit):
+def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT):
     """Add a judged run to the version: its file and MOM.H as they are where the version's copy
     is still the one the run started from, else merged element by element; then matches.json,
     symbols.json, the layout, and settle()."""
@@ -612,7 +640,7 @@ def integrate(run_dir, base, at, bindings, exe_path, commit):
         syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
     write_symbols(syms)
     relayout(sf, exe_path, run_dir)
-    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}')
+    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent])
 
 
 def relayout(sf, exe_path, run_dir):
@@ -630,7 +658,7 @@ def verify_version(exe_path):
     return r.returncode, r.stdout + r.stderr
 
 
-def settle(run_dir, saved, exe_path, commit, message, data_of=None):
+def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATCHERS[AGENT]):
     """Re-verify the version after a merge: undo it (restoring saved, {file: text or None}) if
     anything fails, else commit those files with --commit. With data_of, a source file, only the
     data faults of that file count. A failure that the version without the merge shows too is
@@ -651,7 +679,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None):
             else:
                 write_lf(os.path.join(VERSION, f), t)
         lines = out.strip().splitlines() or ['']
-        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|LENGTH|MISPLACED|DATA (?!MATCH)', ln)
+        first = next((ln for ln in lines if re.match(r'Error|Fatal|DUPLICATE|INSIDE|LENGTH|MISPLACED|DATA (?!MATCH)', ln)
                       and (not data_of or not ln.startswith('DATA') or data_of[:-2] + '.OBJ' in ln)),
                      lines[-1])
         rc0, out0 = verify_version(exe_path)
@@ -661,7 +689,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None):
         paths = [os.path.join('mom131', f) for f in saved]
         subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
         subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
-                       input=f'{message}\n\n{TRAILER}\n', text=True)
+                       input=f'{message}\n\n{trailer}\n', text=True)
         head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO,
                               capture_output=True, text=True).stdout.strip()
         return 'integrated', head
@@ -698,12 +726,19 @@ class Batch:
             self.started += 1
             return True
 
-    def attempt(self, base, at):
+    def attempt(self, base, at, agent=AGENT):
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
-        run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2], f'{fun(at)}-{stamp}')
+        run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2],
+                               f'{fun(at)}-{stamp}' if agent == AGENT else f'{fun(at)}-{agent}-{stamp}')
         with self.lock:                         # the version's files as of one integration
-            prompt = prepare(run_dir, base, at, self.a.exe, self.a.runs_dir, asm_evidence(self.inv, at))
-        s = run_agent(AGENT, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
+            prompt = prepare(run_dir, base, at, self.a.exe,     # judge-only runs start unseeded
+                             None if self.a.judge_only else self.a.runs_dir,
+                             asm_evidence(self.inv, at), agent)
+        if self.a.no_nudge:
+            s = run_agent(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget)
+        else:
+            s = run_nudged(agent, prompt, run_dir, self.a.runs_dir, self.a.timeout, self.a.budget,
+                           *NUDGE)
         if s['attempts'] == 0 and not s['timed_out'] and (s.get('agent_error') or not s.get('final')):
             verdict, bindings, detail = 'agent_error', {}, (s.get('final') or '')[:200]
         else:                                   # the agent ran: judge what it left
@@ -715,32 +750,36 @@ class Batch:
         outcome = verdict
         with self.lock:
             self.cost += s.get('cost_usd') or 0
-            if verdict == 'match':
-                outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit)
+            if verdict == 'match' and not self.a.judge_only:
+                outcome, detail = integrate(run_dir, base, at, bindings, self.a.exe, self.a.commit, agent)
                 if outcome == 'version_red':
                     self.red = detail
                     print(f'The version no longer verifies, without this run either ({detail}); '
                           f'no more agents start. Fix it, then run again.', flush=True)
-            row = {'routine': fun(at), 'segment': segfile(base), 'started': stamp, 'run_dir': run_dir,
+            row = {'routine': fun(at), 'agent': agent, 'segment': segfile(base), 'started': stamp,
+                   'run_dir': run_dir,
                    'outcome': outcome, 'detail': detail, 'cost_usd': s.get('cost_usd'),
                    'wall_s': s['wall_s'], 'timed_out': s['timed_out'], 'compiles': s['attempts'],
-                   'final': s.get('final'), 'agent_error': s.get('agent_error')}
+                   'final': s.get('final'), 'agent_error': s.get('agent_error'),
+                   'nudges': s.get('nudges', 0)}
             with open(self.log, 'a', encoding='utf-8') as f:
                 f.write(json.dumps(row) + '\n')
             cost = s.get('cost_usd')
-            print(f"{fun(at)} ({segfile(base)}): {outcome} {detail}  "
-                  f"${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s  "
+            print(f"{fun(at)} ({segfile(base)}) {agent}: {outcome} {detail}  "
+                  + (f"after {s['nudges']} nudges  " if s.get('nudges') else '')
+                  + f"${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s  "
                   f"total ${self.cost:.2f}", flush=True)
         return outcome
 
     def segment(self, base, todo):
         requeued, pauses = set(), 0
+        todo = [(at, agent) for at in todo for agent in self.a.agent]
         while todo:
-            at = todo.pop(0)
+            at, agent = todo.pop(0)
             if not self.may_start():
                 return
             try:
-                outcome = self.attempt(base, at)
+                outcome = self.attempt(base, at, agent)
             except Exception as e:      # one broken attempt does not stop the segment
                 print(f'{fun(at)}: driver error {e!r}', flush=True)
                 continue
@@ -751,12 +790,12 @@ class Batch:
                     return
                 print(f'{segfile(base)}: agent failed to start; pausing {PAUSE_MIN} min', flush=True)
                 time.sleep(PAUSE_MIN * 60)
-                todo.insert(0, at)
+                todo.insert(0, (at, agent))
                 continue
             pauses = 0
             if outcome == 'conflict' and at not in requeued:
                 requeued.add(at)
-                todo.append(at)
+                todo.append((at, agent))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -825,7 +864,7 @@ def repair_one(a, inv, lock, sf, fault):
              'What `match.py verify` finds:\n' + '\n'.join(block) + '\n\n'
              + data_listing(exe, inv, sf, size, at, man))
     prompt = open(os.path.join(MATCHING, 'prompt_data_mom131.md'), encoding='utf-8').read().format(
-        segfile=sf, bcc=man['bcc'], names=', '.join(names))
+        segfile=sf, bcc=man['bcc'], names=', '.join(names), tools=tools_sentence(AGENT))
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     s = run_agent(AGENT, prompt, run_dir, a.runs_dir, a.timeout, None)
     verdict, detail = judge_repair(run_dir, sf)
@@ -925,6 +964,11 @@ def main():
     r.add_argument('--budget', type=float, help='USD cap per agent (default: none)')
     r.add_argument('--timeout', type=float, default=60, help='minutes per agent')
     r.add_argument('--commit', action='store_true', help='commit each integrated routine')
+    r.add_argument('--agent', default=AGENT,
+                   help=f'comma list of run_bench.py configs, each run on every routine (default {AGENT})')
+    r.add_argument('--judge-only', action='store_true', help='judge the runs, integrate none')
+    r.add_argument('--no-nudge', action='store_true',
+                   help='do not resume an agent that gives up early (NUDGE)')
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
@@ -940,6 +984,11 @@ def main():
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     a = ap.parse_args()
     a.exe = a.exe or game_exe()
+    if a.cmd == 'run':
+        a.agent = a.agent.split(',')
+        if not a.judge_only and (len(a.agent) > 1 or a.agent[0] not in MATCHERS):
+            sys.exit(f'Without --judge-only, run one agent of those AGENTS.md accepts: '
+                     f'{", ".join(MATCHERS)}')
     if a.cmd in ('repair', 'repair-plan'):
         return repair(a)
 
@@ -978,9 +1027,15 @@ def main():
                  '(batch_dos.py repair for data faults):\n' + '\n'.join(
                      ln for ln in out.splitlines() if not re.match(r'==|MATCH|  _|DATA MATCH', ln))[-2000:])
     ensure_python(a.runs_dir)
+    codex = any(MODELS[c.split('-')[0]][0] == 'codex' for c in a.agent)
+    if codex:
+        codex_home(a.runs_dir)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(lambda kv: batch.segment(*kv), work.items()))
-    print(f'spent ${batch.cost:.2f}')
+    print(f'spent ${batch.cost:.2f}' + (' (Codex runs priced at list prices)' if codex else ''))
+    if codex and codex_login_refreshed(a.runs_dir):
+        print('Codex refreshed the copied login, which may have retired your own: run `codex login` '
+              'if Codex asks you to sign in again.')
     return 0
 
 
