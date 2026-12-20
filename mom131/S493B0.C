@@ -1,4 +1,5 @@
 /* Displays the current player's gold and mana totals.
+ * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
 void far FUN_493B0(void)
@@ -99,6 +100,12 @@ void far FUN_4A496(void)
 
 int far FUN_4A4FB(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int found, i;
+    found = 0;
+    for (i = 0; i < g_BD9C && !found; i++) {
+        if (g_9ECA[i].f_482[20] > 0)
+            found = 1;
+    }
+    return found;
 }
 
