@@ -2,6 +2,7 @@
    FUN_41D4C allocates six buffers and stores their addresses in globals.
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
+   FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
  */
 #include "MOM.H"
 void far FUN_418B0(void)
@@ -83,7 +84,8 @@ void far FUN_41DEC(void)
 
 void far FUN_41F9F(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    FUN_41FAE();
 }
 
 void far FUN_41FAE(void)

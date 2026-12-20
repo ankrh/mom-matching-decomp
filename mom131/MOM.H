@@ -2072,6 +2072,7 @@ void far FUN_11317(int, int, int, int, int);
 int far FUN_1130D(void);
 void far FUN_12778(void);
 void far FUN_1278A(void);
+void far FUN_41FAE(void);
 void far FUN_127E3(void);
 void far FUN_13913(int, int, int);
 void far FUN_13A01(int, int, int);
