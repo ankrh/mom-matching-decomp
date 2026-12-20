@@ -3,6 +3,7 @@
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
+ * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
  */
 #include "MOM.H"
 void far FUN_63790(void)
@@ -167,8 +168,65 @@ int far FUN_64A7C(int mode)
 
 void far FUN_64AC1(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x, y;
+    int frame, i;
+    x = 107;
+    y = 13;
+    if (g_C3E0 != g_C3DE) {
+        switch (g_C3E0) {
+        case 0: FUN_13D2C(g_C3D2, 0); break;
+        case 1: FUN_13D2C(g_C3D2, 0); break;
+        case 2: FUN_13D2C(g_C3D2, 0); break;
+        case 3: FUN_13D2C(g_979A, 0); break;
+        case 4: FUN_13D2C(g_979A, 1); break;
+        case 5: FUN_13D2C(g_C3D2, 0); break;
+        case 6: FUN_13D2C(g_C3D2, 0); break;
+        case 7: FUN_13D2C(g_979A, 2); break;
+        }
+    }
+    frame = FUN_13DA9(g_C3D2);
+    FUN_1278A();
+    switch (g_C3E0) {
+    case 0:
+    case 1:
+        if (frame < 24) {
+            FUN_13D2C(g_C3D2, 0);
+            for (i = 0; i <= frame; i++) FUN_13913(x, y, g_C3D2);
+        } else {
+            FUN_13D2C(g_979A, 0);
+            FUN_13913(x, y, g_979A);
+            g_C3E0 = 3;
+        }
+        break;
+    case 2:
+        if (frame < 24) {
+            FUN_13D2C(g_C3D2, 0);
+            for (i = 0; i <= frame; i++) FUN_13913(x, y, g_C3D2);
+        } else {
+            g_C3E0 = 4;
+            FUN_13D2C(g_979A, 0);
+            FUN_13913(x, y, g_979A);
+            FUN_13913(x, y, g_979A);
+        }
+        break;
+    case 3:
+        FUN_13D2C(g_979A, 0);
+        FUN_13913(x, y, g_979A);
+        break;
+    case 4:
+        FUN_13D2C(g_979A, 0);
+        FUN_13913(x, y, g_979A);
+        FUN_13913(x, y, g_979A);
+        break;
+    case 7:
+        FUN_13D2C(g_979A, 0);
+        FUN_13913(x, y, g_979A);
+        FUN_13913(x, y, g_979A);
+        FUN_13913(x, y, g_979A);
+        break;
+    case 5: break;
+    }
+    g_C3DE = g_C3E0;
 }
 
 void far FUN_64C83(void)

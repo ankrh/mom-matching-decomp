@@ -613,6 +613,7 @@
     {"file": "S63790.C", "routine": "_FUN_64104", "target": "0x64104"},
     {"file": "S63790.C", "routine": "_FUN_643DB", "target": "0x643DB"},
     {"file": "S63790.C", "routine": "_FUN_64A7C", "target": "0x64A7C"},
+    {"file": "S63790.C", "routine": "_FUN_64AC1", "target": "0x64AC1"},
     {"file": "S65490.C", "routine": "_FUN_65490", "target": "0x65490"},
     {"file": "S65490.C", "routine": "_FUN_6551B", "target": "0x6551B"},
     {"file": "S65490.C", "routine": "_FUN_6593A", "target": "0x6593A"},
