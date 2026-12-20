@@ -1,6 +1,7 @@
 /*
    FUN_69AFD evaluates a player's relationship and may trigger an event.
    FUN_69CE8 adjusts relationship values and clears per-player temporary state.
+   FUN_69FAF returns zero.
  */
 #include "MOM.H"
 void far FUN_695A0(void)
@@ -102,9 +103,9 @@ void far FUN_69CE8(void)
     }
 }
 
-void far FUN_69FAF(void)
+int far FUN_69FAF(void)
 {
-    __emit__(0, 0, 0, 0);
+    return 0;
 }
 
 void far FUN_69FB8(void)
