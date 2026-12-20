@@ -23,6 +23,7 @@
    FUN_1A2C6 returns g_E876.
    FUN_1A2D0 returns g_E874.
    FUN_1A2DA: returns the word at g_8268.
+   FUN_1A2E4: handles control keys and text entry, returning the selected control or its value.
    FUN_1AE25: from point (x, y) finds the nearest enabled entry of g_E8AC in direction (dirx, diry),
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless g_824E is set, takes the centre of entry n of g_E8AC and, if it is on the
@@ -764,15 +765,136 @@ int far FUN_1A2DA(void)
 {
     return g_8268;
 }
-void far FUN_1A2E4(void)
+int far FUN_1A2E4(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int i, j;
+    int oldfield, x, y, field, flag;
+    char key;
+
+    x = g_E89C;
+    y = g_E89A;
+    FUN_18B89();
+    FUN_18906(g_E89C, g_E89A);
+    FUN_18D32(g_E89C, g_E89A);
+    FUN_1829A(x, y);
+    g_E89E = FUN_182A5();
+    oldfield = 0;
+    oldfield = FUN_1BCE9();
+    field = 0;
+    key = 0;
+    if (FUN_1856B()) {
+        key = FUN_1A959(&field);
+        if (key == (char)0x91) FUN_10E66();
+        if (key == (char)0x92) {
+            FUN_18B89();
+            FUN_10E7B();
+            FUN_18906(FUN_187EA(), FUN_187F5());
+            FUN_18D32(FUN_187EA(), FUN_187F5());
+            FUN_18800(FUN_187EA(), FUN_187F5());
+        }
+        if (key == 0x1b) return -1;
+        if (g_E8AC[field].f_24 == key) {
+            if (key == 0) return 0;
+            if (field != 0) {
+                x = g_E89C; y = g_E89A;
+                g_E89C = g_E8AC[field].f_00 + (g_E8AC[field].f_04 - g_E8AC[field].f_00) / 2;
+                g_E89A = g_E8AC[field].f_02 + (g_E8AC[field].f_06 - g_E8AC[field].f_02) / 2;
+                if (g_E89C < 0 || g_E89C > 319) g_E89C = x;
+                if (g_E89A < 0 || g_E89A > 199) g_E89A = y;
+                FUN_222C8(field, g_E89C, g_E89A);
+                switch (g_E8AC[field].f_08) {
+                case 2:
+                    if (*(int *)g_E8AC[field].f_1A == 0) *(int *)g_E8AC[field].f_1A = 1;
+                    else { g_8250 = -1; return 0; }
+                    break;
+                case 9: return g_E8AC[field].f_16;
+                case 1:
+                    if (*(int *)g_E8AC[field].f_1A == 0) *(int *)g_E8AC[field].f_1A = 1;
+                    else *(int *)g_E8AC[field].f_1A = 0;
+                    break;
+                default: break;
+                }
+            }
+            g_8250 = -1;
+            return field;
+        } else {
+            if (key == 0x0c) {
+                x = g_E89C; y = g_E89A;
+                i = FUN_1BCE9();
+                if (i > 0) {
+                    if (g_E8AC[i].f_08 == 11) {
+                        if (g_8288 == 0) {
+                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            g_8284 = 0; g_8286 = 0; g_8288 = 1; g_828E = i;
+                        } else if (g_828E != i) {
+                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            g_8284 = 0; g_8286 = 0; g_828E = i;
+                        }
+                    } else if (g_8288 != 0 && g_E8AC[i].f_08 != 11) {
+                        for (j = 0; g_E87A[j] != 0 && g_E8AC[j].f_20 > j; j++) {}
+                        if (g_E87A[j - 1] == '_') j--;
+                        g_E87A[j] = 0;
+                        FUN_06637((char *)g_E8AC[g_828E].f_16, g_E87A);
+                        g_8284 = 0; g_8288 = 0; g_828E = -1;
+                    }
+                }
+                if (i != 0) {
+                    if (g_E8AC[i].f_08 != 6 && g_E8AC[i].f_08 != 11) FUN_222C8(i, g_E89C, g_E89A);
+                    switch (g_E8AC[i].f_08) {
+                    case 2:
+                        if (*(int *)g_E8AC[i].f_1A == 0) *(int *)g_E8AC[i].f_1A = 1;
+                        else { g_8250 = -1; return 0; }
+                        break;
+                    case 9: return g_E8AC[i].f_16;
+                    case 1:
+                        if (*(int *)g_E8AC[field].f_1A == 0) *(int *)g_E8AC[i].f_1A = 1;
+                        else *(int *)g_E8AC[i].f_1A = 0;
+                        break;
+                    default: break;
+                    }
+                    if (g_8274 == 0) FUN_2253B();
+                    return i;
+                }
+                if (g_8258 != 0) {
+                    for (i = 1; i < g_E8A2; i++) {
+                        if (g_E8AC[i].f_08 == 10 && *(int *)g_E8AC[i].f_1A == g_E8AC[i].f_18 && g_E8AC[i].f_12 != 0) {
+                            g_8250 = -1; return i;
+                        }
+                    }
+                }
+            }
+            if (key == '+' || key == '-') {
+                i = FUN_1BCE9();
+                if (i != 0) {
+                    if (g_E8AC[i].f_08 == 6) {
+                        if (key == '+') FUN_1E770(i);
+                        if (key == '-') FUN_1E8A2(i);
+                        return i;
+                    }
+                    return 0;
+                }
+            }
+            if (g_8288 > 0) {
+                if (key != 0x0b) {
+                    flag = 0;
+                    if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' || key == '-') flag = 1;
+                    else if (key > '`' && key < '{') flag = 1;
+                    if (flag == 1) {
+                        for (i = 0; g_E87A[i] != '_' && g_E87A[i] != 0 && g_E8AC[g_828E].f_20 - 1 > i; i++) {}
+                        if (g_E8AC[g_828E].f_20 - 1 > i) { g_E87A[i] = key; g_E87A[i + 1] = 0; }
+                        else g_E87A[i] = 0;
+                        g_8286 = 0; g_8284 = 0;
+                    }
+                } else {
+                    for (i = 0; g_E87A[i] != 0 && g_E87A[i] != '_' && g_E8AC[g_828E].f_20 - 1 > i; i++) {}
+                    if (i > 0) { g_E87A[i - 1] = 0; g_8284 = 0; }
+                }
+            }
+        }
+    }
+    g_E89C = FUN_187EA();
+    g_E89A = FUN_187F5();
+    return 0;
 }
 
 int far FUN_1A959(int *field)

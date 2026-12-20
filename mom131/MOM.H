@@ -3170,6 +3170,9 @@ extern int g_BD8E;
 extern int g_E876;
 int far FUN_1A2C6(void);
 extern int g_8290;
+int far FUN_1A2E4(void);
+/* FUN_1A2E4 passes two words although FUN_1829A reads no parameters. */
+int far FUN_1829A();
 extern int g_8294;
 void far FUN_18F24(void);
 void far FUN_18F49(void);
