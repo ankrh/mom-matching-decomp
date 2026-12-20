@@ -9,6 +9,7 @@
  * FUN_4AB94: sets g_C092 to 0.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by g_C04E.
  * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
+ * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
  */
 #include "MOM.H"
 void far FUN_4A5D0(void)
@@ -153,8 +154,15 @@ void far FUN_4AC99(int p1)
     __emit__(0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4AEA5(void)
+void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    register int i;
+    for (i = 0; i < count; i++) {
+        x = xs[i];
+        y = ys[i];
+        if (FUN_50C2C(g_BD8A, g_BD88, &x, &y) == 1)
+            FUN_13913(x + 8, y + 6, g_95F2);
+    }
 }
 
