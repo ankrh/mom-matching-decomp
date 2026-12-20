@@ -13,6 +13,7 @@
  * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
  * FUN_395E5 does nothing.
  * FUN_395EA does nothing.
+ * FUN_395EF loads the SPELLDAT.LBX records into g_912C.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -238,8 +239,7 @@ void far FUN_395EA(void)
 
 void far FUN_395EF(void)
 {
-    "SPELLDAT.LBX";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_912C = (struct s_912C far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 215, 36));
 }
 
 void far FUN_3961C(void)
