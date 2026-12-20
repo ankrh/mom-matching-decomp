@@ -2,6 +2,7 @@
    FUN_1312F: copies a picture, including its 16-byte header, between segments.
    FUN_13176: initializes a picture header and clears its pixel data.
    FUN_131FA: shears a picture's columns p1..p3 vertically by an offset interpolated from p2 to p4.
+   FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -90,8 +91,42 @@ void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
 
 void far FUN_133FD(signed char * p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int width;
+    int height;
+    int x;
+    int shift;
+    int keep;
+    char far *pix;
+    register int i;
+    register int col;
+
+    width = FUN_07A3D(p2, 0);
+    height = FUN_07A3D(p2, 2);
+    pix = (char far *)FUN_07F20(p2 + 1);
+    col = 0;
+    for (x = 0; x < width; x++) {
+        shift = p1[x];
+        if (shift != 0) {
+            if (shift < 0) {
+                keep = height + shift;
+                if (keep > 0) {
+                    for (i = col; i < col + keep; i++) pix[i] = pix[i - shift];
+                    for (i = keep; i < height; i++) pix[i + col] = 0;
+                } else if (keep < 0) {
+                    for (i = col; i < col + height; i++) pix[i] = 0;
+                }
+            } else {
+                keep = height - shift;
+                if (keep > 0) {
+                    for (i = col + height - 1; i >= col + shift; i--) pix[i] = pix[i - shift];
+                    for (i = 0; i < shift; i++) pix[i + col] = 0;
+                } else if (keep < 0) {
+                    for (i = col; i < col + height; i++) pix[i] = 0;
+                }
+            }
+        }
+        col += height;
+    }
 }
 
 void far FUN_1354E(signed char * p1, int p2)
