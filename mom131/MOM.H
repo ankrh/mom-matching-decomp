@@ -926,6 +926,7 @@ extern char (far *g_9CB4)[40][60];
 extern unsigned char (far *g_9CB8)[40][60];
 extern struct s_9CBC far *g_9CBC;
 int far FUN_73F07(int, int, int, int);
+int far FUN_73F83(int, int, int);
 extern char far *g_9CE0[];
 extern int g_6E9E[];
 extern struct s_9CC0 far *g_9CC0;
