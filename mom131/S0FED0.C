@@ -498,7 +498,7 @@ done:
     return value;
 }
 
-void far FUN_10468(void)
+void far FUN_10468()
 {
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
 }

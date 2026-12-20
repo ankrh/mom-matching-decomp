@@ -1,17 +1,99 @@
 /*
+ * FUN_7CDC0 runs the final score screen (HALOFAM pictures) until Esc, then enters g_C7E8 into the
+ *   top-ten table (g_BE80/g_BF48/g_BF5C) if it beats an entry and saves g_BD9E to MAGIC.SET.
  * FUN_7D1A1 displays the final score and its component scores.
  */
 #include "MOM.H"
 void far FUN_7CDC0(void)
 {
-    "HALOFAM";
-    "\033";
-    "MAGIC.SET";
-    "wb";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done, key, hotkey, count, fp;
+    register int i, j;
+
+    g_C7E8 = 0;
+    FUN_24A57();
+    FUN_181FC(1, 250);
+    FUN_22515();
+    FUN_1E9D3();
+    FUN_06E38();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_225C1();
+    FUN_1278A();
+    i = FUN_08266("HALOFAM", 0, g_998E);
+    FUN_13913(0, 0, i);
+    FUN_0F818();
+    FUN_0F3DE(0, 255);
+    FUN_0F3BB(0, 255);
+    FUN_0F29D();
+    FUN_1291A();
+    FUN_129A0();
+    FUN_181FC(1, 238);
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    g_C7F6 = FUN_08266("HALOFAM", 0x1D, g_998E);
+    g_C7F8 = FUN_08283("HALOFAM", 0x1E, g_998E);
+    g_C7EC = FUN_08283("HALOFAM", 0x1F, g_998E);
+    g_C7EA = FUN_08283("HALOFAM", 0x20, g_998E);
+    g_C7FA = FUN_08283("HALOFAM", g_9ECA[g_BD8C].f_15 + 15, g_998E);
+    FUN_224B9(0x20, 0x358, 2);
+    if (g_CA56 == g_BD8C)
+        for (i = 1; i < g_BD9C; i++)
+            if (g_9CC8[i].f_03 == 1) FUN_10468(i, g_9ECA[g_BD8C].pad354);
+    count = 0;
+    for (i = 0; i < g_BD9C; i++)
+        if (FUN_10431(i, g_9ECA[g_BD8C].pad354) == 1) {
+            g_C7EE[count] = FUN_08283("HALOFAM", g_9ECA[i].f_00 + 1, g_998E);
+            count++;
+        }
+    FUN_1A147();
+    FUN_7B6B0();
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        hotkey = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        key = FUN_1FC38();
+        if (key == hotkey) done = -1;
+        if (done == 0) {
+            FUN_7D1A1();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+    }
+    FUN_24A57();
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    for (i = 0; i < 10; i++) {
+        if (g_BF48[i] < g_C7E8) {
+            for (j = 8; j >= i; j--) {
+                FUN_06637(g_BE80[j + 1], g_BE80[j]);
+                g_BF48[j + 1] = g_BF48[j];
+                g_BF5C[j + 1] = g_BF5C[j];
+            }
+            g_BF48[i] = g_C7E8;
+            g_BF5C[i] = g_9ECA[g_BD8C].f_15;
+            FUN_06637(g_BE80[i], g_9ECA[g_BD8C].f_01);
+            fp = FUN_05808("MAGIC.SET", "wb");
+            FUN_05AD5(&g_BD9E, 0x1D2, 1, fp);
+            FUN_0554B(fp);
+            break;
+        }
+    }
+    FUN_7C8F0();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_0F4C8();
+    FUN_0F3DE(0, 255);
+    FUN_0F3BB(0, 223);
+    FUN_0F29D();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_225C1();
+    FUN_0F818();
+    FUN_181FC(1, 238);
 }
 
 void far FUN_7D1A1(void)
