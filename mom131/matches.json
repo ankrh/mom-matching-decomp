@@ -172,6 +172,7 @@
     {"file": "S0C540.C", "routine": "_FUN_0DD40", "target": "0xDD40"},
     {"file": "S0C540.C", "routine": "_FUN_0DD64", "target": "0xDD64"},
     {"file": "S0C540.C", "routine": "_FUN_0DD92", "target": "0xDD92"},
+    {"file": "S0C540.C", "routine": "_FUN_0DDC0", "target": "0xDDC0"},
     {"file": "S0DE20.ASM", "routine": "_FUN_0DE88", "target": "0xDE88"},
     {"file": "S0DE20.ASM", "routine": "_FUN_0DFCE", "target": "0xDFCE"},
     {"file": "S0DE20.ASM", "routine": "_FUN_0E042", "target": "0xE042"},

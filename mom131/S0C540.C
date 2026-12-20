@@ -122,6 +122,7 @@
    *   at (x, y) in a colour with FUN_0D8F9.
    * FUN_0DD92: the right-aligned FUN_0DD64: formats a unit's name into g_D49A with FUN_08211 and
    *   draws it in a colour so it ends at x with FUN_0DCCC.
+   * FUN_0DDC0: formats a unit's name into g_D49A and draws it centred on x in a colour with FUN_0DD03.
    * FUN_0D6D3: draws character c (0x20..0x7E) of font g_E820 at (x, y): FUN_0DFCE when the glyph
    *   lies inside the clip window g_76DA..g_76E0, else FUN_0E2BF with the glyph clipped to it;
    *   returns the next x (x unchanged for a character outside the font). */
@@ -1025,9 +1026,10 @@ void far FUN_0DD92(int x, int y, struct s_938C far *unit, int colour)
     FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
     FUN_0DCCC(x, y, g_D49A, colour);
 }
-void far FUN_0DDC0(void)
+void far FUN_0DDC0(int x, int y, struct s_938C far *unit, int colour)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08211(g_D49A, 0, (struct s_912C far *)unit);
+    FUN_0DD03(x, y, g_D49A, colour);
 }
 
 void far FUN_0DDEE(void)
