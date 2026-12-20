@@ -1,16 +1,39 @@
 /*
+   FUN_093A1: opens the file name with DOS int 21h by mode ("r"/"rb": 3D00h read, "w"/"wb":
+   3C00h create, else 3D02h read/write), stores the handle (or error) in g_E5E8 and returns it.
    FUN_09418: reads size*count bytes (stored in g_E5E6) from the DOS file handle g_E5E8 into
    buf_seg:buf (DS when buf_seg is 0) with int 21h function 3Fh.
  */
 #include "MOM.H"
-int far FUN_093A1(char * p1, char * p2)
+int far FUN_093A1(char * name, char * mode)
 {
-    __emit__(0, 0, 0, 0);
-}
-
-void far FUN_093AA(void)
-{
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (FUN_06659(mode, "r") == 0 || FUN_06659(mode, "rb") == 0) {
+        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        asm {
+            mov ax, 0x3D00
+            mov dx, name
+            int 0x21
+            mov g_E5E8, ax
+        }
+    } else if (FUN_06659(mode, "w") == 0 || FUN_06659(mode, "wb") == 0) {
+        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        asm {
+            mov ax, 0x3C00
+            mov cx, 0
+            mov dx, name
+            int 0x21
+            mov g_E5E8, ax
+        }
+    } else {
+        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        asm {
+            mov ax, 0x3D02
+            mov dx, name
+            int 0x21
+            mov g_E5E8, ax
+        }
+    }
+    return g_E5E8;
 }
 
 void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
