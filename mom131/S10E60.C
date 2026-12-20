@@ -1,4 +1,5 @@
 /*
+ * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
  */
@@ -8,12 +9,75 @@ void far FUN_10E66(void)
     __emit__(PAD16);
 }
 
-void far FUN_10E7B(void)
+int far FUN_10E7B(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    long length;
+    int word;
+    unsigned number;
+    char buffer[350];
+    char name[16];
+    char digits[16];
+    register int file;
+    register unsigned i;
+
+    if (g_7876 == 1) return 0;
+    FUN_12778();
+    FUN_1852C();
+    number = 0;
+    FUN_06637(name, "SCRDMP00.FLI");
+    while (FUN_074B0(name, buffer)) {
+        number++;
+        if (number < 10) {
+            FUN_06637(buffer, "0");
+            FUN_05CD0(number, digits, 10);
+            FUN_065FE(buffer, digits);
+        } else {
+            FUN_05CD0(number, buffer, 10);
+        }
+        FUN_06637(name, "SCRDMP");
+        FUN_065FE(name, buffer);
+        FUN_065FE(name, ".FLI");
+    }
+    file = FUN_05808(name, "wb");
+    length = 0xfdb0L;
+    FUN_05AD5(&length, 4, 1, file);
+    word = 0xaf11; FUN_05AD5(&word, 2, 1, file);
+    word = 1; FUN_05AD5(&word, 2, 1, file);
+    word = 320; FUN_05AD5(&word, 2, 1, file);
+    word = 200; FUN_05AD5(&word, 2, 1, file);
+    word = 8; FUN_05AD5(&word, 2, 1, file);
+    word = 0; FUN_05AD5(&word, 2, 1, file);
+    word = 5; FUN_05AD5(&word, 2, 1, file);
+    word = 0;
+    for (i = 0; i < 55; i++) FUN_05AD5(&word, 2, 1, file);
+    length = 0xfd20L; FUN_05AD5(&length, 4, 1, file);
+    word = 0xf1fa; FUN_05AD5(&word, 2, 1, file);
+    word = 2; FUN_05AD5(&word, 2, 1, file);
+    length = 0; FUN_05AD5(&length, 4, 1, file);
+    FUN_05AD5(&length, 4, 1, file);
+    length = 0x30aL; FUN_05AD5(&length, 4, 1, file);
+    word = 11; FUN_05AD5(&word, 2, 1, file);
+    word = 1; FUN_05AD5(&word, 2, 1, file);
+    word = 0; FUN_05AD5(&word, 2, 1, file);
+    for (i = 0; i < 4; i++) {
+        FUN_1127E(i, (int)buffer);
+        FUN_05AD5(buffer, 0xc0, 1, file);
+    }
+    length = 0xfa06L; FUN_05AD5(&length, 4, 1, file);
+    word = 16; FUN_05AD5(&word, 2, 1, file);
+    for (i = 0; i < 200; i++) {
+        FUN_112A7(i, (int)buffer);
+        FUN_05AD5(buffer, 320, 1, file);
+    }
+    length = 16; FUN_05AD5(&length, 4, 1, file);
+    word = 0xf1fa; FUN_05AD5(&word, 2, 1, file);
+    length = 0;
+    word = 0; FUN_05AD5(&word, 2, 1, file);
+    FUN_05AD5(&length, 4, 1, file);
+    FUN_05AD5(&length, 4, 1, file);
+    FUN_0554B(file);
+    FUN_18544();
+    FUN_1278A();
 }
 
 void far FUN_1127E(int block, int buffer)
