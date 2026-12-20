@@ -1,5 +1,6 @@
 /*
    FUN_41D4C allocates six buffers and stores their addresses in globals.
+   FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
  */
 #include "MOM.H"
 void far FUN_418B0(void)
@@ -23,7 +24,13 @@ void far FUN_41D4C(void)
 
 void far FUN_41D9F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+
+    g_C002 = FUN_07D1E(g_998E, 30);
+    if (((int *)g_BFF8)[g_C02C] >= 100) {
+        n = ((int *)g_BFF8)[g_C02C] - 100;
+        FUN_6A2D5(n, 1);
+    }
 }
 
 void far FUN_41DEC(void)
