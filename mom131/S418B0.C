@@ -1,10 +1,15 @@
 /*
    FUN_41D4C allocates six buffers and stores their addresses in globals.
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
+   FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
  */
 #include "MOM.H"
 void far FUN_418B0(void)
 {
+    "BUILDESC";
+    "\033";
+    "There are already too many units currently in the city.";
+    "There is not enough population to support new construction.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -35,8 +40,45 @@ void far FUN_41D9F(void)
 
 void far FUN_41DEC(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, x2, y2, unused, n;
+    register int i, j;
+    unused = 0;
+    j = 0;
+    n = 0;
+    for (i = 0; i < g_C000; i++) {
+        if (((int *)g_BFF8)[i] < 100) {
+            x = g_C016;
+            y = g_C014 + j * g_C018;
+            g_BB7A[j].f_00 = 0x176;
+            j++;
+        } else {
+            x = g_C01C;
+            y = g_C01A + n * g_C018;
+            g_BB7A[n + 13].f_00 = 0x177;
+            n++;
+        }
+        x2 = g_C028 + x - 1;
+        y2 = g_C026 + y - 1;
+        ((int *)g_C012)[i] = FUN_1DCC9(x, y, x2, y2, "", -1);
+    }
+    FUN_54375();
+    if (((int *)g_BFF8)[g_C02C] >= 100) {
+        FUN_54033(g_C03C + 0x55, g_C03A + 0x6c, g_BFF6, g_C190, g_C18C);
+        g_BB7A[38].f_00 = -1;
+        g_BB7A[39].f_00 = -1;
+        g_BB7A[40].f_00 = -1;
+        g_BB7A[41].f_00 = -1;
+        for (i = 0; i < g_C190; i++)
+            g_BB7A[i + 38].f_00 = ((struct s_5DDD5 *)g_BFF6)->f_5A0[i];
+    }
+    "\x1b";
+    "There are already too many units currently in the city.";
+    "There is not enough population to support new construction.";
+    FUN_0DE88(4, 4, 0, 0);
+    FUN_0C701(0xcb);
+    g_C008 = FUN_1DB79(g_C03C + 0x63, g_C03A + 0xb5, "Cancel", g_9498, g_2D79, -1);
+    g_C006 = -1000;
+    g_C006 = FUN_1DB79(g_C03C + 0xac, g_C03A + 0xb5, "Ok", g_9498, "O", -1);
 }
 
 void far FUN_41F9F(void)
@@ -60,6 +102,8 @@ void far FUN_422A0(void)
 
 void far FUN_424B4()
 {
+    "Spearmen";
+    "Swordsmen";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
