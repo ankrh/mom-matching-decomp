@@ -92,6 +92,7 @@
    FUN_224AE: resets g_8256 to -1.
    FUN_224B9: stores its first two arguments as the long g_E8A8, sets g_824A to 1 and g_825A to the third (2 unless it is 1 to 9).
    FUN_224E9: copies g_E8A8 to g_E8A4.
+   FUN_224FC: copies g_E8A4 to g_E8A8 and sets g_824A to 1.
    FUN_1E4F3: maps the pointer position along slider entry n of g_E8AC (horizontal if f_20 is 0,
    else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
    FUN_1E8A2: for entry n of g_E8AC, lowers the int at far f_1A:f_22 by 5 percent of the range
@@ -2215,7 +2216,8 @@ void far FUN_224E9(void)
 
 void far FUN_224FC(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0);
+    g_E8A8 = g_E8A4;
+    g_824A = 1;
 }
 
 void far FUN_22515(void)
