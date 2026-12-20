@@ -3,6 +3,7 @@
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  * FUN_4BDE0: collects indices of cities belonging to g_BD8C and initializes their f_1C when zero.
  * FUN_4BE46: updates the count and copies entries from g_C0B6 into g_C0B8 starting at g_C0C8.
+ * FUN_4BE79: creates a click area for each displayed city row and stores its handle in g_C0A0.
  * FUN_4BEE6: sets g_C0C6 to g_C0C8 plus 9, capped at 9 and g_C09C.
  */
 #include "MOM.H"
@@ -95,7 +96,19 @@ void far FUN_4BE46(void)
 
 void far FUN_4BE79(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, x;
+    int y, x2, y2;
+
+    g_C09E = 0;
+    FUN_4BEE6();
+    for (i = 0; i < g_C0C6; i++) {
+        x = 30;
+        y = i * 14 + 26;
+        x2 = x + 0x103;
+        y2 = y + 8;
+        g_C0A0[g_C09E] = FUN_1DCC9(x, y, x2, y2, "", -1);
+        g_C09E++;
+    }
 }
 
 void far FUN_4BEE6(void)

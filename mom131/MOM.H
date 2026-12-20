@@ -3313,6 +3313,7 @@ extern int g_C120;
 extern int g_C122;
 void far FUN_4DB8C(int, int);
 extern int g_C098;
+extern int g_C09E, g_C0A0[];
 extern int g_C09C, g_C0C6, g_C0C8;
 extern int *g_C0B6;
 void far FUN_4BEE6(void);
