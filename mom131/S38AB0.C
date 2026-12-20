@@ -1,6 +1,7 @@
 /*
  * FUN_38BA0 scales each table entry's word into its byte field, using a divisor based on its index.
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
+ * FUN_38F16 does nothing.
  * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
  * FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables.
  * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
