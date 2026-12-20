@@ -1,5 +1,6 @@
 /*
  * FUN_77A15: returns 0 if unit g_9EC2[p1] has f_07 == 1; otherwise lists via FUN_453FB the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.
+ * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  */
 #include "MOM.H"
@@ -37,7 +38,11 @@ void far FUN_77ADB(void)
 
 int far FUN_77BA1(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    int count;
+    int units[9];
+
+    FUN_47441(&count, units);
+    return FUN_77BCA(count, units);
 }
 
 int far FUN_77BCA(int count, int *units)
