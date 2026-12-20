@@ -1,10 +1,18 @@
-/* Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
+/* FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
+   Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
 
 int far FUN_61F20(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int result = -1;
+    register int i;
+    for (i = 0; i < 102 && result == -1; i++) {
+        if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 &&
+            g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1)
+            result = i;
+    }
+    return result;
 }
 
 void far FUN_61F97(void)
