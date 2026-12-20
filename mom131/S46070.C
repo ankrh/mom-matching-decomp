@@ -1,5 +1,6 @@
 /*
  * FUN_46070 removes every g_9EC2 record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each g_9ECA[p].f_76[j].f_00 index above the removed one (except -1).
+ * FUN_4614F returns the highest f_16 among matching g_9EC2 records, with a minimum of 1.
  * FUN_46509 resets movement and status fields for units outside the current player.
  */
 #include "MOM.H"
@@ -29,7 +30,16 @@ void far FUN_46070(void)
 
 int far FUN_4614F(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int i;
+    char result = 1;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == p1 &&
+            (g_9EC2[i].f_02 == p4 || g_9EC2[i].f_14 == 1) &&
+            g_9EC2[i].f_00 == p2 && g_9EC2[i].f_01 == p3 &&
+            g_9EC2[i].f_16 > result)
+            result = g_9EC2[i].f_16;
+    }
+    return result;
 }
 
 void far FUN_46204(void)
