@@ -4,6 +4,7 @@
  * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
  * FUN_0B250 clamps and orders the given bounds and stores them.
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
+ * FUN_0B2C4 clips a rectangle to the stored bounds and fills it.
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
  */
@@ -86,9 +87,18 @@ void far FUN_0B2A7(void)
     g_76E0 = 199;
 }
 
-void far FUN_0B2C4(int p1, int p2, int p3, int p4, int p5)
+int far FUN_0B2C4(int a, int b, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    register int p1 = a, p2 = b;
+    if (p3 < g_76DA) return 0;
+    if (p1 > g_76DE) return 0;
+    if (p4 < g_76DC) return 0;
+    if (p2 > g_76E0) return 0;
+    if (p1 < g_76DA) p1 = g_76DA;
+    if (p2 < g_76DC) p2 = g_76DC;
+    if (p3 > g_76DE) p3 = g_76DE;
+    if (p4 > g_76E0) p4 = g_76E0;
+    FUN_0B9E0(p1, p2, p3, p4, p5);
 }
 
 void far FUN_0B340(void)
