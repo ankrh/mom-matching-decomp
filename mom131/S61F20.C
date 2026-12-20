@@ -1,4 +1,5 @@
-/* FUN_62B5C increments a count and appends a list separator when needed.
+/* FUN_62B9B selects "an" or "a" according to the first character of a string.
+   FUN_62B5C increments a count and appends a list separator when needed.
    FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
    FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
    FUN_61F97 deactivates a record and, if its type is zero, the first active record at its coordinates.
@@ -105,7 +106,16 @@ void far FUN_62B5C(int * p1, int p2, char * p3)
 
 char *far FUN_62B9B(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register char *p = (char *)p1;
+    char *words[3];
+    words[0] = g_4B63;
+    words[1] = g_4B61;
+    if (*p == 'A' || *p == 'a' || *p == 'E' || *p == 'e' ||
+        *p == 'I' || *p == 'i' || *p == 'O' || *p == 'o' ||
+        *p == 'U' || *p == 'u')
+        return words[0];
+    else
+        return words[1];
 }
 
 void far FUN_62BF2(void)
