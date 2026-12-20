@@ -5,6 +5,7 @@
    FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
+   FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
    FUN_13D92: clears the word at offset 4 in a picture header.
    FUN_13DA9: reads the word at offset 4 in a picture header.
    FUN_13DBE: reads the word at offset 6 in a picture header.
@@ -222,9 +223,16 @@ void far FUN_13BBB(int p1, int p2)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_13D2C(int p1, int p2)
+void far FUN_13D2C(register int p1, register unsigned p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    unsigned end, start, span;
+    p2 = p2 & 0x7fff;
+    end = FUN_07A3D(p1, 6);
+    start = FUN_07A3D(p1, 8);
+    span = end - start;
+    if (p2 >= end)
+        p2 = start + (p2 - end) % span;
+    FUN_07A7D(p1, 4, p2);
 }
 
 void far FUN_13D92(int p1)

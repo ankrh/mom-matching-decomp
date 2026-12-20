@@ -2107,7 +2107,7 @@ void far FUN_13A01(int, int, int);
 void far FUN_1387D(int, int);
 void far FUN_138DC(int);
 void far FUN_13BBB(int, int);
-void far FUN_13D2C(int, int);
+void far FUN_13D2C(int, unsigned);
 void far FUN_133FD(signed char *, int);
 void far FUN_1354E(signed char *, int);
 int far FUN_13DA9(int);
