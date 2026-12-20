@@ -9,6 +9,7 @@
    FUN_13DBE: reads the word at offset 6 in a picture header.
    FUN_13DD3: reads the word at offset 0 in a picture header.
    FUN_13DE7: reads the word at offset 2 in a picture header.
+   FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -323,9 +324,9 @@ void far FUN_15896(int p1, int p2, int p3, int p4, int p5)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_1597C(void)
+void far FUN_1597C(int p1, int p2, register int p3)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_159CF(p1, p2, p3, 0, p3 - 1);
 }
 
 void far FUN_1599C(void)
@@ -333,7 +334,7 @@ void far FUN_1599C(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_159CF(void)
+void far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
 {
     __emit__(PAD256);
     __emit__(PAD16, 0, 0, 0);
