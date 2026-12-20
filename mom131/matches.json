@@ -1207,6 +1207,7 @@
     {"file": "SCAAF0.C", "routine": "_FUN_CAE63", "target": "0xCAE63"},
     {"file": "SCDC60.ASM", "routine": "_FUN_CDC64", "target": "0xCDC64"},
     {"file": "SCE470.C", "routine": "_FUN_CEA78", "target": "0xCEA78"},
+    {"file": "SCE470.C", "routine": "_FUN_CEB6B", "target": "0xCEB6B"},
     {"file": "SCF300.C", "routine": "_FUN_CF300", "target": "0xCF300"},
     {"file": "SCF300.C", "routine": "_FUN_CF4F1", "target": "0xCF4F1"},
     {"file": "SCF300.C", "routine": "_FUN_CF622", "target": "0xCF622"},

@@ -1,5 +1,6 @@
 /*
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
+ * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
  */
 #include "MOM.H"
 void far FUN_CE470(void)
@@ -62,10 +63,31 @@ void far FUN_CEA78(int x1, int y1, int x2, int y2, int *left, int *top, int *rig
     if (*right >= 60) *right -= 60;
 }
 
-void far FUN_CEB6B(void)
+int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed char *ys, signed char *out)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int pos, count, px, py;
+    int i, n;
+    FUN_0AD61();
+    n = 0;
+    if (mode) {
+        count = FUN_10C2A(a, b, x, y, xs, ys, 60);
+        for (i = 0; i < count; i++) out[i] = 2;
+        return count;
+    }
+    pos = x + y * 60;
+    while (g_9CA4->f_12C0[pos] != pos) {
+        ((int far *)g_9CA4[1].f_0)[n] = pos;
+        pos = g_9CA4->f_12C0[pos];
+        n++;
+    }
+    for (i = 0; i < n; i++) {
+        px = ((int far *)g_9CA4[1].f_0)[n - 1 - i] % 60;
+        py = ((int far *)g_9CA4[1].f_0)[n - 1 - i] / 60;
+        xs[i] = px;
+        ys[i] = py;
+        out[i] = g_9CA4->f_0[py][px];
+    }
+    return n;
 }
 
 void far FUN_CEC7F(void)
