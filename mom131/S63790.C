@@ -5,6 +5,7 @@
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
+ * FUN_650AD: returns without doing anything.
  */
 #include "MOM.H"
 void far FUN_63790(void)
