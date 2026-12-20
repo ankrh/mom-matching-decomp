@@ -3,6 +3,7 @@
  * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
+ * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -146,9 +147,13 @@ int far FUN_ED6A5(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_ED71B(void)
+int far FUN_ED71B(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register unsigned tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile == 0 || tile == 0x259)
+        return 1;
+    return 0;
 }
 
 void far FUN_ED75E(void)
