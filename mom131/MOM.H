@@ -45,6 +45,7 @@ int far FUN_1A2DA(void);
 extern int g_B702;
 int far FUN_F34EA(void);
 /* Records */
+unsigned long far FUN_07F43(unsigned, unsigned);
 
 struct s_019C {
     char *f_00;
