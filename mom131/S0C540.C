@@ -40,6 +40,7 @@
    *   returning the end x.
    * FUN_0CA4C: the right-aligned FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and
    *   draws it ending at x with FUN_0C9DC, returning the end x.
+   * FUN_0CA82: formats a number in decimal and draws it centred on x, returning the end x.
    * FUN_0CAB8: the right-aligned FUN_0C9A2: formats a long in decimal with FUN_05D12 (ltoa) and
    *   draws it ending at x with FUN_0C9DC, returning the end x.
    * FUN_0CAF1: the clipped FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws
@@ -303,13 +304,14 @@ int far FUN_0CA4C(int x, int y, int value)
     end = FUN_0C9DC(x, y, number);
     return end;
 }
-/* placeholder: the unmatched code left before FUN_0CC41 (cs:0x542-0x578) is even-sized, so this
-   one must be even (10 bytes) for FUN_0CE6D's word-aligned switch table to keep the executable's
-   parity */
-void far FUN_0CA82(int a)
+int far FUN_0CA82(int x, int y, int value)
 {
-    a = 0;
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char number[10];
+    int end;
+
+    FUN_05CD0(value, number, 10);
+    end = FUN_0CA11(x, y, number);
+    return end;
 }
 int far FUN_0CAB8(int x, int y, long value)
 {
