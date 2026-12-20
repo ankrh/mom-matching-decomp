@@ -16,6 +16,7 @@
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
+   FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -385,7 +386,12 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
 
 void far FUN_15BC0(char * p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    FUN_06637(g_E860, p1);
+    g_E870 = p2;
+    FUN_15DA3(0L, 0x3facL, 0);
+    FUN_095DC(0, g_E7DE, 0L, 16, g_E5F4);
+    FUN_07A7D(g_E7DE, 10, g_E5F4);
+    FUN_07A7D(g_E7DE, 12, 0);
 }
 
 void far FUN_15C35(void)
@@ -394,7 +400,7 @@ void far FUN_15C35(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_15DA3(void)
+void far FUN_15DA3(long p1, long p2, int p3)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
