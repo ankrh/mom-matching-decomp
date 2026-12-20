@@ -1,4 +1,5 @@
 /* FUN_451E0: finds the first record matching an active entry's coordinates and plane.
+   FUN_452A0: finds the first record matching a player's coordinates and plane.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
@@ -18,9 +19,19 @@ int far FUN_451E0(register int p1)
     return found;
 }
 
-int far FUN_452A0(int p1)
+int far FUN_452A0(register int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int found;
+    register int i;
+    if (p1 == 5) return -1;
+    found = -1;
+    for (i = 0; i < g_BD94 && found == -1; i++) {
+        if (g_9CBC[i].f_11 == g_9ECA[p1].f_32 &&
+            g_9CBC[i].f_0F == g_9ECA[p1].f_2E &&
+            g_9CBC[i].f_10 == g_9ECA[p1].f_30)
+            found = i;
+    }
+    return found;
 }
 
 void far FUN_4533A(int p1, int * p2, int * p3)
