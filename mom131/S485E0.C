@@ -1,4 +1,5 @@
 /* FUN_485E0 returns zero.
+   FUN_48B72 returns zero for any argument.
  */
 #include "MOM.H"
 int far FUN_485E0(void)
@@ -35,9 +36,11 @@ int far FUN_48ACF(int * p1, int * p2, int p3, int p4, int p5, int p6)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_48B72(void)
+int far FUN_48B72(int p1)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (p1 < 1)
+        return 0;
+    return 0;
 }
 
 void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)

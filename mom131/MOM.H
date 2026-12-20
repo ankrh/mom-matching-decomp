@@ -3155,6 +3155,7 @@ extern int g_C2A4;
 void far FUN_37F90(int);
 void far FUN_47FD1(void);
 void far FUN_485E9(int, int *, int *, int, int, int);
+int far FUN_48B72(int);
 int far FUN_77BA1(void);
 void far FUN_45BD4(int, int *, int *, int *);
 void far FUN_46890(int);
