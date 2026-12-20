@@ -1,0 +1,98 @@
+/*
+ * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
+ */
+#include "MOM.H"
+void far FUN_4C040(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4C732(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4CDFE(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
+{
+    int done, column;
+    register int total, row;
+    row = 0;
+    total = g_C114[row];
+    done = 0;
+    while (!done) {
+        if (total > n) {
+            total = total - g_C114[row];
+            column = n - total;
+            total = column;
+            *x1 = g_C0E0 + total * 18 - 1;
+            *y1 = g_C0DE + row * 22 - 1;
+            *x2 = *x1 + 18;
+            *y2 = *y1 + 16;
+            done = 1;
+        } else {
+            row++;
+            total += g_C114[row];
+        }
+    }
+}
+
+void far FUN_4D060(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_4D0E7(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4D14B(void)
+{
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4D256(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4D327(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4D351(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_4D509(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+}
+
+void far FUN_4D5D0(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

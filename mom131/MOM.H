@@ -525,6 +525,8 @@ struct s_BB7A {
     int f_08;
 };
 /* Globals, by DS offset */
+extern signed char *g_C114;
+extern int g_C0DE, g_C0E0;
 
 struct s_D14E {
     int f_00;
