@@ -1,6 +1,7 @@
 /*
  * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
+ * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
  */
 #include "MOM.H"
 void far FUN_4C040(void)
@@ -82,7 +83,11 @@ void far FUN_4D256(void)
 
 void far FUN_4D327(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
+    g_C0C6 = g_C0C8 + 6;
+    if (g_C0C6 > 6)
+        g_C0C6 = 6;
+    if (g_C0C6 > g_C0C4)
+        g_C0C6 = g_C0C4;
 }
 
 void far FUN_4D351(void)
