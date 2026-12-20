@@ -39,11 +39,14 @@ on every routine. An agent that the service stops
 (agent_error: a usage limit, an expired login) is retried once its usage window resets (Codex
 gives the time when it stops a run, Claude in every run), or after PAUSE_MIN minutes when no time
 is given; and no run of an agent starts while a window it reports is past HOLD (95%) used, till
-that window resets. Each kind of agent (Claude, Codex) waits on its own. Each run writes the
+that window resets. Each kind of agent (Claude, Codex) waits on its own. Each agent takes its
+segments largest first, then smallest, then the next largest, and so on, and a run's setup goes
+before integrations waiting for the version. Each run writes the
 batch's routines to plan.json in --runs-dir, which batch_watch.py shows live.
 """
 import argparse
 import concurrent.futures as cf
+import contextlib
 import datetime as dt
 import difflib
 import json
@@ -782,10 +785,56 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
 # ---------------------------------------------------------------------------------------------
 # The batch
 
+class Turn:
+    """A lock whose first() holders go before those waiting in plain `with`: a run's setup, about a
+    second, then waits only for the integration under way, not for every one queued behind it."""
+    def __init__(self):
+        self.cv = threading.Condition()
+        self.busy = False
+        self.urgent = 0
+
+    def __enter__(self):
+        with self.cv:
+            while self.busy or self.urgent:
+                self.cv.wait()
+            self.busy = True
+
+    def __exit__(self, *exc):
+        with self.cv:
+            self.busy = False
+            self.cv.notify_all()
+
+    @contextlib.contextmanager
+    def first(self):
+        with self.cv:
+            self.urgent += 1
+            while self.busy:
+                self.cv.wait()
+            self.urgent -= 1
+            self.busy = True
+        try:
+            yield
+        finally:
+            self.__exit__()
+
+
+def interleave(items, size):
+    """items with the largest first, then the smallest, the next largest, ..., so that hard and
+    easy routines alternate: a pool is never left with only long runs, nor runs only short ones
+    whose integrations bunch up."""
+    rest = sorted(items, key=size, reverse=True)
+    out = []
+    while rest:
+        out.append(rest.pop(0))
+        if rest:
+            out.append(rest.pop())
+    return out
+
+
 class Batch:
     def __init__(self, a, inv):
         self.a, self.inv = a, inv
-        self.lock = threading.Lock()            # integration, the log and the counters
+        self.lock = Turn()                      # integration, the log and the counters
         self.cost = 0.0
         self.started = 0
         self.red = None                         # why the version stopped verifying, if it did
@@ -848,7 +897,7 @@ class Batch:
         stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
         run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2],
                                f'{fun(at)}-{stamp}' if agent == AGENT else f'{fun(at)}-{agent}-{stamp}')
-        with self.lock:                         # the version's files as of one integration
+        with self.lock.first():                 # the version's files as of one integration
             prompt = prepare(run_dir, base, at, self.a.exe,     # judge-only runs start unseeded
                              None if self.a.judge_only else self.a.runs_dir,
                              asm_evidence(self.inv, at), agent)
@@ -1164,6 +1213,8 @@ def main():
     groups = {}                         # with --split, each agent its own pool: one held at its
     for base, todo in work.items():     # usage limit does not hold up the others' segments
         groups.setdefault(batch.assign.get(base), []).append((base, todo))
+    for k, items in groups.items():
+        groups[k] = interleave(items, lambda kv: sum(inv.routines[at]['end'] - at for at in kv[1]))
 
     def pool(items):
         with cf.ThreadPoolExecutor(a.jobs) as ex:
