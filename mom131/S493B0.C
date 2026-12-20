@@ -1,0 +1,104 @@
+/* Displays the current player's gold and mana totals.
+ */
+#include "MOM.H"
+void far FUN_493B0(void)
+{
+    FUN_0C62F(0);
+    if (g_9ECA[g_BD8C].f_356 > 9999 || g_9ECA[g_BD8C].f_25C > 9999)
+        FUN_0C54E(0, 0, 0, 0);
+    else
+        FUN_0C54E(1, 0, 0, 0);
+    FUN_0C701(8);
+    FUN_0CA4C(0x109, 0x44, g_9ECA[g_BD8C].f_356);
+    FUN_0CA4C(0x12f, 0x44, g_9ECA[g_BD8C].f_25C);
+    FUN_0C54E(0, 0, 0, 0);
+    FUN_0CC63(0x10c, 0x44, "GP");
+    FUN_0CC63(0x132, 0x44, "MP");
+    FUN_0C62F(0);
+}
+
+void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_49568(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_49897(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_498CB(int p1, int p2, int p3, int p4)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_49959(int p1, int p2, int p3, int p4)
+{
+    "B";
+    "G";
+    "C";
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_49C64(int p1, int p2, int p3)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_49E47(void)
+{
+    "Moves:";
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16);
+}
+
+void far FUN_49F6C(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_4A0CE(void)
+{
+    __emit__(PAD256);
+    __emit__(0, 0, 0, 0, 0);
+}
+
+void far FUN_4A1D8(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_4A278(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4A356(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_4A496(void)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+}
+
+int far FUN_4A4FB(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
