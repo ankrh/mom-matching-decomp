@@ -85,12 +85,6 @@ prologue has saved them, load ES and DS through AX or BX, and use the inline ass
 (`mov di, ax` as 89 C7, `mov al, ah` as 88 E0, `and cx, 7` as 81 E1 07 00). The C around them
 checks the count and fills in a segment of 0 with DS.
 
-**Second entry point.** FUN_124DE starts 5 bytes into FUN_124D9, right after its `push bp; mov bp,
-sp; push si; push di`, and has no prologue of its own; both end in the one `pop di; pop si; pop
-bp; retf`. Two far calls reach 0x124D9, and a relocated far pointer in the data (file offset
-0x26306) points at 0x124DE. The body is compiled C in Borland's encodings, so the routine is C
-with a public label (`asm _FUN_124DE label far`), which no C source can declare.
-
 ## Pseudo-registers
 
 Borland's pseudo-registers (`_AX`, `_DS` and the like) and `geninterrupt` are compiled by the C

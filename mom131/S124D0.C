@@ -1,17 +1,13 @@
 /*
-   FUN_124DE (entry inside FUN_124D9): calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
+   FUN_124D9: calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
  */
-#pragma inline  /* passes the asm to TASM for FUN_124DE's entry label */
 #include "MOM.H"
 void far FUN_124D9(int p1, int p2)
 {
     register int a;
     register int b;
 
-    /* second entry point (ASSEMBLY.md) */
-    asm public _FUN_124DE
-    asm _FUN_124DE label far
     a = p1;
     b = p2;
     FUN_12446(a, b);

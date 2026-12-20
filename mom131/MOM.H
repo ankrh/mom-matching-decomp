@@ -1913,7 +1913,6 @@ int far FUN_10A48(int, int, int, int, int);
 int far FUN_10336(void far *, void far *, unsigned);
 int far FUN_EBE80(void);
 void far FUN_124D9(int, int);
-void far FUN_124DE(void);
 void far FUN_12446(int, int);
 void far FUN_11317(int, int, int, int, int);
 int far FUN_1130D(void);

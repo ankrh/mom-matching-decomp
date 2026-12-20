@@ -240,7 +240,7 @@
     {"file": "S117D0.ASM", "routine": "_FUN_122DD", "target": "0x122DD"},
     {"file": "S117D0.ASM", "routine": "_FUN_1238D", "target": "0x1238D"},
     {"file": "S117D0.ASM", "routine": "_FUN_12446", "target": "0x12446"},
-    {"file": "S124D0.C", "routine": "_FUN_124DE", "target": "0x124DE"},
+    {"file": "S124D0.C", "routine": "_FUN_124D9", "target": "0x124D9"},
     {"file": "S124D0.C", "routine": "_FUN_1252B", "target": "0x1252B"},
     {"file": "S12770.ASM", "routine": "_FUN_12778", "target": "0x12778"},
     {"file": "S12770.ASM", "routine": "_FUN_1278A", "target": "0x1278A"},
