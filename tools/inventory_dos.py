@@ -11,7 +11,9 @@ Routines are found by recursive descent from:
   far      the target of a far call (resident calls through MZ relocations, overlay calls through
            the table index)
   near     the target of a near call inside its segment
-  farptr   a relocated far pointer outside any instruction that points into code
+  farptr   a relocated far pointer outside any instruction that points into code, except those
+           of the data's table of the program's segments (8-byte records of an offset below 16,
+           a segment, a length in bytes and 1), which point at segments, not routines
   prologue `push bp; mov bp, sp` at the start of bytes no routine reaches
 A routine's extent is the code reachable from its entry through jumps (not calls), cut at the
 next entry in its segment. Indirect calls are not followed, so routines reached only through
@@ -189,12 +191,30 @@ class Inventory:
         ops = [(a, i.mnemonic, i.first) for a, i in sorted(decoded.items())]
         return last, calls, indirect, data, ops
 
+    def segment_table(self):
+        """Where the far pointers of the table of the program's segments lie: runs of at least
+        four 8-byte records (offset below 16, relocated segment, length, 1)."""
+        rec = {r - 2 for r in self.relocs
+               if r - 2 >= 0 and self.d[r - 2] < 16 and self.d[r - 1] == 0
+               and struct.unpack_from('<H', self.d, r + 4)[0] == 1}
+        out = set()
+        for at in rec:
+            if at - 8 not in rec:           # the start of a run
+                run = [at]
+                while run[-1] + 8 in rec:
+                    run.append(run[-1] + 8)
+                if len(run) >= 4:
+                    out.update(run)
+        return out
+
     def farptrs(self):
-        """Relocated far pointers that are not far-call operands and point into resident code."""
+        """Relocated far pointers that are not far-call operands, nor entries of the table of
+        segments, and point into resident code."""
         out = []
+        table = self.segment_table()
         for r in self.relocs:
             at = r - 2
-            if at - 1 >= 0 and self.d[at - 1] == 0x9A:
+            if at - 1 >= 0 and self.d[at - 1] == 0x9A or at in table:
                 continue
             off, seg = struct.unpack_from('<HH', self.d, at)
             t = self.ov.hdr + seg * 16 + off
