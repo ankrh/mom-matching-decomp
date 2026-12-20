@@ -5,6 +5,7 @@
  * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
+ * FUN_3CADB: draws the background and title for naming the starting city.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -237,8 +238,13 @@ void far FUN_3C94E(int p1)
 
 void far FUN_3CADB(void)
 {
-    "Name Starting City";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int x = 60, y = 30;
+
+    FUN_1278A();
+    FUN_1295D();
+    FUN_13913(x, y, g_953C);
+    FUN_0DE88(4, 4, 0, 0);
+    FUN_0CC63(x + 10, y + 6, "Name Starting City");
 }
 
 void far FUN_3CB30(void)
