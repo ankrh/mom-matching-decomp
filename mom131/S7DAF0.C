@@ -1,0 +1,153 @@
+/*
+ * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ */
+#include "MOM.H"
+void far FUN_7DAF0(int p1, int p2, int * p3)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_7DB64(int p1)
+{
+    __emit__(PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_7DB7D(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+}
+
+void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
+{
+    int k;
+    int best;
+    int bestIdx;
+    int count;
+    int val;
+    int type;
+    register int i;
+
+    count = *pcount;
+    for (k = 0; k < 3; k++) {
+        type = g_9EC2[g_9ECA[p1].f_76[p2].f_00].f_05;
+        switch (g_9ECA[p1].f_76[p2].f_16[k]) {
+        case 1:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                    g_9136[list[i]].f_21 == 2) {
+                    val = g_9136[list[i]].f_22;
+                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                        val = 0;
+                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                        g_9232[p1][type].f_06 == 0)
+                        val = 0;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+            break;
+        case 2:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                    g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 3) {
+                    val = g_9136[list[i]].f_22;
+                    if (g_9136[list[i]].f_21 == 3)
+                        val += 2000;
+                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                        val = 0;
+                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                        g_9232[p1][type].f_06 == 0)
+                        val = 0;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+            break;
+        case 3:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                    g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 4 ||
+                    g_9136[list[i]].f_21 == 5) {
+                    val = g_9136[list[i]].f_22;
+                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                        val = 0;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+            break;
+        case 4:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 4 || g_9136[list[i]].f_21 == 5) {
+                    val = g_9136[list[i]].f_22;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+        case 5:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 7 || g_9136[list[i]].f_21 == 8 ||
+                    g_9136[list[i]].f_21 == 9) {
+                    val = g_9136[list[i]].f_22;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+            break;
+        case 6:
+            bestIdx = -1;
+            best = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9136[list[i]].f_21 == 6) {
+                    val = g_9136[list[i]].f_22;
+                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                        g_9232[p1][type].f_06 == 0)
+                        val = 0;
+                    if (val > best) {
+                        bestIdx = i;
+                        best = val;
+                    }
+                }
+            }
+            break;
+        }
+        if (bestIdx > -1) {
+            g_9ECA[p1].f_76[p2].f_10[k] = list[bestIdx];
+            FUN_1014C(bestIdx, (char *)list, 2, count);
+            count--;
+        }
+    }
+    *pcount = count;
+}
+
+void far FUN_7E443(void)
+{
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
