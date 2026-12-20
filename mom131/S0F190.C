@@ -1,6 +1,7 @@
 /*
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
  *   words FUN_07A29(g_E7E2, 4*i + 0..3).
+ * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
  */
 #include "MOM.H"
 void far FUN_0F19E(void)
@@ -26,9 +27,23 @@ void far FUN_0F29D(void)
     }
 }
 
-void far FUN_0F31B(int p1, int p2)
+void far FUN_0F31B(int first, int last)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int j;
+
+    if (last < first) {
+        FUN_102E1(&first, &last);
+    }
+    if (first == 0) {
+        FUN_0FBF9(0, 0, 0, 0, 0x32);
+        first = 1;
+    }
+    for (i = first; i <= last; i++) {
+        j = i * 4;
+        FUN_0FBF9(i, FUN_07A29(g_E7E2, j), FUN_07A29(g_E7E2, j + 1),
+                  FUN_07A29(g_E7E2, j + 2), FUN_07A29(g_E7E2, j + 3));
+    }
 }
 
 void far FUN_0F3BB(int p1, int p2)
