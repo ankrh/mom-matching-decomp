@@ -48,7 +48,7 @@ void far FUN_4DA0B(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4DB8C(void)
+void far FUN_4DB8C()
 {
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

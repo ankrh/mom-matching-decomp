@@ -2922,6 +2922,8 @@ extern int g_C066;
 extern int g_C068;
 extern int g_C082;
 extern int g_C084;
+extern int g_C086;
+void far FUN_4DB8C();
 extern int g_C098;
 extern int g_C09A;
 extern int *g_C0B8;
