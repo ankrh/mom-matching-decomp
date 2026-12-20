@@ -1,0 +1,104 @@
+/* FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
+ */
+#include "MOM.H"
+void far FUN_07AAB(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07AB6(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07AC1(void)
+{
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void *far FUN_07AD2(int p1)
+{
+    register unsigned size = p1;
+    if (size > 0x1030)
+        FUN_07B45(size - 0x1130 + 0x100);
+    g_727C = size + 0x100;
+    g_D498 = size + 0x100;
+    return (void *)((unsigned)g_D49A + 0x100);
+}
+
+void *far FUN_07B09(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07B45()
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+int far FUN_07B8F(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_07C2E(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+int far FUN_07C78(unsigned p1)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07CC2(int p1)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07CF0(int p1)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far FUN_07D1E(int p1, int p2)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+}
+
+void far FUN_07DE7(int p1)
+{
+    __emit__(PAD16, PAD16, PAD16);
+}
+
+int far FUN_07E1C(int p1, int p2)
+{
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+unsigned far FUN_07EED(int p1)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+int far *far FUN_07F20(int p1)
+{
+    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07F43(void)
+{
+    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07F72(void)
+{
+    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void far FUN_07F93(int p1, int p2)
+{
+    __emit__(PAD256);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+

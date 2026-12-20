@@ -1652,6 +1652,8 @@ extern int *g_D384;
 extern int g_D386[50];
 extern int g_D3EA;
 extern char g_D49A[];
+extern unsigned g_727C, g_D498;
+void far FUN_07B45();
 extern int g_9094;
 extern int g_8FC8[25];
 extern int g_8FFA[25];
