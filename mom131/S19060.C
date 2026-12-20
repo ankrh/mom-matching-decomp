@@ -41,6 +41,7 @@
    g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
    f_1E; otherwise returns the entry's index.
    FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result.
+   FUN_1BF42: clears g_8268, drains input, and when g_824E is set waits for release and clears state.
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
    to FUN_1F72E when g_8258 is set, else moves the pointer to the centre of the g_E8AC entry
    FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
@@ -1340,7 +1341,17 @@ int far FUN_1BF2B(void)
 }
 void far FUN_1BF42(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    g_8268 = 0;
+    while (FUN_1856B()) {
+        FUN_1858B();
+    }
+    if (g_824E != 0) {
+        while (FUN_182B0()) {
+            FUN_22575();
+        }
+        FUN_18862();
+        FUN_18873();
+    }
 }
 
 void far FUN_1BF7E(void)
