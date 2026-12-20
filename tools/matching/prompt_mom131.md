@@ -55,6 +55,11 @@ statements (`"text";`, which make no code), and other data is an array of the ex
 `char g_XXXX[N] = {{ 0x.., ... }};`, at its ds offset XXXX. When `{routine}` replaces its
 placeholder, its literals replace those statements.
 
+BCC merges identical tails: where the branches of a test differ only in a value loaded and then
+jump to one shared sequence (indexing, pushes, a call), the original very likely repeated the
+whole statement in each branch (`if (m) f(a[i]); else f(b[i]);`), not chose the value first
+(`f((m ? a : b)[i])`).
+
 The build uses `BCC -c {bcc}`. Write C. Use `asm` statements or pseudo-registers (`_AX` and the
 like) only as AGENTS.md's Matching section allows: where the code shows that the original was very
 likely written in assembly, and then only for the smallest part that needs it. Beside it put a
