@@ -23,11 +23,11 @@ Game files are not part of the repository.
 
 ## Matching
 
-A version's `matches.json` lists its matched routines and the compiler options each file was
-compiled with; `python tools/matching/match_dos.py verify mom131` re-checks every routine it
-lists, at its place in its segment, and each source file's initialized data and code length. A
-routine counts as reconstructed only when it matches and its file's initialized data matches the
-executable's (user, 2026-12-19).
+A version's `matches.json` lists the matched routines of each of its executables and the
+compiler options each file was compiled with; `python tools/matching/match_dos.py verify mom131`
+re-checks every routine it lists, at its place in its segment of each executable, and each source
+file's initialized data and code length. A routine counts as reconstructed only when it matches
+and its file's initialized data matches the executable's (user, 2026-12-19).
 Borland C++ 3.1's own library code (C0M.OBJ, CM.LIB, OVERLAY.LIB and the like), as
 `tools/libmatch_dos.py` finds it, is linked, not reconstructed (user, 2026-12-18). Matching agents
 are Claude Opus 5.5 or GPT-6.1 Terra, each on high effort (user, 2026-12-20).
@@ -44,28 +44,35 @@ A matched source writes Simtex's DS copy (`ASSEMBLY.md`) as `asm mov ax, ds` and
 
 ## Source layout
 
-A version's source has one file per code segment of the executable, with its routines in address
-order: a C file, or an assembly file for a segment whose code shows that it was written in
-assembly (user, 2026-12-18). Every routine of the segment is defined there, as a placeholder until
-it matches, and `tools/matching/layout_dos.py` pads each placeholder to its routine's exact length,
-so that every routine compiles at its address: word alignment (-a), which the game was compiled
-with, puts a pad byte before a switch table by where the table falls (user, 2026-12-19). Some
-resident segments hold several object files (the one at file offset 0x2A00 does); split such a
-segment only on evidence from its code.
+A version's source has one file per code segment of its executables, with its routines in address
+order: a C file, or an assembly file for a segment whose code shows that it was written in assembly
+(user, 2026-12-18). A file builds, from the same text and options, into every executable that holds
+its code: MAGIC.EXE and ITEMMAKE.EXE use WIZARDS.EXE's files where they share its code, and where
+their code differs, even slightly, each has its own file (user, 2026-12-20). Every routine of the
+segment is defined there, as a placeholder until it matches, and `tools/matching/layout_dos.py` pads
+each placeholder to its routine's exact length, so that every routine compiles at its address: word
+alignment (-a), which the game was compiled with, puts a pad byte before a switch table by where the
+table falls (user, 2026-12-19). Some resident segments hold several object files (the one at file
+offset 0x2A00 does); split such a segment only on evidence from its code, such as another executable
+holding part of it alone.
 Record layouts, global declarations and routine prototypes live in one header per version,
 `MOM.H`, which every file includes; each field keeps one type throughout (user, 2026-12-18).
 
 ## Names
 
-Until every routine matches, routines are named `FUN_<file offset>`, globals `g_<DS offset>`,
-record fields `f_<offset>`, struct types `s_<lowest known DS offset of the table>` and source
-files `S<file offset of the segment's start>.C` or `.ASM`; local variables may be named for what
-the code does. Each routine and global has its name in one place, the version's `symbols.json`.
-The names are the project's own (user, 2026-12-18).
+Until every routine of the version's three executables (WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE)
+matches, routines are named `FUN_<file offset>`, globals `g_<DS offset>`, record fields
+`f_<offset>`, struct types `s_<lowest known DS offset of the table>` and source files
+`S<file offset of the segment's start>.C` or `.ASM`; local variables may be named for what the
+code does. The offsets are WIZARDS.EXE's; what it lacks is named by its offsets in MAGIC.EXE,
+else in ITEMMAKE.EXE, with M or I after the prefix (`FUN_M<file offset>`, `g_I<DS offset>`,
+`s_M<DS offset>`, `M<file offset>.C`) (user, 2026-12-20). Each routine and global has its name in
+one place, the version's `symbols.json`, which gives its address in each executable that holds
+it. The names are the project's own (user, 2026-12-18).
 
-Once every routine matches, passes over the whole source make it readable, each change still
-matching: first they give names and the types that go with them and add comments; then a
-code-elegance pass improves the code's structure wherever that makes it more readable, removing
-`goto`s being one example of many (user, 2026-12-19). Names then follow a glossary of game
-terms, taken from MoMwiki and the game's own strings; in those passes agents may look terms up
-on MoMwiki in a browser (user, 2026-12-18).
+Once every routine of the three executables matches (user, 2026-12-20), passes over the whole
+source make it readable, each change still matching: first they give names and the types that
+go with them and add comments; then a code-elegance pass improves the code's structure wherever
+that makes it more readable, removing `goto`s being one example of many (user, 2026-12-19).
+Names then follow a glossary of game terms, taken from MoMwiki and the game's own strings; in
+those passes agents may look terms up on MoMwiki in a browser (user, 2026-12-18).
