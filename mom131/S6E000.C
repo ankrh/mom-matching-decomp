@@ -1,5 +1,6 @@
 /*
  * FUN_6E9EA: unless g_C5C2 is 5 (then returns 0), draws g_C5CE, g_C5D2 and g_C5D0 like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards g_C5C4 and g_C5C2 and, if g_BD9E is 1, the SOUNDFX sound 0x22 or 0x23 picked by g_C5C4's wizard.
+ * FUN_6EBC1(mode): unless g_C5C2 is 5 (then returns 0), with mode 1 draws g_C5D4 at (0x45, 0x4B) and g_C5CC at (0xB1, 0x3E); otherwise draws g_C5CC, sets its frame to its FUN_13DA9 count - 1, and draws g_C5CA at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(g_C5CA, 0) for counts 1-3); then draws g_C5D2 and g_C5D0 via FUN_13A01.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
@@ -99,10 +100,52 @@ int far FUN_6E9EA(void)
     }
 }
 
-void far FUN_6EBC1(void)
+/* Belongs in MOM.H, but S13120.C's placeholder still defines FUN_13DA9 as void (void). */
+int far FUN_13DA9(int);
+
+int far FUN_6EBC1(int mode)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+    int frames;
+    int n;
+
+    if (g_C5C2 == 5) {
+        return 0;
+    }
+    frames = FUN_13DBE(g_C5CC);
+    n = FUN_13DA9(g_C5CC);
+    if (mode == 1) {
+        FUN_13913(0x45, 0x4B, g_C5D4);
+        FUN_13913(0xB1, 0x3E, g_C5CC);
+    } else {
+        FUN_13913(0xB1, 0x3E, g_C5CC);
+        FUN_13D2C(g_C5CC, n - 1);
+        n = FUN_13DA9(g_C5CA);
+        switch (n) {
+        case 0:
+            FUN_13913(0x42, 0x10, g_C5CA);
+            break;
+        case 1:
+            FUN_13D2C(g_C5CA, 0);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            break;
+        case 2:
+            FUN_13D2C(g_C5CA, 0);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            break;
+        case 3:
+            FUN_13D2C(g_C5CA, 0);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            FUN_13913(0x42, 0x10, g_C5CA);
+            break;
+        }
+    }
+    FUN_13A01(0xD0, 0x3C, g_C5D2);
+    FUN_13A01(0x64, 0x78, g_C5D0);
 }
 
 void far FUN_6ED16(void)
