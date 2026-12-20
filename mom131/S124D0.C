@@ -1,6 +1,7 @@
 /*
    FUN_124D9: calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
+   FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
    FUN_12718: calls FUN_122DD for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
  */
@@ -36,7 +37,17 @@ void far FUN_1252B(void)
 
 void far FUN_1257E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    register int x, y;
+    int inset;
+
+    for (inset = 0; inset < 10; inset++) {
+        for (x = 0; x < 320; x += 20) {
+            for (y = 0; y < 200; y += 20) {
+                FUN_125D6(x, y, inset);
+            }
+        }
+    }
+    FUN_18906(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_125D6(int p1, int p2, int inset)
