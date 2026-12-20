@@ -1,5 +1,6 @@
 /*
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
+ * FUN_5839E: compares hero positions, including the selected and current positions.
  */
 #include "MOM.H"
 void far FUN_578B0(void)
@@ -47,10 +48,31 @@ void far FUN_58266(void)
     }
 }
 
-void far FUN_5839E(void)
+int far FUN_5839E(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int result;
+    if (b == 6) return 1;
+    if (a == 6) {
+        if (g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 == g_9CC8->f_00 &&
+            g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 == g_9CC8->f_01 &&
+            g_9EC2[g_9ECA[0].f_76[b].f_00].f_02 == g_9CC8->f_02)
+            return 1;
+        else return 0;
+    }
+    if (a == 7) {
+        if (g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 == g_C304 &&
+            g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 == g_C302 &&
+            g_9EC2[g_9ECA[0].f_76[b].f_00].f_02 == g_C300)
+            return 1;
+        else return 0;
+    }
+    if (g_9EC2[g_9ECA[0].f_76[a].f_00].f_00 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 &&
+           g_9EC2[g_9ECA[0].f_76[a].f_00].f_01 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 &&
+           g_9EC2[g_9ECA[0].f_76[a].f_00].f_02 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_02)
+        result = 1;
+    else
+        result = 0;
+    return result;
 }
 
 void far FUN_58567(void)
