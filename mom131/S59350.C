@@ -2,6 +2,7 @@
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with g_3838, shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
+   FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
 void far FUN_59350(int p1)
@@ -259,7 +260,11 @@ void far FUN_5A906(void)
 
 void far FUN_5B0A0(void)
 {
-    "Do you wish to allow the Grand Vizier to select what buildings your cities create?";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    if (g_9D22 == 0) {
+        if (FUN_CF300("Do you wish to allow the Grand Vizier to select what buildings your cities create?") == 1)
+            g_9D22 = 1;
+    } else {
+        g_9D22 = 0;
+    }
 }
 
