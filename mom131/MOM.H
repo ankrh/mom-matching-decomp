@@ -924,6 +924,8 @@ extern int g_95AE, g_95AC, g_95AA, g_95B6, g_95B8, g_95BA, g_95BC, g_95BE;
 extern int g_95B4;
 extern int g_C20A;
 extern int g_C22C, g_C234, g_C236;
+extern int g_C214, g_C232, g_C23E, g_C240, g_C248, g_C24A, g_C24C;
+extern int *g_C22E, *g_C230;
 extern int g_BD9E;
 extern int g_BDA0;
 extern int g_BDAC;

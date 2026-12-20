@@ -1,5 +1,8 @@
 /*
  * FUN_54EF3 draws the magic screen, including power allocations, spells and wizard relations.
+ * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
+ *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
+ *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
  */
 #include "MOM.H"
 void far FUN_54860(void)
@@ -317,13 +320,39 @@ next_column:
 
 void far FUN_55E9C(void)
 {
-    "M";
-    "S";
-    "O";
-    "A";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    register int i;
+    register int x;
+    int y;
+
+    FUN_1E2E5(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C24E, "M", -1);
+    FUN_1E2E5(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C250, "PWR" + 2, -1);
+    FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C252, "S", -1);
+    g_C240 = FUN_1DB79(0x123, 0xb5, "RVL" + 3, g_95B0, "O", -1);
+    g_C23E = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, g_95B2, "A", -1);
+    g_C248 = FUN_1DCC9(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
+    g_C24A = FUN_1DCC9(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
+    g_C24C = FUN_1DCC9(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
+    for (i = 0; i < g_C214; i++) {
+        x = i * 0x4d + 0x1d;
+        y = 10;
+        g_C22E[i] = FUN_1DCC9(x, y, x + 0x1e, y + 0x20, "RVL" + 3, -1);
+    }
+    g_C22C = 0;
+    x = 0xa9;
+    y = 0x50;
+    if (g_C238 < 10) {
+        g_C22C = g_C238;
+        for (i = 0; i < g_C238; i++)
+            g_C230[i] = FUN_1DCC9(x, i * 10 + y, x + 0x78, i * 10 + y + 9, "RVL" + 3, -1);
+    } else {
+        g_C22C = g_C238 - g_C236;
+        if (g_C22C > 18) g_C22C = 18;
+        for (i = 0; i < g_C22C; i++)
+            g_C230[i] = FUN_1DCC9(i % 2 * 0x46 + x, i / 2 * 9 + y,
+                i % 2 * 0x46 + x + 0x3f, i / 2 * 9 + y + 6, "RVL" + 3, -1);
+    }
+    g_C232 = -1000;
+    if (g_C234 == 1) g_C232 = FUN_1DCC9(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
 }
 
 void far FUN_56155(void)
