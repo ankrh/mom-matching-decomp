@@ -2033,6 +2033,7 @@ void far FUN_13BBB(int, int);
 void far FUN_13D2C(int, int);
 void far FUN_133FD(signed char *, int);
 void far FUN_1354E(signed char *, int);
+int far FUN_13DA9(int);
 int far FUN_13DBE(int);
 int far FUN_13DD3(int);
 int far FUN_13DE7(int);

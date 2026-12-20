@@ -187,7 +187,7 @@ void far FUN_13D92(int p1)
     __emit__(PAD16, 0, 0);
 }
 
-void far FUN_13DA9(void)
+int far FUN_13DA9(int p1)
 {
     __emit__(PAD16);
 }

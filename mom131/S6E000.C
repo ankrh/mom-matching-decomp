@@ -100,9 +100,6 @@ int far FUN_6E9EA(void)
     }
 }
 
-/* Belongs in MOM.H, but S13120.C's placeholder still defines FUN_13DA9 as void (void). */
-int far FUN_13DA9(int);
-
 int far FUN_6EBC1(int mode)
 {
     int frames;
