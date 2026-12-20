@@ -3,6 +3,7 @@
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
+ * FUN_3C6F1: displays a city's completed construction message and illustration.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -151,14 +152,55 @@ void far FUN_3C62E(void)
     }
 }
 
-void far FUN_3C6F1(void)
+void far FUN_3C6F1(int p1, int p2, int p3, int p4)
 {
-    "The ";
-    " has completed the construction of ";
-    "MUSIC";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x1, y1, y2, x2, music, len, image;
+    register int x, y;
+
+    FUN_24A57();
+    FUN_4A5D0();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_B16B3();
+    FUN_127E3();
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    image = FUN_07D1E(g_998E, 500);
+    FUN_06637(g_BFBC, "The ");
+    FUN_065FE(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    FUN_065FE(g_BFBC, " of ");
+    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, " has completed the construction of ");
+    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_938C[g_C08C]);
+    FUN_065FE(g_BFBC, FUN_62B9B((int)g_BFBA));
+    FUN_065FE(g_BFBC, " ");
+    if (g_C08C == 35) {
+        len = FUN_06699(g_BFBA);
+        ((char *)g_BFBA)[len - 1] = 0;
+    }
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, ".");
+    if (g_BDA2 == 1) {
+        music = FUN_08266("MUSIC", 108, g_9390);
+        FUN_2467B(music);
+    }
+    x = 0;
+    y = 8;
+    if (g_C08C == 35)
+        FUN_13BBB(g_9D18, image);
+    else
+        FUN_13BBB(g_92B8[p4], image);
+    FUN_16368(image, &x1, &y1, &x2, &y2);
+    x = x + ((41 - x2) / 2 - x1);
+    y = y + ((43 - y2) / 2 - y1);
+    FUN_127E3();
+    if (g_C08C == 35)
+        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, g_9D18, x, y, 0, 0);
+    else
+        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, g_92B8[p4], x, y, 0, 0);
+    FUN_45064();
+    FUN_C60E0();
+    g_BFB4 = p4;
 }
 
 void far FUN_3C94E(int p1)
