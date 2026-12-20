@@ -3,6 +3,7 @@
  * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
  *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
+ * FUN_56155 builds the list of active enchantment spells and their owners.
  */
 #include "MOM.H"
 void far FUN_54860(void)
@@ -357,7 +358,26 @@ void far FUN_55E9C(void)
 
 void far FUN_56155(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    register int i, j;
+    int player;
+    unsigned char *spells;
+
+    g_C238 = 0;
+    for (player = 0; player < 6; player++) {
+        spells = (unsigned char *)g_9ECA[player].f_482;
+        for (i = 0; i < 24; i++) {
+            if ((int)spells[i] > 0) {
+                for (j = 0; j < 215; j++) {
+                    if (g_912C[j].f_20.w == i && g_912C[j].f_15 == 9) {
+                        g_C23C[g_C238] = j;
+                        break;
+                    }
+                }
+                g_C23A[g_C238] = player;
+                g_C238++;
+            }
+        }
+    }
 }
 
 void far FUN_561EE(void)
