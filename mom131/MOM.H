@@ -1945,6 +1945,8 @@ extern int g_825A;
 
 /* Routines, by file offset */
 
+int far FUN_EFF69(int, int *);
+int far FUN_F0046(int, int);
 int far FUN_02CC8(int);
 int far FUN_0AA80(void);
 void far FUN_0AD61(void);
@@ -3446,6 +3448,7 @@ long far FUN_07A4F(int, int);
 int far FUN_081E9(void *, int, int);
 void far FUN_07795(void);
 int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
+
 
 
 

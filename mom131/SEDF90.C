@@ -5,6 +5,7 @@
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
+   FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
  */
 #include "MOM.H"
 void far FUN_EDF90(int n)
@@ -227,12 +228,29 @@ int far FUN_EFF3A(int value)
     return 0;
 }
 
-void far FUN_EFF69(void)
+int far FUN_EFF69(int value, int *result)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int found, i;
+    found = value;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == g_9ECA[value].f_2E &&
+            g_9CBC[i].f_10 == g_9ECA[value].f_30 &&
+            g_9CBC[i].f_11 == g_9ECA[value].f_32)
+            found = i;
+    }
+    if (FUN_F0046(value, found) == 1) {
+success:
+        *result = found;
+        return 1;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == value && FUN_F0046(value, i) == 1)
+            goto success;
+    }
+    return 0;
 }
 
-void far FUN_F0046(void)
+int far FUN_F0046(int a, int b)
 {
     __emit__(PAD256);
     __emit__(PAD256);
