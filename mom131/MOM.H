@@ -1533,6 +1533,7 @@ extern int g_CC2E[];
 extern unsigned char g_CCF6[];
 extern int g_CDD8[];
 int far FUN_D4040(int, int, int, int, int, int, unsigned char *, char *, char *);
+int far FUN_D4A96(int, int, int, int, char *, char *, unsigned char far *);
 extern int g_E7E2;
 extern int g_E7E8;
 extern char g_E7EA[];

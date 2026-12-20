@@ -2,6 +2,7 @@
  * FUN_D4040: finds the cheapest path from (x1, y1) to (x2, y2) on a w x h grid of step costs
  *   (0xFF impassable) by relaxing every cell against its neighbours until nothing changes, writes
  *   the path's cells to outx/outy from the start, and returns its length (0 if unreachable).
+ * FUN_D4A96: paths from (x1, y1) to (x2, y2) on the 60 x 40 map through a 15 x 15 window around the start (wrapping east-west, rows off the poles 0xFF) with FUN_D4040, and returns the path's length.
  */
 #include "MOM.H"
 /* relaxes cell against its cnt neighbours at the offsets dirs, then moves to the next cell */
@@ -146,11 +147,80 @@ void far FUN_D4766(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_D4A96(void)
+int far FUN_D4A96(int x1, int y1, int x2, int y2, char *outx, char *outy,
+                  unsigned char far *map)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int size;
+    int cx;
+    int cy;
+    int ox;
+    int oy;
+    int len;
+    int i;
+    int lx1;
+    int lx2;
+    int ly1;
+    int ly2;
+    unsigned char grid[225];
+    register int col;
+    register int row;
+
+    cx = x1 / 5;
+    cy = y1 / 5;
+    ox = (cx - 1) * 5;
+    oy = (cy - 1) * 5;
+    lx1 = x1 - ox;
+    ly1 = y1 - oy;
+    lx2 = x2 - ox;
+    ly2 = y2 - oy;
+    if (lx1 > 15) lx1 = x1 - 60 - ox;
+    if (lx2 > 15) lx2 = x2 - 60 - ox;
+    if (lx1 < 0) lx1 = x1 + 60 - ox;
+    if (lx2 < 0) lx2 = x2 + 60 - ox;
+    size = 15;
+    for (row = 0; row < size; row++) {
+        for (col = 0; col < size; col++) {
+            grid[row * 15 + col] = *(map + (row + oy) * 60 + col + ox);
+        }
+    }
+    if (cx == 0) {
+        for (row = 0; row < size; row++) {
+            for (col = 0; col < 5; col++) {
+                grid[row * 15 + col] = *(map + (row + oy) * 60 + col + 55);
+            }
+        }
+    }
+    if (cx == 11) {
+        for (row = 0; row < size; row++) {
+            for (col = 0; col < 5; col++) {
+                grid[row * 15 + col + 10] = *(map + (row + oy) * 60 + col);
+            }
+        }
+    }
+    if (cy == 0) {
+        for (row = 0; row < 5; row++) {
+            for (col = 0; col < size; col++) {
+                grid[row * 15 + col] = 0xFF;
+            }
+        }
+    }
+    if (cy == 7) {
+        for (row = 0; row < 5; row++) {
+            for (col = 0; col < size; col++) {
+                grid[(row + 10) * 15 + col] = 0xFF;
+            }
+        }
+    }
+    len = FUN_D4040(lx1, ly1, lx2, ly2, size, size, grid, outx, outy);
+    for (i = 0; i < len; i++) {
+        outx[i] += ox;
+        if (outx[i] < 0) outx[i] += 60;
+        if (outx[i] >= 60) outx[i] -= 60;
+        outy[i] += oy;
+        if (outy[i] < 0) outy[i] += 40;
+        if (outy[i] >= 40) outy[i] -= 40;
+    }
+    return len;
 }
 
 void far FUN_D4D44(void)
