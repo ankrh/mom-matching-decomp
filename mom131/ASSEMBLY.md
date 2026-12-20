@@ -71,7 +71,10 @@ code generator emits `mov ah, 0` (B4 00).
 
 **String and register work in drawing code.** FUN_D266B multiplies with `mov bx, ax; shl ax, 1;
 add ax, bx` in the 89 and 01 encodings, where Borland's code generator emits 8B and 03 for the same
-register-to-register instructions; Borland's inline assembler picks 89/01. FUN_D3A4A does the
+register-to-register instructions; Borland's inline assembler picks 89/01. None of the 1200
+routines matched as plain C has a register-to-register `add`, `or`, `adc`, `sbb`, `and`, `sub`,
+`xor`, `cmp` or `mov` with the direction bit clear, so the inventory takes one as a sign of
+assembly (`asm encodings`). FUN_D3A4A does the
 same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 
 **32-bit shift register.** FUN_0FFA8, the dice roll, runs nine steps of a 32-bit linear feedback

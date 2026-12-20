@@ -58,7 +58,8 @@ STRONG = {'string ops': STRING_OPS,
           'loop ops': {'jcxz', 'loope', 'loopne', 'xlatb'},    # a sparse switch uses `loop`
           'far jmp': {'ljmp'},
           '186 ops': {'pusha', 'popa', 'enter', 'leave'},
-          'bcd ops': {'daa', 'das', 'aaa', 'aas', 'aam', 'aad'}}
+          'bcd ops': {'daa', 'das', 'aaa', 'aas', 'aam', 'aad'},
+          'asm encodings': set()}   # register to register with the direction bit clear (ASM_ENC)
 WEAK = {'near ret': {'ret'}, 'int': {'int', 'into'}, 'cli/sti': {'cli', 'sti'},
         'in/out': {'in', 'out'}, 'lds': {'lds'}}
 JUNK = {'386 prefix': set(), 'odd ops': {'bound', 'salc', 'ud0', 'ud2', 'bswap', 'shld', 'shrd',
@@ -70,6 +71,10 @@ JUNK = {'386 prefix': set(), 'odd ops': {'bound', 'salc', 'ud0', 'ud2', 'bswap',
 # (Borland's far pointer returns come in DX:AX).
 KINDS = {'DS copy': 'DS copy', 'DS switched': 'DS switched',
          'ES from a register': 'ES saved around a far access'}
+# add, or, adc, sbb, and, sub, xor, cmp and mov register to register as Borland's inline assembler
+# encodes them (`mov cx, ax` as 89 C1); its code generator sets the direction bit (8B C8)
+ASM_ENC = {0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19, 0x20, 0x21, 0x28, 0x29, 0x30, 0x31,
+           0x38, 0x39, 0x88, 0x89}
 DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
 
 
@@ -315,6 +320,8 @@ class Inventory:
                 signs.add('DS switched')
             elif mn == 'mov' and d[a] == 0x8E and 0xC0 <= d[a + 1] <= 0xC7 and d[a + 1] != 0xC2:
                 signs.add('ES from a register')
+            elif d[a] in ASM_ENC and d[a + 1] >= 0xC0:
+                signs.add('asm encodings')
             for kind, table in (('strong', STRONG), ('weak', WEAK), ('junk', JUNK)):
                 for sign, mns in table.items():
                     if mn in mns or (sign == '386 prefix' and first in (0x66, 0x67)):
