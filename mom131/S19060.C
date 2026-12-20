@@ -1,4 +1,5 @@
-/* FUN_2252B: calls the far function at g_E8A8 if g_824A is set.
+/* FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
+   FUN_2252B: calls the far function at g_E8A8 if g_824A is set.
    FUN_22520: sets g_824A to 1.
    FUN_22515: clears g_824A.
    FUN_19FF0: when g_8294 is set, calls FUN_18F24 and FUN_18F49 and sets g_8290 to 1.
@@ -2269,7 +2270,8 @@ void far FUN_22575(void)
 
 void far FUN_225AF(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1E9D3();
+    FUN_1FC82(1);
 }
 
 void far FUN_225C1(void)
