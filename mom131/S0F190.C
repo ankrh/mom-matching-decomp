@@ -3,6 +3,7 @@
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
  *   words FUN_07A29(g_E7E2, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
+ * FUN_0F400: zeroes the 3-byte palette entries first..last in segment g_E7E8 with rep stosb.
  */
 #include "MOM.H"
 void far FUN_0F19E(int p, int first, int last)
@@ -109,9 +110,27 @@ void far FUN_0F3DE(int p1, int p2)
     __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_0F400(void)
+void far FUN_0F400(int first, int last)
 {
-    __emit__(PAD16, PAD16, PAD16);
+    int count;
+    count = last - first + 1;
+    /* String moves. */
+    asm push es
+    asm push di
+    asm mov cx, count
+    asm mov ax, cx
+    asm shl cx, 1
+    asm add cx, ax
+    asm mov di, first
+    asm mov ax, di
+    asm shl di, 1
+    asm add di, ax
+    asm mov ax, g_E7E8
+    asm mov es, ax
+    asm mov al, 0
+    asm rep stosb
+    asm pop di
+    asm pop es
 }
 
 void far FUN_0F435(void)

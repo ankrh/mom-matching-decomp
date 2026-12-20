@@ -3008,6 +3008,7 @@ void far FUN_448C7(void);
 void far FUN_0F280(void);
 void far FUN_0F818(void);
 void far FUN_0F3DE(int, int);
+void far FUN_0F400(int, int);
 void far FUN_90E8B(int, int);
 void far FUN_B06C0(void);
 void far FUN_B072F(void);
