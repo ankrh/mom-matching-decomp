@@ -1,5 +1,6 @@
 /*
    FUN_EDF90: sets f_0B of every unit at g_9108[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets g_9108[n].f_04 to -1.
+   FUN_EE083: sets f_0B of every unit at g_9108[n]'s x, y, plane to 8, then sets g_9108[n].f_04 to -1.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
  */
 #include "MOM.H"
@@ -23,9 +24,20 @@ void far FUN_EDF90(int n)
     g_9108[n].f_04 = -1;
 }
 
-void far FUN_EE083(void)
+void far FUN_EE083(int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int i;
+    int x, y, p;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            g_9EC2[i].f_0B = 8;
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 void far FUN_EE13E(void)
