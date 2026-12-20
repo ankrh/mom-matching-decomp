@@ -54,6 +54,7 @@ int far FUN_0B340(int, int, int);
 void far FUN_0BAE4(int, int, int);
 void far FUN_0B3A6(int, int, int, int, int, int, int);
 void far FUN_0B3CF(int, int, int, int, int, int, int, int, int);
+void far FUN_0B695(int, int, int, int, int, int);
 void far FUN_389F2(void);
 void far FUN_57E31(void);
 int far FUN_69FAF(void);

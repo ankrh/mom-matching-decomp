@@ -8,6 +8,7 @@
  * FUN_0B340 draws a pixel if its coordinates lie within the stored bounds.
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
+ * FUN_0B695 draws a rectangle border with two colors.
  */
 #include "MOM.H"
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
@@ -129,9 +130,13 @@ void far FUN_0B3CF(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_0B695(void)
+void far FUN_0B695(int a, int b, int c, int d, int e, int f)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x = a, y = b;
+    FUN_0BB1E(x, y, c, y, e);
+    FUN_0BB1E(x, y, x, d, e);
+    FUN_0BB1E(x + 1, d, c, d, f);
+    FUN_0BB1E(c, y + 1, c, d, f);
 }
 
 void far FUN_0B6F6(void)
