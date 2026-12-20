@@ -1,5 +1,6 @@
 /*
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
+ * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  */
 #include "MOM.H"
 int far FUN_A2C70(int p1)
@@ -91,9 +92,10 @@ void far FUN_A3B11(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_A3CFC(void)
+void far FUN_A3CFC(int p1)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0);
+    FUN_BE765(p1, 0xCF, 0);
+    FUN_BE765(p1, 0xD3, 0);
 }
 
 void far FUN_A3D26(void)
