@@ -2017,6 +2017,7 @@ void far FUN_0FF48(long);
 void far FUN_102E1(int *, int *);
 void far FUN_0BC27(int, int, int, int, char *, int, int);
 void far FUN_10038(char *);
+void far FUN_1006E(char *);
 int far FUN_100A4(void *, void *, int);
 int far FUN_1014C(int, char *, int, int);
 int far FUN_101C2(int, void far *, int, int);
