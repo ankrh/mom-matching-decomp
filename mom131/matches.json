@@ -662,6 +662,7 @@
     {"file": "S4D7A0.C", "routine": "_FUN_4D9C7", "target": "0x4D9C7"},
     {"file": "S4D7A0.C", "routine": "_FUN_4D9D7", "target": "0x4D9D7"},
     {"file": "S4D7A0.C", "routine": "_FUN_4D9E2", "target": "0x4D9E2"},
+    {"file": "S4D7A0.C", "routine": "_FUN_4D9ED", "target": "0x4D9ED"},
     {"file": "S4D7A0.C", "routine": "_FUN_4DA0B", "target": "0x4DA0B"},
     {"file": "S4D7A0.C", "routine": "_FUN_4DB9D", "target": "0x4DB9D"},
     {"file": "S4E4C0.C", "routine": "_FUN_4E4C0", "target": "0x4E4C0"},

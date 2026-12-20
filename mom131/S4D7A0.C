@@ -3,6 +3,7 @@
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
  * FUN_4D9D7 sets g_9442 to -1.
  * FUN_4D9E2 sets g_9442 to -2.
+ * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  */
@@ -45,7 +46,9 @@ void far FUN_4D9E2(void)
 
 void far FUN_4D9ED(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_9444 == 0 && g_999C > 0)
+        g_9442 = 0;
+    FUN_D24E0();
 }
 
 void far FUN_4DA0B(int p1, int p2, int plane)
