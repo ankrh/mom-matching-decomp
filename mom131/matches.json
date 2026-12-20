@@ -350,6 +350,7 @@
     {"file": "S13120.C", "routine": "_FUN_1599C", "target": "0x1599C"},
     {"file": "S13120.C", "routine": "_FUN_15AE7", "target": "0x15AE7"},
     {"file": "S13120.C", "routine": "_FUN_15BC0", "target": "0x15BC0"},
+    {"file": "S13120.C", "routine": "_FUN_15F16", "target": "0x15F16"},
     {"file": "S16440.ASM", "routine": "_FUN_16452", "target": "0x16452"},
     {"file": "S16440.ASM", "routine": "_FUN_16687", "target": "0x16687"},
     {"file": "S16970.ASM", "routine": "_FUN_16980", "target": "0x16980"},

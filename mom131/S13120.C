@@ -17,6 +17,7 @@
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
+   FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -408,7 +409,7 @@ void far FUN_15DA3(long p1, long p2, int p3)
 
 int far FUN_15F16(void)
 {
-    __emit__(PAD16, 0);
+    return FUN_07A3D(g_E7DE, 4);
 }
 
 void far FUN_15F2C(int p1)
