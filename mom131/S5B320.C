@@ -2,6 +2,7 @@
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
+ * FUN_5BE73: draws the New Outpost label over its background.
  */
 #include "MOM.H"
 void far FUN_5B320(void)
@@ -103,8 +104,12 @@ void far FUN_5BCC9(void)
 
 void far FUN_5BE73(void)
 {
-    "New Outpost";
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    x = 85;
+    y = 100;
+    FUN_13913(x, y, g_953C);
+    FUN_0DE88(4, 4, 0, 0);
+    FUN_0CC63(x + 10, y + 6, "New Outpost");
 }
 
 void far FUN_5BEBE(void)
