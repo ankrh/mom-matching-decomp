@@ -37,6 +37,7 @@
     {"file": "S07980.ASM", "routine": "_FUN_07A68", "target": "0x7A68"},
     {"file": "S07980.ASM", "routine": "_FUN_07A7D", "target": "0x7A7D"},
     {"file": "S07980.ASM", "routine": "_FUN_07A92", "target": "0x7A92"},
+    {"file": "S07AA0.C", "routine": "_FUN_07AAB", "target": "0x7AAB"},
     {"file": "S07AA0.C", "routine": "_FUN_07AD2", "target": "0x7AD2"},
     {"file": "S07AA0.C", "routine": "_FUN_07B09", "target": "0x7B09"},
     {"file": "S08130.ASM", "routine": "_FUN_08136", "target": "0x8136"},
