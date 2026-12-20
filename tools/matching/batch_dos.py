@@ -12,7 +12,7 @@ WIZARDS.EXE and integrates each match into the version's source.
 SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
 routines run in turn, callees first, except library code and frameless assembly (needs_module),
-which only a TASM module rebuilds; up to --jobs segments run at once.
+which only a TASM module rebuilds, and none in a segment written as an .ASM file; up to --jobs segments run at once.
 
 A run starts only while the version verifies. An agent (one of MATCHERS) works in its own
 directory under --runs-dir with a copy of the whole version in src/ (it edits the segment's file
@@ -138,7 +138,10 @@ def needs_module(inv, at):
 
 def queue(inv, base, matched):
     """The segment's unmatched routines, library code and needs_module ones aside, each after the
-    routines of the segment it calls."""
+    routines of the segment it calls. A segment written as an .ASM file is whole: what the
+    inventory finds there beyond its matched routines is data or a label inside one of them."""
+    if os.path.exists(os.path.join(VERSION, f'S{base:05X}.ASM')):
+        return []
     left = {at for at, r in inv.routines.items()
             if inv.seg_of(at)[1] == base and at not in matched and not r['library']
             and not needs_module(inv, at)}
@@ -1053,6 +1056,10 @@ def main():
     codex = any(MODELS[c.split('-')[0]][0] == 'codex' for c in a.agent)
     if codex:
         codex_home(a.runs_dir)
+    write_lf(os.path.join(a.runs_dir, 'plan.json'), json.dumps({       # for batch_watch.py
+        'started': dt.datetime.now().strftime('%Y%m%d-%H%M%S'), 'agents': a.agent, 'jobs': a.jobs,
+        'routines': [{'routine': fun(at), 'segment': segfile(base), 'bytes': inv.routines[at]['end'] - at}
+                     for base, todo in work.items() for at in todo]}, indent=1) + '\n')
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(lambda kv: batch.segment(*kv), work.items()))
     print(f'spent ${batch.cost:.2f}' + (' (Codex runs priced at list prices)' if codex else ''))

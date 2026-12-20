@@ -38,7 +38,8 @@ candidate must use that name, and a name the symbols file gives a value must bin
 a C name bound to an address the symbols do not name must be FUN_<file offset> or g_<ds offset>,
 and no name may bind an address inside another global that MOM.H declares (its extent is BCC's
 sizeof of it, one element of an array declared with []): such an address is that global's field.
-The version check also reports each global MOM.H declares inside another (INSIDE).
+The version check also reports each global MOM.H declares inside another (INSIDE), and compares
+the bytes of each .ASM segment outside its matched routines, its data and labels (GAP MISMATCH).
 The compared length is the candidate routine's (it runs to the next public in its segment, or the
 segment's end, so a jump table after the code is compared too), and must cover the executable
 routine's reachable code.
@@ -524,9 +525,11 @@ def candidate_fields(obj, seg, start, end, code_seg=True):
     return fields
 
 
-def compare(exe, obj, seg, start, end, target, symbols, tables=()):
+def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True):
     """Problems (list of (routine offset, message)) and the bindings made. tables:
-    table_extents(), for the rule that no name binds an address inside another global."""
+    table_extents(), for the rule that no name binds an address inside another global. With
+    routine False the bytes are not a routine's (data in an assembly segment), so where the
+    executable's code reaches is not checked."""
     code = bytes(obj.segs[seg]['data'][start:end])
     n = len(code)
     tcode = exe.d[target:target + n]
@@ -538,7 +541,7 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=()):
         covered.update(range(o, o + f['size']))
         if f['kind'] == 'far':
             covered.add(o - 1)
-    reach = exe.extent(target)
+    reach = exe.extent(target) if routine else target
     if reach - target > n:
         problems.append((n, f'the executable routine reaches +0x{reach - target:X}, past the '
                             f'candidate\'s end +0x{n:X}'))
@@ -1153,7 +1156,32 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 print(f'  {name} = {fmt(v)}')
         if ('seg:_DATA', 'ds') in bind:
             places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
-    bad_data, bad_length = [], []
+    bad_data, bad_length, bad_gap = [], [], []
+    asm_files = {f[:-4].upper() for f in os.listdir(d) if f.upper().endswith('.ASM')}
+    for objname, obj in sorted(objs.items()):           # an assembly segment's bytes outside its
+        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)     # matched routines: its data and labels
+        if not b or objname[:-4] not in asm_files or int(b.group(1), 16) not in spans:
+            continue
+        code = [k for k, sg in enumerate(obj.segs) if sg and sg['class'] == 'CODE']
+        if len(code) != 1:
+            continue
+        seg, n = code[0], len(obj.segs[code[0]]['data'])
+        done = sorted(obj.routine(r['routine'])[1:] for r in man['routines']
+                      if r['file'].upper() == objname[:-4] + '.ASM' and obj.routine(r['routine']))
+        gaps, at = [], 0
+        for a, e in done + [(n, n)]:
+            if a > at:
+                gaps.append((at, a))
+            at = max(at, e)
+        for a, e in gaps:
+            problems, _b, _f = compare(exe, obj, seg, a, e, spans[int(b.group(1), 16)][0] + a, symbols,
+                                       tables, routine=False)
+            if problems:
+                print(f'GAP MISMATCH {objname}: its bytes +0x{a:X}..+0x{e:X}, outside its matched '
+                      f'routines, differ: {len(problems)} problems, the first '
+                      f'+{a + problems[0][0]:04X} {problems[0][1]}')
+                bad_gap.append(objname)
+                break
     for objname, obj in sorted(objs.items()):           # each object's code length
         b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)
         if not b or int(b.group(1), 16) not in spans:
@@ -1192,7 +1220,9 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         print('code length differs in ' + ', '.join(bad_length))
     if bad_inside:
         print('globals declared inside other globals: ' + ', '.join(bad_inside))
-    ok = not failed and not bad_data and not bad_length and not bad_inside
+    if bad_gap:
+        print('assembly segments differ outside their routines: ' + ', '.join(bad_gap))
+    ok = not failed and not bad_data and not bad_length and not bad_inside and not bad_gap
     if target is not None:
         if not ok and record:
             record('broke_other', failed=failed[:20], data=bad_data, length=bad_length)

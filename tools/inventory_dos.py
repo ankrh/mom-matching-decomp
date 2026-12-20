@@ -25,7 +25,9 @@ sign, makes it `asm`; only WEAK ones, or no frame alone, `maybe`; JUNK ones `jun
 suggest data decoded as code.
 
 With --version, routines listed in DIR/matches.json are marked matched and DIR/symbols.json
-names them. The printed table has one line per segment, then the coverage of game code by
+names them. A segment with an .ASM source there is whole and verified byte for byte, so what this
+finds in it beyond the matched routines is data or a label inside one of them (inside_asm): it is
+left out of the game code counted. The printed table has one line per segment, then the coverage of game code by
 routines, bytes and instructions; --json writes every routine.
 """
 import argparse
@@ -308,8 +310,10 @@ def main():
     a = ap.parse_args()
     inv = Inventory(a.exe)
     inv.run()
-    matched, names = set(), {}
+    matched, names, asm_segs = set(), {}, set()
     if a.version:
+        asm_segs = {int(f[1:-4], 16) for f in os.listdir(a.version)
+                    if re.fullmatch(r'S[0-9A-F]{5}\.ASM', f, re.I)}
         m = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
         matched = {int(r['target'], 0) for r in m['routines']}
         sp = os.path.join(a.version, 'symbols.json')
@@ -335,7 +339,9 @@ def main():
               f'{lib:7d} {mt:7d} {v["asm"]:4d} {v["maybe"]:5d} {v["junk?"]:5d} {unc:9d}')
         tot['size'] += end - start
         tot['uncovered'] += unc
-    game = [at for at, r in inv.routines.items() if not r['library']]
+    inside_asm = {at for at, r in inv.routines.items()
+                  if not r['library'] and at not in matched and inv.seg_of(at)[1] in asm_segs}
+    game = [at for at, r in inv.routines.items() if not r['library'] and at not in inside_asm]
     done = [at for at in game if at in matched]
     size = {at: r['end'] - at for at, r in inv.routines.items()}
     ins = {at: r['insns'] for at, r in inv.routines.items()}
@@ -351,6 +357,9 @@ def main():
           f'({100 * sum(size[a] for a in done) / sum(size[a] for a in game):.1f}%), '
           f'{sum(ins[a] for a in done)} instructions '
           f'({100 * sum(ins[a] for a in done) / sum(ins[a] for a in game):.1f}%)')
+    if inside_asm:
+        print(f'left out: {len(inside_asm)} entries, {sum(size[a] for a in inside_asm)} bytes, in '
+              f'segments written as .ASM files: data or labels inside their routines')
     for v in ('asm', 'maybe', 'junk?'):
         print(f'{v:5} {len(verdict[v]):4d} game routines, {sum(size[a] for a in verdict[v])} bytes')
     missing = matched - set(inv.routines)
@@ -365,7 +374,8 @@ def main():
             out.append({'at': f'0x{at:X}', 'name': names.get(at, f'FUN_{at:05X}'),
                         'seg': s[0], 'overlay': s[4], 'size': r['end'] - at,
                         'evidence': sorted(r['evidence']), 'matched': at in matched,
-                        'library': r['library'], 'asm': inv.asm_verdict(at),
+                        'library': r['library'], 'inside_asm': at in inside_asm,
+                        'asm': inv.asm_verdict(at),
                         'asm_signs': r['asm'], 'instructions': r['insns'],
                         'indirect_calls': r['indirect'],
                         'globals': [f'ds:0x{g:X}' for g in sorted(r['data'])],
