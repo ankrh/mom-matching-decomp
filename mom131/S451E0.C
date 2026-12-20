@@ -1,5 +1,6 @@
 /* FUN_451E0: finds the first record matching an active entry's coordinates and plane.
    FUN_452A0: finds the first record matching a player's coordinates and plane.
+   FUN_4533A: lists in p3 (up to 9) the g_9EC2 records at city g_9CBC[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
@@ -36,7 +37,19 @@ int far FUN_452A0(register int p1)
 
 void far FUN_4533A(int p1, int * p2, int * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int n;
+    n = 0;
+    for (i = 0; i < g_BD92 && n < 9; i++) {
+        if (g_9CBC[p1].f_11 == g_9EC2[i].f_02 &&
+            g_9CBC[p1].f_0F == g_9EC2[i].f_00 &&
+            g_9CBC[p1].f_10 == g_9EC2[i].f_01 &&
+            g_9EC2[i].f_03 == g_9CBC[p1].f_12) {
+            p3[n] = i;
+            n++;
+        }
+    }
+    *p2 = n;
 }
 
 void far FUN_453FB(int p1, int p2, int p3, int p4, int * p5, int * p6)
