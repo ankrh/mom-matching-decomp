@@ -1,4 +1,5 @@
-/* FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
+/* FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
+   FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
    FUN_10038(s): upper-cases a string in place, ASCII letters only. */
 #include "MOM.H"
 
@@ -19,7 +20,10 @@ void far FUN_0FEF3(void)
 
 void far FUN_0FF07(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_12778();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
 }
 
 void far FUN_0FF48(long p1)
