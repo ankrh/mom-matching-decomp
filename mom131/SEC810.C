@@ -1,5 +1,6 @@
 /*
  * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
+ * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -7,9 +8,14 @@ void far FUN_EC810(int x, int y, int p)
     g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xDF;
 }
 
-int far FUN_EC85C(int p1, int p2, int p3)
+int far FUN_EC85C(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+    int unused = 0;
+    register unsigned tile;
+    tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile == 0xA8 || tile == 0xAA || tile == 0xA9)
+        return 1;
+    return 0;
 }
 
 int far FUN_EC8B1(int p1, int p2, int p3)
