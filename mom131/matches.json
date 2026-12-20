@@ -861,6 +861,7 @@
     {"file": "S7B220.C", "routine": "_FUN_7B286", "target": "0x7B286"},
     {"file": "S7B220.C", "routine": "_FUN_7B2B9", "target": "0x7B2B9"},
     {"file": "S7B220.C", "routine": "_FUN_7B2EC", "target": "0x7B2EC"},
+    {"file": "S7B220.C", "routine": "_FUN_7B31F", "target": "0x7B31F"},
     {"file": "S7B220.C", "routine": "_FUN_7B537", "target": "0x7B537"},
     {"file": "S7B750.C", "routine": "_FUN_7B750", "target": "0x7B750"},
     {"file": "S7B750.C", "routine": "_FUN_7B8A0", "target": "0x7B8A0"},
