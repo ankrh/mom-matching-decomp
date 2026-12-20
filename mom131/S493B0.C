@@ -1,6 +1,7 @@
 /* Displays the current player's gold and mana totals.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
+ * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
@@ -111,7 +112,30 @@ void far FUN_4A1D8(void)
 
 int far FUN_4A278(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, found, selected;
+    int best, unit;
+    best = 1000;
+    found = 0;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+            if (g_9EC2[unit].f_08 < best)
+                best = g_9EC2[unit].f_08;
+            if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+                best = g_9EC2[unit].f_08;
+                break;
+            }
+            if (FUN_51C3C(unit) == 1) {
+                found = 1;
+                selected = unit;
+                best = g_9EC2[unit].f_08;
+            }
+        }
+    }
+    if (best == 1000)
+        best = 0;
+    g_C08E = best;
+    return g_C08E;
 }
 
 void far FUN_4A356(void)
