@@ -548,6 +548,7 @@
     {"file": "S4D7A0.C", "routine": "_FUN_4D970", "target": "0x4D970"},
     {"file": "S51540.C", "routine": "_FUN_515F8", "target": "0x515F8"},
     {"file": "S51540.C", "routine": "_FUN_51BBC", "target": "0x51BBC"},
+    {"file": "S52040.C", "routine": "_FUN_52040", "target": "0x52040"},
     {"file": "S52040.C", "routine": "_FUN_5219F", "target": "0x5219F"},
     {"file": "S54860.C", "routine": "_FUN_54EF3", "target": "0x54EF3"},
     {"file": "S54860.C", "routine": "_FUN_55E9C", "target": "0x55E9C"},
