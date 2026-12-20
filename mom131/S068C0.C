@@ -3,6 +3,7 @@
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
+   FUN_06EA7: resets state, calls initialization routines, clears per-player and table entries, and records the last active player.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
    FUN_071FF: plays sound g_9414 when g_BD9E is 1.
@@ -134,7 +135,38 @@ void far FUN_06E70(void)
 
 void far FUN_06EA7(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    g_C974 = 0;
+    g_BD8C = 0;
+    g_9C8E = 0;
+    FUN_28A2C();
+    FUN_26810();
+    FUN_2819C();
+    FUN_289B4();
+    FUN_289FA();
+    FUN_28085();
+    g_999C = 0;
+    FUN_26B8E();
+    FUN_268D1();
+    FUN_28AD0();
+    FUN_26C50();
+    FUN_26C64();
+    for (i = 1; i < g_BD9C; i++)
+        g_9ECA[i].f_48 = 0;
+    FUN_27A80();
+    if (g_BD96 == 0)
+        g_BDAE = 0;
+    for (i = 0; i < 100; i++)
+        ((struct s_9C90 far *)g_9C90)[i].f_00 = -1;
+    g_6F76 = -1;
+    FUN_28BC0();
+    FUN_28BC5();
+    for (i = 0; i < g_BD9C; i++)
+        g_8FAA[i] = 0;
+    g_912A = 0;
+    for (i = 0; i < g_BD9C; i++)
+        if (g_9ECA[i].f_482[6] > 0)
+            g_912A = i + 1;
 }
 
 int far FUN_06F96(int * p1, int p2)

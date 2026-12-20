@@ -9,6 +9,10 @@
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 extern int g_6F76;
+void far FUN_28A2C(void), far FUN_26810(void), far FUN_2819C(void);
+void far FUN_289B4(void), far FUN_289FA(void), far FUN_28085(void);
+void far FUN_268D1(void), far FUN_28AD0(void), far FUN_26C50(void);
+void far FUN_26C64(void), far FUN_27A80(void), far FUN_28BC0(void), far FUN_28BC5(void);
 void far FUN_38820(void);
 void far FUN_46070(void);
 void far FUN_46509(void);
