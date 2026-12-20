@@ -705,6 +705,7 @@
     {"file": "S767A0.C", "routine": "_FUN_77729", "target": "0x77729"},
     {"file": "S77930.C", "routine": "_FUN_77A15", "target": "0x77A15"},
     {"file": "S77930.C", "routine": "_FUN_77BCA", "target": "0x77BCA"},
+    {"file": "S78920.C", "routine": "_FUN_78920", "target": "0x78920"},
     {"file": "S78920.C", "routine": "_FUN_78C3C", "target": "0x78C3C"},
     {"file": "S78920.C", "routine": "_FUN_78FA1", "target": "0x78FA1"},
     {"file": "S799B0.C", "routine": "_FUN_799B0", "target": "0x799B0"},

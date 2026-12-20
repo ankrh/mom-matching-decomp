@@ -1,17 +1,49 @@
-/* FUN_78C3C: draws a hero's level-up panel and lists the resulting improvements.
+/* FUN_78920: advances a hero's level and displays the level-up panel.
+ * FUN_78C3C: draws a hero's level-up panel and lists the resulting improvements.
  * FUN_78FA1: builds the list of a hero's level, abilities, and casting points.
  */
 #include "MOM.H"
-void far FUN_78920(int p1)
+int far FUN_78920(int p1)
 {
-    "RELOAD";
-    "PORTRAIT";
-    "MUSIC";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int done, input, cancel, y, bottom, music;
+    register int i, x;
+    if (g_9EC2[p1].f_0C > 7) return 0;
+    FUN_24A57(); FUN_4A5D0(); FUN_B16B3(); FUN_127E3(); FUN_1291A(); FUN_3A64E();
+    g_C7A8 = p1; g_C7A6 = 31; g_C7A4 = 41;
+    FUN_1E9D3(); FUN_22515(); FUN_224B9(37, 816, 1);
+    g_9EC2[g_C7A8].f_0C = g_9EC2[g_C7A8].f_0C + 1;
+    FUN_8EAB9(p1, g_9226);
+    g_C7A2 = FUN_08266("RELOAD", 23, g_998E);
+    g_C7A0 = FUN_08283("RELOAD", 24, g_998E);
+    g_C79E = FUN_08283("PORTRAIT", g_9226->f_0C, g_998E);
+    if (g_BDA2 == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
+    g_BFBC = FUN_07AD2(100);
+    g_C192 = (int)FUN_07B09(0x5f0);
+    g_C190 = 0;
+    FUN_78FA1(p1, (struct s_5DDD5 *)g_C192, &g_C190);
+    if (g_C190 > 8) g_C190 = 8;
+    FUN_1A147(); FUN_7B504();
+    done = 0;
+    while (!done) {
+        FUN_07246(); FUN_1E9D3();
+        x = g_C7A6 + 13; y = g_C7A4 + 48;
+        for (i = 0; i < g_C190; i++) {
+            g_C1D0[i] = FUN_1D6C7(x, y, ((struct s_5DDD5 *)g_C192)->f_550[i], "", ((struct s_5DDD5 *)g_C192)->f_5A0[i]);
+            g_BB7A[i].f_00 = ((struct s_5DDD5 *)g_C192)->f_5A0[i];
+            g_C1C0[i] = FUN_1DCC9(x + 19, y + 5, x + 93, y + 13, "", ((struct s_5DDD5 *)g_C192)->f_5A0[i]);
+            x = g_C7A6 + 13;
+            if (i != 0) { if (i % 2 == 1) y += 17; else x += 115; } else x += 115;
+        }
+        bottom = g_C7A4 + ((g_C190 + 1) / 2) * 17 + 49;
+        cancel = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
+        input = FUN_1FC38();
+        for (i = 0; i < g_C190; i++) {
+            if (g_C1D0[i] == input || g_C1C0[i] == input) { done = -1; break; }
+        }
+        if (input == cancel) done = -1;
+        if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); FUN_0726C(1); }
+    }
+    FUN_3A631(); FUN_1A147(); FUN_0B2A7(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
 void far FUN_78C3C(void)
