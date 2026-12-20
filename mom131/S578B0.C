@@ -1,6 +1,8 @@
 /*
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
  * FUN_5839E: compares hero positions, including the selected and current positions.
+ * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
+ *   below it at (x + 12, y + 19).
  */
 #include "MOM.H"
 void far FUN_578B0(void)
@@ -80,9 +82,12 @@ int far FUN_5839E(int a, int b)
     return result;
 }
 
-void far FUN_58567(void)
+void far FUN_58567(int x, int y, int item)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    FUN_61AD4(item, g_C25E);
+    FUN_1530B(x, y, g_C25E);
+    FUN_08211(g_BFBC, 0, (struct s_912C far *)&g_9136[item]);
+    FUN_0CB97(x + 12, y + 19, g_BFBC);
 }
 
 void far FUN_585CC(void)
