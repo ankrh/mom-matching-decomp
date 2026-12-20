@@ -2,6 +2,7 @@
  * FUN_52040: loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.
  * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
+ * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  */
 #include "MOM.H"
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
@@ -268,10 +269,31 @@ void far FUN_52AB9(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_538A9(void)
+void far FUN_538A9(int x, int y, int unit)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0);
+    int xpos, ypos, total, base, extra;
+    register int i = unit;
+    register int bonus;
+    if (i > -1) {
+        base = FUN_961F3(i);
+        extra = FUN_96718(i);
+        bonus = 0;
+        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x23)
+            bonus = 1;
+        if (g_9EC2[i].f_17 & 0x20)
+            bonus = 0;
+    } else {
+        i = FUN_02CC8(i);
+        base = g_019C[i].f_0C;
+        extra = 0;
+        bonus = 1;
+    }
+    total = base + extra + bonus;
+    ypos = y;
+    xpos = x;
+    FUN_3FA07(&xpos, ypos, total, base, g_94A0[2], g_94E6[2]);
+    FUN_3FA07(&xpos, ypos, total, extra, g_94A0[3], g_94E6[3]);
+    FUN_3FA07(&xpos, ypos, total, bonus, g_94A0[0], g_94E6[0]);
 }
 
 void far FUN_539B1(void)
