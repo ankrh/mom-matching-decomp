@@ -12,6 +12,7 @@
  * FUN_395B8 does nothing.
  * FUN_395BD loads SOUNDFX entries 0 and 2 into their globals.
  * FUN_395E5 does nothing.
+ * FUN_395EA does nothing.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
