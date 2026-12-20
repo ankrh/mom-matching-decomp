@@ -251,7 +251,7 @@ struct s_9B96 {
 struct s_9BE8 {
     int f_00;
     char f_02;
-    char f_03;
+    unsigned char f_03;
 };
 struct s_1D9C {
     int f_00;
@@ -855,13 +855,13 @@ extern struct s_9B96 g_9B96[];
 extern char g_9BE6;
 extern struct s_9BE8 g_9BE8[];
 extern char g_9C38;
-extern char g_9C39[];
+extern unsigned char g_9C39[];
 extern char g_9C4D;
-extern char g_9C4E[];
+extern unsigned char g_9C4E[];
 extern char g_9C62;
-extern char g_9C63[];
+extern unsigned char g_9C63[];
 extern char g_9C77;
-extern char g_9C78[];
+extern unsigned char g_9C78[];
 extern char g_9C8C;
 extern int g_9C8E;
 extern int g_9D1A;
@@ -3236,6 +3236,7 @@ int far FUN_0CE6D(int, int, char *, int, int);
 void far FUN_0CC7C(int, int, char *, int);
 void far FUN_0D400(int, int, char *);
 void far FUN_0C8E7(int, int, struct s_938C far *);
+void far FUN_A1129(int);
 void far FUN_0C913(int, int, struct s_938C far *);
 void far FUN_0C93F(int, int, struct s_938C far *);
 void far FUN_0D09C(int);
