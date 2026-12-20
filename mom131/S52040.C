@@ -3,6 +3,7 @@
  * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
+ * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
 #include "MOM.H"
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
@@ -363,8 +364,12 @@ void far FUN_5458B(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_54626(void)
+void far FUN_54626(int count)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C18C = 0;
+    g_C18E = 0;
+    g_C190 = count;
+    g_C178 = 0;
+    g_C17A = 0;
 }
 
