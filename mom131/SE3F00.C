@@ -1,5 +1,6 @@
 /*
    FUN_E3FE8 picks a new g_9CBC f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
+   FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
  */
 #include "MOM.H"
 void far FUN_E3F00(void)
@@ -163,11 +164,46 @@ int far FUN_E3FE8(int player, int unit)
     g_9CBC[unit].f_1C = targets[pick];
 }
 
-void far FUN_E475C(void)
+void far FUN_E475C(int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int a2, a4, count, pick, lucky, tile;
+    int targets[50];
+    int weights[50];
+    register int i;
+
+    FUN_424B4(unit, &count, &a2, &a4, targets);
+    tile = g_9CD0[g_9CBC[unit].f_11][g_9CBC[unit].f_10][g_9CBC[unit].f_0F];
+    if (FUN_CCB59(g_9CBC[unit].f_0F, g_9CBC[unit].f_10, g_9CBC[unit].f_11) < FUN_0FFA8(15) + 5)
+        lucky = 1;
+    else
+        lucky = 0;
+    for (i = 0; i < count; i++) {
+        if (targets[i] >= 100) {
+            weights[i] = g_019C[targets[i] - 100].f_0A / 10;
+            weights[i] *= weights[i];
+        } else {
+            weights[i] = g_206C[g_938C[targets[i]].f_32];
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (targets[i] >= 100) {
+            if ((g_019C[targets[i] - 100].f_1E & 0x20) || g_019C[targets[i] - 100].f_14 != 0 || g_019C[targets[i] - 100].f_16 != 0)
+                weights[i] = 0;
+            else if (lucky == 0)
+                weights[i] = 0;
+        } else if (lucky == 1)
+            weights[i] = 0;
+    }
+    for (i = 0; i < count; i++) {
+        if (targets[i] == 12) weights[i] = 0;
+        if (targets[i] == 14) weights[i] = 0;
+    }
+    if (g_9CBC[unit].f_1F[0x22 - 0x1F] == -1)
+        g_9CBC[unit].f_1C = 3;
+    else {
+        pick = FUN_06F96(weights, count);
+        g_9CBC[unit].f_1C = targets[pick];
+    }
 }
 
 void far FUN_E4A28(void)
