@@ -7,6 +7,7 @@
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
+ * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
  */
 #include "MOM.H"
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7, int p8, int p9, int p10)
@@ -148,7 +149,12 @@ void far FUN_4E310(void)
 
 void far FUN_4E3F2(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    int u;
+    for (i = 0; i < g_999C; i++) {
+        u = ((struct s_999E *)&g_999E)[i].f_00;
+        g_9EC2[u].f_12 = 0;
+    }
 }
 
 int far FUN_4E426(int p1, int p2, int p3)
