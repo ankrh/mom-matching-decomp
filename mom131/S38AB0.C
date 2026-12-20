@@ -1,6 +1,7 @@
 /*
  * FUN_38BA0 scales each table entry's word into its byte field, using a divisor based on its index.
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
+ * FUN_38F1B loads MAIN and BACKGRND pictures into their globals.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -93,12 +94,58 @@ void far FUN_38F16(void)
 
 void far FUN_38F1B(void)
 {
-    "MAIN";
-    "BACKGRND";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int i;
+    g_9922 = LBX_LOAD("MAIN", 0);
+    g_9972 = LBX_LOAD("MAIN", 1);
+    g_996A = LBX_LOAD("MAIN", 2);
+    g_9974 = LBX_LOAD("MAIN", 3);
+    g_9970 = LBX_LOAD("MAIN", 4);
+    g_996E = LBX_LOAD("MAIN", 5);
+    g_996C = LBX_LOAD("MAIN", 6);
+    g_9976 = LBX_LOAD("MAIN", 7);
+    g_9964 = LBX_LOAD("MAIN", 8);
+    g_9968 = LBX_LOAD("MAIN", 9);
+    g_9966 = LBX_LOAD("MAIN", 10);
+    g_9962 = LBX_LOAD("MAIN", 11);
+    g_995E = LBX_LOAD("MAIN", 42);
+    g_995C = LBX_LOAD("MAIN", 49);
+    g_995A = LBX_LOAD("MAIN", 12);
+    g_9958 = LBX_LOAD("MAIN", 13);
+    g_9956 = LBX_LOAD("MAIN", 14);
+    g_9954 = LBX_LOAD("MAIN", 15);
+    g_9952 = LBX_LOAD("MAIN", 43);
+    g_994A = LBX_LOAD("MAIN", 51);
+    g_9948 = LBX_LOAD("MAIN", 52);
+    g_9946 = LBX_LOAD("MAIN", 53);
+    g_9950 = LBX_LOAD("MAIN", 54);
+    g_994E = LBX_LOAD("MAIN", 55);
+    g_994C = LBX_LOAD("MAIN", 56);
+    g_9978 = LBX_LOAD("MAIN", 18);
+    g_997A = LBX_LOAD("MAIN", 19);
+    g_997C = LBX_LOAD("MAIN", 20);
+    g_997E = LBX_LOAD("MAIN", 21);
+    g_9980 = LBX_LOAD("MAIN", 22);
+    g_9982 = LBX_LOAD("MAIN", 23);
+    g_9984 = LBX_LOAD("MAIN", 36);
+    g_9986 = LBX_LOAD("MAIN", 37);
+    g_9988 = LBX_LOAD("MAIN", 38);
+    for (i = 0; i < 9; i++)
+        g_9924[i] = LBX_LOAD("MAIN", i + 24);
+    g_9516 = LBX_LOAD("MAIN", 58);
+    g_952E = LBX_LOAD("MAIN", 34);
+    g_952C = LBX_LOAD("MAIN", 35);
+    g_9528 = LBX_LOAD("MAIN", 40);
+    g_9526 = LBX_LOAD("MAIN", 41);
+    g_9524 = LBX_LOAD("MAIN", 47);
+    g_9522 = LBX_LOAD("MAIN", 44);
+    g_951C = LBX_LOAD("MAIN", 45);
+    g_951E = LBX_LOAD("MAIN", 46);
+    g_951A = LBX_LOAD("MAIN", 48);
+    g_9518 = LBX_LOAD("MAIN", 57);
+    g_956E = LBX_LOAD("BACKGRND", 4);
+    g_95F2 = LBX_LOAD("MAIN", 50);
+    for (i = 0; i < 6; i++)
+        g_942E[i] = LBX_LOAD("MAIN", i + 59);
 }
 
 void far FUN_392B5(void)

@@ -500,6 +500,7 @@
     {"file": "S38820.C", "routine": "_FUN_389F2", "target": "0x389F2"},
     {"file": "S38AB0.C", "routine": "_FUN_38BA0", "target": "0x38BA0"},
     {"file": "S38AB0.C", "routine": "_FUN_38BEE", "target": "0x38BEE"},
+    {"file": "S38AB0.C", "routine": "_FUN_38F1B", "target": "0x38F1B"},
     {"file": "S3A900.C", "routine": "_FUN_3C421", "target": "0x3C421"},
     {"file": "S3A900.C", "routine": "_FUN_3C507", "target": "0x3C507"},
     {"file": "S3A900.C", "routine": "_FUN_3C5A6", "target": "0x3C5A6"},
