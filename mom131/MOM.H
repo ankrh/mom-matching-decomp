@@ -873,6 +873,7 @@ extern int g_8296;
 extern int g_829A;
 extern int g_8298;
 extern char *g_BFBC;
+extern void *g_BFF2, *g_BFF4, *g_BFF6, *g_BFF8, *g_C012;
 extern int g_BD82;
 extern int g_BD84;
 extern int g_BD86;
