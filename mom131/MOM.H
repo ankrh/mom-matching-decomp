@@ -8,6 +8,9 @@
 #define PAD256 PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, \
     PAD16, PAD16, PAD16, PAD16, PAD16
 
+extern int g_C980, g_C99A, g_C99C[], g_C9AC, g_C9AE, g_C9B0, g_C9B2, g_C9B4, g_C9B6;
+extern int g_C9BA, g_C9BE, g_C9C0, g_C9C2, g_C9C4, g_C9C6, g_C9C8, g_C9CA, g_D496;
+int far FUN_1A2DA(void);
 /* Records */
 
 struct s_019C {
@@ -3007,6 +3010,7 @@ long far FUN_07A4F(int, int);
 int far FUN_081E9(void *, int, int);
 void far FUN_07795(void);
 int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
+
 
 
 
