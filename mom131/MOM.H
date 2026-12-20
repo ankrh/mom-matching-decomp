@@ -1629,6 +1629,8 @@ extern int g_E7FC, g_E7FE, g_E826, g_E824;
 extern int g_E874;
 extern int g_E878;
 extern int g_E820;
+extern int g_E7DC, g_E7E4, g_E7FA;
+void far FUN_0B188(char *);
 extern int g_E828;
 extern int far *g_E82A;
 extern int far *g_E82E;

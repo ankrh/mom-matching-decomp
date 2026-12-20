@@ -1,4 +1,5 @@
 /*
+ * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
  * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
@@ -14,9 +15,24 @@ void far FUN_0B12E(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_0B188(void)
+void far FUN_0B188(char *name)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int i;
+    FUN_06637(g_E7EA, name);
+    g_E820 = ((int (far *)(char *, int))FUN_0824A)(name, 0);
+    (&g_E820)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
+    g_E7FE = FUN_07B8F(0x15c);
+    g_E7E8 = FUN_07B8F(0x40);
+    g_E7E0 = g_E7E8 + 0x30;
+    g_E7E6 = FUN_07B8F(0x30);
+    g_E7E4 = FUN_07B8F(0x180);
+    (&g_E7DC)[1] = FUN_07B8F(2);
+    g_E7FA = FUN_07B8F(0x60);
+    FUN_0F129();
+    for (i = 0; i < 0x300; i++)
+        FUN_07A68(g_E7E8, i, 0);
+    for (i = 0; i < 0x100; i++)
+        FUN_07A68(g_E7E0, i, 1);
 }
 
 void far FUN_0B250(int p1, int p2, int p3, int p4)
