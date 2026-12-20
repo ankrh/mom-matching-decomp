@@ -8,6 +8,7 @@
    FUN_13DA9: reads the word at offset 4 in a picture header.
    FUN_13DBE: reads the word at offset 6 in a picture header.
    FUN_13DD3: reads the word at offset 0 in a picture header.
+   FUN_13DE7: reads the word at offset 2 in a picture header.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -241,7 +242,7 @@ int far FUN_13DD3(int p1)
 
 int far FUN_13DE7(int p1)
 {
-    __emit__(PAD16);
+    return FUN_07A3D(p1, 2);
 }
 
 void far FUN_13DFC(void)
