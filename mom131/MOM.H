@@ -2862,6 +2862,7 @@ void far FUN_D209B(void);
 int far FUN_07A3D(int, int);
 void far FUN_07A7D(int, int, int);
 void far FUN_07A68(int, int, int);
+extern int g_E7E0;
 int far FUN_07A29(int, int);
 void far FUN_071F5(void);
 void far FUN_071FA(void);
