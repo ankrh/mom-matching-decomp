@@ -3,11 +3,13 @@ WIZARDS.EXE and integrates each match into the version's source.
 
     batch_dos.py plan SEGS
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
-                          [--budget USD] [--timeout MIN] [--retry-failed]
+                          [--budget USD] [--timeout MIN] [--retry-failed] [--until-limit]
                           [--agent CONFIG,... --judge-only]
     batch_dos.py repair[-plan] [--files S8B3D0,...] [--jobs N] [--commit]
                                            one agent per file whose initialized data is wrong
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
+    batch_dos.py integrate RUN_DIR... [--commit] [--asm-ok]
+                                           judge and integrate finished runs, run no agent
 
 SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
@@ -40,11 +42,16 @@ on every routine. An agent that the service stops
 gives the time when it stops a run, Claude in every run), or after PAUSE_MIN minutes when no time
 is given; and no run of an agent starts while a window it reports is past HOLD (95%) used, till
 that window resets. Each kind of agent (Claude, Codex) waits on its own, and holds.json in
---runs-dir says until when, for batch_watch.py. Each agent takes its
+--runs-dir says until when, for batch_watch.py; with --until-limit, a held agent's segments stop
+instead, and the batch ends once the runs going are judged and integrated. Each agent takes its
 segments largest first, then smallest, then the next largest, and so on, at most --jobs of them
 running an agent at once; a run's place frees when its agent stops, before it is judged and
 merged, and its setup goes before integrations waiting for the version. Each run writes the
 batch's routines to plan.json in --runs-dir, which batch_watch.py shows live.
+
+`integrate` takes run directories a batch did not integrate (one stopped before their turn to
+merge, or a run held as asm_review that the user has approved, with --asm-ok) through the same
+judging and integration, and logs each in batch.jsonl.
 """
 import argparse
 import concurrent.futures as cf
@@ -69,8 +76,8 @@ from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, t
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
-from run_bench import (MODELS, NOT_C, codex_home, codex_login_refreshed, ensure_python,  # noqa: E402
-                       run_agent, run_nudged)
+from run_bench import (HERE as BENCH, MODELS, NOT_C, codex_home, codex_login_refreshed,  # noqa: E402
+                       ensure_python, parse_claude, parse_codex, run_agent, run_nudged)
 
 VERSION = os.path.join(REPO, 'mom131')
 AGENT = 'opus-high'                                     # the default matching agent
@@ -898,9 +905,13 @@ class Batch:
     def gate_open(self, agent):
         return time.time() >= self.gate.get(MODELS[agent.split('-')[0]][0], (0, ''))[0]
 
+    def stopping(self, agent):
+        """With --until-limit: whether agent's harness is held, so its segments stop."""
+        return getattr(self.a, 'until_limit', False) and not self.gate_open(agent)
+
     def wait_gate(self, agent):
         harness = MODELS[agent.split('-')[0]][0]
-        while True:
+        while not getattr(self.a, 'until_limit', False):
             until = self.gate.get(harness, (0, ''))[0]
             if time.time() >= until:
                 return
@@ -927,6 +938,8 @@ class Batch:
     def attempt(self, base, at, agent=AGENT, rank=0):
         slots = self.slots[self.assign.get(base)]
         while True:                             # a place to run, while the agent's window is open
+            if self.stopping(agent):
+                return 'stopped'
             self.wait_gate(agent)
             slots.acquire(rank)
             if self.gate_open(agent):
@@ -987,13 +1000,15 @@ class Batch:
         while todo:
             at, agent = todo.pop(0)
             self.wait_gate(agent)
-            if not self.may_start():
+            if self.stopping(agent) or not self.may_start():
                 return
             try:
                 outcome = self.attempt(base, at, agent, rank)
             except Exception as e:      # one broken attempt does not stop the segment
                 print(f'{fun(at)}: driver error {e!r}', flush=True)
                 continue
+            if outcome == 'stopped':
+                return
             if outcome == 'agent_error':        # stopped by the service: again after the gate
                 pauses += 1
                 if pauses > MAX_PAUSES:
@@ -1005,6 +1020,75 @@ class Batch:
             if outcome == 'conflict' and at not in requeued:
                 requeued.add(at)
                 todo.append((at, agent))
+
+
+# ---------------------------------------------------------------------------------------------
+# Integrating runs a batch did not: stopped before their turn to merge, or held for review
+
+RUN_NAME = re.compile(r'^(FUN_[0-9A-F]+)-(?:([a-z]+-[a-z]+)-)?(\d{8}-\d{6})$')
+
+
+def run_summary(run_dir, agent):
+    """What the driver logs of a finished run, read back from its transcripts and checks."""
+    harness, model = MODELS[agent.split('-')[0]]
+    prices = json.load(open(os.path.join(BENCH, 'prices.json'), encoding='utf-8'))['usd_per_mtok']
+    rounds = sorted(f for f in os.listdir(run_dir) if re.match(r'transcript(-nudge\d+)?\.jsonl$', f))
+    cost, final, err = 0.0, None, None
+    for f in rounds:
+        lines = []
+        for ln in open(os.path.join(run_dir, f), encoding='utf-8'):
+            with contextlib.suppress(ValueError):
+                lines.append(json.loads(ln))
+        info = parse_claude(lines) if harness == 'claude' else parse_codex(lines, model, prices)
+        cost += info.get('cost_usd') or 0
+        final, err = info.get('final') or final, info.get('agent_error')
+    checks = sum(sum(1 for x in open(os.path.join(run_dir, f), encoding='utf-8') if x.strip())
+                 for f in os.listdir(run_dir) if re.match(r'attempts(-nudge\d+)?\.jsonl$', f))
+    return {'cost_usd': round(cost, 6), 'final': final and final[-300:], 'agent_error': err,
+            'compiles': checks, 'nudges': len(rounds) - 1}
+
+
+def integrate_runs(a, inv):
+    """Judge each run directory as the batch would have and integrate it if it matches, logging
+    it in batch.jsonl; with --asm-ok, assembly the inventory finds no sign of is accepted (the
+    user has reviewed it). Runs whose routine has matched since are skipped."""
+    log = os.path.join(a.runs_dir, 'batch.jsonl')
+    for d in a.dirs:
+        run_dir = os.path.abspath(d)
+        m = RUN_NAME.match(os.path.basename(os.path.normpath(run_dir)))
+        if not m:
+            print(f'{d}: not a run directory (FUN_X-[agent-]YYYYMMDD-HHMMSS)')
+            continue
+        name, agent, stamp = m.group(1), m.group(2) or AGENT, m.group(3)
+        at = int(name[4:], 16)
+        if agent not in MATCHERS:
+            print(f'{name}: run by {agent}, whose matches AGENTS.md does not accept')
+            continue
+        if at not in inv.routines:
+            print(f'{name}: not a routine the inventory finds')
+            continue
+        if f'0x{at:X}' in {r['target'] for r in manifest()['routines']}:
+            print(f'{name}: matched already')
+            continue
+        base = inv.seg_of(at)[1]
+        s = run_summary(run_dir, agent)
+        verdict, bindings, detail = judge(run_dir, at, base,
+                                          a.asm_ok or inv.asm_verdict(at) in ('asm', 'maybe'),
+                                          inv.seg_of(at)[2:4])
+        outcome = verdict
+        if verdict == 'match':
+            outcome, detail = integrate(run_dir, base, at, bindings, a.exe, a.commit, agent, inv)
+        with open(log, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'routine': name, 'agent': agent, 'segment': segfile(base),
+                                'started': stamp, 'run_dir': run_dir, 'outcome': outcome,
+                                'detail': detail, 'cost_usd': s['cost_usd'], 'wall_s': None,
+                                'timed_out': False, 'compiles': s['compiles'], 'final': s['final'],
+                                'agent_error': s['agent_error'], 'nudges': s['nudges']}) + '\n')
+        print(f'{name} ({segfile(base)}) {agent}: {outcome} {detail}', flush=True)
+        if outcome == 'version_red':
+            print('The version no longer verifies, without this run either; stopping.')
+            return 1
+    return 0
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1181,6 +1265,9 @@ def main():
     r.add_argument('--judge-only', action='store_true', help='judge the runs, integrate none')
     r.add_argument('--no-nudge', action='store_true',
                    help='do not resume an agent that gives up early (NUDGE)')
+    r.add_argument('--until-limit', action='store_true',
+                   help='once an agent is held (its usage limit), start no more of its runs, '
+                        'integrate those done, and end')
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
@@ -1194,6 +1281,13 @@ def main():
     p.add_argument('dir')
     p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
+    p = sub.add_parser('integrate')
+    p.add_argument('dirs', nargs='+', help='run directories')
+    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
+    p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where batch.jsonl is')
+    p.add_argument('--commit', action='store_true', help='commit each integrated routine')
+    p.add_argument('--asm-ok', action='store_true',
+                   help='accept assembly the inventory finds no sign of (the user reviewed it)')
     a = ap.parse_args()
     a.exe = a.exe or game_exe()
     if a.cmd == 'run':
@@ -1214,6 +1308,11 @@ def main():
         prepare(a.dir, inv.seg_of(at)[1], at, a.exe, a.runs_dir, asm_evidence(inv, at))
         print('prepared', a.dir)
         return 0
+    if a.cmd == 'integrate':
+        rc, out = verify_version(a.exe)
+        if rc != 0:
+            sys.exit('The version does not verify, so no run could be judged fairly; fix it first.')
+        return integrate_runs(a, inv)
     matched = {int(r['target'], 0) for r in manifest()['routines']}
     only = {int(n.upper().removeprefix('FUN_'), 16) for n in a.only.split(',')} if a.only else None
     os.makedirs(a.runs_dir, exist_ok=True)
