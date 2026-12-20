@@ -2,6 +2,7 @@
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
+ * FUN_4A496 finds the first record matching three field values, or returns -1.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
@@ -144,9 +145,15 @@ void far FUN_4A356(void)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4A496(void)
+int far FUN_4A496(int a, int b, int c)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int found, i;
+    found = -1;
+    for (i = 0; i < g_BD94 && found == -1; i++) {
+        if (g_9CBC[i].f_0F == a && g_9CBC[i].f_10 == b && g_9CBC[i].f_11 == c)
+            found = i;
+    }
+    return found;
 }
 
 int far FUN_4A4FB(void)
