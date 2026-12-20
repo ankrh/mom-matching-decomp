@@ -8,6 +8,7 @@
    FUN_07CC2: copies the value at index 10 to index 14 for the given argument.
    FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
    FUN_07DE7: reads index 8 and sets index 10 to 1 for the given argument.
+   FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
    FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to FUN_04711.
@@ -119,7 +120,10 @@ int far FUN_07E1C(int p1, int p2)
 
 unsigned far FUN_07EED(int p1)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int value = p1;
+    unsigned result;
+    result = FUN_07A3D(value, 8) - FUN_07A3D(value, 10);
+    return result;
 }
 
 int far *far FUN_07F20(int p1)
