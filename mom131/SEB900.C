@@ -1,5 +1,6 @@
 /* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
    FUN_EBE7B: does nothing.
+   FUN_EBE80: calls FUN_09720 with 1 and g_E5F4, then returns g_760C.
  */
 #include "MOM.H"
 
@@ -133,6 +134,7 @@ void far FUN_EBE7B(void)
 
 int far FUN_EBE80(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0);
+    FUN_09720(1, g_E5F4);
+    return g_760C;
 }
 

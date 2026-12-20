@@ -1407,6 +1407,7 @@
     {"file": "SE51D0.C", "routine": "_FUN_E7D99", "target": "0xE7D99"},
     {"file": "SEB900.C", "routine": "_FUN_EB900", "target": "0xEB900"},
     {"file": "SEB900.C", "routine": "_FUN_EBE7B", "target": "0xEBE7B"},
+    {"file": "SEB900.C", "routine": "_FUN_EBE80", "target": "0xEBE80"},
     {"file": "SEBF00.C", "routine": "_FUN_EC474", "target": "0xEC474"},
     {"file": "SEBF00.C", "routine": "_FUN_EC64B", "target": "0xEC64B"},
     {"file": "SEC810.C", "routine": "_FUN_EC810", "target": "0xEC810"},
