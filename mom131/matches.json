@@ -960,6 +960,7 @@
     {"file": "S7B220.C", "routine": "_FUN_7B3EB", "target": "0x7B3EB"},
     {"file": "S7B220.C", "routine": "_FUN_7B41E", "target": "0x7B41E"},
     {"file": "S7B220.C", "routine": "_FUN_7B451", "target": "0x7B451"},
+    {"file": "S7B220.C", "routine": "_FUN_7B484", "target": "0x7B484"},
     {"file": "S7B220.C", "routine": "_FUN_7B537", "target": "0x7B537"},
     {"file": "S7B750.C", "routine": "_FUN_7B750", "target": "0x7B750"},
     {"file": "S7B750.C", "routine": "_FUN_7B8A0", "target": "0x7B8A0"},
