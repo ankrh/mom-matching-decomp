@@ -175,7 +175,7 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
     *count = n;
 }
 
-void far FUN_5E5CF(void)
+void far FUN_5E5CF()
 {
     __emit__(PAD256);
     __emit__(PAD256);

@@ -1,4 +1,6 @@
 /*
+   FUN_617FC draws a g_9136 record's panel: its image and icon (FUN_61AD4), its name, then up to five
+     name/value text rows from FUN_5E5CF, spaced closer when there are five.
    FUN_61AD4 draws a unit image and an icon selected from its flags.
  */
 #include "MOM.H"
@@ -12,10 +14,48 @@ void far FUN_6179D(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_617FC()
+void far FUN_617FC(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int width;
+    int count;
+    int step;
+    int y0;
+    char colors[4];
+    char names[5][20];
+    char values[5][40];
+    int i;
+
+    FUN_13BBB(g_976C, p2);
+    FUN_61AD4(p1, p3);
+    FUN_15438(9, 6, p2, p3);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C701(0x2E);
+    FUN_0C662(1);
+    FUN_0C62F(0x2F);
+    FUN_0DD64(0x1F, 0xC, (struct s_938C far *)&g_9136[p1], p2);
+    FUN_5E5CF(p1, names, values, &count);
+    FUN_13BBB(g_976A, p3);
+    colors[0] = 0x2E;
+    colors[1] = 0xB1;
+    if (count == 5) {
+        FUN_0C6BD(1, colors);
+        FUN_0C54E(1, 0xF, 0, 0);
+        step = 8;
+        y0 = 0x22;
+    } else {
+        FUN_0C6BD(2, colors);
+        FUN_0C54E(2, 0xF, 0, 0);
+        step = 0xB;
+        y0 = 0x21;
+    }
+    FUN_0C662(1);
+    FUN_0C62F(0x2F);
+    for (i = 0; i < count; i++) {
+        FUN_15438(0xB, i * step + 0x22, p2, p3);
+        FUN_0D8F9(0x14, y0 + i * step, names[i], p2);
+        width = FUN_0E26A(names[i]);
+        FUN_0D8F9(width + 0x15, y0 + i * step, values[i], p2);
+    }
 }
 
 void far FUN_619C5(void)
