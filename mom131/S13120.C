@@ -15,6 +15,7 @@
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
+   FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -363,9 +364,23 @@ void far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
     __emit__(PAD16, 0, 0, 0);
 }
 
-void far FUN_15AE7(int p1, int p2, int p3)
+void far FUN_15AE7(int p1, register int p2, register int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int a, b, width, height;
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    if (p2 <= 0 || p3 <= 0 || width * p2 / 100 < 1 || height * p3 / 100 < 1) {
+        FUN_13176(width, height, p1);
+    } else {
+        a = p2;
+        b = p3;
+        if (p2 < 100 && p3 > 100) p2 = 100;
+        if (p2 > 100 && p3 < 100) p3 = 100;
+        if (p2 > 100 || p3 > 100) FUN_175AB(p1, p2, p3);
+        if (a > 100) a = 100;
+        if (b > 100) b = 100;
+        if (a < 100 || b < 100) FUN_17501(p1, a, b);
+    }
 }
 
 void far FUN_15BC0(char * p1, int p2)

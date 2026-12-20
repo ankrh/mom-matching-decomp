@@ -19,6 +19,8 @@ void far FUN_EE329(int);
 void far FUN_1597C(int, int, int);
 void far FUN_1599C(int, int, int, int, int);
 void far FUN_159CF(int, int, int, int, int);
+void far FUN_17501(int, int, int);
+void far FUN_175AB(int, int, int);
 extern int g_E5CA, g_E5CC;
 void far *far FUN_0481B(unsigned long);
 extern int g_785A, g_785C, g_785E, g_7860;
