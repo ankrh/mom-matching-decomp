@@ -5,6 +5,7 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
+   FUN_45B1A: returns without doing anything.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
