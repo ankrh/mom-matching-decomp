@@ -1905,6 +1905,7 @@ void far FUN_1A130(struct s_BB7A *, int);
 void far FUN_1A147(void);
 extern int g_C1E8, g_C1E6, g_C1E4, g_C1E2;
 extern int g_C190, g_C192, g_C18C, g_C18E, g_C178;
+extern int g_C7A0, g_C7A2, g_C7A4, g_C7A6, g_C7A8, g_976A;
 extern int g_97B8, g_C17A, g_C176;
 extern int g_C184, g_C182, g_C18A, g_C188, g_C186, g_9498;
 extern int g_C1BA[], g_C1B4[];
