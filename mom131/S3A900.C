@@ -6,6 +6,7 @@
  * FUN_3C6F1: displays a city's completed construction message and illustration.
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
+ * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -247,9 +248,16 @@ void far FUN_3CADB(void)
     FUN_0CC63(x + 10, y + 6, "Name Starting City");
 }
 
-void far FUN_3CB30(void)
+void far FUN_3CB30(int city)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    int out;
+
+    for (i = 1; i < 0x24; i++) {
+        g_BF82[i] = 1;
+        if (g_9CBC[city].f_1F[i] >= 1 && FUN_3EB4F(i, city, &out) == 0)
+            g_BF82[i] = 0;
+    }
 }
 
 void far FUN_3CB90(void)
