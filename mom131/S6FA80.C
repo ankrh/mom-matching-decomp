@@ -1,5 +1,6 @@
 /*
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
+ * FUN_70E6B calls four setup routines with fixed arguments.
  */
 #include "MOM.H"
 void far FUN_6FA80(void)
@@ -147,7 +148,10 @@ void far FUN_70E12(void)
 
 void far FUN_70E6B(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0);
+    FUN_0C54E(1, 0, 0, 0);
+    FUN_0C62F(0x94);
+    FUN_0C662(1);
+    FUN_0C63A(1);
 }
 
 void far FUN_70EA3(void)
