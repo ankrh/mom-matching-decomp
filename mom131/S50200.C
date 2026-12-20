@@ -1,6 +1,7 @@
 /* FUN_50AB2 resets interface handles and creates controls for the current view.
    FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
    FUN_50DE8 resets three values to -1.
+   FUN_50DFF sets one value and resets the other two to -1.
  */
 #include "MOM.H"
 int far FUN_50200(int p1, int * p2, int * p3, int * p4, int * p5, int * p6, char * p7)
@@ -102,9 +103,11 @@ void far FUN_50DE8(void)
     g_C166 = -1;
 }
 
-void far FUN_50DFF(void)
+void far FUN_50DFF(int value)
 {
-    __emit__(PAD16, 0, 0);
+    g_C16A = value;
+    g_C168 = -1;
+    g_C166 = -1;
 }
 
 void far FUN_50E16(void)
