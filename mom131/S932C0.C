@@ -1,5 +1,6 @@
 /*
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
+ * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  */
@@ -35,7 +36,7 @@ void far FUN_939B3(void)
 
 void far FUN_93A17(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
 }
 
 void far FUN_93A35(void)
