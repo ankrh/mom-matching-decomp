@@ -1,5 +1,6 @@
 /*
  * FUN_734F2 creates units from two unit types, up to a total of nine.
+ * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
  */
 #include "MOM.H"
 int far FUN_72D60(int p1, int p2, int p3, int * p4)
@@ -47,9 +48,14 @@ void far FUN_73718(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_737AA(void)
+void far FUN_737AA(int i, int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_9ECA[player].f_49E[i] = 2;
+    if (g_9ECA[player].f_158[i] >= 3)
+        g_9ECA[player].f_49E[i] = 3;
+    if (g_9ECA[player].f_158[i] == 2)
+        g_9ECA[player].f_49E[i] = 0;
+    g_9ECA[player].f_4AA = FUN_0FFA8(10) + 15;
 }
 
 void far FUN_73838(void)
