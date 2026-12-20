@@ -479,6 +479,7 @@ struct s_9998 {
 };
 extern int g_C2D8, g_C2DA, g_C2DC, g_C2DE, g_C2E0, g_C2E2;
 extern int g_C2E4, g_C2E6, g_C2E8, g_C2EA;
+int far FUN_60F20(void);
 void far FUN_61010(void);
 int far FUN_C5309(int, int *, int *, int *, int *);
 int far FUN_C54B8(int, int *, int *, int *, int *);

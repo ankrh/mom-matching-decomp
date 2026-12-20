@@ -1,5 +1,6 @@
 /*
  * FUN_600E7 processes pending game events and updates their effects and notifications.
+ * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
  */
 #include "MOM.H"
 void far FUN_5F7A0(void)
@@ -318,8 +319,18 @@ void far FUN_600E7(void)
     }
 }
 
-void far FUN_60F20(void)
+int far FUN_60F20(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    int i;
+    unsigned char *entries;
+    int found;
+    found = 0;
+    for (i = 0; i < 6 && found == 0; i++) {
+        entries = (unsigned char *)g_9ECA[i].f_482;
+        for (n = 0; n < 24 && found == 0; n++)
+            if ((int)entries[n] > 0) found = 1;
+    }
+    return found;
 }
 
