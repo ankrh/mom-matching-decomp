@@ -5,6 +5,7 @@
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
+ * FUN_54375: resets the screen's control and ability entries to their sentinel values.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
@@ -358,7 +359,18 @@ void far FUN_54314(register int x, register int y)
 
 void far FUN_54375(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < 8; i++) {
+        g_C1D0[i] = -1000;
+        g_C1C0[i] = -1000;
+        g_C194[i] = -1000L;
+    }
+    g_C180 = -1000;
+    g_C17E = -1000;
+    for (i = 0; i < 3; i++) {
+        g_C1BA[i] = -1000;
+        g_C1B4[i] = -1000;
+    }
 }
 
 void far FUN_543D4()
