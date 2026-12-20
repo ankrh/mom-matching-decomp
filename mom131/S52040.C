@@ -1,5 +1,6 @@
 /*
  * FUN_52040: loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.
+ * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
  */
 #include "MOM.H"
@@ -18,9 +19,22 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     FUN_3A681();
 }
 
-void far FUN_520E4(void)
+void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int result;
+    register int i = unit;
+    FUN_3A64E();
+    result = FUN_07D1E(g_998E, 1);
+    FUN_07CC2(g_998E);
+    FUN_6A2A4();
+    g_C176 = 0;
+    if (g_9EC2[i].f_05 > 0x22)
+        FUN_6A2D5(i, 0);
+    else
+        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[i].f_05].f_0E, g_998E);
+    FUN_5219F(x, y, a, b, c, d, mode, i);
+    FUN_07CF0(g_998E);
+    FUN_3A631();
 }
 
 void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
