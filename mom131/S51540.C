@@ -7,6 +7,7 @@
  * FUN_51D11: returns whether the unit's type has flag 2 in f_18.
  * FUN_51D4D: returns whether the unit's type has f_18 flag 4 or the unit has f_18 flag 0x100.
  * FUN_51DAF: returns 0.
+ * FUN_51DB8: returns whether an active unit's computed f_2C has flag 0x100 set.
  * FUN_51F04: returns whether the unit's f_18 has flag 0x2000 set.
  */
 #include "MOM.H"
@@ -177,7 +178,15 @@ int far FUN_51DAF(void)
 
 int far FUN_51DB8(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    long flags;
+    register int unit;
+
+    unit = p1;
+    if (g_9EC2[unit].f_06 != -1) {
+        flags = FUN_8DBD0(unit, g_9226);
+        if (g_9226->f_2C & 0x100L) return 1;
+    }
+    return 0;
 }
 
 int far FUN_51E11(int p1)
