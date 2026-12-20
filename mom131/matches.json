@@ -22,6 +22,7 @@
     {"file": "S07550.C", "routine": "_FUN_07552", "target": "0x7552"},
     {"file": "S07550.C", "routine": "_FUN_07689", "target": "0x7689"},
     {"file": "S07550.C", "routine": "_FUN_076B5", "target": "0x76B5"},
+    {"file": "S07550.C", "routine": "_FUN_07795", "target": "0x7795"},
     {"file": "S07900.ASM", "routine": "_FUN_07902", "target": "0x7902"},
     {"file": "S07900.ASM", "routine": "_FUN_07908", "target": "0x7908"},
     {"file": "S07900.ASM", "routine": "_FUN_07935", "target": "0x7935"},

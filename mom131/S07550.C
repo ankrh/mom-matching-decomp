@@ -2,6 +2,7 @@
    FUN_0795E, g_71EA, g_7628) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
+   FUN_07795: updates the lowest recorded free memory value.
  */
 #include "MOM.H"
 int g_71EA = 64000;
@@ -70,7 +71,10 @@ void far FUN_076FA(void)
 
 void far FUN_07795(void)
 {
-    __emit__(PAD16, 0, 0, 0);
+    unsigned free = FUN_0795E();
+
+    if (free < (unsigned)g_71EA)
+        g_71EA = free;
 }
 
 void far FUN_077AD(void)
