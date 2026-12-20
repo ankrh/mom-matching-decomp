@@ -773,6 +773,7 @@
     {"file": "S51540.C", "routine": "_FUN_51DAF", "target": "0x51DAF"},
     {"file": "S51540.C", "routine": "_FUN_51DB8", "target": "0x51DB8"},
     {"file": "S51540.C", "routine": "_FUN_51E11", "target": "0x51E11"},
+    {"file": "S51540.C", "routine": "_FUN_51E69", "target": "0x51E69"},
     {"file": "S51540.C", "routine": "_FUN_51F04", "target": "0x51F04"},
     {"file": "S52040.C", "routine": "_FUN_52040", "target": "0x52040"},
     {"file": "S52040.C", "routine": "_FUN_520E4", "target": "0x520E4"},
