@@ -1,4 +1,5 @@
-/* FUN_19FF0: when g_8294 is set, calls FUN_18F24 and FUN_18F49 and sets g_8290 to 1.
+/* FUN_22515: clears g_824A.
+   FUN_19FF0: when g_8294 is set, calls FUN_18F24 and FUN_18F49 and sets g_8290 to 1.
    * FUN_1A00C: if g_8294 is set, calls FUN_18F42 and FUN_18F49 and sets g_8290 to -1.
    * FUN_1A028: clears g_8290, then calls FUN_18F50.
    FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in g_8246, sets g_8294 to 1,
@@ -2222,7 +2223,7 @@ void far FUN_224FC(void)
 
 void far FUN_22515(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0);
+    g_824A = 0;
 }
 
 void far FUN_22520(void)
