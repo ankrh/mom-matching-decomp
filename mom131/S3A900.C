@@ -1,9 +1,30 @@
 /*
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
+ * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
 {
+    "X";
+    "population";
+    "production";
+    "city";
+    "walls";
+    "Do you wish to spend \002";
+    " Gold";
+    "\001 by purchasing ";
+    "?";
+    "Do you wish to turn off the \002";
+    "\001 spell?";
+    "You can only sell back one building each turn.";
+    "Selling back your \002";
+    "\001 will cease production of your \002";
+    "\001.";
+    "Do you wish to sell back the \002";
+    "\001 for ";
+    " gold?";
+    "You cannot sell back the ";
+    " because it is required by the ";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -26,6 +47,8 @@ void far FUN_3A900(void)
 
 void far FUN_3BAEF(void)
 {
+    "Converts production to gold.";
+    "Increases population growth rate.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -34,6 +57,16 @@ void far FUN_3BAEF(void)
 
 void far FUN_3BE07(void)
 {
+    " of ";
+    " (Plague)";
+    " (Pop. Boom)";
+    "Population: ";
+    ",";
+    "00";
+    " (";
+    "+";
+    "Turns";
+    "Turn";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -66,7 +99,12 @@ void far FUN_3C507(void)
 
 void far FUN_3C5A6(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    g_BFAC = -1000;
+    if (g_BF80 == 0)
+        g_BFAC = FUN_1DB79(214, 188, g_2A8B, g_9942, "B", -1);
+    g_BFAA = FUN_1DB79(247, 188, g_2A8B, g_9944, "C", -1);
+    g_BFA8 = FUN_1DB79(286, 188, g_2A8B, g_9940, "O", -1);
+    g_BFA6 = FUN_1DF57("\033");
 }
 
 void far FUN_3C62E(void)
@@ -76,6 +114,9 @@ void far FUN_3C62E(void)
 
 void far FUN_3C6F1(void)
 {
+    "The ";
+    " has completed the construction of ";
+    "MUSIC";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -89,6 +130,7 @@ void far FUN_3C94E(int p1)
 
 void far FUN_3CADB(void)
 {
+    "Name Starting City";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 

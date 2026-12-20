@@ -5,6 +5,7 @@
 #include "MOM.H"
 void far FUN_578B0(void)
 {
+    "\033";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -20,6 +21,10 @@ void far FUN_57E27(void)
 
 void far FUN_57E31(void)
 {
+    "Same Location";
+    "Item Teleport";
+    "GP";
+    "MP";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -82,12 +87,18 @@ void far FUN_58567(void)
 
 void far FUN_585CC(void)
 {
+    "Do you want to destroy your \002";
+    "\001 and gain ";
+    " mana crystals?";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
 void far FUN_58724(void)
 {
+    "Do you wish to make this transfer at a cost of \002";
+    " mana crystals\001?";
+    "You do not have enough mana crystals to transfer this item.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -97,6 +108,8 @@ void far FUN_58724(void)
 
 void far FUN_58B3D(void)
 {
+    "A";
+    "O";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -114,6 +127,7 @@ void far FUN_58DD2(void)
 
 void far FUN_58E29(void)
 {
+    "This unit will drown if the item is removed.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);

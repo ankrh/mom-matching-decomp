@@ -5,11 +5,14 @@
 #include "MOM.H"
 void far FUN_B8A10(void)
 {
+    "spellose";
+    " has cast the";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 void far FUN_B8AF2(void)
 {
+    "Spell of Mastery";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -19,6 +22,9 @@ void far FUN_B8AF2(void)
 
 void far FUN_B8F98(void)
 {
+    "music";
+    "MAGIC.EXE";
+    "JENNY";
     __emit__(PAD256);
     __emit__(0, 0, 0, 0, 0, 0);
 }
@@ -43,12 +49,17 @@ void far FUN_B90A3(void)
 
 void far FUN_B9123(int p1)
 {
+    " has started casting the";
+    "spellscr";
+    "\033";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
 void far FUN_B931A(void)
 {
+    "wizlab";
+    "splmastr";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
@@ -66,6 +77,8 @@ void far FUN_B94AC(int p1)
 
 void far FUN_B970E(void)
 {
+    "cmbtfx";
+    "Monster";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 

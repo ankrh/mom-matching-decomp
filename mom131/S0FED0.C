@@ -511,6 +511,7 @@ void far FUN_104BC(void)
 
 void far FUN_104D9(void)
 {
+    "NO_HELP";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);

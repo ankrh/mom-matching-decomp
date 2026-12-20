@@ -1307,6 +1307,8 @@ void far FUN_1E9F6(int n)
 }
 void far FUN_1EA13(void)
 {
+    "\005";
+    "\006";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -1507,6 +1509,7 @@ void far FUN_1FCD0(int n)
 }
 void far FUN_1FCFF(void)
 {
+    "_";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);

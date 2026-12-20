@@ -4,6 +4,7 @@
 #include "MOM.H"
 void far FUN_52040(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8)
 {
+    "PORTRAIT";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
@@ -77,12 +78,12 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             g_C182 = FUN_1DB79(g_C1E8 + 0xde, g_C1E6 + 0x8f,
                                "Dismiss", g_9498, "D", -1);
         g_C18A = FUN_1DCC9(g_C1E8, g_C1E6, g_C1E8 + 0xd9,
-                           g_C1E6 + 0xb8, g_33C4 + 8, -1);
+                           g_C1E6 + 0xb8, "", -1);
         g_C188 = -1000;
         if (mode != 2)
             g_C188 = FUN_1DCC9(g_C1E8 + 0xd5, g_C1E6 + 0x85,
-                               g_C1E8 + 0x118, g_C1E6 + 0xb7, g_33C4 + 8, -1);
-        g_C186 = FUN_1DCC9(0, 0, 0x13f, 0xc7, g_33C4 + 8, -1);
+                               g_C1E8 + 0x118, g_C1E6 + 0xb7, "", -1);
+        g_C186 = FUN_1DCC9(0, 0, 0x13f, 0xc7, "", -1);
         key1 = FUN_1DF57("\x1b");
         key2 = FUN_1DF57("X");
         FUN_541D9(g_C192, g_C190, 0);
@@ -107,7 +108,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_9EC2[g_C1E2].f_05 > 0x22)
                         FUN_6A2D5(g_C1E2, 0);
                     else
-                        g_C79E = FUN_08283(g_33C4, g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
+                        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
                     FUN_5C1E0(g_C1E2, g_C192, &g_C190);
                     if (g_C18C >= g_C190)
                         g_C18C -= 8;
@@ -141,7 +142,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_9EC2[g_C1E2].f_05 > 0x22)
                         FUN_6A2D5(g_C1E2, 0);
                     else
-                        g_C79E = FUN_08283(g_33C4, g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
+                        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
                     FUN_8EAB9(g_C1E2, g_9226);
                     FUN_5C1E0(g_C1E2, g_C192, &g_C190);
                     if (g_C18C >= g_C190)
@@ -211,6 +212,22 @@ void far FUN_529D6()
 
 void far FUN_52AB9(void)
 {
+    "Cost";
+    "(";
+    ")";
+    "The";
+    "Moves";
+    "Heads";
+    "Damage";
+    "Upkeep";
+    "Melee";
+    "Range";
+    "Armor";
+    "Resist";
+    "Hits";
+    "Maintenance";
+    "Allows";
+    ".";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -271,6 +288,7 @@ void far FUN_541D9()
 
 void far FUN_54314(void)
 {
+    "U";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 

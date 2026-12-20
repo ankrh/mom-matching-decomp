@@ -4,6 +4,15 @@
 #include "MOM.H"
 void far FUN_54860(void)
 {
+    "RVL";
+    "PWR";
+    "DESTIN";
+    "X";
+    "\033";
+    "Write it up, give me a save game.";
+    "Do you wish to cancel your \002";
+    "\001 spell.";
+    "You may not contact other wizards while you are banished.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -308,6 +317,10 @@ next_column:
 
 void far FUN_55E9C(void)
 {
+    "M";
+    "S";
+    "O";
+    "A";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
@@ -320,6 +333,8 @@ void far FUN_56155(void)
 
 void far FUN_561EE(void)
 {
+    "MAGIC";
+    "LILWIZ";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
@@ -334,6 +349,8 @@ void far FUN_56437(void)
 
 void far FUN_56668(void)
 {
+    "GP";
+    "PP";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -342,6 +359,7 @@ void far FUN_56668(void)
 
 void far FUN_569CB(void)
 {
+    " ";
     __emit__(PAD256);
     __emit__(PAD16, 0, 0, 0);
 }

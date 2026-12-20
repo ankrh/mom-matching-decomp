@@ -4,6 +4,10 @@
 #include "MOM.H"
 void far FUN_7CDC0(void)
 {
+    "HALOFAM";
+    "\033";
+    "MAGIC.SET";
+    "wb";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);

@@ -17,29 +17,46 @@ void far FUN_A1BD0(void)
 
 void far FUN_A1C40(void)
 {
+    "A merchant arrives and offers a magic ";
+    " for sale.  The price is only ";
+    " gold pieces.";
     __emit__(PAD256);
     __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 void far FUN_A1D62(void)
 {
+    "Buy";
+    "Reject";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 void far FUN_A1EB4(void)
 {
+    "NAMES";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
 void far FUN_A1F6E(void)
 {
+    "Hero for Hire: ";
+    " gold";
+    "Hero Summoned";
+    "Champion Summoned";
+    "A prisoner asks to join your army";
+    "Name Your Hero";
+    "Hire";
+    "Accept";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
 int far FUN_A2144(int p1, int p2, int p3)
 {
+    "H";
+    "A";
+    "hlpentry";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -50,6 +67,8 @@ int far FUN_A2144(int p1, int p2, int p3)
 
 void far FUN_A26A2(void)
 {
+    "Mercenary for Hire: ";
+    " Mercenaries for Hire: ";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 

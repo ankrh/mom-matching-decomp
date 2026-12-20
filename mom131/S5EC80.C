@@ -4,6 +4,7 @@
 #include "MOM.H"
 void far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
+    "X";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -135,6 +136,7 @@ void far FUN_5EF82(void)
 
 void far FUN_5F637(void)
 {
+    "\033";
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 

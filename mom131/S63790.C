@@ -158,12 +158,16 @@ void far FUN_64AC1(void)
 
 void far FUN_64C83(void)
 {
+    "MUSIC";
+    "DIPLOMAC";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
 }
 
 void far FUN_64E3C(void)
 {
+    "MOODWIZ";
+    "BACKGRND";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

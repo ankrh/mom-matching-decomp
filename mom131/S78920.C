@@ -3,6 +3,10 @@
 #include "MOM.H"
 void far FUN_78920(int p1)
 {
+    "RELOAD";
+    "PORTRAIT";
+    "MUSIC";
+    "\033";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -68,6 +72,25 @@ void far FUN_78C3C(void)
 
 void far FUN_78FA1(void)
 {
+    " To Hit";
+    "Leadership";
+    "}";
+    "Legendary";
+    "Blademaster";
+    "Armsmaster";
+    "Constitution";
+    "Might";
+    "Arcane Power";
+    "Sage";
+    " ";
+    " rp";
+    "Prayermaster";
+    "Agility";
+    " +";
+    "Caster";
+    " (";
+    ")";
+    " mp";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);

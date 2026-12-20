@@ -3,6 +3,12 @@
 #include "MOM.H"
 void far FUN_EBF00(void)
 {
+    "LOAD.LBX";
+    "SAVE";
+    ".GAM";
+    "\033";
+    "MAGIC.EXE";
+    "JENNY";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -48,6 +54,7 @@ void far FUN_EC474(void)
 
 void far FUN_EC64B(void)
 {
+    "hlpentry.lbx";
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
