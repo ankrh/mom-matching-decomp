@@ -895,6 +895,7 @@ extern struct s_9CBC far *g_9CBC;
 extern char far *g_9CE0[];
 extern int g_6E9E[];
 extern struct s_9CC0 far *g_9CC0;
+void far FUN_61F97(int);
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
