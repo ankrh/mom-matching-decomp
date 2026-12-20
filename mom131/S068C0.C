@@ -4,6 +4,7 @@
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
    FUN_06EA7: resets state, calls initialization routines, clears per-player and table entries, and records the last active player.
+   FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
    FUN_071FF: plays sound g_9414 when g_BD9E is 1.
@@ -171,7 +172,29 @@ void far FUN_06EA7(void)
 
 int far FUN_06F96(int * p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int i, remaining, choice, j;
+    register int *weights = p1;
+    register unsigned total;
+
+restart:
+    total = 0;
+    for (i = 0; i < p2; i++) {
+        total += weights[i];
+        if (total >= 512) {
+            for (j = 0; j < p2; j++)
+                weights[j] = (unsigned)weights[j] >> 1;
+            goto restart;
+        }
+    }
+    if (total == 0)
+        return 0;
+    remaining = FUN_0FFA8(total) - weights[0];
+    choice = 0;
+    while (remaining > 0 && choice < p2 - 1) {
+        choice++;
+        remaining = remaining - weights[choice];
+    }
+    return choice;
 }
 
 int far FUN_0702B(long * p1, int p2)
