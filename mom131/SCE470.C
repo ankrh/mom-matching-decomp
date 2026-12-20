@@ -1,11 +1,12 @@
 /*
+ * FUN_CE470: returns 2.
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
  */
 #include "MOM.H"
-void far FUN_CE470(void)
+int far FUN_CE470(void)
 {
-    __emit__(0, 0, 0, 0, 0);
+    return 2;
 }
 
 void far FUN_CE47A(void)
