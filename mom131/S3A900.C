@@ -4,6 +4,7 @@
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
+ * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -205,8 +206,33 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
 
 void far FUN_3C94E(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result, x, y;
+    char name[16], oldname[16], colors[14];
+    register int city = p1;
+
+    g_9C8E = 0;
+    colors[0] = 'a'; colors[1] = 'a'; colors[2] = 'b'; colors[3] = 'b';
+    colors[4] = 'c'; colors[5] = 'c'; colors[6] = 'd'; colors[7] = 'd';
+    colors[8] = 'e'; colors[9] = 'e'; colors[10] = 'f'; colors[11] = 'f';
+    colors[12] = 'g'; colors[13] = 'g';
+    x = 60; y = 30;
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_224B9(77, 432, 1);
+    FUN_1291A();
+    FUN_C5229(g_9CBC[city].f_0E, (char far *)&g_9CBC[city]);
+    FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[city]);
+    FUN_06637(oldname, name);
+    FUN_1E9D3();
+    FUN_0DE88(4, 4, 3, 3);
+    FUN_0C662(1);
+    FUN_0C701(103);
+    result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
+    FUN_0D89A(name);
+    if (FUN_06699(name) < 1)
+        FUN_06637(name, oldname);
+    FUN_08211(&g_9CBC[city], name, 0);
+    g_9C8E = 3;
 }
 
 void far FUN_3CADB(void)

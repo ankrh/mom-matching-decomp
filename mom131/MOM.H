@@ -3165,6 +3165,8 @@ void far FUN_4D970(void);
 void far FUN_4DB9D(int, int, int, int);
 void far FUN_4E61C(int *, int *, int, int, int, int);
 void far FUN_3C94E(int);
+void far FUN_C5229();
+int far FUN_1C841(int, int, int, char *, int, int, int, int, char *, int);
 void far FUN_CDC3F(void);
 void far FUN_7DADA(void);
 void far FUN_44956(void);

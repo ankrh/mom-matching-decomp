@@ -1450,7 +1450,7 @@ void far FUN_1C3FF(void)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_1C841(void)
+int far FUN_1C841(int p1, int p2, int p3, char * p4, int p5, int p6, int p7, int p8, char * p9, int p10)
 {
     __emit__(PAD256);
     __emit__(PAD256);
