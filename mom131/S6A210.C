@@ -1,5 +1,6 @@
 /*
  * FUN_6A210: fills a battle unit record from unit type g_019C[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
+ * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct s_922A far *p)
@@ -21,7 +22,9 @@ void far FUN_6A210(int type, struct s_922A far *p)
 
 void far FUN_6A2A4(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_BFBC = FUN_07AD2(100);
+    g_C192 = (int)FUN_07B09(0x5F0);
+    g_C1E0 = FUN_07E1C(g_998E, 30);
 }
 
 void far FUN_6A2D5(int p1, int p2)
