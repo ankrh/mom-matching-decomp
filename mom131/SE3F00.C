@@ -1,12 +1,32 @@
 /*
+   FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
    FUN_E3FE8 picks a new g_9CBC f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
  */
 #include "MOM.H"
-void far FUN_E3F00(void)
+void far FUN_E3F00(int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int choose;
+    register int i;
+    register int p = player;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == p) {
+            choose = 0;
+            if (g_9CBC[i].f_1C == -4)
+                choose = 1;
+            if ((g_9CBC[i].f_1C == 2 || g_9CBC[i].f_1C == 1) && FUN_0FFA8(6) == 1)
+                choose = 1;
+            if (choose == 1) {
+                if (p == 5)
+                    FUN_E475C(i);
+                else
+                    FUN_E3FE8(p, i);
+            } else if (g_9CBC[i].f_1C != 2 && g_9CBC[i].f_1C != 1 && p != 5)
+                FUN_E4A28(p, i);
+        }
+    }
 }
 
 int far FUN_E3FE8(int player, int unit)
