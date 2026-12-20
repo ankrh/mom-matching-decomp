@@ -4,6 +4,7 @@
    FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
    FUN_07CC2: copies the value at index 10 to index 14 for the given argument.
+   FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
  */
 #include "MOM.H"
 void far FUN_07AAB(void)
@@ -73,7 +74,10 @@ void far FUN_07CC2(int p1)
 
 void far FUN_07CF0(int p1)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int value = p1;
+    int result;
+    result = FUN_07A3D(value, 14);
+    FUN_07A7D(value, 10, result);
 }
 
 int far FUN_07D1E(int p1, int p2)
