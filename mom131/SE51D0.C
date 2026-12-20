@@ -1,6 +1,7 @@
 /*
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
+ * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  */
 #include "MOM.H"
@@ -207,10 +208,26 @@ void far FUN_E8E27(void)
 
 void far FUN_E9006(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i, count;
+    g_D3F8 = 0;
+    g_D3F6 = 0;
+    g_D3F4 = 10000;
+    g_D3F2 = 10000;
+    for (i = 0; i < g_9D4A; i++) {
+        count = g_9E8C[i];
+        if (g_9E90[i] == 4) {
+            if (g_BD90 < 100 && count > 5)
+                FUN_E90C2(i, count, count - 5);
+        } else if (g_9E90[i] == 3) {
+            if (count > 5)
+                FUN_E90C2(i, count, count - 5);
+        } else if (g_9E90[i] == 0 || (g_9E90[i] == 1 && g_9D4C[i][0] != -1)) {
+            FUN_E90C2(i, count, count);
+        }
+    }
 }
 
-void far FUN_E90C2(void)
+void far FUN_E90C2(int a, int b, int c)
 {
     __emit__(PAD256);
     __emit__(PAD256);
