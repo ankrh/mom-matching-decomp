@@ -21,7 +21,7 @@ void far FUN_6885B(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_68A41(void)
+void far FUN_68A41()
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -46,7 +46,7 @@ void far FUN_690DF(void)
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6911D(void)
+void far FUN_6911D()
 {
     __emit__(PAD256);
     __emit__(PAD256);
