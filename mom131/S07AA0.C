@@ -7,6 +7,7 @@
    FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
+   FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to FUN_04711.
  */
 #include "MOM.H"
 void far FUN_07AAB(void)
@@ -123,9 +124,11 @@ unsigned long far FUN_07F43(unsigned p1, unsigned p2)
     return result;
 }
 
-void far FUN_07F72(void)
+void far FUN_07F72(int p1)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_E5CC = p1 - 1;
+    g_E5CA = 4;
+    FUN_04711(g_E5CA, g_E5CC);
 }
 
 void far FUN_07F93(int p1, int p2)
