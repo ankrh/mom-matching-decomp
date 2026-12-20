@@ -1,6 +1,7 @@
 /*
  * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
  * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
+ * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -90,9 +91,13 @@ int far FUN_ED11D(int p1, int p2, int p3, int p4, int p5)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-int far FUN_ED18D(int p1, int p2, int p3)
+int far FUN_ED18D(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int value;
+    value = g_9CB8[p][y][x] & 0xF;
+    if (value == 6)
+        return 1;
+    return 0;
 }
 
 int far FUN_ED1CC(int p1, int p2, int p3)
