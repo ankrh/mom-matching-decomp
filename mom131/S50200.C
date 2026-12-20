@@ -1,5 +1,6 @@
 /* FUN_50AB2 resets interface handles and creates controls for the current view.
    FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
+   FUN_50CC9 allocates a heap block and two buffers.
    FUN_50DE8 resets three values to -1.
    FUN_50DFF sets one value and resets the other two to -1.
    FUN_50E16 sets one value and resets the other two to -1.
@@ -74,7 +75,9 @@ int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
 
 void far FUN_50CC9(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_C086 = FUN_07D1E(g_998E, 0x12f);
+    g_C16E = FUN_07AD2(0x618);
+    g_C148 = FUN_07B09(100);
 }
 
 void far FUN_50CFA(void)

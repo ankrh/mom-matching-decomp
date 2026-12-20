@@ -730,6 +730,7 @@
     {"file": "S4F4F0.C", "routine": "_FUN_4FA0E", "target": "0x4FA0E"},
     {"file": "S50200.C", "routine": "_FUN_50AB2", "target": "0x50AB2"},
     {"file": "S50200.C", "routine": "_FUN_50C2C", "target": "0x50C2C"},
+    {"file": "S50200.C", "routine": "_FUN_50CC9", "target": "0x50CC9"},
     {"file": "S50200.C", "routine": "_FUN_50DE8", "target": "0x50DE8"},
     {"file": "S50200.C", "routine": "_FUN_50DFF", "target": "0x50DFF"},
     {"file": "S50200.C", "routine": "_FUN_50E16", "target": "0x50E16"},
