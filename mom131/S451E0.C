@@ -4,6 +4,7 @@
    FUN_453FB: lists in p6 the g_9EC2 records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
+   FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
@@ -123,7 +124,7 @@ void far FUN_459C4(void)
 
 void far FUN_45A73(int p1)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_96984(p1, 1);
 }
 
 void far FUN_45A86(void)
