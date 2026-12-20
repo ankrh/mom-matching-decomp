@@ -8,6 +8,7 @@
  * FUN_4AB89: sets g_C092 to -1.
  * FUN_4AB94: sets g_C092 to 0.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by g_C04E.
+ * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
  */
 #include "MOM.H"
 void far FUN_4A5D0(void)
@@ -137,9 +138,12 @@ void far FUN_4AB9F(void)
     }
 }
 
-void far FUN_4AC47(int p1, int * p2, int * p3, int * p4, int * p5)
+void far FUN_4AC47(register int p1, register int * p2, register int * p3, int * p4, int * p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    *p2 = g_C084 + (p1 % 3) * 23;
+    *p3 = g_C082 + (p1 / 3) * 29;
+    *p4 = *p2 + 22;
+    *p5 = *p3 + 28;
 }
 
 void far FUN_4AC99(int p1)
