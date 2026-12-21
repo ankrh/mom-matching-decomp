@@ -6,6 +6,7 @@
    FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances g_CB00's 8-frame animation when g_CAFE is 1.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62BF2 gathers a g_9CC0 record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
+   FUN_6334B grants a player up to count rewards from a g_9CC0 record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    FUN_62B5C increments a count and appends a list separator when needed.
    FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
    FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
@@ -546,11 +547,84 @@ void far FUN_63138(void)
     }
 }
 
-void far FUN_6334B(int p1, int p2, int p3, int *p4, int *p5)
+void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int *n = count_out;
+    int r;
+    int i;
+    signed char *flags;
+    int owned;
+    int chance;
+    int sum;
+    int picks[5];
+    int done;
+    int ok;
+    int tries;
+    int realm;
+    register int j;
+
+    picks[0] = 1;
+    picks[1] = 8;
+    picks[2] = 6;
+    picks[3] = 13;
+    picks[4] = 5;
+    *n = 0;
+    done = 0;
+    for (i = 0; i < count && done == 0; i++) {
+        owned = 0;
+        flags = &g_9ECA[player].f_64;
+        for (j = 0; j < 18; j++)
+            if (flags[j] == 1) owned++;
+        chance = FUN_0FFA8(100);
+        sum = 0;
+        for (j = 0; j < 5; j++)
+            sum += g_9ECA[player].f_5A[j];
+        if (owned > 5 && sum > 12) done = -1;
+        if (done != 0) continue;
+        if (owned > 5) chance = 0;
+        if (sum > 12) chance = 100;
+        if (chance < 75) {
+            realm = FUN_635C8(idx);
+            ok = 1;
+            if (realm == 3 && g_9ECA[player].f_5A[4] > 0) ok = 0;
+            if (realm == 4 && g_9ECA[player].f_5A[3] > 0) ok = 0;
+            if (ok == 1) {
+                FUN_A3B11(player, realm);
+                list[*n] = realm;
+                *n = *n + 1;
+            }
+        } else {
+            for (tries = 0; tries < 100; tries++) {
+                r = FUN_0FFA8(18) - 1;
+                if (flags[r] != 0) continue;
+                ok = 0;
+                for (j = 0; j < 5 && ok == 0; j++)
+                    if (picks[j] == r) ok = 1;
+                if (r == 9) ok = 0;
+                if (ok == 1) {
+                    if (i == 0 && count == 2) {
+                        flags[r] = 1;
+                        tries = 1000;
+                        list[*n] = r + 100;
+                        *n = 1;
+                        done = -1;
+                    }
+                } else {
+                    ok = 1;
+                    if (r == 9) ok = 0;
+                    if (r == 5 && g_9ECA[player].f_5A[3] > 0) ok = 0;
+                    if (r == 6 && g_9ECA[player].f_5A[4] > 0) ok = 0;
+                    if (ok == 1) {
+                        flags[r] = 1;
+                        list[*n] = r + 100;
+                        *n = *n + 1;
+                        if (r == 13) g_9ECA[player].f_24 += 10;
+                        tries = 1000;
+                    }
+                }
+            }
+        }
+    }
 }
 
 int far FUN_635C8(int idx)
