@@ -7,6 +7,7 @@
    FUN_136B6: initializes a picture header and fills its pixel data with a supplied byte.
    FUN_1373B: adds a byte value to each pixel in a rectangular area of a picture.
    FUN_137D9: replaces a selected pixel value in a rectangular area of a picture.
+   FUN_1387D: replaces every nonzero picture pixel with a supplied byte.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
@@ -314,7 +315,36 @@ replace_next:
 
 void far FUN_1387D(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int height, width, count;
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    count = width * height;
+    /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push si
+    asm push es
+    asm push di
+    asm mov ax, p1
+    asm mov es, ax
+    asm mov di, 16
+    asm mov cx, count
+    asm mov dx, p2
+    asm mov ds, ax
+    asm mov si, 16
+replace_nonzero:
+    asm lodsb
+    asm inc di
+    asm cmp al, 0
+    asm je replace_nonzero_next
+    asm dec di
+    asm mov al, dl
+    asm stosb
+replace_nonzero_next:
+    asm loop replace_nonzero
+    asm pop di
+    asm pop es
+    asm pop si
+    asm pop ds
 }
 
 void far FUN_138DC(register int p1)
