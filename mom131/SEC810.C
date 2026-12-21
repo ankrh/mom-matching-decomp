@@ -18,6 +18,7 @@
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
  * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
+ * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
  * FUN_ED4C4: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
  * FUN_ED5AE: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
  * FUN_ED62B: checks that the tile's g_9CB0 value is nonzero and its g_9CDC value matches one of four terrain values.
@@ -337,9 +338,24 @@ int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
-int far FUN_ED297(int p1)
+int far FUN_ED297(int arg)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int value, n, p, result;
+    int xs[25], ys[25];
+    register int p1, i;
+    p1 = arg;
+    result = 0;
+    if (g_9CBC[p1].f_1F[0x13] == 1 || g_9CBC[p1].f_1F[0x13] == 0) {
+        result = 1;
+        p = g_9CBC[p1].f_11;
+        n = FUN_C008C(g_9CBC[p1].f_0F, g_9CBC[p1].f_10, p, xs, ys);
+        for (i = 0; i < n; i++) {
+            value = g_9CB8[p][ys[i]][xs[i]] & 15;
+            if (value == 7) result = 3;
+            if (value == 6 && result != 3) result = 2;
+        }
+    }
+    return result;
 }
 
 int far FUN_ED393(int p1, int p2, int p3)
