@@ -28,6 +28,7 @@
    FUN_1530B: draws a picture at the given coordinates, clipped to g_76DA..g_76E0.
    FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
    FUN_155A0: copies zero pixels from a picture onto another, clipped to its bounds.
+   FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
@@ -1146,7 +1147,39 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
 
 void far FUN_15708(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int count, width, height;
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    count = width * height;
+    /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov si, 16
+    asm mov di, 16
+    asm mov cx, count
+    asm mov bx, p2
+    asm mov dx, p3
+    asm mov ax, p1
+    asm mov es, ax
+    asm mov ds, ax
+clear_range_loop:
+    asm lodsb
+    asm cmp al, bl
+    asm jb clear_range_next
+    asm cmp al, dl
+    asm ja clear_range_next
+    asm xor al, al
+    asm stosb
+    asm dec di
+clear_range_next:
+    asm inc di
+    asm loop clear_range_loop
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
 void far FUN_1576E(void)
