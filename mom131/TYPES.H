@@ -735,10 +735,10 @@ struct Starting_Spells {
     int death_common_spells[10];
     int death_uncommon_rare_spells[3];
 };
-struct s_E8CC {
-    char f_00;
-    char f_01;
-    long f_02;
+struct Timbre_Entry {
+    char patch;
+    char bank;  /* -1 ends the index */
+    long offset;  /* file position of the timbre's data */
 };
 struct s_E8FC {
     int f_00;

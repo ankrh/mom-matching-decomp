@@ -34,7 +34,7 @@ int g_E8C0;
 int g_E8C2;
 char g_E8C4[6];
 int g_E8CA;
-struct s_E8CC g_E8CC;
+struct Timbre_Entry timbre_entry;
 char g_E8D2[22];
 int far *g_E8E8;
 int far *g_E8EC;
@@ -68,12 +68,12 @@ int far *far FUN_23F14(int handle, int b, int a)
     FUN_09476(handle, 0L, 0);
     /* FUN_09418 is called unprototyped: one call passes a far pointer, another a sixth word */
     do {
-        ((void (far *)())FUN_09418)((int)&g_E8CC, 0, 6, 1, handle);
-        if (g_E8CC.f_01 == -1) {
+        ((void (far *)())FUN_09418)((int)&timbre_entry, 0, 6, 1, handle);
+        if (timbre_entry.bank == -1) {
             return 0;
         }
-    } while (g_E8CC.f_01 != b || g_E8CC.f_00 != a);
-    FUN_09476(handle, g_E8CC.f_02, 0, 0);
+    } while (timbre_entry.bank != b || timbre_entry.patch != a);
+    FUN_09476(handle, timbre_entry.offset, 0, 0);
     ((void (far *)())FUN_09418)((int)&g_E8B0, 0, 2, 1, handle, 0);
     *g_E8E8 = g_E8B0;
     ((void (far *)())FUN_09418)(g_E8E8 + 1, g_E8B0 - 2, 1, handle);

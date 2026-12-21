@@ -3172,7 +3172,7 @@ extern int far *g_E904, far *g_E900;
 extern struct s_E8FC far *g_E8FC, far *g_E8F8;
 extern int far *g_E8F4, far *g_E8F0, far *g_E8EC, far *g_E8E8;
 extern char g_E8D2[];
-extern struct s_E8CC g_E8CC;
+extern struct Timbre_Entry timbre_entry;
 extern int g_E8CA;
 extern char g_E8C4[];
 extern int g_E8C2, g_E8C0, g_E8BE;

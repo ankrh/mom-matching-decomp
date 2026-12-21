@@ -3961,7 +3961,7 @@
   "g_E8C2": {"WIZARDS.EXE": "ds:0xE8C2", "MAGIC.EXE": "ds:0xA8B8", "ITEMMAKE.EXE": "ds:0x5E10"},
   "g_E8C4": {"WIZARDS.EXE": "ds:0xE8C4", "MAGIC.EXE": "ds:0xA8BA", "ITEMMAKE.EXE": "ds:0x5E12"},
   "g_E8CA": {"WIZARDS.EXE": "ds:0xE8CA", "MAGIC.EXE": "ds:0xA8C0", "ITEMMAKE.EXE": "ds:0x5E18"},
-  "g_E8CC": {"WIZARDS.EXE": "ds:0xE8CC", "MAGIC.EXE": "ds:0xA8C2", "ITEMMAKE.EXE": "ds:0x5E1A"},
+  "timbre_entry": {"WIZARDS.EXE": "ds:0xE8CC", "MAGIC.EXE": "ds:0xA8C2", "ITEMMAKE.EXE": "ds:0x5E1A"},
   "g_E8D2": {"WIZARDS.EXE": "ds:0xE8D2", "MAGIC.EXE": "ds:0xA8C8", "ITEMMAKE.EXE": "ds:0x5E20"},
   "g_E8E8": {"WIZARDS.EXE": "ds:0xE8E8", "MAGIC.EXE": "ds:0xA8DE", "ITEMMAKE.EXE": "ds:0x5E36"},
   "g_E8EC": {"WIZARDS.EXE": "ds:0xE8EC", "MAGIC.EXE": "ds:0xA8E2", "ITEMMAKE.EXE": "ds:0x5E3A"},
