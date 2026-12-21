@@ -45,7 +45,8 @@
    FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
-   FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3384 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square. */
+   FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3384 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
+   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1310,13 +1311,92 @@ void far FUN_M3B751(void)
     }
 }
 
-void far FUN_M3BB93(void)
+int far FUN_M3BB93(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    int x;
+    int y;
+    int dir;
+    int prev;
+    int i;
+    int d;
+    int done;
+    int tries;
+    int nx;
+    int ny;
+    int last;
+    int ex;
+    int ey;
+    int xs[30];
+    int ys[30];
+    int dirs[30];
+
+    x = FUN_0FFA8(0x34) + 4;
+    y = FUN_0FFA8(0x20) + 4;
+    if (g_9CB8[plane][y][x] != 0) return 0;
+    if (FUN_D3F24(x - 1, y - 1, plane) == 1) return 0;
+    if (FUN_D3F24(x - 1, y, plane) == 1) return 0;
+    if (FUN_D3F24(x - 1, y + 1, plane) == 1) return 0;
+    if (FUN_D3F24(x, y - 1, plane) == 1) return 0;
+    if (FUN_D3F24(x, y, plane) == 1) return 0;
+    if (FUN_D3F24(x, y + 1, plane) == 1) return 0;
+    if (FUN_D3F24(x + 1, y - 1, plane) == 1) return 0;
+    if (FUN_D3F24(x + 1, y, plane) == 1) return 0;
+    if (FUN_D3F24(x + 1, y + 1, plane) == 1) return 0;
+    if (FUN_M400DE(x, y, plane) == 1) return 0;
+    if (FUN_M40129(x, y, plane) == 1) return 0;
+    if (FUN_M3FEBC(x, y, plane) == 1) return 0;
+    if (FUN_M3FFA6(x, y, plane) == 1) return 0;
+    xs[0] = x;
+    ys[0] = y;
+    n = 1;
+    done = 0;
+    tries = 0;
+    dir = FUN_0FFA8(4) - 1;
+    prev = -1;
+    dirs[0] = dir;
+    while (done == 0) {
+        do {
+            if (FUN_0FFA8(2) > 1 || prev == -1) {
+                d = dir;
+            } else {
+            reroll:
+                d = FUN_0FFA8(4) - 1;
+                if (g_M3348[dir] == d) goto reroll;
+            }
+            dirs[n] = d;
+            prev = d;
+            nx = xs[n - 1] + g_M3334[d];
+            ny = ys[n - 1] + g_M333E[d];
+            last = d;
+            tries++;
+            if (tries > 30) return 0;
+        } while (g_9CB8[plane][ny][nx] != 0 || FUN_M400DE(nx, ny, plane) == 1 ||
+                 FUN_M40129(nx, ny, plane) == 1 || FUN_M3FEBC(nx, ny, plane) == 1 ||
+                 FUN_M401BF(nx, ny, plane) == 1);
+        if (FUN_M3FFA6(nx, ny, plane) == 1) done = 1;
+        xs[n] = nx;
+        ys[n] = ny;
+        n++;
+        if (FUN_D3F24(nx, ny - 1, plane) == 1) done = 1;
+        if (FUN_D3F24(nx - 1, ny, plane) == 1) done = 1;
+        if (FUN_D3F24(nx, ny, plane) == 1) done = 1;
+        if (FUN_D3F24(nx + 1, ny, plane) == 1) done = 1;
+        if (FUN_D3F24(nx, ny + 1, plane) == 1) done = 1;
+        if (n > 28) return 0;
+        prev = d;
+    }
+    if (n < 4) return 0;
+    ex = xs[n - 1];
+    ey = ys[n - 1];
+    if (FUN_M3F9DF(ex, ey - 1, plane) == 1) return 0;
+    if (FUN_M3F9DF(ex - 1, ey, plane) == 1) return 0;
+    if (FUN_M3F9DF(ex, ey, plane) == 1) return 0;
+    if (FUN_M3F9DF(ex + 1, ey, plane) == 1) return 0;
+    if (FUN_M3F9DF(ex, ey + 1, plane) == 1) return 0;
+    for (i = 0; i < n; i++)
+        g_9CDC[plane][ys[i]][xs[i]] = 1000;
+    return 1;
 }
 
 void far FUN_M3C03F(int plane)
