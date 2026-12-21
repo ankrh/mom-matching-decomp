@@ -25,7 +25,8 @@ The rest in this order: each starts when the one before it is done, unless it sa
   loads, the data it touches, what its callers use it for); each routine gets a one-line comment
   saying what it does in game terms, its parameters and locals their names and types. Batches as
   in matching, one agent per source file, each change verified.
-- **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named.
+- **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named, and
+  the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools.
 - **ASM-HW** Comment the assembly that works the hardware and DOS (video, sound, files,
   interrupt handlers), in the .ASM files and inline: per routine a header (what it does, where
   its inputs come from, what it returns, the registers it changes), a comment per block of
