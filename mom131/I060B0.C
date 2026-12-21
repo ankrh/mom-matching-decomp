@@ -11,6 +11,7 @@
  * FUN_I08BCC: loads an item record and copies it into an available slot.
  * FUN_I08C29: copies an item into the first available slot and returns its index.
  * FUN_I08C8D: selects an unused random item within power and cost limits.
+ * FUN_I08D1D: clears the cost of an item record.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -431,9 +432,9 @@ int far FUN_I08C8D(int unused, int *limits, int cost)
     return item;
 }
 
-void far FUN_I08D1D(void)
+void far FUN_I08D1D(int n)
 {
-    __emit__(PAD16, 0, 0, 0, 0);
+    g_I1D3E[n].f_22 = 0;
 }
 
 void far FUN_I08D36(void)
