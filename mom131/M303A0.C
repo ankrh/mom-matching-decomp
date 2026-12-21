@@ -23,7 +23,9 @@
    FUN_071F5 does nothing.
    FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
    clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc).
-   FUN_06DC3 calls FUN_225C1. */
+   FUN_06DC3 calls FUN_225C1.
+   FUN_M31D36 runs the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields,
+   and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3). */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -468,8 +470,56 @@ void far FUN_M31741(void)
 
 int far FUN_M31D36(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int input;
+    int i;
+    int esc;
+    register int done;
+    register int faded;
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    for (i = 0; i < 15; i++)
+        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    done = 0;
+    faded = 0;
+    g_M8E48 = 0;
+    g_M8DE2 = 7;
+    for (i = 0; i < 7; i++)
+        g_M8E0C[i] = FUN_1DCC9(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, g_M303E + 11, -1);
+    for (i = 0; i < 7; i++)
+        g_M8E0C[i + 7] = FUN_1DCC9(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, g_M303E + 11, -1);
+    esc = FUN_1DF57("\x1b");
+    FUN_224B9(FUN_M31741, 1);
+    FUN_M35DC1();
+    FUN_1FC82(2);
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        if (input == esc)
+            return 1;
+        for (i = 0; i < 14; i++) {
+            if (g_M8E0C[i] == input) {
+                FUN_22515();
+                FUN_1A147();
+                g_9ECA[0].f_00 = i;
+                strcpy(g_9ECA[0].f_01, (char *)g_M2ADA[i] - 10);
+                done = 1;
+            }
+        }
+        if (done == 0) {
+            FUN_M31741();
+            FUN_0F818();
+            FUN_225C1();
+            if (faded == 0) {
+                faded = 1;
+                FUN_127E3();
+            }
+            FUN_0726C(2);
+        }
+    }
+    return 3;
 }
 
 int far FUN_M31F20(void)
