@@ -6,6 +6,7 @@
    reverse of that. */
 
 int far FUN_70EA3(int, int, int);
+extern int g_I1F88, g_I1F84, g_I1F82;
 void far FUN_6FA80(void);
 void far FUN_6FCAF(void);
 void far FUN_6FD69(void);
