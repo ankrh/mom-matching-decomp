@@ -1,4 +1,5 @@
 /*
+ * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
  * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
  * FUN_4D0E7 searches successive groups for a record index and returns its position.
@@ -10,6 +11,12 @@
 #include "MOM.H"
 void far FUN_4C040(void)
 {
+    "";
+    "I";
+    "O";
+    "\033";
+    "U";
+    "D";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -21,13 +28,135 @@ void far FUN_4C040(void)
 
 void far FUN_4C732(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int j, x1, y1, x2, y2, k, type, count, unit, slot, race;
+    char c2[6], c1[6];
+    register int i, n;
+    FUN_4D327();
+    FUN_1278A();
+    FUN_1295D();
+    FUN_06637(g_BFBC, "The Armies Of ");
+    FUN_065FE(g_BFBC, g_9ECA[g_BD8C].f_01);
+    for (i = 0; i < 5; i++)
+        c1[i] = 0xED;
+    FUN_0C6BD(4, c1);
+    FUN_0CA11(0xA2, 9, g_BFBC);
+    FUN_0CA11(0xA1, 9, g_BFBC);
+    FUN_0CA11(0xA2, 8, g_BFBC);
+    for (i = 0; i < 5; i++)
+        c1[i] = 0xEE;
+    FUN_0C6BD(4, c1);
+    FUN_0CA11(0xA1, 7, g_BFBC);
+    FUN_0CA11(0xA0, 8, g_BFBC);
+    for (i = 0; i < 5; i++)
+        c1[i] = 0xEF;
+    FUN_0C6BD(4, c1);
+    FUN_0CA11(0xA1, 8, g_BFBC);
+    c2[0] = 0xEC;
+    c2[1] = 0xB1;
+    c2[2] = 0xB2;
+    c2[3] = 0xB1;
+    c2[4] = 0xB0;
+    FUN_0C6BD(4, c2);
+    FUN_0CA11(0xA0, 7, g_BFBC);
+    FUN_0C62F(0xE7);
+    c2[0] = 0xEC;
+    c2[1] = 0x81;
+    c2[2] = 0x81;
+    FUN_0C6BD(1, c2);
+    FUN_0C54E(1, 0xF, 0, 0);
+    FUN_0CA82(0x2D, 0xAD, g_C0E6);
+    FUN_0CA82(0x2D, 0xB7, g_C0E4);
+    FUN_0CA82(0x2D, 0xC0, g_C0E2);
+    FUN_0CA11(0x1E, 0xA2, "UPKEEP");
+    FUN_13D2C(g_9576, (g_C0C8 == 0 && g_C0C4 > 6) ?
+        (FUN_13D2C(g_9576, 1), FUN_13913(0xFA, 0x1A, g_9576), 1) :
+        (FUN_13D2C(g_9576, 0), FUN_13913(0xFA, 0x1A, g_9576), 0));
+    FUN_13913(0x3C, 0x1A, g_9576);
+    FUN_13D2C(g_9574, (g_C0C4 > 6 && (g_C0C8 + 6 == g_C0C4 || g_C0C6 == g_C0C4)) ?
+        (FUN_13D2C(g_9574, 1), FUN_13913(0xFA, 0x8B, g_9574), 1) :
+        (FUN_13D2C(g_9574, 0), FUN_13913(0xFA, 0x8B, g_9574), 0));
+    FUN_13913(0x3C, 0x8B, g_9574);
+    FUN_13913(0x111, 0xA3, g_9572);
+    FUN_13913(0x111, 0xB6, g_9570);
+    if (g_C0C4 <= 6) {
+        g_BB7A[12].f_00 = -1;
+        g_BB7A[13].f_00 = -1;
+        g_BC06 = -1;
+        g_BB7A[15].f_00 = -1;
+    }
+    unit = g_C110[g_C0BA];
+    FUN_0C62F(0xF0);
+    for (i = 0; i < 6; i++) {
+        slot = g_9ECA[g_BD8C].f_76[i].f_00;
+        if (slot > -1 && g_9EC2[slot].f_03 != -1) {
+            FUN_4D5D0(i, &x1, &y1, &x2, &y2);
+            FUN_13913(x1, y1, g_95F4[i]);
+            c2[0] = 0xEC;
+            c2[1] = 0x81;
+            c2[2] = 0x81;
+            FUN_0C6BD(0, c2);
+            FUN_0C54E(0, 0xF, 0, 0);
+            FUN_0C63A(0);
+            FUN_0C662(1);
+            FUN_0CA11(x1 + 0xF, y1 + 0x25, g_9ECA[g_BD8C].f_76[i].f_02);
+            g_BB7A[i + 6].f_00 = -1;
+        } else {
+            g_BB7A[i + 6].f_00 = 0xF3;
+        }
+    }
+    FUN_0C62F(0xE7);
+    k = 0;
+    for (i = 0; i < g_C0C6; i++) {
+        for (j = 0; j < g_C114[i]; j++) {
+            x1 = g_C0E0 + j * 18;
+            y1 = g_C0DE + i * 22;
+            if (k == g_C0BA)
+                FUN_0B89D(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
+            FUN_49959(x1, y1, g_C110[k], 1);
+            k++;
+        }
+    }
+    FUN_49897();
+    if (g_C0C4 > 0) {
+        type = g_9EC2[unit].f_05;
+        n = g_9EC2[unit].f_06;
+        if (n != -1) {
+            FUN_06637(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[unit].f_06].f_02);
+        } else if (g_019C[type].f_1A & 0x8000) {
+            race = g_019C[type].f_0D;
+            if (race >= 15)
+                FUN_06637(g_BFBC, g_1EE4[race - 21]);
+            else
+                FUN_06637(g_BFBC, g_1D9C[race - 1].f_02);
+            FUN_065FE(g_BFBC, " ");
+            FUN_065FE(g_BFBC, g_019C[type].f_00);
+        } else {
+            FUN_06637(g_BFBC, g_019C[type].f_00);
+        }
+        FUN_0C62F(0xE7);
+        c2[0] = 0xEC;
+        c2[1] = 0x81;
+        c2[2] = 0x81;
+        FUN_0C6BD(1, c2);
+        FUN_0C54E(1, 0xF, 0, 0);
+        FUN_10038(g_BFBC);
+        FUN_0CA11(0xBC, 0xA1, g_BFBC);
+        FUN_6A390(unit, g_C0E8, &count);
+        if (count > 0) {
+            FUN_0C54E(1, 0xF, 0, 0);
+            n = count;
+            if (n > 4)
+                n = 4;
+            for (i = 0; i < n; i++) {
+                if (n < 4)
+                    FUN_0CC63(0x90, i * 7 + 0xAC, g_C0E8[i]);
+                else
+                    FUN_0CC63(0x90, i * 6 + 0xAC, g_C0E8[i]);
+            }
+        }
+        FUN_0C62F(0);
+        FUN_4D060();
+    }
 }
 
 void far FUN_4CDFE(void)
@@ -133,6 +262,8 @@ void far FUN_4D327(void)
 
 void far FUN_4D351(void)
 {
+    "ARMYLIST";
+    "PORTRAIT";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }

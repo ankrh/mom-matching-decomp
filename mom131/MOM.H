@@ -722,6 +722,10 @@ int far FUN_4D0E7(int);
 extern int g_C0CC;
 extern int g_C0BA, *g_C110;
 extern int g_C0DE, g_C0E0;
+extern int g_C0E2, g_C0E4, g_C0E6;
+extern char *g_C0E8[];
+extern int g_9570, g_9572, g_9574, g_9576;
+void far FUN_4D060(void);
 
 struct s_D14E {
     int f_00;
