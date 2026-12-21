@@ -4,6 +4,7 @@
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
    FUN_6DA79 rebuilds both buffers for player g_BD8C from its units' and cities' ranges and marks contacts.
    FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
+   FUN_6DE9D marks contact between the current player and a visible unit's owner.
    FUN_6DFB1 tests whether the selected map square has a nonzero g_9CB0 value.
  */
 #include "MOM.H"
@@ -141,10 +142,16 @@ int far FUN_6DDF3(int x, int y, int p, int range)
     }
 }
 
-void far FUN_6DE9D()
+void far FUN_6DE9D(register int i, register int p)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_9EC2[i].f_03 != g_BD8C && g_9EC2[i].f_03 != -1 &&
+        g_9EC2[i].f_03 != 5 &&
+        (g_9EC2[i].f_02 == p || g_9EC2[i].f_14 == 1) &&
+        (g_9EC2[i].f_18 & 0x8000L) == 0 &&
+        FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, p) == 1) {
+        g_9ECA[g_BD8C].f_128[g_9EC2[i].f_03] = 1;
+        g_9ECA[g_9EC2[i].f_03].f_128[g_BD8C] = 1;
+    }
 }
 
 int far FUN_6DFB1(int x, int y, int p)
