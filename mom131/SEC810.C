@@ -22,6 +22,7 @@
  * FUN_ED6A5: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
  * FUN_ED75E: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
+ * FUN_ED7D9: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -385,9 +386,33 @@ int far FUN_ED75E(int x, int y, int p)
     return 0;
 }
 
-void far FUN_ED7D9(void)
+int far FUN_ED7D9(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile >= 0x25A) return 0;
+    if (tile == 1) return 104;
+    if (tile < 0xA2) return 110;
+    if (tile > 0x1D8) return 110;
+    if (tile > 0x1D3) return 104;
+    if (tile > 0x1C3) return 110;
+    if (tile > 0x123) return 0;
+    if (tile > 0x102) return 200;
+    if (tile > 0xB8) return 104;
+    switch (tile) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: return 104;
+    case 0xA3: case 0xB7: case 0xB8: return 101;
+    case 0xA4: return 200;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 0;
+    case 0xA6: case 0xB1: case 0xB2: return 0;
+    case 0xA7: case 0xB5: case 0xB6: return 0;
+    case 0xA8: return 104;
+    case 0xA9: return 101;
+    case 0xAA: return 200;
+    case 0xB3: return 200;
+    case 0xAB: return 200;
+    }
+    return 0;
 }
 
 int far FUN_ED8B7(int p1, int p2, int p3)

@@ -3194,6 +3194,7 @@ int far FUN_E3FE8(int, int);
 void far FUN_E475C(int);
 int far FUN_ED6A5(int, int, int);
 int far FUN_ED75E(int, int, int);
+int far FUN_ED7D9(int, int, int);
 int far FUN_EDA5A(int, int, int);
 int far FUN_ED62B(int, int, int);
 int far FUN_ED5AE(int, int, int);
