@@ -1,6 +1,7 @@
 /* * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
-   FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables. */
+   FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
+   * FUN_M38C0F checks whether a record shares a pair of values with an earlier record. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -178,9 +179,23 @@ void far FUN_M38A72(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M38C0F(void)
+int far FUN_M38C0F(int index)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int count, first[20], second[20];
+    register int i, j, k;
+
+    count = g_9CCC[index].f_04;
+    for (i = 0; i < count; i++) {
+        first[i] = g_9CCC[index].f_05[i];
+        second[i] = g_9CCC[index].f_19[i];
+    }
+    for (i = 0; i < index; i++)
+        for (j = 0; j < g_9CCC[i].f_04; j++)
+            for (k = 0; k < count; k++)
+                if ((signed char)first[k] == g_9CCC[i].f_05[j] &&
+                    (signed char)second[k] == g_9CCC[i].f_19[j])
+                    return 1;
+    return 0;
 }
 
 void far FUN_M38CF9(void)

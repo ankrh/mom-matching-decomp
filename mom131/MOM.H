@@ -11,6 +11,7 @@ extern int g_M3594[][5];
 int far FUN_70EA3(int, int, int);
 extern int g_M8D52[], g_M8D68[], g_M8D7E[], g_M8D94[], g_M8DAA[], g_M8DC0[];
 void far FUN_M37900(int);
+int far FUN_M38C0F(int);
 extern int g_M9040;
 extern int g_I4748, g_I474A, g_I474C, g_I474E, g_I4750, g_I4752, g_I4754;
 void far FUN_I0928E(void);
