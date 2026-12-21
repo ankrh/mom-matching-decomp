@@ -3,6 +3,7 @@
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
+ * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
@@ -128,20 +129,125 @@ void far FUN_946DC(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_94AA1(void)
+void far FUN_94AA1(int n, int color, int mode)
 {
-    "Casting Cost:";
-    " (";
-    " turn)";
-    " turns)";
-    "Research Cost:";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    int j;
+    int cost;
+    int turns;
+    long research;
+    int row;
+    char colors[16];
+    char text[110];
+    char num[20];
+
+    row = n - g_C924;
+    if (row < 0)
+        row = FUN_02CC8(row) + (row + 2) * 2;
+    if (row > 2)
+        row = row % 2 + 2;
+    colors[0] = 0xB8;
+    for (i = 1; i < 16; i++)
+        colors[i] = 0xBA;
+    FUN_13176(0x81, 0xC8, color);
+    for (i = 0; i < g_C8FA[n].f_1C; i++) {
+        if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262) {
+            for (j = 0; j < 16; j++)
+                colors[j] = 0xC6;
+            FUN_0C6BD(4, colors);
+        } else {
+            for (j = 0; j < 16; j++)
+                colors[j] = 0xBA;
+            if (g_C8FA[n].f_10[i] < 0)
+                FUN_0C6BD(7, colors);
+            else
+                FUN_0C6BD(4, colors);
+        }
+        FUN_08211(num, 0, &g_912C[FUN_02CC8(g_C8FA[n].f_10[i])]);
+        FUN_0D8F9(0, i * 37 + 48, num, color);
+        if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262) {
+            for (j = 0; j < 16; j++)
+                colors[j] = 0xC6;
+            FUN_0C6BD(0, colors);
+        } else {
+            colors[0] = 0xB8;
+            colors[1] = 0xB9;
+            if (g_C8FA[n].f_10[i] < 0)
+                FUN_0C6BD(6, colors);
+            else
+                FUN_0C6BD(0, colors);
+        }
+        if (n < g_9448) {
+            cost = FUN_9807C(0, FUN_02CC8(g_C8FA[n].f_10[i]), 0);
+            if (g_C90A == 0)
+                turns = 999;
+            else
+                turns = (cost + g_C90A - 1) / g_C90A;
+            FUN_06637(text, "Casting Cost:");
+            FUN_05CD0(cost, num, 10);
+            FUN_065FE(text, num);
+            FUN_065FE(text, " (");
+            FUN_05CD0(turns, num, 10);
+            FUN_065FE(text, num);
+            if (turns == 1)
+                FUN_065FE(text, " turn)");
+            else
+                FUN_065FE(text, " turns)");
+        } else {
+            if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262)
+                research = g_9ECA[0].f_25A;
+            else if (FUN_02CC8(g_C8FA[n].f_10[i]) == 0xD5)
+                research = (unsigned)g_9ECA[0].f_22;
+            else
+                research = g_912C[FUN_02CC8(g_C8FA[n].f_10[i])].f_1C;
+            if (g_C90C[g_912C[FUN_02CC8(g_C8FA[n].f_10[i])].f_17] == 0)
+                turns = 999;
+            else
+                turns = (research + g_C90C[g_912C[FUN_02CC8(g_C8FA[n].f_10[i])].f_17] - 1)
+                    / g_C90C[g_912C[FUN_02CC8(g_C8FA[n].f_10[i])].f_17];
+            FUN_06637(text, "Research Cost:");
+            FUN_05D12(research, num, 10);
+            FUN_065FE(text, num);
+            FUN_065FE(text, " (");
+            FUN_05CD0(turns, num, 10);
+            FUN_065FE(text, num);
+            FUN_065FE(text, turns == 1 ? " turn)" : " turns)");
+        }
+        FUN_0D8F9(0, i * 37 + 59, text, color);
+        if (FUN_02CC8(g_C8FA[n].f_10[i]) > 0) {
+            FUN_0C63A(0);
+            FUN_0C67A(1);
+            FUN_08211(text, 0, g_C928[row * 4 + i]);
+            FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
+        }
+    }
+    if (g_C8FA[n].f_1C > 0 || n >= g_9448) {
+        colors[0] = 0xB8;
+        colors[8] = 0x2E;
+        colors[1] = 0x37;
+        colors[9] = 0x2E;
+        colors[2] = 0x2F;
+        colors[10] = 0x2E;
+        colors[3] = 0x27;
+        colors[11] = 0x2E;
+        colors[4] = 0x2E;
+        colors[12] = 0x2E;
+        colors[5] = 0x2E;
+        colors[13] = 0x2E;
+        colors[6] = 0x2E;
+        colors[14] = 0x2E;
+        colors[7] = 0x2E;
+        colors[15] = 0x2E;
+        FUN_0C6BD(5, colors);
+        if (FUN_02CC8(g_C924 - n) == 2 || n == g_C924
+            || g_912C[FUN_02CC8(g_C8FA[n].f_10[0])].f_16 != g_912C[FUN_02CC8(g_C8FA[n - 1].f_10[0])].f_16
+            || n >= g_9448) {
+            if (mode == 1)
+                FUN_0DD03(0x42, 0x1E, g_C8FA[n].f_00, color);
+            else
+                FUN_0DD03(0x3A, 0x1E, g_C8FA[n].f_00, color);
+        }
+    }
 }
 
 void far FUN_95103(void)
