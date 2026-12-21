@@ -5,6 +5,8 @@
  * FUN_5839E: compares hero positions, including the selected and current positions.
  * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
  *   below it at (x + 12, y + 19).
+ * FUN_58724: picks up or drops the held item (g_C294) at hero slot's item slot idx (slot 6 is the
+ *   vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
  * FUN_58D6D: copies up to six entries, initializes the screen, and resets its state.
  * FUN_58DD2: calculates the bounds of a 32 by 32 cell in a two-column grid.
  * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
@@ -170,16 +172,92 @@ void far FUN_585CC(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_58724(void)
+void far FUN_58724(int slot, int idx)
 {
-    "Do you wish to make this transfer at a cost of \002";
-    " mana crystals\001?";
-    "You do not have enough mana crystals to transfer this item.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0);
+    int flag;
+    int *p;
+    int ok;
+    if (slot == 6) p = g_9ECA[g_BD8C].f_120;
+    else p = g_9ECA[g_BD8C].f_76[slot].f_10;
+    if (g_C294 == -1) {
+        if (p[idx] > -1) {
+            ok = 1;
+            if (slot != 6)
+                if (FUN_58E29(slot, p[idx]) == 0) ok = 0;
+            if (ok == 1) {
+                g_C292 = slot;
+                g_C294 = p[idx];
+                p[idx] = -1;
+                FUN_181FC(1, 250);
+            }
+        }
+    } else {
+        flag = 0;
+        if (p[idx] < 0) {
+            if (g_9ECA[g_BD8C].f_76[slot].f_16[idx] == 3 &&
+                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
+                flag = 1;
+            if (g_9ECA[0].f_76[slot].f_16[idx] == 2 &&
+                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
+                flag = 1;
+            if (g_9136[g_C294].f_20 == g_9ECA[0].f_76[slot].f_16[idx])
+                flag = 1;
+            if (slot == 6) flag = 1;
+        } else {
+            if (slot == 6) flag = 1;
+            if (g_9136[g_C294].f_20 == g_9136[p[idx]].f_20)
+                flag = 1;
+            if (g_9ECA[0].f_76[slot].f_16[idx] == 3 &&
+                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
+                flag = 1;
+            if (g_9ECA[0].f_76[slot].f_16[idx] == 2 &&
+                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
+                flag = 1;
+        }
+        if (flag != 1) return;
+        ok = 1;
+        if (slot != 6 && p[idx] > -1) {
+            if (FUN_58E29(slot, p[idx]) == 0) {
+                ok = 0;
+                flag = 0;
+            }
+        }
+        if (ok == 1) {
+            if (FUN_5839E(g_C292, slot) == 1) {
+                flag = 1;
+            } else if (g_9ECA[g_BD8C].f_25C >= 20) {
+                FUN_181FC(1, 238);
+                FUN_06DC3();
+                FUN_06637(g_BFBC, "Do you wish to make this transfer at a cost of \002");
+                FUN_05CD0(20, g_BFBA, 10);
+                FUN_065FE(g_BFBC, g_BFBA);
+                FUN_065FE(g_BFBC, " mana crystals\001?");
+                flag = FUN_CF300(g_BFBC);
+                FUN_181FC(1, 250);
+                if (flag == 1)
+                    g_9ECA[g_BD8C].f_25C = g_9ECA[g_BD8C].f_25C - 20;
+            } else {
+                FUN_181FC(1, 238);
+                FUN_127E3();
+                FUN_06DC3();
+                FUN_CF622("You do not have enough mana crystals to transfer this item.");
+                FUN_181FC(1, 250);
+                flag = 0;
+            }
+        }
+        if (p[idx] < 0) {
+            if (flag == 1) {
+                g_C292 = -1;
+                p[idx] = g_C294;
+                g_C294 = -1;
+                FUN_181FC(1, 238);
+            }
+        } else if (flag == 1) {
+            FUN_181FC(1, 250);
+            FUN_102E1(p + idx, &g_C294);
+            g_C292 = slot;
+        }
+    }
 }
 
 void far FUN_58B3D(void)
