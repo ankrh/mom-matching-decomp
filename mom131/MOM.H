@@ -6,6 +6,8 @@
    reverse of that. */
 
 extern int g_M38D8, g_M38DA, g_M948C;
+extern int g_M354C[][6];
+extern int g_M3594[][5];
 int far FUN_70EA3(int, int, int);
 void far FUN_M37900(int);
 extern int g_M9040;
@@ -947,7 +949,7 @@ struct s_9ECA {
     char f_6A;
     signed char f_6B;
     signed char f_6C;
-    char pad6D;
+    signed char f_6D;
     signed char f_6E;
     signed char f_6F;
     signed char f_70;
