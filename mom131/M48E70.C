@@ -1,4 +1,5 @@
-/* FUN_M4920F: repeats two timed updates, calling FUN_0F878 with 50 and 100.
+/* FUN_M492EE: repeats timed updates, calling FUN_0F878 with values from 100 down to 0 in steps of 2.
+   FUN_M4920F: repeats two timed updates, calling FUN_0F878 with 50 and 100.
    FUN_M49247: repeats ten timed updates, calling FUN_0F878 with values from 10 to 100.
    FUN_M4927F: repeats twenty timed updates, calling FUN_0F878 with values from 5 to 100.
    FUN_M492B7: repeats three timed updates, calling FUN_0F878 with 100, 50 and 0.
@@ -146,7 +147,14 @@ void far FUN_M492B7(void)
 
 void far FUN_M492EE(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    int i;
+
+    for (i = 100; i >= 0; i -= 2) {
+        FUN_07246();
+        FUN_0F3BB(0, 255);
+        FUN_0F878(i);
+        FUN_0726C(1);
+    }
 }
 
 
