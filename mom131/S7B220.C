@@ -15,6 +15,7 @@
  * FUN_7B504: loads 8 help entries (records 0..7 of "hlpentry" entry 15) into g_BB7A and registers them with FUN_1A130.
  * FUN_7B537: registers 50 help entries in g_BB7A with FUN_1A130.
  * FUN_7B54B: loads 4 help entries (records 0..3 of "hlpentry" entry 17) into g_BB7A and registers them with FUN_1A130.
+ * FUN_7B57E: loads 12 help entries (records 0..11 of "hlpentry" entry 18) into g_BB7A and registers them with FUN_1A130.
  */
 #include "MOM.H"
 void far FUN_7B220(void)
@@ -123,7 +124,8 @@ void far FUN_7B54B(void)
 
 void far FUN_7B57E(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry", 18, (char *)g_BB7A, 0, 12, 10);
+    FUN_1A130(g_BB7A, 12);
 }
 
 void far FUN_7B5B1(void)
