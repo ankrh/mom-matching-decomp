@@ -12,6 +12,7 @@
  * FUN_I08C29: copies an item into the first available slot and returns its index.
  * FUN_I08C8D: selects an unused random item within power and cost limits.
  * FUN_I08D1D: clears the cost of an item record.
+ * FUN_I08D36: plays the sound resource held in g_I1F2E.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -439,7 +440,7 @@ void far FUN_I08D1D(int n)
 
 void far FUN_I08D36(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_2467B(g_I1F2E);
 }
 
 void far FUN_I08D45(void)
