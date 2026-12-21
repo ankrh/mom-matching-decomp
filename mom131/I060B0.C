@@ -6,6 +6,7 @@
  * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
  * FUN_I07364: creates item editor controls and lays out the available powers.
  * FUN_I07E0F: builds an item record from the selected type and powers.
+ * FUN_I08202: loads an item record into the editor's selected powers and cost.
  * FUN_I084D9: collects eligible item powers into groups and returns their count.
  */
 #include "MOM.H"
@@ -296,9 +297,31 @@ void far FUN_I07E0F(void)
 
 void far FUN_I08202(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int i, j;
+    register int count, k;
+    for (k = 0; k < 4; k++) g_I1D2A[k] = -2;
+    for (k = 0; k < 68; k++) g_I1C02[k] = 0;
+    count = 0;
+    g_I028A = 1 << g_I1D3E[g_I1D3C].f_21;
+    g_I1D24 = g_I1D3E[g_I1D3C].f_1E;
+    FUN_08211(g_I1C08, 0, &g_I1D3E[g_I1D3C]);
+    if (g_I1D3E[g_I1D3C].f_24 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_24 - 1;
+    if (g_I1D3E[g_I1D3C].f_26 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_26 + 5;
+    if (g_I1D3E[g_I1D3C].f_25 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_25 + 11;
+    if (g_I1D3E[g_I1D3C].f_27 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_27 + 14;
+    if (g_I1D3E[g_I1D3C].f_28 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_28 + 18;
+    if (g_I1D3E[g_I1D3C].f_29 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_29 / 5 + 24;
+    if (g_I1D3E[g_I1D3C].f_2A > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_2A + 28;
+    for (k = 33; k < 65; k++)
+        if (g_I1D3E[g_I1D3C].f_2E & g_I1C06[k].f_1A) g_I1D2A[count++] = k;
+    if (g_I1D3E[g_I1D3C].f_2B > 0) g_I1D2A[count++] = 65;
+    g_I1D28 = count;
+    for (k = count; k < 4; k++) g_I1D2A[k] = -2;
+    FUN_I084D9();
+    for (i = 0; i < g_I1D32[0] + g_I1D32[1] + g_I1D32[2]; i++)
+        for (j = 0; j < 4; j++)
+            if (g_I1C04[i] == g_I1D2A[j]) g_I1C02[i] = 1;
+    g_I1D38 = FUN_I07201();
 }
 
 int far FUN_I084D9(void)

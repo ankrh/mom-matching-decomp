@@ -20,7 +20,7 @@ extern char g_I1C08[], g_I028C[], g_I0290[];
 int far FUN_I21A5E(int, int, int, char *, int, int, int, int, char *, char *, int);
 extern char g_I02B6[];
 struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
-extern int g_I1D24, g_I1D38;
+extern int g_I1D24, g_I1D28, g_I1D38;
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
 extern struct s_I1D3E far *g_I1D3E;
 extern struct s_I1D52 far *g_I1D52;
