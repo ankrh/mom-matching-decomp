@@ -20,6 +20,7 @@
    FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F44: reads a word from a picture header or from its associated file.
+   FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -438,7 +439,7 @@ int far FUN_15F44(int p1)
 
 void far FUN_15FD4(int p1)
 {
-    __emit__(PAD16, 0, 0, 0);
+    FUN_07A68(p1, 8, 1);
 }
 
 void far FUN_15FEC(int p1, int p2)
