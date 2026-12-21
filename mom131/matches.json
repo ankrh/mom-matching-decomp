@@ -1213,6 +1213,7 @@
     {"file": "S932C0.C", "routine": "_FUN_93A35", "target": "0x93A35"},
     {"file": "S932C0.C", "routine": "_FUN_93B00", "target": "0x93B00"},
     {"file": "S932C0.C", "routine": "_FUN_944E5", "target": "0x944E5"},
+    {"file": "S932C0.C", "routine": "_FUN_946DC", "target": "0x946DC"},
     {"file": "S932C0.C", "routine": "_FUN_94AA1", "target": "0x94AA1"},
     {"file": "S932C0.C", "routine": "_FUN_9545B", "target": "0x9545B"},
     {"file": "S957C0.C", "routine": "_FUN_95A5C", "target": "0x95A5C"},
