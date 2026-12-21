@@ -1,4 +1,5 @@
 /*
+ * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
@@ -23,12 +24,61 @@ void far FUN_46AAC(int p1, int p2, int p3, int * p4, int * p5, int * p6)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
-int far FUN_46C43(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7)
+int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int unit, mode, count, result, sx, sy, n;
+    int list[9];
+    register int i;
+
+    FUN_47856(&count, list, x, y, player, stack);
+    if (count < 1)
+        return 0;
+    n = 0;
+    mode = 0;
+    for (i = 0; i < count; i++) {
+        unit = list[i];
+        if (g_9EC2[unit].f_1C != -1)
+            n++;
+    }
+    if (n == count)
+        mode = 2;
+    sx = g_9EC2[stack].f_00;
+    sy = g_9EC2[stack].f_01;
+    result = FUN_710D0(player, x, y, mode, px, py, plane, count, list);
+    for (i = 0; i < count; i++) {
+        if (g_9EC2[list[i]].f_00 == sx && g_9EC2[list[i]].f_01 == sy &&
+            g_9EC2[list[i]].f_1C == -1 &&
+            (g_9EC2[list[i]].f_0B == 3 || g_9EC2[list[i]].f_0B == 0x10) &&
+            g_9EC2[list[i]].f_07 == 0) {
+            g_9EC2[list[i]].f_10 = 1;
+            g_9EC2[list[i]].f_0B = 0;
+            g_9EC2[list[i]].f_09 = 0;
+            g_9EC2[list[i]].f_0A = 0;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (g_9EC2[list[i]].f_03 != -1 && g_9EC2[list[i]].f_1C == -1) {
+            if (g_9EC2[list[i]].f_0B == 0) {
+                FUN_0AD61();
+                FUN_CF036();
+                break;
+            } else {
+                FUN_0AD61();
+                FUN_CF05D(player, g_9EC2[list[i]].f_00, g_9EC2[list[i]].f_01,
+                          g_9EC2[list[i]].f_09, g_9EC2[list[i]].f_0A, plane,
+                          g_C6E0, g_C668, g_C5F0);
+                break;
+            }
+        }
+    }
+    if (player == g_BD8C) {
+        FUN_485E0(player);
+        FUN_4E310();
+        FUN_4E3F2();
+        FUN_4DCE7(*px, *py, plane);
+        FUN_4D9ED();
+    }
+    return result;
 }
 
 void far FUN_46F75(int p1, int * p2, int * p3, int * p4)

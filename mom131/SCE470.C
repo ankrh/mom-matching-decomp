@@ -114,7 +114,7 @@ void far FUN_CF036(void)
         ((struct s_9C90 far *)g_9C90)[g_6EE8[5][2][3]].f_00 = -1;
 }
 
-void far FUN_CF05D(void)
+void far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
 {
     __emit__(PAD256);
     __emit__(PAD256);
