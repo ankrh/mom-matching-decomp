@@ -1,4 +1,12 @@
 ; Segment at file offset 0x7310, written in assembly (ASSEMBLY.md: TASM segments).
+; DOS drive and file services: whether a floppy drive holds a readable disk, the current drive
+; and directory, whether a drive exists, deleting a file, and a file's size and time stamp.
+;
+; Every routine is far, takes its arguments on the stack in C's order (near pointers into
+; DGROUP) and saves ES, DS, SI and DI around its body, though only FUN_07317 (DS) and
+; FUN_07396 and FUN_073FE (ES, DI) change any of them.
+
+        INCLUDE HARDWARE.INC
 
         EXTRN   _FUN_1852C:FAR
         EXTRN   _FUN_18544:FAR
@@ -6,8 +14,8 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_71E6, _g_71E8
-_g_71E6 dw      0
-_g_71E8 dw      0
+_g_71E6 dw      0                       ; FUN_07317: DOS's critical-error vector, offset
+_g_71E8 dw      0                       ; ... and segment
 _DATA   ENDS
 
 S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -15,8 +23,28 @@ S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_07317, _FUN_07371, _FUN_07380, _FUN_07396, _FUN_073FE
         PUBLIC  _FUN_0744C, _FUN_07483
 
+; Critical-error handler that FUN_07317 installs on INT_CRITICAL_ERROR while it asks DOS about a
+; drive: tells DOS to ignore the error, so that a drive with no disk fails the call rather than
+; prompting "Abort, Retry, Fail?" over the game's screen. Code: mov al, CRIT_ERR_IGNORE; iret.
 L07314 LABEL BYTE
-        db      0B0h, 0, 0CFh
+        db      0B0h, CRIT_ERR_IGNORE, 0CFh
+
+; Stack slot of FUN_07317, after its push bp; mov bp, sp
+disk_drive      EQU     <word ptr [bp+6]>       ; drive to test: 1 = A, 2 = B
+
+; int far FUN_07317(int drive)
+;
+; Tests whether a floppy drive holds a disk DOS can read, by asking DOS for its free space with
+; the critical-error handler L07314 in place. Has no caller in this version.
+;
+; drive, at [bp+6]: 1 for A or 2 for B; 0 and any drive past B test A.
+;
+; Returns AX = -1 (DOS_BAD_DRIVE) if DOS could not read the drive, 0 if it could. Changes BX,
+; CX, DX and the flags; saves ES, DS, SI and DI.
+;
+; It does not restore the old critical-error vector: it reloads it from _g_71E6 and _g_71E8
+; while DS still holds CS, so it reads the words at those offsets in its own code segment, not
+; the copy in DGROUP, and leaves them as the INT_CRITICAL_ERROR vector.
 _FUN_07317 PROC FAR
         push    bp
         mov     bp, sp
@@ -24,18 +52,24 @@ _FUN_07317 PROC FAR
         push    di
         push    si
         push    ds
-        mov     al, 24h
-        mov     ah, 35h
-        int     21h
+
+        ; Save DOS's critical-error vector
+        mov     al, INT_CRITICAL_ERROR
+        mov     ah, DOS_GET_VECTOR
+        int     INT_DOS                         ; ES:BX = vector
         mov     word ptr _g_71E6, bx
         mov     word ptr _g_71E8, es
+
+        ; Point it at L07314, which ignores the error
         mov     ax, cs
         mov     ds, ax
-        mov     dx, offset L07314
-        mov     al, 24h
-        mov     ah, 25h
-        int     21h
-        mov     dx, word ptr [bp+6]
+        mov     dx, offset L07314               ; DS:DX = handler
+        mov     al, INT_CRITICAL_ERROR
+        mov     ah, DOS_SET_VECTOR
+        int     INT_DOS
+
+        ; Drive 3 (C) and up, and 0 (current), become 1 (A)
+        mov     dx, disk_drive
         cmp     dx, 3
         js      L07347
         mov     dx, 1
@@ -45,17 +79,23 @@ L07347:
         cmp     dx, 0
         jne     L0734F
         mov     dx, 1
+
 L0734F:
-        mov     ah, 36h
-        int     21h
+        ; Ask DOS for the drive's free space: AX = DOS_BAD_DRIVE if it could not read it
+        mov     ah, DOS_GET_FREE_SPACE
+        int     INT_DOS
         push    ax
+
+        ; Put the critical-error vector back (but DS = CS here: see the header)
         mov     dx, word ptr _g_71E6
         mov     ds, word ptr _g_71E8
-        mov     al, 24h
-        mov     ah, 25h
-        int     21h
+        mov     al, INT_CRITICAL_ERROR
+        mov     ah, DOS_SET_VECTOR
+        int     INT_DOS
+
+        ; Return -1 if the drive failed, else 0
         pop     ax
-        cmp     ax, 0FFFFh
+        cmp     ax, DOS_BAD_DRIVE
         je      L0736B
         mov     ax, 0
 L0736B:
@@ -67,13 +107,16 @@ L0736B:
         ret
 _FUN_07317 ENDP
 
+; int far FUN_07371(void)
+;
+; Returns AX = the current drive, 0 for A, from DOS. Changes the flags; saves ES, DS, SI and DI.
 _FUN_07371 PROC FAR
         push    es
         push    ds
         push    si
         push    di
-        mov     ah, 19h
-        int     21h
+        mov     ah, DOS_GET_DRIVE
+        int     INT_DOS                         ; AL = drive
         xor     ah, ah
         pop     di
         pop     si
@@ -82,6 +125,18 @@ _FUN_07371 PROC FAR
         ret
 _FUN_07371 ENDP
 
+; Stack slot of FUN_07380, after its push bp; mov bp, sp
+delete_name     EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-terminated path
+
+; int far FUN_07380(char *path)
+;
+; Deletes a file with DOS.
+;
+; path, at [bp+6]: a near pointer (DS) to the file's NUL-terminated path; no wildcards.
+;
+; Returns AX = AL as DOS left it: the error code (2 file not found, 3 path not found, 5 access
+; denied) if the delete failed, and whatever DOS leaves there if it succeeded, so the result does
+; not tell the two apart. Changes DX and the flags; saves ES, DS, SI and DI.
 _FUN_07380 PROC FAR
         push    bp
         mov     bp, sp
@@ -89,9 +144,9 @@ _FUN_07380 PROC FAR
         push    di
         push    ds
         push    si
-        mov     dx, word ptr [bp+6]
-        mov     ah, 41h
-        int     21h
+        mov     dx, delete_name                 ; DS:DX = path
+        mov     ah, DOS_DELETE_FILE
+        int     INT_DOS
         xor     ah, ah
         pop     si
         pop     ds
@@ -101,6 +156,22 @@ _FUN_07380 PROC FAR
         ret
 _FUN_07380 ENDP
 
+; Stack slots of FUN_07396, after its push bp; mov bp, sp; sub sp, 4
+size_name       EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
+size_dta_off    EQU     <word ptr [bp-4]>       ; far address of the size in the DTA: offset
+size_dta_seg    EQU     <word ptr [bp-2]>       ; ... and segment
+
+; long far FUN_07396(char *path)
+;
+; Returns the size in bytes of a file, found with DOS's find first.
+;
+; path, at [bp+6]: a near pointer (DS) to the NUL-terminated path; with wildcards, the first
+; plain file that matches it.
+;
+; Returns DX:AX = the size, or 0 if no plain file matches (a hidden, system or directory entry
+; is not found). Changes BX, CX and the flags; saves ES, DS, SI and DI. Uses DOS's current
+; disk transfer area, so it ends any search of FUN_074B0's in progress. The mouse handler's
+; cursor redraw is held off around the DOS calls (FUN_1852C/FUN_18544) and restored to what it was.
 _FUN_07396 PROC FAR
         push    bp
         mov     bp, sp
@@ -109,27 +180,37 @@ _FUN_07396 PROC FAR
         push    di
         push    ds
         push    si
-        push    ds
+        push    ds                              ; DGROUP, popped before the return
+
+        ; Keep the mouse handler from redrawing the cursor while DOS works
         call    _FUN_1852C
-        mov     ah, 2Fh
-        int     21h
-        add     bx, 1Ah
-        mov     word ptr [bp-4], bx
+
+        ; Note where DOS will leave the found file's size: in the current DTA
+        mov     ah, DOS_GET_DTA
+        int     INT_DOS                         ; ES:BX = DTA
+        add     bx, DTA_FIND_SIZE
+        mov     size_dta_off, bx
         mov     bx, es
-        mov     word ptr [bp-2], bx
+        mov     size_dta_seg, bx
+
+        ; Find the first plain file matching path
         push    ds
-        mov     ah, 4Eh
-        mov     cx, 0
-        mov     dx, word ptr [bp+6]
-        int     21h
+        mov     ah, DOS_FIND_FIRST
+        mov     cx, DOS_ATTR_NORMAL
+        mov     dx, size_name                   ; DS:DX = path
+        int     INT_DOS
         pop     ds
-        jb      L073E6
-        mov     ax, word ptr [bp-2]
+        jb      L073E6                          ; CF: no file matches
+
+        ; Found: read the size's two words from the DTA
+        mov     ax, size_dta_seg
         mov     es, ax
-        mov     di, word ptr [bp-4]
-        mov     ax, word ptr es:[di]
+        mov     di, size_dta_off
+        mov     ax, word ptr es:[di]            ; low word
         add     di, 2
-        mov     dx, word ptr es:[di]
+        mov     dx, word ptr es:[di]            ; high word
+
+        ; Restore DS and the cursor redraw, return DX:AX
         pop     ds
         push    ax
         push    dx
@@ -143,7 +224,9 @@ _FUN_07396 PROC FAR
         mov     sp, bp
         pop     bp
         ret
+
 L073E6:
+        ; Not found: restore DS and the cursor redraw, return 0
         mov     ax, 0
         mov     dx, 0
         pop     ds
@@ -161,6 +244,23 @@ L073E6:
         ret
 _FUN_07396 ENDP
 
+; Stack slots of FUN_073FE, after its push bp; mov bp, sp; sub sp, 4
+stamp_name      EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
+stamp_dta_off   EQU     <word ptr [bp-4]>       ; far address of the time stamp in the DTA: offset
+stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
+
+; long far FUN_073FE(char *path)
+;
+; Returns the time a file was last written, found with DOS's find first.
+;
+; path, at [bp+6]: a near pointer (DS) to the NUL-terminated path; with wildcards, the first
+; plain file that matches it.
+;
+; Returns DOS's packed date in DX and packed time in AX. Does not check whether a file was
+; found: if none matches, it returns what the DTA held before. Changes BX, CX and the flags;
+; saves ES, DS, SI and DI. Uses DOS's current disk transfer area, so it ends any search of
+; FUN_074B0's in progress. The mouse handler's cursor redraw is held off around the DOS calls
+; (FUN_1852C/FUN_18544) and restored to what it was.
 _FUN_073FE PROC FAR
         push    bp
         mov     bp, sp
@@ -169,26 +269,36 @@ _FUN_073FE PROC FAR
         push    di
         push    ds
         push    si
-        push    ds
+        push    ds                              ; DGROUP, popped before the return
+
+        ; Keep the mouse handler from redrawing the cursor while DOS works
         call    _FUN_1852C
-        mov     ah, 2Fh
-        int     21h
-        add     bx, 16h
-        mov     word ptr [bp-4], bx
+
+        ; Note where DOS will leave the found file's time stamp: in the current DTA
+        mov     ah, DOS_GET_DTA
+        int     INT_DOS                         ; ES:BX = DTA
+        add     bx, DTA_FIND_TIME
+        mov     stamp_dta_off, bx
         mov     bx, es
-        mov     word ptr [bp-2], bx
+        mov     stamp_dta_seg, bx
+
+        ; Find the first plain file matching path (the result is not checked)
         push    ds
-        mov     ah, 4Eh
-        mov     cx, 0
-        mov     dx, word ptr [bp+6]
-        int     21h
+        mov     ah, DOS_FIND_FIRST
+        mov     cx, DOS_ATTR_NORMAL
+        mov     dx, stamp_name                  ; DS:DX = path
+        int     INT_DOS
         pop     ds
-        mov     ax, word ptr [bp-2]
+
+        ; Read the time and the date that follows it from the DTA
+        mov     ax, stamp_dta_seg
         mov     es, ax
-        mov     di, word ptr [bp-4]
-        mov     ax, word ptr es:[di]
+        mov     di, stamp_dta_off
+        mov     ax, word ptr es:[di]            ; time
         add     di, 2
-        mov     dx, word ptr es:[di]
+        mov     dx, word ptr es:[di]            ; date
+
+        ; Restore DS and the cursor redraw, return DX:AX
         pop     ds
         push    ax
         push    dx
@@ -204,6 +314,19 @@ _FUN_073FE PROC FAR
         ret
 _FUN_073FE ENDP
 
+; Stack slot of FUN_0744C, after its push bp; mov bp, sp
+test_drive      EQU     <word ptr [bp+6]>       ; drive to test, 0 = A
+
+; int far FUN_0744C(int drive)
+;
+; Tests whether a drive letter exists, by making it the current drive and seeing whether DOS
+; took it. Puts the current drive back afterwards. Does not touch the disk, so an empty floppy
+; drive counts as present.
+;
+; drive, at [bp+6]: the drive, 0 for A.
+;
+; Returns AX = -1 if the drive exists, 0 if not. Changes BX, DX and the flags; saves ES, DS, SI
+; and DI.
 _FUN_0744C PROC FAR
         push    bp
         mov     bp, sp
@@ -211,20 +334,24 @@ _FUN_0744C PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+6]
+
+        ; Keep the current drive, then try to select the one to test
+        mov     ax, test_drive
         push    ax
-        mov     ah, 19h
-        int     21h
-        pop     dx
+        mov     ah, DOS_GET_DRIVE
+        int     INT_DOS                         ; AL = current drive
+        pop     dx                              ; DL = drive to test
         push    ax
         push    dx
         mov     al, dl
-        mov     ah, 0Eh
-        int     21h
-        mov     ah, 19h
-        int     21h
-        pop     bx
-        pop     dx
+        mov     ah, DOS_SELECT_DRIVE
+        int     INT_DOS
+
+        ; It exists if it is now the current drive
+        mov     ah, DOS_GET_DRIVE
+        int     INT_DOS
+        pop     bx                              ; BL = drive to test
+        pop     dx                              ; DL = drive that was current
         cmp     al, bl
         jne     L07474
         mov     bx, 0FFFFh
@@ -232,10 +359,12 @@ _FUN_0744C PROC FAR
         db      90h
 L07474:
         mov     bx, 0
+
 L07477:
+        ; Select the drive that was current again, return the result
         push    bx
-        mov     ah, 0Eh
-        int     21h
+        mov     ah, DOS_SELECT_DRIVE
+        int     INT_DOS
         pop     ax
         pop     di
         pop     si
@@ -245,6 +374,17 @@ L07477:
         ret
 _FUN_0744C ENDP
 
+; Stack slot of FUN_07483, after its push bp; mov bp, sp
+cwd_buffer      EQU     <word ptr [bp+6]>       ; near pointer (DS) to at least 67 bytes
+
+; int far FUN_07483(char *buffer)
+;
+; Writes the current drive and directory, as "C:\DIR\SUB" (just "C:\" at the root), to buffer.
+;
+; buffer, at [bp+6]: a near pointer (DS) to at least 67 bytes: the drive's 3 and DOS's 64.
+;
+; Returns AX = AL as DOS left it from the directory call: 0 on success, an error code (15,
+; invalid drive) on failure. Changes DX and the flags; saves ES, DS, SI and DI.
 _FUN_07483 PROC FAR
         push    bp
         mov     bp, sp
@@ -252,19 +392,23 @@ _FUN_07483 PROC FAR
         push    di
         push    es
         push    ds
-        mov     ah, 19h
-        int     21h
-        mov     si, word ptr [bp+6]
-        add     al, 41h
-        mov     ah, 3Ah
-        mov     word ptr [si], ax
+
+        ; Write the current drive as "X:\"
+        mov     ah, DOS_GET_DRIVE
+        int     INT_DOS                         ; AL = drive, 0 = A
+        mov     si, cwd_buffer
+        add     al, DOS_DRIVE_A
+        mov     ah, DOS_DRIVE_SEP
+        mov     word ptr [si], ax               ; letter, then ':'
         add     si, 2
-        mov     al, 5Ch
+        mov     al, DOS_PATH_SEP
         mov     byte ptr [si], al
         add     si, 1
-        mov     dx, 0
-        mov     ah, 47h
-        int     21h
+
+        ; DOS writes the current directory after it, without the leading '\'
+        mov     dx, 0                           ; DL = 0: current drive
+        mov     ah, DOS_GET_CUR_DIR
+        int     INT_DOS                         ; to DS:SI
         xor     ah, ah
         pop     ds
         pop     es

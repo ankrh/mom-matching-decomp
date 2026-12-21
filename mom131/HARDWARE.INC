@@ -12,6 +12,8 @@ BIOS_TICKS_HI   EQU 046Eh       ; (LOW_MEM_SEGMENT) timer ticks since midnight, 
 INT_VIDEO       EQU 10h         ; BIOS video services
 INT_KEYBOARD    EQU 16h         ; BIOS keyboard services
 INT_DOS         EQU 21h         ; DOS services
+INT_CRITICAL_ERROR EQU 24h      ; DOS's critical-error handler ("Abort, Retry, Fail?"), which
+                                ; DOS calls when a disk operation fails, e.g. drive not ready
 INT_MOUSE       EQU 33h         ; mouse driver
 INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
@@ -25,13 +27,18 @@ VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
 
 ; DOS functions (INT_DOS, number in AH)
 DOS_GET_DTA     EQU 2Fh         ; get disk transfer area: returns ES:BX
+DOS_GET_VECTOR  EQU 35h         ; get interrupt AL's vector: returns ES:BX
 DOS_GET_FREE_SPACE EQU 36h      ; get free disk space: DL = drive (0 = current); returns
                                 ; AX = sectors per cluster (DOS_BAD_DRIVE if none),
                                 ; BX = free clusters, CX = bytes per sector
 DOS_PRINT_STRING EQU 09h        ; write DS:DX to standard output up to DOS_STRING_END
+DOS_SELECT_DRIVE EQU 0Eh        ; make drive DL (0 = A) current; AL = number of drive letters
+DOS_GET_DRIVE   EQU 19h         ; get current drive: AL = drive (0 = A)
+DOS_SET_VECTOR  EQU 25h         ; set interrupt AL's vector to DS:DX
 DOS_OPEN_FILE   EQU 3Dh         ; open file DS:DX, AL = access mode; AX = handle, CF on error
 DOS_CLOSE_FILE  EQU 3Eh         ; close file handle BX; CF on error
 DOS_READ_FILE   EQU 3Fh         ; read CX bytes from handle BX to DS:DX; AX = bytes read, CF on error
+DOS_DELETE_FILE EQU 41h         ; delete file DS:DX; CF and AX = error code on failure
 DOS_SEEK_FILE   EQU 42h         ; move handle BX's position to CX:DX from origin AL;
 DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
 DOS_FREE        EQU 49h         ; free the block at segment ES; CF and AX = error on failure
@@ -41,6 +48,9 @@ DOS_EXIT        EQU 4Ch         ; end the program with return code AL
 DOS_STRING_END  EQU '$'         ; ends the string DOS_PRINT_STRING writes
 ASCII_CR        EQU 0Dh         ; carriage return
 ASCII_LF        EQU 0Ah         ; line feed
+DOS_DRIVE_A     EQU 'A'         ; letter of drive 0 (0 = A numbering); drive n is DOS_DRIVE_A + n
+DOS_DRIVE_SEP   EQU ':'         ; follows the drive letter in a path
+DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 
 ; Video memory
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
@@ -81,3 +91,7 @@ DTA_FIND_NAME   EQU 1Eh         ; find first/next: offset in the DTA of the foun
 DOS_OPEN_READ   EQU 00h         ; open file: access mode read only
 DOS_SEEK_START  EQU 00h         ; seek: origin the start of the file
 DOS_SEEK_END    EQU 02h         ; seek: origin the end of the file
+CRIT_ERR_IGNORE EQU 00h         ; critical-error handler's AL on return: ignore the error (DOS 3.1+
+DOS_GET_CUR_DIR EQU 47h         ; current directory of drive DL (0 = current) to DS:SI (64 bytes),
+DTA_FIND_TIME   EQU 16h         ; time last written, DOS packed (date follows at 18h)
+DTA_FIND_SIZE   EQU 1Ah         ; size in bytes, a dword
