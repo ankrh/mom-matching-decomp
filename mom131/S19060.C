@@ -48,6 +48,8 @@
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
    to FUN_1F72E when g_8258 is set, else moves the pointer to the centre of the g_E8AC entry
    FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
+   FUN_1CC21: redraws text-entry field n of g_E8AC with text: its background (f_1A), the text, and
+   the cursor at char g_8282 (f_1E 0: lines of the f_22 pattern by g_8284; 1: blinking by g_8284 % 3).
    FUN_1D008: appends a type 4 entry to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(), its
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(),
@@ -1479,12 +1481,83 @@ int far FUN_1C841()
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_1CC21(void)
+void far FUN_1CC21(int n, char *text)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    char ch[2];
+    int k;
+    int cw;
+    int x;
+    int h;
+    int y;
+    int w;
+    char buf[62];
+    unsigned char cur[16];
+    register int i;
+    register int j;
+
+    FUN_07246();
+    FUN_1278A();
+    FUN_100A4(cur, g_E8AC[n].f_22, FUN_0EF1D());
+    FUN_06637(buf, text);
+    FUN_2252B();
+    w = g_E8AC[n].f_04 - g_E8AC[n].f_00;
+    i = n;
+    FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_0E, g_E8AC[i].f_14);
+    h = FUN_0EF1D() - 1;
+    if (g_E8AC[i].f_1A != 0) {
+        FUN_0B9E0(g_E8AC[i].f_00 - 1, g_E8AC[i].f_02, g_E8AC[i].f_04, g_E8AC[i].f_06,
+                  g_E8AC[i].f_1A);
+    }
+    ch[1] = 0;
+    switch ((int)g_E8AC[i].f_1E) {
+    case 0:
+        ch[0] = buf[g_8282];
+        buf[g_8282] = 0;
+        x = g_E8AC[i].f_00 + FUN_0E26A(buf);
+        buf[g_8282] = ch[0];
+        if (ch[0] == 0) ch[0] = ' ';
+        cw = FUN_0E26A(ch);
+        if (g_8284 > 0 && g_8284 <= h) {
+            j = g_8284;
+            y = g_E8AC[i].f_02 + h;
+            for (k = 0; j > 0; k++, j--) {
+                FUN_0BB1E(x, y - j + 1, x + cw + 1, y - j + 1, cur[k]);
+            }
+        } else if (g_8284 != 0) {
+            j = h - (g_8284 - h);
+            for (k = 0; j > 0; k++, j--) {
+                FUN_0BB1E(x, g_E8AC[i].f_02 + j - 1, x + cw + 1, g_E8AC[i].f_02 + j - 1,
+                          cur[h - k - 1]);
+            }
+        }
+        break;
+    case 1:
+        ch[0] = buf[g_8282];
+        buf[g_8282] = 0;
+        x = g_E8AC[i].f_00 + FUN_0E26A(buf);
+        buf[g_8282] = ch[0];
+        if (ch[0] == 0) ch[0] = ' ';
+        cw = FUN_0E26A(ch);
+        j = g_8284 % 3;
+        if (j == 0 && g_8286 == 0) {
+            g_8286 = 1;
+        } else if (j == 0 && g_8286 == 1) {
+            g_8286 = 0;
+        }
+        y = g_E8AC[i].f_02 + h;
+        if (g_8286 != 0) {
+            FUN_0BB1E(x, y + 1, x + cw + 1, y + 1, cur[0]);
+        }
+        break;
+    default:
+        break;
+    }
+    FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_0E, g_E8AC[i].f_14);
+    FUN_0D04E();
+    FUN_0CC63(g_E8AC[n].f_00, g_E8AC[n].f_02, buf);
+    FUN_0F818();
+    FUN_225C1();
+    FUN_0726C(g_825A);
 }
 
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,

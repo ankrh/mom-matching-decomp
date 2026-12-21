@@ -2335,6 +2335,7 @@ void far FUN_2252B(void);
 void far FUN_2253B(void);
 void far FUN_22575(void);
 extern char g_E87A[];
+extern int g_8282;
 extern int g_8284;
 extern int g_8286;
 extern int g_828A;
