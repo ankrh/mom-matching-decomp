@@ -8,6 +8,7 @@
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
+ * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  */
 #include "MOM.H"
@@ -469,13 +470,76 @@ int far FUN_CCB59(int p1, int p2, int p3)
     return count;
 }
 
-void far FUN_CCBB3(void)
+void far FUN_CCBB3(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    long sum;
+    long x;
+    long y;
+
+    if (g_9ECA[p].f_52 == 0xD6) {
+        if (g_9ECA[p].f_64 == 1)
+            g_9ECA[p].f_25C = g_9ECA[p].f_356;
+        else
+            g_9ECA[p].f_25C = g_9ECA[p].f_356 / 2;
+        g_9ECA[p].f_356 = 0;
+    } else if (g_9ECA[p].f_64 == 1) {
+        if (g_BD90 < 150) {
+            sum = (long)g_9ECA[p].f_356 + (long)g_9ECA[p].f_25C;
+            x = sum * 9 / 10;
+            if (x > 30000L) x = 30000L;
+            y = sum - x;
+            if (y > 30000L) y = 30000L;
+        } else {
+            sum = (long)g_9ECA[p].f_356 + (long)g_9ECA[p].f_25C;
+            y = sum * 7 / 10;
+            if (y > 30000L) y = 30000L;
+            x = sum - y;
+            if (x > 30000L) x = 30000L;
+        }
+        g_9ECA[p].f_356 = x;
+        g_9ECA[p].f_25C = y;
+    } else {
+        if (g_9ECA[p].f_25C == 0) {
+            g_9ECA[p].f_25C = g_9ECA[p].f_356 / 4;
+            g_9ECA[p].f_356 = g_9ECA[p].f_356 / 2;
+        }
+        if (FUN_0FFA8(10) == 1) {
+            if (g_9ECA[p].f_25C < g_9ECA[p].f_356 / 5) {
+                if (g_9ECA[p].f_356 > 100) {
+                    x = g_9ECA[p].f_356;
+                    y = g_9ECA[p].f_25C;
+                    y += x / 4;
+                    x -= x / 2;
+                    if (y > 30000L) y = 30000L;
+                    if (x > 30000L) x = 30000L;
+                    g_9ECA[p].f_356 = x;
+                    g_9ECA[p].f_25C = y;
+                }
+            } else if (g_9ECA[p].f_356 < g_9ECA[p].f_25C / 4) {
+                if (g_9ECA[p].f_25C > 100) {
+                    x = g_9ECA[p].f_356;
+                    y = g_9ECA[p].f_25C;
+                    x += y / 4;
+                    y -= y / 2;
+                    if (y > 30000L) y = 30000L;
+                    if (x > 30000L) x = 30000L;
+                    g_9ECA[p].f_356 = x;
+                    g_9ECA[p].f_25C = y;
+                }
+            } else if (g_BD90 < 100) {
+                if (g_9ECA[p].f_25C > 50) {
+                    x = g_9ECA[p].f_356;
+                    y = g_9ECA[p].f_25C;
+                    x += y / 4;
+                    y -= y / 2;
+                    if (y > 30000L) y = 30000L;
+                    if (x > 30000L) x = 30000L;
+                    g_9ECA[p].f_356 = x;
+                    g_9ECA[p].f_25C = y;
+                }
+            }
+        }
+    }
 }
 
 void far FUN_CD083(void)
