@@ -4,6 +4,7 @@
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
    FUN_07795: updates the lowest recorded free memory value.
+   FUN_077AD: reads text records from a file and displays them with their attributes.
    FUN_078A9: writes a string and its attribute to text-mode video memory.
  */
 #include "MOM.H"
@@ -99,11 +100,46 @@ void far FUN_07795(void)
         g_71EA = free;
 }
 
-void far FUN_077AD(void)
+void far FUN_077AD(char *name)
 {
-    "rb";
-    "\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    long length;
+    int count, x, color, background, file;
+    char text[100];
+    register int line, i;
+
+    FUN_24AEF();
+    FUN_1839A();
+    FUN_24B6C();
+    FUN_0A92A();
+    FUN_07985();
+    FUN_07902();
+    length = FUN_07396(name);
+    count = length / 82L;
+    file = FUN_05808(name, "rb");
+    line = 0;
+    color = 15;
+    background = 0;
+    for (i = 0; i < count; i++) {
+        FUN_058FE(&x, 2, 1, file);
+        FUN_058FE(text, 80, 1, file);
+        if (text[0] < 16) {
+            color = text[0];
+            background = text[1];
+            line--;
+            goto next;
+        }
+        if (text[0] == 16) {
+            line = -1;
+            goto next;
+        }
+        if (text[0] == 17)
+            goto next;
+        FUN_078A9(x, line, color, background, text, 0);
+    next:
+        line++;
+    }
+    FUN_0554B(file);
+    FUN_07908("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 
 void far FUN_078A9(int x, volatile int y, int a, int b, char *text, unsigned segment)
