@@ -4,6 +4,7 @@
  * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with g_019C f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's g_8890 region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
+ * FUN_E7074: registers by FUN_EAB55 a free (g_9CD0 region 0) tile around (u, v) on plane `plane`, moves up to `count` units of g_9D4C stack idx (if it is not already at (u, v)) there by FUN_EA19B, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving g_019C f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by FUN_EA19B, or by FUN_EA33D if there are none, while room (9 less those units) and budget remain.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
@@ -546,12 +547,110 @@ void far FUN_E6EF1(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E7074(int a, int b, int c, int d, int e, int f, int g)
+void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int found;
+    int any;
+    int k;
+    int y;
+    int xx;
+    int ux;
+    int uy;
+    int player;
+    int fx;
+    int fy;
+    int budget;
+    int room;
+    int x0;
+    int y0;
+    int n;
+    int unit;
+    int tx;
+    int ty;
+    int xlo;
+    int xhi;
+    int ylo;
+    int yhi;
+    int t;
+    register int i;
+    register int x;
+
+    player = a;
+    x0 = g_9E9C[idx];
+    y0 = g_9E98[idx];
+    tx = x0;
+    ty = y0;
+    for (y = -1; y < 2; y++) {
+        for (x = -1; x < 2; x++) {
+            if (g_9CD0[plane][y + v][x + u] == 0) {
+                tx = x + u;
+                ty = y + v;
+            }
+        }
+    }
+    FUN_EAB55(tx, ty, plane);
+    if (x0 != u || y0 != v) {
+        n = g_9E8C[idx];
+        for (i = 0; i < n && count > 0; i++) {
+            unit = g_9D4C[idx][i];
+            FUN_EA19B(unit, u, v, idx, i);
+            count--;
+        }
+    }
+    for (y = y0 - 1; y < y0 + 2; y++) {
+        if (y > 0 && y < 40) {
+            for (xx = x0 - 1; xx < x0 + 2; xx++) {
+                x = xx;
+                if (x < 0) x += 60;
+                if (x >= 60) x -= 60;
+                if (FUN_ED75E(x, y, plane)) {
+                    found = 1;
+                    fx = xx;
+                    fy = y;
+                }
+            }
+        }
+    }
+    any = 0;
+    xlo = x0 - 1;
+    ylo = y0 - 1;
+    xhi = x0 + 1;
+    yhi = y0 + 1;
+    budget = 0;
+    room = 9;
+    for (k = 0; k < g_BD92; k++) {
+        if (g_9EC2[k].f_03 == owner) {
+            x = g_9EC2[k].f_00;
+            y = g_9EC2[k].f_01;
+            if (x >= xlo && y >= ylo && x <= xhi && y <= yhi && g_9CD0[plane][y][x] == 0) {
+                any = 1;
+                ux = g_9EC2[k].f_00;
+                uy = g_9EC2[k].f_01;
+                t = g_9EC2[k].f_05;
+                if (g_019C[t].f_14 > 0) {
+                    g_9EC2[k].f_09 = g_9EC2[k].f_00;
+                    g_9EC2[k].f_0A = g_9EC2[k].f_01;
+                    g_9EC2[k].f_0B = 3;
+                    budget += g_019C[t].f_14;
+                } else if (FUN_51BBC(k) == 0 && FUN_51C9B(k) == 0) {
+                    budget--;
+                }
+                room--;
+            }
+        }
+    }
+    if (any == 1) {
+        for (i = 0; i < g_9E8C[idx] && i < room && budget > 0; i++) {
+            unit = g_9D4C[idx][i];
+            FUN_EA19B(unit, ux, uy, idx, i);
+            if (FUN_51BBC(unit) == 0 && FUN_51C9B(unit) == 0) budget--;
+        }
+    } else {
+        for (i = 0; i < g_9E8C[idx] && i < room && budget > 0; i++) {
+            unit = g_9D4C[idx][i];
+            FUN_EA33D(unit, idx, i);
+        }
+    }
 }
 
 void far FUN_E7440(void)
