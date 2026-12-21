@@ -2354,7 +2354,7 @@ int far FUN_4FD24(int, int);
 int far FUN_4FE69(void);
 void far FUN_4FEDE(int *, int *);
 int far FUN_4FF70(int, int *, int, int);
-extern int g_3312;
+extern int spell_target_cursor_frame;
 extern int g_2E10;
 extern int g_2E12;
 extern int g_2E14;
@@ -2904,13 +2904,13 @@ extern int g_C126;
 /* S4F4F0.C */
 extern int g_C13C, g_C13A, g_C138, g_C136, g_C134, g_C132, g_C130, g_C12E, g_C12C, g_C12A, g_C128;
 /* S50200.C */
-extern int g_C174, g_C172, g_C170;
+extern int spell_target_cancel_control, casting_cycle_up, casting_cycle_down;
 extern struct Mouse_Region *spell_target_mouse_regions;
-extern int g_C16C, g_C16A, g_C168, g_C166, g_C164, g_C162, g_C160;
+extern int spell_target_cursor, spell_target, spell_target_y, spell_target_plane, spell_target_kind, spell_target_col, spell_target_row;
 extern char g_C14A[];
-extern void *g_C148;
+extern char *spell_target_prompt;
 extern char g_C146[];
-extern int g_C144, g_C142, g_C140, g_C13E;
+extern int g_C144, g_C142, spell_target_start_plane, spell_target_spell;
 /* S52040.C */
 extern int unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_item_picture_buf, ability_picture_controls[], ability_name_controls[], item_picture_controls[], item_name_controls[];
 extern long shown_ability_enchantments[];
