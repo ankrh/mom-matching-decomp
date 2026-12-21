@@ -63,8 +63,8 @@ void far FUN_6A390(int unit, char **names, int *count)
     flags = unit_list[unit].enchantments;
     n = 0;
     for (i = 0; i < 32; i++) {
-        if (flags & g_3C9E[i].f_02) {
-            strcpy(names[n], g_3C9E[i].f_00);
+        if (flags & unit_enchantment_table[i].flag) {
+            strcpy(names[n], unit_enchantment_table[i].name);
             n++;
         }
     }
@@ -191,7 +191,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     register int i;
     found = -1;
     for (i = 0; i < 32; i++) {
-        if (g_3C9E[i].f_02 == flag) {
+        if (unit_enchantment_table[i].flag == flag) {
             found = i;
             break;
         }
@@ -199,7 +199,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     if (found == -1)
         return 0;
     strcpy(msg, "Do you wish to turn off the \002");
-    strcat(msg, g_3C9E[found].f_00);
+    strcat(msg, unit_enchantment_table[found].name);
     strcat(msg, "\001 spell?");
     warn = 0;
     others = 0;

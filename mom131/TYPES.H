@@ -81,6 +81,7 @@ struct Ranged_Attack_Ability {
     unsigned char picture;     /* index into g_97F8, the SPECIAL.LBX pictures */
     int help_entry;               /* HELP.LBX entry */
 };
+/* A unit enchantment or curse the unit view lists: its spell's name, flag bit, picture, help entry. */
 /* One of the three Chaos Channels effects, listed when its bit is set in a unit's mutations. */
 struct Chaos_Channel_Ability {
     char *name;
@@ -88,7 +89,13 @@ struct Chaos_Channel_Ability {
     unsigned char picture;    /* index into g_97F8, the SPECIAL.LBX pictures */
     int help_entry;              /* HELP.LBX entry */
 };
-struct s_3C9E { char *f_00; long f_02; unsigned char f_06; char pad7; int f_08; };
+struct Unit_Spell {
+    char *name;
+    long flag;           /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
+    unsigned char picture;  /* index into g_97F8, the SPECIAL.LBX pictures; 69 more in the item enchantments' table */
+    char pad7;
+    int help_entry;            /* HELP.LBX entry */
+};
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
 struct Ability_List {
     char names[40][30];
