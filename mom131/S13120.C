@@ -29,6 +29,7 @@
    FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
    FUN_155A0: copies zero pixels from a picture onto another, clipped to its bounds.
    FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
+   FUN_1576E: clears picture pixels outside a clipped rectangle, or clears the entire picture if it lies outside.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
@@ -1182,10 +1183,27 @@ clear_range_next:
     asm pop ds
 }
 
-void far FUN_1576E(void)
+int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    int width, x, remaining;
+    register int height;
+    width = FUN_07A3D(p5, 0);
+    height = FUN_07A3D(p5, 2);
+    if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
+        FUN_174DF(16, p5, height * width);
+        return 0;
+    }
+    if (p1 < 0) p1 = 0;
+    if (p2 < 0) p2 = 0;
+    if (p3 > width - 1) p3 = width - 1;
+    if (p4 > height - 1) p4 = height - 1;
+    if (p1 > 0) FUN_174DF(16, p5, p1 * height);
+    remaining = height - 1 - p4;
+    for (x = p1; x <= p3; x++) {
+        if (p2) FUN_174DF(x * height + 16, p5, p2);
+        if (remaining) FUN_174DF(x * height + p4 + 16, p5, remaining);
+    }
+    if (width - 1 > p3) FUN_174DF(p3 * height + 16, p5, (width - p3) * height);
 }
 
 void far FUN_15896(int p1, int p2, int p3, int p4, int p5)
