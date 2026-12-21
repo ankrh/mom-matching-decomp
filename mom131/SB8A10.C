@@ -6,6 +6,7 @@
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
+   FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
  */
 #include "MOM.H"
 void far FUN_B8A10(int p1)
@@ -174,11 +175,20 @@ void far FUN_B94AC(int p1)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_B970E(void)
+void far FUN_B970E(int p1)
 {
-    "cmbtfx";
-    "Monster";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int i = p1;
+    FUN_07CC2(g_998E);
+    g_CA64 = FUN_08283("cmbtfx", 0x1B, g_998E);
+    g_CA62 = FUN_08283("cmbtfx", 0x1D, g_998E);
+    g_CA60 = FUN_08283("cmbtfx", 0x1E, g_998E);
+    g_CA5E = FUN_08283("cmbtfx", 0x1F, g_998E);
+    if (i > 10)
+        g_CA5C = FUN_08283("Monster", i - g_912C[201].f_20.w, g_998E);
+    else if (i == 10)
+        g_CA5C = FUN_08283("Monster", 0x2E, g_998E);
+    else
+        g_CA5C = FUN_08283("Monster", 0x2F, g_998E);
 }
 
 void far FUN_B97C9(void)
