@@ -1,4 +1,5 @@
-/* * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+/* * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
+   * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
    * FUN_M36769 copies each lair's two unit counts into their high nibbles.
@@ -916,9 +917,18 @@ int far FUN_M3F9DF(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M3FA23(int p1)
+int far FUN_M3FA23(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int width;
+    FUN_1278A();
+    if (!p1) return 0;
+    if (p1 >= 100)
+        FUN_0B9E0(0x5a, 0x59, 0xe1, 0x5e, 0xac);
+    else {
+        width = (p1 * 0x88) / 100;
+        FUN_0B9E0(0x5a, 0x59, width + 0x5a, 0x5e, 0xac);
+    }
+    FUN_225C1();
 }
 
 void far FUN_M3FA85(void)
