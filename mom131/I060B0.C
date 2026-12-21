@@ -24,7 +24,8 @@
    * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from g_I1D3A on, and the "Charges" label beside the selected entry g_I1D1E.
    * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
    * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
-   * FUN_I09202: returns without doing anything. */
+   * FUN_I09202: returns without doing anything.
+   * FUN_I09207: returns without doing anything. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
