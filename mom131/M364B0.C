@@ -22,7 +22,8 @@
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
-   * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1. */
+   * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
+   FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of g_9CBC records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square). */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1196,13 +1197,76 @@ retry:
     FUN_08211(dst, dst_seg, (struct s_912C _seg *)0 + (struct s_912C near *)(names + pick * 14));
 }
 
-void far FUN_M3E983(void)
+void far FUN_M3E983(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int j;
+    int blocked;
+    int n;
+    int k;
+    int x;
+    int y;
+    int c;
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    signed char xs[70];
+    signed char ys[70];
+
+    for (y = 0; y < 40; y++)
+        for (x = 0; x < 60; x++)
+            g_9CB4[plane][y][x] = 0;
+
+    for (i = 0; i < g_BD94; i++) {
+        x1 = g_9CBC[i].f_0F;
+        y1 = g_9CBC[i].f_10;
+        for (j = i + 1; j < g_BD94; j++) {
+            x2 = g_9CBC[j].f_0F;
+            y2 = g_9CBC[j].f_10;
+            if (g_9CBC[i].f_11 != plane)
+                continue;
+            if (g_9CBC[j].f_11 != plane)
+                continue;
+            if (g_9CBC[i].f_12 != 5)
+                continue;
+            if (g_9CBC[j].f_12 != 5)
+                continue;
+            if (g_9CD0[plane][y1][x1] != g_9CD0[plane][y2][x2])
+                continue;
+            if (FUN_109FD(x1, y1, x2, y2) >= 11)
+                continue;
+            n = FUN_10C2A(x1, y1, x2, y2, xs, ys, 60);
+            blocked = 0;
+            for (k = 0; k < n - 1 && blocked == 0; k++) {
+                x = xs[k];
+                y = ys[k];
+                if (g_9CDC[plane][y][x] >= 2 && g_9CDC[plane][y][x] <= 0xA1)
+                    blocked = 1;
+                if (g_9CDC[plane][y][x] == 0)
+                    blocked = 1;
+                if (g_9CDC[plane][y][x] >= 0xD9 && g_9CDC[plane][y][x] <= 0xE8)
+                    blocked = 1;
+                if (g_9CDC[plane][y][x] >= 0x1C4 && g_9CDC[plane][y][x] <= 0x259)
+                    blocked = 1;
+            }
+            if (blocked != 0)
+                continue;
+            for (k = 0; k < n - 1; k++) {
+                x = xs[k];
+                y = ys[k];
+                g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 8;
+                if (plane == 1)
+                    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 0x10;
+            }
+        }
+    }
+
+    for (c = 0; c < g_BD94; c++) {
+        g_9CB4[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] = g_9CB4[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] | 8;
+        if (plane == 1)
+            g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 0x10;
+    }
 }
 
 void far FUN_M3EE54(int plane)
