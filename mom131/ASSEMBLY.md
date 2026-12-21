@@ -75,7 +75,11 @@ in each of three branches. Written with pseudo-registers (`_AX = 0x3D00; _DX = (
 geninterrupt(0x21);`), Borland C++ 3.1 keeps `name` in DI and loads it with `mov dx, di`, and
 compiles `_CX = 0` to `xor cx, cx` (33 C9). The executable reloads `name` from the stack each
 time, as Borland does for a variable that inline assembly names, and zeroes CX with `mov cx, 0`
-(B9 00 00).
+(B9 00 00). FUN_0B977 (0xB090) prints a string with `mov ah, 9; int 21h` after loading its
+argument into both SI, which it never uses, and DX: `push si; mov si, [bp+6]; mov dx, [bp+6]`.
+Borland saves SI like that when inline assembly names it; a register variable holding the
+argument goes to BX in a routine with inline assembly, and C cannot load a register it never
+reads.
 
 **String and register work in drawing code.** FUN_D266B multiplies with `mov bx, ax; shl ax, 1;
 add ax, bx` in the 89 and 01 encodings, where Borland's code generator emits 8B and 03 for the same
