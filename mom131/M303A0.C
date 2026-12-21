@@ -36,7 +36,8 @@
    FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
    FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities.
-   FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0. */
+   FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
+   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99). */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -747,15 +748,73 @@ void far FUN_M3202F(void)
     }
 }
 
-char g_M2EC5[8] = {
-    0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb
-};
-
 int far FUN_M32148(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int faded;
+    int input;
+    char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    int esc;
+    register int i;
+    register int done;
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2E, g_998E);
+    for (i = 0; i < 15; i++)
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+    g_M8DD6 = FUN_08283("NEWGAME.LBX", 0x35, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    done = 0;
+    faded = 0;
+    g_M8E0C[0] = FUN_1DCC9(0xAF, 0x15, 0x139, 0x37, g_M303E + 11, -1);
+    g_M8E0C[1] = FUN_1DCC9(0xAF, 0x38, 0x139, 0x5D, g_M303E + 11, -1);
+    g_M8E0C[2] = FUN_1DCC9(0xAF, 0x5E, 0x139, 0x80, g_M303E + 11, -1);
+    g_M8E0C[3] = FUN_1DCC9(0xAF, 0x81, 0x139, 0xA2, g_M303E + 11, -1);
+    g_M8E0C[4] = FUN_1DCC9(0xAF, 0xA3, 0x139, 0xC7, g_M303E + 11, -1);
+    esc = FUN_1DF57("\x1b");
+    FUN_224B9(FUN_M3237C, 1);
+    FUN_M35D8E();
+    while (done == 0) {
+        FUN_07246();
+        input = FUN_1FC38();
+        if (input == esc)
+            return 6;
+        for (i = 0; i < 5; i++) {
+            if (g_M8E0C[i] == input) {
+                switch (i) {
+                case 0:
+                    g_9ECA[0].f_16 = 1;
+                    break;
+                case 1:
+                    g_9ECA[0].f_16 = 0;
+                    break;
+                case 2:
+                    g_9ECA[0].f_16 = 3;
+                    break;
+                case 3:
+                    g_9ECA[0].f_16 = 2;
+                    break;
+                case 4:
+                    g_9ECA[0].f_16 = 4;
+                    break;
+                }
+                done = 1;
+            }
+        }
+        if (done == 0) {
+            FUN_M3237C();
+            FUN_0F818();
+            FUN_225C1();
+            if (faded == 0) {
+                faded = 1;
+                FUN_127E3();
+            }
+            FUN_0726C(2);
+        }
+    }
+    FUN_22515();
+    FUN_1A147();
+    return 99;
 }
 
 void far FUN_M3237C(void)

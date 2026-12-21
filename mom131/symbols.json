@@ -4156,6 +4156,7 @@
   "g_M8D94": {"MAGIC.EXE": "ds:0x8D94"},
   "g_M8DAA": {"MAGIC.EXE": "ds:0x8DAA"},
   "g_M8DC0": {"MAGIC.EXE": "ds:0x8DC0"},
+  "g_M8DD6": {"MAGIC.EXE": "ds:0x8DD6"},
   "g_M8DE2": {"MAGIC.EXE": "ds:0x8DE2"},
   "g_M8DE6": {"MAGIC.EXE": "ds:0x8DE6"},
   "g_M8E04": {"MAGIC.EXE": "ds:0x8E04"},
