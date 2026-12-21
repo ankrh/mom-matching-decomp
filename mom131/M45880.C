@@ -378,18 +378,18 @@ restart:
         g_9ECA[i].f_00 = pick;
     }
     for (i = 1; i < g_BD9C; i++)
-        strcpy(g_9ECA[i].f_01, (char *)g_M2ADA[g_9ECA[i].f_00] - 10);
+        strcpy(g_9ECA[i].f_01, g_M2ADA[g_9ECA[i].f_00].f_00);
     for (i = 1; i < g_BD9C; i++) {
-        g_9ECA[i].f_5A[3] = g_M2ADA[g_9ECA[i].f_00][0];
-        g_9ECA[i].f_5A[4] = g_M2ADA[g_9ECA[i].f_00][3];
-        g_9ECA[i].f_5A[2] = g_M2ADA[g_9ECA[i].f_00][4];
-        g_9ECA[i].f_5A[0] = g_M2ADA[g_9ECA[i].f_00][2];
-        g_9ECA[i].f_5A[1] = g_M2ADA[g_9ECA[i].f_00][1];
+        g_9ECA[i].f_5A[3] = g_M2ADA[g_9ECA[i].f_00].f_0A[0];
+        g_9ECA[i].f_5A[4] = g_M2ADA[g_9ECA[i].f_00].f_0A[3];
+        g_9ECA[i].f_5A[2] = g_M2ADA[g_9ECA[i].f_00].f_0A[4];
+        g_9ECA[i].f_5A[0] = g_M2ADA[g_9ECA[i].f_00].f_0A[2];
+        g_9ECA[i].f_5A[1] = g_M2ADA[g_9ECA[i].f_00].f_0A[1];
         if (FUN_0FFA8(5) == 1 && g_BD96 > 2) FUN_M48411(i);
         flags = &g_9ECA[i].f_64;
         for (j = 0; j < 18; j++) flags[j] = 0;
-        if (g_M2ADA[g_9ECA[i].f_00][5] != -1)
-            flags[g_M2ADA[g_9ECA[i].f_00][5]] = 1;
+        if (g_M2ADA[g_9ECA[i].f_00].f_14 != -1)
+            flags[g_M2ADA[g_9ECA[i].f_00].f_14] = 1;
     }
     for (i = 1; i < g_BD9C; i++) {
         switch (g_BD96) {
@@ -519,8 +519,8 @@ restart:
         if (g_9ECA[j].f_6D != 0) cnt++;
     if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && g_BD9C > 3) {
         goto restart;
-        g_M2ADA[7][5] = -1;
-        g_M2ADA[7][4] = 7;
+        g_M2ADA[7].f_14 = -1;
+        g_M2ADA[7].f_0A[4] = 7;
     }
     for (i = 1; i < g_BD9C; i++) {
         if (g_9ECA[i].f_5A[0] > 3 && used[1] == 0) {

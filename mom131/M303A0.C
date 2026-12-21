@@ -94,9 +94,15 @@ char g_M8EA6[4];
 int g_M8EAA;
 int g_M8EAC;
 int g_M8EAE;
-struct s_00EE g_M2ABC[2] = {{1, 0, 0, 0, 0x13F, 199}, {0x1E1F, 0x1C1D, 0x1A1B, 0x1819, 0x654D, 0x6C72}};
-char g_M2AD4[6] = {105, 110, 0, 0, 0, 0};
-int g_M2ADA[15][11] = {{5, 0, 5, 0, 0, 7, 0x6152, 0x6576, 110, 0, 0}, {0, 6, 5, 0, 0, -1, 0x6853, 0x7261, 0x6565, 0, 0}, {0, 0, 0, 5, 5, 15, 0x6F4C, 0x5020, 0x6E61, 0, 0}, {0, 5, 0, 0, 5, 8, 0x614A, 0x6166, 114, 0, 0}, {0, 10, 0, 0, 0, 0, 0x624F, 0x7265, 0x6369, 0, 0}, {0, 0, 5, 0, 5, 11, 0x6A52, 0x6B61, 0, 0, 0}, {0, 0, 0, 9, 0, 5, 0x7353, 0x2773, 0x6172, 0, 0}, {4, 0, 0, 0, 4, 9, 0x6154, 0x7275, 0x6E6F, 0, 0}, {0, 0, 0, 0, 10, 2, 0x7246, 0x7965, 97, 0, 0}, {0, 0, 10, 0, 0, 3, 0x6F48, 0x7572, 115, 0, 0}, {5, 5, 0, 0, 0, 10, 0x7241, 0x6569, 108, 0, 0}, {10, 0, 0, 0, 0, 16, 0x6C54, 0x6C61, 0x636F, 0, 0}, {0, 0, 4, 5, 0, 1, 0x614B, 0x696C, 0, 0, 0}, {0, 5, 0, 5, 0, 17, 0x7543, 0x7473, 0x6D6F, 0, 0}, {0, 0, 0, 0, 0, -1, 2, 3, 4, 5, 6}};
+struct s_00EE g_M2ABC[] = {{1, 0, 0, 0, 0x13F, 199}};
+char g_M2AC8[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
+struct s_M2AD0 g_M2ADA[15] = {
+    {"Merlin", {5, 0, 5, 0, 0}, 7}, {"Raven", {0, 6, 5, 0, 0}, -1}, {"Sharee", {0, 0, 0, 5, 5}, 15},
+    {"Lo Pan", {0, 5, 0, 0, 5}, 8}, {"Jafar", {0, 10, 0, 0, 0}, 0}, {"Oberic", {0, 0, 5, 0, 5}, 11},
+    {"Rjak", {0, 0, 0, 9, 0}, 5}, {"Sss'ra", {4, 0, 0, 0, 4}, 9}, {"Tauron", {0, 0, 0, 0, 10}, 2},
+    {"Freya", {0, 0, 10, 0, 0}, 3}, {"Horus", {5, 5, 0, 0, 0}, 10}, {"Ariel", {10, 0, 0, 0, 0}, 16},
+    {"Tlaloc", {0, 0, 4, 5, 0}, 1}, {"Kali", {0, 5, 0, 5, 0}, 17}, {"Custom", {0, 0, 0, 0, 0}, -1}};
+int g_M2C1A[5] = {2, 3, 4, 5, 6};
 char g_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
 int g_M2C2C[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 int g_M2C40[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -659,15 +665,15 @@ void far FUN_M31741(void)
         if (g_M8E0C[i] != sel) {
             FUN_13913(0xA9, i * 0x16 + 0x1B, (&g_M8E4A)[i]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0xCB, i * 0x16 + 0x1F, (char *)g_M2ADA[i] - 10);
+            FUN_0CA11(0xCB, i * 0x16 + 0x1F, g_M2ADA[i].f_00);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0xCA, i * 0x16 + 0x1E, (char *)g_M2ADA[i] - 10);
+            FUN_0CA11(0xCA, i * 0x16 + 0x1E, g_M2ADA[i].f_00);
         } else {
             FUN_13913(0xAA, i * 0x16 + 0x1C, (&g_M8E4A)[i]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0xCC, i * 0x16 + 0x20, (char *)g_M2ADA[i] - 10);
+            FUN_0CA11(0xCC, i * 0x16 + 0x20, g_M2ADA[i].f_00);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0xCB, i * 0x16 + 0x1F, (char *)g_M2ADA[i] - 10);
+            FUN_0CA11(0xCB, i * 0x16 + 0x1F, g_M2ADA[i].f_00);
         }
     }
     n = g_M8DE2;
@@ -677,21 +683,21 @@ void far FUN_M31741(void)
         if (g_M8E0C[i + 7] != sel) {
             FUN_13913(0xF5, i * 0x16 + 0x1B, (&g_M8E4A)[i + 7]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0x117, i * 0x16 + 0x1F, (char *)g_M2ADA[i + 7] - 10);
+            FUN_0CA11(0x117, i * 0x16 + 0x1F, g_M2ADA[i + 7].f_00);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0x116, i * 0x16 + 0x1E, (char *)g_M2ADA[i + 7] - 10);
+            FUN_0CA11(0x116, i * 0x16 + 0x1E, g_M2ADA[i + 7].f_00);
         } else {
             FUN_13913(0xF6, i * 0x16 + 0x1C, (&g_M8E4A)[i + 7]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0x118, i * 0x16 + 0x20, (char *)g_M2ADA[i + 7] - 10);
+            FUN_0CA11(0x118, i * 0x16 + 0x20, g_M2ADA[i + 7].f_00);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0x117, i * 0x16 + 0x1F, (char *)g_M2ADA[i + 7] - 10);
+            FUN_0CA11(0x117, i * 0x16 + 0x1F, g_M2ADA[i + 7].f_00);
         }
     }
-    if (g_M2ADA[g_M8E48][5] != -1 && g_M8DE2 == 8 && g_M8E48 < 14) {
+    if (g_M2ADA[g_M8E48].f_14 != -1 && g_M8DE2 == 8 && g_M8E48 < 14) {
         FUN_0DE88(0, 15);
         FUN_0C6BD(0, lo);
-        strcpy(name, g_M1F96[g_M2ADA[g_M8E48][5]]);
+        strcpy(name, g_M1F96[g_M2ADA[g_M8E48].f_14]);
         strcat(name, ".");
         FUN_0CC63(0x0D, 0xB5, name);
         FUN_0C6BD(0, name_col);
@@ -702,10 +708,10 @@ void far FUN_M31741(void)
     if (g_M8E48 < 14) {
         FUN_0DE88(4, 15);
         FUN_0C6BD(4, hi);
-        FUN_0CA11(0x4E, 0x78, (char *)g_M2ADA[g_M8E48] - 10);
-        FUN_0CA11(0x4D, 0x78, (char *)g_M2ADA[g_M8E48] - 10);
+        FUN_0CA11(0x4E, 0x78, g_M2ADA[g_M8E48].f_00);
+        FUN_0CA11(0x4D, 0x78, g_M2ADA[g_M8E48].f_00);
         FUN_0C6BD(4, lo);
-        FUN_0CA11(0x4D, 0x77, (char *)g_M2ADA[g_M8E48] - 10);
+        FUN_0CA11(0x4D, 0x77, g_M2ADA[g_M8E48].f_00);
     }
 }
 
@@ -745,7 +751,7 @@ int far FUN_M31D36(void)
                 FUN_22515();
                 FUN_1A147();
                 g_9ECA[0].f_00 = i;
-                strcpy(g_9ECA[0].f_01, (char *)g_M2ADA[i] - 10);
+                strcpy(g_9ECA[0].f_01, g_M2ADA[i].f_00);
                 done = 1;
             }
         }
@@ -778,7 +784,7 @@ int far FUN_M31F20(void)
     FUN_225C1();
     FUN_0DE88(3, 8, 8);
     strcpy(name, g_9ECA[0].f_01);
-    result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, &g_M2ABC[1], -1);
+    result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, g_M2AC8, -1);
     FUN_0D89A(name);
     if (strlen(name) < 1)
         strcpy(name, g_9ECA[0].f_01);
@@ -1167,7 +1173,7 @@ void far FUN_M32EF4(int p)
     x = 0x24;
     first = -1;
     second = -1;
-    values = g_M2ADA[p];
+    values = g_M2ADA[p].f_0A;
     for (i = 0; i < 5; i++) {
         if (values[i] > 0) {
             if (a == -1) {
@@ -2211,14 +2217,14 @@ void far FUN_M35A14(int p)
     char *abil;
     register int i, n;
     g_9ECA[0].f_00 = p;
-    g_9ECA[0].f_5A[0] = g_M2ADA[p][2];
-    g_9ECA[0].f_5A[1] = g_M2ADA[p][1];
-    g_9ECA[0].f_5A[2] = g_M2ADA[p][4];
-    g_9ECA[0].f_5A[3] = g_M2ADA[p][0];
-    g_9ECA[0].f_5A[4] = g_M2ADA[p][3];
+    g_9ECA[0].f_5A[0] = g_M2ADA[p].f_0A[2];
+    g_9ECA[0].f_5A[1] = g_M2ADA[p].f_0A[1];
+    g_9ECA[0].f_5A[2] = g_M2ADA[p].f_0A[4];
+    g_9ECA[0].f_5A[3] = g_M2ADA[p].f_0A[0];
+    g_9ECA[0].f_5A[4] = g_M2ADA[p].f_0A[3];
     abil = &g_9ECA[0].f_64;
     for (i = 0; i < 18; i++) {
-        if (g_M2ADA[p][5] == i)
+        if (g_M2ADA[p].f_14 == i)
             abil[i] = 1;
         else
             abil[i] = 0;
@@ -2275,7 +2281,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_7C[2] = g_M2C6A.f_7C[2];
     }
-    strcpy(g_9ECA[0].f_01, (char *)g_M2ADA[p] - 10);
+    strcpy(g_9ECA[0].f_01, g_M2ADA[p].f_00);
 }
 
 void far FUN_06E38(void)

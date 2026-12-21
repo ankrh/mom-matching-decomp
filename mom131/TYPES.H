@@ -18,6 +18,8 @@ struct s_M35D0 {
 struct s_I1C06 { char f_00[18]; int f_12; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
 struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
+/* A preset wizard: name, realm book counts, special ability (-1 for none). */
+struct s_M2AD0 { char f_00[10]; int f_0A[5]; int f_14; };
 /* A mouse region: cursor shape, a second word, then x1, y1, x2, y2 (FUN_181FC). */
 struct s_00EE {
     int f_00, f_02, f_04, f_06, f_08, f_0A;
