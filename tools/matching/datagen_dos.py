@@ -1,6 +1,6 @@
 """Gives a version's initialized data to the source files that own it (TASKS.md: DATA).
 
-    datagen_dos.py plan|try|apply [FILE...] [--version DIR] [--exe EXE]
+    datagen_dos.py plan|try|apply [FILE...] [--bss] [--version DIR] [--exe EXE]
 
 plan builds the version as `match_dos.py verify` does, maps DGROUP as data_dos.py does, and
 gives each run of initialized data that no file yet accounts for to the files that own it: the
@@ -18,6 +18,12 @@ point to become literals in the tables' initializers, each table defined where t
 meets its strings in the executable's order; the rest become definitions with initializers
 from the executable's bytes, typed as MOM.H declares them, and bytes no global names get one.
 Assembly files are left.
+
+With --bss the same is done for the uninitialized data, which no file had defined: it is given
+to the files in link order, each taking the globals it references, and each file defines its
+part. Borland lays a file's uninitialized data out in the reverse of the order its names first
+appear in, which is MOM.H's order, so MOM.H declares them in a section of their own, a group per
+file in descending address order; apply writes only when every file matches.
 """
 import argparse
 import io
@@ -98,7 +104,7 @@ def declarations(text, texts=None):
         if stmt.startswith('extern '):
             stmt = stmt[7:]
         m = re.match(r'((?:(?:unsigned|signed|const|far)\s+)*(?:struct\s+\w+|char|int|long|short|'
-                     r'unsigned|void)(?:\s+(?:int|far))*)\s*(.*)$', stmt, re.S)
+                     r'unsigned|void)(?:\s+int)*)\s*(.*)$', stmt, re.S)
         if not m or not m.group(2):
             continue
         for d in split_top(m.group(2), ','):
@@ -194,6 +200,63 @@ def assign(items, cands):
     return out[::-1]
 
 
+def assign_long(items, cands):
+    """assign() for many items and candidates, in time linear in each; the owner changes only
+    at an even address, where -a starts a file's segment."""
+    m = len(cands)
+    col = {c: j for j, c in enumerate(cands)}
+    best, back = [], []
+    for i, (_o, refs) in enumerate(items):
+        gain = [0] * m
+        for r in refs:
+            if r in col:
+                gain[col[r]] = -1
+        if i == 0:
+            row = [(gain[j], 0) for j in range(m)]
+            back.append([None] * m)
+        else:
+            prev, row, ptr = best[-1], [], []
+            run, at = None, None                # the best of prev[0..j-1], one change on
+            for j in range(m):
+                stay = prev[j]
+                if run is not None and items[i][0] % 2 == 0 and (run[0], run[1] + 1) < stay:
+                    row.append((run[0] + gain[j], run[1] + 1))
+                    ptr.append(at)
+                else:
+                    row.append((stay[0] + gain[j], stay[1]))
+                    ptr.append(j)
+                if run is None or prev[j] < run:
+                    run, at = prev[j], j
+            back.append(ptr)
+        best.append(row)
+    j = min(range(m), key=lambda j: best[-1][j])
+    out = []
+    for i in range(len(items) - 1, -1, -1):
+        out.append(cands[j])
+        j = back[i][j] if i else j
+    return out[::-1]
+
+
+def plan_bss(got, order):
+    """[(stem, lo, hi, [names])]: the uninitialized data no file defines, given to the files in
+    link order, each taking the globals it references."""
+    acc, refs = got['acc'], references(got['objs'])
+    out = []
+    for lo, hi in acc['runs'](acc['init_end'], acc['bss_end']):
+        inside = [(o, n) for o, n in acc['named'] if lo <= o < hi]
+        if not inside or inside[0][0] > lo:
+            inside.insert(0, (lo, None))
+        items = [(o, refs.get(o, set())) for o, _n in inside]
+        owners = assign_long(items, order)
+        ends = [o for o, _n in inside[1:]] + [hi]
+        for (o, n), e, w in zip(inside, ends, owners):
+            if out and out[-1][0] == w and out[-1][2] == o:
+                out[-1] = (w, out[-1][1], e, out[-1][3] + ([n] if n else []))
+            else:
+                out.append((w, o, e, [n] if n else []))
+    return out
+
+
 def plan(got, order):
     """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners,
     in address order; a run no candidate references is given to None."""
@@ -261,7 +324,7 @@ class Version:
         self.ds = exe.ds
         self.code = {a: n for (k, a), n in got['symbols'].items() if k == 'code'}
         self.src = {}
-        self.drop, self.new = set(), {}
+        self.drop, self.new, self.bss = set(), {}, []
         self.extents, self._targets = {}, None
 
     def source(self, stem):
@@ -693,6 +756,60 @@ def place_definitions(v, text, defs, p, hi):
     return nl.join(out + lines[k:])
 
 
+def write_bss(v, stem, lo, hi):
+    """Edit stem's source (in v) to define the uninitialized globals ds:lo..hi; returns their
+    names. Their layout follows MOM.H's order (header_text())."""
+    named = v.named()
+    inside = sorted((a, n) for a, n in named.items() if lo <= a < hi)
+    if not inside or inside[0][0] > lo:
+        inside.insert(0, (lo, None))
+    items = [(a, e, n) for (a, n), e in zip(inside, item_ends(inside, hi))]
+    defs, names = [], []
+    while items:
+        a, e, n = items.pop(0)
+        names.append(n or f'g_{a:04X}')
+        if n is None or n not in v.types:
+            n = n or f'g_{a:04X}'
+            v.new[n] = ('char', f'{n}[]')
+            v.types[n] = ('array', ('int', 1, True), None)
+            v.texts[n] = v.new[n]
+        t = v.types[n]
+        base, decl = v.texts[n]
+        if t[0] == 'array' and t[2] is None:
+            esize = size_of(t[1], v.layout)
+            count = max((e - a) // esize, 1)
+            decl = re.sub(r'\[\s*\]', f'[{count}]', decl, count=1)
+            t = ('array', t[1], count)
+        rest = a + size_of(t, v.layout)
+        nxt = items[0][2] if items else None
+        aligned = nxt in v.types and word_aligned(v.types[nxt], v.layout) or e == hi
+        if e - rest > 1 or e - rest == 1 and not (aligned and rest % 2):
+            items.insert(0, (rest, e, None))
+        elif rest > e:
+            raise Unwritable(f'{n}: {e - a} bytes, its type {rest - a}')
+        defs.append(f'{base} {decl};')
+    text = v.source(stem)
+    nl = '\r\n' if '\r\n' in text else '\n'
+    lines = text.split(nl)
+    top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
+    v.src[stem] = nl.join(lines[:top] + defs + lines[top:])
+    return names
+
+
+def check_bss(v, stem, lo, hi, cfg):
+    """Problems of stem's compiled _BSS against ds:lo..hi."""
+    obj = compiled_data(v, stem, cfg)
+    k = next((i for i, sg in enumerate(obj.segs) if sg and sg['name'] == '_BSS'), None)
+    n = len(obj.segs[k]['data']) if k is not None else 0
+    out = []
+    if n not in (hi - lo, hi - lo - 1):
+        out.append((n, f'its _BSS is {n} bytes, the executable gives it {hi - lo}'))
+    for name, s, off, _l in obj.pubs:
+        if s == k and NAME.fullmatch(name) and int(name[3:], 16) != lo + off:
+            out.append((off, f'{name} is at ds:0x{lo + off:04X}'))
+    return out
+
+
 def compiled_data(v, stem, cfg):
     """stem's _DATA as its edited source compiles, or raises Unwritable with the errors."""
     with scratch('_datagen') as tmp:
@@ -711,22 +828,59 @@ def _compiled(v, stem, cfg, tmp):
     return Obj(built[0][0])
 
 
+BASE = re.compile(r'(?:(?:unsigned|signed|const|far)\s+)*(?:struct\s+\w+|char|int|long|short|'
+                  r'unsigned|void)(?:\s+int)*')
+
+
+def without(text, names):
+    """text with the declarators of names taken out of its extern declarations, and a
+    declaration left with none taken out whole."""
+    out, at = [], 0
+    for m in re.finditer(r'^extern\s+[^;]*;[^\S\n]*\n?', text, re.M):
+        stmt = m.group(0)
+        b = BASE.match(stmt, 7)
+        parts = split_top(stmt[b.end():stmt.rindex(';')], ',')
+        keep = [d for d in parts
+                if re.search(r'[A-Za-z_]\w*', d.replace('far', '   ')).group(0) not in names]
+        if len(keep) == len(parts):
+            continue
+        out.append(text[at:m.start()])
+        if keep:
+            keep[0] = ' ' + keep[0].lstrip()
+            out.append(stmt[:b.end()] + ','.join(keep) + stmt[stmt.rindex(';'):])
+        at = m.end()
+    return ''.join(out) + text[at:]
+
+
+BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a file's\n"
+            "   uninitialized data out in the reverse of the order its names first appear in, and\n"
+            "   this header is where they first appear: so each file's are declared in descending\n"
+            "   address order. */")
+
+
 def header_text(v):
-    """MOM.H without the extern declarations of v.drop, with those of v.new."""
-    text = v.mom_h
-    for n in sorted(v.drop):
-        base, decl = v.texts[n]
-        pat = re.escape(decl)
-        text, k = re.subn(r'(^extern[^;]*?),\s*' + pat + r'(?=\s*[,;])', r'\1', text, flags=re.M)
-        if not k:
-            text, k = re.subn(r'(^extern\s+[^;]*?)\b' + pat + r'\s*,\s*', r'\1', text, flags=re.M)
-        if not k:
-            text = re.sub(r'^extern\s+' + re.escape(base) + r'\s+' + pat + r'\s*;[^\n]*\n', '',
-                          text, flags=re.M)
-    if v.new:
-        nl = '\r\n' if '\r\n' in text else '\n'
+    """MOM.H without the extern declarations of v.drop, with those of v.new; with v.bss, the
+    uninitialized globals' declarations moved to a section of their own, a group per file."""
+    text = without(v.mom_h, set(v.drop) | {n for _s, ns in v.bss for n in ns})
+    nl = '\r\n' if '\r\n' in text else '\n'
+    new = [n for n in sorted(v.new) if not any(n in ns for _s, ns in v.bss)]
+    if new:
         text = text.rstrip() + nl + nl.join(f'extern {b} {d};' for b, d in
-                                             (v.new[n] for n in sorted(v.new))) + nl
+                                             (v.new[n] for n in new)) + nl
+    if v.bss:
+        text = text.rstrip() + nl + nl + BSS_NOTE.replace('\n', nl) + nl
+        for stem, names in v.bss:
+            lines, cur = [], None
+            for n in sorted(names, key=lambda n: -int(n[2:], 16)):
+                base, decl = v.texts[n]
+                if cur and cur[0] == base and len(cur[1]) + len(decl) + 2 <= 99:
+                    cur[1] += f', {decl}'
+                else:
+                    if cur:
+                        lines.append(cur[1] + ';')
+                    cur = [base, f'extern {base} {decl}']
+            lines.append(cur[1] + ';')
+            text += f'/* {stem}.C */' + nl + nl.join(lines) + nl
     return text
 
 
@@ -756,6 +910,31 @@ def save(v):
         json.dumps(dict(code + data), indent=2) + '\n')
 
 
+def bss_main(a, v, owners, cfg):
+    """try/apply --bss: every owner's uninitialized data written, then checked; apply writes
+    only when every file matches."""
+    for stem, ((lo, hi, _n),) in owners.items():
+        try:
+            v.bss.append((stem, write_bss(v, stem, lo, hi)))
+        except Unwritable as e:
+            print(f'{stem}: {e}')
+            return 1
+    bad = 0
+    for stem in a.files or list(owners):
+        (lo, hi, _n), = owners[stem]
+        try:
+            problems = check_bss(v, stem, lo, hi, cfg)
+        except Unwritable as e:
+            problems = [(0, str(e))]
+        bad += bool(problems)
+        print(f'{stem}: ' + ('; '.join(f'+0x{o:X}: {m}' for o, m in problems[:3]) if problems
+                             else f'ds:0x{lo:04X}..0x{hi:04X} matches'))
+    if a.command == 'apply' and not bad:
+        save(v)
+    print(f'{bad} files differ' + ('; nothing written' if bad and a.command == 'apply' else ''))
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('command', choices=['plan', 'try', 'apply'])
@@ -763,10 +942,11 @@ def main():
     ap.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)),
                                                       'mom131'))
     ap.add_argument('--exe')
+    ap.add_argument('--bss', action='store_true', help='the uninitialized data instead')
     a = ap.parse_args()
     exe = a.exe or game_exe()
     got = survey(a.version, exe)
-    runs = plan(got, link_order(got['exe'], a.version))
+    runs = (plan_bss if a.bss else plan)(got, link_order(got['exe'], a.version))
     if a.command == 'plan':
         for stem, lo, hi, names in runs:
             print(f'ds:0x{lo:04X}..0x{hi:04X} {hi - lo:5}  {stem or "(no owner)":8} '
@@ -780,6 +960,8 @@ def main():
     for stem, lo, hi, names in runs:
         if stem:
             owners.setdefault(stem, []).append((lo, hi, names))
+    if a.bss:
+        return bss_main(a, v, owners, cfg)
     done = 0
     for stem in a.files or list(owners):
         if not os.path.exists(os.path.join(a.version, stem + '.C')):
@@ -803,6 +985,7 @@ def main():
         save(v)
     print(f'{done} files written' if a.command == 'apply' else f'{done} files would match')
     return 0
+
 
 if __name__ == '__main__':
     sys.exit(main())
