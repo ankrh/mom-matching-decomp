@@ -13,6 +13,7 @@
  * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per g_9CD0 map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
+ * FUN_CD58D: calls FUN_09720(0, g_9EC0), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, g_9C94, g_9D42, g_9D3A, g_9D32, g_9D2A and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base g_760C.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -690,9 +691,35 @@ void far FUN_CD52A(void)
 
 void far FUN_CD58D(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0);
+    int i;
+
+    FUN_09720(0, g_9EC0);
+    g_9EB8[0] = (char far *)FUN_07F20(g_760C);
+    g_9EB8[1] = (char far *)FUN_07F20(g_760C + 100);
+    g_9EB0[0] = (char far *)FUN_07F20(g_760C + 200);
+    g_9EB0[1] = (char far *)FUN_07F20(g_760C + 300);
+    g_9EA8[0] = FUN_07F20(g_760C + 400);
+    g_9EA8[1] = FUN_07F20(g_760C + 600);
+    g_9EA0[0] = FUN_07F20(g_760C + 800);
+    g_9EA0[1] = FUN_07F20(g_760C + 825);
+    g_9E9C = (signed char far *)FUN_07F20(g_760C + 850);
+    g_9E98 = (signed char far *)FUN_07F20(g_760C + 860);
+    g_9E94 = (signed char far *)FUN_07F20(g_760C + 870);
+    g_9E90 = (signed char far *)FUN_07F20(g_760C + 880);
+    g_9E8C = (signed char far *)FUN_07F20(g_760C + 890);
+    g_9C94[0] = (unsigned far *)FUN_07F20(g_760C + 900);
+    g_9C94[1] = (unsigned far *)FUN_07F20(g_760C + 1500);
+    g_9D42[0] = (char far *)FUN_07F20(g_760C + 2100);
+    g_9D42[1] = (char far *)FUN_07F20(g_760C + 2200);
+    g_9D3A[0] = (char far *)FUN_07F20(g_760C + 2300);
+    g_9D3A[1] = (char far *)FUN_07F20(g_760C + 2400);
+    g_9D32[0] = FUN_07F20(g_760C + 2500);
+    g_9D32[1] = FUN_07F20(g_760C + 2700);
+    g_9D2A[0] = FUN_07F20(g_760C + 2900);
+    g_9D2A[1] = FUN_07F20(g_760C + 3000);
+    for (i = 0; i < 80; i++) {
+        g_9D4C[i] = FUN_07F20(g_760C + i * 2 + 3200);
+    }
 }
 
 void far FUN_CD798(void)
