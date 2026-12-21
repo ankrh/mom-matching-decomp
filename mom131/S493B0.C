@@ -270,13 +270,13 @@ void far FUN_49C64(int x, int y, int unit)
     }
     if (unit_list[unit].level > 0) {
         if (unit_list[unit].level > 6) {
-            pic = g_9946;
+            pic = high_level_pip_picture;
             start = 6;
         } else if (unit_list[unit].level > 3) {
-            pic = g_9948;
+            pic = mid_level_pip_picture;
             start = 3;
         } else {
-            pic = g_994A;
+            pic = low_level_pip_picture;
             start = 0;
         }
         for (i = 0, j = start; j < unit_list[unit].level; i++, j++) {
@@ -291,13 +291,13 @@ void far FUN_49C64(int x, int y, int unit)
         ly = y + 0x13;
         switch (level) {
         case 1:
-            pic = g_9950;
+            pic = magic_weapon_picture;
             break;
         case 2:
-            pic = g_994E;
+            pic = mithril_weapon_picture;
             break;
         case 3:
-            pic = g_994C;
+            pic = adamantium_weapon_picture;
             break;
         }
         FUN_13D2C(pic, weapon_icon_frame);
@@ -374,7 +374,7 @@ int far FUN_49F6C(int x, int y, int unit)
     x += (3 - count) * 10;
     for (i = 0; i < count; i++) {
         px = x + i * 10;
-        FUN_13913(px, y, (&g_9978)[icons[i]]);
+        FUN_13913(px, y, (&move_sailing_picture)[icons[i]]);
     }
 }
 

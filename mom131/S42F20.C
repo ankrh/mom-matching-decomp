@@ -9,7 +9,7 @@
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
  *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
  * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
- * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
+ * FUN_447D4: draws the seven images game_button_picture..plane_button_picture along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
@@ -765,20 +765,20 @@ void far FUN_44287(void)
 void far FUN_443D1(void)
 {
     if (num_cur_group_units > 0) {
-        done_control = FUN_1DB79(0xF6, 0xB0, no_label, g_9964, "D", -1);
-        patrol_control = FUN_1DB79(0x118, 0xB0, no_label, g_9968, no_label, -1);
-        wait_control = FUN_1DB79(0xF6, 0xBA, no_label, g_9966, "W", -1);
+        done_control = FUN_1DB79(0xF6, 0xB0, no_label, group_done_button_picture, "D", -1);
+        patrol_control = FUN_1DB79(0x118, 0xB0, no_label, group_patrol_button_picture, no_label, -1);
+        wait_control = FUN_1DB79(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
         special_action_control = -1000;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_995E, no_label, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_purify_button_picture, no_label, -1);
                 break;
             case 9:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_995C, no_label, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_meld_button_picture, no_label, -1);
                 break;
             default:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_9962, "B", -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_build_button_picture, "B", -1);
                 break;
             }
         }
@@ -789,88 +789,88 @@ void far FUN_443D1(void)
         wait_control = -1000;
         special_action_control = -1000;
         if (all_units_moved == 0) {
-            wait_control = FUN_1DB79(0xF6, 0xBA, no_label, g_9966, "W", -1);
+            wait_control = FUN_1DB79(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
         }
     }
 }
 void far FUN_444EF(void)
 {
     if (num_cur_group_units > 0) {
-        FUN_13D2C(g_9964, 0);
-        FUN_13913(0xF6, 0xB0, g_9964);
+        FUN_13D2C(group_done_button_picture, 0);
+        FUN_13913(0xF6, 0xB0, group_done_button_picture);
         help_regions[7].help_entry = 0xDF;
-        FUN_13D2C(g_9968, 0);
-        FUN_13913(0x118, 0xB0, g_9968);
+        FUN_13D2C(group_patrol_button_picture, 0);
+        FUN_13913(0x118, 0xB0, group_patrol_button_picture);
         help_regions[8].help_entry = 0xE0;
-        FUN_13D2C(g_9966, 0);
-        FUN_13913(0xF6, 0xBA, g_9966);
+        FUN_13D2C(group_wait_button_picture, 0);
+        FUN_13913(0xF6, 0xBA, group_wait_button_picture);
         help_regions[9].help_entry = 0xE1;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                FUN_13D2C(g_995E, 0);
-                FUN_13913(0x118, 0xBA, g_995E);
+                FUN_13D2C(group_purify_button_picture, 0);
+                FUN_13913(0x118, 0xBA, group_purify_button_picture);
                 help_regions[10].help_entry = 0xE3;
                 break;
             case 9:
-                FUN_13D2C(g_995C, 0);
-                FUN_13913(0x118, 0xBA, g_995C);
+                FUN_13D2C(group_meld_button_picture, 0);
+                FUN_13913(0x118, 0xBA, group_meld_button_picture);
                 help_regions[10].help_entry = 0xE4;
                 break;
             default:
-                FUN_13D2C(g_9962, 0);
-                FUN_13913(0x118, 0xBA, g_9962);
+                FUN_13D2C(group_build_button_picture, 0);
+                FUN_13913(0x118, 0xBA, group_build_button_picture);
                 help_regions[10].help_entry = 0xE2;
                 break;
             }
         } else {
-            FUN_13D2C(g_9954, 0);
-            FUN_13913(0x118, 0xBA, g_9954);
+            FUN_13D2C(no_special_action_picture, 0);
+            FUN_13913(0x118, 0xBA, no_special_action_picture);
             help_regions[10].help_entry = -1;
         }
     } else {
-        FUN_13D2C(g_995A, 0);
-        FUN_13913(0xF6, 0xB0, g_995A);
+        FUN_13D2C(group_done_disabled_picture, 0);
+        FUN_13913(0xF6, 0xB0, group_done_disabled_picture);
         help_regions[7].help_entry = -1;
-        FUN_13D2C(g_9958, 0);
-        FUN_13913(0x118, 0xB0, g_9958);
+        FUN_13D2C(group_patrol_disabled_picture, 0);
+        FUN_13913(0x118, 0xB0, group_patrol_disabled_picture);
         help_regions[8].help_entry = -1;
-        FUN_13D2C(g_9954, 0);
-        FUN_13913(0x118, 0xBA, g_9954);
+        FUN_13D2C(no_special_action_picture, 0);
+        FUN_13913(0x118, 0xBA, no_special_action_picture);
         help_regions[10].help_entry = -1;
-        FUN_13D2C(g_9966, 0);
-        FUN_13913(0xF6, 0xBA, g_9966);
+        FUN_13D2C(group_wait_button_picture, 0);
+        FUN_13913(0xF6, 0xBA, group_wait_button_picture);
         help_regions[9].help_entry = -1;
     }
 }
 
 void far FUN_446DA(void)
 {
-    game_control = FUN_1DB79(7, 4, no_label, g_9972, "G", -1);
-    spells_control = FUN_1DB79(0x2F, 4, no_label, g_996A, "S", -1);
-    armies_control = FUN_1DB79(0x59, 4, no_label, g_9974, "A", -1);
-    cities_control = FUN_1DB79(0x8C, 4, no_label, g_9970, no_label, -1);
-    magic_control = FUN_1DB79(0xB8, 4, no_label, g_996E, "M", -1);
-    info_control = FUN_1DB79(0xE2, 4, no_label, g_996C, "I", -1);
-    plane_control = FUN_1DB79(0x10E, 4, no_label, g_9976, plane_hotkey, -1);
+    game_control = FUN_1DB79(7, 4, no_label, game_button_picture, "G", -1);
+    spells_control = FUN_1DB79(0x2F, 4, no_label, spells_button_picture, "S", -1);
+    armies_control = FUN_1DB79(0x59, 4, no_label, armies_button_picture, "A", -1);
+    cities_control = FUN_1DB79(0x8C, 4, no_label, cities_button_picture, no_label, -1);
+    magic_control = FUN_1DB79(0xB8, 4, no_label, magic_button_picture, "M", -1);
+    info_control = FUN_1DB79(0xE2, 4, no_label, info_button_picture, "I", -1);
+    plane_control = FUN_1DB79(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
 }
 
 void far FUN_447D4(void)
 {
-    FUN_13D2C(g_9972, 0);
-    FUN_13913(7, 4, g_9972);
-    FUN_13D2C(g_996A, 0);
-    FUN_13913(0x2F, 4, g_996A);
-    FUN_13D2C(g_9974, 0);
-    FUN_13913(0x59, 4, g_9974);
-    FUN_13D2C(g_9970, 0);
-    FUN_13913(0x8C, 4, g_9970);
-    FUN_13D2C(g_996E, 0);
-    FUN_13913(0xB8, 4, g_996E);
-    FUN_13D2C(g_996C, 0);
-    FUN_13913(0xE2, 4, g_996C);
-    FUN_13D2C(g_9976, 0);
-    FUN_13913(0x10E, 4, g_9976);
+    FUN_13D2C(game_button_picture, 0);
+    FUN_13913(7, 4, game_button_picture);
+    FUN_13D2C(spells_button_picture, 0);
+    FUN_13913(0x2F, 4, spells_button_picture);
+    FUN_13D2C(armies_button_picture, 0);
+    FUN_13913(0x59, 4, armies_button_picture);
+    FUN_13D2C(cities_button_picture, 0);
+    FUN_13913(0x8C, 4, cities_button_picture);
+    FUN_13D2C(magic_button_picture, 0);
+    FUN_13913(0xB8, 4, magic_button_picture);
+    FUN_13D2C(info_button_picture, 0);
+    FUN_13913(0xE2, 4, info_button_picture);
+    FUN_13D2C(plane_button_picture, 0);
+    FUN_13913(0x10E, 4, plane_button_picture);
 }
 
 void far FUN_448C7(void)

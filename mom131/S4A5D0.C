@@ -129,18 +129,18 @@ void far FUN_4AB94(void)
 
 void far FUN_4AB9F(void)
 {
-    FUN_13D2C(g_995A, 0);
-    FUN_13913(0xf6, 0xb0, g_995A);
-    FUN_13D2C(g_9958, 0);
-    FUN_13913(0x118, 0xb0, g_9958);
-    FUN_13D2C(g_9956, 0);
-    FUN_13913(0xf6, 0xba, g_9956);
+    FUN_13D2C(group_done_disabled_picture, 0);
+    FUN_13913(0xf6, 0xb0, group_done_disabled_picture);
+    FUN_13D2C(group_patrol_disabled_picture, 0);
+    FUN_13913(0x118, 0xb0, group_patrol_disabled_picture);
+    FUN_13D2C(group_wait_disabled_picture, 0);
+    FUN_13913(0xf6, 0xba, group_wait_disabled_picture);
     if (special_action != -1) {
-        FUN_13D2C(g_9952, 0);
-        FUN_13913(0x118, 0xba, g_9952);
+        FUN_13D2C(special_action_disabled_picture, 0);
+        FUN_13913(0x118, 0xba, special_action_disabled_picture);
     } else {
-        FUN_13D2C(g_9954, 0);
-        FUN_13913(0x118, 0xba, g_9954);
+        FUN_13D2C(no_special_action_picture, 0);
+        FUN_13913(0x118, 0xba, no_special_action_picture);
     }
 }
 

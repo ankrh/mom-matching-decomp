@@ -276,49 +276,49 @@ int treasure_box_bottom_picture;
 int treasure_box_yes_no_picture;
 int g_9920;
 int main_screen_background_picture;
-int g_9924[9];
-int g_9936;
-int g_9938;
-int g_993A;
-int g_993C;
-int g_993E;
-int g_9940;
-int g_9942;
-int g_9944;
-int g_9946;
-int g_9948;
-int g_994A;
-int g_994C;
-int g_994E;
-int g_9950;
-int g_9952;
-int g_9954;
-int g_9956;
-int g_9958;
-int g_995A;
-int g_995C;
-int g_995E;
+int group_unit_backdrop_pictures[9];	/* MAIN.LBX 24-32, behind each unit of the group panel */
+int city_screen_background_picture;
+int production_note_backdrop_picture;	/* covers the production icons while producing Trade Goods or Housing */
+int production_filled_picture;	/* one per ten production accumulated */
+int production_empty_picture;	/* one per ten production still needed */
+int city_buy_disabled_picture;
+int city_ok_button_picture;
+int city_buy_button_picture;
+int city_change_button_picture;
+int high_level_pip_picture;	/* one per level past 6 */
+int mid_level_pip_picture;	/* one per level past 3, for levels 4-6 */
+int low_level_pip_picture;	/* one per level, for levels 1-3 */
+int adamantium_weapon_picture;
+int mithril_weapon_picture;
+int magic_weapon_picture;
+int special_action_disabled_picture;	/* special action button while the group buttons are disabled */
+int no_special_action_picture;	/* special action slot when the group has none */
+int group_wait_disabled_picture;
+int group_patrol_disabled_picture;
+int group_done_disabled_picture;
+int group_meld_button_picture;
+int group_purify_button_picture;
 char g_9960[2];
-int g_9962;
-int g_9964;
-int g_9966;
-int g_9968;
-int g_996A;
-int g_996C;
-int g_996E;
-int g_9970;
-int g_9972;
-int g_9974;
-int g_9976;
-int g_9978;
-int g_997A;
-int g_997C;
-int g_997E;
-int g_9980;
-int g_9982;
-int g_9984;
+int group_build_button_picture;	/* Construction or Create Outpost */
+int group_done_button_picture;
+int group_wait_button_picture;
+int group_patrol_button_picture;
+int spells_button_picture;
+int info_button_picture;
+int magic_button_picture;
+int cities_button_picture;
+int game_button_picture;
+int armies_button_picture;
+int plane_button_picture;
+int move_sailing_picture;	/* movement icons move_sailing_picture..move_walking_picture, indexed 0-8 as one table */
+int move_swimming_picture;	/* also a group mixing flying and swimming units */
+int move_mountaineer_picture;
+int move_forester_picture;
+int move_flying_picture;
+int move_path_finding_picture;	/* also Non Corporeal and Wraith Form */
+int move_planar_travel_picture;	/* Planar Travel or Plane Shift */
 int g_9986;
-int g_9988;
+int move_walking_picture;	/* a group with no movement ability */
 char g_998A[2];
 void far FUN_38AB0(void)
 {
@@ -428,41 +428,41 @@ void far FUN_38F1B(void)
 {
     register int i;
     main_screen_background_picture = LBX_LOAD("MAIN", 0);
-    g_9972 = LBX_LOAD("MAIN", 1);
-    g_996A = LBX_LOAD("MAIN", 2);
-    g_9974 = LBX_LOAD("MAIN", 3);
-    g_9970 = LBX_LOAD("MAIN", 4);
-    g_996E = LBX_LOAD("MAIN", 5);
-    g_996C = LBX_LOAD("MAIN", 6);
-    g_9976 = LBX_LOAD("MAIN", 7);
-    g_9964 = LBX_LOAD("MAIN", 8);
-    g_9968 = LBX_LOAD("MAIN", 9);
-    g_9966 = LBX_LOAD("MAIN", 10);
-    g_9962 = LBX_LOAD("MAIN", 11);
-    g_995E = LBX_LOAD("MAIN", 42);
-    g_995C = LBX_LOAD("MAIN", 49);
-    g_995A = LBX_LOAD("MAIN", 12);
-    g_9958 = LBX_LOAD("MAIN", 13);
-    g_9956 = LBX_LOAD("MAIN", 14);
-    g_9954 = LBX_LOAD("MAIN", 15);
-    g_9952 = LBX_LOAD("MAIN", 43);
-    g_994A = LBX_LOAD("MAIN", 51);
-    g_9948 = LBX_LOAD("MAIN", 52);
-    g_9946 = LBX_LOAD("MAIN", 53);
-    g_9950 = LBX_LOAD("MAIN", 54);
-    g_994E = LBX_LOAD("MAIN", 55);
-    g_994C = LBX_LOAD("MAIN", 56);
-    g_9978 = LBX_LOAD("MAIN", 18);
-    g_997A = LBX_LOAD("MAIN", 19);
-    g_997C = LBX_LOAD("MAIN", 20);
-    g_997E = LBX_LOAD("MAIN", 21);
-    g_9980 = LBX_LOAD("MAIN", 22);
-    g_9982 = LBX_LOAD("MAIN", 23);
-    g_9984 = LBX_LOAD("MAIN", 36);
+    game_button_picture = LBX_LOAD("MAIN", 1);
+    spells_button_picture = LBX_LOAD("MAIN", 2);
+    armies_button_picture = LBX_LOAD("MAIN", 3);
+    cities_button_picture = LBX_LOAD("MAIN", 4);
+    magic_button_picture = LBX_LOAD("MAIN", 5);
+    info_button_picture = LBX_LOAD("MAIN", 6);
+    plane_button_picture = LBX_LOAD("MAIN", 7);
+    group_done_button_picture = LBX_LOAD("MAIN", 8);
+    group_patrol_button_picture = LBX_LOAD("MAIN", 9);
+    group_wait_button_picture = LBX_LOAD("MAIN", 10);
+    group_build_button_picture = LBX_LOAD("MAIN", 11);
+    group_purify_button_picture = LBX_LOAD("MAIN", 42);
+    group_meld_button_picture = LBX_LOAD("MAIN", 49);
+    group_done_disabled_picture = LBX_LOAD("MAIN", 12);
+    group_patrol_disabled_picture = LBX_LOAD("MAIN", 13);
+    group_wait_disabled_picture = LBX_LOAD("MAIN", 14);
+    no_special_action_picture = LBX_LOAD("MAIN", 15);
+    special_action_disabled_picture = LBX_LOAD("MAIN", 43);
+    low_level_pip_picture = LBX_LOAD("MAIN", 51);
+    mid_level_pip_picture = LBX_LOAD("MAIN", 52);
+    high_level_pip_picture = LBX_LOAD("MAIN", 53);
+    magic_weapon_picture = LBX_LOAD("MAIN", 54);
+    mithril_weapon_picture = LBX_LOAD("MAIN", 55);
+    adamantium_weapon_picture = LBX_LOAD("MAIN", 56);
+    move_sailing_picture = LBX_LOAD("MAIN", 18);
+    move_swimming_picture = LBX_LOAD("MAIN", 19);
+    move_mountaineer_picture = LBX_LOAD("MAIN", 20);
+    move_forester_picture = LBX_LOAD("MAIN", 21);
+    move_flying_picture = LBX_LOAD("MAIN", 22);
+    move_path_finding_picture = LBX_LOAD("MAIN", 23);
+    move_planar_travel_picture = LBX_LOAD("MAIN", 36);
     g_9986 = LBX_LOAD("MAIN", 37);
-    g_9988 = LBX_LOAD("MAIN", 38);
+    move_walking_picture = LBX_LOAD("MAIN", 38);
     for (i = 0; i < 9; i++)
-        g_9924[i] = LBX_LOAD("MAIN", i + 24);
+        group_unit_backdrop_pictures[i] = LBX_LOAD("MAIN", i + 24);
     next_turn_pressed_picture = LBX_LOAD("MAIN", 58);
     income_panel_picture = LBX_LOAD("MAIN", 34);
     next_turn_panel_picture = LBX_LOAD("MAIN", 35);
@@ -483,15 +483,15 @@ void far FUN_38F1B(void)
 void far FUN_392B5(void)
 {
     register int i;
-    g_9936 = FUN_08283("BACKGRND", 6, picture_space);
-    g_9942 = FUN_08283("BACKGRND", 7, picture_space);
-    g_9944 = FUN_08283("BACKGRND", 8, picture_space);
-    g_9940 = FUN_08283("BACKGRND", 9, picture_space);
+    city_screen_background_picture = FUN_08283("BACKGRND", 6, picture_space);
+    city_buy_button_picture = FUN_08283("BACKGRND", 7, picture_space);
+    city_change_button_picture = FUN_08283("BACKGRND", 8, picture_space);
+    city_ok_button_picture = FUN_08283("BACKGRND", 9, picture_space);
     building_backdrop_picture = FUN_08283("BACKGRND", 10, picture_space);
-    g_993C = FUN_08283("BACKGRND", 11, picture_space);
-    g_993A = FUN_08283("BACKGRND", 12, picture_space);
-    g_9938 = FUN_08283("BACKGRND", 13, picture_space);
-    g_993E = FUN_08283("BACKGRND", 14, picture_space);
+    production_empty_picture = FUN_08283("BACKGRND", 11, picture_space);
+    production_filled_picture = FUN_08283("BACKGRND", 12, picture_space);
+    production_note_backdrop_picture = FUN_08283("BACKGRND", 13, picture_space);
+    city_buy_disabled_picture = FUN_08283("BACKGRND", 14, picture_space);
     city_spells_up_arrow_picture = FUN_08283("BACKGRND", 15, picture_space);
     city_spells_down_arrow_picture = FUN_08283("BACKGRND", 16, picture_space);
     blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);

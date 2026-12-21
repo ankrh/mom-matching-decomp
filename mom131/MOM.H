@@ -2614,11 +2614,11 @@ extern int spell_music, spell_sound, spell_animation;
 extern struct Spell_Data far *spell_data;
 /* S38AB0.C */
 extern char g_998A[];
-extern int g_9988, g_9986, g_9984, g_9982, g_9980, g_997E, g_997C, g_997A, g_9978, g_9976, g_9974;
-extern int g_9972, g_9970, g_996E, g_996C, g_996A, g_9968, g_9966, g_9964, g_9962;
+extern int move_walking_picture, g_9986, move_planar_travel_picture, move_path_finding_picture, move_flying_picture, move_forester_picture, move_mountaineer_picture, move_swimming_picture, move_sailing_picture, plane_button_picture, armies_button_picture;
+extern int game_button_picture, cities_button_picture, magic_button_picture, info_button_picture, spells_button_picture, group_patrol_button_picture, group_wait_button_picture, group_done_button_picture, group_build_button_picture;
 extern char g_9960[];
-extern int g_995E, g_995C, g_995A, g_9958, g_9956, g_9954, g_9952, g_9950, g_994E, g_994C, g_994A;
-extern int g_9948, g_9946, g_9944, g_9942, g_9940, g_993E, g_993C, g_993A, g_9938, g_9936, g_9924[];
+extern int group_purify_button_picture, group_meld_button_picture, group_done_disabled_picture, group_patrol_disabled_picture, group_wait_disabled_picture, no_special_action_picture, special_action_disabled_picture, magic_weapon_picture, mithril_weapon_picture, adamantium_weapon_picture, low_level_pip_picture;
+extern int mid_level_pip_picture, high_level_pip_picture, city_change_button_picture, city_buy_button_picture, city_ok_button_picture, city_buy_disabled_picture, production_empty_picture, production_filled_picture, production_note_backdrop_picture, city_screen_background_picture, group_unit_backdrop_pictures[];
 extern int main_screen_background_picture, g_9920, treasure_box_yes_no_picture, treasure_box_bottom_picture, treasure_box_top_picture, portrait_frame_picture, special2_pictures[], ability_icon_pictures[], stat_icon_pictures[], bonus_stat_icon_pictures[];
 extern int build_view_background_picture, unit_view_background_picture, ability_up_arrow_picture, ability_down_arrow_picture, ability_frame_pictures[], gold_deficit_one_picture, maintenance_gold_picture, hero_portrait_frame_picture, unit_water_backdrop, mood_portrait_picture;
 extern char g_9794[];
