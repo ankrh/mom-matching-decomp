@@ -39,6 +39,7 @@
  * FUN_EDB58: for each populated g_9CBC entry, stores in f_5C how many of its FUN_C008C tiles have bit 0x80 set in g_9CB8.
  * FUN_EDD57: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
  * FUN_EDDC7: checks a wrapped tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
+ * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -669,8 +670,35 @@ int far FUN_EDDC7(int p1, int p2, int p3)
     return 1;
 }
 
-void far FUN_EDE68(void)
+int far FUN_EDE68(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int cost = 0;
+    register int tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile >= 0x25A) cost = 0;
+    if (tile == 1) cost = 0;
+    if (tile < 0xA2) cost = 10;
+    if (tile > 0x1D8) cost = 10;
+    if (tile > 0x1D3) cost = 25;
+    if (tile > 0x1C3) cost = 10;
+    if (tile > 0x123) cost = 0;
+    if (tile > 0x112) cost = 0;
+    if (tile > 0x102) cost = 0;
+    if (tile > 0xB8) cost = 25;
+    switch (tile) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: cost = 0; break;
+    case 0xA3: case 0xB7: case 0xB8: cost = 0; break;
+    case 0xA4: cost = 0; break;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: cost = 0; break;
+    case 0xA6: case 0xB1: case 0xB2: cost = 0; break;
+    case 0xA7: case 0xB5: case 0xB6: cost = 0; break;
+    case 0xA8: cost = 0; break;
+    case 0xA9: cost = 0; break;
+    case 0xAA: cost = 0; break;
+    case 0xB3: cost = 0; break;
+    case 0xAB: cost = 0; break;
+    }
+    if (FUN_C2F24(x, y, p)) cost /= 2;
+    return cost;
 }
 
