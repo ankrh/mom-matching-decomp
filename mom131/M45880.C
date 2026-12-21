@@ -1,4 +1,5 @@
-/* * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
+/* * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
+   * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
    * FUN_M459EA: clears g_9D22, then for every pair of players in g_9ECA sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
@@ -1057,8 +1058,29 @@ int far FUN_M48853(int p1)
     return count;
 }
 
-int far FUN_06F96(int * p1, int p2)
+int far FUN_06F96(int *p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int i, remaining, index, j;
+    register int *weights;
+    register unsigned total;
+    weights = p1;
+restart:
+    total = 0;
+    for (i = 0; i < p2; i++) {
+        total += weights[i];
+        if (total >= 512) {
+            for (j = 0; j < p2; j++)
+                weights[j] = (unsigned)weights[j] >> 1;
+            goto restart;
+        }
+    }
+    if (total == 0) return 0;
+    remaining = FUN_0FFA8(total) - weights[0];
+    index = 0;
+    while (remaining > 0 && index < p2 - 1) {
+        index++;
+        remaining = remaining - weights[index];
+    }
+    return index;
 }
 
