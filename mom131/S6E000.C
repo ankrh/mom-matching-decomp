@@ -1,4 +1,5 @@
 /*
+ * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in g_9CBC's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws g_C5CE, g_C5D2 unless g_C5C2 is 5, and g_C5D0 at fixed positions.
  * FUN_6ED16: unless g_C5C2 is 5 (then returns 0), draws g_C5D4, calls FUN_15C35, and draws g_C5D2 and g_C5D0.
@@ -225,7 +226,20 @@ void far FUN_6F208(void)
 
 void far FUN_6F3F4(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int x;
+    int y;
+
+    FUN_1278A();
+    FUN_15C35();
+    if (g_C5BC < 27) {
+        x = g_511C[g_C5BC].f_00;
+        y = g_511C[g_C5BC].f_02;
+        FUN_13BBB(g_C5BE, g_C5BA);
+        FUN_15AE7(g_C5BA, g_511C[g_C5BC].f_06, g_511C[g_C5BC].f_06);
+        FUN_13DFC(x, y, g_511C[g_C5BC].f_04, g_C5BA);
+    }
+    g_C5C8++;
+    g_C5BC++;
 }
 
 void far FUN_6F48A(void)
