@@ -5,6 +5,7 @@
  * FUN_ECD1F: returns a modified cost based on the tile's g_9CB8 low nibble.
  * FUN_ECDAC: returns a modified cost for tiles with g_9CB8 low nibble 3.
  * FUN_ECE30: returns a modified cost for tiles with g_9CB8 low nibble 4.
+ * FUN_ECEB4: returns a modified cost for tiles with g_9CB8 low nibble 5.
  * FUN_ECC94: checks whether a wrapped tile's value modulo 0x2FA lies in one of three ranges.
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
@@ -131,9 +132,17 @@ int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
-int far FUN_ECEB4(int p1, int p2, int p3, int p4, int p5)
+int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int value;
+    register int cost;
+    value = g_9CB8[p3][p2][p1] & 15;
+    cost = 0;
+    if (value == 5) cost = 5;
+    if (p5) cost *= 2;
+    if (p4) cost = cost * 3 / 2;
+    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    return cost;
 }
 
 int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
