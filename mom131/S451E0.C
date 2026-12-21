@@ -10,6 +10,7 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_457A2: finds the first g_9CCC record matching coordinates and plane.
+   FUN_45805: if the first of p1 units in p2 stands on one of the six g_9CC4 records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for g_BD8C; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six g_9CC4 records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
@@ -192,10 +193,42 @@ int far FUN_457A2(int p1, int p2, int p3)
     return found;
 }
 
-void far FUN_45805(int p1, int * p2, int p3)
+int far FUN_45805(int count, int *units, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int unit, found, idx, x, y;
+    register int i;
+
+    if (count < 1) return 0;
+    x = g_9EC2[units[0]].f_00;
+    y = g_9EC2[units[0]].f_01;
+    found = 0;
+    for (i = 0; i < 6 && found == 0; i++) {
+        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y) {
+            found = 1;
+            idx = i;
+        }
+    }
+    if (found == 1 && FUN_4A4FB() == 1) found = 0;
+    if (found == 1) {
+        for (i = 0; i < count; i++) {
+            unit = units[i];
+            g_9EC2[unit].f_14 = 1;
+        }
+        unit = units[0];
+        g_9CC4[idx].f_02 = g_9EC2[unit].f_03;
+        if (g_9EC2[unit].f_03 == g_BD8C) {
+            FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 0);
+            FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 1);
+        }
+    } else {
+        for (i = 0; i < count; i++) {
+            unit = units[i];
+            if (g_9EC2[unit].f_14 == 1) {
+                g_9EC2[unit].f_02 = plane;
+                g_9EC2[unit].f_14 = 0;
+            }
+        }
+    }
 }
 
 void far FUN_459C4(void)
