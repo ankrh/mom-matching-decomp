@@ -1388,7 +1388,7 @@ def repair(a):
 # {"name": ..., and any of:
 #   "match": a regex over contorted_dos's candidates ("KIND FILE:LINE: TEXT"), listed for it,
 #   "files": the version's files it may change (default every source file, both headers and
-#            symbols.json),
+#            symbols.json; [] none),
 #   "note": a line of guidance}.
 # names_data: the agent also writes names.txt, `OLD NEW` pairs for rename_dos.py, which the judge
 # and the merge apply after its other changes.
@@ -1444,6 +1444,9 @@ def sweep_one(a, lock, kind, subject, agent):
     shutil.copy2(SETTINGS, run_dir)
     if os.path.exists(os.path.join(REPO, 'GLOSSARY.md')):
         shutil.copy2(os.path.join(REPO, 'GLOSSARY.md'), run_dir)
+    if kind == 'names_data':                    # the agent tries its names with the renamer
+        for f in ('rename_dos.py', 'match_dos.py'):
+            shutil.copy2(os.path.join(MATCHING, f), run_dir)
     if kind == 'uncontort':
         kinds = contorted.__doc__.split('Kinds:\n')[1]
         write_lf(os.path.join(run_dir, 'candidates.txt'), '\n'.join(rows) + '\n\nKinds:\n' + kinds)
@@ -1495,7 +1498,8 @@ def judge_sweep(run_dir, kind, files=None):
     asm_hw run may change its assembly), and the pristine harness verifies its whole version,
     with a names_data run's names.txt applied."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
-    allowed = tuple(files) if files else tuple(f for f in version_files(base) if f != 'matches.json')
+    allowed = tuple(files) if files is not None else tuple(
+        f for f in version_files(base) if f != 'matches.json')
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
     os.makedirs(vdir)

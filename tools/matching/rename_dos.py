@@ -5,6 +5,7 @@ version still verifies (match_dos.py verify, every executable).
     rename_dos.py OLD NEW [OLD NEW ...]        a routine, a global or a record type (struct tag)
     rename_dos.py TYPE.FIELD NEW [...]         a field of record type TYPE
     rename_dos.py --from FILE                  the pairs in FILE, one `OLD NEW` per line
+                                               (a `#` starts a comment)
 
 A field's name is not unique (every record has an f_02), so a field is renamed in its struct in
 the types header and then at each use the compiler finds wrong: Borland C++ 3.1 compiled with -j0
@@ -180,12 +181,13 @@ def verify(texts, version, link):
 
 def pairs(args):
     if args.source:
-        words = open(args.source, encoding='utf-8').read().split()
+        words = ' '.join(ln.split('#')[0] for ln in open(args.source, encoding='utf-8')).split()
     else:
         words = args.names
     if len(words) % 2:
         raise SystemExit('names come in pairs: OLD NEW')
-    return list(zip(words[::2], words[1::2]))
+    found = list(zip(words[::2], words[1::2]))      # fields first: they name a record by its old tag
+    return [p for p in found if '.' in p[0]] + [p for p in found if '.' not in p[0]]
 
 
 def main():
