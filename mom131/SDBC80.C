@@ -7,10 +7,10 @@
  *   cost is below range, else 0.
  */
 #include "MOM.H"
-int *g_D384;
-int g_70C8[8] = {-20, 20, 22, -22, -21, 21, -1, 1};
-int g_70D8[8] = {-20, -0x3E8, 22, -0x3E8, -21, 21, -0x3E8, 1};
-int g_70E8[8] = {-0x3E8, 20, -0x3E8, -22, -21, 21, -1, -0x3E8};
+int *combat_path_reverse_cells; /* path cells from destination back to start; reuses g_D148's memory */
+int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1}; /* cell index offsets: 4 diagonals, then 4 straight */
+int combat_path_left_edge_offsets[8] = {-20, -0x3E8, 22, -0x3E8, -21, 21, -0x3E8, 1}; /* for column 0; -1000 off the map */
+int combat_path_right_edge_offsets[8] = {-0x3E8, 20, -0x3E8, -22, -21, 21, -1, -0x3E8}; /* for column 20; -1000 off the map */
 
 int far FUN_DBC80(int x0, int y0, int x1, int y1)
 {
@@ -47,7 +47,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
             if (cost != 0xFF) {
                 old = combat_path_from_cells[cell];
                 for (dir = 0; dir < 4; dir++) {
-                    nb = cell + g_70D8[dir];
+                    nb = cell + combat_path_left_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {
@@ -62,7 +62,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
                     }
                 }
                 for (dir = 4; dir < 8; dir++) {
-                    nb = cell + g_70D8[dir];
+                    nb = cell + combat_path_left_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {
@@ -83,7 +83,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
                 if (cost != 0xFF) {
                     old = combat_path_from_cells[cell];
                     for (dir = 0; dir < 4; dir++) {
-                        nb = cell + g_70C8[dir];
+                        nb = cell + combat_path_neighbor_offsets[dir];
                         if (nb >= 0 && nb < 462) {
                             nb_cost = combat_path_costs[nb];
                             if (nb_cost != 0xFF) {
@@ -98,7 +98,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
                         }
                     }
                     for (dir = 4; dir < 8; dir++) {
-                        nb = cell + g_70C8[dir];
+                        nb = cell + combat_path_neighbor_offsets[dir];
                         if (nb >= 0 && nb < 462) {
                             nb_cost = combat_path_costs[nb];
                             if (nb_cost != 0xFF) {
@@ -119,7 +119,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
             if (cost != 0xFF) {
                 old = combat_path_from_cells[cell];
                 for (dir = 0; dir < 4; dir++) {
-                    nb = cell + g_70E8[dir];
+                    nb = cell + combat_path_right_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {
@@ -134,7 +134,7 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
                     }
                 }
                 for (dir = 4; dir < 8; dir++) {
-                    nb = cell + g_70E8[dir];
+                    nb = cell + combat_path_right_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {
@@ -152,17 +152,17 @@ int far FUN_DBC80(int x0, int y0, int x1, int y1)
             cell++;
         }
     }
-    g_D384 = (int *)g_D148;
+    combat_path_reverse_cells = (int *)g_D148;
     combat_path_length = 0;
     cell = x1 + y1 * 21;
     while (combat_path_from_cells[cell] != cell) {
-        g_D384[combat_path_length] = cell;
+        combat_path_reverse_cells[combat_path_length] = cell;
         cell = combat_path_from_cells[cell];
         combat_path_length++;
     }
     for (i = 0; i < combat_path_length; i++) {
-        combat_path_x[i] = g_D384[combat_path_length - 1 - i] % 21;
-        combat_path_y[i] = g_D384[combat_path_length - 1 - i] / 21;
+        combat_path_x[i] = combat_path_reverse_cells[combat_path_length - 1 - i] % 21;
+        combat_path_y[i] = combat_path_reverse_cells[combat_path_length - 1 - i] / 21;
     }
 }
 
@@ -202,7 +202,7 @@ void far FUN_DC12F(int x0, int y0, int range)
             if (cost != 0xFF) {
                 old = combat_path_from_cells[cell];
                 for (dir = 0; dir < 8; dir++) {
-                    nb = cell + g_70D8[dir];
+                    nb = cell + combat_path_left_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {
@@ -223,7 +223,7 @@ void far FUN_DC12F(int x0, int y0, int range)
                 if (cost != 0xFF) {
                     old = combat_path_from_cells[cell];
                     for (dir = 0; dir < 8; dir++) {
-                        nb = cell + g_70C8[dir];
+                        nb = cell + combat_path_neighbor_offsets[dir];
                         if (nb >= 0 && nb < 462) {
                             nb_cost = combat_path_costs[nb];
                             if (nb_cost != 0xFF) {
@@ -244,7 +244,7 @@ void far FUN_DC12F(int x0, int y0, int range)
             if (cost != 0xFF) {
                 old = combat_path_from_cells[cell];
                 for (dir = 0; dir < 8; dir++) {
-                    nb = cell + g_70E8[dir];
+                    nb = cell + combat_path_right_edge_offsets[dir];
                     if (nb >= 0 && nb < 462) {
                         nb_cost = combat_path_costs[nb];
                         if (nb_cost != 0xFF) {

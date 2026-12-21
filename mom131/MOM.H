@@ -1090,9 +1090,9 @@ int far FUN_EBE80(void);
 void far FUN_07B45(int);
 extern int direction_dx[];
 extern int direction_dy[];
-extern int g_70C8[];
-extern int g_70D8[];
-extern int g_70E8[];
+extern int combat_path_neighbor_offsets[];
+extern int combat_path_left_edge_offsets[];
+extern int combat_path_right_edge_offsets[];
 extern int city_backdrop_frame;
 extern char g_7118[];
 extern char g_711D[];
@@ -3115,7 +3115,7 @@ extern int g_CF9C, g_CF9A;
 /* SD89F0.C */
 extern int attacker_floating_island, defender_floating_island;
 /* SDBC80.C */
-extern int *g_D384;
+extern int *combat_path_reverse_cells;
 /* SDC440.C */
 extern int g_D3EA, g_D386[50];
 /* SE51D0.C */
