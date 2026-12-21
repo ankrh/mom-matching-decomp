@@ -571,7 +571,7 @@ int far FUN_51F32(int);
 int far FUN_51F8A(int);
 unsigned long far FUN_07F43(unsigned, unsigned);
 
-extern struct s_3A50 g_3A50[];
+extern struct Hero_Ability hero_abilities[];
 extern char *g_3F52[];
 extern struct s_3C68 g_3C68[];
 extern struct s_3C9E g_3C9E[];

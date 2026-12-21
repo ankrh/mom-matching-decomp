@@ -67,11 +67,11 @@ struct s_3B08 {
     char pad5;
     int f_06;
 };
-struct s_3A50 {
-    long f_00;
-    unsigned char f_04;
+struct Hero_Ability {
+    long flag;           /* the ability's bit in hero_stats abilities */
+    unsigned char picture;  /* index into g_97F8, the SPECIAL.LBX pictures */
     char pad5;
-    int f_06;
+    int help_entry;            /* HELP.LBX entry */
 };
 struct s_3C74 {
     char *f_00;

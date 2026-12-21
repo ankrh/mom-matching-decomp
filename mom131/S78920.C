@@ -139,7 +139,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
     for (i = 0; i < 23; i++) {
         value = -1;
         show = 1;
-        flags = hero_stats[owner][hero].abilities & g_3A50[i].f_00;
+        flags = hero_stats[owner][hero].abilities & hero_abilities[i].flag;
         if (flags) {
             switch (flags) {
             case 1L:
@@ -262,8 +262,8 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], text);
                 }
                 list->enchantments[n] = -1L;
-                list->pictures[n] = g_97F8[g_3A50[i].f_04];
-                list->help_entries[n] = g_3A50[i].f_06;
+                list->pictures[n] = g_97F8[hero_abilities[i].picture];
+                list->help_entries[n] = hero_abilities[i].help_entry;
                 n++;
             }
         }

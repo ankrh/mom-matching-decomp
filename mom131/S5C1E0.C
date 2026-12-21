@@ -1,10 +1,10 @@
 /*
- * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
+ * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's g_3C7A entries, and stores how many in *count.
  * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
-struct s_3A50 g_3A50[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
+struct Hero_Ability hero_abilities[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
 struct s_3B08 g_3B08[15] = {{g_4064, 2, 14, 0, 0x18C}, {g_4070 + 1, 4, 4, 0, 0x18D}, {g_4070 + 13, 8, 15, 0, 0x18E}, {g_4070 + 26, 16, 16, 0, 0x18F}, {g_4070 + 33, 32, 17, 0, 0x190}, {g_4070 + 48, 64, 18, 0, 0x191}, {g_4070 + 61, 128, 19, 0, 0x192}, {g_40B4 + 7, 0x100, 129, 0, 0x193}, {g_40B4 + 18, 0x200, 21, 0, 0x194}, {g_40B4 + 34, 0x400, 40, 0, 0x195}, {g_40B4 + 49, 0x800, 22, 0, 0x196}, {g_40B4 + 63, 0x1000, 23, 0, 0x197}, {g_40B4 + 76, 0x2000, 24, 0, 0x198}, {g_40B4 + 89, 0x4000, 25, 0, 0x199}, {g_40B4 + 96, -0x8000, 48, 0, 0x19A}};
 struct s_3B08 g_3B80[10] = {{g_4128, 0x400, 127, 0, 0x19B}, {g_4128 + 6, 128, 5, 0, 0x19C}, {g_4128 + 22, 1, 6, 0, 0x19D}, {g_4128 + 36, 2, 7, 0, 0x19E}, {g_4128 + 53, 0x100, 8, 0, 0x19F}, {g_4128 + 69, 4, 9, 0, 0x1A0}, {g_4128 + 87, 8, 10, 0, 0x1A1}, {g_4128 + 106, 16, 11, 0, 0x1A2}, {g_4128 + 120, 32, 12, 0, 0x1A3}, {g_4128 + 135, 64, 49, 0, 0x1A4}};
 struct s_3B08 g_3BD0[8] = {{g_4128 + 150, 1, 38, 0, 0x1A5}, {g_41C6 + 6, 2, 39, 0, 0x1A6}, {g_41C6 + 22, 4, 41, 0, 0x1A7}, {g_41C6 + 37, 8, 32, 0, 0x1A8}, {g_41C6 + 48, 32, 132, 0, 0x1A9}, {g_41C6 + 65, 16, 131, 0, 0x1AA}, {g_41C6 + 75, 64, 33, 0, 0x1AB}, {g_41C6 + 93, 128, 34, 0, 0x1AC}};
@@ -85,7 +85,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             }
         }
         for (i = 0; i < 23; i++) {
-            flags = hero_stats[owner][type].abilities & g_3A50[i].f_00;
+            flags = hero_stats[owner][type].abilities & hero_abilities[i].flag;
             if (flags) {
                 switch (flags) {
                 case 1L:
@@ -207,8 +207,8 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], buf);
                 }
                 list->enchantments[n] = -1L;
-                list->pictures[n] = g_97F8[g_3A50[i].f_04];
-                list->help_entries[n] = g_3A50[i].f_06;
+                list->pictures[n] = g_97F8[hero_abilities[i].picture];
+                list->help_entries[n] = hero_abilities[i].help_entry;
                 n++;
             }
         }
