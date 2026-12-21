@@ -130,4 +130,5 @@ EMS_NAME_SET    EQU 01h         ; handle name: set the name from DS:SI
 EMS_NAME_LEN    EQU 8           ; bytes of a handle name, zero-padded, with no terminator
 EMS_VERSION_4   EQU 40h         ; version 4.0 in EMS_GET_VERSION's BCD
 EMS_FRAME_PAGES EQU 4           ; 16K physical pages in the page frame, numbered 0 to 3
+EMS_PAGE_SIZE   EQU 4000h       ; bytes of a logical or physical page (16K)
 GC_BM_CPU       EQU 0FFh        ; bit mask: every bit from the CPU, the BIOS default
