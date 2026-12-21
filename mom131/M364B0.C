@@ -48,6 +48,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3384 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
+   FUN_M36D7F: places the 6 g_9CC8 sites (one per g_9ECA record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a g_9CBC record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 void far FUN_M364B0(void)
@@ -176,18 +177,192 @@ void far FUN_M36BC5(void)
 
 void far FUN_M36D7F(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int k, type;
+    int i, counts[2], plane, x, y, tries, bad, j, dist, dist2, tries2;
+    dist = 16;
+    dist2 = 8;
+restart:
+    dist--;
+    dist2--;
+    if (dist2 < 1)
+        dist2 = 1;
+    if (dist < 10)
+        dist = 10;
+    tries = 0;
+    counts[0] = 0;
+    counts[1] = 0;
+    tries2 = 0;
+again:
+    for (i = 0; i < 6 && tries < 1000; i++) {
+    retry:
+        tries++;
+        plane = 0;
+        if (g_9ECA[i].f_6D != 0)
+            plane = 1;
+        x = FUN_0FFA8(54) + 2;
+        y = FUN_0FFA8(34) + 2;
+        bad = 0;
+        if (g_9CDC[plane][y][x] == 0)
+            bad = 1;
+        for (k = 0; k < i; k++)
+            if (g_9CC8[k].f_02 == plane &&
+                FUN_10A48(x, y, g_9CC8[k].f_00, g_9CC8[k].f_01, 60) < dist)
+                bad = 1;
+        for (k = 0; k < 30; k++)
+            if (g_9CCC[k].f_02 == plane &&
+                FUN_10A48(x, y, g_9CCC[k].f_00, g_9CCC[k].f_01, 60) < dist2 / 2)
+                bad = 1;
+        for (k = 0; k < 6; k++)
+            if (FUN_109FD(x, y, g_9CC4[k].f_00, g_9CC4[k].f_01) < dist2 / 2)
+                bad = 1;
+        for (k = 0; k < 102; k++)
+            if (g_9CC0[k].f_02 == plane &&
+                FUN_10A48(x, y, g_9CC0[k].f_00, g_9CC0[k].f_01, 60) < dist2 / 2)
+                bad = 1;
+        if (tries < 1000 && bad == 1)
+            goto retry;
+        if (FUN_M40378(x, y, plane) < 8 - i / 3) {
+            tries2++;
+            if (tries2 > 500)
+                goto again;
+            else
+                goto retry;
+        }
+        g_9CC8[i].f_00 = x;
+        g_9CC8[i].f_01 = y;
+        g_9CC8[i].f_02 = plane;
+        g_9CC8[i].f_03 = 1;
+        counts[plane]++;
+    }
+    if (tries >= 1000)
+        goto restart;
+    g_BD94 = 0;
+    for (j = 0; j < g_BD9C; j++) {
+        if (j == 0) {
+            g_9CBC[g_BD94].f_0E = g_M8EA4;
+        } else {
+            if (g_9ECA[j].f_6D != 0) {
+                switch (FUN_0FFA8(5)) {
+                case 1: g_9CBC[g_BD94].f_0E = 1; break;
+                case 2: g_9CBC[g_BD94].f_0E = 2; break;
+                case 3: g_9CBC[g_BD94].f_0E = 3; break;
+                case 4: g_9CBC[g_BD94].f_0E = 4; break;
+                case 5: g_9CBC[g_BD94].f_0E = 13; break;
+                }
+            } else if (g_BD96 > 2) {
+                switch (FUN_0FFA8(5)) {
+                case 1: g_9CBC[g_BD94].f_0E = 9; break;
+                case 2: g_9CBC[g_BD94].f_0E = 7; break;
+                case 3: g_9CBC[g_BD94].f_0E = 6; break;
+                case 4: g_9CBC[g_BD94].f_0E = 8; break;
+                case 5: g_9CBC[g_BD94].f_0E = 11; break;
+                }
+            } else {
+                switch (FUN_0FFA8(9)) {
+                case 1: g_9CBC[g_BD94].f_0E = 0; break;
+                case 2: g_9CBC[g_BD94].f_0E = 5; break;
+                case 3: g_9CBC[g_BD94].f_0E = 6; break;
+                case 4: g_9CBC[g_BD94].f_0E = 7; break;
+                case 5: g_9CBC[g_BD94].f_0E = 8; break;
+                case 6: g_9CBC[g_BD94].f_0E = 9; break;
+                case 7: g_9CBC[g_BD94].f_0E = 10; break;
+                case 8: g_9CBC[g_BD94].f_0E = 11; break;
+                case 9: g_9CBC[g_BD94].f_0E = 12; break;
+                }
+            }
+            if (g_9CBC[g_BD94].f_0E == 7 && FUN_M3FF5B(x, y, plane) == 0)
+                goto retry;
+        }
+        g_9CBC[g_BD94].f_0F = g_9CC8[j].f_00;
+        g_9CBC[g_BD94].f_10 = g_9CC8[j].f_01;
+        g_9CBC[g_BD94].f_11 = g_9CC8[j].f_02;
+        g_9CBC[g_BD94].f_12 = j;
+        g_9CBC[g_BD94].f_13 = 1;
+        g_9CBC[g_BD94].f_14 = 4;
+        g_9CBC[g_BD94].f_1E = 0;
+        g_9CBC[g_BD94].f_5E = 0;
+        g_9CBC[g_BD94].f_18 = 0;
+        if (j == 0)
+            g_9CBC[g_BD94].f_1C = 2;
+        else
+            g_9CBC[g_BD94].f_1C = -4;
+        g_9CBC[g_BD94].f_43[0x43 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x5A - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x44 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x45 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x46 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x47 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x48 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x49 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x5B - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4A - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4B - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x50 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4E - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4F - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4D - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4C - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x51 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x52 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x53 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x54 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x55 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x56 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x57 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x58 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x59 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x5C - 0x43] = 0;
+        g_9CBC[g_BD94].f_15 = 3;
+        for (k = 0; k < 0x24; k++)
+            g_9CBC[g_BD94].f_1F[k] = -1;
+        g_9CBC[g_BD94].f_1F[0] = 0;
+        g_9CBC[g_BD94].f_1F[0x27 - 0x1F] = 1;
+        g_9CBC[g_BD94].f_1F[0x22 - 0x1F] = 1;
+        g_9CBC[g_BD94].f_1F[0x3F - 0x1F] = 1;
+        FUN_C5229(g_9CBC[g_BD94].f_0E, (char far *)&g_9CBC[g_BD94]);
+        g_BD94++;
+    }
+    for (j = 0; j < g_BD9C; j++) {
+        switch (g_9CBC[j].f_0E) {
+        case 0: type = 0x27; break;
+        case 1: type = 0x2E; break;
+        case 2: type = 0x39; break;
+        case 3: type = 0x42; break;
+        case 4: type = 0x4C; break;
+        case 5: type = 0x53; break;
+        case 6: type = 0x59; break;
+        case 7: type = 0x5F; break;
+        case 8: type = 0x68; break;
+        case 9: type = 0x72; break;
+        case 10: type = 0x78; break;
+        case 11: type = 0x7F; break;
+        case 12: type = 0x89; break;
+        case 13: type = 0x93; break;
+        }
+        if (g_9CBC[j].f_0E != 4)
+            FUN_M3FA85(type, j, g_9CBC[j].f_0F, g_9CBC[j].f_10, g_9CBC[j].f_11, j);
+    }
+    for (j = 0; j < g_BD9C; j++) {
+        switch (g_9CBC[j].f_0E) {
+        case 0: type = 0x28; break;
+        case 1: type = 0x2F; break;
+        case 2: type = 0x3A; break;
+        case 3: type = 0x43; break;
+        case 4: type = 0x4C; break;
+        case 5: type = 0x54; break;
+        case 6: type = 0x5A; break;
+        case 7: type = 0x60; break;
+        case 8: type = 0x69; break;
+        case 9: type = 0x73; break;
+        case 10: type = 0x79; break;
+        case 11: type = 0x80; break;
+        case 12: type = 0x8A; break;
+        case 13: type = 0x94; break;
+        }
+        if (g_9CBC[j].f_0E == 4)
+            FUN_M3FA85(type, j, g_9CBC[j].f_0F, g_9CBC[j].f_10, g_9CBC[j].f_11, j);
+        FUN_M3FA85(type, j, g_9CBC[j].f_0F, g_9CBC[j].f_10, g_9CBC[j].f_11, j);
+    }
 }
 
 void far FUN_M37900(int plane)
