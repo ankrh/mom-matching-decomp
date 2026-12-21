@@ -2,6 +2,7 @@
  * FUN_D4040: finds the cheapest path from (x1, y1) to (x2, y2) on a w x h grid of step costs
  *   (0xFF impassable) by relaxing every cell against its neighbours until nothing changes, writes
  *   the path's cells to outx/outy from the start, and returns its length (0 if unreachable).
+ * FUN_D4766: paths from (x1, y1) to (x2, y2) on the 60 x 40 map, directly with FUN_D4A96 inside one 5 x 5 block, else block by block along a 12 x 8 block route (FUN_10C2A if mode is 1, else FUN_D4D44 on grid), writing each step's cost from map to costs until moves + 6 run out, and returns the steps written (0 if unreachable).
  * FUN_D4A96: paths from (x1, y1) to (x2, y2) on the 60 x 40 map through a 15 x 15 window around the start (wrapping east-west, rows off the poles 0xFF) with FUN_D4040, and returns the path's length.
  * FUN_D4D44: paths from (x1, y1) to (x2, y2) on a 12 x 8 grid whose cells' bits 1/4/8/2 open the moves north/south/west/east (west and east wrapping within the row), opening the goal's moves from its bits 0x10-0x80 for the search, writes the path to outx/outy from the start and returns its length (1 if already there, 0 if unreachable).
  */
@@ -140,12 +141,84 @@ int far FUN_D4040(int x1, int y1, int x2, int y2, int w, int h,
     return n;
 }
 
-void far FUN_D4766(void)
+int far FUN_D4766(int x1, int y1, int x2, int y2, unsigned char far *map,
+                  unsigned char far *grid, char *outx, char *outy, char *costs,
+                  int moves, int mode)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int len;
+    int cx1;
+    int cy1;
+    int cx2;
+    int cy2;
+    int curx;
+    int cury;
+    int pos;
+    int n;
+    int i;
+    int xs[5];
+    int ys[5];
+    int cnt;
+    unsigned char px[36];
+    unsigned char py[36];
+    register int j;
+
+    moves += 6;
+    if (*(map + y2 * 60 + x2) == 0xFF) return 0;
+    cx1 = x1 / 5;
+    cy1 = y1 / 5;
+    cx2 = x2 / 5;
+    cy2 = y2 / 5;
+    if (cx1 == cx2 && cy1 == cy2) {
+        n = FUN_D4A96(x1, y1, x2, y2, outx, outy, map);
+        if (n != 0) {
+            for (j = 0; j < n; j++) {
+                costs[j] = *(map + outy[j] * 60 + outx[j]);
+                moves -= costs[j];
+            }
+            return n;
+        }
+    }
+    if (mode == 1)
+        len = FUN_10C2A(cx1, cy1, cx2, cy2, px, py, 12);
+    else
+        len = FUN_D4D44(cx1, cy1, cx2, cy2, px, py, grid);
+    if (len == 0) return 0;
+    curx = x1;
+    cury = y1;
+    pos = 0;
+    for (i = 0; moves > 0 && i <= len && (curx != x2 || cury != y2); i++) {
+        if (len - 2 <= i) {
+            xs[0] = x2;
+            ys[0] = y2;
+            cnt = 1;
+        } else {
+            cnt = FUN_D538F(px[i + 1], py[i + 1], px[i + 2], py[i + 2], xs, ys, map);
+        }
+        if (cnt == 0) return 0;
+        n = 0;
+        for (j = 0; j < cnt && n == 0; j++)
+            n = FUN_D4A96(curx, cury, xs[j], ys[j], outx + pos, outy + pos, map);
+        if (n == 0) return 0;
+        for (j = 0; j < n; j++) {
+            costs[pos + j] = *(map + outy[pos + j] * 60 + outx[pos + j]);
+            moves -= costs[pos + j];
+        }
+        if (len - 2 <= i) {
+            curx = outx[pos + n - 1];
+            cury = outy[pos + n - 1];
+            pos += n;
+        } else {
+            curx = outx[pos];
+            cury = outy[pos];
+            pos++;
+            for (j = 0; j < n && (px[i + 1] != curx / 5 || py[i + 1] != cury / 5); j++) {
+                curx = outx[pos];
+                cury = outy[pos];
+                pos++;
+            }
+        }
+    }
+    return pos;
 }
 
 int far FUN_D4A96(int x1, int y1, int x2, int y2, char *outx, char *outy,
@@ -338,7 +411,7 @@ int far FUN_D4D44(int x1, int y1, int x2, int y2, char *outx, char *outy,
     return n + 1;
 }
 
-void far FUN_D538F(void)
+int far FUN_D538F(int p1, int p2, int p3, int p4, int * p5, int * p6, unsigned char far * p7)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
