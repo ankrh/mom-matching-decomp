@@ -36,6 +36,8 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
+   FUN_15DA3: loads entry g_E870 of LBX file g_E860, skipping skip bytes and at most max_size, into
+   EMM handle g_E5F4 in 16K pages from first_page, reporting errors through FUN_0919A.
    FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F44: reads a word from a picture header or from its associated file.
@@ -1333,10 +1335,47 @@ void far FUN_15C35(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_15DA3(long p1, long p2, int p3)
+void far FUN_15DA3(long skip, long max_size, int first_page)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int page;
+    int pages;
+    int dst;
+    int chunk;
+    long left;
+    long size;
+    long offset;
+    char name[20];
+    register int fh;
+
+    if (g_E5F4 == 0)
+        FUN_0919A(g_E860, 12, 0);
+    fh = FUN_08F6E(g_E860, g_E870, &offset, &size, 0);
+    offset += skip;
+    size -= skip;
+    if (size <= 0)
+        FUN_0919A(name, 2, g_E870);
+    if (max_size < size)
+        size = max_size;
+    if (FUN_0816A(offset, fh) == 0)
+        FUN_0919A(name, 2, g_E870);
+    pages = size / 0x4000L;
+    if (size % 0x4000L)
+        pages++;
+    dst = FUN_096DA();
+    page = first_page;
+    left = size;
+    chunk = 0x4000;
+    while (left >= 0x4000L) {
+        left -= 0x4000L;
+        FUN_096E5(g_E5F4, page);
+        FUN_081BC(dst, chunk, fh);
+        page++;
+    }
+    if (left > 0) {
+        chunk = left;
+        FUN_096E5(g_E5F4, page);
+        FUN_081BC(dst, chunk, fh);
+    }
 }
 
 int far FUN_15F16(void)
