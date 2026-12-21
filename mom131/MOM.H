@@ -1204,6 +1204,8 @@ extern int *g_C2C8;
 extern int g_C00E, g_C010;
 extern int g_9754, g_9756;
 extern int g_97DA[];
+extern int g_9548;
+extern int g_98D6[];
 void far FUN_544B9();
 void far FUN_544FB(int, int *);
 void far FUN_53E02(int, int *);

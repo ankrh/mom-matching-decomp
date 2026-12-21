@@ -24,6 +24,7 @@
  * FUN_39AF6 does nothing.
  * FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables.
  * FUN_3A11B does nothing.
+ * FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables.
  * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
  * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
  * FUN_3A64E initializes a block and loads special, item and city graphics.
@@ -430,11 +431,39 @@ void far FUN_3A11B(void)
 
 void far FUN_3A120(void)
 {
-    "SPECIAL";
-    "SPECIAL2";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < 111; i++)
+        g_97F8[i] = FUN_08283("SPECIAL", i, g_9D1E);
+    for (i = 0; i < 34; i++)
+        g_98D6[i] = FUN_08283("SPECIAL2", i, g_9D1E);
+    g_97BA = FUN_08283("UNITVIEW", 0, g_9D1E);
+    g_97B8 = FUN_08283("UNITVIEW", 1, g_9D1E);
+    g_9540 = FUN_08283("UNITVIEW", 2, g_9D1E);
+    g_97B6 = FUN_08283("UNITVIEW", 3, g_9D1E);
+    g_97B4 = FUN_08283("UNITVIEW", 4, g_9D1E);
+    for (i = 0; i < 8; i++)
+        g_97A4[i] = FUN_08283("UNITVIEW", i + 5, g_9D1E);
+    for (i = 0; i < 15; i++)
+        g_97DA[i] = FUN_08283("UNITVIEW", i + 13, g_9D1E);
+    for (i = 0; i < 15; i++)
+        g_97BC[i] = FUN_08283("UNITVIEW", i + 35, g_9D1E);
+    g_9756 = FUN_08283("UNITVIEW", 28, g_9D1E);
+    g_9754 = FUN_08283("UNITVIEW", 29, g_9D1E);
+    g_9548 = FUN_08283("UNITVIEW", 30, g_9D1E);
+    g_9498 = FUN_08283("BACKGRND", 24, g_9D1E);
+    g_97A2 = FUN_08283("BACKGRND", 73, g_9D1E);
+    g_97A0 = FUN_08283("BACKGRND", 42, g_9D1E);
+    g_949C = FUN_08283("UNITVIEW", 31, g_9D1E);
+    g_949A = FUN_08283("UNITVIEW", 32, g_9D1E);
+    g_979E = FUN_08283("UNITVIEW", 33, g_9D1E);
+    g_979C = FUN_08283("UNITVIEW", 34, g_9D1E);
+    g_92B6 = FUN_08283("CITYSCAP", 103, g_9D1E);
+    for (i = 0; i < 5; i++)
+        g_94E6[i] = FUN_08283("BACKGRND", i + 40, g_9D1E);
+    g_94F0 = FUN_08283("BACKGRND", 94, g_9D1E);
+    for (i = 0; i < 6; i++)
+        g_94A0[i] = FUN_08283("BACKGRND", i + 88, g_9D1E);
+    g_94AC = FUN_08283("BACKGRND", 95, g_9D1E);
 }
 
 void far FUN_3A3D2(void)
