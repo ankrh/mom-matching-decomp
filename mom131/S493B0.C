@@ -5,6 +5,7 @@
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
+ * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A496 finds the first record matching three field values, or returns -1.
@@ -309,8 +310,35 @@ void far FUN_49F6C(void)
 
 int far FUN_4A0CE(void)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0);
+    int unused, unit, check, result;
+    int i, all;
+    all = 1;
+    for (i = 0; i < g_999C && all == 1; i++)
+        if (((struct s_999E *)&g_999E)[i].f_02 != 0)
+            all = 0;
+    if (all == 1)
+        for (i = 0; i < g_999C; i++)
+            ((struct s_999E *)&g_999E)[i].f_02 = 1;
+    result = 0;
+    check = FUN_4A1D8();
+    unused = 0;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+            if ((g_9EC2[unit].f_18 & 0x10000000L) ||
+                (g_019C[g_9EC2[unit].f_05].f_1E & 4) ||
+                FUN_51F32(unit) == 1 || check != 0)
+                result = 1;
+            else {
+                result = 0;
+                break;
+            }
+        }
+    }
+    if (all == 1)
+        for (i = 0; i < g_999C; i++)
+            ((struct s_999E *)&g_999E)[i].f_02 = 0;
+    return result;
 }
 
 int far FUN_4A1D8(void)
