@@ -20,6 +20,7 @@
               color by length.
  */
 #include "MOM.H"
+char g_56E8[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";
 
 void far FUN_767A0(void)
 {

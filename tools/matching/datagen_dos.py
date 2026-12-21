@@ -5,8 +5,10 @@
 plan builds the version as `match_dos.py verify` does, maps DGROUP as data_dos.py does, and
 gives each run of initialized data that no file yet accounts for to the files that own it: the
 files whose places in the link order fall between the run's neighbours, each taking the globals
-it references, in link order. The link order is the one the files' data shows: S068C0, the
-overlay files by address, then the other resident files by address.
+it references, in link order; a run nothing references goes to the file whose data starts where
+it ends, as its first variables (the file before ends with its string literals). The link order
+is the one the files' data shows: S068C0, the overlay files by address, then the other resident
+files by address.
 
 try writes each owning C file's data (or each FILE's) in memory, compiles it and checks it
 against the executable; apply also writes the files that match, with MOM.H and symbols.json.
@@ -259,7 +261,7 @@ def plan_bss(got, order):
 
 def plan(got, order):
     """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners,
-    in address order; a run no candidate references is given to None."""
+    in address order; a run no candidate references goes to the file after it, or None."""
     acc, refs = got['acc'], references(got['objs'])
     contrib = acc['contrib']
     named = [(o, n) for o, n in acc['named'] if o < acc['init_end']]
@@ -275,8 +277,10 @@ def plan(got, order):
         if not inside or inside[0][0] > lo:
             inside.insert(0, (lo, None))
         items = [(o, refs.get(o, set()) & set(cands)) for o, _n in inside]
-        if not any(r for _o, r in items):
-            out.append((None, lo, hi, [n for _o, n in inside if n]))
+        if not any(r for _o, r in items):         # unreferenced: the next file's variables
+            nxt = after[0] if after and [c[0] for c in contrib if c[2] == after[0] + '.OBJ'
+                                         and c[3] == '_DATA'][0] in (hi, hi + 1) else None
+            out.append((nxt, lo, hi, [n for _o, n in inside if n]))
             continue
         owners = assign(items, cands)
         ends = [o for o, _n in inside[1:]] + [hi]

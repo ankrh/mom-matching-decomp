@@ -3385,3 +3385,5 @@ extern struct s_E8CC g_E8CC;
 extern int g_E8CA;
 extern char g_E8B2[];
 extern unsigned g_E8B0;
+extern char g_00F0[];
+extern char g_56E8[];
