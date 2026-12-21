@@ -3879,7 +3879,7 @@
   "g_D490": {"WIZARDS.EXE": "ds:0xD490"},
   "g_D492": {"WIZARDS.EXE": "ds:0xD492"},
   "help_record": {"WIZARDS.EXE": "ds:0xD494", "MAGIC.EXE": "ds:0x948A", "ITEMMAKE.EXE": "ds:0x49E4"},
-  "g_D496": {"WIZARDS.EXE": "ds:0xD496"},
+  "save_game_button": {"WIZARDS.EXE": "ds:0xD496"},
   "near_buffer_saved_used": {"WIZARDS.EXE": "ds:0xD498", "MAGIC.EXE": "ds:0x948E", "ITEMMAKE.EXE": "ds:0x49E6"},
   "near_buffer": {"WIZARDS.EXE": "ds:0xD49A", "MAGIC.EXE": "ds:0x9490", "ITEMMAKE.EXE": "ds:0x49E8"},
   "near_number_text": {"WIZARDS.EXE": "ds:0xD4FE", "MAGIC.EXE": "ds:0x94F4", "ITEMMAKE.EXE": "ds:0x4A4C"},

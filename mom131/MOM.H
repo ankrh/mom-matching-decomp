@@ -3126,7 +3126,7 @@ extern signed char *ai_landmass_target_x, *ai_landmass_target_y, *ai_landmass_st
 /* SEB900.C */
 extern struct Help_Record *help_record;
 /* SEBF00.C */
-extern int g_D496;
+extern int save_game_button;
 /* S07AA0.C */
 extern int g_E5CC;
 extern void far *last_far_alloc;

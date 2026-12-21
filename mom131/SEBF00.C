@@ -4,7 +4,7 @@
  * FUN_EC67E: initializes game state and clears per-player and record entries.
  */
 #include "MOM.H"
-int g_D496;
+int save_game_button;
 void far FUN_EBF00(void)
 {
     int done, j, esc, input, x, drawn, load;
@@ -26,7 +26,7 @@ void far FUN_EBF00(void)
     load_screen_background = FUN_08266("LOAD.LBX", 0, g_998E);
     quit_game_button = FUN_08283("LOAD.LBX", 2, g_998E);
     load_game_button = FUN_08283("LOAD.LBX", 1, g_998E);
-    g_D496 = FUN_08283("LOAD.LBX", 3, g_998E);
+    save_game_button = FUN_08283("LOAD.LBX", 3, g_998E);
     ok_button = FUN_08283("LOAD.LBX", 4, g_998E);
     load_game_button_disabled = FUN_08283("LOAD.LBX", 6, g_998E);
     save_game_button_disabled = FUN_08283("LOAD.LBX", 7, g_998E);
@@ -160,8 +160,8 @@ void far FUN_EC474(void)
         else FUN_13913(0x53, 0xab, load_game_button);
     } else FUN_13913(0x53, 0xab, load_game_button_disabled);
     if (selected_save_slot >= 0) {
-        if (selected == save_game_control) FUN_13913(0x7b, 0xac, g_D496);
-        else FUN_13913(0x7a, 0xab, g_D496);
+        if (selected == save_game_control) FUN_13913(0x7b, 0xac, save_game_button);
+        else FUN_13913(0x7a, 0xab, save_game_button);
     } else FUN_13913(0x7a, 0xab, save_game_button_disabled);
     if (selected == ok_control) FUN_13913(0xe8, 0xac, ok_button);
     else FUN_13913(0xe7, 0xab, ok_button);
