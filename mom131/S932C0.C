@@ -1,5 +1,6 @@
 /*
  * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on g_9448) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
+ * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when g_C922 is zero.
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
@@ -123,9 +124,31 @@ void far FUN_932C0(register int mode)
 
 void far FUN_93854(void)
 {
-    "Choose a new spell to research";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int color;
+
+    g_C8FC = (g_C8FC + 1) % 8;
+    FUN_0F4D3(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
+    FUN_07CC2(g_998E);
+    color = FUN_07E1C(g_998E, 0x708);
+    g_9454[9] = FUN_08283("scroll", 7, g_998E);
+    g_9454[8] = FUN_08283("scroll", 8, g_998E);
+    FUN_1295D();
+    if (g_C922 > 1) {
+        if (g_C924 != 0)
+            FUN_13913(0xF, 9, g_9454[9]);
+        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+            FUN_13913(0x121, 9, g_9454[8]);
+    }
+    FUN_94AA1(g_C924, color, 1);
+    FUN_1530B(0x19, -20, color);
+    FUN_94AA1(g_C924 + 1, color, 0);
+    FUN_1530B(0xAD, -20, color);
+    if (g_C922 == 0) {
+        FUN_0C602(5, 9, 0, 0);
+        FUN_0C62F(1);
+        FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
+    }
+    FUN_07CF0(g_998E);
 }
 
 void far FUN_939B3(void)
