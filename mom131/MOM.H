@@ -3656,6 +3656,7 @@ int far FUN_4AC99(int);
 int far FUN_49009(int, int, int);
 void far FUN_48B83(int, int *, int *, int *, int, int, int);
 void far FUN_46F75(int, int *, int *, int *);
+int far FUN_4716D(int, int *);
 int far FUN_5EC80(int, int, int, int);
 extern int g_C2CC;
 void far FUN_3A663(void);

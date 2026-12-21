@@ -1,6 +1,7 @@
 /*
  * FUN_46890 toggles the selection (f_02) of g_999E entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when g_9446 is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
  * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
+ * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets g_9444 and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
@@ -135,10 +136,59 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
     return result;
 }
 
-void far FUN_46F75(int p1, int * p2, int * p3, int * p4)
+void far FUN_46F75(int player, int *px, int *py, int *plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int unit, done, r, x, y, tx, ty, unused;
+
+    unused = 0;
+    r = 0;
+    done = 0;
+    FUN_D24E0();
+    FUN_485E0(player);
+    while (done == 0) {
+        g_C064 = 0;
+        r = FUN_4716D(player, plane);
+        if (r == 1) {
+            g_9444 = 1;
+            g_C068 = 0;
+            done = 1;
+        } else {
+            unit = g_BD8E;
+            x = g_9EC2[unit].f_00;
+            y = g_9EC2[unit].f_01;
+            FUN_485E9(player, px, py, *plane, x, y);
+        }
+        if (done == 0) {
+            done = 1;
+            switch (g_9EC2[g_BD8E].f_0B) {
+            case 3:
+                tx = g_9EC2[g_BD8E].f_09;
+                ty = g_9EC2[g_BD8E].f_0A;
+                g_C064 = 1;
+                if (g_9EC2[g_BD8E].f_00 == tx && g_9EC2[g_BD8E].f_01 == ty &&
+                    g_9EC2[g_BD8E].f_1C == -1) {
+                    g_9EC2[g_BD8E].f_0B = 0;
+                } else {
+                    FUN_4A5E7();
+                    FUN_46C43(player, g_BD8E, tx, ty, px, py, *plane);
+                    FUN_4A5E7();
+                }
+                done = 0;
+                break;
+            }
+        }
+    }
+    if (g_9444 == 0) {
+        unit = g_BD8E;
+        x = g_9EC2[unit].f_00;
+        y = g_9EC2[unit].f_01;
+        FUN_485E9(player, px, py, *plane, x, y);
+    } else {
+        g_999C = 0;
+        FUN_4D9D7();
+        FUN_4DCE7(*px, *py, *plane);
+    }
+    g_C042 = 1;
 }
 
 int far FUN_4716D(int p1, int *p2)
