@@ -2927,8 +2927,8 @@ extern int treaty_pictures[];
 /* S56D20.C */
 extern int g_C25C, g_C25A, g_C258, *g_C256, g_C254;
 /* S578B0.C */
-extern int g_C294, g_C292, g_C290, g_C28E, g_C28C, g_C28A, g_C288, g_C286, g_C284, *g_C282;
-extern int *g_C276[], *g_C274, g_C272, g_C270, g_C26E, g_C26C, g_C260[], g_C25E;
+extern int held_item, held_item_source, destroy_item_field, hero_items_x, hero_items_y, hero_items_alchemy_button, hero_items_ok_button, hero_items_window_field, full_screen_field, *vault_item_fields;
+extern int *hero_item_slot_fields[], *hero_portrait_fields, num_pending_items, pending_item, next_pending_item, has_pending_items, pending_items[], hero_items_picture_buf;
 /* S59350.C */
 extern int g_C2A4, g_C2A2, g_C2A0, g_C29E, g_C29C, g_C29A, g_C298, g_C296;
 /* S5B320.C */

@@ -117,7 +117,7 @@ void far FUN_4C040(void)
         if (input == info) {
             FUN_071FF();
             done = 1;
-            g_C270 = -1;
+            pending_item = -1;
             g_9990 = 9;
         }
         if (input == upR || input == upL || input == upKey) {
