@@ -2877,7 +2877,7 @@ extern int g_C042, g_C040, g_C03E;
 /* S44E70.C */
 extern int background_music_track;
 /* S46070.C */
-extern int g_C08C;
+extern int completed_building;
 /* S493B0.C */
 extern char g_C090[];
 extern int group_moves;

@@ -8,7 +8,7 @@
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
  */
 #include "MOM.H"
-int g_C08C;
+int completed_building;
 void far FUN_46070(void)
 {
     register int i;
@@ -98,9 +98,9 @@ void far FUN_46209(void)
                     }
                     city_list[g_9644].producing = 2;
                 } else {
-                    g_C08C = production_reports[i].producing;
+                    completed_building = production_reports[i].producing;
                     FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x, city_list[g_9644].y, g_BD86);
-                    FUN_3C6F1(5, 0x65, g_9644, g_C08C);
+                    FUN_3C6F1(5, 0x65, g_9644, completed_building);
                 }
                 g_9990 = 0;
                 FUN_3A900();

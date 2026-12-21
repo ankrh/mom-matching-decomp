@@ -3123,7 +3123,7 @@
   "minimap_picture": {"WIZARDS.EXE": "ds:0xC086"},
   "g_C088": {"WIZARDS.EXE": "ds:0xC088"},
   "background_music_track": {"WIZARDS.EXE": "ds:0xC08A"},
-  "g_C08C": {"WIZARDS.EXE": "ds:0xC08C"},
+  "completed_building": {"WIZARDS.EXE": "ds:0xC08C"},
   "group_moves": {"WIZARDS.EXE": "ds:0xC08E"},
   "g_C090": {"WIZARDS.EXE": "ds:0xC090"},
   "shortage_flash": {"WIZARDS.EXE": "ds:0xC092"},

@@ -872,10 +872,10 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_08211(text_part_buf, 0, &city_list[g_9644]);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " has completed the construction of ");
-    FUN_08211(text_part_buf, 0, &building_data[g_C08C]);
+    FUN_08211(text_part_buf, 0, &building_data[completed_building]);
     strcat(text_buf, FUN_62B9B((int)text_part_buf));
     strcat(text_buf, " ");
-    if (g_C08C == 35) {
+    if (completed_building == 35) {
         len = strlen(text_part_buf);
         ((char *)text_part_buf)[len - 1] = 0;
     }
@@ -887,7 +887,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     }
     x = 0;
     y = 8;
-    if (g_C08C == 35)
+    if (completed_building == 35)
         FUN_13BBB(city_walls_build_picture, image);
     else
         FUN_13BBB(building_pictures[p4], image);
@@ -895,7 +895,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     x = x + ((41 - x2) / 2 - x1);
     y = y + ((43 - y2) / 2 - y1);
     FUN_127E3();
-    if (g_C08C == 35)
+    if (completed_building == 35)
         FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
         FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
