@@ -336,7 +336,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
         p->weapon_quality = bonus + 1;
     }
     found = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[0].enchantments[10] > 0) found = 1;
     }
     if (found == 1 && p->race == 0x12) {

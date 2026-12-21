@@ -57,8 +57,8 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
             city_list[src].population = city_list[src].population - 1;
             if (city_list[src].population == 0) {
                 city_list[src].population_tens = 3;
-                if (city_list[src].owner < g_BD9C) {
-                    for (i = 0; i < g_BD9C; i++) {
+                if (city_list[src].owner < num_players) {
+                    for (i = 0; i < num_players; i++) {
                         if (city_list[src].x == wizard_fortresses[i].x
                             && city_list[src].y == wizard_fortresses[i].y
                             && city_list[src].plane == wizard_fortresses[i].plane) {
@@ -117,7 +117,7 @@ int far FUN_9807C(int p, int spell, int flag)
     cost = spell_data[spell].cost;
     if (spell_data[spell].realm == 0 || spell_data[spell].realm == 3) {
         found = 0;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[1] > 0) found = 1;
         }
         if (found == 1) cost = cost * 3 / 2;
@@ -243,7 +243,7 @@ int far FUN_98494(int n)
     v += bonus;
     if (unit_types[unit_list[n].unit_type].transport_capacity > 0) {
         balance = 0;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[4] > 0) {
                 if (unit_list[n].owner == i) balance++;
                 else balance--;
@@ -271,7 +271,7 @@ void far FUN_98706(void)
     int i;
 
     for (i = 0; i < 8; i++) wizard_records[0].research_spells[i] = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].mana = 10000;
         wizard_records[i].gold = 10000;
         wizard_records[i].skill_points = 10000;

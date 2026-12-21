@@ -26,8 +26,8 @@ void far FUN_37F90(int p1)
     FUN_09447(hero_stats[3], 12, 35, handle);
     FUN_09447(hero_stats[4], 12, 35, handle);
     FUN_09447(hero_stats[5], 12, 35, handle);
-    FUN_09447(&g_BD9C, 0, 2, 1, handle);
-    FUN_09447(&g_BD9A, 0, 2, 1, handle);
+    FUN_09447(&num_players, 0, 2, 1, handle);
+    FUN_09447(&land_size, 0, 2, 1, handle);
     FUN_09447(&g_BD98, 0, 2, 1, handle);
     FUN_09447(&g_BD96, 0, 2, 1, handle);
     FUN_09447(&g_BD94, 0, 2, 1, handle);
@@ -35,10 +35,10 @@ void far FUN_37F90(int p1)
     FUN_09447(&g_BD90, 0, 2, 1, handle);
     FUN_09447(&g_BD8E, 0, 2, 1, handle);
     FUN_09447(wizard_records, 0, 0x4c8, 6, handle);
-    FUN_09447(g_9CDC, 0x12c0, 2, handle);
+    FUN_09447(square_terrain, 0x12c0, 2, handle);
     FUN_09447(g_9CD8, 0x60, 2, handle);
     FUN_09447(g_9CD4, 0x60, 2, handle);
-    FUN_09447(g_9CD0, 0x960, 2, handle);
+    FUN_09447(square_landmass, 0x960, 2, handle);
     FUN_09447(magic_nodes, 0x30, 30, handle);
     FUN_09447(wizard_fortresses, 4, 6, handle);
     FUN_09447(tower_sites, 4, 6, handle);
@@ -46,20 +46,20 @@ void far FUN_37F90(int p1)
     FUN_09447(item_list, 0x32, 0x8a, handle);
     FUN_09447(city_list, 0x72, 100, handle);
     FUN_09447(unit_list, 0x20, 0x3f1, handle);
-    FUN_09447(g_9CB8, 0x960, 2, handle);
-    FUN_09447(g_9CB0, 0x960, 2, handle);
+    FUN_09447(square_terrain_specials, 0x960, 2, handle);
+    FUN_09447(square_explored, 0x960, 2, handle);
     FUN_0AD61();
-    FUN_09447(g_9CAC, 0x3840, 2, handle);
+    FUN_09447(square_movement_costs, 0x3840, 2, handle);
     FUN_09447(random_events, 100, 1, handle);
-    FUN_09447(g_9CB4, 0x960, 2, handle);
+    FUN_09447(square_flags, 0x960, 2, handle);
     FUN_09447(&g_9D22, 0, 2, 1, handle);
     FUN_09447(g_913A, 1, 250, handle);
     FUN_09447(player_heroes, 16, 35, handle);
     FUN_0948C(handle);
     if (p1 < 8) {
-        g_BDCE[p1] = 1;
+        save_slot_used[p1] = 1;
         fp = fopen("MAGIC.SET", "wb");
-        fwrite(&g_BD9E, 0x1d2, 1, fp);
+        fwrite(&sound_effects, 0x1d2, 1, fp);
         fclose(fp);
     }
 }
@@ -84,8 +84,8 @@ void far FUN_38388(int p1)
     FUN_09418(hero_stats[3], 12, 35, handle);
     FUN_09418(hero_stats[4], 12, 35, handle);
     FUN_09418(hero_stats[5], 12, 35, handle);
-    FUN_09418(&g_BD9C, 0, 2, 1, handle);
-    FUN_09418(&g_BD9A, 0, 2, 1, handle);
+    FUN_09418(&num_players, 0, 2, 1, handle);
+    FUN_09418(&land_size, 0, 2, 1, handle);
     FUN_09418(&g_BD98, 0, 2, 1, handle);
     FUN_09418(&g_BD96, 0, 2, 1, handle);
     FUN_09418(&g_BD94, 0, 2, 1, handle);
@@ -93,10 +93,10 @@ void far FUN_38388(int p1)
     FUN_09418(&g_BD90, 0, 2, 1, handle);
     FUN_09418(&g_BD8E, 0, 2, 1, handle);
     FUN_09418(wizard_records, 0, 0x4c8, 6, handle);
-    FUN_09418(g_9CDC, 0x12c0, 2, handle);
+    FUN_09418(square_terrain, 0x12c0, 2, handle);
     FUN_09418(g_9CD8, 0x60, 2, handle);
     FUN_09418(g_9CD4, 0x60, 2, handle);
-    FUN_09418(g_9CD0, 0x960, 2, handle);
+    FUN_09418(square_landmass, 0x960, 2, handle);
     FUN_09418(magic_nodes, 0x30, 30, handle);
     FUN_09418(wizard_fortresses, 4, 6, handle);
     FUN_09418(tower_sites, 4, 6, handle);
@@ -104,12 +104,12 @@ void far FUN_38388(int p1)
     FUN_09418(item_list, 0x32, 0x8a, handle);
     FUN_09418(city_list, 0x72, 100, handle);
     FUN_09418(unit_list, 0x20, 0x3f1, handle);
-    FUN_09418(g_9CB8, 0x960, 2, handle);
-    FUN_09418(g_9CB0, 0x960, 2, handle);
+    FUN_09418(square_terrain_specials, 0x960, 2, handle);
+    FUN_09418(square_explored, 0x960, 2, handle);
     FUN_0AD61();
-    FUN_09418(g_9CAC, 0x3840, 2, handle);
+    FUN_09418(square_movement_costs, 0x3840, 2, handle);
     FUN_09418(random_events, 100, 1, handle);
-    FUN_09418(g_9CB4, 0x960, 2, handle);
+    FUN_09418(square_flags, 0x960, 2, handle);
     FUN_09418(&g_9D22, 0, 2, 1, handle);
     FUN_09418(g_913A, 1, 250, handle);
     if (bad == 0)

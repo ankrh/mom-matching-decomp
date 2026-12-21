@@ -149,7 +149,7 @@ void far FUN_767A0(void)
     FUN_0C62F(0xF1);
     FUN_0CA11(0x116, 0xA7, wizard_records[g_BD8C].name);
     FUN_7724C();
-    if (g_BDB4 == 1) {
+    if (auto_unit_information == 1) {
         FUN_7C326();
     }
     FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);

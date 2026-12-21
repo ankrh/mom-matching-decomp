@@ -1,10 +1,10 @@
 /*
- * FUN_C4570: sets a square's g_9CDC tile to 0xB3, ORs player + 1 into its g_9CB4 value, re-picks
- *   it and its neighbours with FUN_C4992, clears its g_9CB8 byte and lets FUN_C5146 roll a new one.
- * FUN_C4655: counts, for each of the g_BD9C players, the squares of both planes' 60x40 g_9CB4
+ * FUN_C4570: sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-picks
+ *   it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets FUN_C5146 roll a new one.
+ * FUN_C4655: counts, for each of the num_players players, the squares of both planes' 60x40 square_flags
  *   map whose low three bits name that player (as player + 1), and stores each count in wizard_records f_28.
- * FUN_C46FA: sets a square's g_9CDC tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
- *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its g_9CB4 value.
+ * FUN_C46FA: sets a square's square_terrain tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
+ *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its square_flags value.
  * FUN_C4786: like FUN_C46FA, but picks the square's tile from g_6EB0 by FUN_0FFA8(3).
  * FUN_C4812: like FUN_C46FA, but picks the square's tile from g_6EB6 by FUN_0FFA8(3).
  * FUN_C489E: like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).
@@ -12,23 +12,23 @@
  * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the "TERRTYPE" file into it, then
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
- *   neighbours share (or, for 3 and 6, differ from) that class and picks its g_9CDC tile from g_CA76.
+ *   neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from g_CA76.
  * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
- *   classifies the plane's g_9CDC terrain value (mod 762) into a terrain class from 0 to 6.
+ *   classifies the plane's square_terrain terrain value (mod 762) into a terrain class from 0 to 6.
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
- *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
+ *   to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
  *   that no city_list record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
  * FUN_C5309: looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded)
- *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
- * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose g_9CB8 low nibble is 0, and sets
+ *   whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
+ * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low nibble is 0, and sets
  *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
- * FUN_C565F: sets the low nibble of a square's g_9CB8 byte to value, keeping its top four bits.
- * FUN_C56AE: clears the low nibble of a square's g_9CB8 byte, keeping its top four bits.
- * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
- *   of its g_9CD0 type in path_map, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
- * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose g_9CD0 type equals that of square (x, y, plane).
- * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero g_9CD0 type, marks that type's squares in path_map, runs
+ * FUN_C565F: sets the low nibble of a square's square_terrain_specials byte to value, keeping its top four bits.
+ * FUN_C56AE: clears the low nibble of a square's square_terrain_specials byte, keeping its top four bits.
+ * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8 square marks those squares
+ *   of its square_landmass type in path_map, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
+ * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of square (x, y, plane).
+ * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares in path_map, runs
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
@@ -39,11 +39,11 @@ int g_6EB6[4] = {184, 174, 175, 175};
 
 void far FUN_C4570(int x, int y, int plane, int player)
 {
-    g_9CDC[plane][y][x] = 0xB3;
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | (player + 1);
+    square_terrain[plane][y][x] = 0xB3;
+    square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
     FUN_C4992(x, y, plane);
-    g_9CB8[plane][y][x] = g_9CB8[plane][y][x] & 0x2F;
-    g_9CB8[plane][y][x] = 0;
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;
+    square_terrain_specials[plane][y][x] = 0;
     FUN_C5146(x, y, plane);
 }
 
@@ -56,52 +56,52 @@ void far FUN_C4655(void)
     register int plane;
     register int x;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         counts[i] = 0;
     }
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                owner = (unsigned char)g_9CB4[plane][y][x] & 7;
+                owner = (unsigned char)square_flags[plane][y][x] & 7;
                 if (owner > 0) {
                     counts[owner - 1]++;
                 }
             }
         }
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].volcanoes = counts[i];
     }
 }
 void far FUN_C46FA(int x, int y, int plane)
 {
-    g_9CDC[plane][y][x] = g_6EAA[FUN_0FFA8(2)];
+    square_terrain[plane][y][x] = g_6EAA[FUN_0FFA8(2)];
     FUN_C4992(x, y, plane);
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4786(int x, int y, int plane)
 {
-    g_9CDC[plane][y][x] = g_6EB0[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = g_6EB0[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4812(int x, int y, int plane)
 {
-    g_9CDC[plane][y][x] = g_6EB6[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = g_6EB6[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C489E(int x, int y, int plane)
 {
-    g_9CDC[plane][y][x] = 0xA4;
+    square_terrain[plane][y][x] = 0xA4;
     FUN_C4992(x, y, plane);
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4918(int x, int y, int plane)
 {
-    g_9CDC[plane][y][x] = 0xAB;
+    square_terrain[plane][y][x] = 0xAB;
     FUN_C4992(x, y, plane);
-    g_9CB4[plane][y][x] = g_9CB4[plane][y][x] & 0xF8;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4992(int x, int y, int plane)
 {
@@ -138,9 +138,9 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) != 3) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) != 3) mask += 0x80;
         if (mask > 0) {
-            g_9CDC[plane][y][x] = g_CA76[0][mask] +0x122;
+            square_terrain[plane][y][x] = g_CA76[0][mask] +0x122;
         } else {
-            g_9CDC[plane][y][x] = 0xA5;
+            square_terrain[plane][y][x] = 0xA5;
         }
     }
     if (FUN_C5019(x, y, plane) == 6) {
@@ -154,9 +154,9 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) != 6) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) != 6) mask += 0x80;
         if (mask > 0) {
-            g_9CDC[plane][y][x] = g_CA76[0][mask] +0x258;
+            square_terrain[plane][y][x] = g_CA76[0][mask] +0x258;
         } else {
-            g_9CDC[plane][y][x] = 0xB5;
+            square_terrain[plane][y][x] = 0xB5;
         }
     }
     if (FUN_C5019(x, y, plane) == 5) {
@@ -170,9 +170,9 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) == 5) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) == 5) mask += 0x80;
         if (mask > 0) {
-            g_9CDC[plane][y][x] = g_CA76[1][mask];
+            square_terrain[plane][y][x] = g_CA76[1][mask];
         } else {
-            g_9CDC[plane][y][x] = 0xA4;
+            square_terrain[plane][y][x] = 0xA4;
         }
     }
     FUN_0AD61();
@@ -188,12 +188,12 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y, plane) == 4) mask += 0x80;
         if (mask > 0) {
             if (g_CA76[1][mask] >= 0x103) {
-                g_9CDC[plane][y][x] = g_CA76[1][mask] + 0x10;
+                square_terrain[plane][y][x] = g_CA76[1][mask] + 0x10;
             } else {
-                g_9CDC[plane][y][x] = 0xAB;
+                square_terrain[plane][y][x] = 0xAB;
             }
         } else {
-            g_9CDC[plane][y][x] = 0xAB;
+            square_terrain[plane][y][x] = 0xAB;
         }
     }
 }
@@ -218,7 +218,7 @@ int far FUN_C5019(int x, int y, int plane)
     if (y >= 40) {
         return 0;
     }
-    terrain = g_9CDC[plane][y][x] % 762;
+    terrain = square_terrain[plane][y][x] % 762;
     if (terrain >= 0x25A) return 6;
     if (terrain == 1) return 2;
     if (terrain >= 0x1D9) return 1;
@@ -290,7 +290,7 @@ int far FUN_C5146(int x, int y, int plane)
         bonus = 7;
         break;
     }
-    g_9CB8[plane][y][x] = (bonus + g_9CB8[plane][y][x]) & 0xE0;
+    square_terrain_specials[plane][y][x] = (bonus + square_terrain_specials[plane][y][x]) & 0xE0;
 }
 void far FUN_C5229(int record, char *dst, int dst_seg)
 {
@@ -351,10 +351,10 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
                     continue;
                 }
                 *plane = city_list[idx].plane;
-                if ((g_9CB8[*plane][*y][*x] & 0xF) != 0) {
-                    if ((g_9CB8[*plane][*y][*x] & 0xF) < 8) {
+                if ((square_terrain_specials[*plane][*y][*x] & 0xF) != 0) {
+                    if ((square_terrain_specials[*plane][*y][*x] & 0xF) < 8) {
                         found = idx;
-                        *value = g_9CB8[*plane][*y][*x] & 0xF;
+                        *value = square_terrain_specials[*plane][*y][*x] & 0xF;
                     }
                 }
             }
@@ -396,7 +396,7 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
                 }
                 *plane = city_list[idx].plane;
                 if (FUN_C5019(*x, *y, *plane) == 4 || FUN_C5019(*x, *y, *plane) == 5) {
-                    if ((g_9CB8[*plane][*y][*x] & 0xF) == 0) {
+                    if ((square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
                         found = idx;
                         if (FUN_0FFA8(4) == 1) {
                             *value = 2;
@@ -412,11 +412,11 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
 }
 void far FUN_C565F(int x, int y, int plane, int value)
 {
-    g_9CB8[plane][y][x] = (g_9CB8[plane][y][x] & 0xF0) | value;
+    square_terrain_specials[plane][y][x] = (square_terrain_specials[plane][y][x] & 0xF0) | value;
 }
 void far FUN_C56AE(int x, int y, int plane)
 {
-    g_9CB8[plane][y][x] = g_9CB8[plane][y][x] & 0xF0;
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
 }
 void far FUN_C56FA(void)
 {
@@ -448,12 +448,12 @@ void far FUN_C56FA(void)
         plane = city_list[n].plane;
         x = city_list[n].x;
         y = city_list[n].y;
-        type = g_9CD0[plane][y][x];
+        type = square_landmass[plane][y][x];
         flag = 0;
         for (dy = -1; dy < 2; dy++) {
             for (dx = -1; dx < 2; dx++) {
                 if (dx != 0 || dy != 0) {
-                    if (g_9CB4[plane][dy + y][dx + x] & 8) {
+                    if (square_flags[plane][dy + y][dx + x] & 8) {
                         flag = 1;
                     }
                 }
@@ -463,7 +463,7 @@ void far FUN_C56FA(void)
             count = 0;
             for (j = n + 1; j < g_BD94; j++) {
                 if (city_list[n].plane == city_list[j].plane) {
-                    if (g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
+                    if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                         list[count] = j;
                         count++;
                     }
@@ -472,8 +472,8 @@ void far FUN_C56FA(void)
             if (count > 0) {
                 for (dy = 0; dy < 40; dy++) {
                     for (dx = 0; dx < 60; dx++) {
-                        if (g_9CB4[plane][dy][dx] & 8) {
-                            if (g_9CD0[plane][dy][dx] == type) {
+                        if (square_flags[plane][dy][dx] & 8) {
+                            if (square_landmass[plane][dy][dx] == type) {
                                 path_map->move_cost[dy][dx] = 1;
                             }
                         } else {
@@ -513,12 +513,12 @@ void far FUN_C5A51(int x, int y, int plane)
 
     FUN_0AD61();
     stride = 0x960;
-    want = g_9CD0[plane][y][x];
+    want = square_landmass[plane][y][x];
     for (n = 0; n < g_BD94; n++) {
         uplane = city_list[n].plane;
         ux = city_list[n].x;
         uy = city_list[n].y;
-        type = g_9CD0[uplane][uy][ux];
+        type = square_landmass[uplane][uy][ux];
         if (type == want) {
             for (i = 0; i < 13; i++) {
                 city_list[n].road_connections[i] = 0;
@@ -529,13 +529,13 @@ void far FUN_C5A51(int x, int y, int plane)
         uplane = city_list[n].plane;
         ux = city_list[n].x;
         uy = city_list[n].y;
-        type = g_9CD0[uplane][uy][ux];
+        type = square_landmass[uplane][uy][ux];
         if (type == want) {
             flag = 0;
             for (dy = -1; dy < 2; dy++) {
                 for (dx = -1; dx < 2; dx++) {
                     if (dx != 0 || dy != 0) {
-                        if (g_9CB4[uplane][dy + uy][dx + ux] & 8) {
+                        if (square_flags[uplane][dy + uy][dx + ux] & 8) {
                             flag = 1;
                         }
                     }
@@ -545,7 +545,7 @@ void far FUN_C5A51(int x, int y, int plane)
                 count = 0;
                 for (j = n + 1; j < g_BD94; j++) {
                     if (city_list[n].plane == city_list[j].plane) {
-                        if (g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
+                        if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                             list[count] = j;
                             count++;
                         }
@@ -554,8 +554,8 @@ void far FUN_C5A51(int x, int y, int plane)
                 if (count > 0) {
                     for (dy = 0; dy < 40; dy++) {
                         for (dx = 0; dx < 60; dx++) {
-                            if (g_9CB4[uplane][dy][dx] & 8) {
-                                if (g_9CD0[uplane][dy][dx] == type) {
+                            if (square_flags[uplane][dy][dx] & 8) {
+                                if (square_landmass[uplane][dy][dx] == type) {
                                     path_map->move_cost[dy][dx] = 1;
                                 }
                             } else {
@@ -586,17 +586,17 @@ int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, si
     register int n;
 
     FUN_0AD61();
-    type = g_9CD0[plane][y1][x1];
+    type = square_landmass[plane][y1][x1];
     if (type == 0) {
         return 0;
     }
-    if (g_9CD0[plane][y2][x2] != type) {
+    if (square_landmass[plane][y2][x2] != type) {
         return 0;
     }
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
-            if (g_9CD0[plane][y][x] == type) {
-                if (g_9CB4[plane][y][x] & 8) {
+            if (square_landmass[plane][y][x] == type) {
+                if (square_flags[plane][y][x] & 8) {
                     path_map->move_cost[y][x] = 1;
                 } else {
                     path_map->move_cost[y][x] = 2;

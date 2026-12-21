@@ -264,7 +264,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     visible = 0;
     if (player == g_BD8C)
         visible = 1;
-    if (player != g_BD8C && g_BDB6 == 1) {
+    if (player != g_BD8C && enemy_moves == 1) {
         for (i = 0; i < n && visible == 0; i++) {
             if (FUN_6D9A2(g_C6E0[i], g_C668[i], plane) == 1)
                 visible = 1;
@@ -531,7 +531,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                     map[uy][ux] = -1;
             }
         } else if (unit_list[i].owner == player) {
-            if (unit_list[i].x == x2 && unit_list[i].y == y2 && g_9CD0[plane][y][x] == 0) {
+            if (unit_list[i].x == x2 && unit_list[i].y == y2 && square_landmass[plane][y][x] == 0) {
                 sum = 0;
                 FUN_453FB(x, y, plane, player, &n1, list1);
                 for (j = 0; j < n1; j++)
@@ -555,7 +555,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                     FUN_453FB(ux, uy, plane, player, &n2, list2);
                 if (n2 + size > 9)
                     map[uy][ux] = -1;
-                else if (g_9CD0[plane][y][x] == 0) {
+                else if (square_landmass[plane][y][x] == 0) {
                     sum = 0;
                     FUN_453FB(x, y, plane, player, &n1, list1);
                     for (j = 0; j < n1; j++)

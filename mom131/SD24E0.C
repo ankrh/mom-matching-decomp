@@ -4,18 +4,18 @@
  * FUN_D250E: restores g_6FFE, g_7000 and g_7002 from g_CB58, g_CB56 and g_CB5A.
  * FUN_D2525: draws the map window's layers: sets g_CB5C to 1 if (x0, y0) differs from the last (g_6FFE, g_7000) or until the g_7002 countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then FUN_D2837.
  * FUN_D2837: toggles g_6FFC; every second call advances the counters g_6FF4 (mod 4), g_6FF8 (mod 30000) and g_6FF6 (mod 6).
- * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[g_9CB0 value] at 20 x 18 pixel steps, unless the value is 0 or 15 or g_CB5C is not 1 and the square's g_CC22 entry (by g_9CDC tile) lacks bit 0x80.
- * FUN_D2954: for each city_list record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
- * FUN_D2BC3: for each of the 6 tower_sites records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
- * FUN_D2D04: for each of the 0x66 lair_sites records on the plane with f_03 == 1 and f_04 > 3 whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
- * FUN_D2E21: for each of the 30 magic_nodes records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
- * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no city_list record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
- * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no city_list record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
- * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
+ * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[square_explored value] at 20 x 18 pixel steps, unless the value is 0 or 15 or g_CB5C is not 1 and the square's g_CC22 entry (by square_terrain tile) lacks bit 0x80.
+ * FUN_D2954: for each city_list record on the plane whose square is set in square_explored and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D2BC3: for each of the 6 tower_sites records whose square is set in square_explored on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D2D04: for each of the 0x66 lair_sites records on the plane with f_03 == 1 and f_04 > 3 whose square is set in square_explored and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
+ * FUN_D2E21: for each of the 30 magic_nodes records on the plane with an owner (f_03 != -1), if show_node_owners is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in square_explored and in the w x h window (x wrapping at 60) as picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
+ * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, draws at 20 x 18 pixel steps picture g_CB6A if its square_flags byte has bit 0x20; if its square_terrain_specials byte has bit 0x40 and no city_list record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
+ * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, whose square_terrain_specials byte has a nonzero low nibble t and on which no city_list record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
+ * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
- * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
- * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
- * FUN_D3F24: returns 1 if the g_9CDC tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour g_9CA8[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
+ * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
  * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
@@ -136,7 +136,7 @@ void far FUN_D250E(void)
 /*
  * FUN_D2525: game logic. Draws the map window, w x h squares of 20 x 18 pixels whose top left
  * square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain
- * (FUN_D266B), terrain specials (FUN_D330B), the square flags of g_9CB4 and g_9CB8 (FUN_D3182),
+ * (FUN_D266B), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182),
  * roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units
  * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (FUN_D2877); then it
  * advances the animation counters (FUN_D2837).
@@ -176,13 +176,13 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 /*
  * FUN_D266B: draws the map window's terrain from the EMS page frame. For each square of a w x h
  * window (x wrapping at 60) at 20 x 18 pixel steps from (scr_x, scr_y): an explored square
- * (g_9CB0) draws its tile (g_9CDC, + 0x2FA on plane 1) by g_CC22[tile], whose first byte is the
+ * (square_explored) draws its tile (square_terrain, + 0x2FA on plane 1) by g_CC22[tile], whose first byte is the
  * first of the four EMS logical pages (handle g_CC28) that hold the tile's picture, bit 0x80
  * marking an animated tile, and whose second the picture's index in those 64K (g_CC26, + frame
  * g_6FF4 if animated). It maps the four pages into the page frame (FUN_09720) and draws the
  * picture at segment g_760C + index * 24 (FUN_152D2). Unless g_CB5C asks for every square, it
  * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
- * With the debug flag g_7004 set it also prints each square's g_9CD0 value and its x.
+ * With the debug flag g_7004 set it also prints each square's square_landmass value and its x.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing. Its inline assembly uses AX and BX.
  */
@@ -212,8 +212,8 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 wx = x - 60;
             else
                 wx = x;
-            if (g_9CB0[plane][y][wx] != 0) {
-                tile = g_9CDC[plane][y][wx] + base;
+            if (square_explored[plane][y][wx] != 0) {
+                tile = square_terrain[plane][y][wx] + base;
                 flags = 0;
                 flags = g_CC22[tile][0];
                 g_CC26 = g_CC22[tile][1];
@@ -248,7 +248,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (g_7004 != 0) {
                 FUN_CD58D();
                 ((void (far *)(int, int))FUN_0DE88)(0, 0);
-                FUN_0C96B(sx, sy + 0xC, g_9CD0[g_BD86][y][wx]);
+                FUN_0C96B(sx, sy + 0xC, square_landmass[g_BD86][y][wx]);
                 ((void (far *)(int, int))FUN_0DE88)(0, 2);
                 FUN_0C96B(sx, sy, wx);
             }
@@ -274,7 +274,7 @@ void far FUN_D2837(void)
 
 /*
  * FUN_D2877: game logic. Draws the edges of unexplored land over the map window: for each square
- * whose g_9CB0 value t is 1-14 (0 unexplored, 15 fully explored), the edge picture g_CC02[t] at
+ * whose square_explored value t is 1-14 (0 unexplored, 15 fully explored), the edge picture g_CC02[t] at
  * 20 x 18 pixel steps, skipping squares of tiles that do not animate unless g_CB5C asks for every
  * square.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
@@ -298,9 +298,9 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 wx = x - 60;
             else
                 wx = x;
-            tile = g_9CDC[plane][y][wx];
+            tile = square_terrain[plane][y][wx];
             if (g_CB5C == 1 || (g_CC22[tile][0] & 0x80)) {
-                t = (unsigned char)g_9CB0[plane][y][wx];
+                t = (unsigned char)square_explored[plane][y][wx];
                 if (t != 0 && t != 15)
                     FUN_13913(sx, sy, g_CC02[t]);
             }
@@ -340,7 +340,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             continue;
         x = city_list[i].x;
         y = city_list[i].y;
-        if (g_9CB0[plane][y][x] == 0)
+        if (square_explored[plane][y][x] == 0)
             continue;
         x = x - x0;
         if (x < 0)
@@ -400,7 +400,7 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     for (i = 0; i < 6; i++) {
         x = tower_sites[i].x;
         y = tower_sites[i].y;
-        if (g_9CB0[plane][y][x] == 0)
+        if (square_explored[plane][y][x] == 0)
             continue;
         x = x - x0;
         if (x < 0)
@@ -445,7 +445,7 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             continue;
         x = lair_sites[i].x;
         y = lair_sites[i].y;
-        if (g_9CB0[plane][y][x] != 0) {
+        if (square_explored[plane][y][x] != 0) {
             x = x - x0;
             if (x < 0)
                 x += 60;
@@ -460,7 +460,7 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D2E21: game logic. Draws the nodes (the 30 magic_nodes records) that have an owner, while g_BDBE
+ * FUN_D2E21: game logic. Draws the nodes (the 30 magic_nodes records) that have an owner, while show_node_owners
  * is 1: each of a node's f_04 aura squares (f_05[j], f_19[j]) that is explored and in the map
  * window as the owner's aura picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6. A
  * warped node (f_2E bit 0) also gets, on its first square, picture g_CB5E distorted through
@@ -490,14 +490,14 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         owner = magic_nodes[i].owner;
         if (owner == -1)
             continue;
-        if (g_BDBE != 1)
+        if (show_node_owners != 1)
             continue;
         pic = g_CB82[wizard_records[owner].banner];
         n = magic_nodes[i].power;
         for (j = 0; j < magic_nodes[i].power; j++) {
             x = magic_nodes[i].aura_x[j];
             y = magic_nodes[i].aura_y[j];
-            if (g_9CB0[plane][y][x] != 0) {
+            if (square_explored[plane][y][x] != 0) {
                 x = x - x0;
                 if (x < 0)
                     x += 60;
@@ -513,7 +513,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         if ((magic_nodes[i].f_2E & 1) > 0) {
             x = magic_nodes[i].aura_x[0];
             y = magic_nodes[i].aura_y[0];
-            if (g_9CB0[plane][y][x] == 0)
+            if (square_explored[plane][y][x] == 0)
                 continue;
             x = x - x0;
             if (x < 0)
@@ -556,8 +556,8 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D3182: game logic. Draws the square flags over each explored square of the map window:
- * g_CB6A for g_9CB4 bit 0x20; for g_9CB8 bit 0x40, unless a city (city_list record) stands there,
- * g_CB66 and, with bit 0x10 too, g_CB62; and g_CB64 for g_9CB8 bit 0x80.
+ * g_CB6A for square_flags bit 0x20; for square_terrain_specials bit 0x40, unless a city (city_list record) stands there,
+ * g_CB66 and, with bit 0x10 too, g_CB62; and g_CB64 for square_terrain_specials bit 0x80.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
@@ -581,11 +581,11 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 wx = x - 60;
             else
                 wx = x;
-            if (g_9CB0[plane][y][wx] != 0) {
-                a = g_9CB4[plane][y][wx];
+            if (square_explored[plane][y][wx] != 0) {
+                a = square_flags[plane][y][wx];
                 if (a & 0x20)
                     FUN_13913(sx, sy, g_CB6A);
-                b = g_9CB8[plane][y][wx];
+                b = square_terrain_specials[plane][y][wx];
                 if (b & 0x40) {
                     found = 0;
                     for (i = 0; i < g_BD94; i++) {
@@ -610,7 +610,7 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D330B: game logic. Draws the terrain specials: on each explored square of the map window
- * whose g_9CB8 low nibble t is not 0 and where no city (city_list record) stands, picture g_CB6E[t].
+ * whose square_terrain_specials low nibble t is not 0 and where no city (city_list record) stands, picture g_CB6E[t].
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
@@ -630,8 +630,8 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     sy = scr_y;
     for (y = y0; y < y0 + h; y++) {
         sx = scr_x;
-        row8 = g_9CB8[plane][y];
-        row0 = g_9CB0[plane][y];
+        row8 = square_terrain_specials[plane][y];
+        row0 = square_explored[plane][y];
         for (x = x0; x < x0 + w; x++) {
             if (x >= 60)
                 wx = x - 60;
@@ -658,7 +658,7 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D3452: game logic. Draws the roads: on each explored square of the map window with a road
- * (g_9CB4 bit 0x08), one picture for each of its 8 neighbours that also has one, g_CBB2-g_CBC0
+ * (square_flags bit 0x08), one picture for each of its 8 neighbours that also has one, g_CBB2-g_CBC0
  * for a plain road, or g_CBA0-g_CBAE at frame g_6FF6 for an enchanted one (bit 0x10).
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
@@ -682,8 +682,8 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 wx = x - 60;
             else
                 wx = x;
-            if (g_9CB0[plane][y][wx] != 0) {
-                p = &g_9CB4[plane][y - 1][wx - 1];
+            if (square_explored[plane][y][wx] != 0) {
+                p = &square_flags[plane][y - 1][wx - 1];
                 a = p[61] & 8;
                 if (a != 0) {
                     b = p[61] & 0x10;
@@ -820,8 +820,8 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
         base = 0;
     else
         base = 0x2FA;
-    vis = g_9CB0[plane];
-    tiles = g_9CDC[plane];
+    vis = square_explored[plane];
+    tiles = square_terrain[plane];
     buf = (char far *)FUN_07F20(pic + 1);
     FUN_136B6(w, h, pic, 1);
     for (i = 0; i < h; i++) {
@@ -879,7 +879,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
  * then at pseg = pic + 0x10 a 240 x 160 picture (16-byte header, then pixels column by column,
  * 160 bytes a column). First it fills the grey map from the palette g_E7E8, then samples every
  * explored square's tile picture 4 x 4 through it, and last clears to colour 0 the edges of the
- * squares that g_9CB0 marks partly unexplored (1-14).
+ * squares that square_explored marks partly unexplored (1-14).
  * Arguments: plane [bp+6], pic [bp+8] (a segment). Returns nothing. Its inline assembly uses AX,
  * BX, ES, DS and DI, saving ES, DS and DI around each block.
  */
@@ -926,8 +926,8 @@ void far FUN_D3A4A(int plane, int pic)
         for (y = 0; y < 40; off += 4, y++) {
             /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
                pad byte before the switch table below. */
-            if (g_9CB0[plane][y][x] != 0) {
-                tile = g_9CDC[plane][y][x];
+            if (square_explored[plane][y][x] != 0) {
+                tile = square_terrain[plane][y][x];
                 flags = 0;
                 flags = g_CC22[tile][0];
                 g_CC26 = g_CC22[tile][1];
@@ -1039,7 +1039,7 @@ void far FUN_D3A4A(int plane, int pic)
     off = 0;
     for (x = 0; x < 60; off += 0x1E0, x++) {
         for (y = 0; y < 40; off += 4, y++) {
-            t = (unsigned char)g_9CB0[plane][y][x];
+            t = (unsigned char)square_explored[plane][y][x];
             if (t == 0)
                 continue;
             if (t == 15)
@@ -1251,7 +1251,7 @@ void far FUN_D3A4A(int plane, int pic)
 }
 
 /*
- * FUN_D3F24: game logic. Tells whether the tile at square (x, y) on plane (g_9CDC, taken mod
+ * FUN_D3F24: game logic. Tells whether the tile at square (x, y) on plane (square_terrain, taken mod
  * 0x2FA, the tiles of one plane) is one of the ranges 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 and
  * 0x1D9-0x259, other than tile 1.
  * Arguments: x [bp+6], y [bp+8], plane [bp+10]. Returns 1 or 0 in AX.
@@ -1260,7 +1260,7 @@ int far FUN_D3F24(int x, int y, int plane)
 {
     register int t;
 
-    t = g_9CDC[plane][y][x] % 0x2FA;
+    t = square_terrain[plane][y][x] % 0x2FA;
     if (t == 1)
         return 0;
     if (t < 0xA2)

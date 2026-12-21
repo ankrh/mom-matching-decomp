@@ -11,7 +11,7 @@
    calls FUN_96984; then calls FUN_7DAF0 on the list.
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
-   FUN_A48A2: sets bit 0x20 in g_9CB4 on a random half of the tiles within 2 of city c (x
+   FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
    wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
@@ -102,7 +102,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     for (i = 0; i < 3; i++) dmg[i] = 0;
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
     g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
-    for (i = 0; i < g_BD9C; i++) g_C89E[i] = 0;
+    for (i = 0; i < num_players; i++) g_C89E[i] = 0;
     FUN_8EAB9(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
     flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
@@ -196,7 +196,7 @@ int far FUN_A471B(int p)
     if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
-            g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
+            square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
             g_C9F0 = 1;
             FUN_B1D29(0x77);
             FUN_B1A03(0x77);
@@ -227,7 +227,7 @@ int far FUN_A48A2(int c)
             if (j < 0 || j > 40) continue;
             if (FUN_0FFA8(2) != 1) continue;
             if (FUN_ED6A5(wx, j, city_list[c].plane) != 1)
-                g_9CB4[city_list[c].plane][j][wx] = g_9CB4[city_list[c].plane][j][wx] | 0x20;
+                square_flags[city_list[c].plane][j][wx] = square_flags[city_list[c].plane][j][wx] | 0x20;
         }
     }
     FUN_4533A(c, &count, list);
@@ -397,8 +397,8 @@ int far FUN_A5052(int p)
     }
     if (r == 1) {
         if (p == 0 || magic_nodes[node].owner == 0 ||
-            (g_BDB8 == 1 &&
-             g_9CB0[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
+            (enemy_spells == 1 &&
+             square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
@@ -550,8 +550,8 @@ int far FUN_A57CE(int p)
     }
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
-            (g_BDB8 == 1 &&
-             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+            (enemy_spells == 1 &&
+             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_B7148(c, 0x1C, p);
@@ -567,8 +567,8 @@ int far FUN_A57CE(int p)
         wizard_fortresses[p].plane = city_list[c].plane;
         wizard_records[p].capital_race = city_list[c].race;
         if (p == 0 || city_list[c].owner == 0 ||
-            (g_BDB8 == 1 &&
-             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+            (enemy_spells == 1 &&
+             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1C, p);
             FUN_07CF0(g_998E);
@@ -594,8 +594,8 @@ int far FUN_A5B60(int p)
     else r = FUN_E0F89(6, &c, 0x1A, p);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
-            (g_BDB8 == 1 &&
-             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+            (enemy_spells == 1 &&
+             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
@@ -608,8 +608,8 @@ int far FUN_A5B60(int p)
         city_list[c].population = pop;
         FUN_A33CE(p, 0x1A, c);
         if (p == 0 || city_list[c].owner == 0 ||
-            (g_BDB8 == 1 &&
-             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
+            (enemy_spells == 1 &&
+             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1A, p);
             FUN_07CF0(g_998E);
@@ -688,7 +688,7 @@ void far FUN_A6061(int p)
     g_C9F0 = 1;
     FUN_24A57();
     g_9134 = FUN_08266("music", 0x1B, g_9390);
-    if (g_BDA0 == 1) FUN_2467B(g_9134);
+    if (background_music == 1) FUN_2467B(g_9134);
     strcpy(g_C7FC, "Nature's Wrath strikes ");
     strcat(g_C7FC, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();

@@ -73,7 +73,7 @@ void far FUN_54860(void)
         help_regions[i + 10].help_entry = -1;
     }
     g_C214 = 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         g_C20C[g_C214] = -2;
         help_regions[g_C214].help_entry = 0x107;
         help_regions[g_C214 + 10].help_entry = -1;
@@ -271,7 +271,7 @@ void far FUN_54EF3(void)
         help_regions[i + 43].help_entry = -1;
     }
     j = 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         help_regions[j].help_entry = 0x107;
         help_regions[j + 10].help_entry = -1;
         if (wizard_fortresses[i].active == 1)

@@ -109,7 +109,7 @@ void far FUN_B8F98(void)
     FUN_1E9D3();
     FUN_24A57();
     g_9134 = FUN_08266("music", 0x6F, g_9390);
-    if (g_BDA0 == 1)
+    if (background_music == 1)
         FUN_2467B(g_9134);
     FUN_06E38();
     FUN_181FC(1, &standard_mouse_regions[1]);
@@ -179,7 +179,7 @@ void far FUN_B9123(int p1)
     FUN_225C1();
     FUN_06E70();
     FUN_224B9(FUN_B90A3, 2);
-    if (g_BDA0 == 1)
+    if (background_music == 1)
         FUN_2467B(g_9134);
     FUN_1E9D3();
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
@@ -234,7 +234,7 @@ void far FUN_B93AB(void)
         else
             FUN_13D2C(g_CA54, 4);
         FUN_13913(0x45, 0x4B, g_CA54);
-        if ((g_BD9C - 1) * 60 + 6 > g_CA14) {
+        if ((num_players - 1) * 60 + 6 > g_CA14) {
             FUN_15C35();
             if ((g_CA14 - 6) % 60 < 9)
                 FUN_13913(0x5F, 0x37, g_CA24);
@@ -272,12 +272,12 @@ void far FUN_B94AC(int p1)
     FUN_B93AB();
     FUN_225C1();
     FUN_06E70();
-    if (g_BDA0 == 1)
+    if (background_music == 1)
         FUN_2467B(g_9134);
     FUN_1E9D3();
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
-    end = (g_BD9C - 1) * 0x3C + 0xC;
-    for (j = 1; j < g_BD9C; j++)
+    end = (num_players - 1) * 0x3C + 0xC;
+    for (j = 1; j < num_players; j++)
         if (wizard_records[j].casting_spell == 0xD6)
             end -= 0x3C;
     i = 0;

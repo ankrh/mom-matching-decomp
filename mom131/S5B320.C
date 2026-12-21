@@ -33,7 +33,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             city_list[city].race = race;
             if (owner == g_BD8C) {
                 FUN_24A57();
-                if (g_BDA2 == 1) {
+                if (event_music == 1) {
                     music = FUN_08266("MUSIC", 0x6b, g_9390);
                     FUN_2467B(music);
                 }
@@ -44,7 +44,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             } else {
                 FUN_C5229(city_list[city].race, &city_list[city]);
             }
-            for (i = 0; i < g_BD9C; i++) {
+            for (i = 0; i < num_players; i++) {
                 if (wizard_records[i].enchantments[23] > 0) {
                     if (i == g_BD8C)
                         FUN_45B1F(x, y, plane, 1);

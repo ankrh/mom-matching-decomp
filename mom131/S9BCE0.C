@@ -174,13 +174,13 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             if (city_list[combat_target_idx].population == 0) {
                 g_C974 = 1;
             } else if (player == 0) {
-                if (g_BDAC == 1) {
+                if (raze_city == 1) {
                     i = FUN_9FACE("Do you wish to completely destroy this city?");
                     if (i == 0) {
                         g_C974 = 1;
                     }
                 }
-            } else if (player < g_BD9C) {
+            } else if (player < num_players) {
                 g_C974 = FUN_9F89B(player, combat_target_idx);
             }
             if (g_C974 == 0) {
@@ -194,10 +194,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 }
                 g_C976 = 0;
                 g_C976 = FUN_9DF98(combat_target_idx);
-                if (player < g_BD9C) {
+                if (player < num_players) {
                     FUN_40478(player, g_C976);
                 }
-                if (city_list[combat_target_idx].owner < g_BD9C) {
+                if (city_list[combat_target_idx].owner < num_players) {
                     wizard_records[g_C584].gold -= g_C976;
                 }
             } else {
@@ -210,7 +210,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     wizard_records[player].fame = 0;
                 }
                 g_C976 = FUN_9DF98(combat_target_idx);
-                if (city_list[combat_target_idx].owner < g_BD9C) {
+                if (city_list[combat_target_idx].owner < num_players) {
                     wizard_records[g_C584].gold -= g_C976;
                 }
                 for (i = 3; i < 0x24; i++) {
@@ -218,7 +218,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                         g_C976 += building_data[i].cost / 10;
                     }
                 }
-                if (player < g_BD9C) {
+                if (player < num_players) {
                     FUN_40478(player, g_C976);
                 }
             }

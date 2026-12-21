@@ -259,12 +259,12 @@ void far FUN_42F20(void)
             g_2E12 = 1 - g_2E12;
         }
         if (input == k_2E24) {
-            for (i = 1; i < g_BD9C; i++) {
+            for (i = 1; i < num_players; i++) {
                 wizard_records[i].personality = FUN_0FFA8(6) - 1;
             }
         }
         if (input == k_2E4E && FUN_1130D() == 0) {
-            g_BDB2 = 1 - g_BDB2;
+            strategic_combat_only = 1 - strategic_combat_only;
             g_2E10 = 1 - g_2E10;
         }
         if (input == k_2E1C && FUN_1130D() == 0) {
@@ -454,7 +454,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == g_C050 || (g_912A > 0 && g_BD8C + 1 != g_912A) ||
-            (g_9444 == 1 && asked == 0 && g_BDB0 == 0 && FUN_484DF() == 1)) {
+            (g_9444 == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
             FUN_071FF();
             FUN_96496(g_BD8C, &b38, &b36, &b3A);
             redraw = 1;

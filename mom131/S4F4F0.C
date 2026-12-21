@@ -246,7 +246,7 @@ int far FUN_4FD24(int x, int y)
 {
     int status, lowest, copy;
     register int turns, i;
-    if (g_9CB0[g_BD86][y][x] == 0) return 0;
+    if (square_explored[g_BD86][y][x] == 0) return 0;
     g_C132 = FUN_10C2A(g_C13C, g_C13A, x, y, g_C6E0, g_C668, 60);
     if (g_C132 > 10) g_C132 = 10;
     if (g_C132 > 0) {

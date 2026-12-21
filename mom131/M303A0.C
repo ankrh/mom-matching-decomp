@@ -33,7 +33,7 @@
    FUN_06DC3 calls FUN_225C1.
    FUN_M31D36 runs the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields,
    and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3).
-   FUN_M31510 runs the wizard-select screen: 14 preset fields, plus a custom field when g_BDC6 >= 1;
+   FUN_M31510 runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
    Esc returns 0, a preset sets up that wizard via FUN_M35A14 (returns 3), custom returns 2.
    FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
@@ -116,9 +116,9 @@ int far FUN_M303A0(void)
     register int screen;
     register int flag;
 
-    g_BD9A = 1;
+    land_size = 1;
     g_BD98 = 1;
-    g_BD9C = 1;
+    num_players = 1;
     g_BD96 = 1;
     screen = 0;
     done = 0;
@@ -333,7 +333,7 @@ void far FUN_M308FC(void)
             FUN_0C6BD(3, off);
             ((void (far *)(int, int))FUN_0C57B)(3, 15);
         }
-        FUN_0CC63(x + 10, g_C99C[i] * 15 + 0x2F, g_M8814[g_C99C[i]]);
+        FUN_0CC63(x + 10, g_C99C[i] * 15 + 0x2F, save_game_names[g_C99C[i]]);
     }
     if (menu_selection == quit_control)
         FUN_13913(0x2C, 0xAC, g_M8E8E);
@@ -385,17 +385,17 @@ int far FUN_M30B4E(void)
         FUN_A07DE();
     } else {
         fp = fopen("MAGIC.SET", "rb");
-        fread(&g_BD9E, 0x1D2, 1, fp);
+        fread(&sound_effects, 0x1D2, 1, fp);
         fclose(fp);
     }
-    if (g_BDC6 < 0 || g_BDC6 > 4)
-        g_BDC6 = 0;
-    if (g_BDC8 < 1 || g_BDC8 > 4)
-        g_BDC8 = 1;
-    if (g_BDCA < 0 || g_BDCA > 2)
-        g_BDCA = 0;
-    if (g_BDCC < 0 || g_BDCC > 2)
-        g_BDCC = 0;
+    if (setup_difficulty < 0 || setup_difficulty > 4)
+        setup_difficulty = 0;
+    if (setup_opponents < 1 || setup_opponents > 4)
+        setup_opponents = 1;
+    if (setup_land_size < 0 || setup_land_size > 2)
+        setup_land_size = 0;
+    if (setup_magic < 0 || setup_magic > 2)
+        setup_magic = 0;
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_12778();
@@ -422,36 +422,36 @@ int far FUN_M30B4E(void)
         }
         if (input == g_M8E92) {
             fp = fopen("MAGIC.SET", "wb");
-            fwrite(&g_BD9E, 0x1D2, 1, fp);
+            fwrite(&sound_effects, 0x1D2, 1, fp);
             fclose(fp);
             FUN_22515();
             FUN_1A147();
             FUN_M31442();
-            g_BD9A = g_BDCA;
-            g_BD98 = g_BDCC;
-            g_BD9C = g_BDC8 + 1;
-            g_BD96 = g_BDC6;
+            land_size = setup_land_size;
+            g_BD98 = setup_magic;
+            num_players = setup_opponents + 1;
+            g_BD96 = setup_difficulty;
             return 1;
         }
         if (input == g_M8E0A) {
-            g_BDC6++;
-            if (g_BDC6 > 4)
-                g_BDC6 = 0;
+            setup_difficulty++;
+            if (setup_difficulty > 4)
+                setup_difficulty = 0;
         }
         if (input == g_M8E08) {
-            g_BDC8++;
-            if (g_BDC8 > 4)
-                g_BDC8 = 1;
+            setup_opponents++;
+            if (setup_opponents > 4)
+                setup_opponents = 1;
         }
         if (input == g_M8E04) {
-            g_BDCA++;
-            if (g_BDCA > 2)
-                g_BDCA = 0;
+            setup_land_size++;
+            if (setup_land_size > 2)
+                setup_land_size = 0;
         }
         if (input == g_M8E06) {
-            g_BDCC++;
-            if (g_BDCC > 2)
-                g_BDCC = 0;
+            setup_magic++;
+            if (setup_magic > 2)
+                setup_magic = 0;
         }
         if (done == 0) {
             FUN_M30F7E();
@@ -488,61 +488,61 @@ void far FUN_M30F7E(void)
     if (menu_selection != g_M8E0A) {
         FUN_13913(0xFB, 0x27, g_M8E4A);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11B, 0x2B, difficulty[g_BDC6]);
+        FUN_0CA11(0x11B, 0x2B, difficulty[setup_difficulty]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11A, 0x2A, difficulty[g_BDC6]);
+        FUN_0CA11(0x11A, 0x2A, difficulty[setup_difficulty]);
     } else {
         FUN_13913(0xFC, 0x28, g_M8E4A);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11C, 0x2C, difficulty[g_BDC6]);
+        FUN_0CA11(0x11C, 0x2C, difficulty[setup_difficulty]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11B, 0x2B, difficulty[g_BDC6]);
+        FUN_0CA11(0x11B, 0x2B, difficulty[setup_difficulty]);
     }
     if (menu_selection != g_M8E08) {
         FUN_13913(0xFB, 0x42, g_M8E4C);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11B, 0x47, opponents[g_BDC8 - 1]);
+        FUN_0CA11(0x11B, 0x47, opponents[setup_opponents - 1]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11A, 0x46, opponents[g_BDC8 - 1]);
+        FUN_0CA11(0x11A, 0x46, opponents[setup_opponents - 1]);
     } else {
         FUN_13913(0xFC, 0x43, g_M8E4C);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11C, 0x48, opponents[g_BDC8 - 1]);
+        FUN_0CA11(0x11C, 0x48, opponents[setup_opponents - 1]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11B, 0x47, opponents[g_BDC8 - 1]);
+        FUN_0CA11(0x11B, 0x47, opponents[setup_opponents - 1]);
     }
     if (menu_selection != g_M8E04) {
         FUN_13913(0xFB, 0x5D, g_M8E4E);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11B, 0x61, land[g_BDCA]);
+        FUN_0CA11(0x11B, 0x61, land[setup_land_size]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11A, 0x60, land[g_BDCA]);
+        FUN_0CA11(0x11A, 0x60, land[setup_land_size]);
     } else {
         FUN_13913(0xFC, 0x5E, g_M8E4E);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11C, 0x62, land[g_BDCA]);
+        FUN_0CA11(0x11C, 0x62, land[setup_land_size]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11B, 0x61, land[g_BDCA]);
+        FUN_0CA11(0x11B, 0x61, land[setup_land_size]);
     }
     if (menu_selection != g_M8E06) {
         FUN_13913(0xFB, 0x78, g_M8E50);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11B, 0x7C, magic[g_BDCC]);
+        FUN_0CA11(0x11B, 0x7C, magic[setup_magic]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11A, 0x7B, magic[g_BDCC]);
+        FUN_0CA11(0x11A, 0x7B, magic[setup_magic]);
     } else {
         FUN_13913(0xFC, 0x79, g_M8E50);
         FUN_0C6BD(3, on);
-        FUN_0CA11(0x11C, 0x7D, magic[g_BDCC]);
+        FUN_0CA11(0x11C, 0x7D, magic[setup_magic]);
         FUN_0C6BD(3, off);
-        FUN_0CA11(0x11B, 0x7C, magic[g_BDCC]);
+        FUN_0CA11(0x11B, 0x7C, magic[setup_magic]);
     }
 }
 
 void far FUN_M31442(void)
 {
     long value, i;
-    value = (int)((g_BDCC * g_BDC8) * (unsigned)(g_BDC6 * g_BDCA) * 123 + 1234);
+    value = (int)((setup_magic * setup_opponents) * (unsigned)(setup_difficulty * setup_land_size) * 123 + 1234);
     for (i = 0; i < 11; i++) {
         g_M8DC0[i] = FUN_0FFA8(3) - 1;
         g_M8DAA[i] = FUN_0FFA8(3) - 1;
@@ -563,7 +563,7 @@ int far FUN_M31510(void)
     register int count;
 
     count = 0;
-    if (g_BDC6 < 1)
+    if (setup_difficulty < 1)
         count = 7;
     else
         count = 8;
@@ -589,7 +589,7 @@ int far FUN_M31510(void)
         g_M8E0C[i + 7] = FUN_1DCC9(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, g_M303E + 11, -1);
     esc = FUN_1DF57("\x1b");
     FUN_224B9(FUN_M31741, 1);
-    FUN_M35DF4(g_BDC6 < 1 ? 0 : 1);
+    FUN_M35DF4(setup_difficulty < 1 ? 0 : 1);
     FUN_1FC82(2);
     while (done == 0) {
         input = FUN_1FC38();
@@ -656,7 +656,7 @@ void far FUN_M31741(void)
     FUN_0B9E0(0xF4, 0x72, 0x139, 0x82, 0);
     FUN_0B9E0(0xF4, 0x88, 0x139, 0x98, 0);
     FUN_0B9E0(0xF4, 0x9E, 0x139, 0xAE, 0);
-    if (g_M8DE2 == 8 && g_BDC6 > 0)
+    if (g_M8DE2 == 8 && setup_difficulty > 0)
         FUN_0B9E0(0xF4, 0xB4, 0x139, 0xC4, 0);
     if (g_M8E48 < 14)
         FUN_13913(0x18, 0x0A, wizard_portraits[g_M8E48]);
@@ -677,7 +677,7 @@ void far FUN_M31741(void)
         }
     }
     n = g_M8DE2;
-    if (g_BDC6 < 1)
+    if (setup_difficulty < 1)
         n = 7;
     for (i = 0; i < n; i++) {
         if (g_M8E0C[i + 7] != sel) {

@@ -165,8 +165,8 @@ int far FUN_67A20(void)
 
     if (wizard_records[g_BD8C].casting_spell == 0xD6)
         return 0;
-    for (i = 1; i < g_BD9C; i++) {
-        for (j = 1; j < g_BD9C; j++) {
+    for (i = 1; i < num_players; i++) {
+        for (j = 1; j < num_players; j++) {
             if (wizard_fortresses[i].active != 1) continue;
             if (wizard_fortresses[j].active != 1) continue;
             if (i == j) continue;
@@ -206,11 +206,11 @@ int far FUN_67A20(void)
                 FUN_6911D(j, i);
         }
     }
-    for (i = 1; i < g_BD9C; i++) {
-        for (j = 1; j < g_BD9C; j++) {
+    for (i = 1; i < num_players; i++) {
+        for (j = 1; j < num_players; j++) {
             if (wizard_fortresses[i].active != 1) continue;
             if (wizard_fortresses[j].active == 1 && wizard_records[i].treaty[j] == 2) {
-                for (k = 1; k < g_BD9C; k++) {
+                for (k = 1; k < num_players; k++) {
                     if (wizard_fortresses[k].active == 1 && k != i && k != j
                         && wizard_records[k].treaty[i] == 3 && wizard_records[k].treaty[j] != 3)
                         FUN_6652C(j, k);
@@ -361,7 +361,7 @@ void far FUN_682D9(int message, int player)
     entry = message;
     if (g_C3EA == -1) {
         FUN_08C3F("DIPLOMSG", 0, (char *)&g_C400, message, 1, 6);
-        if (g_BD9C == 2) g_C3EA = FUN_0FFA8(g_C404) - 2;
+        if (num_players == 2) g_C3EA = FUN_0FFA8(g_C404) - 2;
         else g_C3EA = FUN_0FFA8(g_C404) - 1;
         if (g_C3EA < 0) g_C3EA = 0;
         FUN_08C3F("DIPLOMSG", 1, g_C3E2, g_C3EA + entry * 15, 1, 200);

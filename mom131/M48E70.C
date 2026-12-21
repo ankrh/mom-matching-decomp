@@ -25,7 +25,7 @@ void far FUN_M48E70(void)
     music = FUN_08266("music.lbx", 0x70, g_998E);
     FUN_07CC2(g_998E);
     sound_a = FUN_08283("soundfx.lbx", 0x73, g_998E);
-    if (g_BDA0 == 1) FUN_2467B(music);
+    if (background_music == 1) FUN_2467B(music);
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     esc_field = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
@@ -51,38 +51,38 @@ void far FUN_M48E70(void)
                 FUN_0C6BD(0, colors);
                 FUN_0CA11(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
             }
-            if (scene == 4 && frame == 0 && g_BD9E == 1) FUN_2467B(sound_a);
+            if (scene == 4 && frame == 0 && sound_effects == 1) FUN_2467B(sound_a);
             if (scene == 5 && frame == 10) {
                 FUN_07CF0(g_998E);
                 FUN_07CC2(g_998E);
                 sound_a = FUN_08283("soundfx.lbx", 4, g_998E);
                 sound_b = FUN_08283("soundfx.lbx", 0x74, g_998E);
-                if (g_BD9E == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) FUN_2467B(sound_a);
             }
-            if (scene == 6 && frame == 0 && g_BD9E == 1) FUN_2467B(sound_b);
+            if (scene == 6 && frame == 0 && sound_effects == 1) FUN_2467B(sound_b);
             if (scene == 7 && frame == 2) {
                 FUN_07CF0(g_998E);
                 FUN_07CC2(g_998E);
                 sound_a = FUN_08283("soundfx.lbx", 1, g_998E);
                 sound_c = FUN_08283("soundfx.lbx", 0x1B, g_998E);
-                if (g_BD9E == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 9 && frame == 0) {
                 FUN_07CF0(g_998E);
                 FUN_07CC2(g_998E);
                 sound_a = FUN_08283("soundfx.lbx", 0x76, g_998E);
                 sound_c = FUN_08283("soundfx.lbx", 0x1B, g_998E);
-                if (g_BD9E == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 11 && frame == 2) {
                 FUN_07CF0(g_998E);
                 FUN_07CC2(g_998E);
                 sound_a = FUN_08283("soundfx.lbx", 3, g_998E);
-                if (g_BD9E == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) FUN_2467B(sound_a);
             }
-            if (scene == 8 && frame == 3 && g_BD9E == 1) FUN_2467B(sound_c);
-            if (scene == 8 && frame == 9 && g_BD9E == 1) FUN_2467B(sound_c);
-            if (scene == 10 && frame == 2 && g_BD9E == 1) FUN_2467B(sound_c);
+            if (scene == 8 && frame == 3 && sound_effects == 1) FUN_2467B(sound_c);
+            if (scene == 8 && frame == 9 && sound_effects == 1) FUN_2467B(sound_c);
+            if (scene == 10 && frame == 2 && sound_effects == 1) FUN_2467B(sound_c);
             FUN_225C1();
             if (frame == 0 && scene > 2) {
                 FUN_M492B7();

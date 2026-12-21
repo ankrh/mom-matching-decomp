@@ -193,15 +193,15 @@ void far FUN_EC67E(void)
     FUN_46070();
     FUN_46509();
     FUN_788C0();
-    if (g_BD96 == 0) g_BDAE = 0;
+    if (g_BD96 == 0) random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     g_6F76 = -1;
     FUN_CD798();
     FUN_CD965();
-    for (i = 0; i < g_BD9C; i++) g_8FAA[i] = 0;
+    for (i = 0; i < num_players; i++) g_8FAA[i] = 0;
     g_912A = 0;
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[6] > 0) g_912A = i + 1;
 }
 

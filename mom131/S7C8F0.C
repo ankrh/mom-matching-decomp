@@ -107,7 +107,7 @@ void far FUN_7CA92(void)
     x = 72;
     y = 42;
     for (i = 0; i < 10; i++) {
-        if (g_BF48[i] > 0) {
+        if (hall_of_fame_scores[i] > 0) {
             if (i == 0) {
                 FUN_0C9DC(x, y, "Master");
             } else {
@@ -116,12 +116,12 @@ void far FUN_7CA92(void)
                 strcat(text_buf, ")");
                 FUN_0C9DC(x, y, text_buf);
             }
-            strcpy(text_buf, g_BE80[i]);
+            strcpy(text_buf, hall_of_fame_names[i]);
             strcat(text_buf, " of the ");
-            strcat(text_buf, g_59B4[g_BF5C[i]]);
+            strcat(text_buf, g_59B4[hall_of_fame_races[i]]);
             FUN_0CC63(x + 9, y, text_buf);
-            FUN_0CA4C(x + 170, y, g_BF48[i]);
-            pct = (long)g_BF48[i] * 100 / 8000;
+            FUN_0CA4C(x + 170, y, hall_of_fame_scores[i]);
+            pct = (long)hall_of_fame_scores[i] * 100 / 8000;
             itoa(pct, text_part_buf, 10);
             strcpy(text_buf, "(");
             strcat(text_buf, text_part_buf);

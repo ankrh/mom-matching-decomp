@@ -24,7 +24,7 @@ void far FUN_957C0(void)
         FUN_BCD27();
         FUN_BE657();
         FUN_4AB89();
-        if (g_2E12 == 0 && g_BDAE == 1)
+        if (g_2E12 == 0 && random_events_enabled == 1)
             FUN_5F7A0();
         FUN_600E7();
         FUN_BCE47();
@@ -82,7 +82,7 @@ void far FUN_957C0(void)
     FUN_C1E32();
     FUN_44F3E();
     g_BD90++;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].gold > 30000)
             wizard_records[i].gold = 30000;
         if (wizard_records[i].mana > 30000)

@@ -4,7 +4,7 @@
  * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
  *            spell_data f_18 is not 1.
  * FUN_90DA1: for each of the g_C926 entries of g_C910, tallies into g_C916..g_C920 the
- *            spell_data f_16 (if g_BDBA is 1) or f_17 value (0..5) of its abs record.
+ *            spell_data f_16 (if spell_book_ordering is 1) or f_17 value (0..5) of its abs record.
  * FUN_90E8B: sets up the unit list: fills g_C910 with FUN_90C20, the limit g_C90A, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
@@ -20,9 +20,9 @@
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
- * FUN_92D88: packs the count g_C910 units whose f_16 (g_BDBA 1) or f_17 is kind (-1: any) into
+ * FUN_92D88: packs the count g_C910 units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
  *            spell_book_pages records of up to per units titled name, setting g_C924 to wizard_records[0].f_52's slot.
- * FUN_92F8D: packs each nonzero g_C916..g_C920 kind tally with FUN_92D88 in a g_BDBA-dependent
+ * FUN_92F8D: packs each nonzero g_C916..g_C920 kind tally with FUN_92D88 in a spell_book_ordering-dependent
  *            order and title, then pads g_C914 to an even count with an empty record.
  */
 #include "MOM.H"
@@ -103,7 +103,7 @@ void far FUN_90DA1(void)
 {
     register int i;
 
-    if (g_BDBA == 1) {
+    if (spell_book_ordering == 1) {
         for (i = 0; i < g_C926; i++) {
             switch (spell_data[abs(g_C910[i])].section) {
             case 1:
@@ -761,7 +761,7 @@ void far FUN_92D88(int count, int kind, char *name, int per)
     strcpy(spell_book_pages[g_C914].title, name);
     for (i = 0; count > 0; i++) {
         sel = 0;
-        if (g_BDBA == 1) {
+        if (spell_book_ordering == 1) {
             if (spell_data[abs(g_C910[i])].section == kind || kind == -1)
                 sel = 1;
         } else {
@@ -775,7 +775,7 @@ void far FUN_92D88(int count, int kind, char *name, int per)
                 k = 1;
                 g_C914++;
                 if (g_C914 % 2 == 1) {
-                    if (g_BDBA == 1) {
+                    if (spell_book_ordering == 1) {
                         if (spell_data[spell_book_pages[g_C914 - 1].spells[0]].section != kind)
                             strcpy(spell_book_pages[g_C914].title, name);
                     } else {
@@ -798,7 +798,7 @@ void far FUN_92D88(int count, int kind, char *name, int per)
 
 void far FUN_92F8D(register int per)
 {
-    if (g_BDBA == 1) {
+    if (spell_book_ordering == 1) {
         if (g_C920 > 0)
             FUN_92D88(g_C920, 1, "Summoning", per);
         if (g_C91E > 0)

@@ -20,7 +20,7 @@ void far FUN_46070(void)
         type = unit_list[i].unit_type;
         if (unit_list[i].owner < 0 || unit_list[i].owner > 5) {
             FUN_101C2(i, unit_list, 0x20, g_BD92);
-            for (p = 0; p < g_BD9C; p++) {
+            for (p = 0; p < num_players; p++) {
                 for (j = 0; j < 6; j++) {
                     if (wizard_records[p].heroes[j].unit_idx != -1 && wizard_records[p].heroes[j].unit_idx > i)
                         wizard_records[p].heroes[j].unit_idx--;
@@ -66,7 +66,7 @@ void far FUN_46209(void)
     FUN_3A631();
     FUN_46070();
     FUN_459C4();
-    if (g_BDAA == 1)
+    if (end_of_turn_summary == 1)
         FUN_A0A45(0);
     if (g_9AF0 > 0) {
         FUN_485E0(g_BD8C);
@@ -165,7 +165,7 @@ void far FUN_4663C(void)
 void far FUN_46755(void)
 {
     register int i, j;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].contacted[i] = 1;
         if (wizard_records[i].enchantments[7] != 0) {
             for (j = 0; j < g_BD92; j++) {

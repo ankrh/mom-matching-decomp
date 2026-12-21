@@ -24,7 +24,7 @@ void far FUN_M45880(void)
 {
     register int i, j;
     FUN_M465BE();
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         for (j = 0; j < 13; j++) {
             starting_spells[i].nature_common_spells[j] = default_starting_spells.nature_common_spells[j];
             starting_spells[i].sorcery_common_spells[j] = default_starting_spells.sorcery_common_spells[j];
@@ -49,11 +49,11 @@ void far FUN_M45943(void)
     FUN_M45D32();
     FUN_M45C46();
     FUN_BC4B9();
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         wizard_records[i].capital_race = city_list[i].race;
     FUN_M459EA();
     wizard_records[0].gold = (5 - g_BD96) * 25;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         wizard_records[i].gold = 150;
         summoning_circle_countdown[i] = FUN_0FFA8(40) + 80;
     }
@@ -71,8 +71,8 @@ void far FUN_M459EA(void)
     int e;
 
     g_9D22 = 0;
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = i + 1; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = i + 1; j < num_players; j++) {
             v = 0;
             a = wizard_records[i].spell_books[4];
             if (wizard_records[j].spell_books[4] > a) a = wizard_records[j].spell_books[4];
@@ -127,7 +127,7 @@ void far FUN_M45C0E(void)
 void far FUN_M45C46(void)
 {
     register int i;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].summoning_circle_plane = wizard_fortresses[i].plane;
         wizard_records[i].summoning_circle_x = wizard_fortresses[i].x;
         wizard_records[i].summoning_circle_y = wizard_fortresses[i].y;
@@ -172,7 +172,7 @@ void far FUN_M45D32(void)
     if (wizard_records[0].spell_books[second] == 0) second = first;
     wizard_records[0].primary_realm = first;
     wizard_records[0].secondary_realm = second;
-    for (p = 1; p < g_BD9C; p++) {
+    for (p = 1; p < num_players; p++) {
         first = 0;
         best = wizard_records[p].spell_books[0];
         for (i = 1; i < 5; i++) {
@@ -269,11 +269,11 @@ void far FUN_M45D32(void)
 void far FUN_M461ED(void)
 {
     register int i, j;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].hostility_timer = 0;
         wizard_records[i].ai_mode_timer = 0;
         wizard_records[i].power_distribution_timer = 0;
-        for (j = 0; j < g_BD9C; j++)
+        for (j = 0; j < num_players; j++)
             wizard_records[i].peace_turns[j] = -1;
         wizard_records[i].f_4B6 = -1;
         wizard_records[i].f_4B8 = -1;
@@ -288,7 +288,7 @@ void far FUN_M46287(void)
     int n;
     int j;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].famous == 1)
             wizard_records[i].fame = 10;
         else
@@ -368,7 +368,7 @@ void far FUN_M465BE(void)
     for (j = 0; j < 5; j++) used[j] = 0;
     used[wizard_records[0].banner] = 1;
 restart:
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
     again:
         found = 0;
         pick = FUN_0FFA8(14) - 1;
@@ -377,9 +377,9 @@ restart:
         if (found == 1) goto again;
         wizard_records[i].portrait = pick;
     }
-    for (i = 1; i < g_BD9C; i++)
+    for (i = 1; i < num_players; i++)
         strcpy(wizard_records[i].name, preset_wizards[wizard_records[i].portrait].name);
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         wizard_records[i].spell_books[3] = preset_wizards[wizard_records[i].portrait].spell_books[0];
         wizard_records[i].spell_books[4] = preset_wizards[wizard_records[i].portrait].spell_books[3];
         wizard_records[i].spell_books[2] = preset_wizards[wizard_records[i].portrait].spell_books[4];
@@ -391,7 +391,7 @@ restart:
         if (preset_wizards[wizard_records[i].portrait].retort != -1)
             flags[preset_wizards[wizard_records[i].portrait].retort] = 1;
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         switch (g_BD96) {
         case 0: n = 0; break;
         case 1: n = 0; break;
@@ -426,7 +426,7 @@ restart:
             }
         }
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         flags = &wizard_records[i].alchemy;
         total = wizard_records[i].spell_books[3] + wizard_records[i].spell_books[4] + wizard_records[i].spell_books[0] +
                 wizard_records[i].spell_books[2] + wizard_records[i].spell_books[1];
@@ -515,14 +515,14 @@ restart:
         }
     }
     cnt = 0;
-    for (j = 1; j < g_BD9C; j++)
+    for (j = 1; j < num_players; j++)
         if (wizard_records[j].myrran != 0) cnt++;
-    if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && g_BD9C > 3) {
+    if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && num_players > 3) {
         goto restart;
         preset_wizards[7].retort = -1;
         preset_wizards[7].spell_books[4] = 7;
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[i].spell_books[0] > 3 && used[1] == 0) {
             wizard_records[i].banner = 1;
             used[1] = 1;
@@ -557,7 +557,7 @@ void far FUN_M46FA6(void)
     int taken[10];
     int i;
 
-    for (w = 0; w < g_BD9C; w++) {
+    for (w = 0; w < num_players; w++) {
         for (r = 0; r < 6; r++)
             for (k = 0; k < 40; k++)
                 wizard_records[w].spell_status[r][k] = 0;

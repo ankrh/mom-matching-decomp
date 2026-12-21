@@ -501,7 +501,7 @@ int far FUN_50E5B(int x, int y)
     if (g_C16A >= 60) g_C16A = g_C16A - 60;
     g_C168 = g_BD88 + y;
     g_C166 = g_BD86;
-    if (g_9CB0[g_C166][g_C168][g_C16A] == 0 && g_C13E != 10) {
+    if (square_explored[g_C166][g_C168][g_C16A] == 0 && g_C13E != 10) {
         g_C16A = -1;
         g_C168 = -1;
         g_C166 = -1;
@@ -542,7 +542,7 @@ void far FUN_50F0A(void)
                 mx = g_BD8A + col;
                 if (mx >= 60) mx = mx - 60;
                 my = g_BD88 + row;
-                if (g_9CB0[g_BD86][my][mx] == 0 && g_C13E != 10)
+                if (square_explored[g_BD86][my][mx] == 0 && g_C13E != 10)
                     spell_target_mouse_regions[i].cursor = 3;
             } else {
                 spell_target_mouse_regions[i].cursor = 3;

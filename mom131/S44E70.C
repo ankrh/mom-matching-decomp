@@ -4,8 +4,8 @@
  * FUN_44F2E: returns without doing anything.
  * FUN_44F33: resets g_C044 to zero.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
- * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..g_BD9C-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
- * FUN_45064: calls FUN_24A57; when g_BDA0 is 1, also stores FUN_44F71's track in g_C08A and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
+ * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
+ * FUN_45064: calls FUN_24A57; when background_music is 1, also stores FUN_44F71's track in g_C08A and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
  * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
  */
@@ -71,7 +71,7 @@ int far FUN_44F71(void)
         turn = 0;
     max = 0;
     min = 0xFF;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if ((unsigned char)wizard_records[i].historian[turn] > max)
             max = (unsigned char)wizard_records[i].historian[turn];
         if ((unsigned char)wizard_records[i].historian[turn] < min)
@@ -90,7 +90,7 @@ void far FUN_45064(void)
 {
     int pic;
     int track;
-    if (g_BDA0 == 1) {
+    if (background_music == 1) {
         FUN_24A57();
         track = FUN_44F71();
         g_C08A = track;

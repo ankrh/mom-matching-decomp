@@ -1,7 +1,7 @@
 /*
  * FUN_D89F0: gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
- *            the 3x3 g_9CB4 cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
+ *            the 3x3 square_flags cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
  * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
  *            with f_1536 kinds from g_D11A; then builds the f_39C/f_56A grids (by terrain e)
  *            and the tile, cost and decoration grids through the routines below.
@@ -86,7 +86,7 @@ void far FUN_D89F0(int x, int y, int plane)
             a = 1;
         } else {
             a = 2;
-            for (k = 0; k < g_BD9C; k++) {
+            for (k = 0; k < num_players; k++) {
                 if (wizard_fortresses[k].active == 1 && wizard_fortresses[k].x == x && wizard_fortresses[k].y == y &&
                     wizard_fortresses[k].plane == plane) {
                     a = 3;
@@ -133,9 +133,9 @@ void far FUN_D89F0(int x, int y, int plane)
         f[i] = 0;
     for (yy = y - 1; yy < y + 2; yy++)
         for (xx = x - 1; xx < x + 2; xx++)
-            if (yy >= 0 && yy < 40 && xx >= 0 && xx < 60 && (g_9CB4[plane][yy][xx] & 8))
+            if (yy >= 0 && yy < 40 && xx >= 0 && xx < 60 && (square_flags[plane][yy][xx] & 8))
                 c[xx - x + (yy - y + 1) * 3 + 1] = 1;
-    if (g_9CB4[plane][y][x] & 0x10)
+    if (square_flags[plane][y][x] & 0x10)
         d = 1;
     else
         d = 0;

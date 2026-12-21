@@ -1,57 +1,57 @@
 /*
- * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
- * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
+ * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in square_flags.
+ * FUN_EC85C: returns whether the tile's square_terrain value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
  * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_ECABC: returns a score based on the center tile and its neighboring tiles.
  * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
- * FUN_ECD1F: returns a modified cost based on the tile's g_9CB8 low nibble.
- * FUN_ECDAC: returns a modified cost for tiles with g_9CB8 low nibble 3.
- * FUN_ECE30: returns a modified cost for tiles with g_9CB8 low nibble 4.
- * FUN_ECEB4: returns a modified cost for tiles with g_9CB8 low nibble 5.
- * FUN_ECF38: returns a modified cost for tiles with g_9CB8 low nibble 6 through 9.
- * FUN_ECFCD: returns a modified cost for tiles with g_9CB8 low nibble 6.
- * FUN_ED03D: returns a modified cost for tiles with g_9CB8 low nibble 7.
- * FUN_ED0AD: returns a modified cost for tiles with g_9CB8 low nibble 8.
- * FUN_ED11D: returns a modified cost for tiles with g_9CB8 low nibble 9.
+ * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
+ * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
+ * FUN_ECE30: returns a modified cost for tiles with square_terrain_specials low nibble 4.
+ * FUN_ECEB4: returns a modified cost for tiles with square_terrain_specials low nibble 5.
+ * FUN_ECF38: returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9.
+ * FUN_ECFCD: returns a modified cost for tiles with square_terrain_specials low nibble 6.
+ * FUN_ED03D: returns a modified cost for tiles with square_terrain_specials low nibble 7.
+ * FUN_ED0AD: returns a modified cost for tiles with square_terrain_specials low nibble 8.
+ * FUN_ED11D: returns a modified cost for tiles with square_terrain_specials low nibble 9.
  * FUN_ECC94: checks whether a wrapped tile's value modulo 0x2FA lies in one of three ranges.
- * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
- * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
- * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
+ * FUN_ED18D: returns whether the tile's square_terrain_specials low nibble is 6.
+ * FUN_ED1CC: returns whether the tile's square_terrain_specials low nibble is 7.
+ * FUN_ED20B: returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.
  * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
- * FUN_ED393: classifies a tile by its g_9CB4 flag and g_9CDC value modulo 0x2FA.
- * FUN_ED4C4: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
- * FUN_ED5AE: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
- * FUN_ED62B: checks that the tile's g_9CB0 value is nonzero and its g_9CDC value matches one of four terrain values.
- * FUN_ED6A5: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
- * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
- * FUN_ED75E: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
- * FUN_ED7D9: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
- * FUN_ED8B7: checks whether the tile's g_9CDC value modulo 0x2FA is 0xAB or in 0x113 through 0x123.
- * FUN_ED904: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA4, 0xAA, 0xB3 or in 0x103 through 0x112.
- * FUN_ED95D: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA5, 0xAE, 0xAF, 0xB0 or in 0x124 through 0x1C3.
- * FUN_ED9BC: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA7, 0xB5, 0xB6 or greater than 0x25A.
- * FUN_EDA0F: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
- * FUN_EDA5A: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
- * FUN_EDAB1: checks whether the tile's g_9CDC value modulo 0x2FA is 0xAA or 0xB3.
- * FUN_EDAF6: returns whether bit 0x20 is set for the tile in g_9CB4.
- * FUN_EDB27: returns whether bit 0x40 is set for the tile in g_9CB4.
- * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its FUN_C008C tiles have bit 0x80 set in g_9CB8.
- * FUN_EDD57: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
- * FUN_EDDC7: checks a wrapped tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
+ * FUN_ED393: classifies a tile by its square_flags flag and square_terrain value modulo 0x2FA.
+ * FUN_ED4C4: returns a value determined by the tile's square_terrain value modulo 0x2FA.
+ * FUN_ED5AE: checks the tile's square_terrain value modulo 0x2FA against ranges and exceptions.
+ * FUN_ED62B: checks that the tile's square_explored value is nonzero and its square_terrain value matches one of four terrain values.
+ * FUN_ED6A5: checks the tile's square_terrain value modulo 0x2FA against ranges and an exception.
+ * FUN_ED71B: returns whether the tile's square_terrain value modulo 0x2FA is 0 or 0x259.
+ * FUN_ED75E: checks the tile's square_terrain value modulo 0x2FA against ranges and exceptions.
+ * FUN_ED7D9: returns a value determined by the tile's square_terrain value modulo 0x2FA.
+ * FUN_ED8B7: checks whether the tile's square_terrain value modulo 0x2FA is 0xAB or in 0x113 through 0x123.
+ * FUN_ED904: checks whether the tile's square_terrain value modulo 0x2FA is 0xA4, 0xAA, 0xB3 or in 0x103 through 0x112.
+ * FUN_ED95D: checks whether the tile's square_terrain value modulo 0x2FA is 0xA5, 0xAE, 0xAF, 0xB0 or in 0x124 through 0x1C3.
+ * FUN_ED9BC: checks whether the tile's square_terrain value modulo 0x2FA is 0xA7, 0xB5, 0xB6 or greater than 0x25A.
+ * FUN_EDA0F: checks whether the tile's square_terrain value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
+ * FUN_EDA5A: checks whether the tile's square_terrain value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
+ * FUN_EDAB1: checks whether the tile's square_terrain value modulo 0x2FA is 0xAA or 0xB3.
+ * FUN_EDAF6: returns whether bit 0x20 is set for the tile in square_flags.
+ * FUN_EDB27: returns whether bit 0x40 is set for the tile in square_flags.
+ * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its FUN_C008C tiles have bit 0x80 set in square_terrain_specials.
+ * FUN_EDD57: checks the tile's square_terrain value modulo 0x2FA against ranges and an exception.
+ * FUN_EDDC7: checks a wrapped tile's square_terrain value modulo 0x2FA against ranges and exceptions.
  * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
 {
-    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xDF;
+    square_flags[p][y][x] = square_flags[p][y][x] & 0xDF;
 }
 
 int far FUN_EC85C(int x, int y, int plane)
 {
     int unused = 0;
     register unsigned tile;
-    tile = g_9CDC[plane][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA8 || tile == 0xAA || tile == 0xA9)
         return 1;
     return 0;
@@ -61,7 +61,7 @@ int far FUN_EC8B1(int p1, int p2, int p3)
 {
     register int cost = 0;
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0) return 0;
     if (tile >= 0x259) return 0;
     else if (tile == 1) cost = 3;
@@ -95,7 +95,7 @@ int far FUN_EC9EA(int p1, int p2, int p3, int p4)
 {
     register int tile;
     register int cost = 0;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile > 0x1C3)
         return 0;
     if (tile > 0x112)
@@ -176,7 +176,7 @@ int far FUN_ECC94(int p1, int p2, int p3)
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = g_9CDC[p3][y][x] % 0x2FA;
+    tile = square_terrain[p3][y][x] % 0x2FA;
     if (tile > 0x1D8) return 0;
     if (tile > 0x1D3) return 1;
     if (tile > 0x102) return 0;
@@ -189,7 +189,7 @@ int far FUN_ECC94(int p1, int p2, int p3)
 int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
 {
     int cost, value;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 3) cost = 2;
     if (value == 4) cost = 3;
@@ -204,7 +204,7 @@ int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 3) cost = 2;
     if (p5) cost *= 2;
@@ -217,7 +217,7 @@ int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 4) cost = 3;
     if (p5) cost *= 2;
@@ -230,7 +230,7 @@ int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 5) cost = 5;
     if (p5) cost *= 2;
@@ -243,7 +243,7 @@ int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
 {
     register int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 6) cost = 1;
     if (value == 7) cost = 2;
@@ -259,7 +259,7 @@ int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 6) cost = 1;
     if (p5) cost *= 2;
@@ -271,7 +271,7 @@ int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 7) cost = 2;
     if (p5) cost *= 2;
@@ -283,7 +283,7 @@ int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 8) cost = 3;
     if (p5) cost *= 2;
@@ -295,7 +295,7 @@ int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 9) cost = 5;
     if (p5) cost *= 2;
@@ -306,7 +306,7 @@ int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
 int far FUN_ED18D(int x, int y, int p)
 {
     int value;
-    value = g_9CB8[p][y][x] & 0xF;
+    value = square_terrain_specials[p][y][x] & 0xF;
     if (value == 6)
         return 1;
     return 0;
@@ -315,7 +315,7 @@ int far FUN_ED18D(int x, int y, int p)
 int far FUN_ED1CC(int x, int y, int p)
 {
     int value;
-    value = g_9CB8[p][y][x] & 0xF;
+    value = square_terrain_specials[p][y][x] & 0xF;
     if (value == 7)
         return 1;
     return 0;
@@ -325,7 +325,7 @@ int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
 {
     int value;
     register int cost;
-    value = g_9CB8[p3][p2][p1] & 15;
+    value = square_terrain_specials[p3][p2][p1] & 15;
     cost = 0;
     if (value == 1) {
         if (p4 == 1) cost = 10;
@@ -352,7 +352,7 @@ int far FUN_ED297(int arg)
         p = city_list[p1].plane;
         n = FUN_C008C(city_list[p1].x, city_list[p1].y, p, xs, ys);
         for (i = 0; i < n; i++) {
-            value = g_9CB8[p][ys[i]][xs[i]] & 15;
+            value = square_terrain_specials[p][ys[i]][xs[i]] & 15;
             if (value == 7) result = 3;
             if (value == 6 && result != 3) result = 2;
         }
@@ -363,8 +363,8 @@ int far FUN_ED297(int arg)
 int far FUN_ED393(register int x, register int y, int p)
 {
     int tile;
-    if (g_9CB4[p][y][x] & 8) return 0;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (square_flags[p][y][x] & 8) return 0;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile >= 0x25A) return 6;
     if (tile == 1) return 2;
     if (tile < 0xA2) return -1;
@@ -396,7 +396,7 @@ int far FUN_ED393(register int x, register int y, int p)
 int far FUN_ED4C4(int x, int y, int p)
 {
     register int tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile >= 0x25A) return 4;
     if (tile == 1) return 0;
     if (tile < 0xA2) return 0;
@@ -427,7 +427,7 @@ int far FUN_ED4C4(int x, int y, int p)
 int far FUN_ED5AE(int x, int y, int p)
 {
     register int tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile >= 0x1D9) return 1;
     if (tile >= 0x1D4) return 0;
@@ -443,8 +443,8 @@ int far FUN_ED5AE(int x, int y, int p)
 int far FUN_ED62B(register int p1, register int p2, int p3)
 {
     int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
-    if (g_9CB0[p3][p2][p1] == 0) return 0;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    if (square_explored[p3][p2][p1] == 0) return 0;
     if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) return 1;
     return 0;
 }
@@ -452,7 +452,7 @@ int far FUN_ED62B(register int p1, register int p2, int p3)
 int far FUN_ED6A5(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile > 0x1D8) return 1;
     if (tile > 0x1D3) return 0;
@@ -467,7 +467,7 @@ int far FUN_ED6A5(int p1, int p2, int p3)
 int far FUN_ED71B(int x, int y, int p)
 {
     register unsigned tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile == 0 || tile == 0x259)
         return 1;
     return 0;
@@ -476,7 +476,7 @@ int far FUN_ED71B(int x, int y, int p)
 int far FUN_ED75E(int x, int y, int p)
 {
     register int tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile == 1) return 0;
     if (tile == 0x12) return 0;
     if (tile < 0x32) return 1;
@@ -492,7 +492,7 @@ int far FUN_ED75E(int x, int y, int p)
 int far FUN_ED7D9(int x, int y, int p)
 {
     register int tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile == 1) return 104;
     if (tile < 0xA2) return 110;
@@ -521,7 +521,7 @@ int far FUN_ED7D9(int x, int y, int p)
 int far FUN_ED8B7(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xAB) return 1;
     if (tile > 0x112 && tile < 0x124) return 1;
     return 0;
@@ -530,7 +530,7 @@ int far FUN_ED8B7(int p1, int p2, int p3)
 int far FUN_ED904(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xA4 || tile == 0xAA || tile == 0xB3) return 1;
     if (tile > 0x102 && tile < 0x113) return 1;
     return 0;
@@ -539,7 +539,7 @@ int far FUN_ED904(int p1, int p2, int p3)
 int far FUN_ED95D(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile > 0x123 && tile < 0x1C4) return 1;
     if (tile == 0xA5 || tile == 0xAE || tile == 0xAF || tile == 0xB0) return 1;
     return 0;
@@ -548,7 +548,7 @@ int far FUN_ED95D(int p1, int p2, int p3)
 int far FUN_ED9BC(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xA7 || tile == 0xB5 || tile == 0xB6) return 1;
     if (tile > 0x25A) return 1;
     return 0;
@@ -557,7 +557,7 @@ int far FUN_ED9BC(int p1, int p2, int p3)
 int far FUN_EDA0F(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xA6 || tile == 0xB1 || tile == 0xB2) return 1;
     return 0;
 }
@@ -565,7 +565,7 @@ int far FUN_EDA0F(int p1, int p2, int p3)
 int far FUN_EDA5A(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xA2 || tile == 0xAC || tile == 0xAD || tile == 0xB4 || tile == 0xA8) return 1;
     return 0;
 }
@@ -573,14 +573,14 @@ int far FUN_EDA5A(int p1, int p2, int p3)
 int far FUN_EDAB1(int p1, int p2, int p3)
 {
     register unsigned tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile == 0xAA || tile == 0xB3) return 1;
     return 0;
 }
 
 int far FUN_EDAF6(int p1, int p2, int p3)
 {
-    if (g_9CB4[p3][p2][p1] & 0x20)
+    if (square_flags[p3][p2][p1] & 0x20)
         return 1;
     else
         return 0;
@@ -588,7 +588,7 @@ int far FUN_EDAF6(int p1, int p2, int p3)
 
 int far FUN_EDB27(int p1, int p2, int p3)
 {
-    if (g_9CB4[p3][p2][p1] & 0x40)
+    if (square_flags[p3][p2][p1] & 0x40)
         return 1;
     else
         return 0;
@@ -627,7 +627,7 @@ void far FUN_EDB58(void)
         p = city_list[i].plane;
         n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
         for (j = 0; j < n; j++) {
-            if (g_9CB8[p][ys[j]][xs[j]] & 0x80)
+            if (square_terrain_specials[p][ys[j]][xs[j]] & 0x80)
                 count++;
         }
         city_list[i].city_spells[0x19] = count;
@@ -637,7 +637,7 @@ void far FUN_EDB58(void)
 int far FUN_EDD57(int p1, int p2, int p3)
 {
     register int tile;
-    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[p3][p2][p1] % 0x2FA;
     if (tile >= 0x25A) return 1;
     if (tile == 1) return 1;
     if (tile >= 0xE9 && tile <= 0x1C3) return 1;
@@ -657,7 +657,7 @@ int far FUN_EDDC7(int p1, int p2, int p3)
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = g_9CDC[p3][y][x] % 0x2FA;
+    tile = square_terrain[p3][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile > 0x1D8) return 1;
     if (tile > 0x1D3) return 0;
@@ -674,7 +674,7 @@ int far FUN_EDE68(int x, int y, int p)
 {
     register int cost = 0;
     register int tile;
-    tile = g_9CDC[p][y][x] % 0x2FA;
+    tile = square_terrain[p][y][x] % 0x2FA;
     if (tile >= 0x25A) cost = 0;
     if (tile == 1) cost = 0;
     if (tile < 0xA2) cost = 10;

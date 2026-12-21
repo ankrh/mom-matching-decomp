@@ -20,7 +20,7 @@
  *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
  * FUN_B1A03: loads into g_9130 with FUN_08283 the animation for spell `spell` (a fixed picture
  *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
- * FUN_B1D29: when g_BD9E is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
+ * FUN_B1D29: when sound_effects is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
  *            (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
  * FUN_B1D9F: plays the g_9130 animation at map square x,y,z (at least 12 frames, from the
  *            fourth frame on) over g_9132, with g_BD8A/g_BD88/g_BD86 set there and restored.
@@ -340,7 +340,7 @@ void far FUN_B1427(int spell, int *result)
     value = *result;
     if (spell == 0x84) {
         found = 0;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[20] > 0)
                 found = 1;
         }
@@ -358,7 +358,7 @@ void far FUN_B1427(int spell, int *result)
     }
     if (spell == 0x3D || spell == 0xD2 || spell == 0x4C) {
         found = 0;
-        for (j = 1; j < g_BD9C && found == 0; j++) {
+        for (j = 1; j < num_players && found == 0; j++) {
             p = (unsigned char far *)wizard_records[j].enchantments;
             for (i = 0; i < 24 && found == 0; i++) {
                 if (p[i] > 0)
@@ -372,7 +372,7 @@ void far FUN_B1427(int spell, int *result)
     }
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
         found = 0;
-        for (j = 1; j < g_BD9C; j++) {
+        for (j = 1; j < num_players; j++) {
             if (wizard_records[0].contacted[j] == 1 && wizard_fortresses[j].active == 1)
                 found = 1;
         }
@@ -430,7 +430,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_07CC2(g_998E);
     pic = FUN_08283("Specfx", 0x32, g_998E);
     g_9134 = FUN_08283("MUSIC", 0x11, g_998E);
-    if (g_BDA0 == 1)
+    if (background_music == 1)
         FUN_2467B(g_9134);
     if (target == 0) {
         strcpy(g_C7FC, "Your ");
@@ -553,7 +553,7 @@ int far FUN_B1A03(int spell)
 
 void far FUN_B1D29(int spell)
 {
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         if (spell_data[spell].sound > -1)
             g_9132 = FUN_08283("SOUNDFX", spell_data[spell].sound, g_998E);
         else

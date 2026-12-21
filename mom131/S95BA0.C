@@ -6,7 +6,7 @@
    FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by g_BD96.
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
-   FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
+   FUN_963F8: the same count for every owner up to num_players at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
    (+10 per hero_stats f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
    FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
@@ -73,7 +73,7 @@ void far FUN_95E3B(void)
     int i;
     int amount;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].power = 0;
         counts[i] = 0;
     }
@@ -122,13 +122,13 @@ void far FUN_95E3B(void)
             }
         }
     }
-    for (i = 1; i < g_BD9C; i++)
+    for (i = 1; i < num_players; i++)
         wizard_records[i].power = (long)wizard_records[i].power * g_1FEA[g_BD96][4] / 100;
     for (i = 0; i < g_BD94; i++) {
         if (city_list[i].owner > -1 && city_list[i].owner != 5)
             wizard_records[city_list[i].owner].power += city_list[i].power;
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0xd6) {
             wizard_records[i].power = 0;
         } else {
@@ -200,7 +200,7 @@ void far FUN_963F8(int *counts)
         counts[i] = 0;
     for (i = 0; i < g_BD92; i++) {
         if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22 &&
-            unit_list[i].owner <= g_BD9C && (unit_list[i].mutations & 0x20) == 0)
+            unit_list[i].owner <= num_players && (unit_list[i].mutations & 0x20) == 0)
             counts[unit_list[i].owner]++;
     }
 }
@@ -286,7 +286,7 @@ int far FUN_96718(int idx)
     }
     if (unit_list[idx].unit_type == 0x22)
         value += unit_types[unit_list[idx].unit_type].upkeep;
-    if (unit_list[idx].owner < g_BD9C && wizard_records[unit_list[idx].owner].conjurer > 0)
+    if (unit_list[idx].owner < num_players && wizard_records[unit_list[idx].owner].conjurer > 0)
         value = (value * 3 + 3) / 4;
     for (i = 0; i < 32; i++) {
         bit = (int)flags & 1;

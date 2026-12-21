@@ -549,7 +549,7 @@ int far FUN_47DBA(int count, int *list)
     if (found == 1) {
         x = unit_list[*p].x;
         y = unit_list[*p].y;
-        if (((unsigned char)g_9CB4[g_BD86][y][x] & 0x20) == 0x20) {
+        if (((unsigned char)square_flags[g_BD86][y][x] & 0x20) == 0x20) {
             g_C04E = 2;
             return 1;
         }

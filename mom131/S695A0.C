@@ -31,7 +31,7 @@ int far FUN_695A0(int a, int player)
     }
     if (result == 0) {
         other = 0;
-        for (i = 1; i < g_BD9C; i++)
+        for (i = 1; i < num_players; i++)
             if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[g_BD8C].contacted[i] != 1) other = i;
         if (other != 0 && FUN_0FFA8(10) == 1 && wizard_records[a].f_194[p] == 0) {
             FUN_66A49(p, 0, 0);
@@ -154,8 +154,8 @@ void far FUN_69CE8(void)
     int k;
     register int j, i;
 
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = 1; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = 1; j < num_players; j++) {
             if (j == i) continue;
             value = wizard_records[i].diplomacy_message[j];
             if (wizard_records[i].treaty[j] == 4) continue;
@@ -169,8 +169,8 @@ void far FUN_69CE8(void)
             if (wizard_records[i].peace_interest[j] > 200) wizard_records[i].peace_interest[j] = 200;
         }
     }
-    for (k = 0; k < g_BD9C; k++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (k = 0; k < num_players; k++) {
+        for (j = 0; j < num_players; j++) {
             wizard_records[j].diplomacy_reaction[k] = 0;
             wizard_records[j].diplomacy_message[k] = 0;
             if (wizard_records[j].f_248[k] != 0) {

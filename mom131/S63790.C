@@ -10,7 +10,7 @@
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_6462E: draws the diplomacy screen and displays the current message.
  * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
- * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
+ * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when background_music is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
  * FUN_64C83: opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless g_C3EE is 1, then calls FUN_64E3C.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
@@ -235,7 +235,7 @@ void far FUN_63CC5(void)
     if (wizard_records[0].treaty[g_C3FE] < 3) active[2] = 0;
     if (wizard_records[0].treaty[g_C3FE] >= 3) active[3] = 0;
     g_4C46 = 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[g_C3FE].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[g_C3FE].treaty[i] < 3 && i != g_C3FE) {
             g_C30C[g_4C46] = i;
             g_4C46++;
@@ -243,7 +243,7 @@ void far FUN_63CC5(void)
     }
     if (g_4C46 == 0) active[3] = 0;
     g_C308 = 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[g_C3FE].contacted[i] == 1 && wizard_records[g_C3FE].treaty[i] == 2 && i != g_C3FE) {
             g_C30A[g_C308] = i;
             g_C308++;
@@ -533,7 +533,7 @@ void far FUN_646A2(void)
 int far FUN_64A7C(int mode)
 {
     if (mode == g_C3D4) return 0;
-    if (g_BDA0 == 1) {
+    if (background_music == 1) {
         switch (mode) {
         case 0:
             FUN_2467B(g_C3D8);
@@ -707,14 +707,14 @@ int far FUN_650B2(int p1, int p2, long * p3, long * p4)
     *p3 = 0;
     *p4 = 0;
     if (p2 == 5 || p1 == 5) return 0;
-    terrain = g_9CD0[wizard_fortresses[p2].plane][wizard_fortresses[p2].y][wizard_fortresses[p2].x];
+    terrain = square_landmass[wizard_fortresses[p2].plane][wizard_fortresses[p2].y][wizard_fortresses[p2].x];
     plane = wizard_fortresses[p2].plane;
     *p3 = 0;
     *p4 = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner != p1 && unit_list[i].owner != p2) continue;
         if (unit_list[i].plane != plane) continue;
-        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
             if (unit_list[i].owner == p1)
                 *p3 = *p3 + unit_types[unit_list[i].unit_type].cost;
             else

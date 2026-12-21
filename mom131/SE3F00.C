@@ -69,17 +69,17 @@ int far FUN_E3FE8(int player, int unit)
     if (g_BD90 > 200)
         owner = -1;
     else
-        owner = g_9CD0[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
+        owner = square_landmass[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
     plane = city_list[unit].plane;
     x = city_list[unit].x;
     y = city_list[unit].y;
     FUN_424B4(unit, &count, &a2, &a4, targets);
-    tile = g_9CD0[plane][y][x];
+    tile = square_landmass[plane][y][x];
     noA = 1;
     noB = 1;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
-            && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
+            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20)
                 noA = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)
@@ -194,7 +194,7 @@ void far FUN_E475C(int unit)
     register int i;
 
     FUN_424B4(unit, &count, &a2, &a4, targets);
-    tile = g_9CD0[city_list[unit].plane][city_list[unit].y][city_list[unit].x];
+    tile = square_landmass[city_list[unit].plane][city_list[unit].y][city_list[unit].x];
     if (FUN_CCB59(city_list[unit].x, city_list[unit].y, city_list[unit].plane) < FUN_0FFA8(15) + 5)
         lucky = 1;
     else
@@ -272,13 +272,13 @@ int far FUN_E4ACD(int unit)
     x = city_list[unit].x;
     y = city_list[unit].y;
     FUN_424B4(unit, &count, &a2, &a4, targets);
-    tile = g_9CD0[plane][y][x];
+    tile = square_landmass[plane][y][x];
     noA = 1;
     noB = 1;
     g_9094 = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
-            && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
+            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20)
                 noA = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)

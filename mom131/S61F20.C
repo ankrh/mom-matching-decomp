@@ -82,7 +82,7 @@ int far FUN_62084(int p1, int p2)
     g_6F9A = 0;
     result = 1;
     if (player == g_BD8C) {
-        if (g_BDA2 == 1) {
+        if (event_music == 1) {
             h = FUN_08266("MUSIC", 0x69, g_9390);
             FUN_2467B(h);
         }

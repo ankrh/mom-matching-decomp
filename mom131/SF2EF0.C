@@ -69,7 +69,7 @@ int far FUN_F3092(void)
             if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
                 for (i = 0; i < g_BD94 && chosen == -1; i++) {
                     if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
-                        g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == g_9CD0[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) chosen = candidate;
+                        square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) chosen = candidate;
                 }
             }
             attempts++;
@@ -79,11 +79,11 @@ int far FUN_F3092(void)
     x = lair_sites[chosen].x;
     y = lair_sites[chosen].y;
     plane = lair_sites[chosen].plane;
-    region = g_9CD0[plane][y][x];
+    region = square_landmass[plane][y][x];
     nearby = 0;
-    if (g_9CD0[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != region)
-        for (i = 1; i < g_BD9C; i++)
-            if (g_9CD0[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
+    if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != region)
+        for (i = 1; i < num_players; i++)
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
     kind = -1;
     if (lair_sites[chosen].guard1_count > 0) {
         kind = unit_types[lair_sites[chosen].guard1_unit_type].race;
@@ -119,13 +119,13 @@ int far FUN_F34EA(void)
         x = city_list[candidate].x;
         y = city_list[candidate].y;
         plane = city_list[candidate].plane;
-        region = g_9CD0[plane][y][x];
+        region = square_landmass[plane][y][x];
         nearby = 0;
-        for (i = 1; i < g_BD9C; i++)
-            if (g_9CD0[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
+        for (i = 1; i < num_players; i++)
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
         other = 0;
         for (j = 0; j < g_BD94 && other == 0; j++)
-            if (city_list[j].owner != 5 && g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
+            if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
         if (other != 1) continue;
         if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
         FUN_45534(x, y, plane, &count, units);
@@ -164,7 +164,7 @@ void far FUN_F3877(void)
         x = ai_own_groups[i].x;
         y = ai_own_groups[i].y;
         plane = ai_own_groups[i].plane;
-        region = g_9CD0[plane][y][x];
+        region = square_landmass[plane][y][x];
         city = -1;
         for (j = 0; j < g_BD94 && city == -1; j++) {
             if (city_list[j].owner != 5 && city_list[j].plane == plane &&
@@ -202,7 +202,7 @@ void far FUN_F3877(void)
             if (count >= 30) continue;
             if (city_list[k].plane != plane) continue;
             if ((ai_own_groups[i].flags & 8) ||
-                g_9CD0[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
+                square_landmass[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
                 FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
                 score2 = 10 - n - FUN_10A48(city_list[k].x, city_list[k].y, x, y, 60);
                 if (g_BD96 > 2 && city_list[k].owner == 0) score2 += 5;
@@ -261,7 +261,7 @@ int far FUN_F3F51(register int p)
     if (wizard_records[p].ai_mode_timer > 0) return 0;
     wizard_records[p].ai_mode_timer = FUN_0FFA8(10) + 15;
     war = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[p].hostility[i] >= 3) war = 1;
     }
     if (FUN_9632E(p) + FUN_966A2(p) * 2 < FUN_9632E(0) + FUN_966A2(0) * 2) {
@@ -306,7 +306,7 @@ int far FUN_F419C(int p)
     if (wizard_records[p].hostility_timer > 0) return 0;
     wizard_records[p].hostility_timer = FUN_0FFA8(10) + 15;
     wizard_records[p].hostility[5] = 3;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[p].hostility[i] = 0;
         if (i == p) continue;
         if (wizard_records[p].contacted[i] != 1) continue;

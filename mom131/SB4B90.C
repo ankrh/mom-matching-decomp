@@ -17,11 +17,11 @@
    FUN_B54BD: caps the slider range g_CA10 (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
-   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by g_BD9C, loads g_CA30, g_CA2E,
+   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by num_players, loads g_CA30, g_CA2E,
    g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
    points g_CA06..g_CA0C at the running sums in g_C23C and clears g_CA1A.
    FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
-   g_95C2 picture per row 1..g_BD9C-1, up to 3 spell_data names per row from (&g_CA06)[i-1] past
+   g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&g_CA06)[i-1] past
    g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
    FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside g_C9FA[0] shows a
    g_6C2B message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
@@ -355,17 +355,17 @@ void far FUN_B57C8(int arg)
     FUN_07CC2(g_998E);
     g_CA30 = FUN_08283(g_6B6B, 1, g_998E);
     x = 0x32;
-    y = (5 - g_BD9C) * 0x17;
+    y = (5 - num_players) * 0x17;
     FUN_1278A();
     FUN_44927();
-    FUN_0B250(0, 0, 0x13F, y + (g_BD9C - 2) * 0x2E + 0x38);
+    FUN_0B250(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
     FUN_13A01(x, y, g_CA30);
-    FUN_0B250(0, y + (g_BD9C - 2) * 0x2E + 0x38, 0x13F, 0xC7);
-    FUN_13A01(x, y + (g_BD9C - 2) * 0x2E - 0x8A, g_CA30);
+    FUN_0B250(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
+    FUN_13A01(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
     if (y > 0) {
         FUN_0BB1E(x, y - 1, x + 0xD0, y - 1, 1);
-        FUN_0BB1E(x, y + (g_BD9C - 2) * 0x2E + 0x3E, x + 0xD0,
-                  y + (g_BD9C - 2) * 0x2E + 0x3E, 1);
+        FUN_0BB1E(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
+                  y + (num_players - 2) * 0x2E + 0x3E, 1);
     }
     FUN_1291A();
     FUN_12778();
@@ -373,7 +373,7 @@ void far FUN_B57C8(int arg)
     FUN_07CC2(g_998E);
     g_CA2E = FUN_08283(g_6B6B, 7, g_998E);
     FUN_B1A03(arg);
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         g_958E[i] = FUN_08283(g_6B8A, wizard_records[i].portrait * 5 + wizard_records[i].banner, g_998E);
     }
     g_95C0 = FUN_08283(g_6B91, 6, g_998E);
@@ -382,7 +382,7 @@ void far FUN_B57C8(int arg)
     g_CA36 = FUN_07E1C(g_998E, 0x64);
     g_CB14 = FUN_08283(g_6B97, 0x20, g_998E);
     g_CB12 = FUN_08283(g_6B97, 0x21, g_998E);
-    for (j = 0; j < g_BD9C; j++) {
+    for (j = 0; j < num_players; j++) {
         g_C9FA[j] = 0;
     }
     for (j = 0; j < 0x90; j++) {
@@ -396,7 +396,7 @@ void far FUN_B57C8(int arg)
     g_CA08 = g_C23C + (g_C9FA[0] + g_C9FA[1]);
     g_CA0A = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2]);
     g_CA0C = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2] + g_C9FA[3]);
-    for (j = 0; j < g_BD9C - 1; j++) {
+    for (j = 0; j < num_players - 1; j++) {
         g_CA1A[j] = 0;
     }
 }
@@ -413,16 +413,16 @@ void far FUN_B5AE5(void)
     int i;
 
     x = 0x32;
-    y = (5 - g_BD9C) * 0x17;
+    y = (5 - num_players) * 0x17;
     colors[0] = 0xF6;
     for (j = 1; j < 6; j++) {
         colors[j] = j + 0xB1;
     }
     FUN_1295D();
-    if (g_CA2C > 0 && (g_BD9C - 1) * 3 >= g_CA2C) {
+    if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
         FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         x2 = x + 8;
         y2 = y + (i - 1) * 0x2E + 0xE;
         if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || g_C9FA[i] > 0) {
@@ -477,7 +477,7 @@ int far FUN_B5DC0(int spell, int player)
     int i;
 
     x = 0x32;
-    y = (5 - g_BD9C) * 0x17;
+    y = (5 - num_players) * 0x17;
     g_CA4E = 1;
     g_CA52 = 0;
     g_CA16 = spell;
@@ -491,12 +491,12 @@ int far FUN_B5DC0(int spell, int player)
     } else {
         FUN_224B9(FUN_B5AE5, 2);
         FUN_1E9D3();
-        for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+        for (i = 0; i < (num_players - 1) * 3; i++) {
             x2 = x + 0x4A;
             y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
             fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
         }
-        for (i = 0; i < g_BD9C - 1; i++) {
+        for (i = 0; i < num_players - 1; i++) {
             if (g_CA1A[i] > 0) {
                 down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
             } else {
@@ -515,7 +515,7 @@ int far FUN_B5DC0(int spell, int player)
             if ((g_CA2C - 1) % 3 >= g_C9FA[(g_CA2C - 1) / 3 + 1]) {
                 g_CA2C = 0;
             }
-            for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+            for (i = 0; i < (num_players - 1) * 3; i++) {
                 if (fields[i] == key && g_CA2C != 0) {
                     FUN_071FF();
                     picked = (&g_CA06)[i / 3][i % 3 + g_CA1A[i / 3]];
@@ -524,7 +524,7 @@ int far FUN_B5DC0(int spell, int player)
                     g_CA4C = 1;
                 }
             }
-            for (i = 0; i < g_BD9C - 1; i++) {
+            for (i = 0; i < num_players - 1; i++) {
                 if (down[i] == key && g_CA1A[i] > 0) {
                     FUN_0722B();
                     g_CA1A[i]--;
@@ -535,12 +535,12 @@ int far FUN_B5DC0(int spell, int player)
                 }
             }
             FUN_1E9D3();
-            for (i = 0; i < (g_BD9C - 1) * 3; i++) {
+            for (i = 0; i < (num_players - 1) * 3; i++) {
                 x2 = x + 0x4A;
                 y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
                 fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
             }
-            for (i = 0; i < g_BD9C - 1; i++) {
+            for (i = 0; i < num_players - 1; i++) {
                 if (g_CA1A[i] > 0) {
                     down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
                 } else {
@@ -588,7 +588,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     int n;
 
     x = 0x32;
-    y = (5 - g_BD9C) * 0x17;
+    y = (5 - num_players) * 0x17;
     FUN_0F31B(9, 10);
     spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
     wizard_records[player].casting_cost *= 0x14;
@@ -658,7 +658,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     int n;
 
     x = 0x32;
-    y = (5 - g_BD9C) * 0x17;
+    y = (5 - num_players) * 0x17;
     spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
     if (other == 0x3D) {
         wizard_records[player].casting_cost *= 3;

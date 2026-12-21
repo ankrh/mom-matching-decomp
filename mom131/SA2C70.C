@@ -259,7 +259,7 @@ void far FUN_A34FB(int p1, int p2, int p3)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (i == p1) {
             continue;
         }

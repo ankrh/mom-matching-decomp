@@ -3,10 +3,10 @@
  * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to g_974C/g_974A and g_9748/g_9746, then the same redraw.
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
- * FUN_4E759: for each city_list record on plane p7 whose square is explored in g_9CB0 and lies in the p3 x p4 view at (p5, p6), draws picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from g_7011 by wizard_records[type].f_16.
- * FUN_4E9B0: explores g_9CB0 square (x, y) on a plane: on row 0 just sets it to 15 and returns 0; otherwise sets it to 15, ORs its 8 neighbours (x wrapping at 60, rows clamped) with edge masks 8, 9, 1, 12, 3, 4, 6, 2, then runs FUN_4EE31 around it and FUN_4EC8E over the surrounding 2x2 blocks.
- * FUN_4EC8E: if the g_9CB0 squares (x, y), (x + 1, y), (x, y + 1) and (x + 1, y + 1) on a plane all hold one of the values 5, 7, 10, 11, 13, 14, ORs them with 8, 1, 4 and 2 respectively.
- * FUN_4EE31: over the 5x5 g_9CB0 squares around (x, y) on a plane (x wrapping at 60, rows clamped to 1..39), applies 38 {tile, neighbour tile, or-mask, neighbour or-mask, direction} rules: where a square's value and its east/south/west neighbour's match a rule, ORs each with its mask.
+ * FUN_4E759: for each city_list record on plane p7 whose square is explored in square_explored and lies in the p3 x p4 view at (p5, p6), draws picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from g_7011 by wizard_records[type].f_16.
+ * FUN_4E9B0: explores square_explored square (x, y) on a plane: on row 0 just sets it to 15 and returns 0; otherwise sets it to 15, ORs its 8 neighbours (x wrapping at 60, rows clamped) with edge masks 8, 9, 1, 12, 3, 4, 6, 2, then runs FUN_4EE31 around it and FUN_4EC8E over the surrounding 2x2 blocks.
+ * FUN_4EC8E: if the square_explored squares (x, y), (x + 1, y), (x, y + 1) and (x + 1, y + 1) on a plane all hold one of the values 5, 7, 10, 11, 13, 14, ORs them with 8, 1, 4 and 2 respectively.
+ * FUN_4EE31: over the 5x5 square_explored squares around (x, y) on a plane (x wrapping at 60, rows clamped to 1..39), applies 38 {tile, neighbour tile, or-mask, neighbour or-mask, direction} rules: where a square's value and its east/south/west neighbour's match a rule, ORs each with its mask.
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
 #include "MOM.H"
@@ -97,8 +97,8 @@ void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
                 wrapped = x - 60;
             else
                 wrapped = x;
-            terrain = g_9CDC[p7][y][wrapped];
-            tile = (unsigned char)g_9CB0[p7][y][wrapped];
+            terrain = square_terrain[p7][y][wrapped];
+            tile = (unsigned char)square_explored[p7][y][wrapped];
             if (tile != 0 && tile != 15)
                 FUN_13913(screen_x, screen_y, g_CC02[tile]);
             if (tile == 0)
@@ -120,7 +120,7 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             continue;
         x = city_list[i].x;
         y = city_list[i].y;
-        if (g_9CB0[p7][y][x] == 0)
+        if (square_explored[p7][y][x] == 0)
             continue;
         x = x - p5;
         if (x < 0)
@@ -165,7 +165,7 @@ int far FUN_4E9B0(int x, int y, int plane)
     int xp1, xm1, yp1, ym1, xp2, xm2, yp2, ym2, i;
     char (far *map)[60];
 
-    map = g_9CB0[plane];
+    map = square_explored[plane];
     if (y == 0) {
         map[y][x] = 15;
         return 0;
@@ -233,7 +233,7 @@ void far FUN_4EC8E(int x, int y, int plane)
     char (far *map)[60];
     register int i, count;
 
-    map = g_9CB0[plane];
+    map = square_explored[plane];
     x1 = x + 1;
     y1 = y + 1;
     count = 0;
@@ -321,7 +321,7 @@ void far FUN_4EE31(int px, int py, int plane)
     r[35][0] = 15; r[35][1] = 12; r[35][2] = 15; r[35][3] = 15; r[35][4] = 1;
     r[36][0] = 15; r[36][1] = 2; r[36][2] = 15; r[36][3] = 6; r[36][4] = 1;
     r[37][0] = 15; r[37][1] = 5; r[37][2] = 15; r[37][3] = 15; r[37][4] = 1;
-    map = g_9CB0[plane];
+    map = square_explored[plane];
     x0 = px - 2;
     if (x0 < 0)
         x0 = x0 + 60;

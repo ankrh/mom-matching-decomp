@@ -14,7 +14,7 @@ void far FUN_687F0(void)
 {
     int i;
 
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[g_BD8C].greeting_state[i] == 0 && wizard_records[g_BD8C].contacted[i] == 1) {
             wizard_records[g_BD8C].greeting_state[i] = 1;
             wizard_records[g_BD8C].treaty[i] = 0;
@@ -31,7 +31,7 @@ int far FUN_6885B(void)
 
     if (wizard_records[g_BD8C].casting_spell == 214) return 0;
     FUN_65C47();
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_fortresses[i].active == 0) {
             wizard_records[0].diplomacy_message[i] = 0;
             continue;
@@ -85,8 +85,8 @@ int far FUN_68A41(int a, int b)
     int score, count, i, j, modifier;
     long x, y;
     if (g_4C44) {
-        for (i = 1; i < g_BD9C; i++)
-            for (j = 1; j < g_BD9C; j++)
+        for (i = 1; i < num_players; i++)
+            for (j = 1; j < num_players; j++)
                 if (i != j) wizard_records[i].treaty[j] = 2;
         return 0;
     }
@@ -125,12 +125,12 @@ int far FUN_68A41(int a, int b)
             if (score <= -150) FUN_68EE4(a, b);
         }
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[0].treaty[i] == 3 && wizard_records[b].treaty[i] == 2 && wizard_records[a].peace_turns[b] < 1 && FUN_0FFA8(10) == 1 && wizard_records[b].treaty[a] != 2) FUN_68EE4(a, b);
     }
     if (g_BD96 < 2) return 0;
     count = 0;
-    for (i = 1; i < g_BD9C; i++) if (wizard_records[0].treaty[i] >= 3) count++;
+    for (i = 1; i < num_players; i++) if (wizard_records[0].treaty[i] >= 3) count++;
     if (count >= g_BD96) return 0;
     if (wizard_records[a].relations[b] < -30 && wizard_records[a].peace_turns[b] < 1) {
         score = -wizard_records[a].relations[b] / 10;
@@ -173,7 +173,7 @@ void far FUN_6903C(register int player)
     b = player;
     if (wizard_records[a].treaty[b] == 2 && FUN_0FFA8(10) == 1) {
         found = -1;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (i != a && i != b && wizard_records[i].treaty[b] == 3 &&
                 wizard_records[a].contacted[i] == 1 && wizard_records[a].treaty[i] != 3)
                 found = i;
@@ -188,7 +188,7 @@ int far FUN_690DF(void)
 {
     int i;
     if (wizard_records[g_BD8C].casting_spell == 214) return 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (wizard_records[0].diplomacy_message[i]) {
             g_C3FE = i;
             FUN_67690();
@@ -252,8 +252,8 @@ int far FUN_6911D(int a, int b)
 void far FUN_6942A(void)
 {
     register int i, j;
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = 0; j < num_players; j++) {
             if (i != j) {
                 wizard_records[i].peace_turns[j] = wizard_records[i].peace_turns[j] - 1;
                 if (wizard_records[i].peace_turns[j] < 0)
@@ -266,8 +266,8 @@ void far FUN_6942A(void)
 void far FUN_6948F(void)
 {
     register int i, j;
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = 0; j < num_players; j++) {
             if (i != j) {
                 if (wizard_records[i].treaty_interest[j] < 100)
                     wizard_records[i].treaty_interest[j] += 10;

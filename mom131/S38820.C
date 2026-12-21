@@ -1,6 +1,6 @@
 /*
  * FUN_38820 initializes state, updates entries, and prepares the current position.
- * FUN_389F2 initializes state and processes the entries counted by g_BD94 and g_BD9C.
+ * FUN_389F2 initializes state and processes the entries counted by g_BD94 and num_players.
  */
 #include "MOM.H"
 void far FUN_38820(void)
@@ -53,7 +53,7 @@ void far FUN_389F2(void)
     g_944A = 0;
     g_944C = 0;
     g_9448 = 0;
-    for (j = 0; j < g_BD9C; j++)
+    for (j = 0; j < num_players; j++)
         FUN_A2C70(j);
 }
 

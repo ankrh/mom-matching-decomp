@@ -261,11 +261,11 @@ void far FUN_45A86(void)
     register int i, j;
     for (j = 0; j < 40; j++)
         for (i = 0; i < 60; i++) {
-            g_9CB0[0][j][i] = 15;
-            g_9CB0[1][j][i] = 15;
+            square_explored[0][j][i] = 15;
+            square_explored[1][j][i] = 15;
         }
-    for (i = 0; i < g_BD9C; i++)
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++)
+        for (j = 0; j < num_players; j++) {
             wizard_records[j].contacted[i] = 1;
             wizard_records[i].contacted[j] = 1;
         }

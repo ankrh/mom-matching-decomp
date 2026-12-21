@@ -522,7 +522,7 @@ void far FUN_9A8AB(int a)
         combat_wide_enchantments[3] = 2;
     if (((signed char far *)combat_map)[0x1593] > 0)
         combat_wide_enchantments[1] = 2;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[0] > 0 && combat_wide_enchantments[1] != 2) {
             if (i == g_C586)
                 combat_wide_enchantments[2] = 3;
@@ -569,7 +569,7 @@ void far FUN_9A8AB(int a)
         if (g_C896[p] < v4)
             g_C896[p] = v4;
     }
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         g_C89A[i] += g_C89E[i];
 }
 int far FUN_9AD04(int a, int b, int x, int y)

@@ -4,7 +4,7 @@
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
- * FUN_93B00: announces a newly learned spell: with g_BDBC set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
+ * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
  * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side g_C922 picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of g_C8FC), the page edge, and SPECFX frame g_C8FC - 16 for frames 16-28.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
@@ -209,8 +209,8 @@ int far FUN_93B00(int spell, int mode)
     register int i, j;
 
     g_CA16 = spell;
-    if (g_BDBC == 1) {
-        if (g_BDA0 == 1) {
+    if (spell_animations == 1) {
+        if (background_music == 1) {
             FUN_24A57();
             g_9134 = FUN_08266("music", 0x28, g_9390);
             FUN_2467B(g_9134);

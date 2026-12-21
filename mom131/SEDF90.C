@@ -516,7 +516,7 @@ void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
 {
     int dy, bestx, besty, x, y, dist, best, k, region, found;
     register int plane = p3, dx;
-    region = g_9CD0[plane][p2][p1];
+    region = square_landmass[plane][p2][p1];
     best = 2000;
     for (k = g_9D2A[plane][region]; k != -1; k = g_9D32[plane][k]) {
         x = g_9D42[plane][k];
@@ -524,7 +524,7 @@ void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
         found = 0;
         for (dy = -1; dy < 2 && found == 0; dy++) {
             for (dx = -1; dx < 2 && found == 0; dx++) {
-                if (g_9CD0[plane][dy + y][dx + x] != 0 &&
+                if (square_landmass[plane][dy + y][dx + x] != 0 &&
                     g_9C94[plane][(dy + y) * 60 + dx + x] == 0)
                     found = 1;
             }
@@ -558,7 +558,7 @@ int far FUN_EF9B6(int x, int y, int p, int region, int *outx, int *outy)
                 xx = i;
                 if (xx < 0) xx += 60;
                 if (xx >= 60) xx -= 60;
-                if (FUN_EDD57(xx, yy, p) == 1 && g_9CD0[p][yy][xx] == region) {
+                if (FUN_EDD57(xx, yy, p) == 1 && square_landmass[p][yy][xx] == region) {
                     dx = abs(xx - x);
                     dy = abs(yy - y);
                     distance = dx > dy ? dx : dy;
@@ -625,7 +625,7 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
     }
     for (i = 0; i < g_BD94; i++) {
         if (city_list[i].owner == owner && city_list[i].plane == p) {
-            region = g_9CD0[p][city_list[i].y][city_list[i].x];
+            region = square_landmass[p][city_list[i].y][city_list[i].x];
             if (region < 60)
                 used[region] = 1;
         }
@@ -634,7 +634,7 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
     best = 1000;
     for (y = 2; y < 38; y++) {
         for (x = 2; x < 58; x++) {
-            region = g_9CD0[p][y][x];
+            region = square_landmass[p][y][x];
             if (used[region] == 0 && g_9C94[p][y * 60 + x] == 0) {
                 dx = abs(x0 - x);
                 dy = abs(y0 - y);
@@ -723,12 +723,12 @@ int far FUN_F0046(int a, int b)
     int i;
 
     plane = city_list[b].plane;
-    terrain = g_9CD0[plane][city_list[b].y][city_list[b].x];
+    terrain = square_landmass[plane][city_list[b].y][city_list[b].x];
     unused = 0;
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane != plane) continue;
         if (magic_nodes[i].owner == a) continue;
-        if (g_9CD0[plane][magic_nodes[i].y][magic_nodes[i].x] != terrain) continue;
+        if (square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x] != terrain) continue;
         found = 0;
         for (k = 0; k < 102; k++) {
             if (lair_sites[k].x == magic_nodes[i].x &&
@@ -747,7 +747,7 @@ int far FUN_F0046(int a, int b)
         for (m = 0; m < g_BD92; m++) {
             if (unit_list[m].owner == a && unit_list[m].plane == plane &&
                 (unit_types[unit_list[m].unit_type].abilities & 0x400) &&
-                g_9CD0[plane][unit_list[m].y][unit_list[m].x] == terrain)
+                square_landmass[plane][unit_list[m].y][unit_list[m].x] == terrain)
                 found = 1;
         }
         if (found == 0) return 1;
@@ -779,7 +779,7 @@ int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
         if (dy >= 0 && dy < 40) {
             for (dx = x - 1; dx < x + 2; dx++) {
                 if (dx >= 0 && dx < 60) {
-                    type = g_9CD0[p][dy][dx];
+                    type = square_landmass[p][dy][dx];
                     if (seen[type] == 0 && (flag == 0 || FUN_10431(type, g_8FB4[p]) != 0) &&
                         g_9C94[p][dy * 60 + dx] == 0) {
                         *outx = dx;
@@ -993,7 +993,7 @@ int far FUN_F0AB2(int n)
     for (i = 0; i < g_BD94; i++) {
         if (city_list[i].owner == n) {
             p = city_list[i].plane;
-            j = g_9CD0[p][city_list[i].y][city_list[i].x];
+            j = square_landmass[p][city_list[i].y][city_list[i].x];
             if (j < 60) {
                 a[p][j] += city_list[i].x;
                 c[p][j] += city_list[i].y;
@@ -1020,7 +1020,7 @@ int far FUN_F0AB2(int n)
         type = unit_list[i].unit_type;
         if (!(unit_types[type].abilities & 0x20)) {
             p = unit_list[i].plane;
-            j = g_9CD0[p][unit_list[i].y][unit_list[i].x];
+            j = square_landmass[p][unit_list[i].y][unit_list[i].x];
             if (j < 60) {
                 if (unit_list[i].owner == n)
                     a[p][j] += unit_types[type].cost;
@@ -1047,7 +1047,7 @@ int far FUN_F0AB2(int n)
         if (city_list[i].owner != n && city_list[i].owner != 5 &&
             wizard_records[n].treaty[city_list[i].owner] == 2) {
             p = city_list[i].plane;
-            j = g_9CD0[p][city_list[i].y][city_list[i].x];
+            j = square_landmass[p][city_list[i].y][city_list[i].x];
             if (ai_landmass_plans[p].status[n * 180 + j] == 3)
                 ai_landmass_plans[p].status[n * 180 + j] = 4;
         }
@@ -1088,7 +1088,7 @@ int far FUN_F0AB2(int n)
                 ai_landmass_plans[p].status[n * 180 + j] == 4) {
                 x = ai_landmass_plans[p].target_x[n * 180 + j];
                 y = ai_landmass_plans[p].target_y[n * 180 + j];
-                if (g_9C94[p][y * 60 + x] == 0 && g_9CD0[p][y][x] == j)
+                if (g_9C94[p][y * 60 + x] == 0 && square_landmass[p][y][x] == j)
                     continue;
                 best = 1000;
                 for (k = g_9EA0[p][j]; k != -1; k = g_9EA8[p][k]) {
@@ -1267,7 +1267,7 @@ void far FUN_F1EA4(int n)
 
     target = -1;
     FUN_CD58D();
-    for (i = 0; i < g_BD9C && target == -1; i++) {
+    for (i = 0; i < num_players && target == -1; i++) {
         if (wizard_records[n].treaty[i] >= 3 || wizard_records[i].casting_spell == 90)
             target = i;
     }
@@ -1291,7 +1291,7 @@ void far FUN_F1EA4(int n)
                 for (i = 0; i < 6; i++)
                     cnt[i] = 0;
                 for (i = 0; i < g_BD94; i++) {
-                    if (g_9CD0[p][city_list[i].y][city_list[i].x] == region &&
+                    if (square_landmass[p][city_list[i].y][city_list[i].x] == region &&
                         city_list[i].owner != n) {
                         t = city_list[i].owner;
                         cnt[t]++;
@@ -1307,7 +1307,7 @@ void far FUN_F1EA4(int n)
                     if (cnt[5] > 0) {
                         flag = 0;
                     } else {
-                        for (i = 0; i < g_BD9C && flag == 1; i++) {
+                        for (i = 0; i < num_players && flag == 1; i++) {
                             if (wizard_records[n].hostility[i] >= 2 && cnt[i] > 0)
                                 flag = 0;
                         }
@@ -1333,11 +1333,11 @@ void far FUN_F1EA4(int n)
                         d++;
                     } else if (target > -1) {
                         if (t == target)
-                            cnt[g_9CD0[p][city_list[i].y][city_list[i].x]] += 10;
+                            cnt[square_landmass[p][city_list[i].y][city_list[i].x]] += 10;
                         else if (t == 5)
-                            cnt[g_9CD0[p][city_list[i].y][city_list[i].x]]++;
+                            cnt[square_landmass[p][city_list[i].y][city_list[i].x]]++;
                     } else if (t == 5) {
-                        cnt[g_9CD0[p][city_list[i].y][city_list[i].x]]++;
+                        cnt[square_landmass[p][city_list[i].y][city_list[i].x]]++;
                     }
                 }
             }
@@ -1369,7 +1369,7 @@ void far FUN_F1EA4(int n)
                             w[r] = 10;
                     }
                     if (wizard_records[n].hostility[target] == 4 && wizard_fortresses[target].plane == p &&
-                        g_9CD0[p][wizard_fortresses[target].y][wizard_fortresses[target].x] == r)
+                        square_landmass[p][wizard_fortresses[target].y][wizard_fortresses[target].x] == r)
                         w[r] += 1000;
                 } else {
                     w[r] = cnt[r] * 1000 / best;
@@ -1385,7 +1385,7 @@ void far FUN_F1EA4(int n)
                     if (ai_landmass_plans[p].status[n * 180 + i] != 1 &&
                         ai_landmass_plans[p].status[n * 180 + i] != 6 &&
                         (wizard_fortresses[n].active == 0 ||
-                         g_9CD0[p][wizard_fortresses[n].y][wizard_fortresses[n].x] != i)) {
+                         square_landmass[p][wizard_fortresses[n].y][wizard_fortresses[n].x] != i)) {
                         for (k = g_9EA0[p][i]; k != -1; k = g_9EA8[p][k])
                             w[i]++;
                         if (w[i] < 10)

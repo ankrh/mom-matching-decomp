@@ -211,7 +211,7 @@ int far FUN_831CB(int unit)
                 vc = 0;
             else
                 vc = -1;
-            if (pl < g_BD9C && wizard_records[pl].node_mastery > 0)
+            if (pl < num_players && wizard_records[pl].node_mastery > 0)
                 vc = -1;
 
             if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {

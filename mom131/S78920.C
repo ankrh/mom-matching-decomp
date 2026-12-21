@@ -23,7 +23,7 @@ int far FUN_78920(int p1)
     g_C7A2 = FUN_08266("RELOAD", 23, g_998E);
     g_C7A0 = FUN_08283("RELOAD", 24, g_998E);
     g_C79E = FUN_08283("PORTRAIT", battle_unit->portrait, g_998E);
-    if (g_BDA2 == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
+    if (event_music == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);
     g_C190 = 0;

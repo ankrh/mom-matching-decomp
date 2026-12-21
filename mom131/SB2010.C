@@ -224,7 +224,7 @@ int far FUN_B29D4(int p)
         return 0;
     FUN_08211(buf, 0, spell_data + id);
 
-    for (i = 0; i < g_BD9C && ok == 1; i++) {
+    for (i = 0; i < num_players && ok == 1; i++) {
         if (wizard_records[i].enchantments[5] > 0 && i != p) {
             tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
             tmp = 125000L / tmp;
@@ -235,7 +235,7 @@ int far FUN_B29D4(int p)
         }
     }
     if (spell_data[id].realm == 2 && ok == 1) {
-        for (i = 0; i < g_BD9C && ok == 1; i++) {
+        for (i = 0; i < num_players && ok == 1; i++) {
             if (wizard_records[i].enchantments[15] > 0 && i != p) {
                 tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
@@ -247,7 +247,7 @@ int far FUN_B29D4(int p)
         }
     }
     if (spell_data[id].realm == 4 && ok == 1) {
-        for (i = 0; i < g_BD9C && ok == 1; i++) {
+        for (i = 0; i < num_players && ok == 1; i++) {
             if (wizard_records[i].enchantments[16] > 0 && i != p) {
                 tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
@@ -276,7 +276,7 @@ int far FUN_B29D4(int p)
                     }
                     flag = (id - 1) % 40;
                     flag = flag / 10;
-                    if (id != 0x2b && (p == 0 || (g_BDB8 == 1 && wizard_records[0].contacted[p] == 1 && wizard_records[0].enchantments[22] > 0))) {
+                    if (id != 0x2b && (p == 0 || (enemy_spells == 1 && wizard_records[0].contacted[p] == 1 && wizard_records[0].enchantments[22] > 0))) {
                         FUN_B6C92(spell_data[id].f_20.w, flag, p);
                         g_C9F0 = 1;
                     }
@@ -308,7 +308,7 @@ int far FUN_B29D4(int p)
                 }
                 if (ok == 1) {
                     if (p == 0 || unit_list[v1].owner == 0 ||
-                        (FUN_6D9A2(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && g_BDB8 == 1)) {
+                        (FUN_6D9A2(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && enemy_spells == 1)) {
                         g_C9F0 = 1;
                         FUN_4A5D0();
                         FUN_B1A03(id);
@@ -492,7 +492,7 @@ int far FUN_B29D4(int p)
                     ok = FUN_E0F89(5, &v1, id, p);
                 if (ok == 1) {
                     if (p == 0 || city_list[v1].owner == 0 ||
-                        (g_BDB8 == 1 && g_9CB0[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         g_C9F0 = 1;
                         FUN_B7148(v1, id, p);
                     }
@@ -506,7 +506,7 @@ int far FUN_B29D4(int p)
                         fp[tmp] = p + 1;
                     }
                     if (p == 0 || city_list[v1].owner == 0 ||
-                        (g_BDB8 == 1 && g_9CB0[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
                         FUN_B73AF(v1, id, p);
                     if (p == 0 && id == 0xc)
                         FUN_45B1F(city_list[v1].x, city_list[v1].y, city_list[v1].plane, 5);
@@ -540,7 +540,7 @@ int far FUN_B29D4(int p)
                                 strcat(g_C7FC, buf);
                                 strcat(g_C7FC, " cast on it");
                                 FUN_CF636(g_C7FC);
-                            } else if (id == 0xb7 && city_list[v1].owner < g_BD9C && wizard_records[city_list[v1].owner].spell_books[4] > 0) {
+                            } else if (id == 0xb7 && city_list[v1].owner < num_players && wizard_records[city_list[v1].owner].spell_books[4] > 0) {
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x1a, 1, 0x96);
                                 FUN_CF636(g_C7FC);
@@ -554,7 +554,7 @@ int far FUN_B29D4(int p)
                     ok = FUN_A4AEA(id, v1, p, me);
                 if (ok == 1) {
                     if (p == 0 || city_list[v1].owner == 0 ||
-                        (g_BDB8 == 1 && g_9CB0[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         g_C9F0 = 1;
                         FUN_4A5D0();
                         FUN_07CC2(g_998E);
@@ -564,7 +564,7 @@ int far FUN_B29D4(int p)
                     tmp = spell_data[id].f_20.w;
                     fp[tmp] = p + 1;
                     if (p == 0 || city_list[v1].owner == 0 ||
-                        (g_BDB8 == 1 && g_9CB0[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
                         FUN_B73AF(v1, id, p);
                 }
                 FUN_A33CE(p, id, v1);
@@ -653,7 +653,7 @@ int far FUN_B29D4(int p)
             case 17:
                 if (p == 0) {
                     v1 = 0;
-                    for (i = 1; i < g_BD9C; i++) {
+                    for (i = 1; i < num_players; i++) {
                         if (wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1)
                             v1 = 1;
                     }
@@ -726,7 +726,7 @@ int far FUN_B29D4(int p)
                         for (i = 0; i < g_BD94 && flag == 0; i++) {
                             if (city_list[i].x == v1 && city_list[i].y == v2 && city_list[i].plane == v3) {
                                 if (city_list[i].owner == 0 ||
-                                    (g_BDB8 == 1 && g_9CB0[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[22] > 0)) {
+                                    (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[22] > 0)) {
                                     g_C9F0 = 1;
                                     flag = 1;
                                     FUN_4A5D0();
@@ -738,7 +738,7 @@ int far FUN_B29D4(int p)
                     for (i = 0; i < g_BD92 && flag == 0; i++) {
                         if (unit_list[i].x == v1 && unit_list[i].y == v2 && unit_list[i].plane == v3) {
                             if (unit_list[i].owner == 0 ||
-                                (FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && g_BDB8 == 1 &&
+                                (FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&
                                  wizard_records[0].enchantments[22] > 0)) {
                                 flag = 1;
                                 g_C9F0 = 1;
@@ -790,7 +790,7 @@ int far FUN_B29D4(int p)
     }
     if (ok == 1) {
         flag = -1;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[8] > 0 && i != p)
                 flag = i;
         }

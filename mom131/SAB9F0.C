@@ -23,16 +23,16 @@
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
-   FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
+   FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
    that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
    FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
    (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
-   FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose g_9CDC value % 0x2FA is not 0xA8..0xAA and that are not
+   FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a city_list entry of side a on that plane; then FUN_C4655.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
-   animates it if shown (g_BDBC == 1), then makes a unit_list record there with FUN_97B30.
+   animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
    FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
@@ -40,7 +40,7 @@
    animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
    FUN_ADA97: picks a city_list entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
-   which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, wizard_records[0].f_482[22] > 0) place.
+   which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.
    FUN_ADCA5: picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
    FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
    and its f_0E to wizard_records[a].f_15; returns the pick's result.
@@ -92,7 +92,7 @@ int far FUN_AB9F0(register int a, int b)
             FUN_450AA();
         }
     } else {
-        if (g_BDB8 == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
+        if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
             if (hero_stats[a][j].abilities & 0x40000000L)
                 FUN_B6C92(-3, 3, a);
             else
@@ -462,7 +462,7 @@ int far FUN_ACA3D(register int a)
     save88 = g_BD88;
     save86 = g_BD86;
     n = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[20] > 0) {
             if (a == 0) {
                 FUN_08C3F("message", 0, g_C7FC, 0x36, 1, 0x96);
@@ -642,7 +642,7 @@ void far FUN_AD0C0(int arg)
             if (FUN_EDAF6(x, y, plane))
                 ok = 0;
             if (ok == 1)
-                g_9CB4[plane][y][x] = g_9CB4[plane][y][x] | 0x20;
+                square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;
         }
     }
 }
@@ -703,7 +703,7 @@ void far FUN_AD395(int arg)
                 ok = 0;
             if (FUN_ECC94(x, y, plane))
                 ok = 0;
-            t = g_9CDC[plane][y][x] % 0x2FA;
+            t = square_terrain[plane][y][x] % 0x2FA;
             if (t == 0xAA || t == 0xA8 || t == 0xA9)
                 ok = 0;
             for (i = 0; i < g_BD94; i++) {
@@ -760,7 +760,7 @@ void far FUN_AD52E(int arg)
     } else
         r = FUN_E25A2(4, &x, &y, &z, 0x2B, a);
     if (r == 1) {
-        if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && g_BDBC == 1) {
+        if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && spell_animations == 1) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -876,14 +876,14 @@ int far FUN_ADA97(register int a)
         r = FUN_E0F89(5, &u, 3, a);
     if (r == 1) {
         if (a == 0 || city_list[u].owner == 0
-            || (g_BDB8 == 1
-                && g_9CB0[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
+            || (enemy_spells == 1
+                && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
             FUN_B7148(u, 3, a);
         city_list[u].buildings[0x42 - 0x1F] = 1;
         if (a == 0 || city_list[u].owner == 0
-            || (g_BDB8 == 1
-                && g_9CB0[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
+            || (enemy_spells == 1
+                && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
             FUN_B73AF(u, 3, a);
     }

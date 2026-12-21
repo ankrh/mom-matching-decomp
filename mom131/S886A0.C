@@ -337,7 +337,7 @@ void far FUN_8972C(int player)
                 g_C8B2 = 0;
             }
             if (blockers > 0 || combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x12] > 0
-                || (combat_wide_enchantments[0x1A] > 0 && player < g_BD9C)) {
+                || (combat_wide_enchantments[0x1A] > 0 && player < num_players)) {
                 g_C8B4 = 0;
                 g_C8B2 = 0;
             }
@@ -779,7 +779,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
             break;
         if (animate == 1) {
             if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {
-                if (g_BD9E == 1) {
+                if (sound_effects == 1) {
                     FUN_2467B(g_C41A);
                     FUN_07CC2(g_9D20);
                     saved = FUN_9EC30(unit);
@@ -789,7 +789,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 battle_units[unit].move_step = 1;
                 if (saved != -1)
                     FUN_2467B(saved);
-                if (g_BE7E == 1) {
+                if (movement_animations == 1) {
                     for (i = 0; i < 8; i += step) {
                         battle_units[unit].move_step = battle_units[unit].move_step + step;
                         FUN_767A0();
@@ -800,7 +800,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                     FUN_767A0();
                     FUN_06DC3();
                 }
-                if (g_BD9E == 1)
+                if (sound_effects == 1)
                     FUN_2467B(g_C41A);
             } else if (battle_units[unit].movement_flags & 0x10)
                 FUN_AEDF4(unit, g_D140[n], g_D13E[n]);

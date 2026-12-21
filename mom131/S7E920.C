@@ -171,7 +171,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             }
         }
     }
-    if (g_C586 < g_BD9C) {
+    if (g_C586 < num_players) {
         mana_a = 10L * wizard_records[g_C586].mana / FUN_84EAD(g_C586);
         if (wizard_records[g_C586].skill < mana_a) {
             mana_a = wizard_records[g_C586].skill;
@@ -232,7 +232,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     } else {
         mana_a = 0;
     }
-    if (g_C584 < g_BD9C) {
+    if (g_C584 < num_players) {
         mana_b = 10L * wizard_records[g_C584].mana / FUN_84EAD(g_C584);
         if (wizard_records[g_C584].skill < mana_b) {
             mana_b = wizard_records[g_C584].skill;

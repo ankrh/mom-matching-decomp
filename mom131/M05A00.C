@@ -182,30 +182,30 @@ void far main(int argc, char **argv)
     }
     if (drv == 2)
         midi = 2;
-    if (g_BDC2 > 2 || g_BDC2 < 0)
-        g_BDC2 = 0;
-    g_BDC4 = 1;
+    if (sound_mode > 2 || sound_mode < 0)
+        sound_mode = 0;
+    input_mode = 1;
     for (i = 1; i < 9; i++) {
-        if (g_BDCE[i - 1] != 0) {
+        if (save_slot_used[i - 1] != 0) {
             itoa(i, buf, 10);
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
             FUN_074B0(name, buf);
             if (buf[0] == 0) {
-                g_BDCE[i - 1] = 0;
-                strcpy(g_M8814[i - 1], g_M2077);
+                save_slot_used[i - 1] = 0;
+                strcpy(save_game_names[i - 1], g_M2077);
                 fp = fopen("MAGIC.SET", "wb");
-                fwrite(&g_BD9E, 0x1d2, 1, fp);
+                fwrite(&sound_effects, 0x1d2, 1, fp);
                 fclose(fp);
             }
         }
     }
     FUN_0B03F(0xa8c);
     FUN_09396(0x247);
-    g_BDC4 = 1;
-    g_BDC2 = 2;
-    FUN_0B091(g_BDC4, g_BDC2, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    input_mode = 1;
+    sound_mode = 2;
+    FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     FUN_11302();
     FUN_D5540(0x17d4);
     FUN_1A104();
@@ -226,7 +226,7 @@ void far main(int argc, char **argv)
     FUN_1278A();
     FUN_24AEF();
     music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
-    if (g_BDA0 == 1)
+    if (background_music == 1)
         FUN_2467B(music);
     FUN_0F19E(0, -1);
     FUN_0F818();

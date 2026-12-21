@@ -3,57 +3,57 @@
    FUN_38388: loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes.
  */
 #include "TYPES.H"
-unsigned (far *g_9CDC)[40][60];
+unsigned (far *square_terrain)[40][60];         /* [plane][y][x]: terrain picture, taken mod 762 */
 char far *g_9CD8;
 char far *g_9CD4;
-unsigned char (far *g_9CD0)[40][60];
+unsigned char (far *square_landmass)[40][60];    /* [plane][y][x]: landmass number, 0 for none */
 struct Magic_Node far *magic_nodes;
 struct Fortress_Site far *wizard_fortresses;
 struct Tower_Site far *tower_sites;
 struct Lair_Site far *lair_sites;
 struct City_Data far *city_list;
-unsigned char (far *g_9CB8)[40][60];
-char (far *g_9CB4)[40][60];
-char (far *g_9CB0)[40][60];
-char (far *g_9CAC)[6][40][60];
+unsigned char (far *square_terrain_specials)[40][60];    /* low nibble: the terrain special; high bits: flags */
+char (far *square_flags)[40][60];             /* low 3 bits: volcano owner + 1; 8 road, 0x10 enchanted road, 0x20 corruption */
+char (far *square_explored)[40][60];             /* 0 unexplored, 15 explored, 1-14 partly explored edges */
+char (far *square_movement_costs)[6][40][60];          /* [plane][movement type][y][x] */
 char g_M89BE[4];
 struct Path_Map far *path_map;
-char far *g_9CA0;
-char far *g_9C9C;
+char far *shared_city_area_squares;                       /* bit per square, planes 2400 bytes apart */
+char far *city_area_squares;                       /* bit per square, planes 2400 bytes apart */
 char g_M89AA[8];
 struct Path_Cache_Entry far *path_cache;
-int g_BF5C[10];
-int g_BF48[10];
-char g_BE80[10][20];
-int g_BE7E;
-char g_M8814[8][20];
-int g_BDCE[8];
-int g_BDCC;
-int g_BDCA;
-int g_BDC8;
-int g_BDC6;
-int g_BDC4;
-int g_BDC2;
+int hall_of_fame_races[10];
+int hall_of_fame_scores[10];
+char hall_of_fame_names[10][20];
+int movement_animations;
+char save_game_names[8][20];
+int save_slot_used[8];                          /* 1 if SAVEn.GAM holds a game */
+int setup_magic;                             /* 0 weak, 1 normal, 2 powerful */
+int setup_land_size;                             /* 0 small, 1 medium, 2 large */
+int setup_opponents;                             /* 1 to 4 */
+int setup_difficulty;                             /* 0 intro to 4 impossible */
+int input_mode;                             /* 1 mouse; 0 or 2 keyboard only */
+int sound_mode;                             /* 0 off, 1 music only, 2 music and digitized sound */
 int g_BDC0;
-int g_BDBE;
-int g_BDBC;
-int g_BDBA;
-int g_BDB8;
-int g_BDB6;
-int g_BDB4;
-int g_BDB2;
-int g_BDB0;
-int g_BDAE;
-int g_BDAC;
-int g_BDAA;
-int g_BDA8;
-int g_BDA6;
-int g_BDA4;
-int g_BDA2;
-int g_BDA0;
-int g_BD9E;
-int g_BD9C;
-int g_BD9A;
+int show_node_owners;
+int spell_animations;
+int spell_book_ordering;
+int enemy_spells;
+int enemy_moves;
+int auto_unit_information;
+int strategic_combat_only;
+int end_of_turn_wait;
+int random_events_enabled;
+int raze_city;
+int end_of_turn_summary;
+int summoning_events;
+int overland_spell_events;
+int city_spell_events;
+int event_music;
+int background_music;
+int sound_effects;
+int num_players;
+int land_size;
 int g_BD98;
 int g_BD96;
 int g_BD94;
@@ -126,8 +126,8 @@ void far FUN_37F90(int p1)
     FUN_09447(hero_stats[3], 12, 35, handle);
     FUN_09447(hero_stats[4], 12, 35, handle);
     FUN_09447(hero_stats[5], 12, 35, handle);
-    FUN_09447(&g_BD9C, 0, 2, 1, handle);
-    FUN_09447(&g_BD9A, 0, 2, 1, handle);
+    FUN_09447(&num_players, 0, 2, 1, handle);
+    FUN_09447(&land_size, 0, 2, 1, handle);
     FUN_09447(&g_BD98, 0, 2, 1, handle);
     FUN_09447(&g_BD96, 0, 2, 1, handle);
     FUN_09447(&g_BD94, 0, 2, 1, handle);
@@ -135,10 +135,10 @@ void far FUN_37F90(int p1)
     FUN_09447(&g_BD90, 0, 2, 1, handle);
     FUN_09447(&g_BD8E, 0, 2, 1, handle);
     FUN_09447(wizard_records, 0, 0x4c8, 6, handle);
-    FUN_09447(g_9CDC, 0x12c0, 2, handle);
+    FUN_09447(square_terrain, 0x12c0, 2, handle);
     FUN_09447(g_9CD8, 0x60, 2, handle);
     FUN_09447(g_9CD4, 0x60, 2, handle);
-    FUN_09447(g_9CD0, 0x960, 2, handle);
+    FUN_09447(square_landmass, 0x960, 2, handle);
     FUN_09447(magic_nodes, 0x30, 30, handle);
     FUN_09447(wizard_fortresses, 4, 6, handle);
     FUN_09447(tower_sites, 4, 6, handle);
@@ -146,20 +146,20 @@ void far FUN_37F90(int p1)
     FUN_09447(item_list, 0x32, 0x8a, handle);
     FUN_09447(city_list, 0x72, 100, handle);
     FUN_09447(unit_list, 0x20, 0x3f1, handle);
-    FUN_09447(g_9CB8, 0x960, 2, handle);
-    FUN_09447(g_9CB0, 0x960, 2, handle);
+    FUN_09447(square_terrain_specials, 0x960, 2, handle);
+    FUN_09447(square_explored, 0x960, 2, handle);
     FUN_0AD61();
-    FUN_09447(g_9CAC, 0x3840, 2, handle);
+    FUN_09447(square_movement_costs, 0x3840, 2, handle);
     FUN_09447(random_events, 100, 1, handle);
-    FUN_09447(g_9CB4, 0x960, 2, handle);
+    FUN_09447(square_flags, 0x960, 2, handle);
     FUN_09447(&g_9D22, 0, 2, 1, handle);
     FUN_09447(g_913A, 1, 250, handle);
     FUN_09447(player_heroes, 16, 35, handle);
     FUN_0948C(handle);
     if (p1 < 8) {
-        g_BDCE[p1] = 1;
+        save_slot_used[p1] = 1;
         fp = fopen("MAGIC.SET", "wb");
-        fwrite(&g_BD9E, 0x1d2, 1, fp);
+        fwrite(&sound_effects, 0x1d2, 1, fp);
         fclose(fp);
     }
 }
@@ -184,8 +184,8 @@ void far FUN_38388(int p1)
     FUN_09418(hero_stats[3], 12, 35, handle);
     FUN_09418(hero_stats[4], 12, 35, handle);
     FUN_09418(hero_stats[5], 12, 35, handle);
-    FUN_09418(&g_BD9C, 0, 2, 1, handle);
-    FUN_09418(&g_BD9A, 0, 2, 1, handle);
+    FUN_09418(&num_players, 0, 2, 1, handle);
+    FUN_09418(&land_size, 0, 2, 1, handle);
     FUN_09418(&g_BD98, 0, 2, 1, handle);
     FUN_09418(&g_BD96, 0, 2, 1, handle);
     FUN_09418(&g_BD94, 0, 2, 1, handle);
@@ -193,10 +193,10 @@ void far FUN_38388(int p1)
     FUN_09418(&g_BD90, 0, 2, 1, handle);
     FUN_09418(&g_BD8E, 0, 2, 1, handle);
     FUN_09418(wizard_records, 0, 0x4c8, 6, handle);
-    FUN_09418(g_9CDC, 0x12c0, 2, handle);
+    FUN_09418(square_terrain, 0x12c0, 2, handle);
     FUN_09418(g_9CD8, 0x60, 2, handle);
     FUN_09418(g_9CD4, 0x60, 2, handle);
-    FUN_09418(g_9CD0, 0x960, 2, handle);
+    FUN_09418(square_landmass, 0x960, 2, handle);
     FUN_09418(magic_nodes, 0x30, 30, handle);
     FUN_09418(wizard_fortresses, 4, 6, handle);
     FUN_09418(tower_sites, 4, 6, handle);
@@ -204,12 +204,12 @@ void far FUN_38388(int p1)
     FUN_09418(item_list, 0x32, 0x8a, handle);
     FUN_09418(city_list, 0x72, 100, handle);
     FUN_09418(unit_list, 0x20, 0x3f1, handle);
-    FUN_09418(g_9CB8, 0x960, 2, handle);
-    FUN_09418(g_9CB0, 0x960, 2, handle);
+    FUN_09418(square_terrain_specials, 0x960, 2, handle);
+    FUN_09418(square_explored, 0x960, 2, handle);
     FUN_0AD61();
-    FUN_09418(g_9CAC, 0x3840, 2, handle);
+    FUN_09418(square_movement_costs, 0x3840, 2, handle);
     FUN_09418(random_events, 100, 1, handle);
-    FUN_09418(g_9CB4, 0x960, 2, handle);
+    FUN_09418(square_flags, 0x960, 2, handle);
     FUN_09418(&g_9D22, 0, 2, 1, handle);
     FUN_09418(g_913A, 1, 250, handle);
     if (bad == 0)

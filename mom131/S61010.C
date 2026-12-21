@@ -28,7 +28,7 @@ int far FUN_61010(void)
     FUN_6118C();
     FUN_1E9D3();
     FUN_1FC82(1);
-    if (g_BDA2 == 1) {
+    if (event_music == 1) {
         if (g_4A0C[g_C2E6] == 1)
             song = 0x6A;
         else
@@ -174,10 +174,10 @@ int far FUN_61475(int p1)
 
     for (i = 0; i < 6; i++)
         weights[i] = 0;
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         weights[i] = wizard_records[i].astrologer_magic_power + wizard_records[i].astrologer_spell_research + wizard_records[i].astrologer_army_strength;
     if (p1 == 1) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             weights[i] = 600 - weights[i];
             if (weights[i] < 1)
                 weights[i] = 0;
@@ -186,10 +186,10 @@ int far FUN_61475(int p1)
     done = 0;
     while (done == 0) {
         total = 0;
-        for (i = 0; i < g_BD9C; i++)
+        for (i = 0; i < num_players; i++)
             total = total + weights[i];
         if (total > 500) {
-            for (i = 0; i < g_BD9C; i++)
+            for (i = 0; i < num_players; i++)
                 weights[i] = weights[i] / 2;
         } else
             done = 1;
@@ -198,7 +198,7 @@ int far FUN_61475(int p1)
         return -1;
     roll = FUN_0FFA8(total) - 1;
     index = 0;
-    while (roll >= 0 && index < g_BD9C - 1) {
+    while (roll >= 0 && index < num_players - 1) {
         roll -= weights[index];
         if (roll >= 0)
             index++;

@@ -59,7 +59,7 @@
    * FUN_BEE1F: for each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52
    *            0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
    *            for f_482[12]/[13]/[14]).
-   * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
+   * FUN_BF5BF: on both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is
    *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
    * FUN_BF643: from turn 100 (g_BD90), marks the unit_list records in other players' city_list records
    *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
@@ -192,7 +192,7 @@ void far FUN_BCA91(void)
     int i;
     int j;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         heroGain[i] = 0;
         cityGain[i] = 0;
         for (j = 0; j < 6; j++) {
@@ -215,7 +215,7 @@ void far FUN_BCA91(void)
         }
     }
     FUN_963F8(upkeep);
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         cityGain[i] = (cityGain[i] - upkeep[i]) / 2;
         if (cityGain[i] < 0) {
             cityGain[i] = 0;
@@ -238,7 +238,7 @@ void far FUN_BCD27(void)
     int b;
     int i;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0xD6) {
             continue;
         }
@@ -274,7 +274,7 @@ void far FUN_BCE47(void)
             surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
         }
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         limit = FUN_96380(i);
         if (surplus[i] < limit && i == 0) {
             FUN_BD06D(i, surplus[i], limit);
@@ -716,7 +716,7 @@ void far FUN_BE001(void)
     int i;
     int amount;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (g_912A != 0 && i + 1 != g_912A) {
             continue;
         }
@@ -791,7 +791,7 @@ void far FUN_BE267(void)
     for (k = 0; k < 5; k++) {
         weights[k] = 12;
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0xD6 || wizard_fortresses[i].active == 0) {
             continue;
         }
@@ -897,7 +897,7 @@ void far FUN_BE657(void)
     int i;
 
     cast = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].research_left == 0 && wizard_records[i].researching_spell > 0) {
             FUN_BE765(i, wizard_records[i].researching_spell, 1);
             cast = 1;
@@ -1069,7 +1069,7 @@ void far FUN_BEE1F(void)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0) {
             wizard_records[i].casting_cost = 0;
         }
@@ -1186,7 +1186,7 @@ void far FUN_BF11F(void)
             unit_list[i].level = FUN_9761F(i);
         }
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         for (j = 0; j < 6; j++) {
             done[j] = 0;
         }
@@ -1239,7 +1239,7 @@ void far FUN_BF5BF(void)
     for (plane = 0; plane < 2; plane++) {
         for (x = 0; x < 60; x++) {
             for (y = 0; y < 40; y++) {
-                terrain = g_9CDC[plane][y][x] % 0x2FA;
+                terrain = square_terrain[plane][y][x] % 0x2FA;
                 if (terrain == 0xB3 && FUN_0FFA8(100) < 3) {
                     FUN_C489E(x, y, plane);
                 }
@@ -1334,7 +1334,7 @@ void far FUN_BF8B1(void)
             count[owner]++;
         }
     }
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (count[i] != 0) {
             wizard_records[i].average_unit_cost = sum[i] / count[i];
         }

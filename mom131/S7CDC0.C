@@ -1,6 +1,6 @@
 /*
  * FUN_7CDC0 runs the final score screen (HALOFAM pictures) until Esc, then enters g_C7E8 into the
- *   top-ten table (g_BE80/g_BF48/g_BF5C) if it beats an entry and saves g_BD9E to MAGIC.SET.
+ *   top-ten table (hall_of_fame_names/hall_of_fame_scores/hall_of_fame_races) if it beats an entry and saves sound_effects to MAGIC.SET.
  * FUN_7D1A1 displays the final score and its component scores.
  */
 #include "MOM.H"
@@ -44,10 +44,10 @@ void far FUN_7CDC0(void)
     g_C7FA = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, g_998E);
     FUN_224B9(FUN_7D1A1, 2);
     if (g_CA56 == g_BD8C)
-        for (i = 1; i < g_BD9C; i++)
+        for (i = 1; i < num_players; i++)
             if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
     count = 0;
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) {
             g_C7EE[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, g_998E);
             count++;
@@ -74,17 +74,17 @@ void far FUN_7CDC0(void)
     FUN_22515();
     FUN_1A147();
     for (i = 0; i < 10; i++) {
-        if (g_BF48[i] < g_C7E8) {
+        if (hall_of_fame_scores[i] < g_C7E8) {
             for (j = 8; j >= i; j--) {
-                strcpy(g_BE80[j + 1], g_BE80[j]);
-                g_BF48[j + 1] = g_BF48[j];
-                g_BF5C[j + 1] = g_BF5C[j];
+                strcpy(hall_of_fame_names[j + 1], hall_of_fame_names[j]);
+                hall_of_fame_scores[j + 1] = hall_of_fame_scores[j];
+                hall_of_fame_races[j + 1] = hall_of_fame_races[j];
             }
-            g_BF48[i] = g_C7E8;
-            g_BF5C[i] = wizard_records[g_BD8C].capital_race;
-            strcpy(g_BE80[i], wizard_records[g_BD8C].name);
+            hall_of_fame_scores[i] = g_C7E8;
+            hall_of_fame_races[i] = wizard_records[g_BD8C].capital_race;
+            strcpy(hall_of_fame_names[i], wizard_records[g_BD8C].name);
             fp = fopen("MAGIC.SET", "wb");
-            fwrite(&g_BD9E, 0x1D2, 1, fp);
+            fwrite(&sound_effects, 0x1D2, 1, fp);
             fclose(fp);
             break;
         }
@@ -172,7 +172,7 @@ void far FUN_7D1A1(void)
     }
     value = 0;
     count = 0;
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) count++;
     value = count;
     if (value == 0) strcpy(text_buf, "No");

@@ -8,7 +8,7 @@
    block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
    and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
-   2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
+   2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
    flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
@@ -19,7 +19,7 @@
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
    FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
-   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
+   FUN_9ED16: if sound_effects is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
    FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
@@ -44,7 +44,7 @@
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record
    (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
-   records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
+   records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the g_CACE button, 0 for the other or escape.
    FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
@@ -202,7 +202,7 @@ int far FUN_9E8C0(int x, int y, int plane, int flag)
             result = 1;
         }
     }
-    terrain = g_9CDC[plane][y][x] % 0x2FA;
+    terrain = square_terrain[plane][y][x] % 0x2FA;
     if (terrain == 0xA8) {
         result = 2;
     }
@@ -319,7 +319,7 @@ int far FUN_9ECB2(int unit)
 }
 void far FUN_9ED16(int wizard)
 {
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
         if (spell_data[wizard].sound > -1) {
@@ -456,7 +456,7 @@ int far FUN_9F12D(int unit)
     moves += item_moves;
     if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
         balance = 0;
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[4] > 0) {
                 if (battle_units[unit].owner == i) {
                     balance++;
@@ -499,7 +499,7 @@ void far FUN_9F3E7(int count, int *units)
     attacker = unit_list[units[0]].owner;
     defender = city_list[combat_target_idx].owner;
     g_C926 = 0;
-    if (defender < g_BD9C) {
+    if (defender < num_players) {
         wizard_records[defender].fame -= city_list[combat_target_idx].size;
         if (defender == 0) {
             g_C926 -= city_list[combat_target_idx].size;
@@ -513,13 +513,13 @@ void far FUN_9F3E7(int count, int *units)
     } else {
         g_C974 = 0;
         if (attacker == 0) {
-            if (g_BDAC == 1) {
+            if (raze_city == 1) {
                 i = FUN_9FACE("Do you wish to completely destroy this city?");
                 if (i == 0) {
                     g_C974 = 1;
                 }
             }
-        } else if (attacker < g_BD9C) {
+        } else if (attacker < num_players) {
             g_C974 = FUN_9F89B(attacker, combat_target_idx);
         }
     }
@@ -534,10 +534,10 @@ void far FUN_9F3E7(int count, int *units)
         }
         g_C976 = 0;
         g_C976 = FUN_9DF98(combat_target_idx);
-        if (attacker < g_BD9C) {
+        if (attacker < num_players) {
             FUN_40478(attacker, g_C976);
         }
-        if (defender < g_BD9C) {
+        if (defender < num_players) {
             wizard_records[defender].gold -= g_C976;
             if (wizard_records[defender].gold < 0) {
                 wizard_records[defender].gold = 0;
@@ -548,14 +548,14 @@ void far FUN_9F3E7(int count, int *units)
         if (attacker == 0) {
             g_C926 -= g_C976;
         }
-        if (attacker < g_BD9C) {
+        if (attacker < num_players) {
             wizard_records[attacker].fame -= g_C976;
             if (wizard_records[attacker].fame < 0) {
                 wizard_records[attacker].fame = 0;
             }
         }
         g_C976 = FUN_9DF98(combat_target_idx);
-        if (defender < g_BD9C) {
+        if (defender < num_players) {
             wizard_records[defender].gold -= g_C976;
             if (wizard_records[defender].gold < 0) {
                 wizard_records[defender].gold = 0;
@@ -566,7 +566,7 @@ void far FUN_9F3E7(int count, int *units)
                 g_C976 += building_data[i].cost / 10;
             }
         }
-        if (attacker < g_BD9C) {
+        if (attacker < num_players) {
             FUN_40478(attacker, g_C976);
         }
     }
@@ -672,11 +672,11 @@ int far FUN_9F89B(int wizard, int city)
     if (count < 3) {
         chance += 10;
     }
-    terrain = g_9CD0[city_list[city].plane][city_list[city].y][city_list[city].x];
+    terrain = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
     ours = 0;
     theirs = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
             if (unit_list[i].owner == wizard) {
                 ours++;
             } else if (unit_list[i].owner == city_list[city].owner) {

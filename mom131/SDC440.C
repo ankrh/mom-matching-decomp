@@ -25,15 +25,15 @@
    FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in g_D386, each only when its target
    search (FUN_DFD6C .. FUN_E0B51) finds one, damps them when other players have certain settings,
    and returns the type FUN_06F96 picks (0 if none).
-   FUN_DFC46: returns 1 if any of the first g_BD9C players has wizard_records[i].f_482[1] set, else 0.
-   FUN_DFC6F: returns 1 if any of the first g_BD9C players has wizard_records[i].f_482[15] or f_482[8] set, else 0.
-   FUN_DFCAA: returns 1 if any of the first g_BD9C players has wizard_records[i].f_482[16] or f_482[8] set, else 0.
-   FUN_DFCE5: returns 1 if any of the first g_BD9C players has wizard_records[i].f_482[1] set, else 0 (same as FUN_DFC46).
+   FUN_DFC46: returns 1 if any of the first num_players players has wizard_records[i].f_482[1] set, else 0.
+   FUN_DFC6F: returns 1 if any of the first num_players players has wizard_records[i].f_482[15] or f_482[8] set, else 0.
+   FUN_DFCAA: returns 1 if any of the first num_players players has wizard_records[i].f_482[16] or f_482[8] set, else 0.
+   FUN_DFCE5: returns 1 if any of the first num_players players has wizard_records[i].f_482[1] set, else 0 (same as FUN_DFC46).
    FUN_DFD0E: returns unit type 0x34 if player p has it (f_236 == 2), else 0xCC if it has that, else 0.
    FUN_DFD3D: returns unit type 0x3D if player p has it (f_236 == 2), else 0xD2 if it has that, else 0.
    FUN_DFD6C: of the first g_BD94 city_list records owned by owner with f_42 == -1, stores in *out the
    one with the highest g_9128[i] (> 0) and returns 1; returns 0 if there is none.
-   FUN_DFDED: of owner's city_list records with a g_9CB8 square (flag 1 or 2) within 2 of it, takes the
+   FUN_DFDED: of owner's city_list records with a square_terrain_specials square (flag 1 or 2) within 2 of it, takes the
    one with the highest g_9128[i] (> 0), stores that square's x, y and plane and returns 1; else 0.
    FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
    FUN_E01B9: finds the last of the first g_BD94 city_list records at wizard_fortresses[p]'s x, y and plane; if its
@@ -86,7 +86,7 @@
    around its square for r up to 9 until FUN_E3861 returns 1 there, stores that x, y and the plane in
    *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2AC4: of the first g_BD94 city_list records, takes the one with the highest g_9124[i] (> 0) whose
-   own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
+   own square_flags square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a city_list record of owner 0 with f_4B (1 in 2
    each), else owner's best f_2E-bit-1 magic_nodes node, else owner's city_list record with f_44/46/47/4A and
@@ -109,11 +109,11 @@
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
    FUN_E37D5: counts the first g_BD94 city_list records by plane (f_11 0 or not), those of owner 0 and
    those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
-   FUN_E3861: takes g_9CDC[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
+   FUN_E3861: takes square_terrain[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
    468..472 and 602 and up, else 1.
    FUN_E38DE: finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is not also
    on wizard_records[owner]'s f_2E/f_30/f_32 square, sets summoning_circle_countdown[owner] to 2d50 and stores it in *out; else
-   sets summoning_circle_countdown[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
+   sets summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the most other-owner minus own
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
    FUN_E3CA0: returns 1 if the last city_list record on wizard_fortresses[owner]'s square is also the last on
    wizard_records[owner]'s f_2E/f_30/f_32 square, else 0 (0 if either has none).
@@ -317,7 +317,7 @@ int far FUN_DCE25(int p)
     if (g_BD90 < 50)
         w[0] = 50 - g_BD90;
     plane = wizard_records[p].summoning_circle_plane;
-    region = g_9CD0[plane][wizard_records[p].summoning_circle_y][wizard_records[p].summoning_circle_x];
+    region = square_landmass[plane][wizard_records[p].summoning_circle_y][wizard_records[p].summoning_circle_x];
     found = 0;
     for (i = 0; i < g_BD94; i++)
         if (city_list[i].x == wizard_records[p].summoning_circle_x && city_list[i].y == wizard_records[p].summoning_circle_y
@@ -370,14 +370,14 @@ int far FUN_DCE25(int p)
         for (i = 0; i < 30; i++)
             if (magic_nodes[i].owner == p && (magic_nodes[i].f_2E & 1) > 0)
                 w[4] += 100;
-        terrain = g_9CD0[wizard_fortresses[p].plane][wizard_fortresses[p].y][wizard_fortresses[p].x];
+        terrain = square_landmass[wizard_fortresses[p].plane][wizard_fortresses[p].y][wizard_fortresses[p].x];
         for (i = 0; i < g_BD92; i++)
             if (unit_list[i].owner == 0 && unit_list[i].enchantments != 0
-                && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain)
+                && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain)
                 w[4] += 5;
     }
     if (has[0xD2] == 2 || has[0x3D] == 2) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (i == p)
                 continue;
             if (wizard_records[p].primary_realm != 4 && wizard_records[i].enchantments[0])
@@ -1332,7 +1332,7 @@ int far FUN_DFC46(void)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[1] != 0)
             return 1;
     return 0;
@@ -1341,7 +1341,7 @@ int far FUN_DFC6F(void)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[15] != 0)
             return 1;
         if (wizard_records[i].enchantments[8] != 0)
@@ -1354,7 +1354,7 @@ int far FUN_DFCAA(void)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[16] != 0)
             return 1;
         if (wizard_records[i].enchantments[8] != 0)
@@ -1366,7 +1366,7 @@ int far FUN_DFCE5(void)
 {
     int i;
 
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[1] != 0)
             return 1;
     return 0;
@@ -1447,7 +1447,7 @@ int far FUN_DFDED(int owner, int *outX, int *outY, int *outPlane)
                     x += 60;
                 if (x >= 60)
                     x -= 60;
-                if ((g_9CB8[plane][y][x] & 2 || g_9CB8[plane][y][x] & 1 || g_9CB8[plane][y][x] & 3)
+                if ((square_terrain_specials[plane][y][x] & 2 || square_terrain_specials[plane][y][x] & 1 || square_terrain_specials[plane][y][x] & 3)
                     && g_9128[i] > max) {
                     best = i;
                     max = g_9128[i];
@@ -2203,7 +2203,7 @@ int far FUN_E1BB3(int *target, int *item, int type, int player)
             w[i][j] = 0;
     p = 0;
     if (type == 0x4C) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (i == player)
                 continue;
             p = i;
@@ -2280,7 +2280,7 @@ fail:
         }
         goto found;
     } else if (type == 0xD2 || type == 0x3D) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (i == player)
                 continue;
             p = i;
@@ -2366,7 +2366,7 @@ fail:
         best_item = -1;
         best_p = -1;
         max = 0;
-        for (p = 0; p < g_BD9C; p++)
+        for (p = 0; p < num_players; p++)
             for (i = 0; i < 25; i++)
                 if (w[p][i] > max) {
                     best_p = p;
@@ -2574,9 +2574,9 @@ int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
                 for (dx = -2; dx < 3; dx++) {
                     if (dx == 0 && dy == 0)
                         continue;
-                    if (g_9CB4[city_list[i].plane][city_list[i].y][city_list[i].x] & 8) {
+                    if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 8) {
                         has_8 = 1;
-                        if (g_9CB4[city_list[i].plane][city_list[i].y][city_list[i].x] & 0x10)
+                        if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 0x10)
                             has_10 = 1;
                     }
                 }
@@ -2640,7 +2640,7 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
         *out_plane = city_list[best_stack].plane;
         return 1;
     }
-    terrain = g_9CD0[wizard_fortresses[owner].plane][wizard_fortresses[owner].y][wizard_fortresses[owner].x];
+    terrain = square_landmass[wizard_fortresses[owner].plane][wizard_fortresses[owner].y][wizard_fortresses[owner].x];
     best_unit = -1;
     max = 0;
     for (i = 0; i < g_BD92; i++) {
@@ -2648,7 +2648,7 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
             continue;
         if (unit_list[i].enchantments == 0)
             continue;
-        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain
             && unit_types[unit_list[i].unit_type].cost > max) {
             best_unit = i;
             max = unit_types[unit_list[i].unit_type].cost;
@@ -2898,7 +2898,7 @@ int far FUN_E3861(int x, int y, int plane)
 {
     int t;
 
-    t = g_9CDC[plane][y][x] % 762;
+    t = square_terrain[plane][y][x] % 762;
     if (t >= 602)
         return 0;
     if (t > 472)
@@ -2963,12 +2963,12 @@ int far FUN_E38DE(int owner, int *out)
             others = 0;
             own = 0;
             plane = city_list[i].plane;
-            terrain = g_9CD0[plane][city_list[i].y][city_list[i].x];
+            terrain = square_landmass[plane][city_list[i].y][city_list[i].x];
             if (terrain == best_terrain)
                 continue;
             for (j = 0; j < g_BD94; j++) {
                 if (city_list[j].plane == plane
-                    && g_9CD0[plane][city_list[j].y][city_list[j].x] == terrain) {
+                    && square_landmass[plane][city_list[j].y][city_list[j].x] == terrain) {
                     if (city_list[j].owner == owner)
                         own++;
                     else
@@ -2989,7 +2989,7 @@ int far FUN_E38DE(int owner, int *out)
         for (i = 0; i < g_BD94; i++) {
             if (i == at_site)
                 continue;
-            if (g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == best_terrain
+            if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == best_terrain
                 && city_list[i].plane == best_plane && city_list[i].owner == owner
                 && city_list[i].population > best) {
                 best = city_list[i].population;

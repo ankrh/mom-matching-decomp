@@ -58,10 +58,10 @@ void far FUN_9FE90(void)
         FUN_A07DE();
     } else {
         fh = fopen("MAGIC.SET", "rb");
-        fread(&g_BD9E, 0x1D2, 1, fh);
+        fread(&sound_effects, 0x1D2, 1, fh);
         fclose(fh);
     }
-    g_C998 = &g_BD9E;
+    g_C998 = &sound_effects;
     FUN_181FC(1, &load_screen_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
@@ -95,7 +95,7 @@ void far FUN_9FE90(void)
             done = 1;
         if (key == g_C9B0) {
             fh = fopen("MAGIC.SET", "wb");
-            fwrite(&g_BD9E, 0x1D2, 1, fh);
+            fwrite(&sound_effects, 0x1D2, 1, fh);
             fclose(fh);
             done = 1;
         }
@@ -113,7 +113,7 @@ void far FUN_9FE90(void)
             }
         }
         if (key == ok)
-            g_BE7E = 1 - g_BE7E;
+            movement_animations = 1 - movement_animations;
         if (done == 0) {
             FUN_A0248();
             FUN_225C1();
@@ -181,7 +181,7 @@ void far FUN_A0248(void)
             FUN_13913(0xC0, i * 11 + 0x65, g_C992[n % 3]);
         n++;
     }
-    if (g_BE7E == 0)
+    if (movement_animations == 0)
         FUN_13913(0xC0, 0x4A, g_C98C[0]);
     else
         FUN_13913(0xC0, 0x4A, g_C992[0]);
@@ -225,24 +225,24 @@ void far FUN_A06B7(void)
     if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2L) {
         FUN_A07DE();
         fh = fopen("MAGIC.SET", "wb");
-        fwrite(&g_BD9E, 0x1D2, 1, fh);
+        fwrite(&sound_effects, 0x1D2, 1, fh);
     } else {
         fh = fopen("MAGIC.SET", "rb");
-        fread(&g_BD9E, 0x1D2, 1, fh);
+        fread(&sound_effects, 0x1D2, 1, fh);
     }
     fclose(fh);
-    if (g_BE7E > 1) g_BE7E = 1;
-    if (g_BE7E < 0) g_BE7E = 1;
-    if (g_BDAC > 1) g_BDAC = 1;
-    if (g_BDAC < 0) g_BDAC = 1;
-    if (g_BF48[0] == 0) {
+    if (movement_animations > 1) movement_animations = 1;
+    if (movement_animations < 0) movement_animations = 1;
+    if (raze_city > 1) raze_city = 1;
+    if (raze_city < 0) raze_city = 1;
+    if (hall_of_fame_scores[0] == 0) {
         for (i = 0; i < 10; i++) {
-            g_BF48[i] = 0;
-            g_BF5C[i] = 0;
-            strcpy(g_BE80[i], "");
+            hall_of_fame_scores[i] = 0;
+            hall_of_fame_races[i] = 0;
+            strcpy(hall_of_fame_names[i], "");
         }
         fh = fopen("MAGIC.SET", "wb");
-        fwrite(&g_BD9E, 0x1D2, 1, fh);
+        fwrite(&sound_effects, 0x1D2, 1, fh);
         fclose(fh);
     }
 }
@@ -250,37 +250,37 @@ void far FUN_A06B7(void)
 void far FUN_A07DE(void)
 {
     int i;
-    g_BD9E = 1;
-    g_BDA0 = 1;
-    g_BDA2 = 1;
-    g_BDB6 = 1;
-    g_BDB8 = 1;
-    g_BDAE = 1;
-    g_BDB0 = 1;
-    g_BDAA = 1;
-    g_BDAC = 1;
-    g_BDBA = 1;
-    g_BDB2 = 0;
-    g_BDBC = 1;
-    g_BDA4 = 1;
-    g_BDA6 = 1;
-    g_BDA8 = 1;
-    g_BDB4 = 1;
-    g_BDBE = 1;
+    sound_effects = 1;
+    background_music = 1;
+    event_music = 1;
+    enemy_moves = 1;
+    enemy_spells = 1;
+    random_events_enabled = 1;
+    end_of_turn_wait = 1;
+    end_of_turn_summary = 1;
+    raze_city = 1;
+    spell_book_ordering = 1;
+    strategic_combat_only = 0;
+    spell_animations = 1;
+    city_spell_events = 1;
+    overland_spell_events = 1;
+    summoning_events = 1;
+    auto_unit_information = 1;
+    show_node_owners = 1;
     g_BDC0 = 1;
-    g_BE7E = 1;
-    g_BDC6 = 0;
-    g_BDC8 = 4;
-    g_BDCC = 1;
-    g_BDCA = 1;
-    g_BDC4 = 1;
-    g_BDC2 = 2;
+    movement_animations = 1;
+    setup_difficulty = 0;
+    setup_opponents = 4;
+    setup_magic = 1;
+    setup_land_size = 1;
+    input_mode = 1;
+    sound_mode = 2;
     for (i = 0; i < 8; i++)
-        g_BDCE[i] = 0;
+        save_slot_used[i] = 0;
     for (i = 0; i < 10; i++) {
-        g_BF48[i] = 0;
-        g_BF5C[i] = 0;
-        strcpy(g_BE80[i], "");
+        hall_of_fame_scores[i] = 0;
+        hall_of_fame_races[i] = 0;
+        strcpy(hall_of_fame_names[i], "");
     }
 }
 

@@ -109,7 +109,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         result = 1;
         l8 = 0;
         FUN_9F3E7(count, units);
-    } else if ((attacker == g_BD8C || defender == g_BD8C) && g_BDB2 == 0) {
+    } else if ((attacker == g_BD8C || defender == g_BD8C) && strategic_combat_only == 0) {
         FUN_24A57();
         result = FUN_6B110(attacker, defender, units, count, g_C480, g_C47E, g_C47C, (int)&l8,
             (int)buf);

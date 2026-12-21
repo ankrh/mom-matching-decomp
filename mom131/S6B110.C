@@ -133,7 +133,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         i = FUN_0FFA8(2) + 101;
         g_C41C = FUN_08283("MUSIC", i, g_9D20);
     }
-    if (g_BDA0 == 1) FUN_2467B(g_C41C);
+    if (background_music == 1) FUN_2467B(g_C41C);
     g_C406 = 0;
     g_C8B2 = 1;
     g_C58A = -1;

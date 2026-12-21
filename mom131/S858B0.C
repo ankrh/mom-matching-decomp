@@ -3,7 +3,7 @@
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
-   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
+   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets g_C972 by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls FUN_7BDA0.
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
@@ -428,78 +428,78 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
         if (step > dist)
             dist = step;
     }
-    if (dist < 3 || g_BE7E == 0)
+    if (dist < 3 || movement_animations == 0)
         step = 0x31;
     else
         step = 0x21;
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
     }
     switch (battle_units[unit].ranged_attack_type) {
     case 10:
         fig = 4;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x0F, g_9D20);
         break;
     case 11:
         fig = 0x0E;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x10, g_9D20);
         break;
     case 20:
         fig = 1;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x11, g_9D20);
         break;
     case 21:
         fig = 5;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x12, g_9D20);
         break;
     case 30:
         fig = 0;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x13, g_9D20);
         break;
     case 31:
         fig = 2;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x14, g_9D20);
         break;
     case 32:
         fig = 3;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x15, g_9D20);
         break;
     case 33:
         fig = 6;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x16, g_9D20);
         break;
     case 34:
         fig = 7;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x17, g_9D20);
         break;
     case 35:
         fig = 9;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x18, g_9D20);
         break;
     case 36:
         fig = 0x0A;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x19, g_9D20);
         break;
     case 37:
     case 38:
         fig = 0x0B;
-        if (g_BD9E == 1)
+        if (sound_effects == 1)
             width = FUN_08283("soundfx", 0x1A, g_9D20);
         break;
     }
-    if (g_BD9E == 0)
+    if (sound_effects == 0)
         width = -1;
     if (target != 99)
         FUN_F2BC2(battle_units[unit].figures, battle_units[target].figures, battle_units[unit].x, battle_units[unit].y,
@@ -531,7 +531,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     g_D158 = 0;
     if (target != 99)
         FUN_9EFB5(target);
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_07CF0(g_9D20);
 }
 
@@ -541,7 +541,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     int count;
     int width;
 
-    if (g_BE7E == 1)
+    if (movement_animations == 1)
         count = 5;
     else
         count = 1;
@@ -558,7 +558,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         battle_units[unit].facing_y = y;
     }
     battle_units[unit].melee_animation = 1;
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
         width = FUN_9ECB2(unit);
@@ -577,7 +577,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         battle_units[target].melee_animation = 0;
     }
     battle_units[unit].melee_animation = 0;
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_07CF0(g_9D20);
 }
 
@@ -929,16 +929,16 @@ void far FUN_87E1D(void)
             }
         }
     }
-    if (side < g_BD9C) {
+    if (side < num_players) {
         wizard_records[side].mana -= 5;
         if (wizard_records[side].mana < 0)
             wizard_records[side].mana = 0;
     } else if (side != 5) {
-        if (g_C586 < g_BD9C)
+        if (g_C586 < num_players)
             wizard_records[g_C586].mana -= 5;
         if (wizard_records[g_C586].mana < 0)
             wizard_records[g_C586].mana = 0;
-        if (g_C584 < g_BD9C)
+        if (g_C584 < num_players)
             wizard_records[g_C584].mana -= 5;
         if (wizard_records[g_C584].mana < 0)
             wizard_records[g_C584].mana = 0;

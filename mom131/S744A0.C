@@ -28,7 +28,7 @@
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's unit_types f_18 or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
-   FUN_764C5(arg): calls FUN_2467B(g_C41A) if g_BD9E is 1, then returns FUN_9EC30(arg) bracketed by
+   FUN_764C5(arg): calls FUN_2467B(g_C41A) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
@@ -753,7 +753,7 @@ int far FUN_764C5(int arg)
 {
     int result;
 
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_2467B(g_C41A);
     FUN_07CC2(g_9D20);
     result = FUN_9EC30(arg);

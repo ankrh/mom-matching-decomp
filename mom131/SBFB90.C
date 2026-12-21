@@ -1,12 +1,12 @@
 /*
-   FUN_BFB90: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 1, sets its g_9CB4 bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
-   FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has g_9CB4 bit 0x8, sets its bit 0x10 and clears its five g_9CAC layers.
+   FUN_BFB90: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 1, sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
+   FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has square_flags bit 0x8, sets its bit 0x10 and clears its five square_movement_costs layers.
    FUN_BFDD2: does nothing (an empty stub taking x, y, p).
    FUN_BFDD7: for each city_list record (of g_BD94) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
    FUN_BFEC5: returns field f_18 of city_list record i.
    FUN_BFEDE: sums FUN_EC8B1 over the FUN_C008C tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
-   FUN_BFF9C: over the FUN_C008C tiles around city_list record i, counts 1 for each with g_9CB8 bit 0x40 that FUN_103A4 finds set in plane p of g_9CA0, 2 for each it finds clear, and returns the count.
-   FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose g_9CB4 bit 0x20 is clear, and returns their count.
+   FUN_BFF9C: over the FUN_C008C tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that FUN_103A4 finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
+   FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose square_flags bit 0x20 is clear, and returns their count.
    FUN_C0162: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for city_list record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C039E: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
@@ -17,19 +17,19 @@
    FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's wizard_fortresses f_03 is set and a city_list city stands at its f_00/f_01; counts the unit_list units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
-   FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
+   FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with square_flags bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes city_list record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
-   FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FEA[g_BD96][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
-   FUN_C1E32: for each of the g_BD9C players stores FUN_C219F/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[g_BD90] (or appends it after shifting f_362 left once g_BD90 reaches 0x120).
+   FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by g_1FEA[g_BD96][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
+   FUN_C1E32: for each of the num_players players stores FUN_C219F/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[g_BD90] (or appends it after shifting f_362 left once g_BD90 reaches 0x120).
    FUN_C219F: returns wizard_records[player].f_26 minus 10, floored at 0.
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's unit_list units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of wizard_records record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the city_list records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
    FUN_C22BC: for city_list record i takes f_14 times (g_6E9E[owner's wizard_records f_58] + 10 * g_9CE0[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
-   FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
-   FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each city_list record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
-   FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
-   FUN_C2F67: after FUN_0AD61, sets the five g_9CAC layers of tile (x, y) of plane p to 2 and clears its g_9CB4 bits 0x8 and 0x10.
+   FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which FUN_ED6A5 is nonzero.
+   FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if FUN_103A4 finds it already set in city_area_squares, then sets it in city_area_squares.
+   FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
+   FUN_C2F67: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
    FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
    FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
@@ -42,13 +42,13 @@ int g_6E9E[6] = {0, 10, 20, 30, 45, 60};
 void far FUN_BFB90(int x, int y, int p)
 {
     FUN_0AD61();
-    g_9CAC[p][0][y][x] = 1;
-    g_9CAC[p][1][y][x] = 1;
-    g_9CAC[p][2][y][x] = 1;
-    g_9CAC[p][3][y][x] = 1;
-    g_9CAC[p][4][y][x] = 1;
-    g_9CB4[p][y][x] = g_9CB4[p][y][x] | 8;
-    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xEF;
+    square_movement_costs[p][0][y][x] = 1;
+    square_movement_costs[p][1][y][x] = 1;
+    square_movement_costs[p][2][y][x] = 1;
+    square_movement_costs[p][3][y][x] = 1;
+    square_movement_costs[p][4][y][x] = 1;
+    square_flags[p][y][x] = square_flags[p][y][x] | 8;
+    square_flags[p][y][x] = square_flags[p][y][x] & 0xEF;
     if (p == 1) {
         FUN_BFCC7(x, y, p);
     }
@@ -56,13 +56,13 @@ void far FUN_BFB90(int x, int y, int p)
 void far FUN_BFCC7(int x, int y, int p)
 {
     FUN_0AD61();
-    if (g_9CB4[p][y][x] & 8) {
-        g_9CB4[p][y][x] = g_9CB4[p][y][x] | 0x10;
-        g_9CAC[p][0][y][x] = 0;
-        g_9CAC[p][1][y][x] = 0;
-        g_9CAC[p][2][y][x] = 0;
-        g_9CAC[p][3][y][x] = 0;
-        g_9CAC[p][4][y][x] = 0;
+    if (square_flags[p][y][x] & 8) {
+        square_flags[p][y][x] = square_flags[p][y][x] | 0x10;
+        square_movement_costs[p][0][y][x] = 0;
+        square_movement_costs[p][1][y][x] = 0;
+        square_movement_costs[p][2][y][x] = 0;
+        square_movement_costs[p][3][y][x] = 0;
+        square_movement_costs[p][4][y][x] = 0;
     }
 }
 void far FUN_BFDD2(int x, int y, int p)
@@ -141,9 +141,9 @@ int far FUN_BFF9C(int i)
     n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
     count = 0;
     for (k = 0; k < n; k++) {
-        if (g_9CB8[p][ys[k]][xs[k]] & 0x40) {
+        if (square_terrain_specials[p][ys[k]][xs[k]] & 0x40) {
             t = ys[k] * 60 + xs[k];
-            if (FUN_103A4(t, g_9CA0 + p * 2400)) {
+            if (FUN_103A4(t, shared_city_area_squares + p * 2400)) {
                 count++;
             } else {
                 count += 2;
@@ -178,7 +178,7 @@ int far FUN_C008C(int x, int y, int p, int *xs, int *ys)
             lo = -1;
             hi = 1;
         }
-        row = g_9CB4[p][ty];
+        row = square_flags[p][ty];
         for (dx = lo; dx <= hi; dx++) {
             wx = x + dx;
             if (wx < 0) {
@@ -830,7 +830,7 @@ void far FUN_C1A08(void)
     for (p = 0; p < 2 && g_942C < 5; p++) {
         for (y = 0; y < 40 && g_942C < 5; y++) {
             for (x = 0; x < 60; x++) {
-                if ((g_9CB4[p][y][x] & 0x40) && g_942C < 5) {
+                if ((square_flags[p][y][x] & 0x40) && g_942C < 5) {
                     g_9426[g_942C] = x;
                     g_9421[g_942C] = y;
                     g_941C[g_942C] = p;
@@ -908,7 +908,7 @@ void far FUN_C1C0B(void)
             p = city_list[i].plane;
             n = FUN_C008C(city_list[i].x, city_list[i].y, p, xs, ys);
             for (k = 0; k < n; k++) {
-                t = g_9CB8[p][ys[i]][xs[i]] & 0x0F;
+                t = square_terrain_specials[p][ys[i]][xs[i]] & 0x0F;
                 if (t != 0) {
                     if (t == 1 || t == 3) {
                         growth += 5;
@@ -951,7 +951,7 @@ void far FUN_C1E32(void)
     int i;
     int total;
 
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         wizard_records[i].astrologer_magic_power = FUN_C219F(i);
         wizard_records[i].astrologer_army_strength = FUN_C21C1(i);
         wizard_records[i].astrologer_spell_research = FUN_C2229(i);
@@ -963,7 +963,7 @@ void far FUN_C1E32(void)
     m3 = 0;
     m4 = 0;
     total = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[i].astrologer_magic_power > m1) {
             m1 = wizard_records[i].astrologer_magic_power;
         }
@@ -981,35 +981,35 @@ void far FUN_C1E32(void)
         }
     }
     if (m1 > 200) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             wizard_records[i].astrologer_magic_power = (long)wizard_records[i].astrologer_magic_power * 200 / m1;
         }
     }
     if (m2 > 200) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             wizard_records[i].astrologer_army_strength = (long)wizard_records[i].astrologer_army_strength * 200 / m2;
         }
     }
     if (m3 > 200) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             wizard_records[i].astrologer_spell_research = (long)wizard_records[i].astrologer_spell_research * 200 / m3;
         }
     }
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         a[i] = (long)a[i] / 7;
     }
     total = (long)total / 7;
     if (total > 160) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             a[i] = (long)a[i] * 160 / total;
         }
     }
     if (g_BD90 < 0x120) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             wizard_records[i].historian[g_BD90] = a[i];
         }
     } else {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             for (k = 0; k < 0x11F; k++) {
                 wizard_records[i].historian[k] = wizard_records[i].historian[k + 1];
             }
@@ -1118,12 +1118,12 @@ int far FUN_C22BC(int i)
     if (city_list[i].buildings[0x0A] == 1) {
         sum++;
     }
-    for (k = 0; k < g_BD9C; k++) {
+    for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
             sum = -1;
         }
     }
-    for (k = 0; k < g_BD9C; k++) {
+    for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[14] != 0) {
             sum = -2;
         }
@@ -1219,11 +1219,11 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                 if (wx >= 60) {
                     wx -= 60;
                 }
-                if (g_9CB0[p][ty][wx] != 0) {
+                if (square_explored[p][ty][wx] != 0) {
                     t = ty * 60 + wx;
-                    if (found == 0 && FUN_103A4(t, g_9C9C + p * 2400)) {
+                    if (found == 0 && FUN_103A4(t, city_area_squares + p * 2400)) {
                         v = FUN_EC8B1(wx, ty, p);
-                        if (g_9CB8[p][ty][wx] & 0x40) {
+                        if (square_terrain_specials[p][ty][wx] & 0x40) {
                             v += 2;
                         }
                         *food += (v + rem) / 2;
@@ -1237,7 +1237,7 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                         *r5 += FUN_ECF38(wx, ty, p, 0, 0) / 2;
                     } else {
                         *food += FUN_EC8B1(wx, ty, p);
-                        if (g_9CB8[p][ty][wx] & 0x40) {
+                        if (square_terrain_specials[p][ty][wx] & 0x40) {
                             *food += 2;
                         }
                         *prod += FUN_EC9EA(wx, ty, p, 0);
@@ -1248,7 +1248,7 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                         *r4 += FUN_ECD1F(wx, ty, p, 0, 0);
                         *r5 += FUN_ECF38(wx, ty, p, 0, 0);
                     }
-                    if (g_9CB8[p][ty][wx] & 0x80) {
+                    if (square_terrain_specials[p][ty][wx] & 0x80) {
                         *r6 = 1;
                     }
                     if (FUN_ED18D(wx, ty, p) == 1) {
@@ -1315,7 +1315,7 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                 if (wx >= 60) {
                     wx -= 60;
                 }
-                if (g_9CB0[p][ty][wx] != 0 && FUN_ED6A5(wx, ty, p) != 0) {
+                if (square_explored[p][ty][wx] != 0 && FUN_ED6A5(wx, ty, p) != 0) {
                     *r9 = 1;
                 }
             }
@@ -1338,8 +1338,8 @@ void far FUN_C2D99(void)
     FUN_0AD61();
     for (p = 0; p < 2; p++) {
         for (i = 0; i < 300; i++) {
-            (g_9C9C + p * 2400)[i] = 0;
-            (g_9CA0 + p * 2400)[i] = 0;
+            (city_area_squares + p * 2400)[i] = 0;
+            (shared_city_area_squares + p * 2400)[i] = 0;
         }
     }
     for (i = 0; i < g_BD94; i++) {
@@ -1365,10 +1365,10 @@ void far FUN_C2D99(void)
                 if ((dy != -2 || (dx != -2 && dx != 2))
                     && (dy != 2 || (dx != -2 && dx != 2))) {
                     t = ty * 60 + tx;
-                    if (FUN_103A4(t, g_9C9C + cp * 2400)) {
-                        FUN_103D1(t, g_9CA0 + cp * 2400);
+                    if (FUN_103A4(t, city_area_squares + cp * 2400)) {
+                        FUN_103D1(t, shared_city_area_squares + cp * 2400);
                     }
-                    FUN_103D1(t, g_9C9C + cp * 2400);
+                    FUN_103D1(t, city_area_squares + cp * 2400);
                 }
             }
         }
@@ -1379,7 +1379,7 @@ int far FUN_C2F24(int x, int y, int p)
     int t;
 
     t = y * 60 + x;
-    if (FUN_103A4(t, g_9CA0 + p * 2400)) {
+    if (FUN_103A4(t, shared_city_area_squares + p * 2400)) {
         return 1;
     }
     return 0;
@@ -1387,13 +1387,13 @@ int far FUN_C2F24(int x, int y, int p)
 void far FUN_C2F67(int x, int y, int p)
 {
     FUN_0AD61();
-    g_9CAC[p][0][y][x] = 2;
-    g_9CAC[p][1][y][x] = 2;
-    g_9CAC[p][2][y][x] = 2;
-    g_9CAC[p][3][y][x] = 2;
-    g_9CAC[p][4][y][x] = 2;
-    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xF7;
-    g_9CB4[p][y][x] = g_9CB4[p][y][x] & 0xEF;
+    square_movement_costs[p][0][y][x] = 2;
+    square_movement_costs[p][1][y][x] = 2;
+    square_movement_costs[p][2][y][x] = 2;
+    square_movement_costs[p][3][y][x] = 2;
+    square_movement_costs[p][4][y][x] = 2;
+    square_flags[p][y][x] = square_flags[p][y][x] & 0xF7;
+    square_flags[p][y][x] = square_flags[p][y][x] & 0xEF;
 }
 int far FUN_C308C(int i, int *out)
 {

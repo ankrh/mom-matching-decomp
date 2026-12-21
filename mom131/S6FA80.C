@@ -144,7 +144,7 @@ void far FUN_6FE21(void)
         pop = 0;
         prod = 0;
         gold = 0;
-        if (g_9CB0[g_BD86][y][x] != 0) {
+        if (square_explored[g_BD86][y][x] != 0) {
             FUN_70E12();
             kind = FUN_5BEBE(x, y, g_BD86);
             if (kind == 5) {
@@ -195,18 +195,18 @@ void far FUN_6FE21(void)
                 FUN_0E3D1(246, 143, 67, text_part_buf, 0);
             }
         }
-        if (g_9CB0[g_BD86][y][x] != 0) {
+        if (square_explored[g_BD86][y][x] != 0) {
             special = FUN_70DAA(x, y, g_BD86);
             if (special == 0)
-                special = (unsigned char)g_9CB4[g_BD86][y][x] & 0x20;
-            else if (g_9CB4[g_BD86][y][x] & 0x20)
-                special = special + ((unsigned char)g_9CB4[g_BD86][y][x] & 0x20) + 1000;
+                special = (unsigned char)square_flags[g_BD86][y][x] & 0x20;
+            else if (square_flags[g_BD86][y][x] & 0x20)
+                special = special + ((unsigned char)square_flags[g_BD86][y][x] & 0x20) + 1000;
             if (special == 0)
-                special = g_9CB8[g_BD86][y][x] & 0x0F;
+                special = square_terrain_specials[g_BD86][y][x] & 0x0F;
             if (special == 0)
-                special = g_9CB8[g_BD86][y][x] & 0x40;
+                special = square_terrain_specials[g_BD86][y][x] & 0x40;
             if (special == 0)
-                special = g_9CB8[g_BD86][y][x] & 0x80;
+                special = square_terrain_specials[g_BD86][y][x] & 0x80;
             if (special == 0)
                 special = FUN_7090B(x, y, g_BD86);
             if (special == 0)

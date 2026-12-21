@@ -501,7 +501,7 @@ int far FUN_4A4FB(void)
 {
     int found, i;
     found = 0;
-    for (i = 0; i < g_BD9C && !found; i++) {
+    for (i = 0; i < num_players && !found; i++) {
         if (wizard_records[i].enchantments[20] > 0)
             found = 1;
     }

@@ -5,7 +5,7 @@
    FUN_6DA79 rebuilds both buffers for player g_BD8C from its units' and cities' ranges and marks contacts.
    FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
    FUN_6DE9D marks contact between the current player and a visible unit's owner.
-   FUN_6DFB1 tests whether the selected map square has a nonzero g_9CB0 value.
+   FUN_6DFB1 tests whether the selected map square has a nonzero square_explored value.
  */
 #include "MOM.H"
 void far FUN_6D960(int p1)
@@ -69,7 +69,7 @@ void far FUN_6DA79(void)
                         FUN_6DA0F(i, y, p);
                 }
             }
-            for (i = 0; i < g_BD9C; i++) {
+            for (i = 0; i < num_players; i++) {
                 wizard_records[g_BD8C].contacted[i] = 1;
                 wizard_records[i].contacted[g_BD8C] = 1;
             }
@@ -156,7 +156,7 @@ void far FUN_6DE9D(register int i, register int p)
 
 int far FUN_6DFB1(int x, int y, int p)
 {
-    if (g_9CB0[p][y][x] != 0)
+    if (square_explored[p][y][x] != 0)
         return 1;
     else
         return 0;

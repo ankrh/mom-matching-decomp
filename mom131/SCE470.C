@@ -4,7 +4,7 @@
  * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from FUN_CDC64 into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
- * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose g_9CB4 bits 0x18 are both set; with p5, copies g_9CAC layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
+ * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
  * FUN_CF036: marks the selected path_cache record with -1 when its index is between 1 and 139.
  * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
  */
@@ -209,7 +209,7 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     FUN_0AD61();
     if (p6 == 1) {
         FUN_102A9(path_map, 0x2760, 2);
-        src = (char far *)g_9CB4[p7];
+        src = (char far *)square_flags[p7];
         dst = (char far *)path_map;
         n = 0x960;
         mask = 0x18;
@@ -218,14 +218,14 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
                 dst[i] = 0;
         }
     } else if (p5 == 1) {
-        FUN_10336(path_map, g_9CAC[p7][5], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][5], 0x960);
     } else if (p2 == 1 && p3 == 1) {
         if (p4 == 0) {
             for (y = 0; y < 40; y++) {
                 for (x = 0; x < 60; x++) {
-                    if (g_9CAC[p7][1][y][x] == 0)
+                    if (square_movement_costs[p7][1][y][x] == 0)
                         path_map->move_cost[y][x] = 0;
-                    else if (g_9CAC[p7][1][y][x] != -1)
+                    else if (square_movement_costs[p7][1][y][x] != -1)
                         path_map->move_cost[y][x] = 1;
                     else
                         path_map->move_cost[y][x] = -1;
@@ -237,21 +237,21 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
                     path_map->move_cost[y][x] = 1;
         }
     } else if (p1 == 1) {
-        FUN_10336(path_map, g_9CAC[p7][0], 0x960);
-        if (p4 == 1) FUN_10223(path_map, g_9CAC[p7][4], 0x960);
-        if (p2 == 1) FUN_10223(path_map, g_9CAC[p7][2], 0x960);
-        if (p3 == 1) FUN_10223(path_map, g_9CAC[p7][3], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][0], 0x960);
+        if (p4 == 1) FUN_10223(path_map, square_movement_costs[p7][4], 0x960);
+        if (p2 == 1) FUN_10223(path_map, square_movement_costs[p7][2], 0x960);
+        if (p3 == 1) FUN_10223(path_map, square_movement_costs[p7][3], 0x960);
     } else if (p2 == 1) {
-        FUN_10336(path_map, g_9CAC[p7][2], 0x960);
-        if (p4 == 1) FUN_10223(path_map, g_9CAC[p7][4], 0x960);
-        if (p3 == 1) FUN_10223(path_map, g_9CAC[p7][3], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][2], 0x960);
+        if (p4 == 1) FUN_10223(path_map, square_movement_costs[p7][4], 0x960);
+        if (p3 == 1) FUN_10223(path_map, square_movement_costs[p7][3], 0x960);
     } else if (p3 == 1) {
-        FUN_10336(path_map, g_9CAC[p7][3], 0x960);
-        if (p4 == 1) FUN_10223(path_map, g_9CAC[p7][4], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][3], 0x960);
+        if (p4 == 1) FUN_10223(path_map, square_movement_costs[p7][4], 0x960);
     } else if (p4 == 1) {
-        FUN_10336(path_map, g_9CAC[p7][4], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][4], 0x960);
     } else {
-        FUN_10336(path_map, g_9CAC[p7][1], 0x960);
+        FUN_10336(path_map, square_movement_costs[p7][1], 0x960);
     }
 }
 

@@ -86,7 +86,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     FUN_0FF48((long)wx * wy + 0x2895);
     g_CA86 = 0;
     g_CA84 = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].active == 1) {
             if (wizard_fortresses[i].x == wx && wizard_fortresses[i].y == wy && wizard_fortresses[i].plane == plane) {
                 g_CA86 = 1;

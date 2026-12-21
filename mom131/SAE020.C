@@ -21,20 +21,20 @@
  *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
  * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
  *   frame of g_9130 there over FUN_88174(a, b).
- * FUN_AEDF4: teleports the unit to (x, y): plays a sound when g_BD9E is 1, fades g_998C out at its
+ * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades g_998C out at its
  *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
  * FUN_AF07F: like FUN_AEDF4, but draws g_998C sliding down at the old tile for 4 frames, then up at
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
- *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
+ *   when sound_effects is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
- *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
+ *   frames, with sound g_9132 when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index g_D152 and increments g_D152.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
  *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
  * FUN_AF8BF: unless vortexes[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
- * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each vortexes record 3 times with
+ * FUN_AFA31: loads sound 7 into g_9132 when sound_effects is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
@@ -514,7 +514,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     tx -= 13;
     sy -= 27;
     ty -= 27;
-    if (g_BE7E == 0) {
+    if (movement_animations == 0) {
         step = 50;
     } else {
         step = 20;
@@ -522,7 +522,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
     FUN_07CC2(g_9D20);
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         sound = FUN_08283("soundfx", 11, g_9D20);
         FUN_2467B(sound);
@@ -581,7 +581,7 @@ void far FUN_AF07F(int unit, int x, int y)
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
     FUN_07CC2(g_9D20);
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         sound = FUN_08283("soundfx", 12, g_9D20);
         FUN_2467B(sound);
@@ -650,7 +650,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     g_D13A = g_9130;
     g_708E = 1;
     FUN_07CC2(g_9D20);
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         g_9132 = FUN_08283("SOUNDFX", 0x6B, g_9D20);
     } else {
@@ -716,7 +716,7 @@ void far FUN_AF5D2(int x, int y, int arg)
             FUN_88174(arg, 0x5B);
         }
         FUN_DB8CE(x, y, 4, 4, &sx, &sy);
-        if (i == 0 && g_BD9E == 1) {
+        if (i == 0 && sound_effects == 1) {
             FUN_2467B(g_9132);
         }
         FUN_13D2C(g_9130, FUN_0FFA8(4) - 1);
@@ -838,7 +838,7 @@ void far FUN_AFA31(void)
     int y0;
     int tries;
 
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
         g_9132 = FUN_08283("soundfx", 7, g_9D20);
@@ -881,7 +881,7 @@ void far FUN_AFBDC(int index, int x, int y)
     active_tile_shown = 0;
     vortexes[index].prev_x = x;
     vortexes[index].prev_y = y;
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_2467B(g_9132);
     }
     for (i = 0; i < 8; i++) {
@@ -970,7 +970,7 @@ int far FUN_AFE51(int unit, int animate)
             longest = frames;
         }
     }
-    if (g_BD9E == 1) {
+    if (sound_effects == 1) {
         FUN_9ED16(0x73);
         if (g_9132 != -1) {
             FUN_2467B(g_9132);

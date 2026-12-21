@@ -1,6 +1,6 @@
 /*
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_45064 (now 1) or FUN_24AEF.
+   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets g_CA56 and g_C974 and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
@@ -11,9 +11,9 @@
    FUN_07159: adds random values to nonzero long entries and returns the index of the largest entry.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
-   FUN_071FF: plays sound g_9414 when g_BD9E is 1.
-   FUN_07215: plays sound g_941A when g_BD9E is 1.
-   FUN_0722B: plays sound g_9414 when g_BD9E is 1.
+   FUN_071FF: plays sound g_9414 when sound_effects is 1.
+   FUN_07215: plays sound g_941A when sound_effects is 1.
+   FUN_0722B: plays sound g_9414 when sound_effects is 1.
    FUN_07241: returns without doing anything.
  */
 #include <dos.h>
@@ -172,30 +172,30 @@ void far main(void)
     }
     if (drv == 2)
         midi = 2;
-    if (g_BDC2 > 2 || g_BDC2 < 0)
-        g_BDC2 = 0;
-    g_BDC4 = 1;
+    if (sound_mode > 2 || sound_mode < 0)
+        sound_mode = 0;
+    input_mode = 1;
     for (i = 1; i < 9; i++) {
-        if (g_BDCE[i - 1] != 0) {
+        if (save_slot_used[i - 1] != 0) {
             itoa(i, buf, 10);
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
             FUN_074B0(name, buf);
             if (buf[0] == 0) {
-                g_BDCE[i - 1] = 0;
+                save_slot_used[i - 1] = 0;
                 strcpy(g_BDDE[i - 1], g_2089);
                 fp = fopen("MAGIC.SET", "wb");
-                fwrite(&g_BD9E, 0x1d2, 1, fp);
+                fwrite(&sound_effects, 0x1d2, 1, fp);
                 fclose(fp);
             }
         }
     }
     FUN_0B03F(0xa8c);
     FUN_09396(0x247);
-    g_BDC4 = 1;
-    g_BDC2 = 2;
-    FUN_0B091(g_BDC4, g_BDC2, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    input_mode = 1;
+    sound_mode = 2;
+    FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     FUN_11302();
     FUN_1A104();
     FUN_D5540(0x11f8);
@@ -241,12 +241,12 @@ void far FUN_06CCF(void)
             FUN_3A900();
             break;
         case 1:
-            old = g_BDA0;
+            old = background_music;
             FUN_EBF00();
             g_CA56 = -1;
             g_C974 = 0;
-            if (old != g_BDA0) {
-                if (g_BDA0 == 1)
+            if (old != background_music) {
+                if (background_music == 1)
                     FUN_45064();
                 else
                     FUN_24AEF();
@@ -360,20 +360,20 @@ void far FUN_06EA7(void)
     FUN_C56FA();
     FUN_46070();
     FUN_46509();
-    for (i = 1; i < g_BD9C; i++)
+    for (i = 1; i < num_players; i++)
         wizard_records[i].average_unit_cost = 0;
     FUN_788C0();
     if (g_BD96 == 0)
-        g_BDAE = 0;
+        random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     g_6F76 = -1;
     FUN_CD798();
     FUN_CD965();
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         g_8FAA[i] = 0;
     g_912A = 0;
-    for (i = 0; i < g_BD9C; i++)
+    for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[6] > 0)
             g_912A = i + 1;
 }
@@ -481,19 +481,19 @@ void far FUN_071FA(void)
 
 void far FUN_071FF(void)
 {
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_2467B(g_9414);
 }
 
 void far FUN_07215(void)
 {
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_2467B(g_941A);
 }
 
 void far FUN_0722B(void)
 {
-    if (g_BD9E == 1)
+    if (sound_effects == 1)
         FUN_2467B(g_9414);
 }
 

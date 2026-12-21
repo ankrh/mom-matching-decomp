@@ -1,12 +1,12 @@
 /*
  * FUN_65490: sums FUN_65BFA, wizard_records f_1A0, f_152 and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
- * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even g_BD90) all wizard_records f_128 pairs when unowned city_list records exceed (g_BD9A+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th g_BD90), clamps it to -100..100 and mirrors it, zeroing the diagonal.
- * FUN_6593A: picks the last i (1..g_BD9C-1, not g_C3FE) with wizard_records f_158 of g_C3FE/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets g_C3EC to 0x2F, wizard_records f_1A6 of g_C3FE to i and g_C3EA to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of g_C3FE by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
+ * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even g_BD90) all wizard_records f_128 pairs when unowned city_list records exceed (land_size+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th g_BD90), clamps it to -100..100 and mirrors it, zeroing the diagonal.
+ * FUN_6593A: picks the last i (1..num_players-1, not g_C3FE) with wizard_records f_158 of g_C3FE/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets g_C3EC to 0x2F, wizard_records f_1A6 of g_C3FE to i and g_C3EA to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of g_C3FE by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
  * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry g_C3FE; lowers the k value, stores the sum in g_C30E and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of wizard_records f_12E, f_146 and f_13A for entry g_C3FE.
- * FUN_65C47: clamps wizard_records f_12E of every record pair i != j below g_BD9C to the range -200..120.
+ * FUN_65C47: clamps wizard_records f_12E of every record pair i != j below num_players to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
- * FUN_65CE3: for every i (1..g_BD9C-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
+ * FUN_65CE3: for every i (1..num_players-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
  * FUN_65D6B: sets wizard_records f_158 of pair a/b both ways to v, clears f_49E both ways, and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65DE2: makes peace between a and b: FUN_65D6B(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls FUN_674E3(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls FUN_F2632 on both when either is g_BD8C.
  * FUN_65F28: lowers wizard_records f_12E, f_146 and f_13A of record pair a/b by 10 each.
@@ -66,8 +66,8 @@ void far FUN_6551B(void)
     int i;
     int j;
 
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = i + 1; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = i + 1; j < num_players; j++) {
             if (FUN_0FFA8(2) == 1) {
                 if (wizard_records[i].treaty[j] == 1) FUN_65F71(FUN_0FFA8(3), i, j, 0, 0, 0);
                 if (wizard_records[i].treaty[j] == 2) FUN_65F71(FUN_0FFA8(6), i, j, 0, 0, 0);
@@ -76,7 +76,7 @@ void far FUN_6551B(void)
     }
     n0 = wizard_records[0].astrologer_army_strength;
     if (n0 > 0) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             if (wizard_records[i].astrologer_army_strength < n0 && wizard_records[i].astrologer_army_strength > 0) {
                 chance = (long)n0 * 50 / wizard_records[i].astrologer_army_strength;
                 if (FUN_0FFA8(100) >= chance && FUN_0FFA8(20) == 1) FUN_65F71(-10, 0, i, 7, 0, 0);
@@ -84,25 +84,25 @@ void far FUN_6551B(void)
         }
     }
     if (g_BD90 % 2 == 0) {
-        for (i = 0; i < g_BD9C; i++) {
+        for (i = 0; i < num_players; i++) {
             cnt = 0;
             for (j = 0; j < g_BD94; j++) {
                 if (city_list[j].owner == 0) cnt++;
             }
-            if ((g_BD9A + 1) * 3 < cnt && FUN_0FFA8(4) == 1) {
-                v = FUN_0FFA8(4) * (-(cnt - (g_BD9A + 1) * 3) / (g_BD9A + 6 - g_BD96)) / 3;
+            if ((land_size + 1) * 3 < cnt && FUN_0FFA8(4) == 1) {
+                v = FUN_0FFA8(4) * (-(cnt - (land_size + 1) * 3) / (land_size + 6 - g_BD96)) / 3;
                 v = v * 4;
                 if (i != 0) v = v / 2;
                 if (v < -15) v = -15;
-                for (j = 1; j < g_BD9C; j++) {
+                for (j = 1; j < num_players; j++) {
                     if (wizard_records[i].contacted[j] == 1 && wizard_records[i].treaty[j] != 2)
                         FUN_65F71(v, i, j, 14, 0, 0);
                 }
             }
         }
     }
-    for (i = 1; i < g_BD9C; i++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 1; i < num_players; i++) {
+        for (j = 0; j < num_players; j++) {
             if (FUN_0FFA8(105) > abs(wizard_records[i].relations[j])) {
                 d = FUN_0FFA8(2);
             } else {
@@ -122,8 +122,8 @@ void far FUN_6551B(void)
             }
         }
     }
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = 0; j < num_players; j++) {
             if (i == j) {
                 wizard_records[i].relations[j] = 0;
             } else {
@@ -140,7 +140,7 @@ int far FUN_6593A(void)
     int best;
 
     best = 0;
-    for (i = 1; i < g_BD9C; i++) {
+    for (i = 1; i < num_players; i++) {
         if (i != g_C3FE && wizard_records[g_C3FE].treaty[i] >= 3 && wizard_records[0].treaty[i] == 2) best = i;
     }
     t = best;
@@ -229,8 +229,8 @@ void far FUN_65C47(void)
     int i;
     int j;
 
-    for (i = 0; i < g_BD9C; i++) {
-        for (j = 0; j < g_BD9C; j++) {
+    for (i = 0; i < num_players; i++) {
+        for (j = 0; j < num_players; j++) {
             if (i != j) {
                 if (wizard_records[i].treaty_interest[j] > 120) wizard_records[i].treaty_interest[j] = 120;
                 if (wizard_records[i].treaty_interest[j] < -200) wizard_records[i].treaty_interest[j] = -200;
@@ -249,9 +249,9 @@ void far FUN_65CE3(void)
     int j;
     int k;
 
-    for (i = 1; i < g_BD9C; i++) {
-        for (j = i + 1; j < g_BD9C; j++) {
-            for (k = i + 1; k < g_BD9C; k++) {
+    for (i = 1; i < num_players; i++) {
+        for (j = i + 1; j < num_players; j++) {
+            for (k = i + 1; k < num_players; k++) {
                 if (wizard_records[j].treaty[k] == 3
                     && wizard_records[i].treaty[j] == 2
                     && wizard_records[i].treaty[k] == 2) {
@@ -314,7 +314,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
     }
     if (a >= 6 || b >= 6) return 0;
     if (a == b || v == 0 || b == 0 || wizard_records[a].treaty[b] == 4
-        || b > g_BD9C || a > g_BD9C) return 0;
+        || b > num_players || a > num_players) return 0;
     if (v == -10000) {
         if (a == 0 && c != 0) {
             wizard_records[0].diplomacy_reaction[b] = 10000;
@@ -424,7 +424,7 @@ int far FUN_66736(int a, int b)
     if (wizard_records[a].treaty[b] == 2) pen = -20;
     if (wizard_records[a].personality == 4) pen = pen * 2;
     wizard_records[a].hidden_relations[b] -= pen;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (i != a && i != b) wizard_records[i].hidden_relations[b] -= 5;
     }
     if (wizard_records[a].treaty[b] == 2) {

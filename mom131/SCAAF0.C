@@ -12,11 +12,11 @@
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
- * FUN_CD376: for wizard p1's units, counts per g_9CD0 map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
+ * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls FUN_09720(0, g_9EC0), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, g_9C94, g_9D42, g_9D3A, g_9D32, g_9D2A and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base g_760C.
- * FUN_CD798: calls FUN_CD58D, then for each plane links the g_9CD0 map squares of each nonzero type into lists: g_9EA0[plane][type] heads each list, g_9EA8 chains the entries (-1 ends a list), and g_9EB8/g_9EB0 hold each entry's x/y; ends with FUN_0AD61.
- * FUN_CD965: like FUN_CD798, but links only the g_9CD0 squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: g_9D2A heads each list, g_9D32 chains the entries, g_9D42/g_9D3A hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: g_9EA0[plane][type] heads each list, g_9EA8 chains the entries (-1 ends a list), and g_9EB8/g_9EB0 hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: g_9D2A heads each list, g_9D32 chains the entries, g_9D42/g_9D3A hold each entry's x/y; ends with FUN_0AD61.
  */
 #include "MOM.H"
 int g_6F60 = 0;
@@ -48,7 +48,7 @@ void far FUN_CAB1F(void)
     }
     FUN_0AD61();
     FUN_F3E70();
-    for (p = 1; p < g_BD9C; p++) {
+    for (p = 1; p < num_players; p++) {
         if (g_912A != 0 && g_912A - 1 != p) continue;
         if (wizard_fortresses[p].active != 1 && wizard_records[p].casting_spell != 0xD6) continue;
         summoning_circle_countdown[p]--;
@@ -78,7 +78,7 @@ void far FUN_CAB1F(void)
         FUN_CD083(p);
         g_8FC4 = 0;
         g_8FC6 = 0;
-        for (i = 0; i < g_BD9C; i++)
+        for (i = 0; i < num_players; i++)
             if (wizard_records[p].peace_turns[i] != 0)
                 wizard_records[p].peace_turns[i] = wizard_records[p].peace_turns[i] - 1;
         FUN_E3F00(p);
@@ -91,7 +91,7 @@ void far FUN_CAB1F(void)
     FUN_0AD61();
     for (i = 0; i < g_BD92; i++)
         if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
-    for (p = 1; p < g_BD9C; p++)
+    for (p = 1; p < num_players; p++)
         if (g_912A == 0 || g_912A - 1 == p)
             if (wizard_fortresses[p].active == 1 || wizard_records[p].casting_spell == 0xD6)
                 FUN_77930(p);
@@ -118,18 +118,18 @@ void far FUN_CAE63(int p1)
     }
     for (i = 0; i < g_910C; i++) {
         plane = ai_own_groups[i].plane;
-        area = g_9CD0[plane][ai_own_groups[i].y][ai_own_groups[i].x];
+        area = square_landmass[plane][ai_own_groups[i].y][ai_own_groups[i].x];
         if (area < 60) g_9102[plane][area] += ai_own_groups[i].strength / 10;
     }
     for (i = 0; i < g_910A; i++) {
         plane = enemy_groups[i].plane;
-        area = g_9CD0[plane][enemy_groups[i].y][enemy_groups[i].x];
+        area = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
         if (area < 60) g_90FE[plane][area] += enemy_groups[i].strength / 10;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1) {
             plane = lair_sites[i].plane;
-            area = g_9CD0[plane][lair_sites[i].y][lair_sites[i].x];
+            area = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
             if (area < 60) {
                 g_90FE[plane][area] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
                 g_90FE[plane][area] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
@@ -138,7 +138,7 @@ void far FUN_CAE63(int p1)
     }
     for (i = 0; i < g_BD94; i++) {
         plane = city_list[i].plane;
-        area = g_9CD0[plane][city_list[i].y][city_list[i].x];
+        area = square_landmass[plane][city_list[i].y][city_list[i].x];
         if (area < 60) {
             g_90FA[plane][area] += g_9128[i];
             g_90F6[plane][area] += g_9126[i];
@@ -146,7 +146,7 @@ void far FUN_CAE63(int p1)
     }
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
-        area = g_9CD0[plane][magic_nodes[i].y][magic_nodes[i].x];
+        area = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
         if (area < 60) {
             if (magic_nodes[i].owner == p1)
                 g_90FA[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
@@ -392,7 +392,7 @@ void far FUN_CB7C7(int p)
                     ai_own_groups[g_910C].transport_room = 0;
                     ai_own_groups[g_910C].num_units = 1;
                     ai_own_groups[g_910C].landmass = 0;
-                    ai_own_groups[g_910C].landmass = g_9CD0[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                    ai_own_groups[g_910C].landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                         ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 1;
                         ai_own_groups[g_910C].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
@@ -509,7 +509,7 @@ void far FUN_CCA7A(int p1)
     register int wizard = p1;
     register int i;
     g_911A = 0;
-    for (i = 0; i < g_BD9C; i++) {
+    for (i = 0; i < num_players; i++) {
         if (wizard_records[wizard].hostility[i] >= 2 &&
             wizard_records[wizard].peace_turns[i] == 0 && wizard != i) {
             g_910E[g_911A] = i;
@@ -692,14 +692,14 @@ void far FUN_CD376(int p1)
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == p1) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20) {
-                v = g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
+                v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     a[v]++;
                     if (a[v] > 1) FUN_96984(i, 0);
                 }
             }
             if (unit_types[unit_list[i].unit_type].construction > 0 && g_BD90 > 200) {
-                v = g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
+                v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     b[v]++;
                     if (b[v] > 1) FUN_96984(i, 0);
@@ -775,7 +775,7 @@ void far FUN_CD798(void)
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                type = g_9CD0[plane][y][x];
+                type = square_landmass[plane][y][x];
                 if (type == 0) continue;
                 if (g_9EA0[plane][type] == -1) {
                     g_9EA0[plane][type] = count[plane];
@@ -821,7 +821,7 @@ void far FUN_CD965(void)
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                type = g_9CD0[plane][y][x];
+                type = square_landmass[plane][y][x];
                 if (type == 0) continue;
                 found = 0;
                 for (dx = -1; dx < 2 && found == 0; dx++) {
