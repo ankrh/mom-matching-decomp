@@ -7,7 +7,7 @@
 
 extern int credits_top_line, credits_scroll_y, credits_frame_count;
 extern struct Credits_Line credits_lines[];
-extern char g_M303E[];
+extern char wizards_exe_name[];
 extern char *g_M1F96[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
 int far FUN_M499B0(void);
@@ -17,7 +17,7 @@ extern int objective_weights[][5];
 extern struct Hero_Template hero_templates[];
 int far FUN_70EA3(int, int, int);
 extern struct Preset_Wizard preset_wizards[];
-extern int g_M2DE8[];
+extern int retort_screen_order[];
 void far FUN_I0928E(void);
 void far FUN_I09218(void);
 void far FUN_I08E5D(void);
@@ -1401,8 +1401,8 @@ extern char g_M2077[];
 int far FUN_M05FEA(void);
 void far FUN_M064BA(void);
 extern struct Starting_Spells default_starting_spells;
-extern int g_M2C2C[], g_M2C40[], g_M2C54[];
-extern int g_M2CEC[][7];
+extern int common_spell_picks[], uncommon_spell_picks[], rare_spell_picks[];
+extern int retort_requirements[][7];
 void far FUN_13176(int, int, int);
 void far FUN_1312F(int, int);
 void far FUN_131FA(int, int, int, int, int);
@@ -2546,7 +2546,7 @@ extern int g_M203E[];
 extern char g_M2042[];
 extern char g_M206A[];
 extern char g_M2070[];
-extern char g_M2AC8[];
+extern char name_cursor_colors[];
 extern int g_M2C1A[];
 extern char g_M2AD4[];
 extern char g_M2C24[];
@@ -2569,15 +2569,15 @@ extern int credits_bitmap;
 extern char g_M9042[];
 extern int next_landmass;
 /* M303A0.C */
-extern int g_M8EAE, g_M8EAC, g_M8EAA;
+extern int save_button_disabled, ok_button_disabled, all_picks_made;
 extern char g_M8EA6[];
-extern int g_M8EA4, g_M8EA2, g_M8EA0, g_M8E9E, g_M8E9C;
+extern int starting_race, save_slot_box, load_screen_settings_button, load_screen_settings_control, spell_pick_realm;
 extern char g_M8E9A[];
-extern int g_M8E98, g_M8E96, g_M8E94, g_M8E92, g_M8E90, g_M8E8E;
+extern int last_selection, selection_mark, picks_left, new_game_ok_control, load_screen_load_button, back_button;
 /* M05A00.C */
 extern int g_M64AE;
 /* M303A0.C */
-extern int g_M8E6A[], g_M8E68;
+extern int retort_controls[], new_game_panel;
 extern char g_M8E52[];
 extern int g_M8E50, g_M8E4E, g_M8E4C, g_M8E4A, g_M8E48, g_M8E0C[], g_M8E0A, g_M8E08, g_M8E06;
 extern int g_M8E04, g_M8DE6[];
