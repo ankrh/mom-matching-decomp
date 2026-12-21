@@ -4,6 +4,7 @@
  * FUN_I06E5D: constructs an item name from its type and selected powers.
  * FUN_I07201: calculates an item's cost from its type and selected powers.
  * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
+ * FUN_I07364: creates item editor controls and lays out the available powers.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -195,9 +196,44 @@ void far FUN_I072FE(void)
 
 void far FUN_I07364(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int i, base, x, y, width;
+    register int group, j;
+    FUN_1E9D3();
+    FUN_0C6BD(1, g_I028C);
+    FUN_0DE88(1, 15, 4, 4);
+    FUN_0C701(17);
+    g_I1C74 = FUN_I21A5E(30, 13, 118, g_I1C08, 26, 0, 0, 0, g_I0290, g_I02B6 + 0x43, -1);
+    for (i = 0; i < 10; i++) {
+        if ((1 << i) == g_I028A)
+            g_I1D08[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02B6 + 0x43, g_I1BFE[i], g_I02B6 + 0x43, -1);
+        else
+            g_I1D08[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02B6 + 0x43, g_I1C00[i], g_I02B6 + 0x43, -1);
+    }
+    g_I1D06 = FUN_1DB79(281, 180, g_I02B6 + 0x43, g_I1D26, g_I02B6 + 0x297, -1);
+    g_I1C72 = FUN_1DB79(4, 24, g_I02B6 + 0x43, g_I1C70, g_I02B6 + 0x43, -1);
+    g_I1D00 = FUN_1DB79(17, 24, g_I02B6 + 0x43, g_I1C6E, g_I02B6 + 0x43, -1);
+    g_I1BEE = FUN_1DB79(45, 24, g_I02B6 + 0x43, g_I1C70, g_I02B6 + 0x43, -1);
+    g_I1BF0 = FUN_1DB79(117, 24, g_I02B6 + 0x43, g_I1C6E, g_I02B6 + 0x43, -1);
+    g_I1D02 = FUN_1DB79(305, 40, g_I02B6 + 0x43, g_I1CFE, g_I02B6 + 0x43, -1);
+    g_I1D04 = FUN_1DB79(305, 165, g_I02B6 + 0x43, g_I1CFC, g_I02B6 + 0x43, -1);
+    for (j = 0; j < 67; j++) g_I1C76[j] = -1000;
+    for (group = 0; group < 3; group++) {
+        base = 0;
+        for (j = 0; j < group; j++) base += g_I1D32[j];
+        if (g_I1C04[base] == -1 && group != 2) y = 36; else y = 41;
+        x = group * 85 + 10;
+        if (group == 2) x += 17;
+        for (i = 0; i < g_I1D32[group] && (i < 12 || group != 2); i++) {
+            if (g_I1C04[i + base] == -1) {
+                g_I1C76[i + base] = -1000;
+                y += 3;
+            } else {
+                if (group != 2) width = 78; else width = 98;
+                g_I1C76[i + base] = FUN_1DCC9(x, y - 2, x + width, y + 7, g_I02B6 + 0x43, -1);
+                y += 11;
+            }
+        }
+    }
 }
 
 void far FUN_I0765C(void)
