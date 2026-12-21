@@ -27,10 +27,10 @@ int far FUN_451E0(register int p1)
     if (p1 == 5) return -1;
     found = -1;
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CC8[p1].f_03 == 1 &&
-            g_9CC8[p1].f_02 == city_list[i].plane &&
-            g_9CC8[p1].f_00 == city_list[i].x &&
-            g_9CC8[p1].f_01 == city_list[i].y)
+        if (wizard_fortresses[p1].active == 1 &&
+            wizard_fortresses[p1].plane == city_list[i].plane &&
+            wizard_fortresses[p1].x == city_list[i].x &&
+            wizard_fortresses[p1].y == city_list[i].y)
             found = i;
     }
     return found;

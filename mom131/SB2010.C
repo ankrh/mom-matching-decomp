@@ -654,7 +654,7 @@ int far FUN_B29D4(int p)
                 if (p == 0) {
                     v1 = 0;
                     for (i = 1; i < g_BD9C; i++) {
-                        if (wizard_records[0].contacted[i] == 1 && g_9CC8[i].f_03 == 1)
+                        if (wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1)
                             v1 = 1;
                     }
                     if (v1 == 1) {

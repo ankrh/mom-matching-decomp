@@ -291,9 +291,9 @@ int far FUN_5839E(int a, int b)
     int result;
     if (b == 6) return 1;
     if (a == 6) {
-        if (unit_list[wizard_records[0].heroes[b].f_00].x == g_9CC8->f_00 &&
-            unit_list[wizard_records[0].heroes[b].f_00].y == g_9CC8->f_01 &&
-            unit_list[wizard_records[0].heroes[b].f_00].plane == g_9CC8->f_02)
+        if (unit_list[wizard_records[0].heroes[b].f_00].x == wizard_fortresses->x &&
+            unit_list[wizard_records[0].heroes[b].f_00].y == wizard_fortresses->y &&
+            unit_list[wizard_records[0].heroes[b].f_00].plane == wizard_fortresses->plane)
             return 1;
         else return 0;
     }

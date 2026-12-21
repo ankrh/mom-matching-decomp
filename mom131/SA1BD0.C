@@ -310,7 +310,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     g_C9EA = p2;
     g_C9EE = p4;
     FUN_1D9DE(1, 1);
-    FUN_97B30(g_C9EC, 0, g_9CC8->f_00, g_9CC8->f_01, g_9CC8->f_02, -1);
+    FUN_97B30(g_C9EC, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[g_BD92 - 1].level = p3;
     unit_list[g_BD92 - 1].experience = g_1D74[p3];
     FUN_A1EB4(unit);

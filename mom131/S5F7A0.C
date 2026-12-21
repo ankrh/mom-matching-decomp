@@ -72,7 +72,7 @@ int far FUN_5F7A0(void)
         event = FUN_0FFA8(18);
         player = FUN_61475(g_4A0C[event]);
         if (player == -1) event = -1;
-        if (g_9CC8[player].f_03 == 0) event = -1;
+        if (wizard_fortresses[player].active == 0) event = -1;
         if (event == 1 && (g_9998->f_02 == 3 || g_9998->f_02 == 2)) event = -1;
         if (event == 2 && (g_9998->f_08 == 3 || g_9998->f_08 == 2)) event = -1;
         if (event == 3 && (g_9998->f_0E == 3 || g_9998->f_0E == 2)) event = -1;

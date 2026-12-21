@@ -373,7 +373,7 @@ void far FUN_B1427(int spell, int *result)
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
         found = 0;
         for (j = 1; j < g_BD9C; j++) {
-            if (wizard_records[0].contacted[j] == 1 && g_9CC8[j].f_03 == 1)
+            if (wizard_records[0].contacted[j] == 1 && wizard_fortresses[j].active == 1)
                 found = 1;
         }
         if (found == 0) {

@@ -45,7 +45,7 @@ void far FUN_7CDC0(void)
     FUN_224B9(FUN_7D1A1, 2);
     if (g_CA56 == g_BD8C)
         for (i = 1; i < g_BD9C; i++)
-            if (g_9CC8[i].f_03 == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
+            if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
     count = 0;
     for (i = 0; i < g_BD9C; i++)
         if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) {
@@ -216,7 +216,7 @@ void far FUN_7D1A1(void)
     strcat(g_BFBC, ":");
     strcat(g_BFBC, space);
     value = 0;
-    if (g_9CC8[g_BD8C].f_03 == 1 && (g_CA56 == -1 || g_CA56 == g_BD8C))
+    if (wizard_fortresses[g_BD8C].active == 1 && (g_CA56 == -1 || g_CA56 == g_BD8C))
         value = 2000 - g_BD90 * 2;
     if (value >= 0) strcat(g_BFBC, "+");
     else { }

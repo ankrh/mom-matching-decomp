@@ -13,7 +13,7 @@
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, g_9CCC entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into g_C5BE, a g_998E buffer into g_C5BA, FUN_15BC0("LOSE", 0) and (if g_BDA0 is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or g_C5C8 passes 45, then restores the screen.
- * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears g_9CC8 f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
+ * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
@@ -74,7 +74,7 @@ void far FUN_6E000(int loser, int winner, int city)
     if (city != -1) {
         city_list[city].owner = winner;
     }
-    g_9CC8[loser].f_03 = 0;
+    wizard_fortresses[loser].active = 0;
     wizard_records[winner].fame += 5;
     for (i = 0; i < g_BD94; i++) {
         p = (signed char far *)city_list[i].city_spells;
@@ -443,7 +443,7 @@ int far FUN_6EDAF(void)
 
     count = 0;
     for (i = 1; i < g_BD9C; i++) {
-        if (g_9CC8[i].f_03 == 1) {
+        if (wizard_fortresses[i].active == 1) {
             count++;
         } else {
             n = 0;
@@ -693,7 +693,7 @@ int far FUN_6F48A(int player, int winner)
             return 99;
         }
     }
-    g_9CC8[player].f_03 = 0;
+    wizard_fortresses[player].active = 0;
     wizard_records[winner].fame += 5;
     wizard_records[player].mana = wizard_records[player].mana / 2;
     FUN_404EC(winner, wizard_records[player].mana);

@@ -32,7 +32,7 @@
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 g_9CC0 site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
-   FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's g_9CC8 home is that city and g_BD90 > 120, else 1.
+   FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and g_BD90 > 120, else 1.
    FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
    FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every city_list, occupied g_9CC0 and g_9CCC tile, adding 1 for city_list records not p's.
    FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
@@ -930,7 +930,7 @@ int far FUN_F0909(int n, int x, int y, int p)
             }
         }
     }
-    if (t != 5 && g_9CC8[t].f_02 == p && g_9CC8[t].f_00 == x && g_9CC8[t].f_01 == y && g_BD90 > 120) {
+    if (t != 5 && wizard_fortresses[t].plane == p && wizard_fortresses[t].x == x && wizard_fortresses[t].y == y && g_BD90 > 120) {
         return 0;
     }
     if (need > 0) {
@@ -1342,8 +1342,8 @@ void far FUN_F1EA4(int n)
                 }
             }
             if (d == 0) {
-                sx = g_9CC8[n].f_00;
-                sy = g_9CC8[n].f_01;
+                sx = wizard_fortresses[n].x;
+                sy = wizard_fortresses[n].y;
             } else {
                 sx /= d;
                 sy /= d;
@@ -1368,8 +1368,8 @@ void far FUN_F1EA4(int n)
                         if (w[r] < 10)
                             w[r] = 10;
                     }
-                    if (wizard_records[n].hostility[target] == 4 && g_9CC8[target].f_02 == p &&
-                        g_9CD0[p][g_9CC8[target].f_01][g_9CC8[target].f_00] == r)
+                    if (wizard_records[n].hostility[target] == 4 && wizard_fortresses[target].plane == p &&
+                        g_9CD0[p][wizard_fortresses[target].y][wizard_fortresses[target].x] == r)
                         w[r] += 1000;
                 } else {
                     w[r] = cnt[r] * 1000 / best;
@@ -1384,8 +1384,8 @@ void far FUN_F1EA4(int n)
                 for (i = 0; i < 60; i++) {
                     if (g_8890[p].f_78[n * 180 + i] != 1 &&
                         g_8890[p].f_78[n * 180 + i] != 6 &&
-                        (g_9CC8[n].f_03 == 0 ||
-                         g_9CD0[p][g_9CC8[n].f_01][g_9CC8[n].f_00] != i)) {
+                        (wizard_fortresses[n].active == 0 ||
+                         g_9CD0[p][wizard_fortresses[n].y][wizard_fortresses[n].x] != i)) {
                         for (k = g_9EA0[p][i]; k != -1; k = g_9EA8[p][k])
                             w[i]++;
                         if (w[i] < 10)

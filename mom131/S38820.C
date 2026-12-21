@@ -21,11 +21,11 @@ void far FUN_38820(void)
     g_BD8A = 0; g_BD88 = 0;
     FUN_485E0(g_BD8C);
     g_BD8E = 0;
-    g_BD84 = g_9CC8->f_00; g_BD82 = g_9CC8->f_01;
+    g_BD84 = wizard_fortresses->x; g_BD82 = wizard_fortresses->y;
     g_C084 = 247; g_C082 = 79;
-    g_BD86 = g_9CC8->f_02;
+    g_BD86 = wizard_fortresses->plane;
     FUN_46755(); FUN_4A5D0();
-    FUN_4E4C0(&g_BD8A, &g_BD88, g_9CC8->f_00, g_9CC8->f_01, g_BD86);
+    FUN_4E4C0(&g_BD8A, &g_BD88, wizard_fortresses->x, wizard_fortresses->y, g_BD86);
     FUN_4E310(); FUN_4E3F2();
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_3A631();

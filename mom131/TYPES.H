@@ -333,8 +333,11 @@ struct s_9CC4 {
     char f_02;
     char pad3;
 };
-struct s_9CC8 {
-    char f_00, f_01, f_02, f_03;
+struct Fortress_Site {
+    char x;
+    char y;
+    char plane;                         /* 0 Arcanus, 1 Myrror */
+    char active;                         /* 1 standing, 0 fallen or none */
 };
 struct s_9CCC {
     signed char f_00;

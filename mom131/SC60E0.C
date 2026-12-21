@@ -1,7 +1,7 @@
 /* * FUN_C60E0: clears the word g_6ED6.
    * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks g_CA82 by flags f_43[],
    *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
-   *            g_CA86/g_CA84 from matching g_9CC8/wizard_records records, lays out and draws the grid, steps
+   *            g_CA86/g_CA84 from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
    *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
    * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
    *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
@@ -87,8 +87,8 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     g_CA86 = 0;
     g_CA84 = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9CC8[i].f_03 == 1) {
-            if (g_9CC8[i].f_00 == wx && g_9CC8[i].f_01 == wy && g_9CC8[i].f_02 == plane) {
+        if (wizard_fortresses[i].active == 1) {
+            if (wizard_fortresses[i].x == wx && wizard_fortresses[i].y == wy && wizard_fortresses[i].plane == plane) {
                 g_CA86 = 1;
             }
             if (city_list[player].x == wizard_records[i].summoning_circle_x && city_list[player].y == wizard_records[i].summoning_circle_y

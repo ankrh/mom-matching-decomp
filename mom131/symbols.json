@@ -2903,7 +2903,7 @@
   "city_list": {"WIZARDS.EXE": "ds:0x9CBC", "MAGIC.EXE": "ds:0x89D2"},
   "g_9CC0": {"WIZARDS.EXE": "ds:0x9CC0", "MAGIC.EXE": "ds:0x89D6"},
   "g_9CC4": {"WIZARDS.EXE": "ds:0x9CC4", "MAGIC.EXE": "ds:0x89DA"},
-  "g_9CC8": {"WIZARDS.EXE": "ds:0x9CC8", "MAGIC.EXE": "ds:0x89DE"},
+  "wizard_fortresses": {"WIZARDS.EXE": "ds:0x9CC8", "MAGIC.EXE": "ds:0x89DE"},
   "g_9CCC": {"WIZARDS.EXE": "ds:0x9CCC", "MAGIC.EXE": "ds:0x89E2"},
   "g_9CD0": {"WIZARDS.EXE": "ds:0x9CD0", "MAGIC.EXE": "ds:0x89E6"},
   "g_9CD4": {"WIZARDS.EXE": "ds:0x9CD4", "MAGIC.EXE": "ds:0x89EA"},

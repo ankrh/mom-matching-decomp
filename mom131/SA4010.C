@@ -27,7 +27,7 @@
    FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
    seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
-   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and wizard_records f_2E..f_32 if equal) there.
+   at the wizard_fortresses spot; else FUN_E0F89), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.
    FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
@@ -536,8 +536,8 @@ int far FUN_A57CE(int p)
         while (done == 0 && r == 1) {
             r = FUN_50200(5, &c, &a, &b, &d, &e, "Move Fortress");
             if (r == 1) {
-                if (city_list[c].x == g_9CC8->f_00 && g_9CC8->f_01 == city_list[c].y &&
-                    g_9CC8->f_02 == city_list[c].plane) {
+                if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
+                    wizard_fortresses->plane == city_list[c].plane) {
                     FUN_08C3F("message", 0, g_C7FC, 0x21, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
@@ -556,15 +556,15 @@ int far FUN_A57CE(int p)
             g_C9F0 = 1;
             FUN_B7148(c, 0x1C, p);
         }
-        if (g_9CC8[p].f_00 == wizard_records[p].summoning_circle_x && g_9CC8[p].f_01 == wizard_records[p].summoning_circle_y &&
-            g_9CC8[p].f_02 == wizard_records[p].summoning_circle_plane) {
+        if (wizard_fortresses[p].x == wizard_records[p].summoning_circle_x && wizard_fortresses[p].y == wizard_records[p].summoning_circle_y &&
+            wizard_fortresses[p].plane == wizard_records[p].summoning_circle_plane) {
             wizard_records[p].summoning_circle_x = city_list[c].x;
             wizard_records[p].summoning_circle_y = city_list[c].y;
             wizard_records[p].summoning_circle_plane = city_list[c].plane;
         }
-        g_9CC8[p].f_00 = city_list[c].x;
-        g_9CC8[p].f_01 = city_list[c].y;
-        g_9CC8[p].f_02 = city_list[c].plane;
+        wizard_fortresses[p].x = city_list[c].x;
+        wizard_fortresses[p].y = city_list[c].y;
+        wizard_fortresses[p].plane = city_list[c].plane;
         wizard_records[p].capital_race = city_list[c].race;
         if (p == 0 || city_list[c].owner == 0 ||
             (g_BDB8 == 1 &&

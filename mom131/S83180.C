@@ -17,7 +17,7 @@
    square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1.
    FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
    f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
-   FUN_85606(pl): returns -1 when pl's g_9CC8 location is the combat location; otherwise like FUN_854F9, but over pl's live
+   FUN_85606(pl): returns -1 when pl's wizard_fortresses location is the combat location; otherwise like FUN_854F9, but over pl's live
    battle units whose unit_list type has f_06 above -1. */
 #include "MOM.H"
 
@@ -614,11 +614,11 @@ int far FUN_84EAD(int pl)
 
     if (pl == 5)
         return 1;
-    if (g_9CC8[pl].f_02 != g_C47C) {
+    if (wizard_fortresses[pl].plane != g_C47C) {
         dist = 30;
     } else {
-        dy = abs(g_9CC8[pl].f_01 - g_C47E);
-        d = abs(g_9CC8[pl].f_00 - g_C480);
+        dy = abs(wizard_fortresses[pl].y - g_C47E);
+        d = abs(wizard_fortresses[pl].x - g_C480);
         if (d > 30)
             d = 60 - d;
         if (d < dy)
@@ -794,7 +794,7 @@ int far FUN_85606(int pl)
 
     best = 0;
     ret = -1;
-    if (g_9CC8[pl].f_00 == g_C480 && g_9CC8[pl].f_01 == g_C47E && g_9CC8[pl].f_02 == g_C47C)
+    if (wizard_fortresses[pl].x == g_C480 && wizard_fortresses[pl].y == g_C47E && wizard_fortresses[pl].plane == g_C47C)
         return ret;
     for (i = 0; i < g_C588; i++) {
         score = -1;

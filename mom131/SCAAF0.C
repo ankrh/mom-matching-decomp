@@ -1,6 +1,6 @@
 /*
  * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
- * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (g_9CC8 f_03 == 1 or f_52 == 0xD6, limited to g_912A - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
+ * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to g_912A - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
@@ -50,7 +50,7 @@ void far FUN_CAB1F(void)
     FUN_F3E70();
     for (p = 1; p < g_BD9C; p++) {
         if (g_912A != 0 && g_912A - 1 != p) continue;
-        if (g_9CC8[p].f_03 != 1 && wizard_records[p].casting_spell != 0xD6) continue;
+        if (wizard_fortresses[p].active != 1 && wizard_records[p].casting_spell != 0xD6) continue;
         g_8F98[p]--;
         FUN_F419C(p);
         FUN_F3F51(p);
@@ -93,7 +93,7 @@ void far FUN_CAB1F(void)
         if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
     for (p = 1; p < g_BD9C; p++)
         if (g_912A == 0 || g_912A - 1 == p)
-            if (g_9CC8[p].f_03 == 1 || wizard_records[p].casting_spell == 0xD6)
+            if (wizard_fortresses[p].active == 1 || wizard_records[p].casting_spell == 0xD6)
                 FUN_77930(p);
     FUN_0AD61();
     FUN_E3F00(5);
@@ -302,8 +302,8 @@ void far FUN_CB7C7(int p)
                 city_list[i].race == 4 || city_list[i].race == 14)
                 g_9128[i] *= 2;
             g_9128[i] += city_list[i].num_buildings * 2;
-            if (g_9CC8[p].f_00 == city_list[i].x && g_9CC8[p].f_01 == city_list[i].y &&
-                g_9CC8[p].f_02 == city_list[i].plane)
+            if (wizard_fortresses[p].x == city_list[i].x && wizard_fortresses[p].y == city_list[i].y &&
+                wizard_fortresses[p].plane == city_list[i].plane)
                 g_9128[i] += g_BD90 * 2;
         } else if ((wizard_records[p].hostility[owner] >= 2 && wizard_records[p].peace_turns[owner] == 0) || owner == 5) {
             g_9126[i] = city_list[i].population;
@@ -311,8 +311,8 @@ void far FUN_CB7C7(int p)
                 city_list[i].race == 4 || city_list[i].race == 14)
                 g_9126[i] *= 2;
             g_9126[i] += city_list[i].num_buildings * 2;
-            if (g_9CC8[owner].f_00 == city_list[i].x && g_9CC8[owner].f_01 == city_list[i].y &&
-                g_9CC8[owner].f_02 == city_list[i].plane && owner != 5)
+            if (wizard_fortresses[owner].x == city_list[i].x && wizard_fortresses[owner].y == city_list[i].y &&
+                wizard_fortresses[owner].plane == city_list[i].plane && owner != 5)
                 g_9126[i] += 200;
             if (city_list[unit].owner == 0)
                 g_9126[i] *= 2;

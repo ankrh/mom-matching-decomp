@@ -25,7 +25,7 @@
    pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
    or until the key FUN_1DCC9 set up is pressed.
    FUN_B7BA5: draws a four-slot panel (g_6D10 picture 72 if a is 0x3A, else 0), one g_6D1F
-   picture per wizard_records record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
+   picture per wizard_records record by f_00 * 5 + f_16, or g_6D19 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
    FUN_B7D85: labels that panel's slots with g_35A4's relation text for wizard_records[i + 1] (or, when
    g_CA16 is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
    spell_data[g_CA16]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
@@ -610,9 +610,9 @@ void far FUN_B7BA5(int a)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
             FUN_13913(px, py, g_958E[i + 1]);
-        } else if (g_9CC8[i + 1].f_03 == 1) {
+        } else if (wizard_fortresses[i + 1].active == 1) {
             FUN_13913(px, py, g_95C0);
         } else {
             FUN_13913(px, py - 1, g_95C2);
@@ -647,7 +647,7 @@ void far FUN_B7D85(void)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
             if (g_CA16 != 0x3a) {
                 rel = (wizard_records[i + 1].relations[g_BD8C] + 100) / 20;
                 FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
@@ -754,7 +754,7 @@ int far FUN_B8101(int a)
             done = 1;
         }
         for (i = 0; i < 4; i++) {
-            if (g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
                 FUN_071FF();
                 target = i + 1;
                 if (a == 0x3a) {
@@ -769,7 +769,7 @@ int far FUN_B8101(int a)
                     g_CA4C = 1;
                 }
             }
-            if (-g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (-g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
                 FUN_071FF();
                 target = i + 1;
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,

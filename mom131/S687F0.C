@@ -32,7 +32,7 @@ int far FUN_6885B(void)
     if (wizard_records[g_BD8C].casting_spell == 214) return 0;
     FUN_65C47();
     for (i = 1; i < g_BD9C; i++) {
-        if (g_9CC8[i].f_03 == 0) {
+        if (wizard_fortresses[i].active == 0) {
             wizard_records[0].diplomacy_message[i] = 0;
             continue;
         }
@@ -92,7 +92,7 @@ int far FUN_68A41(int a, int b)
     }
     if (a == g_BD8C && g_BD90 < 100) return 0;
     if (wizard_records[a].treaty[b] >= 3) return 0;
-    if (!(wizard_records[a].treaty[b] < 3 && wizard_records[a].contacted[b] == 1 && g_9CC8[a].f_03 != 0)) return 0;
+    if (!(wizard_records[a].treaty[b] < 3 && wizard_records[a].contacted[b] == 1 && wizard_fortresses[a].active != 0)) return 0;
     if (wizard_records[b].personality == 3 && FUN_0FFA8(300) <= g_BD96 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
         wizard_records[a].diplomacy_message[b] = 40;
         wizard_records[a].diplomacy_reaction[b] = 2000;

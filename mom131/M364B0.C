@@ -8,7 +8,7 @@
    FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
    * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
    * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
-   * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
+   * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around wizard_fortresses's position.
    * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
    * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
@@ -50,7 +50,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 g_9CC8 sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 int g_M8EB0[200];
@@ -296,8 +296,8 @@ again:
         if (g_9CDC[plane][y][x] == 0)
             bad = 1;
         for (k = 0; k < i; k++)
-            if (g_9CC8[k].f_02 == plane &&
-                FUN_10A48(x, y, g_9CC8[k].f_00, g_9CC8[k].f_01, 60) < dist)
+            if (wizard_fortresses[k].plane == plane &&
+                FUN_10A48(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < dist)
                 bad = 1;
         for (k = 0; k < 30; k++)
             if (g_9CCC[k].f_02 == plane &&
@@ -319,10 +319,10 @@ again:
             else
                 goto retry;
         }
-        g_9CC8[i].f_00 = x;
-        g_9CC8[i].f_01 = y;
-        g_9CC8[i].f_02 = plane;
-        g_9CC8[i].f_03 = 1;
+        wizard_fortresses[i].x = x;
+        wizard_fortresses[i].y = y;
+        wizard_fortresses[i].plane = plane;
+        wizard_fortresses[i].active = 1;
         counts[plane]++;
     }
     if (tries >= 1000)
@@ -364,9 +364,9 @@ again:
             if (city_list[g_BD94].race == 7 && FUN_M3FF5B(x, y, plane) == 0)
                 goto retry;
         }
-        city_list[g_BD94].x = g_9CC8[j].f_00;
-        city_list[g_BD94].y = g_9CC8[j].f_01;
-        city_list[g_BD94].plane = g_9CC8[j].f_02;
+        city_list[g_BD94].x = wizard_fortresses[j].x;
+        city_list[g_BD94].y = wizard_fortresses[j].y;
+        city_list[g_BD94].plane = wizard_fortresses[j].plane;
         city_list[g_BD94].owner = j;
         city_list[g_BD94].size = 1;
         city_list[g_BD94].population = 4;
@@ -2184,7 +2184,7 @@ int far FUN_M3D872(int plane)
         if (g_9CDC[plane][y][x] >= 2 && g_9CDC[plane][y][x] <= 0xA1)
             bad = 1;
         for (i = 0; i < g_BD9C; i++)
-            if (FUN_109FD(x, y, g_9CC8[i].f_00, g_9CC8[i].f_01) < 5)
+            if (FUN_109FD(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
                 bad = 1;
         for (i = 0; i < g_BD94; i++)
             if (city_list[i].plane == plane &&
@@ -2667,9 +2667,9 @@ void far FUN_M3F42A(void)
         for (y = 0; y < 40; y++)
             for (x = 0; x < 60; x++)
                 g_9CB0[plane][y][x] = 0;
-    plane = g_9CC8->f_02;
-    x = g_9CC8->f_00;
-    y = g_9CC8->f_01;
+    plane = wizard_fortresses->plane;
+    x = wizard_fortresses->x;
+    y = wizard_fortresses->y;
     for (i = -1; i <= 1; i++)
         FUN_M3F68E(plane, x + i, y, 15);
     for (i = -1; i <= 1; i++)

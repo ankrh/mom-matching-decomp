@@ -1,5 +1,5 @@
 /*
- * FUN_D89F0: gathers what the city_list, g_9CC8, g_9CC4, g_9CCC and g_9CC0 records at map cell
+ * FUN_D89F0: gathers what the city_list, wizard_fortresses, g_9CC4, g_9CCC and g_9CC0 records at map cell
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
  *            the 3x3 g_9CB4 cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
  * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
@@ -87,8 +87,8 @@ void far FUN_D89F0(int x, int y, int plane)
         } else {
             a = 2;
             for (k = 0; k < g_BD9C; k++) {
-                if (g_9CC8[k].f_03 == 1 && g_9CC8[k].f_00 == x && g_9CC8[k].f_01 == y &&
-                    g_9CC8[k].f_02 == plane) {
+                if (wizard_fortresses[k].active == 1 && wizard_fortresses[k].x == x && wizard_fortresses[k].y == y &&
+                    wizard_fortresses[k].plane == plane) {
                     a = 3;
                     found = 1;
                 }

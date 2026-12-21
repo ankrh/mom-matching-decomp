@@ -1,6 +1,6 @@
 /*
  * FUN_67690: runs the diplomacy screen with player g_C3FE for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
- * FUN_67A20: unless wizard_records[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (g_9CC8 f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
+ * FUN_67A20: unless wizard_records[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
  * FUN_67DB6: shows the diplomacy message g_C3EC for player g_C3FE with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.
  * FUN_6823F: prepares the display and draws g_C3E4 at (38, 140), adjusting text spacing if its height exceeds 39.
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
@@ -167,8 +167,8 @@ int far FUN_67A20(void)
         return 0;
     for (i = 1; i < g_BD9C; i++) {
         for (j = 1; j < g_BD9C; j++) {
-            if (g_9CC8[i].f_03 != 1) continue;
-            if (g_9CC8[j].f_03 != 1) continue;
+            if (wizard_fortresses[i].active != 1) continue;
+            if (wizard_fortresses[j].active != 1) continue;
             if (i == j) continue;
             if (FUN_0FFA8(15 - g_BD96 * 2) != 1) continue;
             if (wizard_records[i].contacted[j] != 1) continue;
@@ -208,10 +208,10 @@ int far FUN_67A20(void)
     }
     for (i = 1; i < g_BD9C; i++) {
         for (j = 1; j < g_BD9C; j++) {
-            if (g_9CC8[i].f_03 != 1) continue;
-            if (g_9CC8[j].f_03 == 1 && wizard_records[i].treaty[j] == 2) {
+            if (wizard_fortresses[i].active != 1) continue;
+            if (wizard_fortresses[j].active == 1 && wizard_records[i].treaty[j] == 2) {
                 for (k = 1; k < g_BD9C; k++) {
-                    if (g_9CC8[k].f_03 == 1 && k != i && k != j
+                    if (wizard_fortresses[k].active == 1 && k != i && k != j
                         && wizard_records[k].treaty[i] == 3 && wizard_records[k].treaty[j] != 3)
                         FUN_6652C(j, k);
                 }

@@ -74,16 +74,16 @@ int far FUN_F3092(void)
             }
             attempts++;
         }
-    } while (FUN_0FFA8(3) > 1 && g_9CC8[0].f_02 != g_9CC0[chosen].f_02);
+    } while (FUN_0FFA8(3) > 1 && wizard_fortresses[0].plane != g_9CC0[chosen].f_02);
     if (attempts >= 1000) return 0;
     x = g_9CC0[chosen].f_00;
     y = g_9CC0[chosen].f_01;
     plane = g_9CC0[chosen].f_02;
     region = g_9CD0[plane][y][x];
     nearby = 0;
-    if (g_9CD0[g_9CC8[0].f_02][g_9CC8[0].f_01][g_9CC8[0].f_00] != region)
+    if (g_9CD0[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != region)
         for (i = 1; i < g_BD9C; i++)
-            if (g_9CD0[g_9CC8[i].f_02][g_9CC8[i].f_01][g_9CC8[i].f_00] == region) nearby = 1;
+            if (g_9CD0[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
     kind = -1;
     if (g_9CC0[chosen].f_06 > 0) {
         kind = unit_types[g_9CC0[chosen].f_05].race;
@@ -122,7 +122,7 @@ int far FUN_F34EA(void)
         region = g_9CD0[plane][y][x];
         nearby = 0;
         for (i = 1; i < g_BD9C; i++)
-            if (g_9CD0[g_9CC8[i].f_02][g_9CC8[i].f_01][g_9CC8[i].f_00] == region) nearby = 1;
+            if (g_9CD0[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
         other = 0;
         for (j = 0; j < g_BD94 && other == 0; j++)
             if (city_list[j].owner != 5 && g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;

@@ -425,9 +425,9 @@ void far FUN_B5AE5(void)
     for (i = 1; i < g_BD9C; i++) {
         x2 = x + 8;
         y2 = y + (i - 1) * 0x2E + 0xE;
-        if ((wizard_records[0].contacted[i] == 1 && g_9CC8[i].f_03 == 1) || g_C9FA[i] > 0) {
+        if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || g_C9FA[i] > 0) {
             FUN_13913(x2, y2, g_958E[i]);
-        } else if (g_9CC8[i].f_03 == 1) {
+        } else if (wizard_fortresses[i].active == 1) {
             FUN_13913(x2, y2, g_95C0);
         } else {
             FUN_13913(x2 - 1, y2 - 1, g_95C2);

@@ -265,7 +265,7 @@ void far FUN_59AA4(void)
         turn++;
     }
     for(i=1;i<g_BD9C;i++)
-        if(g_9CC8[i].f_03==1 && wizard_records[g_BD8C].contacted[i]==1)
+        if(wizard_fortresses[i].active==1 && wizard_records[g_BD8C].contacted[i]==1)
             FUN_5A027(i,limit,start);
     FUN_5A027(g_BD8C,limit,start);
     palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];

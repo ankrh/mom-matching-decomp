@@ -39,7 +39,7 @@ void far FUN_D5540(int size)
     unit_list = (struct Overland_Unit far *)FUN_07F20(FUN_07B8F(0x7EC));
     battle_unit = (struct Battle_Unit far *)FUN_07F20(FUN_07B8F(8));
     g_9CCC = (struct s_9CCC far *)FUN_07F20(FUN_07B8F(0x5C));
-    g_9CC8 = (struct s_9CC8 far *)FUN_07F20(FUN_07B8F(3));
+    wizard_fortresses = (struct Fortress_Site far *)FUN_07F20(FUN_07B8F(3));
     g_9CC4 = (struct s_9CC4 far *)FUN_07F20(FUN_07B8F(3));
     g_9CC0 = (struct s_9CC0 far *)FUN_07F20(FUN_07B8F(0x15F));
     g_9998 = (struct s_9998 far *)FUN_07F20(FUN_07B8F(7));

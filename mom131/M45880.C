@@ -128,9 +128,9 @@ void far FUN_M45C46(void)
 {
     register int i;
     for (i = 0; i < g_BD9C; i++) {
-        wizard_records[i].summoning_circle_plane = g_9CC8[i].f_02;
-        wizard_records[i].summoning_circle_x = g_9CC8[i].f_00;
-        wizard_records[i].summoning_circle_y = g_9CC8[i].f_01;
+        wizard_records[i].summoning_circle_plane = wizard_fortresses[i].plane;
+        wizard_records[i].summoning_circle_x = wizard_fortresses[i].x;
+        wizard_records[i].summoning_circle_y = wizard_fortresses[i].y;
         wizard_records[i].spell_of_mastery_research = spell_data[213].research_cost;
         if (wizard_records[i].spell_books[0] == 11 || wizard_records[i].spell_books[1] == 11 ||
             wizard_records[i].spell_books[2] == 11 || wizard_records[i].spell_books[3] == 11 ||

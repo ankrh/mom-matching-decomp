@@ -42,7 +42,7 @@
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
    which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, wizard_records[0].f_482[22] > 0) place.
    FUN_ADCA5: picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
-   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and g_9CC8[a] (f_03 = 1)
+   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
    and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
 #include "MOM.H"
@@ -286,7 +286,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
 {
     int i;
 
-    FUN_97B30(b, a, g_9CC8[a].f_00, g_9CC8[a].f_01, g_9CC8[a].f_02, -1);
+    FUN_97B30(b, a, wizard_fortresses[a].x, wizard_fortresses[a].y, wizard_fortresses[a].plane, -1);
     unit_list[g_BD92 - 1].finished = 0;
     unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
     unit_list[g_BD92 - 1].hero_idx = c;
@@ -914,10 +914,10 @@ int far FUN_ADCA5(int arg)
         wizard_records[a].summoning_circle_x = city_list[u].x;
         wizard_records[a].summoning_circle_y = city_list[u].y;
         wizard_records[a].summoning_circle_plane = city_list[u].plane;
-        g_9CC8[a].f_00 = city_list[u].x;
-        g_9CC8[a].f_01 = city_list[u].y;
-        g_9CC8[a].f_02 = city_list[u].plane;
-        g_9CC8[a].f_03 = 1;
+        wizard_fortresses[a].x = city_list[u].x;
+        wizard_fortresses[a].y = city_list[u].y;
+        wizard_fortresses[a].plane = city_list[u].plane;
+        wizard_fortresses[a].active = 1;
         wizard_records[a].capital_race = city_list[u].race;
         FUN_B73AF(u, 0xD6, a);
     }

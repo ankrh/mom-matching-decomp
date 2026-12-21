@@ -39,11 +39,11 @@
    *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
    *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
    * FUN_BDED6: sums half of battle_unit's f_3F, as FUN_8EAB9 fills it, over the player's six hero
-   *            slots whose unit_list record stands at the player's g_9CC8 position (f_00..f_02).
+   *            slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
    * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
    *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
    *            carries the f_54 debt into the next turn plus f_56.
-   * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a item_list
+   * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by FUN_9744E's value for a item_list
    *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
    * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
    *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
@@ -700,9 +700,9 @@ int far FUN_BDED6(int player)
     sum = 0;
     for (j = 0; j < 6; j++) {
         if (wizard_records[player].heroes[j].f_00 > -1 &&
-            unit_list[wizard_records[player].heroes[j].f_00].x == g_9CC8[player].f_00 &&
-            unit_list[wizard_records[player].heroes[j].f_00].y == g_9CC8[player].f_01 &&
-            unit_list[wizard_records[player].heroes[j].f_00].plane == g_9CC8[player].f_02) {
+            unit_list[wizard_records[player].heroes[j].f_00].x == wizard_fortresses[player].x &&
+            unit_list[wizard_records[player].heroes[j].f_00].y == wizard_fortresses[player].y &&
+            unit_list[wizard_records[player].heroes[j].f_00].plane == wizard_fortresses[player].plane) {
             FUN_8EAB9(wizard_records[player].heroes[j].f_00, battle_unit);
             half = battle_unit->caster / 2;
             sum += half;
@@ -792,7 +792,7 @@ void far FUN_BE267(void)
         weights[k] = 12;
     }
     for (i = 0; i < g_BD9C; i++) {
-        if (wizard_records[i].casting_spell == 0xD6 || g_9CC8[i].f_03 == 0) {
+        if (wizard_records[i].casting_spell == 0xD6 || wizard_fortresses[i].active == 0) {
             continue;
         }
         if (i == 0) {
@@ -835,9 +835,9 @@ void far FUN_BE267(void)
         if (FUN_0FFA8(100) <= chance) {
             a = 0;
             FUN_C173B(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
-            x = g_9CC8[i].f_00;
-            y = g_9CC8[i].f_01;
-            z = g_9CC8[i].f_02;
+            x = wizard_fortresses[i].x;
+            y = wizard_fortresses[i].y;
+            z = wizard_fortresses[i].plane;
             if (count > 0 && g_BD92 + count < 1000 && wizard_records[i].gold >= cost) {
                 ok = 1;
                 if (i == 0) {

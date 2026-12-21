@@ -77,11 +77,11 @@ void far FUN_54860(void)
         g_C20C[g_C214] = -2;
         help_regions[g_C214].help_entry = 0x107;
         help_regions[g_C214 + 10].help_entry = -1;
-        if (g_9CC8[i].f_03 == 1) {
+        if (wizard_fortresses[i].active == 1) {
             g_C20C[g_C214] = -1;
             help_regions[g_C214].help_entry = 0x106;
         }
-        if (g_9CC8[i].f_03 == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_fortresses[i].active == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
             g_C20C[g_C214] = i;
             help_regions[g_C214].help_entry = -1;
             help_regions[g_C214 + 10].help_entry = 0x10f;
@@ -274,9 +274,9 @@ void far FUN_54EF3(void)
     for (i = 1; i < g_BD9C; i++) {
         help_regions[j].help_entry = 0x107;
         help_regions[j + 10].help_entry = -1;
-        if (g_9CC8[i].f_03 == 1)
+        if (wizard_fortresses[i].active == 1)
             help_regions[j].help_entry = 0x106;
-        if (g_9CC8[i].f_03 == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_fortresses[i].active == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
             help_regions[j].help_entry = -1;
             help_regions[j + 10].help_entry = 0x10f;
         }

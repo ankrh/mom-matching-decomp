@@ -69,7 +69,7 @@ int far FUN_E3FE8(int player, int unit)
     if (g_BD90 > 200)
         owner = -1;
     else
-        owner = g_9CD0[g_9CC8->f_02][g_9CC8->f_01][g_9CC8->f_00];
+        owner = g_9CD0[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
     plane = city_list[unit].plane;
     x = city_list[unit].x;
     y = city_list[unit].y;
