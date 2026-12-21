@@ -6,6 +6,7 @@
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
+ * FUN_77DBA: searches nearby squares for one with available unit slots, returning the slot count and coordinates.
  * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and g_C480/g_C47E) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
  * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals g_019C[f_05].f_16 (+1 when FUN_51F04 is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to FUN_ED393(...) / total and f_1D, f_1E to the square's x, y.
  * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, FUN_61F20 and FUN_7510F must return -1 for it, and if FUN_ED6A5 holds some unit must pass FUN_51C3C or every unit one of FUN_51BBC/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass FUN_51BBC.
@@ -145,9 +146,37 @@ int far FUN_77CDA(int unit)
     result = FUN_46C43(owner, unit, a, b, &x, &y, plane);
 }
 
-void far FUN_77DBA(void)
+int far FUN_77DBA(int x, int y, int plane, int owner, int *out_x, int *out_y)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y0, x0, range, wx, found, result, nx, ny;
+    register int j, i;
+
+    y0 = y - 1;
+    if (y0 < 0) y0 = 0;
+    x0 = x - 1;
+    if (x0 < 0) x0 = x0 + 60;
+    range = 3;
+    found = 0;
+    result = 0;
+    for (j = y0; j < y0 + range && found == 0; j++) {
+        if (j >= 40) continue;
+        for (i = x0; i < x0 + range && found == 0; i++) {
+            result = 0;
+            if (i >= 60) wx = i - 60;
+            else wx = i;
+            if (FUN_61F20(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
+                result = FUN_77EB7(wx, j, plane, owner);
+                if (result > 0) {
+                    found = 1;
+                    nx = wx;
+                    ny = j;
+                }
+            }
+        }
+    }
+    *out_x = nx;
+    *out_y = ny;
+    return result;
 }
 
 int far FUN_77EB7(int x, int y, int plane, int owner)
