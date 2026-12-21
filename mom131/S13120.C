@@ -45,6 +45,7 @@
    FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
    FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
    FUN_160C6: like FUN_15FEC, outlines a picture in colour p2, but treats pixels above 0xDF as transparent too.
+   FUN_161A8: replaces every pixel of colour p2 in a picture with a colour from the 8-byte table p3, stepping through the table in a triangular-number pattern.
    FUN_16368: finds the bounding rectangle of nonzero picture pixels.
  */
 #include "MOM.H"
@@ -1646,7 +1647,40 @@ edge_row_loop:
 
 void far FUN_161A8(int p1, int p2, unsigned char * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int width, count, height;
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    count = width * height;
+    /* Assembly: ES saved around a far access, and string moves (ASSEMBLY.md). */
+    asm push es
+    asm push si
+    asm push di
+    asm mov cx, count
+    asm mov ax, p2
+    asm mov ah, al
+    asm mov si, p3
+    asm mov bx, p1
+    asm inc bx
+    asm mov es, bx
+    asm xor bx, bx
+    asm xor dx, dx
+    asm xor di, di
+remap_pixel:
+    asm mov al, es:[di]
+    asm cmp al, ah
+    asm jne remap_next
+    asm mov al, [bx+si]
+    asm mov es:[di], al
+remap_next:
+    asm inc di
+    asm add bx, dx
+    asm and bx, 7
+    asm inc dx
+    asm and dx, 7
+    asm loop remap_pixel
+    asm pop di
+    asm pop si
+    asm pop es
 }
 
 void far FUN_16217(void)
