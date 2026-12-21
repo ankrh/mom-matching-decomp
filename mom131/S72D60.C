@@ -4,6 +4,7 @@
  * FUN_736A0 gathers a player's units at a lair and resolves their attack on it.
  * FUN_73718 gathers the human player's units at a unit's location and resolves their attack on another unit's owner.
  * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
+ * FUN_73838 temporarily centers the view on g_C480, g_C47E, g_C47C, updates the display, and restores the previous coordinates.
  */
 #include "MOM.H"
 int far FUN_72D60(int p1, int p2, int count, int *units)
@@ -260,6 +261,23 @@ void far FUN_737AA(int i, int player)
 
 void far FUN_73838(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int oldx, oldy, x, y;
+    oldx = g_BD8A;
+    oldy = g_BD88;
+    FUN_489B8(&x, &y, g_C480, g_C47E, g_C47C);
+    g_BD8A = x;
+    g_BD88 = y;
+    FUN_4E310();
+    FUN_4DCE7(x, y, g_C47C);
+    FUN_D24E0();
+    FUN_4A5FE();
+    FUN_4948F(&x, &y, g_C47C, x, y, g_BD8C);
+    FUN_06DC3();
+    FUN_127E3();
+    FUN_D24E0();
+    FUN_07246();
+    FUN_0726C(6);
+    g_BD8A = oldx;
+    g_BD88 = oldy;
 }
 
