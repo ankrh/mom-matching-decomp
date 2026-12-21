@@ -17,7 +17,8 @@
    FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
    * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
    FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
-   * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive. */
+   * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
+   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4). */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -631,19 +632,242 @@ void far FUN_M39336(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M396D7(void)
+void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int budget)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int type;
+    int roll;
+    int best;
+    int bestval;
+    int limit;
+    int tries;
+    int left;
+
+    budget =(long)budget * (g_BD96 + 1) / 4;
+    g_9CC0[idx].f_00 = x;
+    g_9CC0[idx].f_01 = y;
+    g_9CC0[idx].f_02 = plane;
+    g_9CC0[idx].f_03 = 1;
+    switch (kind) {
+    case 0:
+        g_9CC0[idx].f_04 = 0;
+        break;
+    case 3:
+        g_9CC0[idx].f_04 = 1;
+        break;
+    case 2:
+        g_9CC0[idx].f_04 = 2;
+        break;
+    case 1:
+        g_9CC0[idx].f_04 = 3;
+        break;
+    case 4:
+        g_9CC0[idx].f_04 = FUN_0FFA8(7) + 3;
+        break;
+    }
+    g_9CC0[idx].f_0A = 0;
+    g_9CC0[idx].f_0C = 0;
+    g_9CC0[idx].f_0E = 0;
+    g_9CC0[idx].f_10 = 0;
+    g_9CC0[idx].f_0F = 0;
+    g_9CC0[idx].f_05 = 0;
+    g_9CC0[idx].f_07 = 0;
+    g_9CC0[idx].f_06 = 0;
+    g_9CC0[idx].f_08 = 0;
+    if (kind == 1) {
+        type = 0x11;
+    } else if (kind == 3) {
+        type = 0x12;
+    } else if (kind == 2) {
+        type = 0x10;
+    } else if (kind == 0) {
+        switch (FUN_0FFA8(6) - 1) {
+        case 0:
+        t14a:
+            type = 0x14;
+            break;
+        case 1:
+            goto t14a;
+        case 2:
+            type = 0x12;
+            break;
+        case 3:
+            type = 0x13;
+            break;
+        case 4:
+            type = 0x10;
+            break;
+        case 5:
+            type = 0x11;
+            break;
+        }
+    } else if (g_9CC0[idx].f_04 == 6 || g_9CC0[idx].f_04 == 9 || g_9CC0[idx].f_04 == 10) {
+        switch (FUN_0FFA8(4) - 1) {
+        case 0:
+        t14b:
+            type = 0x14;
+            break;
+        case 1:
+            goto t14b;
+        case 2:
+            goto t14b;
+        case 3:
+            type = 0x13;
+            break;
+        }
+    } else {
+        switch (FUN_0FFA8(5) - 1) {
+        case 0:
+            type = 0x14;
+        case 1:
+            type = 0x14;
+        case 2:
+            type = 0x12;
+        case 3:
+            type = 0x12;
+        case 4:
+            type = 0x10;
+        }
+    }
+    tries = 0;
+    do {
+        limit = budget / FUN_0FFA8(4);
+        bestval = 0;
+        best = -1;
+        for (i = 150; i < 198; i++) {
+            if (g_M020C[i].f_0D == type && g_M020C[i].f_14 == 0
+                && g_M020C[i].f_0A > bestval && g_M020C[i].f_0A < limit) {
+                bestval = g_M020C[i].f_0A;
+                best = i;
+            }
+        }
+        tries++;
+    } while (best == -1 && tries < 200);
+    if (tries < 200) {
+        g_9CC0[idx].f_05 = best;
+        g_9CC0[idx].f_06 = budget / g_M020C[g_9CC0[idx].f_05].f_0A;
+        if (g_9CC0[idx].f_06 > 1 && FUN_0FFA8(2) == 1)
+            g_9CC0[idx].f_06 = g_9CC0[idx].f_06 - 1;
+        if (g_9CC0[idx].f_06 > 8)
+            g_9CC0[idx].f_06 = 8;
+        budget -= g_M020C[g_9CC0[idx].f_05].f_0A * g_9CC0[idx].f_06;
+    }
+    tries = 0;
+    if (g_9CC0[idx].f_06 != 9 && g_9CC0[idx].f_06 != 0) {
+        do {
+            limit = budget / FUN_0FFA8(10 - g_9CC0[idx].f_06);
+            bestval = 0;
+            best = -1;
+            for (i = 150; i < 198; i++) {
+                if (g_M020C[i].f_0D == type && g_M020C[i].f_14 == 0
+                    && g_M020C[i].f_0A > bestval && g_M020C[i].f_0A < limit
+                    && g_9CC0[idx].f_05 != i) {
+                    bestval = g_M020C[i].f_0A;
+                    best = i;
+                }
+            }
+            tries++;
+        } while (best == -1 && tries < 200);
+        if (tries < 200) {
+            g_9CC0[idx].f_07 = best;
+            g_9CC0[idx].f_08 = budget / g_M020C[g_9CC0[idx].f_07].f_0A;
+            if (g_9CC0[idx].f_06 + g_9CC0[idx].f_08 > 9)
+                g_9CC0[idx].f_08 = 9 - g_9CC0[idx].f_06;
+        }
+    }
+    if (g_9CC0[idx].f_05 == 0)
+        g_9CC0[idx].f_06 = 0;
+    if (g_9CC0[idx].f_07 == 0)
+        g_9CC0[idx].f_08 = 0;
+    left = g_M020C[g_9CC0[idx].f_05].f_0A * g_9CC0[idx].f_06
+         + g_M020C[g_9CC0[idx].f_07].f_0A * g_9CC0[idx].f_08 / 2;
+    if (g_BD96 != 4)
+        left = ((long)left << 2) / (g_BD96 + 1);
+    if (plane == 0)
+        left = (long)left * (FUN_0FFA8(76) + 49) / 100;
+    else
+        left = (long)left * (FUN_0FFA8(100) + 75) / 100;
+    if (left < 50)
+        left = 50;
+    if (kind == 0) {
+        roll = FUN_0FFA8(4);
+        left -= roll * roll * 50 - 100;
+        g_9CC0[idx].f_0E = roll;
+    }
+    while (left >= 50) {
+        switch (FUN_0FFA8(15) - 1) {
+        case 0:
+        case 1:
+            roll = FUN_0FFA8(20) * 10;
+            if (roll > left)
+                roll = left;
+            roll = roll / 10 * 10;
+            left -= 200;
+            g_9CC0[idx].f_0A += roll;
+            break;
+        case 2:
+        case 3:
+            roll = FUN_0FFA8(20) * 10;
+            if (roll > left)
+                roll = left;
+            roll = roll / 10 * 10;
+            left -= 200;
+            g_9CC0[idx].f_0C += roll;
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            if (g_9CC0[idx].f_10 < 3 && left >= 300) {
+                roll = FUN_0FFA8(27) * 100 + 300;
+                if (roll > left)
+                    roll = left;
+                roll = roll / 10 * 10;
+                left -= roll;
+                (&g_9CC0[idx].f_12)[g_9CC0[idx].f_10] = roll;
+                g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
+            }
+            break;
+        case 9:
+            if (left >= 400 && g_9CC0[idx].f_0F == 0) {
+                g_9CC0[idx].f_0F = 1;
+                left -= 1000;
+            }
+            break;
+        case 10:
+        case 11:
+        case 12:
+            roll = FUN_0FFA8(4);
+            if (roll * roll * 50 <= left && g_9CC0[idx].f_0E < 4) {
+                left -= roll * roll * 50;
+                g_9CC0[idx].f_0E = g_9CC0[idx].f_0E + roll;
+                if (g_9CC0[idx].f_0E > 4)
+                    g_9CC0[idx].f_0E = 4;
+            }
+            break;
+        case 13:
+        case 14:
+            roll = FUN_0FFA8(4);
+            if (roll == 1 && left >= 3000) {
+                g_9CC0[idx].f_0E = 6;
+                left -= 3000;
+            } else if (left >= 2000) {
+                g_9CC0[idx].f_0E = 6;
+                left -= 3000;
+            } else if (left >= 1000) {
+                g_9CC0[idx].f_0E = 5;
+                left -= 3000;
+            }
+            break;
+        }
+    }
+    if (g_9CC0[idx].f_0E > 4) {
+        g_9CC0[idx].f_0A = 0;
+        g_9CC0[idx].f_0C = 0;
+        g_9CC0[idx].f_10 = 0;
+        g_9CC0[idx].f_0F = 0;
+    }
 }
 
 void far FUN_M3A177(void)

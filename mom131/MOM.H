@@ -1937,6 +1937,7 @@ void far FUN_0F4C8(void);
 void far FUN_0F4D3(int, int, int, int, int, int, int, int);
 int far FUN_0FFA8(int);
 int far FUN_M3FA23(int);
+void far FUN_M396D7(int, int, int, int, int, int, int);
 void far FUN_M45C0E(void);
 void far FUN_M47CED(void);
 void far FUN_M46287(void);
