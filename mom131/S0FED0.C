@@ -10,7 +10,7 @@
  * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
  * FUN_0FF48(seed): sets the random number generator state to seed.
  * FUN_0FF59(): returns the random number generator state.
- * FUN_0FF7D(): seeds g_7846 from the BIOS timer tick count.
+ * FUN_0FF7D(): seeds random_seed from the BIOS timer tick count.
  * FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
  * FUN_10038(s): upper-cases a string in place, ASCII letters only.
  * FUN_1006E(s): lower-cases a string in place, ASCII letters only.
@@ -22,7 +22,7 @@
  * FUN_10431(bit, bits): tests the indexed bit in a near byte array.
  * FUN_10468(bit, bits): sets the indexed bit in a near byte array.
  * FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
- * FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860.
+ * FUN_104BC(a, b, c, d): stores four parameters in dialog_box_color through dialog_font.
  * FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
  * FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y).
  * FUN_108B9(dst): copies the planar screen at draw_page_seg to dst as a picture, column by column.
@@ -31,12 +31,12 @@
 
 #include "HARDWARE.H"
 
-unsigned long g_7846 = 0x35683568;
-int g_784A[8] = {1, 2, 4, 8, 16, 32, 64, 128};
-int g_785A = 100;
+unsigned long random_seed = 0x35683568;
+int bit_masks[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+int dialog_box_color = 100;
 int g_785C = 50;
-int g_785E = 0;
-int g_7860 = 0;
+int dialog_color_set = 0;
+int dialog_font = 0;
 
 /*
  * FUN_0FEDE: sound. Beeps the PC speaker by writing the bell character as a BIOS teletype
@@ -91,30 +91,30 @@ void far FUN_0FF07(void)
 }
 
 /*
- * FUN_0FF48: game logic. Sets the random number generator's 32-bit state g_7846 to p1, so that
+ * FUN_0FF48: game logic. Sets the random number generator's 32-bit state random_seed to p1, so that
  * a sequence of rolls can be repeated. Argument on the stack: p1 at [bp+6] (low word) and
  * [bp+8] (high word). Returns nothing. Changes AX.
  */
 void far FUN_0FF48(long p1)
 {
-    ((unsigned *)&g_7846)[0] = ((unsigned *)&p1)[0];
-    ((unsigned *)&g_7846)[1] = ((unsigned *)&p1)[1];
+    ((unsigned *)&random_seed)[0] = ((unsigned *)&p1)[0];
+    ((unsigned *)&random_seed)[1] = ((unsigned *)&p1)[1];
 }
 
 /*
- * FUN_0FF59: game logic. Returns the random number generator's 32-bit state g_7846 in DX:AX,
+ * FUN_0FF59: game logic. Returns the random number generator's 32-bit state random_seed in DX:AX,
  * to be restored later with FUN_0FF48. No arguments. Local value: the state. Changes AX, BX, CX,
  * DX (C convention).
  */
 long far FUN_0FF59(void)
 {
     long value;
-    value = ((unsigned long)((unsigned *)&g_7846)[1] << 16) + ((unsigned *)&g_7846)[0];
+    value = ((unsigned long)((unsigned *)&random_seed)[1] << 16) + ((unsigned *)&random_seed)[0];
     return value;
 }
 
 /*
- * FUN_0FF7D: timer. Seeds the random number generator: g_7846 = the BIOS timer's tick count
+ * FUN_0FF7D: timer. Seeds the random number generator: random_seed = the BIOS timer's tick count
  * (ticks since midnight, 18.2 a second), read from the BIOS data area. No arguments. Locals low
  * and high: the count's two words. Returns nothing. Changes AX; the assembly saves ES.
  */
@@ -132,13 +132,13 @@ void far FUN_0FF7D(void)
     asm mov high, ax
     asm pop es
     /* The count becomes the generator's state. */
-    ((unsigned *)&g_7846)[0] = low;
-    ((unsigned *)&g_7846)[1] = high;
+    ((unsigned *)&random_seed)[0] = low;
+    ((unsigned *)&random_seed)[1] = high;
 }
 
 /*
  * FUN_0FFA8: game logic. Rolls a die: returns 1 to faces. Steps the 32-bit linear feedback shift
- * register g_7846 nine times (feedback bit = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at
+ * register random_seed nine times (feedback bit = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at
  * bit 31 as the state shifts right) and collects the nine feedback bits, first bit highest, into
  * bits; a state that becomes 0 is reset to 30BEh. Stops the game with an error (FUN_07689) if
  * faces is 0. Argument on the stack: faces at [bp+6]. Locals value and bits. Returns AX =
@@ -154,8 +154,8 @@ int far FUN_0FFA8(int faces)
     /* Assembly: the 32-bit shift register (ASSEMBLY.md). */
     asm push si
     asm push di
-    asm mov si, word ptr g_7846
-    asm mov di, word ptr g_7846+2
+    asm mov si, word ptr random_seed
+    asm mov di, word ptr random_seed+2
     asm mov cx, 9
 next:
     asm mov ax, si
@@ -192,8 +192,8 @@ next:
     asm jne store
     asm mov si, 0x30BE
 store:
-    asm mov word ptr g_7846, si
-    asm mov word ptr g_7846+2, di
+    asm mov word ptr random_seed, si
+    asm mov word ptr random_seed+2, di
     asm pop di
     asm pop si
     value = bits % faces + 1;
@@ -686,13 +686,13 @@ int far FUN_10336(void far *dst, void far *src, unsigned n)
 
 /*
  * FUN_103A4: game logic. Tests bit p1 of the far bit array p2 (bit p1 & 7 of byte p1 >> 3,
- * masks from g_784A). Arguments on the stack: p1 at [bp+6], p2 at [bp+8] (offset) and [bp+0Ah]
+ * masks from bit_masks). Arguments on the stack: p1 at [bp+6], p2 at [bp+8] (offset) and [bp+0Ah]
  * (segment). Returns AX = 1 if the bit is set, else 0. Changes AX, BX, CX, DX, ES (C
  * convention).
  */
 int far FUN_103A4(int p1, char far * p2)
 {
-    if (p2[p1 >> 3] & g_784A[p1 & 7])
+    if (p2[p1 >> 3] & bit_masks[p1 & 7])
         return 1;
     return 0;
 }
@@ -705,7 +705,7 @@ int far FUN_103A4(int p1, char far * p2)
 void far FUN_103D1(int p1, char far * p2)
 {
     int index = p1 >> 3;
-    p2[index] = p2[index] | g_784A[p1 & 7];
+    p2[index] = p2[index] | bit_masks[p1 & 7];
 }
 
 /*
@@ -717,7 +717,7 @@ void far FUN_103FE(int p1, char far *p2)
 {
     register int bit = p1;
     register int index = bit >> 3;
-    p2[index] = p2[index] & (255 - g_784A[bit & 7]);
+    p2[index] = p2[index] & (255 - bit_masks[bit & 7]);
 }
 
 /*
@@ -808,16 +808,16 @@ done:
 }
 
 /*
- * FUN_104BC: game logic. Sets the look of FUN_104D9's dialog: g_785A = a (the boxes' colour),
- * g_785C = b, g_7860 = c and g_785E = d (the text colours given to FUN_0DE88). Arguments on the
+ * FUN_104BC: game logic. Sets the look of FUN_104D9's dialog: dialog_box_color = a (the boxes' colour),
+ * g_785C = b, dialog_font = c and dialog_color_set = d (the text colours given to FUN_0DE88). Arguments on the
  * stack: a at [bp+6], b at [bp+8], c at [bp+0Ah], d at [bp+0Ch]. Returns nothing. Changes AX.
  */
 void far FUN_104BC(int a, int b, int c, int d)
 {
-    g_7860 = c;
-    g_785A = a;
+    dialog_font = c;
+    dialog_box_color = a;
     g_785C = b;
-    g_785E = d;
+    dialog_color_set = d;
 }
 
 /*
@@ -861,23 +861,23 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         }
         FUN_1278A();
         FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
-        FUN_0B7E2(5, 5, 0x13B, 0xC7, g_785A, g_785A, g_785A, g_785A);
-        FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, g_785A, g_785A, g_785A, g_785A);
-        FUN_0DE88(g_7860, g_785E);
+        FUN_0B7E2(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        FUN_0DE88(dialog_font, dialog_color_set);
         FUN_0CA11(0xA0, 0x62, title);
         FUN_1E9D3();
         if (*s1 != 0) {
-            FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, g_785A, g_785A, g_785A, g_785A);
+            FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x88, s1);
             h1 = FUN_1DCC9(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
         }
         if (*s2 != 0) {
-            FUN_0B7E2(0x78, 0x96, 0xC8, 0xA5, g_785A, g_785A, g_785A, g_785A);
+            FUN_0B7E2(0x78, 0x96, 0xC8, 0xA5, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x9C, s2);
             h2 = FUN_1DCC9(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
         }
         if (*s3 != 0) {
-            FUN_0B7E2(0x78, 0xAA, 0xC8, 0xB9, g_785A, g_785A, g_785A, g_785A);
+            FUN_0B7E2(0x78, 0xAA, 0xC8, 0xB9, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0xB0, s3);
             h3 = FUN_1DCC9(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
         }
