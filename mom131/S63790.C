@@ -2,6 +2,7 @@
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
+ * FUN_63B23: runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.
  * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_6423A: picks the reply message (a stored or random variant for proposal messages by result), shows it, and waits until the player dismisses it.
@@ -83,8 +84,53 @@ void far FUN_63A7D(void)
 
 void far FUN_63B23(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int choice;
+    int active[10];
+    register int i, done;
+    done = 0;
+    while (done == 0) {
+        choice = 0;
+        for (i = 0; i < 6; i++) active[i] = 1;
+        if (g_9ECA[0].f_158[g_C3FE] >= 3) {
+            active[1] = 0;
+            active[3] = 0;
+        }
+        FUN_66A49(g_BD8C, g_C3FE, 0);
+        if (g_9ECA[0].f_356 < 25 && g_C3C2 == 0) active[2] = 0;
+        if (FUN_65BFA() < -100) {
+            FUN_6423A(71, 3);
+            done = 1;
+            continue;
+        }
+        FUN_224B9(47, 672, 3);
+        FUN_1FC82(1);
+        FUN_06637(g_C3E4, g_4CA0);
+        for (i = 0; i < 7; i++) FUN_06637(g_C3F0[i], g_4C48[i]);
+        FUN_0DE88(1, 4, 3);
+        FUN_0C701(187);
+        choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+        switch (choice) {
+        case -1:
+        case 4:
+            done = 1;
+            break;
+        case 0:
+            FUN_63CC5();
+            break;
+        case 1:
+            FUN_646A2();
+            break;
+        case 2:
+            FUN_66AB0();
+            if (g_C3EC == 71) done = 1;
+            break;
+        case 3:
+            FUN_67051();
+            break;
+        }
+    }
+    FUN_224B9(37, 672, 3);
+    FUN_1FC82(1);
 }
 
 void far FUN_63CC5(void)
