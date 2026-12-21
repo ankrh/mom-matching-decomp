@@ -4,6 +4,7 @@
    FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
    FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
+   FUN_1268D: draws changing spans over 139 steps, then swaps the display page and restores the current point.
    FUN_12718: calls FUN_122DD for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
  */
 #include "MOM.H"
@@ -84,7 +85,27 @@ void far FUN_12658(void)
 
 void far FUN_1268D(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int a, b;
+    register int i, j;
+
+    for (i = 0; i < 139; i++) {
+        if (i < 40) {
+            j = 0;
+            a = i + 1;
+            b = i;
+        } else {
+            b = 39;
+            j = i - 39;
+            if (j < 60)
+                a = 40;
+            else
+                a = 100 - j;
+        }
+        FUN_11E87(j * 160, a);
+        FUN_11F3A(b, j * 160, a);
+    }
+    FUN_127AF();
+    FUN_18906(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_12718(void)

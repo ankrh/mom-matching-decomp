@@ -331,6 +331,7 @@
     {"file": "S124D0.C", "routine": "_FUN_1257E", "target": "0x1257E"},
     {"file": "S124D0.C", "routine": "_FUN_125D6", "target": "0x125D6"},
     {"file": "S124D0.C", "routine": "_FUN_12658", "target": "0x12658"},
+    {"file": "S124D0.C", "routine": "_FUN_1268D", "target": "0x1268D"},
     {"file": "S124D0.C", "routine": "_FUN_12718", "target": "0x12718"},
     {"file": "S12770.ASM", "routine": "_FUN_12778", "target": "0x12778"},
     {"file": "S12770.ASM", "routine": "_FUN_1278A", "target": "0x1278A"},

@@ -56,6 +56,8 @@ void far FUN_11D42(void);
 void far FUN_11DD5(int);
 void far FUN_125D6(int, int, int);
 void far FUN_127AF(void);
+void far FUN_11E87(int, int);
+void far FUN_11F3A(int, int, int);
 int far FUN_CE470(void);
 int far FUN_CE47A(int, int, int, int, int, signed char *, signed char *, signed char *, int, int, int, int, int, int);
 void far FUN_CEC7F(int, int, int, int, int, int, int);
