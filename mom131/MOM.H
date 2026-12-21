@@ -2935,9 +2935,9 @@ extern int g_C2A4, g_C2A2, g_C2A0, g_C29E, g_C29C, g_C29A, g_C298, g_C296;
 extern int g_C2AC[], g_C2AA, g_C2A8, g_C2A6;
 /* S5EC80.C */
 extern char g_C2D6[];
-extern int g_C2D4, g_C2D2, g_C2D0, g_C2CE, g_C2CC, *g_C2CA, *g_C2C8, g_C2C6;
+extern int group_list_left, group_list_top, group_list_rows_left, group_list_rows_top, group_list_unit, *group_list_units, *group_list_row_controls, group_list_count;
 extern char g_C2C4[];
-extern int g_C2C2, g_C2C0;
+extern int group_list_owner, group_list_bottom;
 /* S5F7A0.C */
 extern int g_C2EA, g_C2E8, g_C2E6, g_C2E4, g_C2E2, g_C2E0, g_C2DE, g_C2DC, g_C2DA, g_C2D8;
 /* S61010.C */

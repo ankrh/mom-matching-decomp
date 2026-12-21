@@ -1,20 +1,20 @@
 /*
  * FUN_5EC80: shows a list of units at the selected unit's location and returns the chosen unit.
  * FUN_5EF82: draws a unit list and its statistics, and sets up their help regions.
- * FUN_5F637: sets the 9 unit-row click areas g_C2C8[] and group_list_control to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in group_list_control; always makes a full-screen Esc area in group_list_escape_control.
+ * FUN_5F637: sets the 9 unit-row click areas group_list_row_controls[] and group_list_control to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in group_list_control; always makes a full-screen Esc area in group_list_escape_control.
  */
 #include "MOM.H"
-int g_C2C0;
-int g_C2C2;
+int group_list_bottom;   /* screen y of the window's last row */
+int group_list_owner;   /* wizard index; 5 for neutral (monsters, raiders) */
 char g_C2C4[2];
-int g_C2C6;
-int *g_C2C8;
-int *g_C2CA;
-int g_C2CC;
-int g_C2CE;
-int g_C2D0;
-int g_C2D2;
-int g_C2D4;
+int group_list_count;   /* at most 9 */
+int *group_list_row_controls;
+int *group_list_units;  /* unit_list indices */
+int group_list_unit;   /* unit_list index */
+int group_list_rows_top;   /* pixels below the window's top */
+int group_list_rows_left;   /* pixels right of the window's left */
+int group_list_top;   /* screen y */
+int group_list_left;   /* screen x */
 char g_C2D6[2];
 int far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
@@ -27,36 +27,36 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_127E3();
     FUN_1291A();
     result = -1;
-    g_C2CC = p1;
+    group_list_unit = p1;
     FUN_181FC(1, &standard_mouse_regions[0]);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    g_C2CA = FUN_07B09(18);
-    g_C2C8 = FUN_07B09(18);
-    g_C2C2 = unit_list[g_C2CC].owner;
-    g_C2C6 = 0;
-    for (i = 0; i < g_BD92 && g_C2C6 < 9; i++) {
-        if (unit_list[i].owner == unit_list[g_C2CC].owner &&
-            (unit_list[i].plane == unit_list[g_C2CC].plane || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == unit_list[g_C2CC].x &&
-            unit_list[i].y == unit_list[g_C2CC].y) {
-            if (g_C2C2 != g_BD8C && FUN_51E69(i) == 1)
+    group_list_units = FUN_07B09(18);
+    group_list_row_controls = FUN_07B09(18);
+    group_list_owner = unit_list[group_list_unit].owner;
+    group_list_count = 0;
+    for (i = 0; i < g_BD92 && group_list_count < 9; i++) {
+        if (unit_list[i].owner == unit_list[group_list_unit].owner &&
+            (unit_list[i].plane == unit_list[group_list_unit].plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == unit_list[group_list_unit].x &&
+            unit_list[i].y == unit_list[group_list_unit].y) {
+            if (group_list_owner != g_BD8C && FUN_51E69(i) == 1)
                 continue;
-            g_C2CA[g_C2C6] = i;
-            g_C2C6++;
+            group_list_units[group_list_count] = i;
+            group_list_count++;
         }
     }
-    g_C2D4 = 45;
-    g_C2D2 = 0;
-    g_C2D0 = 8;
-    g_C2CE = 24;
-    g_C2C0 = g_C2CE + g_C2C6 * 19;
-    g_C2D2 = 97 - g_C2C0 / 2;
-    g_C2C0 = g_C2D2 + g_C2C0;
+    group_list_left = 45;
+    group_list_top = 0;
+    group_list_rows_left = 8;
+    group_list_rows_top = 24;
+    group_list_bottom = group_list_rows_top + group_list_count * 19;
+    group_list_top = 97 - group_list_bottom / 2;
+    group_list_bottom = group_list_top + group_list_bottom;
     saved = FUN_07D1E(g_998E, 1);
     FUN_1278A();
     FUN_5EF82();
-    FUN_D1167(g_C2D4, g_C2D2, g_C2D4 + 238, g_C2C0 + 5, p3, p4, p3 + 19, p4 + 16, 1);
+    FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
     FUN_22515();
     FUN_224B9(FUN_5EF82, 1);
     FUN_1FC82(1);
@@ -71,9 +71,9 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         click = FUN_1FC38();
         other = FUN_1BDB9();
         if (click == group_list_escape_control) done = 1;
-        for (i = 0; i < g_C2C6; i++) {
-            if (g_C2C8[i] == click) {
-                result = g_C2CA[i];
+        for (i = 0; i < group_list_count; i++) {
+            if (group_list_row_controls[i] == click) {
+                result = group_list_units[i];
                 done = -1;
             }
         }
@@ -101,14 +101,14 @@ void far FUN_5EF82(void)
     int image, px, py, values[5], saved;
     register int i, j;
 
-    if (g_C2C2 == 5)
-        wizard_records[g_C2C2].banner = 5;
-    colors[0] = banner_colors[6][wizard_records[g_C2C2].banner];
-    colors[1] = banner_colors[6][wizard_records[g_C2C2].banner];
-    colors[2] = banner_colors[6][wizard_records[g_C2C2].banner];
-    colors[3] = banner_colors[6][wizard_records[g_C2C2].banner];
-    colors[4] = banner_colors[6][wizard_records[g_C2C2].banner];
-    colors[5] = banner_colors[6][wizard_records[g_C2C2].banner];
+    if (group_list_owner == 5)
+        wizard_records[group_list_owner].banner = 5;
+    colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
+    colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
+    colors[2] = banner_colors[6][wizard_records[group_list_owner].banner];
+    colors[3] = banner_colors[6][wizard_records[group_list_owner].banner];
+    colors[4] = banner_colors[6][wizard_records[group_list_owner].banner];
+    colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0);
@@ -116,31 +116,31 @@ void far FUN_5EF82(void)
         help_regions[i].help_entry = -1;
     FUN_1278A();
     FUN_D1503();
-    FUN_0B250(0, 0, 319, g_C2C0);
-    FUN_13A01(g_C2D4, g_C2D2, g_9756);
+    FUN_0B250(0, 0, 319, group_list_bottom);
+    FUN_13A01(group_list_left, group_list_top, g_9756);
     FUN_0B2A7();
-    FUN_13913(g_C2D4, g_C2C0, g_9754);
-    if (g_C2C2 == 5) {
-        if (unit_types[unit_list[g_C2CA[0]].unit_type].abilities & 1)
+    FUN_13913(group_list_left, group_list_bottom, g_9754);
+    if (group_list_owner == 5) {
+        if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & 1)
             strcpy(text_buf, "Rampaging Monsters");
         else
             strcpy(text_buf, "Raiders");
     } else {
-        strcpy(text_buf, wizard_records[g_C2C2].name);
+        strcpy(text_buf, wizard_records[group_list_owner].name);
         strcat(text_buf, " Units");
     }
     FUN_0C5D5(4, 15, 0, 0);
     FUN_0C62F(252);
-    FUN_0CA11(g_C2D4 + 118, g_C2D2 + 7, text_buf);
-    x = g_C2D4 + g_C2D0;
-    y = g_C2D2 + g_C2CE;
-    for (i = 0; i < g_C2C6; i++) {
-        kind = unit_list[g_C2CA[i]].unit_type;
-        FUN_498CB(x, y, g_C2CA[i],
-                  unit_list[g_C2CA[i]].owner == g_BD8C ? 1 : 3);
-        a = unit_list[g_C2CA[i]].hero_idx;
+    FUN_0CA11(group_list_left + 118, group_list_top + 7, text_buf);
+    x = group_list_left + group_list_rows_left;
+    y = group_list_top + group_list_rows_top;
+    for (i = 0; i < group_list_count; i++) {
+        kind = unit_list[group_list_units[i]].unit_type;
+        FUN_498CB(x, y, group_list_units[i],
+                  unit_list[group_list_units[i]].owner == g_BD8C ? 1 : 3);
+        a = unit_list[group_list_units[i]].hero_idx;
         if (a != -1)
-            strcpy(text_buf, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].name);
+            strcpy(text_buf, wizard_records[(int)unit_list[group_list_units[i]].owner].heroes[a].name);
         else
             strcpy(text_buf, unit_types[kind].name);
         colors[0] = 0xC5;
@@ -151,15 +151,15 @@ void far FUN_5EF82(void)
         FUN_0C5D5(2, 15, 0, 0);
         FUN_0C62F(251);
         FUN_0CC63(x + 24, y + 5, text_buf);
-        saved = unit_list[g_C2CA[i]].unit_type;
-        FUN_8EAB9(g_C2CA[i], battle_unit);
-        unit_list[g_C2CA[i]].unit_type = saved;
+        saved = unit_list[group_list_units[i]].unit_type;
+        FUN_8EAB9(group_list_units[i], battle_unit);
+        unit_list[group_list_units[i]].unit_type = saved;
         colors[0] = 0xFA;
         colors[1] = 0xFC;
         FUN_0C6BD(1, colors);
         FUN_0DE88(1, 15, 0, 0);
         FUN_0C62F(252);
-        px = g_C2D4 + 140;
+        px = group_list_left + 140;
         py = y + 7;
         values[0] = battle_unit->melee;
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
@@ -210,11 +210,11 @@ void far FUN_5EF82(void)
         }
         y += 19;
     }
-    help_regions[g_C2C6 * 5].x1 = g_C2D4;
-    help_regions[g_C2C6 * 5].y1 = g_C2D2;
-    help_regions[g_C2C6 * 5].x2 = g_C2D4 + 237;
-    help_regions[g_C2C6 * 5].y2 = g_C2C0 + 4;
-    help_regions[g_C2C6 * 5].help_entry = 503;
+    help_regions[group_list_count * 5].x1 = group_list_left;
+    help_regions[group_list_count * 5].y1 = group_list_top;
+    help_regions[group_list_count * 5].x2 = group_list_left + 237;
+    help_regions[group_list_count * 5].y2 = group_list_bottom + 4;
+    help_regions[group_list_count * 5].help_entry = 503;
     FUN_49897();
 }
 
@@ -224,16 +224,16 @@ void far FUN_5F637(int mode)
     register int i, y;
 
     for (i = 0; i < 9; i++)
-        g_C2C8[i] = -1000;
+        group_list_row_controls[i] = -1000;
     group_list_control = -1000;
     if (mode == 1) {
-        x = g_C2D4 + g_C2D0;
-        y = g_C2D2 + g_C2CE;
-        for (i = 0; i < g_C2C6; i++) {
-            g_C2C8[i] = FUN_1DCC9(x, y, x + 0xDE, y + 0x12, "X" + 1, -1);
+        x = group_list_left + group_list_rows_left;
+        y = group_list_top + group_list_rows_top;
+        for (i = 0; i < group_list_count; i++) {
+            group_list_row_controls[i] = FUN_1DCC9(x, y, x + 0xDE, y + 0x12, "X" + 1, -1);
             y += 19;
         }
-        group_list_control = FUN_1DCC9(g_C2D4, g_C2D2, g_C2D4 + 0xED, g_C2C0 + 4, "X" + 1, -1);
+        group_list_control = FUN_1DCC9(group_list_left, group_list_top, group_list_left + 0xED, group_list_bottom + 4, "X" + 1, -1);
     }
     group_list_escape_control = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
 }
