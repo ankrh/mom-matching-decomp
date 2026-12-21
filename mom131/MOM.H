@@ -2979,7 +2979,7 @@ extern int conquest_lab_picture, conquest_conqueror_picture, conquest_front_pict
 extern int ending_wizard_picture, defeat_frame_idx, defeat_scaled_picture, active_unit_attack_icons[], sorcery_node_aura_picture, dispels_non_sorcery_picture, nature_node_aura_picture, dispels_non_nature_picture, zombie_mastery_picture, cloud_of_darkness_picture, eternal_night_picture;
 extern int chaos_node_aura_picture, dispels_non_chaos_picture, chaos_surge_picture, charm_of_life_picture, holy_light_picture, holy_arms_picture, crusade_picture;
 /* S6FA80.C */
-extern char *g_C5DA, *g_C5D8, *g_C5D6;
+extern char *surveyor_site_name, *surveyor_guard1_text, *surveyor_guard2_name;
 /* S710D0.C */
 extern signed char path_x[], path_y[], path_move_costs[];
 extern int attack_lead_unit, attack_defender;
