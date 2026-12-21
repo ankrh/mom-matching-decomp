@@ -12,6 +12,7 @@
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
+ * FUN_E83F5: finds the nearest tile in a region whose g_9C94 value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
@@ -1023,8 +1024,32 @@ void far FUN_E7F76(int a, int b, int c)
 
 int far FUN_E83F5(int a, int b, int *c, int *d, int e)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0);
+    unsigned tile;
+    int dist, best, bx, by, sx, sy, x, y;
+    register int plane = e, node;
+
+    best = 1000;
+    sx = g_9E9C[a];
+    sy = g_9E98[a];
+    for (node = g_9EA0[plane][b]; node != -1; node = g_9EA8[plane][node]) {
+        x = g_9EB8[plane][node];
+        y = g_9EB0[plane][node];
+        tile = g_9C94[plane][y * 60 + x];
+        if ((tile & 0x3fff) && !(tile & 0x4000) && !(tile & 0x8000)) {
+            dist = FUN_10A48(sx, sy, x, y, 60);
+            if (dist < best) {
+                best = dist;
+                bx = x;
+                by = y;
+            }
+        }
+    }
+    if (best < 1000) {
+        *c = bx;
+        *d = by;
+        return 1;
+    }
+    return 0;
 }
 
 void far FUN_E8501(int player, int other)
