@@ -4,6 +4,7 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
+   FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 g_019C units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
  */
@@ -194,19 +195,95 @@ void far FUN_422A0(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_424B4()
+void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
 {
-    "Spearmen";
-    "Swordsmen";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int k, need, found, race, built, first;
+    register int i, n;
+
+    race = g_9CBC[city].f_0E;
+    n = 0;
+    g_9CBC[city].f_1E = 0;
+    built = 0;
+    for (i = 1; i < 0x24; i++) {
+        if (g_9CBC[city].f_1F[i] != -1)
+            g_9CBC[city].f_1E = g_9CBC[city].f_1E + 1;
+        if (g_9CBC[city].f_1F[i] == 1)
+            built++;
+    }
+    for (i = 0x23; i < 0xc6 && n < 12; i++) {
+        if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
+            && g_019C[i].f_0E != -1 && g_019C[i].f_0F != -1
+            && g_9CBC[city].f_1F[g_019C[i].f_0E] != -1
+            && g_9CBC[city].f_1F[g_019C[i].f_0E] != 2
+            && g_9CBC[city].f_1F[g_019C[i].f_0F] != -1
+            && g_9CBC[city].f_1F[g_019C[i].f_0F] != 2) {
+            list[n] = i + 100;
+            n = n + 1;
+        }
+    }
+    if (n > 11) {
+        for (i = 0; i < n; i++)
+            list[i] = 0;
+        n = 0;
+        for (i = 0x23; i < 0xc6 && n < 12; i++) {
+            if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
+                && g_019C[i].f_0E != -1 && g_019C[i].f_0F != -1
+                && g_9CBC[city].f_1F[g_019C[i].f_0E] != -1
+                && g_9CBC[city].f_1F[g_019C[i].f_0E] != 2
+                && g_9CBC[city].f_1F[g_019C[i].f_0F] != -1
+                && g_9CBC[city].f_1F[g_019C[i].f_0F] != 2) {
+                if (FUN_06659(g_019C[i].f_00, "Spearmen") == 0
+                    || FUN_06659(g_019C[i].f_00, "Swordsmen") == 0)
+                    continue;
+                list[n] = i + 100;
+                n = n + 1;
+            }
+        }
+    }
+    *units = n;
+    *total = n;
+    first = n;
+    for (i = 1; i < 0x24 && n < 20; i++) {
+        found = 0;
+        if (g_9CBC[city].f_1F[i] == -1 || g_9CBC[city].f_1F[i] == 2) {
+            for (k = 0; k < ((int *)&g_1D9C[race])[-10]; k++) {
+                if (((int *)&g_1D9C[race])[k - 9] == i) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found == 0) {
+                if (g_938C[i].f_14 > 100) {
+                    need = g_938C[i].f_14;
+                    if (FUN_42A30(city, need) == 1
+                        && g_9CBC[city].f_1F[g_938C[i].f_16] != -1
+                        && g_9CBC[city].f_1F[g_938C[i].f_16] != 2) {
+                        list[n] = i;
+                        n = n + 1;
+                    }
+                } else {
+                    if (g_9CBC[city].f_1F[g_938C[i].f_14] != -1
+                        && g_9CBC[city].f_1F[g_938C[i].f_14] != 2
+                        && g_9CBC[city].f_1F[g_938C[i].f_16] != -1
+                        && g_9CBC[city].f_1F[g_938C[i].f_16] != 2) {
+                        list[n] = i;
+                        n = n + 1;
+                    }
+                }
+            }
+        }
+    }
+    *units = *units + 2;
+    first = n - first;
+    if (first > 12) {
+        first = first - 12;
+        n = n - first;
+    }
+    *units = n;
+    *count = n;
 }
 
-void far FUN_42A30(void)
+int far FUN_42A30(int a, int b)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
