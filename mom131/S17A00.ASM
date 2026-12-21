@@ -4,6 +4,10 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EC:WORD
+        PUBLIC  _g_78B4
+        db      0, 0
+_g_78B4 db      1, 2, 4, 8
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -11,9 +15,12 @@ S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_17BF5, _FUN_17C4E, _FUN_17CFB, _FUN_17D89, _FUN_17E33
         PUBLIC  _FUN_17FAF
 
+L17A06 LABEL BYTE
         db      0, 4, 8, 0Dh, 11h, 16h, 1Ah
         db      1Fh, 23h, 28h, 2Dh, 31h, 36h, 3Bh, 3Fh
-        db      44h, 49h, 4Eh, 53h, 58h, 5Dh, 62h, 67h
+        db      44h, 49h, 4Eh, 53h, 58h, 5Dh, 62h
+L17A1C LABEL BYTE
+        db      67h
         db      6Ch, 71h, 77h, 7Ch, 82h, 88h, 8Dh, 93h
         db      99h, 9Fh, 0A6h, 0ACh, 0B3h, 0B9h, 0C0h, 0C8h
         db      0CFh, 0D6h, 0DEh, 0E6h, 0EEh, 0F7h
@@ -40,18 +47,23 @@ L17A33 LABEL BYTE
         db      65h, 0F8h, 70h, 0F9h, 67h, 0FAh, 4Bh, 0FBh
         db      1Ch, 0FCh, 0D9h, 0FCh, 82h, 0FDh, 17h, 0FEh
         db      99h, 0FEh, 6, 0FFh, 60h, 0FFh, 0A6h, 0FFh
-        db      0D8h, 0FFh, 0F6h, 0FFh, 0, 1, 9, 1
+        db      0D8h, 0FFh, 0F6h, 0FFh
+L17AE7 LABEL BYTE
+        db      0, 1, 9, 1
         db      12h, 1, 1Ch, 1, 26h, 1, 31h, 1
         db      3Ch, 1, 47h, 1, 53h, 1, 60h, 1
         db      6Dh, 1, 7Bh, 1, 8Ah, 1, 99h, 1
         db      0AAh, 1, 0BBh, 1, 0CDh, 1, 0E1h, 1
         db      0F6h, 1, 0Ch, 2, 24h, 2, 3Eh, 2
+L17B13 LABEL BYTE
         db      5Bh, 2, 79h, 2, 9Ah, 2, 0BFh, 2
         db      0E7h, 2, 13h, 3, 45h, 3, 7Ch, 3
         db      0BBh, 3, 2, 4, 54h, 4, 0B4h, 4
         db      25h, 5, 0ABh, 5, 50h, 6, 1Dh, 7
         db      25h, 8, 83h, 9, 6Eh, 0Bh, 4Dh, 0Eh
-        db      15h, 13h, 0A3h, 1Ch, 4Dh, 39h, 0F6h, 0FFh
+        db      15h, 13h, 0A3h, 1Ch, 4Dh, 39h
+L17B41 LABEL BYTE
+        db      0F6h, 0FFh
         db      0D8h, 0FFh, 0A6h, 0FFh, 60h, 0FFh, 6, 0FFh
         db      98h, 0FEh, 17h, 0FEh, 82h, 0FDh, 0D9h, 0FCh
         db      1Ch, 0FCh, 4Bh, 0FBh, 67h, 0FAh, 70h, 0F9h
@@ -155,7 +167,7 @@ _FUN_17C4E PROC NEAR
         jne     L17CAD
         cmp     bl, 67h
         jb      L17C91
-        mov     si, 1Ch
+        mov     si, offset L17A1C
         mov     cx, 17h
         mov     di, 16h
 L17C7E:
@@ -174,7 +186,7 @@ L17C89:
         pop     es
         ret
 L17C91:
-        mov     si, 6
+        mov     si, offset L17A06
         mov     cx, 16h
         mov     di, 0
 L17C9A:
@@ -195,7 +207,7 @@ L17CA5:
 L17CAD:
         cmp     bx, 25Bh
         jb      L17CD7
-        mov     si, 113h
+        mov     si, offset L17B13
         mov     cx, 17h
         mov     di, 0
 L17CBC:
@@ -221,7 +233,7 @@ L17CCC:
         pop     es
         ret
 L17CD7:
-        mov     si, 0E7h
+        mov     si, offset L17AE7
         mov     cx, 16h
         mov     di, 0
 L17CE0:
@@ -289,7 +301,7 @@ L17D3A:
         shl     si, 1
         mov     ax, cs
         mov     ds, ax
-        add     si, 141h
+        add     si, offset L17B41
         lodsw
         cmp     bx, 0
         js      L17D65
@@ -484,7 +496,7 @@ _FUN_17E33 PROC FAR
         add     bx, cx
         mov     di, bx
         and     ax, 3
-        mov     si, 78B4h
+        mov     si, offset DGROUP:_g_78B4
         add     si, ax
         lodsb
         mov     ah, al
@@ -638,7 +650,7 @@ _FUN_17FAF PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, 78B4h
+        mov     si, offset DGROUP:_g_78B4
         add     si, ax
         lodsb
         mov     ah, al
@@ -729,7 +741,7 @@ L180DD:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax

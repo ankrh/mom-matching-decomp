@@ -4,6 +4,9 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EC:WORD
+        PUBLIC  _g_78A4
+_g_78A4 db      1, 2, 4, 8
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S16440_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -39,7 +42,7 @@ _FUN_16452 PROC FAR
         shr     bx, 1
         mov     di, bx
         and     ax, 3
-        mov     si, 78A4h
+        mov     si, offset DGROUP:_g_78A4
         add     si, ax
         lodsb
         mov     ah, al
@@ -353,7 +356,7 @@ _FUN_16687 PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, 78A4h
+        mov     si, offset DGROUP:_g_78A4
         add     si, ax
         lodsb
         mov     ah, al
@@ -539,7 +542,7 @@ L16801:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -696,7 +699,7 @@ L16913:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -717,7 +720,7 @@ L1693E:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
 L1695B:
         dec     bx

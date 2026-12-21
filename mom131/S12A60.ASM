@@ -5,6 +5,11 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EC:WORD
+        PUBLIC  _g_78A0
+        db      0, 0
+_g_78A0 db      1, 2, 4, 8
+        EXTRN   _g_760C:WORD
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S12A60_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -34,7 +39,7 @@ _FUN_12A6A PROC FAR
         shr     bx, 1
         mov     di, bx
         and     ax, 3
-        mov     si, 78A0h
+        mov     si, offset DGROUP:_g_78A0
         add     si, ax
         lodsb
         mov     ah, al
@@ -185,7 +190,7 @@ _FUN_12B6A PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, 78A0h
+        mov     si, offset DGROUP:_g_78A0
         add     si, ax
         lodsb
         mov     ah, al
@@ -288,7 +293,7 @@ L12C3C:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -349,7 +354,7 @@ L12CB8:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -396,7 +401,7 @@ L12D12:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
 L12D2F:
         mov     al, byte ptr es:[di]
@@ -458,7 +463,7 @@ _FUN_12D5C PROC FAR
         shl     ax, 1
         add     si, ax
         add     si, 12h
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -525,7 +530,7 @@ L12E1B:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -533,10 +538,10 @@ L12E1B:
         shr     bx, 1
         mov     di, bx
         and     ax, 3
-        mov     bx, 78A0h
+        mov     bx, offset DGROUP:_g_78A0
         add     bx, ax
         mov     ah, byte ptr [bx]
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         mov     bx, word ptr cs:L12D5A
 L12E57:
@@ -689,7 +694,7 @@ _FUN_12F46 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -702,12 +707,12 @@ _FUN_12F46 PROC FAR
         shl     cl, 1
         shl     cl, 1
         shl     cl, 1
-        mov     bx, 78A0h
+        mov     bx, offset DGROUP:_g_78A0
         add     bx, ax
         mov     al, byte ptr [bx]
         mov     ah, al
         or      ah, cl
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         mov     bx, word ptr cs:L12D5A
 L12F8D:
@@ -803,7 +808,7 @@ L1301D:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -864,7 +869,7 @@ L13095:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -911,7 +916,7 @@ L130EF:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
 L1310C:
         mov     al, byte ptr es:[di]

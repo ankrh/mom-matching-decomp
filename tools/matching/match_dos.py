@@ -549,11 +549,12 @@ def candidate_fields(obj, seg, start, end, code_seg=True):
     return fields
 
 
-def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True):
+def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True, names=True):
     """Problems (list of (routine offset, message)) and the bindings made. tables:
     table_extents(), for the rule that no name binds an address inside another global. With
     routine False the bytes are not a routine's (data in an assembly segment), so where the
-    executable's code reaches is not checked."""
+    executable's code reaches is not checked. With names False, what a name binds is not checked
+    against the symbols or AGENTS.md's names (share_dos binds names an executable lacks)."""
     code = bytes(obj.segs[seg]['data'][start:end])
     n = len(code)
     tcode = exe.d[target:target + n]
@@ -619,6 +620,8 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
             problems.append((o, f'{f["name"]} and {owner[base][0]} both bind {fmt(base)}'))
             continue
         bind[key], owner[base] = base, key
+        if not names:
+            continue
         known = symbols.get(base)
         if known is not None and f['name'].startswith('seg:') and \
                 ('_' + known) in {pub[0] for pub in obj.pubs}:
@@ -1240,6 +1243,27 @@ def file_bases(exe, files, routines, spans):
     return out
 
 
+def file_starts(exe, objs, routines, bases, spans):
+    """{object name: file offset of its code's start in exe} for the objects of bases: its
+    segment's start where the executable's segment table gives it; in an executable without one
+    (Resident), the start its first matched routine gives, at most 15 bytes into its frame
+    (place() then reports any routine of it elsewhere), else the frame."""
+    out = {}
+    for objname, base in bases.items():
+        out[objname] = spans[base][0]
+        if not isinstance(exe.ov, Resident):
+            continue
+        for r in sorted(routines, key=lambda r: int(r['target'], 0)):
+            found = os.path.splitext(r['file'])[0].upper() + '.OBJ' == objname and \
+                objs[objname].routine(r['routine'])
+            if found:
+                s = int(r['target'], 0) - found[1]
+                if base <= s < base + 16:
+                    out[objname] = s
+                break
+    return out
+
+
 def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False, record=None,
                show=None, after=None):
     """Build a whole version tree (directory d: its sources, matches.json, symbols.json) and
@@ -1275,9 +1299,11 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     exe.keep_extents([int(r['target'], 0) for r in routines] + ([target] if target else []))
     failed, places = [], {}
 
+    starts = file_starts(exe, objs, routines, bases, spans)
+
     def place(objname, start, at):
         if objname in bases:
-            want = at - spans[bases[objname]][0]
+            want = at - starts[objname]
             if start != want:
                 return (f'it compiles at +0x{start:X} in {objname[:-4]}, and the executable has '
                         f'it at +0x{want:X} in its segment: a routine before it is not as long as '
@@ -1391,7 +1417,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 gaps.append((at, a))
             at = max(at, e)
         for a, e in gaps:
-            problems, _b, _f = compare(exe, obj, seg, a, e, spans[bases[objname]][0] + a, symbols,
+            problems, _b, _f = compare(exe, obj, seg, a, e, starts[objname] + a, symbols,
                                        tables, routine=False)
             if problems:
                 print(f'GAP MISMATCH {objname}: its bytes +0x{a:X}..+0x{e:X}, outside its matched '
@@ -1399,12 +1425,20 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                       f'+{a + problems[0][0]:04X} {problems[0][1]}')
                 bad_gap.append(objname)
                 break
+    next_start = {bases[o]: s for o, s in starts.items()}   # a segment's frame -> its file's start
     for objname, obj in sorted(objs.items()):           # each object's code length
         if objname not in bases:
             continue
         seg_start, seg_end, _entries = spans[bases[objname]]
         size = sum(len(s['data']) for s in obj.segs[1:] if s and s['class'] == 'CODE')
-        if size != seg_end - seg_start:
+        if isinstance(exe.ov, Resident):    # no table: the next segment starts at the end padded
+            end = starts[objname] + size    # to its alignment (at most a paragraph), in its frame
+            nxt = next_start.get(seg_end)
+            if not (0 <= nxt - end < 16 if nxt is not None else -16 < end - seg_end < 16):
+                print(f'LENGTH {objname}: its code ends at 0x{end:X}, the next segment starts at '
+                      + (f'0x{nxt:X}' if nxt is not None else f'its frame 0x{seg_end:X}, or within 15 bytes'))
+                bad_length.append(objname)
+        elif size != seg_end - seg_start:
             print(f'LENGTH {objname}: its code is {size} bytes, its segment {seg_end - seg_start}')
             bad_length.append(objname)
     for objname, obj in sorted(objs.items()):           # each object's initialized data

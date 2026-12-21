@@ -40,7 +40,9 @@ L0DE32 LABEL BYTE
 L0DE34 LABEL BYTE
         db      0, 0
 L0DE36 LABEL BYTE
-        db      0, 0, 0, 0, 0, 0, 0, 0
+        db      0, 0
+L0DE38 LABEL BYTE
+        db      0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
@@ -645,11 +647,11 @@ L0E347:
 L0E34F:
         mov     bx, cs
         mov     es, bx
-        mov     di, 18h
+        mov     di, offset L0DE38
         mov     cx, word ptr cs:L0DE32
         mov     al, 0FFh
         rep stosb
-        mov     di, 18h
+        mov     di, offset L0DE38
 L0E362:
         lodsb
         cmp     al, 0
@@ -673,7 +675,7 @@ L0E37E:
         mov     di, dx
         mov     bx, cs
         mov     ds, bx
-        mov     si, 18h
+        mov     si, offset L0DE38
         add     si, word ptr cs:L0DE30
         mov     cx, word ptr cs:L0DE34
 L0E39A:

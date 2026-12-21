@@ -4,6 +4,8 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_760C:WORD
+        EXTRN   _g_760E:WORD
+        EXTRN   _g_7617:WORD
 _DATA   ENDS
 
 S09490_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -19,7 +21,7 @@ _FUN_0949C PROC FAR
         push    di
         push    es
         push    ds
-        mov     dx, 760Eh
+        mov     dx, offset DGROUP:_g_760E
         mov     ax, 3D00h
         int     21h
         jb      L094EC
@@ -361,7 +363,7 @@ _FUN_096DA PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         pop     ds
         ret
 _FUN_096DA ENDP
@@ -412,16 +414,16 @@ _FUN_09720 PROC FAR
         mov     dx, word ptr [bp+8]
         mov     ax, DGROUP
         mov     ds, ax
-        mov     word ptr ds:[7617h], bx
+        mov     word ptr _g_7617, bx
         inc     bx
-        mov     word ptr ds:[761Bh], bx
+        mov     word ptr _g_7617+4, bx
         inc     bx
-        mov     word ptr ds:[761Fh], bx
+        mov     word ptr _g_7617+8, bx
         inc     bx
-        mov     word ptr ds:[7623h], bx
+        mov     word ptr _g_7617+12, bx
         inc     bx
         mov     cx, 4
-        mov     si, 7617h
+        mov     si, offset DGROUP:_g_7617
         mov     ax, 5000h
         int     67h
         pop     ds

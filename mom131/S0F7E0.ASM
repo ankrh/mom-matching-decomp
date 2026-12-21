@@ -5,6 +5,7 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_E7E4:WORD
         EXTRN   _g_E7E8:WORD
+        EXTRN   _g_760C:WORD
 _DATA   ENDS
 
 S0F7E0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -916,7 +917,7 @@ L0FE99:
         int     67h
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         mov     ds, ax
         jmp     short L0FE4A
 L0FEC5:

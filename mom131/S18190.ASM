@@ -5,17 +5,21 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EE:WORD
         EXTRN   _g_E824:WORD
+        PUBLIC  _g_78B8, _g_78BA
         PUBLIC  _g_78BC, _g_78BE, _g_78C0, _g_78C2, _g_78C4
         PUBLIC  _g_78C6, _g_78CA, _g_78CC, _g_78CE, _g_78D0
         PUBLIC  _g_78D2, _g_78D4, _g_78D6, _g_78D8, _g_78DA
+        PUBLIC  _g_78C8, _g_78DC, _g_78DE, _g_78E0, _g_7D90
         PUBLIC  _g_8240, _g_8242, _g_8244, _g_8246, _g_8248
+_g_78B8 dw      0
+_g_78BA dw      0
 _g_78BC dw      0
 _g_78BE dw      0
 _g_78C0 dw      0
 _g_78C2 dw      9Eh
 _g_78C4 dw      64h
 _g_78C6 dw      1
-        db      2 dup (0)
+_g_78C8 dw      0
 _g_78CA dw      0
 _g_78CC dw      0
 _g_78CE dw      0
@@ -25,7 +29,10 @@ _g_78D4 dw      0
 _g_78D6 dw      0
 _g_78D8 dw      9Eh
 _g_78DA dw      64h
-        db      2404 dup (0)
+_g_78DC dw      0
+_g_78DE dw      0
+_g_78E0 dw      600 dup (0)
+_g_7D90 dw      600 dup (0)
 _g_8240 dw      0
 _g_8242 dw      0
 _g_8244 dw      0
@@ -46,6 +53,7 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_18F24, _FUN_18F42, _FUN_18F49, _FUN_18F50, _FUN_18F6E
         PUBLIC  _FUN_18FA5, _FUN_18FF3
 
+L18194 LABEL BYTE
         db      0, 1Eh, 0A0h, 0, 0, 30h, 0A1h, 0
         db      0, 2Eh, 0A2h, 0, 0, 20h, 0A3h, 0
         db      0, 12h, 0A4h, 0, 0, 21h, 0A5h, 0
@@ -58,7 +66,9 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         db      0, 1Fh, 0B2h, 0, 0, 14h, 0B3h, 0
         db      0, 16h, 0B4h, 0, 0, 2Fh, 0B5h, 0
         db      0, 11h, 0B6h, 0, 0, 2Dh, 0B7h, 0
-        db      0, 15h, 0B8h, 0, 0, 2Ch, 0B9h, 0
+        db      0, 15h, 0B8h, 0
+L181F8 LABEL BYTE
+        db      0, 2Ch, 0B9h, 0
 _FUN_181FC PROC FAR
         push    bp
         mov     bp, sp
@@ -66,10 +76,10 @@ _FUN_181FC PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     cx, word ptr [bp+6]
-        mov     word ptr ds:[78C6h], cx
+        mov     word ptr _g_78C6, cx
         sub     ax, ax
         mov     bx, word ptr [bp+8]
-        mov     word ptr ds:[78DEh], bx
+        mov     word ptr _g_78DE, bx
         dec     cx
         je      L18232
         mov     dx, cx
@@ -87,9 +97,9 @@ L1822D:
         loop    L18221
 L18232:
         mov     ax, word ptr [bx+2]
-        mov     word ptr ds:[78C8h], ax
+        mov     word ptr _g_78C8, ax
         mov     ax, word ptr [bx]
-        mov     word ptr ds:[78B8h], ax
+        mov     word ptr _g_78B8, ax
         pop     ds
         pop     bp
         ret
@@ -103,10 +113,10 @@ _FUN_18240 PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[78B8h]
-        mov     word ptr ds:[78BAh], ax
-        mov     bx, word ptr ds:[78DEh]
-        mov     cx, word ptr ds:[78C6h]
+        mov     ax, word ptr _g_78B8
+        mov     word ptr _g_78BA, ax
+        mov     bx, word ptr _g_78DE
+        mov     cx, word ptr _g_78C6
         dec     cx
         je      L1828B
         mov     dx, cx
@@ -131,9 +141,9 @@ L18286:
         loop    L18266
 L1828B:
         mov     ax, word ptr [bx+2]
-        mov     word ptr ds:[78C8h], ax
+        mov     word ptr _g_78C8, ax
         mov     ax, word ptr [bx]
-        mov     word ptr ds:[78B8h], ax
+        mov     word ptr _g_78B8, ax
         pop     es
         pop     ds
         pop     bp
@@ -144,7 +154,7 @@ _FUN_1829A PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78B8h]
+        mov     ax, word ptr _g_78B8
         pop     ds
         ret
 _FUN_1829A ENDP
@@ -153,7 +163,7 @@ _FUN_182A5 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78C8h]
+        mov     ax, word ptr _g_78C8
         pop     ds
         ret
 _FUN_182A5 ENDP
@@ -163,7 +173,7 @@ _FUN_182B0 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BEh], 0
+        cmp     word ptr _g_78BE, 0
         je      L182D3
         mov     ax, 3
         mov     bx, 0
@@ -271,7 +281,7 @@ _FUN_1838C PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     word ptr ds:[78C0h], 1
+        mov     word ptr _g_78C0, 1
         pop     ds
         ret
 _FUN_1838C ENDP
@@ -283,22 +293,22 @@ _FUN_1839A PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BEh], 0
+        cmp     word ptr _g_78BE, 0
         je      L183D7
         call    _FUN_182D6
-        mov     word ptr ds:[78BCh], 0
-        mov     word ptr ds:[78CAh], 0
-        mov     word ptr ds:[78D2h], 0
+        mov     word ptr _g_78BC, 0
+        mov     word ptr _g_78CA, 0
+        mov     word ptr _g_78D2, 0
         call    far ptr _FUN_187EA
-        mov     word ptr ds:[78D8h], ax
+        mov     word ptr _g_78D8, ax
         call    far ptr _FUN_187F5
-        mov     word ptr ds:[78DAh], ax
+        mov     word ptr _g_78DA, ax
         cli
         mov     ax, 21h
         int     33h
         sti
 L183D7:
-        mov     word ptr ds:[78BEh], 0
+        mov     word ptr _g_78BE, 0
         pop     ds
         pop     es
         pop     di
@@ -313,7 +323,7 @@ _FUN_183E2 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BEh], 0
+        cmp     word ptr _g_78BE, 0
         je      L18412
         cli
         mov     ax, seg _FUN_1844C
@@ -323,7 +333,7 @@ _FUN_183E2 PROC FAR
         mov     dx, offset _FUN_1844C
         int     33h
         mov     ax, 0FFFFh
-        mov     word ptr ds:[78BCh], 1
+        mov     word ptr _g_78BC, 1
         mov     ax, 3
         int     33h
         sti
@@ -342,7 +352,7 @@ _FUN_18417 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BEh], 0
+        cmp     word ptr _g_78BE, 0
         je      L18447
         cli
         mov     ax, seg _FUN_1844C
@@ -352,7 +362,7 @@ _FUN_18417 PROC FAR
         mov     dx, offset _FUN_1844C
         int     33h
         mov     ax, 0FFFFh
-        mov     word ptr ds:[78BCh], 1
+        mov     word ptr _g_78BC, 1
         mov     ax, 3
         int     33h
         sti
@@ -377,9 +387,9 @@ _FUN_1844C PROC FAR
         mov     ds, ax
         mov     ax, cx
         shr     ax, 1
-        mov     word ptr ds:[78C2h], ax
-        mov     word ptr ds:[78C4h], dx
-        cmp     word ptr ds:[78D4h], 0
+        mov     word ptr _g_78C2, ax
+        mov     word ptr _g_78C4, dx
+        cmp     word ptr _g_78D4, 0
         je      L18471
         jmp     near ptr L18524
 L18471:
@@ -389,18 +399,18 @@ L18471:
         push    bx
         push    cx
         push    dx
-        mov     word ptr ds:[78D4h], 1
+        mov     word ptr _g_78D4, 1
         push    bx
         push    dx
         shr     cx, 1
         push    cx
         call    far ptr _FUN_188CC
         add     sp, 6
-        cmp     word ptr ds:[78BCh], 0
+        cmp     word ptr _g_78BC, 0
         jne     L18494
         jmp     near ptr L18518
 L18494:
-        mov     word ptr ds:[78BCh], 0
+        mov     word ptr _g_78BC, 0
         mov     bx, dx
         mov     dx, 3C4h
         mov     ax, 2
@@ -426,7 +436,7 @@ L18494:
         out     dx, al
         push    bx
         push    cx
-        mov     ax, word ptr ds:[78C6h]
+        mov     ax, word ptr _g_78C6
         cmp     ax, 2
         jb      L184D5
         call    _FUN_18240
@@ -456,7 +466,7 @@ L184D5:
         mov     dx, 3CEh
         mov     ax, word ptr [bp-0Ah]
         out     dx, al
-        mov     word ptr ds:[78BCh], 1
+        mov     word ptr _g_78BC, 1
 L18518:
         pop     dx
         pop     cx
@@ -464,7 +474,7 @@ L18518:
         pop     es
         pop     di
         pop     si
-        mov     word ptr ds:[78D4h], 0
+        mov     word ptr _g_78D4, 0
 L18524:
         pop     ax
         pop     ds
@@ -480,10 +490,10 @@ _FUN_1852C PROC FAR
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
-        mov     bx, word ptr ds:[78BCh]
-        mov     word ptr ds:[78DCh], bx
+        mov     bx, word ptr _g_78BC
+        mov     word ptr _g_78DC, bx
         sub     bx, bx
-        mov     word ptr ds:[78BCh], bx
+        mov     word ptr _g_78BC, bx
         pop     bx
         pop     ds
         ret
@@ -494,8 +504,8 @@ _FUN_18544 PROC FAR
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
-        mov     bx, word ptr ds:[78DCh]
-        mov     word ptr ds:[78BCh], bx
+        mov     bx, word ptr _g_78DC
+        mov     word ptr _g_78BC, bx
         pop     bx
         pop     ds
         ret
@@ -505,7 +515,7 @@ _FUN_18556 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78BEh]
+        mov     ax, word ptr _g_78BE
         cmp     ax, 0
         je      L18566
         pop     ds
@@ -902,8 +912,8 @@ L187C1:
         jne     L187C9
         mov     ax, 92h
 L187C9:
-        mov     bx, 4
-        mov     dx, 68h
+        mov     bx, offset L18194
+        mov     dx, offset L181F8
         add     dx, 4
 L187D2:
         mov     cx, word ptr cs:[bx]
@@ -927,7 +937,7 @@ _FUN_187EA PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78C2h]
+        mov     ax, word ptr _g_78C2
         pop     ds
         ret
 _FUN_187EA ENDP
@@ -936,7 +946,7 @@ _FUN_187F5 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78C4h]
+        mov     ax, word ptr _g_78C4
         pop     ds
         ret
 _FUN_187F5 ENDP
@@ -948,10 +958,10 @@ _FUN_18800 PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr [bp+6]
-        mov     word ptr ds:[78C2h], ax
+        mov     word ptr _g_78C2, ax
         mov     ax, word ptr [bp+8]
-        mov     word ptr ds:[78C4h], ax
-        cmp     word ptr ds:[78BEh], 0
+        mov     word ptr _g_78C4, ax
+        cmp     word ptr _g_78BE, 0
         je      L18828
         push    ax
         push    word ptr [bp+6]
@@ -983,7 +993,7 @@ _FUN_18841 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78CCh]
+        mov     ax, word ptr _g_78CC
         pop     ds
         ret
 _FUN_18841 ENDP
@@ -992,7 +1002,7 @@ _FUN_1884C PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78CEh]
+        mov     ax, word ptr _g_78CE
         pop     ds
         ret
 _FUN_1884C ENDP
@@ -1001,7 +1011,7 @@ _FUN_18857 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78D0h]
+        mov     ax, word ptr _g_78D0
         pop     ds
         ret
 _FUN_18857 ENDP
@@ -1010,9 +1020,9 @@ _FUN_18862 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78CAh]
+        mov     ax, word ptr _g_78CA
         sub     bx, bx
-        mov     word ptr ds:[78CAh], bx
+        mov     word ptr _g_78CA, bx
         pop     ds
         ret
 _FUN_18862 ENDP
@@ -1021,9 +1031,9 @@ _FUN_18873 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[78D2h]
+        mov     ax, word ptr _g_78D2
         sub     bx, bx
-        mov     word ptr ds:[78D2h], bx
+        mov     word ptr _g_78D2, bx
         pop     ds
         ret
 _FUN_18873 ENDP
@@ -1034,11 +1044,11 @@ _FUN_18884 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     word ptr ds:[78D2h], 1
+        mov     word ptr _g_78D2, 1
         mov     ax, word ptr [bp+6]
-        mov     word ptr ds:[78CCh], ax
+        mov     word ptr _g_78CC, ax
         mov     ax, word ptr [bp+8]
-        mov     word ptr ds:[78CEh], ax
+        mov     word ptr _g_78CE, ax
         pop     ds
         pop     bp
         ret
@@ -1050,14 +1060,14 @@ _FUN_188A2 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     word ptr ds:[78D2h], 1
-        mov     word ptr ds:[78CAh], 1
+        mov     word ptr _g_78D2, 1
+        mov     word ptr _g_78CA, 1
         mov     ax, word ptr [bp+6]
-        mov     word ptr ds:[78CCh], ax
+        mov     word ptr _g_78CC, ax
         mov     ax, word ptr [bp+8]
-        mov     word ptr ds:[78CEh], ax
+        mov     word ptr _g_78CE, ax
         mov     ax, word ptr [bp+0Ah]
-        mov     word ptr ds:[78D0h], ax
+        mov     word ptr _g_78D0, ax
         pop     ds
         pop     bp
         ret
@@ -1103,9 +1113,9 @@ _FUN_18906 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78B8h], 0
+        cmp     word ptr _g_78B8, 0
         jne     L18931
-        cmp     word ptr ds:[78D6h], 0
+        cmp     word ptr _g_78D6, 0
         je      L1892B
         pop     ds
         pop     es
@@ -1141,9 +1151,9 @@ L1895A:
         mul     cx
         add     si, ax
         sub     di, di
-        mov     word ptr es:[di+78E0h], si
+        mov     word ptr es:_g_78E0[di], si
         add     di, 2
-        mov     word ptr es:[di+78E0h], bx
+        mov     word ptr es:_g_78E0[di], bx
         add     di, 2
         mov     byte ptr [bp-6], bl
         mov     ax, word ptr [bp+8]
@@ -1153,7 +1163,7 @@ L1895A:
         js      L18988
         sub     bx, ax
 L18988:
-        mov     word ptr es:[di+78E0h], bx
+        mov     word ptr es:_g_78E0[di], bx
         add     di, 2
         mov     word ptr [bp-4], bx
         mov     word ptr [bp-2], si
@@ -1170,7 +1180,7 @@ L189A4:
         mov     cx, word ptr [bp-4]
 L189A7:
         lodsw
-        mov     word ptr es:[di+78E0h], ax
+        mov     word ptr es:_g_78E0[di], ax
         add     di, 2
         add     si, 4Eh
         loop    L189A7
@@ -1205,11 +1215,11 @@ _FUN_189D9 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78B8h], 0
+        cmp     word ptr _g_78B8, 0
         jne     L18A0B
-        cmp     word ptr ds:[78BAh], 0
+        cmp     word ptr _g_78BA, 0
         jne     L18A0B
-        cmp     word ptr ds:[78D6h], 0
+        cmp     word ptr _g_78D6, 0
         je      L18A05
         pop     ds
         pop     es
@@ -1246,9 +1256,9 @@ L18A38:
         mul     cx
         add     si, ax
         sub     di, di
-        mov     word ptr es:[di+7D90h], si
+        mov     word ptr es:_g_7D90[di], si
         add     di, 2
-        mov     word ptr es:[di+7D90h], bx
+        mov     word ptr es:_g_7D90[di], bx
         add     di, 2
         mov     byte ptr [bp-6], bl
         mov     ax, word ptr [bp+8]
@@ -1258,7 +1268,7 @@ L18A38:
         js      L18A66
         sub     bx, ax
 L18A66:
-        mov     word ptr es:[di+7D90h], bx
+        mov     word ptr es:_g_7D90[di], bx
         add     di, 2
         mov     word ptr [bp-4], bx
         mov     word ptr [bp-2], si
@@ -1275,7 +1285,7 @@ L18A82:
         mov     cx, word ptr [bp-4]
 L18A85:
         lodsw
-        mov     word ptr es:[di+7D90h], ax
+        mov     word ptr es:_g_7D90[di], ax
         add     di, 2
         add     si, 4Eh
         loop    L18A85
@@ -1312,7 +1322,7 @@ _FUN_18AB7 PROC FAR
         mov     ds, ax
         mov     ax, ds
         mov     es, ax
-        mov     ax, word ptr ds:[76EEh]
+        mov     ax, word ptr _g_76EE
         mov     ah, al
         sub     al, al
         shl     ax, 1
@@ -1334,9 +1344,9 @@ L18AEF:
         mul     cx
         add     si, ax
         sub     di, di
-        mov     word ptr es:[di+78E0h], si
+        mov     word ptr es:_g_78E0[di], si
         add     di, 2
-        mov     word ptr es:[di+78E0h], bx
+        mov     word ptr es:_g_78E0[di], bx
         add     di, 2
         mov     byte ptr [bp-6], bl
         mov     ax, word ptr [bp+8]
@@ -1346,7 +1356,7 @@ L18AEF:
         js      L18B1D
         sub     bx, ax
 L18B1D:
-        mov     word ptr es:[di+78E0h], bx
+        mov     word ptr es:_g_78E0[di], bx
         add     di, 2
         mov     word ptr [bp-4], bx
         mov     word ptr [bp-2], si
@@ -1363,7 +1373,7 @@ L18B39:
         mov     cx, word ptr [bp-4]
 L18B3C:
         lodsw
-        mov     word ptr es:[di+78E0h], ax
+        mov     word ptr es:_g_78E0[di], ax
         add     di, 2
         add     si, 4Eh
         loop    L18B3C
@@ -1396,8 +1406,8 @@ _FUN_18B6E PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     es, ax
-        mov     di, 78E0h
-        mov     si, 7D90h
+        mov     di, offset DGROUP:_g_78E0
+        mov     si, offset DGROUP:_g_7D90
         mov     cx, 258h
         rep movsw
         pop     ds
@@ -1417,7 +1427,7 @@ _FUN_18B89 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BAh], 0
+        cmp     word ptr _g_78BA, 0
         jne     L18BA7
         pop     ds
         pop     es
@@ -1428,13 +1438,13 @@ _FUN_18B89 PROC FAR
         ret
 L18BA7:
         sub     si, si
-        mov     di, word ptr [si+78E0h]
+        mov     di, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-2], di
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     byte ptr [bp-6], al
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-4], ax
         mov     ax, word ptr _g_76EE
@@ -1456,7 +1466,7 @@ L18BE0:
 L18BE5:
         mov     cx, word ptr [bp-4]
 L18BE8:
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         stosw
         add     si, 2
         add     di, 4Eh
@@ -1492,7 +1502,7 @@ _FUN_18C19 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BAh], 0
+        cmp     word ptr _g_78BA, 0
         jne     L18C37
         pop     ds
         pop     es
@@ -1511,13 +1521,13 @@ L18C37:
         add     ax, 0A000h
         mov     es, ax
         sub     si, si
-        mov     di, word ptr [si+78E0h]
+        mov     di, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-2], di
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     byte ptr [bp-6], al
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-4], ax
         mov     bl, 1
@@ -1532,7 +1542,7 @@ L18C74:
 L18C79:
         mov     cx, word ptr [bp-4]
 L18C7C:
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         stosw
         add     si, 2
         add     di, 4Eh
@@ -1568,7 +1578,7 @@ _FUN_18CAD PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        cmp     word ptr ds:[78BAh], 0
+        cmp     word ptr _g_78BA, 0
         jne     L18CCB
         pop     ds
         pop     es
@@ -1579,13 +1589,13 @@ _FUN_18CAD PROC FAR
         ret
 L18CCB:
         sub     si, si
-        mov     di, word ptr [si+78E0h]
+        mov     di, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-2], di
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     byte ptr [bp-6], al
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         add     si, 2
         mov     word ptr [bp-4], ax
         mov     ax, 0A800h
@@ -1602,7 +1612,7 @@ L18CF9:
 L18CFE:
         mov     cx, word ptr [bp-4]
 L18D01:
-        mov     ax, word ptr [si+78E0h]
+        mov     ax, word ptr _g_78E0[si]
         stosw
         add     si, 2
         add     di, 4Eh
@@ -1637,7 +1647,7 @@ _FUN_18D32 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     dx, word ptr ds:[78B8h]
+        mov     dx, word ptr _g_78B8
         cmp     dx, 0
         je      L18D52
         mov     bx, word ptr [bp+6]
@@ -1661,7 +1671,7 @@ _FUN_18D58 PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     dx, word ptr ds:[78B8h]
+        mov     dx, word ptr _g_78B8
         cmp     dx, 0
         je      L18D78
         mov     bx, word ptr [bp+6]
@@ -1986,7 +1996,8 @@ L18F96:
         pop     ds
         pop     es
         ret
-        db      0A1h, 44h, 82h, 0CBh
+        mov     ax, word ptr _g_8244
+        retf
 _FUN_18F6E ENDP
 
 _FUN_18FA5 PROC FAR

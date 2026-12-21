@@ -28,7 +28,11 @@
  */
 #include "MOM.H"
 unsigned g_E8B0;
-char g_E8B2[24];
+char g_E8B2[12];
+int g_E8BE;
+int g_E8C0;
+int g_E8C2;
+char g_E8C4[6];
 int g_E8CA;
 struct s_E8CC g_E8CC;
 char g_E8D2[22];
@@ -54,7 +58,7 @@ char g_82BA[4] = {0, 0, 0, 0};
 int g_82BE = 0;
 char g_82C0[6] = "AIDT\000";
 int g_82C6[4] = {16, 10, 10, 10};
-int *g_82CE[4] = {(int *)0xE8BE, (int *)0xE8C0, (int *)0xE8C2, (int *)&g_E8CA};
+int *g_82CE[4] = {&g_E8BE, &g_E8C0, &g_E8C2, &g_E8CA};
 
 int far *far FUN_23F14(int handle, int b, int a)
 {

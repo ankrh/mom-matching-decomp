@@ -8,6 +8,11 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EC:WORD
         EXTRN   _g_E7E8:WORD
         EXTRN   _g_E7FA:WORD
+        PUBLIC  _g_78AE
+        db      0, 0
+_g_78AE db      1, 2, 4, 8
+        EXTRN   _g_760C:WORD
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -194,7 +199,7 @@ _FUN_17084 PROC FAR
         shl     ax, 1
         add     si, ax
         add     si, 12h
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -232,7 +237,7 @@ L170F9:
         mov     ax, word ptr [bp+0Ah]
         mov     es, ax
         mov     di, 10h
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
 L1712A:
         push    di
@@ -369,7 +374,7 @@ _FUN_171E3 PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, 78AEh
+        mov     si, offset DGROUP:_g_78AE
         add     si, ax
         lodsb
         mov     ah, al
@@ -512,7 +517,7 @@ L17306:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -696,7 +701,7 @@ L17456:
         loop    L1744A
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[0E7E8h]
+        mov     ax, word ptr _g_E7E8
         mov     ds, ax
         mov     si, 0
         mov     cx, 100h
@@ -954,7 +959,9 @@ L1765F:
         pop     bp
         ret
 L17673 LABEL BYTE
-        db      0, 0, 2Ah, 44h, 23h, 1, 46h, 19h
+        db      0, 0
+L17675 LABEL BYTE
+        db      2Ah, 44h, 23h, 1, 46h, 19h
         db      4Fh, 3Bh, 3Fh, 41h, 6, 2Eh, 52h, 1Ch
         db      3Eh, 5Ch, 60h, 2Bh, 1Ch, 25h, 5Ch, 5
         db      3, 36h, 5Dh, 53h, 16h, 11h, 13h, 60h
@@ -1017,7 +1024,7 @@ L177A3:
         xor     ah, ah
         mov     bx, ax
         mov     si, bx
-        add     si, 6E5h
+        add     si, offset L17675
         mov     cx, word ptr es:[2]
 L177C1:
         lodsb
@@ -1032,7 +1039,7 @@ L177CD:
         inc     bx
         xor     bh, bh
         mov     si, bx
-        add     si, 6E5h
+        add     si, offset L17675
         loop    L177C1
         dec     word ptr cs:L171DF
         jne     L177A3

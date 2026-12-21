@@ -15,6 +15,7 @@ S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_07317, _FUN_07371, _FUN_07380, _FUN_07396, _FUN_073FE
         PUBLIC  _FUN_0744C, _FUN_07483
 
+L07314 LABEL BYTE
         db      0B0h, 0, 0CFh
 _FUN_07317 PROC FAR
         push    bp
@@ -30,7 +31,7 @@ _FUN_07317 PROC FAR
         mov     word ptr _g_71E8, es
         mov     ax, cs
         mov     ds, ax
-        mov     dx, 4
+        mov     dx, offset L07314
         mov     al, 24h
         mov     ah, 25h
         int     21h
@@ -48,8 +49,8 @@ L0734F:
         mov     ah, 36h
         int     21h
         push    ax
-        mov     dx, word ptr ds:[71E6h]
-        mov     ds, word ptr ds:[71E8h]
+        mov     dx, word ptr _g_71E6
+        mov     ds, word ptr _g_71E8
         mov     al, 24h
         mov     ah, 25h
         int     21h

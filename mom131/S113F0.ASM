@@ -3,6 +3,12 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
+        PUBLIC  _g_7894
+        db      0, 0
+_g_7894 db      1, 2, 4, 8
+        EXTRN   _g_760C:WORD
+        EXTRN   _g_76EC:WORD
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S113F0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -53,7 +59,7 @@ _FUN_113FE PROC FAR
         shl     ax, 1
         add     si, ax
         add     si, 12h
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -119,7 +125,7 @@ L114C1:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -127,10 +133,10 @@ L114C1:
         shr     bx, 1
         mov     di, bx
         and     ax, 3
-        mov     bx, 7894h
+        mov     bx, offset DGROUP:_g_7894
         add     bx, ax
         mov     ah, byte ptr [bx]
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         mov     bx, word ptr cs:L113FC
 L114FD:
@@ -283,7 +289,7 @@ _FUN_115F4 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -296,12 +302,12 @@ _FUN_115F4 PROC FAR
         shl     cl, 1
         shl     cl, 1
         shl     cl, 1
-        mov     bx, 7894h
+        mov     bx, offset DGROUP:_g_7894
         add     bx, ax
         mov     al, byte ptr [bx]
         mov     ah, al
         or      ah, cl
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         mov     bx, word ptr cs:L113FC
 L1163B:
@@ -397,7 +403,7 @@ L116CB:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -458,7 +464,7 @@ L11743:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -505,7 +511,7 @@ L1179D:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
 L117BA:
         mov     al, byte ptr es:[di]

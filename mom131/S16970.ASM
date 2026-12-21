@@ -4,6 +4,11 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
+        PUBLIC  _g_78A8
+_g_78A8 db      1, 2, 4, 8
+        EXTRN   _g_760C:WORD
+        EXTRN   _g_76EC:WORD
+        EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
 S16970_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -55,7 +60,7 @@ _FUN_16980 PROC FAR
         shl     ax, 1
         add     si, ax
         add     si, 12h
-        mov     ax, word ptr ds:[760Ch]
+        mov     ax, word ptr _g_760C
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -120,7 +125,7 @@ L16A43:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -128,7 +133,7 @@ L16A43:
         shr     bx, 1
         mov     di, bx
         and     ax, 3
-        mov     bx, 78A8h
+        mov     bx, offset DGROUP:_g_78A8
         add     bx, ax
         mov     ah, byte ptr [bx]
         mov     bx, word ptr [bp+10h]
@@ -138,7 +143,7 @@ L16A43:
         mov     bx, word ptr [bp+0Ch]
         mov     word ptr cs:L16976, bx
         mov     cx, word ptr [bp+0Eh]
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         cmp     cx, 0
         je      L16AC0
@@ -456,7 +461,7 @@ _FUN_16CA4 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr ds:[76ECh]
+        add     ax, word ptr _g_76EC
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     bx, ax
@@ -470,7 +475,7 @@ _FUN_16CA4 PROC FAR
         shl     bl, 1
         shl     bl, 1
         mov     cx, si
-        mov     si, 78A8h
+        mov     si, offset DGROUP:_g_78A8
         add     si, ax
         lodsb
         mov     ah, al
@@ -483,7 +488,7 @@ _FUN_16CA4 PROC FAR
         mov     bx, word ptr [bp+0Ch]
         mov     word ptr cs:L16976, bx
         mov     cx, word ptr [bp+0Eh]
-        mov     bx, word ptr ds:[760Ch]
+        mov     bx, word ptr _g_760C
         mov     ds, bx
         cmp     cx, 0
         je      L16D25
@@ -656,7 +661,7 @@ L16E25:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -813,7 +818,7 @@ L16F37:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -834,7 +839,7 @@ L16F62:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr ds:[0E7E4h]
+        add     si, word ptr _g_E7E4
         mov     ds, si
 L16F7F:
         dec     bx

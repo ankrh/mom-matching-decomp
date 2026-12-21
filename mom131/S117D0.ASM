@@ -17,13 +17,9 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _g_76EE:WORD
-        PUBLIC  _g_7898
-        db      0, 0, 1, 2, 4, 8
+        PUBLIC  _g_7898, _g_789A
 _g_7898 dw      0
-        db      1, 2, 4, 8, 0, 0, 1, 2, 4, 8, 1, 2
-        db      4, 8, 1, 2, 4, 8, 0, 0, 1, 2, 4, 8
-        db      0, 0, 1, 2, 4, 8
-        db      4 dup (0)
+_g_789A db      1, 2, 4, 8
 _DATA   ENDS
 
 S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
@@ -1123,7 +1119,7 @@ _FUN_1229E PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr ds:[7898h]
+        mov     ax, word ptr _g_7898
         mov     ds, ax
         call    _FUN_187F5
         push    ax
@@ -1321,7 +1317,7 @@ _FUN_12446 PROC FAR
         mov     word ptr cs:L11962, di
         mov     bx, word ptr [bp+6]
         and     bx, 3
-        add     bx, 789Ah
+        add     bx, offset DGROUP:_g_789A
         mov     bh, byte ptr [bx]
         xor     bl, bl
         mov     ax, 0A800h

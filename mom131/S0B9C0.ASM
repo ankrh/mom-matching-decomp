@@ -7,6 +7,11 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_E7E4:WORD
         EXTRN   _g_E7E8:WORD
         EXTRN   _g_E7FA:WORD
+        EXTRN   _g_76F0:WORD
+        EXTRN   _g_76F4:WORD
+        EXTRN   _g_76F8:WORD
+        EXTRN   _g_76FC:WORD
+        EXTRN   _g_773C:WORD
 _DATA   ENDS
 
 S0B9C0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -55,13 +60,13 @@ _FUN_0B9E0 PROC FAR
         cmp     ax, bx
         jne     L0BA4E
         mov     di, ax
-        mov     si, 76F0h
+        mov     si, offset DGROUP:_g_76F0
         mov     ax, word ptr [bp+6]
         and     ax, 3
         add     si, ax
         lodsb
         mov     bl, al
-        mov     si, 76F4h
+        mov     si, offset DGROUP:_g_76F4
         mov     ax, word ptr [bp+0Ah]
         and     ax, 3
         add     si, ax
@@ -109,7 +114,7 @@ L0BA4E:
         shr     di, 1
         shr     di, 1
         and     bx, 3
-        add     bx, 76F0h
+        add     bx, offset DGROUP:_g_76F0
         mov     al, byte ptr [bx]
         mov     dx, 3C5h
         out     dx, al
@@ -124,7 +129,7 @@ L0BA84:
         shr     di, 1
         shr     di, 1
         and     bx, 3
-        add     bx, 76F4h
+        add     bx, offset DGROUP:_g_76F4
         mov     al, byte ptr [bx]
         mov     dx, 3C5h
         out     dx, al
@@ -178,7 +183,7 @@ _FUN_0BAE4 PROC FAR
         shr     di, 1
         shr     di, 1
         and     bx, 3
-        add     bx, 76F8h
+        add     bx, offset DGROUP:_g_76F8
         mov     ah, byte ptr [bx]
         mov     dx, 3C4h
         mov     al, 2
@@ -479,7 +484,7 @@ _FUN_0BD49 PROC FAR
         push    es
         mov     ax, ds
         mov     es, ax
-        mov     di, 76FCh
+        mov     di, offset DGROUP:_g_76FC
         cmp     dx, 100h
         jb      L0BD68
         mov     si, dx
@@ -580,7 +585,7 @@ _FUN_0BD80 PROC FAR
 L0BE1B:
         xor     ah, ah
         mov     word ptr [bp-0Eh], ax
-        mov     bx, 76FCh
+        mov     bx, offset DGROUP:_g_76FC
         jmp     short L0BE34
         db      90h
 L0BE26:
@@ -606,7 +611,7 @@ L0BE4D:
         mov     word ptr [bp-8], dx
         mov     si, word ptr [bp-12h]
         inc     byte ptr [bp-12h]
-        add     si, 773Ch
+        add     si, offset DGROUP:_g_773C
         lodsb
         xor     ah, ah
         shl     ax, 1
@@ -1212,7 +1217,7 @@ _FUN_0C2F0 PROC FAR
 L0C372:
         xor     ah, ah
         mov     word ptr [bp-0Eh], ax
-        mov     bx, 76FCh
+        mov     bx, offset DGROUP:_g_76FC
         jmp     short L0C38B
         db      90h
 L0C37D:
@@ -1235,7 +1240,7 @@ L0C38B:
 L0C3A3:
         mov     si, word ptr [bp-12h]
         inc     byte ptr [bp-12h]
-        add     si, 773Ch
+        add     si, offset DGROUP:_g_773C
         lodsb
         xor     ah, ah
         shl     ax, 1
@@ -1287,13 +1292,13 @@ _FUN_0C3DA PROC FAR
         cmp     ax, bx
         jne     L0C452
         mov     di, ax
-        mov     si, 76F0h
+        mov     si, offset DGROUP:_g_76F0
         mov     ax, word ptr [bp+6]
         and     ax, 3
         add     si, ax
         lodsb
         mov     bl, al
-        mov     si, 76F4h
+        mov     si, offset DGROUP:_g_76F4
         mov     ax, word ptr [bp+0Ah]
         and     ax, 3
         add     si, ax
@@ -1341,7 +1346,7 @@ L0C452:
         shr     di, 1
         shr     di, 1
         and     bx, 3
-        add     bx, 76F0h
+        add     bx, offset DGROUP:_g_76F0
         mov     ah, byte ptr [bx]
         mov     bl, byte ptr [bp-6]
         xor     bh, bh
@@ -1353,7 +1358,7 @@ L0C489:
         mov     al, byte ptr [bp+0Eh]
         stosb
         dec     di
-        mov     al, byte ptr [bx+773Ch]
+        mov     al, byte ptr _g_773C[bx]
         and     al, ah
         out     dx, al
         mov     al, byte ptr [bp+10h]
@@ -1369,7 +1374,7 @@ L0C489:
         shr     di, 1
         shr     di, 1
         and     bx, 3
-        add     bx, 76F4h
+        add     bx, offset DGROUP:_g_76F4
         mov     ah, byte ptr [bx]
         mov     bl, byte ptr [bp-6]
         xor     bh, bh
@@ -1381,7 +1386,7 @@ L0C4CA:
         mov     al, byte ptr [bp+0Eh]
         stosb
         dec     di
-        mov     al, byte ptr [bx+773Ch]
+        mov     al, byte ptr _g_773C[bx]
         and     al, ah
         out     dx, al
         mov     al, byte ptr [bp+10h]
@@ -1419,7 +1424,7 @@ L0C51D:
         mov     al, byte ptr [bp+0Eh]
         stosb
         dec     di
-        mov     al, byte ptr [bx+773Ch]
+        mov     al, byte ptr _g_773C[bx]
         and     al, 0Fh
         out     dx, al
         mov     al, byte ptr [bp+10h]
