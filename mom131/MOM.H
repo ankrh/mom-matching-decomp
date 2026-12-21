@@ -3111,7 +3111,7 @@ extern char g_CF9E[];
 /* M44E70.C */
 extern char g_M9488[];
 /* SD5A00.C */
-extern int g_CF9C, g_CF9A;
+extern int figurex_emm_handle, tilexxx_emm_handle;
 /* SD89F0.C */
 extern int attacker_floating_island, defender_floating_island;
 /* SDBC80.C */

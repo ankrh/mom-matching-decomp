@@ -31,9 +31,9 @@
  *   FUN_DBA32/FUN_DBA68 results, sorts it in with FUN_D8466 and counts it (error past 256).
  * FUN_D8466: inserts entry g_D15E into the order list g_D280 before the first entry whose combat_draw_entries
  *   long f_1A is not below its own, shifting the rest up; returns 0 if there is no such entry.
- * FUN_D84F1: calls FUN_09720(n * 3 / 2, g_CF9C), then FUN_07A7D on emm_page_frame + n * 0x38 (+0x200 if
+ * FUN_D84F1: calls FUN_09720(n * 3 / 2, figurex_emm_handle), then FUN_07A7D on emm_page_frame + n * 0x38 (+0x200 if
  *   n is odd) with 4/6/8/10 and 0x12FA/0x4ECF/0x637/1.
- * FUN_D858D: calls FUN_09720(0, g_CF9A), then FUN_07A7D on emm_page_frame with 4/6/8/10 and
+ * FUN_D858D: calls FUN_09720(0, tilexxx_emm_handle), then FUN_07A7D on emm_page_frame with 4/6/8/10 and
  *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
@@ -41,8 +41,8 @@
  * FUN_D887C: does nothing (an empty routine).
  */
 #include "MOM.H"
-int g_CF9A;
-int g_CF9C;
+int tilexxx_emm_handle;
+int figurex_emm_handle;
 char g_CF9E[2];
 int combat_enchanted_road; /* 1 if the battle's square has an enchanted road: road_pictures 14-27 */
 int wall_rise_pictures[13]; /* WALLRISE frames by wall section; the 14th of Wall of Fire's or Darkness's falls in hit_pictures[0] */
@@ -1211,7 +1211,7 @@ void far FUN_D84F1(int n)
         offset = 0x200;
     }
     offset += n * 0x38;
-    FUN_09720(half, g_CF9C);
+    FUN_09720(half, figurex_emm_handle);
     FUN_07A7D(emm_page_frame + offset, 4, 0x12FA);
     FUN_07A7D(emm_page_frame + offset, 6, 0x4ECF);
     FUN_07A7D(emm_page_frame + offset, 8, 0x637);
@@ -1219,7 +1219,7 @@ void far FUN_D84F1(int n)
 }
 void far FUN_D858D(void)
 {
-    FUN_09720(0, g_CF9A);
+    FUN_09720(0, tilexxx_emm_handle);
     FUN_07A7D(emm_page_frame, 4, 0x12FA);
     FUN_07A7D(emm_page_frame, 6, 0x4ECF);
     FUN_07A7D(emm_page_frame, 8, 0xBFF);

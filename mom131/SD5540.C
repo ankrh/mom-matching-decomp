@@ -6,8 +6,8 @@ void far FUN_D5540(int size)
 {
     register int seg;
 
-    g_CF9C = FUN_0AA8A(0x1C, "FIGUREX", 1);
-    g_CF9A = FUN_0AA8A(3, "TILEXXX", 1);
+    figurex_emm_handle = FUN_0AA8A(0x1C, "FIGUREX", 1);
+    tilexxx_emm_handle = FUN_0AA8A(3, "TILEXXX", 1);
     g_9D1A = 0xDBF;
     g_998E = FUN_07B8F(size + 0x203);
     g_998C = FUN_07B8F(0x96);
