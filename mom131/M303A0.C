@@ -1,6 +1,7 @@
 /* * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
    *   available menu item, the selected item's button frames, and the copyright line.
-   FUN_M31442 computes a value and fills six arrays with random values from 0 to 2. */
+   FUN_M31442 computes a value and fills six arrays with random values from 0 to 2.
+   FUN_M32EF4 draws icons for the positive entries in a selected record. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -221,9 +222,43 @@ void far FUN_M32DAA(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M32EF4(void)
+void far FUN_M32EF4(int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int a, b, *values, count1, count2, first, second;
+    register int i, x;
+    a = -1;
+    b = -1;
+    count1 = 0;
+    count2 = 0;
+    x = 0x24;
+    first = -1;
+    second = -1;
+    values = g_M2ADA[p];
+    for (i = 0; i < 5; i++) {
+        if (values[i] > 0) {
+            if (a == -1) {
+                a = i * 3;
+                count1 += values[i];
+                first = i;
+            } else {
+                b = i * 3;
+                count2 += values[i];
+                second = i;
+            }
+        }
+    }
+    if (a != -1) {
+        for (i = 0; i < count1; i++) {
+            FUN_13913(x, 0x87, g_M8DE6[a + g_M8D52[i]]);
+            x += 8;
+        }
+    }
+    if (b != -1) {
+        for (i = 0; i < count2; i++) {
+            FUN_13913(x, 0x87, g_M8DE6[b + g_M8D52[i]]);
+            x += 8;
+        }
+    }
 }
 
 void far FUN_M32FED(void)
