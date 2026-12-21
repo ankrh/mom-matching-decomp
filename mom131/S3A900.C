@@ -15,6 +15,7 @@
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
  * FUN_3CCCF: draws each frame of a city picture (g_92B8 by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
  * FUN_3CF93: sets g_BF80 when city or player conditions restrict the current city.
+ * FUN_3D00C: draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -905,7 +906,34 @@ void far FUN_3CF93(void)
 
 void far FUN_3D00C(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, worldx, worldy, plane, skip;
+    register int i, j;
+    plane = g_BD86;
+    worldy = g_BF8A;
+    y = 4;
+    for (j = 0; j < 5; j++) {
+        worldx = g_BF8C;
+        x = 0xD7;
+        for (i = 0; i < 5; i++) {
+            skip = 0;
+            if ((j == 0 || j == 4) && (i == 0 || i == 4)) {
+                FUN_0B89D(x, y, x + 19, y + 17, 15, 7);
+                skip = 1;
+            }
+            if (skip == 0) {
+                FUN_0AD61();
+                if (FUN_C2F24(worldx, worldy, plane) == 1)
+                    FUN_13913(x + 7, y + 4, g_95F0);
+            }
+            x += 20;
+            worldx++;
+            if (worldx >= 60)
+                worldx = 0;
+        }
+        y += 18;
+        worldy++;
+    }
+    FUN_4E66F(0xD7, 4, 5, 5, g_BF8C, g_BF8A, g_BD86);
+    FUN_D3724(0xD7, 4, 5, 5, g_BF8C, g_BF8A);
 }
 
