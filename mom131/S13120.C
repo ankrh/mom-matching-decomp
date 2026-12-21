@@ -5,6 +5,8 @@
    FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
+   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
+     FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
    FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
    FUN_13D92: clears the word at offset 4 in a picture header.
    FUN_13DA9: reads the word at offset 4 in a picture header.
@@ -221,10 +223,81 @@ void far FUN_13913(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_13A01(int p1, int p2, int p3)
+int far FUN_13A01(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int flag, frame, x2, y2, w, h, skipx, skipy, bits, pixseg;
+    int header[9];
+    register int x, y;
+
+    if (p1 > g_76DE) return 0;
+    if (p2 > g_76E0) return 0;
+    FUN_10336((void _seg *)0 + (void near *)header, (void _seg *)p3 + (void near *)0, 16);
+    x2 = p1 + header[0] - 1;
+    if (x2 < g_76DA) return 0;
+    y2 = p2 + header[1] - 1;
+    if (y2 < g_76DC) return 0;
+    if (p1 >= g_76DA) {
+        skipx = 0;
+        x = p1;
+    } else {
+        skipx = g_76DA - p1;
+        x = g_76DA;
+    }
+    if (p2 >= g_76DC) {
+        skipy = 0;
+        y = p2;
+    } else {
+        skipy = g_76DC - p2;
+        y = g_76DC;
+    }
+    w = (x2 < g_76DE ? x2 : g_76DE) - x + 1;
+    h = (y2 < g_76E0 ? y2 : g_76E0) - y + 1;
+    frame = header[2];
+    header[2]++;
+    if (header[2] >= header[3])
+        FUN_07A7D(p3, 4, header[4]);
+    else
+        FUN_07A7D(p3, 4, header[2]);
+    if (header[7] != 0)
+        FUN_0FE29(p3, frame);
+    if (*(char *)&header[5] == 0) {
+        /* Assembly: ES saved around a far access (ASSEMBLY.md). */
+        asm push es
+        asm mov ax, p3
+        asm mov es, ax
+        asm mov bx, 0x11
+        asm mov al, es:[bx]
+        asm xor ah, ah
+        asm mov flag, ax
+        asm inc bx
+        asm mov ax, frame
+        asm shl ax, 1
+        asm shl ax, 1
+        asm add bx, ax
+        asm mov ax, es:[bx]
+        asm mov dx, es:[bx+2]
+        asm mov bx, ax
+        asm and bx, 0x0f
+        asm inc bx
+        asm mov bits, bx
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm add ax, p3
+        asm mov pixseg, ax
+        asm pop es
+        if (flag == 0)
+            FUN_16452(x, y, w, h, skipx, skipy, bits, pixseg);
+        else
+            FUN_16687(x, y, w, h, skipx, skipy, bits, pixseg);
+    } else {
+        FUN_16980(x, y, w, h, skipx, skipy, p3, frame);
+    }
 }
 
 void far FUN_13BBB(int p1, int p2)
