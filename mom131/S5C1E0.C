@@ -1,7 +1,7 @@
 /*
  * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), item_enchantment_table and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (ability_table, immunity_table, spell_ability_table, attack_flag_table, ranged_attack_abilities, combat_spell_table tables), chaos_channel_abilities and status flags, and unit_enchantment_table enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the ability_table, immunity_table, spell_ability_table and attack_flag_table tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
- * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the item_powers powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
+ * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", to_hit_suffix, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the item_powers powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
 struct Hero_Ability hero_abilities[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
@@ -107,84 +107,84 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                     value = (unit_list[unit].level + 1) * 9 / 2;
                     break;
                 case 0x40L:
-                    strcpy(list->names[n], g_4575);
+                    strcpy(list->names[n], blademaster_name);
                     value = (unit_list[unit].level + 1) / 2;
                     break;
                 case 0x80L:
-                    strcpy(list->names[n], g_4575);
+                    strcpy(list->names[n], blademaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 4;
                     break;
                 case 0x200L:
-                    strcpy(list->names[n], g_4581);
+                    strcpy(list->names[n], armsmaster_name);
                     value = (unit_list[unit].level + 1) * 2;
                     break;
                 case 0x400L:
-                    strcpy(list->names[n], g_4581);
+                    strcpy(list->names[n], armsmaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3;
                     break;
                 case 0x1000L:
-                    strcpy(list->names[n], g_458C);
+                    strcpy(list->names[n], constitution_name);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x2000L:
-                    strcpy(list->names[n], g_458C);
+                    strcpy(list->names[n], constitution_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x8000L:
-                    strcpy(list->names[n], g_4599);
+                    strcpy(list->names[n], might_name);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x10000L:
-                    strcpy(list->names[n], g_4599);
+                    strcpy(list->names[n], might_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x40000L:
-                    strcpy(list->names[n], g_459F);
+                    strcpy(list->names[n], arcane_power_name);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x80000L:
-                    strcpy(list->names[n], g_459F);
+                    strcpy(list->names[n], arcane_power_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x200000L:
-                    strcpy(list->names[n], g_45AC);
-                    strcat(list->names[n], g_45B1);
+                    strcpy(list->names[n], sage_name);
+                    strcat(list->names[n], space_text);
                     value = (unit_list[unit].level + 1) * 3;
                     itoa(value, buf, 10);
                     strcat(list->names[n], buf);
-                    strcat(list->names[n], g_45B3);
+                    strcat(list->names[n], research_points_suffix);
                     value = -1;
                     break;
                 case 0x400000L:
-                    strcpy(list->names[n], g_45AC);
+                    strcpy(list->names[n], sage_name);
                     strcat(list->names[n], super_ability_mark);
-                    strcat(list->names[n], g_45B1);
+                    strcat(list->names[n], space_text);
                     value = (unit_list[unit].level + 1) * 9 / 2;
                     itoa(value, buf, 10);
                     strcat(list->names[n], buf);
-                    strcat(list->names[n], g_45B3);
+                    strcat(list->names[n], research_points_suffix);
                     value = -1;
                     break;
                 case 0x1000000L:
-                    strcpy(list->names[n], g_45B7);
+                    strcpy(list->names[n], prayermaster_name);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x2000000L:
-                    strcpy(list->names[n], g_45B7);
+                    strcpy(list->names[n], prayermaster_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x80000000UL:
-                    strcpy(list->names[n], g_45C4);
+                    strcpy(list->names[n], agility_name);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x04000000L:
-                    strcpy(list->names[n], g_45C4);
+                    strcpy(list->names[n], agility_name);
                     strcat(list->names[n], super_ability_mark);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
@@ -193,17 +193,17 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                     value = -1;
                     break;
                 case 0x10000000L:
-                    strcpy(list->names[n], g_45CC);
+                    strcpy(list->names[n], charmed_name);
                     value = -1;
                     break;
                 case 0x20000000L:
-                    strcpy(list->names[n], g_45D4);
+                    strcpy(list->names[n], noble_name);
                     value = -1;
                     break;
                 }
                 if (unit_list[unit].level >= 0 && value > 0) {
                     itoa(value, buf, 10);
-                    strcat(list->names[n], g_45DA);
+                    strcat(list->names[n], space_plus_text);
                     strcat(list->names[n], buf);
                 }
                 list->enchantments[n] = -1L;
@@ -213,9 +213,9 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             }
         }
         if (hero_stats[owner][type].caster > 0) {
-            strcpy(list->names[n], g_45DD);
+            strcpy(list->names[n], caster_name);
             if (unit_list[unit].level >= 0) {
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 if (battle_unit->caster > battle_unit->mana) {
                     value = battle_unit->mana;
                     itoa(value, buf, 10);
@@ -230,7 +230,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                     itoa(value, buf, 10);
                     strcat(list->names[n], buf);
                 }
-                strcat(list->names[n], g_45E4);
+                strcat(list->names[n], mana_points_suffix);
             }
             list->enchantments[n] = -1L;
             list->pictures[n] = g_97F8[55];
@@ -244,12 +244,12 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
         } else {
             if (kind == 1)
-                strcpy(list->names[n], g_45E8);
+                strcpy(list->names[n], rock_ammo_name);
             if (kind == 2) {
                 if (battle_unit->ranged_attack_type == 20)
-                    strcpy(list->names[n], g_45ED);
+                    strcpy(list->names[n], arrow_ammo_name);
                 else
-                    strcpy(list->names[n], g_45F3);
+                    strcpy(list->names[n], bullet_ammo_name);
             }
             if (kind == 3)
                 strcpy(list->names[n], spell_ammo_name);
@@ -257,7 +257,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             itoa(value, buf, 10);
             if (value > 1)
                 strcat(list->names[n], plural_suffix);
-            strcat(list->names[n], g_45FA);
+            strcat(list->names[n], times_text);
             strcat(list->names[n], buf);
             list->enchantments[n] = -1L;
             list->pictures[n] = g_97F8[136];
@@ -269,7 +269,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         value = battle_unit->to_hit;
         itoa(value, buf, 10);
         if (value > 0) {
-            strcpy(list->names[n], g_45DA + 1);
+            strcpy(list->names[n], space_plus_text + 1);
             list->pictures[n] = g_97F8[125];
             list->help_entries[n] = 0x21f;
         } else {
@@ -278,22 +278,22 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             list->help_entries[n] = 0x220;
         }
         strcat(list->names[n], buf);
-        strcat(list->names[n], g_45FD);
+        strcat(list->names[n], to_hit_suffix);
         list->enchantments[n] = -1L;
         n++;
     }
     if (battle_unit->construction > 0) {
-        strcpy(list->names[n], g_4605);
+        strcpy(list->names[n], construction_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[0x24];
         list->help_entries[n] = 0x221;
         n++;
     }
     if (battle_unit->scouting > 1) {
-        strcpy(list->names[n], g_4612);
+        strcpy(list->names[n], scouting_name);
         value = battle_unit->scouting;
         strcpy(buf, roman[value]);
-        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], space_text);
         strcat(list->names[n], buf);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[0x25];
@@ -308,28 +308,28 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         n++;
     }
     if (battle_unit->movement_flags & 0x10) {
-        strcpy(list->names[n], g_461B);
+        strcpy(list->names[n], teleporting_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[0];
         list->help_entries[n] = 0x224;
         n++;
     }
     if ((battle_unit->movement_flags & 0x20) && (battle_unit->movement_flags & 0x40)) {
-        strcpy(list->names[n], g_4627);
+        strcpy(list->names[n], path_finding_name);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[20];
         list->help_entries[n] = 0x225;
         n++;
     } else {
         if (battle_unit->movement_flags & 0x40) {
-            strcpy(list->names[n], g_4633);
+            strcpy(list->names[n], mountaineer_name);
             list->enchantments[n] = -1L;
             list->pictures[n] = g_97F8[2];
             list->help_entries[n] = 0x226;
             n++;
         }
         if (battle_unit->movement_flags & 0x20) {
-            strcpy(list->names[n], g_463F);
+            strcpy(list->names[n], forester_name);
             list->enchantments[n] = -1L;
             list->pictures[n] = g_97F8[1];
             list->help_entries[n] = 0x227;
@@ -346,14 +346,14 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         }
     }
     if (unit_types[type].immunities & 0x1800) {
-        strcpy(list->names[n], g_4648);
+        strcpy(list->names[n], summon_demons_name);
         value = 0;
         if (unit_types[type].immunities & 0x1000)
             value = 2;
         if (unit_types[type].immunities & 0x800)
             value++;
         itoa(value, buf, 10);
-        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], space_text);
         strcat(list->names[n], buf);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[139];
@@ -361,8 +361,8 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         n++;
     }
     if (unit_types[type].immunities & 0x6000) {
-        strcpy(list->names[n], g_45DD);
-        strcat(list->names[n], g_45B1);
+        strcpy(list->names[n], caster_name);
+        strcat(list->names[n], space_text);
         if (battle_unit->caster > battle_unit->mana) {
             value = battle_unit->mana;
             itoa(value, buf, 10);
@@ -377,7 +377,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             itoa(value, buf, 10);
             strcat(list->names[n], buf);
         }
-        strcat(list->names[n], g_45E4);
+        strcat(list->names[n], mana_points_suffix);
         list->enchantments[n] = -1L;
         list->pictures[n] = g_97F8[55];
         list->help_entries[n] = 0x22b;
@@ -407,13 +407,13 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             if (attack_flag_table[i].flag == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
             if (attack_flag_table[i].flag == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
             list->enchantments[n] = -1L;
@@ -430,7 +430,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
-            strcat(list->names[n], g_45B1);
+            strcat(list->names[n], space_text);
             strcat(list->names[n], buf);
             list->enchantments[n] = -1L;
             list->pictures[n] = g_97F8[ranged_attack_abilities[i].picture];
@@ -440,7 +440,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                 strcpy(list->names[n], ranged_attack_abilities[i + 1].name);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
                 list->enchantments[n] = -1L;
                 list->pictures[n] = g_97F8[ranged_attack_abilities[i + 1].picture];
@@ -449,7 +449,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
                 strcpy(list->names[n], ranged_attack_abilities[i - 1].name);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
                 list->enchantments[n] = -1L;
                 list->pictures[n] = g_97F8[ranged_attack_abilities[i - 1].picture];
@@ -506,7 +506,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
     *count = n;
 }
 
-struct Item_Power item_powers[32] = {{"Vampiric", ", life draining", 1}, {plural_suffix + 156, ", armor piercing", 4}, {"Cloak of Fear", ", as cloak of fear spell", 8}, {plural_suffix + 52, ", resist or be disintegrated", 16}, {"Wraithform", ", as wraithform spell", 32}, {undead_name + 76, ", as regeneration spell", 64}, {g_4627, ", as pathfinding spell", 128}, {plural_suffix + 287, ", as water walking spell", 0x100}, {plural_suffix + 317, ", as resist elements spell", 0x200}, {plural_suffix + 301, ", as elemental armor spell", 0x400}, {"Doom", ", ignores armor", 0x800}, {plural_suffix + 354, ", as swiftness spell", 0x2000}, {plural_suffix + 634, ", doubles attacks", 0x4000}, {empty_string + 48, ", as the invisibility spell", 0x8000}, {"Death", ", save at -3 or die", 0x10000}, {plural_suffix + 375, ", as flight spell", 0x20000}, {plural_suffix + 382, ", as resist magic spell", 0x40000}, {lucky_name + 120, ", as magic immunity spell", 0x80000}, {plural_suffix + 99, ", target loses 2-20 mana", 0x1000000}, {"Holy Avenger", ", as bless & dispel evil spell", 0x200000}, {plural_suffix + 423, ", as true sight spell", 0x400000}, {"Phantasmal", ", ignores armor & illusion attacks", 0x800000}, {"Flaming", ", +3 attack strength", 0x100000}, {plural_suffix + 454, ", as bless spell", 0x2000000}, {plural_suffix + 460, ", as lion heart spell", 0x4000000}, {"Stoning", ", resist at -1 or be stoned", 0x1000}, {plural_suffix + 486, ", as planar travel spell", 0x10000000}, {merging_name, ", as merging spell", 0x20000000}, {plural_suffix + 511, ", as righteousness spell", 0x40000000}, {plural_suffix + 525, ", as invulnerability spell", 0x80000000}, {plural_suffix + 200, ", as guardian wind spell", 2}, {plural_suffix + 471, ", as giant strength spell", 0x8000000}};
+struct Item_Power item_powers[32] = {{"Vampiric", ", life draining", 1}, {plural_suffix + 156, ", armor piercing", 4}, {"Cloak of Fear", ", as cloak of fear spell", 8}, {plural_suffix + 52, ", resist or be disintegrated", 16}, {"Wraithform", ", as wraithform spell", 32}, {undead_name + 76, ", as regeneration spell", 64}, {path_finding_name, ", as pathfinding spell", 128}, {plural_suffix + 287, ", as water walking spell", 0x100}, {plural_suffix + 317, ", as resist elements spell", 0x200}, {plural_suffix + 301, ", as elemental armor spell", 0x400}, {"Doom", ", ignores armor", 0x800}, {plural_suffix + 354, ", as swiftness spell", 0x2000}, {plural_suffix + 634, ", doubles attacks", 0x4000}, {empty_string + 48, ", as the invisibility spell", 0x8000}, {"Death", ", save at -3 or die", 0x10000}, {plural_suffix + 375, ", as flight spell", 0x20000}, {plural_suffix + 382, ", as resist magic spell", 0x40000}, {lucky_name + 120, ", as magic immunity spell", 0x80000}, {plural_suffix + 99, ", target loses 2-20 mana", 0x1000000}, {"Holy Avenger", ", as bless & dispel evil spell", 0x200000}, {plural_suffix + 423, ", as true sight spell", 0x400000}, {"Phantasmal", ", ignores armor & illusion attacks", 0x800000}, {"Flaming", ", +3 attack strength", 0x100000}, {plural_suffix + 454, ", as bless spell", 0x2000000}, {plural_suffix + 460, ", as lion heart spell", 0x4000000}, {"Stoning", ", resist at -1 or be stoned", 0x1000}, {plural_suffix + 486, ", as planar travel spell", 0x10000000}, {merging_name, ", as merging spell", 0x20000000}, {plural_suffix + 511, ", as righteousness spell", 0x40000000}, {plural_suffix + 525, ", as invulnerability spell", 0x80000000}, {plural_suffix + 200, ", as guardian wind spell", 2}, {plural_suffix + 471, ", as giant strength spell", 0x8000000}};
 char large_shield_name[12] = "Large Shield";
 char empty_string[68] = "\000Plane Shift\000Wall Crusher\000Healer\000Create Outpost\000Invisibility\000Create "; /* "", then ability names */
 char undead_name[116] = "Undead\000Long Range\000Land Corruption\000Meld With Node\000Non Corporeal\000Wind Walking\000Regeneration\000Purify\000Negate First Strike";
@@ -523,34 +523,34 @@ char experience_suffix[5] = " ep)"; /* +3 is ")" */
 char leadership_name[11] = "Leadership";
 char super_ability_mark[2] = "}"; /* marks a hero ability's super form */
 char legendary_name[10] = "Legendary";
-char g_4575[12] = "Blademaster";
-char g_4581[11] = "Armsmaster";
-char g_458C[13] = "Constitution";
-char g_4599[6] = "Might";
-char g_459F[13] = "Arcane Power";
-char g_45AC[5] = "Sage";
-char g_45B1[2] = " ";
-char g_45B3[4] = " rp";
-char g_45B7[13] = "Prayermaster";
-char g_45C4[8] = "Agility";
-char g_45CC[8] = "Charmed";
-char g_45D4[6] = "Noble";
-char g_45DA[1] = {32};
-char g_45DB[2] = "+";
-char g_45DD[7] = "Caster";
-char g_45E4[4] = " mp";
-char g_45E8[5] = "Rock";
-char g_45ED[6] = "Arrow";
-char g_45F3[7] = "Bullet";
-char g_45FA[3] = " x";
-char g_45FD[8] = " To Hit";
-char g_4605[13] = "Construction";
-char g_4612[9] = "Scouting";
-char g_461B[12] = "Teleporting";
-char g_4627[12] = "Pathfinding";
-char g_4633[12] = "Mountaineer";
-char g_463F[9] = "Forester";
-char g_4648[14] = "Summon Demons";
+char blademaster_name[12] = "Blademaster";
+char armsmaster_name[11] = "Armsmaster";
+char constitution_name[13] = "Constitution";
+char might_name[6] = "Might";
+char arcane_power_name[13] = "Arcane Power";
+char sage_name[5] = "Sage";
+char space_text[2] = " ";
+char research_points_suffix[4] = " rp";
+char prayermaster_name[13] = "Prayermaster";
+char agility_name[8] = "Agility";
+char charmed_name[8] = "Charmed";
+char noble_name[6] = "Noble";
+char space_plus_text[1] = {32}; /* " ", read on into the "+" after it as " +" */
+char plus_sign_text[2] = "+";
+char caster_name[7] = "Caster";
+char mana_points_suffix[4] = " mp";
+char rock_ammo_name[5] = "Rock";
+char arrow_ammo_name[6] = "Arrow";
+char bullet_ammo_name[7] = "Bullet";
+char times_text[3] = " x";
+char to_hit_suffix[8] = " To Hit";
+char construction_name[13] = "Construction";
+char scouting_name[9] = "Scouting";
+char teleporting_name[12] = "Teleporting";
+char path_finding_name[12] = "Pathfinding";
+char mountaineer_name[12] = "Mountaineer";
+char forester_name[9] = "Forester";
+char summon_demons_name[14] = "Summon Demons";
 
 void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
 {
@@ -568,17 +568,17 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
     *count = 0;
     n = 0;
     if (unit_types[type].construction > 0) {
-        strcpy(list->names[n], g_4605);
+        strcpy(list->names[n], construction_name);
         list->enchantments[n] = -1;
         list->pictures[n] = g_97F8[0x24];
         list->help_entries[n] = 0x221;
         n++;
     }
     if (unit_types[type].scouting > 1) {
-        strcpy(list->names[n], g_4612);
+        strcpy(list->names[n], scouting_name);
         value = unit_types[type].scouting;
         strcpy(buf, roman[value]);
-        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], space_text);
         strcat(list->names[n], buf);
         list->enchantments[n] = -1;
         list->pictures[n] = g_97F8[0x25];
@@ -586,21 +586,21 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
         n++;
     }
     if (unit_types[type].movement_flags & 0x10) {
-        strcpy(list->names[n], g_461B);
+        strcpy(list->names[n], teleporting_name);
         list->enchantments[n] = -1;
         list->pictures[n] = g_97F8[0];
         list->help_entries[n] = 0x224;
         n++;
     }
     if (unit_types[type].movement_flags & 0x20) {
-        strcpy(list->names[n], g_463F);
+        strcpy(list->names[n], forester_name);
         list->enchantments[n] = -1;
         list->pictures[n] = g_97F8[1];
         list->help_entries[n] = 0x227;
         n++;
     }
     if (unit_types[type].movement_flags & 0x40) {
-        strcpy(list->names[n], g_4633);
+        strcpy(list->names[n], mountaineer_name);
         list->enchantments[n] = -1;
         list->pictures[n] = g_97F8[2];
         list->help_entries[n] = 0x226;
@@ -639,13 +639,13 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
             if (attack_flag_table[i].flag == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
             if (attack_flag_table[i].flag == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
             list->enchantments[n] = -1;
@@ -662,7 +662,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
-            strcat(list->names[n], g_45B1);
+            strcat(list->names[n], space_text);
             strcat(list->names[n], buf);
             list->enchantments[n] = -1;
             list->pictures[n] = g_97F8[ranged_attack_abilities[i].picture];
@@ -672,7 +672,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 strcpy(list->names[n], ranged_attack_abilities[i + 1].name);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
                 list->enchantments[n] = -1;
                 list->pictures[n] = g_97F8[ranged_attack_abilities[i + 1].picture];
@@ -681,7 +681,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 strcpy(list->names[n], ranged_attack_abilities[i - 1].name);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
                 list->enchantments[n] = -1;
                 list->pictures[n] = g_97F8[ranged_attack_abilities[i - 1].picture];
@@ -704,42 +704,42 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
     for (i = 0; i < 5; i++)
         strcpy(texts[i], empty_string);
     if (item_list[item].attack > 0) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].attack, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Attack");
         n++;
     }
     if (item_list[item].to_hit > 0 && n < 5) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].to_hit, buf, 10);
         strcat(names[n], buf);
-        strcat(names[n], g_45FD);
+        strcat(names[n], to_hit_suffix);
         n++;
     }
     if (item_list[item].defense > 0 && n < 5) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].defense, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Defense");
         n++;
     }
     if (item_list[item].movement > 0 && n < 5) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].movement / 2, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Movement");
         n++;
     }
     if (item_list[item].resistance > 0 && n < 5) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].resistance, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Resistance");
         n++;
     }
     if (item_list[item].spell_skill > 0 && n < 5) {
-        strcpy(names[n], g_45DB);
+        strcpy(names[n], plus_sign_text);
         itoa(item_list[item].spell_skill, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Spell Skill");
@@ -755,9 +755,9 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
     if (item_list[item].spell > 0 && n < 5) {
         FUN_08211(buf, 0, &spell_data[item_list[item].spell]);
         strcpy(names[n], buf);
-        strcat(names[n], g_45FA);
+        strcat(names[n], times_text);
         itoa(item_list[item].charges, buf, 10);
-        strcat(names[n], g_45B1);
+        strcat(names[n], space_text);
         strcat(names[n], buf);
         n++;
     }
