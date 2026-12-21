@@ -8,6 +8,7 @@
  * FUN_I07E0F: builds an item record from the selected type and powers.
  * FUN_I08202: loads an item record into the editor's selected powers and cost.
  * FUN_I084D9: collects eligible item powers into groups and returns their count.
+ * FUN_I08C29: copies an item into the first available slot and returns its index.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -386,9 +387,17 @@ void far FUN_I08BCC(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_I08C29(void)
+int far FUN_I08C29(int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, result = -1;
+    for (i = 0; i < 0x85; i++) {
+        if (g_I1D3E[i].f_22 <= 0) {
+            FUN_10336(&g_I1D3E[i], &g_I1D3E[n], 0x38);
+            result = i;
+            break;
+        }
+    }
+    return result;
 }
 
 void far FUN_I08C8D(void)

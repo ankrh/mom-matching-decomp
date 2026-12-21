@@ -27,6 +27,7 @@ extern struct s_I1D52 far *g_I1D52;
 char *far FUN_I06E5D(int);
 int far FUN_I07201(void);
 int far FUN_I084D9(void);
+int far FUN_I08C29(int);
 void far FUN_6FA80(void);
 void far FUN_6FCAF(void);
 void far FUN_6FD69(void);
