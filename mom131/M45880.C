@@ -6,7 +6,8 @@
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
    * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
-   * FUN_BC4B9 clears ten bytes at separate data offsets. */
+   * FUN_BC4B9 clears ten bytes at separate data offsets.
+   * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -694,13 +695,80 @@ void far FUN_M483A0(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M48411(void)
+void far FUN_M48411(int player)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_9ECA[player].f_5A[4] != 0 && g_9ECA[player].f_5A[2] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[4] += g_9ECA[player].f_5A[2];
+            g_9ECA[player].f_5A[2] = 0;
+        } else {
+            g_9ECA[player].f_5A[2] += g_9ECA[player].f_5A[4];
+            g_9ECA[player].f_5A[4] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[4] != 0 && g_9ECA[player].f_5A[0] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[4] += g_9ECA[player].f_5A[0];
+            g_9ECA[player].f_5A[0] = 0;
+        } else {
+            g_9ECA[player].f_5A[0] += g_9ECA[player].f_5A[4];
+            g_9ECA[player].f_5A[4] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[4] != 0 && g_9ECA[player].f_5A[1] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[4] += g_9ECA[player].f_5A[1];
+            g_9ECA[player].f_5A[1] = 0;
+        } else {
+            g_9ECA[player].f_5A[1] += g_9ECA[player].f_5A[4];
+            g_9ECA[player].f_5A[4] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[3] != 0 && g_9ECA[player].f_5A[2] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[3] += g_9ECA[player].f_5A[2];
+            g_9ECA[player].f_5A[2] = 0;
+        } else {
+            g_9ECA[player].f_5A[2] += g_9ECA[player].f_5A[3];
+            g_9ECA[player].f_5A[3] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[3] != 0 && g_9ECA[player].f_5A[0] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[3] += g_9ECA[player].f_5A[0];
+            g_9ECA[player].f_5A[0] = 0;
+        } else {
+            g_9ECA[player].f_5A[0] += g_9ECA[player].f_5A[3];
+            g_9ECA[player].f_5A[3] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[3] != 0 && g_9ECA[player].f_5A[1] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[3] += g_9ECA[player].f_5A[1];
+            g_9ECA[player].f_5A[1] = 0;
+        } else {
+            g_9ECA[player].f_5A[1] += g_9ECA[player].f_5A[3];
+            g_9ECA[player].f_5A[3] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[1] != 0 && g_9ECA[player].f_5A[2] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[1] += g_9ECA[player].f_5A[2];
+            g_9ECA[player].f_5A[2] = 0;
+        } else {
+            g_9ECA[player].f_5A[2] += g_9ECA[player].f_5A[1];
+            g_9ECA[player].f_5A[1] = 0;
+        }
+    }
+    if (g_9ECA[player].f_5A[1] != 0 && g_9ECA[player].f_5A[0] != 0) {
+        if (FUN_0FFA8(2) == 1) {
+            g_9ECA[player].f_5A[1] += g_9ECA[player].f_5A[0];
+            g_9ECA[player].f_5A[0] = 0;
+        } else {
+            g_9ECA[player].f_5A[0] += g_9ECA[player].f_5A[1];
+            g_9ECA[player].f_5A[1] = 0;
+        }
+    }
 }
 
 void far FUN_M48853(void)
