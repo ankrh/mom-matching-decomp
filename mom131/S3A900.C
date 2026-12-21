@@ -13,6 +13,7 @@
  * FUN_3CB90: draws each unit in g_999E at its grid position and advances the animation counter when g_BD8E is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
+ * FUN_3CCCF: draws each frame of a city picture (g_92B8 by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
  * FUN_3CF93: sets g_BF80 when city or player conditions restrict the current city.
  */
 #include "MOM.H"
@@ -812,9 +813,81 @@ void far FUN_3CC78(void)
 
 void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p7)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int frame0, frames, bx1, by1, best, bend, x1, y1, y2, x2, i;
+    register int type = p2;
+    register int image = p7;
+
+    switch (type) {
+    case 1:
+        frame0 = FUN_13DA9(g_92B8[36]);
+        frames = FUN_13DBE(g_92B8[36]);
+        break;
+    case 2:
+        frame0 = FUN_13DA9(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37]);
+        frames = FUN_13DBE(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37]);
+        break;
+    case 35:
+        frame0 = FUN_13DA9(g_9D18);
+        frames = FUN_13DBE(g_9D18);
+        break;
+    default:
+        frame0 = FUN_13DA9(g_92B8[type]);
+        frames = FUN_13DBE(g_92B8[type]);
+        break;
+    }
+    bx1 = 0;
+    by1 = 0;
+    bend = 0;
+    best = 0;
+    for (i = 0; i < frames; i++) {
+        switch (type) {
+        case 1:
+            FUN_13D2C(g_92B8[36], i);
+            FUN_13BBB(g_92B8[36], image);
+            break;
+        case 2:
+            FUN_13D2C(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], i);
+            FUN_13BBB(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], image);
+            break;
+        case 35:
+            FUN_13D2C(g_9D18, i);
+            FUN_13BBB(g_9D18, image);
+            break;
+        default:
+            FUN_13D2C(g_92B8[type], i);
+            FUN_13BBB(g_92B8[type], image);
+            break;
+        }
+        FUN_16368(image, &x1, &y1, &x2, &y2);
+        if (x2 > best || y2 > best) {
+            bx1 = x1;
+            by1 = y1;
+            best = x2;
+            bend = y2;
+        }
+    }
+    *p3 = bx1;
+    *p4 = by1;
+    *p6 = bend;
+    *p5 = best;
+    switch (type) {
+    case 1:
+        FUN_13D2C(g_92B8[36], frame0);
+        FUN_13BBB(g_92B8[36], image);
+        break;
+    case 2:
+        FUN_13D2C(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], frame0);
+        FUN_13BBB(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], image);
+        break;
+    case 35:
+        FUN_13D2C(g_9D18, frame0);
+        FUN_13BBB(g_9D18, image);
+        break;
+    default:
+        FUN_13D2C(g_92B8[type], frame0);
+        FUN_13BBB(g_92B8[type], image);
+        break;
+    }
 }
 
 void far FUN_3CF93(void)
