@@ -38,7 +38,8 @@
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
    FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities.
    FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
-   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99). */
+   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99).
+   FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -859,21 +860,113 @@ void far FUN_M3237C(void)
     FUN_M32DAA();
 }
 
-char g_M2ED7[0x2B] = {
-    0x00, 0x00, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00,
-    0x08, 0x00, 0x09, 0x00, 0x0a, 0x00, 0x0b, 0x00, 0x0c, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00,
-    0x04, 0x00, 0x0d, 0x00, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0x14, 0xb0, 0x19, 0x32,
-    0x02, 0x02
-};
-
 int far FUN_M32550(void)
 {
-    "You can not select a Myrran race unless you have the Myrran special.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int arcanian[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
+    int faded;
+    int done;
+    int input;
+    int myrran[5] = { 1, 2, 3, 4, 13 };
+    char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char selected[2] = { 0x14, 0xb0 };
+    char normal[2] = { 0x19, 0x32 };
+    char shadow[2] = { 0x02, 0x02 };
+    signed char *abilities;
+    int esc;
+    register int i, j;
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x36, g_998E);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x37, g_998E);
+    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    for (i = 0; i < 15; i++)
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    done = 0;
+    faded = 0;
+    abilities = &g_9ECA[0].f_64;
+    for (i = 0; i < 9; i++)
+        g_M8E0C[i] = FUN_1DCC9(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, g_M303E + 11, -1);
+    for (i = 0; i < 5; i++)
+        g_M8E0C[i + 9] = FUN_1DCC9(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, g_M303E + 11, -1);
+    esc = FUN_1DF57("\x1b");
+    FUN_224B9(FUN_M329A7, 1);
+    FUN_M35E66();
+    while (done == 0) {
+        FUN_07246();
+        input = FUN_1FC38();
+        if (input == esc)
+            return -1;
+        for (i = 0; i < 9; i++) {
+            if (g_M8E0C[i] == input) {
+                g_M8EA4 = arcanian[i];
+                done = 1;
+            }
+        }
+        for (i = 9; i < 14; i++) {
+            if (abilities[9] == 1) {
+                if (g_M8E0C[i] == input) {
+                    g_M8EA4 = myrran[i - 9];
+                    done = 1;
+                }
+            } else if (g_M8E0C[i] == input) {
+                FUN_22515();
+                FUN_1A147();
+                FUN_CF636("You can not select a Myrran race unless you have the Myrran special.");
+                FUN_224B9(FUN_M329A7, 1);
+                FUN_1A130(g_BB7A, 14);
+            }
+        }
+        if (done == 0) {
+            FUN_M329A7();
+            FUN_0F818();
+            FUN_225C1();
+            if (faded == 0) {
+                faded = 1;
+                FUN_127E3();
+            }
+            FUN_0726C(2);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        FUN_07246();
+        for (j = 0; j < 9; j++) {
+            if (arcanian[j] == g_M8EA4) {
+                FUN_0C6BD(2, shadow);
+                FUN_0CC63(0xDD, j * 10 + 0x27, g_M1DF6[arcanian[j]].f_00);
+                if (i == 0 || i == 2)
+                    FUN_0C6BD(2, normal);
+                else
+                    FUN_0C6BD(2, selected);
+                FUN_0CC63(0xDC, j * 10 + 0x26, g_M1DF6[arcanian[j]].f_00);
+                j = 9;
+            }
+        }
+        for (j = 9; j < 14; j++) {
+            if (myrran[j - 9] == g_M8EA4) {
+                FUN_0C6BD(2, shadow);
+                FUN_0CC63(0xDD, (j - 9) * 10 + 0x94, g_M1DF6[myrran[j - 9]].f_00);
+                if (i == 0 || i == 2)
+                    FUN_0C6BD(2, selected);
+                else
+                    FUN_0C6BD(2, normal);
+                FUN_0CC63(0xDC, (j - 9) * 10 + 0x93, g_M1DF6[myrran[j - 9]].f_00);
+                j = 14;
+            }
+        }
+        FUN_0F818();
+        FUN_225C1();
+        if (faded == 0) {
+            faded = 1;
+            FUN_127E3();
+        }
+        FUN_0726C(1);
+    }
+    FUN_22515();
+    FUN_1A147();
+    return 7;
 }
 
 void far FUN_M329A7(void)
