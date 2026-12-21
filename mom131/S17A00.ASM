@@ -1,13 +1,18 @@
 ; Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: TASM segments).
+; Whole-degree trigonometry by table (FUN_17BF5 the angle of a vector, FUN_17CFB and FUN_17D89
+; a length times its cosine and sine), and the drawing of a bitmap mapped onto a four-sided shape
+; on the off-screen page of the unchained 256-colour screen (FUN_17E33, and FUN_17FAF, which
+; also draws colours E8h-FFh as remaps of the pixels beneath), for FUN_13E7D.
 
+        INCLUDE HARDWARE.INC
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD
+        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
         PUBLIC  _g_78B4
-        db      0, 0
-_g_78B4 db      1, 2, 4, 8
-        EXTRN   _g_E7E4:WORD
+        db      0, 0                            ; unused
+_g_78B4 db      SC_MAP_PLANE0, SC_MAP_PLANE1, SC_MAP_PLANE2, SC_MAP_PLANE3 ; planes 0 to 3
+        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -15,16 +20,17 @@ S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_17BF5, _FUN_17C4E, _FUN_17CFB, _FUN_17D89, _FUN_17E33
         PUBLIC  _FUN_17FAF
 
-L17A06 LABEL BYTE
+; Tables of the angle routines, which read them with DS = CS
+L17A06 LABEL BYTE                               ; tan 0-21 degrees * 256, bytes
         db      0, 4, 8, 0Dh, 11h, 16h, 1Ah
         db      1Fh, 23h, 28h, 2Dh, 31h, 36h, 3Bh, 3Fh
         db      44h, 49h, 4Eh, 53h, 58h, 5Dh, 62h
-L17A1C LABEL BYTE
+L17A1C LABEL BYTE                               ; tan 22-44 degrees * 256, bytes
         db      67h
         db      6Ch, 71h, 77h, 7Ch, 82h, 88h, 8Dh, 93h
         db      99h, 9Fh, 0A6h, 0ACh, 0B3h, 0B9h, 0C0h, 0C8h
         db      0CFh, 0D6h, 0DEh, 0E6h, 0EEh, 0F7h
-L17A33 LABEL BYTE
+L17A33 LABEL BYTE                               ; sin 0-89 degrees * 65536, words
         db      0, 0, 77h, 4, 0EFh, 8, 65h, 0Dh
         db      0DBh, 11h, 4Fh, 16h, 0C2h, 1Ah, 32h, 1Fh
         db      0A0h, 23h, 0Ch, 28h, 74h, 2Ch, 0D8h, 30h
@@ -48,21 +54,21 @@ L17A33 LABEL BYTE
         db      1Ch, 0FCh, 0D9h, 0FCh, 82h, 0FDh, 17h, 0FEh
         db      99h, 0FEh, 6, 0FFh, 60h, 0FFh, 0A6h, 0FFh
         db      0D8h, 0FFh, 0F6h, 0FFh
-L17AE7 LABEL BYTE
+L17AE7 LABEL BYTE                               ; tan 45-66 degrees * 256, words
         db      0, 1, 9, 1
         db      12h, 1, 1Ch, 1, 26h, 1, 31h, 1
         db      3Ch, 1, 47h, 1, 53h, 1, 60h, 1
         db      6Dh, 1, 7Bh, 1, 8Ah, 1, 99h, 1
         db      0AAh, 1, 0BBh, 1, 0CDh, 1, 0E1h, 1
         db      0F6h, 1, 0Ch, 2, 24h, 2, 3Eh, 2
-L17B13 LABEL BYTE
+L17B13 LABEL BYTE                               ; tan 67-89 degrees * 256, words
         db      5Bh, 2, 79h, 2, 9Ah, 2, 0BFh, 2
         db      0E7h, 2, 13h, 3, 45h, 3, 7Ch, 3
         db      0BBh, 3, 2, 4, 54h, 4, 0B4h, 4
         db      25h, 5, 0ABh, 5, 50h, 6, 1Dh, 7
         db      25h, 8, 83h, 9, 6Eh, 0Bh, 4Dh, 0Eh
         db      15h, 13h, 0A3h, 1Ch, 4Dh, 39h
-L17B41 LABEL BYTE
+L17B41 LABEL BYTE                               ; cos 1-90 degrees * 65536, words
         db      0F6h, 0FFh
         db      0D8h, 0FFh, 0A6h, 0FFh, 60h, 0FFh, 6, 0FFh
         db      98h, 0FEh, 17h, 0FEh, 82h, 0FDh, 0D9h, 0FCh
@@ -87,6 +93,14 @@ L17B41 LABEL BYTE
         db      0A0h, 23h, 32h, 1Fh, 0C2h, 1Ah, 4Fh, 16h
         db      0DBh, 11h, 65h, 0Dh, 0EEh, 8, 77h, 4
         db      0, 0
+
+; int far FUN_17BF5(int dx, int dy)
+;
+; Game logic: the angle of the vector (dx [bp+6], dy [bp+8]) in whole degrees, 0 along +x and
+; 90 along +y, by FUN_17C4E on |dy| / |dx| and the quadrant's signs. Returns AX = 0-359, or 360
+; for a slightly negative dy (an angle that rounds down to 0 below the axis). |dy| must be below
+; 256 * |dx| unless dx is 0, or FUN_17C4E's divide overflows (callers halve large deltas).
+; Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
 _FUN_17BF5 PROC FAR
         push    bp
         mov     bp, sp
@@ -146,6 +160,13 @@ L17C3C:
         ret
 _FUN_17BF5 ENDP
 
+; FUN_17C4E (near; AX = y, BX = x, both unsigned)
+;
+; Game logic: the arctangent of y / x in whole degrees. Divides y * 256 by x for the tangent in
+; 8.8 fixed point and returns AX = the largest angle 0-90 whose tangent in the tables above does
+; not exceed it; x = 0 gives 90. A tangent of F7h-FFh gives 43 rather than 44. y must be below
+; 256 * x, or the divide overflows (INT 0). Changes BX, CX, DX and the flags; saves SI, DI, ES
+; and DS (it points DS at the code segment, ES at the caller's DS, while it searches).
 _FUN_17C4E PROC NEAR
         push    es
         push    ds
@@ -259,6 +280,12 @@ L17CF0:
         ret
 _FUN_17C4E ENDP
 
+; int far FUN_17CFB(int angle, int length)
+;
+; Game logic: length ([bp+8], signed) times the cosine of angle ([bp+6], degrees 0-360). Folds
+; the angle into 0-90 and the sign of its quadrant, multiplies |length| by the cosine table's
+; 0.16 fixed-point entry and keeps the high word, so the result rounds toward 0; angle 0 gives
+; length itself. Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
 _FUN_17CFB PROC FAR
         push    bp
         mov     bp, sp
@@ -344,6 +371,12 @@ L17D7A:
         ret
 _FUN_17CFB ENDP
 
+; int far FUN_17D89(int angle, int length)
+;
+; Game logic: length ([bp+8], signed) times the sine of angle ([bp+6], degrees 0-360), as
+; FUN_17CFB does for the cosine, from the sine table; a folded angle of 90 gives length itself.
+; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS. The variables of
+; FUN_17E33 and FUN_17FAF follow its code.
 _FUN_17D89 PROC FAR
         push    bp
         mov     bp, sp
@@ -426,32 +459,97 @@ L17E07:
         pop     es
         pop     bp
         ret
+
+; Variables in the code segment, which FUN_17E33 and FUN_17FAF use while DS points at the
+; bitmap. The fractions are in 1/256: a step adds its fraction to a byte and, when the byte
+; carries, its whole amount
 L17E17 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; page offset fraction, per column
 L17E19 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; column height in rows, 8.8 fixed point
 L17E1B LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; bitmap fraction 2, per column
 L17E1D LABEL BYTE
-        db      0, 0, 0, 0, 0, 0
+        db      0, 0, 0, 0, 0, 0                ; bitmap fraction 1, per column (low word used)
 L17E23 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; row_src_frac1
 L17E25 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; row_src_extra1
 L17E27 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; row_src_frac2
 L17E29 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; row_src_extra2
 L17E2B LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; row_src_step
 L17E2D LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; columns still to skip, counted below 0
 L17E2F LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; clip_lo
 L17E31 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; clip_hi
 _FUN_17D89 ENDP
 
+cs_dst_frac     EQU     <word ptr cs:L17E17>
+cs_rows         EQU     <word ptr cs:L17E19>
+cs_src_frac2    EQU     <word ptr cs:L17E1B>
+cs_src_frac1    EQU     <word ptr cs:L17E1D>
+cs_row_frac1    EQU     <word ptr cs:L17E23>
+cs_row_extra1   EQU     <word ptr cs:L17E25>
+cs_row_frac2    EQU     <word ptr cs:L17E27>
+cs_row_extra2   EQU     <word ptr cs:L17E29>
+cs_row_step     EQU     <word ptr cs:L17E2B>
+cs_skip         EQU     <word ptr cs:L17E2D>
+cs_clip_lo      EQU     <word ptr cs:L17E2F>
+cs_clip_hi      EQU     <word ptr cs:L17E31>
+
+; Stack slots of FUN_17E33 and FUN_17FAF, after their push bp; mov bp, sp
+; (far call: [bp+2] return offset, [bp+4] return segment)
+dst_x           EQU     <word ptr [bp+6]>       ; screen column of the first column
+dst_y           EQU     <word ptr [bp+8]>       ; screen row of the first column's top
+dst_columns     EQU     <word ptr [bp+0Ah]>     ; columns to step through, counted down here
+dst_rows        EQU     <word ptr [bp+0Ch]>     ; first column's height in rows (low byte)
+col_rows_step   EQU     <word ptr [bp+0Eh]>     ; height change per column, in 1/256 rows
+col_dst_step    EQU     <word ptr [bp+10h]>     ; page offset step of a column's top, per column
+col_dst_frac    EQU     <word ptr [bp+12h]>     ; ... its fraction, which adds col_dst_extra
+col_dst_extra   EQU     <word ptr [bp+14h]>
+src_off         EQU     <word ptr [bp+16h]>     ; the bitmap's first pixel: offset
+src_seg         EQU     <word ptr [bp+18h]>     ; the bitmap's first pixel: segment
+col_src_step    EQU     <word ptr [bp+1Ah]>     ; bitmap step of a column's start, per column
+col_src_frac1   EQU     <word ptr [bp+1Ch]>     ; ... a fraction, which adds col_src_extra1
+col_src_extra1  EQU     <word ptr [bp+1Eh]>
+col_src_frac2   EQU     <word ptr [bp+20h]>     ; ... a fraction, which adds col_src_extra2
+col_src_extra2  EQU     <word ptr [bp+22h]>
+row_src_step    EQU     <word ptr [bp+24h]>     ; bitmap step per row down
+row_src_frac1   EQU     <word ptr [bp+26h]>     ; ... a fraction, which adds row_src_extra1
+row_src_extra1  EQU     <word ptr [bp+28h]>
+row_src_frac2   EQU     <word ptr [bp+2Ah]>     ; ... a fraction, which adds row_src_extra2
+row_src_extra2  EQU     <word ptr [bp+2Ch]>
+skip_columns    EQU     <word ptr [bp+2Eh]>     ; columns stepped through but not drawn
+clip_lo         EQU     <word ptr [bp+30h]>     ; page offset bounds, see FUN_17E33
+clip_hi         EQU     <word ptr [bp+32h]>
+
+; void far FUN_17E33(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
+;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,
+;                    int col_src_step, int col_src_frac1, int col_src_extra1,
+;                    int col_src_frac2, int col_src_extra2, int row_src_step,
+;                    int row_src_frac1, int row_src_extra1, int row_src_frac2,
+;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
+;
+; Draws a bitmap mapped onto a four-sided shape (scaled, sheared or turned) on the page at
+; segment g_76EC, one screen column at a time from column x ([bp+6]) rightwards, for columns
+; ([bp+0Ah]) columns. The first column's top is at row y ([bp+8]) and it is rows ([bp+0Ch])
+; rows high. Each row down reads the bitmap at src_seg:SI ([bp+18h], from src_off [bp+16h]) and
+; moves SI by the row steps ([bp+24h]-[bp+2Ch]); each column right moves the column's top on
+; the page and its start in the bitmap by the column steps ([bp+10h]-[bp+14h], [bp+1Ah]-
+; [bp+22h]) and its height by col_rows_step / 256 ([bp+0Eh]). A step's fraction is in 1/256 and
+; adds its extra amount each time it carries; the column fractions start at one half. Colour 0
+; is transparent. A pixel is written only where clip_lo ([bp+30h]) <= its page offset + 1 <
+; clip_hi ([bp+32h]). The first skip_columns ([bp+2Eh]) columns are stepped through but not
+; drawn. A column less than 1 row high draws 65536.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
+; DI, ES and DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK
+; and the map mask at the last drawn column's plane.
 _FUN_17E33 PROC FAR
         push    bp
         mov     bp, sp
@@ -459,142 +557,183 @@ _FUN_17E33 PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+2Eh]
-        mov     word ptr cs:L17E2D, ax
-        mov     ax, word ptr [bp+30h]
-        mov     word ptr cs:L17E2F, ax
-        mov     ax, word ptr [bp+32h]
-        mov     word ptr cs:L17E31, ax
-        mov     ax, word ptr [bp+26h]
-        mov     word ptr cs:L17E23, ax
-        mov     ax, word ptr [bp+28h]
-        mov     word ptr cs:L17E25, ax
-        mov     ax, word ptr [bp+2Ah]
-        mov     word ptr cs:L17E27, ax
-        mov     ax, word ptr [bp+2Ch]
-        mov     word ptr cs:L17E29, ax
-        mov     ax, word ptr [bp+24h]
-        mov     word ptr cs:L17E2B, ax
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Keep the skip, clip and row steps in the code segment, which the column loop reads
+        ; while DS points at the bitmap
+        mov     ax, skip_columns
+        mov     cs_skip, ax
+        mov     ax, clip_lo
+        mov     cs_clip_lo, ax
+        mov     ax, clip_hi
+        mov     cs_clip_hi, ax
+        mov     ax, row_src_frac1
+        mov     cs_row_frac1, ax
+        mov     ax, row_src_extra1
+        mov     cs_row_extra1, ax
+        mov     ax, row_src_frac2
+        mov     cs_row_frac2, ax
+        mov     ax, row_src_extra2
+        mov     cs_row_extra2, ax
+        mov     ax, row_src_step
+        mov     cs_row_step, ax
+
+        ; Point the sequencer at the map mask; each column writes its plane to SC_DATA
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
+
+        ; ES:DI = pixel (x, y) of the page: g_76EC:(y * 80 + x / 4)
         mov     ax, word ptr _g_76EC
         mov     es, ax
-        mov     cx, word ptr [bp+8]
+        mov     cx, dst_y
         mov     ax, cx
         shl     cx, 1
         shl     cx, 1
-        add     cx, ax
+        add     cx, ax                          ; y * 5
         shl     cx, 1
         shl     cx, 1
         shl     cx, 1
-        shl     cx, 1
-        mov     ax, word ptr [bp+6]
+        shl     cx, 1                           ; y * 80
+        mov     ax, dst_x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
         add     bx, cx
         mov     di, bx
-        and     ax, 3
+
+        ; AH = the map mask bit of plane x mod 4
+        and     ax, VGA_PLANES - 1
         mov     si, offset DGROUP:_g_78B4
         add     si, ax
         lodsb
         mov     ah, al
-        mov     si, word ptr [bp+16h]
-        mov     word ptr cs:L17E17, 80h
-        mov     word ptr cs:L17E1B, 80h
-        mov     word ptr cs:L17E1D, 80h
-        mov     cx, word ptr [bp+0Ch]
+
+        ; SI = the bitmap's first pixel; the fractions start at one half, to round, and the
+        ; height becomes 8.8 fixed point
+        mov     si, src_off
+        mov     cs_dst_frac, 80h
+        mov     cs_src_frac2, 80h
+        mov     cs_src_frac1, 80h
+        mov     cx, dst_rows
         mov     ch, cl
         xor     cl, cl
-        mov     word ptr cs:L17E19, cx
+        mov     cs_rows, cx
+
+        ; Next column: keep its top on the page and its start in the bitmap
 L17ECC:
         push    di
         push    si
-        cmp     word ptr cs:L17E2D, 0
+
+        ; Draw it only once skip_columns columns have gone by
+        cmp     cs_skip, 0
         jns     L17F33
-        mov     cx, word ptr cs:L17E19
+
+        ; CX = the column's rows, the height's whole part
+        mov     cx, cs_rows
         mov     cl, ch
         xor     ch, ch
-        mov     dx, 3C5h
+
+        ; Write to this column's plane only
+        mov     dx, SC_DATA
         mov     al, ah
         out     dx, al
-        mov     dx, word ptr [bp+18h]
+
+        ; DS = the bitmap; DX and BX gather the row steps' fractions
+        mov     dx, src_seg
         mov     ds, dx
         mov     dx, 0
         mov     bx, 0
+
+        ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
+        ; with the page offset + 1
 L17EF0:
         lodsb
-        dec     si
+        dec     si                              ; read only: the row steps move SI
         inc     di
         cmp     al, 0
         je      L17F07
-        cmp     di, word ptr cs:L17E2F
+        cmp     di, cs_clip_lo
         jb      L17F07
-        cmp     di, word ptr cs:L17E31
+        cmp     di, cs_clip_hi
         jae     L17F07
         dec     di
         stosb
+
+        ; Down a row: DI (one past the pixel) to the next screen row, SI by the row step and
+        ; each fraction's carry
 L17F07:
-        add     di, 4Fh
-        add     si, word ptr cs:L17E2B
-        add     dx, word ptr cs:L17E27
+        add     di, VGA_ROW_BYTES - 1
+        add     si, cs_row_step
+        add     dx, cs_row_frac2
         cmp     dh, 0
         je      L17F20
         xor     dh, dh
-        add     si, word ptr cs:L17E29
+        add     si, cs_row_extra2
 L17F20:
-        add     bx, word ptr cs:L17E23
+        add     bx, cs_row_frac1
         cmp     bh, 0
         je      L17F31
         xor     bh, bh
-        add     si, word ptr cs:L17E25
+        add     si, cs_row_extra1
 L17F31:
         loop    L17EF0
+
+        ; Column done: back to its top and start, and DS to the data
 L17F33:
-        dec     word ptr cs:L17E2D
+        dec     cs_skip
         pop     si
         pop     di
         mov     cx, DGROUP
         mov     ds, cx
-        dec     word ptr [bp+0Ah]
+
+        ; Count the columns down, in the argument itself; return after the last
+        dec     dst_columns
         je      L17FA9
-        add     di, word ptr [bp+10h]
-        mov     cx, word ptr cs:L17E17
-        add     cx, word ptr [bp+12h]
+
+        ; Move the next column's top on the page by its step and the fraction's carry
+        add     di, col_dst_step
+        mov     cx, cs_dst_frac
+        add     cx, col_dst_frac
         cmp     ch, 0
         je      L17F59
         xor     ch, ch
-        add     di, word ptr [bp+14h]
+        add     di, col_dst_extra
 L17F59:
-        mov     word ptr cs:L17E17, cx
-        mov     cx, word ptr cs:L17E19
-        add     cx, word ptr [bp+0Eh]
-        mov     word ptr cs:L17E19, cx
-        add     si, word ptr [bp+1Ah]
-        mov     cx, word ptr cs:L17E1B
-        add     cx, word ptr [bp+20h]
+        mov     cs_dst_frac, cx
+
+        ; Change its height
+        mov     cx, cs_rows
+        add     cx, col_rows_step
+        mov     cs_rows, cx
+
+        ; Move its start in the bitmap by the step and each fraction's carry
+        add     si, col_src_step
+        mov     cx, cs_src_frac2
+        add     cx, col_src_frac2
         cmp     ch, 0
         je      L17F80
         xor     ch, ch
-        add     si, word ptr [bp+22h]
+        add     si, col_src_extra2
 L17F80:
-        mov     word ptr cs:L17E1B, cx
-        mov     cx, word ptr cs:L17E1D
-        add     cx, word ptr [bp+1Ch]
+        mov     cs_src_frac2, cx
+        mov     cx, cs_src_frac1
+        add     cx, col_src_frac1
         cmp     ch, 0
         je      L17F97
         xor     ch, ch
-        add     si, word ptr [bp+1Eh]
+        add     si, col_src_extra1
 L17F97:
-        mov     word ptr cs:L17E1D, cx
+        mov     cs_src_frac1, cx
+
+        ; One screen column right: the next plane, after plane 3 plane 0 of the next byte
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L17FA6
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L17FA6:
         jmp     near ptr L17ECC
+
 L17FA9:
         pop     di
         pop     si
@@ -604,6 +743,15 @@ L17FA9:
         ret
 _FUN_17E33 ENDP
 
+; void far FUN_17FAF(same arguments as FUN_17E33)
+;
+; Draws as FUN_17E33 does, except that a bitmap colour E8h-FFh replaces the pixel beneath by its
+; entry in colour-remap table (colour - E8h) at g_E7E4 (shadows, tints): for that each column
+; also selects its plane for reading. Its arguments are FUN_17E33's, at the same stack slots.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
+; DI, ES and DS. Expects the direction flag clear. Leaves the graphics controller's index at
+; GC_READ_MAP, the sequencer's at SC_MAP_MASK, and both at the last drawn column's plane.
 _FUN_17FAF PROC FAR
         push    bp
         mov     bp, sp
@@ -611,40 +759,47 @@ _FUN_17FAF PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+2Eh]
-        mov     word ptr cs:L17E2D, ax
-        mov     ax, word ptr [bp+30h]
-        mov     word ptr cs:L17E2F, ax
-        mov     ax, word ptr [bp+32h]
-        mov     word ptr cs:L17E31, ax
-        mov     ax, word ptr [bp+26h]
-        mov     word ptr cs:L17E23, ax
-        mov     ax, word ptr [bp+28h]
-        mov     word ptr cs:L17E25, ax
-        mov     ax, word ptr [bp+2Ah]
-        mov     word ptr cs:L17E27, ax
-        mov     ax, word ptr [bp+2Ch]
-        mov     word ptr cs:L17E29, ax
-        mov     ax, word ptr [bp+24h]
-        mov     word ptr cs:L17E2B, ax
+
+        ; Keep the skip, clip and row steps in the code segment, which the column loop reads
+        ; while DS points at the bitmap
+        mov     ax, skip_columns
+        mov     cs_skip, ax
+        mov     ax, clip_lo
+        mov     cs_clip_lo, ax
+        mov     ax, clip_hi
+        mov     cs_clip_hi, ax
+        mov     ax, row_src_frac1
+        mov     cs_row_frac1, ax
+        mov     ax, row_src_extra1
+        mov     cs_row_extra1, ax
+        mov     ax, row_src_frac2
+        mov     cs_row_frac2, ax
+        mov     ax, row_src_extra2
+        mov     cs_row_extra2, ax
+        mov     ax, row_src_step
+        mov     cs_row_step, ax
+
+        ; ES:DI = pixel (x, y) of the page: g_76EC:(y * 80 + x / 4)
         mov     ax, word ptr _g_76EC
         mov     es, ax
-        mov     cx, word ptr [bp+8]
+        mov     cx, dst_y
         mov     ax, cx
         shl     cx, 1
         shl     cx, 1
-        add     cx, ax
+        add     cx, ax                          ; y * 5
         shl     cx, 1
         shl     cx, 1
         shl     cx, 1
-        shl     cx, 1
-        mov     ax, word ptr [bp+6]
+        shl     cx, 1                           ; y * 80
+        mov     ax, dst_x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
         add     bx, cx
         mov     di, bx
-        and     ax, 3
+
+        ; AH = plane x mod 4: its number in the high nibble, its map mask bit in the low
+        and     ax, VGA_PLANES - 1
         mov     bl, al
         shl     bl, 1
         shl     bl, 1
@@ -655,80 +810,106 @@ _FUN_17FAF PROC FAR
         lodsb
         mov     ah, al
         or      ah, bl
-        mov     si, word ptr [bp+16h]
-        mov     word ptr cs:L17E17, 80h
-        mov     word ptr cs:L17E1B, 80h
-        mov     word ptr cs:L17E1D, 80h
-        mov     cx, word ptr [bp+0Ch]
+
+        ; SI = the bitmap's first pixel; the fractions start at one half, to round, and the
+        ; height becomes 8.8 fixed point
+        mov     si, src_off
+        mov     cs_dst_frac, 80h
+        mov     cs_src_frac2, 80h
+        mov     cs_src_frac1, 80h
+        mov     cx, dst_rows
         mov     ch, cl
         xor     cl, cl
-        mov     word ptr cs:L17E19, cx
+        mov     cs_rows, cx
+
+        ; Next column: keep its top on the page and its start in the bitmap
 L1804E:
         push    di
         push    si
-        cmp     word ptr cs:L17E2D, 0
+
+        ; Draw it only once skip_columns columns have gone by
+        cmp     cs_skip, 0
         js      L1805B
         jmp     near ptr L18109
+
+        ; Read from this column's plane, for the pixels that remap colours change
 L1805B:
-        mov     dx, 3CEh
-        mov     al, 4
+        mov     dx, GC_INDEX
+        mov     al, GC_READ_MAP
         out     dx, al
-        inc     dx
+        inc     dx                              ; GC_DATA
         mov     al, ah
         shr     al, 1
         shr     al, 1
         shr     al, 1
         shr     al, 1
         out     dx, al
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; and write to it only
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
+        inc     dx                              ; SC_DATA
         mov     al, ah
-        and     al, 0Fh
+        and     al, SC_MAP_ALL
         out     dx, al
-        mov     cx, word ptr cs:L17E19
+
+        ; CX = the column's rows, the height's whole part
+        mov     cx, cs_rows
         mov     cl, ch
         xor     ch, ch
-        mov     dx, 3C5h
+
+        ; The map mask again, as in FUN_17E33, now with the plane number in its unused bits 4-7
+        mov     dx, SC_DATA
         mov     al, ah
         out     dx, al
-        mov     dx, word ptr [bp+18h]
+
+        ; DS = the bitmap; DX and BX gather the row steps' fractions
+        mov     dx, src_seg
         mov     ds, dx
         mov     dx, 0
         mov     bx, 0
+
+        ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
+        ; with the page offset + 1; remap colours go to L180DD
 L18093:
         lodsb
-        dec     si
+        dec     si                              ; read only: the row steps move SI
         inc     di
         cmp     al, 0
         je      L180AE
-        cmp     di, word ptr cs:L17E2F
+        cmp     di, cs_clip_lo
         jb      L180AE
-        cmp     di, word ptr cs:L17E31
+        cmp     di, cs_clip_hi
         jae     L180AE
         dec     di
-        cmp     al, 0E8h
+        cmp     al, 0E8h                        ; the first remap colour
         jae     L180DD
         stosb
+
+        ; Down a row: DI (one past the pixel) to the next screen row, SI by the row step and
+        ; each fraction's carry
 L180AE:
-        add     di, 4Fh
-        add     si, word ptr cs:L17E2B
-        add     dx, word ptr cs:L17E27
+        add     di, VGA_ROW_BYTES - 1
+        add     si, cs_row_step
+        add     dx, cs_row_frac2
         cmp     dh, 0
         je      L180C7
         xor     dh, dh
-        add     si, word ptr cs:L17E29
+        add     si, cs_row_extra2
 L180C7:
-        add     bx, word ptr cs:L17E23
+        add     bx, cs_row_frac1
         cmp     bh, 0
         je      L180D8
         xor     bh, bh
-        add     si, word ptr cs:L17E25
+        add     si, cs_row_extra1
 L180D8:
         loop    L18093
         jmp     short L18109
-        db      90h
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; Remap colour: DS = its table, g_E7E4 + (colour - E8h) * 16 paragraphs (256 bytes);
+        ; replace the pixel beneath by its entry in the table
 L180DD:
         sub     al, 0E8h
         push    si
@@ -743,7 +924,7 @@ L180DD:
         shl     si, 1
         add     si, word ptr _g_E7E4
         mov     ds, si
-        mov     al, byte ptr es:[di]
+        mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
         and     si, 0FFh
         lodsb
@@ -751,56 +932,70 @@ L180DD:
         pop     si
         stosb
         jmp     short L180AE
+
+        ; Column done: back to its top and start, and DS to the data
 L18109:
-        dec     word ptr cs:L17E2D
+        dec     cs_skip
         pop     si
         pop     di
         mov     cx, DGROUP
         mov     ds, cx
-        dec     word ptr [bp+0Ah]
+
+        ; Count the columns down, in the argument itself; return after the last
+        dec     dst_columns
         je      L1818E
-        add     di, word ptr [bp+10h]
-        mov     cx, word ptr cs:L17E17
-        add     cx, word ptr [bp+12h]
+
+        ; Move the next column's top on the page by its step and the fraction's carry
+        add     di, col_dst_step
+        mov     cx, cs_dst_frac
+        add     cx, col_dst_frac
         cmp     ch, 0
         je      L1812F
         xor     ch, ch
-        add     di, word ptr [bp+14h]
+        add     di, col_dst_extra
 L1812F:
-        mov     word ptr cs:L17E17, cx
-        mov     cx, word ptr cs:L17E19
-        add     cx, word ptr [bp+0Eh]
-        mov     word ptr cs:L17E19, cx
-        add     si, word ptr [bp+1Ah]
-        mov     cx, word ptr cs:L17E1B
-        add     cx, word ptr [bp+20h]
+        mov     cs_dst_frac, cx
+
+        ; Change its height
+        mov     cx, cs_rows
+        add     cx, col_rows_step
+        mov     cs_rows, cx
+
+        ; Move its start in the bitmap by the step and each fraction's carry
+        add     si, col_src_step
+        mov     cx, cs_src_frac2
+        add     cx, col_src_frac2
         cmp     ch, 0
         je      L18156
         xor     ch, ch
-        add     si, word ptr [bp+22h]
+        add     si, col_src_extra2
 L18156:
-        mov     word ptr cs:L17E1B, cx
-        mov     cx, word ptr cs:L17E1D
-        add     cx, word ptr [bp+1Ch]
+        mov     cs_src_frac2, cx
+        mov     cx, cs_src_frac1
+        add     cx, col_src_frac1
         cmp     ch, 0
         je      L1816D
         xor     ch, ch
-        add     si, word ptr [bp+1Eh]
+        add     si, col_src_extra1
 L1816D:
-        mov     word ptr cs:L17E1D, cx
+        mov     cs_src_frac1, cx
+
+        ; One screen column right: the next plane (number + 1, mask bit shifted), after plane 3
+        ; plane 0 of the next byte
         mov     cl, ah
         and     cl, 0F0h
         add     cl, 10h
-        and     ah, 0Fh
+        and     ah, SC_MAP_ALL
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L18189
         mov     cl, 0
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L18189:
         or      ah, cl
         jmp     near ptr L1804E
+
 L1818E:
         pop     di
         pop     si
