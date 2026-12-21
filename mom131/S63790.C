@@ -4,6 +4,7 @@
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
  * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
+ * FUN_6423A: picks the reply message (a stored or random variant for proposal messages by result), shows it, and waits until the player dismisses it.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_6462E: draws the diplomacy screen and displays the current message.
  * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
@@ -199,10 +200,55 @@ int far FUN_64104(int mode)
     else return g_C30A[choice];
 }
 
-void far FUN_6423A(int p1, int p2)
+void far FUN_6423A(int msg, int result)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done, handle;
+    register int m, special;
+    m = msg;
+    special = 0;
+    if (m == 57) special = 1;
+    if (m >= 58 && m <= 66) special = 1;
+    if (m >= 51 && m <= 56) special = 1;
+    g_C3EC = m;
+    if (special == 1) {
+        switch (result) {
+        case 0:
+        case 1:
+        case 2:
+            if (g_9ECA[0].f_1AC[g_C3FE] != 0 && FUN_0FFA8(2) == 1) {
+                g_C3EC = g_9ECA[0].f_1AC[g_C3FE];
+                g_9ECA[0].f_1AC[g_C3FE] = 0;
+            } else if (g_9ECA[0].f_18E[g_C3FE] != 0 && FUN_0FFA8(4) == 1) {
+                g_9ECA[0].f_18E[g_C3FE] = 0;
+                g_C3EC = 58;
+            } else g_C3EC = 57;
+            break;
+        case 3:
+            if (FUN_0FFA8(4) == 1 && g_9ECA[0].f_1B2[g_C3FE] != 0) {
+                g_C3C8 = g_9ECA[0].f_1B2[g_C3FE];
+                g_9ECA[0].f_1B2[g_C3FE] = 0;
+                g_C3EC = 54;
+            } else g_C3EC = m;
+            break;
+        }
+    } else g_C3EC = m;
+    FUN_224B9(77, 672, 3);
+    FUN_1FC82(1);
+    g_C3EA = -1;
+    FUN_682D9(g_C3EC, g_C3FE);
+    done = 0;
+    FUN_1E9D3();
+    handle = FUN_1DCC9(0, 0, 319, 199, g_4CB6, -1);
+    while (done == 0) {
+        FUN_07246();
+        if (FUN_1FC38()) done = 1;
+        if (done == 0) {
+            FUN_6462E();
+            FUN_06DC3();
+            FUN_0726C(3);
+        }
+    }
+    FUN_1E9D3();
 }
 
 int far FUN_643DB(int mode)

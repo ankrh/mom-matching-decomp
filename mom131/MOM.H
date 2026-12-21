@@ -126,6 +126,7 @@ int far FUN_74096(int, int *, int *);
 int far FUN_740F9(int, int *, int *, int *, int *);
 void far FUN_3C6F1(int, int, int, int);
 void far FUN_64AC1(void);
+void far FUN_6462E(void);
 extern int g_C3D2, g_C3DE, g_C3E0, g_979A;
 void far FUN_64FAD(void);
 void far FUN_682D9(int, int);
@@ -594,7 +595,7 @@ struct s_9ECA {
     int f_194[6];
     signed char f_1A0[6];
     signed char f_1A6[6];
-    char pad1AC[0x1B2 - 0x1AC];
+    signed char f_1AC[6];
     int f_1B2[6];
     char f_1BE[6];
     int f_1C4[6];
