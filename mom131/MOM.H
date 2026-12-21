@@ -809,6 +809,14 @@ extern char g_4556[], g_4559[], g_455E[], g_4569[], g_456B[], g_4575[], g_4581[]
 extern char g_4599[], g_459F[], g_45AC[], g_45B3[], g_45B7[], g_45C4[], g_45CC[], g_45D4[];
 extern char g_45DA[], g_45DD[], g_45E4[], g_45E8[], g_45ED[], g_45F3[], g_45FA[], g_45FD[];
 extern char g_4627[], g_4648[], g_4656[];
+extern char g_45DB[];
+extern char g_49A4[], g_49AC[], g_49B5[], g_49BF[], g_49CB[], g_49D8[], g_49DA[];
+struct s_3F64 {
+    char *f_0;
+    char *f_2;
+    unsigned long f_4;
+};
+extern struct s_3F64 g_3F64[];
 extern int g_97F8[];
 extern char g_5892[];
 extern char g_7394[];
@@ -2266,7 +2274,7 @@ int far FUN_0C96B(int, int, int);
 void far FUN_61AD4(int, int);
 void far FUN_61E5C(void);
 void far FUN_617FC(int, int, int);
-void far FUN_5E5CF();
+void far FUN_5E5CF(int item, char (*names)[20], char (*texts)[40], int *count);
 extern int g_976C;
 int far FUN_0D192(int, int, char *);
 int far FUN_0D1B6(int, int, struct s_938C far *);

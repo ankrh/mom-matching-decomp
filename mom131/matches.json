@@ -882,6 +882,7 @@
     {"file": "S5B320.C", "routine": "_FUN_5C048", "target": "0x5C048"},
     {"file": "S5C1E0.C", "routine": "_FUN_5C1E0", "target": "0x5C1E0"},
     {"file": "S5C1E0.C", "routine": "_FUN_5DDD5", "target": "0x5DDD5"},
+    {"file": "S5C1E0.C", "routine": "_FUN_5E5CF", "target": "0x5E5CF"},
     {"file": "S5EC80.C", "routine": "_FUN_5EC80", "target": "0x5EC80"},
     {"file": "S5EC80.C", "routine": "_FUN_5EF82", "target": "0x5EF82"},
     {"file": "S5EC80.C", "routine": "_FUN_5F637", "target": "0x5F637"},

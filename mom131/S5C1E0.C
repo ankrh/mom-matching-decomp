@@ -1,6 +1,7 @@
 /*
  * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, g_9226 movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its g_019C flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or g_9226 numbers appended) and of g_9226's g_3C7A entries, and stores how many in *count.
+ * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" g_49DA), its g_912C charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
 void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
@@ -634,13 +635,83 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
     *count = n;
 }
 
-void far FUN_5E5CF()
+void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int *count)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    char buf[30];
+    register int n;
+
+    *count = 0;
+    n = 0;
+    for (i = 0; i < 5; i++)
+        FUN_06637(texts[i], g_4070);
+    if (g_9136[item].f_24 > 0) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_24, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49A4);
+        n++;
+    }
+    if (g_9136[item].f_25 > 0 && n < 5) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_25, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_45FD);
+        n++;
+    }
+    if (g_9136[item].f_26 > 0 && n < 5) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_26, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49AC);
+        n++;
+    }
+    if (g_9136[item].f_27 > 0 && n < 5) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_27 / 2, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49B5);
+        n++;
+    }
+    if (g_9136[item].f_28 > 0 && n < 5) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_28, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49BF);
+        n++;
+    }
+    if (g_9136[item].f_29 > 0 && n < 5) {
+        FUN_06637(names[n], g_45DB);
+        FUN_05CD0(g_9136[item].f_29, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49CB);
+        n++;
+    }
+    if (g_9136[item].f_2A > 0 && n < 5) {
+        FUN_06637(names[n], g_49D8);
+        FUN_05CD0(g_9136[item].f_2A, buf, 10);
+        FUN_065FE(names[n], buf);
+        FUN_065FE(names[n], g_49DA);
+        n++;
+    }
+    if (g_9136[item].f_2B > 0 && n < 5) {
+        FUN_08211(buf, 0, &g_912C[g_9136[item].f_2B]);
+        FUN_06637(names[n], buf);
+        FUN_065FE(names[n], g_45FA);
+        FUN_05CD0(g_9136[item].f_2C, buf, 10);
+        FUN_065FE(names[n], g_45B1);
+        FUN_065FE(names[n], buf);
+        n++;
+    }
+    for (i = 0; i < 32 && n < 5; i++) {
+        if (g_9136[item].f_2E & g_3F64[i].f_4) {
+            FUN_06637(names[n], g_3F64[i].f_0);
+            FUN_06637(texts[n], g_3F64[i].f_2);
+            n++;
+        }
+    }
+    if (n > 5)
+        n = 5;
+    *count = n;
 }
 
