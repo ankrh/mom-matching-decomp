@@ -73,8 +73,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     alive = 0;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].combat_spells & 2) {
-            if (g_9EC2[battle_units[i].unit_idx].f_03 == player) {
-                battle_units[i].owner = g_9EC2[battle_units[i].unit_idx].f_03;
+            if (unit_list[battle_units[i].unit_idx].owner == player) {
+                battle_units[i].owner = unit_list[battle_units[i].unit_idx].owner;
             } else {
                 battle_units[i].status = 4;
             }
@@ -86,7 +86,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         } else if (battle_units[i].status == 3) {
             battle_units[i].status = 4;
         }
-        flags = battle_units[i].combat_enchantments | g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].item_enchantments;
+        flags = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].item_enchantments;
         if ((battle_units[i].combat_spells & 0x4000) || (battle_units[i].combat_spells & 0x2000)) {
             if (battle_units[i].owner == player) {
                 battle_units[i].status = 6;
@@ -106,14 +106,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
         if (battle_units[i].status == 1) {
             owner = battle_units[i].owner;
-            g_9EC2[battle_units[i].unit_idx].f_00 = g_9ECA[owner].f_2E;
-            g_9EC2[battle_units[i].unit_idx].f_01 = g_9ECA[owner].f_30;
-            g_9EC2[battle_units[i].unit_idx].f_02 = g_9ECA[owner].f_32;
-            g_9EC2[battle_units[i].unit_idx].f_07 = 1;
+            unit_list[battle_units[i].unit_idx].x = g_9ECA[owner].f_2E;
+            unit_list[battle_units[i].unit_idx].y = g_9ECA[owner].f_30;
+            unit_list[battle_units[i].unit_idx].plane = g_9ECA[owner].f_32;
+            unit_list[battle_units[i].unit_idx].finished = 1;
             FUN_979A2(battle_units[i].unit_idx);
             battle_units[i].status = 0;
             if (owner == player && owner == g_C586) {
-                g_9EC2[battle_units[i].unit_idx].f_03 = 100;
+                unit_list[battle_units[i].unit_idx].owner = 100;
             }
         }
         if (battle_units[i].owner == player && battle_units[i].status == 0) {
@@ -124,14 +124,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     g_C926 = 0;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 5 && battle_units[i].race != 0x14 &&
-            g_9EC2[battle_units[i].unit_idx].f_06 == -1 && alive < 9) {
+            unit_list[battle_units[i].unit_idx].hero_idx == -1 && alive < 9) {
             battle_units[i].figures = battle_units[i].max_figures;
             battle_units[i].front_figure_damage = 0;
-            g_9EC2[battle_units[i].unit_idx].f_00 = g_C480;
-            g_9EC2[battle_units[i].unit_idx].f_01 = g_C47E;
-            g_9EC2[battle_units[i].unit_idx].f_02 = g_C47C;
-            g_9EC2[battle_units[i].unit_idx].f_03 = player;
-            g_9EC2[battle_units[i].unit_idx].f_17 = g_9EC2[battle_units[i].unit_idx].f_17 | 0x20;
+            unit_list[battle_units[i].unit_idx].x = g_C480;
+            unit_list[battle_units[i].unit_idx].y = g_C47E;
+            unit_list[battle_units[i].unit_idx].plane = g_C47C;
+            unit_list[battle_units[i].unit_idx].owner = player;
+            unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations | 0x20;
             battle_units[i].owner = player;
             battle_units[i].status = 0;
             joined++;
@@ -139,18 +139,18 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             exp += 2;
         }
         if (g_9ECA[player].f_482[2] > 0 && battle_units[i].status == 4 && battle_units[i].race < 0xF &&
-            g_9EC2[battle_units[i].unit_idx].f_06 == -1 && alive < 9) {
+            unit_list[battle_units[i].unit_idx].hero_idx == -1 && alive < 9) {
             if (battle_units[i].owner != player) {
                 exp += 2;
             }
             raised++;
-            g_9EC2[battle_units[i].unit_idx].f_05 = 0xAE;
-            g_9EC2[battle_units[i].unit_idx].f_03 = player;
-            g_9EC2[battle_units[i].unit_idx].f_0E = 0;
-            g_9EC2[battle_units[i].unit_idx].f_0C = 0;
-            g_9EC2[battle_units[i].unit_idx].f_00 = g_C480;
-            g_9EC2[battle_units[i].unit_idx].f_01 = g_C47E;
-            g_9EC2[battle_units[i].unit_idx].f_02 = g_C47C;
+            unit_list[battle_units[i].unit_idx].unit_type = 0xAE;
+            unit_list[battle_units[i].unit_idx].owner = player;
+            unit_list[battle_units[i].unit_idx].experience = 0;
+            unit_list[battle_units[i].unit_idx].level = 0;
+            unit_list[battle_units[i].unit_idx].x = g_C480;
+            unit_list[battle_units[i].unit_idx].y = g_C47E;
+            unit_list[battle_units[i].unit_idx].plane = g_C47C;
             battle_units[i].figures = unit_types[0xAE].figures;
             battle_units[i].max_figures = unit_types[0xAE].figures;
             battle_units[i].front_figure_damage = 0;
@@ -297,14 +297,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     for (i = 0; i < g_C588; i++) {
         if (g_9284 == 5 && player == 5 && battle_units[i].owner == 5 && battle_units[i].status == 0) {
-            if ((int)g_9EC2[battle_units[i].unit_idx].f_05 == g_9CC0[g_9286].f_05) {
+            if ((int)unit_list[battle_units[i].unit_idx].unit_type == g_9CC0[g_9286].f_05) {
                 g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_06 + 1;
                 battle_units[i].status = 4;
-            } else if ((int)g_9EC2[battle_units[i].unit_idx].f_05 == g_9CC0[g_9286].f_07) {
+            } else if ((int)unit_list[battle_units[i].unit_idx].unit_type == g_9CC0[g_9286].f_07) {
                 g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 1;
                 battle_units[i].status = 4;
             } else if (swap == 1) {
-                g_9CC0[g_9286].f_07 = g_9EC2[battle_units[i].unit_idx].f_05;
+                g_9CC0[g_9286].f_07 = unit_list[battle_units[i].unit_idx].unit_type;
                 g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 0x11;
                 battle_units[i].status = 4;
                 swap = 0;
@@ -313,17 +313,17 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
         }
         loss = 0;
-        if (battle_units[i].status > 0 || g_9EC2[battle_units[i].unit_idx].f_02 == 9 ||
-            (g_9EC2[battle_units[i].unit_idx].f_03 == 5 && g_9284 != 0 &&
+        if (battle_units[i].status > 0 || unit_list[battle_units[i].unit_idx].plane == 9 ||
+            (unit_list[battle_units[i].unit_idx].owner == 5 && g_9284 != 0 &&
              (g_9284 != 1 || (battle_units[i].abilities & 1)))) {
             if (battle_units[i].owner != player) {
                 exp += 2;
-                if (unit_types[g_9EC2[battle_units[i].unit_idx].f_05].cost >= 600) {
+                if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].cost >= 600) {
                     fame = 1;
                 }
             }
-            if (battle_units[i].owner == g_C584 && g_9EC2[battle_units[i].unit_idx].f_02 != 9) {
-                if (g_9EC2[battle_units[i].unit_idx].f_06 > -1) {
+            if (battle_units[i].owner == g_C584 && unit_list[battle_units[i].unit_idx].plane != 9) {
+                if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     loss += 20;
                 } else {
                     loss += FUN_0FFA8(20);
@@ -332,29 +332,29 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     loss += FUN_0FFA8(10);
                 }
             }
-            if (g_9EC2[battle_units[i].unit_idx].f_06 > -1) {
+            if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (g_9ECA[g_9EC2[battle_units[i].unit_idx].f_03].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j] > -1) {
+                    if (g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] > -1) {
                         if (battle_units[i].status == 6) {
-                            FUN_7DB64(g_9ECA[g_9EC2[battle_units[i].unit_idx].f_03].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j]);
+                            FUN_7DB64(g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
                         } else if (*(int *)count < 18) {
-                            ((int *)list)[*(int *)count] = g_9ECA[g_9EC2[battle_units[i].unit_idx].f_03].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j];
+                            ((int *)list)[*(int *)count] = g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
                             *(int *)count = *(int *)count + 1;
                         } else {
-                            FUN_7DB64(g_9ECA[g_9EC2[battle_units[i].unit_idx].f_03].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j]);
+                            FUN_7DB64(g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
                         }
                     }
-                    g_9ECA[g_9EC2[battle_units[i].unit_idx].f_03].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j] = -1;
+                    g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] = -1;
                 }
                 if (battle_units[i].owner != player) {
                     if (battle_units[i].owner == 0) {
-                        g_C926 -= (g_9EC2[battle_units[i].unit_idx].f_0C + 1) / 2;
+                        g_C926 -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                     }
-                    g_9ECA[battle_units[i].owner].f_24 -= (g_9EC2[battle_units[i].unit_idx].f_0C + 1) / 2;
+                    g_9ECA[battle_units[i].owner].f_24 -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                 }
             }
             FUN_96984(battle_units[i].unit_idx,
-                      battle_units[i].status == 6 || (g_9EC2[battle_units[i].unit_idx].f_17 & 0x20) ? 2 : 0);
+                      battle_units[i].status == 6 || (unit_list[battle_units[i].unit_idx].mutations & 0x20) ? 2 : 0);
         } else {
             if (battle_units[i].front_figure_damage < 0) {
                 battle_units[i].front_figure_damage = 0;
@@ -367,9 +367,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             if (battle_units[i].front_figure_damage < 0) {
                 battle_units[i].front_figure_damage = 0;
             }
-            g_9EC2[battle_units[i].unit_idx].f_11 = battle_units[i].front_figure_damage +
+            unit_list[battle_units[i].unit_idx].damage = battle_units[i].front_figure_damage +
                 (battle_units[i].max_figures - battle_units[i].figures) * (battle_units[i].hit_points - lost);
-            g_9EC2[battle_units[i].unit_idx].f_08 = 0;
+            unit_list[battle_units[i].unit_idx].moves = 0;
         }
     }
     if (g_C584 != 0 && g_C584 != 5 && g_C586 != 5) {
@@ -414,8 +414,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player &&
-            (battle_units[i].race < 0xF || g_9EC2[battle_units[i].unit_idx].f_05 == 0x22)) {
-            g_9EC2[battle_units[i].unit_idx].f_0E += exp;
+            (battle_units[i].race < 0xF || unit_list[battle_units[i].unit_idx].unit_type == 0x22)) {
+            unit_list[battle_units[i].unit_idx].experience += exp;
         }
     }
     if (g_C586 == 0 || g_C584 == 0) {
@@ -462,13 +462,13 @@ int far FUN_9D535(int player)
         if (battle_units[i].owner == player &&
             ((battle_units[i].attack_flags & 8) || (battle_units[i].abilities & 0x80))) {
             value = battle_units[i].upkeep + 100;
-            if (value > best && g_9EC2[battle_units[i].unit_idx].f_05 > 0x22) {
+            if (value > best && unit_list[battle_units[i].unit_idx].unit_type > 0x22) {
                 best = value;
-                result = g_9EC2[battle_units[i].unit_idx].f_05;
+                result = unit_list[battle_units[i].unit_idx].unit_type;
             }
-        } else if (best < 10 && player < 6 && g_9EC2[battle_units[i].unit_idx].f_06 > -1) {
+        } else if (best < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                unit = g_9ECA[player].f_76[g_9EC2[battle_units[i].unit_idx].f_06].f_10[j];
+                unit = g_9ECA[player].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
                 if (unit > -1 && (g_9136[unit].f_2E & 1)) {
                     best = 10;
                     result = 10;
@@ -766,7 +766,7 @@ int far FUN_9E087(void)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 5) {
                 battle_units[i].status = 4;
-                race = g_9EC2[battle_units[i].unit_idx].f_05;
+                race = unit_list[battle_units[i].unit_idx].unit_type;
                 if (race1 == race) {
                     count1++;
                 } else if (race2 == race) {

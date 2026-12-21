@@ -1,12 +1,12 @@
 /*
    FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
    the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
-   FUN_A40CE: stores unit's g_9EC2 f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
-   FUN_A41C0 with e on every unit of g_9EC2 at that same spot, then calls FUN_7DAF0 on the list.
+   FUN_A40CE: stores unit's unit_list f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
+   FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in battle_units (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
-   list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
-   FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
+   list[*count] and calls FUN_96984, else stores its remaining total in unit_list f_11.
+   FUN_A44A0: for each unit of unit_list at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
    its figures (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and
    calls FUN_96984; then calls FUN_7DAF0 on the list.
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
@@ -16,7 +16,7 @@
    counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
-   FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's g_9EC2 f_17, rerolling 8 if its type's
+   FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
    unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
    while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
@@ -74,17 +74,17 @@ void far FUN_A40CE(int unit, int e)
     int list[18];
     int i;
 
-    x = g_9EC2[unit].f_00;
-    y = g_9EC2[unit].f_01;
-    plane = g_9EC2[unit].f_02;
+    x = unit_list[unit].x;
+    y = unit_list[unit].y;
+    plane = unit_list[unit].plane;
     count = 0;
     g_C306 = 1;
     g_C304 = x;
     g_C302 = y;
     g_C300 = plane;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
-            owner = g_9EC2[i].f_03;
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            owner = unit_list[i].owner;
             FUN_A41C0(i, e, &count, list, 0);
         }
     }
@@ -105,7 +105,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     for (i = 0; i < g_BD9C; i++) g_C89E[i] = 0;
     FUN_8EAB9(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
-    flags = battle_units->combat_enchantments | g_9EC2[unit].f_18 | battle_units->item_enchantments;
+    flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
     if ((flags & 0x40) || (battle_units->abilities & 0x2000)) dmg[0] = 0;
     total = 0;
     for (j = 0; j < 3; j++) total += dmg[j];
@@ -113,19 +113,19 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     battle_units->figures -= total / battle_units->hit_points;
     battle_units->front_figure_damage = total % battle_units->hit_points;
     if (battle_units->figures <= 0) {
-        if (g_9EC2[unit].f_06 > -1) {
+        if (unit_list[unit].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] > -1) {
-                    list[*count] = g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j];
+                if (g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] > -1) {
+                    list[*count] = g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j];
                     *count = *count + 1;
                 }
-                g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] = 0;
+                g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] = 0;
             }
         }
         FUN_96984(unit, 0);
     } else {
         if (battle_units->front_figure_damage < 0) battle_units->front_figure_damage = 0;
-        g_9EC2[unit].f_11 = battle_units->front_figure_damage + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
+        unit_list[unit].damage = battle_units->front_figure_damage + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
     }
 }
 
@@ -147,10 +147,10 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     flag = 0;
     if (e == 0xBB) flag = -1;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 != x) continue;
-        if (g_9EC2[i].f_01 != y) continue;
-        if (g_9EC2[i].f_02 != plane) continue;
-        owner = g_9EC2[i].f_03;
+        if (unit_list[i].x != x) continue;
+        if (unit_list[i].y != y) continue;
+        if (unit_list[i].plane != plane) continue;
+        owner = unit_list[i].owner;
         for (j = 0; j < 3; j++) dmg[j] = 0;
         FUN_8EAB9(i, battle_units);
         for (j = 0; j < battle_units->figures; j++) {
@@ -158,15 +158,15 @@ void far FUN_A44A0(int x, int y, int plane, int e)
             if (r > 0) dmg[0] += battle_units->hit_points;
         }
         FUN_87389(0, dmg);
-        g_9EC2[i].f_11 = g_9EC2[i].f_11 + dmg[0];
+        unit_list[i].damage = unit_list[i].damage + dmg[0];
         if (battle_units->status <= 0) continue;
-        if (g_9EC2[i].f_06 > -1) {
+        if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
-                    list[count] = g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j];
+                if (g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j] > -1) {
+                    list[count] = g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j];
                     count++;
                 }
-                g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] = 0;
+                g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j] = 0;
             }
         }
         FUN_96984(i, 0);
@@ -303,7 +303,7 @@ void far FUN_A4DEF(int unit)
     int r;
 
     r = -1;
-    t = g_9EC2[unit].f_05;
+    t = unit_list[unit].unit_type;
     while (r == -1) {
         r = FUN_0FFA8(3) - 1;
         if (r == 0 && ((unit_types[t].movement_flags & 8) || (unit_types[t].movement_flags & 2))) r = -1;
@@ -311,9 +311,9 @@ void far FUN_A4DEF(int unit)
                        (unit_types[t].ranged_attack_type != -1 && unit_types[t].ranged_attack_type != 100))) r = -1;
     }
     switch (r) {
-    case 0: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 8; break;
-    case 1: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 0x10; break;
-    case 2: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 4; break;
+    case 0: unit_list[unit].mutations = unit_list[unit].mutations | 8; break;
+    case 1: unit_list[unit].mutations = unit_list[unit].mutations | 0x10; break;
+    case 2: unit_list[unit].mutations = unit_list[unit].mutations | 4; break;
     }
 }
 
@@ -338,8 +338,8 @@ int far FUN_A4EEE(int p)
         again = 1;
         r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
         if (r == 1) {
-            if (unit_types[g_9EC2[unit].f_05].abilities & 1) goto retry;
-            if (g_9EC2[unit].f_17 & 0x3C) goto retry;
+            if (unit_types[unit_list[unit].unit_type].abilities & 1) goto retry;
+            if (unit_list[unit].mutations & 0x3C) goto retry;
         }
     } else {
         r = FUN_E1330(0, &unit, 0x5D, p);
@@ -351,7 +351,7 @@ int far FUN_A4EEE(int p)
             g_C9F0 = 1;
             FUN_B1D29(0x5D);
             FUN_B1A03(0x5D);
-            FUN_B1D9F(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+            FUN_B1D9F(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             FUN_B16B3();
             FUN_07CF0(g_998E);
         }
@@ -435,23 +435,23 @@ int far FUN_A52C7(int p)
             r = FUN_50200(3, &x, &y, &plane, &d, &e, "Stasis");
             if (r == 1) {
                 hit = 0;
-                if ((g_9EC2[x].f_17 & 0xC0) == 0) {
+                if ((unit_list[x].mutations & 0xC0) == 0) {
                     ok = 1;
                 } else {
                     for (i = 0; i < g_BD92 && hit == 0; i++) {
-                        if (g_9EC2[i].f_00 == g_9EC2[x].f_00 &&
-                            g_9EC2[i].f_01 == g_9EC2[x].f_01 &&
-                            g_9EC2[i].f_02 == g_9EC2[x].f_02) {
-                            if ((g_9EC2[i].f_17 & 0xC0) == 0) ok = 1;
+                        if (unit_list[i].x == unit_list[x].x &&
+                            unit_list[i].y == unit_list[x].y &&
+                            unit_list[i].plane == unit_list[x].plane) {
+                            if ((unit_list[i].mutations & 0xC0) == 0) ok = 1;
                             hit = 1;
                         }
                     }
                 }
             }
         }
-        y = g_9EC2[x].f_01;
-        plane = g_9EC2[x].f_02;
-        x = g_9EC2[x].f_00;
+        y = unit_list[x].y;
+        plane = unit_list[x].plane;
+        x = unit_list[x].x;
     } else {
         r = FUN_E25A2(3, &x, &y, &plane, 0x44, p);
     }
@@ -466,16 +466,16 @@ int far FUN_A52C7(int p)
             FUN_07CC2(g_998E);
             battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
             for (i = 0; i < g_BD92; i++) {
-                if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
-                    if (g_9EC2[i].f_03 == 0) own = 1;
-                    g_9EC2[i].f_17 = g_9EC2[i].f_17 | 0x40;
-                    g_9EC2[i].f_08 = 0;
-                    g_9EC2[i].f_07 = 1;
+                if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+                    if (unit_list[i].owner == 0) own = 1;
+                    unit_list[i].mutations = unit_list[i].mutations | 0x40;
+                    unit_list[i].moves = 0;
+                    unit_list[i].finished = 1;
                 }
             }
             FUN_07CF0(g_998E);
         }
-        if (p == 0 || g_9EC2[x].f_03 == 0 || FUN_6D9A2(x, y, plane) == 0) {
+        if (p == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, plane) == 0) {
             FUN_B1D29(0x44);
             FUN_B1A03(0x44);
             FUN_B1D9F(x, y, plane);
@@ -497,11 +497,11 @@ int far FUN_A5602(int p)
 
     if (p == 0) r = FUN_50200(1, &x, &y, &plane, &d, &e, "Nature's Cures");
     else r = FUN_E25A2(1, &x, &y, &plane, 0x13, p);
-    y = g_9EC2[x].f_01;
-    plane = g_9EC2[x].f_02;
-    x = g_9EC2[x].f_00;
+    y = unit_list[x].y;
+    plane = unit_list[x].plane;
+    x = unit_list[x].x;
     if (r == 1) {
-        if (p == 0 || FUN_6D9A2(g_9EC2[x].f_00, g_9EC2[x].f_01, g_9EC2[x].f_02) != 0) {
+        if (p == 0 || FUN_6D9A2(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -512,9 +512,9 @@ int far FUN_A5602(int p)
             FUN_07CF0(g_998E);
         }
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane &&
-                unit_types[g_9EC2[i].f_05].race != 20 && (g_9EC2[i].f_17 & 0x20) == 0)
-                g_9EC2[i].f_11 = 0;
+            if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0)
+                unit_list[i].damage = 0;
         }
     }
     return r;
@@ -643,13 +643,13 @@ int far FUN_A5DDF(int c, int *count, int *list)
         if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
         if (FUN_0FFA8(4) == 1) {
             unit = units[i];
-            if (g_9EC2[unit].f_06 > -1) {
+            if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] > -1) {
-                        list[*count] = g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j];
+                    if (g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] > -1) {
+                        list[*count] = g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j];
                         *count = *count + 1;
                     }
-                    g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] = -1;
+                    g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] = -1;
                 }
             }
             FUN_96984(units[i], 0);
@@ -732,13 +732,13 @@ void far FUN_A6061(int p)
                 FUN_8EAB9(units[k], battle_units);
                 if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
                 if (FUN_0FFA8(100) > 15) continue;
-                if (g_9EC2[units[k]].f_06 > -1) {
+                if (unit_list[units[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
-                        if (g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j] > -1) {
-                            list[n] = g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j];
+                        if (g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j] > -1) {
+                            list[n] = g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j];
                             n++;
                         }
-                        g_9ECA[g_9EC2[units[k]].f_03].f_76[g_9EC2[units[k]].f_06].f_10[j] = 0;
+                        g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j] = 0;
                     }
                 }
                 FUN_96984(units[k], 0);

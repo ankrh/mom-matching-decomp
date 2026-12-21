@@ -226,7 +226,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
-                    || g_9EC2[battle_units[i].unit_idx].f_18 > 0)) {
+                    || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }
         }
@@ -401,7 +401,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (g_9EC2[battle_units[i].unit_idx].f_18 & 0x80000000L)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
                     || (battle_units[i].item_enchantments & 0x80000000L))) {
                 count++;
             }
@@ -467,7 +467,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (g_9EC2[battle_units[i].unit_idx].f_18 & 0x80000000L)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
                     || (battle_units[i].item_enchantments & 0x80000000L))) {
                 count++;
             }
@@ -539,7 +539,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (g_9EC2[battle_units[i].unit_idx].f_18 & 0x80000000L)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
                     || (battle_units[i].item_enchantments & 0x80000000L))) {
                 count++;
             }
@@ -631,7 +631,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status > 0 && battle_units[i].owner == player
                 && battle_units[i].race < 15 && battle_units[i].status != 6
-                && g_9EC2[battle_units[i].unit_idx].f_02 != 9) {
+                && unit_list[battle_units[i].unit_idx].plane != 9) {
                 count++;
             }
         }
@@ -815,8 +815,8 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].status > 0 && battle_units[i].status != 6
                 && battle_units[i].race != 0x14
-                && g_9EC2[battle_units[i].unit_idx].f_06 == -1
-                && g_9EC2[battle_units[i].unit_idx].f_02 != 9) {
+                && unit_list[battle_units[i].unit_idx].hero_idx == -1
+                && unit_list[battle_units[i].unit_idx].plane != 9) {
                 count++;
             }
         }
@@ -830,7 +830,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
-                    || g_9EC2[battle_units[i].unit_idx].f_18 > 0)) {
+                    || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }
         }
@@ -848,7 +848,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         for (i = 0; i < g_C588; i++) {
             if (!(battle_units[i].combat_enchantments & 0x8000L) && !(battle_units[i].item_enchantments & 0x8000L)
                 && !(battle_units[i].abilities & 0x40)
-                && !(g_9EC2[battle_units[i].unit_idx].f_18 & 0x8000L)
+                && !(unit_list[battle_units[i].unit_idx].enchantments & 0x8000L)
                 && battle_units[i].owner != 0) {
                 tmp++;
             }
@@ -858,11 +858,11 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
-                    || g_9EC2[battle_units[i].unit_idx].f_18 > 0)
+                    || unit_list[battle_units[i].unit_idx].enchantments > 0)
                 && (g_9ECA[battle_units[i].owner].f_482[19] == 0
                     || battle_units[i].combat_enchantments != 0x800000L
                     || (battle_units[i].combat_spells & 0x6800) > 0
-                    || g_9EC2[battle_units[i].unit_idx].f_18 > 0)) {
+                    || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }
         }
@@ -896,7 +896,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             count = 0;
             for (i = 0; i < g_C588; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == player
-                    && g_9EC2[battle_units[i].unit_idx].f_06 > -1
+                    && unit_list[battle_units[i].unit_idx].hero_idx > -1
                     && (level < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
                     count++;
                 }
@@ -979,7 +979,7 @@ void far FUN_BBCCC(int player, int *shares)
         if (battle_units[i].status != 0) {
             continue;
         }
-        flags = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | g_9EC2[battle_units[i].unit_idx].f_18;
+        flags = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         total += battle_units[i].melee * battle_units[i].figures;
         total += battle_units[i].range * battle_units[i].figures;
         if (battle_units[i].ranged_attack_type == 0x65 || battle_units[i].ranged_attack_type == 0x66) {
@@ -1075,7 +1075,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         }
         if (unit < 19) {
             for (k = 0; k < 4; k++) {
-                slot = g_9232[player][g_9EC2[battle_units[unit].unit_idx].f_05].f_07[k];
+                slot = g_9232[player][unit_list[battle_units[unit].unit_idx].unit_type].f_07[k];
                 if (slot > 0 && g_912C[slot].f_18 != 1 && g_912C[slot].f_1A <= limit) {
                     list[g_C926] = slot;
                     g_C926++;

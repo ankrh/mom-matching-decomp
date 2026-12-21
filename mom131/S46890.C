@@ -25,9 +25,9 @@ int far FUN_46890(int index)
     register int unit;
 
     unit = g_999E[index].f_00;
-    if (g_9EC2[unit].f_0B == 4 || g_9EC2[unit].f_08 < 1)
+    if (unit_list[unit].order == 4 || unit_list[unit].moves < 1)
         return 0;
-    if (g_9446 == 1 && g_999C > 1 && g_9EC2[unit].f_0B != 6) {
+    if (g_9446 == 1 && g_999C > 1 && unit_list[unit].order != 6) {
         count = 0;
         for (i = 0; i < g_999C; i++) {
             if (g_999E[i].f_02 == 1)
@@ -41,19 +41,19 @@ int far FUN_46890(int index)
     g_9446 = 0;
     unit = g_999E[index].f_00;
     if (g_999E[index].f_02 == 0) {
-        if (g_9EC2[unit].f_0B > 0) {
-            if (g_9EC2[unit].f_08 > 0) {
+        if (unit_list[unit].order > 0) {
+            if (unit_list[unit].moves > 0) {
                 flag = 1;
                 if (flag == 1) {
                     g_999E[index].f_02 = 1;
-                    if (g_9EC2[unit].f_0B == 3)
+                    if (unit_list[unit].order == 3)
                         g_C068 = 0;
-                    g_9EC2[unit].f_0B = 0;
-                    g_9EC2[unit].f_07 = 0;
-                    g_9EC2[unit].f_1C = -1;
-                    if (g_9EC2[unit].f_08 < 1) {
+                    unit_list[unit].order = 0;
+                    unit_list[unit].finished = 0;
+                    unit_list[unit].road_turns_left = -1;
+                    if (unit_list[unit].moves < 1) {
                         g_999E[index].f_02 = 0;
-                        g_9EC2[unit].f_07 = 1;
+                        unit_list[unit].finished = 1;
                     } else {
                         g_9444 = 0;
                         FUN_4D9ED();
@@ -61,16 +61,16 @@ int far FUN_46890(int index)
                 }
             }
         } else {
-            if (g_9EC2[unit].f_08 > 0)
+            if (unit_list[unit].moves > 0)
                 g_999E[index].f_02 = 1;
             else
                 g_999E[index].f_02 = 0;
-            g_9EC2[unit].f_0B = 0;
+            unit_list[unit].order = 0;
         }
     } else {
         g_999E[index].f_02 = 0;
     }
-    if (g_9EC2[unit].f_07 == 1)
+    if (unit_list[unit].finished == 1)
         g_999E[index].f_02 = 0;
     FUN_4A278();
     FUN_473EA();
@@ -95,9 +95,9 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
         FUN_44F2E();
     FUN_710D0(player, x, y, mode, px, py, *plane, count, list);
     unit = g_BD8E;
-    sx = g_9EC2[unit].f_00;
-    sy = g_9EC2[unit].f_01;
-    sp = g_9EC2[unit].f_02;
+    sx = unit_list[unit].x;
+    sy = unit_list[unit].y;
+    sp = unit_list[unit].plane;
     FUN_485E0(player);
     result = FUN_4A356();
     FUN_485E0(player);
@@ -105,9 +105,9 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     result = FUN_4A356();
     if (result < 1) {
         for (i = 0; i < count; i++) {
-            if (g_9EC2[list[i]].f_0B == 0) {
-                g_9EC2[list[i]].f_07 = 1;
-                g_9EC2[list[i]].f_0B = 4;
+            if (unit_list[list[i]].order == 0) {
+                unit_list[list[i]].finished = 1;
+                unit_list[list[i]].order = 4;
             }
         }
         FUN_46F75(player, px, py, plane);
@@ -132,35 +132,35 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
     mode = 0;
     for (i = 0; i < count; i++) {
         unit = list[i];
-        if (g_9EC2[unit].f_1C != -1)
+        if (unit_list[unit].road_turns_left != -1)
             n++;
     }
     if (n == count)
         mode = 2;
-    sx = g_9EC2[stack].f_00;
-    sy = g_9EC2[stack].f_01;
+    sx = unit_list[stack].x;
+    sy = unit_list[stack].y;
     result = FUN_710D0(player, x, y, mode, px, py, plane, count, list);
     for (i = 0; i < count; i++) {
-        if (g_9EC2[list[i]].f_00 == sx && g_9EC2[list[i]].f_01 == sy &&
-            g_9EC2[list[i]].f_1C == -1 &&
-            (g_9EC2[list[i]].f_0B == 3 || g_9EC2[list[i]].f_0B == 0x10) &&
-            g_9EC2[list[i]].f_07 == 0) {
-            g_9EC2[list[i]].f_10 = 1;
-            g_9EC2[list[i]].f_0B = 0;
-            g_9EC2[list[i]].f_09 = 0;
-            g_9EC2[list[i]].f_0A = 0;
+        if (unit_list[list[i]].x == sx && unit_list[list[i]].y == sy &&
+            unit_list[list[i]].road_turns_left == -1 &&
+            (unit_list[list[i]].order == 3 || unit_list[list[i]].order == 0x10) &&
+            unit_list[list[i]].finished == 0) {
+            unit_list[list[i]].f_10 = 1;
+            unit_list[list[i]].order = 0;
+            unit_list[list[i]].dest_x = 0;
+            unit_list[list[i]].dest_y = 0;
         }
     }
     for (i = 0; i < count; i++) {
-        if (g_9EC2[list[i]].f_03 != -1 && g_9EC2[list[i]].f_1C == -1) {
-            if (g_9EC2[list[i]].f_0B == 0) {
+        if (unit_list[list[i]].owner != -1 && unit_list[list[i]].road_turns_left == -1) {
+            if (unit_list[list[i]].order == 0) {
                 FUN_0AD61();
                 FUN_CF036();
                 break;
             } else {
                 FUN_0AD61();
-                FUN_CF05D(player, g_9EC2[list[i]].f_00, g_9EC2[list[i]].f_01,
-                          g_9EC2[list[i]].f_09, g_9EC2[list[i]].f_0A, plane,
+                FUN_CF05D(player, unit_list[list[i]].x, unit_list[list[i]].y,
+                          unit_list[list[i]].dest_x, unit_list[list[i]].dest_y, plane,
                           g_C6E0, g_C668, g_C5F0);
                 break;
             }
@@ -194,20 +194,20 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
             done = 1;
         } else {
             unit = g_BD8E;
-            x = g_9EC2[unit].f_00;
-            y = g_9EC2[unit].f_01;
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
             FUN_485E9(player, px, py, *plane, x, y);
         }
         if (done == 0) {
             done = 1;
-            switch (g_9EC2[g_BD8E].f_0B) {
+            switch (unit_list[g_BD8E].order) {
             case 3:
-                tx = g_9EC2[g_BD8E].f_09;
-                ty = g_9EC2[g_BD8E].f_0A;
+                tx = unit_list[g_BD8E].dest_x;
+                ty = unit_list[g_BD8E].dest_y;
                 g_C064 = 1;
-                if (g_9EC2[g_BD8E].f_00 == tx && g_9EC2[g_BD8E].f_01 == ty &&
-                    g_9EC2[g_BD8E].f_1C == -1) {
-                    g_9EC2[g_BD8E].f_0B = 0;
+                if (unit_list[g_BD8E].x == tx && unit_list[g_BD8E].y == ty &&
+                    unit_list[g_BD8E].road_turns_left == -1) {
+                    unit_list[g_BD8E].order = 0;
                 } else {
                     FUN_4A5E7();
                     FUN_46C43(player, g_BD8E, tx, ty, px, py, *plane);
@@ -220,8 +220,8 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
     }
     if (g_9444 == 0) {
         unit = g_BD8E;
-        x = g_9EC2[unit].f_00;
-        y = g_9EC2[unit].f_01;
+        x = unit_list[unit].x;
+        y = unit_list[unit].y;
         FUN_485E9(player, px, py, *plane, x, y);
     } else {
         g_999C = 0;
@@ -248,11 +248,11 @@ int far FUN_4716D(int p1, int *p2)
     i = 0;
     while (done == 0) {
         current = i;
-        if (g_9EC2[current].f_03 == p1 &&
-            (g_9EC2[current].f_02 == plane || g_9EC2[current].f_14 == 1) &&
-            g_9EC2[current].f_03 != -1 && g_9EC2[current].f_07 == 0) {
-            distance = FUN_10A48(g_BD84, g_BD82, g_9EC2[current].f_00, g_9EC2[current].f_01, 60);
-            switch (g_9EC2[current].f_0B) {
+        if (unit_list[current].owner == p1 &&
+            (unit_list[current].plane == plane || unit_list[current].in_tower == 1) &&
+            unit_list[current].owner != -1 && unit_list[current].finished == 0) {
+            distance = FUN_10A48(g_BD84, g_BD82, unit_list[current].x, unit_list[current].y, 60);
+            switch (unit_list[current].order) {
             case 8: break;
             case 5:
                 if (best5 > distance) { best5 = distance; index5 = current; }
@@ -279,19 +279,19 @@ int far FUN_4716D(int p1, int *p2)
                     *p2 = plane;
                     g_BD8E = index5;
                     done = 1;
-                    g_BD84 = g_9EC2[g_BD8E].f_00;
-                    g_BD82 = g_9EC2[g_BD8E].f_01;
+                    g_BD84 = unit_list[g_BD8E].x;
+                    g_BD82 = unit_list[g_BD8E].y;
                     for (j = 0; j < g_BD92; j++)
-                        if (g_9EC2[j].f_03 == p1 && g_9EC2[j].f_0B == 5)
-                            g_9EC2[j].f_0B = 0;
+                        if (unit_list[j].owner == p1 && unit_list[j].order == 5)
+                            unit_list[j].order = 0;
                 }
             } else {
                 done = 1;
                 if (plane == 2) plane = 0;
                 *p2 = plane;
                 g_BD8E = index;
-                g_BD84 = g_9EC2[g_BD8E].f_00;
-                g_BD82 = g_9EC2[g_BD8E].f_01;
+                g_BD84 = unit_list[g_BD8E].x;
+                g_BD82 = unit_list[g_BD8E].y;
             }
         }
     }
@@ -337,10 +337,10 @@ void far FUN_4747F(int *count, int *list)
     total = 0;
     for (i = 0; i < g_999C; i++) {
         if (g_999E[i].f_02 == 1 &&
-            g_9EC2[g_999E[i].f_00].f_0B != 3 &&
-            unit_types[g_9EC2[g_999E[i].f_00].f_05].transport_capacity > 0) {
+            unit_list[g_999E[i].f_00].order != 3 &&
+            unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity > 0) {
             found = 1;
-            total += unit_types[g_9EC2[g_999E[i].f_00].f_05].transport_capacity;
+            total += unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity;
         }
     }
     if (found == 1) {
@@ -348,8 +348,8 @@ void far FUN_4747F(int *count, int *list)
         m = 0;
         for (i = 0; i < g_999C; i++) {
             if (g_999E[i].f_02 == 1 &&
-                g_9EC2[g_999E[i].f_00].f_0B != 3 &&
-                unit_types[g_9EC2[g_999E[i].f_00].f_05].transport_capacity > 0) {
+                unit_list[g_999E[i].f_00].order != 3 &&
+                unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity > 0) {
                 list[m] = g_999E[i].f_00;
                 m++;
             }
@@ -357,7 +357,7 @@ void far FUN_4747F(int *count, int *list)
             n++;
         }
         n = m;
-        if (FUN_73F83(g_9EC2[g_999E[0].f_00].f_00, g_9EC2[g_999E[0].f_00].f_01, g_9EC2[g_999E[0].f_00].f_02) == -1) {
+        if (FUN_73F83(unit_list[g_999E[0].f_00].x, unit_list[g_999E[0].f_00].y, unit_list[g_999E[0].f_00].plane) == -1) {
             for (i = 0; i < 9; i++)
                 out[i] = -1;
             r = FUN_72A63(g_999C, all, out);
@@ -367,11 +367,11 @@ void far FUN_4747F(int *count, int *list)
                 c = 0;
                 for (i = 0; i < g_999C; i++) {
                     if (out[k] == g_999E[i].f_00) {
-                        if (c < total || g_9EC2[g_999E[i].f_00].f_05 <= 0x22) {
+                        if (c < total || unit_list[g_999E[i].f_00].unit_type <= 0x22) {
                             list[n] = g_999E[i].f_00;
                             n++;
                             k++;
-                            if (g_9EC2[g_999E[i].f_00].f_05 > 0x22)
+                            if (unit_list[g_999E[i].f_00].unit_type > 0x22)
                                 c++;
                         }
                     }
@@ -382,15 +382,15 @@ void far FUN_4747F(int *count, int *list)
                          FUN_51D4D(g_999E[i].f_00) == 1 ||
                          FUN_51C3C(g_999E[i].f_00) == 1 ||
                          FUN_51BBC(g_999E[i].f_00) == 1) &&
-                        g_9EC2[g_999E[i].f_00].f_0B != 3) {
+                        unit_list[g_999E[i].f_00].order != 3) {
                         list[n] = g_999E[i].f_00;
                         n++;
                     }
                 }
             } else if (n < g_999C) {
                 for (i = 0; i < g_999C; i++) {
-                    if (g_9EC2[g_999E[i].f_00].f_0B != 3 &&
-                        unit_types[g_9EC2[g_999E[i].f_00].f_05].transport_capacity < 1) {
+                    if (unit_list[g_999E[i].f_00].order != 3 &&
+                        unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity < 1) {
                         list[n] = g_999E[i].f_00;
                         n++;
                     }
@@ -401,7 +401,7 @@ void far FUN_4747F(int *count, int *list)
         n = 0;
         for (i = 0; i < g_999C; i++) {
             if (g_999E[i].f_02 == 1 &&
-                g_9EC2[g_999E[i].f_00].f_0B != 3) {
+                unit_list[g_999E[i].f_00].order != 3) {
                 list[n] = g_999E[i].f_00;
                 n++;
             }
@@ -419,14 +419,14 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
     register int i;
     register int unit;
 
-    wx = g_9EC2[stack].f_00;
-    wy = g_9EC2[stack].f_01;
-    wp = g_9EC2[stack].f_02;
-    owner = g_9EC2[stack].f_1C;
+    wx = unit_list[stack].x;
+    wy = unit_list[stack].y;
+    wp = unit_list[stack].plane;
+    owner = unit_list[stack].road_turns_left;
     cnt = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_02 == wp && g_9EC2[i].f_00 == wx && g_9EC2[i].f_01 == wy &&
-            g_9EC2[i].f_03 == plane) {
+        if (unit_list[i].plane == wp && unit_list[i].x == wx && unit_list[i].y == wy &&
+            unit_list[i].owner == plane) {
             units[cnt] = i;
             cnt++;
         }
@@ -436,11 +436,11 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
     total = 0;
     for (i = 0; i < cnt; i++) {
         unit = units[i];
-        if ((g_9EC2[unit].f_0B == 3 || g_9EC2[unit].f_0B == 0x10) &&
-            g_9EC2[unit].f_09 == x && g_9EC2[unit].f_0A == y &&
-            unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
+        if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+            unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
+            unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
             flag = 1;
-            total += unit_types[g_9EC2[unit].f_05].transport_capacity;
+            total += unit_types[unit_list[unit].unit_type].transport_capacity;
         }
     }
     if (flag == 1) {
@@ -448,9 +448,9 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
         m = 0;
         for (i = 0; i < cnt; i++) {
             unit = units[i];
-            if ((g_9EC2[unit].f_0B == 3 || g_9EC2[unit].f_0B == 0x10) &&
-                g_9EC2[unit].f_09 == x && g_9EC2[unit].f_0A == y &&
-                unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
+            if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+                unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
+                unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                 list[m] = unit;
                 m++;
             }
@@ -474,7 +474,7 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
                         list[n] = unit;
                         n++;
                         k++;
-                        if (g_9EC2[unit].f_05 > 0x22) {
+                        if (unit_list[unit].unit_type > 0x22) {
                             j++;
                         }
                     }
@@ -489,7 +489,7 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
                 }
             } else if (n < cnt) {
                 for (i = 0; i < cnt; i++) {
-                    if (unit_types[g_9EC2[units[i]].f_05].transport_capacity < 1) {
+                    if (unit_types[unit_list[units[i]].unit_type].transport_capacity < 1) {
                         list[n] = units[i];
                         n++;
                     }
@@ -500,9 +500,9 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
         n = 0;
         for (i = 0; i < cnt; i++) {
             unit = units[i];
-            if ((g_9EC2[unit].f_0B == 3 || g_9EC2[unit].f_0B == 0x10) &&
-                g_9EC2[unit].f_09 == x && g_9EC2[unit].f_0A == y &&
-                g_9EC2[unit].f_08 > 0 && g_9EC2[unit].f_1C == owner) {
+            if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+                unit_list[unit].dest_x == x && unit_list[unit].dest_y == y &&
+                unit_list[unit].moves > 0 && unit_list[unit].road_turns_left == owner) {
                 list[n] = unit;
                 n++;
             }
@@ -517,12 +517,12 @@ int far FUN_47D06(int count, int *list)
     register int *p = list;
     register int i;
 
-    if (FUN_ED6A5(g_9EC2[*p].f_00, g_9EC2[*p].f_01, g_9EC2[*p].f_02) == 1)
+    if (FUN_ED6A5(unit_list[*p].x, unit_list[*p].y, unit_list[*p].plane) == 1)
         return 0;
     found = 0;
     for (i = 0; i < count && found == 0; i++) {
         unit = p[i];
-        type = g_9EC2[unit].f_05;
+        type = unit_list[unit].unit_type;
         if (unit_types[type].construction > 0)
             found = 1;
     }
@@ -542,13 +542,13 @@ int far FUN_47DBA(int count, int *list)
     found = 0;
     for (i = 0; i < count && found == 0; i++) {
         unit = p[i];
-        type = g_9EC2[unit].f_05;
+        type = unit_list[unit].unit_type;
         if (unit_types[type].abilities & 0x4000)
             found = 1;
     }
     if (found == 1) {
-        x = g_9EC2[*p].f_00;
-        y = g_9EC2[*p].f_01;
+        x = unit_list[*p].x;
+        y = unit_list[*p].y;
         if (((unsigned char)g_9CB4[g_BD86][y][x] & 0x20) == 0x20) {
             g_C04E = 2;
             return 1;
@@ -564,16 +564,16 @@ int far FUN_47E7A(int count, int *list)
     register int i;
 
     units = list;
-    node = FUN_457A2(g_9EC2[units[0]].f_00, g_9EC2[units[0]].f_01, g_9EC2[units[0]].f_02);
-    owner = g_9EC2[units[0]].f_03;
+    node = FUN_457A2(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane);
+    owner = unit_list[units[0]].owner;
     found = 0;
     special = 0;
     if (node != -1) {
         for (i = 0; i < count; i++) {
             unit = units[i];
-            type = g_9EC2[unit].f_05;
+            type = unit_list[unit].unit_type;
             if (unit_types[type].abilities & 0x400) {
-                if (g_9EC2[unit].f_05 == g_912C[129].f_20.w) {
+                if (unit_list[unit].unit_type == g_912C[129].f_20.w) {
                     special = 1;
                     found = 1;
                     break;
@@ -627,17 +627,17 @@ int far FUN_47FF7(int count, int *list)
     if (count < 1)
         return 0;
     unit = list[0];
-    node = FUN_457A2(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    node = FUN_457A2(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (g_9CCC[node].f_2E & 1)
         return 0;
-    owner = g_9EC2[unit].f_03;
+    owner = unit_list[unit].owner;
     tileOwner = g_9CCC[node].f_03;
     found = 0;
     chosen = -1;
     for (i = 0; i < count; i++) {
         unit = list[i];
-        if (unit_types[g_9EC2[unit].f_05].abilities & 0x400) {
-            if (g_9EC2[unit].f_05 == g_912C[129].f_20.w) {
+        if (unit_types[unit_list[unit].unit_type].abilities & 0x400) {
+            if (unit_list[unit].unit_type == g_912C[129].f_20.w) {
                 chosen = unit;
                 found = 1;
                 break;
@@ -680,50 +680,50 @@ void far FUN_481ED(void)
     register int j;
 
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == -1)
+        if (unit_list[i].owner == -1)
             continue;
         j = 0;
-        if (g_912A > 0 && g_9EC2[i].f_03 + 1 != g_912A)
+        if (g_912A > 0 && unit_list[i].owner + 1 != g_912A)
             j = 1;
-        if (j == 0 && g_9EC2[i].f_0B == 8) {
-            if (unit_types[g_9EC2[i].f_05].abilities & 0x4000)
-                g_9EC2[i].f_0B = 0x6F;
+        if (j == 0 && unit_list[i].order == 8) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x4000)
+                unit_list[i].order = 0x6F;
             else
-                g_9EC2[i].f_0B = 0;
+                unit_list[i].order = 0;
         }
     }
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == -1)
+        if (unit_list[i].owner == -1)
             continue;
-        if (g_9EC2[i].f_0B != 0x6F)
+        if (unit_list[i].order != 0x6F)
             continue;
-        x = g_9EC2[i].f_00;
-        y = g_9EC2[i].f_01;
-        plane = g_9EC2[i].f_02;
-        owner = g_9EC2[i].f_03;
+        x = unit_list[i].x;
+        y = unit_list[i].y;
+        plane = unit_list[i].plane;
+        owner = unit_list[i].owner;
         FUN_453FB(x, y, plane, owner, &count, list);
         sum = 0;
         for (j = 0; j < count; j++) {
-            if (g_9EC2[list[j]].f_0B == 0x6F) {
-                sum += g_9EC2[list[j]].f_09;
-                g_9EC2[list[j]].f_09 = g_9EC2[list[j]].f_09 + 1;
-                g_9EC2[list[j]].f_0B = 8;
+            if (unit_list[list[j]].order == 0x6F) {
+                sum += unit_list[list[j]].dest_x;
+                unit_list[list[j]].dest_x = unit_list[list[j]].dest_x + 1;
+                unit_list[list[j]].order = 8;
             }
         }
         if (sum < 4)
             continue;
-        FUN_EC810(g_9EC2[list[0]].f_00, g_9EC2[list[0]].f_01, g_9EC2[list[0]].f_02);
+        FUN_EC810(unit_list[list[0]].x, unit_list[list[0]].y, unit_list[list[0]].plane);
         for (j = 0; j < count; j++) {
-            if (g_9EC2[list[j]].f_0B == 8) {
-                g_9EC2[list[j]].f_09 = 0;
-                g_9EC2[list[j]].f_0B = 0;
-                g_9EC2[list[j]].f_07 = 1;
+            if (unit_list[list[j]].order == 8) {
+                unit_list[list[j]].dest_x = 0;
+                unit_list[list[j]].order = 0;
+                unit_list[list[j]].finished = 1;
             }
         }
     }
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 != -1 && g_9EC2[i].f_0B == 0x6F)
-            g_9EC2[i].f_0B = 8;
+        if (unit_list[i].owner != -1 && unit_list[i].order == 0x6F)
+            unit_list[i].order = 8;
     }
 }
 
@@ -733,8 +733,8 @@ int far FUN_484DF(void)
     register int count;
     count = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == g_BD8C && g_9EC2[i].f_0B != 1 &&
-            g_9EC2[i].f_0B != 3 && g_9EC2[i].f_0B != 8)
+        if (unit_list[i].owner == g_BD8C && unit_list[i].order != 1 &&
+            unit_list[i].order != 3 && unit_list[i].order != 8)
             count++;
     }
     if (count > 0) return 1;

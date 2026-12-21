@@ -10,10 +10,10 @@ void far FUN_38820(void)
     for (i = 0; i < g_BD94; i++)
         g_9CBC[i].f_1F[0] = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_02 == 2) g_9EC2[i].f_02 = 0;
-        if (FUN_4E426(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02) == 1)
-            g_9EC2[i].f_14 = 1;
-        else g_9EC2[i].f_14 = 0;
+        if (unit_list[i].plane == 2) unit_list[i].plane = 0;
+        if (FUN_4E426(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
+            unit_list[i].in_tower = 1;
+        else unit_list[i].in_tower = 0;
     }
     g_9482 = 0; g_947E = 0; g_9480 = 0;
     g_9ECA[0].f_56 = FUN_9801A(0);

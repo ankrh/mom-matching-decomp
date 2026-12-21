@@ -132,21 +132,21 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     }
 
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
-            if (g_9EC2[i].f_03 != p) {
-                if (g_9EC2[i].f_18 & 0x4000L) {
-                    tmp = FUN_B207C(0x96, g_9EC2[i].f_03, 1) + power;
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_list[i].owner != p) {
+                if (unit_list[i].enchantments & 0x4000L) {
+                    tmp = FUN_B207C(0x96, unit_list[i].owner, 1) + power;
                     tmp = 250L * power / tmp;
                     if (FUN_0FFA8(250) <= tmp)
-                        g_9EC2[i].f_18 = g_9EC2[i].f_18 ^ 0x4000L;
+                        unit_list[i].enchantments = unit_list[i].enchantments ^ 0x4000L;
                 } else {
                     for (j = 0; j < 0x1f; j++) {
                         mask = 1L << j;
-                        if ((g_9EC2[i].f_18 & mask) > 0) {
-                            tmp = FUN_B207C(g_912C[spells[j]].f_1A * 5, g_9EC2[i].f_03, g_912C[spells[j]].f_17) + power;
+                        if ((unit_list[i].enchantments & mask) > 0) {
+                            tmp = FUN_B207C(g_912C[spells[j]].f_1A * 5, unit_list[i].owner, g_912C[spells[j]].f_17) + power;
                             tmp = 250L * power / tmp;
                             if (FUN_0FFA8(250) <= tmp) {
-                                g_9EC2[i].f_18 = g_9EC2[i].f_18 ^ mask;
+                                unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
                                 if (p == 0 && count < 5) {
                                     if (count < 4) {
                                         FUN_08211(g_C7FC, 0, g_912C + spells[j]);
@@ -160,11 +160,11 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                         }
                     }
                 }
-            } else if (g_9EC2[i].f_17 & 0xc0) {
-                tmp = FUN_B207C(g_912C[0x44].f_1A, g_9EC2[i].f_03, g_912C[0x44].f_17) + power;
+            } else if (unit_list[i].mutations & 0xc0) {
+                tmp = FUN_B207C(g_912C[0x44].f_1A, unit_list[i].owner, g_912C[0x44].f_17) + power;
                 tmp = 250L * power / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
-                    g_9EC2[i].f_17 = g_9EC2[i].f_17 == 0x40 ? g_9EC2[i].f_17 ^ 0x40 : g_9EC2[i].f_17 ^ 0x80;
+                    unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
                     if (p == 0) {
                         FUN_08C3F("message", 0, g_C7FC, 0x14, 1, 0x96);
                         FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
@@ -197,7 +197,7 @@ int far FUN_B28AD(int x, int y, int plane)
     }
     if (!found) {
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
+            if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                 found = 1;
                 break;
             }
@@ -280,12 +280,12 @@ int far FUN_B29D4(int p)
                         FUN_B6C92(g_912C[id].f_20.w, flag, p);
                         g_C9F0 = 1;
                     }
-                    g_9EC2[g_BD92 - 1].f_07 = 0;
-                    g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
+                    unit_list[g_BD92 - 1].finished = 0;
+                    unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
                     if (p == 0) {
-                        g_BD84 = g_9EC2[g_BD92 - 1].f_00;
-                        g_BD82 = g_9EC2[g_BD92 - 1].f_01;
-                        g_BD86 = g_9EC2[g_BD92 - 1].f_02;
+                        g_BD84 = unit_list[g_BD92 - 1].x;
+                        g_BD82 = unit_list[g_BD92 - 1].y;
+                        g_BD86 = unit_list[g_BD92 - 1].plane;
                         FUN_450AA();
                     }
                     ok = 1;
@@ -302,21 +302,21 @@ int far FUN_B29D4(int p)
                             : FUN_E25A2(3, &v1, &v2, &v3, id, p);
                 if (ok == 1) {
                     for (i = 0; i < g_BD94; i++) {
-                        if (g_9CBC[i].f_0F == g_9EC2[v1].f_00 && g_9CBC[i].f_10 == g_9EC2[v1].f_01 && g_9CBC[i].f_11 == g_9EC2[v1].f_02)
+                        if (g_9CBC[i].f_0F == unit_list[v1].x && g_9CBC[i].f_10 == unit_list[v1].y && g_9CBC[i].f_11 == unit_list[v1].plane)
                             ok = FUN_A4AEA(id, i, p, me);
                     }
                 }
                 if (ok == 1) {
-                    if (p == 0 || g_9EC2[v1].f_03 == 0 ||
-                        (FUN_6D9A2(g_9EC2[v1].f_00, g_9EC2[v1].f_01, g_9EC2[v1].f_02) && g_BDB8 == 1)) {
+                    if (p == 0 || unit_list[v1].owner == 0 ||
+                        (FUN_6D9A2(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && g_BDB8 == 1)) {
                         g_C9F0 = 1;
                         FUN_4A5D0();
                         FUN_B1A03(id);
                         FUN_B1D29(id);
-                        FUN_B1D9F(g_9EC2[v1].f_00, g_9EC2[v1].f_01, g_9EC2[v1].f_02);
+                        FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
-                    FUN_65F71(-3, p, g_9EC2[v1].f_03, 8, 0, v1);
+                    FUN_65F71(-3, p, unit_list[v1].owner, 8, 0, v1);
                     FUN_A40CE(v1, id);
                 }
                 break;
@@ -329,7 +329,7 @@ int far FUN_B29D4(int p)
                         flag = 1;
                         ok = FUN_50200(0, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
-                            if (g_9EC2[v1].f_18 & g_912C[id].f_20.l) {
+                            if (unit_list[v1].enchantments & g_912C[id].f_20.l) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -338,21 +338,21 @@ int far FUN_B29D4(int p)
                                 strcat(g_C7FC, " cast on it");
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 7 && (g_9EC2[v1].f_18 & 0x1000L)) {
+                            if (id == 7 && (unit_list[v1].enchantments & 0x1000L)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x16, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 2 && (g_9EC2[v1].f_18 & 0x400L)) {
+                            if (id == 2 && (unit_list[v1].enchantments & 0x400L)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x17, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x29 && (g_9EC2[v1].f_18 & 0x20L)) {
+                            if (id == 0x29 && (unit_list[v1].enchantments & 0x20L)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -368,70 +368,70 @@ int far FUN_B29D4(int p)
                                 strcat(g_C7FC, " cast on them");
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x63 && (unit_types[g_9EC2[v1].f_05].spell_abilities & 8)) {
+                            if (id == 0x63 && (unit_types[unit_list[v1].unit_type].spell_abilities & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xa4 && (unit_types[g_9EC2[v1].f_05].spell_abilities & 0x20)) {
+                            if (id == 0xa4 && (unit_types[unit_list[v1].unit_type].spell_abilities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x83 && (unit_types[g_9EC2[v1].f_05].immunities & 8)) {
+                            if (id == 0x83 && (unit_types[unit_list[v1].unit_type].immunities & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x45 && (unit_types[g_9EC2[v1].f_05].immunities & 0x20)) {
+                            if (id == 0x45 && (unit_types[unit_list[v1].unit_type].immunities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x8a && (unit_types[g_9EC2[v1].f_05].abilities & 4)) {
+                            if (id == 0x8a && (unit_types[unit_list[v1].unit_type].abilities & 4)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3e && (unit_types[g_9EC2[v1].f_05].abilities & 0x40)) {
+                            if (id == 0x3e && (unit_types[unit_list[v1].unit_type].abilities & 0x40)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xb5 && (unit_types[g_9EC2[v1].f_05].abilities & 0x800)) {
+                            if (id == 0xb5 && (unit_types[unit_list[v1].unit_type].abilities & 0x800)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3f && (unit_types[g_9EC2[v1].f_05].abilities & 0x1000)) {
+                            if (id == 0x3f && (unit_types[unit_list[v1].unit_type].abilities & 0x1000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x1f && (unit_types[g_9EC2[v1].f_05].abilities & 0x2000)) {
+                            if (id == 0x1f && (unit_types[unit_list[v1].unit_type].abilities & 0x2000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xaf && !FUN_986BD(v1) && (g_9EC2[v1].f_17 & 0x20) == 0) {
+                            if (id == 0xaf && !FUN_986BD(v1) && (unit_list[v1].mutations & 0x20) == 0) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -449,14 +449,14 @@ int far FUN_B29D4(int p)
                         FUN_4A5D0();
                         FUN_B1D29(id);
                         FUN_B1A03(id);
-                        FUN_B1D9F(g_9EC2[v1].f_00, g_9EC2[v1].f_01, g_9EC2[v1].f_02);
+                        FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
-                    g_9EC2[v1].f_18 = g_9EC2[v1].f_18 | g_912C[id].f_20.l;
+                    unit_list[v1].enchantments = unit_list[v1].enchantments | g_912C[id].f_20.l;
                     if (id == 0x82)
-                        g_9EC2[v1].f_0C = FUN_9761F(v1);
+                        unit_list[v1].level = FUN_9761F(v1);
                     if (id == 0xaf)
-                        g_9EC2[v1].f_17 = g_9EC2[v1].f_17 | 0x20;
+                        unit_list[v1].mutations = unit_list[v1].mutations | 0x20;
                 }
                 break;
             case 2:
@@ -584,8 +584,8 @@ int far FUN_B29D4(int p)
                     FUN_A8C53(p);
                 if (id == 0x9e) {
                     for (i = 0; i < g_BD92; i++) {
-                        if (g_9EC2[i].f_03 == p)
-                            g_9EC2[i].f_0C = FUN_9761F(i);
+                        if (unit_list[i].owner == p)
+                            unit_list[i].level = FUN_9761F(i);
                     }
                 }
                 if (id == 0xd1)
@@ -736,9 +736,9 @@ int far FUN_B29D4(int p)
                         }
                     }
                     for (i = 0; i < g_BD92 && flag == 0; i++) {
-                        if (g_9EC2[i].f_00 == v1 && g_9EC2[i].f_01 == v2 && g_9EC2[i].f_02 == v3) {
-                            if (g_9EC2[i].f_03 == 0 ||
-                                (FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02) && g_BDB8 == 1 &&
+                        if (unit_list[i].x == v1 && unit_list[i].y == v2 && unit_list[i].plane == v3) {
+                            if (unit_list[i].owner == 0 ||
+                                (FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && g_BDB8 == 1 &&
                                  g_9ECA[0].f_482[22] > 0)) {
                                 flag = 1;
                                 g_C9F0 = 1;

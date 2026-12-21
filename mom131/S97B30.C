@@ -1,5 +1,5 @@
 /*
-   FUN_97B30: adds record g_BD92 to g_9EC2 (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
    FUN_9807C: returns player p's cost for a spell: g_912C f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (g_912C f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
@@ -23,36 +23,36 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
     if (side != 0 && g_BD92 > 950 && src != 2000) return 0;
     if (src != 2000 && g_BD92 > 980) return 0;
     if (g_BD92 == 1000) return 0;
-    g_9EC2[g_BD92].f_00 = x;
-    g_9EC2[g_BD92].f_01 = y;
-    g_9EC2[g_BD92].f_02 = z;
-    g_9EC2[g_BD92].f_03 = side;
-    g_9EC2[g_BD92].f_04 = unit_types[type].movement;
-    g_9EC2[g_BD92].f_05 = type;
-    g_9EC2[g_BD92].f_06 = -1;
-    g_9EC2[g_BD92].f_14 = 0;
-    g_9EC2[g_BD92].f_07 = 1;
-    g_9EC2[g_BD92].f_08 = 0;
-    g_9EC2[g_BD92].f_16 = unit_types[type].scouting;
-    g_9EC2[g_BD92].f_09 = 0;
-    g_9EC2[g_BD92].f_0A = 0;
-    g_9EC2[g_BD92].f_0B = 0;
-    g_9EC2[g_BD92].f_0C = 0;
-    g_9EC2[g_BD92].f_0E = 0;
-    g_9EC2[g_BD92].f_11 = 0;
-    g_9EC2[g_BD92].f_12 = 0;
-    g_9EC2[g_BD92].f_18 = 0;
-    g_9EC2[g_BD92].f_17 = 0;
-    g_9EC2[g_BD92].f_10 = 0;
-    g_9EC2[g_BD92].f_1C = -1;
+    unit_list[g_BD92].x = x;
+    unit_list[g_BD92].y = y;
+    unit_list[g_BD92].plane = z;
+    unit_list[g_BD92].owner = side;
+    unit_list[g_BD92].movement = unit_types[type].movement;
+    unit_list[g_BD92].unit_type = type;
+    unit_list[g_BD92].hero_idx = -1;
+    unit_list[g_BD92].in_tower = 0;
+    unit_list[g_BD92].finished = 1;
+    unit_list[g_BD92].moves = 0;
+    unit_list[g_BD92].scouting = unit_types[type].scouting;
+    unit_list[g_BD92].dest_x = 0;
+    unit_list[g_BD92].dest_y = 0;
+    unit_list[g_BD92].order = 0;
+    unit_list[g_BD92].level = 0;
+    unit_list[g_BD92].experience = 0;
+    unit_list[g_BD92].damage = 0;
+    unit_list[g_BD92].draw_priority = 0;
+    unit_list[g_BD92].enchantments = 0;
+    unit_list[g_BD92].mutations = 0;
+    unit_list[g_BD92].f_10 = 0;
+    unit_list[g_BD92].road_turns_left = -1;
     if (src >= 0 && src < 2000) {
         if (g_9CBC[src].f_1F[5] == 1 || g_9CBC[src].f_1F[5] == 0)
-            g_9EC2[g_BD92].f_0E = g_1D74[1];
+            unit_list[g_BD92].experience = g_1D74[1];
         if (g_9CBC[src].f_1F[7] == 1 || g_9CBC[src].f_1F[7] == 0)
-            g_9EC2[g_BD92].f_0E = g_1D74[2];
+            unit_list[g_BD92].experience = g_1D74[2];
         if ((signed char)g_9CBC[src].f_43[0x18] > 0)
-            g_9EC2[g_BD92].f_0E = g_1D74[3];
-        g_9EC2[g_BD92].f_17 = FUN_ED297(src);
+            unit_list[g_BD92].experience = g_1D74[3];
+        unit_list[g_BD92].mutations = FUN_ED297(src);
         if (unit_types[type].abilities & 0x20) {
             g_9CBC[src].f_14 = g_9CBC[src].f_14 - 1;
             if (g_9CBC[src].f_14 == 0) {
@@ -74,15 +74,15 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                 FUN_3E82A(src);
             }
         }
-        if (g_9ECA[side].f_64 > 0 && g_9EC2[g_BD92].f_17 == 0)
-            g_9EC2[g_BD92].f_17 = 1;
+        if (g_9ECA[side].f_64 > 0 && unit_list[g_BD92].mutations == 0)
+            unit_list[g_BD92].mutations = 1;
         if (g_9ECA[side].f_482[11] > 0 && !(unit_types[type].abilities & 1))
             FUN_A4DEF(g_BD92);
-        g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
+        unit_list[g_BD92].level = FUN_9761F(g_BD92);
     } else if (src < -1) {
         src = abs(src) - 1;
-        g_9EC2[g_BD92].f_0E = g_1D74[src];
-        g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
+        unit_list[g_BD92].experience = g_1D74[src];
+        unit_list[g_BD92].level = FUN_9761F(g_BD92);
     }
     g_BD92++;
     return 1;
@@ -225,8 +225,8 @@ int far FUN_98494(int n)
     bonus = 0;
     flagB = 0;
     flags = 0;
-    if (g_9EC2[n].f_06 > -1) {
-        slot = g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10;
+    if (unit_list[n].hero_idx > -1) {
+        slot = g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (slot[i] > -1) {
                 if ((long)(g_9136[slot[i]].f_2E & 0x2000) > 0) flagB = 1;
@@ -235,17 +235,17 @@ int far FUN_98494(int n)
             }
         }
     }
-    v = unit_types[g_9EC2[n].f_05].movement;
-    flags = flags | g_9EC2[n].f_18;
+    v = unit_types[unit_list[n].unit_type].movement;
+    flags = flags | unit_list[n].enchantments;
     if (v < 6 && (flags & 0x20000L)) v = 6;
-    if ((g_9EC2[n].f_17 & 8) && v < 4) v = 4;
+    if ((unit_list[n].mutations & 8) && v < 4) v = 4;
     if ((flags & 0x2000) > 0 || flagB == 1) v += 2;
     v += bonus;
-    if (unit_types[g_9EC2[n].f_05].transport_capacity > 0) {
+    if (unit_types[unit_list[n].unit_type].transport_capacity > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
             if (g_9ECA[i].f_482[4] > 0) {
-                if (g_9EC2[n].f_03 == i) balance++;
+                if (unit_list[n].owner == i) balance++;
                 else balance--;
             }
         }
@@ -260,7 +260,7 @@ int far FUN_986BD(int n)
     int ok;
 
     ok = 1;
-    if ((unit_types[g_9EC2[n].f_05].abilities & 1) || (g_9EC2[n].f_17 & 0x20)) ok = 0;
+    if ((unit_types[unit_list[n].unit_type].abilities & 1) || (unit_list[n].mutations & 0x20)) ok = 0;
     return ok;
 }
 

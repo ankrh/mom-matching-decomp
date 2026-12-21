@@ -15,17 +15,17 @@
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9ECA f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9ECA f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
    FUN_C0EF0: returns 0 if g_9CBC record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus g_1D86[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if g_9998 f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FEA[g_BD96][0] percent for owners other than 0, floors it at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
-   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
+   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the unit_list units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9ECA f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), g_1D86[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FEA[g_BD96][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
    FUN_C1E32: for each of the g_BD9C players stores FUN_C219F/C21C1/C2229/C2273 in g_9ECA f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[g_BD90] (or appends it after shifting f_362 left once g_BD90 reaches 0x120).
    FUN_C219F: returns g_9ECA[player].f_26 minus 10, floored at 0.
-   FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's g_9EC2 units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
+   FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's unit_list units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of g_9ECA record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the g_9CBC records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
-   FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9ECA f_58] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's g_9EC2 units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
+   FUN_C22BC: for g_9CBC record i takes f_14 times (g_6E9E[owner's g_9ECA f_58] + 10 * g_9CE0[owner's g_9ECA f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
    FUN_C2746: after FUN_0AD61, finds the g_9CBC city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with g_9CB0 set sums FUN_EC8B1 (+2 for g_9CB8 bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of g_9C9C), flags g_9CB8 bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with g_9CB0 clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with g_9CB0 set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of g_9C9C and g_9CA0, then for each g_9CBC record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in g_9CA0 via FUN_103D1 if FUN_103A4 finds it already set in g_9C9C, then sets it in g_9C9C.
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of g_9CA0, else 0.
@@ -658,14 +658,14 @@ int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
     y = g_9CBC[city].f_10;
     p = g_9CBC[city].f_11;
     for (u = 0; u < g_BD92; u++) {
-        if (g_9EC2[u].f_02 != p) {
+        if (unit_list[u].plane != p) {
             continue;
         }
-        if (g_9EC2[u].f_03 == 5) {
+        if (unit_list[u].owner == 5) {
             continue;
         }
-        dx = g_9EC2[u].f_00 - x;
-        dy = g_9EC2[u].f_01 - y;
+        dx = unit_list[u].x - x;
+        dy = unit_list[u].y - y;
         if (dx < 0) {
             dx = -dx;
         }
@@ -678,10 +678,10 @@ int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
         if (dy > 1) {
             continue;
         }
-        if (g_9EC2[u].f_03 != player) {
-            a[g_9EC2[u].f_01 - y + 1][g_9EC2[u].f_00 - x + 1] = 1000;
+        if (unit_list[u].owner != player) {
+            a[unit_list[u].y - y + 1][unit_list[u].x - x + 1] = 1000;
         } else {
-            a[g_9EC2[u].f_01 - y + 1][g_9EC2[u].f_00 - x + 1]++;
+            a[unit_list[u].y - y + 1][unit_list[u].x - x + 1]++;
         }
     }
     if (a[1][1] < 9) {
@@ -723,8 +723,8 @@ int far FUN_C173B(int player, int a, int b, int c, int *pok, int *pspell, int *p
     myrror = 0;
     arcanus = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == player) {
-            if (g_9EC2[i].f_02 == 0) {
+        if (unit_list[i].owner == player) {
+            if (unit_list[i].plane == 0) {
                 arcanus = 1;
             } else {
                 myrror = 1;
@@ -1034,7 +1034,7 @@ int far FUN_C21C1(int player)
 
     sum = 0;
     for (u = 0; u < g_BD92; u++) {
-        if (g_9EC2[u].f_03 == player) {
+        if (unit_list[u].owner == player) {
             sum += FUN_961F3(u) + FUN_96718(u) * 2;
         }
     }
@@ -1146,8 +1146,8 @@ int far FUN_C22BC(int i)
     if (sum < n) {
         units = 0;
         for (k = 0; k < g_BD92; k++) {
-            if (g_9EC2[k].f_03 == owner && g_9EC2[k].f_00 == x && g_9EC2[k].f_01 == y
-                && g_9EC2[k].f_02 == p && g_9EC2[k].f_05 < 0x9A) {
+            if (unit_list[k].owner == owner && unit_list[k].x == x && unit_list[k].y == y
+                && unit_list[k].plane == p && unit_list[k].unit_type < 0x9A) {
                 units++;
             }
         }

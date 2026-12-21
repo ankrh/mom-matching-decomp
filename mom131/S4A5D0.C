@@ -162,28 +162,28 @@ int far FUN_4AC99(int unit)
     int buf[9];
     register int i;
 
-    x = g_9EC2[unit].f_00;
-    y = g_9EC2[unit].f_01;
-    f09 = g_9EC2[unit].f_09;
-    f0A = g_9EC2[unit].f_0A;
-    f03 = g_9EC2[unit].f_03;
+    x = unit_list[unit].x;
+    y = unit_list[unit].y;
+    f09 = unit_list[unit].dest_x;
+    f0A = unit_list[unit].dest_y;
+    f03 = unit_list[unit].owner;
     n = g_999C;
     count = 0;
     for (i = 0; i < n; i++) {
         units[i] = g_999E[i].f_00;
-        if (g_9EC2[units[i]].f_0B == 3)
+        if (unit_list[units[i]].order == 3)
             count++;
     }
     if (count < 1)
         return 0;
     FUN_515F8(path, units, n);
     result = FUN_72A63(n, units, buf);
-    if (g_9EC2[unit].f_1C == -1) {
+    if (unit_list[unit].road_turns_left == -1) {
         g_C066 = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
             x, y, f09, f0A, g_BD86, g_C6E0, g_C668, g_C5F0, 1, 0x1e, result, n, f03);
     } else {
-        f1D = g_9EC2[unit].f_1D;
-        f1E = g_9EC2[unit].f_1E;
+        f1D = unit_list[unit].road_from_x;
+        f1E = unit_list[unit].road_from_y;
         g_C066 = FUN_10C2A(f1D, f1E, f09, f0A, g_C6E0, g_C668, 0x3c);
         found = -1;
         for (i = 0; i < g_C066; i++) {

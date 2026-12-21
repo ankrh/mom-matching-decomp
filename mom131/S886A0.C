@@ -7,7 +7,7 @@
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
  *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
  * FUN_8972C: runs a player's turn: sets g_C8B4 flags, orders units (FUN_886A0), then targets
- *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its g_9EC2 f_06 units.
+ *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
  * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
  *   nearer (FUN_9B50C) enemy of the same kind or to an earlier ally's target of the same kind.
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
@@ -380,7 +380,7 @@ void far FUN_8972C(int player)
         g_C8AE = 1;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
-            && g_9EC2[battle_units[i].unit_idx].f_06 > -1 && !(battle_units[i].combat_spells & 0x40)) {
+            && unit_list[battle_units[i].unit_idx].hero_idx > -1 && !(battle_units[i].combat_spells & 0x40)) {
             FUN_6D18C(i);
             FUN_6D3EE();
             FUN_89AED(i, 0);
@@ -433,7 +433,7 @@ int far FUN_89AED(int unit, int mode)
                     continue;
                 if (battle_units[i].owner == battle_units[unit].owner)
                     continue;
-                if (g_9EC2[battle_units[target].unit_idx].f_05 == g_9EC2[battle_units[i].unit_idx].f_05
+                if (unit_list[battle_units[target].unit_idx].unit_type == unit_list[battle_units[i].unit_idx].unit_type
                     && battle_units[target].defense == battle_units[i].defense
                     && FUN_9B50C(unit, i) < FUN_9B50C(unit, target))
                     target = i;
@@ -445,7 +445,7 @@ int far FUN_89AED(int unit, int mode)
                     continue;
                 if (battle_units[i].owner != battle_units[unit].owner)
                     continue;
-                if (g_9EC2[battle_units[battle_units[i].target_idx].unit_idx].f_05 == g_9EC2[battle_units[target].unit_idx].f_05
+                if (unit_list[battle_units[battle_units[i].target_idx].unit_idx].unit_type == unit_list[battle_units[target].unit_idx].unit_type
                     && battle_units[battle_units[i].target_idx].status == 0
                     && battle_units[battle_units[i].target_idx].defense == battle_units[target].defense)
                     target = battle_units[i].target_idx;
@@ -517,8 +517,8 @@ int far FUN_89ED6(int unit, int *order, int mode)
             *order = 0x6E;
         }
     }
-    if (g_9EC2[battle_units[unit].unit_idx].f_06 > -1 && !done) {
-        own_val = g_9EC2[battle_units[unit].unit_idx].f_06;
+    if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && !done) {
+        own_val = unit_list[battle_units[unit].unit_idx].hero_idx;
         val = g_9136[g_9ECA[battle_units[unit].owner].f_76[own_val].f_10[0]].f_2B;
         if (val > 0 && battle_units[unit].charges > 0) {
             kind = val;
@@ -540,14 +540,14 @@ int far FUN_89ED6(int unit, int *order, int mode)
             if (battle_units[i].status != 0)
                 continue;
             if (mode == 1 && ((battle_units[i].combat_enchantments & 0x8000) || (battle_units[i].item_enchantments & 0x8000)
-                || (g_9EC2[battle_units[i].unit_idx].f_18 & 0x8000) || (battle_units[i].abilities & 0x40)))
+                || (unit_list[battle_units[i].unit_idx].enchantments & 0x8000) || (battle_units[i].abilities & 0x40)))
                 continue;
             if (mode == 1 && ((signed char far *)g_9274)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
                 && FUN_9EFE3(unit) == 0 && FUN_9EFE3(i) == 1)
                 continue;
             if (FUN_6D74C(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
                 continue;
-            if (g_9EC2[battle_units[unit].unit_idx].f_06 > -1 && mode == 0 && g_C8AE != 1) {
+            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && mode == 0 && g_C8AE != 1) {
                 if (battle_units[unit].melee < battle_units[i].defense
                     || battle_units[unit].defense < battle_units[i].melee * 2 / 3
                     || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3))
@@ -735,7 +735,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     }
     first = 1;
     if (((battle_units[unit].combat_enchantments & 0x8000) || (battle_units[unit].item_enchantments & 0x8000) || (battle_units[unit].abilities & 0x40)
-            || (g_9EC2[battle_units[unit].unit_idx].f_18 & 0x8000))
+            || (unit_list[battle_units[unit].unit_idx].enchantments & 0x8000))
         && battle_units[unit].owner != 0) {
         if ((battle_units[unit].owner == g_C586 || g_C420 == 1)
             && (battle_units[unit].owner == g_C584 || g_C41E == 1))

@@ -86,13 +86,13 @@ void far FUN_6E000(int loser, int winner, int city)
         if (g_9CBC[i].f_12 == loser) {
             FUN_4533A(i, &n, units);
             for (k = 0; k < n; k++) {
-                if (g_9EC2[units[k]].f_03 == loser) {
-                    if (unit_types[g_9EC2[units[k]].f_05].abilities & 1) {
+                if (unit_list[units[k]].owner == loser) {
+                    if (unit_types[unit_list[units[k]].unit_type].abilities & 1) {
                         FUN_96984(units[k], 1);
-                    } else if (g_9EC2[units[k]].f_06 != -1) {
+                    } else if (unit_list[units[k]].hero_idx != -1) {
                         FUN_96984(units[k], 1);
                     } else {
-                        g_9EC2[units[k]].f_03 = 5;
+                        unit_list[units[k]].owner = 5;
                     }
                 }
             }
@@ -110,7 +110,7 @@ void far FUN_6E000(int loser, int winner, int city)
     FUN_40478(winner, g_9ECA[loser].f_356 / 2);
     FUN_404EC(winner, g_9ECA[loser].f_25C / 2);
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == loser) {
+        if (unit_list[i].owner == loser) {
             FUN_96984(i, 1);
         }
     }

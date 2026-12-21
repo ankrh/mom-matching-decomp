@@ -118,9 +118,9 @@ int far FUN_5F7A0(void)
             else {
                 FUN_4533A(target, &count, units);
                 for (i = 0; i < count && event == 8; i++) {
-                    if (unit_types[g_9EC2[units[i]].f_05].race >= 15) strong++;
+                    if (unit_types[unit_list[units[i]].unit_type].race >= 15) strong++;
                     else weak++;
-                    if (g_9EC2[units[i]].f_06 > -1) event = -1;
+                    if (unit_list[units[i]].hero_idx > -1) event = -1;
                 }
                 if (strong > weak) event = -1;
             }
@@ -291,8 +291,8 @@ void far FUN_600E7(void)
         p = g_9998->f_14;
         FUN_45534(g_9CBC[p].f_0F, g_9CBC[p].f_10, g_9CBC[p].f_11, &count, units);
         for (i = 0; i < count; i++) {
-            if (g_9EC2[units[i]].f_03 != -1)
-                g_9EC2[units[i]].f_03 = player;
+            if (unit_list[units[i]].owner != -1)
+                unit_list[units[i]].owner = player;
         }
         g_9CBC[p].f_12 = player;
         g_9CBC[p].f_1C = 1;
@@ -378,9 +378,9 @@ void far FUN_600E7(void)
         else g_C2E8 = 4;
         FUN_4533A(g_C2E4, &count, units);
         for (i = 0; i < count; i++) {
-            if (unit_types[g_9EC2[units[i]].f_05].race >= 15)
+            if (unit_types[unit_list[units[i]].unit_type].race >= 15)
                 FUN_45A73(units[i]);
-            else g_9EC2[units[i]].f_03 = 5;
+            else unit_list[units[i]].owner = 5;
         }
         FUN_3E4F9(g_C2E4, 5);
         FUN_61010();

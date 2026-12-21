@@ -33,13 +33,13 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     g_BFBA = FUN_07B09(100);
     g_C2CA = FUN_07B09(18);
     g_C2C8 = FUN_07B09(18);
-    g_C2C2 = g_9EC2[g_C2CC].f_03;
+    g_C2C2 = unit_list[g_C2CC].owner;
     g_C2C6 = 0;
     for (i = 0; i < g_BD92 && g_C2C6 < 9; i++) {
-        if (g_9EC2[i].f_03 == g_9EC2[g_C2CC].f_03 &&
-            (g_9EC2[i].f_02 == g_9EC2[g_C2CC].f_02 || g_9EC2[i].f_14 == 1) &&
-            g_9EC2[i].f_00 == g_9EC2[g_C2CC].f_00 &&
-            g_9EC2[i].f_01 == g_9EC2[g_C2CC].f_01) {
+        if (unit_list[i].owner == unit_list[g_C2CC].owner &&
+            (unit_list[i].plane == unit_list[g_C2CC].plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == unit_list[g_C2CC].x &&
+            unit_list[i].y == unit_list[g_C2CC].y) {
             if (g_C2C2 != g_BD8C && FUN_51E69(i) == 1)
                 continue;
             g_C2CA[g_C2C6] = i;
@@ -121,7 +121,7 @@ void far FUN_5EF82(void)
     FUN_0B2A7();
     FUN_13913(g_C2D4, g_C2C0, g_9754);
     if (g_C2C2 == 5) {
-        if (unit_types[g_9EC2[g_C2CA[0]].f_05].abilities & 1)
+        if (unit_types[unit_list[g_C2CA[0]].unit_type].abilities & 1)
             strcpy(g_BFBC, "Rampaging Monsters");
         else
             strcpy(g_BFBC, "Raiders");
@@ -135,12 +135,12 @@ void far FUN_5EF82(void)
     x = g_C2D4 + g_C2D0;
     y = g_C2D2 + g_C2CE;
     for (i = 0; i < g_C2C6; i++) {
-        kind = g_9EC2[g_C2CA[i]].f_05;
+        kind = unit_list[g_C2CA[i]].unit_type;
         FUN_498CB(x, y, g_C2CA[i],
-                  g_9EC2[g_C2CA[i]].f_03 == g_BD8C ? 1 : 3);
-        a = g_9EC2[g_C2CA[i]].f_06;
+                  unit_list[g_C2CA[i]].owner == g_BD8C ? 1 : 3);
+        a = unit_list[g_C2CA[i]].hero_idx;
         if (a != -1)
-            strcpy(g_BFBC, g_9ECA[(int)g_9EC2[g_C2CA[i]].f_03].f_76[a].f_02);
+            strcpy(g_BFBC, g_9ECA[(int)unit_list[g_C2CA[i]].owner].f_76[a].f_02);
         else
             strcpy(g_BFBC, unit_types[kind].name);
         colors[0] = 0xC5;
@@ -151,9 +151,9 @@ void far FUN_5EF82(void)
         FUN_0C5D5(2, 15, 0, 0);
         FUN_0C62F(251);
         FUN_0CC63(x + 24, y + 5, g_BFBC);
-        saved = g_9EC2[g_C2CA[i]].f_05;
+        saved = unit_list[g_C2CA[i]].unit_type;
         FUN_8EAB9(g_C2CA[i], battle_unit);
-        g_9EC2[g_C2CA[i]].f_05 = saved;
+        unit_list[g_C2CA[i]].unit_type = saved;
         colors[0] = 0xFA;
         colors[1] = 0xFC;
         FUN_0C6BD(1, colors);

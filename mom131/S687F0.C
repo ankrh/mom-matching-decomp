@@ -204,15 +204,15 @@ int far FUN_6911D(int a, int b)
     unit = -1;
     found = 0;
     for (i = 0; i < g_BD92 && !found; i++) {
-        if (g_9EC2[i].f_03 != b) continue;
-        if (g_9EC2[i].f_03 == -1) continue;
-        if (g_9EC2[i].f_03 == 5) continue;
-        if (unit_types[g_9EC2[i].f_05].abilities & 0x20) continue;
-        if (unit_types[g_9EC2[i].f_05].construction >= 1) continue;
+        if (unit_list[i].owner != b) continue;
+        if (unit_list[i].owner == -1) continue;
+        if (unit_list[i].owner == 5) continue;
+        if (unit_types[unit_list[i].unit_type].abilities & 0x20) continue;
+        if (unit_types[unit_list[i].unit_type].construction >= 1) continue;
         for (k = 0; k < g_BD94 && !found; k++) {
             if (g_9CBC[k].f_12 != a) continue;
-            if (g_9EC2[i].f_02 == g_9CBC[k].f_11 || g_9EC2[i].f_14 == 1) {
-                dist = FUN_10A48(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
+            if (unit_list[i].plane == g_9CBC[k].f_11 || unit_list[i].in_tower == 1) {
+                dist = FUN_10A48(unit_list[i].x, unit_list[i].y, g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
                 if (dist < 3) {
                     unit = k;
                     found = 1;

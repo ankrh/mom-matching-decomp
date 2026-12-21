@@ -62,9 +62,9 @@ void far FUN_515F8(int * p1, int * p2, int p3)
         flags = 0;
         for (j = 0; j < p3; j++) {
             unit = p2[j];
-            type = g_9EC2[unit].f_05;
+            type = unit_list[unit].unit_type;
             flags = 0;
-            if (g_9EC2[unit].f_06 != -1) {
+            if (unit_list[unit].hero_idx != -1) {
                 flags = FUN_8DBD0(unit, battle_unit);
                 flags = battle_unit->item_enchantments;
             }
@@ -72,22 +72,22 @@ void far FUN_515F8(int * p1, int * p2, int p3)
             if (((char)unit_types[type].movement_flags & masks[i]) == 0x40) p1[i] = 1;
             if (((char)unit_types[type].movement_flags & masks[i]) == 2) p1[i] = 1;
             if (((char)unit_types[type].movement_flags & masks[i]) == 8 && unit_types[type].transport_capacity > 0) p1[i] = 1;
-            if (masks[i] == 0x20 && ((g_9EC2[unit].f_18 & 0x80L) || (flags & 0x80L))) p1[i] = 1;
-            if (masks[i] == 0x40 && ((g_9EC2[unit].f_18 & 0x80L) || (flags & 0x80L))) p1[i] = 1;
-            if (masks[i] == 8 && ((g_9EC2[unit].f_18 & 0x10000L) || (unit_types[type].abilities & 0x1000))) p1[i] = 1;
-            if (masks[i] == 8 && (g_9EC2[unit].f_18 & 0x30000L) && unit_types[type].transport_capacity > 0) p1[i] = 1;
+            if (masks[i] == 0x20 && ((unit_list[unit].enchantments & 0x80L) || (flags & 0x80L))) p1[i] = 1;
+            if (masks[i] == 0x40 && ((unit_list[unit].enchantments & 0x80L) || (flags & 0x80L))) p1[i] = 1;
+            if (masks[i] == 8 && ((unit_list[unit].enchantments & 0x10000L) || (unit_types[type].abilities & 0x1000))) p1[i] = 1;
+            if (masks[i] == 8 && (unit_list[unit].enchantments & 0x30000L) && unit_types[type].transport_capacity > 0) p1[i] = 1;
             if (((char)unit_types[type].movement_flags & masks[i]) == masks[i]) {
                 count++;
                 if (masks[i] == 4) water++;
                 if (masks[i] == 8) air++;
-                if ((unit_types[type].abilities & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) count--;
-                if ((masks[i] == 8 && (unit_types[type].abilities & 0x800)) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) water--;
+                if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (flags & 0x20L)) count--;
+                if ((masks[i] == 8 && (unit_types[type].abilities & 0x800)) || (unit_list[unit].enchantments & 0x20L) || (flags & 0x20L)) water--;
             }
-            if (masks[i] == 4 && ((g_9EC2[unit].f_18 & 0x100L) || (flags & 0x100L))) { count++; water++; }
-            if (masks[i] == 4 && ((unit_types[type].abilities & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L))) { count++; water++; }
-            if (masks[i] == 8 && ((g_9EC2[unit].f_18 & 0x30000L) || (flags & 0x30000L) || ((char)g_9EC2[unit].f_17 & 8) == 8)) {
+            if (masks[i] == 4 && ((unit_list[unit].enchantments & 0x100L) || (flags & 0x100L))) { count++; water++; }
+            if (masks[i] == 4 && ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (flags & 0x20L))) { count++; water++; }
+            if (masks[i] == 8 && ((unit_list[unit].enchantments & 0x30000L) || (flags & 0x30000L) || ((char)unit_list[unit].mutations & 8) == 8)) {
                 count++; air++;
-                if ((g_9EC2[unit].f_18 & 0x100L) || (flags & 0x100L) || (unit_types[type].abilities & 0x800) || (g_9EC2[unit].f_18 & 0x20L) || (flags & 0x20L)) water--;
+                if ((unit_list[unit].enchantments & 0x100L) || (flags & 0x100L) || (unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (flags & 0x20L)) water--;
             }
         }
         if (count >= p3) p1[i] = 1;
@@ -104,8 +104,8 @@ void far FUN_515F8(int * p1, int * p2, int p3)
     count = 0;
     for (j = 0; j < p3; j++) {
         unit = p2[j];
-        type = g_9EC2[unit].f_05;
-        if ((unit_types[type].abilities & 0x800) || (g_9EC2[unit].f_18 & 0x20L)) count++;
+        type = unit_list[unit].unit_type;
+        if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L)) count++;
     }
     if (count == p3) { p1[1] = 1; p1[2] = 1; }
 }
@@ -116,9 +116,9 @@ int far FUN_51BBC(int unit)
     int r;
 
     r = 0;
-    type = g_9EC2[unit].f_05;
+    type = unit_list[unit].unit_type;
     if (((char)unit_types[type].movement_flags & 8) == 8) r = 1;
-    if ((g_9EC2[unit].f_18 & 0x30000L) != 0 || ((char)g_9EC2[unit].f_17 & 8) == 8) r = 1;
+    if ((unit_list[unit].enchantments & 0x30000L) != 0 || ((char)unit_list[unit].mutations & 8) == 8) r = 1;
     return r;
 }
 
@@ -130,8 +130,8 @@ int far FUN_51C3C(int p1)
 
     unit = p1;
     result = 0;
-    type = g_9EC2[unit].f_05;
-    if ((g_9EC2[unit].f_18 & 0x10000L) || (unit_types[type].abilities & 0x1000)) result = 1;
+    type = unit_list[unit].unit_type;
+    if ((unit_list[unit].enchantments & 0x10000L) || (unit_types[type].abilities & 0x1000)) result = 1;
     return result;
 }
 
@@ -143,10 +143,10 @@ int far FUN_51C9B(int p1)
 
     unit = p1;
     result = 0;
-    type = g_9EC2[unit].f_05;
+    type = unit_list[unit].unit_type;
     if (unit_types[type].movement_flags & 2) result = 1;
     if (unit_types[type].movement_flags & 4) result = 1;
-    if (g_9EC2[unit].f_18 & 0x100L) result = 1;
+    if (unit_list[unit].enchantments & 0x100L) result = 1;
     return result;
 }
 
@@ -156,7 +156,7 @@ int far FUN_51D11(int p1)
     register int result;
 
     result = 0;
-    type = g_9EC2[p1].f_05;
+    type = unit_list[p1].unit_type;
     if (unit_types[type].movement_flags & 2) result = 1;
     return result;
 }
@@ -169,9 +169,9 @@ int far FUN_51D4D(int p1)
 
     unit = p1;
     result = 0;
-    type = g_9EC2[unit].f_05;
+    type = unit_list[unit].unit_type;
     if (unit_types[type].movement_flags & 4) result = 1;
-    if (g_9EC2[unit].f_18 & 0x100L) result = 1;
+    if (unit_list[unit].enchantments & 0x100L) result = 1;
     return result;
 }
 
@@ -186,7 +186,7 @@ int far FUN_51DB8(int p1)
     register int unit;
 
     unit = p1;
-    if (g_9EC2[unit].f_06 != -1) {
+    if (unit_list[unit].hero_idx != -1) {
         flags = FUN_8DBD0(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x100L) return 1;
     }
@@ -199,7 +199,7 @@ int far FUN_51E11(int p1)
     register int unit;
 
     unit = p1;
-    if (g_9EC2[unit].f_06 != -1) {
+    if (unit_list[unit].hero_idx != -1) {
         flags = FUN_8DBD0(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x30000L) return 1;
     }
@@ -212,17 +212,17 @@ int far FUN_51E69(int p1)
     register int unit;
 
     unit = p1;
-    if (g_9EC2[unit].f_06 != -1) {
+    if (unit_list[unit].hero_idx != -1) {
         flags = FUN_8DBD0(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x8000L) return 1;
     }
-    if ((g_9EC2[unit].f_18 & 0x8000L) || (unit_types[g_9EC2[unit].f_05].abilities & 0x40)) return 1;
+    if ((unit_list[unit].enchantments & 0x8000L) || (unit_types[unit_list[unit].unit_type].abilities & 0x40)) return 1;
     return 0;
 }
 
 int far FUN_51F04(int p1)
 {
-    if (g_9EC2[p1].f_18 & 0x2000L) return 1;
+    if (unit_list[p1].enchantments & 0x2000L) return 1;
     return 0;
 }
 
@@ -232,7 +232,7 @@ int far FUN_51F32(int p1)
     register int unit;
 
     unit = p1;
-    if (g_9EC2[unit].f_06 != -1) {
+    if (unit_list[unit].hero_idx != -1) {
         flags = FUN_8DBD0(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x10000000L) return 1;
     }
@@ -246,9 +246,9 @@ int far FUN_51F8A(int p1)
     register int unit;
 
     unit = p1;
-    type = g_9EC2[unit].f_05;
-    if ((unit_types[type].abilities & 0x800) || (g_9EC2[unit].f_18 & 0x20L)) return 1;
-    if (g_9EC2[unit].f_06 != -1) {
+    type = unit_list[unit].unit_type;
+    if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L)) return 1;
+    if (unit_list[unit].hero_idx != -1) {
         flags = FUN_8DBD0(unit, battle_unit);
         if (battle_unit->item_enchantments & 0x20L) return 1;
     }

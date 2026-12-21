@@ -1,26 +1,26 @@
 /*
- * FUN_8DBD0: applies the three g_9136 items of g_9EC2[unit]'s g_9ECA f_76 slot to the battle unit p
+ * FUN_8DBD0: applies the three g_9136 items of unit_list[unit]'s g_9ECA f_76 slot to the battle unit p
  *            (stat bonuses, flag bits via FUN_8E039/FUN_8E4C4) and returns p->f_2C, or 0 with no entry.
  * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
- * FUN_8E668: returns a value for g_9EC2[n] from unit_types's base, its flag bits, level and
+ * FUN_8E668: returns a value for unit_list[n] from unit_types's base, its flag bits, level and
  *            g_9232 ability bits, plus a quarter (at least 1) when g_9ECA[owner].f_482[21] > 0.
- * FUN_8E850: like FUN_8E668 for the battle unit p (its g_9EC2 entry p->f_30), also using p's
+ * FUN_8E850: like FUN_8E668 for the battle unit p (its unit_list entry p->f_30), also using p's
  *            flags, g_9ECA[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
- * FUN_8EAB9: sets up the battle unit p for g_9EC2[n]: copies unit_types's base, clears its state,
+ * FUN_8EAB9: sets up the battle unit p for unit_list[n]: copies unit_types's base, clears its state,
  *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its g_9ECA f_76 slot's g_9136 f_2C.
- * FUN_8EDFD: rebuilds the battle unit p's stats from unit_types's base for its g_9EC2 entry, applies
+ * FUN_8EDFD: rebuilds the battle unit p's stats from unit_types's base for its unit_list entry, applies
  *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
  *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
  * FUN_8F881: raises the battle unit p's stats f_00, f_01 and f_04..f_06 by the level of
- *            g_9EC2[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
- * FUN_8FB42: applies the g_9232[owner][type] ability bits of g_9EC2[n] to the battle unit p,
+ *            unit_list[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
+ * FUN_8FB42: applies the g_9232[owner][type] ability bits of unit_list[n] to the battle unit p,
  *            raising its stats by the level, clearing f_0A and setting f_3F from g_9232's f_06.
  * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
  *            g_922E effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
- * FUN_90B8E: sets up battle_unit for g_9EC2[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
+ * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
  *            share a bit with g_912C[m].f_20, else 0.
  */
 #include "MOM.H"
@@ -36,8 +36,8 @@ long far FUN_8DBD0(int unit, struct Battle_Unit far *p)
     p->item_enchantments = 0;
     p->melee_attack_flags = 0;
     p->ranged_attack_flags = 0;
-    owner = g_9EC2[unit].f_03;
-    slot = g_9EC2[unit].f_06;
+    owner = unit_list[unit].owner;
+    slot = unit_list[unit].hero_idx;
     if (slot == -1) return 0;
     flags = 0;
     for (i = 0; i < 3; i++) {
@@ -138,15 +138,15 @@ int far FUN_8E668(int n)
     int level;
     int value;
 
-    level = g_9EC2[n].f_0C;
-    if ((g_9EC2[n].f_18 & 0x1000000L) && level < 3) level = 3;
-    value = unit_types[g_9EC2[n].f_05].hit_points;
-    if (g_9EC2[n].f_18 & 0x10L) value++;
-    if (g_9EC2[n].f_18 & 0x4000000L) value += 3;
-    if (g_9EC2[n].f_06 > -1) {
+    level = unit_list[n].level;
+    if ((unit_list[n].enchantments & 0x1000000L) && level < 3) level = 3;
+    value = unit_types[unit_list[n].unit_type].hit_points;
+    if (unit_list[n].enchantments & 0x10L) value++;
+    if (unit_list[n].enchantments & 0x4000000L) value += 3;
+    if (unit_list[n].hero_idx > -1) {
         if (level > 0) value++;
-        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x1000L) value += level + 1;
-        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
+        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x1000L) value += level + 1;
+        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
         if (level > 1) value++;
         if (level > 3) value++;
     }
@@ -155,7 +155,7 @@ int far FUN_8E668(int n)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9ECA[g_9EC2[n].f_03].f_482[21] > 0) {
+    if (g_9ECA[unit_list[n].owner].f_482[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -172,11 +172,11 @@ int far FUN_8E850(struct Battle_Unit far *p)
     int value;
 
     n = p->unit_idx;
-    level = g_9EC2[n].f_0C;
-    flags = g_9EC2[n].f_18 | p->combat_enchantments | p->item_enchantments;
+    level = unit_list[n].level;
+    flags = unit_list[n].enchantments | p->combat_enchantments | p->item_enchantments;
     if ((flags & 0x1000000L) && level < 3) level = 3;
-    if (g_9ECA[p->owner].f_482[17] > 0 && !(unit_types[g_9EC2[n].f_05].abilities & 1)) level++;
-    value = unit_types[g_9EC2[n].f_05].hit_points;
+    if (g_9ECA[p->owner].f_482[17] > 0 && !(unit_types[unit_list[n].unit_type].abilities & 1)) level++;
+    value = unit_types[unit_list[n].unit_type].hit_points;
     if (flags & 0x10L) {
         value++;
         p->hit_points_bonus = p->hit_points_bonus + 1;
@@ -185,10 +185,10 @@ int far FUN_8E850(struct Battle_Unit far *p)
         value += 3;
         p->hit_points_bonus += 3;
     }
-    if (g_9EC2[n].f_06 > -1) {
+    if (unit_list[n].hero_idx > -1) {
         if (level > 0) value++;
-        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x1000L) value += level + 1;
-        if (g_9232[g_9EC2[n].f_03][g_9EC2[n].f_05].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
+        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x1000L) value += level + 1;
+        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
         if (level > 1) value++;
         if (level > 3) value++;
     }
@@ -197,7 +197,7 @@ int far FUN_8E850(struct Battle_Unit far *p)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9ECA[g_9EC2[n].f_03].f_482[21] > 0) {
+    if (g_9ECA[unit_list[n].owner].f_482[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -212,7 +212,7 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     int value;
     int i;
 
-    FUN_10336(p, &unit_types[g_9EC2[n].f_05].melee, 0x24);
+    FUN_10336(p, &unit_types[unit_list[n].unit_type].melee, 0x24);
     p->combat_spells = 0;
     p->melee_to_hit = 0;
     p->ranged_to_hit = 0;
@@ -236,7 +236,7 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->resistance_penalty = 0;
     p->figure_pictures_idx = -1;
     p->status = 0;
-    p->owner = g_9EC2[n].f_03;
+    p->owner = unit_list[n].owner;
     for (i = 0; i < 3; i++) p->damage[i] = 0;
     p->combat_enchantments = 0;
     p->times_attacked = 0;
@@ -251,9 +251,9 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     }
     FUN_8EDFD(p);
     p->mana = p->caster;
-    p->damage[0] = g_9EC2[n].f_11;
-    p->front_figure_damage = g_9EC2[n].f_11 % p->hit_points;
-    p->figures = p->max_figures - g_9EC2[n].f_11 / p->hit_points;
+    p->damage[0] = unit_list[n].damage;
+    p->front_figure_damage = unit_list[n].damage % p->hit_points;
+    p->figures = p->max_figures - unit_list[n].damage / p->hit_points;
     p->figures_hit = 0;
     p->confusion = 0;
     p->hit_severity = 0;
@@ -267,9 +267,9 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->always_animated = 0;
     p->picture_effect = 0;
     p->f_62 = 0;
-    if (g_9EC2[n].f_06 > -1) {
-        if (g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[0] > -1) {
-            value = g_9136[g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[0]].f_2C;
+    if (unit_list[n].hero_idx > -1) {
+        if (g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[0] > -1) {
+            value = g_9136[g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[0]].f_2C;
         } else {
             value = 0;
         }
@@ -286,8 +286,8 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
     int i;
 
     n = p->unit_idx;
-    flags2 = g_9EC2[n].f_17;
-    p->to_hit = unit_types[g_9EC2[p->unit_idx].f_05].to_hit;
+    flags2 = unit_list[n].mutations;
+    p->to_hit = unit_types[unit_list[p->unit_idx].unit_type].to_hit;
     p->melee_to_hit = 0;
     p->ranged_to_hit = 0;
     p->to_block = 0;
@@ -300,10 +300,10 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
     p->range_penalty = 0;
     p->defense_penalty = 0;
     p->resistance_penalty = 0;
-    p->resistance = unit_types[g_9EC2[n].f_05].resistance;
-    p->defense = unit_types[g_9EC2[n].f_05].defense;
-    p->melee = unit_types[g_9EC2[n].f_05].melee;
-    p->range = unit_types[g_9EC2[n].f_05].range;
+    p->resistance = unit_types[unit_list[n].unit_type].resistance;
+    p->defense = unit_types[unit_list[n].unit_type].defense;
+    p->melee = unit_types[unit_list[n].unit_type].melee;
+    p->range = unit_types[unit_list[n].unit_type].range;
     if (p->immunities & 0x4000) p->caster = 0x28;
     if (p->immunities & 0x2000) p->caster = 0x14;
     FUN_8F881(n, p);
@@ -313,13 +313,13 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
         p->resistance = p->resistance + 1;
         p->resistance_bonus = p->resistance_bonus + 1;
     }
-    if (g_9EC2[n].f_06 > -1) {
+    if (unit_list[n].hero_idx > -1) {
         if (p->weapon_quality == 0) p->weapon_quality = 1;
         FUN_8FB42(n, p);
         FUN_8DBD0(n, p);
     }
-    flags = g_9EC2[n].f_18 | p->item_enchantments;
-    bonus = (char)g_9EC2[n].f_17 & 3;
+    flags = unit_list[n].enchantments | p->item_enchantments;
+    bonus = (char)unit_list[n].mutations & 3;
     if (bonus > 0) {
         if (p->melee > 0) {
             p->melee = bonus + p->melee - 1;
@@ -349,7 +349,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
             p->melee_bonus = p->melee_bonus + 2;
         }
     }
-    if ((g_9ECA[g_9EC2[n].f_03].f_482[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
+    if ((g_9ECA[unit_list[n].owner].f_482[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
         p->combat_enchantments = p->combat_enchantments | 0x800000L;
         p->melee_to_hit = p->melee_to_hit + 1;
         if (p->ranged_attack_type == 100 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type / 10 == 2) p->ranged_to_hit = p->ranged_to_hit + 1;
@@ -359,7 +359,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
     if (p->abilities & 0x800) p->movement_flags = p->movement_flags | 4;
     FUN_8F310(p, flags, flags2);
     p->moves = FUN_98494(n);
-    flags = g_9EC2[n].f_18 | p->item_enchantments;
+    flags = unit_list[n].enchantments | p->item_enchantments;
     if (p->moves < 3 && (flags & 0x20000L)) p->moves = 6;
     p->hit_points = FUN_8E668(n);
 }
@@ -476,9 +476,9 @@ void far FUN_8F881(int n, struct Battle_Unit far *p)
 {
     int level;
 
-    level = g_9EC2[n].f_0C;
-    if (((g_9EC2[n].f_18 & 0x1000000L) || (p->combat_enchantments & 0x1000000L)) && level < 3) level = 3;
-    if (g_9EC2[n].f_06 > -1) {
+    level = unit_list[n].level;
+    if (((unit_list[n].enchantments & 0x1000000L) || (p->combat_enchantments & 0x1000000L)) && level < 3) level = 3;
+    if (unit_list[n].hero_idx > -1) {
         if (level > 0) {
             p->resistance++;
             if (p->range > 0) p->range++;
@@ -562,19 +562,19 @@ void far FUN_8FB42(int n, struct Battle_Unit far *p)
     int owner;
     int type;
 
-    owner = g_9EC2[n].f_03;
-    type = g_9EC2[n].f_05;
+    owner = unit_list[n].owner;
+    type = unit_list[n].unit_type;
     if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9ECA[owner].f_71 > 0) p->upkeep = 0;
-    if (g_9232[owner][type].f_02 & 0x80000000L) p->defense += g_9EC2[n].f_0C + 1;
-    if (g_9232[owner][type].f_02 & 0x4000000L) p->defense += (g_9EC2[n].f_0C + 1) * 3 / 2;
-    if (g_9232[owner][type].f_02 & 0x40L) p->to_hit += (g_9EC2[n].f_0C + 1) / 2;
-    if (g_9232[owner][type].f_02 & 0x80L) p->to_hit += (g_9EC2[n].f_0C + 1) * 3 / 4;
-    if (g_9232[owner][type].f_02 & 0x8000L) p->melee += g_9EC2[n].f_0C + 1;
-    if (g_9232[owner][type].f_02 & 0x10000L) p->melee += (g_9EC2[n].f_0C + 1) * 3 / 2;
-    if ((g_9232[owner][type].f_02 & 0x40000L) && p->ranged_attack_type / 10 == 3) p->range += g_9EC2[n].f_0C + 1;
-    if ((g_9232[owner][type].f_02 & 0x80000L) && p->ranged_attack_type / 10 == 3) p->range += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if (g_9232[owner][type].f_02 & 0x80000000L) p->defense += unit_list[n].level + 1;
+    if (g_9232[owner][type].f_02 & 0x4000000L) p->defense += (unit_list[n].level + 1) * 3 / 2;
+    if (g_9232[owner][type].f_02 & 0x40L) p->to_hit += (unit_list[n].level + 1) / 2;
+    if (g_9232[owner][type].f_02 & 0x80L) p->to_hit += (unit_list[n].level + 1) * 3 / 4;
+    if (g_9232[owner][type].f_02 & 0x8000L) p->melee += unit_list[n].level + 1;
+    if (g_9232[owner][type].f_02 & 0x10000L) p->melee += (unit_list[n].level + 1) * 3 / 2;
+    if ((g_9232[owner][type].f_02 & 0x40000L) && p->ranged_attack_type / 10 == 3) p->range += unit_list[n].level + 1;
+    if ((g_9232[owner][type].f_02 & 0x80000L) && p->ranged_attack_type / 10 == 3) p->range += (unit_list[n].level + 1) * 3 / 2;
     if (g_9232[owner][type].f_06 > 0) {
-        p->caster = (g_9232[owner][type].f_06 + 1) * (g_9EC2[n].f_0C + 1) * 5 / 2;
+        p->caster = (g_9232[owner][type].f_06 + 1) * (unit_list[n].level + 1) * 5 / 2;
     } else {
         p->caster = 0;
     }
@@ -628,13 +628,13 @@ void far FUN_8FF09(struct Battle_Unit far *p)
     p->resistance_bonus = p->resistance_bonus + g_C89A[p->owner];
     p->defense = p->defense + g_C89E[p->owner];
     p->defense_bonus = p->defense_bonus + g_C89E[p->owner];
-    if (g_9EC2[n].f_06 > -1) {
+    if (unit_list[n].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            item = g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[i];
+            item = g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[i];
             if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
         }
     }
-    flags2 = g_9EC2[p->unit_idx].f_17;
+    flags2 = unit_list[p->unit_idx].mutations;
     if ((g_922E[0x0E] == 1 && p->owner == g_C586) || (g_922E[0x0F] == 1 && p->owner == g_C584)) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
@@ -706,7 +706,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
             p->defense_penalty = p->defense_penalty + 1;
         }
     }
-    flags = g_9EC2[p->unit_idx].f_18 | p->combat_enchantments;
+    flags = unit_list[p->unit_idx].enchantments | p->combat_enchantments;
     if (((g_922E[0x0A] != 0 && p->owner == g_C586) || (g_922E[0x0B] != 0 && p->owner != g_C586))
         && !(p->abilities & 1) && !(flags & 0x100000L)) {
         if (p->melee > 0) {
@@ -761,7 +761,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         p->range_penalty = p->range_penalty + 5;
         p->resistance_penalty = p->resistance_penalty + 5;
     }
-    flags = g_9EC2[p->unit_idx].f_18;
+    flags = unit_list[p->unit_idx].enchantments;
     flags = (flags ^ p->combat_enchantments) & p->combat_enchantments;
     FUN_8F310(p, flags, flags2);
     if (p->combat_spells & 0x80) {
@@ -798,7 +798,7 @@ int far FUN_90B8E(int n, int m)
     int result;
 
     FUN_8EAB9(n, battle_unit);
-    flags = g_9EC2[n].f_18 | battle_unit->item_enchantments;
+    flags = unit_list[n].enchantments | battle_unit->item_enchantments;
     if (flags & g_912C[m].f_20.l) result = 1;
     else result = 0;
     return result;

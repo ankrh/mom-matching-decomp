@@ -19,7 +19,7 @@
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (g_912C f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
  * FUN_82FA1: scans the battle_units records for one with f_34 above zero, f_35 != arg, f_0B at least
- *   0x0F and no 0x4000 in f_3A or its g_9EC2 f_18; computes 0x63 if found but returns nothing.
+ *   0x0F and no 0x4000 in f_3A or its unit_list f_18; computes 0x63 if found but returns nothing.
  */
 #include "MOM.H"
 
@@ -47,7 +47,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (spell == 0x7A && battle_units[i].race != 0x14 && battle_units[i].race != 0x12) continue;
             if (spell == 0x32 && (battle_units[i].immunities & 8)) continue;
             if (spell == 0xA7 && (battle_units[i].race == 0x14 || (battle_units[i].immunities & 0x40))) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
             if (battle_units[i].owner == arg) continue;
@@ -80,7 +80,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if ((battle_units[i].immunities & 2) && spell == 0x16) continue;
             if (spell == 0x86 && battle_units[i].race != 0x14 && battle_units[i].race != 0x12) continue;
             if (spell == 0x40 && battle_units[i].race < 0x0F) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
             if (FUN_6D74C(i)) {
@@ -100,7 +100,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner != arg) continue;
             if (battle_units[i].status != 0) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & g_912C[spell].f_20.l) != 0) continue;
             if (spell == 7 && (flags & 0x1000L) != 0) continue;
             if (spell == 2 && (flags & 0x400L) != 0) continue;
@@ -109,7 +109,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (spell == 0xB3) {
                 if (battle_units[i].target_idx == -1 || battle_units[i].target_idx == i
                     || FUN_9B50C(i, battle_units[i].target_idx) > battle_units[i].moves
-                    || g_9EC2[battle_units[i].unit_idx].f_06 > -1) continue;
+                    || unit_list[battle_units[i].unit_idx].hero_idx > -1) continue;
             }
             score = battle_units[i].figures * 10 + battle_units[i].melee;
             if (score > best) {
@@ -123,9 +123,9 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].owner != arg) continue;
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].race >= 0x0F) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & g_912C[spell].f_20.l) != 0) continue;
-            if (spell == 0x82 && g_9EC2[battle_units[i].unit_idx].f_0C > 2) continue;
+            if (spell == 0x82 && unit_list[battle_units[i].unit_idx].level > 2) continue;
             score = battle_units[i].figures * 10 + battle_units[i].melee;
             if (score > best) {
                 best = score;
@@ -141,7 +141,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].immunities & 0x20) continue;
             if (g_912C[spell].f_17 == 1 && (battle_units[i].immunities & 8)) continue;
             if (g_912C[spell].f_17 == 4 && (battle_units[i].immunities & 0x40)) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
             if (spell == 0x49 && battle_units[i].race < 0x0F) continue;
@@ -163,7 +163,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].immunities & 0x20) continue;
             if ((battle_units[i].combat_spells & g_912C[spell].f_20.l) != 0) continue;
             if (g_912C[spell].f_17 == 1 && (battle_units[i].immunities & 8)) continue;
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
             if (battle_units[i].owner == arg) continue;
@@ -192,7 +192,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 if (battle_units[i].immunities & 0x20) continue;
                 if (g_912C[spell].f_17 == 1 && (battle_units[i].immunities & 8)) continue;
             }
-            flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4)) continue;
             if (!FUN_6D74C(i)) continue;
@@ -351,7 +351,7 @@ int far FUN_814CD(int arg)
     best = -1;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].immunities & 0x20) continue;
-        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status == 0) {
@@ -383,7 +383,7 @@ int far FUN_8162B(int arg)
     best = -1;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].immunities & 0x20) continue;
-        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
         if ((battle_units[i].combat_spells & 0x80) || (battle_units[i].combat_spells & 0x100) || (battle_units[i].combat_spells & 0x200)) continue;
         if (battle_units[i].owner == arg) continue;
@@ -414,7 +414,7 @@ int far FUN_81810(int arg)
     best = -1;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].immunities & 0x20) continue;
-        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status != 0) continue;
@@ -459,7 +459,7 @@ int far FUN_81987(int arg)
     count = g_9294;
     for (i = 0; i < g_C588; i++) {
         score = -1;
-        flags = battle_units[i].combat_enchantments | g_9EC2[battle_units[i].unit_idx].f_18;
+        flags = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         if (battle_units[i].status == 0 && battle_units[i].owner == arg && (battle_units[i].combat_spells & 0x87FF)) {
             score = FUN_BB9DF(i);
             if (battle_units[i].combat_spells & 0x1) score += 20;
@@ -519,12 +519,12 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     int same;
 
     owner = caster >= 20 ? caster - 20 : battle_units[caster].owner;
-    flags = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+    flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
     modifier = FUN_84DF8(spell);
-    if (caster < 19 && g_9EC2[battle_units[caster].unit_idx].f_06 > -1) {
+    if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            if (g_9ECA[owner].f_76[g_9EC2[battle_units[caster].unit_idx].f_06].f_10[i] > -1) {
-                modifier -= g_9136[g_9ECA[owner].f_76[g_9EC2[battle_units[caster].unit_idx].f_06].f_10[i]].f_2A;
+            if (g_9ECA[owner].f_76[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i] > -1) {
+                modifier -= g_9136[g_9ECA[owner].f_76[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i]].f_2A;
             }
         }
     }
@@ -579,7 +579,7 @@ apply:
                     FUN_87389(unit, damage);
                 }
             } else {
-                if (spell == 0x86 && (g_9EC2[battle_units[unit].unit_idx].f_17 & 0x20)) {
+                if (spell == 0x86 && (unit_list[battle_units[unit].unit_idx].mutations & 0x20)) {
                     modifier -= 5;
                 }
                 if (spell == 0x40) {
@@ -906,7 +906,7 @@ int far FUN_82FA1(int arg)
     for (i = 0; i < g_C588 && found == 0; i++) {
         if (battle_units[i].status > 0 && battle_units[i].owner != arg && battle_units[i].race >= 0x0F
             && (battle_units[i].combat_enchantments & 0x4000L) == 0
-            && (g_9EC2[battle_units[i].unit_idx].f_18 & 0x4000L) == 0) {
+            && (unit_list[battle_units[i].unit_idx].enchantments & 0x4000L) == 0) {
             found = 0x63;
         }
     }

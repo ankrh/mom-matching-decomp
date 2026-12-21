@@ -90,7 +90,7 @@ int g_M8130;
 char g_M80E8[72];
 struct s_9ECA g_9ECA[5];
 struct s_9EC6 far *g_9EC6;
-struct s_9EC2 far *g_9EC2;
+struct Overland_Unit far *unit_list;
 int g_9EC0;
 char g_M675A[412];
 int g_9D22;
@@ -145,7 +145,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CC0, 0x18, 0x66, handle);
     FUN_09447(g_9136, 0x32, 0x8a, handle);
     FUN_09447(g_9CBC, 0x72, 100, handle);
-    FUN_09447(g_9EC2, 0x20, 0x3f1, handle);
+    FUN_09447(unit_list, 0x20, 0x3f1, handle);
     FUN_09447(g_9CB8, 0x960, 2, handle);
     FUN_09447(g_9CB0, 0x960, 2, handle);
     FUN_0AD61();
@@ -203,7 +203,7 @@ void far FUN_38388(int p1)
     FUN_09418(g_9CC0, 0x18, 0x66, handle);
     FUN_09418(g_9136, 0x32, 0x8a, handle);
     FUN_09418(g_9CBC, 0x72, 100, handle);
-    FUN_09418(g_9EC2, 0x20, 0x3f1, handle);
+    FUN_09418(unit_list, 0x20, 0x3f1, handle);
     FUN_09418(g_9CB8, 0x960, 2, handle);
     FUN_09418(g_9CB0, 0x960, 2, handle);
     FUN_0AD61();

@@ -14,11 +14,11 @@ int far FUN_78920(int p1)
 {
     int done, input, cancel, y, bottom, music;
     register int i, x;
-    if (g_9EC2[p1].f_0C > 7) return 0;
+    if (unit_list[p1].level > 7) return 0;
     FUN_24A57(); FUN_4A5D0(); FUN_B16B3(); FUN_127E3(); FUN_1291A(); FUN_3A64E();
     g_C7A8 = p1; g_C7A6 = 31; g_C7A4 = 41;
     FUN_1E9D3(); FUN_22515(); FUN_224B9(FUN_78C3C, 1);
-    g_9EC2[g_C7A8].f_0C = g_9EC2[g_C7A8].f_0C + 1;
+    unit_list[g_C7A8].level = unit_list[g_C7A8].level + 1;
     FUN_8EAB9(p1, battle_unit);
     g_C7A2 = FUN_08266("RELOAD", 23, g_998E);
     g_C7A0 = FUN_08283("RELOAD", 24, g_998E);
@@ -60,8 +60,8 @@ void far FUN_78C3C(void)
     char text[6];
     int level, defense, bottom;
     int i, x;
-    owner = g_9EC2[g_C7A8].f_03;
-    level = g_9EC2[g_C7A8].f_0C;
+    owner = unit_list[g_C7A8].owner;
+    level = unit_list[g_C7A8].level;
     FUN_1278A();
     bottom = g_C7A4 + ((g_C190 + 1) / 2) * 17 + 49;
     FUN_0B250(g_C7A6, g_C7A4, g_C7A6 + 250, bottom);
@@ -72,7 +72,7 @@ void far FUN_78C3C(void)
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0xf0);
-    strcpy(g_BFBC, g_9ECA[owner].f_76[g_9EC2[g_C7A8].f_06].f_02);
+    strcpy(g_BFBC, g_9ECA[owner].f_76[unit_list[g_C7A8].hero_idx].f_02);
     strcat(g_BFBC, " has made a level.");
     FUN_0CC63(g_C7A6 + 48, g_C7A4 + 9, g_BFBC);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;
@@ -86,7 +86,7 @@ void far FUN_78C3C(void)
     FUN_13913(g_C7A6 + 139, g_C7A4 + 25, g_976A);
     FUN_0CC63(g_C7A6 + 147, g_C7A4 + 24, "+1 Attack");
     defense = -1;
-    switch (g_9EC2[g_C7A8].f_0C) {
+    switch (unit_list[g_C7A8].level) {
     case 1: case 3: case 5: case 7: defense = 1; break;
     }
     if (defense != -1) {
@@ -118,14 +118,14 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
     register int n;
     *count = 0;
     n = 0;
-    hero = g_9EC2[unit].f_05;
-    owner = g_9EC2[unit].f_03;
-    strcpy(list->f_000[n], g_3F52[g_9EC2[unit].f_0C]);
+    hero = unit_list[unit].unit_type;
+    owner = unit_list[unit].owner;
+    strcpy(list->f_000[n], g_3F52[unit_list[unit].level]);
     list->f_4B0[n] = -1L;
-    list->f_550[n] = g_97F8[102 + g_9EC2[unit].f_0C];
-    list->f_5A0[n] = 0x215 + g_9EC2[unit].f_0C;
+    list->f_550[n] = g_97F8[102 + unit_list[unit].level];
+    list->f_5A0[n] = 0x215 + unit_list[unit].level;
     n++;
-    if (g_9EC2[unit].f_0C == 2 || g_9EC2[unit].f_0C == 5 || g_9EC2[unit].f_0C == 8) {
+    if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
         strcpy(list->f_000[n], "+");
         value = 1;
         itoa(value, text, 10);
@@ -143,84 +143,84 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
         if (flags) {
             switch (flags) {
             case 1L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Leadership");
-                    value = (g_9EC2[unit].f_0C + 1) / 3;
+                    value = (unit_list[unit].level + 1) / 3;
                 }
                 break;
             case 2L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Leadership");
                     strcat(list->f_000[n], "}");
-                    value = (g_9EC2[unit].f_0C + 1) / 2;
+                    value = (unit_list[unit].level + 1) / 2;
                 }
                 break;
             case 8L:
                 strcpy(list->f_000[n], "Legendary");
-                value = (g_9EC2[unit].f_0C + 1) * 3;
+                value = (unit_list[unit].level + 1) * 3;
                 break;
             case 16L:
                 strcpy(list->f_000[n], "Legendary");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 9 / 2;
+                value = (unit_list[unit].level + 1) * 9 / 2;
                 break;
             case 0x40L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Blademaster");
-                    value = (g_9EC2[unit].f_0C + 1) / 2;
+                    value = (unit_list[unit].level + 1) / 2;
                 }
                 break;
             case 0x80L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Blademaster");
                     strcat(list->f_000[n], "}");
-                    value = (g_9EC2[unit].f_0C + 1) * 3 / 4;
+                    value = (unit_list[unit].level + 1) * 3 / 4;
                 }
                 break;
             case 0x200L:
                 strcpy(list->f_000[n], "Armsmaster");
-                value = (g_9EC2[unit].f_0C + 1) * 2;
+                value = (unit_list[unit].level + 1) * 2;
                 break;
             case 0x400L:
                 strcpy(list->f_000[n], "Armsmaster");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 3;
+                value = (unit_list[unit].level + 1) * 3;
                 break;
             case 0x1000L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Constitution");
-                    value = g_9EC2[unit].f_0C + 1;
+                    value = unit_list[unit].level + 1;
                 }
                 break;
             case 0x2000L:
-                if (g_9EC2[unit].f_0C % 2 == 0) {
+                if (unit_list[unit].level % 2 == 0) {
                     strcpy(list->f_000[n], "Constitution");
                     strcat(list->f_000[n], "}");
-                    value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                    value = (unit_list[unit].level + 1) * 3 / 2;
                 }
                 break;
             case 0x8000L:
                 strcpy(list->f_000[n], "Might");
-                value = g_9EC2[unit].f_0C + 1;
+                value = unit_list[unit].level + 1;
                 break;
             case 0x10000L:
                 strcpy(list->f_000[n], "Might");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                value = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x40000L:
                 strcpy(list->f_000[n], "Arcane Power");
-                value = g_9EC2[unit].f_0C + 1;
+                value = unit_list[unit].level + 1;
                 break;
             case 0x80000L:
                 strcpy(list->f_000[n], "Arcane Power");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                value = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x200000L:
                 strcpy(list->f_000[n], "Sage");
                 strcat(list->f_000[n], " ");
-                value = (g_9EC2[unit].f_0C + 1) * 3;
+                value = (unit_list[unit].level + 1) * 3;
                 itoa(value, text, 10);
                 strcat(list->f_000[n], text);
                 strcat(list->f_000[n], " rp");
@@ -230,7 +230,7 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
                 strcpy(list->f_000[n], "Sage");
                 strcat(list->f_000[n], "}");
                 strcat(list->f_000[n], " ");
-                value = (g_9EC2[unit].f_0C + 1) * 9 / 2;
+                value = (unit_list[unit].level + 1) * 9 / 2;
                 itoa(value, text, 10);
                 strcat(list->f_000[n], text);
                 strcat(list->f_000[n], " rp");
@@ -238,21 +238,21 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
                 break;
             case 0x1000000L:
                 strcpy(list->f_000[n], "Prayermaster");
-                value = g_9EC2[unit].f_0C + 1;
+                value = unit_list[unit].level + 1;
                 break;
             case 0x2000000L:
                 strcpy(list->f_000[n], "Prayermaster");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                value = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             case 0x80000000UL:
                 strcpy(list->f_000[n], "Agility");
-                value = g_9EC2[unit].f_0C + 1;
+                value = unit_list[unit].level + 1;
                 break;
             case 0x04000000L:
                 strcpy(list->f_000[n], "Agility");
                 strcat(list->f_000[n], "}");
-                value = (g_9EC2[unit].f_0C + 1) * 3 / 2;
+                value = (unit_list[unit].level + 1) * 3 / 2;
                 break;
             }
             if (value > 0) {

@@ -46,7 +46,7 @@
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
@@ -2765,45 +2765,45 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     if (type == 0) {
         return 0;
     }
-    g_9EC2[g_BD92].f_00 = x;
-    g_9EC2[g_BD92].f_01 = y;
-    g_9EC2[g_BD92].f_02 = plane;
-    g_9EC2[g_BD92].f_03 = owner;
-    g_9EC2[g_BD92].f_04 = magic_exe_unit_types[type].movement;
-    g_9EC2[g_BD92].f_05 = type;
-    g_9EC2[g_BD92].f_06 = -1;
-    g_9EC2[g_BD92].f_07 = 0;
-    g_9EC2[g_BD92].f_08 = magic_exe_unit_types[type].movement;
-    g_9EC2[g_BD92].f_16 = magic_exe_unit_types[type].scouting;
-    g_9EC2[g_BD92].f_09 = 0;
-    g_9EC2[g_BD92].f_0A = 0;
-    g_9EC2[g_BD92].f_0B = 0;
-    g_9EC2[g_BD92].f_0C = 0;
-    g_9EC2[g_BD92].f_0E = 0;
-    g_9EC2[g_BD92].f_11 = 0;
-    g_9EC2[g_BD92].f_12 = 0;
-    g_9EC2[g_BD92].f_18 = 0;
-    g_9EC2[g_BD92].f_10 = 0;
-    g_9EC2[g_BD92].f_1C = -1;
-    g_9EC2[g_BD92].f_17 = 0;
+    unit_list[g_BD92].x = x;
+    unit_list[g_BD92].y = y;
+    unit_list[g_BD92].plane = plane;
+    unit_list[g_BD92].owner = owner;
+    unit_list[g_BD92].movement = magic_exe_unit_types[type].movement;
+    unit_list[g_BD92].unit_type = type;
+    unit_list[g_BD92].hero_idx = -1;
+    unit_list[g_BD92].finished = 0;
+    unit_list[g_BD92].moves = magic_exe_unit_types[type].movement;
+    unit_list[g_BD92].scouting = magic_exe_unit_types[type].scouting;
+    unit_list[g_BD92].dest_x = 0;
+    unit_list[g_BD92].dest_y = 0;
+    unit_list[g_BD92].order = 0;
+    unit_list[g_BD92].level = 0;
+    unit_list[g_BD92].experience = 0;
+    unit_list[g_BD92].damage = 0;
+    unit_list[g_BD92].draw_priority = 0;
+    unit_list[g_BD92].enchantments = 0;
+    unit_list[g_BD92].f_10 = 0;
+    unit_list[g_BD92].road_turns_left = -1;
+    unit_list[g_BD92].mutations = 0;
     if (g_9ECA[owner].f_64 != 0) {
-        g_9EC2[g_BD92].f_17 = 1;
+        unit_list[g_BD92].mutations = 1;
     }
     if (hero >= 0) {
         if (g_9CBC[slot].f_1F[0x24 - 0x1F] > 0) {
-            g_9EC2[g_BD92].f_0E = g_M1DE4[1];
-            g_9EC2[g_BD92].f_0C = 1;
+            unit_list[g_BD92].experience = g_M1DE4[1];
+            unit_list[g_BD92].level = 1;
         }
         if (g_9CBC[slot].f_1F[0x26 - 0x1F] > 0) {
-            g_9EC2[g_BD92].f_0E = g_M1DE4[2];
-            g_9EC2[g_BD92].f_0C = 2;
+            unit_list[g_BD92].experience = g_M1DE4[2];
+            unit_list[g_BD92].level = 2;
         }
-        if (g_9EC2[g_BD92].f_0C > 3) {
-            g_9EC2[g_BD92].f_0E = g_M1DE4[3];
-            g_9EC2[g_BD92].f_0C = 3;
+        if (unit_list[g_BD92].level > 3) {
+            unit_list[g_BD92].experience = g_M1DE4[3];
+            unit_list[g_BD92].level = 3;
         }
         if (g_9ECA[owner].f_65 > 0) {
-            g_9EC2[g_BD92].f_0C = g_9EC2[g_BD92].f_0C + 1;
+            unit_list[g_BD92].level = unit_list[g_BD92].level + 1;
         }
     }
     g_BD92++;

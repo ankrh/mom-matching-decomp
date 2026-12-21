@@ -90,10 +90,10 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     FUN_7E920();
     mode = FUN_9E8C0(x, y, plane, 1);
     for (i = g_BD92 - 1; i >= 0; i--) {
-        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane
-            && g_9EC2[i].f_03 != g_9EC2[units[0]].f_03) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
+            && unit_list[i].owner != unit_list[units[0]].owner) {
             other_count++;
-            g_C584 = g_9EC2[i].f_03;
+            g_C584 = unit_list[i].owner;
             FUN_8EAB9(i, &battle_units[g_C588]);
             if (battle_units[g_C588].owner == -1) {
                 battle_units[g_C588].owner = 6;
@@ -103,7 +103,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     }
     for (i = 0; i < count; i++) {
         unit = units[i];
-        g_C586 = g_9EC2[unit].f_03;
+        g_C586 = unit_list[unit].owner;
         FUN_8EAB9(unit, &battle_units[g_C588]);
         g_C588++;
     }

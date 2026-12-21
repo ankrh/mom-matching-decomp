@@ -2933,7 +2933,7 @@
   "g_9EB0": {"WIZARDS.EXE": "ds:0x9EB0"},
   "g_9EB8": {"WIZARDS.EXE": "ds:0x9EB8"},
   "g_9EC0": {"WIZARDS.EXE": "ds:0x9EC0", "MAGIC.EXE": "ds:0x68F6"},
-  "g_9EC2": {"WIZARDS.EXE": "ds:0x9EC2", "MAGIC.EXE": "ds:0x68F8"},
+  "unit_list": {"WIZARDS.EXE": "ds:0x9EC2", "MAGIC.EXE": "ds:0x68F8"},
   "g_9EC6": {"WIZARDS.EXE": "ds:0x9EC6", "MAGIC.EXE": "ds:0x68FC"},
   "g_9ECA": {"WIZARDS.EXE": "ds:0x9ECA", "MAGIC.EXE": "ds:0x6900", "ITEMMAKE.EXE": "ds:0x2874"},
   "g_B6B2": {"WIZARDS.EXE": "ds:0xB6B2"},

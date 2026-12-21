@@ -339,27 +339,32 @@ struct s_9CCC {
     signed char f_2E;
     char pad2F;
 };
-struct s_9EC2 {
-    char f_00, f_01, f_02, f_03, f_04;
-    unsigned char f_05;
-    signed char f_06;
-    char f_07, f_08;
-    char f_09, f_0A;
-    char f_0B;
-    char f_0C;
+/* A unit on the overland map (FUN_97B30 adds one). */
+struct Overland_Unit {
+    char x, y, plane, owner;
+    char movement;          /* in halves of a move */
+    unsigned char unit_type;
+    signed char hero_idx;   /* index into its wizard's six heroes, -1 for none */
+    char finished;          /* 1 when the unit's turn is over */
+    char moves;          /* in halves of a move, left this turn */
+    char dest_x, dest_y;    /* AI orders 8 and 11 reuse the first as a turn count */
+    char order;          /* 0 none, 1 patrol, 2 build road, 3 go to, 4 done, 5 wait, 6/7 casting,
+                           8 purify, 9 meld, 10 settle, 11 AI wait, 16 move, 0x6F purified */
+    char level;
     char padD;
-    int f_0E;
+    int experience;
     char f_10;
-    char f_11;
-    char f_12;
+    char damage;          /* hit points lost, over all its figures */
+    char draw_priority;          /* unit shown on its square: melee + range, +50 transports, -1 hidden */
     char pad13;
-    int f_14;
-    char f_16;
-    signed char f_17;
-    long f_18;
-    char f_1C;
-    char f_1D;
-    char f_1E;
+    int in_tower;           /* 1 when it stands at a tower, on both planes */
+    char scouting;
+    signed char mutations;   /* bits 0-1 weapon quality, 4/8/0x10 Chaos Channels, 0x20 undead,
+                           0x40/0x80 stasis */
+    long enchantments;
+    char road_turns_left;          /* turns left building a road, -1 none */
+    char road_from_x;
+    char road_from_y;
     char pad1F;
 };
 struct s_9EC6 {

@@ -201,7 +201,7 @@ void far FUN_57E31(void)
     for (i = 0; i < 6; i++) {
         hero = &g_9ECA[g_BD8C].f_76[i];
         if (hero->f_00 > -1) {
-            kind = g_9EC2[hero->f_00].f_05;
+            kind = unit_list[hero->f_00].unit_type;
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
             FUN_13913(x1, y1, g_958A);
             FUN_13913(x1 + 1, y1 + 1, g_95F4[i]);
@@ -281,8 +281,8 @@ void far FUN_58266(void)
     g_9586 = FUN_08283("ARMYLIST", 8, g_998E);
     for (i = 0; i < 6; i++) {
         hero = g_9ECA[g_BD8C].f_76[i].f_00;
-        if (hero > -1 && g_9EC2[hero].f_03 != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[g_9EC2[hero].f_05].building_1_or_portrait, g_998E);
+        if (hero > -1 && unit_list[hero].owner != -1)
+            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, g_998E);
     }
 }
 
@@ -291,22 +291,22 @@ int far FUN_5839E(int a, int b)
     int result;
     if (b == 6) return 1;
     if (a == 6) {
-        if (g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 == g_9CC8->f_00 &&
-            g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 == g_9CC8->f_01 &&
-            g_9EC2[g_9ECA[0].f_76[b].f_00].f_02 == g_9CC8->f_02)
+        if (unit_list[g_9ECA[0].f_76[b].f_00].x == g_9CC8->f_00 &&
+            unit_list[g_9ECA[0].f_76[b].f_00].y == g_9CC8->f_01 &&
+            unit_list[g_9ECA[0].f_76[b].f_00].plane == g_9CC8->f_02)
             return 1;
         else return 0;
     }
     if (a == 7) {
-        if (g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 == g_C304 &&
-            g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 == g_C302 &&
-            g_9EC2[g_9ECA[0].f_76[b].f_00].f_02 == g_C300)
+        if (unit_list[g_9ECA[0].f_76[b].f_00].x == g_C304 &&
+            unit_list[g_9ECA[0].f_76[b].f_00].y == g_C302 &&
+            unit_list[g_9ECA[0].f_76[b].f_00].plane == g_C300)
             return 1;
         else return 0;
     }
-    if (g_9EC2[g_9ECA[0].f_76[a].f_00].f_00 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_00 &&
-           g_9EC2[g_9ECA[0].f_76[a].f_00].f_01 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_01 &&
-           g_9EC2[g_9ECA[0].f_76[a].f_00].f_02 == g_9EC2[g_9ECA[0].f_76[b].f_00].f_02)
+    if (unit_list[g_9ECA[0].f_76[a].f_00].x == unit_list[g_9ECA[0].f_76[b].f_00].x &&
+           unit_list[g_9ECA[0].f_76[a].f_00].y == unit_list[g_9ECA[0].f_76[b].f_00].y &&
+           unit_list[g_9ECA[0].f_76[a].f_00].plane == unit_list[g_9ECA[0].f_76[b].f_00].plane)
         result = 1;
     else
         result = 0;
@@ -509,12 +509,12 @@ int far FUN_58E29(int slot, int item)
     if (unit == -1) return 1;
     ok = 0;
     unused = 0;
-    flag = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    flag = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (flag == 1) {
-        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03,
+        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);
         for (i = 0; i < count; i++)
-            if (units[i] != unit && unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0)
+            if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0)
                 flag = 0;
     }
     if (flag == 1) {
@@ -533,7 +533,7 @@ int far FUN_58E29(int slot, int item)
             flag = 0;
     }
     if (flag == 1) {
-        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03,
+        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);
         self = 0;
         if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)

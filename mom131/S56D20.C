@@ -230,12 +230,12 @@ void far FUN_56E4C(void)
     count = 0;
     for (i = 0; i < 6; i++) {
         hero = g_9ECA[g_C254].f_76[i].f_00;
-        if (hero > -1 && g_9EC2[hero].f_03 != -1) {
+        if (hero > -1 && unit_list[hero].owner != -1) {
             strcpy(g_BFBC, g_9ECA[g_C254].f_76[i].f_02);
             strcat(g_BFBC, space);
             strcat(g_BFBC, "The");
             strcat(g_BFBC, space);
-            strcat(g_BFBC, unit_types[g_9EC2[hero].f_05].name);
+            strcat(g_BFBC, unit_types[unit_list[hero].unit_type].name);
             FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
             count++;
         }

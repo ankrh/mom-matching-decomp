@@ -8,7 +8,7 @@
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
    FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane g_C296, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane g_C296, redraws it and, if the mouse is over a visible city square from g_9CBC, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
-   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's g_9CCC and g_9CC0 sites, g_9CC4 entries and visible g_9EC2 units in their owners' colors, and city squares from g_9CBC, then closes with FUN_1291A or FUN_129A0.
+   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's g_9CCC and g_9CC0 sites, g_9CC4 entries and visible unit_list units in their owners' colors, and city squares from g_9CBC, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
@@ -614,18 +614,18 @@ void far FUN_5A906(int plane)
         }
     }
     for (i = 0; i < g_BD92; i++) {
-        if ((g_9EC2[i].f_02 == plane || g_9EC2[i].f_14 == 1)
-            && FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02) == 1) {
-            x = g_C29C + g_9EC2[i].f_00 * 4 + 2;
-            y = g_C29A + g_9EC2[i].f_01 * 4 + 1;
-            if (g_9EC2[i].f_03 != -1) {
-                if (g_9EC2[i].f_03 == g_BD8C)
-                    FUN_0BAE4(x, y, colors[g_9ECA[g_9EC2[i].f_03].f_16]);
+        if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1)
+            && FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
+            x = g_C29C + unit_list[i].x * 4 + 2;
+            y = g_C29A + unit_list[i].y * 4 + 1;
+            if (unit_list[i].owner != -1) {
+                if (unit_list[i].owner == g_BD8C)
+                    FUN_0BAE4(x, y, colors[g_9ECA[unit_list[i].owner].f_16]);
                 else {
-                    if (g_9EC2[i].f_03 == 5)
+                    if (unit_list[i].owner == 5)
                         continue;
                     if (FUN_51E69(i) != 1)
-                        FUN_0BAE4(x, y, colors[g_9ECA[g_9EC2[i].f_03].f_16]);
+                        FUN_0BAE4(x, y, colors[g_9ECA[unit_list[i].owner].f_16]);
                 }
             }
         }

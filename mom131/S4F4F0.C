@@ -36,15 +36,15 @@ int far FUN_4F4F0(void)
     g_C12E = 0;
     g_C128 = 0;
     unit = g_999E[0].f_00;
-    g_C13C = g_9EC2[unit].f_00;
-    g_C13A = g_9EC2[unit].f_01;
-    if (FUN_ED6A5(g_C13C, g_C13A, g_9EC2[unit].f_02) == 1)
+    g_C13C = unit_list[unit].x;
+    g_C13A = unit_list[unit].y;
+    if (FUN_ED6A5(g_C13C, g_C13A, unit_list[unit].plane) == 1)
         return 0;
     g_C12A = unit;
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
-        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
-            g_C128 = g_C128 + unit_types[g_9EC2[unit].f_05].construction;
+        if (unit_types[unit_list[unit].unit_type].construction > 0) {
+            g_C128 = g_C128 + unit_types[unit_list[unit].unit_type].construction;
             g_C12A = unit;
             if (FUN_51F04(unit) == 1) {
                 g_C128++;
@@ -294,8 +294,8 @@ int far FUN_4FE69(void)
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 == 1 &&
-            g_9EC2[unit].f_07 == 0 && g_9EC2[unit].f_04 < lowest)
-            lowest = g_9EC2[unit].f_04;
+            unit_list[unit].finished == 0 && unit_list[unit].movement < lowest)
+            lowest = unit_list[unit].movement;
     }
     if (lowest == 1000) lowest = 0;
     return lowest;
@@ -309,8 +309,8 @@ void far FUN_4FEDE(int *count, int *units)
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 != 0 &&
-            g_9EC2[unit].f_08 > 0 && g_9EC2[unit].f_07 == 0 &&
-            unit_types[g_9EC2[unit].f_05].construction > 0) {
+            unit_list[unit].moves > 0 && unit_list[unit].finished == 0 &&
+            unit_types[unit_list[unit].unit_type].construction > 0) {
             units[n] = unit;
             n++;
         }
@@ -325,25 +325,25 @@ int far FUN_4FF70(int count, int *units, int x, int y)
     int x0;
     int y0;
     register int unit;
-    x0 = g_9EC2[units[0]].f_00;
-    y0 = g_9EC2[units[0]].f_01;
+    x0 = unit_list[units[0]].x;
+    y0 = unit_list[units[0]].y;
     dist = FUN_10C2A(x0, y0, x, y, g_C6E0, g_C668, 60);
     if (FUN_ED6A5(x0, y0, g_BD86) == 1)
         return 0;
     for (i = 0; i < count; i++) {
         unit = units[i];
-        g_9EC2[unit].f_0B = 3;
-        g_9EC2[unit].f_09 = x;
-        g_9EC2[unit].f_0A = y;
-        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
-            g_9EC2[unit].f_1C = FUN_ED393(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_BD86);
+        unit_list[unit].order = 3;
+        unit_list[unit].dest_x = x;
+        unit_list[unit].dest_y = y;
+        if (unit_types[unit_list[unit].unit_type].construction > 0) {
+            unit_list[unit].road_turns_left = FUN_ED393(unit_list[unit].x, unit_list[unit].y, g_BD86);
             if (g_C128 > 0)
-                g_9EC2[unit].f_1C = g_9EC2[unit].f_1C / g_C128;
-            if (g_9EC2[unit].f_1C < 1)
-                g_9EC2[unit].f_1C = 1;
-            g_9EC2[unit].f_1D = g_9EC2[unit].f_00;
-            g_9EC2[unit].f_1E = g_9EC2[unit].f_01;
-            g_9EC2[unit].f_02 = g_BD86;
+                unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / g_C128;
+            if (unit_list[unit].road_turns_left < 1)
+                unit_list[unit].road_turns_left = 1;
+            unit_list[unit].road_from_x = unit_list[unit].x;
+            unit_list[unit].road_from_y = unit_list[unit].y;
+            unit_list[unit].plane = g_BD86;
         }
     }
 }

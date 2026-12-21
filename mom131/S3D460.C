@@ -252,7 +252,7 @@ void far FUN_3D97D(void)
     if (FUN_6D9A2(g_9CBC[g_9644].f_0F, g_9CBC[g_9644].f_10, g_9CBC[g_9644].f_11) == 1) {
         for (i = 0; i < g_BFEC; i++) {
             if (((int *)g_BFE8)[i] == g_9752) {
-                t = g_9EC2[((int *)g_BFEA)[i]].f_05;
+                t = unit_list[((int *)g_BFEA)[i]].unit_type;
                 FUN_0CC63(g_BFF0 + 0x24, 0x2B, unit_types[t].name);
             }
         }

@@ -18,7 +18,7 @@
    FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
    f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
    FUN_85606(pl): returns -1 when pl's g_9CC8 location is the combat location; otherwise like FUN_854F9, but over pl's live
-   battle units whose g_9EC2 type has f_06 above -1. */
+   battle units whose unit_list type has f_06 above -1. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -92,7 +92,7 @@ int far FUN_831CB(int unit)
     } else {
         FUN_BBB4E();
         if (unit < 20 && battle_units[unit].charges > 0 && battle_units[unit].action == 0x6b)
-            spell = g_9136[g_9ECA[pl].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10[0]].f_2B;
+            spell = g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B;
         else
             spell = FUN_B9B60(unit);
         if (spell > 0 && unit < 20) {
@@ -184,7 +184,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[g_9ECA[pl].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10[0]].f_2B == spell)
+                                g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -232,7 +232,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[g_9ECA[pl].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10[0]].f_2B == spell)
+                                g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -280,7 +280,7 @@ int far FUN_831CB(int unit)
                     if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                 } else {
                     if (battle_units[unit].charges > 0 &&
-                        g_9136[g_9ECA[pl].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10[0]].f_2B == spell)
+                        g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                         battle_units[unit].charges = battle_units[unit].charges - 1;
                     else
                         hits -= v6;
@@ -404,7 +404,7 @@ int far FUN_83F12(int unit, int *slot)
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
-                    g_9136[g_9ECA[battle_units[unit].owner].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10[0]].f_2B != result))
+                    g_9136[g_9ECA[battle_units[unit].owner].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B != result))
                     result = -1;
                 if (result > -1)
                     done = 1;
@@ -467,7 +467,7 @@ int far FUN_846C8(int spell)
             ret = 1;
         } else {
             for (i = 0; i < g_C588 && found == 0; i++)
-                if (battle_units[i].owner == 0 && g_9EC2[battle_units[i].unit_idx].f_06 > -1)
+                if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
                     found = 1;
             if (found == 0) {
                 FUN_08C3F("message", 0, g_C7FC, 0x4e, 1, 0x96);
@@ -495,7 +495,7 @@ int far FUN_846C8(int spell)
                 count++;
             if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
                 ((battle_units[i].immunities & 0x20) == 0 || battle_units[i].owner == 0) &&
-                g_9EC2[battle_units[i].unit_idx].f_06 == -1 && g_9EC2[battle_units[i].unit_idx].f_02 != 9)
+                unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
         if (found == 0) {
@@ -515,7 +515,7 @@ int far FUN_846C8(int spell)
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
                 count++;
             if (battle_units[i].status > 0 && battle_units[i].owner == 0 && battle_units[i].race < 0xf &&
-                battle_units[i].status != 6 && g_9EC2[battle_units[i].unit_idx].f_02 != 9)
+                battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
         if (found == 0) {
@@ -798,7 +798,7 @@ int far FUN_85606(int pl)
         return ret;
     for (i = 0; i < g_C588; i++) {
         score = -1;
-        if (battle_units[i].owner == pl && battle_units[i].status == 0 && g_9EC2[battle_units[i].unit_idx].f_06 > -1) {
+        if (battle_units[i].owner == pl && battle_units[i].status == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             score = FUN_BB9DF(i);
             num = battle_units[i].max_figures * battle_units[i].hit_points;
             den = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;

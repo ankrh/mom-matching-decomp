@@ -104,7 +104,7 @@ void far FUN_AE126(int player)
     FUN_07CC2(g_998E);
     big = FUN_B1A03(0xB6);
     for (i = 0; i < g_C588; i++) {
-        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
         if (flags & 0x20) continue;
@@ -168,7 +168,7 @@ void far FUN_AE3E9(int player)
     while (count > 0 && tries < 30) {
         tries++;
         unit = FUN_0FFA8(g_C588) - 1;
-        flags = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+        flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != 0) continue;
         if (!(flags & 0x20)) {
@@ -298,7 +298,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     if (unit == 20) {
         strcat(g_C7FC, "your ");
     } else if (unit < 20) {
-        kind = g_9EC2[battle_units[unit].unit_idx].f_06;
+        kind = unit_list[battle_units[unit].unit_idx].hero_idx;
         if (kind > -1) {
             strcpy(name, g_9ECA[battle_units[unit].owner].f_76[kind].f_02);
             strcat(g_C7FC, name);
@@ -310,9 +310,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         } else {
             strcat(g_C7FC, "the ");
-            strcat(g_C7FC, unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name);
-            n = strlen(unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name);
-            if (unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name[n - 1] == 's') {
+            strcat(g_C7FC, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
+            n = strlen(unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
+            if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name[n - 1] == 's') {
                 strcat(g_C7FC, "' ");
             } else {
                 strcat(g_C7FC, "'s ");
@@ -899,7 +899,7 @@ void far FUN_AFBDC(int index, int x, int y)
     g_D14E[index].f_06 = old_y;
     g_D14E[index].f_08 = 0;
     for (i = 0; i < g_C588; i++) {
-        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].x == x && battle_units[i].y == y && !(battle_units[i].immunities & 0x20) &&
             !(flags & 0x40000000L)) {
             out[0] = 5;

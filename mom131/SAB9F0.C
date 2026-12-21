@@ -6,21 +6,21 @@
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
    and FUN_3E6F2's positive counts to g_9B44.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the g_9CBC entries passing FUN_A4AEA(0x71)
-   with f_12 == 0 to g_9B44, then the g_9EC2 records no entry lists that FUN_7DAF0 leaves at 0
+   with f_12 == 0 to g_9B44, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
-   FUN_AC22E: clears f_11 of each g_9EC2 record FUN_4533A lists for an entry, unless its f_05's
+   FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
-   FUN_AC2B6: sets up the last g_9EC2 record (made by FUN_97B30) as slot c of g_9ECA[a], links
+   FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of g_9ECA[a], links
    it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
    FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to g_9ECA[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
-   FUN_AC84E: compares FUN_96E87's g_9EC2 lists for side c and side 1 - c at (a, b): returns 2
+   FUN_AC84E: compares FUN_96E87's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
-   FUN_AC91B: flips f_02 of the g_9EC2 records FUN_96E87 lists at (a, b) for side c, redraws
+   FUN_AC91B: flips f_02 of the unit_list records FUN_96E87 lists at (a, b) for side c, redraws
    (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
-   FUN_ACA3D: fails if a g_9ECA entry has f_482[20] > 0; else flips f_02 of the g_9EC2 records at
+   FUN_ACA3D: fails if a g_9ECA entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
@@ -32,10 +32,10 @@
    within 2 of a g_9CBC entry of side a on that plane; then FUN_C4655.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
-   animates it if shown (g_BDBC == 1), then makes a g_9EC2 record there with FUN_97B30.
+   animates it if shown (g_BDBC == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of g_912C[FUN_B2010(i)] + f_5C * 100).
-   FUN_AD83C: picks a g_9EC2 record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
+   FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
    f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to g_912C[173]'s and clears f_0E and f_0C.
    FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
@@ -86,9 +86,9 @@ int far FUN_AB9F0(register int a, int b)
         FUN_4A5D0();
         r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
         if (r == 1) {
-            g_BD84 = g_9EC2[g_BD92 - 1].f_00;
-            g_BD82 = g_9EC2[g_BD92 - 1].f_01;
-            g_BD86 = g_9EC2[g_BD92 - 1].f_02;
+            g_BD84 = unit_list[g_BD92 - 1].x;
+            g_BD82 = unit_list[g_BD92 - 1].y;
+            g_BD86 = unit_list[g_BD92 - 1].plane;
             FUN_450AA();
         }
     } else {
@@ -189,7 +189,7 @@ void far FUN_ABD91(int arg)
         for (i = 0; i < old_n; i++) {
             if (list[j] != old_list[i]) {
                 if (g_9BE6 < 20) {
-                    g_9BE8[g_9BE6].f_00 = g_9EC2[old_list[i]].f_05;
+                    g_9BE8[g_9BE6].f_00 = unit_list[old_list[i]].unit_type;
                     g_9BE8[g_9BE6].f_02 = arg;
                     g_9BE8[g_9BE6].f_03 = 110;
                     g_9BE6 = g_9BE6 + 1;
@@ -252,16 +252,16 @@ void far FUN_ABFDD(int arg)
     for (i = 0; i < g_BD92; i++) {
         if (flags[i] != 0)
             continue;
-        a = g_9EC2[i].f_03;
+        a = unit_list[i].owner;
         b = 0;
         g_C306 = 1;
-        g_C304 = g_9EC2[i].f_00;
-        g_C302 = g_9EC2[i].f_01;
-        g_C300 = g_9EC2[i].f_02;
+        g_C304 = unit_list[i].x;
+        g_C302 = unit_list[i].y;
+        g_C300 = unit_list[i].plane;
         FUN_A41C0(i, 0x73, &b, c, 0);
         FUN_7DAF0(a, b, c);
-        if (a == 0 && g_9EC2[i].f_03 == -1 && g_9BE6 < 20) {
-            g_9BE8[g_9BE6].f_00 = g_9EC2[i].f_05;
+        if (a == 0 && unit_list[i].owner == -1 && g_9BE6 < 20) {
+            g_9BE8[g_9BE6].f_00 = unit_list[i].unit_type;
             g_9BE8[g_9BE6].f_02 = -1;
             g_9BE8[g_9BE6].f_03 = 0x71;
             g_9BE6 = g_9BE6 + 1;
@@ -276,9 +276,9 @@ void far FUN_AC22E(int arg)
 
     FUN_4533A(arg, &count, items);
     for (j = 0; j < count; j++) {
-        if (unit_types[g_9EC2[items[j]].f_05].race != 20
-            && (g_9EC2[items[j]].f_17 & 0x20) == 0)
-            g_9EC2[items[j]].f_11 = 0;
+        if (unit_types[unit_list[items[j]].unit_type].race != 20
+            && (unit_list[items[j]].mutations & 0x20) == 0)
+            unit_list[items[j]].damage = 0;
     }
 }
 
@@ -287,9 +287,9 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     int i;
 
     FUN_97B30(b, a, g_9CC8[a].f_00, g_9CC8[a].f_01, g_9CC8[a].f_02, -1);
-    g_9EC2[g_BD92 - 1].f_07 = 0;
-    g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
-    g_9EC2[g_BD92 - 1].f_06 = c;
+    unit_list[g_BD92 - 1].finished = 0;
+    unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
+    unit_list[g_BD92 - 1].hero_idx = c;
     g_9ECA[a].f_76[c].f_00 = g_BD92 - 1;
     FUN_A66D0(b, g_9ECA[a].f_76[c].f_16);
     for (i = 0; i < 3; i++)
@@ -297,19 +297,19 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     if (d == 1) {
         if (a == 0) {
             FUN_08211(g_9ECA[0].f_76[c].f_02, 0, &g_9EC6[b]);
-            g_9EC2[g_BD92 - 1].f_0E = g_9EC6[b].f_0E;
-            g_9EC2[g_BD92 - 1].f_0C = FUN_9761F(g_BD92 - 1);
+            unit_list[g_BD92 - 1].experience = g_9EC6[b].f_0E;
+            unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
         } else {
             FUN_08C3F("NAMES", 0, g_9ECA[a].f_76[c].f_02, a * 35 + b, 1, 13);
-            g_9EC2[g_BD92 - 1].f_0C = abs(g_9232[a][b].f_00) - 1;
-            g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+            unit_list[g_BD92 - 1].level = abs(g_9232[a][b].f_00) - 1;
+            unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
         }
     } else {
         FUN_08C3F("NAMES", 0, g_9ECA[a].f_76[c].f_02, a * 35 + b, 1, 13);
         if (g_9232[a][b].f_00 > 6)
             g_9232[a][b].f_00 = 6;
-        g_9EC2[g_BD92 - 1].f_0C = g_9232[a][b].f_00;
-        g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9232[a][b].f_00];
+        unit_list[g_BD92 - 1].level = g_9232[a][b].f_00;
+        unit_list[g_BD92 - 1].experience = g_1D74[g_9232[a][b].f_00];
     }
     return 1;
 }
@@ -355,19 +355,19 @@ int far FUN_AC5A0(register int a)
             else
                 j = FUN_B4B90(count, list);
             FUN_AC2B6(a, j, slot, 1);
-            g_9EC2[g_BD92 - 1].f_00 = g_9ECA[a].f_2E;
-            g_9EC2[g_BD92 - 1].f_01 = g_9ECA[a].f_30;
-            g_9EC2[g_BD92 - 1].f_02 = g_9ECA[a].f_32;
+            unit_list[g_BD92 - 1].x = g_9ECA[a].f_2E;
+            unit_list[g_BD92 - 1].y = g_9ECA[a].f_30;
+            unit_list[g_BD92 - 1].plane = g_9ECA[a].f_32;
             FUN_979A2(g_BD92 - 1);
             FUN_B1A03(0x85);
             FUN_B1D29(0x85);
             FUN_B1D9F(g_9ECA[a].f_2E, g_9ECA[a].f_30, g_9ECA[a].f_32);
-            g_9EC2[g_BD92 - 1].f_07 = 0;
-            g_9EC2[g_BD92 - 1].f_08 = g_9EC2[g_BD92 - 1].f_04;
+            unit_list[g_BD92 - 1].finished = 0;
+            unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
             if (a == 0) {
-                g_BD84 = g_9EC2[g_BD92 - 1].f_00;
-                g_BD82 = g_9EC2[g_BD92 - 1].f_01;
-                g_BD86 = g_9EC2[g_BD92 - 1].f_02;
+                g_BD84 = unit_list[g_BD92 - 1].x;
+                g_BD82 = unit_list[g_BD92 - 1].y;
+                g_BD86 = unit_list[g_BD92 - 1].plane;
                 FUN_450AA();
             }
         }
@@ -405,7 +405,7 @@ int far FUN_AC84E(register int a, int b, int c)
     n2 = 0;
     FUN_96E87(a, b, other, &n2, list2);
     if (n2 > 0) {
-        if (g_9EC2[list2[0]].f_03 == g_9EC2[list1[0]].f_03) {
+        if (unit_list[list2[0]].owner == unit_list[list1[0]].owner) {
             if (n1 + n2 > 9)
                 r = 3;
         } else
@@ -427,13 +427,13 @@ void far FUN_AC91B(register int a, int b, int c)
     FUN_50C2C(g_BD8A, g_BD88, &x, &y);
     FUN_96E87(a, b, c, &n, list);
     for (i = 0; i < n; i++)
-        g_9EC2[list[i]].f_02 = 1 - g_9EC2[list[i]].f_02;
+        unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_1278A();
     FUN_44927();
     FUN_11317(x, y, x + 0x14, y + 0x12, g_9130);
     for (i = 0; i < n; i++)
-        g_9EC2[list[i]].f_02 = (g_9EC2[list[i]].f_02 + 1) % 2;
+        unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_12778();
 }
@@ -473,9 +473,9 @@ int far FUN_ACA3D(register int a)
     }
     if (a == 0) {
         r = FUN_50200(1, &x, &y, &z, &sx, &sy, "Plane Shift");
-        y = g_9EC2[x].f_01;
-        z = g_9EC2[x].f_02;
-        x = g_9EC2[x].f_00;
+        y = unit_list[x].y;
+        z = unit_list[x].plane;
+        x = unit_list[x].x;
     } else
         r = FUN_E25A2(1, &x, &y, &z, 0x84, a);
     other = (z + 1) % 2;
@@ -511,7 +511,7 @@ int far FUN_ACA3D(register int a)
         }
         if (kind == 0) {
             for (i = 0; i < n; i++)
-                g_9EC2[list[i]].f_02 = (g_9EC2[list[i]].f_02 + 1) % 2;
+                unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0) {
                 g_BD86 = (g_BD86 + 1) % 2;
                 t = FUN_4614F(a, x, y, g_BD86);
@@ -523,7 +523,7 @@ int far FUN_ACA3D(register int a)
                 g_BD86 = (g_BD86 + 1) % 2;
         } else if (a == 0) {
             for (i = 0; i < n; i++)
-                g_9EC2[list[i]].f_02 = (g_9EC2[list[i]].f_02 + 1) % 2;
+                unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0 || FUN_6D9A2(x, y, other) != 0) {
                 g_BD86 = (g_BD86 + 1) % 2;
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -559,7 +559,7 @@ int far FUN_ACA3D(register int a)
                 }
             }
             for (i = 0; i < n; i++)
-                g_9EC2[list[i]].f_02 = 1 - g_9EC2[list[i]].f_02;
+                unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
             if (a == 0) {
                 switch (kind) {
                 case 1:
@@ -582,7 +582,7 @@ int far FUN_ACA3D(register int a)
             sx = x;
             sy = y;
             FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
-            g_BD86 = g_9EC2[list[0]].f_02;
+            g_BD86 = unit_list[list[0]].plane;
             FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
             FUN_AC91B(x, y, g_BD86);
             if (g_9132 != -1)
@@ -746,7 +746,7 @@ void far FUN_AD52E(int arg)
             }
             FUN_96E87(x, y, z, &n, list);
             if (n > 0) {
-                if (g_9EC2[list[0]].f_03 != a) {
+                if (unit_list[list[0]].owner != a) {
                     ok = 0;
                     FUN_08C3F("message", 0, g_C7FC, 0x3B, 1, 0x96);
                     FUN_CF636(g_C7FC);
@@ -815,15 +815,15 @@ int far FUN_AD83C(register int a)
             r = FUN_50200(0, &u, &x, &y, &z, &sx, "Lycanthropy");
             if (r != 1)
                 continue;
-            if (g_9EC2[u].f_05 < 0x23) {
+            if (unit_list[u].unit_type < 0x23) {
                 FUN_B16B3();
                 FUN_08C3F("message", 0, g_C7FC, 0x3E, 1, 0x96);
                 FUN_CF636(g_C7FC);
-            } else if (unit_types[g_9EC2[u].f_05].abilities & 1) {
+            } else if (unit_types[unit_list[u].unit_type].abilities & 1) {
                 FUN_B16B3();
                 FUN_08C3F("message", 0, g_C7FC, 0x3F, 1, 0x96);
                 FUN_CF636(g_C7FC);
-            } else if (g_9EC2[u].f_17 & 0x3C) {
+            } else if (unit_list[u].mutations & 0x3C) {
                 FUN_B16B3();
                 FUN_08C3F("message", 0, g_C7FC, 0x40, 1, 0x96);
                 FUN_CF636(g_C7FC);
@@ -833,15 +833,15 @@ int far FUN_AD83C(register int a)
     } else
         r = FUN_E1330(0, &u, 0xAD, a);
     if (r == 1) {
-        if (a == 0 || FUN_6D9A2(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02) != 0) {
+        if (a == 0 || FUN_6D9A2(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
             FUN_B1D29(0xAD);
             FUN_B1A03(0xAD);
-            FUN_B1D9F(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02);
+            FUN_B1D9F(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
             FUN_B16B3();
         }
-        g_9EC2[u].f_05 = g_912C[173].f_20.b;
-        g_9EC2[u].f_0E = 0;
-        g_9EC2[u].f_0C = 0;
+        unit_list[u].unit_type = g_912C[173].f_20.b;
+        unit_list[u].experience = 0;
+        unit_list[u].level = 0;
     }
     FUN_07CF0(g_998E);
     return r;

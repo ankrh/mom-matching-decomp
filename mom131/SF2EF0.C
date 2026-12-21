@@ -1,12 +1,12 @@
 /*
- * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
+ * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
  * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
- * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each g_9EC2 entry at its place.
+ * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  * FUN_F3F51: counts down g_9ECA f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets g_9ECA f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its g_9ECA f_52 spell's g_912C f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (g_BD90), counts down g_9ECA f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
- * FUN_F4477: rebuilds the g_9108 list (up to 80) from g_9EC2 entries with f_03 == 5 at places not already listed and not at a g_9CBC record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
+ * FUN_F4477: rebuilds the g_9108 list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a g_9CBC record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -30,10 +30,10 @@ void far FUN_F2EF0(void)
         bestIdx = -1;
         count = 0;
         for (j = 0; j < g_BD92; j++) {
-            if (g_9EC2[j].f_02 == plane && g_9EC2[j].f_00 == x && g_9EC2[j].f_01 == y) {
+            if (unit_list[j].plane == plane && unit_list[j].x == x && unit_list[j].y == y) {
                 count++;
-                if (unit_types[g_9EC2[j].f_05].cost < best) {
-                    best = unit_types[g_9EC2[j].f_05].cost;
+                if (unit_types[unit_list[j].unit_type].cost < best) {
+                    best = unit_types[unit_list[j].unit_type].cost;
                     bestIdx = j;
                 }
             }
@@ -140,7 +140,7 @@ int far FUN_F34EA(void)
         else owner = -1;
         spawned = 0;
         for (j = 0; j < strength; j++) {
-            unit = g_9EC2[units[FUN_0FFA8(count) - 1]].f_05;
+            unit = unit_list[units[FUN_0FFA8(count) - 1]].unit_type;
             if (unit > 40 && unit_types[unit].transport_capacity == 0 && !(unit_types[unit].abilities & 0x20)) {
                 FUN_97B30(unit, 5, tx, ty, plane, owner);
                 spawned++;
@@ -172,8 +172,8 @@ void far FUN_F3877(void)
         }
         if (city > -1 && g_9108[i].f_09 == 3) {
             FUN_96E87(x, y, plane, &n, units);
-            ex = g_9EC2[units[0]].f_09;
-            ey = g_9EC2[units[0]].f_0A;
+            ex = unit_list[units[0]].dest_x;
+            ey = unit_list[units[0]].dest_y;
             best = -1;
             for (j = 0; j < g_BD94 && best == -1; j++) {
                 if (g_9CBC[j].f_0F == ex && g_9CBC[j].f_10 == ey && g_9CBC[j].f_11 == plane) best = j;
@@ -219,7 +219,7 @@ void far FUN_F3877(void)
             FUN_EEC69(i, g_9CBC[best].f_0F, g_9CBC[best].f_10, 5);
         } else {
             for (j = 0; j < g_BD92; j++) {
-                if (g_9EC2[j].f_00 == x && g_9EC2[j].f_01 == y && g_9EC2[j].f_02 == plane) FUN_96984(j, 0);
+                if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) FUN_96984(j, 0);
             }
         }
     }
@@ -346,10 +346,10 @@ void far FUN_F4477(int p1)
 
     g_910C = 0;
     for (i = 0; i < g_BD92 && g_910C < 80; i++) {
-        if (g_9EC2[i].f_03 != 5) continue;
-        x = g_9EC2[i].f_00;
-        y = g_9EC2[i].f_01;
-        plane = g_9EC2[i].f_02;
+        if (unit_list[i].owner != 5) continue;
+        x = unit_list[i].x;
+        y = unit_list[i].y;
+        plane = unit_list[i].plane;
         found1 = 0;
         for (j = 0; j < g_910C; j++) {
             if (g_9108[j].f_00 == x && g_9108[j].f_01 == y && g_9108[j].f_02 == plane) {
@@ -366,7 +366,7 @@ void far FUN_F4477(int p1)
         g_9108[g_910C].f_00 = x;
         g_9108[g_910C].f_01 = y;
         g_9108[g_910C].f_02 = plane;
-        g_9108[g_910C].f_09 = g_9EC2[i].f_0B;
+        g_9108[g_910C].f_09 = unit_list[i].order;
         if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) g_9108[g_910C].f_03 = 8;
         else g_9108[g_910C].f_03 = 0;
         g_910C++;

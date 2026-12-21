@@ -1,11 +1,11 @@
 /* FUN_451E0: finds the first record matching an active entry's coordinates and plane.
    FUN_452A0: finds the first record matching a player's coordinates and plane.
-   FUN_4533A: lists in p3 (up to 9) the g_9EC2 records at city g_9CBC[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
-   FUN_453FB: lists in p6 the g_9EC2 records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
-   FUN_4548C: lists in p6 the g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1), excluding owner p4 and unowned records, storing the count in *p5.
-   FUN_45534: lists up to 9 owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
-   FUN_455C7: lists owned g_9EC2 records at (p1, p2) on plane p3 in p5, storing the count in *p4.
-   FUN_45642: lists owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
+   FUN_4533A: lists in p3 (up to 9) the unit_list records at city g_9CBC[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
+   FUN_453FB: lists in p6 the unit_list records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
+   FUN_4548C: lists in p6 the unit_list records at (p1, p2) on plane p3 (or with f_14 == 1), excluding owner p4 and unowned records, storing the count in *p5.
+   FUN_45534: lists up to 9 owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
+   FUN_455C7: lists owned unit_list records at (p1, p2) on plane p3 in p5, storing the count in *p4.
+   FUN_45642: lists owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
    FUN_456D0: checks the listed units for a type flag and sets g_C04E when their location passes FUN_5BEBE.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
@@ -57,10 +57,10 @@ void far FUN_4533A(int p1, int * p2, int * p3)
     register int n;
     n = 0;
     for (i = 0; i < g_BD92 && n < 9; i++) {
-        if (g_9CBC[p1].f_11 == g_9EC2[i].f_02 &&
-            g_9CBC[p1].f_0F == g_9EC2[i].f_00 &&
-            g_9CBC[p1].f_10 == g_9EC2[i].f_01 &&
-            g_9EC2[i].f_03 == g_9CBC[p1].f_12) {
+        if (g_9CBC[p1].f_11 == unit_list[i].plane &&
+            g_9CBC[p1].f_0F == unit_list[i].x &&
+            g_9CBC[p1].f_10 == unit_list[i].y &&
+            unit_list[i].owner == g_9CBC[p1].f_12) {
             p3[n] = i;
             n++;
         }
@@ -74,10 +74,10 @@ void far FUN_453FB(int p1, int p2, int p3, int p4, register int * p5, int * p6)
     register int i;
     n = 0;
     for (i = 0; i < g_BD92; i++) {
-        if ((g_9EC2[i].f_02 == p3 || g_9EC2[i].f_14 == 1) &&
-            g_9EC2[i].f_00 == p1 &&
-            g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_03 == p4) {
+        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == p1 &&
+            unit_list[i].y == p2 &&
+            unit_list[i].owner == p4) {
             p6[n] = i;
             n++;
         }
@@ -91,11 +91,11 @@ void far FUN_4548C(int p1, int p2, int p3, int p4, register int *p5, int *p6)
     register int i;
     n = 0;
     for (i = 0; i < g_BD92; i++) {
-        if ((g_9EC2[i].f_02 == p3 || g_9EC2[i].f_14 == 1) &&
-            g_9EC2[i].f_00 == p1 &&
-            g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_03 != p4 &&
-            g_9EC2[i].f_03 != -1) {
+        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == p1 &&
+            unit_list[i].y == p2 &&
+            unit_list[i].owner != p4 &&
+            unit_list[i].owner != -1) {
             p6[n] = i;
             n++;
         }
@@ -109,10 +109,10 @@ void far FUN_45534(int p1, int p2, int p3, register int * p4, int * p5)
     register int i;
     n = 0;
     for (i = 0; i < g_BD92 && n < 9; i++) {
-        if ((g_9EC2[i].f_02 == p3 || g_9EC2[i].f_14 == 1) &&
-            g_9EC2[i].f_00 == p1 &&
-            g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_03 != -1) {
+        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == p1 &&
+            unit_list[i].y == p2 &&
+            unit_list[i].owner != -1) {
             p5[n] = i;
             n++;
         }
@@ -126,10 +126,10 @@ void far FUN_455C7(int p1, int p2, int p3, register int *p4, int *p5)
     register int i;
     n = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_02 == p3 &&
-            g_9EC2[i].f_00 == p1 &&
-            g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_03 != -1) {
+        if (unit_list[i].plane == p3 &&
+            unit_list[i].x == p1 &&
+            unit_list[i].y == p2 &&
+            unit_list[i].owner != -1) {
             p5[n] = i;
             n++;
         }
@@ -143,10 +143,10 @@ void far FUN_45642(int p1, int p2, int p3, register int *p4, int *p5)
     register int i;
     n = 0;
     for (i = 0; i < g_BD92; i++) {
-        if ((g_9EC2[i].f_02 == p3 || g_9EC2[i].f_14 == 1) &&
-            g_9EC2[i].f_00 == p1 &&
-            g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_03 != -1) {
+        if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == p1 &&
+            unit_list[i].y == p2 &&
+            unit_list[i].owner != -1) {
             p5[n] = i;
             n++;
         }
@@ -161,12 +161,12 @@ int far FUN_456D0(int count, int *units)
     found = 0;
     for (i = 0; i < count && found == 0; i++) {
         unit = units[i];
-        type = g_9EC2[unit].f_05;
-        if ((unit_types[type].abilities & 0x20) && (g_9EC2[unit].f_17 & 0x20) == 0)
+        type = unit_list[unit].unit_type;
+        if ((unit_types[type].abilities & 0x20) && (unit_list[unit].mutations & 0x20) == 0)
             found = 1;
     }
     unit = units[0];
-    if (found == 1 && FUN_5BEBE(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02) == 0) {
+    if (found == 1 && FUN_5BEBE(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
         g_C04E = 1;
         return 1;
     }
@@ -200,8 +200,8 @@ int far FUN_45805(int count, int *units, int plane)
     register int i;
 
     if (count < 1) return 0;
-    x = g_9EC2[units[0]].f_00;
-    y = g_9EC2[units[0]].f_01;
+    x = unit_list[units[0]].x;
+    y = unit_list[units[0]].y;
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
         if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y) {
@@ -213,20 +213,20 @@ int far FUN_45805(int count, int *units, int plane)
     if (found == 1) {
         for (i = 0; i < count; i++) {
             unit = units[i];
-            g_9EC2[unit].f_14 = 1;
+            unit_list[unit].in_tower = 1;
         }
         unit = units[0];
-        g_9CC4[idx].f_02 = g_9EC2[unit].f_03;
-        if (g_9EC2[unit].f_03 == g_BD8C) {
+        g_9CC4[idx].f_02 = unit_list[unit].owner;
+        if (unit_list[unit].owner == g_BD8C) {
             FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 0);
             FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 1);
         }
     } else {
         for (i = 0; i < count; i++) {
             unit = units[i];
-            if (g_9EC2[unit].f_14 == 1) {
-                g_9EC2[unit].f_02 = plane;
-                g_9EC2[unit].f_14 = 0;
+            if (unit_list[unit].in_tower == 1) {
+                unit_list[unit].plane = plane;
+                unit_list[unit].in_tower = 0;
             }
         }
     }
@@ -238,14 +238,14 @@ void far FUN_459C4(void)
     register int i, j;
     status = FUN_4A4FB();
     for (i = 0; i < g_BD92; i++) {
-        g_9EC2[i].f_14 = 0;
+        unit_list[i].in_tower = 0;
         for (j = 0; j < 6; j++) {
-            if (g_9EC2[i].f_00 == g_9CC4[j].f_00 &&
-                g_9EC2[i].f_01 == g_9CC4[j].f_01) {
+            if (unit_list[i].x == g_9CC4[j].f_00 &&
+                unit_list[i].y == g_9CC4[j].f_01) {
                 if (status == 1)
-                    g_9EC2[i].f_14 = 0;
+                    unit_list[i].in_tower = 0;
                 else
-                    g_9EC2[i].f_14 = 1;
+                    unit_list[i].in_tower = 1;
             }
         }
     }
@@ -332,12 +332,12 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             for (i = 0; i < g_999C; i++) {
                 if (g_999E[i].f_02 == 1) {
                     unit = g_999E[i].f_00;
-                    g_9EC2[unit].f_02 = *p4;
+                    unit_list[unit].plane = *p4;
                 }
             }
             unit = g_999E[0].f_00;
-            x = g_9EC2[unit].f_00;
-            y = g_9EC2[unit].f_01;
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
             FUN_485E9(p1, p2, p3, *p4, x, y);
             result = FUN_4614F(p1, x, y, *p4);
             FUN_45B1F(x, y, *p4, result);
@@ -354,8 +354,8 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         if (g_999C > 0 && FUN_4A4FB() == 1) {
             found = 0;
             unit = g_999E[0].f_00;
-            x = g_9EC2[unit].f_00;
-            y = g_9EC2[unit].f_01;
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
             for (i = 0; i < 6 && found == 0; i++) {
                 if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
                     found = 1;
@@ -382,14 +382,14 @@ int far FUN_45E34(int p1, int plane)
     unit = p1;
     result = -1;
     FUN_51540(buf);
-    if (FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, plane) == 1) {
+    if (FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
         result = -2;
         if (buf[3] > 0 || buf[4] > 0 || buf[5] > 0)
             result = -1;
     }
     if (result == -1) {
-        x = g_9EC2[unit].f_00;
-        y = g_9EC2[unit].f_01;
+        x = unit_list[unit].x;
+        y = unit_list[unit].y;
         idx = FUN_61F20(x, y, plane);
         if (idx != -1) {
             result = -2;
@@ -399,21 +399,21 @@ int far FUN_45E34(int p1, int plane)
                 res = FUN_74096(idx, &count, list);
                 if (res == 1) {
                     result = -2;
-                } else if (g_9CBC[idx].f_12 != g_9EC2[unit].f_03) {
+                } else if (g_9CBC[idx].f_12 != unit_list[unit].owner) {
                     result = -2;
                 } else {
-                    FUN_453FB(x, y, plane, g_9EC2[unit].f_03, &count, list);
+                    FUN_453FB(x, y, plane, unit_list[unit].owner, &count, list);
                     if (g_999C + count > 9)
                         result = -2;
                 }
             } else {
                 count = 0;
-                FUN_4548C(x, y, plane, g_9EC2[unit].f_03, &count, list);
+                FUN_4548C(x, y, plane, unit_list[unit].owner, &count, list);
                 if (count > 0) {
                     result = -2;
                 } else {
                     count = 0;
-                    FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, plane, g_9EC2[unit].f_03, &count, list);
+                    FUN_453FB(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, list);
                     if (g_999C + count > 9)
                         result = -2;
                 }

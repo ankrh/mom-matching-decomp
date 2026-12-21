@@ -11,32 +11,32 @@
  * FUN_E7440: for player p, map region r and plane `plane`, clears the g_9092 target list and adds to it by FUN_E7D55 the region's targets with their g_9C94 tile value and a weight: allied (g_9ECA f_49E 3) g_9CC8 homes, neutral (owner 5) and enemy g_9CBC sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied g_9EA0/g_9EA8 tiles (a third unless p's home is in the region), enemy or free g_9CCC sites by f_04, f_03 1 g_9CC0 entries, and, if p's home is on the plane, g_9CC4 entries FUN_EABBF accepts; with none found it sets p's g_8890 f_78[r] status to 6.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
- * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
+ * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose g_9C94 value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
- * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
+ * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 unit_list units; if one exists, clears f_0B of every unit_list unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
- * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
+ * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible g_9108 entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
- * FUN_E956F: for each g_9D4C unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a g_9EC2 unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
+ * FUN_E956F: for each g_9D4C unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9BF0: walks the g_9EA0/g_9EA8 list of region `region` on plane `plane` for a tile with g_9CB4 bit 0x20 and no g_9C94 owner bits (0x3FFF) that has a g_9C94 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 g_9E90 stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
  * FUN_E9DF8: for each g_9D4C stack's units whose type has unit_types f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
- * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
+ * FUN_EA259: for an index from 0 to 999, sets its unit_list field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA33D: sets an entry's status to 11 and f_09 to 10, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EA4E5: checks for a unit within a coordinate range on the given plane and region, excluding one owner.
- * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's g_9EC2 tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
+ * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's unit_list tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a g_9108 entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in g_90D4/g_90B6/g_9098.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EABBF: for player p and tile x, y on plane `plane`, takes the g_9CD0 region of x, y on the opposite plane; returns 1 if, unless p's g_8890 f_78 status of that region is 1 or 4, a g_9CBC site lies in it whose owner f_12 is 5 or has p's g_9ECA f_49E 2+, or if, unless the status is 3, its g_9EA0/g_9EA8 tile list has more than 10 entries; else 0.
- * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
+ * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
 #include "MOM.H"
 signed char *g_D3EC;
@@ -252,7 +252,7 @@ void far FUN_E54D2(int a, int b, int c)
                 for (n = 0; n < count && n < bestVal; n++) {
                     v = g_9D4C[j][n];
                     if (v != -1) {
-                        t = g_9EC2[v].f_05;
+                        t = unit_list[v].unit_type;
                         if (unit_types[t].construction == 0 && (unit_types[t].abilities & 0x420) == 0) {
                             FUN_EA19B(v, tx, ty, j, n);
                             if (kind == 0)
@@ -293,13 +293,13 @@ int far FUN_E5C84(int a, int b)
     }
     if (x != 0 || y != 0) {
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_03 == a && g_9EC2[i].f_02 == b &&
-                g_9CD0[b][g_9EC2[i].f_01][g_9EC2[i].f_00] == 0 && g_9EC2[i].f_0B == 0 &&
-                (unit_types[g_9EC2[i].f_05].abilities & 0x400) == 0 && unit_types[g_9EC2[i].f_05].transport_capacity == 0) {
+            if (unit_list[i].owner == a && unit_list[i].plane == b &&
+                g_9CD0[b][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == 0 &&
+                (unit_types[unit_list[i].unit_type].abilities & 0x400) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
                 if (FUN_51BBC(i) || FUN_51C9B(i) || FUN_51F8A(i)) {
-                    g_9EC2[i].f_0B = 3;
-                    g_9EC2[i].f_09 = x;
-                    g_9EC2[i].f_0A = y;
+                    unit_list[i].order = 3;
+                    unit_list[i].dest_x = x;
+                    unit_list[i].dest_y = y;
                 }
             }
         }
@@ -320,8 +320,8 @@ int far FUN_E5C84(int a, int b)
             sx = g_9E9C[n];
             sy = g_9E98[n];
             for (i = 0; i < g_BD92; i++) {
-                if (g_9EC2[i].f_00 == sx && g_9EC2[i].f_01 == sy && g_9EC2[i].f_02 == b &&
-                    g_9EC2[i].f_03 == a)
+                if (unit_list[i].x == sx && unit_list[i].y == sy && unit_list[i].plane == b &&
+                    unit_list[i].owner == a)
                     FUN_96984(i, 0);
             }
         }
@@ -339,10 +339,10 @@ void far FUN_E60B6(int a, int b)
     for (i = 0; i < 15; i++)
         cap[i] = 9;
     for (k = 0; k < g_BD92; k++) {
-        if (g_9EC2[k].f_0B == 3 && g_9EC2[k].f_03 == a && g_9EC2[k].f_02 == b) {
+        if (unit_list[k].order == 3 && unit_list[k].owner == a && unit_list[k].plane == b) {
             for (i = 0; i < g_9096; i++) {
-                if (g_9EC2[k].f_09 == g_90D4[i] && g_9EC2[k].f_0A == g_90B6[i] && g_9098[i] == b)
-                    cap[i] -= unit_types[g_9EC2[i].f_05].transport_capacity + 1;
+                if (unit_list[k].dest_x == g_90D4[i] && unit_list[k].dest_y == g_90B6[i] && g_9098[i] == b)
+                    cap[i] -= unit_types[unit_list[i].unit_type].transport_capacity + 1;
             }
         }
     }
@@ -361,8 +361,8 @@ void far FUN_E60B6(int a, int b)
         x = g_9E9C[n];
         y = g_9E98[n];
         for (u = 0; u < g_BD92; u++) {
-            if (g_9EC2[u].f_00 == x && g_9EC2[u].f_01 == y && g_9EC2[u].f_02 == b) {
-                t = g_9EC2[u].f_05;
+            if (unit_list[u].x == x && unit_list[u].y == y && unit_list[u].plane == b) {
+                t = unit_list[u].unit_type;
                 if (unit_types[t].transport_capacity > 0) {
                     has = 1;
                 } else {
@@ -370,7 +370,7 @@ void far FUN_E60B6(int a, int b)
                     if (unit_types[t].abilities & 0x20)
                         flag20 = 1;
                 }
-                if (g_9EC2[u].f_0B == 3)
+                if (unit_list[u].order == 3)
                     busy = 1;
             }
         }
@@ -443,7 +443,7 @@ void far FUN_E60B6(int a, int b)
                     if (found == 1) {
                         for (j = 0; j < count; j++) {
                             u = g_9D4C[n][j];
-                            t = g_9EC2[u].f_05;
+                            t = unit_list[u].unit_type;
                             if (unit_types[t].transport_capacity > 0)
                                 FUN_EA33D(u, n, j);
                             else
@@ -516,7 +516,7 @@ void far FUN_E60B6(int a, int b)
                     remain = cap[bestIdx];
                     for (j = 0; j < count && remain > 0; j++) {
                         u = g_9D4C[n][j];
-                        remain -= unit_types[g_9EC2[u].f_05].transport_capacity + 1;
+                        remain -= unit_types[unit_list[u].unit_type].transport_capacity + 1;
                         FUN_EA19B(u, bx_, by_, n, j);
                     }
                     cap[bestIdx] = remain;
@@ -648,7 +648,7 @@ void far FUN_E6EF1(int p, int plane)
                     for (j = 0; j < count; j++) {
                         unit = g_9D4C[i][j];
                         if ((FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1) &&
-                            !(unit_types[g_9EC2[unit].f_05].abilities & 0x400))
+                            !(unit_types[unit_list[unit].unit_type].abilities & 0x400))
                             FUN_EA19B(unit, g_8890[plane].f_00[p * 180 + (&g_8FB0)[plane][p]],
                                 g_8890[plane].f_3C[p * 180 + (&g_8FB0)[plane][p]], i, j);
                     }
@@ -730,18 +730,18 @@ void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner
     budget = 0;
     room = 9;
     for (k = 0; k < g_BD92; k++) {
-        if (g_9EC2[k].f_03 == owner) {
-            x = g_9EC2[k].f_00;
-            y = g_9EC2[k].f_01;
+        if (unit_list[k].owner == owner) {
+            x = unit_list[k].x;
+            y = unit_list[k].y;
             if (x >= xlo && y >= ylo && x <= xhi && y <= yhi && g_9CD0[plane][y][x] == 0) {
                 any = 1;
-                ux = g_9EC2[k].f_00;
-                uy = g_9EC2[k].f_01;
-                t = g_9EC2[k].f_05;
+                ux = unit_list[k].x;
+                uy = unit_list[k].y;
+                t = unit_list[k].unit_type;
                 if (unit_types[t].transport_capacity > 0) {
-                    g_9EC2[k].f_09 = g_9EC2[k].f_00;
-                    g_9EC2[k].f_0A = g_9EC2[k].f_01;
-                    g_9EC2[k].f_0B = 3;
+                    unit_list[k].dest_x = unit_list[k].x;
+                    unit_list[k].dest_y = unit_list[k].y;
+                    unit_list[k].order = 3;
                     budget += unit_types[t].transport_capacity;
                 } else if (FUN_51BBC(k) == 0 && FUN_51C9B(k) == 0) {
                     budget--;
@@ -925,9 +925,9 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
     for (n = 0; n < count; n++) {
         v = g_9D4C[idx][n];
         if (v != -1) {
-            f2 = g_9EC2[v].f_02;
-            f3 = g_9EC2[v].f_03;
-            f10 = (unsigned char)g_9EC2[v].f_10;
+            f2 = unit_list[v].plane;
+            f3 = unit_list[v].owner;
+            f10 = (unsigned char)unit_list[v].f_10;
             tmp = FUN_98918(v) / 10;
             sum += tmp;
         }
@@ -978,11 +978,11 @@ void far FUN_E7F76(int a, int b, int c)
         g_9E8C[i] = 0;
     }
     for (i = 0; i < g_BD92; i++) {
-        if (g_9D4A < 80 && g_9EC2[i].f_03 == a) {
-            p = g_9EC2[i].f_02;
+        if (g_9D4A < 80 && unit_list[i].owner == a) {
+            p = unit_list[i].plane;
             if (p == c) {
-                x = g_9EC2[i].f_00;
-                y = g_9EC2[i].f_01;
+                x = unit_list[i].x;
+                y = unit_list[i].y;
                 if (g_D3F0[b] == x && g_D3EE[b] == y)
                     g_D48A++;
                 if (g_9CD0[p][y][x] == b) {
@@ -996,9 +996,9 @@ void far FUN_E7F76(int a, int b, int c)
                         g_9E98[g_9D4A] = y;
                         g_9E94[g_9D4A] = p;
                         g_9E8C[g_9D4A] = 1;
-                        if (g_9EC2[i].f_0B == 3 || g_9EC2[i].f_0B == 8 || g_9EC2[i].f_0B == 2) {
+                        if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
                             g_9D4C[g_9D4A][0] = -1;
-                            if (g_9EC2[i].f_09 == g_D3F0[b] && g_9EC2[i].f_0A == g_D3EE[b])
+                            if (unit_list[i].dest_x == g_D3F0[b] && unit_list[i].dest_y == g_D3EE[b])
                                 g_D48C++;
                         } else {
                             g_9D4C[g_9D4A][0] = i;
@@ -1013,9 +1013,9 @@ void far FUN_E7F76(int a, int b, int c)
                         }
                         g_9D4A++;
                     } else {
-                        if (g_9EC2[i].f_0B == 3 || g_9EC2[i].f_0B == 8 || g_9EC2[i].f_0B == 2) {
+                        if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
                             g_9D4C[found][g_9E8C[found]] = -1;
-                            if (g_9EC2[i].f_09 == g_D3F0[b] && g_9EC2[i].f_0A == g_D3EE[b])
+                            if (unit_list[i].dest_x == g_D3F0[b] && unit_list[i].dest_y == g_D3EE[b])
                                 g_D48C++;
                         } else {
                             g_9D4C[found][g_9E8C[found]] = i;
@@ -1029,13 +1029,13 @@ void far FUN_E7F76(int a, int b, int c)
     for (i = 0; i < g_9D4A; i++) {
         if (g_9E90[i] == 1) {
             v = g_9D4C[i][0];
-            if (v != -1 && g_9EC2[v].f_0B == 0x10) {
+            if (v != -1 && unit_list[v].order == 0x10) {
                 if (FUN_E83F5(i, b, &outA, &outB, c) == 1) {
                     for (j = 0; j < g_9E8C[i]; j++)
                         FUN_EA19B(g_9D4C[i][j], outA, outB, i, j);
                 } else {
                     for (j = 0; j < g_9E8C[i]; j++)
-                        g_9EC2[g_9D4C[i][j]].f_0B = 0;
+                        unit_list[g_9D4C[i][j]].order = 0;
                     g_9E90[i] = 0;
                 }
             } else {
@@ -1123,8 +1123,8 @@ void far FUN_E8501(int player, int other)
             uy = g_9CBC[n].f_10;
             up = g_9CBC[n].f_11;
             for (j = 0; j < g_BD92; j++) {
-                if (g_9EC2[j].f_00 == ux && g_9EC2[j].f_01 == uy
-                    && g_9EC2[j].f_02 == up)
+                if (unit_list[j].x == ux && unit_list[j].y == uy
+                    && unit_list[j].plane == up)
                     count++;
             }
             if (count < 4)
@@ -1132,9 +1132,9 @@ void far FUN_E8501(int player, int other)
         }
         if (found == 1) {
             for (n = 0; n < g_BD92; n++) {
-                if (g_9EC2[n].f_00 == x && g_9EC2[n].f_01 == y
-                    && g_9EC2[n].f_02 == plane)
-                    g_9EC2[n].f_0B = 0;
+                if (unit_list[n].x == x && unit_list[n].y == y
+                    && unit_list[n].plane == plane)
+                    unit_list[n].order = 0;
             }
             g_9108[i].f_09 = 0;
         }
@@ -1171,10 +1171,10 @@ void far FUN_E875E(int player)
         best = 10000;
         bestIdx = -1;
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_05 >= 0x9A) continue;
-            if (g_9EC2[i].f_03 != player) continue;
-            plane = g_9EC2[i].f_02;
-            terrain = g_9CD0[plane][g_9EC2[i].f_01][g_9EC2[i].f_00];
+            if (unit_list[i].unit_type >= 0x9A) continue;
+            if (unit_list[i].owner != player) continue;
+            plane = unit_list[i].plane;
+            terrain = g_9CD0[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
                 cost = FUN_98918(i) / 10;
                 if (g_90F2[plane][terrain] == 0) cost = cost * 2;
@@ -1186,23 +1186,23 @@ void far FUN_E875E(int player)
         }
         if (bestIdx != -1) {
             needB--;
-            upkeep = unit_types[g_9EC2[bestIdx].f_05].upkeep * g_1FEA[g_BD96][7] / 100;
+            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * g_1FEA[g_BD96][7] / 100;
             if (upkeep == 0) upkeep = 1;
             needA -= upkeep;
             FUN_96984(bestIdx, 0);
-            g_9EC2[bestIdx].f_02 = 0;
+            unit_list[bestIdx].plane = 0;
         }
     }
     for (count = 0; needC > 0 && count < 200; count++) {
         best = 10000;
         bestIdx = -1;
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_05 < 0x9A) continue;
-            if (g_9EC2[i].f_03 != player) continue;
-            plane = g_9EC2[i].f_02;
-            terrain = g_9CD0[plane][g_9EC2[i].f_01][g_9EC2[i].f_00];
+            if (unit_list[i].unit_type < 0x9A) continue;
+            if (unit_list[i].owner != player) continue;
+            plane = unit_list[i].plane;
+            terrain = g_9CD0[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
-                cost = FUN_98918(g_9EC2[i].f_05) / 10;
+                cost = FUN_98918(unit_list[i].unit_type) / 10;
                 if (g_90F2[plane][terrain] == 0) cost = cost * 2;
                 if (cost < best) {
                     best = cost;
@@ -1211,11 +1211,11 @@ void far FUN_E875E(int player)
             }
         }
         if (bestIdx != -1) {
-            upkeep = unit_types[g_9EC2[bestIdx].f_05].upkeep * g_1FEA[g_BD96][7] / 100;
+            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * g_1FEA[g_BD96][7] / 100;
             if (upkeep <= 0) upkeep = 1;
             needC -= upkeep;
             FUN_96984(bestIdx, 0);
-            g_9EC2[bestIdx].f_02 = 0;
+            unit_list[bestIdx].plane = 0;
         }
     }
 }
@@ -1246,8 +1246,8 @@ int far FUN_E8AAE(int player)
         for (k = 0; k < 6; k++) {
             if (g_9CC4[k].f_00 == x && g_9CC4[k].f_01 == y) {
                 for (i = 0; i < g_BD92; i++) {
-                    if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y)
-                        g_9EC2[i].f_02 = plane;
+                    if (unit_list[i].x == x && unit_list[i].y == y)
+                        unit_list[i].plane = plane;
                 }
                 g_9108[j].f_02 = plane;
             }
@@ -1259,8 +1259,8 @@ int far FUN_E8AAE(int player)
                 continue;
             if (g_9CBC[c].f_0F == x && g_9CBC[c].f_10 == y) {
                 for (i = 0; i < g_BD92; i++) {
-                    if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y)
-                        g_9EC2[i].f_02 = plane;
+                    if (unit_list[i].x == x && unit_list[i].y == y)
+                        unit_list[i].plane = plane;
                 }
                 g_9108[j].f_02 = plane;
             }
@@ -1308,13 +1308,13 @@ void far FUN_E8E27(int plane)
             unit = g_9D4C[i][k];
             if (unit == -1)
                 continue;
-            type = g_9EC2[unit].f_05;
+            type = unit_list[unit].unit_type;
             if ((unit_types[type].abilities & 0x20) || unit_types[type].construction > 0) {
                 if (FUN_F05E0(g_9E9C[i], g_9E98[i], g_9E94[i], &x, &y) == 1)
                     FUN_EA19B(unit, x, y, i, k);
             } else if (unit_types[type].abilities & 0x400) {
-                ux = g_9EC2[unit].f_00;
-                uy = g_9EC2[unit].f_01;
+                ux = unit_list[unit].x;
+                uy = unit_list[unit].y;
                 found = 0;
                 for (j = 0; j < 30 && found == 0; j++) {
                     if (g_9CCC[j].f_00 == ux && g_9CCC[j].f_01 == uy && g_9CCC[j].f_02 == plane)
@@ -1360,7 +1360,7 @@ void far FUN_E90C2(int a, int b, int max)
         v = g_9D4C[a][j];
         if (v == -1)
             continue;
-        t = g_9EC2[v].f_05;
+        t = unit_list[v].unit_type;
         if (unit_types[t].construction == 0 && !(unit_types[t].abilities & 0x20) && !(unit_types[t].abilities & 0x400) &&
             unit_types[t].transport_capacity == 0) {
             idx[n] = j;
@@ -1480,13 +1480,13 @@ void far FUN_E956F(int a)
         count = g_9E8C[i];
         for (j = 0; j < count; j++) {
             unit = g_9D4C[i][j];
-            if (!(unit_types[g_9EC2[unit].f_05].abilities & 0x400))
+            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x400))
                 continue;
             if (unit == -1)
                 continue;
-            x = g_9EC2[unit].f_00;
-            y = g_9EC2[unit].f_01;
-            plane = g_9EC2[unit].f_02;
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
+            plane = unit_list[unit].plane;
             best = -1;
             bestDist = 1000;
             for (k = 0; k < 30; k++) {
@@ -1501,8 +1501,8 @@ void far FUN_E956F(int a)
                 region = g_9CD0[plane][sy][sx];
                 found = 0;
                 for (n = 0; n < g_BD92; n++) {
-                    if (g_9EC2[n].f_03 == a && g_9EC2[n].f_00 == sx && g_9EC2[n].f_01 == sy &&
-                        g_9EC2[n].f_02 == plane)
+                    if (unit_list[n].owner == a && unit_list[n].x == sx && unit_list[n].y == sy &&
+                        unit_list[n].plane == plane)
                         found = 1;
                 }
                 if (g_8890[plane].f_78[a * 180 + region] == 1 ||
@@ -1575,11 +1575,11 @@ int far FUN_E9831(int player, int region)
             unit = g_9D4C[i][j];
             if (unit == -1)
                 continue;
-            if (!(unit_types[g_9EC2[unit].f_05].abilities & 0x20))
+            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x20))
                 continue;
-            x = g_9EC2[unit].f_00;
-            y = g_9EC2[unit].f_01;
-            plane = g_9EC2[unit].f_02;
+            x = unit_list[unit].x;
+            y = unit_list[unit].y;
+            plane = unit_list[unit].plane;
             if ((FUN_EA419(x, y, plane, 3, player) == 0 || g_BD90 < 100 || FUN_0FFA8(5) == 1) &&
                 FUN_5BEBE(x, y, plane) == 0 && FUN_0FFA8(5) <= chance) {
                 FUN_EA259(unit, i, j);
@@ -1662,9 +1662,9 @@ int far FUN_E9BF0(int region, register int plane)
             unit = g_9D4C[i][j];
             if (unit == -1)
                 continue;
-            if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000) {
-                x = g_9EC2[unit].f_00;
-                y = g_9EC2[unit].f_01;
+            if (unit_types[unit_list[unit].unit_type].abilities & 0x4000) {
+                x = unit_list[unit].x;
+                y = unit_list[unit].y;
                 if (g_9CB4[plane][y][x] & 0x20)
                     FUN_EA3CA(unit, i, j);
                 else
@@ -1701,11 +1701,11 @@ void far FUN_E9DF8(int land)
             v = g_9D4C[i][j];
             if (v == -1)
                 continue;
-            if (unit_types[g_9EC2[v].f_05].construction <= 0)
+            if (unit_types[unit_list[v].unit_type].construction <= 0)
                 continue;
-            x = g_9EC2[v].f_00;
-            y = g_9EC2[v].f_01;
-            plane = g_9EC2[v].f_02;
+            x = unit_list[v].x;
+            y = unit_list[v].y;
+            plane = unit_list[v].plane;
             want = land;
             bestIdx = -1;
             best = 1000;
@@ -1757,14 +1757,14 @@ int far FUN_EA19B(int a, int b, int c, int d, int e)
     int plane;
     unsigned tile;
     if (a < 0 || a > 1000) return 0;
-    plane = g_9EC2[a].f_02;
+    plane = unit_list[a].plane;
     tile = g_9C94[plane][c * 60 + b];
     if (!(tile & 0x8000) && (tile & 0x3fff))
-        g_9EC2[a].f_0B = 16;
+        unit_list[a].order = 16;
     else
-        g_9EC2[a].f_0B = 3;
-    g_9EC2[a].f_09 = b;
-    g_9EC2[a].f_0A = c;
+        unit_list[a].order = 3;
+    unit_list[a].dest_x = b;
+    unit_list[a].dest_y = c;
     g_9D4C[d][e] = -1;
 }
 
@@ -1772,7 +1772,7 @@ int far FUN_EA259(int a, int b, int c)
 {
     if (a < 0 || a >= 1000)
         return 0;
-    g_9EC2[a].f_0B = 10;
+    unit_list[a].order = 10;
     g_9D4C[b][c] = -1;
 }
 
@@ -1780,11 +1780,11 @@ int far FUN_EA297(int a, int b, int c, int d, int e)
 {
     if (a < 0 || a >= 1000)
         return 0;
-    g_9EC2[a].f_1D = g_9EC2[a].f_00;
-    g_9EC2[a].f_1E = g_9EC2[a].f_01;
-    g_9EC2[a].f_0B = 2;
-    g_9EC2[a].f_09 = b;
-    g_9EC2[a].f_0A = c;
+    unit_list[a].road_from_x = unit_list[a].x;
+    unit_list[a].road_from_y = unit_list[a].y;
+    unit_list[a].order = 2;
+    unit_list[a].dest_x = b;
+    unit_list[a].dest_y = c;
     g_9D4C[d][e] = -1;
 }
 
@@ -1792,8 +1792,8 @@ int far FUN_EA33D(int a, int b, int c)
 {
     if (a < 0 || a >= 1000)
         return 0;
-    g_9EC2[a].f_0B = 11;
-    g_9EC2[a].f_09 = 10;
+    unit_list[a].order = 11;
+    unit_list[a].dest_x = 10;
     g_9D4C[b][c] = -1;
 }
 
@@ -1801,7 +1801,7 @@ int far FUN_EA38C(int a, int b, int c)
 {
     if (a < 0 || a >= 1000)
         return 0;
-    g_9EC2[a].f_0B = 9;
+    unit_list[a].order = 9;
     g_9D4C[b][c] = -1;
 }
 
@@ -1809,8 +1809,8 @@ int far FUN_EA3CA(int a, int b, int c)
 {
     if (a < 0 || a >= 1000)
         return 0;
-    g_9EC2[a].f_0B = 8;
-    g_9EC2[a].f_09 = 20;
+    unit_list[a].order = 8;
+    unit_list[a].dest_x = 20;
     g_9D4C[b][c] = -1;
 }
 
@@ -1823,9 +1823,9 @@ int far FUN_EA419(int x, int y, int z, int radius, int excluded)
     right = x + radius;
     bottom = y + radius;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 >= left && g_9EC2[i].f_00 <= right &&
-            g_9EC2[i].f_01 >= top && g_9EC2[i].f_01 <= bottom &&
-            g_9EC2[i].f_02 == z && g_9EC2[i].f_03 != excluded)
+        if (unit_list[i].x >= left && unit_list[i].x <= right &&
+            unit_list[i].y >= top && unit_list[i].y <= bottom &&
+            unit_list[i].plane == z && unit_list[i].owner != excluded)
             return 1;
     }
     return 0;
@@ -1840,10 +1840,10 @@ int far FUN_EA4E5(int a, int b, int c, int d, int e, int f)
     right = a + d;
     bottom = b + d;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 >= left && g_9EC2[i].f_00 <= right &&
-            g_9EC2[i].f_01 >= top && g_9EC2[i].f_01 <= bottom &&
-            g_9EC2[i].f_02 == c && g_9EC2[i].f_03 != e &&
-            g_9CD0[c][g_9EC2[i].f_01][g_9EC2[i].f_00] == f)
+        if (unit_list[i].x >= left && unit_list[i].x <= right &&
+            unit_list[i].y >= top && unit_list[i].y <= bottom &&
+            unit_list[i].plane == c && unit_list[i].owner != e &&
+            g_9CD0[c][unit_list[i].y][unit_list[i].x] == f)
             return 1;
     }
     return 0;
@@ -1861,9 +1861,9 @@ int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
     other = 1 - g_9CC8[player].f_02;
     if (plane == other)
         return 0;
-    x = g_9EC2[unit].f_00;
-    y = g_9EC2[unit].f_01;
-    pl = g_9EC2[unit].f_02;
+    x = unit_list[unit].x;
+    y = unit_list[unit].y;
+    pl = unit_list[unit].plane;
     found = 0;
     for (i = 0; i < 6; i++) {
         if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
@@ -1918,9 +1918,9 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
     register int uy;
 
     land = g_9CD0[plane][y][x];
-    ux = g_9EC2[unit].f_00;
-    uy = g_9EC2[unit].f_00;
-    plane = g_9EC2[unit].f_02;
+    ux = unit_list[unit].x;
+    uy = unit_list[unit].x;
+    plane = unit_list[unit].plane;
     busy = 0;
     if (FUN_51BBC(unit) != 0 || FUN_51C9B(unit) != 0)
         busy = 1;
@@ -2053,9 +2053,9 @@ void far FUN_EAD51(int n, int j, register int p)
 
     FUN_CD58D();
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == n && unit_types[g_9EC2[i].f_05].construction == 0 &&
-            g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == j)
-            g_9EC2[i].f_0B = 0;
+        if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
+            g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == j)
+            unit_list[i].order = 0;
     }
     g_8890[p].f_78[n * 180 + j] = 0;
     a = 0;
@@ -2076,11 +2076,11 @@ void far FUN_EAD51(int n, int j, register int p)
         g_8890[p].f_3C[n * 180 + j] = c / count;
     }
     for (i = 0; i < g_BD92; i++) {
-        type = g_9EC2[i].f_05;
+        type = unit_list[i].unit_type;
         if (!(unit_types[type].abilities & 0x20)) {
-            p = g_9EC2[i].f_02;
-            if (g_9CD0[p][g_9EC2[i].f_01][g_9EC2[i].f_00] == j) {
-                if (g_9EC2[i].f_03 == n)
+            p = unit_list[i].plane;
+            if (g_9CD0[p][unit_list[i].y][unit_list[i].x] == j) {
+                if (unit_list[i].owner == n)
                     a += unit_types[type].cost;
                 else
                     c += unit_types[type].cost;

@@ -68,7 +68,7 @@ void far FUN_49568(int type)
     unsigned long flags;
     int result;
 
-    flags = g_9EC2[type].f_18;
+    flags = unit_list[type].enchantments;
     result = -1;
     if (FUN_51E69(type) == 1) {
         flags = 0;
@@ -165,7 +165,7 @@ void far FUN_498CB(int p1, int p2, int p3, int p4)
         break;
     case 1:
     default:
-        player = g_9EC2[p3].f_03;
+        player = unit_list[p3].owner;
         if (player > -1) {
             if (player == 5) {
                 color = 5;
@@ -186,13 +186,13 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     char colors[2];
     int i;
 
-    utype = g_9EC2[p3].f_05;
+    utype = unit_list[p3].unit_type;
     FUN_13D2C(unit_types[utype].picture, 0);
     switch (p4) {
     case 0:
         FUN_13D2C(unit_types[utype].picture, 1);
         FUN_13BBB(unit_types[utype].picture, g_9648);
-        player = g_9EC2[p3].f_03;
+        player = unit_list[p3].owner;
         if (player == 5)
             color = 5;
         else
@@ -203,7 +203,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     case 1:
     default:
         FUN_13D2C(unit_types[utype].picture, 1);
-        player = g_9EC2[p3].f_03;
+        player = unit_list[p3].owner;
         if (player == 5)
             color = 5;
         else
@@ -218,7 +218,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             FUN_1387D(g_9648, 0xe9);
             FUN_15FEC(g_9648, 1);
         }
-        if (p4 != 3 && g_9EC2[p3].f_0B == 1 && FUN_51E69(p3) == 0 && player == g_BD8C)
+        if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == g_BD8C)
             FUN_177E5(g_9648, 1);
         FUN_49568(p3);
     } else {
@@ -231,7 +231,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         FUN_0C6BD(0, colors);
         FUN_0C62F(4);
         FUN_0C54E(0, 0xf, 0, 0);
-        switch (g_9EC2[p3].f_0B) {
+        switch (unit_list[p3].order) {
         case 2:
             FUN_0CC63(p1 + 2, p2 + 2, "B");
             break;
@@ -239,7 +239,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             FUN_0CC63(p1 + 2, p2 + 2, "GP" + 1);
             break;
         case 3:
-            FUN_0CC63(p1 + 2, p2 + 2, g_9EC2[p3].f_1C != -1 ? "B" : "G");
+            FUN_0CC63(p1 + 2, p2 + 2, unit_list[p3].road_turns_left != -1 ? "B" : "G");
             return;
         case 6:
         case 7:
@@ -254,9 +254,9 @@ void far FUN_49C64(int x, int y, int unit)
     int color, type, j, px, py, lx, ly, maxhp, hp, len, i, start, level;
     int pic;
 
-    type = g_9EC2[unit].f_05;
+    type = unit_list[unit].unit_type;
     maxhp = FUN_8E668(unit) * unit_types[type].figures;
-    hp = maxhp - g_9EC2[unit].f_11;
+    hp = maxhp - unit_list[unit].damage;
     if (hp != maxhp && hp > 0) {
         len = hp * 10 / maxhp - 1;
         if (len >= 6)
@@ -267,24 +267,24 @@ void far FUN_49C64(int x, int y, int unit)
             color = 0xCA;
         FUN_0BB1E(x + 5, y + 0x13, x + len + 5, y + 0x13, color);
     }
-    if (g_9EC2[unit].f_0C > 0) {
-        if (g_9EC2[unit].f_0C > 6) {
+    if (unit_list[unit].level > 0) {
+        if (unit_list[unit].level > 6) {
             pic = g_9946;
             start = 6;
-        } else if (g_9EC2[unit].f_0C > 3) {
+        } else if (unit_list[unit].level > 3) {
             pic = g_9948;
             start = 3;
         } else {
             pic = g_994A;
             start = 0;
         }
-        for (i = 0, j = start; j < g_9EC2[unit].f_0C; i++, j++) {
+        for (i = 0, j = start; j < unit_list[unit].level; i++, j++) {
             px = x + i * 4 + 2;
             py = y + 0x15;
             FUN_13913(px, py, pic);
         }
     }
-    level = g_9EC2[unit].f_17 & 3;
+    level = unit_list[unit].mutations & 3;
     if (level > 0) {
         lx = x + 0x0D;
         ly = y + 0x13;
@@ -394,8 +394,8 @@ int far FUN_4A0CE(void)
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 == 1) {
-            if ((g_9EC2[unit].f_18 & 0x10000000L) ||
-                (unit_types[g_9EC2[unit].f_05].abilities & 4) ||
+            if ((unit_list[unit].enchantments & 0x10000000L) ||
+                (unit_types[unit_list[unit].unit_type].abilities & 4) ||
                 FUN_51F32(unit) == 1 || check != 0)
                 result = 1;
             else {
@@ -415,9 +415,9 @@ int far FUN_4A1D8(void)
     int result, unit, city;
     result = 0;
     unit = g_999E[0].f_00;
-    city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 0);
+    city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 0);
     if (city == -1)
-        city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 1);
+        city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 1);
     if (city != -1 && g_9CBC[city].f_43[0x57 - 0x43] == 1)
         result = 1;
     return result;
@@ -432,16 +432,16 @@ int far FUN_4A278(void)
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 == 1) {
-            if (g_9EC2[unit].f_08 < best)
-                best = g_9EC2[unit].f_08;
-            if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
-                best = g_9EC2[unit].f_08;
+            if (unit_list[unit].moves < best)
+                best = unit_list[unit].moves;
+            if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
+                best = unit_list[unit].moves;
                 break;
             }
             if (FUN_51C3C(unit) == 1) {
                 found = 1;
                 selected = unit;
-                best = g_9EC2[unit].f_08;
+                best = unit_list[unit].moves;
             }
         }
     }
@@ -459,24 +459,24 @@ int far FUN_4A356(void)
     found = 0;
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
-        if (g_9EC2[unit].f_08 < best)
-            best = g_9EC2[unit].f_08;
-        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
-            best = g_9EC2[unit].f_08;
+        if (unit_list[unit].moves < best)
+            best = unit_list[unit].moves;
+        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
+            best = unit_list[unit].moves;
             break;
         }
         if (FUN_51C3C(unit) == 1) {
             found = 1;
-            best = g_9EC2[unit].f_08;
+            best = unit_list[unit].moves;
             selected = unit;
         }
     }
-    if (found == 1 && g_9EC2[selected].f_08 > 0) {
+    if (found == 1 && unit_list[selected].moves > 0) {
         for (i = 0; i < g_999C; i++) {
             unit = g_999E[i].f_00;
-            if (g_9EC2[unit].f_08 < 1 && FUN_51C3C(unit) != 1) {
-                g_9EC2[unit].f_08 = 1;
-                g_9EC2[unit].f_07 = 0;
+            if (unit_list[unit].moves < 1 && FUN_51C3C(unit) != 1) {
+                unit_list[unit].moves = 1;
+                unit_list[unit].finished = 0;
             }
         }
     }

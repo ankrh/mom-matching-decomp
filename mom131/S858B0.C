@@ -67,7 +67,7 @@ void far FUN_858B0(void)
             } else {
                 if (g_C8A6 == 20 || g_C8A6 == 2 || g_C8A6 == 30
                     || (g_C8A6 == 21 && battle_units[unit].race < 15)
-                    || (g_C8A6 == 23 && g_9EC2[battle_units[unit].unit_idx].f_06 > -1))
+                    || (g_C8A6 == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1))
                     g_C522->f_00 = 2;
                 else
                     g_C522->f_00 = 3;
@@ -216,7 +216,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                 }
                 unit = g_C524[*py][*px];
                 if (unit >= 0) {
-                    mask = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
+                    mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
                     if (battle_units[unit].owner != 0) {
                         if (g_C8A6 == 10 || g_C8A6 == 2 || g_C8A6 == 30)
                             done = 1;
@@ -286,10 +286,10 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             done = 1;
                         if (g_C8A6 == 21 && battle_units[unit].race < 15)
                             done = 1;
-                        if (g_C8A6 == 23 && g_9EC2[battle_units[unit].unit_idx].f_06 > -1)
+                        if (g_C8A6 == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1)
                             done = 1;
                         if (spell == 0x7D && (battle_units[unit].race == 0x14
-                            || (g_9EC2[battle_units[unit].unit_idx].f_17 & 0x20))) {
+                            || (unit_list[battle_units[unit].unit_idx].mutations & 0x20))) {
                             done = 0;
                             FUN_08C3F("message", 0, g_C7FC, 0x4A, 1, 0x96);
                             FUN_CF622(g_C7FC);
@@ -598,7 +598,7 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
 
     hits = 0;
     dmg = 0;
-    mask = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     total = 0;
     for (i = 0; i < 3; i++)
         out[i] = 0;
@@ -709,13 +709,13 @@ void far FUN_87389(int unit, int *dmg)
     battle_units[unit].figures = 0;
     g_C972 = FUN_88470();
     if (FUN_9F0B2(unit) != 0)
-        g_9EC2[battle_units[unit].unit_idx].f_02 = 9;
+        unit_list[battle_units[unit].unit_idx].plane = 9;
     if (battle_units[unit].damage[2] >= battle_units[unit].damage[1]
         && battle_units[unit].damage[2] >= battle_units[unit].damage[0]) {
         battle_units[unit].status = 6;
     } else if (battle_units[unit].damage[1] > battle_units[unit].damage[2]
                && battle_units[unit].damage[1] >= battle_units[unit].damage[0]) {
-        if (g_9EC2[battle_units[unit].unit_idx].f_02 == 9)
+        if (unit_list[battle_units[unit].unit_idx].plane == 9)
             battle_units[unit].status = 6;
         else
             battle_units[unit].status = 5;
@@ -731,8 +731,8 @@ int far FUN_876C0(int unit, int other)
     long other_mask;
     int result;
 
-    other_mask = battle_units[other].combat_enchantments | battle_units[other].item_enchantments | g_9EC2[battle_units[other].unit_idx].f_18;
-    mask = battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+    other_mask = battle_units[other].combat_enchantments | battle_units[other].item_enchantments | unit_list[battle_units[other].unit_idx].enchantments;
+    mask = battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     result = 0;
     if ((mask & 0x400000L) || (battle_units[unit].immunities & 8))
         result = 0;
@@ -988,13 +988,13 @@ void far FUN_88174(int unit, int spell)
     if (unit >= 20) {
         strcpy(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
         strcat(g_C7FC, " has cast ");
-    } else if (g_9EC2[battle_units[unit].unit_idx].f_06 > -1) {
+    } else if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
         strcpy(g_C7FC,
-                  g_9ECA[battle_units[unit].owner].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_02);
+                  g_9ECA[battle_units[unit].owner].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_02);
         strcat(g_C7FC, " has cast ");
     } else {
         strcpy(g_C7FC, "The ");
-        strcat(g_C7FC, unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name);
+        strcat(g_C7FC, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
         if (battle_units[unit].max_figures > 1)
             strcat(g_C7FC, " have cast ");
         else

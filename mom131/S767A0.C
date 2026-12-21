@@ -14,7 +14,7 @@
               FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
-              times (once if its g_9EC2 f_05 equals g_912C[111].f_20.w), then to FUN_D7D7F.
+              times (once if its unit_list f_05 equals g_912C[111].f_20.w), then to FUN_D7D7F.
    FUN_77729: draws a damage bar for unit `unit` at (x, y) with FUN_0BB1E, its length the
               lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
               color by length.
@@ -73,7 +73,7 @@ void far FUN_767A0(void)
     if (g_C43E == 5) {
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner == g_C43E) {
-                if (unit_types[g_9EC2[battle_units[i].unit_idx].f_05].abilities & 1) {
+                if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & 1) {
                     side = 1;
                     break;
                 } else {
@@ -202,11 +202,11 @@ void far FUN_76D57(void)
     if (g_C582 != -1) {
         FUN_D7E43(battle_units[g_C582].figure_pictures_idx, 2, battle_units[g_C582].owner, battle_units[g_C582].enchantment_outline, 0);
         FUN_7B90E(battle_units[g_C582].picture_effect);
-        if (unit_types[g_9EC2[battle_units[g_C582].unit_idx].f_05].abilities & 0x40) {
+        if (unit_types[unit_list[battle_units[g_C582].unit_idx].unit_type].abilities & 0x40) {
             FUN_15FEC(g_998C, 1);
         }
         type = battle_units[g_C582].unit_idx;
-        kind = g_9EC2[type].f_05;
+        kind = unit_list[type].unit_type;
         x = 0x54;
         y = 0xAD;
         FUN_16368(g_998C, &left, &top, &width, &height);
@@ -221,8 +221,8 @@ void far FUN_76D57(void)
         FUN_0C62F(0xE3);
         FUN_0C54E(0, 0x0F, 0, 0);
         FUN_0C662(1);
-        owner = g_9EC2[type].f_03;
-        hero = g_9EC2[type].f_06;
+        owner = unit_list[type].owner;
+        hero = unit_list[type].hero_idx;
         if (hero != -1) {
             strcpy(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
         } else {
@@ -387,7 +387,7 @@ void far FUN_774FB(void)
         }
         count = battle_units[unit].figures;
         frames = battle_units[unit].max_figures;
-        if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[111].f_20.w) {
+        if (unit_list[battle_units[unit].unit_idx].unit_type == g_912C[111].f_20.w) {
             count = 1;
             frames = 1;
         }

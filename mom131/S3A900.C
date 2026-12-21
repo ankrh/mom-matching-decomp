@@ -92,7 +92,7 @@ int far *g_9EA8[2];
 char far *g_9EB0[2];
 char far *g_9EB8[2];
 int g_9EC0;
-struct s_9EC2 far *g_9EC2;
+struct Overland_Unit far *unit_list;
 struct s_9EC6 far *g_9EC6;
 struct s_9ECA g_9ECA[5];
 char g_B6B2[22];

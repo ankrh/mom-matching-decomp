@@ -5,14 +5,14 @@
  * FUN_4D9D7 sets g_9442 to -1.
  * FUN_4D9E2 sets g_9442 to -2.
  * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[g_999E[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
- * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible g_9EC2 unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
+ * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
  * FUN_4E10C adds visible g_9CCC entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
- * FUN_4E310 sets each g_9EC2 entry's f_12 from its type and ownership status.
- * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
+ * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
+ * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the g_999E list.
  * FUN_4E426 finds a matching pair in g_9CC4 unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
@@ -151,13 +151,13 @@ void far FUN_4DA0B(int p1, int p2, int plane)
 
     if (g_9442 == -2)
         return;
-    if (g_9EC2[g_999E[0].f_00].f_03 == -1)
+    if (unit_list[g_999E[0].f_00].owner == -1)
         return;
     u = g_999E[0].f_00;
-    if (g_9EC2[u].f_02 != plane && g_9EC2[u].f_14 != 1)
+    if (unit_list[u].plane != plane && unit_list[u].in_tower != 1)
         return;
-    x = g_9EC2[u].f_00;
-    y = g_9EC2[u].f_01;
+    x = unit_list[u].x;
+    y = unit_list[u].y;
     r = FUN_50C2C(p1, p2, &x, &y);
     if (g_9442 != -1)
         g_9442 = (g_9442 + 1) % 8;
@@ -178,7 +178,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
     }
     u = g_999E[0].f_00;
     FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C,
-              g_9EC2[u].f_00, g_9EC2[u].f_01, 1);
+              unit_list[u].x, unit_list[u].y, 1);
 }
 
 void far FUN_4DB8C(int p1, int p2)
@@ -223,26 +223,26 @@ void far FUN_4DCE7(int p1, int p2, int plane)
             g_964C[j][i] = -1;
 
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == -1)
+        if (unit_list[i].owner == -1)
             continue;
-        if (FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, plane) != 1)
+        if (FUN_6D9A2(unit_list[i].x, unit_list[i].y, plane) != 1)
             continue;
-        if (g_9EC2[i].f_02 != plane && g_9EC2[i].f_14 != 1)
+        if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
-        y = g_9EC2[i].f_01;
+        y = unit_list[i].y;
         if (y < p2)
             continue;
         if (p2 + 10 <= y)
             continue;
-        x = g_9EC2[i].f_00;
+        x = unit_list[i].x;
         if (x >= p1 && p1 + 12 > x) {
             other = g_964C[y - p2][x - p1];
             if (other != -1) {
-                if (g_9EC2[i].f_12 > g_9EC2[other].f_12)
+                if (unit_list[i].draw_priority > unit_list[other].draw_priority)
                     g_964C[y - p2][x - p1] = i;
-            } else if (g_9EC2[i].f_12 > 0) {
+            } else if (unit_list[i].draw_priority > 0) {
                 g_964C[y - p2][x - p1] = i;
-            } else if (g_9EC2[i].f_12 == 0 && g_9442 == -1) {
+            } else if (unit_list[i].draw_priority == 0 && g_9442 == -1) {
                 g_964C[y - p2][x - p1] = i;
             }
         } else {
@@ -253,11 +253,11 @@ void far FUN_4DCE7(int p1, int p2, int plane)
                 continue;
             other = g_964C[y - p2][x - p1];
             if (other != -1) {
-                if (g_9EC2[i].f_12 > g_9EC2[other].f_12)
+                if (unit_list[i].draw_priority > unit_list[other].draw_priority)
                     g_964C[y - p2][x - p1] = i;
-            } else if (g_9EC2[i].f_12 > 0) {
+            } else if (unit_list[i].draw_priority > 0) {
                 g_964C[y - p2][x - p1] = i;
-            } else if (g_9EC2[i].f_12 == 0 && g_9442 == -1) {
+            } else if (unit_list[i].draw_priority == 0 && g_9442 == -1) {
                 g_964C[y - p2][x - p1] = i;
             }
         }
@@ -351,12 +351,12 @@ void far FUN_4E310(void)
     register int i;
     int value;
     for (i = 0; i < g_BD92; i++) {
-        value = unit_types[g_9EC2[i].f_05].melee + unit_types[g_9EC2[i].f_05].range;
+        value = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
         if (value == 0) value = 1;
-        if (unit_types[g_9EC2[i].f_05].transport_capacity > 0) value += 50;
-        if (g_9EC2[i].f_03 == -1) value = -1;
-        if (g_9EC2[i].f_03 != g_BD8C && FUN_51E69(i) == 1) value = -1;
-        g_9EC2[i].f_12 = value;
+        if (unit_types[unit_list[i].unit_type].transport_capacity > 0) value += 50;
+        if (unit_list[i].owner == -1) value = -1;
+        if (unit_list[i].owner != g_BD8C && FUN_51E69(i) == 1) value = -1;
+        unit_list[i].draw_priority = value;
     }
 }
 
@@ -366,7 +366,7 @@ void far FUN_4E3F2(void)
     int u;
     for (i = 0; i < g_999C; i++) {
         u = g_999E[i].f_00;
-        g_9EC2[u].f_12 = 0;
+        unit_list[u].draw_priority = 0;
     }
 }
 

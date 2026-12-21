@@ -282,7 +282,7 @@ int far FUN_9122D(int p)
             FUN_90D4E(g_C910, battle_units[p].race - 16);
         } else {
             FUN_90C20(1, g_C910);
-            n = g_9EC2[battle_units[p].unit_idx].f_05;
+            n = unit_list[battle_units[p].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 found = 0;
                 if (g_9232[0][n].f_07[i] <= 0) {
@@ -299,7 +299,7 @@ int far FUN_9122D(int p)
                 }
             }
             if (battle_units[p].charges > 0) {
-                n = g_9EC2[battle_units[p].unit_idx].f_06;
+                n = unit_list[battle_units[p].unit_idx].hero_idx;
                 val = g_9136[g_9ECA[battle_units[p].owner].f_76[n].f_10[0]].f_2B;
                 if (val > 0) {
                     found = 0;
@@ -484,7 +484,7 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                     else
                         bars = g_C90A / val;
                     if (battle_units[p].charges > 0 &&
-                        g_9136[g_9ECA[0].f_76[g_9EC2[battle_units[p].unit_idx].f_06].f_10[0]].f_2B == unit) {
+                        g_9136[g_9ECA[0].f_76[unit_list[battle_units[p].unit_idx].hero_idx].f_10[0]].f_2B == unit) {
                         bars = battle_units[p].charges;
                         val = 0x56CE;
                     }

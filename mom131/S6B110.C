@@ -345,13 +345,13 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             FUN_181FC(1, &g_00EE[0]);
                             saved = battle_units[unit].moves;
                             battle_units[unit].moves = FUN_9F12D(unit);
-                            savedL = g_9EC2[battle_units[unit].unit_idx].f_18;
-                            g_9EC2[battle_units[unit].unit_idx].f_18 =
-                                battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+                            savedL = unit_list[battle_units[unit].unit_idx].enchantments;
+                            unit_list[battle_units[unit].unit_idx].enchantments =
+                                battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
                             FUN_10336(battle_unit, &battle_units[unit], 0x6E);
                             FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                             battle_units[unit].moves = saved;
-                            g_9EC2[battle_units[unit].unit_idx].f_18 = savedL;
+                            unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                             FUN_7AF70();
                             FUN_6D3EE();
                             FUN_224B9(FUN_767A0, 1);
@@ -371,13 +371,13 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         FUN_181FC(1, &g_00EE[0]);
                         saved = battle_units[unit].moves;
                         battle_units[unit].moves = FUN_9F12D(unit);
-                        savedL = g_9EC2[battle_units[unit].unit_idx].f_18;
-                        g_9EC2[battle_units[unit].unit_idx].f_18 =
-                            battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+                        savedL = unit_list[battle_units[unit].unit_idx].enchantments;
+                        unit_list[battle_units[unit].unit_idx].enchantments =
+                            battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
                         FUN_10336(battle_unit, &battle_units[unit], 0x6E);
                         FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                         battle_units[unit].moves = saved;
-                        g_9EC2[battle_units[unit].unit_idx].f_18 = savedL;
+                        unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                         FUN_7AF70();
                         FUN_6D3EE();
                         FUN_224B9(FUN_767A0, 1);
@@ -469,13 +469,13 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_1A147();
                 saved = battle_units[g_C582].moves;
                 battle_units[g_C582].moves = FUN_9F12D(g_C582);
-                savedL = g_9EC2[battle_units[g_C582].unit_idx].f_18;
-                g_9EC2[battle_units[g_C582].unit_idx].f_18 =
-                    battle_units[g_C582].combat_enchantments | g_9EC2[battle_units[g_C582].unit_idx].f_18;
+                savedL = unit_list[battle_units[g_C582].unit_idx].enchantments;
+                unit_list[battle_units[g_C582].unit_idx].enchantments =
+                    battle_units[g_C582].combat_enchantments | unit_list[battle_units[g_C582].unit_idx].enchantments;
                 FUN_10336(battle_unit, &battle_units[g_C582], 0x6E);
                 FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[g_C582].unit_idx);
                 battle_units[g_C582].moves = saved;
-                g_9EC2[battle_units[g_C582].unit_idx].f_18 = savedL;
+                unit_list[battle_units[g_C582].unit_idx].enchantments = savedL;
                 FUN_7AF70();
                 FUN_6D3EE();
                 FUN_224B9(FUN_767A0, 1);

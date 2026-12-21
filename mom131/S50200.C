@@ -114,7 +114,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     done = FUN_50E5B(g_9750, g_974E);
                 } else {
                     if (id < 1000) {
-                        if (g_9EC2[id].f_03 == g_BD8C) {
+                        if (unit_list[id].owner == g_BD8C) {
                             if (g_C164 == 0 || g_C164 == 1 || g_C164 == 4)
                                 ok = 1;
                         } else {
@@ -254,7 +254,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 FUN_071FF();
                 id = abs(id);
                 if (id < 1000) {
-                    if (g_9EC2[id].f_03 == g_BD8C) {
+                    if (unit_list[id].owner == g_BD8C) {
                         if (g_C164 == 0 || g_C164 == 1) {
                             sx = g_9750 * 20;
                             sy = g_974E * 18 + 20;
@@ -553,14 +553,14 @@ void far FUN_50F0A(void)
                         switch (g_C164) {
                         case 0:
                         case 1:
-                            if (g_9EC2[id].f_03 == g_BD8C)
+                            if (unit_list[id].owner == g_BD8C)
                                 g_C16E[i].f_00 = g_C16C;
                             else
                                 g_C16E[i].f_00 = 3;
                             break;
                         case 2:
                         case 3:
-                            if (g_9EC2[id].f_03 != g_BD8C)
+                            if (unit_list[id].owner != g_BD8C)
                                 g_C16E[i].f_00 = g_C16C;
                             else
                                 g_C16E[i].f_00 = 3;

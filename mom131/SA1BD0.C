@@ -187,11 +187,11 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_3A631();
         return 0;
     }
-    g_C9EE = unit_types[unit].cost + g_9EC2[g_BD92 - 1].f_0C * unit_types[unit].cost / 4;
+    g_C9EE = unit_types[unit].cost + unit_list[g_BD92 - 1].level * unit_types[unit].cost / 4;
     if (g_9ECA[0].f_356 < g_C9EE && p3 == 0) {
-        if (g_9EC2[g_BD92 - 1].f_0C < 4) {
-            g_9EC2[g_BD92 - 1].f_0C = g_9EC2[g_BD92 - 1].f_0C + 1;
-            g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+        if (unit_list[g_BD92 - 1].level < 4) {
+            unit_list[g_BD92 - 1].level = unit_list[g_BD92 - 1].level + 1;
+            unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
         }
         FUN_96984(g_BD92 - 1, 1);
         FUN_3A631();
@@ -227,9 +227,9 @@ int far FUN_A2144(int p1, int p2, int p3)
         if (input == reject) {
             done = 1;
             FUN_0722B();
-            if (g_9EC2[g_BD92 - 1].f_0C < 4 && p3 == 0) {
-                g_9EC2[g_BD92 - 1].f_0C = g_9EC2[g_BD92 - 1].f_0C + 1;
-                g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+            if (unit_list[g_BD92 - 1].level < 4 && p3 == 0) {
+                unit_list[g_BD92 - 1].level = unit_list[g_BD92 - 1].level + 1;
+                unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
             }
             FUN_96984(g_BD92 - 1, 1);
         }
@@ -239,9 +239,9 @@ int far FUN_A2144(int p1, int p2, int p3)
             g_9232[0][unit].f_00 = -20;
             if (g_C9E2 == 0) g_9ECA[0].f_356 -= g_C9EE;
             if (g_C9E2 % 2 == 1) {
-                g_9EC2[g_BD92 - 1].f_00 = g_9ECA[0].f_2E;
-                g_9EC2[g_BD92 - 1].f_01 = g_9ECA[0].f_30;
-                g_9EC2[g_BD92 - 1].f_02 = g_9ECA[0].f_32;
+                unit_list[g_BD92 - 1].x = g_9ECA[0].f_2E;
+                unit_list[g_BD92 - 1].y = g_9ECA[0].f_30;
+                unit_list[g_BD92 - 1].plane = g_9ECA[0].f_32;
             }
             FUN_979A2(g_BD92 - 1);
             result = 1;
@@ -311,8 +311,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     g_C9EE = p4;
     FUN_1D9DE(1, 1);
     FUN_97B30(g_C9EC, 0, g_9CC8->f_00, g_9CC8->f_01, g_9CC8->f_02, -1);
-    g_9EC2[g_BD92 - 1].f_0C = p3;
-    g_9EC2[g_BD92 - 1].f_0E = g_1D74[p3];
+    unit_list[g_BD92 - 1].level = p3;
+    unit_list[g_BD92 - 1].experience = g_1D74[p3];
     FUN_A1EB4(unit);
     FUN_8EAB9(g_BD92 - 1, battle_unit);
     FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);

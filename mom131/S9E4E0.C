@@ -10,14 +10,14 @@
    and the flag is 1 (also setting g_922E bytes 1 and 3 from g_9CBC fields 0x58 and 0x49),
    2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
-   flag 0x1000 in field 0x1C, g_9EC2 bit 0x10000 or g_9EC2 field 0x05 equal to g_912C[43].f_20,
+   flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to g_912C[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
    clear, returning their count; else 0.
    FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
-   FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's g_9EC2 type
+   FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
-   FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's g_9EC2 type
+   FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (g_912C field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
@@ -30,20 +30,20 @@
    FUN_9EFE3: returns 1 if a battle_units record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
    FUN_9F046: returns 1 if g_9274 f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
-   FUN_9F0B2: returns 1 if a battle_units record's g_9EC2 field 0x05 is 0xA9 or equals f_20 of
+   FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
    g_912C records 90, 30, 60, 45 or 66, else 0.
    FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
    plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
-   6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
+   6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
    f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
    via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
-   field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
+   field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
    (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
-   field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over g_9EC2
+   field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the g_CACE button, 0 for the other or escape.
@@ -224,8 +224,8 @@ int far FUN_9E979(int owner)
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner == owner) {
                 if ((battle_units[i].abilities & 0x1000)
-                    || (g_9EC2[battle_units[i].unit_idx].f_18 & 0x10000L)
-                    || g_9EC2[battle_units[i].unit_idx].f_05 == g_912C[43].f_20.w) {
+                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
+                    || unit_list[battle_units[i].unit_idx].unit_type == g_912C[43].f_20.w) {
                     return 0;
                 }
             }
@@ -295,7 +295,7 @@ int far FUN_9EC30(int unit)
 {
     int result;
 
-    result = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].sounds / 16;
+    result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
     if (result == 0) {
         result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else if (result == 13) {
@@ -309,7 +309,7 @@ int far FUN_9ECB2(int unit)
 {
     int result;
 
-    result = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].sounds & 0xF;
+    result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
     if (result == 8) {
         result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else {
@@ -405,7 +405,7 @@ int far FUN_9F0B2(int unit)
 {
     int type;
 
-    type = g_9EC2[battle_units[unit].unit_idx].f_05;
+    type = unit_list[battle_units[unit].unit_idx].unit_type;
     if (g_912C[90].f_20.w == type) {
         return 1;
     }
@@ -439,10 +439,10 @@ int far FUN_9F12D(int unit)
     if (battle_units[unit].web_hit_points > 0) {
         return 0;
     }
-    flags = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_moves = 0;
-    if (g_9EC2[battle_units[unit].unit_idx].f_06 > -1) {
-        items = g_9ECA[battle_units[unit].owner].f_76[g_9EC2[battle_units[unit].unit_idx].f_06].f_10;
+    if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
+        items = g_9ECA[battle_units[unit].owner].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(g_9136[items[i]].f_2E & 0x2000) > 0) {
@@ -452,9 +452,9 @@ int far FUN_9F12D(int unit)
             }
         }
     }
-    moves = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].movement;
+    moves = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].movement;
     moves += item_moves;
-    if (unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].transport_capacity > 0) {
+    if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
             if (g_9ECA[i].f_482[4] > 0) {
@@ -475,7 +475,7 @@ int far FUN_9F12D(int unit)
     if (moves < 6 && (flags & 0x20000L)) {
         moves = 6;
     }
-    if (moves < 4 && (g_9EC2[battle_units[unit].unit_idx].f_17 & 8)) {
+    if (moves < 4 && (unit_list[battle_units[unit].unit_idx].mutations & 8)) {
         moves = 4;
     }
     if ((flags & 0x2000) > 0 || item_flag == 1) {
@@ -496,7 +496,7 @@ void far FUN_9F3E7(int count, int *units)
     FUN_1278A();
     FUN_44927();
     FUN_1291A();
-    attacker = g_9EC2[units[0]].f_03;
+    attacker = unit_list[units[0]].owner;
     defender = g_9CBC[g_9286].f_12;
     g_C926 = 0;
     if (defender < g_BD9C) {
@@ -571,7 +571,7 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
-    if (g_9EC2[units[0]].f_03 == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
+    if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;
             battle_units[i].status = 0;
@@ -612,7 +612,7 @@ int far FUN_9F7B8(int owner)
         for (i = 0; i < g_C588; i++) {
             if ((battle_units[i].status == 0 || battle_units[i].status == 3) && battle_units[i].owner == owner) {
                 count++;
-                if (g_9EC2[battle_units[i].unit_idx].f_06 > -1) {
+                if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     equipped++;
                 }
                 if ((battle_units[i].abilities & 0x20) || battle_units[i].construction > 0) {
@@ -676,10 +676,10 @@ int far FUN_9F89B(int wizard, int city)
     ours = 0;
     theirs = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain) {
-            if (g_9EC2[i].f_03 == wizard) {
+        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
+            if (unit_list[i].owner == wizard) {
                 ours++;
-            } else if (g_9EC2[i].f_03 == g_9CBC[city].f_12) {
+            } else if (unit_list[i].owner == g_9CBC[city].f_12) {
                 theirs++;
             }
         }

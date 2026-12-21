@@ -24,15 +24,15 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     attacker = p1;
     defender = p2;
     for (i = 0; i < count; i++) {
-        g_9EC2[units[i]].f_00 = g_C5E0;
-        g_9EC2[units[i]].f_01 = g_C5DE;
+        unit_list[units[i]].x = g_C5E0;
+        unit_list[units[i]].y = g_C5DE;
     }
     if (attacker == 5) {
         switch (g_9284) {
         case 0:
-            if (g_9EC2[defender].f_03 == 5) {
+            if (unit_list[defender].owner == 5) {
                 for (i = 0; i < count; i++)
-                    g_9EC2[units[i]].f_0B = 0;
+                    unit_list[units[i]].order = 0;
                 g_9286 = -1;
                 g_9284 = -1;
                 return 0;
@@ -41,7 +41,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         case 1:
             if (g_9CBC[g_9286].f_12 == 5) {
                 for (i = 0; i < count; i++)
-                    g_9EC2[units[i]].f_0B = 0;
+                    unit_list[units[i]].order = 0;
                 g_9286 = -1;
                 g_9284 = -1;
                 return 0;
@@ -49,7 +49,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             break;
         case 5:
             for (i = 0; i < count; i++)
-                g_9EC2[units[i]].f_0B = 0;
+                unit_list[units[i]].order = 0;
             g_9286 = -1;
             g_9284 = -1;
             return 0;
@@ -58,10 +58,10 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     }
     switch (g_9284) {
     case 0:
-        g_C480 = g_9EC2[defender].f_00;
-        g_C47E = g_9EC2[defender].f_01;
-        g_C47C = g_9EC2[defender].f_02;
-        defender = g_9EC2[defender].f_03;
+        g_C480 = unit_list[defender].x;
+        g_C47E = unit_list[defender].y;
+        g_C47C = unit_list[defender].plane;
+        defender = unit_list[defender].owner;
         break;
     case 1:
         g_9ECA[5].f_16 = 5;
@@ -70,8 +70,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         g_C47C = g_9CBC[g_9286].f_11;
         stacks = 0;
         for (i = 0; i < g_BD92; i++) {
-            if (g_9EC2[i].f_00 == g_C480 && g_9EC2[i].f_01 == g_C47E &&
-                g_9EC2[i].f_02 == g_C47C && g_9EC2[i].f_03 == defender)
+            if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E &&
+                unit_list[i].plane == g_C47C && unit_list[i].owner == defender)
                 stacks++;
         }
         break;
@@ -99,7 +99,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             }
         } else {
             for (i = 0; i < count; i++)
-                g_9EC2[units[i]].f_0B = 0;
+                unit_list[units[i]].order = 0;
             g_9286 = -1;
             g_9284 = -1;
             return 0;
@@ -120,13 +120,13 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     }
     if (result == 1) {
         for (i = 0; i < count; i++) {
-            if (g_9EC2[units[i]].f_03 == 100) {
-                g_9EC2[units[i]].f_03 = attacker;
-                g_9EC2[units[i]].f_07 = 1;
+            if (unit_list[units[i]].owner == 100) {
+                unit_list[units[i]].owner = attacker;
+                unit_list[units[i]].finished = 1;
             } else {
-                g_9EC2[units[i]].f_00 = g_C480;
-                g_9EC2[units[i]].f_01 = g_C47E;
-                g_9EC2[units[i]].f_02 = g_C47C;
+                unit_list[units[i]].x = g_C480;
+                unit_list[units[i]].y = g_C47E;
+                unit_list[units[i]].plane = g_C47C;
             }
         }
         g_C306 = 1;
@@ -139,7 +139,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             if (g_9CBC[g_9286].f_13 != 0) {
                 if (attacker < 6 && defender < 6)
                     FUN_65F71(-40, attacker, defender, 9, g_9286, 0);
-                if (attacker == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
+                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         FUN_6652C(attacker, defender);
@@ -150,7 +150,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                     }
                 }
             } else {
-                if (attacker == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
+                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
                 } else
                     flag = 1;
             }
@@ -205,7 +205,7 @@ void far FUN_734F2(int unit)
     for (i = 0; i < limit && count < 9; i++) {
         if (FUN_97B30(g_9CC0[unit].f_05, 5, g_9CC0[unit].f_00, g_9CC0[unit].f_01, g_9CC0[unit].f_02, 2000) == 1) {
             if (g_9CC0[unit].f_05 < 154)
-                g_9EC2[g_BD92 - 1].f_17 = g_9EC2[g_BD92 - 1].f_17 | 0x20;
+                unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
             count++;
         }
     }
@@ -213,7 +213,7 @@ void far FUN_734F2(int unit)
     for (i = 0; i < limit && count < 9; i++) {
         if (FUN_97B30(g_9CC0[unit].f_07, 5, g_9CC0[unit].f_00, g_9CC0[unit].f_01, g_9CC0[unit].f_02, 2000) == 1) {
             if (g_9CC0[unit].f_07 < 154)
-                g_9EC2[g_BD92 - 1].f_17 = g_9EC2[g_BD92 - 1].f_17 | 0x20;
+                unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
             count++;
         }
     }
@@ -238,10 +238,10 @@ int far FUN_73718(int attacker, int unit, int plane)
     register int u, x;
 
     u = unit;
-    x = g_9EC2[u].f_00;
-    y = g_9EC2[u].f_01;
+    x = unit_list[u].x;
+    y = unit_list[u].y;
     z = plane;
-    defender = g_9EC2[attacker].f_03;
+    defender = unit_list[attacker].owner;
     g_C5E0 = x;
     g_C5DE = y;
     g_9284 = 0;

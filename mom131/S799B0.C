@@ -475,7 +475,7 @@ void far FUN_7A50E(int unit)
     FUN_13176(0x2F, 0x2A, g_C7B2);
     count = battle_units[unit].figures;
     frames = battle_units[unit].max_figures;
-    if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[111].f_20.w) {
+    if (unit_list[battle_units[unit].unit_idx].unit_type == g_912C[111].f_20.w) {
         count = 1;
         frames = 1;
     }
@@ -777,7 +777,7 @@ void far FUN_7AFEE(int unit)
 
     if (g_C438 == 1) {
         list[0] = g_9ECA[0].f_01;
-        list[1] = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name;
+        list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
         list[2] = "Cancel";
         list[3] = g_5858;
         FUN_1E9D3();

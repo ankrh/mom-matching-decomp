@@ -93,16 +93,16 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     } else if (count > 0) {
                         r22 = 0;
                         for (j = 0; j < count; j++) {
-                            if (unit_types[g_9EC2[units[j]].f_05].transport_capacity > 0) {
-                                r22 += unit_types[g_9EC2[units[j]].f_05].transport_capacity;
+                            if (unit_types[unit_list[units[j]].unit_type].transport_capacity > 0) {
+                                r22 += unit_types[unit_list[units[j]].unit_type].transport_capacity;
                                 r8 = 1;
                                 r6 = i + 1;
                                 r1A = 0;
                             }
                         }
                         for (j = 0; j < p12; j++) {
-                            if (unit_types[g_9EC2[p11[j]].f_05].transport_capacity > 0) {
-                                r22 += unit_types[g_9EC2[p11[j]].f_05].transport_capacity;
+                            if (unit_types[unit_list[p11[j]].unit_type].transport_capacity > 0) {
+                                r22 += unit_types[unit_list[p11[j]].unit_type].transport_capacity;
                                 r8 = 1;
                                 r6 = i + 1;
                                 r1A = 0;
@@ -111,7 +111,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                         if (r8 == 1 && r22 > 0) {
                             r24 = count;
                             for (j = 0; j < count; j++) {
-                                if (g_9EC2[units[j]].f_05 <= 0x22 ||
+                                if (unit_list[units[j]].unit_type <= 0x22 ||
                                     FUN_51E11(units[j]) == 1 ||
                                     FUN_51DB8(units[j]) == 1 ||
                                     FUN_51D4D(units[j]) == 1 ||
@@ -121,7 +121,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                             }
                             r26 = p12;
                             for (j = 0; j < p12; j++) {
-                                if (g_9EC2[p11[j]].f_05 <= 0x22 ||
+                                if (unit_list[p11[j]].unit_type <= 0x22 ||
                                     FUN_51E11(p11[j]) == 1 ||
                                     FUN_51DB8(p11[j]) == 1 ||
                                     FUN_51D4D(p11[j]) == 1 ||
@@ -131,7 +131,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                             }
                             if (r24 + r26 - 1 <= r22) {
                                 for (j = 0; j < p12; j++) {
-                                    if (unit_types[g_9EC2[p11[j]].f_05].transport_capacity < 1) {
+                                    if (unit_types[unit_list[p11[j]].unit_type].transport_capacity < 1) {
                                     }
                                 }
                             } else {
@@ -147,14 +147,14 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
         r1C = 0;
         for (j = 0; j < p12; j++) {
             unit = p11[j];
-            if (g_9EC2[unit].f_0B == 3 && p1 == g_BD8C) {
+            if (unit_list[unit].order == 3 && p1 == g_BD8C) {
                 if (r4 == 1) {
                     r4 = 0;
                     r1C = 1;
                 }
-                g_9EC2[unit].f_0B = 0;
-                g_9EC2[unit].f_09 = 0;
-                g_9EC2[unit].f_0A = 0;
+                unit_list[unit].order = 0;
+                unit_list[unit].dest_x = 0;
+                unit_list[unit].dest_y = 0;
             }
         }
         if (r1C == 1)
@@ -197,14 +197,14 @@ int far FUN_73FE8(int * p1, int p2)
     register int unit;
     for (i = 0; i < p2; i++) {
         unit = p1[i];
-        if (g_9EC2[unit].f_08 < result)
-            result = g_9EC2[unit].f_08;
-        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
-            result = g_9EC2[unit].f_08;
+        if (unit_list[unit].moves < result)
+            result = unit_list[unit].moves;
+        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
+            result = unit_list[unit].moves;
             break;
         }
         if (FUN_51C3C(unit) == 1) {
-            result = g_9EC2[unit].f_08;
+            result = unit_list[unit].moves;
             break;
         }
     }
@@ -218,7 +218,7 @@ int far FUN_74096(int p1, int *p2, int *p3)
 {
     int a, b, c, result, status, values[9];
     result = 0;
-    a = g_9EC2[*p3].f_03;
+    a = unit_list[*p3].owner;
     b = *p2;
     status = FUN_740F9(p1, &b, p3, &c, values);
     if (status == 1) {
@@ -240,7 +240,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     if ((signed char)g_9CBC[p1].f_43[0x4C - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[g_9EC2[units[i]].f_05].race == 0x10) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 0x10) {
                     g_C6E0[0xB4] = 1;
                     found = 1;
                 }
@@ -250,7 +250,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     if ((signed char)g_9CBC[p1].f_43[0x4D - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[g_9EC2[units[i]].f_05].race == 0x11) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 0x11) {
                     g_C6E0[0xB5] = 1;
                     found = 1;
                 }
@@ -260,12 +260,12 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     if ((signed char)g_9CBC[p1].f_43[0x4E - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[g_9EC2[units[i]].f_05].race == 0x12) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 0x12) {
                     units[i] = -1;
                     g_C6E0[0xB6] = 1;
                     found = 1;
                 } else {
-                    flags = g_9EC2[units[i]].f_17;
+                    flags = unit_list[units[i]].mutations;
                     if (flags & 0x1C) {
                         g_C6E0[0xB6] = 1;
                         found = 1;
@@ -277,7 +277,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     if ((signed char)g_9CBC[p1].f_43[0x4F - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[g_9EC2[units[i]].f_05].race == 0x13) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 0x13) {
                     g_C6E0[0xB7] = 1;
                     found = 1;
                 }
@@ -287,12 +287,12 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     if ((signed char)g_9CBC[p1].f_43[0x50 - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[g_9EC2[units[i]].f_05].race == 0x14) {
+                if (unit_types[unit_list[units[i]].unit_type].race == 0x14) {
                     units[i] = -1;
                     g_C6E0[0xB8] = 1;
                     found = 1;
                 } else {
-                    flags = g_9EC2[units[i]].f_17;
+                    flags = unit_list[units[i]].mutations;
                     if (flags & 0x20) {
                         g_C6E0[0xB8] = 1;
                         found = 1;

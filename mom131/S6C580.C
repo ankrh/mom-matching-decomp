@@ -21,7 +21,7 @@
 
 void far FUN_6C580(int unit)
 {
-    battle_units[unit].figure_pictures_idx = FUN_F2D72(g_9EC2[battle_units[unit].unit_idx].f_05, unit);
+    battle_units[unit].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }
 
 void far FUN_6C5C7(void)
@@ -110,7 +110,7 @@ void far FUN_6C5C7(void)
             }
         }
         if ((battle_units[i].combat_enchantments & 0x40) || (battle_units[i].item_enchantments & 0x40) ||
-            (g_9EC2[battle_units[i].unit_idx].f_18 & 0x40) || (battle_units[i].abilities & 0x2000)) {
+            (unit_list[battle_units[i].unit_idx].enchantments & 0x40) || (battle_units[i].abilities & 0x2000)) {
             if (battle_units[i].status == 0)
                 FUN_7FCBA(i, 1, 0);
         }
@@ -393,7 +393,7 @@ int far FUN_6D74C(int unit)
     int result;
 
     owner = battle_units[unit].owner;
-    flags = battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+    flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     result = 1;
     if ((flags & 0x8000L) || (battle_units[unit].abilities & 0x40)) {
         result = 0;

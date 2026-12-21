@@ -6,7 +6,7 @@
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
  * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest g_9ECA f_362 entry of players 1..g_BD9C-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
  * FUN_45064: calls FUN_24A57; when g_BDA0 is 1, also stores FUN_44F71's track in g_C08A and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
- * FUN_450AA: selects a location from g_9EC2, refreshes state and displays it.
+ * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
  */
 #include "MOM.H"
@@ -104,7 +104,7 @@ void far FUN_45064(void)
 void far FUN_450AA(int i)
 {
     FUN_485E0(g_BD8C);
-    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_9EC2[i].f_02, g_9EC2[i].f_00, g_9EC2[i].f_01);
+    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
     FUN_4E310();
     FUN_4E3F2();
     g_9444 = 0;

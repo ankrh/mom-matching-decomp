@@ -16,7 +16,7 @@
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
    FUN_968CA: sums g_1F8C[i] over the first 24 g_9ECA[player] f_482 entries that are nonzero.
-   FUN_96906: 1 if battle units a and b have the same g_9EC2 f_00, f_01 and f_02, else 0.
+   FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
    f_07; a hero (f_06 > -1) frees its g_9ECA f_76 slot and items (FUN_7DB64 if mode 1 or type
    0x22), stores its level in g_9232 f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
@@ -143,18 +143,18 @@ int far FUN_961F3(int idx)
     int owner;
     int value;
 
-    owner = g_9EC2[idx].f_03;
+    owner = unit_list[idx].owner;
     value = 0;
-    if (!(unit_types[g_9EC2[idx].f_05].abilities & 1)) {
-        if (g_9EC2[idx].f_05 > 0x22) {
-            value += unit_types[g_9EC2[idx].f_05].upkeep;
-        } else if (!(g_9232[owner][g_9EC2[idx].f_05].f_02 & 0x20000000L) && g_9EC2[idx].f_05 != 0x22) {
-            value += unit_types[g_9EC2[idx].f_05].upkeep;
+    if (!(unit_types[unit_list[idx].unit_type].abilities & 1)) {
+        if (unit_list[idx].unit_type > 0x22) {
+            value += unit_types[unit_list[idx].unit_type].upkeep;
+        } else if (!(g_9232[owner][unit_list[idx].unit_type].f_02 & 0x20000000L) && unit_list[idx].unit_type != 0x22) {
+            value += unit_types[unit_list[idx].unit_type].upkeep;
         }
     }
-    if (g_9EC2[idx].f_17 & 0x20)
+    if (unit_list[idx].mutations & 0x20)
         value = 0;
-    if (g_9EC2[idx].f_03 != 0) {
+    if (unit_list[idx].owner != 0) {
         if (g_BD96 == 4)
             value /= 2;
         if (g_BD96 == 3)
@@ -171,7 +171,7 @@ int far FUN_9632E(int player)
     total = 0;
     bonus = FUN_9744E(player);
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == player)
+        if (unit_list[i].owner == player)
             total += FUN_961F3(i);
     }
     total -= bonus;
@@ -186,8 +186,8 @@ int far FUN_96380(int owner)
 
     count = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == owner && !(unit_types[g_9EC2[i].f_05].abilities & 1) &&
-            g_9EC2[i].f_05 > 0x22 && (g_9EC2[i].f_17 & 0x20) == 0)
+        if (unit_list[i].owner == owner && !(unit_types[unit_list[i].unit_type].abilities & 1) &&
+            unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & 0x20) == 0)
             count++;
     }
     return count;
@@ -199,9 +199,9 @@ void far FUN_963F8(int *counts)
     for (i = 0; i < 6; i++)
         counts[i] = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (!(unit_types[g_9EC2[i].f_05].abilities & 1) && g_9EC2[i].f_05 > 0x22 &&
-            g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
-            counts[g_9EC2[i].f_03]++;
+        if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22 &&
+            unit_list[i].owner <= g_BD9C && (unit_list[i].mutations & 0x20) == 0)
+            counts[unit_list[i].owner]++;
     }
 }
 void far FUN_96496(int player, int *food, int *mana, int *gold)
@@ -243,7 +243,7 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     }
     for (i = 0; i < 6; i++) {
         if (g_9ECA[player].f_76[i].f_00 > -1) {
-            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x20000000L)
+            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x20000000L)
                 food_total += 10;
         }
     }
@@ -259,7 +259,7 @@ int far FUN_966A2(int player)
 
     total = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == player)
+        if (unit_list[i].owner == player)
             total += FUN_96718(i);
     }
     for (i = 0; i < g_BD94; i++)
@@ -277,16 +277,16 @@ int far FUN_96718(int idx)
     int value;
 
     value = 0;
-    flags = g_9EC2[idx].f_18;
-    if (unit_types[g_9EC2[idx].f_05].abilities & 1) {
-        if (g_9EC2[idx].f_17 & 0x20)
-            value += unit_types[g_9EC2[idx].f_05].upkeep * 3 / 2;
+    flags = unit_list[idx].enchantments;
+    if (unit_types[unit_list[idx].unit_type].abilities & 1) {
+        if (unit_list[idx].mutations & 0x20)
+            value += unit_types[unit_list[idx].unit_type].upkeep * 3 / 2;
         else
-            value += unit_types[g_9EC2[idx].f_05].upkeep;
+            value += unit_types[unit_list[idx].unit_type].upkeep;
     }
-    if (g_9EC2[idx].f_05 == 0x22)
-        value += unit_types[g_9EC2[idx].f_05].upkeep;
-    if (g_9EC2[idx].f_03 < g_BD9C && g_9ECA[g_9EC2[idx].f_03].f_73 > 0)
+    if (unit_list[idx].unit_type == 0x22)
+        value += unit_types[unit_list[idx].unit_type].upkeep;
+    if (unit_list[idx].owner < g_BD9C && g_9ECA[unit_list[idx].owner].f_73 > 0)
         value = (value * 3 + 3) / 4;
     for (i = 0; i < 32; i++) {
         bit = (int)flags & 1;
@@ -326,8 +326,8 @@ int far FUN_968CA(int player)
 }
 int far FUN_96906(int a, int b)
 {
-    if (g_9EC2[a].f_00 == g_9EC2[b].f_00 && g_9EC2[a].f_01 == g_9EC2[b].f_01 &&
-        g_9EC2[a].f_02 == g_9EC2[b].f_02)
+    if (unit_list[a].x == unit_list[b].x && unit_list[a].y == unit_list[b].y &&
+        unit_list[a].plane == unit_list[b].plane)
         return 1;
     else
         return 0;
@@ -337,44 +337,44 @@ void far FUN_96984(int idx, int mode)
     int owner;
     int i;
 
-    owner = g_9EC2[idx].f_03;
-    g_9EC2[idx].f_0C = FUN_97822(idx);
-    if (mode == 1 || g_9EC2[idx].f_05 == 0x22) {
-        g_9EC2[idx].f_07 = 1;
-        if (g_9EC2[idx].f_06 > -1) {
+    owner = unit_list[idx].owner;
+    unit_list[idx].level = FUN_97822(idx);
+    if (mode == 1 || unit_list[idx].unit_type == 0x22) {
+        unit_list[idx].finished = 1;
+        if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
-                if (g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] > -1)
-                    FUN_7DB64(g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i]);
-                g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] = -1;
+                if (g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] > -1)
+                    FUN_7DB64(g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i]);
+                g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] = -1;
             }
-            g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_00 = -1;
-            g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = g_9EC2[idx].f_0C;
-            if (g_9EC2[idx].f_03 == 0) {
-                g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
-                ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
-                    g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_02, 0);
+            g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_00 = -1;
+            g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = unit_list[idx].level;
+            if (unit_list[idx].owner == 0) {
+                g_9EC6[unit_list[idx].unit_type].f_0E = unit_list[idx].experience;
+                ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
+                    g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_02, 0);
             }
         }
     } else {
-        g_9EC2[idx].f_07 = 1;
-        if (g_9EC2[idx].f_06 > -1) {
+        unit_list[idx].finished = 1;
+        if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++)
-                g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_10[i] = -1;
-            g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_00 = -1;
+                g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] = -1;
+            g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_00 = -1;
             if (mode != 2) {
-                if (g_9EC2[idx].f_03 == 0) {
-                    g_9EC6[g_9EC2[idx].f_05].f_0E = g_9EC2[idx].f_0E;
-                    ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + g_9EC2[idx].f_05,
-                        g_9ECA[g_9EC2[idx].f_03].f_76[g_9EC2[idx].f_06].f_02, 0);
+                if (unit_list[idx].owner == 0) {
+                    g_9EC6[unit_list[idx].unit_type].f_0E = unit_list[idx].experience;
+                    ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
+                        g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_02, 0);
                 }
-                g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = -(g_9EC2[idx].f_0C + 1);
+                g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = -(unit_list[idx].level + 1);
             } else {
-                g_9232[g_9EC2[idx].f_03][g_9EC2[idx].f_05].f_00 = -20;
+                g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = -20;
             }
         }
     }
-    g_9EC2[idx].f_03 = -1;
-    g_9EC2[idx].f_02 = -1;
+    unit_list[idx].owner = -1;
+    unit_list[idx].plane = -1;
 }
 void far FUN_96E07(signed char *arr, int n)
 {
@@ -406,8 +406,8 @@ void far FUN_96E87(int x, int y, int plane, int *count, int *list)
     n = 0;
     *count = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_03 != -1 &&
-            g_9EC2[i].f_02 == plane) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != -1 &&
+            unit_list[i].plane == plane) {
             list[n] = i;
             n = n + 1;
         }
@@ -461,10 +461,10 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     c += sum;
     for (i = 0; i < 6; i++) {
         if (g_9ECA[player].f_76[i].f_00 > -1) {
-            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x200000L)
-                c += (g_9EC2[g_9ECA[player].f_76[i].f_00].f_0C + 1) * 3;
-            if (g_9232[player][g_9EC2[g_9ECA[player].f_76[i].f_00].f_05].f_02 & 0x400000L)
-                c += (g_9EC2[g_9ECA[player].f_76[i].f_00].f_0C + 1) * 9 / 2;
+            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x200000L)
+                c += (unit_list[g_9ECA[player].f_76[i].f_00].level + 1) * 3;
+            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x400000L)
+                c += (unit_list[g_9ECA[player].f_76[i].f_00].level + 1) * 9 / 2;
         }
     }
     *first = a;
@@ -554,10 +554,10 @@ int far FUN_9744E(int player)
     for (i = 0; i < 6; i++) {
         if (g_9ECA[player].f_76[i].f_00 > -1) {
             hero = g_9ECA[player].f_76[i].f_00;
-            if (g_9232[player][g_9EC2[hero].f_05].f_02 & 8)
-                total += (g_9EC2[hero].f_0C + 1) * 3;
-            if (g_9232[player][g_9EC2[hero].f_05].f_02 & 0x10)
-                total += (g_9EC2[hero].f_0C + 1) * 9 / 2;
+            if (g_9232[player][unit_list[hero].unit_type].f_02 & 8)
+                total += (unit_list[hero].level + 1) * 3;
+            if (g_9232[player][unit_list[hero].unit_type].f_02 & 0x10)
+                total += (unit_list[hero].level + 1) * 9 / 2;
         }
     }
     if (g_9ECA[player].f_482[18] > 0)
@@ -598,30 +598,30 @@ int far FUN_9761F(int idx)
     int level;
     int i;
 
-    level = g_9EC2[idx].f_0C;
-    if (g_9EC2[idx].f_05 < g_912C[201].f_20.w) {
+    level = unit_list[idx].level;
+    if (unit_list[idx].unit_type < g_912C[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (g_9EC2[idx].f_0E >= g_1D74[i])
+            if (unit_list[idx].experience >= g_1D74[i])
                 level = i;
         }
-        if (g_9EC2[idx].f_06 > -1) {
+        if (unit_list[idx].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (g_9EC2[idx].f_0E >= g_1D74[i])
+                if (unit_list[idx].experience >= g_1D74[i])
                     level = i;
             }
-            if (g_9EC2[idx].f_0E >= g_1D74[8])
-                g_9EC2[idx].f_0E = g_1D74[8];
+            if (unit_list[idx].experience >= g_1D74[8])
+                unit_list[idx].experience = g_1D74[8];
         } else {
-            if (g_9EC2[idx].f_0E >= g_1D74[3])
-                g_9EC2[idx].f_0E = g_1D74[3];
+            if (unit_list[idx].experience >= g_1D74[3])
+                unit_list[idx].experience = g_1D74[3];
         }
-        if (level >= 3 && (g_9EC2[idx].f_18 & 0x1000000L))
-            g_9EC2[idx].f_18 = g_9EC2[idx].f_18 ^ 0x1000000L;
-        if ((g_9EC2[idx].f_18 & 0x1000000L) && level < 3)
+        if (level >= 3 && (unit_list[idx].enchantments & 0x1000000L))
+            unit_list[idx].enchantments = unit_list[idx].enchantments ^ 0x1000000L;
+        if ((unit_list[idx].enchantments & 0x1000000L) && level < 3)
             level = 3;
-        if (g_9ECA[g_9EC2[idx].f_03].f_65 > 0)
+        if (g_9ECA[unit_list[idx].owner].f_65 > 0)
             level++;
-        if (g_9ECA[g_9EC2[idx].f_03].f_482[17] > 0 && g_9EC2[idx].f_05 < 0x9a && (g_9EC2[idx].f_17 & 0x20) == 0)
+        if (g_9ECA[unit_list[idx].owner].f_482[17] > 0 && unit_list[idx].unit_type < 0x9a && (unit_list[idx].mutations & 0x20) == 0)
             level++;
     }
     if (level > 8)
@@ -633,22 +633,22 @@ int far FUN_97822(int idx)
     int level;
     int i;
 
-    level = g_9EC2[idx].f_0C;
-    if (g_9EC2[idx].f_05 < g_912C[201].f_20.w) {
+    level = unit_list[idx].level;
+    if (unit_list[idx].unit_type < g_912C[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (g_9EC2[idx].f_0E >= g_1D74[i])
+            if (unit_list[idx].experience >= g_1D74[i])
                 level = i;
         }
-        if (g_9EC2[idx].f_06 > -1) {
+        if (unit_list[idx].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (g_9EC2[idx].f_0E >= g_1D74[i])
+                if (unit_list[idx].experience >= g_1D74[i])
                     level = i;
             }
-            if (g_9EC2[idx].f_0E >= g_1D74[8])
-                g_9EC2[idx].f_0E = g_1D74[8];
+            if (unit_list[idx].experience >= g_1D74[8])
+                unit_list[idx].experience = g_1D74[8];
         } else {
-            if (g_9EC2[idx].f_0E >= g_1D74[3])
-                g_9EC2[idx].f_0E = g_1D74[3];
+            if (unit_list[idx].experience >= g_1D74[3])
+                unit_list[idx].experience = g_1D74[3];
         }
     }
     if (level > 8)
@@ -659,13 +659,13 @@ void far FUN_97921(int idx)
 {
     int was_player;
 
-    if (g_9EC2[idx].f_03 == 0)
+    if (unit_list[idx].owner == 0)
         was_player = 1;
     else
         was_player = 0;
     FUN_77F8D(idx);
-    if (g_9EC2[idx].f_03 == -1 && was_player == 1 && g_9B94 < 20) {
-        g_9B96[g_9B94].f_00 = g_9EC2[idx].f_05;
+    if (unit_list[idx].owner == -1 && was_player == 1 && g_9B94 < 20) {
+        g_9B96[g_9B94].f_00 = unit_list[idx].unit_type;
         g_9B96[g_9B94].f_02 = 3;
         g_9B94++;
     }
@@ -684,20 +684,20 @@ void far FUN_979A2(int idx)
 
     best = -999;
     min = 999;
-    x = g_9EC2[idx].f_00;
-    y = g_9EC2[idx].f_01;
-    plane = g_9EC2[idx].f_02;
-    FUN_96E87(g_9EC2[idx].f_00, g_9EC2[idx].f_01, g_9EC2[idx].f_02, &count, list);
+    x = unit_list[idx].x;
+    y = unit_list[idx].y;
+    plane = unit_list[idx].plane;
+    FUN_96E87(unit_list[idx].x, unit_list[idx].y, unit_list[idx].plane, &count, list);
     if (count > 9) {
         for (i = 0; i < count; i++) {
             value = FUN_961F3(list[i]) + FUN_96718(list[i]);
-            value += g_9EC2[list[i]].f_0C;
+            value += unit_list[list[i]].level;
             if (value <= min) {
                 min = value;
                 best = list[i];
             }
         }
-        if (g_9EC2[best].f_03 == 5)
+        if (unit_list[best].owner == 5)
             FUN_96984(best, 1);
         else
             FUN_97921(best);

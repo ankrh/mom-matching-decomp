@@ -70,7 +70,7 @@
    and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
    FUN_E1708: takes the g_9108 site with the highest f_04 that no g_9CBC record stands on (else
-   player p's g_9CC8 site), then of the g_9EC2 units there that pass the a/b/c/mask filters and
+   player p's g_9CC8 site), then of the unit_list units there that pass the a/b/c/mask filters and
    unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
    *out the g_9CCC node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
@@ -80,7 +80,7 @@
    FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
    FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
    FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
-   owner's g_9CBC or g_9EC2 record on its plane (indexed by the site's i, a quirk of the code), stores
+   owner's g_9CBC or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2904: picks a random g_9CBC record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
    around its square for r up to 9 until FUN_E3861 returns 1 there, stores that x, y and the plane in
@@ -90,7 +90,7 @@
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a g_9CBC record of owner 0 with f_4B (1 in 2
    each), else owner's best f_2E-bit-1 g_9CCC node, else owner's g_9CBC record with f_44/46/47/4A and
-   the highest g_9128[i], else (if an owner-0 unit stands on g_9CC8[owner]'s terrain) g_9EC2 at that
+   the highest g_9128[i], else (if an owner-0 unit stands on g_9CC8[owner]'s terrain) unit_list at that
    last index (a quirk of the code), and returns 1; else 0.
    FUN_E3016: of the g_9CBC records not owned by owner or 5, with g_9126[i] above the best so far and
    FUN_103A4(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
@@ -101,7 +101,7 @@
    FUN_E34A0: of the plane-0 g_9108 sites with f_03 bit 0x80 and no g_9CBC record on their x, y, takes
    the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E3652: of owner's g_9EC2 units, stores the x, y and plane of the one with the highest f_11 (> 0)
+   FUN_E3652: of owner's unit_list units, stores the x, y and plane of the one with the highest f_11 (> 0)
    in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if g_911A is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out g_910E[0]
    (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_52 is set and
@@ -330,8 +330,8 @@ int far FUN_DCE25(int p)
     flag = 0;
     g_D3EA = 0;
     for (i = 0; i < g_BD92; i++)
-        if (g_9EC2[i].f_03 == p && g_9EC2[i].f_02 == plane
-            && (unit_types[g_9EC2[i].f_05].abilities & 0x400))
+        if (unit_list[i].owner == p && unit_list[i].plane == plane
+            && (unit_types[unit_list[i].unit_type].abilities & 0x400))
             flag = 1;
     if (flag == 0) {
         for (i = 0; i < 30 && g_D3EA == 0; i++)
@@ -372,8 +372,8 @@ int far FUN_DCE25(int p)
                 w[4] += 100;
         terrain = g_9CD0[g_9CC8[p].f_02][g_9CC8[p].f_01][g_9CC8[p].f_00];
         for (i = 0; i < g_BD92; i++)
-            if (g_9EC2[i].f_03 == 0 && g_9EC2[i].f_18 != 0
-                && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain)
+            if (unit_list[i].owner == 0 && unit_list[i].enchantments != 0
+                && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain)
                 w[4] += 5;
     }
     if (has[0xD2] == 2 || has[0x3D] == 2) {
@@ -717,7 +717,7 @@ int far FUN_DDDD5(int p)
     }
     found = 0;
     for (i = 0; i < g_BD92; i++)
-        if (g_9EC2[i].f_03 == p && g_9EC2[i].f_05 == 0x27)
+        if (unit_list[i].owner == p && unit_list[i].unit_type == 0x27)
             found = 1;
     if (FUN_982E9(p) < 6) {
         if (has[0x8E] == 2 && found == 1)
@@ -2105,7 +2105,7 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
     max = 0;
     for (i = 0; i < g_910C; i++) {
         found = 0;
-        /* The code compares these as ints (cwde on both sides), the g_9EC2 ones below as bytes. */
+        /* The code compares these as ints (cwde on both sides), the unit_list ones below as bytes. */
         for (j = 0; j < g_BD94 && found == 0; j++)
             if (g_9108[i].f_00 == (int)g_9CBC[j].f_0F && g_9108[i].f_01 == (int)g_9CBC[j].f_10
                 && g_9108[i].f_02 == (int)g_9CBC[j].f_11)
@@ -2123,34 +2123,34 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_00 != g_9108[site].f_00)
+        if (unit_list[i].x != g_9108[site].f_00)
             continue;
-        if (g_9EC2[i].f_01 != g_9108[site].f_01)
+        if (unit_list[i].y != g_9108[site].f_01)
             continue;
-        if (g_9EC2[i].f_02 != g_9108[site].f_02)
+        if (unit_list[i].plane != g_9108[site].f_02)
             continue;
-        if (a != 0 && g_9EC2[i].f_05 >= 0x9A)
+        if (a != 0 && unit_list[i].unit_type >= 0x9A)
             continue;
-        if (b != 0 && g_9EC2[i].f_05 < 0x9A)
+        if (b != 0 && unit_list[i].unit_type < 0x9A)
             continue;
-        if (unit_types[g_9EC2[i].f_05].transport_capacity != 0)
+        if (unit_types[unit_list[i].unit_type].transport_capacity != 0)
             continue;
-        if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
+        if (unit_types[unit_list[i].unit_type].abilities & 0x20)
             continue;
-        if (unit_types[g_9EC2[i].f_05].abilities & 0x400)
+        if (unit_types[unit_list[i].unit_type].abilities & 0x400)
             continue;
-        if (c != 0 && g_9EC2[i].f_05 <= 0x28)
+        if (c != 0 && unit_list[i].unit_type <= 0x28)
             continue;
-        if (g_9EC2[i].f_18 & mask)
+        if (unit_list[i].enchantments & mask)
             continue;
-        if (d != 1 && g_9EC2[i].f_05 == 0xBE)
+        if (d != 1 && unit_list[i].unit_type == 0xBE)
             continue;
-        val = unit_types[g_9EC2[i].f_05].upkeep;
-        plane = g_9EC2[i].f_02;
+        val = unit_types[unit_list[i].unit_type].upkeep;
+        plane = unit_list[i].plane;
         if (d == 1) {
-            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
                 val *= 20;
-            if (unit_types[g_9EC2[i].f_05].movement_flags & 8 || unit_types[g_9EC2[i].f_05].movement_flags & 4)
+            if (unit_types[unit_list[i].unit_type].movement_flags & 8 || unit_types[unit_list[i].unit_type].movement_flags & 4)
                 val = 0;
         }
         if (val > max) {
@@ -2410,7 +2410,7 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
         FUN_E0C7A(type);
     k = kind;
 }
-/* The distance checks index g_9CBC and g_9EC2 by i, not j, as the code does. */
+/* The distance checks index g_9CBC and unit_list by i, not j, as the code does. */
 int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int best_x;
@@ -2454,8 +2454,8 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
             if (found == 0) {
                 lim = 2;
                 for (j = 0; j < g_BD92 && found == 0; j++)
-                    if (g_9EC2[j].f_03 == owner && g_9EC2[j].f_02 == plane
-                        && FUN_10A48(x, y, g_9EC2[i].f_00, g_9EC2[i].f_01, 0x3C) <= lim) {
+                    if (unit_list[j].owner == owner && unit_list[j].plane == plane
+                        && FUN_10A48(x, y, unit_list[i].x, unit_list[i].y, 0x3C) <= lim) {
                         best = g_9106[i].f_04;
                         best_x = x;
                         best_y = y;
@@ -2594,7 +2594,7 @@ int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
     *out_plane = g_9CBC[best_i].f_11;
     return 1;
 }
-/* The unit result reads g_9EC2 at best_stack, not best_unit, as the code does. */
+/* The unit result reads unit_list at best_stack, not best_unit, as the code does. */
 int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int max;
@@ -2644,20 +2644,20 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     best_unit = -1;
     max = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 != 0)
+        if (unit_list[i].owner != 0)
             continue;
-        if (g_9EC2[i].f_18 == 0)
+        if (unit_list[i].enchantments == 0)
             continue;
-        if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain
-            && unit_types[g_9EC2[i].f_05].cost > max) {
+        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain
+            && unit_types[unit_list[i].unit_type].cost > max) {
             best_unit = i;
-            max = unit_types[g_9EC2[i].f_05].cost;
+            max = unit_types[unit_list[i].unit_type].cost;
         }
     }
     if (best_unit != -1) {
-        *out_x = g_9EC2[best_stack].f_00;
-        *out_y = g_9EC2[best_stack].f_01;
-        *out_plane = g_9EC2[best_stack].f_02;
+        *out_x = unit_list[best_stack].x;
+        *out_y = unit_list[best_stack].y;
+        *out_plane = unit_list[best_stack].plane;
         return 1;
     }
     return 0;
@@ -2834,8 +2834,8 @@ int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == owner) {
-            val = g_9EC2[i].f_11;
+        if (unit_list[i].owner == owner) {
+            val = unit_list[i].damage;
             if (val > max) {
                 best = i;
                 max = val;
@@ -2844,9 +2844,9 @@ int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
     }
     if (best == -1)
         return 0;
-    *out_x = g_9EC2[best].f_00;
-    *out_y = g_9EC2[best].f_01;
-    *out_plane = g_9EC2[best].f_02;
+    *out_x = unit_list[best].x;
+    *out_y = unit_list[best].y;
+    *out_plane = unit_list[best].plane;
     return 1;
 }
 int far FUN_E36FC(int *out, int type, int p)

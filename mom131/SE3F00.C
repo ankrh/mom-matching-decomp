@@ -78,11 +78,11 @@ int far FUN_E3FE8(int player, int unit)
     noA = 1;
     noB = 1;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == player && g_9EC2[i].f_02 == plane
-            && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == tile) {
-            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
+        if (unit_list[i].owner == player && unit_list[i].plane == plane
+            && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
                 noA = 0;
-            if (unit_types[g_9EC2[i].f_05].construction > 0)
+            if (unit_types[unit_list[i].unit_type].construction > 0)
                 noB = 0;
         }
     }
@@ -277,13 +277,13 @@ int far FUN_E4ACD(int unit)
     noB = 1;
     g_9094 = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == player && g_9EC2[i].f_02 == plane
-            && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == tile) {
-            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
+        if (unit_list[i].owner == player && unit_list[i].plane == plane
+            && g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
                 noA = 0;
-            if (unit_types[g_9EC2[i].f_05].construction > 0)
+            if (unit_types[unit_list[i].unit_type].construction > 0)
                 noB = 0;
-            if (unit_types[g_9EC2[i].f_05].transport_capacity > 0)
+            if (unit_types[unit_list[i].unit_type].transport_capacity > 0)
                 g_9094++;
         }
     }

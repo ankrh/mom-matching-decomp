@@ -3,12 +3,12 @@
    FUN_7B8A0: takes the player's g_9ECA f_16 and passes its five g_00AA bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
    FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
    FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
-   FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its g_9EC2 type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
+   FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(g_998C, 0xFF), then passes FUN_161A8 the 8-byte g_3062 entry for that row and column g_305E, with 0xFF.
    FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
-   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its g_9EC2 type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
+   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
-   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
+   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of g_912C record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
    FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9ECA f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
@@ -116,7 +116,7 @@ void far FUN_7B9EA(int unit)
     int result;
 
     result = -1;
-    flags = battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+    flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     flags2 = battle_units[unit].combat_spells;
     if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
         flags = 0;
@@ -230,7 +230,7 @@ void far FUN_7BE3B(int unit)
     int found;
 
     side = battle_units[unit].owner;
-    flags = battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+    flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     found = 1;
     if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
         found = 0;
@@ -308,8 +308,8 @@ void far FUN_7C12F(int unit)
         flag = 1;
         value = ((int (far *)(int, int))FUN_762FB)(unit, 0);
     }
-    if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[39].f_20.w ||
-        g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[90].f_20.w) {
+    if (unit_list[battle_units[unit].unit_idx].unit_type == g_912C[39].f_20.w ||
+        unit_list[battle_units[unit].unit_idx].unit_type == g_912C[90].f_20.w) {
         value = 1;
     }
     battle_units[unit].always_animated = value;
@@ -430,9 +430,9 @@ void far FUN_7C326(void)
     FUN_0C701(0xB6);
     FUN_0C62F(2);
     type = battle_units[g_C58A].unit_idx;
-    owner = g_9EC2[type].f_03;
-    n = g_9EC2[type].f_06;
-    kind = g_9EC2[type].f_05;
+    owner = unit_list[type].owner;
+    n = unit_list[type].hero_idx;
+    kind = unit_list[type].unit_type;
     if (n != -1) {
         strcpy(g_BFBC, g_9ECA[owner].f_76[n].f_02);
     } else {
@@ -482,18 +482,18 @@ void far FUN_7C326(void)
         FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].ammo);
         FUN_0CC63(x1 + 51, y1 + 24, "ammo");
     }
-    if (g_9EC2[type].f_0C > 0) {
-        if (g_9EC2[type].f_0C > 6) {
+    if (unit_list[type].level > 0) {
+        if (unit_list[type].level > 6) {
             pic = g_924C[17];
             n = 6;
-        } else if (g_9EC2[type].f_0C > 3) {
+        } else if (unit_list[type].level > 3) {
             pic = g_924C[16];
             n = 3;
         } else {
             pic = g_924C[15];
             n = 0;
         }
-        for (i = 0, j = n; j < g_9EC2[type].f_0C; i++, j++) {
+        for (i = 0, j = n; j < unit_list[type].level; i++, j++) {
             FUN_13913(x1 + i * 5 + 48, y1 + 33, pic);
         }
     }

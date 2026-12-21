@@ -1,14 +1,14 @@
 /*
  * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
- * FUN_CAB1F: the AI turn: resets g_9EC2 units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (g_9CC8 f_03 == 1 or f_52 == 0xD6, limited to g_912A - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
+ * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (g_9CC8 f_03 == 1 or f_52 == 0xD6, limited to g_912A - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
- * FUN_CB7C7: for wizard p, scores g_9CBC entries (own in g_9128, allied/owner-5 in g_9126), groups p's g_9EC2 units by location into g_9108 stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
+ * FUN_CB7C7: for wizard p, scores g_9CBC entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into g_9108 stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
- * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
+ * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
@@ -33,17 +33,17 @@ void far FUN_CAB1F(void)
     register int p;
     register int i;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_02 < 0 || g_9EC2[i].f_02 > 1) {
-            g_9EC2[i].f_02 = 0;
-            g_9EC2[i].f_03 = -1;
+        if (unit_list[i].plane < 0 || unit_list[i].plane > 1) {
+            unit_list[i].plane = 0;
+            unit_list[i].owner = -1;
         }
-        if (g_9EC2[i].f_00 < 0 || g_9EC2[i].f_00 >= 60) {
-            g_9EC2[i].f_00 = 0;
-            g_9EC2[i].f_03 = -1;
+        if (unit_list[i].x < 0 || unit_list[i].x >= 60) {
+            unit_list[i].x = 0;
+            unit_list[i].owner = -1;
         }
-        if (g_9EC2[i].f_01 < 0 || g_9EC2[i].f_01 >= 40) {
-            g_9EC2[i].f_01 = 0;
-            g_9EC2[i].f_03 = -1;
+        if (unit_list[i].y < 0 || unit_list[i].y >= 40) {
+            unit_list[i].y = 0;
+            unit_list[i].owner = -1;
         }
     }
     FUN_0AD61();
@@ -90,7 +90,7 @@ void far FUN_CAB1F(void)
     }
     FUN_0AD61();
     for (i = 0; i < g_BD92; i++)
-        if (g_9EC2[i].f_03 != 0) g_9EC2[i].f_10 = 0;
+        if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
     for (p = 1; p < g_BD9C; p++)
         if (g_912A == 0 || g_912A - 1 == p)
             if (g_9CC8[p].f_03 == 1 || g_9ECA[p].f_52 == 0xD6)
@@ -325,37 +325,37 @@ void far FUN_CB7C7(int p)
         a0c = FUN_51BBC(unit);
         a0e = FUN_51C3C(unit);
         a14 = FUN_51C9B(unit);
-        if (g_9EC2[unit].f_05 < 40) a10 = 1; else a10 = 0;
-        if (unit_types[g_9EC2[unit].f_05].abilities & 0x400) a12 = 1; else a12 = 0;
-        if (g_9EC2[unit].f_03 == p) {
+        if (unit_list[unit].unit_type < 40) a10 = 1; else a10 = 0;
+        if (unit_types[unit_list[unit].unit_type].abilities & 0x400) a12 = 1; else a12 = 0;
+        if (unit_list[unit].owner == p) {
             if (g_910C < 80) {
                 found = 0;
                 for (j = 0; j < g_910C && found == 0; j++) {
-                    if (g_9EC2[unit].f_00 == g_9108[j].f_00 && g_9EC2[unit].f_01 == g_9108[j].f_01 &&
-                        g_9EC2[unit].f_02 == g_9108[j].f_02) {
+                    if (unit_list[unit].x == g_9108[j].f_00 && unit_list[unit].y == g_9108[j].f_01 &&
+                        unit_list[unit].plane == g_9108[j].f_02) {
                         g_9108[j].f_07 = g_9108[j].f_07 + 1;
-                        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
+                        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 1;
-                            g_9108[j].f_06 += unit_types[g_9EC2[unit].f_05].transport_capacity;
+                            g_9108[j].f_06 += unit_types[unit_list[unit].unit_type].transport_capacity;
                             value = 0;
                         } else if (a14 == 0 && a0c == 0) {
                             g_9108[j].f_06 = g_9108[j].f_06 - 1;
                         }
-                        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
+                        if (unit_types[unit_list[unit].unit_type].construction > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 2;
                             value = 0;
                         }
-                        if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000)
+                        if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
                             g_9108[j].f_03 = g_9108[j].f_03 | 4;
-                        if (unit_types[g_9EC2[unit].f_05].abilities & 0x20) {
+                        if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
                             value = 0;
                         }
-                        if (p == 5 && (unit_types[g_9EC2[unit].f_05].abilities & 1)) {
+                        if (p == 5 && (unit_types[unit_list[unit].unit_type].abilities & 1)) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
                             value = 0;
                         }
-                        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
+                        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 1;
                             value = 0;
                         }
@@ -371,42 +371,42 @@ void far FUN_CB7C7(int p)
                         }
                         if (a12 == 1)
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x40;
-                        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
+                        if (unit_types[unit_list[unit].unit_type].construction > 0) {
                             value = 0;
                             g_9108[j].f_03 = g_9108[j].f_03 | 2;
                         }
                         g_9108[j].f_04 += value;
-                        if (g_9EC2[unit].f_0B == 2)
+                        if (unit_list[unit].order == 2)
                             g_9108[j].f_09 = 2;
-                        else if (g_9108[j].f_09 != 2 && g_9EC2[unit].f_0B == 3)
+                        else if (g_9108[j].f_09 != 2 && unit_list[unit].order == 3)
                             g_9108[j].f_09 = 3;
                         found = 1;
                     }
                 }
                 if (found == 0) {
-                    g_9108[g_910C].f_00 = g_9EC2[unit].f_00;
-                    g_9108[g_910C].f_01 = g_9EC2[unit].f_01;
-                    g_9108[g_910C].f_02 = g_9EC2[unit].f_02;
+                    g_9108[g_910C].f_00 = unit_list[unit].x;
+                    g_9108[g_910C].f_01 = unit_list[unit].y;
+                    g_9108[g_910C].f_02 = unit_list[unit].plane;
                     g_9108[g_910C].f_03 = 8;
                     g_9108[g_910C].f_04 = 0;
                     g_9108[g_910C].f_06 = 0;
                     g_9108[g_910C].f_07 = 1;
                     g_9108[g_910C].f_08 = 0;
-                    g_9108[g_910C].f_08 = g_9CD0[g_9EC2[unit].f_02][g_9EC2[unit].f_01][g_9EC2[unit].f_00];
-                    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
+                    g_9108[g_910C].f_08 = g_9CD0[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 1;
-                        g_9108[g_910C].f_06 += unit_types[g_9EC2[unit].f_05].transport_capacity;
+                        g_9108[g_910C].f_06 += unit_types[unit_list[unit].unit_type].transport_capacity;
                         value = 0;
                     } else if (a14 == 0 && a0c == 0) {
                         g_9108[g_910C].f_06 = g_9108[g_910C].f_06 - 1;
                     }
-                    if (unit_types[g_9EC2[unit].f_05].construction > 0) {
+                    if (unit_types[unit_list[unit].unit_type].construction > 0) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 2;
                         value = 0;
                     }
-                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000)
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 4;
-                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x20) {
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x80;
                         value = 0;
                     }
@@ -421,10 +421,10 @@ void far FUN_CB7C7(int p)
                     if (a12 == 1)
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x40;
                     g_9108[g_910C].f_04 = value;
-                    g_9108[g_910C].f_09 = g_9EC2[unit].f_0B;
-                    if (g_9EC2[unit].f_0B == 2)
+                    g_9108[g_910C].f_09 = unit_list[unit].order;
+                    if (unit_list[unit].order == 2)
                         g_9108[g_910C].f_09 = 2;
-                    else if (g_9108[g_910C].f_09 != 2 && g_9EC2[unit].f_0B == 3)
+                    else if (g_9108[g_910C].f_09 != 2 && unit_list[unit].order == 3)
                         g_9108[g_910C].f_09 = 3;
                     if (p == 5) {
                         found = 0;
@@ -443,50 +443,50 @@ void far FUN_CB7C7(int p)
                     }
                 }
                 for (j = 0; j < g_BD94; j++) {
-                    if (g_9EC2[unit].f_00 == g_9CBC[j].f_0F && g_9EC2[unit].f_01 == g_9CBC[j].f_10 &&
-                        g_9EC2[unit].f_02 == g_9CBC[j].f_11)
+                    if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10 &&
+                        unit_list[unit].plane == g_9CBC[j].f_11)
                         g_9124[j] += value;
                 }
             }
         } else if (g_910A < 240) {
             found = 0;
             for (j = 0; j < g_BD94 && found == 0; j++) {
-                if (g_9EC2[unit].f_00 == g_9CBC[j].f_0F && g_9EC2[unit].f_01 == g_9CBC[j].f_10 &&
-                    g_9EC2[unit].f_02 == g_9CBC[j].f_11)
+                if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10 &&
+                    unit_list[unit].plane == g_9CBC[j].f_11)
                     found = 1;
             }
             for (j = 0; j < g_910A && found == 0; j++) {
-                if (g_9EC2[unit].f_00 == g_9106[j].f_00 && g_9EC2[unit].f_01 == g_9106[j].f_01 &&
-                    g_9EC2[unit].f_02 == g_9106[j].f_02) {
-                    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
+                if (unit_list[unit].x == g_9106[j].f_00 && unit_list[unit].y == g_9106[j].f_01 &&
+                    unit_list[unit].plane == g_9106[j].f_02) {
+                    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
                         value = 0;
-                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x20)
+                    if (unit_types[unit_list[unit].unit_type].abilities & 0x20)
                         value = 0;
-                    if (unit_types[g_9EC2[unit].f_05].construction > 0)
+                    if (unit_types[unit_list[unit].unit_type].construction > 0)
                         value = 0;
                     g_9106[j].f_04 += value;
                     found = 1;
                 }
             }
             if (found == 0) {
-                g_9106[g_910A].f_00 = g_9EC2[unit].f_00;
-                g_9106[g_910A].f_01 = g_9EC2[unit].f_01;
-                g_9106[g_910A].f_02 = g_9EC2[unit].f_02;
-                if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
+                g_9106[g_910A].f_00 = unit_list[unit].x;
+                g_9106[g_910A].f_01 = unit_list[unit].y;
+                g_9106[g_910A].f_02 = unit_list[unit].plane;
+                if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
                     value = 0;
-                if (unit_types[g_9EC2[unit].f_05].abilities & 0x20)
+                if (unit_types[unit_list[unit].unit_type].abilities & 0x20)
                     value = 0;
-                if (unit_types[g_9EC2[unit].f_05].construction > 0)
+                if (unit_types[unit_list[unit].unit_type].construction > 0)
                     value = 0;
                 g_9106[g_910A].f_04 = value;
                 g_910A++;
             }
             for (j = 0; j < g_BD94; j++) {
-                if (g_9EC2[unit].f_02 == g_9CBC[j].f_11) {
-                    if (g_9EC2[unit].f_00 == g_9CBC[j].f_0F && g_9EC2[unit].f_01 == g_9CBC[j].f_10)
+                if (unit_list[unit].plane == g_9CBC[j].f_11) {
+                    if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10)
                         g_9122[j] += value;
-                    else if (abs(g_9EC2[unit].f_00 - g_9CBC[j].f_0F) < 3 &&
-                             abs(g_9EC2[unit].f_01 - g_9CBC[j].f_10) < 3)
+                    else if (abs(unit_list[unit].x - g_9CBC[j].f_0F) < 3 &&
+                             abs(unit_list[unit].y - g_9CBC[j].f_10) < 3)
                         g_9122[j] += value / 2;
                 }
             }
@@ -500,7 +500,7 @@ void far FUN_CB7C7(int p)
             g_9108[j].f_03 = g_9108[j].f_03 | 8;
     g_9094 = 0;
     for (unit = 0; unit < g_BD92; unit++)
-        if (g_9EC2[unit].f_03 == p && unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
+        if (unit_list[unit].owner == p && unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             g_9094++;
 }
 
@@ -543,8 +543,8 @@ int far FUN_CCB59(int p1, int p2, int p3)
     register int count, i;
     count = 0;
     for (i = 0; i < g_BD92; i++)
-        if (g_9EC2[i].f_00 == p1 && g_9EC2[i].f_01 == p2 &&
-            g_9EC2[i].f_02 == p3)
+        if (unit_list[i].x == p1 && unit_list[i].y == p2 &&
+            unit_list[i].plane == p3)
             count++;
     return count;
 }
@@ -690,16 +690,16 @@ void far FUN_CD376(int p1)
         b[i] = 0;
     }
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == p1) {
-            if (unit_types[g_9EC2[i].f_05].abilities & 0x20) {
-                v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
+        if (unit_list[i].owner == p1) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20) {
+                v = g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     a[v]++;
                     if (a[v] > 1) FUN_96984(i, 0);
                 }
             }
-            if (unit_types[g_9EC2[i].f_05].construction > 0 && g_BD90 > 200) {
-                v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
+            if (unit_types[unit_list[i].unit_type].construction > 0 && g_BD90 > 200) {
+                v = g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     b[v]++;
                     if (b[v] > 1) FUN_96984(i, 0);
@@ -713,8 +713,8 @@ void far FUN_CD52A(void)
 {
     register int i;
     for (i = 0; i < g_BD92; i++)
-        if (g_9EC2[i].f_03 != 0 && (g_9EC2[i].f_17 & 0xC0) &&
-            unit_types[g_9EC2[i].f_05].resistance < 7)
+        if (unit_list[i].owner != 0 && (unit_list[i].mutations & 0xC0) &&
+            unit_types[unit_list[i].unit_type].resistance < 7)
             FUN_96984(i, 0);
 }
 

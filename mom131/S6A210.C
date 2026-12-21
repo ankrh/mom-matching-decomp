@@ -6,7 +6,7 @@
  * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
  * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
- * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
+ * FUN_6AB74: toggles the specified bits in a unit_list record's f_18.
  * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the FUN_51C3C/FUN_51DAF tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the FUN_51C9B/51DB8/51BBC/51E11 tests.
  * FUN_6AEA4: if a unit passes the FUN_51C3C/FUN_51DAF tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of FUN_51BBC/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
@@ -44,7 +44,7 @@ void far FUN_6A2D5(int p1, int p2)
     if (p2 == 1)
         index = p1;
     else
-        index = g_9EC2[p1].f_05;
+        index = unit_list[p1].unit_type;
     itoa(index / 15 + 1, number, 10);
     strcpy(name, "FIGURE");
     if (index / 15 + 1 < 10)
@@ -60,7 +60,7 @@ void far FUN_6A390(int unit, char **names, int *count)
     long flags;
     char flags2;
     register int i, n;
-    flags = g_9EC2[unit].f_18;
+    flags = unit_list[unit].enchantments;
     n = 0;
     for (i = 0; i < 32; i++) {
         if (flags & g_3C9E[i].f_02) {
@@ -68,7 +68,7 @@ void far FUN_6A390(int unit, char **names, int *count)
             n++;
         }
     }
-    flags2 = g_9EC2[unit].f_17;
+    flags2 = unit_list[unit].mutations;
     for (i = 0; i < 3; i++) {
         if (flags2 & g_3C68[i].f_02) {
             strcpy(names[n], g_3C68[i].f_00);
@@ -88,9 +88,9 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         count = unit_types[type].figures;
         color = g_9ECA[g_BD8C].f_16;
     } else {
-        type = g_9EC2[unit].f_05;
+        type = unit_list[unit].unit_type;
         count = battle_unit->figures;
-        owner = g_9EC2[unit].f_03;
+        owner = unit_list[unit].owner;
         color = g_9ECA[owner].f_16;
         if (g_912C[111].f_20.w == type)
             count = 1;
@@ -204,14 +204,14 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     warn = 0;
     others = 0;
     if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
-        ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
+        ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
-            FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, list);
+            FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, list);
             for (i = 0; i < count; i++) {
                 if (list[i] != unit) {
-                    if (unit_types[g_9EC2[list[i]].f_05].transport_capacity > 0)
+                    if (unit_types[unit_list[list[i]].unit_type].transport_capacity > 0)
                         ok = 0;
                 }
             }
@@ -262,14 +262,14 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
             FUN_45130();
         }
     }
-    if (g_9EC2[unit].f_03 == -1)
+    if (unit_list[unit].owner == -1)
         return 1;
     return 0;
 }
 
 void far FUN_6AB74(int index, long flags)
 {
-    g_9EC2[index].f_18 = g_9EC2[index].f_18 ^ flags;
+    unit_list[index].enchantments = unit_list[index].enchantments ^ flags;
 }
 
 void far FUN_6ABAE(int unit)
@@ -287,15 +287,15 @@ void far FUN_6ABAE(int unit)
 
     doit = 0;
     unused = 0;
-    ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) ok = 0;
+    ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) ok = 0;
     if (ok == 1) {
-        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, units);
+        FUN_453FB(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, units);
         total = 0;
         for (i = 0; i < count; i++) {
-            if (units[i] != unit && unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0) {
+            if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) {
                 ok = 0;
-                total += unit_types[g_9EC2[units[i]].f_05].transport_capacity;
+                total += unit_types[unit_list[units[i]].unit_type].transport_capacity;
             }
         }
     }
@@ -313,7 +313,7 @@ void far FUN_6ABAE(int unit)
         if (total > 0) {
             n = 0;
             for (i = 0; i < count; i++) {
-                if (g_9EC2[units[i]].f_05 <= 0x22 || unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0) continue;
+                if (unit_list[units[i]].unit_type <= 0x22 || unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) continue;
                 if (n > total && (FUN_51C9B(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || FUN_51BBC(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
                 n++;
             }
@@ -335,12 +335,12 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
 
     n = 0;
     *count_out = 0;
-    if (g_9EC2[unit].f_03 == -1)
+    if (unit_list[unit].owner == -1)
         return 0;
     doit = 0;
     if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) {
-        ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
+        ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+        if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
             self = 0;

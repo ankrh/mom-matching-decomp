@@ -2676,7 +2676,7 @@ extern char g_I23E2[];
 extern int g_I23E0, g_I23DE, g_I23DC;
 /* S3A900.C */
 extern struct s_9EC6 far *g_9EC6;
-extern struct s_9EC2 far *g_9EC2;
+extern struct Overland_Unit far *unit_list;
 extern int g_9EC0;
 extern char far *g_9EB8[], far *g_9EB0[];
 extern int far *g_9EA8[], far *g_9EA0[];

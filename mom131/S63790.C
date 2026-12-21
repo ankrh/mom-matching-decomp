@@ -712,13 +712,13 @@ int far FUN_650B2(int p1, int p2, long * p3, long * p4)
     *p3 = 0;
     *p4 = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 != p1 && g_9EC2[i].f_03 != p2) continue;
-        if (g_9EC2[i].f_02 != plane) continue;
-        if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain) {
-            if (g_9EC2[i].f_03 == p1)
-                *p3 = *p3 + unit_types[g_9EC2[i].f_05].cost;
+        if (unit_list[i].owner != p1 && unit_list[i].owner != p2) continue;
+        if (unit_list[i].plane != plane) continue;
+        if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
+            if (unit_list[i].owner == p1)
+                *p3 = *p3 + unit_types[unit_list[i].unit_type].cost;
             else
-                *p4 = *p4 + unit_types[g_9EC2[i].f_05].cost;
+                *p4 = *p4 + unit_types[unit_list[i].unit_type].cost;
         }
     }
     return 1;
