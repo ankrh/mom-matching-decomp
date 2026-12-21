@@ -841,18 +841,25 @@ GLOBAL_DECL = re.compile(r'^extern\s+[^;(]*?\b(g_[0-9A-Z]+)\s*(\[[^\]]*\])?[^;(]
 
 
 def table_extents(header, cfg, symbols):
-    """[(start, end, name)]: the ds bytes each global MOM.H declares takes in the executable whose
-    symbols ({(kind, address): name}, Symbols.of) are given, as BCC's sizeof gives them; a global
-    the executable lacks is left out. An array declared with [] counts as one element long."""
+    """[(start, end, name)]: the ds bytes each global MOM.H, and the headers beside it, declare
+    takes in the executable whose symbols ({(kind, address): name}, Symbols.of) are given, as BCC's
+    sizeof gives them; a global the executable lacks is left out. An array declared with [] counts
+    as one element long."""
     where = {n: v for (k, v), n in symbols.items() if k == 'ds'}
+    folder = os.path.dirname(header)
+    others = [f for f in os.listdir(folder) if f.upper().endswith('.H') and
+              os.path.join(folder, f) != header]
     decls = [(m.group(1), where[m.group(1)], m.group(2))
-             for m in GLOBAL_DECL.finditer(open(header, encoding='latin1').read())
+             for h in [header] + [os.path.join(folder, f) for f in others]
+             for m in GLOBAL_DECL.finditer(open(h, encoding='latin1').read())
              if m.group(1) in where]
     if not decls:
         return Extents()
     with scratch('_sizes') as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
         shutil.copy(header, os.path.join(tmp, 'src', 'MOM.H'))
+        for f in others:
+            shutil.copy(os.path.join(folder, f), os.path.join(tmp, 'src', f))
         with open(os.path.join(tmp, 'src', 'SIZES.C'), 'w', encoding='latin1') as f:
             f.write('#include "MOM.H"\nunsigned zz_sizes[] = {\n' + ',\n'.join(
                 f'sizeof({n}[0])' if b == '[]' else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')

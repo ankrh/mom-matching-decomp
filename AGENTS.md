@@ -55,8 +55,13 @@ alignment (-a), which the game was compiled with, puts a pad byte before a switc
 table falls (user, 2026-12-19). Some resident segments hold several object files (the one at file
 offset 0x2A00 does); split such a segment only on evidence from its code, such as another executable
 holding part of it alone.
-Record layouts, global declarations and routine prototypes live in one header per version,
-`MOM.H`, which every file includes; each field keeps one type throughout (user, 2026-12-18).
+Record layouts, global declarations and routine prototypes live in `MOM.H`, one header per
+version, which every file includes; each field keeps one type throughout (user, 2026-12-18).
+Where a file's uninitialized data shows its globals first declared in an order that one run of
+declarations cannot give together with the other files' (Borland lays a file's uninitialized
+data out in the reverse of the order its globals first appear), the declarations whose order
+differs move to headers of their own, which `MOM.H` and that file include in the orders the data
+shows; each declaration still has one home (user, 2026-12-21).
 
 ## Names
 
@@ -66,12 +71,13 @@ matches, routines are named `FUN_<file offset>`, globals `g_<DS offset>`, record
 `S<file offset of the segment's start>.C` or `.ASM`; local variables may be named for what the
 code does. The offsets are WIZARDS.EXE's; what it lacks is named by its offsets in MAGIC.EXE,
 else in ITEMMAKE.EXE, with M or I after the prefix (`FUN_M<file offset>`, `g_I<DS offset>`,
-`s_M<DS offset>`, `M<file offset>.C`) (user, 2026-12-20). Each routine and global has its name in
-one place, the version's `symbols.json`, which gives its address in each executable that holds
-it. The names are the project's own (user, 2026-12-18). Names that Borland C++ 3.1's library
-defines or looks up are the library's, since TLINK binds them by name: `main`, the library
-routines the game calls (`strcpy`, `farmalloc`, `_OvrInitEms` and the like) and `_ovrbuffer`
-(user, 2026-12-21).
+`s_M<DS offset>`, `M<file offset>.C`) (user, 2026-12-20). Such a header is named
+`H<lowest DS offset of the globals it declares>.H`, by the same offsets as the globals' names.
+Each routine and global has its name in one place, the version's `symbols.json`, which gives its
+address in each executable that holds it. The names are the project's own (user, 2026-12-18).
+Names that Borland C++ 3.1's library defines or looks up are the library's, since TLINK binds
+them by name: `main`, the library routines the game calls (`strcpy`, `farmalloc`, `_OvrInitEms`
+and the like) and `_ovrbuffer` (user, 2026-12-21).
 
 Once every routine of the three executables matches (user, 2026-12-20), passes over the whole
 source make it readable, each change still matching: first they give names and the types that

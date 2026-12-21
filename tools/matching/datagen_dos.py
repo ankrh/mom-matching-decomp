@@ -29,8 +29,10 @@ to the files in link order between the files whose data lies around it, each tak
 it references, and each file defines its part. Borland lays a file's uninitialized data out in
 the reverse of the order its names first appear in, which is MOM.H's order, so MOM.H declares
 every executable's in a section of its own, at its end: each file's in descending address order
-in every executable that holds it, and otherwise in the order MOM.H had; apply writes only when
-every file matches.
+in every executable that holds it, and otherwise in the order MOM.H had. Where no one order does
+that, a file on the conflict that one executable builds declares runs of its globals first, each
+from a header of its own (H<offset>.H) that MOM.H includes where the order puts the run (bss_order);
+apply writes only when every file matches.
 """
 import argparse
 import heapq
@@ -339,7 +341,8 @@ class Version:
 
     def __init__(self, version, got):
         self.dir = version
-        self.mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read()
+        self.mom_h = flattened(version)
+        self.pre = None
         self.syms = Symbols(os.path.join(version, 'symbols.json'))
         self.texts = {}
         self.types = {n: t for n, t in declarations(self.mom_h, self.texts).items()
@@ -951,10 +954,13 @@ def compiled_data(v, stem, cfg):
 
 def _compiled(v, stem, cfg, tmp):
     os.makedirs(os.path.join(tmp, 'src'))
-    open(os.path.join(tmp, 'src', v.file(stem)), 'w', encoding='latin1', newline='').write(
-        v.source(stem))
-    open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='').write(
-        header_text(v))
+    headers = split_headers(header_text(v))
+    for name, text in headers.items():
+        open(os.path.join(tmp, 'src', name), 'w', encoding='latin1', newline='').write(text)
+    text = v.source(stem)
+    if v.pre is not None and v.file(stem).upper().endswith('.C'):
+        text = with_includes(text, v.pre.get(v.file(stem), []))
+    open(os.path.join(tmp, 'src', v.file(stem)), 'w', encoding='latin1', newline='').write(text)
     built, err = compile_candidate(cfg, tmp, cache=False)
     if err:
         raise Unwritable('it does not compile: ' + err[:400])
@@ -1030,14 +1036,44 @@ def bss_chains(v):
     return out
 
 
-def bss_order(chains, text):
-    """The names of chains ({file: {exe: [names]}}) in an order every chain keeps, each as near its
-    first declaration in text as that allows: Kahn's sort, taking first the name declared first;
-    a name text lacks takes the place of the nearest one its chains place it next to."""
+def first_declared(text):
+    """{name: offset of its first appearance in text}, comments aside."""
     first = {}
     text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), text, flags=re.S)
     for m in re.finditer(r'\b(g_[MI]?[0-9A-F]{4})\b', text):
         first.setdefault(m.group(1), m.start())
+    return first
+
+
+def bss_order(chains, text):
+    """(order, moved): the names of chains ({file: {exe: [names]}}) in an order every chain keeps,
+    each as near its first appearance in text as that allows, and {file: [[names]]}, the runs of
+    its chain that a file declares first, each from a header of its own, where no order of MOM.H
+    alone keeps every chain. Such a file is one on a cycle of the chains' constraints that one
+    executable builds, another's than WIZARDS.EXE's first (reorder())."""
+    first, moved = first_declared(text), {}
+    while True:
+        eff = {f: ({e: moved[f][0] for e in cs} if f in moved else cs) for f, cs in chains.items()}
+        order, stuck = kahn(eff, first)
+        if not stuck:
+            return order, {f: m[1] for f, m in moved.items()}
+        loop = cycle_pairs(eff, stuck)
+        for f in sorted({f for _a, _b, f, _e in loop if f not in moved and len(chains[f]) == 1},
+                        key=lambda f: (list(chains[f]) == ['WIZARDS.EXE'], f)):
+            got = reorder(chains, moved, f, first)
+            if got and len(kahn({**eff, f: {e: got[0] for e in chains[f]}}, first)[1]) < len(stuck):
+                moved[f] = got
+                break
+        else:
+            raise Unwritable('no order of MOM.H and headers lays out every executable\'s '
+                             'uninitialized data: ' + '; '.join(f'{a} before {b} ({f} in {e})'
+                                                               for a, b, f, e in loop))
+
+
+def kahn(chains, first):
+    """(order, stuck): Kahn's sort of chains' names, taking first the name declared first; a name
+    first lacks takes the place of the nearest one its chains place it next to. stuck: the names
+    a cycle keeps out of order."""
     preds, succs, key = {}, {}, {}
     for cs in chains.values():
         for c in cs.values():
@@ -1067,27 +1103,166 @@ def bss_order(chains, text):
             left[m] -= 1
             if not left[m]:
                 heapq.heappush(ready, (key[m], m))
-    if len(out) < len(preds):
-        raise Unwritable('no order of MOM.H lays out every executable\'s uninitialized data: '
-                         + cycle(chains, {n for n in preds if left[n]}))
-    return out
+    return out, {n for n in preds if left[n]}
 
 
-def cycle(chains, names):
-    """A cycle among names of chains' order constraints, as text naming the file and executable
-    that put each name before the next."""
+def reorder(chains, moved, f, first):
+    """(T, runs) for the one chain R of file f, or None when the rest of the chains leave R's own
+    order possible. The rest constrain R by the paths between its names; the longest tail of R
+    they allow stays in MOM.H's order, and the rest of R falls into runs, as few as a greedy pass
+    makes them, that MOM.H's order must keep next to each other among R's names (each a header f
+    includes first, in R's order). T: R in an order with those runs whole, for MOM.H."""
+    (R,) = chains[f].values()
+    names, succ = set(R), {}
+    for g, cs in chains.items():
+        if g != f:
+            for c in ([moved[g][0]] if g in moved else cs.values()):
+                for a, b in zip(c, c[1:]):
+                    succ.setdefault(a, set()).add(b)
+    reach = {}
+    for r in R:
+        seen, todo = set(), [r]
+        while todo:
+            for m in succ.get(todo.pop(), ()):
+                if m not in seen:
+                    seen.add(m)
+                    todo.append(m)
+        reach[r] = seen & names
+    k = len(R)
+    while k and not any(R[k - 1] in reach[s] for s in R[k:]):
+        k -= 1
+    if not k:
+        return None
+    tail = R[k:]
+
+    def edges(units):
+        of = {n: i for i, u in enumerate(units) for n in u}
+        out = [set() for _u in units]
+        for i, u in enumerate(units):
+            for n in u:
+                out[i] |= {of[m] for m in reach[n]} - {i}
+        for a, b in zip(tail, tail[1:]):
+            out[of[a]].add(of[b])
+        return out
+
+    def reaches(out, start, goal, avoid=()):
+        seen, todo = set(start), list(start)
+        while todo:
+            for m in out[todo.pop()]:
+                if m not in seen and m not in avoid:
+                    if m == goal:
+                        return True
+                    seen.add(m)
+                    todo.append(m)
+        return False
+
+    runs = [[R[0]]]
+    for j, r in enumerate(R[1:k], 1):
+        units = runs + [[x] for x in R[j:]]
+        out = edges(units)
+        b, s = len(runs) - 1, len(runs)
+        if not reaches(out, [s], b) and not reaches(out, out[b] - {s}, s, avoid={b}):
+            runs[-1].append(r)
+        else:
+            runs.append([r])
+    units = runs + [[x] for x in tail]
+    out = edges(units)
+    preds = [0] * len(units)
+    for o in out:
+        for m in o:
+            preds[m] += 1
+    pos = {n: i for i, n in enumerate(R)}
+    ukey = [min((first.get(n, float('inf')), pos[n]) for n in u) for u in units]
+    ready = [(ukey[i], i) for i, p in enumerate(preds) if not p]
+    heapq.heapify(ready)
+    T = []
+    while ready:
+        _k, i = heapq.heappop(ready)
+        T += units[i]
+        for m in out[i]:
+            preds[m] -= 1
+            if not preds[m]:
+                heapq.heappush(ready, (ukey[m], m))
+    return (T, runs) if len(T) == len(R) else None
+
+
+def cycle_pairs(chains, names):
+    """A cycle among names of chains' order constraints: [(a, b, file, exe)], each the file and
+    executable that put a before b."""
     why = {}
     for f, cs in chains.items():
         for exe, c in cs.items():
             for a, b in zip(c, c[1:]):
                 if a in names and b in names:
-                    why.setdefault(a, {}).setdefault(b, f'{f} in {exe}')
+                    why.setdefault(a, {}).setdefault(b, (f, exe))
     n, path = next(iter(sorted(names))), []
     while n not in path:                    # every name left lies on or after a cycle: walk back
         path.append(n)
         n = next(a for a in sorted(why) if n in why[a])
     loop = [n] + path[path.index(n):][::-1]
-    return '; '.join(f'{a} before {b} ({why[a][b]})' for a, b in zip(loop, loop[1:]))
+    return [(a, b) + why[a][b] for a, b in zip(loop, loop[1:])]
+
+
+INCLUDE_H = re.compile(r'^#include\s+"(H[MI]?[0-9A-F]{4}\.H)"[^\S\n]*\r?\n', re.M)
+MARK = re.compile(r'/\*<(H[MI]?[0-9A-F]{4}\.H)\*/\r?\n(.*?)/\*>\1\*/\r?\n', re.S)
+HNOTE = re.compile(r'/\* Included by MOM\.H and, before it, by .*?\*/[^\S\n]*\r?\n', re.S)
+
+
+def flattened(version):
+    """The version's MOM.H with the headers it includes in its text, each between marks that
+    split_headers() takes them out by."""
+    def inline(m):
+        text = open(os.path.join(version, m.group(1)), encoding='latin1', newline='').read()
+        nl = '\r\n' if '\r\n' in text else '\n'
+        return f'/*<{m.group(1)}*/{nl}{text}/*>{m.group(1)}*/{nl}'
+    return INCLUDE_H.sub(inline, open(os.path.join(version, 'MOM.H'), encoding='latin1',
+                                      newline='').read())
+
+
+def split_headers(text):
+    """{file name: text}: MOM.H, and each header flattened() or header_text() marked in text."""
+    out = {}
+
+    def take(m):
+        out[m.group(1)] = m.group(2)
+        return f'#include "{m.group(1)}"' + ('\r\n' if m.group(0).endswith('\r\n') else '\n')
+    out['MOM.H'] = MARK.sub(take, text)
+    return out
+
+
+def with_includes(text, headers):
+    """A C file's text including headers, in their order, before MOM.H, and no other."""
+    text = INCLUDE_H.sub('', text)
+    nl = '\r\n' if '\r\n' in text else '\n'
+    return re.sub(r'^(?=#include\s+"MOM\.H")', ''.join(f'#include "{h}"{nl}' for h in headers),
+                  text, count=1, flags=re.M)
+
+
+def write_headers(v):
+    """Write v's edited sources, MOM.H and the headers it includes, and, where header_text() set
+    them, every C file's includes of those headers; a header no longer included goes."""
+    headers = split_headers(header_text(v))
+    for name, text in headers.items():
+        open(os.path.join(v.dir, name), 'w', encoding='latin1', newline='').write(text)
+    for f in os.listdir(v.dir):
+        if INCLUDE_H.fullmatch(f'#include "{f.upper()}"\n') and f.upper() not in headers:
+            os.remove(os.path.join(v.dir, f))
+    if v.pre is not None:
+        for f in os.listdir(v.dir):
+            stem = os.path.splitext(f)[0]
+            if f.upper().endswith('.C') and (f in v.pre or INCLUDE_H.search(v.source(stem))):
+                v.src[stem] = with_includes(v.source(stem), v.pre.get(f, []))
+    for stem, text in v.src.items():
+        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
+
+
+def header_name(names):
+    """A header's name, by the lowest offset among the names of the globals it declares, as
+    those names give it: WIZARDS.EXE's, else MAGIC.EXE's (M), else ITEMMAKE.EXE's (I)."""
+    for prefix in ('', 'M', 'I'):
+        offs = [int(n[-4:], 16) for n in names if re.fullmatch(f'g_{prefix}[0-9A-F]{{4}}', n)]
+        if offs:
+            return f'H{prefix}{min(offs):04X}.H'
 
 
 def header_text(v):
@@ -1095,10 +1270,11 @@ def header_text(v):
     uninitialized globals of every executable's files declared in a section of their own, at its
     end, in groups by the file that defines them, the first executable's where two do (bss_chains(),
     bss_order())."""
-    order = []
+    order, mom_h = [], v.mom_h
     if v.bss:
         chains = bss_chains(v)
-        order = bss_order(chains, v.mom_h)
+        order, moved = bss_order(chains, v.mom_h)
+        mom_h = HNOTE.sub('', MARK.sub(lambda m: m.group(2), mom_h))
         note = NOTE.search(v.mom_h)
         if note:
             body = re.sub(r'/\*.*?\*/', ' ', v.mom_h[note.start():], flags=re.S)
@@ -1111,7 +1287,7 @@ def header_text(v):
             if left:
                 raise Unwritable('uninitialized globals this tool does not see defined: '
                                  + ' '.join(sorted(left)[:8]))
-    text = without(v.mom_h, set(v.drop) | set(order))
+    text = without(mom_h, set(v.drop) | set(order))
     nl = '\r\n' if '\r\n' in text else '\n'
     if order:
         text = GROUP.sub('', NOTE.sub('', text))
@@ -1127,24 +1303,51 @@ def header_text(v):
                 for n in c:
                     owner.setdefault(n, f)
         text = text.rstrip() + nl + nl + BSS_NOTE.replace('\n', nl) + nl
-        k = 0
-        while k < len(order):
-            f = owner[order[k]]
-            run = []
-            while k < len(order) and owner[order[k]] == f:
-                run.append(order[k])
-                k += 1
-            lines, cur = [], None
-            for n in run:
-                base, decl = v.texts[n]
-                if cur and cur[0] == base and len(cur[1]) + len(decl) + 2 <= 99:
-                    cur[1] += f', {decl}'
-                else:
-                    if cur:
-                        lines.append(cur[1] + ';')
-                    cur = [base, f'extern {base} {decl}']
-            lines.append(cur[1] + ';')
-            text += f'/* {f} */' + nl + nl.join(lines) + nl
+        at = {n: i for i, n in enumerate(order)}
+        spans = sorted((min(at[n] for n in r), max(at[n] for n in r) + 1, f)
+                       for f, runs in moved.items() for r in runs)
+        for (_s, e, f), (s2, _e, f2) in zip(spans, spans[1:]):
+            if s2 < e:
+                raise Unwritable(f'the headers {f} and {f2} include first would overlap')
+        v.pre = {}
+        for f, runs in sorted(moved.items()):
+            for r in runs:
+                s = min(at[n] for n in r)
+                v.pre.setdefault(f, []).append(header_name(order[s:max(at[n] for n in r) + 1]))
+        cuts = sorted({0, len(order)} | {x for s, e, _f in spans for x in (s, e)})
+        span = {s: (e, f) for s, e, f in spans}
+        for lo, hi in zip(cuts, cuts[1:]):
+            if lo in span:
+                h = header_name(order[lo:hi])
+                text += f'/*<{h}*/{nl}' + (
+                    f'/* Included by MOM.H and, before it, by {span[lo][1]}, whose uninitialized '
+                    f'data shows{nl}   these globals first declared in another order. */{nl}')
+            text += groups(v, order[lo:hi], owner, nl)
+            if lo in span:
+                text += f'/*>{h}*/{nl}'
+    return text
+
+
+def groups(v, order, owner, nl):
+    """Declarations of order's names, in groups by owner, each line at most 99 characters."""
+    text, k = '', 0
+    while k < len(order):
+        f = owner[order[k]]
+        run = []
+        while k < len(order) and owner[order[k]] == f:
+            run.append(order[k])
+            k += 1
+        lines, cur = [], None
+        for n in run:
+            base, decl = v.texts[n]
+            if cur and cur[0] == base and len(cur[1]) + len(decl) + 2 <= 99:
+                cur[1] += f', {decl}'
+            else:
+                if cur:
+                    lines.append(cur[1] + ';')
+                cur = [base, f'extern {base} {decl}']
+        lines.append(cur[1] + ';')
+        text += f'/* {f} */' + nl + nl.join(lines) + nl
     return text
 
 
@@ -1161,9 +1364,7 @@ def check(v, stem, lo, hi, cfg):
 
 def save(v):
     """Write v's edited sources, MOM.H and symbols.json."""
-    for stem, text in v.src.items():
-        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
-    open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
+    write_headers(v)
     exe = v.got['exe'].name
     for n in v.drop:
         v.syms.names.get(n, {}).pop(exe, None)
@@ -1188,6 +1389,9 @@ def bss_main(a, v, owners, cfg):
     bad = 0
     for stem in a.files or list(owners):
         (lo, hi, _n), = owners[stem]
+        for s, e, name, sname in v.got['acc']['contrib']:   # the file's own, if it has some
+            if name == stem.upper() + '.OBJ' and sname == '_BSS' and (e == lo or s == hi):
+                lo, hi = min(lo, s), max(hi, e)
         try:
             problems = check_bss(v, stem, lo, hi, cfg)
         except Unwritable as e:
@@ -1231,9 +1435,7 @@ def name_main(v):
         v.drop.add(old)
     v.syms.names = {n: w for n, w in v.syms.names.items() if n not in rename}
     v.drop = set(rename)
-    open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
-    for stem, text in v.src.items():
-        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
+    write_headers(v)
     v.syms.save()
     print(f'{len(rename)} renamed; symbols.json saved')
     return 0

@@ -95,12 +95,15 @@ class LayoutError(Exception):
     """A segment file that does not compile."""
 
 
-def build(text, mom_h, name, bcc):
-    """Compile one segment file; {public: (offset, length)} of its code, in offset order."""
+def build(text, mom_h, name, bcc, headers=None):
+    """Compile one segment file; {public: (offset, length)} of its code, in offset order.
+    headers: {file name: text} of the headers beside MOM.H."""
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
         open(os.path.join(tmp, 'src', name), 'w', encoding='latin1', newline='\n').write(text)
         open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='\n').write(mom_h)
+        for h, htext in (headers or {}).items():
+            open(os.path.join(tmp, 'src', h), 'w', encoding='latin1', newline='\n').write(htext)
         built, err = compile_candidate({'bcc': bcc}, tmp)
         if err:
             raise LayoutError(f'{name}: {err}')
@@ -115,7 +118,8 @@ def build(text, mom_h, name, bcc):
     return out
 
 
-def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, exact_end=True):
+def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, exact_end=True,
+            headers=None):
     """`text` (LF line ends) laid out; also the problems found, as lines. exe: the executable's
     name; where: {routine name: file offset} there (Symbols). Without exact_end (no segment
     table), the last routine may run up to 15 bytes past `end`, the next frame."""
@@ -129,7 +133,7 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, ex
                 all(FILL.match(l) for l in lines[i + 2:j]) and lines[i + 1].strip() == '{':
             del lines[i:j + 1 + (j + 1 < len(lines) and not lines[j + 1].strip())]
     have = definitions(lines, where)
-    sizes = build('\n'.join(lines), mom_h, name, bcc)
+    sizes = build('\n'.join(lines), mom_h, name, bcc, headers)
     problems = []
     inside = set()                      # inventory entries within a matched routine
     for n, at, _i, _j in have:
@@ -157,7 +161,7 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, ex
         problems.append('routines are not in address order')
         return '\n'.join(lines), problems
     for _ in range(6):                  # pad each placeholder; jumps may grow, so repeat
-        sizes = build('\n'.join(lines), mom_h, name, bcc)
+        sizes = build('\n'.join(lines), mom_h, name, bcc, headers)
         defs = definitions(lines, where)
         changed = False
         for n, at, i, j in reversed(defs):
@@ -177,7 +181,7 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, ex
                 changed = True
         if not changed:
             break
-    sizes = build('\n'.join(lines), mom_h, name, bcc)
+    sizes = build('\n'.join(lines), mom_h, name, bcc, headers)
     for n, at, _i, _j in definitions(lines, where):
         if sizes[n][0] != at - start:
             problems.append(f'{n} compiles at +0x{sizes[n][0]:X}, the executable has it at '
@@ -231,12 +235,14 @@ def lay_out_file(name, text, version, exe):
     `text` as its source (LF line ends) and the version's MOM.H and matches.json."""
     man, x = Manifest(version), exe_name(exe)
     mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read().replace('\r\n', '\n')
+    headers = {f: open(os.path.join(version, f), encoding='latin1').read().replace('\r\n', '\n')
+               for f in os.listdir(version) if f.upper().endswith('.H') and f.upper() != 'MOM.H'}
     start, end, entries = segment_spans(exe)[int(name[1:-2], 16)]
     matched = set(man.names(x, name))
     where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
              if k == 'code'}
     return lay_out(text, mom_h, name, start, end, entries, matched, man.bcc, x, where,
-                   exact_end=not no_table(exe))
+                   exact_end=not no_table(exe), headers=headers)
 
 
 def main():
