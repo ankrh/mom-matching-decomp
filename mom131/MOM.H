@@ -726,6 +726,14 @@ extern int g_C0E2, g_C0E4, g_C0E6;
 extern char *g_C0E8[];
 extern int g_9570, g_9572, g_9574, g_9576;
 void far FUN_4D060(void);
+extern int g_C0CE, g_C0D0, g_C0D8;
+extern int *g_C0D6, *g_C0DA, *g_C0DC;
+void far FUN_4C732(void);
+void far FUN_4CDFE(void);
+void far FUN_4CFC9(int, int *, int *, int *, int *);
+void far FUN_4D14B(void);
+void far FUN_4D351(void);
+void far FUN_7B253(void);
 
 struct s_D14E {
     int f_00;
