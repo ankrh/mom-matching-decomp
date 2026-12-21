@@ -1871,6 +1871,7 @@
     {"file": "SE3F00.C", "routine": "_FUN_E4A28", "target": "0xE4A28"},
     {"file": "SE3F00.C", "routine": "_FUN_E4ACD", "target": "0xE4ACD"},
     {"file": "SE51D0.C", "routine": "_FUN_E51D0", "target": "0xE51D0"},
+    {"file": "SE51D0.C", "routine": "_FUN_E53DD", "target": "0xE53DD"},
     {"file": "SE51D0.C", "routine": "_FUN_E54D2", "target": "0xE54D2"},
     {"file": "SE51D0.C", "routine": "_FUN_E5C84", "target": "0xE5C84"},
     {"file": "SE51D0.C", "routine": "_FUN_E60B6", "target": "0xE60B6"},

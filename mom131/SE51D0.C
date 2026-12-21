@@ -1,5 +1,6 @@
 /*
  * FUN_E51D0: runs player p's AI turn: sets g_7116 if the player has g_9ECA f_49E or f_158 3+ and no f_4B0, sets g_D48E to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points g_D3F0/g_D3EE/g_D3EC at the player's g_8890 region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
+ * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with g_019C f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
@@ -79,9 +80,26 @@ void far FUN_E51D0(int p)
     FUN_0AD61();
 }
 
-void far FUN_E53DD(int p1, int p2, int p3)
+int far FUN_E53DD(int region, int plane, int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int count, x, unit, stack;
+    register int i, r = region;
+
+    if (g_D48A == 9 && FUN_0FFA8(20) == 1)
+        FUN_EAD51(player, r, plane);
+    if (g_D48A + g_D48C >= g_D48E)
+        return 0;
+    if ((g_8890[plane].f_3C + player * 180)[r + 60] < 5 &&
+        (g_8890[plane].f_3C + player * 180)[r + 60] != 3 &&
+        g_D48A + g_D48C + g_D3F8 < g_D48E)
+        return 0;
+    count = 9 - g_D48C;
+    for (i = 0; i < count && i < g_D3F8; i++) {
+        stack = g_D430[i];
+        x = g_D454[i];
+        unit = g_D478[i];
+        FUN_EA19B(unit, g_D3F0[r], g_D3EE[r], stack, x);
+    }
 }
 
 void far FUN_E54D2(int a, int b, int c)
