@@ -779,6 +779,7 @@
     {"file": "S4D7A0.C", "routine": "_FUN_4E247", "target": "0x4E247"},
     {"file": "S4D7A0.C", "routine": "_FUN_4E310", "target": "0x4E310"},
     {"file": "S4D7A0.C", "routine": "_FUN_4E3F2", "target": "0x4E3F2"},
+    {"file": "S4D7A0.C", "routine": "_FUN_4E426", "target": "0x4E426"},
     {"file": "S4E4C0.C", "routine": "_FUN_4E4C0", "target": "0x4E4C0"},
     {"file": "S4E4C0.C", "routine": "_FUN_4E57D", "target": "0x4E57D"},
     {"file": "S4F4F0.C", "routine": "_FUN_4F897", "target": "0x4F897"},

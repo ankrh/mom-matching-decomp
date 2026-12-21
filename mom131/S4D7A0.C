@@ -10,6 +10,7 @@
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each g_9EC2 entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
+ * FUN_4E426 finds a matching pair in g_9CC4 unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7, int p8, int p9, int p10)
@@ -190,6 +191,14 @@ void far FUN_4E3F2(void)
 
 int far FUN_4E426(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    register int i, found;
+    found = 0;
+    for (i = 0; i < 6 && found == 0; i++) {
+        if (g_9CC4[i].f_00 == p1 && g_9CC4[i].f_01 == p2)
+            found = 1;
+    }
+    if (found == 1 && FUN_4A4FB() == 1)
+        found = 0;
+    return found;
 }
 
