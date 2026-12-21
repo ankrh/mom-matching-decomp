@@ -809,7 +809,7 @@ struct s_E5FC {
 };
 extern unsigned char g_00AA[][5];
 extern int *g_C282, *g_C276[], *g_C274;
-extern int g_C284, g_C288, g_C28A, g_C290;
+extern int g_C284, g_C286, g_C288, g_C28A, g_C290;
 void far FUN_56437(int, int);
 void far FUN_619C5(void);
 void far FUN_7B286(void);

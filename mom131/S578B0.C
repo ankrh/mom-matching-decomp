@@ -8,6 +8,8 @@
  *   below it at (x + 12, y + 19).
  * FUN_58724: picks up or drops the held item (g_C294) at hero slot's item slot idx (slot 6 is the
  *   vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
+ * FUN_58B3D: sets up the hero item screen's click fields (heroes, their item slots, vault slots,
+ *   two buttons with hotkeys "A" and "O" when no item is held, alchemy, screen and full-screen).
  * FUN_58D6D: copies up to six entries, initializes the screen, and resets its state.
  * FUN_58DD2: calculates the bounds of a 32 by 32 cell in a two-column grid.
  * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
@@ -399,11 +401,34 @@ void far FUN_58724(int slot, int idx)
 
 void far FUN_58B3D(void)
 {
-    "A";
-    "O";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, x1, y1, x2, y2;
+    int i, j;
+    for (i = 0; i < 6; i++) {
+        g_C276[i][0] = -1000;
+        g_C276[i][1] = -1000;
+        g_C276[i][2] = -1000;
+        g_C274[i] = -1000;
+        if (g_9ECA[0].f_76[i].f_00 > -1) {
+            FUN_58DD2(i, &x1, &y1, &x2, &y2);
+            g_C274[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            for (j = 0; j < 3; j++)
+                g_C276[i][j] = FUN_1DCC9(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61, y1 + 33, "", -1);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        x = g_C28E + i * 21 + 52;
+        y = g_C28C + 172;
+        g_C282[i] = FUN_1DCC9(x, y, x + 19, y + 15, "", -1);
+    }
+    g_C28A = -1000;
+    g_C288 = -1000;
+    if (g_C294 == -1) {
+        g_C28A = FUN_1DB79(g_C28E + 219, g_C28C + 155, "", g_9588, "A", -1);
+        g_C288 = FUN_1DB79(g_C28E + 219, g_C28C + 175, "", g_9586, "O", -1);
+    }
+    g_C290 = FUN_1DCC9(g_C28E + 9, g_C28C + 155, g_C28E + 48, g_C28C + 189, "", -1);
+    g_C286 = FUN_1DCC9(g_C28E, g_C28C, g_C28E + 283, g_C28C + 195, "", -1);
+    g_C284 = FUN_1DCC9(0, 0, 319, 199, "", -1);
 }
 
 void far FUN_58D6D(int p1, int * p2)
