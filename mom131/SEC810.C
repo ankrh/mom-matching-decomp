@@ -21,6 +21,7 @@
  * FUN_ED62B: checks that the tile's g_9CB0 value is nonzero and its g_9CDC value matches one of four terrain values.
  * FUN_ED6A5: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
+ * FUN_ED75E: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -368,9 +369,20 @@ int far FUN_ED71B(int x, int y, int p)
     return 0;
 }
 
-void far FUN_ED75E(void)
+int far FUN_ED75E(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile == 1) return 0;
+    if (tile == 0x12) return 0;
+    if (tile < 0x32) return 1;
+    if (tile < 0x62) return 0;
+    if (tile < 0xA2) return 1;
+    if (tile < 0xD9) return 0;
+    if (tile < 0xE9) return 1;
+    if (tile < 0x1D9) return 0;
+    if (tile < 0x1F8) return 1;
+    return 0;
 }
 
 void far FUN_ED7D9(void)
