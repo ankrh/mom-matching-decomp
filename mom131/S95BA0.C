@@ -50,20 +50,20 @@ void far FUN_95BA0(int city)
     int level;
 
     FUN_0AD61();
-    g_9CBC[city].f_43[0x64 - 0x43] = FUN_C0162(city);
-    g_9CBC[city].f_43[0x5D - 0x43] = FUN_C039E(city);
-    g_9CBC[city].f_43[0x60 - 0x43] = FUN_C066D(city);
-    g_9CBC[city].f_43[0x61 - 0x43] = FUN_975AB(city);
-    g_9CBC[city].f_43[0x63 - 0x43] = FUN_C0985(city);
-    g_9CBC[city].f_43[0x62 - 0x43] = FUN_C0A7B(city);
+    g_9CBC[city].f_64 = FUN_C0162(city);
+    g_9CBC[city].f_5D = FUN_C039E(city);
+    g_9CBC[city].f_60 = FUN_C066D(city);
+    g_9CBC[city].f_61 = FUN_975AB(city);
+    g_9CBC[city].f_63 = FUN_C0985(city);
+    g_9CBC[city].f_62 = FUN_C0A7B(city);
     if (g_9CBC[city].f_12 != 0 && g_9CBC[city].f_12 != 5) {
         level = g_BD96;
-        g_9CBC[city].f_43[0x64 - 0x43] = (long)g_9CBC[city].f_43[0x64 - 0x43] * g_1FF2[level][2] / 100;
-        g_9CBC[city].f_43[0x5D - 0x43] = (long)g_9CBC[city].f_43[0x5D - 0x43] * g_1FF2[level][-2] / 100;
-        g_9CBC[city].f_43[0x62 - 0x43] = (long)g_9CBC[city].f_43[0x62 - 0x43] * g_1FF2[level][0] / 100;
-        g_9CBC[city].f_43[0x60 - 0x43] = (long)g_9CBC[city].f_43[0x60 - 0x43] * g_1FF2[level][-1] / 100;
-        g_9CBC[city].f_43[0x63 - 0x43] = (long)g_9CBC[city].f_43[0x63 - 0x43] * g_1FF2[level][1] / 100;
-        g_9CBC[city].f_43[0x61 - 0x43] = (long)g_9CBC[city].f_43[0x61 - 0x43] * g_1FF2[level][3] / 100;
+        g_9CBC[city].f_64 = (long)g_9CBC[city].f_64 * g_1FF2[level][2] / 100;
+        g_9CBC[city].f_5D = (long)g_9CBC[city].f_5D * g_1FF2[level][-2] / 100;
+        g_9CBC[city].f_62 = (long)g_9CBC[city].f_62 * g_1FF2[level][0] / 100;
+        g_9CBC[city].f_60 = (long)g_9CBC[city].f_60 * g_1FF2[level][-1] / 100;
+        g_9CBC[city].f_63 = (long)g_9CBC[city].f_63 * g_1FF2[level][1] / 100;
+        g_9CBC[city].f_61 = (long)g_9CBC[city].f_61 * g_1FF2[level][3] / 100;
     }
 }
 void far FUN_95E3B(void)
@@ -126,7 +126,7 @@ void far FUN_95E3B(void)
         g_9ECA[i].f_26 = (long)g_9ECA[i].f_26 * g_1FF2[g_BD96][0] / 100;
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_12 != 5)
-            g_9ECA[g_9CBC[i].f_12].f_26 += g_9CBC[i].f_43[0x62 - 0x43];
+            g_9ECA[g_9CBC[i].f_12].f_26 += g_9CBC[i].f_62;
     }
     for (i = 0; i < g_BD9C; i++) {
         if (g_9ECA[i].f_52 == 0xd6) {
@@ -236,9 +236,9 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     }
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 == player) {
-            food_total += g_9CBC[i].f_43[0x60 - 0x43] - g_9CBC[i].f_43[0x61 - 0x43];
-            if (g_9CBC[i].f_14 < g_9CBC[i].f_43[0x64 - 0x43])
-                mana_total += g_9CBC[i].f_43[0x64 - 0x43] - g_9CBC[i].f_14;
+            food_total += g_9CBC[i].f_60 - g_9CBC[i].f_61;
+            if (g_9CBC[i].f_14 < g_9CBC[i].f_64)
+                mana_total += g_9CBC[i].f_64 - g_9CBC[i].f_14;
         }
     }
     for (i = 0; i < 6; i++) {
@@ -456,7 +456,7 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     sum = 0;
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 == player)
-            sum += g_9CBC[i].f_43[0x63 - 0x43];
+            sum += g_9CBC[i].f_63;
     }
     c += sum;
     for (i = 0; i < 6; i++) {

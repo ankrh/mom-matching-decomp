@@ -236,7 +236,7 @@ struct s_9274 {
     int f_1556;
     int f_1558[5][4];
     char pad1580[0x1586 - 0x1580];
-    unsigned char f_1586;
+    signed char f_1586;
     char pad1587[0x15F8 - 0x1587];
 };
 struct s_9B44 {

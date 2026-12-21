@@ -3510,7 +3510,7 @@ void far FUN_224AE(void)
 }
 void far FUN_224B9(void (far *fn)(void), int n)
 {
-    g_E8A8 = *(long *)&fn;
+    g_E8A8 = (long)fn;
     g_824A = 1;
     if (n > 0 && n < 10) {
         g_825A = n;

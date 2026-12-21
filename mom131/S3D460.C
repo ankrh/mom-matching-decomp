@@ -397,11 +397,11 @@ int far FUN_3E165(void)
     g_9CBC[g_BD94].f_43[0x5C - 0x43] = 0;
     g_9CBC[g_BD94].f_43[0x5B - 0x43] = 0;
     g_9CBC[g_BD94].f_43[0x59 - 0x43] = 0;
-    g_9CBC[g_BD94].f_43[0x5D - 0x43] = 0;
-    *(int far *)&g_9CBC[g_BD94].f_43[0x5E - 0x43] = 0;
-    g_9CBC[g_BD94].f_43[0x60 - 0x43] = 0;
-    g_9CBC[g_BD94].f_43[0x62 - 0x43] = 0;
-    g_9CBC[g_BD94].f_43[0x64 - 0x43] = 0;
+    g_9CBC[g_BD94].f_5D = 0;
+    g_9CBC[g_BD94].f_5E = 0;
+    g_9CBC[g_BD94].f_60 = 0;
+    g_9CBC[g_BD94].f_62 = 0;
+    g_9CBC[g_BD94].f_64 = 0;
     g_BD94++;
     return 1;
 }
@@ -443,7 +443,7 @@ void far FUN_3E4F9(int a, int b)
     }
     g_9CBC[a].f_12 = b;
     g_9CBC[a].f_1C = 1;
-    *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] = 0;
+    g_9CBC[a].f_5E = 0;
     g_9CBC[a].f_16 = 0;
     FUN_95BA0(a);
     FUN_C56FA();
@@ -730,16 +730,16 @@ void far FUN_3EFB1(int a, int b)
 
     cost = FUN_3F007(b);
     g_9ECA[a].f_356 -= cost;
-    *(int far *)&g_9CBC[b].f_43[0x5E - 0x43] += FUN_42BB1(g_9CBC[b].f_1C, b);
+    g_9CBC[b].f_5E += FUN_42BB1(g_9CBC[b].f_1C, b);
 }
 int far FUN_3F007(int a)
 {
     int v;
 
     v = FUN_42BB1(g_9CBC[a].f_1C, a);
-    if (*(int far *)&g_9CBC[a].f_43[0x5E - 0x43] < 1) {
+    if (g_9CBC[a].f_5E < 1) {
         v = v * 4;
-    } else if (*(int far *)&g_9CBC[a].f_43[0x5E - 0x43] >= v / 2) {
+    } else if (g_9CBC[a].f_5E >= v / 2) {
         v = v * 2;
     } else {
         v = v * 3;
@@ -757,24 +757,24 @@ void far FUN_3F079(int a, int x, int y)
     int v;
     int i;
 
-    d1 = abs(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
-    d2 = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
-    vals[0] = g_9CBC[a].f_43[0x64 - 0x43] + 1;
-    vals[1] = g_9CBC[a].f_43[0x5D - 0x43];
-    vals[3] = g_9CBC[a].f_43[0x62 - 0x43];
-    vals[4] = g_9CBC[a].f_43[0x63 - 0x43];
-    if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
-        vals[2] = g_9CBC[a].f_43[0x61 - 0x43] +
-                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    d1 = abs(g_9CBC[a].f_64 - g_9CBC[a].f_14);
+    d2 = abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
+    vals[0] = g_9CBC[a].f_64 + 1;
+    vals[1] = g_9CBC[a].f_5D;
+    vals[3] = g_9CBC[a].f_62;
+    vals[4] = g_9CBC[a].f_63;
+    if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
+        vals[2] = g_9CBC[a].f_61 +
+                  abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
     } else {
-        vals[2] = g_9CBC[a].f_43[0x60 - 0x43] +
-                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+        vals[2] = g_9CBC[a].f_60 +
+                  abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
     }
     for (i = 0; i < 5; i++) {
         switch (i) {
         case 0:
-            if (g_9CBC[a].f_14 >= g_9CBC[a].f_43[0x64 - 0x43]) {
-                v = g_9CBC[a].f_43[0x64 - 0x43];
+            if (g_9CBC[a].f_14 >= g_9CBC[a].f_64) {
+                v = g_9CBC[a].f_64;
             } else {
                 v = g_9CBC[a].f_14;
             }
@@ -785,7 +785,7 @@ void far FUN_3F079(int a, int x, int y)
             }
             g_BF70[0] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, "", -1);
             k = pos;
-            if (g_9CBC[a].f_43[0x64 - 0x43] >= g_9CBC[a].f_14) {
+            if (g_9CBC[a].f_64 >= g_9CBC[a].f_14) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94A0[i], g_94E6[i]);
             } else {
                 FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94AC, g_94F0);
@@ -794,19 +794,19 @@ void far FUN_3F079(int a, int x, int y)
             break;
         case 2:
             pos = x;
-            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
-                v = g_9CBC[a].f_43[0x61 - 0x43];
+            if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
+                v = g_9CBC[a].f_61;
             } else {
-                v = g_9CBC[a].f_43[0x60 - 0x43];
+                v = g_9CBC[a].f_60;
             }
             FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
             if (v > 0) {
                 pos = pos + 5;
             }
             g_BF70[3] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, "", -1);
-            v = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+            v = abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
             k = pos;
-            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
+            if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
             } else {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94AA, g_97A2);
@@ -841,24 +841,24 @@ void far FUN_3F5E1(int a, int x, int y)
     int v;
     int i;
 
-    d1 = abs(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
-    d2 = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
-    vals[0] = g_9CBC[a].f_43[0x64 - 0x43] + 1;
-    vals[1] = g_9CBC[a].f_43[0x5D - 0x43];
-    vals[3] = g_9CBC[a].f_43[0x62 - 0x43];
-    vals[4] = g_9CBC[a].f_43[0x63 - 0x43];
-    if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
-        vals[2] = g_9CBC[a].f_43[0x61 - 0x43] +
-                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    d1 = abs(g_9CBC[a].f_64 - g_9CBC[a].f_14);
+    d2 = abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
+    vals[0] = g_9CBC[a].f_64 + 1;
+    vals[1] = g_9CBC[a].f_5D;
+    vals[3] = g_9CBC[a].f_62;
+    vals[4] = g_9CBC[a].f_63;
+    if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
+        vals[2] = g_9CBC[a].f_61 +
+                  abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
     } else {
-        vals[2] = g_9CBC[a].f_43[0x60 - 0x43] +
-                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+        vals[2] = g_9CBC[a].f_60 +
+                  abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
     }
     for (i = 0; i < 5; i++) {
         switch (i) {
         case 0:
-            if (g_9CBC[a].f_14 >= g_9CBC[a].f_43[0x64 - 0x43]) {
-                v = g_9CBC[a].f_43[0x64 - 0x43];
+            if (g_9CBC[a].f_14 >= g_9CBC[a].f_64) {
+                v = g_9CBC[a].f_64;
             } else {
                 v = g_9CBC[a].f_14;
             }
@@ -867,7 +867,7 @@ void far FUN_3F5E1(int a, int x, int y)
             if (v > 0) {
                 pos = pos + 6;
             }
-            if (g_9CBC[a].f_43[0x64 - 0x43] >= g_9CBC[a].f_14) {
+            if (g_9CBC[a].f_64 >= g_9CBC[a].f_14) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94A0[i], g_94E6[i]);
             } else {
                 FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94AC, g_94F0);
@@ -875,17 +875,17 @@ void far FUN_3F5E1(int a, int x, int y)
             break;
         case 2:
             pos = x;
-            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
-                v = g_9CBC[a].f_43[0x61 - 0x43];
+            if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
+                v = g_9CBC[a].f_61;
             } else {
-                v = g_9CBC[a].f_43[0x60 - 0x43];
+                v = g_9CBC[a].f_60;
             }
             FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
             if (v > 0) {
                 pos = pos + 5;
             }
-            v = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
-            if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
+            v = abs(g_9CBC[a].f_60 - g_9CBC[a].f_61);
+            if (g_9CBC[a].f_60 >= g_9CBC[a].f_61) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
             } else {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94AA, g_97A2);
@@ -982,8 +982,8 @@ void far FUN_3FB79(int a)
     step = 5;
     ten = 10;
     cols = 10;
-    full = *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] / ten;
-    part = *(int far *)&g_9CBC[a].f_43[0x5E - 0x43] % ten;
+    full = g_9CBC[a].f_5E / ten;
+    part = g_9CBC[a].f_5E % ten;
     n = FUN_C1257(a) / ten;
     if (n == 0) {
         n = 1;

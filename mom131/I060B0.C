@@ -464,7 +464,7 @@ char *far FUN_I06E5D(int type)
                     itoa(g_I1D3E[g_I1D3C].f_2C, number, 10);
                     strcat(result, number);
                 }
-            } else strcat(result, (char *)g_I1C06 + value * 30);
+            } else strcat(result, g_I1C06[value].f_00);
         } else strcat(result, names[g_I1C06[value].f_16]);
     }
     if (found == 1 && strlen(result) > 26)
