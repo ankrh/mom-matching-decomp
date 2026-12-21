@@ -28,6 +28,7 @@
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's g_9EC2 tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
+ * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a g_9108 entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in g_90D4/g_90B6/g_9098.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
@@ -1776,11 +1777,88 @@ int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
     return 1;
 }
 
-void far FUN_EA86D(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int found;
+    int found2;
+    int i;
+    int xx;
+    int fx;
+    int fy;
+    int land;
+    int tx;
+    int ty;
+    int a;
+    int b;
+    int busy;
+    int rx;
+    int ry;
+    register int ux;
+    register int uy;
+
+    land = g_9CD0[plane][y][x];
+    ux = g_9EC2[unit].f_00;
+    uy = g_9EC2[unit].f_00;
+    plane = g_9EC2[unit].f_02;
+    busy = 0;
+    if (FUN_51BBC(unit) != 0 || FUN_51C9B(unit) != 0)
+        busy = 1;
+    if ((&g_8FAC)[plane][player] == 0)
+        return 0;
+    rx = (&g_8F9E)[plane][player];
+    ry = (&g_8F9A)[plane][player];
+    if (busy == 1) {
+        FUN_EA19B(unit, rx, ry, i2, j2);
+    } else {
+        found = 0;
+        for (uy = y - 1; uy < y + 2; uy++) {
+            if (uy > 0 && uy < 40) {
+                for (xx = x - 1; xx < x + 2; xx++) {
+                    ux = xx;
+                    if (ux < 0)
+                        ux += 60;
+                    if (ux >= 60)
+                        ux -= 60;
+                    if (FUN_ED75E(ux, uy, plane) != 0) {
+                        found = 1;
+                        tx = xx;
+                        ty = uy;
+                    }
+                }
+            }
+        }
+        if (found == 0) {
+            FUN_EF84A(x, y, plane, &tx, &ty);
+            if (FUN_EFACC(tx, ty, plane, &tx, &ty) == 1)
+                FUN_EA19B(unit, tx, ty, i2, j2);
+        } else {
+            found2 = 0;
+            for (i = 0; i < g_910C && found2 == 0; i++) {
+                if (g_9108[i].f_02 == plane) {
+                    if (g_9108[i].f_03 & 1) {
+                        ux = g_9108[i].f_00;
+                        uy = g_9108[i].f_01;
+                        if (FUN_02CC8(x - ux) < 2 && FUN_02CC8(y - uy) < 2) {
+                            found2 = 1;
+                            fx = ux;
+                            fy = uy;
+                            a = g_9108[i].f_06;
+                            b = 9 - g_9108[i].f_07;
+                        }
+                    }
+                }
+            }
+            if (found2 == 1) {
+                FUN_EA19B(unit, fx, fy, i2, j2);
+            } else if (g_9096 < 15) {
+                FUN_EA33D(unit, i2, j2);
+                g_90D4[g_9096] = tx;
+                g_90B6[g_9096] = ty;
+                g_9098[g_9096] = plane;
+                g_9096++;
+            }
+        }
+    }
 }
 
 int far FUN_EAB55(int a, int b, int c)

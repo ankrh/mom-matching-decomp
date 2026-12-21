@@ -328,7 +328,7 @@ int far FUN_EF794(int x, int y, int p)
     return best;
 }
 
-void far FUN_EF84A(void)
+void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
