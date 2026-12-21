@@ -1721,13 +1721,20 @@ def show_data(exe, obj, ds, problems):
 
 def verify(d, exe=None):
     """The version check of TESTS.md: check_tree() of version directory d for each executable its
-    files build into (or exe, a path), every routine shown."""
-    from layout_dos import segment_spans
+    files build into (or exe, a path), every routine shown. An executable's segment spans come
+    from spans/<EXE>.json beside this file where there is one (a task directory's), else from
+    layout_dos."""
     paths = [game_exe(exe)] if exe else [game_exe(e) for e in Manifest(d).exes()]
     worst = 0
     for path in paths:
         print(f'== {exe_name(path)}')
-        worst = max(worst, check_tree(d, path, segment_spans(path), {}, verbose=True))
+        saved = os.path.join(_here, 'spans', exe_name(path) + '.json')
+        if os.path.exists(saved):
+            spans = {int(b): tuple(v) for b, v in json.load(open(saved, encoding='utf-8')).items()}
+        else:
+            from layout_dos import segment_spans
+            spans = segment_spans(path)
+        worst = max(worst, check_tree(d, path, spans, {}, verbose=True))
     return worst
 
 

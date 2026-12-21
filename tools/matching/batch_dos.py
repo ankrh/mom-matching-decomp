@@ -308,6 +308,10 @@ def task_dir(run_dir, exe_path, edits=None):
             write_lf(os.path.join(base, f), '')
     json.dump({str(b): v for b, v in segment_spans(exe_path).items()},
               open(os.path.join(run_dir, 'spans.json'), 'w', encoding='utf-8'))
+    os.makedirs(os.path.join(run_dir, 'spans'))                 # for `python match.py verify src`
+    for e in manifest().exes():
+        json.dump({str(b): v for b, v in segment_spans(game_exe(e)).items()},
+                  open(os.path.join(run_dir, 'spans', e + '.json'), 'w', encoding='utf-8'))
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
     shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
