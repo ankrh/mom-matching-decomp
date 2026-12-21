@@ -1045,6 +1045,7 @@ void far FUN_E7074(int, int, int, int, int, int, int);
 void far FUN_E875E(int);
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
 void far FUN_E90C2(int, int, int);
+extern int g_D3FA[], g_D40C[], g_D41E[], g_D430[], g_D442[], g_D454[], g_D466[], g_D478[];
 extern struct s_9EC2 far *g_9EC2;
 extern struct s_9EC6 far *g_9EC6;
 extern struct s_9ECA g_9ECA[];

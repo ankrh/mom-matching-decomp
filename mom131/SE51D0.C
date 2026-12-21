@@ -4,6 +4,7 @@
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
+ * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
@@ -323,13 +324,111 @@ void far FUN_E9006(void)
     }
 }
 
-void far FUN_E90C2(int a, int b, int c)
+void far FUN_E90C2(int a, int b, int max)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int v, j, t, flag, slot, k, c, n;
+    int idx[10], cost[10], val[10];
+    register int si, di;
+    n = 0;
+    for (j = 0; j < b; j++) {
+        v = g_9D4C[a][j];
+        if (v == -1)
+            continue;
+        t = g_9EC2[v].f_05;
+        if (g_019C[t].f_16 == 0 && !(g_019C[t].f_1E & 0x20) && !(g_019C[t].f_1E & 0x400) &&
+            g_019C[t].f_14 == 0) {
+            idx[n] = j;
+            val[n] = v;
+            cost[n] = FUN_98918(t) / 10;
+            n++;
+        }
+    }
+    for (di = 0; di < n - 1; di++) {
+        for (si = 0; si < n - 1; si++) {
+            if (cost[si] < cost[si + 1]) {
+                FUN_102E1(&cost[si], &cost[si + 1]);
+                FUN_102E1(&idx[si], &idx[si + 1]);
+                FUN_102E1(&val[si], &val[si + 1]);
+            }
+        }
+    }
+    if (max < n)
+        n = max;
+    for (k = 0; k < n; k++) {
+        j = idx[k];
+        v = val[k];
+        c = cost[k];
+        if (FUN_51BBC(v) || FUN_51C9B(v))
+            flag = 1;
+        else
+            flag = 0;
+        if (g_D3F8 < 9) {
+            g_D454[g_D3F8] = j;
+            g_D430[g_D3F8] = a;
+            g_D40C[g_D3F8] = c;
+            g_D478[g_D3F8] = v;
+            g_D3F8++;
+            if (c < g_D3F4)
+                g_D3F4 = c;
+        } else if (c > g_D3F4) {
+            slot = 0;
+            for (di = 0; di < 9; di++)
+                if (g_D40C[di] == g_D3F4)
+                    slot = di;
+            g_D454[slot] = j;
+            g_D430[slot] = a;
+            g_D40C[slot] = c;
+            g_D478[slot] = v;
+            g_D3F4 = 10000;
+            for (di = 0; di < 9; di++)
+                if (g_D40C[di] < g_D3F4)
+                    g_D3F4 = g_D40C[di];
+        }
+        if (flag == 1) {
+            if (g_D3F6 < 9) {
+                g_D442[g_D3F6] = j;
+                g_D41E[g_D3F6] = a;
+                g_D3FA[g_D3F6] = c;
+                g_D466[g_D3F6] = v;
+                g_D3F6++;
+                if (c < g_D3F2)
+                    g_D3F2 = FUN_98918(v) / 10;
+            } else if (c > g_D3F2) {
+                slot = 0;
+                for (di = 0; di < 9; di++)
+                    if (g_D3FA[di] == g_D3F2)
+                        slot = di;
+                g_D442[slot] = j;
+                g_D41E[slot] = a;
+                g_D3FA[slot] = c;
+                g_D466[slot] = v;
+                g_D3F2 = 10000;
+                for (di = 0; di < 9; di++)
+                    if (g_D3FA[di] < g_D3F2)
+                        g_D3F2 = g_D3FA[di];
+            }
+        }
+    }
+    for (di = 0; di < g_D3F8 - 1; di++) {
+        for (si = 0; si < g_D3F8 - 1; si++) {
+            if (g_D40C[si] < g_D40C[si + 1]) {
+                FUN_102E1(&g_D454[si], &g_D454[si + 1]);
+                FUN_102E1(&g_D430[si], &g_D430[si + 1]);
+                FUN_102E1(&g_D40C[si], &g_D40C[si + 1]);
+                FUN_102E1(&g_D478[si], &g_D478[si + 1]);
+            }
+        }
+    }
+    for (di = 0; di < g_D3F6 - 1; di++) {
+        for (si = 0; si < g_D3F6 - 1; si++) {
+            if (g_D3FA[si] < g_D3FA[si + 1]) {
+                FUN_102E1(&g_D442[si], &g_D442[si + 1]);
+                FUN_102E1(&g_D41E[si], &g_D41E[si + 1]);
+                FUN_102E1(&g_D3FA[si], &g_D3FA[si + 1]);
+                FUN_102E1(&g_D466[si], &g_D466[si + 1]);
+            }
+        }
+    }
 }
 
 void far FUN_E956F(void)
