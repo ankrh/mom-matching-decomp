@@ -7,6 +7,7 @@
 | `AGENTS.md` | CONTRACT |
 | `TASKS.md` | TASKS |
 | `SETUP.md` | REFERENCE: how to set up and check the toolchain; agents keep it current |
+| `GLOSSARY.md` | REFERENCE: the game's terms, from MoMwiki and the game's own strings, each with the identifier form names use; agents keep it current |
 | `tools/README.md` | REFERENCE: what the tools assume and how another project adapts them (`project.json`); agents keep it current |
 | `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
@@ -88,5 +89,5 @@ source make it readable, each change still matching: first one undoes the forms 
 make the bytes match; then, routine by routine, they give names and the types that go with them,
 add comments and improve the code's structure wherever that makes it more readable, removing
 `goto`s being one example of many (user, 2026-12-19; 2026-12-21).
-Names then follow a glossary of game terms, taken from MoMwiki and the game's own strings; in
-those passes agents may look terms up on MoMwiki in a browser (user, 2026-12-18).
+Names then follow `GLOSSARY.md`; in those passes agents may look terms up on MoMwiki in a
+browser (user, 2026-12-18).
