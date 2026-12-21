@@ -2883,7 +2883,7 @@ extern char g_C090[];
 extern int group_moves;
 /* S4A5D0.C */
 extern char g_C094[];
-extern int g_C092;
+extern int shortage_flash;
 /* S4AFA0.C */
 extern int *cities_screen_shown_cities, *cities_screen_cities, g_C0B4, g_C0B2, cities_screen_row_controls[], num_cities_screen_row_controls, cities_screen_num_cities, cities_screen_first_row, cities_screen_cur_row;
 /* S4C040.C */

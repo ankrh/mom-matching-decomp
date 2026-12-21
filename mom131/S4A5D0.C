@@ -5,8 +5,8 @@
  *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with minimap_picture.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  * FUN_4AB36: sets a help region and draws graphics when g_9444 is 1.
- * FUN_4AB89: sets g_C092 to -1.
- * FUN_4AB94: sets g_C092 to 0.
+ * FUN_4AB89: sets shortage_flash to -1.
+ * FUN_4AB94: sets shortage_flash to 0.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by special_action.
  * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
  * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
@@ -15,7 +15,7 @@
  * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
  */
 #include "MOM.H"
-int g_C092;
+int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
 char g_C094[4];
 void far FUN_4A5D0(void)
 {
@@ -66,17 +66,17 @@ void far FUN_4A662(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0);
     if (gold < 0) {
-        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        if (shortage_flash > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
         FUN_0C701(0);
     } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
     FUN_0CA4C(0x111,0x65,gold); FUN_0CC63(0x116,0x65,"Gold");
     if (food < 0) {
-        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        if (shortage_flash > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
         FUN_0C701(0);
     } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
     FUN_0CA4C(0x111,0x85,food); FUN_0CC63(0x116,0x85,"Food");
     if (mana < 0) {
-        if (g_C092 > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
+        if (shortage_flash > -1) FUN_0C5D5(0,15,0,0); else FUN_0C5D5(0,2,0,0);
         FUN_0C701(0);
     } else { FUN_0C5D5(0,4,0,0); FUN_0C701(0xb8); }
     FUN_0CA4C(0x111,0xa5,mana); FUN_0CC63(0x116,0xa5,"Mana");
@@ -100,7 +100,7 @@ void far FUN_4A662(void)
         help_regions[selected+18].x2 = 0x12c;
         help_regions[selected+18].y2 = 0xa3;
     }
-    if (g_C092 > -1) FUN_0F4D3(0xc6,0x28,0,0,0x3f,0,0,3);
+    if (shortage_flash > -1) FUN_0F4D3(0xc6,0x28,0,0,0x3f,0,0,3);
 }
 
 void far FUN_4AB36(void)
@@ -119,12 +119,12 @@ void far FUN_4AB36(void)
 
 void far FUN_4AB89(void)
 {
-    g_C092 = -1;
+    shortage_flash = -1;
 }
 
 void far FUN_4AB94(void)
 {
-    g_C092 = 0;
+    shortage_flash = 0;
 }
 
 void far FUN_4AB9F(void)
