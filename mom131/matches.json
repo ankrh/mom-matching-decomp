@@ -98,6 +98,7 @@
     {"file": "S093A0.C", "routine": "_FUN_093A1", "target": "0x93A1"},
     {"file": "S093A0.C", "routine": "_FUN_09418", "target": "0x9418"},
     {"file": "S093A0.C", "routine": "_FUN_09447", "target": "0x9447"},
+    {"file": "S093A0.C", "routine": "_FUN_09476", "target": "0x9476"},
     {"file": "S09490.ASM", "routine": "_FUN_0949C", "target": "0x949C"},
     {"file": "S09490.ASM", "routine": "_FUN_094F4", "target": "0x94F4"},
     {"file": "S09490.ASM", "routine": "_FUN_09510", "target": "0x9510"},

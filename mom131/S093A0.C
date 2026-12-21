@@ -4,6 +4,7 @@
    FUN_09418: reads size*count bytes (stored in g_E5E6) from the DOS file handle g_E5E8 into
    buf_seg:buf (DS when buf_seg is 0) with int 21h function 3Fh.
    FUN_09447: writes size*count bytes from buf_seg:buf to g_E5E8 using DOS int 21h function 40h.
+   FUN_09476: seeks in the DOS file handle g_E5E8 using int 21h function 42h.
  */
 #include "MOM.H"
 int far FUN_093A1(char * name, char * mode)
@@ -81,9 +82,17 @@ int far FUN_09447(int buf, int buf_seg, int size, int count)
     }
 }
 
-void far FUN_09476()
+int far FUN_09476(int handle, long position, int mode)
 {
-    __emit__(PAD16, 0);
+    /* Assembly: a DOS call (ASSEMBLY.md). */
+    asm {
+        mov ax, mode
+        mov ah, 0x42
+        mov bx, g_E5E8
+        mov dx, word ptr position
+        mov cx, word ptr position+2
+        int 0x21
+    }
 }
 
 void far FUN_0948C(int p1)

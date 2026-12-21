@@ -3381,7 +3381,7 @@ int far FUN_09447();
 extern char far *g_9CD4, far *g_9CD8;
 extern int g_BDCE[];
 void far FUN_0948C(int);
-void far FUN_09476();
+int far FUN_09476();
 struct s_E8CC {
     char f_00;
     char f_01;
