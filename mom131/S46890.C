@@ -4,13 +4,13 @@
  * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
  * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets g_9444 and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
- * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
+ * FUN_473EA resets special_action and runs four checks on the collected unit list.
  * FUN_47441 lists the f_00 of each cur_group_units entry whose f_02 is 1 and stores how many it found.
  * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
  * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
- * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
- * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
- * FUN_47E7A checks for a qualifying spirit and node, setting g_C04E when the node can be claimed or guarded.
+ * FUN_47D06 checks a list of units for a qualifying type and clears special_action when found.
+ * FUN_47DBA checks unit types and the first unit's map tile, setting special_action when both qualify.
+ * FUN_47E7A checks for a qualifying spirit and node, setting special_action when the node can be claimed or guarded.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
@@ -47,7 +47,7 @@ int far FUN_46890(int index)
                 if (flag == 1) {
                     cur_group_units[index].selected = 1;
                     if (unit_list[unit].order == 3)
-                        g_C068 = 0;
+                        path_shown = 0;
                     unit_list[unit].order = 0;
                     unit_list[unit].finished = 0;
                     unit_list[unit].road_turns_left = -1;
@@ -190,7 +190,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
         r = FUN_4716D(player, plane);
         if (r == 1) {
             g_9444 = 1;
-            g_C068 = 0;
+            path_shown = 0;
             done = 1;
         } else {
             unit = g_BD8E;
@@ -303,7 +303,7 @@ void far FUN_473EA(void)
     int count;
     int list[9];
 
-    g_C04E = -1;
+    special_action = -1;
     FUN_47441(&count, list);
     FUN_47D06(count, list);
     FUN_456D0(count, list);
@@ -527,7 +527,7 @@ int far FUN_47D06(int count, int *list)
             found = 1;
     }
     if (found == 1) {
-        g_C04E = 0;
+        special_action = 0;
         return 1;
     }
     return 0;
@@ -550,7 +550,7 @@ int far FUN_47DBA(int count, int *list)
         x = unit_list[*p].x;
         y = unit_list[*p].y;
         if (((unsigned char)square_flags[g_BD86][y][x] & 0x20) == 0x20) {
-            g_C04E = 2;
+            special_action = 2;
             return 1;
         }
     }
@@ -587,13 +587,13 @@ int far FUN_47E7A(int count, int *list)
                 if (magic_nodes[node].f_2E & 1)
                     return 0;
                 else
-                    g_C04E = 9;
+                    special_action = 9;
                 return 1;
             } else {
                 if (magic_nodes[node].f_2E & 2)
                     return 0;
                 else if (special == 1) {
-                    g_C04E = 9;
+                    special_action = 9;
                     return 1;
                 } else
                     return 0;

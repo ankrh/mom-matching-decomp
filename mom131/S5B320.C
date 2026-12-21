@@ -104,11 +104,11 @@ void far FUN_5B593(int p1, int p2, int p3)
     while (done == 0) {
         FUN_07246();
         FUN_1E9D3();
-        for (i = 0; i < 9; i++) g_C052[i] = -100;
+        for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
         if (g_C2A8 == 0) {
             for (i = 0; i < g_C2AA; i++) {
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
-                g_C052[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+                group_unit_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
             }
         }
         FUN_3FEF6(x + 0x72, y + 0x36);
@@ -156,7 +156,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             redraw = 1;
         }
         for (i = 0; i < g_C2AA; i++) {
-            if (g_C052[i] == input) {
+            if (group_unit_controls[i] == input) {
                 FUN_071FF();
                 if (city_list[g_9644].owner == g_BD8C) {
                     g_BD84 = city_list[g_9644].x;
@@ -168,7 +168,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             }
         }
         for (i = 0; i < g_C2AA; i++) {
-            if (-g_C052[i] == input) {
+            if (-group_unit_controls[i] == input) {
                 FUN_071FF();
                 FUN_1A147();
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);

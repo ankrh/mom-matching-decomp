@@ -3,8 +3,8 @@
 #include "MOM.H"
 void far FUN_788C0(void)
 {
-    g_C084 = 0xF7;
-    g_C082 = 0x4F;
+    group_grid_left = 0xF7;
+    group_grid_top = 0x4F;
     g_C480 = -1;
     g_C47E = -1;
     FUN_6DA79();

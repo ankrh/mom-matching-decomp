@@ -89,7 +89,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             result = 0;
             done = -1;
         }
-        if (input == g_C072) {
+        if (input == plane_control) {
             FUN_071FF();
             FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_D24E0();
@@ -418,7 +418,7 @@ int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
 
 void far FUN_50CC9(void)
 {
-    g_C086 = FUN_07D1E(g_998E, 0x12f);
+    minimap_picture = FUN_07D1E(g_998E, 0x12f);
     spell_target_mouse_regions = FUN_07AD2(0x618);
     g_C148 = FUN_07B09(100);
 }

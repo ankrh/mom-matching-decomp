@@ -26,7 +26,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     FUN_48876(p1, p4, p5, p6);
     if (num_cur_group_units == 0) return 0;
     FUN_486FD();
-    g_C068 = 0;
+    path_shown = 0;
     chosen = -1;
     if (p1 == g_BD8C) {
         for (i = 0; i < num_cur_group_units; i++) {
@@ -44,7 +44,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     FUN_47441(&count, list);
     FUN_48B72(count, list);
     FUN_45805(count, list, p4);
-    if (num_cur_group_units < 1) g_C068 = 0;
+    if (num_cur_group_units < 1) path_shown = 0;
 }
 
 void far FUN_486FD(void)

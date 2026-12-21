@@ -1,17 +1,17 @@
 /*
- * FUN_4A5D0: sets g_C086 to the result of FUN_07D1E(g_998E, 0x12f).
- * FUN_4A5E7: sets g_C086 to the result of FUN_07D1E(g_998E, 0x12f).
+ * FUN_4A5D0: sets minimap_picture to the result of FUN_07D1E(g_998E, 0x12f).
+ * FUN_4A5E7: sets minimap_picture to the result of FUN_07D1E(g_998E, 0x12f).
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
- *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with g_C086.
+ *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with minimap_picture.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  * FUN_4AB36: sets a help region and draws graphics when g_9444 is 1.
  * FUN_4AB89: sets g_C092 to -1.
  * FUN_4AB94: sets g_C092 to 0.
- * FUN_4AB9F: resets and draws four graphics, choosing the last by g_C04E.
+ * FUN_4AB9F: resets and draws four graphics, choosing the last by special_action.
  * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
  * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
  *   into g_C6E0/g_C668 (FUN_CE51E, or FUN_10C2A toward f_1D, f_1E), drops the steps up to the
- *   unit's own position, and sets g_C068 when steps remain; returns 0 when there is none.
+ *   unit's own position, and sets path_shown when steps remain; returns 0 when there is none.
  * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
  */
 #include "MOM.H"
@@ -19,12 +19,12 @@ int g_C092;
 char g_C094[4];
 void far FUN_4A5D0(void)
 {
-    g_C086 = FUN_07D1E(g_998E, 0x12f);
+    minimap_picture = FUN_07D1E(g_998E, 0x12f);
 }
 
 void far FUN_4A5E7(void)
 {
-    g_C086 = FUN_07D1E(g_998E, 0x12f);
+    minimap_picture = FUN_07D1E(g_998E, 0x12f);
 }
 
 void far FUN_4A5FE(void)
@@ -38,7 +38,7 @@ void far FUN_4A5FE(void)
     y = 30;
     FUN_4DB8C(x, y);
     FUN_4E61C(&a, &b, (g_BD8A + 6) % 60, g_BD88 + 5, x, y);
-    FUN_D37D3(a, b, g_BD86, g_C086, x, y, 0, 0, 0);
+    FUN_D37D3(a, b, g_BD86, minimap_picture, x, y, 0, 0, 0);
 }
 
 void far FUN_4A662(void)
@@ -135,7 +135,7 @@ void far FUN_4AB9F(void)
     FUN_13913(0x118, 0xb0, g_9958);
     FUN_13D2C(g_9956, 0);
     FUN_13913(0xf6, 0xba, g_9956);
-    if (g_C04E != -1) {
+    if (special_action != -1) {
         FUN_13D2C(g_9952, 0);
         FUN_13913(0x118, 0xba, g_9952);
     } else {
@@ -146,8 +146,8 @@ void far FUN_4AB9F(void)
 
 void far FUN_4AC47(register int p1, register int * p2, register int * p3, int * p4, int * p5)
 {
-    *p2 = g_C084 + (p1 % 3) * 23;
-    *p3 = g_C082 + (p1 / 3) * 29;
+    *p2 = group_grid_left + (p1 % 3) * 23;
+    *p3 = group_grid_top + (p1 / 3) * 29;
     *p4 = *p2 + 22;
     *p5 = *p3 + 28;
 }
@@ -179,29 +179,29 @@ int far FUN_4AC99(int unit)
     FUN_515F8(path, units, n);
     result = FUN_72A63(n, units, buf);
     if (unit_list[unit].road_turns_left == -1) {
-        g_C066 = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
+        num_path_steps = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
             x, y, f09, f0A, g_BD86, g_C6E0, g_C668, g_C5F0, 1, 0x1e, result, n, f03);
     } else {
         f1D = unit_list[unit].road_from_x;
         f1E = unit_list[unit].road_from_y;
-        g_C066 = FUN_10C2A(f1D, f1E, f09, f0A, g_C6E0, g_C668, 0x3c);
+        num_path_steps = FUN_10C2A(f1D, f1E, f09, f0A, g_C6E0, g_C668, 0x3c);
         found = -1;
-        for (i = 0; i < g_C066; i++) {
+        for (i = 0; i < num_path_steps; i++) {
             if (g_C6E0[i] == x && g_C668[i] == y) {
                 found = i;
                 break;
             }
         }
         if (found != -1) {
-            g_C066 = g_C066 - found - 1;
-            for (i = 0; i < g_C066; i++) {
+            num_path_steps = num_path_steps - found - 1;
+            for (i = 0; i < num_path_steps; i++) {
                 g_C6E0[i] = g_C6E0[found + i + 1];
                 g_C668[i] = g_C668[found + i + 1];
             }
         }
     }
-    if (g_C066 > 0)
-        g_C068 = 1;
+    if (num_path_steps > 0)
+        path_shown = 1;
 }
 
 void far FUN_4AEA5(int count, signed char *xs, signed char *ys)

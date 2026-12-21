@@ -22,7 +22,7 @@ void far FUN_38820(void)
     FUN_485E0(g_BD8C);
     g_BD8E = 0;
     g_BD84 = wizard_fortresses->x; g_BD82 = wizard_fortresses->y;
-    g_C084 = 247; g_C082 = 79;
+    group_grid_left = 247; group_grid_top = 79;
     g_BD86 = wizard_fortresses->plane;
     FUN_46755(); FUN_4A5D0();
     FUN_4E4C0(&g_BD8A, &g_BD88, wizard_fortresses->x, wizard_fortresses->y, g_BD86);

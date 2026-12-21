@@ -8,7 +8,7 @@
  * FUN_4D14B counts the current player's units and collects their distinct positions into groups.
  * FUN_4D256 groups matching records into an index list and counts them per row.
  * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
- * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets g_C086.
+ * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
  * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
  * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
  */
@@ -549,7 +549,7 @@ void far FUN_4D351(void)
         if (unit > -1 && unit_list[unit].owner != -1)
             g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, g_998E);
     }
-    g_C086 = FUN_07E1C(g_998E, 0x99);
+    minimap_picture = FUN_07E1C(g_998E, 0x99);
 }
 
 void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)

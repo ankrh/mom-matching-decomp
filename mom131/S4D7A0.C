@@ -94,7 +94,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
         }
     }
     FUN_4E61C(&g_C122, &g_C120, (x + 6) % 60, y + 5, g_C11E, g_C11C);
-    FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C, 0, 0, 0);
+    FUN_D37D3(g_C122, g_C120, plane, minimap_picture, g_C11E, g_C11C, 0, 0, 0);
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
         FUN_4DA0B(x, y, plane);
@@ -177,7 +177,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         FUN_498CB(x, y, u, 2);
     }
     u = cur_group_units[0].unit;
-    FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C,
+    FUN_D37D3(g_C122, g_C120, plane, minimap_picture, g_C11E, g_C11C,
               unit_list[u].x, unit_list[u].y, 1);
 }
 
@@ -193,7 +193,7 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     int x, y;
     color = 13;
     FUN_0B2A7();
-    FUN_152D2(p1, p2, g_C086);
+    FUN_152D2(p1, p2, minimap_picture);
     x = p3 / 2;
     y = p4 / 2;
     x -= 6;

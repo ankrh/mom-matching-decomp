@@ -65,7 +65,7 @@ int far FUN_4F4F0(void)
     FUN_0C62F(0);
     FUN_22515();
     FUN_224B9(FUN_4F98D, 1);
-    g_C086 = FUN_07D1E(g_998E, 153);
+    minimap_picture = FUN_07D1E(g_998E, 153);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);

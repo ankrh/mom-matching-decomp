@@ -382,8 +382,8 @@ void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     if (g_C126 < 4)
         flag = 1;
     FUN_4E61C(&x, &y, p6, p7, width, height);
-    FUN_D37D3(x, y, p5, g_C086, width, height, p6, p7, flag);
+    FUN_D37D3(x, y, p5, minimap_picture, width, height, p6, p7, flag);
     FUN_0B2A7();
-    FUN_152D2(p1, p2, g_C086);
+    FUN_152D2(p1, p2, minimap_picture);
 }
 

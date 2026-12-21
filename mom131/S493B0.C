@@ -49,7 +49,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     help_regions[16].help_entry = -1;
     help_regions[24].help_entry = -1;
     if (num_cur_group_units > 0) {
-        FUN_44E70(g_C084, g_C082);
+        FUN_44E70(group_grid_left, group_grid_top);
         FUN_444EF();
     } else {
         FUN_4A662();
@@ -57,8 +57,8 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
         FUN_4AB36();
     }
     FUN_493B0();
-    if (g_C068 == 1)
-        FUN_4AEA5(g_C066, g_C6E0, g_C668);
+    if (path_shown == 1)
+        FUN_4AEA5(num_path_steps, g_C6E0, g_C668);
     FUN_447D4();
     FUN_49E47();
 }

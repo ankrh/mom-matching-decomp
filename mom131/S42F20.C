@@ -1,16 +1,16 @@
 /*
  * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
  *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
- * FUN_44287: sets its controls and g_C052[0..8] to -1000, re-creates them via FUN_448C7 (or
- *   g_C050 via FUN_1DCC9 if g_9444 is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
+ * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via FUN_448C7 (or
+ *   next_turn_control via FUN_1DCC9 if g_9444 is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
  *   FUN_446DA and FUN_443D1.
- * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while num_cur_group_units > 0 (g_C070's
- *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
+ * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
+ *   by special_action), else sets them to -1000 and, if g_9444 is 0, sets wait_control again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
- *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by g_C04E), else to -1.
- * FUN_446DA: sets g_C07E..g_C072 from seven FUN_1DB79 calls along the row y = 4.
+ *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
+ * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
- * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets g_C052[i]
+ * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
  *   g_974C, g_974A and g_BD8C.
@@ -30,27 +30,27 @@ int g_C046;
 int g_C048;
 int g_C04A;
 int g_C04C;
-int g_C04E;
-int g_C050;
-int g_C052[9];
+int special_action; /* -1 none, 0 build road, 1 found an outpost, 2 Purify, 9 Meld */
+int next_turn_control;
+int group_unit_controls[9];
 int g_C064;
-int g_C066;
-int g_C068;
-int g_C06A;
-int g_C06C;
-int g_C06E;
-int g_C070;
-int g_C072;
-int g_C074;
-int g_C076;
-int g_C078;
-int g_C07A;
-int g_C07C;
-int g_C07E;
+int num_path_steps; /* squares in g_C6E0/g_C668 */
+int path_shown; /* 1 while the group's go-to path is drawn */
+int done_control;
+int wait_control;
+int patrol_control;
+int special_action_control;
+int plane_control;
+int info_control;
+int magic_control;
+int cities_control;
+int armies_control;
+int spells_control;
+int game_control;
 char g_C080[2];
-int g_C082;
-int g_C084;
-int g_C086;
+int group_grid_top;
+int group_grid_left;
+int minimap_picture;
 int g_C088;
 int g_2E10 = 0;
 int g_2E12 = 0;
@@ -147,8 +147,8 @@ void far FUN_42F20(void)
     FUN_4E3F2();
     FUN_22515();
     FUN_224B9(FUN_44927, 1);
-    g_C084 = 0xF7;
-    g_C082 = 0x4F;
+    group_grid_left = 0xF7;
+    group_grid_top = 0x4F;
     g_C09A = 0;
     g_C03E = 0;
     g_C044 = 0;
@@ -297,32 +297,32 @@ void far FUN_42F20(void)
             FUN_D24E0();
             redraw = 1;
         }
-        if (input == g_C074) {
+        if (input == info_control) {
             FUN_071FF();
             g_9990 = 0xE;
             done = 1;
         }
-        if (input == g_C07E) {
+        if (input == game_control) {
             FUN_071FF();
             done = 1;
             g_9990 = 1;
         }
-        if (input == g_C078) {
+        if (input == cities_control) {
             FUN_071FF();
             done = 1;
             g_9990 = 3;
         }
-        if (input == g_C076) {
+        if (input == magic_control) {
             FUN_071FF();
             done = 1;
             g_9990 = 6;
         }
-        if (input == g_C07A) {
+        if (input == armies_control) {
             FUN_071FF();
             done = 1;
             g_9990 = 2;
         }
-        if (input == g_C07C) {
+        if (input == spells_control) {
             FUN_071FF();
             if (wizard_records[g_BD8C].casting_spell == 0xD6) {
                 i = wizard_records[g_BD8C].casting_cost_left / wizard_records[g_BD8C].skill;
@@ -340,7 +340,7 @@ void far FUN_42F20(void)
                 g_9990 = 0xC;
             }
         }
-        if (input == g_C06E) {
+        if (input == patrol_control) {
             FUN_071FF();
             FUN_4D9ED();
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 1, 0, 0);
@@ -352,9 +352,9 @@ void far FUN_42F20(void)
                 redraw = 1;
             }
         }
-        if (input == g_C070) {
+        if (input == special_action_control) {
             FUN_071FF();
-            switch (g_C04E) {
+            switch (special_action) {
             case 9:
                 FUN_47FD1();
                 FUN_485E0(g_BD8C);
@@ -386,7 +386,7 @@ void far FUN_42F20(void)
                 break;
             }
         }
-        if (input == g_C06A) {
+        if (input == done_control) {
             FUN_071FF();
             FUN_4D9ED();
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 4, 0, 0);
@@ -398,7 +398,7 @@ void far FUN_42F20(void)
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
             }
         }
-        if (input == g_C06C) {
+        if (input == wait_control) {
             FUN_071FF();
             FUN_4D9ED();
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 5, 0, 0);
@@ -410,7 +410,7 @@ void far FUN_42F20(void)
                 redraw = 1;
             }
         }
-        if (input == g_C072) {
+        if (input == plane_control) {
             FUN_071FF();
             FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_44956();
@@ -421,7 +421,7 @@ void far FUN_42F20(void)
             FUN_44F1A();
         }
         for (i = 0; i < num_cur_group_units; i++) {
-            if (g_C052[i] == input) {
+            if (group_unit_controls[i] == input) {
                 FUN_0722B();
                 FUN_46890(i);
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -430,7 +430,7 @@ void far FUN_42F20(void)
             }
         }
         for (i = 0; i < num_cur_group_units; i++) {
-            if (-g_C052[i] == input) {
+            if (-group_unit_controls[i] == input) {
                 FUN_4D9D7();
                 FUN_4E310();
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -453,13 +453,13 @@ void far FUN_42F20(void)
                 break;
             }
         }
-        if (input == g_C050 || (g_912A > 0 && g_BD8C + 1 != g_912A) ||
+        if (input == next_turn_control || (g_912A > 0 && g_BD8C + 1 != g_912A) ||
             (g_9444 == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
             FUN_071FF();
             FUN_96496(g_BD8C, &b38, &b36, &b3A);
             redraw = 1;
             if (b36 < 0) {
-                if (input == g_C050 || asked == 0) {
+                if (input == next_turn_control || asked == 0) {
                     if (g_912A > 0 && g_BD8C + 1 != g_912A) {
                         confirm = 1;
                     } else if (b36 < 0) {
@@ -529,7 +529,7 @@ void far FUN_42F20(void)
                     (g_BD88 + g_974E) % 40);
                 unit = cur_group_units[0].unit;
                 FUN_4AC99(unit);
-                if (g_C066 < 1) {
+                if (num_path_steps < 1) {
                     FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 0, (g_BD8A + g_9750) % 60,
                         (g_BD88 + g_974E) % 40);
                 }
@@ -537,7 +537,7 @@ void far FUN_42F20(void)
                 FUN_D24E0();
                 g_C088 = 1;
             }
-            if (g_C068 == 1) {
+            if (path_shown == 1) {
                 g_C088 = 1;
                 unit = cur_group_units[0].unit;
                 if (unit_list[unit].plane == g_BD86) {
@@ -558,7 +558,7 @@ void far FUN_42F20(void)
                         if (found == 1 && g_9750 == dx && dy - g_BD88 == g_974E) {
                             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 0, 0, 0);
                             g_C064 = 0;
-                            g_C068 = 0;
+                            path_shown = 0;
                         }
                     }
                 }
@@ -732,25 +732,25 @@ void far FUN_44287(void)
     g_C046 = -1000;
     g_9740 = -1000;
     g_973E = -1000;
-    g_C050 = -1000;
-    g_C070 = -1000;
-    g_C06E = -1000;
-    g_C06C = -1000;
-    g_C06A = -1000;
-    g_C07E = -1000;
-    g_C07C = -1000;
-    g_C07A = -1000;
-    g_C078 = -1000;
-    g_C076 = -1000;
-    g_C074 = -1000;
-    g_C072 = -1000;
+    next_turn_control = -1000;
+    special_action_control = -1000;
+    patrol_control = -1000;
+    wait_control = -1000;
+    done_control = -1000;
+    game_control = -1000;
+    spells_control = -1000;
+    armies_control = -1000;
+    cities_control = -1000;
+    magic_control = -1000;
+    info_control = -1000;
+    plane_control = -1000;
     for (i = 0; i < 9; i++) {
-        g_C052[i] = -1000;
+        group_unit_controls[i] = -1000;
     }
     if (num_cur_group_units > 0) {
         FUN_448C7();
     } else if (g_9444 == 1) {
-        g_C050 = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
+        next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
     }
     if (g_BD8A == g_974C && g_BD88 == g_974A) {
         g_9740 = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &g_9750, &g_974E, -1);
@@ -765,31 +765,31 @@ void far FUN_44287(void)
 void far FUN_443D1(void)
 {
     if (num_cur_group_units > 0) {
-        g_C06A = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, "D", -1);
-        g_C06E = FUN_1DB79(0x118, 0xB0, g_2E17, g_9968, g_2E17, -1);
-        g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
-        g_C070 = -1000;
-        if (g_C04E != -1) {
-            switch (g_C04E) {
+        done_control = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, "D", -1);
+        patrol_control = FUN_1DB79(0x118, 0xB0, g_2E17, g_9968, g_2E17, -1);
+        wait_control = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
+        special_action_control = -1000;
+        if (special_action != -1) {
+            switch (special_action) {
             case 2:
-                g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_995E, g_2E17, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_995E, g_2E17, -1);
                 break;
             case 9:
-                g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_995C, g_2E17, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_995C, g_2E17, -1);
                 break;
             default:
-                g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_9962, "B", -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_9962, "B", -1);
                 break;
             }
         }
     }
     if (num_cur_group_units < 1) {
-        g_C06A = -1000;
-        g_C06E = -1000;
-        g_C06C = -1000;
-        g_C070 = -1000;
+        done_control = -1000;
+        patrol_control = -1000;
+        wait_control = -1000;
+        special_action_control = -1000;
         if (g_9444 == 0) {
-            g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
+            wait_control = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
         }
     }
 }
@@ -805,8 +805,8 @@ void far FUN_444EF(void)
         FUN_13D2C(g_9966, 0);
         FUN_13913(0xF6, 0xBA, g_9966);
         help_regions[9].help_entry = 0xE1;
-        if (g_C04E != -1) {
-            switch (g_C04E) {
+        if (special_action != -1) {
+            switch (special_action) {
             case 2:
                 FUN_13D2C(g_995E, 0);
                 FUN_13913(0x118, 0xBA, g_995E);
@@ -846,13 +846,13 @@ void far FUN_444EF(void)
 
 void far FUN_446DA(void)
 {
-    g_C07E = FUN_1DB79(7, 4, g_2E17, g_9972, "G", -1);
-    g_C07C = FUN_1DB79(0x2F, 4, g_2E17, g_996A, "S", -1);
-    g_C07A = FUN_1DB79(0x59, 4, g_2E17, g_9974, "A", -1);
-    g_C078 = FUN_1DB79(0x8C, 4, g_2E17, g_9970, g_2E17, -1);
-    g_C076 = FUN_1DB79(0xB8, 4, g_2E17, g_996E, "M", -1);
-    g_C074 = FUN_1DB79(0xE2, 4, g_2E17, g_996C, "I", -1);
-    g_C072 = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
+    game_control = FUN_1DB79(7, 4, g_2E17, g_9972, "G", -1);
+    spells_control = FUN_1DB79(0x2F, 4, g_2E17, g_996A, "S", -1);
+    armies_control = FUN_1DB79(0x59, 4, g_2E17, g_9974, "A", -1);
+    cities_control = FUN_1DB79(0x8C, 4, g_2E17, g_9970, g_2E17, -1);
+    magic_control = FUN_1DB79(0xB8, 4, g_2E17, g_996E, "M", -1);
+    info_control = FUN_1DB79(0xE2, 4, g_2E17, g_996C, "I", -1);
+    plane_control = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
 }
 
 void far FUN_447D4(void)
@@ -883,7 +883,7 @@ void far FUN_448C7(void)
 
     for (i = 0; i < num_cur_group_units; i++) {
         FUN_4AC47(i, &x1, &y1, &x2, &y2);
-        g_C052[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
+        group_unit_controls[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
     }
 }
 

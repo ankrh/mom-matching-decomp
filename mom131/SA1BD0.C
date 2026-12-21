@@ -106,7 +106,7 @@ void far FUN_A1EB4(int n)
     FUN_07DE7(g_998E);
     FUN_07AC1();
     FUN_6A2A4();
-    g_C086 = FUN_07E1C(g_998E, 0x12F);
+    minimap_picture = FUN_07E1C(g_998E, 0x12F);
     hire_background = FUN_08283("HIRE", 0, g_998E);
     g_C8DC = FUN_07E1C(g_998E, 30);
     g_C9E4 = FUN_08283("HIRE", 4, g_998E);

@@ -6,7 +6,7 @@
    FUN_45534: lists up to 9 owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
    FUN_455C7: lists owned unit_list records at (p1, p2) on plane p3 in p5, storing the count in *p4.
    FUN_45642: lists owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
-   FUN_456D0: checks the listed units for a type flag and sets g_C04E when their location passes FUN_5BEBE.
+   FUN_456D0: checks the listed units for a type flag and sets special_action when their location passes FUN_5BEBE.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_457A2: finds the first magic_nodes record matching coordinates and plane.
@@ -167,7 +167,7 @@ int far FUN_456D0(int count, int *units)
     }
     unit = units[0];
     if (found == 1 && FUN_5BEBE(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
-        g_C04E = 1;
+        special_action = 1;
         return 1;
     }
     return 0;
@@ -308,7 +308,7 @@ int far FUN_45B1F(int p1, int p2, int p3, int p4)
 void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
 {
     int old, i, unit, status, x, y, result, choice, found;
-    g_C068 = 0;
+    path_shown = 0;
     old = *p4;
     *p4 = (*p4 + 1) % 2;
     status = 0;

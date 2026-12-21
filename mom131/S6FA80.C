@@ -30,7 +30,7 @@ void far FUN_6FA80(void)
     FUN_22515();
     FUN_224B9(FUN_6FD69, 1);
     saved_plane = g_BD86;
-    g_C086 = FUN_07D1E(g_998E, 0x99);
+    minimap_picture = FUN_07D1E(g_998E, 0x99);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     g_C5DA = FUN_07B09(100);
@@ -56,7 +56,7 @@ void far FUN_6FA80(void)
             g_9990 = 5;
             done = -1;
         }
-        if (ctl == g_C072) {
+        if (ctl == plane_control) {
             FUN_071FF();
             FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_D24E0();
