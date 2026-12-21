@@ -10,6 +10,7 @@
  * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
  * FUN_0F454: copies 0x300 bytes from segment g_E7E6 to g_E7E8 and updates all palette entries.
  * FUN_0F4C8: sets g_7844 to -1.
+ * FUN_0F4D3: sets DAC color to a point g_E85E along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
  * FUN_0F69F: moves g_E85E between two bounds, reversing direction at each bound.
  */
 #include "MOM.H"
@@ -167,10 +168,66 @@ void far FUN_0F4C8(void)
     g_7844 = -1;
 }
 
-void far FUN_0F4D3(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8)
+void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, int step)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int db;
+    int mode;
+    int red;
+    int blue;
+    int green;
+    register int dr;
+    register int dg;
+
+    dr = r2 - r1;
+    dg = g2 - g1;
+    db = b2 - b1;
+    if (dr < 0) dr = -dr;
+    if (dg < 0) dg = -dg;
+    if (db < 0) db = -db;
+    g_E85C = step;
+    mode = 2;
+    if (dr >= dg && dr >= db) mode = 0;
+    else if (dg >= dr && dg >= db) mode = 1;
+    if (g_7844 == -1) {
+        g_7844 = 0;
+        switch (mode) {
+        case 0: g_E85E = r1; break;
+        case 1: g_E85E = g1; break;
+        case 2: g_E85E = b1; break;
+        }
+    }
+    switch (mode) {
+    case 0:
+        red = g_E85E;
+        green = (g2 - g1) * (g_E85E - r1) / (r2 - r1) + g1;
+        blue = (b2 - b1) * (g_E85E - r1) / (r2 - r1) + b1;
+        break;
+    case 1:
+        green = g_E85E;
+        red = (r2 - r1) * (g_E85E - g1) / (g2 - g1) + r1;
+        blue = (b2 - b1) * (g_E85E - g1) / (g2 - g1) + b1;
+        break;
+    case 2:
+        blue = g_E85E;
+        green = (g2 - g1) * (g_E85E - b1) / (b2 - b1) + g1;
+        red = (r2 - r1) * (g_E85E - b1) / (b2 - b1) + r1;
+        break;
+    }
+    switch (mode) {
+    case 0: FUN_0F69F(&r1, &r2); break;
+    case 1: FUN_0F69F(&g1, &g2); break;
+    case 2: FUN_0F69F(&b1, &b2); break;
+    }
+    /* Assembly: BIOS call, int 10h set-DAC with mov dh, dl in the inline assembler's 88 encoding. */
+    asm mov dx, red
+    asm mov dh, dl
+    asm mov ax, green
+    asm mov ch, al
+    asm mov ax, blue
+    asm mov cl, al
+    asm mov bx, color
+    asm mov ax, 1010h
+    asm int 10h
 }
 
 void far FUN_0F69F(register int *a, register int *b)
