@@ -751,9 +751,9 @@ extern char nature_node_aura_name[];
 extern char chaos_node_aura_name[];
 extern char empty_text[];
 extern char *g_59B4[];
-extern int g_6EAA[];
-extern int g_6EB0[];
-extern int g_6EB6[];
+extern int grasslands_terrains[];
+extern int forest_terrains[];
+extern int desert_terrains[];
 extern int g_50AC[][2];
 extern char crusade_name[];
 extern char holy_arms_name[];
@@ -3057,7 +3057,7 @@ extern char g_CA6A[], far *unit_heal_divisors;
 /* SBFB20.C */
 extern int g_CA74;
 /* SC4570.C */
-extern int (*g_CA76)[256];
+extern int (*terrain_type_tables)[256];
 /* SC60E0.C */
 extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, g_CA80, g_CA7E, (far *city_view_grid)[23], new_building;
 /* SCE470.C */

@@ -3,16 +3,16 @@
  *   it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets FUN_C5146 roll a new one.
  * FUN_C4655: counts, for each of the num_players players, the squares of both planes' 60x40 square_flags
  *   map whose low three bits name that player (as player + 1), and stores each count in wizard_records f_28.
- * FUN_C46FA: sets a square's square_terrain tile to one of g_6EAA picked by FUN_0FFA8(2), re-picks it and
+ * FUN_C46FA: sets a square's square_terrain tile to one of grasslands_terrains picked by FUN_0FFA8(2), re-picks it and
  *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its square_flags value.
- * FUN_C4786: like FUN_C46FA, but picks the square's tile from g_6EB0 by FUN_0FFA8(3).
- * FUN_C4812: like FUN_C46FA, but picks the square's tile from g_6EB6 by FUN_0FFA8(3).
+ * FUN_C4786: like FUN_C46FA, but picks the square's tile from forest_terrains by FUN_0FFA8(3).
+ * FUN_C4812: like FUN_C46FA, but picks the square's tile from desert_terrains by FUN_0FFA8(3).
  * FUN_C489E: like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).
  * FUN_C4918: like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4).
- * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the "TERRTYPE" file into it, then
+ * FUN_C4992: allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it, then
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
- *   neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from g_CA76.
+ *   neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from terrain_type_tables.
  * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
  *   classifies the plane's square_terrain terrain value (mod 762) into a terrain class from 0 to 6.
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
@@ -32,10 +32,10 @@
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
-int (*g_CA76)[256];
-int g_6EAA[3] = {75, 162, 172};
-int g_6EB0[3] = {173, 163, 183};
-int g_6EB6[4] = {184, 174, 175, 175};
+int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
+int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a FUN_0FFA8(2) roll */
+int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a FUN_0FFA8(3) roll; [3] is the next array's 184 */
+int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a FUN_0FFA8(3) roll */
 
 void far FUN_C4570(int x, int y, int plane, int player)
 {
@@ -75,19 +75,19 @@ void far FUN_C4655(void)
 }
 void far FUN_C46FA(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = g_6EAA[FUN_0FFA8(2)];
+    square_terrain[plane][y][x] = grasslands_terrains[FUN_0FFA8(2)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4786(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = g_6EB0[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = forest_terrains[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 void far FUN_C4812(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = g_6EB6[FUN_0FFA8(3)];
+    square_terrain[plane][y][x] = desert_terrains[FUN_0FFA8(3)];
     FUN_C4992(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
@@ -105,8 +105,8 @@ void far FUN_C4918(int x, int y, int plane)
 }
 void far FUN_C4992(int x, int y, int plane)
 {
-    g_CA76 = FUN_07AD2(0xA00);
-    FUN_08C3F("TERRTYPE", 0, (char *)g_CA76, 0, 5, 0x200);
+    terrain_type_tables = FUN_07AD2(0xA00);
+    FUN_08C3F("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
     FUN_C4A65(x, y, plane);
     FUN_C4A65(x - 1, y - 1, plane);
     FUN_C4A65(x, y - 1, plane);
@@ -138,7 +138,7 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) != 3) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) != 3) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = g_CA76[0][mask] +0x122;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x122;
         } else {
             square_terrain[plane][y][x] = 0xA5;
         }
@@ -154,7 +154,7 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) != 6) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) != 6) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = g_CA76[0][mask] +0x258;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x258;
         } else {
             square_terrain[plane][y][x] = 0xB5;
         }
@@ -170,7 +170,7 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) == 5) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) == 5) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = g_CA76[1][mask];
+            square_terrain[plane][y][x] = terrain_type_tables[1][mask];
         } else {
             square_terrain[plane][y][x] = 0xA4;
         }
@@ -187,8 +187,8 @@ int far FUN_C4A65(int x, int y, int plane)
         if (FUN_C5019(x - 1, y + 1, plane) == 4) mask += 0x40;
         if (FUN_C5019(x - 1, y, plane) == 4) mask += 0x80;
         if (mask > 0) {
-            if (g_CA76[1][mask] >= 0x103) {
-                square_terrain[plane][y][x] = g_CA76[1][mask] + 0x10;
+            if (terrain_type_tables[1][mask] >= 0x103) {
+                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + 0x10;
             } else {
                 square_terrain[plane][y][x] = 0xAB;
             }
