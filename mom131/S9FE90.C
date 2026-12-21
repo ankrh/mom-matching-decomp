@@ -3,7 +3,7 @@
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
    FUN_A06B7: loads or initializes settings, validates options and clears player names when needed.
    FUN_A07DE: initializes settings and clears player names and associated arrays.
-   FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
+   FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them.
  */
 #include "MOM.H"
 int g_C980;
@@ -286,7 +286,7 @@ void far FUN_A07DE(void)
 
 void far FUN_A08C3(void)
 {
-    FUN_08C3F("hlpentry.lbx", 0x22, (char *)g_BB7A, 0, 21, 10);
-    FUN_1A130(g_BB7A, 21);
+    FUN_08C3F("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);
+    FUN_1A130(help_regions, 21);
 }
 

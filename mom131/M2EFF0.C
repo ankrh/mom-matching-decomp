@@ -68,7 +68,7 @@ int g_M87AA;
 int g_M87A8;
 int g_M87A6;
 int g_M87A4;
-struct s_BB7A g_BB7A[50];
+struct Help_Region help_regions[50];
 char g_M843D[371];
 char g_M843C;
 int g_B9F6[8];

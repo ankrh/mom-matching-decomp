@@ -36,7 +36,7 @@ int far FUN_78920(int p1)
         x = g_C7A6 + 13; y = g_C7A4 + 48;
         for (i = 0; i < g_C190; i++) {
             g_C1D0[i] = FUN_1D6C7(x, y, g_C192->f_550[i], "", g_C192->f_5A0[i]);
-            g_BB7A[i].f_00 = g_C192->f_5A0[i];
+            help_regions[i].help_entry = g_C192->f_5A0[i];
             g_C1C0[i] = FUN_1DCC9(x + 19, y + 5, x + 93, y + 13, "", g_C192->f_5A0[i]);
             x = g_C7A6 + 13;
             if (i != 0) { if (i % 2 == 1) y += 17; else x += 115; } else x += 115;

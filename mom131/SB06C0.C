@@ -1,6 +1,6 @@
 /*
  * FUN_B06C0: runs a fixed sequence of calls, passing FUN_0B89D the full-screen rectangle
- *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the g_BB7A table.
+ *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
  * FUN_B072F: calls FUN_1295D, then FUN_921A7 with 16 and 10.
  * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
  *            the player page through with the arrows, confirms replacing the spell in progress,
@@ -37,7 +37,7 @@ void far FUN_B06C0(void)
     FUN_13913(16, 10, g_946E);
     FUN_1291A();
     FUN_12778();
-    FUN_08C3F("hlpentry", 0, (char *)g_BB7A, 0, 15, 10);
+    FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
 void far FUN_B072F(void)
@@ -93,7 +93,7 @@ void far FUN_B0748(void)
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
     FUN_1E9D3();
-    FUN_1A130(g_BB7A, 15);
+    FUN_1A130(help_regions, 15);
     x0 = 16;
     y0 = 12;
     for (i = 0; i < 6; i++)
@@ -111,21 +111,21 @@ void far FUN_B0748(void)
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924].f_1C > i) {
                 if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
-                    g_BB7A[i + 3].f_00 = 0x291;
+                    help_regions[i + 3].help_entry = 0x291;
                 else
-                    g_BB7A[i + 3].f_00 = abs(g_C8FA[g_C924].f_10[i]);
+                    help_regions[i + 3].help_entry = abs(g_C8FA[g_C924].f_10[i]);
             } else {
-                g_BB7A[i + 3].f_00 = -1;
+                help_regions[i + 3].help_entry = -1;
             }
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924 + 1].f_1C > i) {
                 if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
-                    g_BB7A[i + 9].f_00 = 0x291;
+                    help_regions[i + 9].help_entry = 0x291;
                 else
-                    g_BB7A[i + 9].f_00 = abs(g_C8FA[g_C924 + 1].f_10[i]);
+                    help_regions[i + 9].help_entry = abs(g_C8FA[g_C924 + 1].f_10[i]);
             } else {
-                g_BB7A[i + 9].f_00 = -1;
+                help_regions[i + 9].help_entry = -1;
             }
         }
         if (input == btn_ok) {

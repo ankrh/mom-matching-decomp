@@ -286,10 +286,10 @@ void far FUN_4C732(void)
     FUN_13913(0x111, 0xA3, g_9572);
     FUN_13913(0x111, 0xB6, g_9570);
     if (g_C0C4 <= 6) {
-        g_BB7A[12].f_00 = -1;
-        g_BB7A[13].f_00 = -1;
+        help_regions[12].help_entry = -1;
+        help_regions[13].help_entry = -1;
         g_BC06 = -1;
-        g_BB7A[15].f_00 = -1;
+        help_regions[15].help_entry = -1;
     }
     unit = g_C110[g_C0BA];
     FUN_0C62F(0xF0);
@@ -306,9 +306,9 @@ void far FUN_4C732(void)
             FUN_0C63A(0);
             FUN_0C662(1);
             FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[g_BD8C].heroes[i].f_02);
-            g_BB7A[i + 6].f_00 = -1;
+            help_regions[i + 6].help_entry = -1;
         } else {
-            g_BB7A[i + 6].f_00 = 0xF3;
+            help_regions[i + 6].help_entry = 0xF3;
         }
     }
     FUN_0C62F(0xE7);

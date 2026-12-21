@@ -47,17 +47,17 @@ void far FUN_4A662(void)
     char colors[4];
     int list[6];
     int selected, i;
-    g_BB7A[15].f_00 = -1;
-    g_BB7A[16].f_00 = -1;
-    g_BB7A[24].f_00 = -1;
+    help_regions[15].help_entry = -1;
+    help_regions[16].help_entry = -1;
+    help_regions[24].help_entry = -1;
     if (g_999C >= 1) return;
-    g_BB7A[7].f_00 = -1;
-    g_BB7A[8].f_00 = -1;
-    g_BB7A[9].f_00 = -1;
-    g_BB7A[10].f_00 = -1;
-    g_BB7A[15].f_00 = 0xe9;
-    g_BB7A[16].f_00 = 0xea;
-    g_BB7A[24].f_00 = 0xeb;
+    help_regions[7].help_entry = -1;
+    help_regions[8].help_entry = -1;
+    help_regions[9].help_entry = -1;
+    help_regions[10].help_entry = -1;
+    help_regions[15].help_entry = 0xe9;
+    help_regions[16].help_entry = 0xea;
+    help_regions[24].help_entry = 0xeb;
     FUN_13913(0xf0, 0x4c, g_952E);
     FUN_96496(g_BD8C, &gold, &food, &mana);
     colors[0] = 0xc6;
@@ -83,9 +83,9 @@ void far FUN_4A662(void)
     FUN_0C662(1);
     selected = 0;
     for (i = 0; i < 6; i++) list[i] = -1;
-    g_BB7A[18].f_00 = -1; g_BB7A[19].f_00 = -1;
-    g_BB7A[20].f_00 = -1; g_BB7A[21].f_00 = -1;
-    g_BB7A[22].f_00 = -1; g_BB7A[23].f_00 = -1;
+    help_regions[18].help_entry = -1; help_regions[19].help_entry = -1;
+    help_regions[20].help_entry = -1; help_regions[21].help_entry = -1;
+    help_regions[22].help_entry = -1; help_regions[23].help_entry = -1;
     selected = -1;
     if (g_9998->f_5C == 2) { colors[0]=0; colors[1]=0xac; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9d,"Conjunction"); selected=0; }
     if (g_9998->f_54 == 2) { colors[0]=0; colors[1]=0xc9; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Conjunction"); selected=1; }
@@ -94,20 +94,20 @@ void far FUN_4A662(void)
     if (g_9998->f_4C == 2) { colors[0]=0; colors[1]=15; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Good Moon"); selected=4; }
     if (g_9998->f_60 == 2) { colors[0]=0; colors[1]=0x7b; FUN_0C6BD(0,colors); FUN_0C62F(0); FUN_0C5D5(0,15,0,0); FUN_0CA11(0x118,0x9e,"Mana Short"); selected=5; }
     if (selected > -1) {
-        g_BB7A[selected+18].f_00 = selected + 0x302;
-        g_BB7A[selected+18].f_02 = 0x104;
-        g_BB7A[selected+18].f_04 = 0x9d;
-        g_BB7A[selected+18].f_06 = 0x12c;
-        g_BB7A[selected+18].f_08 = 0xa3;
+        help_regions[selected+18].help_entry = selected + 0x302;
+        help_regions[selected+18].x1 = 0x104;
+        help_regions[selected+18].y1 = 0x9d;
+        help_regions[selected+18].x2 = 0x12c;
+        help_regions[selected+18].y2 = 0xa3;
     }
     if (g_C092 > -1) FUN_0F4D3(0xc6,0x28,0,0,0x3f,0,0,3);
 }
 
 void far FUN_4AB36(void)
 {
-    g_BB7A[11].f_00 = -1;
+    help_regions[11].help_entry = -1;
     if (g_9444 == 1) {
-        g_BB7A[11].f_00 = 0xe5;
+        help_regions[11].help_entry = 0xe5;
         FUN_13913(0xf0, 0xad, g_952C);
         FUN_4D9E2();
         if (g_9990 == -1)

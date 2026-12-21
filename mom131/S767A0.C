@@ -45,17 +45,17 @@ void far FUN_767A0(void)
         x = 8;
         row = 0x0D;
     }
-    g_BB7A[9].f_00 = -1;
-    g_BB7A[10].f_00 = -1;
-    g_BB7A[11].f_00 = -1;
-    g_BB7A[12].f_00 = -1;
-    g_BB7A[13].f_00 = -1;
-    g_BB7A[14].f_00 = -1;
-    g_BB7A[15].f_00 = -1;
-    g_BB7A[16].f_00 = -1;
+    help_regions[9].help_entry = -1;
+    help_regions[10].help_entry = -1;
+    help_regions[11].help_entry = -1;
+    help_regions[12].help_entry = -1;
+    help_regions[13].help_entry = -1;
+    help_regions[14].help_entry = -1;
+    help_regions[15].help_entry = -1;
+    help_regions[16].help_entry = -1;
     for (i = 0; i + g_C43C < g_C482 && i < 4; i++) {
         FUN_13913(x + i * 0x11, 0xB3, g_C4C2[i + g_C43C][0]);
-        g_BB7A[row + i].f_00 = g_C4C2[i + g_C43C][1];
+        help_regions[row + i].help_entry = g_C4C2[i + g_C43C][1];
     }
     if (g_C584 == g_BD8C) {
         x = 0xF7;
@@ -66,7 +66,7 @@ void far FUN_767A0(void)
     }
     for (i = 0; i + g_C43A < g_C484 && i < 4; i++) {
         FUN_13913(x + i * 0x11, 0xB3, g_C486[i + g_C43A][0]);
-        g_BB7A[row + i].f_00 = g_C486[i + g_C43A][1];
+        help_regions[row + i].help_entry = g_C486[i + g_C43A][1];
     }
     colors[0] = 0xF1;
     side = 0;

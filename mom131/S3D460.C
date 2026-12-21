@@ -1,6 +1,6 @@
 /*
  * FUN_3D460: runs the screen of city city_list[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets g_9C8E to 3.
- * FUN_3D97D: sets the g_BB7A help entries for city city_list[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D86 race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
+ * FUN_3D97D: sets the help_regions help entries for city city_list[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D86 race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets city_list[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
@@ -206,26 +206,26 @@ void far FUN_3D97D(void)
     int y;
     register int i;
 
-    g_BB7A[1].f_00 = city_list[g_9644].race + 0x117;
-    g_BB7A[2].f_00 = 0x12D;
-    g_BB7A[3].f_00 = 0x1F5;
+    help_regions[1].help_entry = city_list[g_9644].race + 0x117;
+    help_regions[2].help_entry = 0x12D;
+    help_regions[3].help_entry = 0x1F5;
     for (i = 0; i < g_BF8E; i++) {
         if (((int *)g_BF90)[i] == g_9752) {
             if (g_92B0[i].f_00 >= 100) {
-                g_BB7A[3].f_00 = g_92B0[i].f_00 + 0x289;
+                help_regions[3].help_entry = g_92B0[i].f_00 + 0x289;
             } else {
-                g_BB7A[3].f_00 = g_92B0[i].f_00 + 0x2C9;
+                help_regions[3].help_entry = g_92B0[i].f_00 + 0x2C9;
             }
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        g_BB7A[i + 5].f_00 = -1;
+        help_regions[i + 5].help_entry = -1;
     }
     if (g_BF92 > 0) {
-        g_BB7A[2].f_00 = -1;
+        help_regions[2].help_entry = -1;
         for (i = 0; i < g_BF92; i++) {
-            g_BB7A[i + 5].f_00 = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
+            help_regions[i + 5].help_entry = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
         }
     }
     FUN_0B2A7();
@@ -247,7 +247,7 @@ void far FUN_3D97D(void)
     FUN_0CC63(g_BFF0 + 6, g_BFEE + 0x13, g_1D86[city_list[g_9644].race].f_00);
     FUN_0CC63(g_BFF0 + 6, 0x2B, "Units");
     FUN_3FFED(g_9644, g_BFF0 + 4, g_BFEE + 0x1B);
-    g_BB7A[4].f_00 = 0x1F6;
+    help_regions[4].help_entry = 0x1F6;
     FUN_0C662(1);
     if (FUN_6D9A2(city_list[g_9644].x, city_list[g_9644].y, city_list[g_9644].plane) == 1) {
         for (i = 0; i < g_BFEC; i++) {
@@ -263,7 +263,7 @@ void far FUN_3D97D(void)
         }
         FUN_49897();
     } else {
-        g_BB7A[4].f_00 = 0x31B;
+        help_regions[4].help_entry = 0x31B;
         FUN_0CC63(g_BFF0 + 0x36, g_BFEE + 0x40, "No Report");
     }
     FUN_3FDDD(g_BFF0 + 0x8B, g_BFEE + 0x33);

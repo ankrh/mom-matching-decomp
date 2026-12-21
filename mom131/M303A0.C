@@ -985,7 +985,7 @@ int far FUN_M32550(void)
                 FUN_1A147();
                 FUN_CF636("You can not select a Myrran race unless you have the Myrran special.");
                 FUN_224B9(FUN_M329A7, 1);
-                FUN_1A130(g_BB7A, 14);
+                FUN_1A130(help_regions, 14);
             }
         }
         if (done == 0) {
@@ -1345,7 +1345,7 @@ int far FUN_M32FED(void)
             FUN_1A147();
             FUN_CF636(text);
             FUN_224B9(FUN_M33830, 1);
-            FUN_1A130(g_BB7A, 25);
+            FUN_1A130(help_regions, 25);
             g_M8D50 = 0;
         }
         for (i = 0; i < 18; i++) {
@@ -1711,7 +1711,7 @@ int far FUN_M343CF(void)
         g_M8A42[0].f_4E[i] = 0;
         g_M8A42[0].f_68[i] = 0;
     }
-    FUN_08C3F("hlpentry.lbx", 36, (char *)g_BB7A, 0, 30, 10);
+    FUN_08C3F("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
     for (r = 0; r < 5; r++) {
         done = 1;
         g_M8E9C = order[r];
@@ -1900,7 +1900,7 @@ void far FUN_M34B4A(void)
     cnt = 0;
     y = 0x27;
     for (i = 0; i < 30; i++)
-        g_BB7A[i].f_00 = -1;
+        help_regions[i].help_entry = -1;
     if (n > 0) {
         idx = n - 1;
         if (g_M2C2C[idx + 1] > 0 && g_M2C2C[idx + 1] < 10) {
@@ -1910,7 +1910,7 @@ void far FUN_M34B4A(void)
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
-                g_BB7A[i + k * 10].f_00 = realm * 40 + i + 1;
+                help_regions[i + k * 10].help_entry = realm * 40 + i + 1;
             k++;
         }
         if (g_M2C40[idx + 1] > 0) {
@@ -1921,7 +1921,7 @@ void far FUN_M34B4A(void)
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
-                g_BB7A[i + k * 10].f_00 = realm * 40 + i + 11;
+                help_regions[i + k * 10].help_entry = realm * 40 + i + 11;
             k++;
         }
         if (g_M2C54[idx + 1] > 0) {
@@ -1932,11 +1932,11 @@ void far FUN_M34B4A(void)
                     cnt++;
                 }
             for (i = 0; i < 10; i++)
-                g_BB7A[i + k * 10].f_00 = realm * 40 + i + 21;
+                help_regions[i + k * 10].help_entry = realm * 40 + i + 21;
             k++;
         }
     }
-    FUN_1A130(g_BB7A, 30);
+    FUN_1A130(help_regions, 30);
 }
 
 void far FUN_M34E2B(void)
@@ -2308,46 +2308,46 @@ void far FUN_06E70(void)
 
 void far FUN_M35D28(void)
 {
-    FUN_08C3F("hlpentry.lbx", 26, (char *)g_BB7A, 0, 4, 10);
-    FUN_1A130(g_BB7A, 4);
+    FUN_08C3F("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
+    FUN_1A130(help_regions, 4);
 }
 
 void far FUN_M35D5B(void)
 {
-    FUN_08C3F("hlpentry.lbx", 29, (char *)g_BB7A, 0, 6, 10);
-    FUN_1A130(g_BB7A, 6);
+    FUN_08C3F("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
+    FUN_1A130(help_regions, 6);
 }
 
 void far FUN_M35D8E(void)
 {
-    FUN_08C3F("hlpentry.lbx", 30, (char *)g_BB7A, 0, 1, 10);
-    FUN_1A130(g_BB7A, 1);
+    FUN_08C3F("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
+    FUN_1A130(help_regions, 1);
 }
 
 void far FUN_M35DC1(void)
 {
-    FUN_08C3F("hlpentry.lbx", 31, (char *)g_BB7A, 0, 1, 10);
-    FUN_1A130(g_BB7A, 1);
+    FUN_08C3F("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
+    FUN_1A130(help_regions, 1);
 }
 
 void far FUN_M35DF4(int p)
 {
-    FUN_08C3F("hlpentry.lbx", 32, (char *)g_BB7A, 0, 15, 10);
+    FUN_08C3F("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
     if (p)
-        g_BB7A[14].f_00 = 0x2A1;
-    FUN_1A130(g_BB7A, 15);
+        help_regions[14].help_entry = 0x2A1;
+    FUN_1A130(help_regions, 15);
 }
 
 void far FUN_M35E33(void)
 {
-    FUN_08C3F("hlpentry.lbx", 33, (char *)g_BB7A, 0, 25, 10);
-    FUN_1A130(g_BB7A, 25);
+    FUN_08C3F("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
+    FUN_1A130(help_regions, 25);
 }
 
 void far FUN_M35E66(void)
 {
-    FUN_08C3F("hlpentry.lbx", 35, (char *)g_BB7A, 0, 14, 10);
-    FUN_1A130(g_BB7A, 14);
+    FUN_08C3F("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
+    FUN_1A130(help_regions, 14);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)

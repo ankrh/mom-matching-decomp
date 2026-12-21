@@ -10,7 +10,7 @@
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_53E75: draws up to 8 entries (4 on the first page when g_C178 is 1) of an s_5DDD5 list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
  * FUN_54033: creates the click areas for the s_5DDD5 list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in g_C1BA/g_C1B4 for -99 entries, else in g_C1D0/g_C1C0 with the entry's f_4B0 kept in g_C194.
- * FUN_541D9: initializes and fills g_BB7A entries from the current page of the list.
+ * FUN_541D9: initializes and fills help_regions entries from the current page of the list.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
  * FUN_543D4: handles list navigation and determines the number of entries to display.
@@ -836,8 +836,8 @@ void far FUN_541D9(struct s_5DDD5 *list, int count, int start)
     register int i;
     register int base = start;
     if (g_C18E != 1) {
-        g_BB7A[base + 7].f_00 = -1;
-        g_BB7A[base + 8].f_00 = -1;
+        help_regions[base + 7].help_entry = -1;
+        help_regions[base + 8].help_entry = -1;
     }
     n = 8;
     if (g_C18C + n > count)
@@ -845,15 +845,15 @@ void far FUN_541D9(struct s_5DDD5 *list, int count, int start)
     if (g_C18C == 0 && g_C178 == 1)
         n = 4;
     for (i = 0; i < 12; i++)
-        g_BB7A[base + i + 11].f_00 = -1;
+        help_regions[base + i + 11].help_entry = -1;
     for (i = 0; i < n; i++) {
         if (list->f_4B0[i + g_C18C] == -99L) {
             if (list->f_5A0[i + g_C18C] < 0)
-                g_BB7A[base + i + 11].f_00 = abs(list->f_5A0[i + g_C18C]);
+                help_regions[base + i + 11].help_entry = abs(list->f_5A0[i + g_C18C]);
         } else if (g_C18C == 0 && g_C178 == 1)
-            g_BB7A[base + i + 11].f_00 = list->f_5A0[i + g_C18C];
+            help_regions[base + i + 11].help_entry = list->f_5A0[i + g_C18C];
         else
-            g_BB7A[base + i + 15].f_00 = list->f_5A0[i + g_C18C];
+            help_regions[base + i + 15].help_entry = list->f_5A0[i + g_C18C];
     }
 }
 

@@ -620,7 +620,7 @@ void far FUN_B7BA5(int a)
     }
     FUN_1291A();
     FUN_12778();
-    FUN_08C3F(g_6D26, 0x25, (char *)g_BB7A, 0, 7, 10);
+    FUN_08C3F(g_6D26, 0x25, (char *)help_regions, 0, 7, 10);
 }
 
 void far FUN_B7D85(void)
@@ -728,23 +728,23 @@ int far FUN_B8101(int a)
     }
     if (a != 0x3a) {
         done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, "\033", -1);
-        g_BB7A[1].f_00 = -1;
-        g_BB7A[2].f_00 = -1;
+        help_regions[1].help_entry = -1;
+        help_regions[2].help_entry = -1;
         for (i = 0; i < 4; i++) {
-            g_BB7A[i + 3].f_00 = 0x10f;
+            help_regions[i + 3].help_entry = 0x10f;
         }
     } else {
         done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
-        g_BB7A[0].f_00 = -1;
+        help_regions[0].help_entry = -1;
         for (i = 0; i < 4; i++) {
             if (wizard_records[i + 1].casting_spell == 0) {
-                g_BB7A[i + 3].f_00 = 0x2f9;
+                help_regions[i + 3].help_entry = 0x2f9;
             } else {
-                g_BB7A[i + 3].f_00 = wizard_records[i + 1].casting_spell;
+                help_regions[i + 3].help_entry = wizard_records[i + 1].casting_spell;
             }
         }
     }
-    FUN_1A130(g_BB7A, 7);
+    FUN_1A130(help_regions, 7);
     g_CA4C = 0;
     while (g_CA4C == 0) {
         key = FUN_1FC38();
@@ -783,23 +783,23 @@ int far FUN_B8101(int a)
                 }
                 if (a != 0x3a) {
                     done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, "\033", -1);
-                    g_BB7A[1].f_00 = -1;
-                    g_BB7A[2].f_00 = -1;
+                    help_regions[1].help_entry = -1;
+                    help_regions[2].help_entry = -1;
                     for (i = 0; i < 4; i++) {
-                        g_BB7A[i + 3].f_00 = 0x10f;
+                        help_regions[i + 3].help_entry = 0x10f;
                     }
                 } else {
                     done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
-                    g_BB7A[0].f_00 = -1;
+                    help_regions[0].help_entry = -1;
                     for (i = 0; i < 4; i++) {
                         if (wizard_records[i + 1].casting_spell == 0) {
-                            g_BB7A[i + 3].f_00 = 0x2f9;
+                            help_regions[i + 3].help_entry = 0x2f9;
                         } else {
-                            g_BB7A[i + 3].f_00 = wizard_records[i + 1].casting_spell;
+                            help_regions[i + 3].help_entry = wizard_records[i + 1].casting_spell;
                         }
                     }
                 }
-                FUN_1A130(g_BB7A, 7);
+                FUN_1A130(help_regions, 7);
             }
         }
         if (g_CA4C == 0) {

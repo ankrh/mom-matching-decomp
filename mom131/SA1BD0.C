@@ -215,8 +215,8 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_1FCFF();
     FUN_0F818();
     FUN_11964();
-    FUN_08C3F("hlpentry", 0x17, (char *)g_BB7A, 0, 0x17, 10);
-    FUN_1A130(g_BB7A, 0x17);
+    FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
+    FUN_1A130(help_regions, 0x17);
     done = 0;
     FUN_1FC82(2);
     while (!done) {
@@ -331,8 +331,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     g_9C8E = 0;
     done = 0;
     FUN_1FC82(2);
-    FUN_08C3F("hlpentry", 0x17, (char *)g_BB7A, 0, 0x17, 10);
-    FUN_1A130(g_BB7A, 0x17);
+    FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
+    FUN_1A130(help_regions, 0x17);
     while (!done) {
         FUN_541D9(g_C192, g_C190, 0);
         input = FUN_1FC38();

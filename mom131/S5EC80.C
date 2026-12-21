@@ -113,7 +113,7 @@ void far FUN_5EF82(void)
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0);
     for (i = 0; i < 50; i++)
-        g_BB7A[i].f_00 = -1;
+        help_regions[i].help_entry = -1;
     FUN_1278A();
     FUN_D1503();
     FUN_0B250(0, 0, 319, g_C2C0);
@@ -173,31 +173,31 @@ void far FUN_5EF82(void)
         for (j = 0; j < 5; j++) {
             if (values[j] > 0) {
                 FUN_0CA4C(px, py, values[j]);
-                g_BB7A[i * 5 + j].f_02 = px - 9;
-                g_BB7A[i * 5 + j].f_04 = py - 2;
-                g_BB7A[i * 5 + j].f_06 = px + 9;
-                g_BB7A[i * 5 + j].f_08 = py + 5;
+                help_regions[i * 5 + j].x1 = px - 9;
+                help_regions[i * 5 + j].y1 = py - 2;
+                help_regions[i * 5 + j].x2 = px + 9;
+                help_regions[i * 5 + j].y2 = py + 5;
                 switch (j) {
                 case 0:
-                    g_BB7A[i * 5 + j].f_00 = 383;
+                    help_regions[i * 5 + j].help_entry = 383;
                     FUN_544B9(battle_unit->weapon_quality, &a);
                     image = g_97DA[a];
                     break;
                 case 1:
-                    g_BB7A[i * 5 + j].f_00 = 387;
+                    help_regions[i * 5 + j].help_entry = 387;
                     FUN_544FB(battle_unit->ranged_attack_type, &a);
                     image = g_97DA[a];
                     break;
                 case 2:
-                    g_BB7A[i * 5 + j].f_00 = 393;
+                    help_regions[i * 5 + j].help_entry = 393;
                     image = g_97DA[9];
                     break;
                 case 3:
-                    g_BB7A[i * 5 + j].f_00 = 395;
+                    help_regions[i * 5 + j].help_entry = 395;
                     image = g_97DA[10];
                     break;
                 case 4:
-                    g_BB7A[i * 5 + j].f_00 = 382;
+                    help_regions[i * 5 + j].help_entry = 382;
                     FUN_53E02((signed char)battle_unit->movement_flags, &a);
                     image = g_97DA[a];
                     break;
@@ -210,11 +210,11 @@ void far FUN_5EF82(void)
         }
         y += 19;
     }
-    g_BB7A[g_C2C6 * 5].f_02 = g_C2D4;
-    g_BB7A[g_C2C6 * 5].f_04 = g_C2D2;
-    g_BB7A[g_C2C6 * 5].f_06 = g_C2D4 + 237;
-    g_BB7A[g_C2C6 * 5].f_08 = g_C2C0 + 4;
-    g_BB7A[g_C2C6 * 5].f_00 = 503;
+    help_regions[g_C2C6 * 5].x1 = g_C2D4;
+    help_regions[g_C2C6 * 5].y1 = g_C2D2;
+    help_regions[g_C2C6 * 5].x2 = g_C2D4 + 237;
+    help_regions[g_C2C6 * 5].y2 = g_C2C0 + 4;
+    help_regions[g_C2C6 * 5].help_entry = 503;
     FUN_49897();
 }
 

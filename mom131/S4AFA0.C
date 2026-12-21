@@ -67,27 +67,27 @@ void far FUN_4AFA0(void)
         ok = FUN_1DB79(0xEF, 0xB6, "", g_950E, "O", -1);
         esc = FUN_1DF57("\033");
         if (g_C0C8 == 0) {
-            g_BB7A[0].f_00 = -1;
-            g_BB7A[2].f_00 = -1;
+            help_regions[0].help_entry = -1;
+            help_regions[2].help_entry = -1;
             up_key = -1000;
             up_l = -1000;
             up_r = -1000;
         } else {
-            g_BB7A[0].f_00 = 0xF4;
-            g_BB7A[2].f_00 = 0xF4;
+            help_regions[0].help_entry = 0xF4;
+            help_regions[2].help_entry = 0xF4;
             up_key = FUN_1DF57("U");
             up_l = FUN_1DB79(0xB, 0x1A, "", g_9512, "", -1);
             up_r = FUN_1DB79(0x12B, 0x1A, "", g_9512, "", -1);
         }
         if (g_C0C8 + 9 == g_C09C || g_C0C6 == g_C09C) {
-            g_BB7A[1].f_00 = -1;
-            g_BB7A[3].f_00 = -1;
+            help_regions[1].help_entry = -1;
+            help_regions[3].help_entry = -1;
             dn_key = -1000;
             dn_l = -1000;
             dn_r = -1000;
         } else {
-            g_BB7A[1].f_00 = 0xF5;
-            g_BB7A[3].f_00 = 0xF5;
+            help_regions[1].help_entry = 0xF5;
+            help_regions[3].help_entry = 0xF5;
             dn_key = FUN_1DF57("D");
             dn_l = FUN_1DB79(0xB, 0x8B, "", g_9510, "", -1);
             dn_r = FUN_1DB79(0x12B, 0x8B, "", g_9510, "", -1);

@@ -4,7 +4,7 @@
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
-   FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
+   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
    FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
@@ -219,12 +219,12 @@ void far FUN_41DEC(void)
         if (((int *)g_BFF8)[i] < 100) {
             x = g_C016;
             y = g_C014 + j * g_C018;
-            g_BB7A[j].f_00 = 0x176;
+            help_regions[j].help_entry = 0x176;
             j++;
         } else {
             x = g_C01C;
             y = g_C01A + n * g_C018;
-            g_BB7A[n + 13].f_00 = 0x177;
+            help_regions[n + 13].help_entry = 0x177;
             n++;
         }
         x2 = g_C028 + x - 1;
@@ -234,12 +234,12 @@ void far FUN_41DEC(void)
     FUN_54375();
     if (((int *)g_BFF8)[g_C02C] >= 100) {
         FUN_54033(g_C03C + 0x55, g_C03A + 0x6c, g_BFF6, g_C190, g_C18C);
-        g_BB7A[38].f_00 = -1;
-        g_BB7A[39].f_00 = -1;
-        g_BB7A[40].f_00 = -1;
-        g_BB7A[41].f_00 = -1;
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
         for (i = 0; i < g_C190; i++)
-            g_BB7A[i + 38].f_00 = g_BFF6->f_5A0[i];
+            help_regions[i + 38].help_entry = g_BFF6->f_5A0[i];
     }
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
@@ -270,39 +270,39 @@ void far FUN_41FAE(void)
     y2 = y + g_C01E;
     value = ((int *)g_BFF8)[g_C02C];
     if (value >= 100) {
-        g_BB7A[28].f_00 = -1;
-        g_BB7A[29].f_00 = -1;
-        g_BB7A[30].f_00 = -1;
-        g_BB7A[31].f_00 = 0x17e;
-        g_BB7A[33].f_00 = 0x17f;
-        g_BB7A[34].f_00 = 0x183;
-        g_BB7A[35].f_00 = 0x189;
-        g_BB7A[36].f_00 = 0x18a;
-        g_BB7A[37].f_00 = 0x18b;
-        g_BB7A[38].f_00 = -1;
-        g_BB7A[39].f_00 = -1;
-        g_BB7A[40].f_00 = -1;
-        g_BB7A[41].f_00 = -1;
-        g_BB7A[42].f_00 = 0x1f0;
+        help_regions[28].help_entry = -1;
+        help_regions[29].help_entry = -1;
+        help_regions[30].help_entry = -1;
+        help_regions[31].help_entry = 0x17e;
+        help_regions[33].help_entry = 0x17f;
+        help_regions[34].help_entry = 0x183;
+        help_regions[35].help_entry = 0x189;
+        help_regions[36].help_entry = 0x18a;
+        help_regions[37].help_entry = 0x18b;
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
+        help_regions[42].help_entry = 0x1f0;
         n = value - 100;
         FUN_6A210(n, battle_unit);
         FUN_5DDD5(n, g_BFF6, &g_C190);
         FUN_54626(g_C190);
     } else {
-        g_BB7A[28].f_00 = 0x17a;
-        g_BB7A[29].f_00 = 0x17b;
-        g_BB7A[30].f_00 = 0x17c;
-        g_BB7A[31].f_00 = -1;
-        g_BB7A[33].f_00 = -1;
-        g_BB7A[34].f_00 = -1;
-        g_BB7A[35].f_00 = -1;
-        g_BB7A[36].f_00 = -1;
-        g_BB7A[37].f_00 = -1;
-        g_BB7A[38].f_00 = -1;
-        g_BB7A[39].f_00 = -1;
-        g_BB7A[40].f_00 = -1;
-        g_BB7A[41].f_00 = -1;
-        g_BB7A[42].f_00 = -1;
+        help_regions[28].help_entry = 0x17a;
+        help_regions[29].help_entry = 0x17b;
+        help_regions[30].help_entry = 0x17c;
+        help_regions[31].help_entry = -1;
+        help_regions[33].help_entry = -1;
+        help_regions[34].help_entry = -1;
+        help_regions[35].help_entry = -1;
+        help_regions[36].help_entry = -1;
+        help_regions[37].help_entry = -1;
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
+        help_regions[42].help_entry = -1;
         FUN_54626(0);
     }
     FUN_52AB9(g_C03C + g_C028, g_C03A, 0, value, g_BFF6, g_C190, g_C002);

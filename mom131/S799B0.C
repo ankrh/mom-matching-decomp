@@ -1,7 +1,7 @@
 /* FUN_799B0: loads the panel's pictures and entries, centres the panel, then redraws it with
    FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
    FUN_79C5B: draws the panel sized by g_C7C4 and g_C7C0, the two players' names over their
-   columns, and each g_C7C8 entry's picture and text, recording its hit box in g_BB7A.
+   columns, and each g_C7C8 entry's picture and text, recording its hit box in help_regions.
    FUN_79F7B: for two players (g_C43E, g_BD8C), fills g_C7C8 entries for each of four
    per-player counts that is positive, then sets g_C7C0 to the larger player's entry count.
    FUN_7A10C: clears g_C7C8's 14 entries, fills them from game state, pads to even, count in g_C7C4.
@@ -105,13 +105,13 @@ void far FUN_799B0(void)
     height = g_C7E4 + height;
     FUN_1A147();
     for (i = 0; i < 20; i++) {
-        g_BB7A[i].f_00 = -1;
-        g_BB7A[i].f_02 = 0;
-        g_BB7A[i].f_04 = 0;
-        g_BB7A[i].f_06 = 0;
-        g_BB7A[i].f_08 = 0;
+        help_regions[i].help_entry = -1;
+        help_regions[i].x1 = 0;
+        help_regions[i].y1 = 0;
+        help_regions[i].x2 = 0;
+        help_regions[i].y2 = 0;
     }
-    FUN_1A130(g_BB7A, 20);
+    FUN_1A130(help_regions, 20);
     done = 0;
     while (done == 0) {
         FUN_07246();
@@ -211,11 +211,11 @@ void far FUN_79C5B(void)
         }
         FUN_13913(x, y, g_C7C8[i]->f_00);
         FUN_0CC63(x + 0x14, y + 5, g_C7C8[i]->f_04);
-        g_BB7A[i].f_00 = g_C7C8[i]->f_02;
-        g_BB7A[i].f_02 = x;
-        g_BB7A[i].f_04 = y;
-        g_BB7A[i].f_06 = x + 100;
-        g_BB7A[i].f_08 = y + 0xF;
+        help_regions[i].help_entry = g_C7C8[i]->f_02;
+        help_regions[i].x1 = x;
+        help_regions[i].y1 = y;
+        help_regions[i].x2 = x + 100;
+        help_regions[i].y2 = y + 0xF;
     }
 }
 void far FUN_79F7B(void)

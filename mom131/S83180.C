@@ -317,8 +317,8 @@ int far FUN_83F12(int unit, int *slot)
     g_C922 = 1;
     g_C924 = g_944C;
     FUN_224B9(FUN_831AD, 2);
-    FUN_08C3F("hlpentry", 0, (char *)g_BB7A, 0, 15, 10);
-    FUN_1A130(g_BB7A, 15);
+    FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    FUN_1A130(help_regions, 15);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
     FUN_1E9D3();
@@ -341,15 +341,15 @@ int far FUN_83F12(int unit, int *slot)
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924].f_1C > i)
-                g_BB7A[i + 3].f_00 = abs(g_C8FA[g_C924].f_10[i]);
+                help_regions[i + 3].help_entry = abs(g_C8FA[g_C924].f_10[i]);
             else
-                g_BB7A[i + 3].f_00 = -1;
+                help_regions[i + 3].help_entry = -1;
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924 + 1].f_1C > i)
-                g_BB7A[i + 9].f_00 = abs(g_C8FA[g_C924 + 1].f_10[i]);
+                help_regions[i + 9].help_entry = abs(g_C8FA[g_C924 + 1].f_10[i]);
             else
-                g_BB7A[i + 9].f_00 = -1;
+                help_regions[i + 9].help_entry = -1;
         }
         if (input == next && g_C914 - 2 > g_C924) {
             FUN_07CF0(g_998E);

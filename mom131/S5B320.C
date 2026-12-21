@@ -205,13 +205,13 @@ void far FUN_5B9BC(void)
     x = 30;
     y = 50;
     FUN_0B2A7();
-    g_BB7A[0].f_00 = g_1D86[city_list[g_9644].race].f_16 + 0x1f8;
+    help_regions[0].help_entry = g_1D86[city_list[g_9644].race].f_16 + 0x1f8;
     FUN_1278A();
     FUN_13913(x, y, g_953E);
     FUN_CA3D8(g_9644, x + 185, y + 30);
     FUN_0B2A7();
-    if (g_C2AA > 0) g_BB7A[1].f_00 = -1;
-    else g_BB7A[1].f_00 = 0x1f6;
+    if (g_C2AA > 0) help_regions[1].help_entry = -1;
+    else help_regions[1].help_entry = 0x1f6;
     for (i = 0; i < g_C2AA; i++) {
         FUN_5BC64(i, &x1, &y1, &x2, &y2);
         FUN_49959(x1, y1, g_C2AC[i], 1);

@@ -23,9 +23,9 @@
    * FUN_1A10F clears the word g_8272.
    * FUN_1A11A: sets the flag g_8274 to 1.
    * FUN_1A125: clears g_8274.
-   * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1.
-   * FUN_1A147: clears g_8296, g_8298 and the record pointer g_E872.
-   * FUN_1A15E: finds the first of the g_8298 records at g_E872 whose rectangle holds the point
+   * FUN_1A130: stores a record pointer in cur_help_regions and a count in g_8298, and sets flag g_8296 to 1.
+   * FUN_1A147: clears g_8296, g_8298 and the record pointer cur_help_regions.
+   * FUN_1A15E: finds the first of the g_8298 records at cur_help_regions whose rectangle holds the point
    *            (FUN_187EA, FUN_187F5), calls FUN_EB900 with its id and returns 0; else returns 1.
    FUN_1A221: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_04 - f_00 + 1,
    or 0 if n is out of range.
@@ -112,7 +112,7 @@
    FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
    FUN_1FCA1: clears f_12 of entry n of g_E8AC if it is a type 10 entry.
    FUN_1FCD0: sets f_12 of entry n of g_E8AC to 1 if it is a type 10 entry.
-   FUN_1FCFF: redraws every entry of g_E8AC by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when g_828A is set and the g_E872 rectangles when g_828C is set, then restores the clip window.
+   FUN_1FCFF: redraws every entry of g_E8AC by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when g_828A is set and the cur_help_regions rectangles when g_828C is set, then restores the clip window.
    FUN_224A3: stores its argument in g_8256.
    FUN_224AE: resets g_8256 to -1.
    FUN_224B9: stores the far routine pointer fn as the long g_E8A8, sets g_824A to 1 and g_825A to n (2 unless it is 1 to 9).
@@ -128,7 +128,7 @@
    pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
    key char) and returns its index. */
 #include "MOM.H"
-struct s_BB7A *g_E872;
+struct Help_Region *cur_help_regions;
 int g_E874;
 int g_E876;
 int g_E878;
@@ -767,9 +767,9 @@ void far FUN_1A125(void)
 {
     g_8274 = 0;
 }
-void far FUN_1A130(struct s_BB7A *p, int n)
+void far FUN_1A130(struct Help_Region *p, int n)
 {
-    g_E872 = p;
+    cur_help_regions = p;
     g_8296 = 1;
     g_8298 = n;
 }
@@ -777,7 +777,7 @@ void far FUN_1A147(void)
 {
     g_8296 = 0;
     g_8298 = 0;
-    g_E872 = 0;
+    cur_help_regions = 0;
 }
 int far FUN_1A15E(void)
 {
@@ -795,10 +795,10 @@ int far FUN_1A15E(void)
     }
     for (i = 0; i < g_8298; i++) {
         j = i * 5;
-        if (((int *)g_E872)[j] != -1 && ((int *)g_E872)[j + 1] <= x
-            && ((int *)g_E872)[j + 3] >= x && ((int *)g_E872)[j + 2] <= y
-            && ((int *)g_E872)[j + 4] >= y) {
-            FUN_EB900(((int *)g_E872)[j]);
+        if (((int *)cur_help_regions)[j] != -1 && ((int *)cur_help_regions)[j + 1] <= x
+            && ((int *)cur_help_regions)[j + 3] >= x && ((int *)cur_help_regions)[j + 2] <= y
+            && ((int *)cur_help_regions)[j + 4] >= y) {
+            FUN_EB900(((int *)cur_help_regions)[j]);
             i = g_8298;
             return 0;
         }
@@ -3290,15 +3290,15 @@ void far FUN_1FCFF(void)
     if (g_828C != 0 && g_8298 != 0) {
         for (i = 0; i < g_8298; i++) {
             j = i * 5;
-            if (((int *)g_E872)[j] != -1) {
-                FUN_0B37E(((int *)g_E872)[j + 1], ((int *)g_E872)[j + 2],
-                          ((int *)g_E872)[j + 3], ((int *)g_E872)[j + 2], 0xB4);
-                FUN_0B37E(((int *)g_E872)[j + 1], ((int *)g_E872)[j + 2],
-                          ((int *)g_E872)[j + 1], ((int *)g_E872)[j + 4], 0xB4);
-                FUN_0B37E(((int *)g_E872)[j + 1], ((int *)g_E872)[j + 4],
-                          ((int *)g_E872)[j + 3], ((int *)g_E872)[j + 4], 0xB4);
-                FUN_0B37E(((int *)g_E872)[j + 3], ((int *)g_E872)[j + 2],
-                          ((int *)g_E872)[j + 3], ((int *)g_E872)[j + 4], 0xB4);
+            if (((int *)cur_help_regions)[j] != -1) {
+                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
+                          ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 2], 0xB4);
+                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
+                          ((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 4], 0xB4);
+                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 4],
+                          ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 4], 0xB4);
+                FUN_0B37E(((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 2],
+                          ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 4], 0xB4);
             }
         }
     }

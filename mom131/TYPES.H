@@ -564,12 +564,14 @@ struct s_9AF2 {
     char pad1;
     int f_02;
 };
-struct s_BB7A {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
+/* A help region: a screen rectangle, in pixels and edges included, whose help (FUN_EB900) is
+   shown when it is clicked for help (FUN_1A15E); HLPENTRY.LBX holds lists of them. */
+struct Help_Region {
+    int help_entry;   /* record of HELP.LBX entry 2 to show; -1 for none */
+    int x1;
+    int y1;
+    int x2;
+    int y2;
 };
 struct s_D14E {
     int f_00;

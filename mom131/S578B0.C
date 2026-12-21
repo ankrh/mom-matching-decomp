@@ -216,7 +216,7 @@ void far FUN_57E31(void)
                     FUN_152D2(x1 + j * 29 + 40, y1 + 15, g_C25E);
                 } else {
                     FUN_13913(x1 + j * 29 + 41, y1 + 17, g_9578[hero->f_16[j]]);
-                    g_BB7A[5 + i * 3 + j].f_00 = hero->f_16[j] + 0x246;
+                    help_regions[5 + i * 3 + j].help_entry = hero->f_16[j] + 0x246;
                 }
             }
             if (g_C292 > -1) {

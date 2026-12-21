@@ -327,11 +327,11 @@ int far FUN_M05FEA(void)
     FUN_1278A();
     FUN_0F19E(2, -1);
     FUN_A06B7();
-    g_BB7A[0].f_00 = -1;
-    g_BB7A[1].f_00 = -1;
-    g_BB7A[2].f_00 = -1;
-    g_BB7A[3].f_00 = -1;
-    g_BB7A[4].f_00 = -1;
+    help_regions[0].help_entry = -1;
+    help_regions[1].help_entry = -1;
+    help_regions[2].help_entry = -1;
+    help_regions[3].help_entry = -1;
+    help_regions[4].help_entry = -1;
     g_M52FE = 0;
     for (i = 1; i < 10; i++) {
         strcpy(name, "SAVE");
@@ -355,43 +355,43 @@ int far FUN_M05FEA(void)
     row = 0;
     if (g_M52E4 != 0) {
         g_M52B6 = FUN_1DCC9(0x6C, 0x96, 0xD3, 0xA1, g_M2077, -1);
-        g_BB7A[0].f_00 = 0x275;
-        g_BB7A[0].f_02 = 0x6C;
-        g_BB7A[0].f_04 = 0x94;
-        g_BB7A[0].f_06 = 0xD3;
-        g_BB7A[0].f_08 = 0xA2;
+        help_regions[0].help_entry = 0x275;
+        help_regions[0].x1 = 0x6C;
+        help_regions[0].y1 = 0x94;
+        help_regions[0].x2 = 0xD3;
+        help_regions[0].y2 = 0xA2;
     } else {
         g_M52B6 = -1000;
         row = 1;
     }
     if (g_M52F2 != 0) {
         g_M52EE = FUN_1DCC9(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, g_M2077, -1);
-        g_BB7A[1].f_00 = 0x274;
-        g_BB7A[1].f_02 = 0x6C;
-        g_BB7A[1].f_04 = row * 12 + 0x8A;
-        g_BB7A[1].f_06 = 0xD3;
-        g_BB7A[1].f_08 = row * 12 + 0x95;
+        help_regions[1].help_entry = 0x274;
+        help_regions[1].x1 = 0x6C;
+        help_regions[1].y1 = row * 12 + 0x8A;
+        help_regions[1].x2 = 0xD3;
+        help_regions[1].y2 = row * 12 + 0x95;
     } else {
         g_M52EE = -1000;
     }
     g_M52EA = FUN_1DCC9(0x6C, 0xA2, 0xD3, 0xAD, g_M2077, -1);
-    g_BB7A[2].f_00 = 0x276;
-    g_BB7A[2].f_02 = 0x6C;
-    g_BB7A[2].f_04 = 0xA2;
-    g_BB7A[2].f_06 = 0xD3;
-    g_BB7A[2].f_08 = 0xAD;
+    help_regions[2].help_entry = 0x276;
+    help_regions[2].x1 = 0x6C;
+    help_regions[2].y1 = 0xA2;
+    help_regions[2].x2 = 0xD3;
+    help_regions[2].y2 = 0xAD;
     g_M52BC = FUN_1DCC9(0x6C, 0xAE, 0xD3, 0xB9, g_M2077, -1);
-    g_BB7A[3].f_00 = 0x31E;
-    g_BB7A[3].f_02 = 0x6C;
-    g_BB7A[3].f_04 = 0xAE;
-    g_BB7A[3].f_06 = 0xD3;
-    g_BB7A[3].f_08 = 0xB9;
+    help_regions[3].help_entry = 0x31E;
+    help_regions[3].x1 = 0x6C;
+    help_regions[3].y1 = 0xAE;
+    help_regions[3].x2 = 0xD3;
+    help_regions[3].y2 = 0xB9;
     g_M52C0 = FUN_1DCC9(0x6C, 0xBA, 0xD3, 0xC7, g_M2077, -1);
-    g_BB7A[4].f_00 = 0x277;
-    g_BB7A[4].f_02 = 0x6C;
-    g_BB7A[4].f_04 = 0xBA;
-    g_BB7A[4].f_06 = 0xD3;
-    g_BB7A[4].f_08 = 0xC7;
+    help_regions[4].help_entry = 0x277;
+    help_regions[4].x1 = 0x6C;
+    help_regions[4].y1 = 0xBA;
+    help_regions[4].x2 = 0xD3;
+    help_regions[4].y2 = 0xC7;
     if (g_M52F2 != 0)
         cont = FUN_1DF57("C", -1);
     else
@@ -410,7 +410,7 @@ int far FUN_M05FEA(void)
     FUN_13D92(g_M52E8);
     g_M52C4 = -1;
     FUN_224B9(FUN_M064BA, 2);
-    FUN_1A130(g_BB7A, 5);
+    FUN_1A130(help_regions, 5);
     FUN_1FC82(4);
     while (done == 0) {
         FUN_07246();
@@ -522,7 +522,7 @@ void far FUN_395EF(void)
 
 void far FUN_M066EE(void)
 {
-    FUN_08C3F("hlpentry", 25, (char *)g_BB7A, 0, 4, 10);
-    FUN_1A130(g_BB7A, 4);
+    FUN_08C3F("hlpentry", 25, (char *)help_regions, 0, 4, 10);
+    FUN_1A130(help_regions, 4);
 }
 

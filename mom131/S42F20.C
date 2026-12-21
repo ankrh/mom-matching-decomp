@@ -7,7 +7,7 @@
  * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while g_999C > 0 (g_C070's
  *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
- *   g_BB7A[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
+ *   help_regions[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
  * FUN_446DA: sets g_C07E..g_C072 from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the g_999C entries, gets a rectangle from FUN_4AC47 and sets g_C052[i]
@@ -798,49 +798,49 @@ void far FUN_444EF(void)
     if (g_999C > 0) {
         FUN_13D2C(g_9964, 0);
         FUN_13913(0xF6, 0xB0, g_9964);
-        g_BB7A[7].f_00 = 0xDF;
+        help_regions[7].help_entry = 0xDF;
         FUN_13D2C(g_9968, 0);
         FUN_13913(0x118, 0xB0, g_9968);
-        g_BB7A[8].f_00 = 0xE0;
+        help_regions[8].help_entry = 0xE0;
         FUN_13D2C(g_9966, 0);
         FUN_13913(0xF6, 0xBA, g_9966);
-        g_BB7A[9].f_00 = 0xE1;
+        help_regions[9].help_entry = 0xE1;
         if (g_C04E != -1) {
             switch (g_C04E) {
             case 2:
                 FUN_13D2C(g_995E, 0);
                 FUN_13913(0x118, 0xBA, g_995E);
-                g_BB7A[10].f_00 = 0xE3;
+                help_regions[10].help_entry = 0xE3;
                 break;
             case 9:
                 FUN_13D2C(g_995C, 0);
                 FUN_13913(0x118, 0xBA, g_995C);
-                g_BB7A[10].f_00 = 0xE4;
+                help_regions[10].help_entry = 0xE4;
                 break;
             default:
                 FUN_13D2C(g_9962, 0);
                 FUN_13913(0x118, 0xBA, g_9962);
-                g_BB7A[10].f_00 = 0xE2;
+                help_regions[10].help_entry = 0xE2;
                 break;
             }
         } else {
             FUN_13D2C(g_9954, 0);
             FUN_13913(0x118, 0xBA, g_9954);
-            g_BB7A[10].f_00 = -1;
+            help_regions[10].help_entry = -1;
         }
     } else {
         FUN_13D2C(g_995A, 0);
         FUN_13913(0xF6, 0xB0, g_995A);
-        g_BB7A[7].f_00 = -1;
+        help_regions[7].help_entry = -1;
         FUN_13D2C(g_9958, 0);
         FUN_13913(0x118, 0xB0, g_9958);
-        g_BB7A[8].f_00 = -1;
+        help_regions[8].help_entry = -1;
         FUN_13D2C(g_9954, 0);
         FUN_13913(0x118, 0xBA, g_9954);
-        g_BB7A[10].f_00 = -1;
+        help_regions[10].help_entry = -1;
         FUN_13D2C(g_9966, 0);
         FUN_13913(0xF6, 0xBA, g_9966);
-        g_BB7A[9].f_00 = -1;
+        help_regions[9].help_entry = -1;
     }
 }
 

@@ -1,6 +1,6 @@
 /*
  * FUN_3A900: runs the city screen of city g_9644: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
- * FUN_3BAEF: fills the city screen's help entries in g_BB7A from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
+ * FUN_3BAEF: fills the city screen's help entries in help_regions from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
@@ -116,7 +116,7 @@ int g_B9CA[10];
 int g_B9DE[6];
 int g_B9EA[6];
 int g_B9F6[194];
-struct s_BB7A g_BB7A[14];
+struct Help_Region help_regions[14];
 int g_BC06;
 char g_BC08[28];
 int g_BC24;
@@ -592,37 +592,37 @@ void far FUN_3BAEF(void)
 {
     register int i;
 
-    g_BB7A[1].f_00 = city_list[g_9644].race + 0x117;
-    g_BB7A[2].f_00 = -1;
+    help_regions[1].help_entry = city_list[g_9644].race + 0x117;
+    help_regions[2].help_entry = -1;
     if (city_list[g_9644].food > 0)
-        g_BB7A[2].f_00 = 0x127;
-    g_BB7A[3].f_00 = -1;
+        help_regions[2].help_entry = 0x127;
+    help_regions[3].help_entry = -1;
     if (city_list[g_9644].production > 0)
-        g_BB7A[3].f_00 = 0x128;
-    g_BB7A[4].f_00 = -1;
+        help_regions[3].help_entry = 0x128;
+    help_regions[4].help_entry = -1;
     if (city_list[g_9644].gold > 0 || city_list[g_9644].maintenance > 0)
-        g_BB7A[4].f_00 = 0x129;
-    g_BB7A[5].f_00 = -1;
+        help_regions[4].help_entry = 0x129;
+    help_regions[5].help_entry = -1;
     if (city_list[g_9644].power > 0)
-        g_BB7A[5].f_00 = 0x12B;
-    g_BB7A[6].f_00 = -1;
+        help_regions[5].help_entry = 0x12B;
+    help_regions[6].help_entry = -1;
     if (city_list[g_9644].research > 0)
-        g_BB7A[6].f_00 = 0x12C;
-    g_BB7A[7].f_00 = 0x12D;
+        help_regions[6].help_entry = 0x12C;
+    help_regions[7].help_entry = 0x12D;
     for (i = 0; i < 6; i++)
-        g_BB7A[i + 16].f_00 = -1;
+        help_regions[i + 16].help_entry = -1;
     if (g_BF92 > 0) {
-        g_BB7A[7].f_00 = -1;
+        help_regions[7].help_entry = -1;
         for (i = 0; i < g_BF92; i++)
-            g_BB7A[i + 16].f_00 = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
+            help_regions[i + 16].help_entry = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
     }
-    g_BB7A[9].f_00 = 0x12F;
+    help_regions[9].help_entry = 0x12F;
     for (i = 0; i < g_BF8E; i++) {
         if (((int *)g_BF90)[i] == g_9752) {
             if (g_92B0[i].f_00 >= 100)
-                g_BB7A[9].f_00 = g_92B0[i].f_00 + 0x289;
+                help_regions[9].help_entry = g_92B0[i].f_00 + 0x289;
             else
-                g_BB7A[9].f_00 = g_92B0[i].f_00 + 0x2C9;
+                help_regions[9].help_entry = g_92B0[i].f_00 + 0x2C9;
             break;
         }
     }

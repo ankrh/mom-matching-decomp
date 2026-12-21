@@ -69,22 +69,22 @@ void far FUN_54860(void)
     FUN_7B2EC();
     redraw = 0;
     for (i = 0; i < 4; i++) {
-        g_BB7A[i].f_00 = 0x106;
-        g_BB7A[i + 10].f_00 = -1;
+        help_regions[i].help_entry = 0x106;
+        help_regions[i + 10].help_entry = -1;
     }
     g_C214 = 0;
     for (i = 1; i < g_BD9C; i++) {
         g_C20C[g_C214] = -2;
-        g_BB7A[g_C214].f_00 = 0x107;
-        g_BB7A[g_C214 + 10].f_00 = -1;
+        help_regions[g_C214].help_entry = 0x107;
+        help_regions[g_C214 + 10].help_entry = -1;
         if (g_9CC8[i].f_03 == 1) {
             g_C20C[g_C214] = -1;
-            g_BB7A[g_C214].f_00 = 0x106;
+            help_regions[g_C214].help_entry = 0x106;
         }
         if (g_9CC8[i].f_03 == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
             g_C20C[g_C214] = i;
-            g_BB7A[g_C214].f_00 = -1;
-            g_BB7A[g_C214 + 10].f_00 = 0x10f;
+            help_regions[g_C214].help_entry = -1;
+            help_regions[g_C214 + 10].help_entry = 0x10f;
         }
         g_C214++;
     }
@@ -266,19 +266,19 @@ void far FUN_54EF3(void)
     colors[3] = 0xc9;
     colors[4] = 0xd3;
     for (i = 0; i < 4; i++) {
-        g_BB7A[i].f_00 = 0x106;
-        g_BB7A[i + 10].f_00 = -1;
-        g_BB7A[i + 43].f_00 = -1;
+        help_regions[i].help_entry = 0x106;
+        help_regions[i + 10].help_entry = -1;
+        help_regions[i + 43].help_entry = -1;
     }
     j = 0;
     for (i = 1; i < g_BD9C; i++) {
-        g_BB7A[j].f_00 = 0x107;
-        g_BB7A[j + 10].f_00 = -1;
+        help_regions[j].help_entry = 0x107;
+        help_regions[j + 10].help_entry = -1;
         if (g_9CC8[i].f_03 == 1)
-            g_BB7A[j].f_00 = 0x106;
+            help_regions[j].help_entry = 0x106;
         if (g_9CC8[i].f_03 == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
-            g_BB7A[j].f_00 = -1;
-            g_BB7A[j + 10].f_00 = 0x10f;
+            help_regions[j].help_entry = -1;
+            help_regions[j + 10].help_entry = 0x10f;
         }
         j++;
     }
@@ -470,7 +470,7 @@ void far FUN_54EF3(void)
                 if (k > 2) k = 3;
                 k--;
                 FUN_13913(x, y, g_C1EA[wizard_records[g_BD8C].banner * 3 + k]);
-                g_BB7A[i + 43].f_00 = 0x2f4;
+                help_regions[i + 43].help_entry = 0x2f4;
                 y += 12;
             }
             for (d = 0; d < g_C20C[4]; d++) {
@@ -480,7 +480,7 @@ void far FUN_54EF3(void)
                         if (k > 2) k = 3;
                         k--;
                         FUN_13913(x, y, g_C1EA[wizard_records[g_C20C[d]].banner * 3 + k]);
-                        g_BB7A[i + 43].f_00 = 0x2f4;
+                        help_regions[i + 43].help_entry = 0x2f4;
                         y += 12;
                     }
                 }
@@ -500,11 +500,11 @@ void far FUN_54EF3(void)
 next_column:
         x += 0x4d;
     }
-    g_BB7A[9].f_00 = 0x10e;
-    if (g_C238 > 0) g_BB7A[9].f_00 = -1;
+    help_regions[9].help_entry = 0x10e;
+    if (g_C238 > 0) help_regions[9].help_entry = -1;
     if (g_C238 < 10) {
         for (i = 0; i < g_C238; i++) {
-            g_BB7A[i + 16].f_00 = -1;
+            help_regions[i + 16].help_entry = -1;
             buffer[0] = colors[wizard_records[g_C23A[i + g_C236]].banner];
             buffer[1] = colors[wizard_records[g_C23A[i + g_C236]].banner];
             buffer[2] = colors[wizard_records[g_C23A[i + g_C236]].banner];
@@ -516,10 +516,10 @@ next_column:
             FUN_0C62F(0x13);
             FUN_0C701(0xb9);
             FUN_0C863(0xab, i * 10 + 0x50, &spell_data[g_C23C[i + g_C236]]);
-            g_BB7A[i + 16].f_00 = g_C23C[i + g_C236];
+            help_regions[i + 16].help_entry = g_C23C[i + g_C236];
         }
     } else {
-        for (i = 0; i < 18; i++) g_BB7A[i + 25].f_00 = -1;
+        for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
         for (i = 0; i < g_C22C; i++) {
             if (g_C23C[i + g_C236] > 0) {
                 buffer[0] = colors[wizard_records[g_C23A[i + g_C236]].banner];
@@ -534,7 +534,7 @@ next_column:
                 FUN_0C701(0xb9);
                 FUN_0C863(i % 2 * 0x45 + 0xab, i / 2 * 9 + 0x51,
                     &spell_data[g_C23C[i + g_C236]]);
-                g_BB7A[i + 25].f_00 = g_C23C[i + g_C236];
+                help_regions[i + 25].help_entry = g_C23C[i + g_C236];
             }
         }
     }
