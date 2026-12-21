@@ -4139,7 +4139,7 @@
   "personality_weights": {"MAGIC.EXE": "ds:0x354C"},
   "objective_weights": {"MAGIC.EXE": "ds:0x3594"},
   "hero_templates": {"MAGIC.EXE": "ds:0x35D0"},
-  "g_M385E": {"MAGIC.EXE": "ds:0x385E"},
+  "intro_scene_frame_counts": {"MAGIC.EXE": "ds:0x385E"},
   "credits_top_line": {"MAGIC.EXE": "ds:0x38D8"},
   "credits_scroll_y": {"MAGIC.EXE": "ds:0x38DA"},
   "credits_frame_count": {"MAGIC.EXE": "ds:0x38DC"},

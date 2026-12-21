@@ -3,9 +3,9 @@
    FUN_M49247: repeats ten timed updates, calling FUN_0F878 with values from 10 to 100.
    FUN_M4927F: repeats twenty timed updates, calling FUN_0F878 with values from 5 to 100.
    FUN_M492B7: repeats three timed updates, calling FUN_0F878 with 100, 50 and 0.
-   FUN_M48E70: plays the intro: loads music.lbx's track and soundfx.lbx, then shows INTRO.LBX's 13 scenes frame by frame (g_M385E frames each), with the copyright line in scene 2 and each scene's sounds, until done or a click/Esc skips it. */
+   FUN_M48E70: plays the intro: loads music.lbx's track and soundfx.lbx, then shows INTRO.LBX's 13 scenes frame by frame (intro_scene_frame_counts frames each), with the copyright line in scene 2 and each scene's sounds, until done or a click/Esc skips it. */
 #include "MOM.H"
-int g_M385E[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32};
+int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32}; /* frames shown of each INTRO.LBX scene of the opening animation */
 void far FUN_M48E70(void)
 {
     int esc_field;
@@ -40,7 +40,7 @@ void far FUN_M48E70(void)
             if (scene == 1) FUN_M4927F();
             if (scene == 2) FUN_M49247();
         }
-        for (frame = 0; g_M385E[scene] > frame; frame++) {
+        for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
             FUN_07246();
             key = FUN_1FC38();
             if (key == esc_field || key == esc_hotkey) skip = 1;
@@ -91,7 +91,7 @@ void far FUN_M48E70(void)
             }
             FUN_127E3();
             FUN_0726C(3);
-            if (skip == 1) frame = g_M385E[scene];
+            if (skip == 1) frame = intro_scene_frame_counts[scene];
         }
         if (skip == 1) scene = 13;
     }

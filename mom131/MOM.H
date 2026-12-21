@@ -536,7 +536,7 @@ void far FUN_M4927F(void);
 void far FUN_M49247(void);
 void far FUN_M492B7(void);
 void far FUN_M492EE(void);
-extern int g_M385E[13];
+extern int intro_scene_frame_counts[13];
 void far FUN_453FB(int, int, int, int, int *, int *);
 void far FUN_4548C(int, int, int, int, int *, int *);
 void far FUN_45534(int, int, int, int *, int *);
