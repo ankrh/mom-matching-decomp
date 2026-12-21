@@ -8,6 +8,7 @@
  * FUN_EA33D: sets an entry's status to 11 and f_09 to 10, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
+ * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  */
 #include "MOM.H"
 void far FUN_E51D0(void)
@@ -333,9 +334,21 @@ int far FUN_EA3CA(int a, int b, int c)
     g_9D4C[b][c] = -1;
 }
 
-void far FUN_EA419(void)
+int far FUN_EA419(int x, int y, int z, int radius, int excluded)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int left, right, top, bottom;
+    int i;
+    left = x - radius;
+    top = y - radius;
+    right = x + radius;
+    bottom = y + radius;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 >= left && g_9EC2[i].f_00 <= right &&
+            g_9EC2[i].f_01 >= top && g_9EC2[i].f_01 <= bottom &&
+            g_9EC2[i].f_02 == z && g_9EC2[i].f_03 != excluded)
+            return 1;
+    }
+    return 0;
 }
 
 void far FUN_EA4E5(void)
