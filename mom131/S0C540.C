@@ -1,132 +1,32 @@
-/* * FUN_0C54E: passes its four arguments on to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 1).
-   * FUN_0C57B: passes its four arguments to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 2).
-   * FUN_0C5A8: passes its four arguments on to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 3).
-   * FUN_0C5D5: passes its four arguments to FUN_0DE88, then calls FUN_07A68(g_E820, 0x12, 4).
-   * FUN_0C602: passes its four words on to FUN_0DE88 (declared with three, hence the cast), then
-   *   calls FUN_07A68(g_E820, 0x12, 5).
-   * FUN_0C62F: stores its argument in g_783C.
-   * FUN_0C63A: adds its argument to FUN_07A3D(g_E820, 0x10) and passes the sum to
-   *   FUN_07A7D(g_E820, 0x44, sum).
-   * FUN_0C662: calls FUN_07A68(g_E820, 0x4A, value) with its argument.
-   * FUN_0C67A: calls FUN_07A7D(g_E820, 0x48, value) with its argument.
-   * FUN_0C692: for i = 0..7 calls FUN_07A7D(g_E820, 2*i, values[i]) with its eight signed bytes.
-   * FUN_0C6BD: for i = 0..15 calls FUN_07A68(g_E828, 0xF0 + i, values[i]) with its sixteen signed
-   *   bytes, then calls FUN_0DE88(a, 0xF) (two words; MOM.H declares three, hence the cast).
-   * FUN_0C701: calls FUN_07A68(g_E828, 16*i, value) for i = 0..15, then FUN_07A68(g_E820, n, value)
-   *   for n = 0, 0x14, 0x24, 0x34 (an unused local set to 0xF0 keeps the 2-byte frame).
-   * FUN_0C778: the reverse of FUN_0C701: stores FUN_07A29(g_E828, 16*i) in g_E800[i] for
-   *   i = 0..15, then FUN_07A29(g_E820, n) for n = 0, 0x14, 0x24, 0x34 in g_E810[0..3].
-   * FUN_0C7E6: the inverse of FUN_0C778: writes g_E800[i] back with FUN_07A68(g_E828, 16*i, ...)
-   *   for i = 0..15, then g_E810[0..3] with FUN_07A68(g_E820, n, ...) for n = 0, 0x14, 0x24, 0x34.
-   * FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it at (x, y) with
-   *   FUN_0CC63; no return statement, so it returns FUN_0CC63's AX (the end x).
-   * FUN_0C88F: the centred FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws
-   *   it centred on x with FUN_0CA11.
-   * FUN_0C8BB: the right-aligned FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and
-   *   draws it ending at x with FUN_0C9DC; no return statement, so it returns FUN_0C9DC's AX.
-   * FUN_0C8E7: the clipped FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws
-   *   it at (x, y) with FUN_0D400.
-   * FUN_0C913: the clipped FUN_0C88F: formats a unit's name into g_D49A with FUN_08211 and draws
-   *   it centred on x with FUN_0CB97.
-   * FUN_0C93F: the clipped FUN_0C8BB: formats a unit's name into g_D49A with FUN_08211 and draws
-   *   it ending at x with FUN_0CB62.
-   * FUN_0C96B: formats a number in decimal with itoa (itoa) and draws it at (x, y) with
-   *   FUN_0CC63, returning the end x.
-   * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with ltoa (ltoa) and
-   *   draws it at (x, y) with FUN_0CC63, returning the end x.
-   * FUN_0C9DC: draws a string right-aligned so it ends at x: starts it at x - (FUN_0E26A(text) - 1)
-   *   (the string's width less one) with FUN_0CC63, returning the end x.
-   * FUN_0CA11: draws a string centred on x: starts it at x - FUN_0E26A(text) / 2 with FUN_0CC63,
-   *   returning the end x.
-   * FUN_0CA4C: the right-aligned FUN_0C96B: formats a number in decimal with itoa (itoa) and
-   *   draws it ending at x with FUN_0C9DC, returning the end x.
-   * FUN_0CA82: formats a number in decimal and draws it centred on x, returning the end x.
-   * FUN_0CAB8: the right-aligned FUN_0C9A2: formats a long in decimal with ltoa (ltoa) and
-   *   draws it ending at x with FUN_0C9DC, returning the end x.
-   * FUN_0CAF1: the clipped FUN_0C96B: formats a number in decimal with itoa (itoa) and draws
-   *   it at (x, y) with FUN_0D400 (void, cast to int: it leaves FUN_0D5BA's end x in AX),
-   *   returning the end x.
-   * FUN_0CB28: the clipped FUN_0C9A2: formats a long in decimal with ltoa (ltoa) and draws it
-   *   at (x, y) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
-   * FUN_0CB62: the clipped FUN_0C9DC: draws a string ending at x, starting it at
-   *   x - (FUN_0E26A(text) - 1) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
-   * FUN_0CB97: the clipped FUN_0CA11: draws a string centred on x, starting it at
-   *   x - FUN_0E26A(text) / 2 with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
-   * FUN_0CBD2: the clipped FUN_0CA4C: formats a number in decimal with itoa (itoa) and draws
-   *   it ending at x with FUN_0CB62, returning the end x.
-   * FUN_0CC08: the clipped FUN_0CAB8: formats a long in decimal with ltoa (ltoa) and draws it
-   *   ending at x with FUN_0CB62, returning the end x.
-   * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
-   * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
-   *   returns whatever FUN_0CC7C leaves in AX (FUN_0CE6D's end x), which some callers use.
-   * FUN_0CC7C: draws a string with FUN_0CE6D, first (if style FUN_07A29(g_E820, 0x12) is nonzero)
-   *   its shadow/outline copies at offsets chosen by the style in colour g_783C, then the text.
-   * FUN_0CE6D: draws a string at (x, y) one character at a time (FUN_0DFCE, or FUN_0E042 when
-   *   g_783E is set), handling control codes 1-4 (FUN_0D040/0D04E/0D075 when flag is set), 0x0D and
-   *   0x14 (new line), 0x19 and 0x1D (absolute x from the next byte) and 0x15 (stop); a nonzero width
-   *   justifies the first line by spreading the leftover pixels over its spaces; returns the end x.
-   * FUN_0D035: sets g_783E to 1 (selects FUN_0E042 for FUN_0CE6D's character drawing).
-   * FUN_0D040: selects colour block 0 with FUN_0D09C(0) (control code 1 in FUN_0CE6D).
-   * FUN_0D04E: toggles between colour blocks 0 and 1: FUN_0D09C(0) if FUN_07A29(g_E820, 0x13) is 1,
-   *   else FUN_0D09C(1) (control codes 2 and 4 in FUN_0CE6D).
-   * FUN_0D075: toggles between colour blocks 0 and 2: FUN_0D09C(0) if FUN_07A29(g_E820, 0x13) is 2,
-   *   else FUN_0D09C(2) (control code 3 in FUN_0CE6D).
-   * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
-   *   then stores n at offset 0x13 with FUN_07A68.
-   * FUN_0D0F5: unless FUN_1130D() is 1 (then returns 0), draws a label and a number in boxes at
-   *   (10x, 10y) with FUN_0D2B8: the text, then the value (itoa, decimal) just right of it,
-   *   with FUN_0DE88 set to (0, 0) meanwhile and then back to (g_E81A, g_E818) as saved; the
-   *   text's length it counts goes unused.
-   * FUN_0D192: unless FUN_1130D() is 1 (then returns 0), draws a text in a box at (10x, 10y) with
-   *   FUN_0D2B8.
-   * FUN_0D1B6: unless FUN_1130D() is 1 (then returns 0), formats a unit's name into g_D49A with
-   *   FUN_08211 and draws it in a box at (10x, 10y) with FUN_0D2B8.
-   * FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a number in decimal with
-   *   itoa (itoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
-   * FUN_0D22D: the long version of FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a
-   *   long in decimal with ltoa (ltoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
-   * FUN_0D26D: the unsigned version of FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), widens
-   *   an unsigned number to an unsigned long, formats it in decimal with ultoa (ultoa) and
-   *   draws it in a box at (10x, 10y) with FUN_0D2B8.
-   * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
-   *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
-   *   again after) fills a box sized to the text with FUN_0B2C4 and draws the text with FUN_0D400;
-   *   restores what it saved.
-   * FUN_0D400: the clipped FUN_0CC7C without width: draws the style's shadow/outline copies with
-   *   FUN_0D5BA in colour g_783C (restoring the colour block after), then the text with FUN_0D5BA.
-   * FUN_0D5BA: the clipped FUN_0CE6D: returns 0 if the line is off the window's top or bottom
-   *   (g_76E0/g_76DC), x or x + width if it lies wholly right or left of it (g_76DE/g_76DA), else
-   *   draws characters with FUN_0D6D3 (codes 1-4 as in FUN_0CE6D) until 0, 0x0D, 0x14, 0x15, 0x19
-   *   or 0x1D, returning the end x.
-   * FUN_0D7F5: returns g_E81A (FUN_0DE88's first setting, as FUN_0D0F5 restores it), copied
-   *   through a local.
-   * FUN_0D80A: returns g_E818 (FUN_0DE88's second setting, as FUN_0D0F5 restores it), copied
-   *   through a local.
-   * FUN_0D81F: returns g_E816, copied through a local.
-   * FUN_0D834: returns g_E814, copied through a local.
-   * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset.
-   * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
-   * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with strcpy
-   *   and cuts off its trailing spaces.
-   * FUN_0D8F9: draws text at (x, y) in a colour: FUN_0D915(x, y, text, 0, colour).
-   * FUN_0D915: FUN_0CC7C with a colour: draws the style's shadow copies in colour g_783C with FUN_0DB23,
-   *   then the text with FUN_0DB23.
-   * FUN_0DB23: FUN_0CE6D with a colour: draws each character with FUN_0E0B6(x, y, c, colour);
-   *   codes 0x0D/0x14 start a new line, 0x1D (not 0x19) sets x from the next byte, 0x15 stops.
-   * FUN_0DCCC: draws text in a colour right-aligned so it ends at x: FUN_0D8F9 at x - (FUN_0E26A(text) - 1),
-   *   returning what FUN_0D8F9 leaves in AX.
-   * FUN_0DD03: draws text in a colour centred on x: FUN_0D8F9 at x - FUN_0E26A(text) / 2,
-   *   returning what FUN_0D8F9 leaves in AX.
-   * FUN_0DD40: draws text justified to a width in a colour: FUN_0D915(x, y, text, width, colour), width clamped to >= 0.
-   * FUN_0DD64: the coloured FUN_0C863: formats a unit's name into g_D49A with FUN_08211 and draws it
-   *   at (x, y) in a colour with FUN_0D8F9.
-   * FUN_0DD92: the right-aligned FUN_0DD64: formats a unit's name into g_D49A with FUN_08211 and
-   *   draws it in a colour so it ends at x with FUN_0DCCC.
-   * FUN_0DDC0: formats a unit's name into g_D49A and draws it centred on x in a colour with FUN_0DD03.
-   * FUN_0DDEE: formats a unit's name into g_D49A and draws it justified to a width in a colour.
-   * FUN_0D6D3: draws character c (0x20..0x7E) of font g_E820 at (x, y): FUN_0DFCE when the glyph
-   *   lies inside the clip window g_76DA..g_76E0, else FUN_0E2BF with the glyph clipped to it;
-   *   returns the next x (x unchanged for a character outside the font). */
+/*
+ * Segment at file offset 0xC540: text. Sets the current font's style, colours and spacing, and
+ * draws strings, numbers and names with it: plain, right-aligned, centred, justified to a
+ * width, clipped to the clip window, into a bitmap, and boxed debug text.
+ *
+ * Every routine here is game logic. None touches a port, an interrupt or video memory itself:
+ * the characters are drawn by S0DE20.ASM's routines (FUN_0DFCE, FUN_0E042, FUN_0E0B6,
+ * FUN_0E2BF) on the screen page that g_76EC points at, and the font is read and written through
+ * FUN_07A29, FUN_07A3D, FUN_07A68 and FUN_07A7D (byte and word at segment:offset). The one
+ * piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
+ *
+ * The current font lives at segment g_E820 (S0DE20.ASM gives the whole layout):
+ *   00h-0Fh  current colours (the DAC entry drawn for each of a glyph's 16 colour indices)
+ *   10h      height, 12h style (byte), 13h colour block in use (byte)
+ *   14h-43h  colour blocks 0, 1 and 2, 16 bytes each, which the text's codes 1-4 select
+ *   44h      line advance, 46h line gap, 48h gap between characters
+ *   4Ah-A9h  widths of characters 20h-7Fh, a byte each
+ * g_E828 is the segment of the palette's 16 colour sets of 16 entries each.
+ *
+ * The style (12h) draws copies of the text in the shadow colour g_783C before the text:
+ *   1 one pixel down-right, 2 one pixel up-left, 3 two pixels down-right, 4 a one-pixel
+ *   outline all round, 5 the outline and two pixels down-right; 0 none.
+ *
+ * Text codes: 1 colour block 0; 2 and 4 toggle block 1; 3 toggles block 2; 0Dh and 14h new
+ * line; 19h and 1Dh set x to the line's start plus the next byte; 15h end of the text.
+ *
+ * The clip window is g_76DA (left), g_76DC (top), g_76DE (right), g_76E0 (bottom), inclusive.
+ * g_E81E and g_E81C are the pen's x and y while a string is drawn.
+ */
 #include "MOM.H"
 char g_E800[16];
 char g_E810[4];
@@ -141,58 +41,102 @@ char g_E822[2];
 int g_E824;
 int g_E826;
 int g_E828;
-int g_76EC = -0x6000;
-int g_76EE = 0;
-char g_76F0[4] = {15, 14, 12, 8};
-char g_76F4[4] = {1, 3, 7, 15};
-char g_76F8[4] = {1, 2, 4, 8};
+int g_76EC = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
+int g_76EE = 0;         /* the screen page shown, 0 or 1 */
+char g_76F0[4] = {15, 14, 12, 8};       /* map-mask bits of planes n to 3 */
+char g_76F4[4] = {1, 3, 7, 15};         /* map-mask bits of planes 0 to n */
+char g_76F8[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
 char g_76FC[64] = {0};
 char g_773C[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
-int g_783C = 0;
-int g_783E = 0;
+int g_783C = 0;         /* colour of the style's shadow and outline copies */
+int g_783E = 0;         /* nonzero: FUN_0CE6D draws with FUN_0E042 (colour index 0 transparent) */
 
+/*
+ * FUN_0C54E: game logic. Makes font a current with colour sets b, c and d (FUN_0DE88), then
+ * sets its style to 1, a shadow one pixel down-right.
+ * Arguments on the stack, C convention; returns nothing.
+ */
 void far FUN_0C54E(int a, int b, int c, int d)
 {
     /* the call pushes four words, MOM.H declares three */
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 1);
 }
+
+/*
+ * FUN_0C57B: game logic. FUN_0C54E with style 2, a shadow one pixel up-left.
+ */
 void far FUN_0C57B(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 2);
 }
+
+/*
+ * FUN_0C5A8: game logic. FUN_0C54E with style 3, a shadow two pixels down-right.
+ */
 void far FUN_0C5A8(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 3);
 }
+
+/*
+ * FUN_0C5D5: game logic. FUN_0C54E with style 4, a one-pixel outline all round.
+ */
 void far FUN_0C5D5(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 4);
 }
+
+/*
+ * FUN_0C602: game logic. FUN_0C54E with style 5, the outline and a shadow two pixels
+ * down-right.
+ */
 void far FUN_0C602(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
     FUN_07A68(g_E820, 0x12, 5);
 }
+
+/*
+ * FUN_0C62F: game logic. Sets the colour of the style's shadow and outline copies (g_783C).
+ */
 void far FUN_0C62F(int value)
 {
     g_783C = value;
 }
+
+/*
+ * FUN_0C63A: game logic. Sets the current font's line advance (44h) to its height plus value.
+ */
 void far FUN_0C63A(int value)
 {
     FUN_07A7D(g_E820, 0x44, FUN_07A3D(g_E820, 0x10) + value);
 }
+
+/*
+ * FUN_0C662: game logic. Sets the width of the space, character 20h (byte 4Ah), in the current
+ * font.
+ */
 void far FUN_0C662(int value)
 {
     FUN_07A68(g_E820, 0x4A, value);
 }
+
+/*
+ * FUN_0C67A: game logic. Sets the current font's gap between characters (48h).
+ */
 void far FUN_0C67A(int value)
 {
     FUN_07A7D(g_E820, 0x48, value);
 }
+
+/*
+ * FUN_0C692: game logic. Writes the eight signed bytes at values (near, DS) into the current
+ * colours as words: colour 2i gets values[i], colour 2i + 1 its sign (0 or FFh).
+ */
 void far FUN_0C692(char *values)
 {
     int i;
@@ -201,6 +145,12 @@ void far FUN_0C692(char *values)
         FUN_07A7D(g_E820, i + i, values[i]);
     }
 }
+
+/*
+ * FUN_0C6BD: game logic. Fills colour set 15 of g_E828 with the sixteen bytes at values
+ * (near, DS), then makes font a current with colour set 15 (FUN_0DE88; its other two colour
+ * sets come from whatever lies beyond the pushed words, 0 when out of range).
+ */
 void far FUN_0C6BD(int a, char *values)
 {
     int base;
@@ -213,6 +163,12 @@ void far FUN_0C6BD(int a, char *values)
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(a, 0xF);
 }
+
+/*
+ * FUN_0C701: game logic. Sets the background colour, colour index 0, to value: in all 16
+ * colour sets of g_E828, in the current colours and in colour blocks 0, 1 and 2. The local
+ * base, set to 0xF0 and unused, keeps the routine's 2-byte frame.
+ */
 void far FUN_0C701(int value)
 {
     int base;
@@ -227,6 +183,11 @@ void far FUN_0C701(int value)
     FUN_07A68(g_E820, 0x24, value);
     FUN_07A68(g_E820, 0x34, value);
 }
+
+/*
+ * FUN_0C778: game logic. Saves the background colours that FUN_0C701 sets: colour 0 of the 16
+ * colour sets in g_E800[0..15], of the current colours and blocks 0-2 in g_E810[0..3].
+ */
 void far FUN_0C778(void)
 {
     int i;
@@ -239,6 +200,10 @@ void far FUN_0C778(void)
     g_E810[2] = FUN_07A29(g_E820, 0x24);
     g_E810[3] = FUN_07A29(g_E820, 0x34);
 }
+
+/*
+ * FUN_0C7E6: game logic. Restores the background colours that FUN_0C778 saved.
+ */
 void far FUN_0C7E6(void)
 {
     int i;
@@ -251,38 +216,71 @@ void far FUN_0C7E6(void)
     FUN_07A68(g_E820, 0x24, g_E810[2]);
     FUN_07A68(g_E820, 0x34, g_E810[3]);
 }
+
+/*
+ * FUN_0C863: game logic. Copies the far string unit (a name, FUN_08211) into g_D49A and draws
+ * it at (x, y) with FUN_0CC63. Returns in AX the end x that FUN_0CC63 leaves there.
+ */
 int far FUN_0C863(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
     FUN_0CC63(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C88F: game logic. The centred FUN_0C863: draws the far string centred on x (FUN_0CA11).
+ */
 void far FUN_0C88F(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CA11(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C8BB: game logic. The right-aligned FUN_0C863: draws the far string so that it ends at
+ * x (FUN_0C9DC). Returns in AX the end x that FUN_0C9DC leaves there.
+ */
 int far FUN_0C8BB(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     /* no return statement: callers take FUN_0C9DC's AX (the end x) as the result */
     FUN_0C9DC(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C8E7: game logic. The clipped FUN_0C863: draws the far string at (x, y) inside the clip
+ * window (FUN_0D400).
+ */
 void far FUN_0C8E7(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0D400(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C913: game logic. The clipped FUN_0C88F: draws the far string centred on x inside the
+ * clip window (FUN_0CB97).
+ */
 void far FUN_0C913(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CB97(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C93F: game logic. The clipped FUN_0C8BB: draws the far string ending at x inside the
+ * clip window (FUN_0CB62).
+ */
 void far FUN_0C93F(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CB62(x, y, g_D49A);
 }
+
+/*
+ * FUN_0C96B: game logic. Draws value in decimal at (x, y); returns the end x.
+ */
 int far FUN_0C96B(int x, int y, int value)
 {
     char number[10];
@@ -292,6 +290,11 @@ int far FUN_0C96B(int x, int y, int value)
     end = FUN_0CC63(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0C9A2: game logic. The long FUN_0C96B: draws a long value in decimal at (x, y); returns
+ * the end x.
+ */
 int far FUN_0C9A2(int x, int y, long value)
 {
     char number[10];
@@ -301,6 +304,11 @@ int far FUN_0C9A2(int x, int y, long value)
     end = FUN_0CC63(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0C9DC: game logic. Draws text (near, DS) so that its last pixel column is x: starts it at
+ * x - (width - 1), the width from FUN_0E26A. Returns the end x.
+ */
 int far FUN_0C9DC(int x, int y, char *text)
 {
     int w;
@@ -310,6 +318,11 @@ int far FUN_0C9DC(int x, int y, char *text)
     end = FUN_0CC63(x - w, y, text);
     return end;
 }
+
+/*
+ * FUN_0CA11: game logic. Draws text (near, DS) centred on x: starts it at x - width / 2.
+ * Returns the end x.
+ */
 int far FUN_0CA11(int x, int y, char *text)
 {
     int w;
@@ -319,6 +332,11 @@ int far FUN_0CA11(int x, int y, char *text)
     end = FUN_0CC63(x - w / 2, y, text);
     return end;
 }
+
+/*
+ * FUN_0CA4C: game logic. The right-aligned FUN_0C96B: draws value in decimal ending at x;
+ * returns the end x.
+ */
 int far FUN_0CA4C(int x, int y, int value)
 {
     char number[10];
@@ -328,6 +346,11 @@ int far FUN_0CA4C(int x, int y, int value)
     end = FUN_0C9DC(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CA82: game logic. The centred FUN_0C96B: draws value in decimal centred on x; returns
+ * the end x.
+ */
 int far FUN_0CA82(int x, int y, int value)
 {
     char number[10];
@@ -337,6 +360,11 @@ int far FUN_0CA82(int x, int y, int value)
     end = FUN_0CA11(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CAB8: game logic. The right-aligned FUN_0C9A2: draws a long value in decimal ending at
+ * x; returns the end x.
+ */
 int far FUN_0CAB8(int x, int y, long value)
 {
     char number[10];
@@ -346,6 +374,11 @@ int far FUN_0CAB8(int x, int y, long value)
     end = FUN_0C9DC(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CAF1: game logic. The clipped FUN_0C96B: draws value in decimal at (x, y) inside the
+ * clip window (FUN_0D400); returns the end x.
+ */
 int far FUN_0CAF1(int x, int y, int value)
 {
     char number[10];
@@ -356,6 +389,11 @@ int far FUN_0CAF1(int x, int y, int value)
     end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CB28: game logic. The clipped FUN_0C9A2: draws a long value in decimal at (x, y) inside
+ * the clip window; returns the end x.
+ */
 int far FUN_0CB28(int x, int y, long value)
 {
     char number[10];
@@ -366,6 +404,11 @@ int far FUN_0CB28(int x, int y, long value)
     end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CB62: game logic. The clipped FUN_0C9DC: draws text ending at x inside the clip window;
+ * returns the end x.
+ */
 int far FUN_0CB62(int x, int y, char *text)
 {
     int w;
@@ -376,6 +419,11 @@ int far FUN_0CB62(int x, int y, char *text)
     end = ((int (far *)(int, int, char *))FUN_0D400)(x - w, y, text);
     return end;
 }
+
+/*
+ * FUN_0CB97: game logic. The clipped FUN_0CA11: draws text centred on x inside the clip window;
+ * returns the end x.
+ */
 int far FUN_0CB97(int x, int y, char *text)
 {
     int w;
@@ -386,6 +434,11 @@ int far FUN_0CB97(int x, int y, char *text)
     end = ((int (far *)(int, int, char *))FUN_0D400)(x - w / 2, y, text);
     return end;
 }
+
+/*
+ * FUN_0CBD2: game logic. The clipped FUN_0CA4C: draws value in decimal ending at x inside the
+ * clip window; returns the end x.
+ */
 int far FUN_0CBD2(int x, int y, int value)
 {
     char number[10];
@@ -395,6 +448,11 @@ int far FUN_0CBD2(int x, int y, int value)
     end = FUN_0CB62(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CC08: game logic. The clipped FUN_0CAB8: draws a long value in decimal ending at x
+ * inside the clip window; returns the end x.
+ */
 int far FUN_0CC08(int x, int y, long value)
 {
     char number[10];
@@ -404,6 +462,11 @@ int far FUN_0CC08(int x, int y, long value)
     end = FUN_0CB62(x, y, number);
     return end;
 }
+
+/*
+ * FUN_0CC41: game logic. Draws text at (x, y) justified to width pixels (FUN_0CC7C), a
+ * negative width taken as 0 (not justified).
+ */
 void far FUN_0CC41(int x, int y, char *text, int width)
 {
     if (width < 0) {
@@ -411,11 +474,24 @@ void far FUN_0CC41(int x, int y, char *text, int width)
     }
     FUN_0CC7C(x, y, text, width);
 }
+
+/*
+ * FUN_0CC63: game logic. Draws text (near, DS) at (x, y), not justified. Returns in AX the end
+ * x that FUN_0CC7C leaves there (FUN_0CE6D's).
+ */
 int far FUN_0CC63(int x, int y, char *text)
 {
     /* no return statement: callers take FUN_0CC7C's AX (FUN_0CE6D's end x) as the result */
     FUN_0CC7C(x, y, text, 0);
 }
+
+/*
+ * FUN_0CC7C: game logic. Draws text (near, DS) at (x, y) in the current font with its style,
+ * justified to width pixels unless width is 0: first, if the font has a style, the style's
+ * copies with every current colour set to g_783C and colour index 0 transparent (g_783E = 1),
+ * after which it restores the colour block in use; then the text itself, opaque, its colour
+ * codes obeyed. Leaves FUN_0CE6D's end x in AX.
+ */
 void far FUN_0CC7C(int x, int y, char *text, int width)
 {
     int style;
@@ -455,6 +531,14 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
     g_783E = 0;
     FUN_0CE6D(x, y, text, 1, width);
 }
+
+/*
+ * FUN_0CE6D: game logic. Draws text (near, DS) at (x, y) a character at a time with FUN_0DFCE,
+ * or with FUN_0E042 (colour index 0 transparent) while g_783E is set; the glyphs must lie on
+ * the screen. Obeys the text codes, the colour codes only when flag is nonzero. A nonzero width
+ * justifies the first line to width pixels, spreading the pixels left over among its spaces.
+ * Returns the x after the last character, the pen's x (g_E81E).
+ */
 int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 {
     int i;
@@ -542,22 +626,44 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
     }
     return g_E81E;
 }
+
+/*
+ * FUN_0D035: game logic. Sets g_783E: FUN_0CE6D draws with colour index 0 transparent.
+ */
 void far FUN_0D035(void)
 {
     g_783E = 1;
 }
+
+/*
+ * FUN_0D040: game logic. Text code 1: colour block 0.
+ */
 void far FUN_0D040(void)
 {
     FUN_0D09C(0);
 }
+
+/*
+ * FUN_0D04E: game logic. Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is
+ * in use.
+ */
 void far FUN_0D04E(void)
 {
     FUN_0D09C(FUN_07A29(g_E820, 0x13) == 1 ? 0 : 1);
 }
+
+/*
+ * FUN_0D075: game logic. Text code 3: colour block 2, or back to block 0 if block 2 is in use.
+ */
 void far FUN_0D075(void)
 {
     FUN_0D09C(FUN_07A29(g_E820, 0x13) == 2 ? 0 : 2);
 }
+
+/*
+ * FUN_0D09C: game logic. Makes colour block n (0-2) the current colours: copies its 16 bytes
+ * (14h + 16n) to 00h-0Fh as eight words, and records n as the block in use (13h).
+ */
 void far FUN_0D09C(int n)
 {
     int base;
@@ -569,6 +675,14 @@ void far FUN_0D09C(int n)
     }
     FUN_07A68(g_E820, 0x13, n);
 }
+
+/*
+ * FUN_0D0F5: game logic, debug output. Unless the debug keys are disabled (FUN_1130D() == 1,
+ * when it returns 0), draws text and then value in decimal in boxes (FUN_0D2B8) at (x, y) in
+ * units of 10 pixels, the number just right of the text, in font 0 with colour set 0; then
+ * restores the font and first colour set it found (g_E81A, g_E818). The text's length it
+ * counts goes unused. Returns nothing useful otherwise.
+ */
 int far FUN_0D0F5(int x, int y, int value, char *text)
 {
     char number[16];
@@ -592,6 +706,11 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     FUN_0D2B8(x + w + 1, y, number);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
 }
+
+/*
+ * FUN_0D192: game logic, debug output. Unless the debug keys are disabled (then returns 0),
+ * draws text in a box at (10x, 10y) (FUN_0D2B8).
+ */
 int far FUN_0D192(int x, int y, char *text)
 {
     if (FUN_1130D() == 1) {
@@ -599,6 +718,11 @@ int far FUN_0D192(int x, int y, char *text)
     }
     FUN_0D2B8(x, y, text);
 }
+
+/*
+ * FUN_0D1B6: game logic, debug output. Unless the debug keys are disabled (then returns 0),
+ * copies the far string unit into g_D49A and draws it in a box at (10x, 10y).
+ */
 int far FUN_0D1B6(int x, int y, void far *unit)
 {
     if (FUN_1130D() == 1) {
@@ -607,6 +731,11 @@ int far FUN_0D1B6(int x, int y, void far *unit)
     FUN_08211(g_D49A, 0, unit);
     FUN_0D2B8(x, y, g_D49A);
 }
+
+/*
+ * FUN_0D1F0: game logic, debug output. Unless the debug keys are disabled (then returns 0),
+ * draws value in decimal in a box at (10x, 10y).
+ */
 int far FUN_0D1F0(int x, int y, int value)
 {
     char number[16];
@@ -617,6 +746,11 @@ int far FUN_0D1F0(int x, int y, int value)
     itoa(value, number, 10);
     FUN_0D2B8(x, y, number);
 }
+
+/*
+ * FUN_0D22D: game logic, debug output. The long FUN_0D1F0: draws a long value in decimal in a
+ * box at (10x, 10y).
+ */
 int far FUN_0D22D(int x, int y, long value)
 {
     char number[16];
@@ -627,6 +761,11 @@ int far FUN_0D22D(int x, int y, long value)
     ltoa(value, number, 10);
     FUN_0D2B8(x, y, number);
 }
+
+/*
+ * FUN_0D26D: game logic, debug output. The unsigned FUN_0D1F0: draws an unsigned value in
+ * decimal (ultoa) in a box at (10x, 10y).
+ */
 int far FUN_0D26D(int x, int y, unsigned value)
 {
     unsigned long n;
@@ -639,6 +778,14 @@ int far FUN_0D26D(int x, int y, unsigned value)
     ultoa(n, number, 10);
     FUN_0D2B8(x, y, number);
 }
+
+/*
+ * FUN_0D2B8: game logic, debug output. Draws text in a box at (10x, 10y) on both screen pages,
+ * so that it shows at once and survives the next page flip: a rectangle of colour 0 three
+ * pixels larger than the text (FUN_0B2C4) and the text one pixel in from (10x, 10y), in font 0
+ * with colour set 0, the clip window opened to the whole 320x200 screen. Restores the page
+ * drawn to (g_76EC), the clip window, the font and its first colour set.
+ */
 void far FUN_0D2B8(int x, int y, char *text)
 {
     int saved_E818;
@@ -661,9 +808,11 @@ void far FUN_0D2B8(int x, int y, char *text)
     saved_E818 = g_E818;
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
+    /* draw on the page being shown ... */
     FUN_12778();
     FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
+    /* ... and on the back page */
     FUN_1278A();
     FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
@@ -671,6 +820,12 @@ void far FUN_0D2B8(int x, int y, char *text)
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
     g_76EC = saved_76EC;
 }
+
+/*
+ * FUN_0D400: game logic. The clipped FUN_0CC7C, not justified: draws the style's copies of
+ * text (near, DS) in colour g_783C and then the text at (x, y), each with FUN_0D5BA, inside the
+ * clip window. Colour index 0 is drawn in the copies too. Leaves FUN_0D5BA's end x in AX.
+ */
 void far FUN_0D400(int x, int y, char *text)
 {
     int style;
@@ -708,6 +863,14 @@ void far FUN_0D400(int x, int y, char *text)
     }
     FUN_0D5BA(x, y, text, 1);
 }
+
+/*
+ * FUN_0D5BA: game logic. The clipped FUN_0CE6D, one line only: draws text (near, DS) at
+ * (x, y) a character at a time with FUN_0D6D3, which clips each to the window, obeying the
+ * colour codes when flag is nonzero and stopping at the end or at any other text code.
+ * Returns the x after the last character; for a line wholly outside the window it draws
+ * nothing and returns 0 (above or below), x (right of it) or x + the text's width (left of it).
+ */
 int far FUN_0D5BA(int x, int y, char *text, int flag)
 {
     int i;
@@ -768,8 +931,16 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
 done:
     return g_E81E;
 }
-/* placeholder: the real routine (cs:0x1193-0x12B5) is even-sized, so this one must be even
-   (10 bytes) for FUN_0DB23's word-aligned switch table to keep the executable's parity */
+
+/*
+ * FUN_0D6D3: game logic. Draws character c (20h-7Eh) of the current font at (x, y), clipped to
+ * the clip window: whole with FUN_0DFCE when it lies inside, else the part inside with
+ * FUN_0E2BF, or nothing when no column of it is inside. Returns the next character's x:
+ * x + its width + the font's gap between characters, measured before clipping; x itself for a
+ * character outside the font.
+ * The routine is an even number of bytes, which keeps FUN_0DB23's word-aligned switch table
+ * where the executable has it.
+ */
 int far FUN_0D6D3(int x, int y, int c)
 {
     int adv;
@@ -787,23 +958,29 @@ int far FUN_0D6D3(int x, int y, int c)
     }
     /* Assembly: DS switched to the font segment g_E820 (ASSEMBLY.md). */
     asm {
+        /* DS = the font's segment; the locals stay reachable through SS:BP */
         push ds
         mov ax, g_E820
         mov ds, ax
+        /* the font's height and its gap between characters */
         mov ax, ds:[0x10]
         mov h, ax
         mov ax, ds:[0x48]
         mov spacing, ax
+        /* the glyph's width, a byte from the table at 4Ah */
         mov bx, glyph
         mov al, [bx+0x4A]
         xor ah, ah
         mov w, ax
+        /* back to the data segment */
         pop ds
     }
+    /* wholly inside the clip window: draw it whole */
     if (x >= g_76DA && x + w <= g_76DE && y >= g_76DC && y + h <= g_76E0) {
         adv = FUN_0DFCE(x, y, c);
     } else {
         adv = x + w + spacing;
+        /* cut the columns left of the window */
         if (x < g_76DA) {
             skipx = g_76DA - x;
             if (skipx >= w) {
@@ -814,12 +991,14 @@ int far FUN_0D6D3(int x, int y, int c)
         } else {
             skipx = 0;
         }
+        /* and right of it */
         if (x + w > g_76DE) {
             w = g_76DE + 1 - x;
             if (w < 1) {
                 goto done;
             }
         }
+        /* the rows above it, and below it */
         if (y < g_76DC) {
             skipy = g_76DC - y;
             y = g_76DC;
@@ -832,6 +1011,10 @@ int far FUN_0D6D3(int x, int y, int c)
 done:
     return adv;
 }
+
+/*
+ * FUN_0D7F5: game logic. Returns the current font, as FUN_0DE88 recorded it (g_E81A).
+ */
 int far FUN_0D7F5(void)
 {
     int value;
@@ -839,6 +1022,10 @@ int far FUN_0D7F5(void)
     value = g_E81A;
     return value;
 }
+
+/*
+ * FUN_0D80A: game logic. Returns the current font's first colour set (g_E818).
+ */
 int far FUN_0D80A(void)
 {
     int value;
@@ -846,6 +1033,10 @@ int far FUN_0D80A(void)
     value = g_E818;
     return value;
 }
+
+/*
+ * FUN_0D81F: game logic. Returns the current font's second colour set (g_E816).
+ */
 int far FUN_0D81F(void)
 {
     int value;
@@ -853,6 +1044,10 @@ int far FUN_0D81F(void)
     value = g_E816;
     return value;
 }
+
+/*
+ * FUN_0D834: game logic. Returns the current font's third colour set (g_E814).
+ */
 int far FUN_0D834(void)
 {
     int value;
@@ -860,10 +1055,19 @@ int far FUN_0D834(void)
     value = g_E814;
     return value;
 }
+
+/*
+ * FUN_0D849: game logic. Copies the far string unit into g_D49A at offset.
+ */
 void far FUN_0D849(int offset, struct s_912C far *unit)
 {
     FUN_08211(g_D49A + offset, 0, unit);
 }
+
+/*
+ * FUN_0D866: game logic. Returns the current font's line gap in effect: its line advance less
+ * its height.
+ */
 int far FUN_0D866(void)
 {
     int value;
@@ -871,6 +1075,11 @@ int far FUN_0D866(void)
     value = FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10);
     return value;
 }
+
+/*
+ * FUN_0D89A: game logic. Trims the string s (near, DS) in place: moves it left past its leading
+ * spaces (strcpy) and cuts off its trailing space (the last character, if a space).
+ */
 void far FUN_0D89A(char *s)
 {
     int i;
@@ -889,10 +1098,21 @@ void far FUN_0D89A(char *s)
     if (last != -1)
         s[last] = 0;
 }
+
+/*
+ * FUN_0D8F9: game logic. Draws text at (x, y) into the bitmap at segment colour, not justified
+ * (FUN_0D915). The argument named colour is the bitmap's segment, which FUN_0E0B6 draws into.
+ */
 void far FUN_0D8F9(int x, int y, char *text, int colour)
 {
     FUN_0D915(x, y, text, 0, colour);
 }
+
+/*
+ * FUN_0D915: game logic. FUN_0CC7C into a bitmap: draws the style's copies of text in colour
+ * g_783C and then the text at (x, y), justified to width unless 0, with FUN_0DB23 into the
+ * bitmap at segment colour.
+ */
 void far FUN_0D915(int x, int y, char *text, int width, int colour)
 {
     int style;
@@ -930,6 +1150,12 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
     }
     FUN_0DB23(x, y, text, 1, width, colour);
 }
+
+/*
+ * FUN_0DB23: game logic. FUN_0CE6D into a bitmap: draws each character with
+ * FUN_0E0B6(x, y, c, colour), colour being the bitmap's segment. Obeys the same codes except
+ * 19h, which it draws as a character. Returns the x after the last character.
+ */
 int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
 {
     int i;
@@ -1012,6 +1238,11 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
     }
     return g_E81E;
 }
+
+/*
+ * FUN_0DCCC: game logic. The right-aligned FUN_0D8F9: draws text into the bitmap colour so
+ * that it ends at x. Returns the AX that FUN_0D8F9 leaves.
+ */
 int far FUN_0DCCC(int x, int y, char *text, int colour)
 {
     int w;
@@ -1022,6 +1253,11 @@ int far FUN_0DCCC(int x, int y, char *text, int colour)
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w, y, text, colour);
     return end;
 }
+
+/*
+ * FUN_0DD03: game logic. The centred FUN_0D8F9: draws text into the bitmap colour centred on
+ * x. Returns the AX that FUN_0D8F9 leaves.
+ */
 int far FUN_0DD03(int x, int y, char *text, int colour)
 {
     int w;
@@ -1032,6 +1268,11 @@ int far FUN_0DD03(int x, int y, char *text, int colour)
     end = ((int (far *)(int, int, char *, int))FUN_0D8F9)(x - w / 2, y, text, colour);
     return end;
 }
+
+/*
+ * FUN_0DD40: game logic. Draws text into the bitmap colour justified to width pixels
+ * (FUN_0D915), a negative width taken as 0.
+ */
 void far FUN_0DD40(int x, int y, char *text, int width, int colour)
 {
     if (width < 0) {
@@ -1039,22 +1280,41 @@ void far FUN_0DD40(int x, int y, char *text, int width, int colour)
     }
     FUN_0D915(x, y, text, width, colour);
 }
+
+/*
+ * FUN_0DD64: game logic. FUN_0C863 into a bitmap: copies the far string unit into g_D49A and
+ * draws it at (x, y) into the bitmap colour (FUN_0D8F9).
+ */
 void far FUN_0DD64(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0D8F9(x, y, g_D49A, colour);
 }
+
+/*
+ * FUN_0DD92: game logic. The right-aligned FUN_0DD64: draws the far string into the bitmap
+ * colour ending at x (FUN_0DCCC).
+ */
 void far FUN_0DD92(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0DCCC(x, y, g_D49A, colour);
 }
+
+/*
+ * FUN_0DDC0: game logic. The centred FUN_0DD64: draws the far string into the bitmap colour
+ * centred on x (FUN_0DD03).
+ */
 void far FUN_0DDC0(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0DD03(x, y, g_D49A, colour);
 }
 
+/*
+ * FUN_0DDEE: game logic. The justified FUN_0DD64: draws the far string into the bitmap colour
+ * justified to width pixels (FUN_0DD40).
+ */
 void far FUN_0DDEE(int x, int y, struct s_912C far *unit, int width, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
