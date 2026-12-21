@@ -6,6 +6,7 @@
    FUN_45534: lists up to 9 owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
    FUN_455C7: lists owned g_9EC2 records at (p1, p2) on plane p3 in p5, storing the count in *p4.
    FUN_45642: lists owned g_9EC2 records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
+   FUN_456D0: checks the listed units for a type flag and sets g_C04E when their location passes FUN_5BEBE.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
@@ -147,9 +148,23 @@ void far FUN_45642(int p1, int p2, int p3, register int *p4, int *p5)
     *p4 = n;
 }
 
-void far FUN_456D0(void)
+int far FUN_456D0(int count, int *units)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int found, type;
+    register int unit, i;
+    found = 0;
+    for (i = 0; i < count && found == 0; i++) {
+        unit = units[i];
+        type = g_9EC2[unit].f_05;
+        if ((g_019C[type].f_1E & 0x20) && (g_9EC2[unit].f_17 & 0x20) == 0)
+            found = 1;
+    }
+    unit = units[0];
+    if (found == 1 && FUN_5BEBE(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02) == 0) {
+        g_C04E = 1;
+        return 1;
+    }
+    return 0;
 }
 
 void far FUN_45798(void)

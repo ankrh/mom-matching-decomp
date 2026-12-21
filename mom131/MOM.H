@@ -1201,6 +1201,8 @@ extern int g_C048;
 extern int g_C04A;
 extern int g_C04C;
 extern int g_C04E;
+int far FUN_456D0(int, int *);
+int far FUN_5BEBE(int, int, int);
 extern int g_C050;
 extern int g_C052[];
 extern int g_973E;

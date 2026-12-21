@@ -113,7 +113,7 @@ void far FUN_5BE73(void)
     FUN_0CC63(x + 10, y + 6, "New Outpost");
 }
 
-void far FUN_5BEBE(void)
+int far FUN_5BEBE(int p1, int p2, int p3)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
