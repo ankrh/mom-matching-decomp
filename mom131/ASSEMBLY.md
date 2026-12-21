@@ -93,6 +93,12 @@ same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`
 in the middle of the routine, where Borland saves the registers it uses only in the prologue.
 
+**Fixed-point step.** FUN_10C2A (0x10900) steps along a line in 16.16 fixed point. It divides with
+`mov dx, a; mov ax, 0; mov bx, b; div bx`, a 32-by-16 divide, where Borland C++ 3.1 compiles
+`((unsigned long)a << 16) / b` to a call of the library's F_LUDIV@. It steps with
+`mov ax, frac; add ax, step; jae`, branching on the add's carry, where C's `frac += step; if (frac
+< step)` compiles to an add followed by `cmp`.
+
 **String moves.** FUN_100A4 to FUN_10336, FUN_10431, FUN_10468, FUN_10492 and FUN_108B9 (0xFED0)
 copy, fill, compare and swap bytes, and set and toggle bits in a byte array, with `rep movsb`,
 `rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
