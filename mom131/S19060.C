@@ -151,7 +151,7 @@ int g_8254 = -1;
 int g_8256 = -1;
 int g_8258 = 0;
 int g_825A = 2;
-int g_825C[6] = {0, 0, 0, 0x13F, 199, 0};
+struct s_00EE g_825C = {0, 0, 0, 0x13F, 199, 0};
 int g_8268 = 0;
 int g_826A = 1;
 int g_826C = 0;
@@ -2977,7 +2977,7 @@ void far FUN_1FB6F(int mode)
         FUN_18800(158, 100);
         break;
     case 1:
-        FUN_181FC(1, (struct s_00EE *)g_825C);
+        FUN_181FC(1, &g_825C);
         g_824E = FUN_182F6();
         if (g_824E == 0) {
             FUN_1838C();

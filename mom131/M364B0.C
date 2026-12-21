@@ -66,7 +66,7 @@ struct s_00EE g_M3364 = { 6, 0, 0, 0, 319, 199 };
 void far FUN_M364B0(void)
 {
     int pass, tries;
-    g_M6712 = FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
+    g_M6712 = (struct s_938C far *)FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
     FUN_181FC(1, &g_M3364);
     FUN_127E3();
     FUN_1278A();
@@ -2340,19 +2340,19 @@ int far FUN_M3D872(int plane)
             g_9CBC[g_BD94].f_1F[g_M1DF6[g_9CBC[g_BD94].f_0E].f_04[k]] = -1;
         for (i = 1; i <= 35; i++) {
             if (g_9CBC[g_BD94].f_1F[i] == 1) {
-                if (((struct s_938C far *)g_M6712)[i].f_14 > 100) {
-                    if (g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_14] == -1)
+                if (g_M6712[i].f_14 > 100) {
+                    if (g_9CBC[g_BD94].f_1F[g_M6712[i].f_14] == -1)
                         g_9CBC[g_BD94].f_1F[i] = -1;
-                } else if (g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_14] == -1 ||
-                           g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_16] == -1) {
+                } else if (g_9CBC[g_BD94].f_1F[g_M6712[i].f_14] == -1 ||
+                           g_9CBC[g_BD94].f_1F[g_M6712[i].f_16] == -1) {
                     g_9CBC[g_BD94].f_1F[i] = -1;
                 }
             }
         }
         for (i = 1; i <= 35; i++) {
-            if (((struct s_938C far *)g_M6712)[i].f_18 > 0 && g_9CBC[g_BD94].f_1F[i] == 1 &&
-                g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_18] == 1)
-                g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_18] = 0;
+            if (g_M6712[i].f_18 > 0 && g_9CBC[g_BD94].f_1F[i] == 1 &&
+                g_9CBC[g_BD94].f_1F[g_M6712[i].f_18] == 1)
+                g_9CBC[g_BD94].f_1F[g_M6712[i].f_18] = 0;
         }
         unit1 = 0;
         for (i = 40; i < 154; i++) {

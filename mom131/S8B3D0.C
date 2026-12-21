@@ -956,14 +956,14 @@ char far FUN_8D364(void)
 
 int far FUN_8D69B(int n)
 {
-    char record[0x38];
+    struct s_I1D3E record;
     int result;
 
     if (n != -1) {
         g_913A[n] = 1;
-        FUN_08C3F("Itemdata", 0, record, n, 1, 0x38);
-        ((struct s_9136 *)record)->f_27 *= 2;
-        FUN_10336(&g_9136[0x88], (void far *)record, 0x32);
+        FUN_08C3F("Itemdata", 0, (char *)&record, n, 1, 0x38);
+        record.f_27 *= 2;
+        FUN_10336(&g_9136[0x88], (void far *)&record, 0x32);
     }
     result = FUN_8D70B(0x88);
     return result;
@@ -1062,7 +1062,7 @@ void far FUN_8D76F(int mode, int budget)
 
 int far FUN_8D987(int mode, int *limits, int budget)
 {
-    char record[0x38];
+    struct s_I1D3E record;
     int tries;
     register int pick;
     register int i;
@@ -1072,22 +1072,22 @@ int far FUN_8D987(int mode, int *limits, int budget)
     while (pick == -1 && tries < 50) {
         tries++;
         pick = FUN_0FFA8(0xFA) - 1;
-        FUN_08C3F("Itemdata", 0, record, pick, 1, 0x38);
+        FUN_08C3F("Itemdata", 0, (char *)&record, pick, 1, 0x38);
         if (g_913A[pick] == 1) {
             pick = -1;
         }
         for (i = 0; i < 5; i++) {
-            if (record[0x32 + i] > limits[i]) {
+            if (record.f_32[i] > limits[i]) {
                 pick = -1;
             }
         }
-        if (mode == 1 && record[0x37] > 0) {
+        if (mode == 1 && record.f_37 > 0) {
             pick = -1;
         }
-        if (mode == 2 && record[0x37] == 0) {
+        if (mode == 2 && record.f_37 == 0) {
             pick = -1;
         }
-        if ((((struct s_9136 *)record)->f_22 > budget || budget / 2 > ((struct s_9136 *)record)->f_22)
+        if ((record.f_22 > budget || budget / 2 > record.f_22)
             && budget != 0) {
             pick = -1;
         }

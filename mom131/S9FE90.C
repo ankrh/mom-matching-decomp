@@ -30,7 +30,7 @@ int g_C9C4;
 int g_C9C6;
 int g_C9C8;
 int g_C9CA;
-int g_60D4[6] = {1, 0, 0, 0, 0x13F, 199};
+struct s_00EE g_60D4 = {1, 0, 0, 0, 0x13F, 199};
 int g_60E0 = -1;
 void far FUN_9FE90(void)
 {
@@ -62,7 +62,7 @@ void far FUN_9FE90(void)
         fclose(fh);
     }
     g_C998 = &g_BD9E;
-    FUN_181FC(1, (struct s_00EE *)g_60D4);
+    FUN_181FC(1, &g_60D4);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
     g_C9B0 = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);

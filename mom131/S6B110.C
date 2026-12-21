@@ -40,7 +40,7 @@ int g_C4FE[15];
 int g_C51C;
 int g_C51E;
 int g_C520;
-int *g_C522;
+struct s_00EE *g_C522;
 signed char *g_C524[22];
 int g_C550[19];
 int g_C576;

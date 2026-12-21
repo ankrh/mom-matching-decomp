@@ -496,7 +496,8 @@ int far FUN_67A20(void);
 int far FUN_67DB6(void);
 void far FUN_6823F(void);
 void far FUN_682D9(int, int);
-extern int g_60D4[], g_60E0;
+extern struct s_00EE g_60D4;
+extern int g_60E0;
 void far FUN_37F90(int);
 void far FUN_38388(int);
 void far FUN_A0248(void);
@@ -1452,7 +1453,7 @@ void far FUN_1FB53(int);
 void far FUN_1838C(void);
 int far FUN_182F6(void);
 void far FUN_18AB7(int, int);
-extern int g_825C[];
+extern struct s_00EE g_825C;
 void far FUN_1FB6F(int);
 int far FUN_18862(void);
 void far FUN_18873(void);
@@ -2558,7 +2559,8 @@ extern char g_M354A[];
 /* M2EFF0.C */
 extern int g_M87A4;
 extern char g_M8814[][20], g_M843C;
-extern int g_M8130, g_M87B0, g_M87AE, g_M87AC, g_M87AA, g_M87A8, g_M87A6, far *g_M6712;
+extern int g_M8130, g_M87B0, g_M87AE, g_M87AC, g_M87AA, g_M87A8, g_M87A6;
+extern struct s_938C far *g_M6712;
 /* M499B0.C */
 extern int g_M948C;
 /* M364B0.C */
@@ -2962,7 +2964,8 @@ extern int *g_C3CC, *g_C3CA, g_C3C8, g_C3C6, g_C3C4;
 extern int g_C58A, g_C588, g_C586, g_C584, g_C582, g_C580, g_C57E, g_C57C, g_C57A, g_C578, g_C576;
 extern int g_C550[];
 extern signed char *g_C524[];
-extern int *g_C522, g_C520, g_C51E, g_C51C, g_C4FE[], g_C4C2[][2], g_C486[][2], g_C484, g_C482;
+extern struct s_00EE *g_C522;
+extern int g_C520,g_C51E, g_C51C, g_C4FE[], g_C4C2[][2], g_C486[][2], g_C484, g_C482;
 extern int g_C480, g_C47E, g_C47C, g_C45E[], g_C440[], g_C43E, g_C43C, g_C43A, g_C438, g_C436;
 extern int g_C434, g_C432, g_C430, g_C42E, g_C42C, g_C42A, g_C428, g_C426, g_C424, g_C422, g_C420;
 extern int g_C41E, g_C41C, g_C41A, g_C418;

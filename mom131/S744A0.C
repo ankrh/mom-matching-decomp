@@ -11,7 +11,7 @@
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and g_019C f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets g_9EC2[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
-   FUN_755BB(): sets the combat mouse cursor g_C522[0] for the tile under the pointer (g_C524 grid: 3, 7, or by
+   FUN_755BB(): sets the combat mouse cursor g_C522->f_00 for the tile under the pointer (g_C524 grid: 3, 7, or by
    distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, g_C522).
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
@@ -447,7 +447,7 @@ void far FUN_755BB(void)
                 g_927C = 0;
         }
     }
-    g_C522[0] = 1;
+    g_C522->f_00 = 1;
     mx = FUN_187EA() + 4;
     my = FUN_187F5() + 4;
     g_9282 = 0;
@@ -456,13 +456,13 @@ void far FUN_755BB(void)
         ty = FUN_DBA05(mx, my);
         switch (g_C524[ty][tx]) {
         case -2:
-            g_C522[0] = 3;
+            g_C522->f_00 = 3;
             break;
         case -1:
             g_9282 = 1;
             g_9280 = tx;
             g_927E = ty;
-            g_C522[0] = 7;
+            g_C522->f_00 = 7;
             break;
         case 99:
             g_9282 = 1;
@@ -472,14 +472,14 @@ void far FUN_755BB(void)
             target = g_C524[ty][tx];
             dist_x = abs(tx - g_922A[g_C582].f_44);
             dist_y = abs(ty - g_922A[g_C582].f_46);
-            g_C522[0] = 3;
+            g_C522->f_00 = 3;
             if (g_922A[g_C582].f_07 > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
-                    g_C522[0] = 5;
+                    g_C522->f_00 = 5;
                 else {
                     tier = g_922A[g_C582].f_02 / 10;
                     if (tier == 1 || tier == 2 || tier == 3)
-                        g_C522[0] = 4;
+                        g_C522->f_00 = 4;
                 }
             }
             break;
@@ -495,15 +495,15 @@ void far FUN_755BB(void)
             } else {
                 dist_x = abs(g_922A[target].f_44 - g_922A[g_C582].f_44);
                 dist_y = abs(g_922A[target].f_46 - g_922A[g_C582].f_46);
-                g_C522[0] = 3;
+                g_C522->f_00 = 3;
                 if (g_922A[g_C582].f_07 > 0 && FUN_7645F(g_C582, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
                         if (FUN_87D2D(g_C582, target) == 1)
-                            g_C522[0] = 5;
+                            g_C522->f_00 = 5;
                         else
-                            g_C522[0] = FUN_7592D(g_C582, target);
+                            g_C522->f_00 = FUN_7592D(g_C582, target);
                     } else
-                        g_C522[0] = FUN_7592D(g_C582, target);
+                        g_C522->f_00 = FUN_7592D(g_C582, target);
                 }
             }
             break;
@@ -513,12 +513,12 @@ void far FUN_755BB(void)
         g_927C = 0;
         g_9282 = 0;
     }
-    g_C522[1] = 0;
-    g_C522[2] = 0;
-    g_C522[3] = 0;
-    g_C522[4] = 0x13F;
-    g_C522[5] = 0xC7;
-    FUN_181FC(1, (struct s_00EE *)g_C522);
+    g_C522->f_02 = 0;
+    g_C522->f_04 = 0;
+    g_C522->f_06 = 0;
+    g_C522->f_08 = 0x13F;
+    g_C522->f_0A = 0xC7;
+    FUN_181FC(1, g_C522);
 }
 int far FUN_7592D(int attacker_idx, int defender_idx)
 {

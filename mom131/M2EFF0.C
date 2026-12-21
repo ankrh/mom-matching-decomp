@@ -99,7 +99,7 @@ int g_9D1E;
 int g_9D1C;
 int g_9D1A;
 char g_M6716[58];
-int far *g_M6712;
+struct s_938C far *g_M6712;
 char g_M6630[226];
 struct s_912C far *g_912C;
 struct s_9232 far *g_9232[32];

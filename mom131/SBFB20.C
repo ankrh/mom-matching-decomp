@@ -6,17 +6,17 @@
 int g_CA74;
 int far FUN_BFB20(void)
 {
-    int r[6];
+    struct s_00EE r;
 
     if (g_BD90 % 4 != 0)
         return 0;
-    r[0] = 6;
-    r[1] = 0;
-    r[2] = 0;
-    r[3] = 0;
-    r[4] = 319;
-    r[5] = 199;
-    FUN_181FC(1, (struct s_00EE *)r);
+    r.f_00 = 6;
+    r.f_02 = 0;
+    r.f_04 = 0;
+    r.f_06 = 0;
+    r.f_08 = 319;
+    r.f_0A = 199;
+    FUN_181FC(1, &r);
     FUN_37F90(8);
     FUN_181FC(1, &g_00EE[0]);
     g_CA74 = 0;
