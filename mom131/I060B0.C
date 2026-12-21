@@ -6,6 +6,7 @@
  * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
  * FUN_I07364: creates item editor controls and lays out the available powers.
  * FUN_I07E0F: builds an item record from the selected type and powers.
+ * FUN_I084D9: collects eligible item powers into groups and returns their count.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -300,10 +301,46 @@ void far FUN_I08202(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
-void far FUN_I084D9(void)
+int far FUN_I084D9(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int category, last;
+    register int count, group, i;
+    count = 0;
+    last = 0;
+    group = 0;
+    for (i = 0; i < 3; i++) g_I1D32[i] = 0;
+    for (i = 0; i < 33; i++) {
+        if ((g_I1C06[i].f_12 & g_I028A) > 0) {
+            if (count && g_I1C06[i].f_16 != category) {
+                g_I1C04[count] = -1;
+                last = count;
+                g_I1D32[group] = g_I1D32[group] + 1;
+                count++;
+            }
+            category = g_I1C06[i].f_16;
+            g_I1D32[group] = g_I1D32[group] + 1;
+            if (g_I1D32[group] > 17 && g_I1C04[count - 1] == -1) {
+                count--;
+                g_I1D32[group] = g_I1D32[group] - 1;
+            }
+            if (g_I1D32[group] > 16) {
+                g_I1D32[group + 1] = g_I1D32[group] - last;
+                g_I1D32[group] = last;
+                group++;
+            }
+            g_I1C04[count] = i;
+            count++;
+        }
+    }
+    group = 2;
+    for (i = 33; i < 66; i++) {
+        if ((g_I1C06[i].f_12 & g_I028A) > 0) {
+            g_I1C04[count] = i;
+            g_I1D32[group] = g_I1D32[group] + 1;
+            count++;
+        }
+    }
+    return count;
 }
 
 void far FUN_I08635(void)
