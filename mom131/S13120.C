@@ -9,6 +9,7 @@
    FUN_137D9: replaces a selected pixel value in a rectangular area of a picture.
    FUN_1387D: replaces every nonzero picture pixel with a supplied byte.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
+   FUN_13913: draws the next picture frame at (p1, p2), advancing its frame and loading its palette if present.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
    FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
@@ -355,9 +356,57 @@ void far FUN_138DC(register int p1)
         FUN_0FE29(p1, 0);
 }
 
-void far FUN_13913(int p1, int p2, int p3)
+void far FUN_13913(register int p1, register int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int flag, frame, bits, pixseg;
+    int header[9];
+    FUN_10336((void _seg *)0 + (void near *)header, (void _seg *)p3 + (void near *)0, 16);
+    frame = header[2];
+    header[2]++;
+    if (header[2] >= header[3])
+        FUN_07A7D(p3, 4, header[4]);
+    else
+        FUN_07A7D(p3, 4, header[2]);
+    if (header[7] != 0)
+        FUN_0FE29(p3, frame);
+    if (*(char *)&header[5] == 0) {
+        /* Assembly: ES saved around a far access (ASSEMBLY.md). */
+        asm push es
+        asm mov ax, p3
+        asm mov es, ax
+        asm mov bx, 0x11
+        asm mov al, es:[bx]
+        asm xor ah, ah
+        asm mov flag, ax
+        asm inc bx
+        asm mov ax, frame
+        asm shl ax, 1
+        asm shl ax, 1
+        asm add bx, ax
+        asm mov ax, es:[bx]
+        asm mov dx, es:[bx+2]
+        asm mov bx, ax
+        asm and bx, 0x0f
+        asm inc bx
+        asm mov bits, bx
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm shr dx, 1
+        asm rcr ax, 1
+        asm add ax, p3
+        asm mov pixseg, ax
+        asm pop es
+        if (flag == 0)
+            FUN_12A6A(p1, p2, header[0], bits, pixseg);
+        else
+            FUN_12B6A(p1, p2, header[0], bits, pixseg);
+    } else {
+        FUN_12D5C(p1, p2, p3, frame);
+    }
 }
 
 int far FUN_13A01(int p1, int p2, int p3)

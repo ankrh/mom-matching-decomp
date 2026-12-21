@@ -373,6 +373,7 @@
     {"file": "S13120.C", "routine": "_FUN_137D9", "target": "0x137D9"},
     {"file": "S13120.C", "routine": "_FUN_1387D", "target": "0x1387D"},
     {"file": "S13120.C", "routine": "_FUN_138DC", "target": "0x138DC"},
+    {"file": "S13120.C", "routine": "_FUN_13913", "target": "0x13913"},
     {"file": "S13120.C", "routine": "_FUN_13A01", "target": "0x13A01"},
     {"file": "S13120.C", "routine": "_FUN_13D2C", "target": "0x13D2C"},
     {"file": "S13120.C", "routine": "_FUN_13D92", "target": "0x13D92"},
