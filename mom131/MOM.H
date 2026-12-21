@@ -201,7 +201,7 @@ struct s_9108 {
     char f_00, f_01, f_02;
     unsigned char f_03;
     int f_04;
-    char pad6[0x0A - 6];
+    char f_06, f_07, f_08, f_09;
 };
 struct s_912C {
     char pad0[0x13];
@@ -2957,6 +2957,7 @@ int far FUN_ED1CC(int, int, int);
 int far FUN_ED71B(int, int, int);
 int far FUN_CAAF0(int, int);
 int far FUN_CB787(int);
+void far FUN_CB7C7(int);
 int far FUN_103A4(int, char far *);
 extern int g_784A[];
 void far FUN_103D1(int, char far *);
