@@ -929,6 +929,7 @@
     {"file": "S6D960.C", "routine": "_FUN_6D960", "target": "0x6D960"},
     {"file": "S6D960.C", "routine": "_FUN_6DA0F", "target": "0x6DA0F"},
     {"file": "S6D960.C", "routine": "_FUN_6DA44", "target": "0x6DA44"},
+    {"file": "S6D960.C", "routine": "_FUN_6DFB1", "target": "0x6DFB1"},
     {"file": "S6E000.C", "routine": "_FUN_6E90E", "target": "0x6E90E"},
     {"file": "S6E000.C", "routine": "_FUN_6E9EA", "target": "0x6E9EA"},
     {"file": "S6E000.C", "routine": "_FUN_6EBC1", "target": "0x6EBC1"},

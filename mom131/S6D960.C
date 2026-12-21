@@ -1,6 +1,7 @@
 /* FUN_6D960 clears 300 bytes of the selected buffer.
    FUN_6DA0F sets the bit for a coordinate in the selected buffer.
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
+   FUN_6DFB1 tests whether the selected map square has a nonzero g_9CB0 value.
  */
 #include "MOM.H"
 void far FUN_6D960(int p1)
@@ -59,8 +60,11 @@ void far FUN_6DE9D(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6DFB1(void)
+int far FUN_6DFB1(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_9CB0[p][y][x] != 0)
+        return 1;
+    else
+        return 0;
 }
 
