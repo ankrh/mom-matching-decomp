@@ -2,7 +2,7 @@
 in, and which of the routine inventory's routines they are; read by the user and by agents that
 count or choose routines to reconstruct.
 
-    libmatch_dos.py EXE [--borland DIR] [--json FILE]
+    libmatch_dos.py EXE [--borland DIR] [--json FILE] [--data]
 
 Each module of C0M.OBJ and the medium-model libraries (CM.LIB, MATHM.LIB, EMU.LIB, FP87.LIB,
 OVERLAY.LIB, GRAPHICS.LIB) is split out of its library, and each of its code segments is looked
@@ -12,6 +12,13 @@ when its bytes occur at exactly one place; segments with fewer than MIN_ANCHOR b
 fixups in a row are too short to place and are not looked for. An inventory routine is a library
 routine when it starts inside a found segment. --json writes, for each library routine, its
 library, module and public name, if it has one.
+
+library_data() places the linked modules' data in DGROUP. A segment of a module whose code was
+found is where the executable's code, at that code's fixups into the segment, says it is. A module
+whose public data the found code names is placed by that public's address, and taken as linked
+when its bytes, fixup fields aside, are there. The rest (the startup's _INIT_ and _EXIT_ entries
+and their kind) are looked for between their neighbouring segments; bytes that fit at several
+places go to the first free one, in the modules' link order. --data prints the placements.
 """
 import argparse
 import json
@@ -47,7 +54,7 @@ def modules(path):
 
 
 def pattern(obj, s):
-    """A code segment's bytes and the mask of the bytes the linker may change."""
+    """A segment's bytes and the mask of the bytes the linker may change (False)."""
     data = bytes(obj.segs[s]['data'])
     free = [True] * len(data)
     for fx in obj.fixups:
@@ -126,10 +133,137 @@ def run(exe, borland=None):
                     hit = True
                     r['bytes'] += len(data)
                     pubs = {o: n for n, s2, o, _l in obj.pubs if s2 == s}
-                    found.append({'lib': lib, 'module': name, 'start': at[0],
+                    found.append({'lib': lib, 'module': name, 'seg': s, 'start': at[0],
                                   'end': at[0] + len(data), 'publics': pubs})
             r['found'] += hit
     return found, report
+
+
+DGROUP_ORDER = ['_DATA', '_CONST', '_CVTSEG', '_SCNSEG', '_INIT_', '_INITEND_', '_EXIT_',
+                '_EXITEND_', '_BSS', '_BSSEND', '_STACK']     # C0M.OBJ's order of DGROUP's segments
+EMPTY = ('BSS', 'BSSEND', 'STACK')                            # classes with no bytes in the file
+ALIGN = {1: 1, 2: 2, 3: 16, 4: 256}                           # SEGDEF alignment -> bytes
+
+
+def library_objects(borland=None):
+    """{(library, module): Obj} of every module the libraries hold."""
+    borland = borland or setting('borland')
+    out = {}
+    for lib in LIBS:
+        for name, raw in modules(os.path.join(borland, 'LIB', lib)):
+            try:
+                out[(lib, name)] = Obj(name, raw)
+            except ValueError:
+                pass
+    return out
+
+
+def segment(o, name):
+    """The index of an object's segment by name."""
+    return next(k for k, sg in enumerate(o.segs) if sg and sg['name'] == name)
+
+
+def library_data(exe, ds, found, objs, segment_base):
+    """The DGROUP segments of the linked library modules, a list of {lib, module, seg (its name),
+    start, end (DGROUP offsets), how}, and the problems met (strings). exe: the executable's bytes;
+    ds: the file offset of DGROUP; found: run()'s code segments; objs: library_objects();
+    segment_base: Exe.segment_base, to check a pointer to the module's own code."""
+    def word(at):
+        return exe[at] | exe[at + 1] << 8
+
+    votes, addr = {}, {}
+    linked = {(f['lib'], f['module']) for f in found}
+    for f in found:                                     # the code's fixups into DGROUP
+        o = objs[(f['lib'], f['module'])]
+        have = o.segs[f['seg']]['data']
+        for fx in o.fixups:
+            if fx['seg'] != f['seg'] or fx['loc'] not in (1, 5) or fx['self_rel'] or \
+                    o.frame_name(fx) not in ('grp:DGROUP', 'target'):
+                continue
+            v = (word(f['start'] + fx['off']) - (have[fx['off']] | have[fx['off'] + 1] << 8)
+                 - fx['disp']) & 0xFFFF
+            kind, idx = fx['target']
+            if kind == 0 and o.segs[idx]['name'] in DGROUP_ORDER:
+                c = votes.setdefault((f['lib'], f['module'], o.segs[idx]['name']), {})
+                c[v] = c.get(v, 0) + 1
+            elif kind == 2:
+                c = addr.setdefault(o.exts[idx], {})
+                c[v] = c.get(v, 0) + 1
+    defs = {}                                           # public data -> its definers
+    for key, o in objs.items():
+        for n, s, off, _l in o.pubs:
+            if s and o.segs[s]['name'] in DGROUP_ORDER:
+                defs.setdefault(n, []).append((key, o.segs[s]['name'], off))
+    for n, c in addr.items():
+        if len(defs.get(n, [])) == 1:
+            (lib, mod), sname, off = defs[n][0]
+            cc = votes.setdefault((lib, mod, sname), {})
+            for v, k in c.items():
+                cc[(v - off) & 0xFFFF] = cc.get((v - off) & 0xFFFF, 0) + k
+
+    code = {}                                           # (module, code segment) -> its offset
+    for f in found:
+        base = segment_base(f['start'])
+        if base is not None:
+            code[(f['lib'], f['module'], f['seg'])] = f['start'] - base
+
+    def fits(key, o, sname, at):
+        s = segment(o, sname)
+        if o.segs[s]['class'] in EMPTY:
+            return True
+        data, free = pattern(o, s)
+        if not all(not fr or exe[ds + at + i] == b for i, (b, fr) in enumerate(zip(data, free))):
+            return False
+        for fx in o.fixups:                             # pointers to the module's own code
+            kind, idx = fx['target']
+            if fx['seg'] != s or kind != 0 or fx['loc'] not in (1, 3, 5) or \
+                    (key[0], key[1], idx) not in code:
+                continue
+            want = (code[(key[0], key[1], idx)] + (data[fx['off']] | data[fx['off'] + 1] << 8)
+                    + fx['disp']) & 0xFFFF
+            if word(ds + at + fx['off']) != want:
+                return False
+        return True
+
+    out, problems = [], []
+    for (lib, mod, sname), c in sorted(votes.items()):
+        o = objs[(lib, mod)]
+        v = max(c, key=c.get)
+        if len(c) > 1:
+            problems.append(f'{lib} {mod} {sname}: its code places it at '
+                            + ', '.join(f'ds:0x{x:04X}' for x in sorted(c)))
+        if not fits((lib, mod), o, sname, v):
+            if (lib, mod) in linked:
+                problems.append(f'{lib} {mod} {sname} at ds:0x{v:04X}: its bytes differ')
+            continue                                    # a public the program defines itself
+        linked.add((lib, mod))
+        out.append({'lib': lib, 'module': mod, 'seg': sname, 'start': v,
+                    'end': v + len(o.segs[segment(o, sname)]['data']), 'how': 'fixups'})
+    rank = {}                                           # link order, as the data shows it
+    for p in sorted(out, key=lambda p: p['start']):
+        rank.setdefault((p['lib'], p['module']), len(rank))
+    done = {(p['lib'], p['module'], p['seg']) for p in out}
+    todo = sorted({(key, sg['name']) for key in linked for sg in objs[key].segs[1:]
+                   if sg and sg['name'] in DGROUP_ORDER and sg['data'] and sg['class'] not in EMPTY
+                   and (key[0], key[1], sg['name']) not in done},
+                  key=lambda t: (DGROUP_ORDER.index(t[1]), rank.get(t[0], len(rank)), t[0]))
+    for key, sname in todo:                             # the startup's small segments
+        o = objs[key]
+        sg = o.segs[segment(o, sname)]
+        i, n, align = DGROUP_ORDER.index(sname), len(sg['data']), ALIGN.get(sg['align'], 1)
+        lo = max([p['end'] for p in out if DGROUP_ORDER.index(p['seg']) < i] + [0])
+        hi = min([p['start'] for p in out if DGROUP_ORDER.index(p['seg']) > i] + [0x10000])
+        taken = [(p['start'], p['end']) for p in out]
+        hits = [a for a in range(lo + -lo % align, hi - n + 1, align)
+                if not any(s < a + n and a < e for s, e in taken) and fits(key, o, sname, a)]
+        if not hits:
+            problems.append(f'{key[0]} {key[1]} {sname}: {n} bytes, found nowhere in '
+                            f'ds:0x{lo:04X}..0x{hi:04X}')
+            continue
+        out.append({'lib': key[0], 'module': key[1], 'seg': sname, 'start': hits[0],
+                    'end': hits[0] + n, 'how': 'bytes' if len(hits) == 1 else 'bytes, link order'})
+    out.sort(key=lambda p: (p['start'], DGROUP_ORDER.index(p['seg'])))
+    return out, problems
 
 
 def library_routines(found, entries):
@@ -155,6 +289,7 @@ def main():
     ap.add_argument('exe')
     ap.add_argument('--borland', help="a BORLANDC directory (default: the toolchain's)")
     ap.add_argument('--json')
+    ap.add_argument('--data', action='store_true', help="print the library modules' DGROUP data")
     a = ap.parse_args()
     inv = Inventory(a.exe, a.borland)
     inv.run()
@@ -173,6 +308,16 @@ def main():
     if a.json:
         json.dump({f'0x{at:X}': v for at, v in sorted(routines.items())},
                   open(a.json, 'w'), indent=1)
+    if a.data:
+        from match_dos import Exe
+        exe = Exe(a.exe)
+        places, problems = library_data(inv.d, exe.ds, found, library_objects(a.borland),
+                                        exe.segment_base)
+        for p in places:
+            print(f"{p['seg']:10} ds:0x{p['start']:04X}..0x{p['end']:04X}  {p['lib']:12} "
+                  f"{p['module']:12} {p['how']}")
+        for p in problems:
+            print('PROBLEM ' + p)
     return 0
 
 

@@ -187,7 +187,7 @@ class Obj:
                 name, q = self._index(body, q + 2)
                 cls, q = self._index(body, q)
                 self.segs.append({'name': self.lnames[name], 'class': self.lnames[cls],
-                                  'data': bytearray(length)})
+                                  'data': bytearray(length), 'align': acbp >> 5})
             elif typ == 0x9A:                              # GRPDEF
                 name, q = self._index(body, 0)
                 members = []
@@ -1207,14 +1207,15 @@ def tree_symbols(d, man):
 
 
 def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False, record=None,
-               show=None):
+               show=None, after=None):
     """Build a whole version tree (directory d: its sources, matches.json, symbols.json) and
     check it: every routine matches.json lists, each in its place in its segment; no public
     defined twice; each file's code as long as its segment and its initialized data as the
     executable's. With target, the routine `routine` at that file offset is checked first and in
     full, and only failures of the rest are shown, briefly; verbose shows every routine in
     full; show, a routine's name, shows only that routine in full. spans: segment_spans().
-    Returns 0 when everything matches."""
+    after(exe, objs, places, symbols), if given, is called once the data is checked (places: each
+    object's ds offsets, as its routines bind them). Returns 0 when everything matches."""
     man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
     symbols = tree_symbols(d, man)
     bcfg = {**cfg, 'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS), 'src': os.path.abspath(d)}
@@ -1380,7 +1381,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             if verbose:
                 print(f'DATA {objname}: {size} bytes, not checked: no matched routine places them')
         elif size:
-            ds = at.pop()
+            ds = next(iter(at))
             problems = data_problems(exe, obj, ds, symbols)
             if problems:
                 print(f'DATA MISMATCH {objname}: {size} bytes at ds:0x{ds:04X}, '
@@ -1389,6 +1390,8 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 bad_data.append(objname)
             elif verbose or objname == target_obj:     # the judge's place for seed_dos
                 print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
+    if after:
+        after(exe, objs, places, symbols)
     n = len(man['routines'])
     print(f"{n - len(failed)} of {n} match" + (': failed ' + ', '.join(failed) if failed else ''))
     if bad_data:
