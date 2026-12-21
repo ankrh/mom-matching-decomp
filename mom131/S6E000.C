@@ -2,6 +2,7 @@
  * FUN_6F0F9: draws the victory animation and timed text, then advances g_C5C8.
  * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws g_BFBC, and advances the frame.
  * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
+ * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
  * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in g_9CBC's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws g_C5CE, g_C5D2 unless g_C5C2 is 5, and g_C5D0 at fixed positions.
@@ -692,11 +693,39 @@ int far FUN_6F48A(int player, int winner)
 
 void far FUN_6F66A(int player)
 {
-    " begins casting the Spell Of Return.";
-    "VORTEX";
-    "CMBTFX";
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int b;
+    int a;
+    char buf[4];
+    register int done;
+
+    FUN_06637(buf, " ");
+    g_BFBC = FUN_07AD2(100);
+    FUN_06637(g_BFBC, g_9ECA[player].f_01);
+    FUN_065FE(g_BFBC, " begins casting the Spell Of Return.");
+    g_C5CA = FUN_08266("VORTEX", 0, g_998E);
+    g_C5D0 = FUN_08283("CMBTFX", 0x1B, g_998E);
+    FUN_224B9(0x6B, 0x2E8, 6);
+    g_C5C8 = 0;
+    done = 0;
+    g_C5C8 = 0;
+    FUN_1FC82(3);
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+        b = FUN_1FC38();
+        if (b == a) done = -1;
+        if (g_C5C8 > 40) done = -1;
+        if (done == 0) {
+            FUN_6F78B();
+            FUN_06DC3();
+            FUN_0726C(5);
+        }
+    }
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_22515();
 }
 
 void far FUN_6F78B(void)
