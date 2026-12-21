@@ -3,6 +3,7 @@
    FUN_07AC1: resets the current and saved buffer sizes to 0x100.
    FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
+   FUN_07B45: reports a near allocation too large by the given number of bytes through FUN_07689.
    FUN_07B8F: allocates paragraphs, initializes their header and returns the usable segment.
    FUN_07C2E: allocates paragraphs plus one, records the pointer and returns its segment plus one.
    FUN_07C78: allocates paragraphs plus one, records the pointer and returns its segment plus one.
@@ -54,9 +55,14 @@ void *far FUN_07B09(int p1)
     return (void *)((unsigned)g_D49A + old);
 }
 
-void far FUN_07B45()
+void far FUN_07B45(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    FUN_06637(g_D49A, "Near Allocation too large by ");
+    FUN_05CD0(p1, g_D4FE, 10);
+    FUN_065FE(g_D49A, g_D4FE);
+    /* the original passes only the suffix here (the code pushes one argument) */
+    ((void far (*)(char *))FUN_065FE)(" bytes");
+    FUN_07689(g_D49A);
 }
 
 int far FUN_07B8F(int p1)
@@ -200,6 +206,16 @@ void far FUN_07F72(int p1)
 
 void far FUN_07F93(int p1, int p2)
 {
+    "Insufficient memory. You need at least ";
+    "K free. Try removing all TSR's.";
+    "Dynamic allocation too small for Allocate_Space()";
+    " of ";
+    " blocks";
+    "Failed to reload";
+    " Allocate_Next_Block()";
+    ": Short by ";
+    "Allocation space has been corrupted for";
+    " (EMM) ";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

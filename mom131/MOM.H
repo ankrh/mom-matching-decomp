@@ -2058,7 +2058,7 @@ struct s_D494 {
 };
 extern struct s_D494 *g_D494;
 void far FUN_EB900(int);
-void far FUN_07B45();
+void far FUN_07B45(int);
 extern int g_9094;
 extern int g_8FC8[25];
 extern int g_8FFA[25];
