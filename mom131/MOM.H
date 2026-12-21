@@ -3696,6 +3696,7 @@ extern int g_C296, g_C298, g_C29A, g_C29C;
 extern int g_C298, g_C29A, g_C29C;
 void far FUN_5A906(int);
 int far FUN_5A6F0(void);
+void far FUN_7B385(void);
 void far FUN_37F90(int);
 void far FUN_47FD1(void);
 void far FUN_47856(int *, int *, int, int, int, int);
