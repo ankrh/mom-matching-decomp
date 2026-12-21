@@ -1,7 +1,7 @@
 /* FUN_95BA0: recomputes city's g_9CBC f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
-   other than 0 or 5 scales each by its g_1FF2[g_BD96] percent.
+   other than 0 or 5 scales each by its g_1FEA[g_BD96] percent.
    FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
-   g_9998 conditions and owner bonuses), scales it by g_1FF2[g_BD96] percent, adds g_9CBC
+   g_9998 conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds g_9CBC
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
@@ -9,7 +9,7 @@
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
    (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
-   FUN_96380, the costs scaled by g_1FF2[g_BD96][3]% if player != 0; 0, 0, -200 for g_912A - 1.
+   FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if g_9ECA f_6C > 0.
    FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
@@ -58,12 +58,12 @@ void far FUN_95BA0(int city)
     g_9CBC[city].f_62 = FUN_C0A7B(city);
     if (g_9CBC[city].f_12 != 0 && g_9CBC[city].f_12 != 5) {
         level = g_BD96;
-        g_9CBC[city].f_64 = (long)g_9CBC[city].f_64 * g_1FF2[level][2] / 100;
-        g_9CBC[city].f_5D = (long)g_9CBC[city].f_5D * g_1FF2[level][-2] / 100;
-        g_9CBC[city].f_62 = (long)g_9CBC[city].f_62 * g_1FF2[level][0] / 100;
-        g_9CBC[city].f_60 = (long)g_9CBC[city].f_60 * g_1FF2[level][-1] / 100;
-        g_9CBC[city].f_63 = (long)g_9CBC[city].f_63 * g_1FF2[level][1] / 100;
-        g_9CBC[city].f_61 = (long)g_9CBC[city].f_61 * g_1FF2[level][3] / 100;
+        g_9CBC[city].f_64 = (long)g_9CBC[city].f_64 * g_1FEA[level][6] / 100;
+        g_9CBC[city].f_5D = (long)g_9CBC[city].f_5D * g_1FEA[level][2] / 100;
+        g_9CBC[city].f_62 = (long)g_9CBC[city].f_62 * g_1FEA[level][4] / 100;
+        g_9CBC[city].f_60 = (long)g_9CBC[city].f_60 * g_1FEA[level][3] / 100;
+        g_9CBC[city].f_63 = (long)g_9CBC[city].f_63 * g_1FEA[level][5] / 100;
+        g_9CBC[city].f_61 = (long)g_9CBC[city].f_61 * g_1FEA[level][7] / 100;
     }
 }
 void far FUN_95E3B(void)
@@ -123,7 +123,7 @@ void far FUN_95E3B(void)
         }
     }
     for (i = 1; i < g_BD9C; i++)
-        g_9ECA[i].f_26 = (long)g_9ECA[i].f_26 * g_1FF2[g_BD96][0] / 100;
+        g_9ECA[i].f_26 = (long)g_9ECA[i].f_26 * g_1FEA[g_BD96][4] / 100;
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_12 != 5)
             g_9ECA[g_9CBC[i].f_12].f_26 += g_9CBC[i].f_62;
@@ -230,9 +230,9 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     units = FUN_9632E(player);
     count = FUN_96380(player);
     if (player != 0) {
-        upkeep = g_1FF2[g_BD96][3] * upkeep / 100;
-        units = g_1FF2[g_BD96][3] * units / 100;
-        count = g_1FF2[g_BD96][3] * count / 100;
+        upkeep = g_1FEA[g_BD96][7] * upkeep / 100;
+        units = g_1FEA[g_BD96][7] * units / 100;
+        count = g_1FEA[g_BD96][7] * count / 100;
     }
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 == player) {

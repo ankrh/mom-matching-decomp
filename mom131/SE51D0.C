@@ -1186,7 +1186,7 @@ void far FUN_E875E(int player)
         }
         if (bestIdx != -1) {
             needB--;
-            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FF2[g_BD96][3] / 100;
+            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FEA[g_BD96][7] / 100;
             if (upkeep == 0) upkeep = 1;
             needA -= upkeep;
             FUN_96984(bestIdx, 0);
@@ -1211,7 +1211,7 @@ void far FUN_E875E(int player)
             }
         }
         if (bestIdx != -1) {
-            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FF2[g_BD96][3] / 100;
+            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FEA[g_BD96][7] / 100;
             if (upkeep <= 0) upkeep = 1;
             needC -= upkeep;
             FUN_96984(bestIdx, 0);
