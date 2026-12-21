@@ -126,12 +126,12 @@ void far FUN_4AFA0(void)
                 FUN_071FF();
                 g_9644 = cities_screen_shown_cities[i];
                 if (city_list[g_9644].size == 0) {
-                    g_BD86 = city_list[g_9644].plane;
+                    map_plane = city_list[g_9644].plane;
                     FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
                               city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 5;
                 } else {
-                    g_BD86 = city_list[g_9644].plane;
+                    map_plane = city_list[g_9644].plane;
                     FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
                               city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 0;

@@ -128,13 +128,13 @@ void far main(void)
     if (!FUN_074B0("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
-    fread(&g_BD6E, 0x12, 1, fp);
+    fread(&config_file_digi_io, 0x12, 1, fp);
     fclose(fp);
     FUN_A06B7();
-    io = g_BD6E;
-    irq = g_BD72;
+    io = config_file_digi_io;
+    irq = config_file_digi_irq;
     dma = -1;
-    switch (g_BD70) {
+    switch (config_file_digi_driver) {
     case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
     case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
     case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
@@ -153,10 +153,10 @@ void far main(void)
         FUN_07246();
         FUN_0726C(2);
     }
-    midi_io = g_BD74;
-    midi_irq = g_BD78;
-    midi_dma = g_BD7A;
-    switch (g_BD76) {
+    midi_io = config_file_midi_io;
+    midi_irq = config_file_midi_irq;
+    midi_dma = config_file_midi_dma;
+    switch (config_file_midi_driver) {
     case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
     case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
     case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
@@ -218,7 +218,7 @@ void far main(void)
     FUN_0F818();
     FUN_06E70();
     g_9990 = 5;
-    g_B6C8 = 5;
+    neutral_banner = 5;
     FUN_1E9D3();
     FUN_06EA7();
     spell_of_mastery_winner = -1;

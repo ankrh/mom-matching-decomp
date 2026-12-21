@@ -856,9 +856,9 @@ void far FUN_BE267(void)
                         FUN_979A2(unit_count - 1);
                     }
                     if (i == 0) {
-                        g_BD84 = x;
-                        g_BD82 = y;
-                        g_BD86 = z;
+                        map_focus_x = x;
+                        map_focus_y = y;
+                        map_plane = z;
                         FUN_485E0(i);
                     }
                 }

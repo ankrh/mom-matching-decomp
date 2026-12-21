@@ -345,8 +345,8 @@ int far FUN_49009(int p1, int p2, int p3)
             va = FUN_4614F(v8, p1, p2, p3);
             FUN_7216E(v8, p1, p2, p3, va);
             FUN_45B1F(p1, p2, p3, va);
-            g_BD84 = city_list[city1].x;
-            g_BD82 = city_list[city1].y;
+            map_focus_x = city_list[city1].x;
+            map_focus_y = city_list[city1].y;
             FUN_46F75(v8, &g_BD8A, &g_BD88, &p3);
             result = 1;
             FUN_6DA79();

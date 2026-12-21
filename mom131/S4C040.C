@@ -112,7 +112,7 @@ void far FUN_4C040(void)
             if (first == 1)
                 num_cur_group_units = 0;
             else
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == info) {
             FUN_071FF();
@@ -140,12 +140,12 @@ void far FUN_4C040(void)
             if (army_unit_controls[i] == input) {
                 FUN_071FF();
                 cur_unit = army_list_units[i];
-                g_BD86 = unit_list[cur_unit].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                map_plane = unit_list[cur_unit].plane;
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
-                g_BD84 = unit_list[cur_unit].x;
-                g_BD82 = unit_list[cur_unit].y;
+                map_focus_x = unit_list[cur_unit].x;
+                map_focus_y = unit_list[cur_unit].y;
                 done = 1;
                 g_9990 = 5;
                 break;
@@ -188,8 +188,8 @@ void far FUN_4C040(void)
             if (army_hero_controls[i] == input) {
                 FUN_071FF();
                 cur_unit = wizard_records[g_BD8C].heroes[i].unit_idx;
-                g_BD86 = unit_list[cur_unit].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                map_plane = unit_list[cur_unit].plane;
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;
@@ -288,7 +288,7 @@ void far FUN_4C732(void)
     if (army_num_groups <= 6) {
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
-        g_BC06 = -1;
+        help_region14_entry = -1;
         help_regions[15].help_entry = -1;
     }
     unit = army_list_units[army_list_selected];

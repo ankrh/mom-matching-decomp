@@ -29,7 +29,7 @@ void far FUN_6FA80(void)
     FUN_0C62F(0);
     FUN_22515();
     FUN_224B9(FUN_6FD69, 1);
-    saved_plane = g_BD86;
+    saved_plane = map_plane;
     minimap_picture = FUN_07D1E(screen_space, 0x99);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
@@ -37,7 +37,7 @@ void far FUN_6FA80(void)
     surveyor_guard1_text = FUN_07B09(50);
     surveyor_guard2_name = FUN_07B09(50);
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_D24E0();
     FUN_4A5FE();
     FUN_1FC82(1);
@@ -58,7 +58,7 @@ void far FUN_6FA80(void)
         }
         if (ctl == plane_control) {
             FUN_071FF();
-            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
@@ -71,7 +71,7 @@ void far FUN_6FA80(void)
             g_974A = g_9742 + dy;
             g_BD8A = g_974C;
             g_BD88 = g_974A;
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -91,7 +91,7 @@ void far FUN_6FA80(void)
     FUN_22515();
     FUN_1A147();
     FUN_0B2A7();
-    g_BD86 = saved_plane;
+    map_plane = saved_plane;
 }
 
 void far FUN_6FCAF(void)
@@ -110,7 +110,7 @@ void far FUN_6FD69(void)
 {
     FUN_0B2A7();
     FUN_1278A();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
@@ -144,17 +144,17 @@ void far FUN_6FE21(void)
         pop = 0;
         prod = 0;
         gold = 0;
-        if (square_explored[g_BD86][y][x] != 0) {
+        if (square_explored[map_plane][y][x] != 0) {
             FUN_70E12();
-            kind = FUN_5BEBE(x, y, g_BD86);
+            kind = FUN_5BEBE(x, y, map_plane);
             if (kind == 5) {
-                special = FUN_70DAA(x, y, g_BD86);
+                special = FUN_70DAA(x, y, map_plane);
                 if (special > 0)
                     kind = 0;
             }
             switch (kind) {
             case 0:
-                FUN_C2746(x, y, g_BD86, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
+                FUN_C2746(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
                 FUN_70E12();
                 FUN_0CA11(280, 143, "City Resources");
                 FUN_70E6B();
@@ -195,45 +195,45 @@ void far FUN_6FE21(void)
                 FUN_0E3D1(246, 143, 67, text_part_buf, 0);
             }
         }
-        if (square_explored[g_BD86][y][x] != 0) {
-            special = FUN_70DAA(x, y, g_BD86);
+        if (square_explored[map_plane][y][x] != 0) {
+            special = FUN_70DAA(x, y, map_plane);
             if (special == 0)
-                special = (unsigned char)square_flags[g_BD86][y][x] & 0x20;
-            else if (square_flags[g_BD86][y][x] & 0x20)
-                special = special + ((unsigned char)square_flags[g_BD86][y][x] & 0x20) + 1000;
+                special = (unsigned char)square_flags[map_plane][y][x] & 0x20;
+            else if (square_flags[map_plane][y][x] & 0x20)
+                special = special + ((unsigned char)square_flags[map_plane][y][x] & 0x20) + 1000;
             if (special == 0)
-                special = square_terrain_specials[g_BD86][y][x] & 0x0F;
+                special = square_terrain_specials[map_plane][y][x] & 0x0F;
             if (special == 0)
-                special = square_terrain_specials[g_BD86][y][x] & 0x40;
+                special = square_terrain_specials[map_plane][y][x] & 0x40;
             if (special == 0)
-                special = square_terrain_specials[g_BD86][y][x] & 0x80;
+                special = square_terrain_specials[map_plane][y][x] & 0x80;
             if (special == 0)
-                special = FUN_7090B(x, y, g_BD86);
+                special = FUN_7090B(x, y, map_plane);
             if (special == 0)
-                special = FUN_70B11(x, y, g_BD86);
-            if (FUN_ED62B(x, y, g_BD86) == 1)
+                special = FUN_70B11(x, y, map_plane);
+            if (FUN_ED62B(x, y, map_plane) == 1)
                 FUN_703E4(2, special);
-            else if (FUN_EDAB1(x, y, g_BD86) == 1)
+            else if (FUN_EDAB1(x, y, map_plane) == 1)
                 FUN_703E4(13, special);
-            else if (FUN_ED904(x, y, g_BD86) == 1)
+            else if (FUN_ED904(x, y, map_plane) == 1)
                 FUN_703E4(3, special);
-            else if (FUN_ED8B7(x, y, g_BD86) == 1)
+            else if (FUN_ED8B7(x, y, map_plane) == 1)
                 FUN_703E4(10, special);
-            else if (FUN_ED95D(x, y, g_BD86) == 1)
+            else if (FUN_ED95D(x, y, map_plane) == 1)
                 FUN_703E4(4, special);
-            else if (FUN_EDA0F(x, y, g_BD86) == 1)
+            else if (FUN_EDA0F(x, y, map_plane) == 1)
                 FUN_703E4(5, special);
-            else if (FUN_EDA5A(x, y, g_BD86) == 1)
+            else if (FUN_EDA5A(x, y, map_plane) == 1)
                 FUN_703E4(1, special);
-            else if (FUN_ED9BC(x, y, g_BD86) == 1)
+            else if (FUN_ED9BC(x, y, map_plane) == 1)
                 FUN_703E4(6, special);
-            else if (FUN_ECC94(x, y, g_BD86) == 1) {
-                if (FUN_70EA3(x, y, g_BD86) == 1)
+            else if (FUN_ECC94(x, y, map_plane) == 1) {
+                if (FUN_70EA3(x, y, map_plane) == 1)
                     FUN_703E4(8, special);
                 else
                     FUN_703E4(12, special);
-            } else if (FUN_ED6A5(x, y, g_BD86) == 1) {
-                if (FUN_ED71B(x, y, g_BD86) == 1)
+            } else if (FUN_ED6A5(x, y, map_plane) == 1) {
+                if (FUN_ED71B(x, y, map_plane) == 1)
                     FUN_703E4(0, special);
                 else
                     FUN_703E4(7, special);

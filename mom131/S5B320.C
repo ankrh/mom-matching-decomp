@@ -159,9 +159,9 @@ void far FUN_5B593(int p1, int p2, int p3)
             if (group_unit_controls[i] == input) {
                 FUN_071FF();
                 if (city_list[g_9644].owner == g_BD8C) {
-                    g_BD84 = city_list[g_9644].x;
-                    g_BD82 = city_list[g_9644].y;
-                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, g_BD84, g_BD82);
+                    map_focus_x = city_list[g_9644].x;
+                    map_focus_y = city_list[g_9644].y;
+                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, map_focus_x, map_focus_y);
                 }
                 done = -1;
                 break;

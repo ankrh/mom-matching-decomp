@@ -20,7 +20,7 @@ int far FUN_61010(void)
     FUN_4A5D0();
     FUN_4D9D7();
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_B16B3();
     FUN_127E3();
     event_message_text = FUN_07AD2(500);

@@ -283,9 +283,9 @@ int far FUN_B29D4(int p)
                     unit_list[unit_count - 1].finished = 0;
                     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                     if (p == 0) {
-                        g_BD84 = unit_list[unit_count - 1].x;
-                        g_BD82 = unit_list[unit_count - 1].y;
-                        g_BD86 = unit_list[unit_count - 1].plane;
+                        map_focus_x = unit_list[unit_count - 1].x;
+                        map_focus_y = unit_list[unit_count - 1].y;
+                        map_plane = unit_list[unit_count - 1].plane;
                         FUN_450AA();
                     }
                     ok = 1;

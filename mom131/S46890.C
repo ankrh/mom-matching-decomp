@@ -251,7 +251,7 @@ int far FUN_4716D(int p1, int *p2)
         if (unit_list[current].owner == p1 &&
             (unit_list[current].plane == plane || unit_list[current].in_tower == 1) &&
             unit_list[current].owner != -1 && unit_list[current].finished == 0) {
-            distance = FUN_10A48(g_BD84, g_BD82, unit_list[current].x, unit_list[current].y, 60);
+            distance = FUN_10A48(map_focus_x, map_focus_y, unit_list[current].x, unit_list[current].y, 60);
             switch (unit_list[current].order) {
             case 8: break;
             case 5:
@@ -279,8 +279,8 @@ int far FUN_4716D(int p1, int *p2)
                     *p2 = plane;
                     cur_unit = index5;
                     done = 1;
-                    g_BD84 = unit_list[cur_unit].x;
-                    g_BD82 = unit_list[cur_unit].y;
+                    map_focus_x = unit_list[cur_unit].x;
+                    map_focus_y = unit_list[cur_unit].y;
                     for (j = 0; j < unit_count; j++)
                         if (unit_list[j].owner == p1 && unit_list[j].order == 5)
                             unit_list[j].order = 0;
@@ -290,8 +290,8 @@ int far FUN_4716D(int p1, int *p2)
                 if (plane == 2) plane = 0;
                 *p2 = plane;
                 cur_unit = index;
-                g_BD84 = unit_list[cur_unit].x;
-                g_BD82 = unit_list[cur_unit].y;
+                map_focus_x = unit_list[cur_unit].x;
+                map_focus_y = unit_list[cur_unit].y;
             }
         }
     }
@@ -549,7 +549,7 @@ int far FUN_47DBA(int count, int *list)
     if (found == 1) {
         x = unit_list[*p].x;
         y = unit_list[*p].y;
-        if (((unsigned char)square_flags[g_BD86][y][x] & 0x20) == 0x20) {
+        if (((unsigned char)square_flags[map_plane][y][x] & 0x20) == 0x20) {
             special_action = 2;
             return 1;
         }

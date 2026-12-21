@@ -2650,21 +2650,21 @@ extern int g_I4724, itemmake_config_midi_irq, itemmake_config_midi_driver, itemm
 /* S3A900.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
 extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
-extern int unit_count, game_turn, cur_unit, g_BD8C, g_BD8A, g_BD88, g_BD86, g_BD84, g_BD82, g_BD80;
+extern int unit_count, game_turn, cur_unit, g_BD8C, g_BD8A, g_BD88, map_plane, map_focus_x, map_focus_y, g_BD80;
 extern char g_BD7C[];
-extern int g_BD7A, g_BD78, g_BD76, g_BD74, g_BD72, g_BD70, g_BD6E;
+extern int config_file_midi_dma, config_file_midi_irq, config_file_midi_driver, config_file_midi_io, config_file_digi_irq, config_file_digi_driver, config_file_digi_io;
 extern char g_BC26[];
-extern int g_BC24;
+extern int help_region17_entry;
 extern char g_BC08[];
-extern int g_BC06;
+extern int help_region14_entry;
 extern struct Help_Region help_regions[];
 extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], g_B9A2[], g_B98E[], g_B97A[], g_B966[];
 extern int g_B952[], g_B93E[], g_B92E[], g_B922[], g_B916[];
 extern char g_B704[];
-extern int g_B702;
+extern int raiders_counter;
 extern char g_B6FC[];
-extern int g_B6FA;
-extern char g_B6C9[], g_B6C8, g_B6B2[];
+extern int rampaging_monsters_counter;
+extern char g_B6C9[], neutral_banner, g_B6B2[];
 /* I060B0.C */
 extern char g_I4524[];
 /* S3A900.C */
@@ -2678,11 +2678,11 @@ extern int itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_tran
 extern struct Player_Hero far *player_heroes;
 extern struct Overland_Unit far *unit_list;
 extern int contxxx_emm_handle;
-extern char far *g_9EB8[], far *g_9EB0[];
-extern int far *g_9EA8[], far *g_9EA0[];
-extern signed char far *g_9E9C, far *g_9E98, far *g_9E94, far *g_9E90, far *g_9E8C;
-extern int far *g_9D4C[], g_9D4A;
-extern char far *g_9D42[], far *coastal_square_y[];
+extern char far *landmass_square_x[], far *landmass_square_y[];
+extern int far *landmass_square_next[], far *landmass_square_heads[];
+extern signed char far *ai_group_x, far *ai_group_y, far *ai_group_plane, far *ai_group_types, far *ai_group_sizes;
+extern int far *ai_group_units[], ai_num_groups;
+extern char far *coastal_square_x[], far *coastal_square_y[];
 extern int far *coastal_square_next[], far *coastal_square_heads[];
 extern char g_9D24[];
 extern int grand_vizier, world_data_space, picture_space, world_data_rest_block, world_data_space_size, city_walls_build_picture;

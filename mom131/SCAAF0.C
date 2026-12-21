@@ -14,9 +14,9 @@
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
- * FUN_CD58D: calls FUN_09720(0, contxxx_emm_handle), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, ai_square_threats, g_9D42, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base emm_page_frame.
- * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: g_9EA0[plane][type] heads each list, g_9EA8 chains the entries (-1 ends a list), and g_9EB8/g_9EB0 hold each entry's x/y; ends with FUN_0AD61.
- * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, g_9D42/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD58D: calls FUN_09720(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at FUN_07F20 of fixed offsets from the base emm_page_frame.
+ * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
  */
 #include "MOM.H"
 int g_6F60 = 0;
@@ -723,23 +723,23 @@ void far FUN_CD58D(void)
     int i;
 
     FUN_09720(0, contxxx_emm_handle);
-    g_9EB8[0] = (char far *)FUN_07F20(emm_page_frame);
-    g_9EB8[1] = (char far *)FUN_07F20(emm_page_frame + 100);
-    g_9EB0[0] = (char far *)FUN_07F20(emm_page_frame + 200);
-    g_9EB0[1] = (char far *)FUN_07F20(emm_page_frame + 300);
-    g_9EA8[0] = FUN_07F20(emm_page_frame + 400);
-    g_9EA8[1] = FUN_07F20(emm_page_frame + 600);
-    g_9EA0[0] = FUN_07F20(emm_page_frame + 800);
-    g_9EA0[1] = FUN_07F20(emm_page_frame + 825);
-    g_9E9C = (signed char far *)FUN_07F20(emm_page_frame + 850);
-    g_9E98 = (signed char far *)FUN_07F20(emm_page_frame + 860);
-    g_9E94 = (signed char far *)FUN_07F20(emm_page_frame + 870);
-    g_9E90 = (signed char far *)FUN_07F20(emm_page_frame + 880);
-    g_9E8C = (signed char far *)FUN_07F20(emm_page_frame + 890);
+    landmass_square_x[0] = (char far *)FUN_07F20(emm_page_frame);
+    landmass_square_x[1] = (char far *)FUN_07F20(emm_page_frame + 100);
+    landmass_square_y[0] = (char far *)FUN_07F20(emm_page_frame + 200);
+    landmass_square_y[1] = (char far *)FUN_07F20(emm_page_frame + 300);
+    landmass_square_next[0] = FUN_07F20(emm_page_frame + 400);
+    landmass_square_next[1] = FUN_07F20(emm_page_frame + 600);
+    landmass_square_heads[0] = FUN_07F20(emm_page_frame + 800);
+    landmass_square_heads[1] = FUN_07F20(emm_page_frame + 825);
+    ai_group_x = (signed char far *)FUN_07F20(emm_page_frame + 850);
+    ai_group_y = (signed char far *)FUN_07F20(emm_page_frame + 860);
+    ai_group_plane = (signed char far *)FUN_07F20(emm_page_frame + 870);
+    ai_group_types = (signed char far *)FUN_07F20(emm_page_frame + 880);
+    ai_group_sizes = (signed char far *)FUN_07F20(emm_page_frame + 890);
     ai_square_threats[0] = (unsigned far *)FUN_07F20(emm_page_frame + 900);
     ai_square_threats[1] = (unsigned far *)FUN_07F20(emm_page_frame + 1500);
-    g_9D42[0] = (char far *)FUN_07F20(emm_page_frame + 2100);
-    g_9D42[1] = (char far *)FUN_07F20(emm_page_frame + 2200);
+    coastal_square_x[0] = (char far *)FUN_07F20(emm_page_frame + 2100);
+    coastal_square_x[1] = (char far *)FUN_07F20(emm_page_frame + 2200);
     coastal_square_y[0] = (char far *)FUN_07F20(emm_page_frame + 2300);
     coastal_square_y[1] = (char far *)FUN_07F20(emm_page_frame + 2400);
     coastal_square_next[0] = FUN_07F20(emm_page_frame + 2500);
@@ -747,7 +747,7 @@ void far FUN_CD58D(void)
     coastal_square_heads[0] = FUN_07F20(emm_page_frame + 2900);
     coastal_square_heads[1] = FUN_07F20(emm_page_frame + 3000);
     for (i = 0; i < 80; i++) {
-        g_9D4C[i] = FUN_07F20(emm_page_frame + i * 2 + 3200);
+        ai_group_units[i] = FUN_07F20(emm_page_frame + i * 2 + 3200);
     }
 }
 
@@ -763,12 +763,12 @@ void far FUN_CD798(void)
 
     FUN_CD58D();
     for (i = 0; i < 60; i++) {
-        g_9EA0[0][i] = -1;
-        g_9EA0[1][i] = -1;
+        landmass_square_heads[0][i] = -1;
+        landmass_square_heads[1][i] = -1;
     }
     for (i = 0; i < 1600; i++) {
-        g_9EA8[0][i] = -1;
-        g_9EA8[1][i] = -1;
+        landmass_square_next[0][i] = -1;
+        landmass_square_next[1][i] = -1;
     }
     count[0] = 0;
     count[1] = 0;
@@ -777,20 +777,20 @@ void far FUN_CD798(void)
             for (x = 0; x < 60; x++) {
                 type = square_landmass[plane][y][x];
                 if (type == 0) continue;
-                if (g_9EA0[plane][type] == -1) {
-                    g_9EA0[plane][type] = count[plane];
+                if (landmass_square_heads[plane][type] == -1) {
+                    landmass_square_heads[plane][type] = count[plane];
                 } else {
-                    i = g_9EA0[plane][type];
+                    i = landmass_square_heads[plane][type];
                     prev = i;
                     while (i != -1) {
                         prev = i;
-                        i = g_9EA8[plane][i];
+                        i = landmass_square_next[plane][i];
                     }
-                    g_9EA8[plane][prev] = count[plane];
+                    landmass_square_next[plane][prev] = count[plane];
                 }
-                g_9EB8[plane][count[plane]] = x;
-                g_9EB0[plane][count[plane]] = y;
-                g_9EA8[plane][count[plane]] = -1;
+                landmass_square_x[plane][count[plane]] = x;
+                landmass_square_y[plane][count[plane]] = y;
+                landmass_square_next[plane][count[plane]] = -1;
                 count[plane]++;
             }
         }
@@ -843,7 +843,7 @@ void far FUN_CD965(void)
                         }
                         coastal_square_next[plane][prev] = count[plane];
                     }
-                    g_9D42[plane][count[plane]] = x;
+                    coastal_square_x[plane][count[plane]] = x;
                     coastal_square_y[plane][count[plane]] = y;
                     coastal_square_next[plane][count[plane]] = -1;
                     count[plane]++;

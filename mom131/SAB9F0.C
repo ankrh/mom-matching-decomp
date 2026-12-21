@@ -86,9 +86,9 @@ int far FUN_AB9F0(register int a, int b)
         FUN_4A5D0();
         r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
         if (r == 1) {
-            g_BD84 = unit_list[unit_count - 1].x;
-            g_BD82 = unit_list[unit_count - 1].y;
-            g_BD86 = unit_list[unit_count - 1].plane;
+            map_focus_x = unit_list[unit_count - 1].x;
+            map_focus_y = unit_list[unit_count - 1].y;
+            map_plane = unit_list[unit_count - 1].plane;
             FUN_450AA();
         }
     } else {
@@ -142,9 +142,9 @@ int far FUN_ABC11(register int a)
         FUN_4A5D0();
         r = FUN_A2144(slot, j, 1);
         if (r == 1) {
-            g_BD84 = wizard_records[a].summoning_circle_x;
-            g_BD82 = wizard_records[a].summoning_circle_y;
-            g_BD86 = wizard_records[a].summoning_circle_plane;
+            map_focus_x = wizard_records[a].summoning_circle_x;
+            map_focus_y = wizard_records[a].summoning_circle_y;
+            map_plane = wizard_records[a].summoning_circle_plane;
             FUN_450AA();
         }
     } else {
@@ -365,9 +365,9 @@ int far FUN_AC5A0(register int a)
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
             if (a == 0) {
-                g_BD84 = unit_list[unit_count - 1].x;
-                g_BD82 = unit_list[unit_count - 1].y;
-                g_BD86 = unit_list[unit_count - 1].plane;
+                map_focus_x = unit_list[unit_count - 1].x;
+                map_focus_y = unit_list[unit_count - 1].y;
+                map_plane = unit_list[unit_count - 1].plane;
                 FUN_450AA();
             }
         }
@@ -428,13 +428,13 @@ void far FUN_AC91B(register int a, int b, int c)
     FUN_96E87(a, b, c, &n, list);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_1278A();
     FUN_44927();
     FUN_11317(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_12778();
 }
 
@@ -460,7 +460,7 @@ int far FUN_ACA3D(register int a)
 
     save8A = g_BD8A;
     save88 = g_BD88;
-    save86 = g_BD86;
+    save86 = map_plane;
     n = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[20] > 0) {
@@ -490,7 +490,7 @@ int far FUN_ACA3D(register int a)
             spell_animation = FUN_07E1C(screen_space, 0x1E);
             h = FUN_07E1C(screen_space, 0x1E);
             FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
-            g_BD86 = z;
+            map_plane = z;
             sx = x;
             sy = y;
             FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
@@ -513,28 +513,28 @@ int far FUN_ACA3D(register int a)
             for (i = 0; i < n; i++)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0) {
-                g_BD86 = (g_BD86 + 1) % 2;
-                t = FUN_4614F(a, x, y, g_BD86);
-                FUN_7216E(a, x, y, g_BD86, t);
-                FUN_4E9B0(x, y, g_BD86);
+                map_plane = (map_plane + 1) % 2;
+                t = FUN_4614F(a, x, y, map_plane);
+                FUN_7216E(a, x, y, map_plane, t);
+                FUN_4E9B0(x, y, map_plane);
                 FUN_6DA79();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
             } else if (FUN_6D9A2(x, y, other) != 0)
-                g_BD86 = (g_BD86 + 1) % 2;
+                map_plane = (map_plane + 1) % 2;
         } else if (a == 0) {
             for (i = 0; i < n; i++)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0 || FUN_6D9A2(x, y, other) != 0) {
-                g_BD86 = (g_BD86 + 1) % 2;
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
-                FUN_4E9B0(x, y, g_BD86);
+                map_plane = (map_plane + 1) % 2;
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+                FUN_4E9B0(x, y, map_plane);
                 screen_transition = 3;
                 FUN_1278A();
                 FUN_44927();
                 FUN_06DC3();
                 screen_transition = 0;
                 FUN_6DA79();
-                FUN_AC91B(x, y, g_BD86);
+                FUN_AC91B(x, y, map_plane);
                 for (i = 100; i >= 0x32; i -= 10) {
                     FUN_1312F(h, spell_animation);
                     FUN_1278A();
@@ -577,14 +577,14 @@ int far FUN_ACA3D(register int a)
                 }
             }
         }
-        if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, g_BD86) != 0)) {
+        if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, map_plane) != 0)) {
             FUN_2467B(hdl);
             sx = x;
             sy = y;
             FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
-            g_BD86 = unit_list[list[0]].plane;
-            FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
-            FUN_AC91B(x, y, g_BD86);
+            map_plane = unit_list[list[0]].plane;
+            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+            FUN_AC91B(x, y, map_plane);
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
@@ -603,7 +603,7 @@ int far FUN_ACA3D(register int a)
     FUN_07CF0(screen_space);
     g_BD8A = save8A;
     g_BD88 = save88;
-    g_BD86 = save86;
+    map_plane = save86;
     return r;
 }
 

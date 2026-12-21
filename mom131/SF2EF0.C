@@ -57,9 +57,9 @@ int far FUN_F3092(void)
     for (i = 0; i < 102; i++)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) count++;
     if (count == 0) return 0;
-    g_B6FA += FUN_0FFA8(game_difficulty + 1);
-    if (50 - game_difficulty * 5 > g_B6FA) return 0;
-    g_B6FA = 0;
+    rampaging_monsters_counter += FUN_0FFA8(game_difficulty + 1);
+    if (50 - game_difficulty * 5 > rampaging_monsters_counter) return 0;
+    rampaging_monsters_counter = 0;
     if (game_turn < 50) return 0;
     attempts = 0;
     chosen = -1;
@@ -107,9 +107,9 @@ int far FUN_F34EA(void)
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == 5) found = 1;
     if (!found) return 0;
-    g_B702 += FUN_0FFA8(game_difficulty + 1);
-    if (g_B702 < 30) return 0;
-    g_B702 = 0;
+    raiders_counter += FUN_0FFA8(game_difficulty + 1);
+    if (raiders_counter < 30) return 0;
+    raiders_counter = 0;
     unused = 0;
     done = 0;
     attempts = 0;
@@ -149,7 +149,7 @@ int far FUN_F34EA(void)
         for (j = 0; j < spawned / 3; j++) FUN_96984(units[j], 0);
         done = 1;
     }
-    if (done == 0) g_B6FA += 15;
+    if (done == 0) rampaging_monsters_counter += 15;
 }
 
 void far FUN_F3877(void)

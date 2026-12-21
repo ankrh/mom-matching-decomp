@@ -21,7 +21,7 @@ int far FUN_77930(int owner)
 
     x = g_BD8A;
     y = g_BD88;
-    plane = g_BD86;
+    plane = map_plane;
     if (time_stop_player > 0 && owner + 1 != time_stop_player)
         return 0;
     for (i = 0; i < unit_count; i++) {
@@ -41,7 +41,7 @@ int far FUN_77930(int owner)
     g_BD88 = y;
     g_974C = g_BD8A;
     g_974A = g_BD88;
-    g_BD86 = plane;
+    map_plane = plane;
 }
 
 int far FUN_77A15(int unit)

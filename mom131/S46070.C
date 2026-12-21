@@ -60,7 +60,7 @@ void far FUN_46209(void)
     FUN_46070();
     FUN_459C4();
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_D24E0();
     FUN_957C0();
     FUN_3A631();
@@ -73,8 +73,8 @@ void far FUN_46209(void)
         for (i = 0; i < num_production_reports; i++) {
             if (production_reports[i].city != -1) {
                 g_9644 = production_reports[i].city;
-                saved = g_BD86;
-                g_BD86 = city_list[g_9644].plane;
+                saved = map_plane;
+                map_plane = city_list[g_9644].plane;
                 if (production_reports[i].producing < 0) {
                     if (city_list[g_9644].producing != -4) {
                         strcpy(message_buffer, "The ");
@@ -99,13 +99,13 @@ void far FUN_46209(void)
                     city_list[g_9644].producing = 2;
                 } else {
                     completed_building = production_reports[i].producing;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x, city_list[g_9644].y, g_BD86);
+                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x, city_list[g_9644].y, map_plane);
                     FUN_3C6F1(5, 0x65, g_9644, completed_building);
                 }
                 g_9990 = 0;
                 FUN_3A900();
                 FUN_4D9D7();
-                g_BD86 = saved;
+                map_plane = saved;
                 production_reports[i].city = -1;
             }
         }
@@ -118,7 +118,7 @@ void far FUN_46209(void)
     if (wizard_records[g_BD8C].casting_cost_left <= 0 && wizard_records[g_BD8C].casting_spell > 0)
         FUN_B29D4(g_BD8C);
     all_units_moved = 0;
-    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
     FUN_4D9ED();
 }
 

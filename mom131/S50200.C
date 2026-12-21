@@ -59,7 +59,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     spell_target_plane = -1;
     g_C144 = 0;
     g_C142 = 1;
-    spell_target_start_plane = g_BD86;
+    spell_target_start_plane = map_plane;
     FUN_4D9D7();
     FUN_0C62F(0);
     FUN_22515();
@@ -67,7 +67,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_50CC9();
     FUN_50CFA(spell_target_kind, spell);
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_50F0A();
     FUN_D24E0();
     FUN_4A5FE();
@@ -91,7 +91,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (input == plane_control) {
             FUN_071FF();
-            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
@@ -101,7 +101,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         if (input == g_9740) {
             ok = 0;
             if (spell_target_kind == 7) {
-                id = FUN_457A2((g_BD8A + g_9750) % 60, (g_BD88 + g_974E) % 40, g_BD86);
+                id = FUN_457A2((g_BD8A + g_9750) % 60, (g_BD88 + g_974E) % 40, map_plane);
                 if (id != -1)
                     id += 1100;
             } else {
@@ -242,7 +242,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             g_974C = g_9744 + sx;
             g_974A = g_9742 + sy;
             FUN_4D970();
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_50F0A();
             FUN_D24E0();
@@ -373,7 +373,7 @@ void far FUN_50B84(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_4AB9F();
@@ -500,7 +500,7 @@ int far FUN_50E5B(int x, int y)
     spell_target = g_BD8A + x;
     if (spell_target >= 60) spell_target = spell_target - 60;
     spell_target_y = g_BD88 + y;
-    spell_target_plane = g_BD86;
+    spell_target_plane = map_plane;
     if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != 10) {
         spell_target = -1;
         spell_target_y = -1;
@@ -517,7 +517,7 @@ void far FUN_50F0A(void)
     register int i, id;
 
     if (spell_target_kind == 7)
-        FUN_4E10C(g_BD8A, g_BD88, g_BD86);
+        FUN_4E10C(g_BD8A, g_BD88, map_plane);
     spell_target_mouse_regions[0].cursor = 1;
     spell_target_mouse_regions[0].hotspot = 0;
     spell_target_mouse_regions[0].x1 = 0;
@@ -542,7 +542,7 @@ void far FUN_50F0A(void)
                 mx = g_BD8A + col;
                 if (mx >= 60) mx = mx - 60;
                 my = g_BD88 + row;
-                if (square_explored[g_BD86][my][mx] == 0 && spell_target_spell != 10)
+                if (square_explored[map_plane][my][mx] == 0 && spell_target_spell != 10)
                     spell_target_mouse_regions[i].cursor = 3;
             } else {
                 spell_target_mouse_regions[i].cursor = 3;
@@ -603,7 +603,7 @@ void far FUN_50F0A(void)
     }
     FUN_181FC(i, spell_target_mouse_regions);
     if (spell_target_kind == 7)
-        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     spell_target_cursor_frame = (spell_target_cursor_frame + 1) % 5;
 }
 

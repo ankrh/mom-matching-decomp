@@ -12,13 +12,13 @@
  * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
  * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
- * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
+ * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, map_plane,
  *   g_974C, g_974A and g_BD8C.
- * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
+ * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, map_plane and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
  * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
- *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
+ *   set and the record is on another plane (f_02 != map_plane, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
  */
 #include "MOM.H"
@@ -155,7 +155,7 @@ void far FUN_42F20(void)
     g_C042 = 1;
     FUN_D24E0();
     FUN_4A5FE();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_44F1A();
     FUN_473EA();
     if (g_C064 != 1) {
@@ -282,7 +282,7 @@ void far FUN_42F20(void)
         }
         if (input == k_2E1E && num_cur_group_units > 0) {
             unit = cur_group_units[0].unit;
-            g_BD86 = unit_list[unit].plane;
+            map_plane = unit_list[unit].plane;
             FUN_4E4C0(&g_BD8A, &g_BD88, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             FUN_4A5FE();
             FUN_44F1A();
@@ -293,7 +293,7 @@ void far FUN_42F20(void)
             FUN_4D9D7();
             FUN_4E310();
             FUN_4E3F2();
-            FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
             FUN_D24E0();
             redraw = 1;
         }
@@ -335,7 +335,7 @@ void far FUN_42F20(void)
             } else {
                 FUN_4D9D7();
                 FUN_4E310();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 done = 1;
                 g_9990 = 0xC;
             }
@@ -343,12 +343,12 @@ void far FUN_42F20(void)
         if (input == patrol_control) {
             FUN_071FF();
             FUN_4D9ED();
-            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 1, 0, 0);
-            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 1, 0, 0);
+            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
                 FUN_4E310();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 redraw = 1;
             }
         }
@@ -358,13 +358,13 @@ void far FUN_42F20(void)
             case 9:
                 FUN_47FD1();
                 FUN_485E0(g_BD8C);
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, wx, wy);
-                FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, wx, wy);
+                FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                 FUN_44956();
                 break;
             case 2:
-                FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 8, 0, 0);
-                FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 8, 0, 0);
+                FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                 FUN_44956();
                 if (all_units_moved == 1) {
                     redraw = 1;
@@ -377,8 +377,8 @@ void far FUN_42F20(void)
             case 1:
                 if (FUN_77BA1() == 1) {
                     FUN_485E0(g_BD8C);
-                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, wx, wy);
-                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, wx, wy);
+                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                     FUN_44956();
                     redraw = 1;
                 }
@@ -389,30 +389,30 @@ void far FUN_42F20(void)
         if (input == done_control) {
             FUN_071FF();
             FUN_4D9ED();
-            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 4, 0, 0);
-            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 4, 0, 0);
+            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
                 redraw = 1;
                 FUN_4E310();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
             }
         }
         if (input == wait_control) {
             FUN_071FF();
             FUN_4D9ED();
-            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 5, 0, 0);
-            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 5, 0, 0);
+            FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_44956();
             if (all_units_moved == 1) {
                 FUN_4E310();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 redraw = 1;
             }
         }
         if (input == plane_control) {
             FUN_071FF();
-            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
             FUN_44956();
             FUN_D24E0();
             FUN_4A5FE();
@@ -424,7 +424,7 @@ void far FUN_42F20(void)
             if (group_unit_controls[i] == input) {
                 FUN_0722B();
                 FUN_46890(i);
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 g_C088 = 1;
                 break;
             }
@@ -433,7 +433,7 @@ void far FUN_42F20(void)
             if (-group_unit_controls[i] == input) {
                 FUN_4D9D7();
                 FUN_4E310();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 FUN_44927();
                 FUN_06DC3();
                 FUN_4AC47(i, &x, &y, &x2, &y2);
@@ -444,7 +444,7 @@ void far FUN_42F20(void)
                 FUN_4D9ED();
                 FUN_4E310();
                 FUN_4E3F2();
-                FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                 FUN_D24E0();
                 FUN_4A5FE();
                 redraw = 1;
@@ -525,12 +525,12 @@ void far FUN_42F20(void)
         if (input == g_9740 && num_cur_group_units != 0) {
             count = FUN_4A278();
             if (count < 1) {
-                FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 3, (g_BD8A + g_9750) % 60,
+                FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 3, (g_BD8A + g_9750) % 60,
                     (g_BD88 + g_974E) % 40);
                 unit = cur_group_units[0].unit;
                 FUN_4AC99(unit);
                 if (num_path_steps < 1) {
-                    FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 0, (g_BD8A + g_9750) % 60,
+                    FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 0, (g_BD8A + g_9750) % 60,
                         (g_BD88 + g_974E) % 40);
                 }
                 FUN_44F1A();
@@ -540,7 +540,7 @@ void far FUN_42F20(void)
             if (path_shown == 1) {
                 g_C088 = 1;
                 unit = cur_group_units[0].unit;
-                if (unit_list[unit].plane == g_BD86) {
+                if (unit_list[unit].plane == map_plane) {
                     dy = unit_list[unit].y;
                     if (dy >= g_BD88 && g_BD88 + 10 > dy) {
                         found = 0;
@@ -556,7 +556,7 @@ void far FUN_42F20(void)
                             }
                         }
                         if (found == 1 && g_9750 == dx && dy - g_BD88 == g_974E) {
-                            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 0, 0, 0);
+                            FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &map_plane, 0, 0, 0);
                             g_C064 = 0;
                             path_shown = 0;
                         }
@@ -567,16 +567,16 @@ void far FUN_42F20(void)
                 if (all_units_moved == 0) {
                     x = (g_BD8A + g_9750) % 60;
                     y = g_BD88 + g_974E;
-                    if (FUN_49009(x, y, g_BD86) == 0) {
+                    if (FUN_49009(x, y, map_plane) == 0) {
                         if (FUN_4A0CE() == 0) {
-                            if (unit_list[cur_group_units[0].unit].plane == g_BD86 || unit_list[cur_group_units[0].unit].in_tower == 1) {
-                                FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                            if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+                                FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                             } else {
                                 FUN_CF636("The selected units cannot move on this plane.");
                             }
                         } else {
-                            if (unit_list[cur_group_units[0].unit].plane == g_BD86 || unit_list[cur_group_units[0].unit].in_tower == 1) {
-                                FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                            if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+                                FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                             } else {
                                 FUN_CF636("The selected units cannot move on this plane.");
                             }
@@ -598,9 +598,9 @@ void far FUN_42F20(void)
                         unit = cur_unit;
                         wx = unit_list[unit].x;
                         wy = unit_list[unit].y;
-                        g_BD84 = unit_list[unit].x;
-                        g_BD82 = unit_list[unit].y;
-                        FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, wx, wy);
+                        map_focus_x = unit_list[unit].x;
+                        map_focus_y = unit_list[unit].y;
+                        FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, wx, wy);
                         if (all_units_moved == 1) {
                             all_units_moved = 0;
                         }
@@ -608,7 +608,7 @@ void far FUN_42F20(void)
                         group_blink_frame = 0;
                         FUN_4E310();
                         FUN_4E3F2();
-                        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+                        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
                         FUN_44F1A();
                         FUN_D24E0();
                     } else {
@@ -683,7 +683,7 @@ void far FUN_42F20(void)
             g_974A = g_9742 + y;
             g_BD8A = g_974C;
             g_BD88 = g_974A;
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -891,7 +891,7 @@ void far FUN_44927(void)
 {
     FUN_0B2A7();
     FUN_1278A();
-    FUN_4948F(&g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_4948F(&g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
 }
 
 void far FUN_44956(void)
@@ -902,7 +902,7 @@ void far FUN_44956(void)
     FUN_4D9ED();
     FUN_4E310();
     FUN_4E3F2();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_44F1A();
     FUN_4A5FE();
     FUN_224B9(FUN_44927, 1);
@@ -972,9 +972,9 @@ void far FUN_449C0(int dir)
         y = 39;
     }
     if (FUN_4A0CE() == 0) {
-        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
-    } else if (unit_list[cur_group_units[0].unit].plane == g_BD86 || unit_list[cur_group_units[0].unit].in_tower == 1) {
-        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+    } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+        FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &map_plane);
     } else {
         FUN_CF636("The selected units cannot move on this plane.");
     }

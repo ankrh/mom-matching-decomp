@@ -109,7 +109,7 @@ void far FUN_450AA(int i)
     FUN_4E3F2();
     all_units_moved = 0;
     FUN_4D9ED();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
 }
 
 void far FUN_45130(void)
@@ -120,6 +120,6 @@ void far FUN_45130(void)
     FUN_4E3F2();
     all_units_moved = 0;
     FUN_4D9ED();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
 }
 

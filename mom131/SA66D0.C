@@ -6,12 +6,12 @@
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(FUN_B207C(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
-   FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and spell_animations is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
+   FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and spell_animations is 1; restores g_BD8A/g_BD88/map_plane if moved; returns ok.
    FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls FUN_A33CE on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
-   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
+   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/map_plane; returns ok.
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
-   FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
+   FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/g_BD8A/g_BD88; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (unit_list) owned by player.
    FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets screen_transition to 3.
@@ -304,7 +304,7 @@ int far FUN_A70B8(int player)
 
     saveX = g_BD8A;
     saveY = g_BD88;
-    saveP = g_BD86;
+    saveP = map_plane;
     ok = 1;
     if (player == 0) {
         done = 0;
@@ -350,8 +350,8 @@ int far FUN_A70B8(int player)
                 frames = 12;
             }
             FUN_489B8(&g_BD8A, &g_BD88, x, y, p);
-            g_BD86 = p;
-            FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+            map_plane = p;
+            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
             vx = x;
             vy = y;
             FUN_50C2C(g_BD8A, g_BD88, &vx, &vy);
@@ -396,12 +396,12 @@ int far FUN_A70B8(int player)
             }
         }
     }
-    if (g_BD8A != saveX || g_BD88 != saveY || g_BD86 != saveP) {
+    if (g_BD8A != saveX || g_BD88 != saveY || map_plane != saveP) {
         g_BD8A = saveX;
         g_BD88 = saveY;
-        g_BD86 = saveP;
-        FUN_489B8(&g_BD8A, &g_BD88, g_BD8A, g_BD88, g_BD86);
-        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+        map_plane = saveP;
+        FUN_489B8(&g_BD8A, &g_BD88, g_BD8A, g_BD88, map_plane);
+        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     }
     return ok;
 }
@@ -611,7 +611,7 @@ int far FUN_A8017(int player)
     stop = 0;
     FUN_4A5D0();
     FUN_07CC2(screen_space);
-    saveP = g_BD86;
+    saveP = map_plane;
     saveX = g_BD8A;
     saveY = g_BD88;
     if (player == 0) {
@@ -670,7 +670,7 @@ int far FUN_A8017(int player)
                 frames = 12;
             }
             FUN_489B8(&g_BD8A, &g_BD88, x, y, p);
-            g_BD86 = p;
+            map_plane = p;
             vx = x;
             vy = y;
             FUN_50C2C(g_BD8A, g_BD88, &vx, &vy);
@@ -700,7 +700,7 @@ int far FUN_A8017(int player)
     FUN_B16B3();
     g_BD8A = saveX;
     g_BD88 = saveY;
-    g_BD86 = saveP;
+    map_plane = saveP;
     FUN_07CF0(screen_space);
     return ok;
 }
@@ -754,7 +754,7 @@ int far FUN_A8690(int player)
     register int tx;
     register int ty;
 
-    saveP = g_BD86;
+    saveP = map_plane;
     saveX = g_BD8A;
     saveY = g_BD88;
     FUN_4A5D0();
@@ -768,7 +768,7 @@ int far FUN_A8690(int player)
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && square_explored[p][y][x] != 0)) {
             FUN_4E4C0(&g_BD8A, &g_BD88, x, y, p);
-            g_BD86 = p;
+            map_plane = p;
             FUN_07246();
             FUN_0726C(3);
             FUN_B1D29(0x37);
@@ -802,7 +802,7 @@ int far FUN_A8690(int player)
     }
     FUN_B16CC();
     FUN_07CF0(screen_space);
-    g_BD86 = saveP;
+    map_plane = saveP;
     g_BD8A = saveX;
     g_BD88 = saveY;
     return ok;

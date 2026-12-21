@@ -75,7 +75,7 @@ void far FUN_957C0(void)
     FUN_BE001();
     FUN_46070();
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_403C7();
     FUN_BF11F();
     FUN_BEAC2();

@@ -196,7 +196,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
                     done = -1;
-                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                 } else {
                     FUN_22515();
                     FUN_224B9(FUN_529D6, 1);
@@ -240,7 +240,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 done = 1;
                 FUN_45A73(unit_view_unit);
                 FUN_485E0(g_BD8C);
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86,
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 FUN_4E310();
                 FUN_4E3F2();

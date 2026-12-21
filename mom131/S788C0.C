@@ -9,7 +9,7 @@ void far FUN_788C0(void)
     g_C47E = -1;
     FUN_6DA79();
     FUN_485E0(g_BD8C);
-    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
     FUN_6DA79();
 }
 

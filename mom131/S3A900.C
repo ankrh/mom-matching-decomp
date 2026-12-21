@@ -78,29 +78,29 @@ int grand_vizier;
 char g_9D24[6];
 int far *coastal_square_heads[2];    /* per plane, by square_landmass: first entry of its coastal squares, -1 none */
 int far *coastal_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
-char far *coastal_square_y[2];    /* per plane: each entry's y (g_9D42 its x) */
-char far *g_9D42[2];
-int g_9D4A;
-int far *g_9D4C[80];
-signed char far *g_9E8C;
-signed char far *g_9E90;
-signed char far *g_9E94;
-signed char far *g_9E98;
-signed char far *g_9E9C;
-int far *g_9EA0[2];
-int far *g_9EA8[2];
-char far *g_9EB0[2];
-char far *g_9EB8[2];
+char far *coastal_square_y[2];    /* per plane: each entry's y (coastal_square_x its x) */
+char far *coastal_square_x[2];
+int ai_num_groups;
+int far *ai_group_units[80];    /* per group: its units' unit_list indices, -1 for one already under orders */
+signed char far *ai_group_sizes;    /* per group: entries in ai_group_units */
+signed char far *ai_group_types;    /* per group: 0 left alone, 1 on a free square, 3 on a square with an ai_square_threats value, 4 at its own fortress */
+signed char far *ai_group_plane;
+signed char far *ai_group_y;
+signed char far *ai_group_x;
+int far *landmass_square_heads[2];    /* per plane, by square_landmass: first entry of its squares, -1 none */
+int far *landmass_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
+char far *landmass_square_y[2];    /* per plane: each entry's y (landmass_square_x its x) */
+char far *landmass_square_x[2];
 int contxxx_emm_handle;
 struct Overland_Unit far *unit_list;
 struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
 char g_B6B2[22];
-char g_B6C8;
+char neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
 char g_B6C9[49];
-int g_B6FA;
+int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty monsters leave a lair */
 char g_B6FC[6];
-int g_B702;
+int raiders_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 30 raiders leave a neutral city */
 char g_B704[530];
 int g_B916[6];
 int g_B922[6];
@@ -117,22 +117,22 @@ int ai_new_landmass_y_arcanus_buf[6];
 int ai_new_landmass_y_myrror_buf[6];
 int summoning_circle_countdown_buf[194];
 struct Help_Region help_regions[14];
-int g_BC06;
+int help_region14_entry;    /* help_regions[14].help_entry */
 char g_BC08[28];
-int g_BC24;
+int help_region17_entry;    /* help_regions[17].help_entry */
 char g_BC26[328];
-int g_BD6E;
-int g_BD70;
-int g_BD72;
-int g_BD74;
-int g_BD76;
-int g_BD78;
-int g_BD7A;
+int config_file_digi_io;
+int config_file_digi_driver;    /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
+int config_file_digi_irq;
+int config_file_midi_io;
+int config_file_midi_driver;    /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
+int config_file_midi_irq;
+int config_file_midi_dma;
 char g_BD7C[4];
 int g_BD80;
-int g_BD82;
-int g_BD84;
-int g_BD86;
+int map_focus_y;
+int map_focus_x;    /* map square the view last centred on; the next unit is sought nearest it */
+int map_plane;    /* plane the main map shows: 0 Arcanus, 1 Myrror */
 int g_BD88;
 int g_BD8A;
 int g_BD8C;
@@ -220,7 +220,7 @@ void far FUN_3A900(void)
     FUN_3CBF2();
     g_BF8C = 0;
     g_BF8A = 0;
-    FUN_4E57D(&g_BF8C, &g_BF8A, city_list[g_9644].x, city_list[g_9644].y, g_BD86);
+    FUN_4E57D(&g_BF8C, &g_BF8A, city_list[g_9644].x, city_list[g_9644].y, map_plane);
     g_BFA4 = 0xD7;
     g_BFA2 = 0x66;
     empty = 0;
@@ -228,9 +228,9 @@ void far FUN_3A900(void)
         empty = 1;
     x = city_list[g_9644].x;
     y = city_list[g_9644].y;
-    FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, g_BD86, x, y);
+    FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, map_plane, x, y);
     FUN_4D9D7();
-    FUN_4DCE7(g_BF8C, g_BF8A, g_BD86);
+    FUN_4DCE7(g_BF8C, g_BF8A, map_plane);
     FUN_D24E0();
     FUN_3CB30(g_9644);
     FUN_3FDA8();
@@ -538,7 +538,7 @@ void far FUN_3A900(void)
                 FUN_3CC78();
                 x = city_list[g_9644].x;
                 y = city_list[g_9644].y;
-                FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, g_BD86, x, y);
+                FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, map_plane, x, y);
                 FUN_3FDA8();
                 FUN_D24E0();
                 FUN_1A147();
@@ -626,12 +626,12 @@ void far FUN_3BAEF(void)
             break;
         }
     }
-    g_BC06 = -1;
+    help_region14_entry = -1;
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
     FUN_4DB8C(0x3A, 0x1E);
-    FUN_4D7A0(0xD7, 4, 5, 5, &g_BF8C, &g_BF8A, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0xD7, 4, 5, 5, &g_BF8C, &g_BF8A, map_plane, g_974C, g_974A, g_BD8C);
     FUN_3D00C();
     FUN_0B2A7();
     FUN_13913(0, 0, g_9936);
@@ -680,11 +680,11 @@ void far FUN_3BE07(void)
     FUN_0C54E(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[g_9644].race].name);
     if (random_events->plague_status == 2 && random_events->plague_city == g_9644) {
-        g_BC06 = 0x300;
+        help_region14_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == 2 && random_events->population_boom_city == g_9644) {
-        g_BC06 = 0x301;
+        help_region14_entry = 0x301;
         strcat(text_buf, " (Pop. Boom)");
     }
     FUN_0CC63(6, 0x13, text_buf);
@@ -860,7 +860,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
 
     FUN_24A57();
     FUN_4A5D0();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_B16B3();
     FUN_127E3();
     text_buf = FUN_07AD2(100);
@@ -1095,7 +1095,7 @@ void far FUN_3D00C(void)
 {
     int x, y, worldx, worldy, plane, skip;
     register int i, j;
-    plane = g_BD86;
+    plane = map_plane;
     worldy = g_BF8A;
     y = 4;
     for (j = 0; j < 5; j++) {
@@ -1120,7 +1120,7 @@ void far FUN_3D00C(void)
         y += 18;
         worldy++;
     }
-    FUN_4E66F(0xD7, 4, 5, 5, g_BF8C, g_BF8A, g_BD86);
+    FUN_4E66F(0xD7, 4, 5, 5, g_BF8C, g_BF8A, map_plane);
     FUN_D3724(0xD7, 4, 5, 5, g_BF8C, g_BF8A);
 }
 

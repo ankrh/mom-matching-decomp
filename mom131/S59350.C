@@ -6,7 +6,7 @@
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
    FUN_5A0F5: opens the wizard status screen, redraws it until Escape is pressed, and restores the display.
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
-   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
+   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (map_plane/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane cartographer_plane, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
    FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
@@ -436,7 +436,7 @@ void far FUN_5A539(void)
     text_buf = FUN_07AD2(100);
     FUN_224B9((void (far *)(void))FUN_5A6F0, 1);
     FUN_1A147();
-    cartographer_plane = g_BD86;
+    cartographer_plane = map_plane;
     cartographer_map_x = 16;
     cartographer_map_y = 27;
     FUN_7B385();
@@ -461,15 +461,15 @@ void far FUN_5A539(void)
         }
         if (input == map) {
             done = 1;
-            g_BD86 = cartographer_plane;
+            map_plane = cartographer_plane;
             g_BD8A = x;
             g_BD88 = y;
             num_cur_group_units = 0;
-            FUN_4E4C0(&g_BD8A, &g_BD88, x, y, g_BD86);
+            FUN_4E4C0(&g_BD8A, &g_BD88, x, y, map_plane);
             FUN_4D9D7();
             FUN_4E310();
             FUN_4E3F2();
-            FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
             FUN_D24E0();
         }
         if (!done) {

@@ -308,13 +308,13 @@ void far FUN_49C64(int x, int y, int unit)
 void far FUN_49E47(void)
 {
     int moves;
-    g_BC24 = -1;
+    help_region17_entry = -1;
     if (num_cur_group_units <= 0)
         return;
     moves = FUN_4A278();
     if (!moves)
         return;
-    g_BC24 = 0xec;
+    help_region17_entry = 0xec;
     FUN_0C54E(1, 1, 0, 0);
     FUN_0C62F(0);
     FUN_0C701(0);

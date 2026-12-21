@@ -21,15 +21,15 @@ void far FUN_38820(void)
     g_BD8A = 0; g_BD88 = 0;
     FUN_485E0(g_BD8C);
     cur_unit = 0;
-    g_BD84 = wizard_fortresses->x; g_BD82 = wizard_fortresses->y;
+    map_focus_x = wizard_fortresses->x; map_focus_y = wizard_fortresses->y;
     group_grid_left = 247; group_grid_top = 79;
-    g_BD86 = wizard_fortresses->plane;
+    map_plane = wizard_fortresses->plane;
     FUN_46755(); FUN_4A5D0();
-    FUN_4E4C0(&g_BD8A, &g_BD88, wizard_fortresses->x, wizard_fortresses->y, g_BD86);
+    FUN_4E4C0(&g_BD8A, &g_BD88, wizard_fortresses->x, wizard_fortresses->y, map_plane);
     FUN_4E310(); FUN_4E3F2();
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_3A631();
-    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
     FUN_7DAD5(); FUN_BC4A0();
     if (!FUN_1130D()) FUN_0FF48(10039L);
 }
@@ -46,7 +46,7 @@ void far FUN_389F2(void)
     all_units_moved = 0;
     group_newly_selected = 1;
     FUN_4D9ED();
-    g_BD86 = 0;
+    map_plane = 0;
     for (i = 0; i < city_count; i++)
         FUN_95BA0(i);
     FUN_95E3B();

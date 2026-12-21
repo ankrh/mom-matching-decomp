@@ -2,7 +2,7 @@
  * FUN_4A5D0: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
  * FUN_4A5E7: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
- *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with minimap_picture.
+ *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane map_plane with minimap_picture.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  * FUN_4AB36: sets a help region and draws graphics when all_units_moved is 1.
  * FUN_4AB89: sets shortage_flash to -1.
@@ -38,7 +38,7 @@ void far FUN_4A5FE(void)
     y = 30;
     FUN_4DB8C(x, y);
     FUN_4E61C(&a, &b, (g_BD8A + 6) % 60, g_BD88 + 5, x, y);
-    FUN_D37D3(a, b, g_BD86, minimap_picture, x, y, 0, 0, 0);
+    FUN_D37D3(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
 }
 
 void far FUN_4A662(void)
@@ -180,7 +180,7 @@ int far FUN_4AC99(int unit)
     result = FUN_72A63(n, units, buf);
     if (unit_list[unit].road_turns_left == -1) {
         num_path_steps = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
-            x, y, f09, f0A, g_BD86, path_x, path_y, path_move_costs, 1, 0x1e, result, n, f03);
+            x, y, f09, f0A, map_plane, path_x, path_y, path_move_costs, 1, 0x1e, result, n, f03);
     } else {
         f1D = unit_list[unit].road_from_x;
         f1E = unit_list[unit].road_from_y;

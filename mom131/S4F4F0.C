@@ -52,7 +52,7 @@ int far FUN_4F4F0(void)
             }
         }
     }
-    turns = FUN_ED393(road_start_x, road_start_y, g_BD86);
+    turns = FUN_ED393(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
         turns = turns / road_construction_total;
         if (turns < 1)
@@ -68,7 +68,7 @@ int far FUN_4F4F0(void)
     minimap_picture = FUN_07D1E(screen_space, 153);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
     FUN_D24E0();
     FUN_4A5FE();
     FUN_1A147();
@@ -94,8 +94,8 @@ int far FUN_4F4F0(void)
                 FUN_4FEDE(&count, units);
                 if (count > 0) {
                     FUN_4FF70(count, units, road_dest_x, road_dest_y);
-                    FUN_46C43(g_BD8C, units[0], road_dest_x, road_dest_y, &g_BD8A, &g_BD88, g_BD86);
-                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                    FUN_46C43(g_BD8C, units[0], road_dest_x, road_dest_y, &g_BD8A, &g_BD88, map_plane);
+                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
                 }
             }
             g_9990 = 5;
@@ -115,7 +115,7 @@ int far FUN_4F4F0(void)
             g_974A = g_9742 + y;
             g_BD8A = g_974C;
             g_BD88 = g_974A;
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -159,7 +159,7 @@ void far FUN_4F98D(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
@@ -246,7 +246,7 @@ int far FUN_4FD24(int x, int y)
 {
     int status, lowest, copy;
     register int turns, i;
-    if (square_explored[g_BD86][y][x] == 0) return 0;
+    if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = FUN_10C2A(road_start_x, road_start_y, x, y, path_x, path_y, 60);
     if (road_path_length > 10) road_path_length = 10;
     if (road_path_length > 0) {
@@ -260,14 +260,14 @@ int far FUN_4FD24(int x, int y)
     copy = lowest;
     status = 0;
     road_turns = 0;
-    turns = FUN_ED393(road_start_x, road_start_y, g_BD86);
+    turns = FUN_ED393(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
         turns = turns / road_construction_total;
         if (turns < 1) turns = 1;
     }
     road_turns = turns;
     for (i = 0; i < road_path_length; i++) {
-        turns = FUN_ED393(path_x[i], path_y[i], g_BD86);
+        turns = FUN_ED393(path_x[i], path_y[i], map_plane);
         if (turns < 0) {
             road_path_length = i + 1;
             status = -1;
@@ -328,7 +328,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
     x0 = unit_list[units[0]].x;
     y0 = unit_list[units[0]].y;
     dist = FUN_10C2A(x0, y0, x, y, path_x, path_y, 60);
-    if (FUN_ED6A5(x0, y0, g_BD86) == 1)
+    if (FUN_ED6A5(x0, y0, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {
         unit = units[i];
@@ -336,14 +336,14 @@ int far FUN_4FF70(int count, int *units, int x, int y)
         unit_list[unit].dest_x = x;
         unit_list[unit].dest_y = y;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-            unit_list[unit].road_turns_left = FUN_ED393(unit_list[unit].x, unit_list[unit].y, g_BD86);
+            unit_list[unit].road_turns_left = FUN_ED393(unit_list[unit].x, unit_list[unit].y, map_plane);
             if (road_construction_total > 0)
                 unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / road_construction_total;
             if (unit_list[unit].road_turns_left < 1)
                 unit_list[unit].road_turns_left = 1;
             unit_list[unit].road_from_x = unit_list[unit].x;
             unit_list[unit].road_from_y = unit_list[unit].y;
-            unit_list[unit].plane = g_BD86;
+            unit_list[unit].plane = map_plane;
         }
     }
 }

@@ -189,7 +189,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     FUN_D887C();
     FUN_4A5D0();
     if (attacker == g_BD8C || defender == g_BD8C) {
-        FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
         FUN_B16B3();
         FUN_127E3();
     }
