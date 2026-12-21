@@ -30,6 +30,7 @@
    FUN_155A0: copies zero pixels from a picture onto another, clipped to its bounds.
    FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
    FUN_1576E: clears picture pixels outside a clipped rectangle, or clears the entire picture if it lies outside.
+   FUN_15896: clears picture pixels inside a clipped rectangle, or clears the entire picture if it lies outside.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
@@ -1206,9 +1207,42 @@ int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
     if (width - 1 > p3) FUN_174DF(p3 * height + 16, p5, (width - p3) * height);
 }
 
-void far FUN_15896(int p1, int p2, int p3, int p4, int p5)
+int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int width, height, skip, start, columns, rows;
+    width = FUN_07A3D(p5, 0);
+    height = FUN_07A3D(p5, 2);
+    if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
+        FUN_174DF(16, p5, height * width);
+        return 0;
+    }
+    if (p1 < 0) p1 = 0;
+    if (p2 < 0) p2 = 0;
+    if (p3 > width - 1) p3 = width - 1;
+    if (p4 > height - 1) p4 = height - 1;
+    rows = p4 - p2 + 1;
+    skip = height - rows;
+    start = p1 * height + p2;
+    columns = p3 - p1 + 1;
+    /* Assembly: ES saved around a far access and string moves (ASSEMBLY.md). */
+    asm push di
+    asm push es
+    asm mov dx, rows
+    asm mov bx, columns
+    asm mov si, skip
+    asm mov di, start
+    asm mov ax, p5
+    asm inc ax
+    asm mov es, ax
+    asm xor al, al
+clear_rectangle:
+    asm mov cx, dx
+    asm rep stosb
+    asm add di, si
+    asm dec bx
+    asm jne clear_rectangle
+    asm pop es
+    asm pop di
 }
 
 void far FUN_1597C(int p1, int p2, register int p3)

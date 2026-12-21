@@ -2509,7 +2509,7 @@ int far FUN_15F16(void);
 void far FUN_15F2C(int);
 int far FUN_15438(int, int, int, int);
 void far FUN_1735A(int, int, int, int, int, int, int, int);
-void far FUN_15896(int, int, int, int, int);
+int far FUN_15896(int, int, int, int, int);
 void far FUN_152D2(int, int, int);
 int far FUN_155A0(int, int, int, int);
 void far FUN_17494(int, int, int, int, int, int, int, int);
