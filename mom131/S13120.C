@@ -74,13 +74,7 @@
  */
 #include "MOM.H"
 
-/*
- * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
- * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
- * statements; keep them equal to HARDWARE.INC's.
- */
-#define INT_EMS                 0x67    /* expanded memory manager (LIM EMS) */
-#define EMS_MAP_PAGE            0x44    /* map logical page BX of handle DX into physical page AL */
+#include "HARDWARE.H"
 
 char g_E860[16];
 int g_E870;

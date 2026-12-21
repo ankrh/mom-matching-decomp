@@ -10,18 +10,7 @@
  */
 #include "MOM.H"
 
-/*
- * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
- * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
- * statements; keep them equal to HARDWARE.INC's.
- */
-#define INT_VIDEO               0x10    /* BIOS video services */
-#define VIDEO_PALETTE           0x10    /* palette and DAC services: subfunction in AL */
-#define VIDEO_READ_DAC_BLOCK    0x17    /* read CX DAC entries from BX on into ES:DX */
-#define GC_INDEX                0x3CE   /* graphics controller: register index (data at +1) */
-#define GC_READ_MAP             0x04    /* graphics controller: the plane CPU reads come from */
-#define VGA_PLANES              4       /* planes of unchained 256-colour mode */
-#define VGA_ROW_BYTES           80      /* bytes per screen row in each plane */
+#include "HARDWARE.H"
 
 int g_7876 = 0;
 

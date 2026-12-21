@@ -27,15 +27,7 @@
  */
 #include "MOM.H"
 
-/*
- * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
- * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
- * statements; keep them equal to HARDWARE.INC's.
- */
-#define INT_VIDEO               0x10    /* BIOS video services */
-#define VIDEO_PALETTE           0x10    /* palette and DAC services: subfunction in AL */
-#define VIDEO_SET_DAC_REG       0x10    /* set DAC entry BX to red DH, green CH, blue CL */
-#define DAC_BYTES               0x300   /* the whole palette: 256 entries of red, green, blue */
+#include "HARDWARE.H"
 
 int g_E85C;
 int g_E85E;

@@ -1,6 +1,7 @@
 ; The hardware's and DOS's numbers that the assembly uses: I/O ports, interrupts and their
 ; function numbers, and the video memory's segment. Each has one name here, which every file that
-; needs it includes (INCLUDE HARDWARE.INC).
+; needs it includes (INCLUDE HARDWARE.INC). C files take those their inline assembly uses from
+; HARDWARE.H, under the same names.
 
 ; BIOS keyboard functions (INT_KEYBOARD, number in AH)
 ; DOS IOCTL subfunctions (INT_DOS, AH = DOS_IOCTL, number in AL)

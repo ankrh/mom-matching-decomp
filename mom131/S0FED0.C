@@ -29,24 +29,7 @@
  */
 #include "MOM.H"
 
-/*
- * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
- * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
- * statements; keep them equal to HARDWARE.INC's.
- */
-#define INT_VIDEO               0x10    /* BIOS video services */
-#define INT_KEYBOARD            0x16    /* BIOS keyboard services */
-#define VIDEO_TELETYPE          0x0E    /* write character AL as a teletype on page BH */
-#define KEYBOARD_READ           0x00    /* wait for a keystroke: AH = scan code, AL = ASCII */
-#define ASCII_BEL               0x07    /* bell: VIDEO_TELETYPE beeps for it */
-#define LOW_MEM_SEGMENT         0x0000  /* segment of the interrupt vectors and BIOS data area */
-#define BIOS_TICKS_LO           0x046C  /* timer ticks since midnight, low word, 18.2/s */
-#define BIOS_TICKS_HI           0x046E  /* timer ticks since midnight, high word */
-#define GC_INDEX                0x3CE   /* graphics controller: register index (data at +1) */
-#define GC_READ_MAP             0x04    /* graphics controller: the plane CPU reads come from */
-#define VGA_PLANES              4       /* planes of unchained 256-colour mode */
-#define VGA_ROW_BYTES           80      /* bytes per screen row in each plane */
-#define VGA_SCREEN_ROWS         200     /* pixel rows of the 320x200 screen */
+#include "HARDWARE.H"
 
 unsigned long g_7846 = 0x35683568;
 int g_784A[8] = {1, 2, 4, 8, 16, 32, 64, 128};
