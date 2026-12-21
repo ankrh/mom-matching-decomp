@@ -3,6 +3,7 @@
  * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * FUN_A1EB4 loads hire screen resources and a hero's name.
+ * FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel.
  * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
@@ -107,16 +108,42 @@ void far FUN_A1EB4(int n)
 
 void far FUN_A1F6E(void)
 {
-    "Hero for Hire: ";
-    " gold";
-    "Hero Summoned";
-    "Champion Summoned";
-    "A prisoner asks to join your army";
-    "Name Your Hero";
-    "Hire";
-    "Accept";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    char buf[10];
+    register int x, y;
+    x = 0x19;
+    y = 0x11;
+    FUN_1295D();
+    FUN_52AB9(x, y, 1, g_BD92 - 1, g_C192, g_C190, g_C8DC);
+    FUN_13913(x - 0x19, 0, g_C9E8);
+    FUN_0C701(0xA3);
+    FUN_0DE88(4, 4, 4, 4);
+    if (g_C9E2 == 0) {
+        FUN_06637(g_C7FC, "Hero for Hire: ");
+        FUN_05CD0(g_C9EE, buf, 10);
+        FUN_065FE(g_C7FC, buf);
+        FUN_065FE(g_C7FC, " gold");
+    } else if (g_C9E2 == 1) {
+        FUN_06637(g_C7FC, "Hero Summoned");
+    } else if (g_C9E2 == 3) {
+        FUN_06637(g_C7FC, "Champion Summoned");
+    } else {
+        FUN_06637(g_C7FC, "A prisoner asks to join your army");
+    }
+    FUN_0CA11(x + 0x67, y - 0x0B, g_C7FC);
+    if (g_C9E0 == 1) {
+        FUN_0DE88(4, 4, 4, 4);
+        FUN_13913(x + 0x1D, y + 0x37, g_953C);
+        FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
+        FUN_13D92(g_9498);
+        FUN_13913(x + 0xDD, y + 0x8F, g_9498);
+        FUN_13D92(g_9498);
+        FUN_13913(x + 0xDD, y + 0xA2, g_9498);
+        if (g_C9E2 == 0)
+            FUN_0CA11(x + 0xF6, y + 0x90, "Hire");
+        else
+            FUN_0CA11(x + 0xF6, y + 0x90, "Accept");
+        FUN_0CA11(x + 0xF6, y + 0xA3, "Reject");
+    }
 }
 
 int far FUN_A2144(int p1, int p2, int p3)
