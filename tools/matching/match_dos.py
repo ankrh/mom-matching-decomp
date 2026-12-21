@@ -838,7 +838,20 @@ def scratch(name='_scratch'):
         shutil.rmtree(path, ignore_errors=True)
 
 
-GLOBAL_DECL = re.compile(r'^extern\s+[^;(]*?\b(g_[0-9A-Z]+)\s*(\[[^\]]*\])?[^;(]*;', re.M)
+EXTERN = re.compile(r'^extern\s([^;]*);', re.M)
+DECLARATOR = re.compile(r'^[\s*(]*(?:(?:far|near|huge|const)\b[\s*(]*)*([A-Za-z_]\w*)\s*(\[\s*\])?')
+
+
+def extern_names(text):
+    """[(name, whether it is declared with [])] of text's `extern` declarations, comments aside."""
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    out = []
+    for m in EXTERN.finditer(text):
+        head = re.match(r'\s*((?:(?:unsigned|signed|const|far|near|struct\s+\w+|char|int|long|short|void)\b\s*)+)', m.group(1))
+        if head:
+            out += [(d.group(1), bool(d.group(2))) for p in split_params(m.group(1)[head.end():])
+                    for d in [DECLARATOR.match(p)] if d]
+    return out
 
 
 def table_extents(header, cfg, symbols):
@@ -850,10 +863,9 @@ def table_extents(header, cfg, symbols):
     folder = os.path.dirname(header)
     others = [f for f in os.listdir(folder) if f.upper().endswith('.H') and
               os.path.join(folder, f) != header]
-    decls = [(m.group(1), where[m.group(1)], m.group(2))
+    decls = [(n, where[n], b)
              for h in [header] + [os.path.join(folder, f) for f in others]
-             for m in GLOBAL_DECL.finditer(open(h, encoding='latin1').read())
-             if m.group(1) in where]
+             for n, b in extern_names(open(h, encoding='latin1').read()) if n in where]
     if not decls:
         return Extents()
     with scratch('_sizes') as tmp:
@@ -863,7 +875,7 @@ def table_extents(header, cfg, symbols):
             shutil.copy(os.path.join(folder, f), os.path.join(tmp, 'src', f))
         with open(os.path.join(tmp, 'src', 'SIZES.C'), 'w', encoding='latin1') as f:
             f.write(f'#include "{HEADER}"\nunsigned zz_sizes[] = {{\n' + ',\n'.join(
-                f'sizeof({n}[0])' if b == '[]' else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
+                f'sizeof({n}[0])' if b else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
         built, err = compile_candidate({k: v for k, v in cfg.items() if k not in ('src', 'build')}, tmp)
         if err:
             return Extents()                 # MOM.H does not compile: the build says so itself

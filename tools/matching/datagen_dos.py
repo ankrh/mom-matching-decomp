@@ -53,7 +53,13 @@ from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, FILE_PREFIX, TYPES, VERS
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
 
-GLOBAL = re.compile(r'g_' + NAME_PREFIX + r'([0-9A-F]{4})')
+GLOBAL = re.compile(r'g_' + NAME_PREFIX + r'([0-9A-F]{4})')     # a global's placeholder name
+KNOWN = set()          # the names symbols.json gives a ds address in any executable (Version)
+
+
+def is_global(name):
+    """Whether name is a global's: one symbols.json places in DS, else a placeholder name."""
+    return name in KNOWN or bool(GLOBAL.fullmatch(name))
 
 
 # Types, as MOM.H declares them: ('int', size, signed), ('ptr', size, target text),
@@ -347,9 +353,10 @@ class Version:
         self.types_h = open(os.path.join(version, TYPES), encoding='latin1').read()
         self.pre = None
         self.syms = Symbols(os.path.join(version, 'symbols.json'))
+        KNOWN.update(n for n, w in self.syms.names.items() if any(a.startswith('ds:') for a in w.values()))
         self.texts = {}
         self.types = {n: t for n, t in declarations(self.mom_h, self.texts).items()
-                      if GLOBAL.fullmatch(n)}
+                      if is_global(n)}
         self.layout = structs(self.types_h + self.mom_h)
         self.got = got
         exe = got['exe']
@@ -747,7 +754,7 @@ def write_asm(v, stem, runs, _refs):
     if not m:
         raise Unwritable('it has no _DATA segment')
     names = sorted({n for _l, _h, ns in runs for n in ns}, key=v.addr)
-    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_' + NAME_PREFIX + r'[0-9A-F]{4}):(\w+)', m.group(1), re.M))
+    kinds = {n: k for n, k in re.findall(r'^\s*EXTRN\s+_(\w+):(\w+)', m.group(1), re.M) if is_global(n)}
     keep = [ln for ln in m.group(1).splitlines()
             if not re.match(r'\s*EXTRN\s+_(\w+):', ln) or
             re.match(r'\s*EXTRN\s+_(\w+):', ln).group(1) not in names]
@@ -821,8 +828,8 @@ def place_definitions(v, text, defs, p, hi):
     nl = '\r\n' if '\r\n' in text else '\n'
     lines = text.split(nl)
     old = [(v.addr(m.group(1)), i) for i, l in enumerate(lines)
-           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b[^(;]*=', l)]
-           if m and v.addr(m.group(1)) is not None]
+           for m in [re.match(r'^[A-Za-z][^(=;]*?\b([A-Za-z_]\w*)\s*(?:\[[^]]*\]\s*)*=', l)]
+           if m and is_global(m.group(1)) and v.addr(m.group(1)) is not None]
     top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
     points = [top]
     for i, l in enumerate(lines):
@@ -1014,7 +1021,7 @@ def uninitialized(text):
                   lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)
     for line in text.splitlines():
         if not depth and DEFINITION.match(line):
-            out += [n for n in declarations(line) if GLOBAL.fullmatch(n)]
+            out += [n for n in declarations(line) if is_global(n)]
         depth += line.count('{') - line.count('}')
     return out
 
@@ -1043,8 +1050,9 @@ def first_declared(text):
     """{name: offset of its first appearance in text}, comments aside."""
     first = {}
     text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), text, flags=re.S)
-    for m in re.finditer(r'\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b', text):
-        first.setdefault(m.group(1), m.start())
+    for m in re.finditer(r'\b([A-Za-z_]\w*)\b', text):
+        if is_global(m.group(1)):
+            first.setdefault(m.group(1), m.start())
     return first
 
 
@@ -1190,7 +1198,7 @@ def header_text(v):
         if note:
             body = re.sub(r'/\*.*?\*/', ' ', v.mom_h[note.start():], flags=re.S)
             left = {n for st in re.findall(r'^extern\s[^;]*;', body, re.M)
-                    for n in declarations(st) if GLOBAL.fullmatch(n)} - set(order)
+                    for n in declarations(st) if is_global(n)} - set(order)
             texts = [open(os.path.join(v.dir, f), encoding='latin1').read()
                      for f in os.listdir(v.dir) if f.upper().endswith('.C')]
             left = {n for n in left if any(re.search(rf'^(?!extern\b)[A-Za-z][^=\n]*\b{n}\b[^=\n]*;',
@@ -1304,7 +1312,7 @@ def name_main(v):
     for n, o in sorted(pubs.items(), key=lambda x: x[1]):
         other = v.got['symbols'].get(('ds', o))
         if other and other != n:
-            if other != data_name(exe, int(other[-4:], 16)) or v.texts.get(other, ('',))[0] != \
+            if not GLOBAL.fullmatch(other) or other != data_name(exe, int(other[-4:], 16)) or v.texts.get(other, ('',))[0] != \
                     v.texts.get(n, ('',))[0] or v.types.get(other) != v.types.get(n):
                 print(f'{other} names ds:0x{o:04X}, which {n} is: not renamed (types differ, or '
                       'not named for this executable)')

@@ -13,7 +13,10 @@ Each tool's docstring says what it does and how to run it.
   gives their formats), a C or assembly file per code segment, and two headers: one of record
   layouts and one of globals and prototypes that every file includes.
 - Placeholder names by address: routines `FUN_<prefix><file offset>`, globals
-  `g_<prefix><DS offset>`, segment files `<letter><file offset>.C`.
+  `g_<prefix><DS offset>`, segment files `<letter><file offset>.C`. Checking and relinking take
+  addresses from `symbols.json`, so they work after `matching/rename_dos.py` has renamed; the tools
+  that match routines (batch, layout, seed) find unmatched routines and their globals by these
+  names.
 - `setup_toolchain.py` for the paths of Borland C++ 3.1, DOSBox-X and the game, kept in an
   untracked `toolchain.json` at the root.
 

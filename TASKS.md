@@ -12,9 +12,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 - **GLOSSARY** Collect the game's terms (wizards, cities, units and their figures, heroes, spells
   and realms, items, combat) from the game's strings and MoMwiki into one glossary, each with the
   identifier form names use. Propose its home and tier for AGENTS.md first. May start any time.
-- **RENAMER** A tool that renames a routine, global, type or field in `symbols.json` and every
-  source file at once and verifies the result, and an instrument counting the placeholder names
-  left in each file. May start any time.
 - **UNCONTORT** Undo the forms written only to make the bytes match (AGENTS.md: Purpose): a global
   reached through a base inside another one, a string named where a literal says it, a wrong or
   punned type, two names for one global, a bare expression statement and the like. An instrument
