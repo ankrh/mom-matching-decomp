@@ -12,6 +12,8 @@
    FUN_13DD3: reads the word at offset 0 in a picture header.
    FUN_13DE7: reads the word at offset 2 in a picture header.
    FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
+   FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
+     drawing it in up to three vertical strips with FUN_17E33 or FUN_17FAF; returns 0 if off-clip.
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
@@ -279,25 +281,398 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
     FUN_13E7D(p1, p2, a, b, c, d, e, f, picture, height, width);
 }
 
-void far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
+int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+                  unsigned p10, unsigned p11)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int i, j;
+    unsigned x[4], y[4];
+    int k[4];
+    int col, row, dstep, dstepi, ymin, ymax, dfrac, drow, u0, ub, u, ua, v0, v, va, w, wb;
+    int width;
+    int sa, sb, mono, skip;
+    unsigned h2, h1;
+    int src;
+    register unsigned h;
+    register int t;
+
+    h = p10;
+    mono = FUN_07A29(p9, 8);
+    x[0] = p1;
+    x[1] = p3;
+    x[2] = p5;
+    x[3] = p7;
+    y[0] = p2;
+    y[1] = p4;
+    y[2] = p6;
+    y[3] = p8;
+    k[0] = 1;
+    k[1] = 2;
+    k[2] = 3;
+    k[3] = 4;
+    ymax = 10000;
+    ymin = 0;
+    for (i = 0; i < 4; i++) {
+        if (y[i] < ymin) ymin = y[i];
+        if (y[i] > ymax) ymax = y[i];
+        for (j = 0; j < 3; j++) {
+            if (x[j] > x[j + 1]) {
+                FUN_102E1(&x[j], &x[j + 1]);
+                FUN_102E1(&y[j], &y[j + 1]);
+                FUN_102E1(&k[j], &k[j + 1]);
+            }
+        }
+    }
+    if (x[0] > g_76DE || x[3] < g_76DA || ymin > g_76E0 || ymax < g_76DC) return 0;
+    if (x[0] == x[1]) {
+        if (y[0] > y[1]) {
+            FUN_102E1(&x[0], &x[1]);
+            FUN_102E1(&y[0], &y[1]);
+            FUN_102E1(&k[0], &k[1]);
+        }
+        col = x[0];
+        row = y[0];
+        h1 = y[1] - y[0] + 1;
+        dstep = 0;
+        width = x[2] - x[0] + 1;
+        dstepi = 0;
+        dfrac = 0;
+        drow = 0;
+        switch (k[0]) {
+        case 1:
+            src = 0;
+            sb = 1;
+            sa = h;
+            t = 0;
+            u = ((long)p11 << 8) / (x[2] - x[0] + 1);
+            v = ((long)h << 8) / (y[1] - y[0] + 1);
+            w = 0;
+            break;
+        case 2:
+            src = (p11 - 1) * h;
+            sb = -h;
+            sa = 1;
+            u = ((long)h << 8) / (x[2] - x[0] + 1);
+            t = 0;
+            w = 0;
+            v = ((long)p11 << 8) / (y[1] - y[0] + 1);
+            break;
+        case 3:
+            src = p11 * h - 1;
+            sb = -1;
+            sa = -h;
+            u = ((long)p11 << 8) / (x[2] - x[0] + 1);
+            t = 0;
+            w = 0;
+            v = ((long)h << 8) / (y[1] - y[0] + 1);
+            break;
+        case 4:
+            src = h - 1;
+            sb = h;
+            sa = -1;
+            t = 0;
+            u = ((long)h << 8) / (x[2] - x[0] + 1);
+            v = ((long)p11 << 8) / (y[1] - y[0] + 1);
+            w = 0;
+            break;
+        }
+        u0 = 0;
+        if (t >= 256) {
+            u0 = t / 256 * sb;
+            t = t % 256;
+        }
+        if (u >= 256) {
+            u0 += u / 256 * sa;
+            u = u % 256;
+        }
+        v0 = 0;
+        if (v >= 256) {
+            v0 = v / 256 * sb;
+            v = v % 256;
+        }
+        if (w >= 256) {
+            v0 += w / 256 * sa;
+            w = w % 256;
+        }
+        if (x[2] >= g_76DA && x[0] <= g_76DE) {
+            skip = g_76DA - x[0] - 1;
+            if (g_76DE < x[2]) width = g_76DE - x[0] + 1;
+            if (mono == 0)
+                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
+                          u, sa, v0, v, sb, w, sa, skip, g_76DA * 80, (g_76DE + 1) * 80);
+            else
+                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
+                          u, sa, v0, v, sb, w, sa, skip, g_76DA * 80, (g_76DE + 1) * 80);
+        }
+    } else {
+        col = x[0];
+        row = y[0];
+        width = x[1] - x[0] + 1;
+        if (y[1] < y[0]) {
+            h2 = (y[2] - y[0]) * (x[1] - x[0]) / (x[2] - x[0]) + y[0] - y[1] + 1;
+            if (h1 < 1) h1 = 1;
+        } else {
+            h2 = (y[0] - y[2]) * (x[1] - x[0]) / (x[2] - x[0]) + y[1] - y[0] + 1;
+        }
+        h1 = 1;
+        dstep = ((h2 - h1) << 8) / (width - 1);
+        drow = -80;
+        if (y[1] < y[2])
+            dfrac = ((y[0] - y[1]) << 8) / (x[1] - x[0]);
+        else
+            dfrac = ((y[0] - y[2]) << 8) / (x[2] - x[0]);
+        if (dfrac < 256) {
+            dstepi = 0;
+        } else {
+            dstepi = dfrac / 256 * -80;
+            dfrac = dfrac % 256;
+        }
+        if (k[0] == 1 || k[0] == 3) {
+            if (y[1] < y[2]) {
+                w = ((long)(p11 - 1) << 8) / (h2 - 1);
+                v = (int)(((long)(h - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
+            } else {
+                w = (int)(((long)(p11 - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
+                v = ((long)(h - 1) << 8) / (h2 - 1);
+            }
+        } else {
+            if (y[1] < y[2]) {
+                w = (int)(((long)(p11 - 1) << 8) * (x[3] - x[2]) / (h2 - 1)) / (long)(x[3] - x[1]);
+                v = ((long)(h - 1) << 8) / (h2 - 1);
+            } else {
+                w = ((long)(p11 - 1) << 8) / (h2 - 1);
+                v = (int)(((long)(h - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
+            }
+        }
+        switch (k[0]) {
+        case 1:
+            src = 0;
+            ub = 1;
+            ua = h;
+            va = 1;
+            wb = -h;
+            t = 0;
+            if (y[1] < y[2])
+                u = ((long)(p11 - 1) << 8) / (x[1] - x[0]);
+            else
+                u = ((long)(p11 - 1) << 8) / (x[2] - x[0]);
+            break;
+        case 2:
+            src = (p11 - 1) * h;
+            ub = 1;
+            ua = -h;
+            va = -1;
+            wb = -h;
+            u = 0;
+            if (y[1] < y[2])
+                t = ((long)(h - 1) << 8) / (x[1] - x[0]);
+            else
+                t = ((long)(h - 1) << 8) / (x[2] - x[0]);
+            break;
+        case 3:
+            src = p11 * h - 1;
+            ub = -1;
+            ua = -h;
+            va = -1;
+            wb = h;
+            t = 0;
+            if (y[1] < y[2])
+                u = ((long)(p11 - 1) << 8) / (x[1] - x[0]);
+            else
+                u = ((long)(p11 - 1) << 8) / (x[2] - x[0]);
+            break;
+        case 4:
+            src = h - 1;
+            ub = -1;
+            ua = h;
+            va = 1;
+            wb = h;
+            u = 0;
+            if (y[1] < y[2])
+                t = ((long)(h - 1) << 8) / (x[1] - x[0]);
+            else
+                t = ((long)(h - 1) << 8) / (x[2] - x[0]);
+            break;
+        }
+        u0 = 0;
+        if (t >= 256) {
+            u0 = t / 256 * ub;
+            t = t % 256;
+        }
+        if (u >= 256) {
+            u0 += u / 256 * ua;
+            u = u % 256;
+        }
+        v0 = 0;
+        if (v >= 256) {
+            v0 = v / 256 * va;
+            v = v % 256;
+        }
+        if (w >= 256) {
+            v0 += w / 256 * wb;
+            w = w % 256;
+        }
+        if (x[1] >= g_76DA && x[0] <= g_76DE) {
+            skip = g_76DA - x[0] - 1;
+            if (g_76DE < x[1]) width = g_76DE - x[0] + 1;
+            if (mono == 0)
+                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+            else
+                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+        }
+        col = x[1];
+        width = x[2] - x[1] + 1;
+        h1 = h2;
+        dstep = 0;
+        if (y[1] < y[2]) {
+            row = y[1];
+            drow = 80;
+            dfrac = ((y[3] - y[1]) << 8) / (x[3] - x[1]);
+            if (dfrac < 256) {
+                dstepi = 0;
+            } else {
+                dstepi = dfrac / 256 * 80;
+                dfrac = dfrac % 256;
+            }
+        } else {
+            row = y[0] - (y[0] - y[2]) * (x[1] - x[0]) / (x[2] - x[0]);
+        }
+        switch (k[0]) {
+        case 1:
+            if (y[1] < y[2]) {
+                src = (p11 - 1) * h;
+                u = 0;
+                t = ((h - 1) << 8) / (x[3] - x[1]);
+            } else {
+                src = (int)((long)(p11 - 1) * (x[1] - x[0]) / (x[2] - x[0])) * h;
+            }
+            break;
+        case 2:
+            if (y[1] < y[2]) {
+                src = p11 * h - 1;
+                u = ((p11 - 1) << 8) / (x[3] - x[1]);
+                t = 0;
+            } else {
+                src = (p11 - 1) * h + (int)((long)(h - 1) * (x[1] - x[0]) / (x[2] - x[0]));
+            }
+            break;
+        case 3:
+            if (y[1] < y[2]) {
+                src = h - 1;
+                u = 0;
+                t = ((h - 1) << 8) / (x[3] - x[1]);
+            } else {
+                src = p11 * h - 1 - (int)((long)(p11 - 1) * (x[1] - x[0]) / (x[2] - x[0])) * h;
+            }
+            break;
+        case 4:
+            if (y[1] < y[2]) {
+                src = 0;
+                u = ((p11 - 1) << 8) / (x[3] - x[1]);
+                t = 0;
+            } else {
+                src = h - 1 - (int)((long)(h - 1) * (x[1] - x[0]) / (x[2] - x[0]));
+            }
+            break;
+        }
+        if (y[1] < y[2]) {
+            u0 = 0;
+            if (t >= 256) {
+                u0 = t / 256 * ub;
+                t = t % 256;
+            }
+            if (u >= 256) {
+                u0 += u / 256 * ua;
+                u = u % 256;
+            }
+        }
+        if (x[2] >= g_76DA && x[1] <= g_76DE) {
+            skip = g_76DA - x[1] - 1;
+            if (g_76DE < x[2]) width = g_76DE - x[1] + 1;
+            if (mono == 0)
+                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+            else
+                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+        }
+        col = x[2];
+        width = x[3] - x[2] + 1;
+        dstep = -(((h2 - 1) << 8) / (width - 1));
+        if (y[1] < y[2]) {
+            row = y[3] - (y[3] - y[1]) * (x[3] - x[2]) / (x[3] - x[1]);
+        } else {
+            row = y[2];
+            drow = 80;
+            dfrac = ((y[3] - y[2]) << 8) / (x[3] - x[2]);
+            if (dfrac < 256) {
+                dstepi = 0;
+            } else {
+                dstepi = dfrac / 256 * 80;
+                dfrac = dfrac % 256;
+            }
+        }
+        switch (k[0]) {
+        case 1:
+            if (y[1] < y[2]) {
+                src = (int)((long)(h - 1) * (x[2] - x[1]) / (x[3] - x[1])) + (p11 - 1) * h;
+            } else {
+                src = (p11 - 1) * h;
+                u = 0;
+                t = ((h - 1) << 8) / (x[3] - x[2]);
+            }
+            break;
+        case 2:
+            if (y[1] < y[2]) {
+                src = p11 * h - 1 - (int)((long)(p11 - 1) * (x[2] - x[1]) / (x[3] - x[1])) * h;
+            } else {
+                src = p11 * h - 1;
+                u = ((p11 - 1) << 8) / (x[3] - x[2]);
+                t = 0;
+            }
+            break;
+        case 3:
+            if (y[1] < y[2]) {
+                src = h - 1 - (int)((long)(h - 1) * (x[2] - x[1]) / (x[3] - x[1]));
+            } else {
+                src = h - 1;
+                u = 0;
+                t = ((h - 1) << 8) / (x[3] - x[2]);
+            }
+            break;
+        case 4:
+            if (y[1] < y[2]) {
+                src = (int)((long)(p11 - 1) * (x[2] - x[1]) / (x[3] - x[1])) * h;
+            } else {
+                src = 0;
+                u = ((p11 - 1) << 8) / (x[3] - x[2]);
+                t = 0;
+            }
+            break;
+        }
+        if (y[1] >= y[2]) {
+            u0 = 0;
+            if (t >= 256) {
+                u0 = t / 256 * ub;
+                t = t % 256;
+            }
+            if (u >= 256) {
+                u0 += u / 256 * ua;
+                u = u % 256;
+            }
+        }
+        if (x[3] >= g_76DA && x[2] <= g_76DE) {
+            skip = g_76DA - x[2] - 1;
+            if (g_76DE < x[3]) width = g_76DE - x[2] + 1;
+            if (mono == 0)
+                FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+            else
+                FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
+                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+        }
+    }
 }
 
 void far FUN_14F38(void)

@@ -34,7 +34,11 @@ void far FUN_13DFC(int, int, int, int);
 extern char g_E860[];
 extern int g_E870, g_E7DE;
 void far FUN_15DA3(long, long, int);
-void far FUN_13E7D(int, int, int, int, int, int, int, int, int, int, int);
+int far FUN_13E7D(int, int, int, int, int, int, int, int, int, unsigned, unsigned);
+void far FUN_17E33(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+                   int, int, int, int, int, int, int);
+void far FUN_17FAF(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+                   int, int, int, int, int, int, int);
 void far FUN_15073(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *);
 extern int g_BDA4, g_BDA6, g_BDA8, g_BDAA, g_BDAE;
 extern int g_BDC2, g_BDC4, g_BDC6, g_BDC8, g_BDCA, g_BDCC;
