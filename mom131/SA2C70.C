@@ -4,6 +4,7 @@
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
+ * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  */
 #include "MOM.H"
@@ -301,10 +302,47 @@ void far FUN_A3846(int p1, int p2)
     }
 }
 
-void far FUN_A3B11(void)
+void far FUN_A3B11(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int j;
+    int level;
+    int pick;
+    int quota[10][4];
+    int list[10];
+    int i;
+    int n;
+
+    quota[0][0] = 3; quota[0][1] = 1; quota[0][2] = 0; quota[0][3] = 0;
+    quota[1][0] = 2; quota[1][1] = 1; quota[1][2] = 1; quota[1][3] = 1;
+    quota[2][0] = 1; quota[2][1] = 1; quota[2][2] = 1; quota[2][3] = 1;
+    quota[3][0] = 1; quota[3][1] = 1; quota[3][2] = 1; quota[3][3] = 1;
+    quota[4][0] = 1; quota[4][1] = 1; quota[4][2] = 1; quota[4][3] = 1;
+    quota[5][0] = 1; quota[5][1] = 1; quota[5][2] = 1; quota[5][3] = 1;
+    quota[6][0] = 1; quota[6][1] = 2; quota[6][2] = 1; quota[6][3] = 1;
+    quota[7][0] = 0; quota[7][1] = 2; quota[7][2] = 1; quota[7][3] = 1;
+    quota[8][0] = 0; quota[8][1] = 0; quota[8][2] = 2; quota[8][3] = 1;
+    quota[9][0] = 0; quota[9][1] = 0; quota[9][2] = 2; quota[9][3] = 1;
+    level = g_9ECA[p1].f_5A[p2];
+    if (level != 10) {
+        for (i = 0; i < 4; i++) {
+            n = 0;
+            for (j = 0; j < 10; j++) {
+                if (g_9ECA[p1].f_264[p2][j + i * 10] == 0) {
+                    list[n] = j + i * 10;
+                    n++;
+                }
+            }
+            while (n > 0 && quota[level][i] > 0) {
+                pick = FUN_0FFA8(n) - 1;
+                g_9ECA[p1].f_264[p2][list[pick]] = 1;
+                FUN_1014C(pick, (char *)list, 2, n);
+                n--;
+                quota[level][i]--;
+            }
+        }
+    }
+    g_9ECA[p1].f_5A[p2]++;
+    FUN_A2C70(p1);
 }
 
 void far FUN_A3CFC(int p1)

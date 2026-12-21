@@ -2973,6 +2973,7 @@ void far FUN_A1D62(void);
 int far FUN_A27A1(int, int, int, int);
 int far FUN_A2A35(int, int, int);
 int far FUN_A2C70(int);
+void far FUN_A3B11(int, int);
 void far FUN_A2EBF(int, int *);
 int far FUN_93B00(int, int);
 void far FUN_94275(void);
