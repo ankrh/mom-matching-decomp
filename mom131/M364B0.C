@@ -36,7 +36,8 @@
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92. */
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
+   FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1768,9 +1769,12 @@ int far FUN_M400DE(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M40129(void)
+int far FUN_M40129(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile == 0xAB || (tile > 0x112 && tile < 0x124))
+        return 1;
+    return 0;
 }
 
 void far FUN_M40174(void)
