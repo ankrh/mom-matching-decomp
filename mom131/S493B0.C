@@ -1,4 +1,5 @@
 /* Displays the current player's gold and mana totals.
+ * FUN_4948F prepares and draws the main display, including units or resource panels.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
@@ -25,7 +26,28 @@ void far FUN_493B0(void)
 
 void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    FUN_D24E0();
+    FUN_4DB8C(0x3a, 0x1e);
+    FUN_4D7A0(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
+    FUN_13913(0, 0, g_9922);
+    FUN_4DB9D(0xfb, 0x15, 0x3a, 0x1e);
+    g_BB7A[11].f_00 = -1;
+    g_BB7A[15].f_00 = -1;
+    g_BB7A[16].f_00 = -1;
+    g_BB7A[24].f_00 = -1;
+    if (g_999C > 0) {
+        FUN_44E70(g_C084, g_C082);
+        FUN_444EF();
+    } else {
+        FUN_4A662();
+        FUN_4AB9F();
+        FUN_4AB36();
+    }
+    FUN_493B0();
+    if (g_C068 == 1)
+        FUN_4AEA5(g_C066, g_C6E0, g_C668);
+    FUN_447D4();
+    FUN_49E47();
 }
 
 void far FUN_49568(void)

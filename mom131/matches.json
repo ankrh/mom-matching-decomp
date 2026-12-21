@@ -719,6 +719,7 @@
     {"file": "S485E0.C", "routine": "_FUN_48B72", "target": "0x48B72"},
     {"file": "S485E0.C", "routine": "_FUN_49323", "target": "0x49323"},
     {"file": "S493B0.C", "routine": "_FUN_493B0", "target": "0x493B0"},
+    {"file": "S493B0.C", "routine": "_FUN_4948F", "target": "0x4948F"},
     {"file": "S493B0.C", "routine": "_FUN_49897", "target": "0x49897"},
     {"file": "S493B0.C", "routine": "_FUN_498CB", "target": "0x498CB"},
     {"file": "S493B0.C", "routine": "_FUN_4A1D8", "target": "0x4A1D8"},
