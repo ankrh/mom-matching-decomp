@@ -16,6 +16,7 @@
  * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
+ * FUN_E8CD7: for each eligible g_9108 entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has g_019C f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
@@ -1246,8 +1247,30 @@ int far FUN_E8AAE(int player)
 
 void far FUN_E8CD7(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, plane, region, dy, tx, ty, found;
+    register int i, dx;
+    for (i = 0; i < g_910C; i++) {
+        if (g_9108[i].f_04 == -1) continue;
+        if ((g_9108[i].f_03 & 1u) == 0) continue;
+        x = g_9108[i].f_00;
+        y = g_9108[i].f_01;
+        plane = g_9108[i].f_02;
+        region = g_9CD0[plane][y][x];
+        tx = 0;
+        ty = 0;
+        found = 0;
+        if (region == 0) continue;
+        for (dy = -1; dy < 2; dy++) {
+            for (dx = -1; dx < 2; dx++) {
+                if ((dy != 0 || dx != 0) && dx + x < 60 && dy + y < 40 && dx + x >= 0 && dy + y >= 0 && FUN_EDDC7(dx + x, dy + y, plane) == 1) {
+                    tx = x + dx;
+                    ty = y + dy;
+                    found = 1;
+                }
+            }
+        }
+        if (found == 1) FUN_EF68C(i, tx, ty);
+    }
 }
 
 void far FUN_E8E27(int plane)

@@ -368,7 +368,7 @@ void far FUN_EF55F(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_EF68C(void)
+void far FUN_EF68C(int p1, int p2, int p3)
 {
     __emit__(PAD256);
     __emit__(0, 0, 0);
