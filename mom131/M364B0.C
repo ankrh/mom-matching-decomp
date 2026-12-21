@@ -1,4 +1,5 @@
-/* * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+/* * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+   * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
    * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
@@ -749,9 +750,37 @@ int far FUN_M3F311(int mode)
     return result;
 }
 
-void far FUN_M3F39D(void)
+int far FUN_M3F39D(int mode)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result = 0;
+    int roll;
+    if (mode == 0)
+        roll = FUN_0FFA8(18);
+    else
+        roll = FUN_0FFA8(10) + 10;
+    switch (roll) {
+    case 1: case 2: case 3:
+    one:
+        result = 1; break;
+    case 4: case 5: goto three;
+    case 6: case 7: case 8: case 9: goto two;
+    case 10: goto four;
+    case 11: goto one;
+    case 12:
+    three:
+        result = 3; break;
+    case 13:
+    two:
+        result = 2; break;
+    case 14: case 15:
+    four:
+        result = 4; break;
+    case 16: case 17: case 18:
+        result = 6; break;
+    case 19: case 20:
+        result = 7; break;
+    }
+    return result;
 }
 
 void far FUN_M3F42A(void)
