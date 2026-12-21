@@ -644,6 +644,7 @@
     {"file": "S38AB0.C", "routine": "_FUN_39665", "target": "0x39665"},
     {"file": "S38AB0.C", "routine": "_FUN_39679", "target": "0x39679"},
     {"file": "S38AB0.C", "routine": "_FUN_3968D", "target": "0x3968D"},
+    {"file": "S38AB0.C", "routine": "_FUN_396EF", "target": "0x396EF"},
     {"file": "S38AB0.C", "routine": "_FUN_39AF6", "target": "0x39AF6"},
     {"file": "S38AB0.C", "routine": "_FUN_3A11B", "target": "0x3A11B"},
     {"file": "S38AB0.C", "routine": "_FUN_3A5A6", "target": "0x3A5A6"},

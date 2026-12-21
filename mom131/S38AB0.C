@@ -20,6 +20,7 @@
  * FUN_39665 initializes a block after g_9D1E with size 1.
  * FUN_39679 initializes a block after g_9D1C with size 1.
  * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
+ * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
  * FUN_39AF6 does nothing.
  * FUN_3A11B does nothing.
  * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
@@ -291,15 +292,56 @@ void far FUN_3968D(void)
 
 void far FUN_396EF(void)
 {
-    "CMBMAGIC";
-    "CMBTCITY";
-    "CHRIVER";
-    "CITYWALL";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0);
+    register int i;
+    register int j;
+    for (i = 0; i < 15; i++)
+        for (j = 0; j < 8; j++)
+            g_D18C[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, g_9D1E);
+    g_D13C = FUN_08283("CMBMAGIC", 120, g_9D1E);
+    for (i = 0; i < 5; i++)
+        g_CFBC[i + 1] = FUN_08283("CMBTCITY", i + 24, g_9D1E);
+    g_D27C = FUN_08283("CMBTCITY", 119, g_9D1E);
+    g_D13A = FUN_08283("CMBTCITY", 120, g_9D1E);
+    for (i = 0; i < 15; i++)
+        g_D11C[i] = FUN_08283("CMBTCITY", i + 2, g_9D1E);
+    g_D11A = FUN_08283("CMBTCITY", 17, g_9D1E);
+    g_D118 = FUN_08283("CMBTCITY", 18, g_9D1E);
+    g_D116 = FUN_08283("CMBTCITY", 19, g_9D1E);
+    g_D114 = FUN_08283("CMBTCITY", 20, g_9D1E);
+    g_D112 = FUN_08283("CMBTCITY", 21, g_9D1E);
+    g_D10C = FUN_08283("CMBTCITY", 22, g_9D1E);
+    g_D110 = FUN_08283("CMBTCITY", 23, g_9D1E);
+    g_D10A = FUN_08283("CMBTCITY", 0, g_9D1E);
+    g_D108 = FUN_08283("CMBTCITY", 1, g_9D1E);
+    g_D10E = FUN_08283("CMBTCITY", 121, g_9D1E);
+    g_D074 = FUN_08283("CMBTCITY", 65, g_9D1E);
+    g_D072 = FUN_08283("CMBTCITY", 66, g_9D1E);
+    g_D18A = FUN_08283("CMBTCITY", 67, g_9D1E);
+    g_D188 = FUN_08283("CMBTCITY", 68, g_9D1E);
+    g_D070 = FUN_08283("CMBTCITY", 118, g_9D1E);
+    g_D06E = FUN_08283("CMBTCITY", 117, g_9D1E);
+    g_D066[0] = FUN_08283("CMBTCITY", 113, g_9D1E);
+    for (i = 0; i < 4; i++)
+        g_D056[i] = FUN_08283("CMBTCITY", i + 109, g_9D1E);
+    for (i = 0; i < 28; i++)
+        g_D01E[i] = FUN_08283("CMBTCITY", i + 69, g_9D1E);
+    for (i = 0; i < 12; i++)
+        g_CFEE[i] = FUN_08283("CMBTCITY", i + 97, g_9D1E);
+    for (i = 0; i < 12; i++)
+        g_D006[i] = FUN_08283("CHRIVER", i, g_9D1E);
+    for (i = 0; i < 4; i++)
+        g_D05E[i] = FUN_08283("CHRIVER", i + 12, g_9D1E);
+    for (i = 0; i < 9; i++)
+        g_D076[i] = FUN_08283("CHRIVER", i + 24, g_9D1E);
+    for (i = 0; i < 14; i++)
+        g_D0A4[i] = FUN_08283("CITYWALL", i + 36, g_9D1E);
+    for (i = 0; i < 14; i++)
+        g_D088[i] = FUN_08283("CITYWALL", i + 50, g_9D1E);
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 12; j++)
+            g_D0C0[i][j] = FUN_08283("CITYWALL", i * 12 + j, g_9D1E);
+    for (i = 0; i < 8; i++)
+        g_CFCA[i] = FUN_08283("CHRIVER", i + 16, g_9D1E);
 }
 
 void far FUN_39AF6(void)

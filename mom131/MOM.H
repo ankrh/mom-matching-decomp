@@ -1822,6 +1822,8 @@ extern int g_CFCA[];
 extern int g_CFBC[];
 extern int g_D0C0[][12];
 extern int g_D27E;
+extern int g_D27C;
+extern int g_D11C[];
 extern int g_706E;
 extern int g_709C;
 extern int g_D088[];
