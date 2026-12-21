@@ -4,6 +4,7 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
+   FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
  */
 #include "MOM.H"
 void far FUN_418B0(void)
@@ -137,9 +138,24 @@ int far FUN_42BB1(int p1, int p2)
     return result;
 }
 
-void far FUN_42C28(void)
+int far FUN_42C28(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int result, index;
+    index = p2;
+    result = 0;
+    if (g_9CBC[index].f_5D > 0) {
+        result = p1 / g_9CBC[index].f_5D;
+        if (p1 % g_9CBC[index].f_5D)
+            result++;
+        if (result == 0)
+            result = 1;
+    } else {
+        if (FUN_42BB1(g_9CBC[index].f_1C, index) == 0)
+            result = 1;
+        else
+            result = 999;
+    }
+    return result;
 }
 
 void far FUN_42CB8(void)
