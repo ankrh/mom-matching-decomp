@@ -4,7 +4,8 @@
    FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the g_M3334/g_M333E offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
    * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
-   FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region. */
+   FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
+   * FUN_C5229 selects a random city name, retrying names already in use. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -353,6 +354,7 @@ void far FUN_M3A177(void)
 
 void far FUN_M3A1F7(void)
 {
+    "TERRTYPE";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -449,9 +451,31 @@ void far FUN_M3D872(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_C5229()
+void far FUN_C5229(int record, char *dst, int dst_seg)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int tries;
+    int pick;
+    char name[20];
+    register int i;
+    register char *names;
+
+    names = FUN_07AD2(0x118);
+    FUN_08C3F("CITYNAME", 0, names, record, 1, 0x118);
+    tries = 0;
+retry:
+    tries++;
+    pick = FUN_0FFA8(20) - 1;
+    for (i = 0; i < g_BD94; i++) {
+        FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[i]);
+        if (stricmp(name, names + pick * 14) == 0) {
+            if (tries < 200) {
+                goto retry;
+            } else {
+                FUN_08C3F("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+            }
+        }
+    }
+    FUN_08211(dst, dst_seg, (struct s_912C _seg *)0 + (struct s_912C near *)(names + pick * 14));
 }
 
 void far FUN_M3E983(void)
