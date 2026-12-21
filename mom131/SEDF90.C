@@ -19,6 +19,7 @@
    FUN_EF55F: if FUN_F0909 allows it, gives up to count matching units whose type lacks flag 0x20 f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF68C: gives matching units whose type has f_14 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
+   FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
@@ -510,8 +511,37 @@ int far FUN_EF794(int x, int y, int p)
 
 void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int dy, bestx, besty, x, y, dist, best, k, region, found;
+    register int plane = p3, dx;
+    region = g_9CD0[plane][p2][p1];
+    best = 2000;
+    for (k = g_9D2A[plane][region]; k != -1; k = g_9D32[plane][k]) {
+        x = g_9D42[plane][k];
+        y = g_9D3A[plane][k];
+        found = 0;
+        for (dy = -1; dy < 2 && found == 0; dy++) {
+            for (dx = -1; dx < 2 && found == 0; dx++) {
+                if (g_9CD0[plane][dy + y][dx + x] != 0 &&
+                    g_9C94[plane][(dy + y) * 60 + dx + x] == 0)
+                    found = 1;
+            }
+        }
+        if (found == 1) {
+            dist = FUN_10A48(x, y, p1, p2, 60);
+            if (dist < best) {
+                best = dist;
+                bestx = x;
+                besty = y;
+            }
+        }
+    }
+    if (best != 2000) {
+        *p4 = bestx;
+        *p5 = besty;
+    } else {
+        *p4 = p1;
+        *p5 = p2;
+    }
 }
 
 void far FUN_EF9B6(void)
