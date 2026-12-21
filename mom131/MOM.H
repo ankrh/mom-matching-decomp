@@ -1631,6 +1631,7 @@ int far FUN_D4A96(int, int, int, int, char *, char *, unsigned char far *);
 int far FUN_D4D44(int, int, int, int, char *, char *, unsigned char far *);
 int far FUN_D538F(int, int, int, int, int *, int *, unsigned char far *);
 void far FUN_M44E70(unsigned char far *, unsigned char far *);
+void far FUN_M3EE54(int);
 void far FUN_0B188(char *);
 extern int g_7842;
 extern int g_7844;

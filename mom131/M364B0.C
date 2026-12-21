@@ -5,7 +5,8 @@
    * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
    FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
-   * FUN_C5229 selects a random city name, retrying names already in use. */
+   * FUN_C5229 selects a random city name, retrying names already in use.
+   * FUN_M3EE54 builds two block grids for a map plane. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -487,9 +488,11 @@ void far FUN_M3E983(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M3EE54(void)
+void far FUN_M3EE54(int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0AD61();
+    FUN_M44E70((unsigned char far *)&g_9CAC[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
+    FUN_M44E70((unsigned char far *)&g_9CAC[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
 }
 
 void far FUN_M3EEC3(void)
