@@ -9,6 +9,7 @@
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
+   FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
 void far FUN_EDF90(int n)
@@ -370,8 +371,14 @@ void far FUN_F1EA4(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F2632(int p1)
+int far FUN_F2632(register int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int i;
+    if (p1 == 0)
+        return 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == p1 && g_019C[g_9EC2[i].f_05].f_16 == 0)
+            g_9EC2[i].f_0B = 0;
+    }
 }
 
