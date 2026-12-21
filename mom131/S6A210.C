@@ -3,6 +3,7 @@
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
+ * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
  */
 #include "MOM.H"
@@ -85,16 +86,93 @@ void far FUN_6A5E2(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-int far FUN_6A7C0(int p1, long p2, char * p3)
+int far FUN_6A7C0(int unit, long flag, char *msg)
 {
-    "Do you wish to turn off the \002";
-    "\001 spell?";
-    "  This unit will die if the spell is removed!";
-    "  This unit and other units will die if the spell is removed!";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int found;
+    int warn;
+    int count;
+    int ok;
+    int other;
+    int self;
+    int others;
+    int list[9];
+    register int i;
+    found = -1;
+    for (i = 0; i < 32; i++) {
+        if (g_3C9E[i].f_02 == flag) {
+            found = i;
+            break;
+        }
+    }
+    if (found == -1)
+        return 0;
+    FUN_06637(msg, "Do you wish to turn off the \002");
+    FUN_065FE(msg, g_3C9E[found].f_00);
+    FUN_065FE(msg, "\001 spell?");
+    warn = 0;
+    others = 0;
+    if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
+        ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+        if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+            ok = 0;
+        if (ok == 1) {
+            FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, list);
+            for (i = 0; i < count; i++) {
+                if (list[i] != unit) {
+                    if (g_019C[g_9EC2[list[i]].f_05].f_14 > 0)
+                        ok = 0;
+                }
+            }
+        }
+        if (ok == 1) {
+            self = 0;
+            if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+                self = 1;
+            other = 0;
+            for (i = 0; i < count; i++) {
+                if (list[i] != unit) {
+                    if (FUN_51C3C(list[i]) == 1 || FUN_51DAF(list[i]) == 1)
+                        other = 1;
+                }
+            }
+            if (other == 0) {
+                warn = 1;
+                if (flag & 0x20000L) {
+                    if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                        warn = 0;
+                }
+                if (flag & 0x100L) {
+                    if (FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                        warn = 0;
+                }
+                if (flag & 0x10000L)
+                    others = 1;
+            }
+        }
+    }
+    if (warn == 1) {
+        if (others == 0)
+            FUN_065FE(msg, "  This unit will die if the spell is removed!");
+        else
+            FUN_065FE(msg, "  This unit and other units will die if the spell is removed!");
+    }
+    if (FUN_CF300(msg) == 1) {
+        FUN_6AB74(unit, flag);
+        if (warn == 1) {
+            if (others == 0) {
+                FUN_45A73(unit);
+            } else {
+                for (i = 0; i < count; i++) {
+                    if (FUN_51BBC(list[i]) != 1 && FUN_51E11(list[i]) != 1 && FUN_51C9B(list[i]) != 1 && FUN_51DB8(list[i]) != 1)
+                        FUN_45A73(list[i]);
+                }
+            }
+            FUN_45130();
+        }
+    }
+    if (g_9EC2[unit].f_03 == -1)
+        return 1;
+    return 0;
 }
 
 void far FUN_6AB74(int index, long flags)
