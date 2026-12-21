@@ -41,6 +41,7 @@ from contextlib import redirect_stdout
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
+import link_dos  # noqa: E402
 from data_dos import account  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
 from version_dos import Manifest, Symbols, data_name  # noqa: E402
@@ -168,12 +169,7 @@ def link_order(exe, version):
     """The source files that build into exe (stems, such as S07550) in link order: by the address
     of their first routine there, the first resident file, then the overlaid ones, then the
     other resident ones."""
-    first = {}
-    for r in Manifest(version).routines(exe.name, Symbols(os.path.join(version, 'symbols.json'))):
-        first.setdefault(os.path.splitext(r['file'])[0], int(r['target'], 0))
-    stems = sorted(first, key=first.get)
-    res = [s for s in stems if exe.resident(first[s])]
-    ovl = [s for s in stems if not exe.resident(first[s])]
+    res, ovl = link_dos.link_order(exe, version)
     return res[:1] + ovl + res[1:]
 
 
@@ -249,10 +245,11 @@ def assign_long(items, cands):
     return out[::-1]
 
 
-def plan_bss(got, order):
+def plan_bss(got, order, own):
     """[(stem, lo, hi, [names])]: the uninitialized data no file defines, given to the files in
-    link order between the files whose data lies before and after it, each taking the globals it
-    references; None as the stem where no file lies between them."""
+    link order between the files whose data lies before and after it, of own (the files no other
+    executable builds), each taking the globals it references; None as the stem where there is
+    no such file."""
     acc, refs = got['acc'], references(got['objs'], got['symbols'])
     contrib = [c for c in acc['contrib'] if c[3] == '_BSS']
     rank = {s: i for i, s in enumerate(order)}
@@ -263,8 +260,9 @@ def plan_bss(got, order):
             inside.insert(0, (lo, None))
         before = [rank[c[2][:-4]] for c in contrib if c[1] <= lo and c[2][:-4] in rank]
         after = [rank[c[2][:-4]] for c in contrib if c[0] >= hi and c[2][:-4] in rank]
-        cands = order[(max(before) + 1 if before else 0):(min(after) if after else len(order))]
-        if not cands:                           # between two files that link next to each other
+        cands = [s for s in order[(max(before) + 1 if before else 0):
+                                  (min(after) if after else len(order))] if s in own]
+        if not cands:
             out.append((None, lo, hi, [n for _o, n in inside if n]))
             continue
         items = [(o, refs.get(o, set())) for o, _n in inside]
@@ -278,9 +276,10 @@ def plan_bss(got, order):
     return out
 
 
-def plan(got, order):
-    """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners,
-    in address order; a run no candidate references goes to the file after it, or None."""
+def plan(got, order, own):
+    """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners
+    among own (the files no other executable builds), in address order; a run no candidate
+    references goes to the file right after it, else to the file right before it, or None."""
     acc, refs = got['acc'], references(got['objs'], got['symbols'])
     contrib = acc['contrib']
     named = [(o, n) for o, n in acc['named'] if o < acc['init_end']]
@@ -291,14 +290,19 @@ def plan(got, order):
         after = [c[2][:-4] for c in contrib if c[0] >= hi and c[2][:-4] in rank]
         a = rank[before[-1]] if before else -1
         b = rank[after[0]] if after else len(order)
-        cands = order[max(a, 0):b + 1]
+        cands = [s for s in order[max(a, 0):b + 1] if s in own]
         inside = [(o, n) for o, n in named if lo <= o < hi]
         if not inside or inside[0][0] > lo:
             inside.insert(0, (lo, None))
         items = [(o, refs.get(o, set()) & set(cands)) for o, _n in inside]
         if not any(r for _o, r in items):         # unreferenced: the next file's variables
-            nxt = after[0] if after and [c[0] for c in contrib if c[2] == after[0] + '.OBJ'
-                                         and c[3] == '_DATA'][0] in (hi, hi + 1) else None
+            nxt = after[0] if after and after[0] in own and [
+                c[0] for c in contrib if c[2] == after[0] + '.OBJ' and c[3] == '_DATA'][0] in (
+                    hi, hi + 1) else None
+            if nxt is None and before and before[-1] in own and [
+                    c[1] for c in contrib if c[2] == before[-1] + '.OBJ' and c[3] == '_DATA'][0] in (
+                    lo, lo - 1):
+                nxt = before[-1]
             out.append((nxt, lo, hi, [n for _o, n in inside if n]))
             continue
         owners = assign(items, cands)
@@ -1188,13 +1192,15 @@ def main():
     a = ap.parse_args()
     exe = game_exe(a.exe)
     got = survey(a.version, exe)
-    runs = (plan_bss if a.bss else plan)(got, link_order(got['exe'], a.version))
+    man, name = Manifest(a.version), got['exe'].name
+    others = [f for e in man.exes() if e != name for f in man.files(e)]
+    own = {os.path.splitext(f)[0] for f in man.files(name) if f not in others}
+    runs = (plan_bss if a.bss else plan)(got, link_order(got['exe'], a.version), own)
     if a.command == 'plan':
         for stem, lo, hi, names in runs:
             print(f'ds:0x{lo:04X}..0x{hi:04X} {hi - lo:5}  {stem or "(no owner)":8} '
                   f'{len(names)} named')
         return 0
-    man = Manifest(a.version)
     cfg = {'bcc': man.bcc, 'tasm': man.tasm}
     v = Version(a.version, got)
     refs = references(got['objs'], got['symbols'])

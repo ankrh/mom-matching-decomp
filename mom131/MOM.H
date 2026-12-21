@@ -3251,6 +3251,8 @@ void far FUN_3A8F5(void);
 extern char g_I00AA[];
 extern char g_I0142[];
 
+extern int g_M34C2;
+
 /* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a file's
    uninitialized data out in the reverse of the order its names first appear in, and
    this header is where they first appear: so each file's are declared in descending
@@ -3687,6 +3689,8 @@ extern int (*g_CA76)[256];
 extern int g_CA88, g_CA86, g_CA84, g_CA82, g_CA80, g_CA7E, (far *g_CA7A)[23], g_CA78;
 /* SCE470.C */
 extern int g_CA8C, g_CA8A;
+/* M40790.C */
+extern int g_M9116;
 /* SCF300.C */
 extern int g_CB54, g_CB52, g_CB50;
 extern char *g_CB4E;

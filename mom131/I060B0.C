@@ -30,7 +30,7 @@
    * FUN_I0928E: initializes item editor settings and clears eight entries.
    * FUN_I0920C: calls FUN_1FC38.
    * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.
-   * FUN_I060BB: the item editor's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts and sound, loads spell data, item pictures and ITEMDATA.LBX's 250 items, runs the editor FUN_I0765C and writes the items back. */
+   * main: the item editor's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts and sound, loads spell data, item pictures and ITEMDATA.LBX's 250 items, runs the editor FUN_I0765C and writes the items back. */
 #include "MOM.H"
 char g_I1BBC[30];
 int g_I1BDA;
@@ -144,7 +144,7 @@ unsigned char g_I014A[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+
 int g_I028A = 1;
 char g_I028C[4] = {17, 9, 8, 8};
 char g_I0290[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76};
-void far FUN_I060BB(void)
+void far main(void)
 {
     int j;
     int handle;
