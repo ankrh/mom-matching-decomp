@@ -197,7 +197,7 @@ void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, in
     }
 }
 
-void far FUN_0B977(void)
+void far FUN_0B977(char * p1)
 {
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

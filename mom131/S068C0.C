@@ -1,4 +1,5 @@
 /*
+   FUN_068C7: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
    FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, 0xEE)) and calling the screen routine g_9990 selects; for 1, after FUN_29225 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_26B8E (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
@@ -15,14 +16,125 @@
    FUN_0722B: plays sound g_9414 when g_BD9E is 1.
    FUN_07241: returns without doing anything.
  */
+#include <dos.h>
 #include "MOM.H"
 void far FUN_068C7(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0);
+    int ems;
+    int fp;
+    int i;
+    int io;
+    int irq;
+    int midi;
+    int midi_io;
+    int midi_irq;
+    int midi_dma;
+    char name[40];
+    char buf[30];
+    register int drv;
+    register int dma;
+
+    g_7628 = 0x9e;
+    if (!FUN_074B0("CONFIG.MOM", buf))
+        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+    fp = FUN_05808("CONFIG.MOM", "rb");
+    FUN_058FE(&g_BD6E, 0x12, 1, fp);
+    FUN_0554B(fp);
+    FUN_28334();
+    io = g_BD6E;
+    irq = g_BD72;
+    dma = -1;
+    switch (g_BD70) {
+    case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
+    case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
+    case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
+    case 0x12: drv = 3; irq = -1; dma = -1; break;
+    case 0x18: drv = 4; irq = -1; dma = -1; break;
+    case 0x20: drv = 5; irq = -1; dma = -1; break;
+    case 0x19: drv = 6; io = -1; irq = -1; dma = -1; break;
+    case 0x21: drv = 7; io = -1; irq = -1; dma = -1; break;
+    case 0x22: drv = 8; io = -1; irq = -1; dma = -1; break;
+    case 0x30: drv = 9; dma = -1; break;
+    case 0x31: drv = 9; dma = -1; break;
+    case 0x38: drv = 10; dma = -1; break;
+    }
+    if (drv >= 9) {
+        FUN_0B977("Initializing Roland Drivers...$");
+        FUN_07246();
+        FUN_0726C(2);
+    }
+    midi_io = g_BD74;
+    midi_irq = g_BD78;
+    midi_dma = g_BD7A;
+    switch (g_BD76) {
+    case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x12: midi = 3; break;
+    case 0x18: midi = 4; break;
+    case 0x20: midi = 5; irq = midi_irq; dma = midi_dma; break;
+    case 0x19: midi = 6; midi_io = -1; break;
+    case 0x21: midi = 7; midi_io = -1; break;
+    case 0x22: midi = 8; break;
+    case 0x30: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x31: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x38: midi = 10; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    }
+    if (drv == 2)
+        midi = 2;
+    if (g_BDC2 > 2 || g_BDC2 < 0)
+        g_BDC2 = 0;
+    g_BDC4 = 1;
+    for (i = 1; i < 9; i++) {
+        if (g_BDCE[i - 1] != 0) {
+            FUN_05CD0(i, buf, 10);
+            FUN_06637(name, "SAVE");
+            FUN_065FE(name, buf);
+            FUN_065FE(name, ".GAM");
+            FUN_074B0(name, buf);
+            if (buf[0] == 0) {
+                g_BDCE[i - 1] = 0;
+                FUN_06637(g_BDDE[i - 1], g_2089);
+                fp = FUN_05808("MAGIC.SET", "wb");
+                FUN_05AD5(&g_BD9E, 0x1d2, 1, fp);
+                FUN_0554B(fp);
+            }
+        }
+    }
+    FUN_0B03F(0xa8c);
+    FUN_09396(0x247);
+    g_BDC4 = 1;
+    g_BDC2 = 2;
+    FUN_0B091(g_BDC4, g_BDC2, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    FUN_11302();
+    FUN_1A104();
+    FUN_28E00(0x11f8);
+    FUN_267E5(8);
+    FUN_26840();
+    /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). */
+    _AX = 0x5901;
+    geninterrupt(0x67);
+    ems = _BX;
+    if (ems != 0) {
+        g_E5EC = FUN_09550(ems, "OVERXYZ");
+        FUN_095C2(g_E5EC);
+        FUN_2571B(0, 0, ems);
+    } else
+        g_E5EC = 0;
+    FUN_0F19E(0, -1);
+    FUN_0F29D();
+    FUN_1D9DE(1, 1);
+    FUN_0F4D3(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
+    FUN_0F818();
+    FUN_06E70();
+    g_9990 = 5;
+    g_B6C8 = 5;
+    FUN_1E9D3();
+    FUN_06EA7();
+    g_CA56 = -1;
+    FUN_06CCF();
+    FUN_07241();
+    FUN_07552();
 }
 
 void far FUN_06CCF(void)
