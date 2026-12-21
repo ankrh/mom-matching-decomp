@@ -16,6 +16,7 @@
  * FUN_I08D54: plays the sound resource held in g_I1F2E.
  * FUN_I08DEE: applies four timed steps with values from 25 through 100.
  * FUN_I08E26: applies four timed steps with values from 75 down to 0.
+ * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -485,7 +486,9 @@ void far FUN_I08E26(void)
 
 void far FUN_I08E5D(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    "Time:";
+    g_I1F34 = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 0);
+    g_I1F2E = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 2);
 }
 
 void far FUN_I08E85(void)

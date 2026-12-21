@@ -7,7 +7,7 @@
 
 int far FUN_70EA3(int, int, int);
 extern int g_I1F88, g_I1F84, g_I1F82;
-extern int g_I1F2E;
+extern int g_I1F34, g_I1F2E;
 void *far FUN_I0CFD1(int);
 struct s_I1C06 { char f_00[18]; int f_12; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
 extern struct s_I1C06 *g_I1C06;
