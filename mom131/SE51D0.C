@@ -4,6 +4,7 @@
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
+ * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
@@ -389,16 +390,96 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
     return 1;
 }
 
-void far FUN_E7F76(void)
+void far FUN_E7F76(int a, int b, int c)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    int p;
+    int found;
+    int outA;
+    int outB;
+    int v;
+    register int i, j;
+
+    g_9D4A = 0;
+    g_D48C = 0;
+    g_D48A = 0;
+    for (i = 0; i < 80; i++) {
+        g_9E9C[i] = -1;
+        g_9E98[i] = -1;
+        g_9E94[i] = -1;
+        g_9E8C[i] = 0;
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9D4A < 80 && g_9EC2[i].f_03 == a) {
+            p = g_9EC2[i].f_02;
+            if (p == c) {
+                x = g_9EC2[i].f_00;
+                y = g_9EC2[i].f_01;
+                if (g_D3F0[b] == x && g_D3EE[b] == y)
+                    g_D48A++;
+                if (g_9CD0[p][y][x] == b) {
+                    found = -1;
+                    for (j = 0; j < g_9D4A; j++) {
+                        if (g_9E9C[j] == x && g_9E98[j] == y && g_9E94[j] == p)
+                            found = j;
+                    }
+                    if (found == -1) {
+                        g_9E9C[g_9D4A] = x;
+                        g_9E98[g_9D4A] = y;
+                        g_9E94[g_9D4A] = p;
+                        g_9E8C[g_9D4A] = 1;
+                        if (g_9EC2[i].f_0B == 3 || g_9EC2[i].f_0B == 8 || g_9EC2[i].f_0B == 2) {
+                            g_9D4C[g_9D4A][0] = -1;
+                            if (g_9EC2[i].f_09 == g_D3F0[b] && g_9EC2[i].f_0A == g_D3EE[b])
+                                g_D48C++;
+                        } else {
+                            g_9D4C[g_9D4A][0] = i;
+                        }
+                        if (g_9C94[p][y * 60 + x] != 0) {
+                            if (g_9CC8[a].f_00 == x && g_9CC8[a].f_01 == y && g_9CC8[a].f_02 == p)
+                                g_9E90[g_9D4A] = 4;
+                            else
+                                g_9E90[g_9D4A] = 3;
+                        } else {
+                            g_9E90[g_9D4A] = 1;
+                        }
+                        g_9D4A++;
+                    } else {
+                        if (g_9EC2[i].f_0B == 3 || g_9EC2[i].f_0B == 8 || g_9EC2[i].f_0B == 2) {
+                            g_9D4C[found][g_9E8C[found]] = -1;
+                            if (g_9EC2[i].f_09 == g_D3F0[b] && g_9EC2[i].f_0A == g_D3EE[b])
+                                g_D48C++;
+                        } else {
+                            g_9D4C[found][g_9E8C[found]] = i;
+                        }
+                        g_9E8C[found] = g_9E8C[found] + 1;
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < g_9D4A; i++) {
+        if (g_9E90[i] == 1) {
+            v = g_9D4C[i][0];
+            if (v != -1 && g_9EC2[v].f_0B == 0x10) {
+                if (FUN_E83F5(i, b, &outA, &outB, c) == 1) {
+                    for (j = 0; j < g_9E8C[i]; j++)
+                        FUN_EA19B(g_9D4C[i][j], outA, outB, i, j);
+                } else {
+                    for (j = 0; j < g_9E8C[i]; j++)
+                        g_9EC2[g_9D4C[i][j]].f_0B = 0;
+                    g_9E90[i] = 0;
+                }
+            } else {
+                if (g_9E8C[i] + 1 < 3)
+                    g_9E90[i] = 0;
+            }
+        }
+    }
 }
 
-void far FUN_E83F5(void)
+int far FUN_E83F5(int a, int b, int *c, int *d, int e)
 {
     __emit__(PAD256);
     __emit__(0, 0, 0, 0, 0, 0, 0);
