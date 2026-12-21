@@ -5,7 +5,8 @@
 It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's routines), holds.json
 (until when an agent waits for its usage window), each run's directory (its checks in
 attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
-Without plan.json it shows the runs of the last six hours.
+Without plan.json it shows the runs of the last six hours. Clicking a column's header sorts the
+rows by it, numbers as numbers and empty cells last; clicking it again reverses the order.
 """
 import argparse
 import datetime as dt
@@ -27,6 +28,20 @@ COLUMNS = [('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes
            ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
            ('best', 'Best in place', 110),
            ('cost', 'List cost', 75)]
+
+
+NUMBER = re.compile(r'-?\d+(\.\d+)?')
+
+
+def sort_key(value):
+    """A cell's place in a sort: (empty last, number or text)."""
+    text = str(value)
+    m = NUMBER.search(text.replace('$', ''))
+    if not text:
+        return (2, 0, '')
+    if m and (text[:1].isdigit() or text[:1] in '$-'):
+        return (0, float(m.group(0)), '')
+    return (1, 0, text.lower())
 
 
 def when(stamp):
@@ -173,8 +188,18 @@ def main():
     head = ttk.Label(root, font=('Segoe UI', 10, 'bold'))
     head.pack(anchor='w', padx=8, pady=(8, 4))
     tree = ttk.Treeview(root, columns=[c[0] for c in COLUMNS], show='headings', height=14)
+    order = {'key': None, 'reverse': False}     # None: the plan's order
+
+    def sort_by(key):
+        order['reverse'] = not order['reverse'] if order['key'] == key else False
+        order['key'] = key
+        for k, title, _w in COLUMNS:
+            arrow = (' \u25bc' if order['reverse'] else ' \u25b2') if k == key else ''
+            tree.heading(k, text=title + arrow)
+        refresh(again=False)
+
     for key, title, width in COLUMNS:
-        tree.heading(key, text=title)
+        tree.heading(key, text=title, command=lambda k=key: sort_by(k))
         tree.column(key, width=width, anchor='w')
     for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
                         ('waiting', '#ffffff')):
@@ -183,18 +208,26 @@ def main():
     foot = ttk.Label(root)
     foot.pack(anchor='w', padx=8, pady=(4, 8))
 
-    def refresh():
+    def refresh(again=True):
         try:
             heading, rows, totals = snapshot(a.runs_dir)
         except Exception as e:              # a file caught mid-write: try again next time
             foot.config(text=f'read error: {e!r}')
         else:
+            if order['key']:
+                i = [c[0] for c in COLUMNS].index(order['key'])
+                rows.sort(key=lambda r: sort_key(r[0][i]), reverse=order['reverse'])
+                if order['reverse']:        # empty cells last either way
+                    rows.sort(key=lambda r: sort_key(r[0][i])[0] == 2)
             head.config(text=heading)
+            top = tree.yview()[0]
             tree.delete(*tree.get_children())
             for values, tag in rows:
                 tree.insert('', 'end', values=values, tags=(tag,))
+            tree.yview_moveto(top)
             foot.config(text=f'{totals}   (updated {dt.datetime.now():%H:%M:%S})')
-        root.after(REFRESH_MS, refresh)
+        if again:
+            root.after(REFRESH_MS, refresh)
 
     refresh()
     root.mainloop()
