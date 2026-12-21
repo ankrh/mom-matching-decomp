@@ -9,9 +9,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Readability (AGENTS.md: Names)
 
-- **GLOSSARY** Collect the game's terms (wizards, cities, units and their figures, heroes, spells
-  and realms, items, combat) from the game's strings and MoMwiki into one glossary, each with the
-  identifier form names use. Its home is `GLOSSARY.md` (AGENTS.md). May start any time.
 - **UNCONTORT** Undo the forms written only to make the bytes match (AGENTS.md: Purpose): a global
   reached through a base inside another one, a string named where a literal says it, a wrong or
   punned type, two names for one global, a bare expression statement and the like. An instrument
