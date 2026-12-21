@@ -809,6 +809,7 @@
     {"file": "S485E0.C", "routine": "_FUN_485E0", "target": "0x485E0"},
     {"file": "S485E0.C", "routine": "_FUN_486FD", "target": "0x486FD"},
     {"file": "S485E0.C", "routine": "_FUN_48876", "target": "0x48876"},
+    {"file": "S485E0.C", "routine": "_FUN_489B8", "target": "0x489B8"},
     {"file": "S485E0.C", "routine": "_FUN_48ACF", "target": "0x48ACF"},
     {"file": "S485E0.C", "routine": "_FUN_48B72", "target": "0x48B72"},
     {"file": "S485E0.C", "routine": "_FUN_48B83", "target": "0x48B83"},

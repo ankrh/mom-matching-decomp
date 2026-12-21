@@ -1,6 +1,7 @@
 /* FUN_485E0 returns zero.
    FUN_486FD sorts the unit list by combat strength and chooses its first selected unit.
    FUN_48876 builds the unit list for a player and position, selecting units that can act.
+   FUN_489B8 centers or adjusts the viewport around a position and redraws the map.
    FUN_48ACF adjusts a viewport to keep a position inside it and updates its pixel offsets.
    FUN_48B72 returns zero for any argument.
    FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected g_999E units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
@@ -76,10 +77,48 @@ void far FUN_48876(int p1, int p2, int p3, int p4)
     g_999C = count;
 }
 
-void far FUN_489B8(int * p1, int * p2, int p3, int p4, int p5)
+void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0);
+    int x;
+    int y;
+    int found;
+    register int *p1;
+    register int *p2;
+    p1 = a;
+    p2 = b;
+    y = p4;
+    found = 0;
+    if (*p2 <= y && *p2 + 10 > y) {
+        x = p3;
+        if (*p1 <= x && *p1 + 12 > x) {
+            x -= *p1;
+            found = 1;
+        } else {
+            x += 60;
+            if (*p1 <= x && *p1 + 12 > x) {
+                x -= *p1;
+                found = 1;
+            }
+        }
+    }
+    if (!found) {
+        x = p3 - 6;
+        if (x > 0) *p1 = x;
+        else *p1 = (x + 60) % 60;
+        y = p4 - 5;
+        if (y > 0) *p2 = y;
+        else *p2 = 0;
+        if (*p2 + 10 >= 40) *p2 = 30;
+        g_974C = *p1;
+        g_974A = *p2;
+        g_9748 = g_974C * 20;
+        g_9746 = g_974A * 18;
+    } else {
+        FUN_48ACF(p1, p2, p3, p4, 12, 10);
+    }
+    FUN_4E310();
+    FUN_4E3F2();
+    FUN_4DCE7(*p1, *p2, p5);
 }
 
 int far FUN_48ACF(int * a, int * b, int p3, int p4, int p5, int p6)
