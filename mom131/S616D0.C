@@ -185,7 +185,7 @@ void far FUN_61AD4(int p1, int p2)
     }
     if (category != -1) {
         FUN_15FEC(p2, 255);
-        FUN_161A8(p2, 255, g_3062[category][g_C2F0]);
+        FUN_161A8(p2, 255, realm_glow_colors[category][g_C2F0]);
     }
 }
 

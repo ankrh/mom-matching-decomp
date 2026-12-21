@@ -26,9 +26,9 @@ int far FUN_44E70(void)
         FUN_49C64(x, y, unit);
     }
     FUN_49897();
-    g_305C = g_305C + 1;
-    if (g_305C > 3)
-        g_305C = 0;
+    weapon_icon_frame = weapon_icon_frame + 1;
+    if (weapon_icon_frame > 3)
+        weapon_icon_frame = 0;
 }
 
 void far FUN_44F1A(void)

@@ -210,8 +210,8 @@ int far FUN_73FE8(int * p1, int p2)
     }
     if (result == 1000)
         result = 0;
-    g_C08E = result;
-    return g_C08E;
+    group_moves = result;
+    return group_moves;
 }
 
 int far FUN_74096(int p1, int *p2, int *p3)

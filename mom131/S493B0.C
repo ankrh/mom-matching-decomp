@@ -1,6 +1,6 @@
 /* Displays the current player's gold and mana totals.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
- * FUN_49568 picks a row of g_3062 from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
+ * FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
@@ -15,12 +15,13 @@
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
-int g_C08E;
+int group_moves;	/* in half moves; the lowest of the group's units, with exceptions */
 char g_C090[2];
-int g_305C = 0;
-int g_305E = 0;
-int g_3060 = 0;
-unsigned char g_3062[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
+int weapon_icon_frame = 0;	/* 0-3 */
+int glow_step = 0;	/* 0-7, column of realm_glow_colors */
+int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
+/* by realm: 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; 8 steps of 8 palette colors */
+unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 void far FUN_493B0(void)
 {
     FUN_0C62F(0);
@@ -140,20 +141,20 @@ void far FUN_49568(int type)
     }
     if (result != -1) {
         FUN_160C6(g_9648, 0xFF);
-        FUN_161A8(g_9648, 0xFF, g_3062[result][g_305E]);
+        FUN_161A8(g_9648, 0xFF, realm_glow_colors[result][glow_step]);
         return;
     }
 }
 
 void far FUN_49897(void)
 {
-    g_3060 = g_3060 + 1;
-    if (g_3060 > 1)
-        g_3060 = 0;
-    if (g_3060 < 1) {
-        g_305E = g_305E + 1;
-        if (g_305E > 7)
-            g_305E = 0;
+    glow_delay = glow_delay + 1;
+    if (glow_delay > 1)
+        glow_delay = 0;
+    if (glow_delay < 1) {
+        glow_step = glow_step + 1;
+        if (glow_step > 7)
+            glow_step = 0;
     }
 }
 
@@ -299,7 +300,7 @@ void far FUN_49C64(int x, int y, int unit)
             pic = g_994C;
             break;
         }
-        FUN_13D2C(pic, g_305C);
+        FUN_13D2C(pic, weapon_icon_frame);
         FUN_13913(lx, ly, pic);
     }
 }
@@ -447,8 +448,8 @@ int far FUN_4A278(void)
     }
     if (best == 1000)
         best = 0;
-    g_C08E = best;
-    return g_C08E;
+    group_moves = best;
+    return group_moves;
 }
 
 int far FUN_4A356(void)
@@ -482,8 +483,8 @@ int far FUN_4A356(void)
     }
     if (best == 1000)
         best = 0;
-    g_C08E = best;
-    return g_C08E;
+    group_moves = best;
+    return group_moves;
 }
 
 int far FUN_4A496(int a, int b, int c)
