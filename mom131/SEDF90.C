@@ -11,6 +11,7 @@
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from g_9CBC and g_9EC2 strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
+   FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each g_9EC2 unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every g_9CBC, occupied g_9CC0 and g_9CCC tile, adding 1 for g_9CBC records not p's.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -614,13 +615,66 @@ int far FUN_F0AB2(int n)
     FUN_0AD61();
 }
 
-void far FUN_F1A3B(void)
+void far FUN_F1A3B(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int n;
+    int owner;
+    int idx;
+    int flag[6];
+    register int i;
+    register int plane;
+
+    FUN_CD58D();
+    for (i = 0; i < 6; i++) {
+        if (g_9ECA[p].f_158[i] == 1 || g_9ECA[p].f_158[i] == 2 ||
+            g_9ECA[p].f_4B0[i] > 0 || g_9ECA[p].f_49E[i] < 2)
+            flag[i] = 1;
+        else
+            flag[i] = 0;
+    }
+    n = 2400;
+    for (plane = 0; plane < 2; plane++)
+        for (i = 0; i < n; i++)
+            g_9C94[plane][i] = 0;
+    for (i = 0; i < g_BD92; i++) {
+        owner = g_9EC2[i].f_03;
+        if (owner == p)
+            continue;
+        if (g_9EC2[i].f_03 == p)
+            continue;
+        plane = g_9EC2[i].f_02;
+        idx = g_9EC2[i].f_01 * 60 + g_9EC2[i].f_00;
+        g_9C94[plane][idx] += FUN_98918(i) / 10;
+        if (flag[owner] == 1)
+            g_9C94[plane][idx] = g_9C94[plane][idx] | 0x4000;
+    }
+    for (i = 0; i < 102; i++) {
+        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_06 > 0) {
+            plane = g_9CC0[i].f_02;
+            idx = g_9CC0[i].f_01 * 60 + g_9CC0[i].f_00;
+            g_9C94[plane][idx] += FUN_987FF(g_9CC0[i].f_05) / 10 * (g_9CC0[i].f_06 & 15);
+            g_9C94[plane][idx] += FUN_987FF(g_9CC0[i].f_07) / 10 * (g_9CC0[i].f_08 & 15);
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        plane = g_9CBC[i].f_11;
+        idx = g_9CBC[i].f_10 * 60 + g_9CBC[i].f_0F;
+        g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+        if (g_9CBC[i].f_12 != p)
+            g_9C94[plane][idx]++;
+    }
+    for (i = 0; i < 102; i++) {
+        if (g_9CC0[i].f_03 != 0) {
+            plane = g_9CC0[i].f_02;
+            idx = g_9CC0[i].f_01 * 60 + g_9CC0[i].f_00;
+            g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+        }
+    }
+    for (i = 0; i < 30; i++) {
+        plane = g_9CCC[i].f_02;
+        idx = g_9CCC[i].f_01 * 60 + g_9CCC[i].f_00;
+        g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+    }
 }
 
 void far FUN_F1EA4(void)
