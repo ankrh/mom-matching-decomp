@@ -873,16 +873,14 @@ void far FUN_52040(int, int, int, int, int, int, int, int);
 void far FUN_520E4(int, int, int, int, int, int, int, int);
 void far FUN_5219F(int, int, int, int, int, int, int, int);
 void far FUN_529D6();
-/* FUN_52AB9(x, y, mode, unit, list, count, c): no prototype, as FUN_54033, because its
-   callers pass the list buffer both as an int (g_C192) and as a pointer (g_BFF6). */
-void far FUN_52AB9();
+void far FUN_52AB9(int, int, int, int, struct s_5DDD5 *, int, int);
 void far FUN_538A9(int, int, int);
 int far FUN_539B1(int, int, int, int, int, int, int);
 int far FUN_53B82(int, int, int, int, int, int, int);
 void far FUN_53E02(int, int *);
-void far FUN_53E75(int, int, int, int, int, int);
-void far FUN_54033();
-void far FUN_541D9(int, int, int);
+void far FUN_53E75(int, int, struct s_5DDD5 *, int, int, int);
+void far FUN_54033(int, int, struct s_5DDD5 *, int, int);
+void far FUN_541D9(struct s_5DDD5 *, int, int);
 void far FUN_54314(int, int);
 void far FUN_54375(void);
 void far FUN_543D4(int, int *);
@@ -1326,7 +1324,7 @@ int far FUN_0CC08(int, int, long);
 void far FUN_0CC41(int, int, char *, int);
 int far FUN_0CC63(int, int, char *);
 int far FUN_0C96B(int, int, int);
-void far FUN_5C1E0();
+void far FUN_5C1E0(int, struct s_5DDD5 *, int *);
 void far FUN_5DDD5(int, struct s_5DDD5 *, int *);
 void far FUN_5E5CF(int item, char (*names)[20], char (*texts)[40], int *count);
 int far FUN_0D192(int, int, char *);
@@ -2861,7 +2859,9 @@ extern void *g_C012;
 extern int g_C010, g_C00E;
 extern char g_C00A[];
 extern int g_C008, g_C006, g_C004, g_C002, g_C000, g_BFFE, g_BFFC, g_BFFA;
-extern void *g_BFF8, *g_BFF6, *g_BFF4, *g_BFF2;
+extern void *g_BFF8;
+extern struct s_5DDD5 *g_BFF6;
+extern void *g_BFF4, *g_BFF2;
 /* S42F20.C */
 extern int g_C088, g_C086, g_C084, g_C082;
 extern char g_C080[];
@@ -2908,7 +2908,8 @@ extern int g_C144, g_C142, g_C140, g_C13E;
 /* S52040.C */
 extern int g_C1E8, g_C1E6, g_C1E4, g_C1E2, g_C1E0, g_C1D0[], g_C1C0[], g_C1BA[], g_C1B4[];
 extern long g_C194[];
-extern int g_C192, g_C190, g_C18E, g_C18C, g_C18A, g_C188, g_C186, g_C184, g_C182, g_C180, g_C17E;
+extern struct s_5DDD5 *g_C192;
+extern int g_C190, g_C18E, g_C18C, g_C18A, g_C188, g_C186, g_C184, g_C182, g_C180, g_C17E;
 extern int g_C17C, g_C17A, g_C178, g_C176;
 /* S54860.C */
 extern int g_C252, g_C250, g_C24E, g_C24C, g_C24A, g_C248, g_C246, g_C244, g_C242, g_C240, g_C23E;

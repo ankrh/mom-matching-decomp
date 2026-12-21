@@ -31,7 +31,7 @@ void far FUN_6A210(int type, struct s_922A far *p)
 void far FUN_6A2A4(void)
 {
     g_BFBC = FUN_07AD2(100);
-    g_C192 = (int)FUN_07B09(0x5F0);
+    g_C192 = FUN_07B09(0x5F0);
     g_C1E0 = FUN_07E1C(g_998E, 30);
 }
 

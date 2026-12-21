@@ -34,7 +34,7 @@ int g_C18A;
 int g_C18C;
 int g_C18E;
 int g_C190;
-int g_C192;
+struct s_5DDD5 *g_C192;
 long g_C194[8];
 int g_C1B4[3];
 int g_C1BA[3];
@@ -289,7 +289,7 @@ void far FUN_529D6()
     }
 }
 
-void far FUN_52AB9(int x, int y, int mode, int unit, int a, int b, int c)
+void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, int c)
 {
     int i, k, icon;
     unsigned w;
@@ -743,7 +743,7 @@ void far FUN_53E02(int flags, register int *out)
     *out = value;
 }
 
-void far FUN_53E75(int x, int y, int list, int count, int start, int p6)
+void far FUN_53E75(int x, int y, struct s_5DDD5 *list, int count, int start, int p6)
 {
     int n;
     int px;
@@ -773,25 +773,25 @@ void far FUN_53E75(int x, int y, int list, int count, int start, int p6)
             if (i == 4)
                 py = y;
         }
-        if (((struct s_5DDD5 *)list)->f_550[i + s] != -1) {
+        if (list->f_550[i + s] != -1) {
             FUN_13913(px - 1, py - 1, g_97A4[i]);
-            if (((struct s_5DDD5 *)list)->f_4B0[i + s] == -99L) {
+            if (list->f_4B0[i + s] == -99L) {
                 FUN_13913(px, py, g_97F8[3]);
-                if (((struct s_5DDD5 *)list)->f_5A0[i + s] > 0) {
-                    FUN_61AD4(((struct s_5DDD5 *)list)->f_5A0[i + s], p6);
+                if (list->f_5A0[i + s] > 0) {
+                    FUN_61AD4(list->f_5A0[i + s], p6);
                     FUN_1530B(px - 2, py - 2, p6);
                 } else
-                    FUN_13913(px, py, ((struct s_5DDD5 *)list)->f_550[i + s]);
+                    FUN_13913(px, py, list->f_550[i + s]);
             } else
-                FUN_13913(px, py, ((struct s_5DDD5 *)list)->f_550[i + s]);
+                FUN_13913(px, py, list->f_550[i + s]);
         }
-        FUN_0CC63(px + 0x13, py + 5, ((struct s_5DDD5 *)list)->f_000[i + s]);
+        FUN_0CC63(px + 0x13, py + 5, list->f_000[i + s]);
         py += 0x11;
     }
     FUN_61E5C();
 }
 
-void far FUN_54033(int x, int y, int list, int count, int start)
+void far FUN_54033(int x, int y, struct s_5DDD5 *list, int count, int start)
 {
     int n;
     int px;
@@ -815,22 +815,22 @@ void far FUN_54033(int x, int y, int list, int count, int start)
             if (i == 4)
                 py = y;
         }
-        if (((struct s_5DDD5 *)list)->f_4B0[i + start] == -99L) {
-            g_C1BA[k] = FUN_1D6C7(px, py, ((struct s_5DDD5 *)list)->f_550[i + start], "", -1);
+        if (list->f_4B0[i + start] == -99L) {
+            g_C1BA[k] = FUN_1D6C7(px, py, list->f_550[i + start], "", -1);
             g_C1B4[k] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
             k++;
         } else {
-            g_C1D0[i] = FUN_1D6C7(px, py, ((struct s_5DDD5 *)list)->f_550[i + start], "",
-                ((struct s_5DDD5 *)list)->f_5A0[i + start]);
+            g_C1D0[i] = FUN_1D6C7(px, py, list->f_550[i + start], "",
+                list->f_5A0[i + start]);
             g_C1C0[i] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
-                ((struct s_5DDD5 *)list)->f_5A0[i + start]);
-            g_C194[i] = ((struct s_5DDD5 *)list)->f_4B0[i + start];
+                list->f_5A0[i + start]);
+            g_C194[i] = list->f_4B0[i + start];
         }
         py += 0x11;
     }
 }
 
-void far FUN_541D9(int list, int count, int start)
+void far FUN_541D9(struct s_5DDD5 *list, int count, int start)
 {
     int n;
     register int i;
@@ -847,13 +847,13 @@ void far FUN_541D9(int list, int count, int start)
     for (i = 0; i < 12; i++)
         g_BB7A[base + i + 11].f_00 = -1;
     for (i = 0; i < n; i++) {
-        if (((struct s_5DDD5 *)list)->f_4B0[i + g_C18C] == -99L) {
-            if (((struct s_5DDD5 *)list)->f_5A0[i + g_C18C] < 0)
-                g_BB7A[base + i + 11].f_00 = abs(((struct s_5DDD5 *)list)->f_5A0[i + g_C18C]);
+        if (list->f_4B0[i + g_C18C] == -99L) {
+            if (list->f_5A0[i + g_C18C] < 0)
+                g_BB7A[base + i + 11].f_00 = abs(list->f_5A0[i + g_C18C]);
         } else if (g_C18C == 0 && g_C178 == 1)
-            g_BB7A[base + i + 11].f_00 = ((struct s_5DDD5 *)list)->f_5A0[i + g_C18C];
+            g_BB7A[base + i + 11].f_00 = list->f_5A0[i + g_C18C];
         else
-            g_BB7A[base + i + 15].f_00 = ((struct s_5DDD5 *)list)->f_5A0[i + g_C18C];
+            g_BB7A[base + i + 15].f_00 = list->f_5A0[i + g_C18C];
     }
 }
 

@@ -15,7 +15,7 @@
 #include "MOM.H"
 void *g_BFF2;
 void *g_BFF4;
-void *g_BFF6;
+struct s_5DDD5 *g_BFF6;
 void *g_BFF8;
 int g_BFFA;
 int g_BFFC;
@@ -239,7 +239,7 @@ void far FUN_41DEC(void)
         g_BB7A[40].f_00 = -1;
         g_BB7A[41].f_00 = -1;
         for (i = 0; i < g_C190; i++)
-            g_BB7A[i + 38].f_00 = ((struct s_5DDD5 *)g_BFF6)->f_5A0[i];
+            g_BB7A[i + 38].f_00 = g_BFF6->f_5A0[i];
     }
     "\x1b";
     "There are already too many units currently in the city.";
