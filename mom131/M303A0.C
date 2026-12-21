@@ -15,7 +15,9 @@
    FUN_M303A0 runs the new-game screens as a state loop (0-7, -1 returns 0, 99 finishes), then
    runs the closing updates and FUN_M304CF(8).
    FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33.
-   FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35. */
+   FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
+   FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
+   per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -106,10 +108,109 @@ void far FUN_M304CF(int p1)
 
 void far FUN_M30516(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int j;
+    int x;
+    int y;
+    int esc;
+    int input;
+    int faded;
+    int fields[8];
+    char name[16];
+    char num[16];
+    char buf[20];
+    register int i;
+    register int done;
+
+    g_M52B8 = FUN_08266("LOAD.LBX", 0, g_998E);
+    g_M8E8E = FUN_08283("LOAD.LBX", 2, g_998E);
+    g_M8E90 = FUN_08283("LOAD.LBX", 1, g_998E);
+    g_M52F8 = FUN_08283("LOAD.LBX", 5, g_998E);
+    g_M8EAE = FUN_08283("LOAD.LBX", 7, g_998E);
+    g_M8EAC = FUN_08283("LOAD.LBX", 8, g_998E);
+    g_M8EA2 = FUN_08283("LOAD.LBX", 9, g_998E);
+    g_M8EA0 = FUN_08283("LOAD.LBX", 12, g_998E);
+    g_M8E96 = FUN_08283("LOAD.LBX", 10, g_998E);
+    g_M64AE = 0;
+    done = 0;
+    faded = 0;
+    if (g_60E0 != 3) {
+        g_M64AE = 1;
+        FUN_06E38();
+        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        FUN_12778();
+        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        FUN_1278A();
+        FUN_0F19E(1, -1);
+    }
+    x = 0x2B;
+    y = 0xAB;
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    esc = FUN_1DF57("\x1b");
+    g_M52C0 = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
+    g_M52B6 = FUN_1DCC9(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
+    g_M8E92 = -1000;
+    g_M52FE = 0;
+    for (i = 1; i < 9; i++) {
+        strcpy(name, "SAVE");
+        itoa(i, num, 10);
+        strcat(name, num);
+        strcat(name, ".GAM");
+        if (FUN_074B0(name, buf)) {
+            g_M8A12[g_M52FE] = i - 1;
+            g_M52FE++;
+        } else {
+            g_M8A12[g_M52FE] = -1;
+        }
+    }
+    for (i = 0; i < 8; i++)
+        fields[i] = -1000;
+    for (i = 0; i < g_M52FE; i++)
+        fields[g_M8A12[i]] = FUN_1DCC9(x, g_M8A12[i] * 15 + 0x2F, x + 0xDC, g_M8A12[i] * 15 + 0x38, g_M303E + 11, -1);
+    g_M8E9E = FUN_1DCC9(0xAC, y, 0xE5, y + 13, g_M303E + 11, -1);
+    g_M8E98 = -1;
+    done = 0;
+    FUN_224B9(FUN_M308FC, 1);
+    FUN_M35D28();
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        for (i = 0; i < 8; i++) {
+            if (fields[i] == input) {
+                for (j = 0; j < g_M52FE; j++) {
+                    if (g_M8A12[j] == i)
+                        g_M8E98 = i;
+                }
+            }
+        }
+        if (input == g_M52C0 || input == esc) {
+            done = 1;
+            FUN_07215();
+        }
+        if (input == g_M52B6 && g_M8E98 >= 0) {
+            FUN_1A147();
+            FUN_M304CF(g_M8E98);
+            done = 1;
+        }
+        if (input == g_M8E9E) {
+            FUN_1A147();
+            FUN_9FE90();
+            g_M52FC = 1;
+            done = 1;
+        }
+        if (done == 0) {
+            FUN_M308FC();
+            FUN_225C1();
+            if (g_M64AE != 0 && faded == 0) {
+                FUN_127E3();
+                FUN_06E70();
+                faded = 1;
+            }
+            FUN_0726C(2);
+        }
+    }
+    FUN_22515();
+    FUN_1A147();
 }
 
 void far FUN_M308FC(void)
@@ -202,15 +303,17 @@ char g_M2E14[0x22A] = {
     0x43, 0x68, 0x61, 0x6f, 0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4c, 0x69, 0x66, 0x65, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-char g_M303E[0x29] = {
+char g_M303E[0x12] = {
     0x57, 0x49,
-    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00,
-    0x4c, 0x4f, 0x41, 0x44, 0x2e, 0x4c, 0x42, 0x58, 0x00, 0x1b, 0x00, 0x4c, 0x00, 0x53, 0x41, 0x56,
-    0x45, 0x00, 0x2e, 0x47, 0x41, 0x4d, 0x00
+    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
 };
 
 int far FUN_M30B4E(void)
 {
+    "NEWGAME.LBX";
+    "MAGIC.SET";
+    "rb";
+    "wb";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -250,6 +353,9 @@ int far FUN_M31510(void)
 
 void far FUN_M31741(void)
 {
+    "Select Wizard";
+    "Select Picture";
+    ".";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -272,6 +378,7 @@ int far FUN_M31F20(void)
 
 void far FUN_M3202F(void)
 {
+    "Wizard's Name";
     __emit__(PAD256);
     __emit__(PAD16, 0, 0, 0, 0);
 }
@@ -285,12 +392,14 @@ int far FUN_M32148(void)
 
 void far FUN_M3237C(void)
 {
+    "Select Banner";
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 int far FUN_M32550(void)
 {
+    "You can not select a Myrran race unless you have the Myrran special.";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -300,6 +409,9 @@ int far FUN_M32550(void)
 
 void far FUN_M329A7(void)
 {
+    "Select Race";
+    "Arcanian Races:";
+    "Myrran Races:";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -353,6 +465,21 @@ void far FUN_M32EF4(int p)
 
 int far FUN_M32FED(void)
 {
+    "You need to make all your picks before you can continue";
+    "You may not select more than 6 special abilities";
+    "To select ";
+    " you need:   ";
+    " picks in ";
+    " Magic";
+    " pick";
+    "s in any ";
+    " Realms of Magic";
+    "Realm of Magic";
+    ", ";
+    " pick in ";
+    "You can not select both Life and Death magic";
+    "You have already made all your picks";
+    "You don't have enough picks left to make this selection. You need 2 picks";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -382,6 +509,8 @@ void far FUN_M33830(void)
 
 int far FUN_M343CF(void)
 {
+    "hlpentry.lbx";
+    "You have no picks left in this area, to deselect click on a selected item";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -408,6 +537,9 @@ void far FUN_M34E2B(void)
 
 void far FUN_M350DF(void)
 {
+    "Select ";
+    " Spells";
+    ": ";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
