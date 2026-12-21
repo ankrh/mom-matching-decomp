@@ -14,12 +14,12 @@
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: road_n_picture..road_nw_picture if the square lacks bit 0x10, else enchanted_road_n_picture..enchanted_road_nw_picture at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
- * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
+ * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
  * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
- * frame (segment g_760C), after FUN_09720 has mapped the tile's four logical pages into it, in
+ * frame (segment emm_page_frame), after FUN_09720 has mapped the tile's four logical pages into it, in
  * inline assembly; the other routines are the game's own logic.
  *
  * The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the
@@ -180,7 +180,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
  * first of the four EMS logical pages (handle g_CC28) that hold the tile's picture, bit 0x80
  * marking an animated tile, and whose second the picture's index in those 64K (g_CC26, + frame
  * g_6FF4 if animated). It maps the four pages into the page frame (FUN_09720) and draws the
- * picture at segment g_760C + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
+ * picture at segment emm_page_frame + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
  * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
  * With the debug flag g_7004 set it also prints each square's square_landmass value and its x.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
@@ -224,7 +224,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     continue;
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
                 /* The picture's segment in the EMS page frame: each tile picture (16-byte header
-                   and 20 x 18 pixels) takes 24 paragraphs, so g_760C + index * 24, the multiply
+                   and 20 x 18 pixels) takes 24 paragraphs, so emm_page_frame + index * 24, the multiply
                    done as (index * 3) << 3. */
                 _AX = g_CC26;
                 asm {
@@ -234,7 +234,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     shl ax, 1
                     shl ax, 1
                     shl ax, 1
-                    add ax, g_760C
+                    add ax, emm_page_frame
                 }
                 tseg = _AX;
                 /* Map the tile's four EMS logical pages into the page frame. last stays -1, so
@@ -936,7 +936,7 @@ void far FUN_D3A4A(int plane, int pic)
                     flags = flags & 0x7F;
                 }
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
-                /* The picture's segment in the EMS page frame, g_760C + index * 24, as in
+                /* The picture's segment in the EMS page frame, emm_page_frame + index * 24, as in
                    FUN_D266B. */
                 _AX = g_CC26;
                 asm {
@@ -946,7 +946,7 @@ void far FUN_D3A4A(int plane, int pic)
                     shl ax, 1
                     shl ax, 1
                     shl ax, 1
-                    add ax, g_760C
+                    add ax, emm_page_frame
                 }
                 tseg = _AX;
                 /* Map the tile's four EMS logical pages into the page frame (every time: last

@@ -1,5 +1,5 @@
 /* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (coreleft,
-   FUN_0795E, g_71EA, g_7628) and exits with it through FUN_07689.
+   FUN_0795E, g_71EA, reserved_emm_left) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
@@ -16,7 +16,7 @@ int g_71EA = 64000;
 /*
  * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
  * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
- * largest free block now (FUN_0795E) and at its lowest (g_71EA, kept by FUN_07795), and g_7628,
+ * largest free block now (FUN_0795E) and at its lowest (g_71EA, kept by FUN_07795), and reserved_emm_left,
  * and leaves the game with it through FUN_07689. Does not return.
  */
 void far FUN_07552(void)
@@ -43,7 +43,7 @@ void far FUN_07552(void)
     itoa(worst, num, 10);
     strcat(msg, num);
     strcat(msg, "k   EMM: ");
-    itoa(g_7628, num, 10);
+    itoa(reserved_emm_left, num, 10);
     strcat(msg, num);
     strcat(msg, " blocks");
     FUN_07689(msg);

@@ -10,7 +10,7 @@
  * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
  *            FUN_17BF5 angle, and sets g_D158 to count.
- * FUN_F2D72: allocates 2 from the heap g_760C + (unit & 1) * 0x200 + unit * 0x38 and loads the
+ * FUN_F2D72: allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the
  *            type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it,
  *            then returns unit.
  */
@@ -33,13 +33,13 @@ int far FUN_F2710(int kind, int alt)
         strcpy(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
     else if (kind == 5)
         strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
-    handle = FUN_07D1E(g_760C, 1);
+    handle = FUN_07D1E(emm_page_frame, 1);
     for (i = 0; i < 0x30; i++)
-        g_939A[i] = FUN_08283(name, i, g_760C);
+        g_939A[i] = FUN_08283(name, i, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_decoration_pictures[i] = FUN_08283(name, i + 0x30, g_760C);
+        terrain_decoration_pictures[i] = FUN_08283(name, i + 0x30, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_feature_pictures[i] = FUN_08283(name, i + 0x35, g_760C);
+        terrain_feature_pictures[i] = FUN_08283(name, i + 0x35, emm_page_frame);
 }
 
 void far FUN_F2840(void)
@@ -225,7 +225,7 @@ int far FUN_F2D72(int type, int unit)
     else
         off = 0x200;
     off += unit * 0x38;
-    handle = FUN_07D1E(g_760C + off, 2);
+    handle = FUN_07D1E(emm_page_frame + off, 2);
     pics = FUN_07F20(handle);
     itoa(type / 15 + 1, num, 10);
     strcpy(name, "FIGURE");
@@ -235,7 +235,7 @@ int far FUN_F2D72(int type, int unit)
     strcat(name, "");
     base = type % 15 * 8;
     for (i = 0; i < 8; i++)
-        pics[i] = FUN_08283(name, base + i, g_760C + off);
+        pics[i] = FUN_08283(name, base + i, emm_page_frame + off);
     FUN_D7E43(unit, 0, 0, 0, 0);
     return unit;
 }

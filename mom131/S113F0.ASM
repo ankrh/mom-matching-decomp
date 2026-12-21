@@ -34,7 +34,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         db      0, 0
 ; Map-mask bit of each VGA plane, indexed by x mod 4
 _g_7894 db      1, 2, 4, 8
-        EXTRN   _g_760C:WORD
+        EXTRN   _emm_page_frame:WORD
         EXTRN   _draw_page_seg:WORD
         EXTRN   _g_E7E4:WORD
 _DATA   ENDS
@@ -67,7 +67,7 @@ draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
 ; screen page at draw_page_seg with its top left corner at (x, y), without clipping. The header at pic:0
 ; gives the width and where the picture's data starts in EMM; the data's own header gives the
 ; frame's offset and whether the picture uses remap pixels. Maps the two logical pages from the
-; one holding the frame into physical pages 0 and 1 of the page frame (g_760C) and decodes the
+; one holding the frame into physical pages 0 and 1 of the page frame (emm_page_frame) and decodes the
 ; frame from there; FUN_115C5 slides the window on as the decoding nears its end. A picture with
 ; remap pixels is drawn by FUN_115F4 instead.
 ;
@@ -125,7 +125,7 @@ _FUN_113FE PROC FAR
         add     si, PIC_FRAME_OFFSETS
 
         ; AX:DX = the frame's offset in the data, past its first byte, read from the page frame
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -223,7 +223,7 @@ L114C1:
         mov     ah, byte ptr [bx]
 
         ; DS = the page frame, BX = columns left
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
         mov     bx, word ptr cs:L113FC
 
@@ -472,7 +472,7 @@ _FUN_115F4 PROC FAR
         or      ah, cl
 
         ; DS = the page frame, BX = columns left
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
         mov     bx, word ptr cs:L113FC
 

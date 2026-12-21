@@ -1,6 +1,6 @@
 /* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
    FUN_EBE7B: does nothing.
-   FUN_EBE80: calls FUN_09720 with 1 and g_E5F4, then returns g_760C.
+   FUN_EBE80: calls FUN_09720 with 1 and vga_file_handle, then returns emm_page_frame.
  */
 #include "MOM.H"
 struct Help_Record *help_record;
@@ -137,7 +137,7 @@ void far FUN_EBE7B(void)
 
 int far FUN_EBE80(void)
 {
-    FUN_09720(1, g_E5F4);
-    return g_760C;
+    FUN_09720(1, vga_file_handle);
+    return emm_page_frame;
 }
 

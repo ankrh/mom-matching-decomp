@@ -3,7 +3,7 @@
 ; onto the off-screen page of the unchained 256-colour screen, column by column, one plane per
 ; column. The frame format and the drawing loops are those of S16440.ASM (FUN_16452 and
 ; FUN_16687), which draw a picture in conventional memory; these read the frame through the
-; EMS page frame (segment g_760C) instead, mapping four 16K pages of the picture at a time.
+; EMS page frame (segment emm_page_frame) instead, mapping four 16K pages of the picture at a time.
 ;
 ; A picture in EMS has a header in conventional memory whose byte 0Ah is its EMS handle, byte
 ; 0Bh the logical page it starts in and word 0Ch its offset in that page. In EMS, the picture's
@@ -19,7 +19,7 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_78A8
 _g_78A8 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
-        EXTRN   _g_760C:WORD                    ; segment of the EMS page frame
+        EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
@@ -117,7 +117,7 @@ _FUN_16980 PROC FAR
 
         ; Read the entry from the page frame: AX:DX = the frame's offset, plus one for the
         ; byte before its columns
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -222,7 +222,7 @@ L16A43:
 
         ; DS = the page frame again (SI is still the frame's first column)
         mov     cx, skip_columns
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
 
         ; Step SI over the skip_columns columns clipped off at the left, keeping AX in DX,
@@ -657,7 +657,7 @@ _FUN_16CA4 PROC FAR
 
         ; DS = the page frame again
         mov     cx, skip_columns
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
 
         ; Step SI over the skip_columns columns clipped off at the left, keeping AX in DX

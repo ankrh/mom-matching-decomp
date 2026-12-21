@@ -124,7 +124,7 @@ void far main(void)
     register int drv;
     register int dma;
 
-    g_7628 = 0x9e;
+    reserved_emm_left = 0x9e;
     if (!FUN_074B0("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
@@ -206,11 +206,11 @@ void far main(void)
     geninterrupt(0x67);
     ems = _BX;
     if (ems != 0) {
-        g_E5EC = FUN_09550(ems, "OVERXYZ");
-        FUN_095C2(g_E5EC);
+        emm_overlay_handle = FUN_09550(ems, "OVERXYZ");
+        FUN_095C2(emm_overlay_handle);
         _OvrInitEms(0, 0, ems);
     } else
-        g_E5EC = 0;
+        emm_overlay_handle = 0;
     FUN_0F19E(0, -1);
     FUN_0F29D();
     FUN_1D9DE(1, 1);

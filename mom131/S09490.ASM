@@ -12,9 +12,9 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_760C:WORD
-        EXTRN   _g_760E:WORD
-        EXTRN   _g_7617:WORD
+        EXTRN   _emm_page_frame:WORD
+        EXTRN   _emm_device_name:WORD
+        EXTRN   _emm_page_map:WORD
 _DATA   ENDS
 
 S09490_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -31,8 +31,8 @@ L0949A LABEL BYTE
 ; int far FUN_0949C(void)
 ;
 ; Checks for a usable expanded memory driver, the way the LIM specification describes: the
-; driver's device "EMMXXXX0" (g_760E) must open, be a device rather than a file, and be ready;
-; the driver must be version 4.0 or later. Records the page frame's segment in g_760C.
+; driver's device "EMMXXXX0" (emm_device_name) must open, be a device rather than a file, and be ready;
+; the driver must be version 4.0 or later. Records the page frame's segment in emm_page_frame.
 ;
 ; No arguments.
 ;
@@ -45,7 +45,7 @@ _FUN_0949C PROC FAR
         push    ds
 
         ; DOS: open the driver's device by name; BX = its handle
-        mov     dx, offset DGROUP:_g_760E
+        mov     dx, offset DGROUP:_emm_device_name
         mov     ax, DOS_OPEN_FILE SHL 8 OR DOS_OPEN_READ
         int     INT_DOS
         jb      L094EC
@@ -78,12 +78,12 @@ _FUN_0949C PROC FAR
         cmp     al, EMS_VERSION_4
         js      L094EC
 
-        ; EMS: record the page frame's segment in g_760C
+        ; EMS: record the page frame's segment in emm_page_frame
         mov     ah, EMS_GET_FRAME
         int     INT_EMS
         cmp     ah, EMS_OK
         jne     L094EC
-        mov     word ptr _g_760C, bx
+        mov     word ptr _emm_page_frame, bx
 
         ; Usable: return true
         mov     ax, 0FFFFh
@@ -460,13 +460,13 @@ L095F1:
         mov     dx, get_handle
         int     INT_EMS
 
-        ; Copy count bytes from the page frame (DS:SI) to the destination (ES:DI); g_760C is
+        ; Copy count bytes from the page frame (DS:SI) to the destination (ES:DI); emm_page_frame is
         ; read while DS is still DGROUP
         mov     ax, get_dst_seg
         mov     es, ax
         mov     di, get_dst_off
         mov     cx, get_count
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         rep movsb
 
@@ -562,9 +562,9 @@ L09670:
         mov     dx, put_handle
         int     INT_EMS
 
-        ; Copy count bytes from the source (DS:SI) to the page frame (ES:DI); g_760C is read
+        ; Copy count bytes from the source (DS:SI) to the page frame (ES:DI); emm_page_frame is read
         ; before DS changes
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     es, ax
         mov     cx, put_count
         mov     si, put_src_off
@@ -583,7 +583,7 @@ _FUN_0965B ENDP
 
 ; int far FUN_096DA(void)
 ;
-; Gives the EMS page frame's segment, g_760C, which FUN_0949C recorded. Game logic (it reads a
+; Gives the EMS page frame's segment, emm_page_frame, which FUN_0949C recorded. Game logic (it reads a
 ; global), not hardware or DOS. Loads DS with DGROUP itself, so a caller may have DS elsewhere.
 ;
 ; No arguments.
@@ -593,7 +593,7 @@ _FUN_096DA PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         pop     ds
         ret
 _FUN_096DA ENDP
@@ -605,7 +605,7 @@ map_first       EQU     <word ptr [bp+8]>       ; first logical page to map
 ; void far FUN_096E5(int handle, int first)
 ;
 ; Maps four logical pages of an EMS handle, first to first + 3, into the four physical pages of
-; the page frame, with one call each: 64K of the handle at g_760C:0, for the loaders that read a
+; the page frame, with one call each: 64K of the handle at emm_page_frame:0, for the loaders that read a
 ; file into the frame page by page.
 ;
 ; handle, at [bp+6]: the EMS handle. first, at [bp+8]: the first logical page.
@@ -660,7 +660,7 @@ mapm_handle     EQU     <word ptr [bp+8]>       ; EMS handle
 ; void far FUN_09720(int first, int handle)
 ;
 ; Maps logical pages first to first + 3 of an EMS handle into physical pages 0 to 3 in one EMS
-; 4.0 call, through g_7617: four (logical, physical) word pairs whose physical pages stay 0 to
+; 4.0 call, through emm_page_map: four (logical, physical) word pairs whose physical pages stay 0 to
 ; 3. Its arguments come in the reverse order of FUN_096E5's. The assembly drawing code (S12A60,
 ; S16970, S16F90) calls it, so it loads DS with DGROUP itself and saves every register it uses.
 ;
@@ -681,19 +681,19 @@ _FUN_09720 PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
 
-        ; Write first .. first + 3 into the logical page words of g_7617's four pairs
-        mov     word ptr _g_7617, bx
+        ; Write first .. first + 3 into the logical page words of emm_page_map's four pairs
+        mov     word ptr _emm_page_map, bx
         inc     bx
-        mov     word ptr _g_7617+4, bx
+        mov     word ptr _emm_page_map+4, bx
         inc     bx
-        mov     word ptr _g_7617+8, bx
+        mov     word ptr _emm_page_map+8, bx
         inc     bx
-        mov     word ptr _g_7617+12, bx
+        mov     word ptr _emm_page_map+12, bx
         inc     bx
 
         ; EMS: map the four pairs at DS:SI for handle DX, physical pages by number
         mov     cx, EMS_FRAME_PAGES
-        mov     si, offset DGROUP:_g_7617
+        mov     si, offset DGROUP:_emm_page_map
         mov     ax, EMS_MAP_MULTIPLE SHL 8 OR EMS_MAP_BY_NUMBER
         int     INT_EMS
 

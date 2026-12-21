@@ -530,7 +530,7 @@ void far FUN_7A50E(int unit)
         offset = 0x200;
     }
     offset += f0E * 0x38;
-    handle = FUN_07D1E(g_760C + offset, 2);
+    handle = FUN_07D1E(emm_page_frame + offset, 2);
     table = FUN_07F20(handle);
     dir = 7;
     FUN_13D2C(table[dir], mode);

@@ -36,9 +36,9 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
-   FUN_15C35: advances g_E7DE's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle g_E5F4, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
+   FUN_15C35: advances g_E7DE's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
    FUN_15DA3: loads entry g_E870 of LBX file g_E860, skipping skip bytes and at most max_size, into
-   EMM handle g_E5F4 in 16K pages from first_page, reporting errors through FUN_0919A.
+   EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
    FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F44: reads a word from a picture header or from its associated file.
@@ -62,7 +62,7 @@
    byte after it.
 
    Of these routines only FUN_13BBB works the hardware itself: it calls the EMS driver to map a
-   picture's page into the EMS page frame (segment g_760C). FUN_15C35 and FUN_15DA3 reach DOS and
+   picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and
    EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
    their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
 
@@ -632,7 +632,7 @@ int far FUN_13A01(int p1, int p2, int p3)
  * frame are decoded in turn, otherwise the frame alone: by FUN_16FDA for a picture in
  * conventional memory, by FUN_17084 for one in EMS. For a picture in EMS it reads byte 10h
  * itself, calling the EMS driver to map the page that holds it into physical page 0 of the
- * page frame (segment g_760C) and leaving it mapped; it does not check the driver's status.
+ * page frame (segment emm_page_frame) and leaving it mapped; it does not check the driver's status.
  * Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and DS.
  */
 void far FUN_13BBB(int p1, int p2)
@@ -707,7 +707,7 @@ void far FUN_13BBB(int p1, int p2)
         /* value = the byte at pos in physical page 0, read with DS at the page frame (its
            segment read from DGROUP before DS changes). */
         asm mov bx, pos
-        asm mov ax, g_760C
+        asm mov ax, emm_page_frame
         asm mov ds, ax
         asm mov al, [bx]
         asm xor ah, ah
@@ -1596,8 +1596,8 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
 /*
  * FUN_15BC0: game logic. Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6],
  * near) in g_E860 and the entry p2 ([bp+8]) in g_E870, loads the entry's first 3FACh bytes into
- * EMS handle g_E5F4 from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
- * at segment g_E7DE (FUN_095DC), and points that header at the data: handle g_E5F4 at 0Ah,
+ * EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
+ * at segment g_E7DE (FUN_095DC), and points that header at the data: handle vga_file_handle at 0Ah,
  * offset 0 at 0Ch. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_15BC0(char * p1, int p2)
@@ -1605,8 +1605,8 @@ void far FUN_15BC0(char * p1, int p2)
     strcpy(g_E860, p1);
     g_E870 = p2;
     FUN_15DA3(0L, 0x3facL, 0);
-    FUN_095DC(0, g_E7DE, 0L, 16, g_E5F4);
-    FUN_07A7D(g_E7DE, 10, g_E5F4);
+    FUN_095DC(0, g_E7DE, 0L, 16, vga_file_handle);
+    FUN_07A7D(g_E7DE, 10, vga_file_handle);
     FUN_07A7D(g_E7DE, 12, 0);
 }
 
@@ -1614,7 +1614,7 @@ void far FUN_15BC0(char * p1, int p2)
  * FUN_15C35: game logic, through EMS and file routines. Draws the next frame of the animation
  * FUN_15BC0 opened and moves g_E7DE's frame (word 4) on, back to the loop frame after the last;
  * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
- * from the frame table in EMS handle g_E5F4 (FUN_095DC), loads the frame's bytes from the LBX
+ * from the frame table in EMS handle vga_file_handle (FUN_095DC), loads the frame's bytes from the LBX
  * entry into EMS from page 1 (FUN_15DA3; error 16 through FUN_0919A if over 64K), points the
  * frame's table entry at 4000h, the start of page 1, while FUN_113FE draws it at (0, 0), and
  * then restores the entry (FUN_0965B). No arguments. Returns nothing. Changes AX, BX, CX, DX,
@@ -1637,21 +1637,21 @@ void far FUN_15C35(void)
         FUN_07A7D(g_E7DE, 4, next);
     if (FUN_07A3D(g_E7DE, 14))
         FUN_0FE29(g_E7DE, frame);
-    FUN_095DC(&start, 0, (long)(frame * 4 + 0x12), 4, g_E5F4);
-    FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, g_E5F4);
+    FUN_095DC(&start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
+    FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     size = end - start;
     if (size > 0x10000L)
         FUN_0919A(g_E860, 16, g_E870);
     page = 0x4000L;
-    FUN_0965B((int)&page, 0, frame * 4 + 0x12, 4, g_E5F4);
+    FUN_0965B((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
     FUN_15DA3(start, size, 1);
     FUN_113FE(0, 0, g_E7DE, frame);
-    FUN_0965B((int)&start, 0, frame * 4 + 0x12, 4, g_E5F4);
+    FUN_0965B((int)&start, 0, frame * 4 + 0x12, 4, vga_file_handle);
 }
 
 /*
  * FUN_15DA3: game logic, through EMS and file routines. Loads entry g_E870 of the LBX file
- * g_E860 into EMS handle g_E5F4: skips skip ([bp+6], a long) bytes of it, reads at most
+ * g_E860 into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
  * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
  * ([bp+0Eh]) on, mapping each into the page frame (FUN_096DA, FUN_096E5) and reading the file
  * into it (FUN_08F6E opens, FUN_0816A seeks, FUN_081BC reads). Reports
@@ -1672,7 +1672,7 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     char name[20];
     register int fh;
 
-    if (g_E5F4 == 0)
+    if (vga_file_handle == 0)
         FUN_0919A(g_E860, 12, 0);
     fh = FUN_08F6E(g_E860, g_E870, &offset, &size, 0);
     offset += skip;
@@ -1692,13 +1692,13 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     chunk = 0x4000;
     while (left >= 0x4000L) {
         left -= 0x4000L;
-        FUN_096E5(g_E5F4, page);
+        FUN_096E5(vga_file_handle, page);
         FUN_081BC(dst, chunk, fh);
         page++;
     }
     if (left > 0) {
         chunk = left;
-        FUN_096E5(g_E5F4, page);
+        FUN_096E5(vga_file_handle, page);
         FUN_081BC(dst, chunk, fh);
     }
 }

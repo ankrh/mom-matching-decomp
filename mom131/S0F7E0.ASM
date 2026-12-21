@@ -32,7 +32,7 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
         EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette
-        EXTRN   _g_760C:WORD                    ; segment of the EMS page frame
+        EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
 _DATA   ENDS
 
 S0F7E0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -1070,7 +1070,7 @@ _FUN_0FBF9 ENDP
 ; frame 0, or any frame of a picture without per-frame colours, takes the record's own colours,
 ; and frame n of one with them takes frame record n, which may change no colours at all.
 ; A picture held in expanded memory (PIC_EMM_HANDLE nonzero) is read through the EMS page frame
-; (g_760C): its first logical page is mapped into physical pages 0 and 1 both, not the next one
+; (emm_page_frame): its first logical page is mapped into physical pages 0 and 1 both, not the next one
 ; into page 1 as FUN_113FE does, so a palette past the first 16K reads the wrong bytes.
 ;
 ; Returns nothing; EMS errors are ignored, and the mapping is left in place. Changes AX, BX, CX,
@@ -1174,10 +1174,10 @@ L0FE99:
         mov     ax, EMS_MAP_PAGE SHL 8 OR 1
         int     INT_EMS
 
-        ; DS:DI = the header in the page frame (g_760C, read from DGROUP)
+        ; DS:DI = the header in the page frame (emm_page_frame, read from DGROUP)
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         jmp     short L0FE4A
 

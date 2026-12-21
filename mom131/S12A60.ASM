@@ -40,7 +40,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_78A0
         db      0, 0                            ; two bytes before the table, unused here
 _g_78A0 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
-        EXTRN   _g_760C:WORD                    ; segment of the EMS page frame
+        EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
@@ -630,7 +630,7 @@ _FUN_12D5C PROC FAR
 
         ; Read the entry from the page frame: AX:DX = the frame's offset, plus one for the
         ; byte before its columns
-        mov     ax, word ptr _g_760C
+        mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         lodsw
         mov     dx, ax
@@ -730,7 +730,7 @@ L12E1B:
         mov     ah, byte ptr [bx]
 
         ; DS = the page frame again (SI is still the frame's first column); BX = columns left
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
         mov     bx, cs_pic_width
 
@@ -957,7 +957,7 @@ _FUN_12F46 PROC FAR
         or      ah, cl
 
         ; DS = the page frame again (SI is still the frame's first column); BX = columns left
-        mov     bx, word ptr _g_760C
+        mov     bx, word ptr _emm_page_frame
         mov     ds, bx
         mov     bx, cs_pic_width
 
