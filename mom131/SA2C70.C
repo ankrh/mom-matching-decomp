@@ -3,6 +3,7 @@
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
+ * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
@@ -179,8 +180,23 @@ int far FUN_A2F89(int p1, int p2)
 
 int far FUN_A312E(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int cost = g_912C[p2].f_1C;
+    register int realm = g_912C[p2].f_17;
+    int index = (p2 - 1) % 40;
+
+    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 0)
+        return -1;
+    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 1 && index > 19)
+        return -1;
+    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 2 && index > 29)
+        return -1;
+    if (g_9ECA[p1].f_264[realm][index] == 2)
+        return 0;
+    if (g_9ECA[p1].f_264[realm][index] == 3)
+        cost = cost - cost / 10;
+    if (g_9ECA[p1].f_264[realm][index] == 0)
+        cost = cost + cost / 2;
+    return cost;
 }
 
 int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
