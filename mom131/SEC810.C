@@ -32,6 +32,7 @@
  * FUN_EDAB1: checks whether the tile's g_9CDC value modulo 0x2FA is 0xAA or 0xB3.
  * FUN_EDAF6: returns whether bit 0x20 is set for the tile in g_9CB4.
  * FUN_EDB27: returns whether bit 0x40 is set for the tile in g_9CB4.
+ * FUN_EDB58: for each populated g_9CBC entry, stores in f_5C how many of its FUN_C008C tiles have bit 0x80 set in g_9CB8.
  * FUN_EDD57: checks the tile's g_9CDC value modulo 0x2FA against ranges and an exception.
  * FUN_EDDC7: checks a wrapped tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
  */
@@ -504,8 +505,42 @@ int far FUN_EDB27(int p1, int p2, int p3)
 
 void far FUN_EDB58(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    int count;
+    int two;
+    int pop;
+    int plane;
+    int n;
+    int p;
+    int xs[25];
+    int ys[25];
+    register int i;
+    register int j;
+
+    for (i = 0; i < g_BD94; i++) {
+        x = g_9CBC[i].f_0F;
+        y = g_9CBC[i].f_10;
+        plane = g_9CBC[i].f_11;
+        pop = g_9CBC[i].f_14;
+        two = 2;
+        count = 0;
+        if (pop == 0)
+            continue;
+        if (g_9CBC[i].f_1F[0x16] == -1 && g_9CBC[i].f_1F[0x16] == -1 &&
+            g_9CBC[i].f_1F[0x17] == -1 && g_9CBC[i].f_1F[0x18] == -1 &&
+            g_9CBC[i].f_1F[0x19] == -1 && g_9CBC[i].f_1F[0x11] == -1 &&
+            g_9CBC[i].f_1F[0x12] == -1 && g_9CBC[i].f_1F[0x13] == -1 &&
+            g_9CBC[i].f_1F[0x15] == -1 && g_9CBC[i].f_1F[0x0A] == -1)
+            continue;
+        p = g_9CBC[i].f_11;
+        n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
+        for (j = 0; j < n; j++) {
+            if (g_9CB8[p][ys[j]][xs[j]] & 0x80)
+                count++;
+        }
+        g_9CBC[i].f_43[0x19] = count;
+    }
 }
 
 int far FUN_EDD57(int p1, int p2, int p3)
