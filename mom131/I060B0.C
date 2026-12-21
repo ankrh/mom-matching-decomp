@@ -17,7 +17,7 @@
    * FUN_06E70: applies four timed steps with values from 75 down to 0.
    * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
    * FUN_I08E85: advances the item picture animation frame every two calls.
-   * FUN_I08EAD: draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when a shown_item_powers power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame itemmake_item_glow_step).
+   * FUN_I08EAD: draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when a shown_item_powers power flag is set, outlines it in the colour category of the first flag found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
    * FUN_071F5: returns without doing anything.
    * FUN_071FA: returns without doing anything.
    * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
@@ -73,7 +73,7 @@ int item_cost;
 int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, in steps of 26 */
 int cur_item;   /* item_data index being edited, 0-249 */
 struct Item_Data far *item_data;
-int itemmake_item_glow_step;   /* 0-7, column of g_I014A */
+int itemmake_item_glow_step;   /* 0-7, column of itemmake_realm_glow_colors */
 int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it wraps to 0 */
 char g_I1D46[8];
 char far *itemmake_premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
@@ -108,42 +108,42 @@ int itemmake_config_digi_irq;
 int itemmake_config_midi_io;
 int itemmake_config_midi_driver;   /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int itemmake_config_midi_irq;
-int g_I4724;
+int itemmake_config_midi_dma;
 char g_I4726[34];
-int g_I4748;
-int g_I474A;
-int g_I474C;
-int g_I474E;
-int g_I4750;
-int g_I4752;
-int g_I4754;
-char g_I4756[2];
-int g_I4758;
-int g_I475A;
-int g_I475C;
-int g_I475E;
-int g_I4760;
-int g_I4762;
-int g_I4764;
-int g_I4766;
-int g_I4768;
-int g_BDC0;
-int g_I476C;
-int g_I476E;
-int g_I4770;
-int g_I4772;
-int g_I4774;
-int g_I4776;
-int g_I4778[8];
-char g_I4788[20][20];
+int itemmake_sound_effects;
+int itemmake_background_music;
+int itemmake_event_music;
+int itemmake_city_spell_events;
+int itemmake_overland_spell_events;
+int itemmake_summoning_events;
+int itemmake_end_of_turn_summary;
+char itemmake_raze_city[2];   /* MAGIC.SET's Raze City setting; not used here */
+int itemmake_random_events_enabled;
+int itemmake_end_of_turn_wait;
+int itemmake_strategic_combat_only;
+int itemmake_auto_unit_information;
+int itemmake_enemy_moves;
+int itemmake_enemy_spells;
+int itemmake_spell_book_ordering;
+int itemmake_spell_animations;
+int itemmake_show_node_owners;
+int expanding_help;
+int itemmake_sound_mode;
+int itemmake_input_mode;
+int itemmake_setup_difficulty;
+int itemmake_setup_opponents;
+int itemmake_setup_land_size;
+int itemmake_setup_magic;
+int itemmake_save_slot_used[8];
+char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
 char g_I4918[2];
-char g_I00AA[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";
+char itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
 struct Mouse_Region standard_mouse_regions[7] = {{1, 0, 0, 0, 0x13F, 199}, {0, 0, 0, 0, 0x13F, 199}, {1, 0, 0, 0, 0x13F, 199}, {7, 4, 0, 0, 0x13F, 158}, {0x201, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
 char g_I0142[8] = {-98, 3, -89, 3, -77, 3, 1, 0};
-unsigned char g_I014A[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
-int g_I028A = 1;
-char g_I028C[4] = {17, 9, 8, 8};
-char g_I0290[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76};
+unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
+int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
+char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */
+char item_name_cursor_colors[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76};   /* one colour per row of the name field's cursor */
 void far main(void)
 {
     int j;
@@ -192,7 +192,7 @@ void far main(void)
     }
     midi_io = itemmake_config_midi_io;
     midi_irq = itemmake_config_midi_irq;
-    midi_dma = g_I4724;
+    midi_dma = itemmake_config_midi_dma;
     switch (itemmake_config_midi_driver) {
     case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
     case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
@@ -209,28 +209,28 @@ void far main(void)
     }
     if (drv == 2)
         midi = 2;
-    if (g_I476C > 2 || g_I476C < 0)
-        g_I476C = 0;
-    g_I476E = 1;
+    if (itemmake_sound_mode > 2 || itemmake_sound_mode < 0)
+        itemmake_sound_mode = 0;
+    itemmake_input_mode = 1;
     for (i = 1; i < 9; i++) {
-        if (g_I4778[i - 1] != 0) {
+        if (itemmake_save_slot_used[i - 1] != 0) {
             itoa(i, buf, 10);
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
             FUN_074B0(name, buf);
             if (buf[0] == 0) {
-                g_I4778[i - 1] = 0;
-                strcpy(g_I4788[i - 1], g_I02CA + 0x2F);
+                itemmake_save_slot_used[i - 1] = 0;
+                strcpy(itemmake_save_game_names[i - 1], item_picture_ranges + 0x2F);
                 fp = fopen("MAGIC.SET", "wb");
-                fwrite(&g_I4748, 0x1d2, 1, fp);
+                fwrite(&itemmake_sound_effects, 0x1d2, 1, fp);
                 fclose(fp);
             }
         }
     }
-    g_I476E = 1;
-    g_I476C = 2;
-    FUN_0B091(g_I476E, g_I476C, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    itemmake_input_mode = 1;
+    itemmake_sound_mode = 2;
+    FUN_0B091(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     FUN_1A104();
     FUN_0991C("RESOURCE.LBX");
     FUN_0991C("SPEcial2.LBX");
@@ -246,7 +246,7 @@ void far main(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)FUN_07F20(FUN_07B8F(0x36d));
     FUN_I06594();
-    handle = FUN_093A1("ITEMDATA.LBX", g_I02CA + 0x72);
+    handle = FUN_093A1("ITEMDATA.LBX", item_picture_ranges + 0x72);
     FUN_09476(handle, 0x224L, 0);
     FUN_09418(item_data, 0x38, 0xfa, handle);
     FUN_0948C(handle);
@@ -392,7 +392,7 @@ void far FUN_I0676A(void)
             y += 11;
         }
     }
-    FUN_0C6BD(3, g_I028C);
+    FUN_0C6BD(3, item_editor_text_colors);
     FUN_0C54E(3, 15, 4, 4);
     FUN_0C62F(17);
     x = FUN_0CC63(198, 185, "Cost: ");
@@ -413,7 +413,7 @@ char *far FUN_I06E5D(int type)
     char number[10];
     char *types[16];
     char result[30];
-    char *names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", g_I02CA + 0x6E, "Speed", "Protection"};
+    char *names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E, "Speed", "Protection"};
     char temp[20];
     register int i;
     types[0] = "Amulet"; types[1] = "Ring"; types[2] = "Cloak";
@@ -422,7 +422,7 @@ char *far FUN_I06E5D(int type)
     types[9] = "Bow"; types[10] = "Staff"; types[11] = "Wand";
     types[12] = "Misc"; types[13] = "Shield"; types[14] = "Chain Mail";
     types[15] = "Plate Mail";
-    value = g_I028A;
+    value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
     for (i = 0; i < 4; i++) powers[i] = chosen_powers[i];
@@ -477,7 +477,7 @@ int far FUN_I07201(void)
     int value, category;
     int costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
     register int i, total;
-    value = g_I028A;
+    value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
     total = costs[category];
@@ -494,7 +494,7 @@ int far FUN_I07201(void)
     return total;
 }
 
-char g_I02CA[0xF3] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00, 0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e, 0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d, 0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x49, 0x6e, 0x66, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x44, 0x69, 0x76, 0x69, 0x6e, 0x65, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x53, 0x61, 0x67, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x65, 0x72, 0x00, 0x4d, 0x79, 0x72, 0x72, 0x61, 0x6e, 0x00, 0x41, 0x72, 0x63, 0x68, 0x6d, 0x61, 0x67, 0x65, 0x00, 0x4d, 0x61, 0x6e, 0x61, 0x20, 0x46, 0x6f, 0x63, 0x75, 0x73, 0x69, 0x6e, 0x67, 0x00, 0x4e, 0x6f, 0x64, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x46, 0x61, 0x6d, 0x6f, 0x75, 0x73, 0x00, 0x52, 0x75, 0x6e, 0x65, 0x6d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x6f, 0x6e, 0x6a, 0x75, 0x72, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x72, 0x69, 0x73, 0x6d, 0x61, 0x74, 0x69, 0x63, 0x00, 0x41, 0x72, 0x74, 0x69, 0x66, 0x69, 0x63, 0x65, 0x72, 0x00 };
+char item_picture_ranges[0xF3] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00, 0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e, 0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d, 0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x49, 0x6e, 0x66, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x44, 0x69, 0x76, 0x69, 0x6e, 0x65, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x53, 0x61, 0x67, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x65, 0x72, 0x00, 0x4d, 0x79, 0x72, 0x72, 0x61, 0x6e, 0x00, 0x41, 0x72, 0x63, 0x68, 0x6d, 0x61, 0x67, 0x65, 0x00, 0x4d, 0x61, 0x6e, 0x61, 0x20, 0x46, 0x6f, 0x63, 0x75, 0x73, 0x69, 0x6e, 0x67, 0x00, 0x4e, 0x6f, 0x64, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x46, 0x61, 0x6d, 0x6f, 0x75, 0x73, 0x00, 0x52, 0x75, 0x6e, 0x65, 0x6d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x6f, 0x6e, 0x6a, 0x75, 0x72, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x72, 0x69, 0x73, 0x6d, 0x61, 0x74, 0x69, 0x63, 0x00, 0x41, 0x72, 0x74, 0x69, 0x66, 0x69, 0x63, 0x65, 0x72, 0x00 };   /* by item type: int first picture, int count; then the retort names' strings */
 
 void far FUN_I072FE(void)
 {
@@ -519,23 +519,23 @@ void far FUN_I07364(void)
     int i, base, x, y, width;
     register int group, j;
     FUN_1E9D3();
-    FUN_0C6BD(1, g_I028C);
+    FUN_0C6BD(1, item_editor_text_colors);
     FUN_0DE88(1, 15, 4, 4);
     FUN_0C701(17);
-    name_field = FUN_1D008(30, 13, 118, item_name, 26, 0, 0, 0, g_I0290, g_I02CA + 0x2F, -1);
+    name_field = FUN_1D008(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
     for (i = 0; i < 10; i++) {
-        if ((1 << i) == g_I028A)
-            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02CA + 0x2F, selected_type_pictures[i], g_I02CA + 0x2F, -1);
+        if ((1 << i) == itemmake_item_type_bit)
+            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, selected_type_pictures[i], item_picture_ranges + 0x2F, -1);
         else
-            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02CA + 0x2F, type_pictures[i], g_I02CA + 0x2F, -1);
+            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, type_pictures[i], item_picture_ranges + 0x2F, -1);
     }
-    done_button = FUN_1DB79(281, 180, g_I02CA + 0x2F, done_button_picture, "\033", -1);
-    prev_picture_button = FUN_1DB79(4, 24, g_I02CA + 0x2F, left_arrow_picture, g_I02CA + 0x2F, -1);
-    next_picture_button = FUN_1DB79(17, 24, g_I02CA + 0x2F, right_arrow_picture, g_I02CA + 0x2F, -1);
-    prev_item_button = FUN_1DB79(45, 24, g_I02CA + 0x2F, left_arrow_picture, g_I02CA + 0x2F, -1);
-    next_item_button = FUN_1DB79(117, 24, g_I02CA + 0x2F, right_arrow_picture, g_I02CA + 0x2F, -1);
-    scroll_up_button = FUN_1DB79(305, 40, g_I02CA + 0x2F, up_arrow_picture, g_I02CA + 0x2F, -1);
-    scroll_down_button = FUN_1DB79(305, 165, g_I02CA + 0x2F, down_arrow_picture, g_I02CA + 0x2F, -1);
+    done_button = FUN_1DB79(281, 180, item_picture_ranges + 0x2F, done_button_picture, "\033", -1);
+    prev_picture_button = FUN_1DB79(4, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
+    next_picture_button = FUN_1DB79(17, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
+    prev_item_button = FUN_1DB79(45, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
+    next_item_button = FUN_1DB79(117, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
+    scroll_up_button = FUN_1DB79(305, 40, item_picture_ranges + 0x2F, up_arrow_picture, item_picture_ranges + 0x2F, -1);
+    scroll_down_button = FUN_1DB79(305, 165, item_picture_ranges + 0x2F, down_arrow_picture, item_picture_ranges + 0x2F, -1);
     for (j = 0; j < 67; j++) power_fields[j] = -1000;
     for (group = 0; group < 3; group++) {
         base = 0;
@@ -549,7 +549,7 @@ void far FUN_I07364(void)
                 y += 3;
             } else {
                 if (group != 2) width = 78; else width = 98;
-                power_fields[i + base] = FUN_1DCC9(x, y - 2, x + width, y + 7, g_I02CA + 0x2F, -1);
+                power_fields[i + base] = FUN_1DCC9(x, y - 2, x + width, y + 7, item_picture_ranges + 0x2F, -1);
                 y += 11;
             }
         }
@@ -561,7 +561,7 @@ int far FUN_I0765C(void)
     int i, group, input, done, edited, toggled, value, category, offset, unused;
     struct range_array { struct { int first, count; } r[10]; } ranges;
     register int j;
-    ranges = *(struct range_array *)g_I02CA;
+    ranges = *(struct range_array *)item_picture_ranges;
     third_column_scroll = 0;
     first_spell_entry = 0;
     cur_item = 0;
@@ -570,7 +570,7 @@ int far FUN_I0765C(void)
     for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
     FUN_I084D9();
     FUN_I08202();
-    value = g_I028A;
+    value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
     FUN_224B9(FUN_I0676A, 2);
@@ -653,8 +653,8 @@ int far FUN_I0765C(void)
         }
         for (i = 0; i < 10; i++) {
             if (type_buttons[i] == input) {
-                g_I028A = 1 << i;
-                value = g_I028A;
+                itemmake_item_type_bit = 1 << i;
+                value = itemmake_item_type_bit;
                 category = 0;
                 while (value > 1) { category++; value = value >> 1; }
                 item_picture = ranges.r[category].first;
@@ -695,13 +695,13 @@ int far FUN_I0765C(void)
             item_picture--;
             if (ranges.r[category].first > item_picture)
                 item_picture = item_picture + ranges.r[category].count;
-            if (g_I028A == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
             if (ranges.r[category].first + ranges.r[category].count == item_picture)
                 item_picture = ranges.r[category].first;
-            if (g_I028A == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
         }
         FUN_I07364();
         FUN_I07E0F();
@@ -726,7 +726,7 @@ void far FUN_I07E0F(void)
     item_data[cur_item].spell = saved;
     item_data[cur_item].charges = charges;
     FUN_08211(&item_data[cur_item], item_name, 0);
-    i = g_I028A;
+    i = itemmake_item_type_bit;
     category = 0;
     while (i > 1) { category++; i = i >> 1; }
     for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
@@ -767,7 +767,7 @@ void far FUN_I08202(void)
     for (k = 0; k < 4; k++) chosen_powers[k] = -2;
     for (k = 0; k < 68; k++) listed_power_selected[k] = 0;
     count = 0;
-    g_I028A = 1 << item_data[cur_item].type;
+    itemmake_item_type_bit = 1 << item_data[cur_item].type;
     item_picture = item_data[cur_item].picture;
     FUN_08211(item_name, 0, &item_data[cur_item]);
     if (item_data[cur_item].attack > 0) chosen_powers[count++] = item_data[cur_item].attack - 1;
@@ -798,7 +798,7 @@ int far FUN_I084D9(void)
     group = 0;
     for (i = 0; i < 3; i++) column_lengths[i] = 0;
     for (i = 0; i < 33; i++) {
-        if ((item_power_records[i].item_types & g_I028A) > 0) {
+        if ((item_power_records[i].item_types & itemmake_item_type_bit) > 0) {
             if (count && item_power_records[i].group != category) {
                 listed_powers[count] = -1;
                 last = count;
@@ -822,7 +822,7 @@ int far FUN_I084D9(void)
     }
     group = 2;
     for (i = 33; i < 66; i++) {
-        if ((item_power_records[i].item_types & g_I028A) > 0) {
+        if ((item_power_records[i].item_types & itemmake_item_type_bit) > 0) {
             listed_powers[count] = i;
             column_lengths[group] = column_lengths[group] + 1;
             count++;
@@ -898,7 +898,7 @@ char far FUN_I08875(void)
     for (i = 0; i < 26; i++) fields[i] = -1000;
     FUN_0C54E(3, 15);
     for (i = 0; i + first_spell_entry < num_embeddable_spells && i < 26; i++)
-        fields[i] = FUN_1DCC9(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, g_I02CA + 0x2F, -1);
+        fields[i] = FUN_1DCC9(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();
@@ -919,7 +919,7 @@ char far FUN_I08875(void)
                 if (i > 12) done = 1; else done = 0;
                 if (i == 0) i = 1;
                 for (j = 0; j < 4; j++)
-                    fields[j] = FUN_1DB79(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, g_I02CA + 0x2F, charges_button_pictures[j], g_I02CA + 0x2F, -1);
+                    fields[j] = FUN_1DB79(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
                 while (item_data[cur_item].charges == 0) {
                     input = FUN_1FC38();
                     for (j = 0; j < 4; j++)
@@ -1099,7 +1099,7 @@ void far FUN_I08EAD(int p1)
     }
     if (category != -1) {
         FUN_15FEC(p1, 255);
-        FUN_161A8(p1, 255, g_I014A[category][itemmake_item_glow_step]);
+        FUN_161A8(p1, 255, itemmake_realm_glow_colors[category][itemmake_item_glow_step]);
     }
 }
 
@@ -1125,10 +1125,10 @@ void far FUN_I09218(void)
     if (!FUN_074B0("MAGIC.SET", name)) {
         FUN_I0928E();
         file = fopen("MAGIC.SET", "wb");
-        fwrite(&g_I4748, 0x1d2, 1, file);
+        fwrite(&itemmake_sound_effects, 0x1d2, 1, file);
     } else {
         file = fopen("MAGIC.SET", "rb");
-        fread(&g_I4748, 0x1d2, 1, file);
+        fread(&itemmake_sound_effects, 0x1d2, 1, file);
     }
     fclose(file);
 }
@@ -1136,31 +1136,31 @@ void far FUN_I09218(void)
 void far FUN_I0928E(void)
 {
     int i;
-    g_I4748 = 0;
-    g_I474A = 0;
-    g_I474C = 0;
-    g_I4760 = 0;
-    g_I4762 = 0;
-    g_I4758 = 0;
-    g_I475A = 0;
-    g_I4754 = 0;
-    g_I4764 = 0;
-    g_I475C = 0;
-    g_I4766 = 0;
-    g_I474E = 0;
-    g_I4750 = 0;
-    g_I4752 = 0;
-    g_I475E = 0;
-    g_I4768 = 0;
-    g_BDC0 = 0;
-    g_I4770 = 0;
-    g_I4772 = 4;
-    g_I4776 = 1;
-    g_I4774 = 1;
-    g_I476E = 1;
-    g_I476C = 2;
+    itemmake_sound_effects = 0;
+    itemmake_background_music = 0;
+    itemmake_event_music = 0;
+    itemmake_enemy_moves = 0;
+    itemmake_enemy_spells = 0;
+    itemmake_random_events_enabled = 0;
+    itemmake_end_of_turn_wait = 0;
+    itemmake_end_of_turn_summary = 0;
+    itemmake_spell_book_ordering = 0;
+    itemmake_strategic_combat_only = 0;
+    itemmake_spell_animations = 0;
+    itemmake_city_spell_events = 0;
+    itemmake_overland_spell_events = 0;
+    itemmake_summoning_events = 0;
+    itemmake_auto_unit_information = 0;
+    itemmake_show_node_owners = 0;
+    expanding_help = 0;
+    itemmake_setup_difficulty = 0;
+    itemmake_setup_opponents = 4;
+    itemmake_setup_magic = 1;
+    itemmake_setup_land_size = 1;
+    itemmake_input_mode = 1;
+    itemmake_sound_mode = 2;
     for (i = 0; i < 8; i++)
-        g_I4778[i] = 0;
+        itemmake_save_slot_used[i] = 0;
 }
 
 void far FUN_071F5(void)

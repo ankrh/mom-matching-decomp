@@ -809,7 +809,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     zoom_start_top = sy1;
     zoom_start_right = sx2;
     zoom_start_bottom = sy2;
-    if (g_BDC0 == 0) {
+    if (expanding_help == 0) {
         FUN_071F5();
         return 0;
     }

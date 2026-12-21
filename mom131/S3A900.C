@@ -161,7 +161,7 @@ int enemy_spells;
 int spell_book_ordering;
 int spell_animations;
 int show_node_owners;
-int g_BDC0;
+int expanding_help;
 int sound_mode;
 int input_mode;
 int setup_difficulty;

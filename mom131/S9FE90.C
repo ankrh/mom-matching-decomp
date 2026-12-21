@@ -267,7 +267,7 @@ void far FUN_A07DE(void)
     summoning_events = 1;
     auto_unit_information = 1;
     show_node_owners = 1;
-    g_BDC0 = 1;
+    expanding_help = 1;
     movement_animations = 1;
     setup_difficulty = 0;
     setup_opponents = 4;

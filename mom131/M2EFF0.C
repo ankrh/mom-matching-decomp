@@ -34,7 +34,7 @@ int setup_opponents;                             /* 1 to 4 */
 int setup_difficulty;                             /* 0 intro to 4 impossible */
 int input_mode;                             /* 1 mouse; 0 or 2 keyboard only */
 int sound_mode;                             /* 0 off, 1 music only, 2 music and digitized sound */
-int g_BDC0;
+int expanding_help;
 int show_node_owners;
 int spell_animations;
 int spell_book_ordering;

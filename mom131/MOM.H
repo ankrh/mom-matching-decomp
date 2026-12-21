@@ -23,16 +23,16 @@ void far FUN_I09218(void);
 void far FUN_I08E5D(void);
 void far FUN_I06559(void);
 void far FUN_I06594(void);
-extern int g_I028A;
+extern int itemmake_item_type_bit;
 void far FUN_I0676A(void);
-extern char g_I028C[], g_I0290[];
-extern char g_I02CA[];
+extern char item_editor_text_colors[], item_name_cursor_colors[];
+extern char item_picture_ranges[];
 extern char g_I02B6[];
 char far FUN_I08875(void);
 void far FUN_I08BCC(int);
 void far FUN_I08D1D(int);
 int far FUN_I08C8D(int, int *, int);
-extern unsigned char g_I014A[][8][8];
+extern unsigned char itemmake_realm_glow_colors[][8][8];
 void far FUN_I08EAD(int);
 void far FUN_I08E85(void);
 char *far FUN_I06E5D(int);
@@ -2521,7 +2521,7 @@ extern struct Mouse_Region building_worlds_mouse_region;
 extern char banner_font_colors[];
 void far FUN_3A8F0(void);
 void far FUN_3A8F5(void);
-extern char g_I00AA[];
+extern char itemmake_banner_colors[];
 extern char g_I0142[];
 
 extern int g_M34C2;
@@ -2592,8 +2592,8 @@ extern char g_M64AC, g_M6498[], g_M6497, g_M6483[], g_M6482, g_M646E[], g_M646D,
 extern char g_M6407[], g_M6406, g_M63B5[], g_M63B4, g_M6363[], g_M6362, g_M62FC[], g_M62FB;
 extern char g_M61E3[], g_M61E2;
 /* I060B0.C */
-extern char g_I4918[], g_I4788[][20];
-extern int g_I4778[], g_I4776, g_I4774, g_I4772, g_I4770, g_I476E, g_I476C;
+extern char g_I4918[], itemmake_save_game_names[][20];
+extern int itemmake_save_slot_used[], itemmake_setup_magic, itemmake_setup_land_size, itemmake_setup_opponents, itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
 /* S068C0.C */
 extern int time_stop_player, *ai_city_own_value, *ai_city_enemy_value, *ai_city_own_strength, *ai_city_enemy_strength;
 extern char *ai_known_spell_groups;
@@ -2640,13 +2640,13 @@ extern int g_BF70[], hall_of_fame_races[], hall_of_fame_scores[];
 extern char hall_of_fame_names[][20];
 extern int movement_animations;
 extern char g_BDDE[][20];
-extern int save_slot_used[], setup_magic, setup_land_size, setup_opponents, setup_difficulty, input_mode, sound_mode, g_BDC0;
+extern int save_slot_used[], setup_magic, setup_land_size, setup_opponents, setup_difficulty, input_mode, sound_mode, expanding_help;
 /* I060B0.C */
-extern int g_I4768, g_I4766, g_I4764, g_I4762, g_I4760, g_I475E, g_I475C, g_I475A, g_I4758;
-extern char g_I4756[];
-extern int g_I4754, g_I4752, g_I4750, g_I474E, g_I474C, g_I474A, g_I4748;
+extern int itemmake_show_node_owners, itemmake_spell_animations, itemmake_spell_book_ordering, itemmake_enemy_spells, itemmake_enemy_moves, itemmake_auto_unit_information, itemmake_strategic_combat_only, itemmake_end_of_turn_wait, itemmake_random_events_enabled;
+extern char itemmake_raze_city[];
+extern int itemmake_end_of_turn_summary, itemmake_summoning_events, itemmake_overland_spell_events, itemmake_city_spell_events, itemmake_event_music, itemmake_background_music, itemmake_sound_effects;
 extern char g_I4726[];
-extern int g_I4724, itemmake_config_midi_irq, itemmake_config_midi_driver, itemmake_config_midi_io, itemmake_config_digi_irq, itemmake_config_digi_driver, itemmake_config_digi_io;
+extern int itemmake_config_midi_dma, itemmake_config_midi_irq, itemmake_config_midi_driver, itemmake_config_midi_io, itemmake_config_digi_irq, itemmake_config_digi_driver, itemmake_config_digi_io;
 /* S3A900.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
 extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
