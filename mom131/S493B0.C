@@ -3,6 +3,7 @@
  * FUN_49568 picks a row of g_3062 from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
+ * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A496 finds the first record matching three field values, or returns -1.
@@ -170,13 +171,71 @@ void far FUN_498CB(int p1, int p2, int p3, int p4)
 
 void far FUN_49959(int p1, int p2, int p3, int p4)
 {
-    "B";
-    "G";
-    "C";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0);
+    int player, color, utype;
+    char colors[2];
+    int i;
+
+    utype = g_9EC2[p3].f_05;
+    FUN_13D2C(g_019C[utype].f_10, 0);
+    switch (p4) {
+    case 0:
+        FUN_13D2C(g_019C[utype].f_10, 1);
+        FUN_13BBB(g_019C[utype].f_10, g_9648);
+        player = g_9EC2[p3].f_03;
+        if (player == 5)
+            color = 5;
+        else
+            color = g_9ECA[player].f_16;
+        for (i = 0; i < 5; i++)
+            FUN_173E7(g_9648, i + 0xd6, g_00AA[color][i]);
+        break;
+    case 1:
+    default:
+        FUN_13D2C(g_019C[utype].f_10, 1);
+        player = g_9EC2[p3].f_03;
+        if (player == 5)
+            color = 5;
+        else
+            color = g_9ECA[player].f_16;
+        FUN_13BBB(g_019C[utype].f_10, g_9648);
+        for (i = 0; i < 5; i++)
+            FUN_173E7(g_9648, i + 0xd6, g_00AA[color][i]);
+        break;
+    }
+    if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
+        if (FUN_51E69(p3) == 1) {
+            FUN_1387D(g_9648, 0xe9);
+            FUN_15FEC(g_9648, 1);
+        }
+        if (p4 != 3 && g_9EC2[p3].f_0B == 1 && FUN_51E69(p3) == 0 && player == g_BD8C)
+            FUN_177E5(g_9648, 1);
+        FUN_49568(p3);
+    } else {
+    }
+    FUN_15FD4(g_9648);
+    FUN_152D2(p1 + 1, p2 + 1, g_9648);
+    if (player == g_BD8C && (p4 == 1 || p4 == 0)) {
+        colors[0] = 10;
+        colors[1] = 15;
+        FUN_0C6BD(0, colors);
+        FUN_0C62F(4);
+        FUN_0C54E(0, 0xf, 0, 0);
+        switch (g_9EC2[p3].f_0B) {
+        case 2:
+            FUN_0CC63(p1 + 2, p2 + 2, "B");
+            break;
+        case 8:
+            FUN_0CC63(p1 + 2, p2 + 2, "GP" + 1);
+            break;
+        case 3:
+            FUN_0CC63(p1 + 2, p2 + 2, g_9EC2[p3].f_1C != -1 ? "B" : "G");
+            return;
+        case 6:
+        case 7:
+            FUN_0CC63(p1 + 4, p2 + 5, "C");
+            break;
+        }
+    }
 }
 
 void far FUN_49C64(int p1, int p2, int p3)
