@@ -11,6 +11,7 @@
  * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
+ * FUN_CD376: for wizard p1's units, counts per g_9CD0 map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  */
 #include "MOM.H"
@@ -650,8 +651,32 @@ void far FUN_CD1DD(void)
 
 void far FUN_CD376(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int v;
+    int a[60];
+    int b[60];
+    register int i;
+    for (i = 0; i < 60; i++) {
+        a[i] = 0;
+        b[i] = 0;
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == p1) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20) {
+                v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
+                if (v != 0 && v < 60) {
+                    a[v]++;
+                    if (a[v] > 1) FUN_96984(i, 0);
+                }
+            }
+            if (g_019C[g_9EC2[i].f_05].f_16 > 0 && g_BD90 > 200) {
+                v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
+                if (v != 0 && v < 60) {
+                    b[v]++;
+                    if (b[v] > 1) FUN_96984(i, 0);
+                }
+            }
+        }
+    }
 }
 
 void far FUN_CD52A(void)
