@@ -7,6 +7,7 @@
 
 int far FUN_70EA3(int, int, int);
 extern int g_I4748, g_I474A, g_I474C, g_I474E, g_I4750, g_I4752, g_I4754;
+void far FUN_I0928E(void);
 extern int g_I4758, g_I475A, g_I475C, g_I475E, g_I4760, g_I4762, g_I4764, g_I4766, g_I4768;
 extern int g_I476C, g_I476E, g_I4770, g_I4772, g_I4774, g_I4776, g_I4778[];
 extern int g_I1F88, g_I1F84, g_I1F82;

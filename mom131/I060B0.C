@@ -26,6 +26,7 @@
    * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
    * FUN_I09202: returns without doing anything.
    * FUN_I09207: returns without doing anything.
+   * FUN_I09218: loads MAGIC.SET or initializes and writes it if absent.
    * FUN_I0928E: initializes item editor settings and clears eight entries.
    * FUN_I0920C: calls FUN_1FC38.
    * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost. */
@@ -915,7 +916,18 @@ void far FUN_I0920C(void)
 
 void far FUN_I09218(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    char name[30];
+    int file;
+
+    if (!FUN_074B0("MAGIC.SET", name)) {
+        FUN_I0928E();
+        file = fopen("MAGIC.SET", "wb");
+        fwrite(&g_I4748, 0x1d2, 1, file);
+    } else {
+        file = fopen("MAGIC.SET", "rb");
+        fread(&g_I4748, 0x1d2, 1, file);
+    }
+    fclose(file);
 }
 
 void far FUN_I0928E(void)
