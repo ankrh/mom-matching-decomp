@@ -9,6 +9,7 @@
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible g_9EC2 unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
+ * FUN_4E10C adds visible g_9CCC entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each g_9EC2 entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
@@ -287,8 +288,32 @@ void far FUN_4DCE7(int p1, int p2, int plane)
 
 void far FUN_4E10C(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int y, found;
+    register int i, x;
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 != p3)
+            continue;
+        if (g_9CB0[g_9CCC[i].f_02][g_9CCC[i].f_01][g_9CCC[i].f_00] == 0)
+            continue;
+        y = g_9CCC[i].f_01;
+        if (y < p2) continue;
+        if (p2 + 10 <= y) continue;
+        found = 0;
+        y = g_9CCC[i].f_01 - p2;
+        x = g_9CCC[i].f_00;
+        if (x >= p1 && p1 + 12 > x) {
+            x -= p1;
+            found = 1;
+        } else {
+            x += 60;
+            if (x >= p1 && p1 + 12 > x) {
+                x -= p1;
+                found = 1;
+            }
+        }
+        if (found == 1)
+            g_964C[y][x] = i + 1100;
+    }
 }
 
 void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
