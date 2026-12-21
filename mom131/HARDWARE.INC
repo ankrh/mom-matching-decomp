@@ -9,6 +9,12 @@ INT_DOS         EQU 21h         ; DOS services
 INT_MOUSE       EQU 33h         ; mouse driver
 INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
+; BIOS video functions (INT_VIDEO, number in AH)
+VIDEO_SET_MODE  EQU 00h         ; set video mode: AL = mode
+
+; BIOS video modes
+VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
+
 ; Video memory
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 
@@ -23,3 +29,15 @@ GC_DATA         EQU 3CFh        ; graphics controller: data
 CRTC_INDEX      EQU 3D4h        ; CRT controller: register index
 CRTC_DATA       EQU 3D5h        ; CRT controller: data
 INPUT_STATUS_1  EQU 3DAh        ; bit 3: vertical retrace, bit 0: display disabled
+
+; VGA registers (written to the port's *_INDEX, then read or written at its *_DATA)
+SC_MAP_MASK     EQU 02h         ; sequencer: planes that CPU writes reach, bit per plane
+SC_MEMORY_MODE  EQU 04h         ; sequencer: how CPU addresses map to planes
+CRTC_UNDERLINE  EQU 14h         ; CRT controller: underline location
+CRTC_MODE_CTRL  EQU 17h         ; CRT controller: mode control
+
+; VGA register bits
+SC_MM_NO_ODD_EVEN EQU 04h       ; memory mode: odd/even addressing off
+SC_MM_CHAIN4    EQU 08h         ; memory mode: chain 4, low address bits pick the plane
+CRTC_UL_DWORD   EQU 40h         ; underline location: doubleword addressing for scan-out
+CRTC_MC_BYTE    EQU 40h         ; mode control: byte (rather than word) addressing for scan-out

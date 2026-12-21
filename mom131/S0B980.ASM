@@ -1,5 +1,7 @@
 ; Segment at file offset 0xB980, written in assembly (ASSEMBLY.md: TASM segments).
+; Switches the VGA into the game's unchained 320x200, 256-colour mode.
 
+        INCLUDE HARDWARE.INC
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -9,45 +11,70 @@ S0B980_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0B980_TEXT, DS:DGROUP
         PUBLIC  _FUN_0B988
 
+; void far FUN_0B988(void)
+;
+; Sets BIOS mode 13h and then unchains it: the 256 KB of video memory become four planes of
+; 64 KB, each byte of segment A000h addressing one byte in every plane (planar, "mode X"
+; addressing), so the game can draw to an off-screen page and write up to four pixels at once.
+; Clears all four planes to colour 0.
+;
+; Takes no arguments, returns nothing. Changes AX, CX, DX and the direction flag (cleared);
+; saves SI, DI, ES and DS. Leaves the sequencer's index at its map mask register, so that a
+; later write to SC_DATA picks the planes to draw to.
 _FUN_0B988 PROC FAR
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, 13h
-        int     10h
-        mov     dx, 3C4h
-        mov     al, 4
+
+        ; BIOS: set 320x200x256 mode (it also loads the default palette)
+        mov     ax, VIDEO_SET_MODE SHL 8 OR VIDEO_MODE_13H
+        int     INT_VIDEO
+
+        ; Sequencer memory mode: chain 4 off, odd/even off, so CPU addresses
+        ; reach each plane sequentially instead of being spread across them
+        mov     dx, SC_INDEX
+        mov     al, SC_MEMORY_MODE
         out     dx, al
-        inc     dx
+        inc     dx                              ; SC_DATA
         in      al, dx
-        and     al, 0F7h
-        or      al, 4
+        and     al, (NOT SC_MM_CHAIN4) AND 0FFh
+        or      al, SC_MM_NO_ODD_EVEN
         out     dx, al
-        mov     ax, 0A000h
+
+        ; Clear 64 KB at A000h; the map mask is still all planes after the
+        ; mode set, so this zeroes all four planes, the whole 256 KB
+        mov     ax, VGA_SEGMENT
         mov     es, ax
         sub     di, di
         mov     ax, di
-        mov     cx, 8000h
+        mov     cx, 8000h                       ; 32768 words
         cld
         rep stosw
-        mov     dx, 3D4h
-        mov     al, 14h
+
+        ; CRT controller: scan out with byte addressing, to match the unchained
+        ; memory: doubleword mode off in the underline location register...
+        mov     dx, CRTC_INDEX
+        mov     al, CRTC_UNDERLINE
         out     dx, al
-        inc     dx
+        inc     dx                              ; CRTC_DATA
         in      al, dx
-        and     al, 0BFh
+        and     al, (NOT CRTC_UL_DWORD) AND 0FFh
         out     dx, al
-        dec     dx
-        mov     al, 17h
+        ; ...and byte mode on in the mode control register
+        dec     dx                              ; CRTC_INDEX
+        mov     al, CRTC_MODE_CTRL
         out     dx, al
-        inc     dx
+        inc     dx                              ; CRTC_DATA
         in      al, dx
-        or      al, 40h
+        or      al, CRTC_MC_BYTE
         out     dx, al
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Leave the sequencer pointing at the map mask for the drawing routines
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
+
         pop     ds
         pop     es
         pop     di
