@@ -20,6 +20,7 @@
  * FUN_39665 initializes a block after g_9D1E with size 1.
  * FUN_39679 initializes a block after g_9D1C with size 1.
  * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
+ * FUN_39AF6 does nothing.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
