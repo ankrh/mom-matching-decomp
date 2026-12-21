@@ -70,8 +70,8 @@ void far FUN_6A390(int unit, char **names, int *count)
     }
     flags2 = unit_list[unit].mutations;
     for (i = 0; i < 3; i++) {
-        if (flags2 & g_3C68[i].f_02) {
-            strcpy(names[n], g_3C68[i].f_00);
+        if (flags2 & chaos_channel_abilities[i].flag) {
+            strcpy(names[n], chaos_channel_abilities[i].name);
             n++;
         }
     }

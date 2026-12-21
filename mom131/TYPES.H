@@ -81,7 +81,13 @@ struct Ranged_Attack_Ability {
     unsigned char picture;     /* index into g_97F8, the SPECIAL.LBX pictures */
     int help_entry;               /* HELP.LBX entry */
 };
-struct s_3C68 { char *f_00; unsigned char f_02; unsigned char f_03; int f_04; };
+/* One of the three Chaos Channels effects, listed when its bit is set in a unit's mutations. */
+struct Chaos_Channel_Ability {
+    char *name;
+    unsigned char flag;    /* the effect's bit in unit_list mutations (4, 8 or 0x10) */
+    unsigned char picture;    /* index into g_97F8, the SPECIAL.LBX pictures */
+    int help_entry;              /* HELP.LBX entry */
+};
 struct s_3C9E { char *f_00; long f_02; unsigned char f_06; char pad7; int f_08; };
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
 struct Ability_List {

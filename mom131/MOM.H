@@ -573,7 +573,7 @@ unsigned long far FUN_07F43(unsigned, unsigned);
 
 extern struct Hero_Ability hero_abilities[];
 extern char *g_3F52[];
-extern struct s_3C68 g_3C68[];
+extern struct Chaos_Channel_Ability chaos_channel_abilities[];
 extern struct s_3C9E g_3C9E[];
 extern struct s_3C9E g_3DDE[];
 extern struct s_3C9E g_3E74[];
