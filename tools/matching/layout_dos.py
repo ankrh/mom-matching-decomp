@@ -189,7 +189,9 @@ def segment_spans(exe):
             inv = Inventory(exe)
             inv.run()
             return {str(b): v for b, v in spans(inv).items()}
-        deps = [os.path.join(os.path.dirname(_here), 'inventory_dos.py'), os.path.abspath(__file__)]
+        import resolve_dos_overlays
+        deps = [os.path.join(os.path.dirname(_here), 'inventory_dos.py'), os.path.abspath(__file__),
+                resolve_dos_overlays.__file__]
         _spans[exe] = {int(b): (s, e, entries) for b, (s, e, entries) in
                        derived('spans', exe, deps, compute).items()}
     return _spans[exe]

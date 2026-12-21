@@ -362,8 +362,8 @@ class Exe:
         entry = hdr + cs * 16 + ip
         assert d[entry] == 0xBA and entry + 1 in self.relocs, 'no mov dx, DGROUP at the entry'
         self.ds = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16   # file offset of ds:0
-        self._frames = (sorted(s[1] for s in self.ov.segments(self.relocs))
-                        if isinstance(self.ov, Resident) else None)
+        self.segs = self.ov.segments(self.relocs)  # (index, frame base, start, end, overlaid)
+        self._starts = [s[2] for s in self.segs]
 
     def resident(self, at):
         return at < self.ov.load_end
@@ -375,26 +375,9 @@ class Exe:
         return after + disp if base is None else base + ((after - base + disp) & 0xFFFF)
 
     def segment_base(self, at):
-        """File offset of offset 0 of the code segment holding `at`."""
-        ov = self.ov
-        if self._frames is not None:
-            k = bisect.bisect_right(self._frames, at)
-            return self._frames[k - 1] if k else None
-        if not self.resident(at):
-            for k in range(ov.segnum):
-                if ov.is_overlaid(k):
-                    base, size = ov.body(k)
-                    if base <= at < base + size:
-                        return base
-            return None
-        best = None
-        for k in range(ov.segnum):
-            if ov.is_overlaid(k):
-                continue
-            base = ov.stub_file(k)
-            if base <= at < base + ov.table[k][1] + 1 and (best is None or base > best):
-                best = base
-        return best
+        """File offset of offset 0 of the code segment holding `at` (segments()), or None."""
+        k = bisect.bisect_right(self._starts, at) - 1
+        return self.segs[k][1] if k >= 0 and at < self.segs[k][3] else None
 
     def stub_target(self, t):
         """The overlaid routine that a resident far call or pointer to file offset t reaches,
@@ -443,7 +426,8 @@ class Exe:
     def keep_extents(self, starts):
         """The extents of the routines at starts (file offsets), from the object cache where an
         earlier run computed them; the cache gains the others."""
-        path = derived('extents', self.path, [os.path.abspath(__file__)], lambda: None, path_only=True)
+        path = derived('extents', self.path, [os.path.abspath(__file__), sys.modules[Overlays.__module__].__file__],
+                       lambda: None, path_only=True)
         known = {}
         if os.path.exists(path):
             try:

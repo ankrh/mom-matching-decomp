@@ -55,6 +55,21 @@ class Overlays:
     def stub_file(self, idx):
         return self.hdr + self.table[idx][0] * 16
 
+    def segments(self, relocs=None):
+        """Its code segments, (index, frame base, start, end, overlaid), by start: each resident
+        code entry of the table (flags 1), from its offset in its frame's paragraph (the bytes
+        before belong to the segment before, or pad it to a word) to its maximum offset, the end
+        of its code; and each overlaid segment's body. relocs: unused (Resident's signature)."""
+        out = []
+        for k in range(self.segnum):
+            if self.is_overlaid(k):
+                base, size = self.body(k)
+                out.append((k, base, base, base + size, True))
+            elif self.table[k][2] == 1 and self.table[k][1] > 1:
+                base = self.stub_file(k)
+                out.append((k, base, base + self.table[k][3], base + self.table[k][1], False))
+        return sorted(out, key=lambda s: s[2])
+
     def body(self, idx):
         """(file base, code size) of an overlaid segment's body."""
         s = self.stub_file(idx)

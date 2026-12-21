@@ -95,23 +95,13 @@ class Inventory:
         for k in range(n):
             o, s = struct.unpack_from('<HH', d, tab + 4 * k)
             self.relocs.add(ov.hdr + s * 16 + o)
-        self.segs = []                      # (index, frame base, start, end, overlaid)
-        if isinstance(ov, Resident):
-            self.segs = ov.segments(self.relocs)
-        for k in sorted(range(ov.segnum), key=lambda k: ov.stub_file(k)):
-            if ov.is_overlaid(k) or ov.table[k][2] != 1 or ov.table[k][1] <= 1:
-                continue
-            base = ov.stub_file(k)
-            start = base + ov.table[k][3]    # its offset in the paragraph; bytes before are padding
-            self.segs.append((k, base, start, base + ov.table[k][1], False))
+        self.segs = ov.segments(self.relocs)     # (index, frame base, start, end, overlaid)
         self.stub_entry = {}                # stub thunk file offset -> overlay routine
         for k in range(ov.segnum):
             if ov.is_overlaid(k):
-                base, size = ov.body(k)
-                self.segs.append((k, base, base, base + size, True))
+                base = ov.body(k)[0]
                 for so, oo in ov.thunks(k):
                     self.stub_entry[ov.stub_file(k) + so] = base + oo
-        self.segs.sort(key=lambda s: s[2])
         self.routines = {}                  # entry -> {'evidence', 'end', 'callees', 'callers'}
 
     def seg_of(self, at):
