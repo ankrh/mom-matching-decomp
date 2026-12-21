@@ -30,10 +30,10 @@ PIC_REMAP       EQU     0E8h    ; FUN_115F4: this colour and up picks colour-rem
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        PUBLIC  _g_7894
+        PUBLIC  _emm_pic_plane_masks
         db      0, 0
 ; Map-mask bit of each VGA plane, indexed by x mod 4
-_g_7894 db      1, 2, 4, 8
+_emm_pic_plane_masks db      1, 2, 4, 8
         EXTRN   _emm_page_frame:WORD
         EXTRN   _draw_page_seg:WORD
         EXTRN   _remap_tables_seg:WORD
@@ -218,7 +218,7 @@ L114C1:
         shr     bx, 1
         mov     di, bx
         and     ax, VGA_PLANES - 1
-        mov     bx, offset DGROUP:_g_7894
+        mov     bx, offset DGROUP:_emm_pic_plane_masks
         add     bx, ax
         mov     ah, byte ptr [bx]
 
@@ -465,7 +465,7 @@ _FUN_115F4 PROC FAR
         shl     cl, 1
         shl     cl, 1
         shl     cl, 1
-        mov     bx, offset DGROUP:_g_7894
+        mov     bx, offset DGROUP:_emm_pic_plane_masks
         add     bx, ax
         mov     al, byte ptr [bx]
         mov     ah, al
