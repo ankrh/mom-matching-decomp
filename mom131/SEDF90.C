@@ -1,6 +1,7 @@
 /*
    FUN_EDF90: sets f_0B of every unit at g_9108[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets g_9108[n].f_04 to -1.
    FUN_EE083: sets f_0B of every unit at g_9108[n]'s x, y, plane to 8, then sets g_9108[n].f_04 to -1.
+   FUN_EE236: sets f_0B of every unit at g_9108[n]'s x, y, plane to 9 (type flag 0x400) or 1, then sets g_9108[n].f_04 to -1.
    FUN_EE329: sets f_0B of every unit at g_9108[n]'s x, y, plane to 1.
    FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
    FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets g_9108[n].f_04 to -1.
@@ -65,9 +66,24 @@ void far FUN_EE13E(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_EE236(void)
+void far FUN_EE236(int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int x, y, p;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x400) {
+                g_9EC2[i].f_0B = 9;
+            } else {
+                g_9EC2[i].f_0B = 1;
+            }
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 void far FUN_EE329(int n)
