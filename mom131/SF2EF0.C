@@ -6,6 +6,7 @@
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  * FUN_F3F51: counts down g_9ECA f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets g_9ECA f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its g_9ECA f_52 spell's g_912C f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (g_BD90), counts down g_9ECA f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
+ * FUN_F4477: rebuilds the g_9108 list (up to 80) from g_9EC2 entries with f_03 == 5 at places not already listed and not at a g_9CBC record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -340,7 +341,35 @@ int far FUN_F419C(int p)
 
 void far FUN_F4477(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int found1, found2, x, y, plane;
+    int i, j;
+
+    g_910C = 0;
+    for (i = 0; i < g_BD92 && g_910C < 80; i++) {
+        if (g_9EC2[i].f_03 != 5) continue;
+        x = g_9EC2[i].f_00;
+        y = g_9EC2[i].f_01;
+        plane = g_9EC2[i].f_02;
+        found1 = 0;
+        for (j = 0; j < g_910C; j++) {
+            if (g_9108[j].f_00 == x && g_9108[j].f_01 == y && g_9108[j].f_02 == plane) {
+                found1 = 1;
+                if (FUN_51BBC(i) == 0 && FUN_51C9B(i) == 0) g_9108[j].f_03 = 0;
+            }
+        }
+        if (found1) continue;
+        found2 = 0;
+        for (j = 0; j < g_BD94; j++) {
+            if (g_9CBC[j].f_0F == x && g_9CBC[j].f_10 == y && g_9CBC[j].f_11 == plane) found2 = 1;
+        }
+        if (found2) continue;
+        g_9108[g_910C].f_00 = x;
+        g_9108[g_910C].f_01 = y;
+        g_9108[g_910C].f_02 = plane;
+        g_9108[g_910C].f_09 = g_9EC2[i].f_0B;
+        if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) g_9108[g_910C].f_03 = 8;
+        else g_9108[g_910C].f_03 = 0;
+        g_910C++;
+    }
 }
 
