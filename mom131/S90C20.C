@@ -16,12 +16,12 @@
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
  *            casting_limit (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
- *            after g_C924, then records spell_book_pages[g_C924] and [g_C924 + 1] with FUN_917E0.
+ *            after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
  * FUN_92D88: packs the count spell_list units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
- *            spell_book_pages records of up to per units titled name, setting g_C924 to wizard_records[0].f_52's slot.
+ *            spell_book_pages records of up to per units titled name, setting cur_spell_book_page to wizard_records[0].f_52's slot.
  * FUN_92F8D: packs each nonzero num_combat_spell_or_sorcery..num_summoning_or_arcane kind tally with FUN_92D88 in a spell_book_ordering-dependent
  *            order and title, then pads num_spell_book_pages to an even count with an empty record.
  */
@@ -562,27 +562,27 @@ void far FUN_921A7(int px, int y)
     }
     FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
     FUN_13913(x, y, g_946E);
-    if (g_C922 == 1) {
-        if (g_C924 != 0)
+    if (spell_book_mode == 1) {
+        if (cur_spell_book_page != 0)
             FUN_13913(x + 0xD, y + 4, g_9454[11]);
-        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
+        if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
     }
-    FUN_917E0(spell_book_pages[g_C924], color);
+    FUN_917E0(spell_book_pages[cur_spell_book_page], color);
     FUN_152D2(x + 0x10, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
-    FUN_0CA11(x + 0x46, y + 6, spell_book_pages[g_C924].title);
+    FUN_0CA11(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(g_9452, color);
-    FUN_917E0(spell_book_pages[g_C924 + 1], color);
+    FUN_917E0(spell_book_pages[cur_spell_book_page + 1], color);
     FUN_152D2(x + 0x94, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
-    FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[g_C924 + 1].title);
+    FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
     FUN_07CF0(g_998E);
 }
 
@@ -594,27 +594,27 @@ void far FUN_923B5(int px, int y, int p)
 
     x = px;
     FUN_13913(x, y, g_946E);
-    if (g_C922 == 1) {
-        if (g_C924 != 0)
+    if (spell_book_mode == 1) {
+        if (cur_spell_book_page != 0)
             FUN_13913(x + 0xD, y + 4, g_9454[11]);
-        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
+        if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
     }
-    FUN_91CB6(spell_book_pages[g_C924], work_picture_buf1, p);
+    FUN_91CB6(spell_book_pages[cur_spell_book_page], work_picture_buf1, p);
     FUN_152D2(x + 0x10, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
-    FUN_0CA11(x + 0x46, y + 6, spell_book_pages[g_C924].title);
+    FUN_0CA11(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(g_9452, work_picture_buf1);
-    FUN_91CB6(spell_book_pages[g_C924 + 1], work_picture_buf1, p);
+    FUN_91CB6(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, p);
     FUN_152D2(x + 0x94, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
-    FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[g_C924 + 1].title);
+    FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
 }
 
 void far FUN_92548(int dir, int mode, int p)
@@ -649,10 +649,10 @@ void far FUN_92548(int dir, int mode, int p)
         FUN_1278A();
         FUN_1295D();
         if (dir == 1)
-            n = g_C924;
+            n = cur_spell_book_page;
         else
-            n = g_C924 - 2;
-        if (n != 0 && g_C922 == 1)
+            n = cur_spell_book_page - 2;
+        if (n != 0 && spell_book_mode == 1)
             FUN_13913(x + 0xD, y + 4, g_9454[11]);
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
@@ -664,8 +664,8 @@ void far FUN_92548(int dir, int mode, int p)
             marks[j] = 0x2E;
         FUN_0C6BD(4, marks);
         FUN_0CA11(x + 0x46, y + 6, spell_book_pages[n].title);
-        n = dir == 1 ? g_C924 + 3 : g_C924 + 1;
-        if (n < num_spell_book_pages && g_C922 == 1)
+        n = dir == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
+        if (n < num_spell_book_pages && spell_book_mode == 1)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
@@ -683,11 +683,11 @@ void far FUN_92548(int dir, int mode, int p)
         FUN_15C35();
         if (k < 2) {
             if (dir == 1)
-                n = g_C924 + 1;
+                n = cur_spell_book_page + 1;
             else
-                n = g_C924;
+                n = cur_spell_book_page;
         } else {
-            n = dir == 1 ? g_C924 + 2 : g_C924 - 1;
+            n = dir == 1 ? cur_spell_book_page + 2 : cur_spell_book_page - 1;
         }
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
@@ -699,7 +699,7 @@ void far FUN_92548(int dir, int mode, int p)
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
         FUN_0C6BD(4, marks);
-        if (abs(n - g_C924) == 2 ||
+        if (abs(n - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
             FUN_0DD03(0x3E, 0x1E, spell_book_pages[n].title, color2);
         FUN_15AE7(color2, pos[k], 100);
@@ -788,7 +788,7 @@ void far FUN_92D88(int count, int kind, char *name, int per)
             }
             count--;
             if (per != 4 && abs(spell_list[i]) == wizard_records[0].casting_spell)
-                g_C924 = k;
+                cur_spell_book_page = k;
             spell_book_pages[num_spell_book_pages].spells[k - 1] = spell_list[i];
         }
     }

@@ -1,24 +1,24 @@
 /*
  * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on g_9448) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
- * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when g_C922 is zero.
- * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
+ * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.
+ * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45, 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
- * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side g_C922 picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
+ * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
- * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
+ * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
  * FUN_95103: asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from g_9448 with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
-int g_C922;
-int g_C924;
+int spell_book_mode; /* 0 choosing research, 1 viewing (casting book: with page arrows), 2 browsing with page arrows; while the new spell sparkles, its side (0 left, 1 right) */
+int cur_spell_book_page; /* left-hand page of the open pair */
 int g_C926;
-char far *g_C928[16];
-int g_C968;
-int g_C96A;
+char far *spell_descriptions[16]; /* by row: 0-7 the two open pages, 8-15 the two pages being turned to */
+int wizard_picture; /* the player's wizard */
+int familiar_picture; /* by the player's primary realm */
 int g_C96C;
 int g_C96E;
 char g_C970[2];
@@ -44,42 +44,42 @@ void far FUN_932C0(register int mode)
         FUN_1278A();
         FUN_1295D();
         if (mode >= 1)
-            page = g_C924;
+            page = cur_spell_book_page;
         else
-            page = g_C924 - 2;
+            page = cur_spell_book_page - 2;
         FUN_94AA1(page, color, 1);
         FUN_1530B(0x19, -20, color);
-        if (page != 0 && g_C922 > 1)
+        if (page != 0 && spell_book_mode > 1)
             FUN_13913(0xF, 9, g_9454[9]);
         if (mode == 1)
-            page = g_C924 + 3;
+            page = cur_spell_book_page + 3;
         else if (mode == 0)
-            page = g_C924 + 1;
+            page = cur_spell_book_page + 1;
         else
             page = g_9448 + 1;
         FUN_94AA1(page, color, 0);
         FUN_1530B(0xAD, -20, color);
-        if (num_spell_book_pages - 2 > page && g_C922 > 1)
+        if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
             FUN_13913(0x121, 9, g_9454[8]);
         if (mode == 0)
             FUN_15F2C(3 - i);
         FUN_15C35();
         if (i < 2) {
             if (mode >= 1) {
-                page = g_C924 + 1;
+                page = cur_spell_book_page + 1;
                 flag = 0;
             } else {
-                page = g_C924;
+                page = cur_spell_book_page;
                 flag = 1;
             }
         } else if (mode == 1) {
-            page = g_C924 + 2;
+            page = cur_spell_book_page + 2;
             flag = 1;
         } else if (mode == 0x29A) {
             page = g_9448;
             flag = 1;
         } else {
-            page = g_C924 - 1;
+            page = cur_spell_book_page - 1;
             flag = 0;
         }
         FUN_94AA1(page, color, flag);
@@ -142,17 +142,17 @@ void far FUN_93854(void)
     g_9454[9] = FUN_08283("scroll", 7, g_998E);
     g_9454[8] = FUN_08283("scroll", 8, g_998E);
     FUN_1295D();
-    if (g_C922 > 1) {
-        if (g_C924 != 0)
+    if (spell_book_mode > 1) {
+        if (cur_spell_book_page != 0)
             FUN_13913(0xF, 9, g_9454[9]);
-        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
+        if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
             FUN_13913(0x121, 9, g_9454[8]);
     }
-    FUN_94AA1(g_C924, color, 1);
+    FUN_94AA1(cur_spell_book_page, color, 1);
     FUN_1530B(0x19, -20, color);
-    FUN_94AA1(g_C924 + 1, color, 0);
+    FUN_94AA1(cur_spell_book_page + 1, color, 0);
     FUN_1530B(0xAD, -20, color);
-    if (g_C922 == 0) {
+    if (spell_book_mode == 0) {
         FUN_0C602(5, 9, 0, 0);
         FUN_0C62F(1);
         FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
@@ -164,9 +164,9 @@ void far FUN_939B3(void)
 {
     FUN_1295D();
     FUN_13913(0x95, 0x85, g_C96E);
-    FUN_13D92(g_C968);
-    FUN_13913(0x45, 0x4B, g_C968);
-    FUN_13913(0xBE, 0xA0, g_C96A);
+    FUN_13D92(wizard_picture);
+    FUN_13913(0x45, 0x4B, wizard_picture);
+    FUN_13913(0xBE, 0xA0, familiar_picture);
     FUN_13A01(0x84, -3, g_C96C);
 }
 
@@ -179,17 +179,17 @@ void far FUN_93A35(void)
 {
     signed char value;
     value = wizard_records[0].primary_realm;
-    g_C968 = FUN_08266("Wizlab", wizard_records[0].portrait, g_998E);
-    FUN_138DC(g_C968);
+    wizard_picture = FUN_08266("Wizlab", wizard_records[0].portrait, g_998E);
+    FUN_138DC(wizard_picture);
     g_C96E = FUN_08266("Wizlab", 19, g_998E);
     FUN_1278A();
     FUN_13913(0, 0, g_C96E);
     FUN_1291A();
     FUN_12778();
     g_C96E = FUN_08266("Wizlab", 20, g_998E);
-    g_C96A = FUN_08283("Wizlab", value + 14, g_998E);
+    familiar_picture = FUN_08283("Wizlab", value + 14, g_998E);
     g_C96C = FUN_08283("Wizlab", 21, g_998E);
-    g_C968 = FUN_08283("Wizlab", wizard_records[0].portrait, g_998E);
+    wizard_picture = FUN_08283("Wizlab", wizard_records[0].portrait, g_998E);
 }
 
 int far FUN_93B00(int spell, int mode)
@@ -254,13 +254,13 @@ int far FUN_93B00(int spell, int mode)
             for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
                 if (abs(spell_book_pages[i].spells[j]) == spell) {
                     if (i % 2 == 0) {
-                        g_C924 = i;
+                        cur_spell_book_page = i;
                         side = 0;
-                        g_C922 = 0;
+                        spell_book_mode = 0;
                     } else {
                         side = 1;
-                        g_C922 = 1;
-                        g_C924 = i - 1;
+                        spell_book_mode = 1;
+                        cur_spell_book_page = i - 1;
                     }
                     g_C926 = j;
                     found = 1;
@@ -274,13 +274,13 @@ int far FUN_93B00(int spell, int mode)
                 for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
                     if (abs(spell_book_pages[i].spells[j]) == spell) {
                         if (i % 2 == 0) {
-                            g_C924 = i;
+                            cur_spell_book_page = i;
                             side = 0;
-                            g_C922 = 0;
+                            spell_book_mode = 0;
                         } else {
                             side = 1;
-                            g_C922 = 1;
-                            g_C924 = i - 1;
+                            spell_book_mode = 1;
+                            cur_spell_book_page = i - 1;
                         }
                         g_C926 = j;
                         found = 1;
@@ -290,13 +290,13 @@ int far FUN_93B00(int spell, int mode)
         }
         FUN_07DE7(g_998E);
         for (i = 0; i < 16; i++)
-            g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 12));
-        FUN_944E5(g_C924);
+            spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 12));
+        FUN_944E5(cur_spell_book_page);
         FUN_07CC2(g_998E);
         work_picture_buf2 = FUN_07E1C(g_998E, 0x708);
         work_picture_buf1 = FUN_07E1C(g_998E, 0x145);
         g_9130 = FUN_08283("SPECFX", 0x31, g_998E);
-        FUN_08211(text, 0, g_C928[side * 4 + j - 1]);
+        FUN_08211(text, 0, spell_descriptions[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, work_picture_buf1);
         cost = FUN_9807C(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
@@ -338,24 +338,24 @@ int far FUN_93B00(int spell, int mode)
                 FUN_45064();
                 return 0;
             }
-            if (g_C924 < g_9448) {
-                FUN_944E5(g_C924 + 2);
+            if (cur_spell_book_page < g_9448) {
+                FUN_944E5(cur_spell_book_page + 2);
                 FUN_932C0(1);
-                g_C924 += 2;
+                cur_spell_book_page += 2;
                 for (i = 0; i < 8; i++)
-                    FUN_08211(g_C928[i], g_C928[i + 8]);
-                g_C922 = 1;
+                    FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                spell_book_mode = 1;
                 FUN_1278A();
                 FUN_93854();
                 FUN_06DC3();
             }
-            if (g_C924 < g_9448) {
+            if (cur_spell_book_page < g_9448) {
                 FUN_944E5(g_9448);
                 FUN_932C0(0x29A);
-                g_C924 = g_9448;
+                cur_spell_book_page = g_9448;
                 for (i = 0; i < 8; i++)
-                    FUN_08211(g_C928[i], g_C928[i + 8]);
-                g_C922 = 1;
+                    FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                spell_book_mode = 1;
                 FUN_1278A();
                 FUN_93854();
                 FUN_06DC3();
@@ -363,7 +363,7 @@ int far FUN_93B00(int spell, int mode)
             FUN_0F3BB(0, 0xE0);
             FUN_0F31B(10, 11);
         }
-        g_C922 = 1;
+        spell_book_mode = 1;
         FUN_1278A();
         FUN_93854();
         FUN_181FC(1, &standard_mouse_regions[0]);
@@ -389,17 +389,17 @@ void far FUN_94275(void)
     int ys[6] = { 0x40, 0x47, 0x4F, 0x65, 0x6F, 0x6F };
 
     FUN_1295D();
-    if (g_C922 == 1) {
-        FUN_94AA1(g_C924, work_picture_buf2, 1);
+    if (spell_book_mode == 1) {
+        FUN_94AA1(cur_spell_book_page, work_picture_buf2, 1);
         FUN_1530B(0x19, -20, work_picture_buf2);
     } else {
-        FUN_94AA1(g_C924 + 1, work_picture_buf2, 0);
+        FUN_94AA1(cur_spell_book_page + 1, work_picture_buf2, 0);
         FUN_1530B(0xAD, -20, work_picture_buf2);
     }
-    if (g_C922 == 0)
-        FUN_94AA1(g_C924, work_picture_buf2, 1);
+    if (spell_book_mode == 0)
+        FUN_94AA1(cur_spell_book_page, work_picture_buf2, 1);
     else
-        FUN_94AA1(g_C924 + 1, work_picture_buf2, 0);
+        FUN_94AA1(cur_spell_book_page + 1, work_picture_buf2, 0);
     if (anim_frame < 22) {
         FUN_15896(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
     } else if (anim_frame < 28) {
@@ -407,7 +407,7 @@ void far FUN_94275(void)
         FUN_15896(ys[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
         FUN_15896(xs[anim_frame - 22], 0, ys[anim_frame - 22], 0x25, work_picture_buf1);
     }
-    if (g_C922 == 0) {
+    if (spell_book_mode == 0) {
         FUN_1530B(0x19, -20, work_picture_buf2);
         if (anim_frame < 27)
             FUN_152D2(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
@@ -431,19 +431,19 @@ void far FUN_944E5(int start)
     register int i, j;
     char buf[110];
     for (i = 0; i < 16; i++)
-        FUN_08211(g_C928[i], "", 0);
-    for (i = g_C924; i <= g_C924 + 1; i++) {
+        FUN_08211(spell_descriptions[i], "", 0);
+    for (i = cur_spell_book_page; i <= cur_spell_book_page + 1; i++) {
         if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    FUN_08211(g_C928[(i - g_C924) * 4 + j], buf, 0);
+                    FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], buf, 0);
                 } else
-                    FUN_08211(g_C928[(i - g_C924) * 4 + j], "", 0);
+                    FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
             }
         } else {
             for (j = 0; j < 4; j++)
-                FUN_08211(g_C928[(i - g_C924) * 4 + j], "", 0);
+                FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
         }
     }
     for (i = start; i <= start + 1; i++) {
@@ -451,13 +451,13 @@ void far FUN_944E5(int start)
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    FUN_08211(g_C928[(i - start + 2) * 4 + j], buf, 0);
+                    FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], buf, 0);
                 } else
-                    FUN_08211(g_C928[(i - start + 2) * 4 + j], "", 0);
+                    FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
             }
         } else {
             for (j = 0; j < 4; j++)
-                FUN_08211(g_C928[(i - start + 2) * 4 + j], "", 0);
+                FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
         }
     }
 }
@@ -473,8 +473,8 @@ void far FUN_946DC(void)
 
     FUN_0F4C8();
     FUN_90E8B(2, 4);
-    g_C924 = g_9448;
-    g_C922 = 2;
+    cur_spell_book_page = g_9448;
+    spell_book_mode = 2;
     g_9460 = FUN_08266("Scroll", 6, g_998E);
     FUN_1278A();
     FUN_13913(0, 0, g_9460);
@@ -483,8 +483,8 @@ void far FUN_946DC(void)
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     FUN_07DE7(g_998E);
     for (i = 0; i < 16; i++)
-        g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
-    FUN_944E5(g_C924);
+        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+    FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();
     left = FUN_1DCC9(0xF, 7, 0x1E, 0x16, "", -1);
@@ -495,41 +495,41 @@ void far FUN_946DC(void)
     while (done == 0) {
         input = FUN_1FC38();
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[g_C924].num_spells > i && spell_book_pages[g_C924].spells[i] > 0) {
-                if (abs(spell_book_pages[g_C924].spells[i]) == 0xD6)
+            if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
+                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
                     help_regions[i + 2].help_entry = 0x291;
                 else
-                    help_regions[i + 2].help_entry = abs(spell_book_pages[g_C924].spells[i]);
+                    help_regions[i + 2].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
             } else
                 help_regions[i + 2].help_entry = -1;
         }
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[g_C924 + 1].num_spells > i && spell_book_pages[g_C924 + 1].spells[i] > 0) {
-                if (abs(spell_book_pages[g_C924 + 1].spells[i]) == 0xD6)
+            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
+                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == 0xD6)
                     help_regions[i + 6].help_entry = 0x291;
                 else
-                    help_regions[i + 6].help_entry = abs(spell_book_pages[g_C924 + 1].spells[i]);
+                    help_regions[i + 6].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
             } else
                 help_regions[i + 6].help_entry = -1;
         }
         if (input == esc)
             done = 1;
-        if (input == right && num_spell_book_pages - 2 > g_C924) {
-            FUN_944E5(g_C924 + 2);
+        if (input == right && num_spell_book_pages - 2 > cur_spell_book_page) {
+            FUN_944E5(cur_spell_book_page + 2);
             FUN_932C0(1);
-            g_C924 += 2;
+            cur_spell_book_page += 2;
             for (i = 0; i < 8; i++)
-                FUN_08211(g_C928[i], g_C928[i + 8]);
+                FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
             FUN_1278A();
             FUN_93854();
             FUN_06DC3();
         }
-        if (input == left && g_C924 > 1) {
-            FUN_944E5(g_C924 - 2);
+        if (input == left && cur_spell_book_page > 1) {
+            FUN_944E5(cur_spell_book_page - 2);
             FUN_932C0(0);
-            g_C924 -= 2;
+            cur_spell_book_page -= 2;
             for (i = 0; i < 8; i++)
-                FUN_08211(g_C928[i], g_C928[i + 8]);
+                FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
             FUN_1278A();
             FUN_93854();
             FUN_06DC3();
@@ -540,7 +540,7 @@ void far FUN_946DC(void)
             FUN_06DC3();
         }
     }
-    g_9448 = g_C924;
+    g_9448 = cur_spell_book_page;
     FUN_1A147();
     FUN_22515();
 }
@@ -557,7 +557,7 @@ void far FUN_94AA1(int n, int color, int mode)
     char text[110];
     char num[20];
 
-    row = n - g_C924;
+    row = n - cur_spell_book_page;
     if (row < 0)
         row = abs(row) + (row + 2) * 2;
     if (row > 2)
@@ -633,7 +633,7 @@ void far FUN_94AA1(int n, int color, int mode)
         if (abs(spell_book_pages[n].spells[i]) > 0) {
             FUN_0C63A(0);
             FUN_0C67A(1);
-            FUN_08211(text, 0, g_C928[row * 4 + i]);
+            FUN_08211(text, 0, spell_descriptions[row * 4 + i]);
             FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
         }
     }
@@ -655,7 +655,7 @@ void far FUN_94AA1(int n, int color, int mode)
         colors[7] = 0x2E;
         colors[15] = 0x2E;
         FUN_0C6BD(5, colors);
-        if (abs(g_C924 - n) == 2 || n == g_C924
+        if (abs(cur_spell_book_page - n) == 2 || n == cur_spell_book_page
             || spell_data[abs(spell_book_pages[n].spells[0])].section != spell_data[abs(spell_book_pages[n - 1].spells[0])].section
             || n >= g_9448) {
             if (mode == 1)
@@ -687,12 +687,12 @@ int far FUN_95103(void)
     FUN_1291A();
     FUN_90E8B(2, 4);
     FUN_181FC(1, &standard_mouse_regions[0]);
-    g_C922 = 0;
+    spell_book_mode = 0;
     FUN_07DE7(g_998E);
     for (i = 0; i < 16; i++)
-        g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
-    g_C924 = g_9448;
-    FUN_944E5(g_C924);
+        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+    cur_spell_book_page = g_9448;
+    FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();
     for (i = 0; i < 8; i++) {
@@ -712,20 +712,20 @@ int far FUN_95103(void)
     while (done == 0) {
         input = FUN_1FC38();
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[g_C924].num_spells > i && spell_book_pages[g_C924].spells[i] > 0) {
-                if (abs(spell_book_pages[g_C924].spells[i]) == 0xD6)
+            if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
+                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
                     help_regions[i + 2].help_entry = 0x291;
                 else
-                    help_regions[i + 2].help_entry = abs(spell_book_pages[g_C924].spells[i]);
+                    help_regions[i + 2].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
             } else
                 help_regions[i + 2].help_entry = -1;
         }
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[g_C924 + 1].num_spells > i && spell_book_pages[g_C924 + 1].spells[i] > 0) {
-                if (abs(spell_book_pages[g_C924 + 1].spells[i]) == 0xD6)
+            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
+                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == 0xD6)
                     help_regions[i + 6].help_entry = 0x291;
                 else
-                    help_regions[i + 6].help_entry = abs(spell_book_pages[g_C924 + 1].spells[i]);
+                    help_regions[i + 6].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
             } else
                 help_regions[i + 6].help_entry = -1;
         }

@@ -1,7 +1,7 @@
 /*
    FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E,
    draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into g_C7FC and sets work_picture_buf1 = FUN_07E1C(g_998E, 900).
-   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and g_C96A.
+   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
@@ -26,7 +26,7 @@ int raise_background_picture;
 void far FUN_B8A10(int p1)
 {
     background_picture = FUN_08266("spellose", 0x1C, g_998E);
-    g_C96A = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, g_998E);
+    familiar_picture = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, g_998E);
     FUN_138DC(background_picture);
     FUN_0F818();
     FUN_1278A();
@@ -36,7 +36,7 @@ void far FUN_B8A10(int p1)
     strcat(g_C7FC, " has cast the");
     g_CA5A = FUN_08266("spellose", 0x1D, g_998E);
     losing_wizard_animation = FUN_08283("spellose", p1, g_998E);
-    g_C968 = FUN_08283("spellose", p1 + 0xE, g_998E);
+    wizard_picture = FUN_08283("spellose", p1 + 0xE, g_998E);
     work_picture_buf1 = FUN_07E1C(g_998E, 0x384);
 }
 
@@ -55,18 +55,18 @@ void far FUN_B8AF2(void)
     for (i = 0; i < 16; i++)
         colors[i] = 5;
     FUN_1295D();
-    FUN_13D92(g_C968);
-    FUN_13BBB(g_C968, work_picture_buf1);
+    FUN_13D92(wizard_picture);
+    FUN_13BBB(wizard_picture, work_picture_buf1);
     FUN_16368(work_picture_buf1, &x, &y, &w, &h);
     text_x = x + w / 2 + 0x23;
-    FUN_13D92(g_C968);
+    FUN_13D92(wizard_picture);
     FUN_0C6BD(5, colors);
     FUN_0C62F(0);
     FUN_0C5D5(5, 0xF, 0, 0);
     ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, g_C7FC, 2);
     FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
-        FUN_13913(0x3D, 0x44, g_C968);
+        FUN_13913(0x3D, 0x44, wizard_picture);
         FUN_13D2C(g_CA5A, animation_frame / 2);
         FUN_13913(text_x, 0x22, g_CA5A);
     } else if (animation_frame < 0x18) {
@@ -101,7 +101,7 @@ void far FUN_B8AF2(void)
         FUN_13D2C(losing_wizard_animation, (animation_frame - 0x18) / 2);
         FUN_13913(text_x, 0x22, losing_wizard_animation);
     }
-    FUN_13913(0xBE, 0xA0, g_C96A);
+    FUN_13913(0xBE, 0xA0, familiar_picture);
 }
 
 void far FUN_B8F98(void)

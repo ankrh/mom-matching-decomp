@@ -3020,9 +3020,9 @@ extern int casting_limit, realm_bar_pictures[], anim_frame;
 extern struct Spell_Book_Page *spell_book_pages;
 /* S932C0.C */
 extern char g_C970[];
-extern int g_C96E, g_C96C, g_C96A, g_C968;
-extern char far *g_C928[];
-extern int g_C926, g_C924, g_C922;
+extern int g_C96E, g_C96C, familiar_picture, wizard_picture;
+extern char far *spell_descriptions[];
+extern int g_C926, cur_spell_book_page, spell_book_mode;
 /* S9BCE0.C */
 extern int combat_report_heading, population_killed, *destroyed_building_list, num_destroyed_buildings, gold_looted, city_razed, combat_winner;
 /* S9FE90.C */
