@@ -11,6 +11,7 @@
  * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
+ * FUN_64C83: opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless g_C3EE is 1, then calls FUN_64E3C.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
  * FUN_64FAD: draws two diplomacy images selected by the current wizard's relation value.
  * FUN_65006: loads and draws a wizard-specific diplomacy image over five frames.
@@ -525,10 +526,35 @@ void far FUN_64AC1(void)
 
 void far FUN_64C83(void)
 {
-    "MUSIC";
-    "DIPLOMAC";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int unused;
+    register int i;
+    FUN_24A57();
+    FUN_3A674();
+    FUN_DBB1E();
+    g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
+    g_C3D8 = FUN_08283("MUSIC", g_9ECA[g_C3FE].f_00 * 2 + 41, g_9D20);
+    g_C3D6 = FUN_08283("MUSIC", g_9ECA[g_C3FE].f_00 * 2 + 42, g_9D20);
+    unused = (g_9ECA[0].f_152[g_C3FE] + 100) / 20;
+    g_C3CC = FUN_07AD2(22);
+    g_C3CA = FUN_07B09(22);
+    g_C3DC = FUN_08266("DIPLOMAC", 0, g_998E);
+    for (i = 0; i < 11; i++) g_C3CC[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
+    for (i = 0; i < 11; i++) g_C3CA[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_13913(0, 0, g_C3DC);
+    FUN_64FAD();
+    FUN_1E9D3();
+    FUN_0F818();
+    FUN_225C1();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 319, 199, 0);
+    FUN_13913(0, 0, g_C3DC);
+    FUN_64FAD();
+    FUN_127E3();
+    FUN_1291A();
+    if (g_C3EE != 1) FUN_65006();
+    FUN_64E3C();
 }
 
 void far FUN_64E3C(void)
