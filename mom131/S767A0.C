@@ -10,7 +10,7 @@
               and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard g_BD8C's f_4C and f_25C with three labels, then FUN_84EAD(g_BD8C)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
-   FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
+   FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
               FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by FUN_75B58's state.
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
@@ -345,13 +345,13 @@ void far FUN_77379(void)
     if (kind != -1) {
         value = battle_units[g_C582].melee;
         FUN_0CA4C(0x7E, 0xAE, value);
-        FUN_13913(0x80, 0xAC, g_C5A8[kind]);
+        FUN_13913(0x80, 0xAC, active_unit_attack_icons[kind]);
     }
     kind = FUN_7C256(g_C582);
     if (kind != -1) {
         value = battle_units[g_C582].range;
         FUN_0CA4C(0x7E, 0xB5, value);
-        FUN_13913(0x80, 0xB3, g_C5A8[kind]);
+        FUN_13913(0x80, 0xB3, active_unit_attack_icons[kind]);
     }
     if (battle_units[g_C582].moves != 0) {
         FUN_743C3(0x7E, 0xBC, battle_units[g_C582].moves, 1);

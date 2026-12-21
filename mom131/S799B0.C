@@ -18,7 +18,7 @@
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
-   g_C4FE, g_C42x, g_C5A8, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
+   g_C4FE, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
@@ -86,7 +86,7 @@ void far FUN_799B0(void)
     combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, g_9D20);
     effect_frame_picture = FUN_08283(compix_lbx, 0x3B, g_9D20);
     for (i = 0; i < 14; i++) {
-        (&g_C58C)[i] = FUN_08283(compix_lbx, i + 0x2A, g_9D20);
+        (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, g_9D20);
     }
     combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, g_998E);
     FUN_79F7B();
@@ -234,28 +234,28 @@ void far FUN_79F7B(void)
     for (pass = 0; pass < 2; pass++) {
         if (player < 5) {
             if (wizard_records[player].enchantments[17] > 0) {
-                combat_effects[slot]->picture = g_C58C;
+                combat_effects[slot]->picture = crusade_picture;
                 combat_effects[slot]->help_entry = 0x26E;
                 strcpy(combat_effects[slot]->name, crusade_name);
                 num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[19] > 0) {
-                combat_effects[slot]->picture = g_C58E;
+                combat_effects[slot]->picture = holy_arms_picture;
                 combat_effects[slot]->help_entry = 0x26F;
                 strcpy(combat_effects[slot]->name, holy_arms_name);
                 num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[21] > 0) {
-                combat_effects[slot]->picture = g_C592;
+                combat_effects[slot]->picture = charm_of_life_picture;
                 combat_effects[slot]->help_entry = 0x270;
                 strcpy(combat_effects[slot]->name, charm_of_life_name);
                 num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[2] > 0) {
-                combat_effects[slot]->picture = g_C59E;
+                combat_effects[slot]->picture = zombie_mastery_picture;
                 combat_effects[slot]->help_entry = 0x271;
                 strcpy(combat_effects[slot]->name, zombie_mastery_name);
                 num_combat_effects++;
@@ -282,19 +282,19 @@ void far FUN_7A10C(void)
     n = 0;
     switch (combat_structure) {
     case 9:
-        combat_effects[n]->picture = g_C5A4;
+        combat_effects[n]->picture = dispels_non_sorcery_picture;
         combat_effects[n]->help_entry = 0x264;
         strcpy(combat_effects[n]->name, dispels_non_sorcery_text);
         n++;
         break;
     case 10:
-        combat_effects[n]->picture = g_C596;
+        combat_effects[n]->picture = dispels_non_chaos_picture;
         combat_effects[n]->help_entry = 0x265;
         strcpy(combat_effects[n]->name, dispels_non_chaos_text);
         n++;
         break;
     case 11:
-        combat_effects[n]->picture = g_C5A0;
+        combat_effects[n]->picture = dispels_non_nature_picture;
         combat_effects[n]->help_entry = 0x266;
         strcpy(combat_effects[n]->name, dispels_non_nature_text);
         n++;
@@ -302,19 +302,19 @@ void far FUN_7A10C(void)
     }
     switch (combat_node_aura) {
     case 0:
-        combat_effects[n]->picture = g_C5A6;
+        combat_effects[n]->picture = sorcery_node_aura_picture;
         combat_effects[n]->help_entry = 0x267;
         strcpy(combat_effects[n]->name, sorcery_node_aura_name);
         n++;
         break;
     case 1:
-        combat_effects[n]->picture = g_C5A2;
+        combat_effects[n]->picture = nature_node_aura_picture;
         combat_effects[n]->help_entry = 0x269;
         strcpy(combat_effects[n]->name, nature_node_aura_name);
         n++;
         break;
     case 2:
-        combat_effects[n]->picture = g_C598;
+        combat_effects[n]->picture = chaos_node_aura_picture;
         combat_effects[n]->help_entry = 0x268;
         strcpy(combat_effects[n]->name, chaos_node_aura_name);
         n++;
@@ -322,13 +322,13 @@ void far FUN_7A10C(void)
     }
     if (combat_target_type == 1) {
         if (combat_cloud_of_shadow > 0) {
-            combat_effects[n]->picture = g_C59C;
+            combat_effects[n]->picture = cloud_of_darkness_picture;
             combat_effects[n]->help_entry = 0x26A;
             strcpy(combat_effects[n]->name, "Cloud Of Darkness");
             n++;
         }
         if (combat_heavenly_light > 0) {
-            combat_effects[n]->picture = g_C590;
+            combat_effects[n]->picture = holy_light_picture;
             combat_effects[n]->help_entry = 0x26B;
             strcpy(combat_effects[n]->name, "Holy Light");
             n++;
@@ -336,7 +336,7 @@ void far FUN_7A10C(void)
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[i].enchantments[10] > 0) {
-            combat_effects[n]->picture = g_C594;
+            combat_effects[n]->picture = chaos_surge_picture;
             combat_effects[n]->help_entry = 0x26C;
             strcpy(combat_effects[n]->name, "Chaos Surge");
             n++;
@@ -345,7 +345,7 @@ void far FUN_7A10C(void)
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[i].enchantments[0] > 0) {
-            combat_effects[n]->picture = g_C59A;
+            combat_effects[n]->picture = eternal_night_picture;
             combat_effects[n]->help_entry = 0x26D;
             strcpy(combat_effects[n]->name, "Eternal Night");
             n++;
@@ -739,7 +739,7 @@ void far FUN_7AB77(void)
     g_C424 = FUN_08283(compix_lbx, 0x19, g_998E);
     g_C426 = FUN_08283(compix_lbx, 0x1B, g_998E);
     for (i = 0; i < 9; i++) {
-        g_C5A8[i] = FUN_08283(compix_lbx, i + 0x1D, g_998E);
+        active_unit_attack_icons[i] = FUN_08283(compix_lbx, i + 0x1D, g_998E);
     }
     for (i = 0; i < 3; i++) {
         movement_icons[i] = FUN_08283(compix_lbx, i + 0x26, g_998E);

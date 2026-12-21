@@ -2975,9 +2975,9 @@ extern int g_C41E, g_C41C, g_C41A, g_C418;
 extern char g_C40A[];
 extern int g_C408, g_C406;
 /* S6E000.C */
-extern int g_C5D4, g_C5D2, g_C5D0, g_C5CE, g_C5CC, g_C5CA, g_C5C8, g_C5C6, g_C5C4, g_C5C2, g_C5C0;
-extern int g_C5BE, g_C5BC, g_C5BA, g_C5A8[], g_C5A6, g_C5A4, g_C5A2, g_C5A0, g_C59E, g_C59C, g_C59A;
-extern int g_C598, g_C596, g_C594, g_C592, g_C590, g_C58E, g_C58C;
+extern int conquest_lab_picture, conquest_conqueror_picture, conquest_front_picture, conquest_back_picture, conquest_effect_animation, conquest_defeated_animation, scene_frame, conquest_sound, conquest_defeated, conquest_conqueror, win_overlay_picture;
+extern int ending_wizard_picture, defeat_frame_idx, defeat_scaled_picture, active_unit_attack_icons[], sorcery_node_aura_picture, dispels_non_sorcery_picture, nature_node_aura_picture, dispels_non_nature_picture, zombie_mastery_picture, cloud_of_darkness_picture, eternal_night_picture;
+extern int chaos_node_aura_picture, dispels_non_chaos_picture, chaos_surge_picture, charm_of_life_picture, holy_light_picture, holy_arms_picture, crusade_picture;
 /* S6FA80.C */
 extern char *g_C5DA, *g_C5D8, *g_C5D6;
 /* S710D0.C */
