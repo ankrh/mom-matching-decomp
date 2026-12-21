@@ -273,7 +273,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C662(2);
         for (i = 0; i < g_9BE6; i++) {
             if (g_9BE8[i].f_00 <= 0x22)
-                FUN_08211(g_C7FC, 0, &g_9EC6[g_9BE8[i].f_00]);
+                FUN_08211(g_C7FC, 0, &player_heroes[g_9BE8[i].f_00]);
             else
                 strcpy(g_C7FC, unit_types[g_9BE8[i].f_00].name);
             strcat(g_C7FC, " killed by ");

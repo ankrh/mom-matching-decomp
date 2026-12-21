@@ -379,9 +379,9 @@ struct Overland_Unit {
     char road_from_y;
     char pad1F;
 };
-struct s_9EC6 {
+struct Player_Hero {
     char pad0[0x0E];
-    int f_0E;
+    int experience;
 };
 struct Hero_Stats {
     int level;              /* >= 0 for hire at that value, -(value + 1) dead, -20 hired or gone */

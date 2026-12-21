@@ -259,7 +259,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     if (result == 1) {
         FUN_0DE88(4, 4, 4, 4);
         FUN_1C841(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].f_02, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
-        FUN_08211(&g_9EC6[unit], wizard_records[0].heroes[p1].f_02, 0);
+        FUN_08211(&player_heroes[unit], wizard_records[0].heroes[p1].f_02, 0);
     }
     FUN_1E9D3();
     FUN_22515();

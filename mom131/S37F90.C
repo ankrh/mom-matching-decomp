@@ -1,6 +1,6 @@
 /*
    FUN_37F90: writes a save game and updates the saved-slot settings.
-   FUN_38388: loads save game SAVE<n+1>.GAM, reading g_9EC6 only if the file is 123300 bytes.
+   FUN_38388: loads save game SAVE<n+1>.GAM, reading player_heroes only if the file is 123300 bytes.
  */
 #include "MOM.H"
 struct Spell_Data far *spell_data;
@@ -54,7 +54,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CB4, 0x960, 2, handle);
     FUN_09447(&g_9D22, 0, 2, 1, handle);
     FUN_09447(g_913A, 1, 250, handle);
-    FUN_09447(g_9EC6, 16, 35, handle);
+    FUN_09447(player_heroes, 16, 35, handle);
     FUN_0948C(handle);
     if (p1 < 8) {
         g_BDCE[p1] = 1;
@@ -113,9 +113,9 @@ void far FUN_38388(int p1)
     FUN_09418(&g_9D22, 0, 2, 1, handle);
     FUN_09418(g_913A, 1, 250, handle);
     if (bad == 0)
-        FUN_09418(g_9EC6, 16, 35, handle);
+        FUN_09418(player_heroes, 16, 35, handle);
     else
-        FUN_10272(g_9EC6, 0x221);
+        FUN_10272(player_heroes, 0x221);
     FUN_0948C(handle);
 }
 

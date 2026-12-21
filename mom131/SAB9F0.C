@@ -11,7 +11,7 @@
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
-   it there, and fills its name, f_0C and f_0E from g_9EC6[b] or hero_stats[a][b]; returns 1.
+   it there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
    FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
@@ -296,8 +296,8 @@ int far FUN_AC2B6(int a, int b, int c, int d)
         wizard_records[a].heroes[c].f_10[i] = -1;
     if (d == 1) {
         if (a == 0) {
-            FUN_08211(wizard_records[0].heroes[c].f_02, 0, &g_9EC6[b]);
-            unit_list[g_BD92 - 1].experience = g_9EC6[b].f_0E;
+            FUN_08211(wizard_records[0].heroes[c].f_02, 0, &player_heroes[b]);
+            unit_list[g_BD92 - 1].experience = player_heroes[b].experience;
             unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
         } else {
             FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);

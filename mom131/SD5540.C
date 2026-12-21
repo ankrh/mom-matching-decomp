@@ -43,7 +43,7 @@ void far FUN_D5540(int size)
     tower_sites = (struct Tower_Site far *)FUN_07F20(FUN_07B8F(3));
     g_9CC0 = (struct s_9CC0 far *)FUN_07F20(FUN_07B8F(0x15F));
     g_9998 = (struct s_9998 far *)FUN_07F20(FUN_07B8F(7));
-    g_9EC6 = (struct s_9EC6 far *)FUN_07F20(FUN_07B8F(0x25));
+    player_heroes = (struct Player_Hero far *)FUN_07F20(FUN_07B8F(0x25));
     item_list = (struct Item_Record far *)FUN_07F20(FUN_07B8F(0x1B1));
     g_913A = (char far *)FUN_07F20(FUN_07B8F(0x11));
     spell_data = (struct Spell_Data far *)FUN_07F20(FUN_07B8F(0x1E5));

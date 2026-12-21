@@ -93,7 +93,7 @@ char far *g_9EB0[2];
 char far *g_9EB8[2];
 int g_9EC0;
 struct Overland_Unit far *unit_list;
-struct s_9EC6 far *g_9EC6;
+struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
 char g_B6B2[22];
 char g_B6C8;
