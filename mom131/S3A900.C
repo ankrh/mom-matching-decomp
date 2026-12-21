@@ -38,7 +38,7 @@ struct Destroyed_Building destroyed_buildings[20];
 signed char g_9B94;
 struct Disbanded_Unit disbanded_units[20];
 char g_9BE6;
-struct s_9BE8 g_9BE8[20];
+struct Killed_Unit killed_units[20];
 char g_9C38;
 unsigned char g_9C39[20];
 char g_9C4D;

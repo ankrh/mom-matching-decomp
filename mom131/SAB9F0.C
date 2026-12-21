@@ -3,11 +3,11 @@
    g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
-   the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
+   the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110)
    and FUN_3E6F2's positive counts to destroyed_buildings.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
-   and have f_03 == -1 to g_9BE8.
+   and have f_03 == -1 to killed_units.
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
@@ -189,9 +189,9 @@ void far FUN_ABD91(int arg)
         for (i = 0; i < old_n; i++) {
             if (list[j] != old_list[i]) {
                 if (g_9BE6 < 20) {
-                    g_9BE8[g_9BE6].f_00 = unit_list[old_list[i]].unit_type;
-                    g_9BE8[g_9BE6].f_02 = arg;
-                    g_9BE8[g_9BE6].f_03 = 110;
+                    killed_units[g_9BE6].unit_type = unit_list[old_list[i]].unit_type;
+                    killed_units[g_9BE6].city = arg;
+                    killed_units[g_9BE6].spell = 110;
                     g_9BE6 = g_9BE6 + 1;
                 }
             } else {
@@ -261,9 +261,9 @@ void far FUN_ABFDD(int arg)
         FUN_A41C0(i, 0x73, &b, c, 0);
         FUN_7DAF0(a, b, c);
         if (a == 0 && unit_list[i].owner == -1 && g_9BE6 < 20) {
-            g_9BE8[g_9BE6].f_00 = unit_list[i].unit_type;
-            g_9BE8[g_9BE6].f_02 = -1;
-            g_9BE8[g_9BE6].f_03 = 0x71;
+            killed_units[g_9BE6].unit_type = unit_list[i].unit_type;
+            killed_units[g_9BE6].city = -1;
+            killed_units[g_9BE6].spell = 0x71;
             g_9BE6 = g_9BE6 + 1;
         }
     }

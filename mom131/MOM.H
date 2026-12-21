@@ -2712,7 +2712,7 @@ extern unsigned char g_9C4E[];
 extern char g_9C4D;
 extern unsigned char g_9C39[];
 extern char g_9C38;
-extern struct s_9BE8 g_9BE8[];
+extern struct Killed_Unit killed_units[];
 extern char g_9BE6;
 extern struct Disbanded_Unit disbanded_units[];
 extern signed char g_9B94;

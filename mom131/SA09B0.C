@@ -4,7 +4,7 @@
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
-   events from random_events, then the disbanded_units, g_9BE8, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
+   events from random_events, then the disbanded_units, killed_units, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
    g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
@@ -272,16 +272,16 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9BE6; i++) {
-            if (g_9BE8[i].f_00 <= 0x22)
-                FUN_08211(g_C7FC, 0, &player_heroes[g_9BE8[i].f_00]);
+            if (killed_units[i].unit_type <= 0x22)
+                FUN_08211(g_C7FC, 0, &player_heroes[killed_units[i].unit_type]);
             else
-                strcpy(g_C7FC, unit_types[g_9BE8[i].f_00].name);
+                strcpy(g_C7FC, unit_types[killed_units[i].unit_type].name);
             strcat(g_C7FC, " killed by ");
-            FUN_08211(name, 0, &spell_data[g_9BE8[i].f_03]);
+            FUN_08211(name, 0, &spell_data[killed_units[i].spell]);
             strcat(g_C7FC, name);
-            if (g_9BE8[i].f_02 >= 0) {
+            if (killed_units[i].city >= 0) {
                 strcat(g_C7FC, "Plague in " + 6);
-                FUN_08211(name, 0, &city_list[g_9BE8[i].f_02]);
+                FUN_08211(name, 0, &city_list[killed_units[i].city]);
                 strcat(g_C7FC, name);
             }
             FUN_0D400(0x46, g_C9D8 + g_C9DC + y, g_C7FC);

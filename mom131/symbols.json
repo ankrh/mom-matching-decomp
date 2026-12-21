@@ -2879,7 +2879,7 @@
   "g_9B94": {"WIZARDS.EXE": "ds:0x9B94"},
   "disbanded_units": {"WIZARDS.EXE": "ds:0x9B96"},
   "g_9BE6": {"WIZARDS.EXE": "ds:0x9BE6"},
-  "g_9BE8": {"WIZARDS.EXE": "ds:0x9BE8"},
+  "killed_units": {"WIZARDS.EXE": "ds:0x9BE8"},
   "g_9C38": {"WIZARDS.EXE": "ds:0x9C38"},
   "g_9C39": {"WIZARDS.EXE": "ds:0x9C39"},
   "g_9C4D": {"WIZARDS.EXE": "ds:0x9C4D"},

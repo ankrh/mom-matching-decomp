@@ -277,10 +277,10 @@ struct Disbanded_Unit {
     char reason;         /* 0 lack of food, 1 lack of gold, 2 lack of mana, 3 no room for new units, 4 drowned */
     char pad3;
 };
-struct s_9BE8 {
-    int f_00;
-    char f_02;
-    unsigned char f_03;
+struct Killed_Unit {
+    int unit_type;
+    char city;           /* city_list index, -1 none */
+    unsigned char spell;  /* spell_data index */
 };
 struct Race_Type {
     char *name;
