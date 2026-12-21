@@ -114,7 +114,7 @@ void far FUN_B6960(int a, int b)
             g_CA38 = FUN_08283(g_6C53, 44, g_998E);
         }
     }
-    g_CA54 = FUN_08283(g_6C4A, wizard_records[b].portrait + 46, g_998E);
+    casting_wizard_picture = FUN_08283(g_6C4A, wizard_records[b].portrait + 46, g_998E);
     handle = FUN_08283(g_6C4A, pic, g_998E);
     FUN_138DC(handle);
     FUN_0F818();
@@ -129,7 +129,7 @@ void far FUN_B6AFF(void)
     y = 42;
     FUN_1295D();
     FUN_0B250(x + 7, y + 8, 319, 199);
-    FUN_13A01(x + 8, y + 3, g_CA54);
+    FUN_13A01(x + 8, y + 3, casting_wizard_picture);
     FUN_13913(x + 55, y + 54, g_CA3E);
     FUN_0B250(0, 0, 319, y + 105);
     if (animation_frame < 30 && spell_animations == 1 && g_CA50 == 0) {

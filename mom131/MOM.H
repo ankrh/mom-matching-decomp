@@ -3051,7 +3051,7 @@ extern int g_CA52, g_CA50, g_CA4E, g_CA4C;
 extern char g_CA46[];
 extern int g_CA44, g_CA42, g_CA40, g_CA3E, g_CA3C, g_CA3A, g_CA38, g_CA36, g_CA34, g_CA32;
 /* SB8A10.C */
-extern int g_CA64, g_CA62, g_CA60, g_CA5E, g_CA5C, g_CA5A, g_CA58, g_CA56, g_CA54;
+extern int raise_background_picture, g_CA62, g_CA60, g_CA5E, raised_unit_picture, g_CA5A, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
 /* SBC4A0.C */
 extern char g_CA6A[], far *g_CA66;
 /* SBFB20.C */

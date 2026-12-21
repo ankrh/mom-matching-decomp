@@ -43,7 +43,7 @@ void far FUN_7CDC0(void)
     g_C7EA = FUN_08283("HALOFAM", 0x20, g_998E);
     g_C7FA = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, g_998E);
     FUN_224B9(FUN_7D1A1, 2);
-    if (g_CA56 == g_BD8C)
+    if (spell_of_mastery_winner == g_BD8C)
         for (i = 1; i < num_players; i++)
             if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
     count = 0;
@@ -216,7 +216,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, ":");
     strcat(text_buf, space);
     value = 0;
-    if (wizard_fortresses[g_BD8C].active == 1 && (g_CA56 == -1 || g_CA56 == g_BD8C))
+    if (wizard_fortresses[g_BD8C].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == g_BD8C))
         value = 2000 - g_BD90 * 2;
     if (value >= 0) strcat(text_buf, "+");
     else { }
@@ -232,7 +232,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, "Mastery");
     strcat(text_buf, colon);
     value = 0;
-    if (g_CA56 == g_BD8C) value = 250;
+    if (spell_of_mastery_winner == g_BD8C) value = 250;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     FUN_13913(base, 161, g_C7EA);
