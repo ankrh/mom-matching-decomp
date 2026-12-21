@@ -4,9 +4,9 @@
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting g_C098's) and the selected city's name and units.
  * FUN_4BDE0: collects indices of cities belonging to g_BD8C and initializes their f_1C when zero.
- * FUN_4BE46: updates the count and copies entries from g_C0B6 into g_C0B8 starting at g_C0C8.
+ * FUN_4BE46: updates the count and copies entries from g_C0B6 into g_C0B8 starting at first_shown_row.
  * FUN_4BE79: creates a click area for each displayed city row and stores its handle in g_C0A0.
- * FUN_4BEE6: sets g_C0C6 to g_C0C8 plus 9, capped at 9 and g_C09C.
+ * FUN_4BEE6: sets num_shown_rows to first_shown_row plus 9, capped at 9 and g_C09C.
  */
 #include "MOM.H"
 int g_C098;
@@ -45,9 +45,9 @@ void far FUN_4AFA0(void)
     g_C0B4 = 16;
     g_C0B2 = 16;
     FUN_4BDE0();
-    g_C0C8 = g_C09A;
+    first_shown_row = g_C09A;
     FUN_4BE46();
-    FUN_4533A(g_C0C8, &count, units);
+    FUN_4533A(first_shown_row, &count, units);
     FUN_22515();
     FUN_224B9(FUN_4B622, 1);
     FUN_1FC82(1);
@@ -66,7 +66,7 @@ void far FUN_4AFA0(void)
         FUN_0DE88(0, 0, 6, 0xF);
         ok = FUN_1DB79(0xEF, 0xB6, "", g_950E, "O", -1);
         esc = FUN_1DF57("\033");
-        if (g_C0C8 == 0) {
+        if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
             help_regions[2].help_entry = -1;
             up_key = -1000;
@@ -79,7 +79,7 @@ void far FUN_4AFA0(void)
             up_l = FUN_1DB79(0xB, 0x1A, "", g_9512, "", -1);
             up_r = FUN_1DB79(0x12B, 0x1A, "", g_9512, "", -1);
         }
-        if (g_C0C8 + 9 == g_C09C || g_C0C6 == g_C09C) {
+        if (first_shown_row + 9 == g_C09C || num_shown_rows == g_C09C) {
             help_regions[1].help_entry = -1;
             help_regions[3].help_entry = -1;
             dn_key = -1000;
@@ -101,22 +101,22 @@ void far FUN_4AFA0(void)
         }
         if (input == up_l || input == up_r || input == up_key) {
             FUN_071FF();
-            if (g_C0C8 != 0) {
-                if (g_C0C8 - 5 >= 0)
-                    g_C0C8 -= 5;
+            if (first_shown_row != 0) {
+                if (first_shown_row - 5 >= 0)
+                    first_shown_row -= 5;
                 else
-                    g_C0C8 = 0;
+                    first_shown_row = 0;
                 FUN_4BE46();
                 redraw = 1;
             }
         }
         if (input == dn_l || input == dn_r || input == dn_key) {
             FUN_071FF();
-            if (g_C0C8 + 9 < g_C09C) {
-                if (g_C0C8 + 14 < g_C09C)
-                    g_C0C8 += 5;
+            if (first_shown_row + 9 < g_C09C) {
+                if (first_shown_row + 14 < g_C09C)
+                    first_shown_row += 5;
                 else
-                    g_C0C8++;
+                    first_shown_row++;
                 FUN_4BE46();
                 redraw = 1;
             }
@@ -143,7 +143,7 @@ void far FUN_4AFA0(void)
         for (i = 0; i < g_C09E; i++) {
             if (-g_C0A0[i] == input) {
                 FUN_071FF();
-                g_C09A = g_C0C8;
+                g_C09A = first_shown_row;
                 g_9644 = g_C0B8[i];
                 if (city_list[g_9644].size == 0) {
                     FUN_5B593(0, -1, -1);
@@ -151,7 +151,7 @@ void far FUN_4AFA0(void)
                     FUN_4B56E();
                     FUN_4BDE0();
                     FUN_4BE46();
-                    FUN_4533A(g_C0C8, &count, units);
+                    FUN_4533A(first_shown_row, &count, units);
                     FUN_4B4E3();
                     redraw = 1;
                 } else {
@@ -225,7 +225,7 @@ void far FUN_4B622(void)
     FUN_4BEE6();
     FUN_1278A();
     FUN_13913(0, 0, g_9514);
-    if (g_C0C8 == 0 && g_C09C > 9) {
+    if (first_shown_row == 0 && g_C09C > 9) {
         FUN_13D2C(g_9512, 1);
         FUN_13913(0xB, 0x1A, g_9512);
         FUN_13D2C(g_9512, 1);
@@ -236,7 +236,7 @@ void far FUN_4B622(void)
         FUN_13D2C(g_9512, 0);
         FUN_13913(0x12B, 0x1A, g_9512);
     }
-    if (g_C09C > 9 && (g_C0C8 + 9 == g_C09C || g_C0C6 == g_C09C)) {
+    if (g_C09C > 9 && (first_shown_row + 9 == g_C09C || num_shown_rows == g_C09C)) {
         FUN_13D2C(g_9510, 1);
         FUN_13913(0xB, 0x8B, g_9510);
         FUN_13D2C(g_9510, 1);
@@ -291,7 +291,7 @@ void far FUN_4B622(void)
     strcat(text_buf, "MP");
     FUN_0CA11(0x114, 0xAC, text_buf);
     FUN_0C662(1);
-    for (i = 0; i < g_C0C6; i++) {
+    for (i = 0; i < num_shown_rows; i++) {
         city = g_C0B8[i];
         if (i == g_C098)
             FUN_0C62F(0xE7);
@@ -365,8 +365,8 @@ void far FUN_4BE46(void)
     int i;
 
     FUN_4BEE6();
-    for (i = 0; i < g_C0C6; i++)
-        g_C0B8[i] = g_C0B6[i + g_C0C8];
+    for (i = 0; i < num_shown_rows; i++)
+        g_C0B8[i] = g_C0B6[i + first_shown_row];
 }
 
 void far FUN_4BE79(void)
@@ -376,7 +376,7 @@ void far FUN_4BE79(void)
 
     g_C09E = 0;
     FUN_4BEE6();
-    for (i = 0; i < g_C0C6; i++) {
+    for (i = 0; i < num_shown_rows; i++) {
         x = 30;
         y = i * 14 + 26;
         x2 = x + 0x103;
@@ -388,10 +388,10 @@ void far FUN_4BE79(void)
 
 void far FUN_4BEE6(void)
 {
-    g_C0C6 = g_C0C8 + 9;
-    if (g_C0C6 > 9)
-        g_C0C6 = 9;
-    if (g_C0C6 > g_C09C)
-        g_C0C6 = g_C09C;
+    num_shown_rows = first_shown_row + 9;
+    if (num_shown_rows > 9)
+        num_shown_rows = 9;
+    if (num_shown_rows > g_C09C)
+        num_shown_rows = g_C09C;
 }
 

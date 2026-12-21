@@ -2887,15 +2887,15 @@ extern int g_C092;
 /* S4AFA0.C */
 extern int *g_C0B8, *g_C0B6, g_C0B4, g_C0B2, g_C0A0[], g_C09E, g_C09C, g_C09A, g_C098;
 /* S4C040.C */
-extern char g_C11A[], *g_C118, *g_C116;
-extern signed char *g_C114;
-extern char *g_C112;
-extern int *g_C110;
-extern char *g_C0E8[];
-extern int g_C0E6, g_C0E4, g_C0E2, g_C0E0, g_C0DE, *g_C0DC, *g_C0DA, g_C0D8, *g_C0D6, g_C0D4;
-extern int g_C0D2, g_C0D0, g_C0CE, g_C0CC, g_C0CA, g_C0C8, g_C0C6, g_C0C4, *g_C0C2, g_C0C0, g_C0BE;
+extern char g_C11A[], *army_group_x, *army_group_y;
+extern signed char *army_row_unit_counts;
+extern char *army_group_plane;
+extern int *army_list_units;
+extern char *army_enchantment_names[];
+extern int army_gold_upkeep, army_mana_upkeep, army_food_upkeep, army_grid_left, army_grid_top, *army_unit_controls, *army_hero_controls, num_army_hero_controls, *army_hero_units, army_hero_slots_left;
+extern int army_hero_slots_top, g_C0D0, g_C0CE, num_army_unit_controls, army_num_units, first_shown_row, num_shown_rows, army_num_groups, *army_row_controls, num_army_row_controls, g_C0BE;
 extern char g_C0BC[];
-extern int g_C0BA;
+extern int army_list_selected;
 /* S4D7A0.C */
 extern char g_C124[];
 extern int g_C122, g_C120, g_C11E, g_C11C;

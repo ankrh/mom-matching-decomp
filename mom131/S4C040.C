@@ -7,41 +7,41 @@
  * FUN_4D0E7 searches successive groups for a record index and returns its position.
  * FUN_4D14B counts the current player's units and collects their distinct positions into groups.
  * FUN_4D256 groups matching records into an index list and counts them per row.
- * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
+ * FUN_4D327 sets num_shown_rows to first_shown_row plus six, capped at six and army_num_groups.
  * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
  * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
  * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
  */
 #include "MOM.H"
-int g_C0BA;
+int army_list_selected; /* position of the framed unit in the grid */
 char g_C0BC[2];
 int g_C0BE;
-int g_C0C0;
-int *g_C0C2;
-int g_C0C4;
-int g_C0C6;
-int g_C0C8;
-int g_C0CA;
-int g_C0CC;
+int num_army_row_controls;
+int *army_row_controls;
+int army_num_groups;
+int num_shown_rows;
+int first_shown_row; /* index of the first group or city in the list's top row */
+int army_num_units;
+int num_army_unit_controls;
 int g_C0CE;
 int g_C0D0;
-int g_C0D2;
-int g_C0D4;
-int *g_C0D6;
-int g_C0D8;
-int *g_C0DA;
-int *g_C0DC;
-int g_C0DE;
-int g_C0E0;
-int g_C0E2;
-int g_C0E4;
-int g_C0E6;
-char *g_C0E8[20];
-int *g_C110;
-char *g_C112;
-signed char *g_C114;
-char *g_C116;
-char *g_C118;
+int army_hero_slots_top;
+int army_hero_slots_left;
+int *army_hero_units; /* unit_list index per hero slot, -1 when empty */
+int num_army_hero_controls;
+int *army_hero_controls; /* -1000 for an empty hero slot */
+int *army_unit_controls;
+int army_grid_top;
+int army_grid_left;
+int army_food_upkeep;
+int army_mana_upkeep;
+int army_gold_upkeep;
+char *army_enchantment_names[20];
+int *army_list_units;
+char *army_group_plane;
+signed char *army_row_unit_counts;
+char *army_group_y;
+char *army_group_x;
 char g_C11A[2];
 void far FUN_4C040(void)
 {
@@ -49,14 +49,14 @@ void far FUN_4C040(void)
     int x1, y1, x2, y2, first, esc;
     register int i, input;
     FUN_4D351();
-    g_C0E0 = 0x4D;
-    g_C0DE = 0x18;
-    g_C0D4 = 0xC;
-    g_C0D2 = 5;
+    army_grid_left = 0x4D;
+    army_grid_top = 0x18;
+    army_hero_slots_left = 0xC;
+    army_hero_slots_top = 5;
     g_C0D0 = 5;
     g_C0CE = 0xA8;
     FUN_4D14B();
-    g_C0C8 = 0;
+    first_shown_row = 0;
     FUN_4D256();
     FUN_22515();
     FUN_224B9(FUN_4C732, 1);
@@ -65,9 +65,9 @@ void far FUN_4C040(void)
     if (num_cur_group_units == 0)
         first = 1;
     FUN_4D060();
-    g_C0E6 = FUN_9632E(g_BD8C);
-    g_C0E4 = FUN_966A2(g_BD8C);
-    g_C0E2 = FUN_96380(g_BD8C);
+    army_gold_upkeep = FUN_9632E(g_BD8C);
+    army_mana_upkeep = FUN_966A2(g_BD8C);
+    army_food_upkeep = FUN_96380(g_BD8C);
     FUN_138DC(g_9576);
     FUN_0F818();
     FUN_0F3DE(0, 0xF3);
@@ -75,7 +75,7 @@ void far FUN_4C040(void)
     FUN_0F31B(0, 1);
     FUN_1A147();
     FUN_7B253();
-    g_C0BA = 0;
+    army_list_selected = 0;
     done = 0;
     while (done == 0) {
         FUN_07246();
@@ -84,7 +84,7 @@ void far FUN_4C040(void)
         info = FUN_1DB79(0x111, 0xA3, "", g_9572, "I", -1);
         ok = FUN_1DB79(0x111, 0xB6, "", g_9570, "O", -1);
         esc = FUN_1DF57("\033");
-        if (g_C0C8 == 0) {
+        if (first_shown_row == 0) {
             upKey = -1000;
             upR = -1000;
             upL = -1000;
@@ -93,7 +93,7 @@ void far FUN_4C040(void)
             upR = FUN_1DB79(0xFA, 0x1A, "", g_9576, "", -1);
             upL = FUN_1DB79(0x3C, 0x1A, "", g_9576, "", -1);
         }
-        if (g_C0C8 + 6 == g_C0C4 || g_C0C6 == g_C0C4) {
+        if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
             downKey = -1000;
             downR = -1000;
             downL = -1000;
@@ -122,24 +122,24 @@ void far FUN_4C040(void)
         }
         if (input == upR || input == upL || input == upKey) {
             FUN_071FF();
-            if (g_C0C8 != 0) {
-                g_C0C8--;
+            if (first_shown_row != 0) {
+                first_shown_row--;
                 FUN_4D256();
                 redraw = 1;
             }
         }
         if (input == downR || input == downL || input == downKey) {
             FUN_071FF();
-            if (g_C0C8 + 6 < g_C0C4) {
-                g_C0C8++;
+            if (first_shown_row + 6 < army_num_groups) {
+                first_shown_row++;
                 FUN_4D256();
                 redraw = 1;
             }
         }
-        for (i = 0; i < g_C0CC; i++) {
-            if (g_C0DC[i] == input) {
+        for (i = 0; i < num_army_unit_controls; i++) {
+            if (army_unit_controls[i] == input) {
                 FUN_071FF();
-                g_BD8E = g_C110[i];
+                g_BD8E = army_list_units[i];
                 g_BD86 = unit_list[g_BD8E].plane;
                 FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
                 if (g_9444 == 1)
@@ -151,20 +151,20 @@ void far FUN_4C040(void)
                 break;
             }
         }
-        for (i = 0; i < g_C0CC; i++) {
-            if (-g_C0DC[i] == input) {
+        for (i = 0; i < num_army_unit_controls; i++) {
+            if (-army_unit_controls[i] == input) {
                 FUN_1A147();
                 FUN_4CFC9(i, &x1, &y1, &x2, &y2);
-                FUN_49323(g_C110[i], x1, y1, x2, y2);
+                FUN_49323(army_list_units[i], x1, y1, x2, y2);
                 FUN_224B9(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
                 FUN_4D060();
                 FUN_1FC82(1);
-                g_C0E6 = FUN_9632E(g_BD8C);
-                g_C0E4 = FUN_966A2(g_BD8C);
-                g_C0E2 = FUN_96380(g_BD8C);
+                army_gold_upkeep = FUN_9632E(g_BD8C);
+                army_mana_upkeep = FUN_966A2(g_BD8C);
+                army_food_upkeep = FUN_96380(g_BD8C);
                 FUN_1A147();
                 FUN_7B253();
                 redraw = 1;
@@ -172,20 +172,20 @@ void far FUN_4C040(void)
                 break;
             }
         }
-        for (i = 0; i < g_C0CC; i++) {
-            if (g_C0DC[i] == hover) {
-                g_C0BA = i;
+        for (i = 0; i < num_army_unit_controls; i++) {
+            if (army_unit_controls[i] == hover) {
+                army_list_selected = i;
                 break;
             }
         }
-        for (i = 0; i < g_C0D8; i++) {
-            if (g_C0DA[i] == hover) {
-                g_C0BA = FUN_4D0E7(g_C0D6[i]);
+        for (i = 0; i < num_army_hero_controls; i++) {
+            if (army_hero_controls[i] == hover) {
+                army_list_selected = FUN_4D0E7(army_hero_units[i]);
                 break;
             }
         }
-        for (i = 0; i < g_C0D8; i++) {
-            if (g_C0DA[i] == input) {
+        for (i = 0; i < num_army_hero_controls; i++) {
+            if (army_hero_controls[i] == input) {
                 FUN_071FF();
                 g_BD8E = wizard_records[g_BD8C].heroes[i].unit_idx;
                 g_BD86 = unit_list[g_BD8E].plane;
@@ -197,19 +197,19 @@ void far FUN_4C040(void)
                 break;
             }
         }
-        for (i = 0; i < g_C0D8; i++) {
-            if (-g_C0DA[i] == input) {
+        for (i = 0; i < num_army_hero_controls; i++) {
+            if (-army_hero_controls[i] == input) {
                 FUN_1A147();
                 FUN_4D5D0(i, &x1, &y1, &x2, &y2);
-                FUN_49323(g_C0D6[i], x1, y1, x2, y2);
+                FUN_49323(army_hero_units[i], x1, y1, x2, y2);
                 FUN_224B9(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
                 FUN_4D060();
-                g_C0E6 = FUN_9632E(g_BD8C);
-                g_C0E4 = FUN_966A2(g_BD8C);
-                g_C0E2 = FUN_96380(g_BD8C);
+                army_gold_upkeep = FUN_9632E(g_BD8C);
+                army_mana_upkeep = FUN_966A2(g_BD8C);
+                army_food_upkeep = FUN_96380(g_BD8C);
                 FUN_1A147();
                 FUN_7B253();
                 FUN_4D327();
@@ -271,27 +271,27 @@ void far FUN_4C732(void)
     c2[2] = 0x81;
     FUN_0C6BD(1, c2);
     FUN_0C54E(1, 0xF, 0, 0);
-    FUN_0CA82(0x2D, 0xAD, g_C0E6);
-    FUN_0CA82(0x2D, 0xB7, g_C0E4);
-    FUN_0CA82(0x2D, 0xC0, g_C0E2);
+    FUN_0CA82(0x2D, 0xAD, army_gold_upkeep);
+    FUN_0CA82(0x2D, 0xB7, army_mana_upkeep);
+    FUN_0CA82(0x2D, 0xC0, army_food_upkeep);
     FUN_0CA11(0x1E, 0xA2, "UPKEEP");
-    FUN_13D2C(g_9576, (g_C0C8 == 0 && g_C0C4 > 6) ?
+    FUN_13D2C(g_9576, (first_shown_row == 0 && army_num_groups > 6) ?
         (FUN_13D2C(g_9576, 1), FUN_13913(0xFA, 0x1A, g_9576), 1) :
         (FUN_13D2C(g_9576, 0), FUN_13913(0xFA, 0x1A, g_9576), 0));
     FUN_13913(0x3C, 0x1A, g_9576);
-    FUN_13D2C(g_9574, (g_C0C4 > 6 && (g_C0C8 + 6 == g_C0C4 || g_C0C6 == g_C0C4)) ?
+    FUN_13D2C(g_9574, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
         (FUN_13D2C(g_9574, 1), FUN_13913(0xFA, 0x8B, g_9574), 1) :
         (FUN_13D2C(g_9574, 0), FUN_13913(0xFA, 0x8B, g_9574), 0));
     FUN_13913(0x3C, 0x8B, g_9574);
     FUN_13913(0x111, 0xA3, g_9572);
     FUN_13913(0x111, 0xB6, g_9570);
-    if (g_C0C4 <= 6) {
+    if (army_num_groups <= 6) {
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
         g_BC06 = -1;
         help_regions[15].help_entry = -1;
     }
-    unit = g_C110[g_C0BA];
+    unit = army_list_units[army_list_selected];
     FUN_0C62F(0xF0);
     for (i = 0; i < 6; i++) {
         slot = wizard_records[g_BD8C].heroes[i].unit_idx;
@@ -313,18 +313,18 @@ void far FUN_4C732(void)
     }
     FUN_0C62F(0xE7);
     k = 0;
-    for (i = 0; i < g_C0C6; i++) {
-        for (j = 0; j < g_C114[i]; j++) {
-            x1 = g_C0E0 + j * 18;
-            y1 = g_C0DE + i * 22;
-            if (k == g_C0BA)
+    for (i = 0; i < num_shown_rows; i++) {
+        for (j = 0; j < army_row_unit_counts[i]; j++) {
+            x1 = army_grid_left + j * 18;
+            y1 = army_grid_top + i * 22;
+            if (k == army_list_selected)
                 FUN_0B89D(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
-            FUN_49959(x1, y1, g_C110[k], 1);
+            FUN_49959(x1, y1, army_list_units[k], 1);
             k++;
         }
     }
     FUN_49897();
-    if (g_C0C4 > 0) {
+    if (army_num_groups > 0) {
         type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
@@ -348,7 +348,7 @@ void far FUN_4C732(void)
         FUN_0C54E(1, 0xF, 0, 0);
         FUN_10038(text_buf);
         FUN_0CA11(0xBC, 0xA1, text_buf);
-        FUN_6A390(unit, g_C0E8, &count);
+        FUN_6A390(unit, army_enchantment_names, &count);
         if (count > 0) {
             FUN_0C54E(1, 0xF, 0, 0);
             n = count;
@@ -356,9 +356,9 @@ void far FUN_4C732(void)
                 n = 4;
             for (i = 0; i < n; i++) {
                 if (n < 4)
-                    FUN_0CC63(0x90, i * 7 + 0xAC, g_C0E8[i]);
+                    FUN_0CC63(0x90, i * 7 + 0xAC, army_enchantment_names[i]);
                 else
-                    FUN_0CC63(0x90, i * 6 + 0xAC, g_C0E8[i]);
+                    FUN_0CC63(0x90, i * 6 + 0xAC, army_enchantment_names[i]);
             }
         }
         FUN_0C62F(0);
@@ -370,37 +370,37 @@ void far FUN_4CDFE(void)
 {
     int x1, y1, x2, y2, slot;
     register int i, j;
-    g_C0CC = 0;
+    num_army_unit_controls = 0;
     FUN_4D327();
-    for (i = 0; i < g_C0C6; i++) {
-        for (j = 0; j < g_C114[i]; j++) {
-            x1 = g_C0E0 + j * 18 + 1;
-            y1 = g_C0DE + i * 22 + 1;
+    for (i = 0; i < num_shown_rows; i++) {
+        for (j = 0; j < army_row_unit_counts[i]; j++) {
+            x1 = army_grid_left + j * 18 + 1;
+            y1 = army_grid_top + i * 22 + 1;
             x2 = x1 + 18;
             y2 = y1 + 15;
-            g_C0DC[g_C0CC] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
-            g_C0CC++;
+            army_unit_controls[num_army_unit_controls] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            num_army_unit_controls++;
         }
     }
-    g_C0C0 = 0;
-    for (i = 0; i < g_C0C6; i++) {
-        x1 = g_C0E0 + 1;
-        y1 = g_C0DE + i * 22 + 1;
+    num_army_row_controls = 0;
+    for (i = 0; i < num_shown_rows; i++) {
+        x1 = army_grid_left + 1;
+        y1 = army_grid_top + i * 22 + 1;
         x2 = x1 + 0xA2;
         y2 = y1 + 15;
-        g_C0C2[g_C0C0] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
-        g_C0C0++;
+        army_row_controls[num_army_row_controls] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+        num_army_row_controls++;
     }
-    g_C0D8 = 6;
+    num_army_hero_controls = 6;
     for (i = 0; i < 6; i++) {
         slot = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
-            g_C0DA[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
-            g_C0D6[i] = wizard_records[g_BD8C].heroes[i].unit_idx;
+            army_hero_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            army_hero_units[i] = wizard_records[g_BD8C].heroes[i].unit_idx;
         } else {
-            g_C0DA[i] = -1000;
-            g_C0D6[i] = -1;
+            army_hero_controls[i] = -1000;
+            army_hero_units[i] = -1;
         }
     }
 }
@@ -410,21 +410,21 @@ void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
     int done, column;
     register int total, row;
     row = 0;
-    total = g_C114[row];
+    total = army_row_unit_counts[row];
     done = 0;
     while (!done) {
         if (total > n) {
-            total = total - g_C114[row];
+            total = total - army_row_unit_counts[row];
             column = n - total;
             total = column;
-            *x1 = g_C0E0 + total * 18 - 1;
-            *y1 = g_C0DE + row * 22 - 1;
+            *x1 = army_grid_left + total * 18 - 1;
+            *y1 = army_grid_top + row * 22 - 1;
             *x2 = *x1 + 18;
             *y2 = *y1 + 16;
             done = 1;
         } else {
             row++;
-            total += g_C114[row];
+            total += army_row_unit_counts[row];
         }
     }
 }
@@ -432,9 +432,9 @@ void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
 void far FUN_4D060(void)
 {
     int a, b, c;
-    a = unit_list[g_C110[g_C0BA]].x;
-    b = unit_list[g_C110[g_C0BA]].y;
-    c = unit_list[g_C110[g_C0BA]].plane;
+    a = unit_list[army_list_units[army_list_selected]].x;
+    b = unit_list[army_list_units[army_list_selected]].y;
+    c = unit_list[army_list_units[army_list_selected]].plane;
     FUN_4F428(0x56, 0xa4, 0x31, 0x21, c, a, b);
 }
 
@@ -445,8 +445,8 @@ int far FUN_4D0E7(int value)
     started = 0;
     found = 0;
     while (!found) {
-        for (i = 0; i < g_C0CC; i++) {
-            if (g_C110[i] == value) {
+        for (i = 0; i < num_army_unit_controls; i++) {
+            if (army_list_units[i] == value) {
                 result = i;
                 found = 1;
                 break;
@@ -454,10 +454,10 @@ int far FUN_4D0E7(int value)
         }
         if (!found) {
             if (!started) {
-                g_C0C8 = 0;
+                first_shown_row = 0;
                 started = 1;
             } else {
-                g_C0C8++;
+                first_shown_row++;
             }
             FUN_4D256();
         }
@@ -468,25 +468,25 @@ int far FUN_4D0E7(int value)
 void far FUN_4D14B(void)
 {
     register int j, found, i;
-    g_C0CA = 0;
-    g_C0C4 = 0;
+    army_num_units = 0;
+    army_num_groups = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == g_BD8C) {
-            g_C0CA++;
+            army_num_units++;
             found = -1;
-            for (j = 0; j < g_C0C4; j++) {
-                if (unit_list[i].x == g_C118[j] &&
-                    unit_list[i].y == g_C116[j] &&
-                    (unit_list[i].plane == g_C112[j] || unit_list[i].in_tower == 1)) {
+            for (j = 0; j < army_num_groups; j++) {
+                if (unit_list[i].x == army_group_x[j] &&
+                    unit_list[i].y == army_group_y[j] &&
+                    (unit_list[i].plane == army_group_plane[j] || unit_list[i].in_tower == 1)) {
                     found = 1;
                     break;
                 }
             }
             if (found == -1) {
-                g_C118[g_C0C4] = unit_list[i].x;
-                g_C116[g_C0C4] = unit_list[i].y;
-                g_C112[g_C0C4] = unit_list[i].plane;
-                g_C0C4++;
+                army_group_x[army_num_groups] = unit_list[i].x;
+                army_group_y[army_num_groups] = unit_list[i].y;
+                army_group_plane[army_num_groups] = unit_list[i].plane;
+                army_num_groups++;
             }
         }
     }
@@ -498,15 +498,15 @@ void far FUN_4D256(void)
     register int i, j;
     FUN_4D327();
     count = 0;
-    for (i = 0; i < g_C0C6; i++) {
-        g_C114[i] = 0;
+    for (i = 0; i < num_shown_rows; i++) {
+        army_row_unit_counts[i] = 0;
         for (j = 0; j < g_BD92; j++) {
             if (unit_list[j].owner == g_BD8C &&
-                unit_list[j].x == g_C118[i + g_C0C8] &&
-                unit_list[j].y == g_C116[i + g_C0C8] &&
-                unit_list[j].plane == g_C112[i + g_C0C8]) {
-                g_C110[count++] = j;
-                g_C114[i] = g_C114[i] + 1;
+                unit_list[j].x == army_group_x[i + first_shown_row] &&
+                unit_list[j].y == army_group_y[i + first_shown_row] &&
+                unit_list[j].plane == army_group_plane[i + first_shown_row]) {
+                army_list_units[count++] = j;
+                army_row_unit_counts[i] = army_row_unit_counts[i] + 1;
             }
         }
     }
@@ -514,28 +514,28 @@ void far FUN_4D256(void)
 
 void far FUN_4D327(void)
 {
-    g_C0C6 = g_C0C8 + 6;
-    if (g_C0C6 > 6)
-        g_C0C6 = 6;
-    if (g_C0C6 > g_C0C4)
-        g_C0C6 = g_C0C4;
+    num_shown_rows = first_shown_row + 6;
+    if (num_shown_rows > 6)
+        num_shown_rows = 6;
+    if (num_shown_rows > army_num_groups)
+        num_shown_rows = army_num_groups;
 }
 
 void far FUN_4D351(void)
 {
     register int i, unit;
-    g_C118 = FUN_07AD2(1000);
-    g_C116 = FUN_07B09(1000);
-    g_C112 = FUN_07B09(1000);
-    g_C114 = FUN_07B09(0x36);
-    g_C110 = FUN_07B09(0x6C);
+    army_group_x = FUN_07AD2(1000);
+    army_group_y = FUN_07B09(1000);
+    army_group_plane = FUN_07B09(1000);
+    army_row_unit_counts = FUN_07B09(0x36);
+    army_list_units = FUN_07B09(0x6C);
     text_buf = FUN_07B09(100);
     for (i = 0; i < 20; i++)
-        g_C0E8[i] = FUN_07B09(20);
-    g_C0DC = FUN_07B09(0x6C);
-    g_C0DA = FUN_07B09(12);
-    g_C0D6 = FUN_07B09(12);
-    g_C0C2 = FUN_07B09(12);
+        army_enchantment_names[i] = FUN_07B09(20);
+    army_unit_controls = FUN_07B09(0x6C);
+    army_hero_controls = FUN_07B09(12);
+    army_hero_units = FUN_07B09(12);
+    army_row_controls = FUN_07B09(12);
     FUN_1278A();
     g_9578[0] = FUN_08266("ARMYLIST", 0, g_998E);
     FUN_13913(0, 0, g_9578[0]);
@@ -577,8 +577,8 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
 
 void far FUN_4D5D0(int n, int *x1, int *y1, int *x2, int *y2)
 {
-    *x1 = g_C0D4 + (n % 2) * 265;
-    *y1 = g_C0D2 + (n / 2) * 51;
+    *x1 = army_hero_slots_left + (n % 2) * 265;
+    *y1 = army_hero_slots_top + (n / 2) * 51;
     *x2 = *x1 + 32;
     *y2 = *y1 + 32;
 }
