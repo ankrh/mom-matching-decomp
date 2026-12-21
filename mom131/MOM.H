@@ -1198,7 +1198,14 @@ extern int g_9D1C;
 extern int g_9D1E;
 extern int g_9648;
 extern int g_9EC0;
-struct s_9C90 { int f_00; char pad02[0x74]; };
+struct s_9C90 {
+    int f_00, f_02, f_04, f_06, f_08, f_0A;
+    signed char f_0C[0x23];
+    signed char f_2F[0x23];
+    signed char f_52[0x24];
+};
+extern int g_CA8A, g_CA8C;
+void far FUN_CEA78(int, int, int, int, int *, int *, int *, int *);
 extern char far *g_9C90;
 void far FUN_D5540(int);
 extern unsigned char g_C320[][10];
