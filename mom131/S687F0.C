@@ -5,6 +5,7 @@
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
  * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
  * FUN_6942A: decrements each player's f_4B0 for every other player, clamping negative values to zero.
+ * FUN_6948F: increases each player's f_12E, f_146 and f_13A values for every other player by 10 when below 100.
  */
 #include "MOM.H"
 void far FUN_687F0(void)
@@ -167,6 +168,18 @@ void far FUN_6942A(void)
 
 void far FUN_6948F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int i, j;
+    for (i = 0; i < g_BD9C; i++) {
+        for (j = 0; j < g_BD9C; j++) {
+            if (i != j) {
+                if (g_9ECA[i].f_12E[j] < 100)
+                    g_9ECA[i].f_12E[j] += 10;
+                if (g_9ECA[i].f_146[j] < 100)
+                    g_9ECA[i].f_146[j] += 10;
+                if (g_9ECA[i].f_13A[j] < 100)
+                    g_9ECA[i].f_13A[j] += 10;
+            }
+        }
+    }
 }
 
