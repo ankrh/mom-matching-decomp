@@ -23,6 +23,7 @@
  *   returns the file handle g_7390.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
+ *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no g_7394 path buffer, so this file omits it.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
  *   into a 0, so the string ends before the extension.
  * FUN_09396: sets g_E5CE, the free memory in K that FUN_0919A's "Insufficient memory" message
@@ -37,7 +38,6 @@ char g_E5D6[16];
 int g_738E = 0;
 int g_7390 = -1;
 int g_7392 = 0;
-char g_7394[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 char g_73C6[] = ".LBX";
 void far FUN_0824A(char *name, int entry)
@@ -106,10 +106,73 @@ int far FUN_08F6E(char * p1, int p2, long * p3, long * p4, int p5)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_0919A()
+void far FUN_0919A(char *name, int code, int entry, int extra)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char msg[120];
+    char num[20];
+
+    strcpy(msg, name);
+    itoa(entry, num, 10);
+    strcat(msg, ".LBX [entry ");
+    strcat(msg, num);
+    strcat(msg, "] ");
+    switch (code) {
+    case 1:
+        strcat(msg, " could not be found.");
+        break;
+    case 2:
+        strcat(msg, " has been corrupted.");
+        break;
+    case 3:
+        strcpy(msg, "Insufficient memory. You need at least ");
+        itoa(g_E5CE, num, 10);
+        strcat(msg, num);
+        strcat(msg, "K free. Try removing all TSR's.");
+        break;
+    case 4:
+        strcat(msg, " was not properly allocated or has been corrupted.");
+        break;
+    case 5:
+        strcat(msg, " failed to reload. Allocation too small by ");
+        itoa(extra, num, 10);
+        strcat(msg, num);
+        strcat(msg, " pages");
+        break;
+    case 7:
+        strcat(msg, " is not an LBX file");
+        break;
+    case 8:
+        strcat(msg, " exceeds number of LBX entries");
+        break;
+    case 9:
+        strcat(msg, " has an incorrect record size");
+        break;
+    case 10:
+        strcat(msg, " exceeds number of defined records");
+        break;
+    case 11:
+        strcpy(msg, name);
+        strcat(msg, g_73C6);
+        strcat(msg, " cannot be reloaded into EMS w/o being first released.");
+        break;
+    case 12:
+        strcat(msg, " EMM loading error. Insufficient EMM.");
+        break;
+    case 13:
+        strcat(msg, " Only pictures may be loaded into reserved EMM");
+        break;
+    case 14:
+        strcat(msg, " EMM loading error. Insufficient EMM.");
+        strcat(msg, " (Reserved EMM) ");
+    case 15:
+        strcat(msg, " LBX to");
+        strcat(msg, " EMM loading error. Insufficient EMM.");
+        strcat(msg, " (Reserved EMM) ");
+        break;
+    case 16:
+        strcat(msg, " Vga file animation frames cannot exceed 65536 bytes");
+    }
+    FUN_07689(msg);
 }
 
 void far FUN_09359(char *s)
