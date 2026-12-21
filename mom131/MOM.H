@@ -1259,6 +1259,8 @@ extern int g_BD92;
 extern int g_BD94;
 int far FUN_70DAA(int, int, int);
 void far FUN_703E4(int, int);
+int far FUN_7090B(int, int, int);
+int far FUN_70B11(int, int, int);
 void far FUN_70E12(void);
 void far FUN_70E6B(void);
 extern int g_BD96;

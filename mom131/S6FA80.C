@@ -1,6 +1,7 @@
 /*
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
  * FUN_6FD69 sets up and draws the surveyor screen.
+ * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a g_9CBC record's name (special >= 300) or the special and its bonus.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
@@ -47,25 +48,123 @@ void far FUN_6FD69(void)
 
 void far FUN_6FE21(void)
 {
-    "Surveyor";
-    "City Resources";
-    "Maximum Pop";
-    "Prod Bonus";
-    "+";
-    "%";
-    "Gold Bonus";
-    "on water.";
-    "on lairs.";
-    "on towers.";
-    "on magic nodes.";
-    "less than 3 squares from any other city.";
-    "Cities cannot be built ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y;
+    int kind;
+    int pop;
+    int prod;
+    int gold;
+    int v4, v5, v6, v7, v8, v9, v10, v11;
+    register int x;
+    register int special;
+
+    x = FUN_187EA();
+    y = FUN_187F5();
+    FUN_0C54E(4, 0, 0, 0);
+    FUN_0C62F(0x94);
+    FUN_0CA11(280, 80, "Surveyor");
+    if (x < 240 && y > 20) {
+        x = (x / 20 + g_BD8A) % 60;
+        y = y / 18 + g_BD88 - 1;
+        pop = 0;
+        prod = 0;
+        gold = 0;
+        if (g_9CB0[g_BD86][y][x] != 0) {
+            FUN_70E12();
+            kind = FUN_5BEBE(x, y, g_BD86);
+            if (kind == 5) {
+                special = FUN_70DAA(x, y, g_BD86);
+                if (special > 0)
+                    kind = 0;
+            }
+            switch (kind) {
+            case 0:
+                FUN_C2746(x, y, g_BD86, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
+                FUN_70E12();
+                FUN_0CA11(280, 143, "City Resources");
+                FUN_70E6B();
+                FUN_0CC63(245, 151, "Maximum Pop");
+                FUN_0CA4C(306, 151, pop);
+                FUN_0CC63(245, 158, "Prod Bonus");
+                FUN_05CD0(prod, g_BFBC, 10);
+                FUN_06637(g_BFBA, "+");
+                FUN_065FE(g_BFBA, g_BFBC);
+                FUN_065FE(g_BFBA, "%");
+                FUN_0C9DC(312, 158, g_BFBA);
+                FUN_0CC63(245, 165, "Gold Bonus");
+                FUN_05CD0(gold, g_BFBC, 10);
+                FUN_06637(g_BFBA, "+");
+                FUN_065FE(g_BFBA, g_BFBC);
+                FUN_065FE(g_BFBA, "%");
+                FUN_0C9DC(312, 165, g_BFBA);
+                break;
+            case 1:
+                FUN_06637(g_BFBC, "on water.");
+                break;
+            case 2:
+                FUN_06637(g_BFBC, "on lairs.");
+                break;
+            case 3:
+                FUN_06637(g_BFBC, "on towers.");
+                break;
+            case 4:
+                FUN_06637(g_BFBC, "on magic nodes.");
+                break;
+            case 5:
+                FUN_06637(g_BFBC, "less than 3 squares from any other city.");
+                break;
+            }
+            if (kind > 0) {
+                FUN_06637(g_BFBA, "Cities cannot be built ");
+                FUN_065FE(g_BFBA, g_BFBC);
+                FUN_0E3D1(246, 143, 67, g_BFBA, 0);
+            }
+        }
+        if (g_9CB0[g_BD86][y][x] != 0) {
+            special = FUN_70DAA(x, y, g_BD86);
+            if (special == 0)
+                special = (unsigned char)g_9CB4[g_BD86][y][x] & 0x20;
+            else if (g_9CB4[g_BD86][y][x] & 0x20)
+                special = special + ((unsigned char)g_9CB4[g_BD86][y][x] & 0x20) + 1000;
+            if (special == 0)
+                special = g_9CB8[g_BD86][y][x] & 0x0F;
+            if (special == 0)
+                special = g_9CB8[g_BD86][y][x] & 0x40;
+            if (special == 0)
+                special = g_9CB8[g_BD86][y][x] & 0x80;
+            if (special == 0)
+                special = FUN_7090B(x, y, g_BD86);
+            if (special == 0)
+                special = FUN_70B11(x, y, g_BD86);
+            if (FUN_ED62B(x, y, g_BD86) == 1)
+                FUN_703E4(2, special);
+            else if (FUN_EDAB1(x, y, g_BD86) == 1)
+                FUN_703E4(13, special);
+            else if (FUN_ED904(x, y, g_BD86) == 1)
+                FUN_703E4(3, special);
+            else if (FUN_ED8B7(x, y, g_BD86) == 1)
+                FUN_703E4(10, special);
+            else if (FUN_ED95D(x, y, g_BD86) == 1)
+                FUN_703E4(4, special);
+            else if (FUN_EDA0F(x, y, g_BD86) == 1)
+                FUN_703E4(5, special);
+            else if (FUN_EDA5A(x, y, g_BD86) == 1)
+                FUN_703E4(1, special);
+            else if (FUN_ED9BC(x, y, g_BD86) == 1)
+                FUN_703E4(6, special);
+            else if (FUN_ECC94(x, y, g_BD86) == 1) {
+                if (FUN_70EA3(x, y, g_BD86) == 1)
+                    FUN_703E4(8, special);
+                else
+                    FUN_703E4(12, special);
+            } else if (FUN_ED6A5(x, y, g_BD86) == 1) {
+                if (FUN_ED71B(x, y, g_BD86) == 1)
+                    FUN_703E4(0, special);
+                else
+                    FUN_703E4(7, special);
+            } else if (special == 201)
+                FUN_703E4(2, special);
+        }
+    }
 }
 
 void far FUN_703E4(int terrain, int special)
@@ -223,7 +322,7 @@ void far FUN_703E4(int terrain, int special)
     FUN_0E3D1(247, 121, 66, g_BFBC, 2);
 }
 
-void far FUN_7090B(void)
+int far FUN_7090B(int x, int y, int plane)
 {
     "Tower";
     "Cave";
@@ -238,7 +337,7 @@ void far FUN_7090B(void)
     __emit__(0);
 }
 
-void far FUN_70B11(void)
+int far FUN_70B11(int x, int y, int plane)
 {
     "Sorcery Node";
     "Nature Node";
