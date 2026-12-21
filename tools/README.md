@@ -1,0 +1,35 @@
+# Tools
+
+Tools for a byte-matching C reconstruction of a DOS game built with Borland C++ 3.1: they
+compile candidate source in DOSBox-X, compare it with the game's executables, lay out and fill
+the source tree, place its data, and relink each executable for a byte-for-byte comparison.
+Each tool's docstring says what it does and how to run it.
+
+## What they assume
+
+- MZ executables built with Borland C++ 3.1 (BCC, TASM, TLINK, its C0 start-up and libraries),
+  medium model, overlaid segments if any through Borland's VROOMM overlay manager.
+- One source tree per version, `matches.json` and `symbols.json` in it (`matching/version_dos.py`
+  gives their formats), a C or assembly file per code segment, and two headers: one of record
+  layouts and one of globals and prototypes that every file includes.
+- Placeholder names by address: routines `FUN_<prefix><file offset>`, globals
+  `g_<prefix><DS offset>`, segment files `<letter><file offset>.C`.
+- `setup_toolchain.py` for the paths of Borland C++ 3.1, DOSBox-X and the game, kept in an
+  untracked `toolchain.json` at the root.
+
+## Adapting them to another game
+
+Copy `tools/` and write a `project.json` at the repository's root:
+
+| Key | What it gives |
+|---|---|
+| `game` | the game's name |
+| `version` | the source tree the tools default to |
+| `executables` | each executable, in the order names prefer them (the first is the main one), with its name prefix and the SHA-256 of the game's file |
+| `segment_file_prefix` | the letter of the main executable's segment files |
+| `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
+| `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |
+| `prompts` | the matching agents' task prompts, for a routine and for data |
+
+The prompts, `matching/bench/` (a benchmark of models on this game's routines) and the tools'
+examples in their docstrings are this project's own.

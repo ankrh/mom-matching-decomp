@@ -26,7 +26,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import (TASM_OPTS, Exe, Obj, compare, compile_candidate, data_problems,  # noqa: E402
                        game_exe, scratch)
-from version_dos import PREFIX, Manifest, Symbols  # noqa: E402
+from version_dos import MAIN_EXE, PREFIX, VERSION, Manifest, Symbols  # noqa: E402
 
 SLACK = 16          # a segment starts within the paragraph of its frame
 
@@ -88,8 +88,8 @@ def names_of(obj, seg, at, ds, bind):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('exe')
-    ap.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)), 'mom131'))
-    ap.add_argument('--from', dest='src', default='WIZARDS.EXE')
+    ap.add_argument('--version', default=VERSION)
+    ap.add_argument('--from', dest='src', default=MAIN_EXE)
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
     exe, src = Exe(game_exe(a.exe)), Exe(game_exe(a.src))

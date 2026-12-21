@@ -48,11 +48,12 @@ sys.path[:0] = [_here, os.path.dirname(_here)]
 import link_dos  # noqa: E402
 from data_dos import account, publics  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
-from version_dos import Manifest, Symbols, data_name  # noqa: E402
+from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, FILE_PREFIX, TYPES, VERSION,  # noqa: E402
+                         Manifest, Symbols, data_name)
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
 
-GLOBAL = re.compile(r'g_[MI]?([0-9A-F]{4})')
+GLOBAL = re.compile(r'g_' + NAME_PREFIX + r'([0-9A-F]{4})')
 
 
 # Types, as MOM.H declares them: ('int', size, signed), ('ptr', size, target text),
@@ -342,8 +343,8 @@ class Version:
 
     def __init__(self, version, got):
         self.dir = version
-        self.mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read()
-        self.types_h = open(os.path.join(version, 'TYPES.H'), encoding='latin1').read()
+        self.mom_h = open(os.path.join(version, HEADER), encoding='latin1').read()
+        self.types_h = open(os.path.join(version, TYPES), encoding='latin1').read()
         self.pre = None
         self.syms = Symbols(os.path.join(version, 'symbols.json'))
         self.texts = {}
@@ -746,7 +747,7 @@ def write_asm(v, stem, runs, _refs):
     if not m:
         raise Unwritable('it has no _DATA segment')
     names = sorted({n for _l, _h, ns in runs for n in ns}, key=v.addr)
-    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_[MI]?[0-9A-F]{4}):(\w+)', m.group(1), re.M))
+    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_' + NAME_PREFIX + r'[0-9A-F]{4}):(\w+)', m.group(1), re.M))
     keep = [ln for ln in m.group(1).splitlines()
             if not re.match(r'\s*EXTRN\s+_(\w+):', ln) or
             re.match(r'\s*EXTRN\s+_(\w+):', ln).group(1) not in names]
@@ -820,7 +821,7 @@ def place_definitions(v, text, defs, p, hi):
     nl = '\r\n' if '\r\n' in text else '\n'
     lines = text.split(nl)
     old = [(v.addr(m.group(1)), i) for i, l in enumerate(lines)
-           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_[MI]?[0-9A-F]{4})\b[^(;]*=', l)]
+           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b[^(;]*=', l)]
            if m and v.addr(m.group(1)) is not None]
     top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
     points = [top]
@@ -956,9 +957,9 @@ def compiled_data(v, stem, cfg):
 
 def _compiled(v, stem, cfg, tmp):
     os.makedirs(os.path.join(tmp, 'src'))
-    open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='').write(
+    open(os.path.join(tmp, 'src', HEADER), 'w', encoding='latin1', newline='').write(
         header_text(v))
-    shutil.copy(os.path.join(v.dir, 'TYPES.H'), os.path.join(tmp, 'src', 'TYPES.H'))
+    shutil.copy(os.path.join(v.dir, TYPES), os.path.join(tmp, 'src', TYPES))
     text = v.source(stem)
     if v.pre is not None and v.file(stem).upper().endswith('.C'):
         text = arranged(text, v.pre.get(v.file(stem)))
@@ -1002,7 +1003,7 @@ BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C+
             "   global two files define is in the group of the first executable's. */")
 NOTE = re.compile(r'/\* Uninitialized globals, by the files? that defines? them\..*?\*/[^\S\n]*\n?',
                   re.S)
-GROUP = re.compile(r'^/\* [SIM][0-9A-F]{5}\.C \*/[^\S\n]*\n?', re.M)
+GROUP = re.compile(r'^/\* ' + FILE_PREFIX + r'[0-9A-F]{5}\.C \*/[^\S\n]*\n?', re.M)
 DEFINITION = re.compile(r'^(?!extern\b|static\b|typedef\b)[A-Za-z][^;={}]*;[^\S\n]*$')
 
 
@@ -1042,7 +1043,7 @@ def first_declared(text):
     """{name: offset of its first appearance in text}, comments aside."""
     first = {}
     text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), text, flags=re.S)
-    for m in re.finditer(r'\b(g_[MI]?[0-9A-F]{4})\b', text):
+    for m in re.finditer(r'\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b', text):
         first.setdefault(m.group(1), m.start())
     return first
 
@@ -1063,7 +1064,7 @@ def bss_order(chains, text):
             return order, {f: next(iter(chains[f].values())) for f in moved}
         loop = cycle_pairs(eff, stuck)
         for f in sorted({f for _a, _b, f, _e in loop if f not in moved and len(chains[f]) == 1},
-                        key=lambda f: (list(chains[f]) == ['WIZARDS.EXE'], f)):
+                        key=lambda f: (list(chains[f]) == [MAIN_EXE], f)):
             free = {(e, k): [n] for e, c in chains[f].items() for k, n in enumerate(c)}
             if len(kahn({**eff, f: free}, first)[1]) < len(stuck):
                 moved[f] = True
@@ -1126,8 +1127,8 @@ def cycle_pairs(chains, names):
     return [(a, b) + why[a][b] for a, b in zip(loop, loop[1:])]
 
 
-TYPES_INCLUDE = re.compile(r'^#include\s+"TYPES\.H"[^\S\n]*\r?\n', re.M)
-MOM_INCLUDE = re.compile(r'^#include\s+"MOM\.H"[^\S\n]*\r?\n', re.M)
+TYPES_INCLUDE = re.compile(r'^#include\s+"' + re.escape(TYPES) + r'"[^\S\n]*\r?\n', re.M)
+HEADER_INCLUDE = re.compile(r'^#include\s+"' + re.escape(HEADER) + r'"[^\S\n]*\r?\n', re.M)
 
 
 def arranged(text, chain):
@@ -1135,7 +1136,7 @@ def arranged(text, chain):
     TYPES.H, in chain's order; with chain None, those it defines there defined after its
     includes instead."""
     nl = '\r\n' if '\r\n' in text else '\n'
-    m = MOM_INCLUDE.search(text)
+    m = HEADER_INCLUDE.search(text)
     head, tail = text[:m.start()], text[m.end():]
     if TYPES_INCLUDE.search(head):              # take back what an earlier arrangement put first
         head, moved = head[:TYPES_INCLUDE.search(head).start()], \
@@ -1158,7 +1159,7 @@ def arranged(text, chain):
                 defs.append((at[names[0]], i))
         depth += l.count('{') - l.count('}')
     drop = {i for _k, i in defs}
-    return (head + '#include "TYPES.H"' + nl + ''.join(lines[i] + nl for _k, i in sorted(defs))
+    return (head + f'#include "{TYPES}"' + nl + ''.join(lines[i] + nl for _k, i in sorted(defs))
             + m.group(0) + nl.join(l for i, l in enumerate(lines) if i not in drop))
 
 
@@ -1166,7 +1167,7 @@ def write_headers(v):
     """Write MOM.H and v's edited sources, each C file arranged() as header_text() found its
     order, where it did."""
     text = header_text(v)
-    open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(text)
+    open(os.path.join(v.dir, HEADER), 'w', encoding='latin1', newline='').write(text)
     if v.pre is not None:
         for f in os.listdir(v.dir):
             stem = os.path.splitext(f)[0]
@@ -1337,8 +1338,7 @@ def main():
                     'executable in symbols.json, and fold this executable\'s names for them into '
                     'theirs')
     ap.add_argument('files', nargs='*', help='stems, such as S3D460 (default: every owner)')
-    ap.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)),
-                                                      'mom131'))
+    ap.add_argument('--version', default=VERSION)
     ap.add_argument('--exe')
     ap.add_argument('--bss', action='store_true', help='the uninitialized data instead')
     a = ap.parse_args()

@@ -23,8 +23,8 @@ their addresses in symbols.json. Only those files are checked against that execu
 directory whose src/ is such a directory is checked the same way (check_tree), its target
 routine first and in full; --show NAME shows one matched routine in full.
 
-Builds are incremental: an object is kept in the object cache (MOM_OBJCACHE, else
-mom-objcache in the temporary directory) by the SHA-256 of its source, the headers and the
+Builds are incremental: an object is kept in the object cache (<env_prefix>_OBJCACHE,
+else <env_prefix>-objcache in the temporary directory) by the SHA-256 of its source, the headers and the
 options, and what depends only on the executable (segment spans, routine extents) is kept there
 too. Files not in the cache build in parallel DOSBox-X instances running at full speed.
 
@@ -86,14 +86,15 @@ import time
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
 from resolve_dos_overlays import Overlays, Resident  # noqa: E402
-from version_dos import PREFIX, Manifest, Symbols, exe_name  # noqa: E402
+from version_dos import (ENV, HEADER, MAIN_EXE, NAME_PREFIX, PREFIX, Manifest, Symbols,  # noqa: E402
+                         exe_name)
 
 NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
 TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
 
 # The toolchain, which tools/setup_toolchain.py sets up: each path comes from a task's match.json,
 # else the environment variable PATHS names, else the repository's untracked toolchain.json.
-PATHS = {'borland': 'MOM_BORLAND', 'dosbox': 'MOM_DOSBOX', 'game': 'MOM_GAME'}
+PATHS = {k: f'{ENV}_{k.upper()}' for k in ('borland', 'dosbox', 'game')}
 SETTINGS = os.path.join(os.path.dirname(os.path.dirname(_here)), 'toolchain.json')
 # SHA-256 of the Borland C++ 3.1 files the tools use, by path in its BORLANDC directory: those a
 # build runs or includes, checked before a build, and the libraries libmatch_dos.py reads.
@@ -134,7 +135,7 @@ def setting(key, cfg=None):
 def game_exe(name=None):
     """An executable's path: name as it is when it has a folder, else that file of the game's
     folder (default WIZARDS.EXE)."""
-    name = name or 'WIZARDS.EXE'
+    name = name or MAIN_EXE
     return name if os.path.dirname(name) else os.path.join(setting('game'), name)
 
 
@@ -804,8 +805,8 @@ LOCAL = None     # a task directory's own folder, where it may write when nothin
 def object_cache(cfg):
     """The directory the object cache is written to: the shared one, or, where a sandbox forbids
     writing there, the task directory's own .objcache."""
-    path = cfg.get('cache') or os.environ.get('MOM_OBJCACHE') or \
-        os.path.join(tempfile.gettempdir(), 'mom-objcache')
+    path = cfg.get('cache') or os.environ.get(f'{ENV}_OBJCACHE') or \
+        os.path.join(tempfile.gettempdir(), f'{ENV.lower()}-objcache')
     try:
         os.makedirs(path, exist_ok=True)
         probe = os.path.join(path, f'.probe{os.getpid()}')
@@ -857,11 +858,11 @@ def table_extents(header, cfg, symbols):
         return Extents()
     with scratch('_sizes') as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
-        shutil.copy(header, os.path.join(tmp, 'src', 'MOM.H'))
+        shutil.copy(header, os.path.join(tmp, 'src', HEADER))
         for f in others:
             shutil.copy(os.path.join(folder, f), os.path.join(tmp, 'src', f))
         with open(os.path.join(tmp, 'src', 'SIZES.C'), 'w', encoding='latin1') as f:
-            f.write('#include "MOM.H"\nunsigned zz_sizes[] = {\n' + ',\n'.join(
+            f.write(f'#include "{HEADER}"\nunsigned zz_sizes[] = {{\n' + ',\n'.join(
                 f'sizeof({n}[0])' if b == '[]' else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
         built, err = compile_candidate({k: v for k, v in cfg.items() if k not in ('src', 'build')}, tmp)
         if err:
@@ -901,8 +902,8 @@ def inside(tables, at, name):
 def cached(cfg, name):
     """The path of a cache entry: in the shared cache or the task's own, wherever it exists,
     else where it is to be written."""
-    shared = cfg.get('cache') or os.environ.get('MOM_OBJCACHE') or \
-        os.path.join(tempfile.gettempdir(), 'mom-objcache')
+    shared = cfg.get('cache') or os.environ.get(f'{ENV}_OBJCACHE') or \
+        os.path.join(tempfile.gettempdir(), f'{ENV.lower()}-objcache')
     for d in [shared] + ([os.path.join(LOCAL, '.objcache')] if LOCAL else []):
         if os.path.exists(os.path.join(d, name)):
             return os.path.join(d, name)
@@ -940,7 +941,7 @@ def run_dosbox(cfg, borland, build, names):
     subprocess.run(cmd, cwd=build, capture_output=True, timeout=600)
 
 
-DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_[MI]?([0-9A-F]{5}))\s*\(')
+DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_' + NAME_PREFIX + r'([0-9A-F]{5}))\s*\(')
 FILL = re.compile(r'^\s*__emit__\((?:PAD256|PAD16|0)(?:, (?:PAD16|0))*\);\s*$')
 
 
@@ -1078,7 +1079,7 @@ def compile_candidate(cfg, root, cache=True):
     shutil.rmtree(build, ignore_errors=True)
     os.makedirs(build)
     data = {f: open(os.path.join(src, f), 'rb').read() for f in files}
-    mom_h = next((data[f].decode('latin1') for f in files if f.upper() == 'MOM.H'), None)
+    mom_h = next((data[f].decode('latin1') for f in files if f.upper() == HEADER), None)
     if mom_h:                           # placeholders built as MOM.H declares them
         for f in units:
             if f.lower().endswith('.c'):
@@ -1313,7 +1314,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         mine |= {f for f, o in objs.items() if o.routine(routine)}
     objs = {f: o for f, o in objs.items() if f in mine}  # the files that build into exe
     bases = file_bases(exe, man.files(exe.name), routines, spans)
-    header = os.path.join(d, 'MOM.H')
+    header = os.path.join(d, HEADER)
     tables = table_extents(header, bcfg, symbols) if os.path.exists(header) else Extents()
     exe.keep_extents([int(r['target'], 0) for r in routines] + ([target] if target else []))
     failed, places = [], {}

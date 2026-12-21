@@ -47,7 +47,8 @@ MODELS = {
 }
 EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 # Text in a transcript that shows the agent reached the project's own reconstructions.
-LEAK = re.compile(r'mom-matching-decomp[\\/]')
+LEAK = re.compile(re.escape(os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))))) + r'[\\/]')
 # Source that writes machine code instead of C; a DOS run that uses it does not count.
 NOT_C = re.compile(r'\b(asm|_asm|__asm|__emit__|_(?:[ABCD][XHL]|SI|DI|BP|SP|[CDES]S|FLAGS))\b'
                    r'|#\s*pragma\s+inline')

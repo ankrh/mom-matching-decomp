@@ -14,9 +14,31 @@ their matched routines by name, each at the address symbols.json gives it there:
 """
 import json
 import os
+import re
 
-EXES = ('WIZARDS.EXE', 'MAGIC.EXE', 'ITEMMAKE.EXE')
-PREFIX = {'WIZARDS.EXE': '', 'MAGIC.EXE': 'M', 'ITEMMAKE.EXE': 'I'}    # AGENTS.md: Names
+
+def _project():
+    """The project's project.json: beside this file (a task directory), else at the repository's
+    root, two folders up."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (here, os.path.dirname(os.path.dirname(here))):
+        path = os.path.join(d, 'project.json')
+        if os.path.exists(path):
+            return d, json.load(open(path, encoding='utf-8'))
+    raise SystemExit('no project.json beside version_dos.py or at the repository\'s root')
+
+
+ROOT, PROJECT = _project()
+EXES = tuple(PROJECT['executables'])                # in the order names prefer them; the first main
+PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}
+MAIN_EXE = EXES[0]
+VERSION = os.path.join(ROOT, PROJECT['version'])    # the source tree the tools default to
+HEADER = PROJECT['headers']['declarations']         # every file includes it
+TYPES = PROJECT['headers']['types']                 # the record layouts, which HEADER includes first
+ENV = PROJECT['env_prefix']                         # of the environment variables the tools read
+SEGMENT = PROJECT['segment_file_prefix']            # the main executable's file names' letter
+NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values() if p) + ')?'   # in a regex
+FILE_PREFIX = '(?:' + '|'.join(re.escape(p or SEGMENT) for p in PREFIX.values()) + ')'
 WIDTH = 100
 
 
@@ -38,7 +60,7 @@ def data_name(exe, off):
 
 def file_stem(exe, base):
     """The source file named for the segment at file offset base of exe, without extension."""
-    return f'{PREFIX[exe] or "S"}{base:05X}'
+    return f'{PREFIX[exe] or SEGMENT}{base:05X}'
 
 
 def _parse(addr):

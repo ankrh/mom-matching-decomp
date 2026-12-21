@@ -27,7 +27,7 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [MATCHING, os.path.dirname(MATCHING)]
 from match_dos import Exe, game_exe  # noqa: E402
 from layout_dos import FILL, definitions  # noqa: E402
-from version_dos import PREFIX, Manifest, Symbols, fun_name  # noqa: E402
+from version_dos import FILE_PREFIX, PREFIX, VERSION, Manifest, Symbols, fun_name  # noqa: E402
 
 WINDOW = 0x400                  # how far before its data's place now a file's first literal may be
 LITERAL = re.compile(r'^\s*"(?:[^"\\]|\\.)*";\s*$')
@@ -96,7 +96,7 @@ def data_places(verify_out):
     """{segment file: (ds offset, size)} of the files whose matched routines place their data, from
     the output of `match_dos.py verify`."""
     return {m.group(1) + '.C': (int(m.group(3), 16), int(m.group(2)))
-            for m in re.finditer(r'^DATA MATCH ([SMI][0-9A-F]{5})\.OBJ: (\d+) bytes at ds:0x([0-9A-F]+)',
+            for m in re.finditer(r'^DATA MATCH (' + FILE_PREFIX + r'[0-9A-F]{5})\.OBJ: (\d+) bytes at ds:0x([0-9A-F]+)',
                                  verify_out, re.M)}
 
 
@@ -162,8 +162,7 @@ def seed_text(text, lits, matched_names, exe):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    p.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(MATCHING)),
-                                                     'mom131'))
+    p.add_argument('--version', default=VERSION)
     p.add_argument('--exe')
     p.add_argument('files', nargs='*')
     a = p.parse_args()

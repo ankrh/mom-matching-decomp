@@ -1,5 +1,6 @@
-"""Batch matching for MoM 1.31: runs one matching agent per routine over chosen code segments of
-an executable (--exe, default WIZARDS.EXE) and integrates each match into the version's source.
+"""Batch matching for the project's version (project.json): runs one matching agent per routine
+over chosen code segments of an executable (--exe, default the main one) and integrates each
+match into the version's source.
 
     batch_dos.py plan SEGS [--only FUN_X,... | --only-for AGENT=FUN_X,... ...]
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
@@ -19,12 +20,12 @@ which only a TASM module rebuilds, and none in a segment written as an .ASM file
 
 A run starts only while the version verifies. An agent (one of MATCHERS) works in its own
 directory under --runs-dir with a copy of the whole version in src/ (it edits the segment's file
-and MOM.H), AGENTS.md, ASSEMBLY.md, the target listing and the harness, and never sees the
+and the headers), AGENTS.md, ASSEMBLY.md, the target listing and the harness, and never sees the
 repository; match.py checks the target and the whole version in one build, as the judge does. A
 run counts when the pristine harness finds the same, it edits no other source, writes no code as
 bytes, and uses assembly only in a routine where the inventory finds signs of it (else the run is
 held as asm_review); comments, and the copy of DS through AX that AGENTS.md has written as two asm
-lines, do not count. The driver then takes the run's file and MOM.H as they are where the
+lines, do not count. The driver then takes the run's file and headers as they are where the
 version's copies have not changed since the run started, else merges them element by element
 (merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
 adds the routine to matches.json and the names it bound to symbols.json, lays the file out again
@@ -78,15 +79,16 @@ TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
-from version_dos import Manifest, Symbols, exe_name, file_stem, fun_name  # noqa: E402
+from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, PROJECT, TYPES,  # noqa: E402
+                         VERSION, Manifest, Symbols, exe_name, file_stem, fun_name)
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, LayoutError, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
 from run_bench import (HERE as BENCH, MODELS, NOT_C, codex_home, codex_login_refreshed,  # noqa: E402
                        ensure_python, parse_claude, parse_codex, run_agent, run_nudged)
 
-VERSION = os.path.join(REPO, 'mom131')
-EXE = 'WIZARDS.EXE'                                     # the executable worked on (--exe)
+HEADERS = (HEADER, TYPES)                               # the headers a run may edit
+EXE = MAIN_EXE                                          # the executable worked on (--exe)
 AGENT = 'opus-high'                                     # the default matching agent
 MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',   # AGENTS.md:
             'terra-high': 'Matched by GPT-6.1 Terra on high effort.'}               # the agents whose
@@ -112,7 +114,7 @@ def at_of(name):
     at = symbols().address(name, EXE)
     if at is not None and at[0] == 'code':
         return at[1]
-    m = re.fullmatch(r'(?:FUN_)?[MI]?([0-9A-F]{5})', name.strip().upper())
+    m = re.fullmatch(r'(?:FUN_)?' + NAME_PREFIX + r'([0-9A-F]{5})', name.strip().upper())
     if not m:
         sys.exit(f'{name}: not a routine name')
     return int(m.group(1), 16)
@@ -231,7 +233,7 @@ def best_attempt(runs_dir, name):
 
 
 def seed(run_dir, sf, name, attempt):
-    """Put an earlier attempt in previous/ of a task directory: its routine, its MOM.H changes,
+    """Put an earlier attempt in previous/ of a task directory: its routine, its header changes,
     the judge's report and the agent's closing notes. Returns the TASK.md line about it."""
     r, report = attempt
     old = os.path.join(r['run_dir'])
@@ -246,10 +248,10 @@ def seed(run_dir, sf, name, attempt):
     prev = os.path.join(run_dir, 'previous')
     os.makedirs(prev)
     write_lf(os.path.join(prev, name + '.c'), code + '\n')
-    diff = difflib.unified_diff(read_lf(os.path.join(old, '_base', 'MOM.H')).splitlines(),
-                                source('MOM.H').splitlines(),
-                                'MOM.H before', 'MOM.H after', lineterm='', n=1)
-    write_lf(os.path.join(prev, 'MOM.H.diff'), '\n'.join(diff) + '\n')
+    diff = [ln for h in HEADERS for ln in difflib.unified_diff(
+        (read_lf(os.path.join(old, '_base', h)) or '').splitlines(), (source(h) or '').splitlines(),
+        f'{h} before', f'{h} after', lineterm='', n=1)]
+    write_lf(os.path.join(prev, 'headers.diff'), '\n'.join(diff) + '\n')
     write_lf(os.path.join(prev, 'report.txt'), report)
     with open(os.path.join(prev, 'notes.txt'), 'w', encoding='utf-8', newline='\n') as f:
         f.write((r.get('final') or '') + '\n')
@@ -261,8 +263,8 @@ def seed(run_dir, sf, name, attempt):
                           f'({r.get("detail") or ""})',
            'version_broke': f'it matched, but broke other routines ({r.get("detail") or ""})'}
     state = how.get(r['outcome'], f'it matched, but {r["outcome"]}')
-    return (f'- An earlier attempt at {name} is in `previous/`: its code (`{name}.c`), the MOM.H '
-            f'changes it made (`MOM.H.diff`), the check of it (`report.txt`) and its author\'s '
+    return (f'- An earlier attempt at {name} is in `previous/`: its code (`{name}.c`), the header '
+            f'changes it made (`headers.diff`), the check of it (`report.txt`) and its author\'s '
             f'closing notes (`notes.txt`); {state}. The files here may have changed since, and '
             f'the notes are that author\'s reading, not established facts: test a claim in them '
             f'before you rely on it. Start from the attempt if it helps.\n')
@@ -309,6 +311,7 @@ def task_dir(run_dir, exe_path, edits=None):
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'version_dos.py'), run_dir)
+    shutil.copy2(os.path.join(REPO, 'project.json'), run_dir)
 
 
 def tools_sentence(agent):
@@ -327,20 +330,20 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT
     man = manifest()
     sf = segfile(base)
     text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
-    new = {} if text else {sf: lay_out_file(sf, '/*\n */\n#include "MOM.H"\n', VERSION, exe_path)[0]}
+    new = {} if text else {sf: lay_out_file(sf, f'/*\n */\n#include "{HEADER}"\n', VERSION, exe_path)[0]}
     task_dir(run_dir, exe_path, new)
     json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'file': sf, 'src': 'src',
                'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     names = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'), EXE)
-    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man.bcc, **toolchain()},
+    for a, e, n in table_extents(os.path.join(run_dir, 'src', HEADER), {'bcc': man.bcc, **toolchain()},
                                  dict(names)):
         for x in range(a + 1, e):       # an address inside a global reads as that global's field
             names.setdefault(('ds', x), f'{n} +0x{x - a:X}')
     write_lf(os.path.join(run_dir, 'target.txt'), listing(Exe(exe_path), at, symbols=names))
     attempt = runs_dir and best_attempt(runs_dir, fun(at))
     note = seed(run_dir, sf, fun(at), attempt) if attempt else ''
-    prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
+    prompt = open(os.path.join(REPO, PROJECT['prompts']['routine']), encoding='utf-8').read().format(
         exe=EXE, target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man.bcc, others=note,
         asm_evidence=evidence, tools=tools_sentence(agent))
     if agent not in MATCHERS:       # only with --judge-only: main() refuses it otherwise
@@ -389,7 +392,7 @@ def run_check(run_dir, vdir):
 
 def judge(run_dir, at, base, asm_ok, span):
     """Check the run with the pristine harness: (verdict, bindings, detail). It may edit only its
-    segment's file and MOM.H, and assembly in the lines it adds is held for review
+    segment's file and the headers, and assembly in the lines it adds is held for review
     ('asm_review') unless asm_ok, the inventory finding signs of it in the routine. A routine
     defined in the segment file must lie in span, the segment's [start, end), or be one that
     matches.json lists in the file (where no segment table gives the end, a file's last routine
@@ -400,7 +403,7 @@ def judge(run_dir, at, base, asm_ok, span):
     os.makedirs(vdir)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
     sf = segfile(base)
-    bad = edits_check(run_dir, vdir, (sf, 'MOM.H'))
+    bad = edits_check(run_dir, vdir, (sf,) + HEADERS)
     if bad:
         return bad[0], {}, bad[1]
     listed = set(manifest().names(EXE, sf)) if sf in manifest().files(EXE) else set()
@@ -409,7 +412,7 @@ def judge(run_dir, at, base, asm_ok, span):
         if d and d.group(1) not in listed and not span[0] <= at_of(d.group(1)) < span[1]:
             return 'foreign_def', {}, f'defines {d.group(1)}, which is not in this segment'
     added = []                                  # the code lines it adds, comments blanked
-    for f in (sf, 'MOM.H'):
+    for f in (sf,) + HEADERS:
         was = set(code(read_lf(os.path.join(run_dir, '_base', f))).splitlines())
         added += [ln for ln in code(read_lf(os.path.join(vdir, 'src', f))).splitlines()
                   if ln not in was and not FILL.match(ln)]     # a new file's placeholders
@@ -444,11 +447,11 @@ def merge(ours, base, theirs, tmp):
     return r.stdout.decode('latin1'), r.returncode
 
 
-DECL = re.compile(r'\b(FUN_[MI]?[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_[MI]?[0-9A-F]{4})\b')
-DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[MI]?[0-9A-F]{5})\s*\([^;]*$')
-GNAME = re.compile(r'\bg_[MI]?[0-9A-F]{4}\b')
+DECL = re.compile(r'\b(FUN_' + NAME_PREFIX + r'[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b')
+DEFN = re.compile(r'^[A-Za-z].*\b(FUN_' + NAME_PREFIX + r'[0-9A-F]{5})\s*\([^;]*$')
+GNAME = re.compile(r'\bg_' + NAME_PREFIX + r'[0-9A-F]{4}\b')
 EXTERNS = re.compile(r'^extern\s[^(){}=;/]*;\s*$')       # globals only: `extern int g_A, *g_B[];`
-DATA = re.compile(r'^(?:static\s+)?[A-Za-z_][\w\s*]*?\b(g_[MI]?[0-9A-F]{4})\b')
+DATA = re.compile(r'^(?:static\s+)?[A-Za-z_][\w\s*]*?\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b')
 
 
 class Part(str):
@@ -485,7 +488,7 @@ def braces(ln):
 
 
 def elements(text, source):
-    """A file as [(key, text)]. MOM.H: a struct block keyed by its tag, a routine's declaration
+    """A file as [(key, text)]. A header: a struct block keyed by its tag, a routine's declaration
     line by the routine, and each global of an `extern` line by the global (a Part), so two edits
     of one line that declare different globals merge. A segment's source: its top comment, a
     routine's definition keyed by the routine, with the comment and #pragma lines just above it
@@ -718,7 +721,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     text, one both changed alike (but for whitespace) takes it. When both changed it differently,
     a top comment takes the union of their lines, a struct merges by field (merge_struct, else git
     merge-file), the target routine's definition takes theirs and another routine's ours; anything
-    else conflicts. A new element goes after the element before it on its side; then MOM.H's
+    else conflicts. A new element goes after the element before it on its side; then a header's
     globals are joined into `extern` lines again (joined()), and a source's routine definitions
     are put in address order in the places routine definitions hold."""
     if source:                                  # layout filler is not merged but laid out again
@@ -768,22 +771,22 @@ def merge_elements(ours, base, theirs, tmp, source, target):
 
 
 def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=None):
-    """Add a judged run to the version: its file and MOM.H as they are where the version's copy
+    """Add a judged run to the version: its file and the headers as they are where the version's copy
     is still the one the run started from, else merged element by element; then matches.json,
     symbols.json, the layout, and settle()."""
     sf = segfile(base)
-    files = [sf, 'MOM.H', 'matches.json', 'symbols.json']
+    files = [sf, *HEADERS, 'matches.json', 'symbols.json']
     saved = {f: read_lf(os.path.join(VERSION, f)) if os.path.exists(os.path.join(VERSION, f)) else None
              for f in files}
     tmp = os.path.join(run_dir, '_merge')
     os.makedirs(tmp, exist_ok=True)
     merged = {}
-    for f in (sf, 'MOM.H'):
+    for f in (sf,) + HEADERS:
         was, theirs = read_lf(os.path.join(run_dir, '_base', f)), read_lf(os.path.join(run_dir, 'src', f))
         if (saved[f] or '') == was:
             merged[f] = theirs
             continue
-        text, conflicts = merge_elements(saved[f] or '', was, theirs, tmp, f != 'MOM.H', fun(at))
+        text, conflicts = merge_elements(saved[f] or '', was, theirs, tmp, f not in HEADERS, fun(at))
         if conflicts:
             return 'conflict', f'{conflicts} conflicts in {f}'
         merged[f] = text
@@ -799,7 +802,7 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
         man.add(EXE, sf, fun(at), syms)
         man.save()
         relayout(sf, exe_path, run_dir)
-        for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
+        for f in stale_placeholders(saved[HEADER] or '', merged[HEADER], exe_path, sf):
             saved[f] = read_lf(os.path.join(VERSION, f))
             relayout(f, exe_path, run_dir)
     except Exception as e:              # the version is left as it was, its files uncommitted
@@ -811,16 +814,16 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
             errors = [ln for ln in str(e).splitlines() if ln.startswith('Error')]
             return 'conflict', ('the merge does not compile: ' + '; '.join(errors))[:200]
         return 'merge_failed', repr(e)[:200]
-    return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent],
+    return settle(run_dir, saved, exe_path, commit, f'{os.path.basename(VERSION)}: match {fun(at)} in {sf}', trailer=MATCHERS[agent],
                   seed=(sf, inv) if inv else None)
 
 
 def stale_placeholders(old_h, new_h, exe_path, sf):
-    """The other segment files with a placeholder whose prototype the merge changed in MOM.H: a
+    """The other segment files with a placeholder whose prototype the merge changed in the header: a
     placeholder is defined as its prototype says (layout_dos.signature), so they are laid out
     again."""
     lines = set(old_h.splitlines()) ^ set(new_h.splitlines())
-    names = set(re.findall(r'\b(FUN_[MI]?[0-9A-F]{5})\s*\(', '\n'.join(lines)))
+    names = set(re.findall(r'\b(FUN_' + NAME_PREFIX + r'[0-9A-F]{5})\s*\(', '\n'.join(lines)))
     matched = {r['routine'].lstrip('_') for r in matched_rows()}
     spans = segment_spans(exe_path)
     out = set()
@@ -902,7 +905,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         write_lf(os.path.join(run_dir, 'version-before.txt'), out0)
         return ('version_red' if failed(rc0, out0) else 'version_broke'), first
     if commit:
-        paths = [os.path.join('mom131', f) for f in saved]
+        paths = [os.path.join(os.path.relpath(VERSION, REPO), f) for f in saved]
         try:
             subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
             subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
@@ -1154,7 +1157,7 @@ class Batch:
 # ---------------------------------------------------------------------------------------------
 # Integrating runs a batch did not: stopped before their turn to merge, or held for review
 
-RUN_NAME = re.compile(r'^(FUN_[MI]?[0-9A-F]+)-(?:([a-z]+-[a-z]+)-)?(\d{8}-\d{6})$')
+RUN_NAME = re.compile(r'^(FUN_' + NAME_PREFIX + r'[0-9A-F]+)-(?:([a-z]+-[a-z]+)-)?(\d{8}-\d{6})$')
 
 
 def run_summary(run_dir, agent):
@@ -1285,7 +1288,7 @@ def repair_one(a, inv, lock, sf, fault):
     write_lf(os.path.join(run_dir, 'data.txt'),
              'What `match.py verify` finds:\n' + '\n'.join(block) + '\n\n'
              + data_listing(exe, inv, sf, size, at, rows))
-    prompt = open(os.path.join(MATCHING, 'prompt_data_mom131.md'), encoding='utf-8').read().format(
+    prompt = open(os.path.join(REPO, PROJECT['prompts']['data']), encoding='utf-8').read().format(
         exe=EXE, segfile=sf, bcc=man.bcc, names=', '.join(names), tools=tools_sentence(AGENT))
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     s = run_agent(AGENT, prompt, run_dir, a.runs_dir, a.timeout, None)
@@ -1293,7 +1296,7 @@ def repair_one(a, inv, lock, sf, fault):
     with lock:
         outcome = verdict
         if verdict == 'match':
-            saved = {f: read_lf(os.path.join(VERSION, f)) for f in (sf, 'MOM.H')}
+            saved = {f: read_lf(os.path.join(VERSION, f)) for f in (sf,) + HEADERS}
             tmp = os.path.join(run_dir, '_merge')
             os.makedirs(tmp, exist_ok=True)
             merged, conflicts = {}, 0
@@ -1302,7 +1305,7 @@ def repair_one(a, inv, lock, sf, fault):
                 if saved[f] == was:
                     merged[f] = theirs
                     continue
-                merged[f], c = merge_elements(saved[f], was, theirs, tmp, f != 'MOM.H', '')
+                merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '')
                 conflicts += c
             if conflicts:
                 outcome, detail = 'conflict', f'{conflicts} conflicts'
@@ -1311,7 +1314,7 @@ def repair_one(a, inv, lock, sf, fault):
                     write_lf(os.path.join(VERSION, f), text)
                 relayout(sf, a.exe, run_dir)
                 outcome, detail = settle(run_dir, saved, a.exe, a.commit,
-                                         f'mom131: correct the initialized data of {sf}', sf)
+                                         f'{os.path.basename(VERSION)}: correct the initialized data of {sf}', sf)
         row = {'file': sf, 'started': stamp, 'run_dir': run_dir, 'outcome': outcome,
                'detail': detail, 'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'],
                'timed_out': s['timed_out'], 'compiles': s['attempts'], 'final': s.get('final'),
@@ -1325,18 +1328,18 @@ def repair_one(a, inv, lock, sf, fault):
 
 
 def judge_repair(run_dir, sf):
-    """A repair counts when it edits only its file and MOM.H, adds no assembly or code as bytes,
+    """A repair counts when it edits only its file and the headers, adds no assembly or code as bytes,
     and the pristine harness finds the file's routines matching, code and data. Faults of other
     files that the version had before do not count against it."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
     os.makedirs(vdir)
     shutil.copytree(os.path.join(run_dir, 'src'), os.path.join(vdir, 'src'))
-    bad = edits_check(run_dir, vdir, (sf, 'MOM.H'))
+    bad = edits_check(run_dir, vdir, (sf,) + HEADERS)
     if bad:
         return bad
     added = []
-    for f in (sf, 'MOM.H'):
+    for f in (sf,) + HEADERS:
         old = set(read_lf(os.path.join(run_dir, '_base', f)).splitlines())
         added += [ln for ln in read_lf(os.path.join(vdir, 'src', f)).splitlines() if ln not in old]
     bad = next((m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)

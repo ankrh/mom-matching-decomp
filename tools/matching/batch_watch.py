@@ -21,6 +21,7 @@ from tkinter import ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from batch_dos import DEFAULT_RUNS, MODELS  # noqa: E402
+from version_dos import FILE_PREFIX  # noqa: E402
 
 REFRESH_MS = 3000
 STAMP = re.compile(r'(\d{8}-\d{6})$')
@@ -115,7 +116,8 @@ def snapshot(runs_dir):
     plan = read_json(os.path.join(runs_dir, 'plan.json'), None)
     since = when(plan['started']) if plan else dt.datetime.now() - dt.timedelta(hours=6)
     latest = {}                             # routine: its newest run directory since the start
-    for d in glob.glob(os.path.join(runs_dir, '[SMI]*', 'FUN_*')):   # any executable's segment folder
+    for d in (d for d in glob.glob(os.path.join(runs_dir, '*', 'FUN_*'))     # any executable's
+              if re.match(FILE_PREFIX, os.path.basename(os.path.dirname(d)))):  # segment folder
         m = STAMP.search(d)
         if m and when(m.group(1)) >= since - dt.timedelta(seconds=5):
             name = os.path.basename(d).split('-')[0]

@@ -22,7 +22,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from version_dos import Manifest, Symbols  # noqa: E402
+from version_dos import VERSION, Manifest, Symbols  # noqa: E402
 from match_dos import (DOSBOX_CPU, Exe, compile_candidate, game_exe, scratch,  # noqa: E402
                        setting)
 
@@ -147,8 +147,7 @@ def compare(game, path, limit):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('version', nargs='?', default=os.path.join(
-        os.path.dirname(os.path.dirname(_here)), 'mom131'))
+    ap.add_argument('version', nargs='?', default=VERSION)
     ap.add_argument('--exe')
     ap.add_argument('--out')
     ap.add_argument('--opts', default=OPTS)

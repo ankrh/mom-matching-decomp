@@ -24,7 +24,7 @@ import tempfile
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import DEF, FILL, Obj, compile_candidate, game_exe, signature, types  # noqa: E402
-from version_dos import PREFIX, Manifest, Symbols, exe_name, fun_name  # noqa: E402
+from version_dos import HEADER, PREFIX, VERSION, Manifest, Symbols, exe_name, fun_name  # noqa: E402
 NAMED = re.compile(r'^[A-Za-z_][^;(]*\b([A-Za-z_]\w*)\s*\(')
 LEADING = re.compile(r'^\s*(/\*|\*|#pragma)|\*/\s*$')
 MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routine BCC compiles
@@ -101,7 +101,7 @@ def build(text, mom_h, name, bcc, headers=None):
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
         open(os.path.join(tmp, 'src', name), 'w', encoding='latin1', newline='\n').write(text)
-        open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='\n').write(mom_h)
+        open(os.path.join(tmp, 'src', HEADER), 'w', encoding='latin1', newline='\n').write(mom_h)
         for h, htext in (headers or {}).items():
             open(os.path.join(tmp, 'src', h), 'w', encoding='latin1', newline='\n').write(htext)
         built, err = compile_candidate({'bcc': bcc}, tmp)
@@ -234,9 +234,9 @@ def lay_out_file(name, text, version, exe):
     """lay_out() for segment file `name` of `version`, named for its segment in exe (a path), with
     `text` as its source (LF line ends) and the version's MOM.H and matches.json."""
     man, x = Manifest(version), exe_name(exe)
-    mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read().replace('\r\n', '\n')
+    mom_h = open(os.path.join(version, HEADER), encoding='latin1').read().replace('\r\n', '\n')
     headers = {f: open(os.path.join(version, f), encoding='latin1').read().replace('\r\n', '\n')
-               for f in os.listdir(version) if f.upper().endswith('.H') and f.upper() != 'MOM.H'}
+               for f in os.listdir(version) if f.upper().endswith('.H') and f.upper() != HEADER}
     start, end, entries = segment_spans(exe)[int(name[1:-2], 16)]
     matched = set(man.names(x, name))
     where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
@@ -248,8 +248,7 @@ def lay_out_file(name, text, version, exe):
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     p.add_argument('exe')
-    p.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)),
-                                                     'mom131'))
+    p.add_argument('--version', default=VERSION)
     p.add_argument('files', nargs='*')
     a = p.parse_args()
     a.exe = game_exe(a.exe)
