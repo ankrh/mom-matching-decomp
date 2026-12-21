@@ -20,6 +20,7 @@
    FUN_EF68C: gives matching units whose type has f_14 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
+   FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
@@ -544,10 +545,39 @@ void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
     }
 }
 
-void far FUN_EF9B6(void)
+int far FUN_EF9B6(int x, int y, int p, int region, int *outx, int *outy)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0);
+    int bestx, besty, distance, best, dx, dy, i;
+    register int xx, yy;
+    best = 2000;
+    for (yy = y - 10; yy < y + 11; yy++) {
+        if (yy > 0 && yy < 40) {
+            for (i = x - 10; i < x + 11; i++) {
+                xx = i;
+                if (xx < 0) xx += 60;
+                if (xx >= 60) xx -= 60;
+                if (FUN_EDD57(xx, yy, p) == 1 && g_9CD0[p][yy][xx] == region) {
+                    dx = FUN_02CC8(xx - x);
+                    dy = FUN_02CC8(yy - y);
+                    distance = dx > dy ? dx : dy;
+                    if (distance < best) {
+                        best = distance;
+                        bestx = xx;
+                        besty = yy;
+                    }
+                }
+            }
+        }
+    }
+    if (best != 2000) {
+        *outx = bestx;
+        *outy = besty;
+        return 1;
+    } else {
+        *outx = x;
+        *outy = y;
+        return 0;
+    }
 }
 
 int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
