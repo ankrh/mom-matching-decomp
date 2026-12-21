@@ -1483,6 +1483,7 @@ extern int g_CA28;
 extern int g_CA26;
 extern int g_946C;
 extern void *g_BF90;
+extern void *g_BFAE;
 extern void *g_BFBA;
 extern void *g_BF9E;
 extern void *g_BF9C;

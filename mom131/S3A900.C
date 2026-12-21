@@ -8,6 +8,7 @@
  * FUN_3CADB: draws the background and title for naming the starting city.
  * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
  * FUN_3CB90: draws each unit in g_999E at its grid position and advances the animation counter when g_BD8E is not -1.
+ * FUN_3CBF2: allocates buffers for city interface data and text.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -278,7 +279,17 @@ int far FUN_3CB90(void)
 
 void far FUN_3CBF2(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int count;
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    g_BFAE = FUN_07B09(40);
+    g_BF82 = FUN_07B09(72);
+    count = 72;
+    g_BF90 = FUN_07B09(count * 2);
+    g_BFA0 = FUN_07B09(52);
+    g_BF9E = FUN_07B09(52);
+    g_BF9C = FUN_07B09(52);
+    g_BF7E = FUN_07B09(40);
 }
 
 void far FUN_3CC78(void)

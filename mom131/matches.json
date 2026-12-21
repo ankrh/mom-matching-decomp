@@ -632,6 +632,7 @@
     {"file": "S3A900.C", "routine": "_FUN_3CADB", "target": "0x3CADB"},
     {"file": "S3A900.C", "routine": "_FUN_3CB30", "target": "0x3CB30"},
     {"file": "S3A900.C", "routine": "_FUN_3CB90", "target": "0x3CB90"},
+    {"file": "S3A900.C", "routine": "_FUN_3CBF2", "target": "0x3CBF2"},
     {"file": "S3D460.C", "routine": "_FUN_3D460", "target": "0x3D460"},
     {"file": "S3D460.C", "routine": "_FUN_3D97D", "target": "0x3D97D"},
     {"file": "S3D460.C", "routine": "_FUN_3DD5A", "target": "0x3DD5A"},
