@@ -1,6 +1,6 @@
 /*
- * FUN_3D460: runs the screen of city city_list[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
- * FUN_3D97D: sets the help_regions help entries for city city_list[g_9644] (1 from f_0E, 3 from the city_view_areas label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
+ * FUN_3D460: runs the screen of city city_list[g_9644] at (0x3C, 0): fills the city_view_units list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
+ * FUN_3D97D: sets the help_regions help entries for city city_list[g_9644] (1 from f_0E, 3 from the city_view_areas label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (city_view_x, city_view_y): name g_0156[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the city_view_units entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets city_list[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
@@ -36,25 +36,25 @@
  * FUN_404EC: adds b to wizard_records[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends "'" to name via strcat if its last character (length from strlen) is 's' or 'S', else "'s" (likely a possessive suffix).
- * FUN_4065A: runs the FUN_40A89 screen for page g_BFE6 (0..6): allocates text_buf/text_part_buf/g_BFDC and the 15 g_BFBE labels, loads the g_BFE4/g_BFE2 box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and g_BFDC values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in g_BFDE; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling g_BFE0 between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
- * FUN_40A89: draws a box at (0x32, y) sized for g_BFDE rows (at most 0x11) from g_BFE4/g_BFE2, then per page g_BFE6 (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero g_BFDC[i] (i < 15) followed by its g_BFBE[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists building_data names from g_BFDC[g_BFE0..] instead.
+ * FUN_4065A: runs the FUN_40A89 screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in num_breakdown_rows; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
+ * FUN_40A89: draws a box at (0x32, y) sized for num_breakdown_rows rows (at most 0x11) from breakdown_top_picture/breakdown_bottom_picture, then per page breakdown_page (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero breakdown_amounts[i] (i < 15) followed by its breakdown_labels[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists building_data names from breakdown_amounts[breakdown_first_row..] instead.
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 #include "MOM.H"
 void *text_part_buf;
 char *text_buf;
-char *g_BFBE[15];
-int *g_BFDC;
-int g_BFDE;
-int g_BFE0;
-int g_BFE2;
-int g_BFE4;
-int g_BFE6;
-void *g_BFE8;
-void *g_BFEA;
-int g_BFEC;
-int g_BFEE;
-int g_BFF0;
+char *breakdown_labels[15];
+int *breakdown_amounts; /* a row's amount per label; on page 3 building indices */
+int num_breakdown_rows;
+int breakdown_first_row; /* page 3 only: 0, or 0x11 after More */
+int breakdown_bottom_picture;
+int breakdown_top_picture;
+int breakdown_page; /* 0/1 food, 2 production, 3 building maintenance, 4 gold, 5 power, 6 research */
+int *city_view_unit_controls;
+int *city_view_units; /* unit_list indices */
+int num_city_view_units;
+int city_view_y;
+int city_view_x;
 
 void far FUN_3D460(void)
 {
@@ -75,18 +75,18 @@ void far FUN_3D460(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_22515();
     FUN_224B9(FUN_3D97D, 1);
-    g_BFF0 = 0x3C;
-    g_BFEE = 0;
+    city_view_x = 0x3C;
+    city_view_y = 0;
     FUN_1A147();
     FUN_7B4D1();
     FUN_3DD5A();
     FUN_453FB(city_list[g_9644].x, city_list[g_9644].y, city_list[g_9644].plane,
-              city_list[g_9644].owner, &g_BFEC, (int *)g_BFEA);
+              city_list[g_9644].owner, &num_city_view_units, (int *)city_view_units);
     i = 0;
-    while (i < g_BFEC) {
-        if (FUN_51E69(((int *)g_BFEA)[i]) == 1) {
-            FUN_1014C(i, (int *)g_BFEA, 2, g_BFEC);
-            g_BFEC--;
+    while (i < num_city_view_units) {
+        if (FUN_51E69(((int *)city_view_units)[i]) == 1) {
+            FUN_1014C(i, (int *)city_view_units, 2, num_city_view_units);
+            num_city_view_units--;
         } else {
             i++;
         }
@@ -103,12 +103,12 @@ void far FUN_3D460(void)
     while (done == 0) {
         FUN_07246();
         FUN_1E9D3();
-        FUN_3FEF6(g_BFF0 + 0x8B, g_BFEE + 0x33);
+        FUN_3FEF6(city_view_x + 0x8B, city_view_y + 0x33);
         FUN_3C507();
-        for (i = 0; i < g_BFEC; i++) {
-            x = g_BFF0 + (i % 6) * 0x16 + 5;
-            y = g_BFEE + (i / 6) * 0x14 + 0x34;
-            ((int *)g_BFE8)[i] = FUN_1DCC9(x, y, x + 0x13, y + 0x12, "", -1);
+        for (i = 0; i < num_city_view_units; i++) {
+            x = city_view_x + (i % 6) * 0x16 + 5;
+            y = city_view_y + (i / 6) * 0x14 + 0x34;
+            ((int *)city_view_unit_controls)[i] = FUN_1DCC9(x, y, x + 0x13, y + 0x12, "", -1);
         }
         cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         key = FUN_1DF57("X");
@@ -130,8 +130,8 @@ void far FUN_3D460(void)
             FUN_071FF();
             done = 1;
         }
-        for (i = 0; i < g_BFEC; i++) {
-            if (((int *)g_BFE8)[i] == input) {
+        for (i = 0; i < num_city_view_units; i++) {
+            if (((int *)city_view_unit_controls)[i] == input) {
                 FUN_071FF();
                 done = -1;
             }
@@ -230,7 +230,7 @@ void far FUN_3D97D(void)
     }
     FUN_0B2A7();
     FUN_1278A();
-    FUN_13913(g_BFF0 - 1, g_BFEE, g_949E);
+    FUN_13913(city_view_x - 1, city_view_y, g_949E);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C662(1);
     FUN_0C62F(0);
@@ -238,37 +238,37 @@ void far FUN_3D97D(void)
     strcat(text_buf, " of ");
     FUN_08211(text_part_buf, 0, &city_list[g_9644]);
     strcat(text_buf, text_part_buf);
-    FUN_0CA11(g_BFF0 + 0x6A, g_BFEE + 3, text_buf);
+    FUN_0CA11(city_view_x + 0x6A, city_view_y + 3, text_buf);
     buf[0] = 0xBE;
     buf[1] = 0xB3;
     FUN_0C6BD(0, buf);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    FUN_0CC63(g_BFF0 + 6, g_BFEE + 0x13, race_types[city_list[g_9644].race].name);
-    FUN_0CC63(g_BFF0 + 6, 0x2B, "Units");
-    FUN_3FFED(g_9644, g_BFF0 + 4, g_BFEE + 0x1B);
+    FUN_0CC63(city_view_x + 6, city_view_y + 0x13, race_types[city_list[g_9644].race].name);
+    FUN_0CC63(city_view_x + 6, 0x2B, "Units");
+    FUN_3FFED(g_9644, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
     FUN_0C662(1);
     if (FUN_6D9A2(city_list[g_9644].x, city_list[g_9644].y, city_list[g_9644].plane) == 1) {
-        for (i = 0; i < g_BFEC; i++) {
-            if (((int *)g_BFE8)[i] == g_9752) {
-                t = unit_list[((int *)g_BFEA)[i]].unit_type;
-                FUN_0CC63(g_BFF0 + 0x24, 0x2B, unit_types[t].name);
+        for (i = 0; i < num_city_view_units; i++) {
+            if (((int *)city_view_unit_controls)[i] == g_9752) {
+                t = unit_list[((int *)city_view_units)[i]].unit_type;
+                FUN_0CC63(city_view_x + 0x24, 0x2B, unit_types[t].name);
             }
         }
-        x = g_BFF0 + 5;
-        y = g_BFEE + 0x34;
-        for (i = 0; i < g_BFEC; i++) {
-            FUN_49959(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)g_BFEA)[i], 1);
+        x = city_view_x + 5;
+        y = city_view_y + 0x34;
+        for (i = 0; i < num_city_view_units; i++) {
+            FUN_49959(x + (i % 6) * 0x16, y + (i / 6) * 0x14, ((int *)city_view_units)[i], 1);
         }
         FUN_49897();
     } else {
         help_regions[4].help_entry = 0x31B;
-        FUN_0CC63(g_BFF0 + 0x36, g_BFEE + 0x40, "No Report");
+        FUN_0CC63(city_view_x + 0x36, city_view_y + 0x40, "No Report");
     }
-    FUN_3FDDD(g_BFF0 + 0x8B, g_BFEE + 0x33);
-    FUN_C60EB(g_9644, g_BFF0 + 4, g_BFEE + 0x65, 0, -1);
-    FUN_3DDE0(g_9752, g_BFF0, city_list[g_9644].owner);
+    FUN_3FDDD(city_view_x + 0x8B, city_view_y + 0x33);
+    FUN_C60EB(g_9644, city_view_x + 4, city_view_y + 0x65, 0, -1);
+    FUN_3DDE0(g_9752, city_view_x, city_list[g_9644].owner);
 }
 void far FUN_3DD5A(void)
 {
@@ -282,8 +282,8 @@ void far FUN_3DD5A(void)
     n = 72;
     g_BF90 = FUN_07B09(n * 2);
     g_BF7E = FUN_07B09(40);
-    g_BFEA = FUN_07B09(18);
-    g_BFE8 = FUN_07B09(18);
+    city_view_units = FUN_07B09(18);
+    city_view_unit_controls = FUN_07B09(18);
 }
 
 int far FUN_3DDE0(int a, int b, int c)
@@ -1357,15 +1357,15 @@ void far FUN_4065A(int page)
     register int i;
     register int base;
 
-    g_BFE6 = page;
+    breakdown_page = page;
     text_buf = FUN_07AD2(80);
     text_part_buf = FUN_07B09(80);
-    g_BFDC = FUN_07B09(100);
+    breakdown_amounts = FUN_07B09(100);
     for (i = 0; i < 0xF; i++) {
-        g_BFBE[i] = FUN_07B09(50);
+        breakdown_labels[i] = FUN_07B09(50);
     }
-    g_BFE4 = FUN_08266("HELP", 0, g_998E);
-    g_BFE2 = FUN_08283("HELP", 1, g_998E);
+    breakdown_top_picture = FUN_08266("HELP", 0, g_998E);
+    breakdown_bottom_picture = FUN_08283("HELP", 1, g_998E);
     FUN_1E9D3();
     FUN_1A147();
     FUN_22515();
@@ -1373,20 +1373,20 @@ void far FUN_4065A(int page)
     FUN_127E3();
     FUN_1291A();
     full = 0;
-    g_BFE0 = 0;
-    g_BFDE = 0;
-    switch (g_BFE6) {
+    breakdown_first_row = 0;
+    num_breakdown_rows = 0;
+    switch (breakdown_page) {
     case 0:
     case 1:
         base = 0;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
-            strcpy(g_BFBE[i], text_buf);
+            strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C308C(g_9644, g_BFDC);
+        FUN_C308C(g_9644, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
-                g_BFDE++;
+            if (breakdown_amounts[i] != 0) {
+                num_breakdown_rows++;
             }
         }
         break;
@@ -1394,12 +1394,12 @@ void far FUN_4065A(int page)
         base = 0xF;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
-            strcpy(g_BFBE[i], text_buf);
+            strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C38C0(g_9644, g_BFDC);
+        FUN_C38C0(g_9644, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
-                g_BFDE++;
+            if (breakdown_amounts[i] != 0) {
+                num_breakdown_rows++;
             }
         }
         break;
@@ -1407,12 +1407,12 @@ void far FUN_4065A(int page)
         base = 0x1E;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
-            strcpy(g_BFBE[i], text_buf);
+            strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C33BD(g_9644, g_BFDC);
+        FUN_C33BD(g_9644, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
-                g_BFDE++;
+            if (breakdown_amounts[i] != 0) {
+                num_breakdown_rows++;
             }
         }
         break;
@@ -1420,12 +1420,12 @@ void far FUN_4065A(int page)
         base = 0x2D;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
-            strcpy(g_BFBE[i], text_buf);
+            strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C3E0C(g_9644, g_BFDC);
+        FUN_C3E0C(g_9644, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
-                g_BFDE++;
+            if (breakdown_amounts[i] != 0) {
+                num_breakdown_rows++;
             }
         }
         break;
@@ -1433,25 +1433,25 @@ void far FUN_4065A(int page)
         base = 0x3C;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
-            strcpy(g_BFBE[i], text_buf);
+            strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C3CF3(g_9644, g_BFDC);
+        FUN_C3CF3(g_9644, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
-                g_BFDE++;
+            if (breakdown_amounts[i] != 0) {
+                num_breakdown_rows++;
             }
         }
         break;
     }
-    if (g_BFE6 == 3) {
-        g_BFDE = 0;
+    if (breakdown_page == 3) {
+        num_breakdown_rows = 0;
         for (i = 1; i < 0x24; i++) {
             if (city_list[g_9644].buildings[i] == 1 || city_list[g_9644].buildings[i] == 0) {
-                g_BFDC[g_BFDE] = i;
-                g_BFDE++;
+                breakdown_amounts[num_breakdown_rows] = i;
+                num_breakdown_rows++;
             }
         }
-        if (g_BFDE > 0x11) {
+        if (num_breakdown_rows > 0x11) {
             full = 1;
         }
     }
@@ -1469,10 +1469,10 @@ void far FUN_4065A(int page)
             done = 1;
         }
         if (input == toggle) {
-            if (g_BFE0 == 0) {
-                g_BFE0 = 0x11;
+            if (breakdown_first_row == 0) {
+                breakdown_first_row = 0x11;
             } else {
-                g_BFE0 = 0;
+                breakdown_first_row = 0;
             }
         }
         if (done == 0) {
@@ -1500,7 +1500,7 @@ void far FUN_40A89(void)
     register int i;
     register int row;
 
-    n = g_BFDE;
+    n = num_breakdown_rows;
     if (n > 0x11) {
         n = 0x11;
     }
@@ -1511,12 +1511,12 @@ void far FUN_40A89(void)
     FUN_1278A();
     FUN_1295D();
     FUN_0B250(0, 0, 0x13F, y2);
-    FUN_13A01(x, y, g_BFE4);
+    FUN_13A01(x, y, breakdown_top_picture);
     FUN_0B2A7();
-    FUN_13A01(x, y + h + 0x18, g_BFE2);
+    FUN_13A01(x, y + h + 0x18, breakdown_bottom_picture);
     row = y + 0x1A;
     FUN_0C6BD(4, g_7118);
-    switch (g_BFE6) {
+    switch (breakdown_page) {
     case 0:
     case 1:
         FUN_0CA11(x + 0x67, row, "Food");
@@ -1526,10 +1526,10 @@ void far FUN_40A89(void)
         max = 0;
         save = row;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
-                n = abs(g_BFDC[i]);
-                if (g_BFDC[i] < 0) {
+                n = abs(breakdown_amounts[i]);
+                if (breakdown_amounts[i] < 0) {
                     cur = FUN_41577(px, row - 1, n, g_94F0, g_94AC);
                 } else {
                     cur = FUN_41577(px, row - 1, n, g_94E6[0], g_94A0[0]);
@@ -1542,9 +1542,9 @@ void far FUN_40A89(void)
         }
         row = save;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = max;
-                strcpy(text_buf, g_BFBE[i]);
+                strcpy(text_buf, breakdown_labels[i]);
                 if (i == 1 && city_list[g_9644].buildings[0x29 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
@@ -1570,9 +1570,9 @@ void far FUN_40A89(void)
         max = 0;
         save = row;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
-                n = abs(g_BFDC[i]);
+                n = abs(breakdown_amounts[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[1], g_94A0[1]);
                 if (cur > max) {
                     max = cur;
@@ -1582,9 +1582,9 @@ void far FUN_40A89(void)
         }
         row = save;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = max;
-                strcpy(text_buf, g_BFBE[i]);
+                strcpy(text_buf, breakdown_labels[i]);
                 if (i == 3 && city_list[g_9644].buildings[0x2E - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
@@ -1606,7 +1606,7 @@ void far FUN_40A89(void)
         FUN_0CA11(x + 0x67, row, "Building Maintenance");
         row += 0xC;
         FUN_0C6BD(1, g_711D);
-        n = g_BFDE;
+        n = num_breakdown_rows;
         if (n > 0x11) {
             FUN_0CC63(0xD9, 0xA7, "More");
             n = 0x11;
@@ -1614,9 +1614,9 @@ void far FUN_40A89(void)
         cur = 0;
         max = 0;
         save = row;
-        for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
+        for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             px = x + 0x14;
-            v = abs(building_data[g_BFDC[g_BFE0 + i]].maintenance);
+            v = abs(building_data[breakdown_amounts[breakdown_first_row + i]].maintenance);
             cur = FUN_41577(px, row - 1, v, g_94E6[2], g_94A0[2]);
             if (cur > max) {
                 max = cur;
@@ -1624,11 +1624,11 @@ void far FUN_40A89(void)
             row += 8;
         }
         row = save;
-        for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
+        for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             px = max;
-            FUN_08211(text_part_buf, 0, &building_data[g_BFDC[g_BFE0 + i]]);
+            FUN_08211(text_part_buf, 0, &building_data[breakdown_amounts[breakdown_first_row + i]]);
             strcpy(text_buf, text_part_buf);
-            if (city_list[g_9644].buildings[g_BFDC[g_BFE0 + i]] == 0) {
+            if (city_list[g_9644].buildings[breakdown_amounts[breakdown_first_row + i]] == 0) {
                 strcat(text_buf, " (Replaced)");
             }
             FUN_0CC63(px, row, text_buf);
@@ -1643,9 +1643,9 @@ void far FUN_40A89(void)
         max = 0;
         save = row;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
-                n = abs(g_BFDC[i]);
+                n = abs(breakdown_amounts[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[2], g_94A0[2]);
                 if (cur > max) {
                     max = cur;
@@ -1655,9 +1655,9 @@ void far FUN_40A89(void)
         }
         row = save;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = max;
-                strcpy(text_buf, g_BFBE[i]);
+                strcpy(text_buf, breakdown_labels[i]);
                 if (i == 5 && city_list[g_9644].buildings[0x41 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
@@ -1683,13 +1683,13 @@ void far FUN_40A89(void)
         max = 0;
         save = row;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
                 if (i == 7 && (city_list[g_9644].buildings[0x34 - 0x1F] == 0 ||
                                city_list[g_9644].buildings[0x34 - 0x1F] == 1)) {
                     FUN_0CC63(px - 4, row, "-");
                 }
-                n = abs(g_BFDC[i]);
+                n = abs(breakdown_amounts[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[3], g_94A0[3]);
                 if (cur > max) {
                     max = cur;
@@ -1699,9 +1699,9 @@ void far FUN_40A89(void)
         }
         row = save;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = max;
-                strcpy(text_buf, g_BFBE[i]);
+                strcpy(text_buf, breakdown_labels[i]);
                 if (i == 2 && city_list[g_9644].buildings[0x35 - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }
@@ -1736,9 +1736,9 @@ void far FUN_40A89(void)
         max = 0;
         save = row;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
-                n = abs(g_BFDC[i]);
+                n = abs(breakdown_amounts[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[4], g_94A0[4]);
                 if (cur > max) {
                     max = cur;
@@ -1748,9 +1748,9 @@ void far FUN_40A89(void)
         }
         row = save;
         for (i = 0; i < 0xF; i++) {
-            if (g_BFDC[i] != 0) {
+            if (breakdown_amounts[i] != 0) {
                 px = max;
-                strcpy(text_buf, g_BFBE[i]);
+                strcpy(text_buf, breakdown_labels[i]);
                 if (i == 0 && city_list[g_9644].buildings[0x2F - 0x1F] == 0) {
                     strcat(text_buf, " (Replaced)");
                 }

@@ -2849,10 +2849,10 @@ extern signed char far *combat_wide_enchantments;
 extern struct Battle_Unit far *battle_units, far *battle_unit;
 extern int item_pictures[];
 /* S3D460.C */
-extern int g_BFF0, g_BFEE, g_BFEC;
-extern void *g_BFEA, *g_BFE8;
-extern int g_BFE6, g_BFE4, g_BFE2, g_BFE0, g_BFDE, *g_BFDC;
-extern char *g_BFBE[], *text_buf;
+extern int city_view_x, city_view_y, num_city_view_units;
+extern int *city_view_units, *city_view_unit_controls;
+extern int breakdown_page, breakdown_top_picture, breakdown_bottom_picture, breakdown_first_row, num_breakdown_rows, *breakdown_amounts;
+extern char *breakdown_labels[], *text_buf;
 extern void *text_part_buf;
 /* S418B0.C */
 extern int build_screen_x, build_screen_y;
