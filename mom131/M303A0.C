@@ -25,7 +25,9 @@
    clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc).
    FUN_06DC3 calls FUN_225C1.
    FUN_M31D36 runs the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields,
-   and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3). */
+   and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3).
+   FUN_M31510 runs the wizard-select screen: 14 preset fields, plus a custom field when g_BDC6 >= 1;
+   Esc returns 0, a preset sets up that wizard via FUN_M35A14 (returns 3), custom returns 2. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -450,9 +452,71 @@ void far FUN_M31442(void)
 
 int far FUN_M31510(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int faded;
+    int done;
+    int input;
+    int esc;
+    register int i;
+    register int count;
+
+    count = 0;
+    if (g_BDC6 < 1)
+        count = 7;
+    else
+        count = 8;
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    for (i = 0; i < 15; i++)
+        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
+    if (count == 0)
+        g_M8E68 = FUN_08283("NEWGAME.LBX", 8, g_998E);
+    else
+        g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
+    for (i = 0; i < 15; i++)
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    done = 0;
+    faded = 0;
+    g_M8E48 = 0;
+    g_M8DE2 = 8;
+    g_M8E0C[14] = -1000;
+    for (i = 0; i < 7; i++)
+        g_M8E0C[i] = FUN_1DCC9(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, g_M303E + 11, -1);
+    for (i = 0; i < count; i++)
+        g_M8E0C[i + 7] = FUN_1DCC9(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, g_M303E + 11, -1);
+    esc = FUN_1DF57("\x1b");
+    FUN_224B9(FUN_M31741, 1);
+    FUN_M35DF4(g_BDC6 < 1 ? 0 : 1);
+    FUN_1FC82(2);
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        if (input == esc)
+            return 0;
+        for (i = 0; i < 14; i++) {
+            if (g_M8E0C[i] == input) {
+                FUN_22515();
+                FUN_1A147();
+                FUN_M35A14(i);
+                return 3;
+            }
+        }
+        if (input == g_M8E0C[14]) {
+            FUN_22515();
+            FUN_1A147();
+            return 2;
+        }
+        if (done == 0) {
+            FUN_M31741();
+            FUN_0F818();
+            FUN_225C1();
+            if (faded == 0) {
+                faded = 1;
+                FUN_127E3();
+            }
+            FUN_0726C(2);
+        }
+    }
 }
 
 void far FUN_M31741(void)
