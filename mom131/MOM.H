@@ -99,6 +99,7 @@ void far FUN_57E31(void);
 int far FUN_69FAF();
 int far FUN_695A0(int, int);
 int far FUN_6A0CA(int, int);
+int far FUN_69FB8(int, int);
 int far FUN_4E426(int, int, int);
 void far FUN_7DAD5(void);
 extern int g_C980, g_C99A, g_C99C[], g_C9AC, g_C9AE, g_C9B0, g_C9B2, g_C9B4, g_C9B6;

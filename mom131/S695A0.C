@@ -3,6 +3,7 @@
    FUN_69AFD evaluates a player's relationship and may trigger an event.
    FUN_69CE8 adjusts relationship values and clears per-player temporary state.
    FUN_69FAF returns zero.
+   FUN_69FB8 returns a randomized signed percentage difference between two players' army strengths.
    FUN_6A0CA returns a randomized signed percentage difference between two players' values.
  */
 #include "MOM.H"
@@ -189,10 +190,24 @@ int far FUN_69FAF(void)
     return 0;
 }
 
-void far FUN_69FB8(void)
+int far FUN_69FB8(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    long x, y, difference;
+    register int value;
+
+    x = g_9ECA[a].f_35E;
+    y = g_9ECA[b].f_35E;
+    if (x > 3250000L) x = 3250000L;
+    if (x == 0) x = 1;
+    if (y > 3250000L) y = 3250000L;
+    if (y == 0) y = 1;
+    difference = 100L * (x - y) / y;
+    if (difference > 300) difference = 300;
+    if (difference < -300) difference = -300;
+    value = difference;
+    if (value == 0) return 0;
+    else if (value < 0) return -FUN_0FFA8(-value);
+    else return FUN_0FFA8(value);
 }
 
 int far FUN_6A0CA(int a, int b)
