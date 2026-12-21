@@ -1,13 +1,96 @@
 /*
+ * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while g_912A is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances g_BD90.
  * FUN_95A5C updates all records, raising f_15 to the calculated value when needed.
  * FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
  */
 #include "MOM.H"
 void far FUN_957C0(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int flag;
+    FUN_0FF48(g_5E92);
+    FUN_181FC(1, 0x106);
+    FUN_BC4A0();
+    FUN_BF643();
+    FUN_CAB1F();
+    FUN_481ED();
+    FUN_BC4B9();
+    if (g_912A == 0) {
+        FUN_6942A();
+        FUN_BCA91();
+        FUN_95E3B();
+        FUN_BCD27();
+        FUN_BE657();
+        FUN_4AB89();
+        if (g_2E12 == 0 && g_BDAE == 1)
+            FUN_5F7A0();
+        FUN_600E7();
+        FUN_BCE47();
+        FUN_0AD61();
+        FUN_C1C0B();
+        FUN_BD98D();
+        FUN_BEE1F();
+        if (g_9D22 == 1) {
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_12 == 0) {
+                    flag = 0;
+                    if (g_9CBC[i].f_1C == -4)
+                        flag = 1;
+                    if (g_9CBC[i].f_1C == 2 || g_9CBC[i].f_1C == 1) {
+                        if (FUN_0FFA8(4) == 1)
+                            flag = 1;
+                    }
+                    if (flag == 1)
+                        FUN_E4ACD(i);
+                }
+            }
+        }
+        FUN_BE267();
+        FUN_181FC(1, 0x106);
+        FUN_EDB58();
+        FUN_6551B();
+        FUN_687F0();
+        FUN_181FC(1, 0x106);
+        FUN_67A20();
+        FUN_181FC(1, 0x106);
+        FUN_6885B();
+        FUN_690DF();
+        FUN_181FC(1, 0x106);
+        FUN_6948F();
+        FUN_69CE8();
+        FUN_BF5BF();
+    } else {
+        g_9ECA[g_912A - 1].f_25C -= 200;
+        if (g_9ECA[g_912A - 1].f_25C < 0) {
+            g_9ECA[g_912A - 1].f_25C = 0;
+            /* g_9ECA[g_912A - 1].f_482[6], written so that BCC folds the offsets as the original did */
+            g_9ECA[g_912A].f_482[6 - (int)sizeof(struct s_9ECA)] = 0;
+            if (g_912A == 1)
+                g_9C8C = 1;
+            g_912A = 0;
+        }
+    }
+    FUN_BE001();
+    FUN_46070();
+    FUN_4E310();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_403C7();
+    FUN_BF11F();
+    FUN_BEAC2();
+    FUN_C1E32();
+    FUN_44F3E();
+    g_BD90++;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_356 > 30000)
+            g_9ECA[i].f_356 = 30000;
+        if (g_9ECA[i].f_25C > 30000)
+            g_9ECA[i].f_25C = 30000;
+    }
+    FUN_4AB94();
+    FUN_BFB20();
+    FUN_BC4A0();
+    g_5E92 = FUN_0FF59();
+    FUN_181FC(1, 0xEE);
 }
 
 void far FUN_95A5C(void)
