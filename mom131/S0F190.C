@@ -9,6 +9,7 @@
  * FUN_0F400: zeroes the 3-byte palette entries first..last in segment g_E7E8 with rep stosb.
  * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
  * FUN_0F454: copies 0x300 bytes from segment g_E7E6 to g_E7E8 and updates all palette entries.
+ * FUN_0F480: copies palette entries from a data buffer and marks the copied range for update.
  * FUN_0F4C8: sets g_7844 to -1.
  * FUN_0F4D3: sets DAC color to a point g_E85E along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
  * FUN_0F69F: moves g_E85E between two bounds, reversing direction at each bound.
@@ -158,9 +159,15 @@ void far FUN_0F454(void)
     FUN_0F3BB(0, 255);
 }
 
-void far FUN_0F480(void)
+void far FUN_0F480(register int first, register int count, void *source)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int data_seg;
+    /* Assembly: DS copy (ASSEMBLY.md). */
+    asm mov ax, ds
+    asm mov data_seg, ax
+    FUN_10336((void _seg *)g_E7E8 + (void near *)(first * 3),
+              (void _seg *)data_seg + (void near *)source, count * 3);
+    FUN_0F3BB(first, first + count - 1);
 }
 
 void far FUN_0F4C8(void)
