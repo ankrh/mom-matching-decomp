@@ -159,7 +159,7 @@ void far FUN_6118C(void)
     g_C2EE[out] = 0;
 }
 
-void far FUN_61475(void)
+int far FUN_61475(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

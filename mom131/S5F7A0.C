@@ -1,20 +1,203 @@
 /*
+ * FUN_5F7A0 resets the g_9998 random-event states when g_0154 is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in g_9998.
  * FUN_600E7 processes pending game events and updates their effects and notifications.
  * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
  */
 #include "MOM.H"
-void far FUN_5F7A0(void)
+int far FUN_5F7A0(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int event, player;
+    int chance, tries, i, scale, a, b, target, target2, c, d, count, strong, weak, n;
+    int units[9];
+
+    if (g_0154 == 0) {
+        g_9998->f_02 = 3;
+        g_9998->f_08 = 3;
+        g_9998->f_0E = 3;
+        g_9998->f_10 = 3;
+        g_9998->f_18 = 3;
+        g_9998->f_1E = 3;
+        g_9998->f_24 = 3;
+        g_9998->f_2A = 0;
+        g_9998->f_2C = 3;
+        g_9998->f_32 = 3;
+        g_9998->f_38 = 3;
+        g_9998->f_3E = 3;
+        g_9998->f_44 = 3;
+        g_9998->f_4A = 0;
+        g_9998->f_4C = 3;
+        g_9998->f_4E = 0;
+        g_9998->f_50 = 3;
+        g_9998->f_52 = 0;
+        g_9998->f_54 = 3;
+        g_9998->f_56 = 0;
+        g_9998->f_58 = 3;
+        g_9998->f_5A = 0;
+        g_9998->f_5C = 3;
+        g_9998->f_5E = 0;
+        g_9998->f_60 = 3;
+        g_9998[1].f_00 = 0;
+        return 0;
+    }
+    if (g_9998->f_00 > g_BD90) chance = 0;
+    else {
+        chance = g_BD90 - g_9998->f_00;
+        if (chance < 0) chance = 0;
+    }
+    if (g_4A32 < 5) {
+        g_4A32++;
+        chance = 0;
+    }
+    switch (g_BD96) {
+    case 0: chance = chance / 2; break;
+    case 1: chance = chance * 2 / 3; break;
+    case 2: chance = chance * 3 / 4; break;
+    case 3: chance = chance * 4 / 5; break;
+    }
+    if (FUN_0FFA8(512) > chance) return;
+    event = -1;
+    for (tries = 0; tries < 5 && event == -1; tries++) {
+        event = FUN_0FFA8(18);
+        player = FUN_61475(g_4A0C[event]);
+        if (player == -1) event = -1;
+        if (g_9CC8[player].f_03 == 0) event = -1;
+        if (event == 1 && (g_9998->f_02 == 3 || g_9998->f_02 == 2)) event = -1;
+        if (event == 2 && (g_9998->f_08 == 3 || g_9998->f_08 == 2)) event = -1;
+        if (event == 3 && (g_9998->f_0E == 3 || g_9998->f_0E == 2)) event = -1;
+        if (event == 4 && (g_9998->f_10 == 3 || g_9998->f_10 == 2)) event = -1;
+        if (event == 5 && (g_9998->f_18 == 3 || g_9998->f_18 == 2)) event = -1;
+        if (event == 6 && (g_9998->f_1E == 3 || g_9998->f_1E == 2)) event = -1;
+        if (event == 7 && (g_9998->f_24 == 3 || g_9998->f_24 == 2)) event = -1;
+        if (event == 9 && (g_9998->f_32 == 3 || g_9998->f_32 == 2)) event = -1;
+        if (event == 8 && (g_9998->f_2C == 3 || g_9998->f_2C == 2)) event = -1;
+        if (event == 10 && (g_9998->f_38 == 3 || g_9998->f_38 == 2)) event = -1;
+        if (event == 11 && (g_9998->f_3E == 3 || g_9998->f_3E == 2)) event = -1;
+        if (event == 12 && (g_9998->f_44 == 3 || g_9998->f_44 == 2)) event = -1;
+        if (event == 13 && (g_9998->f_4C == 3 || g_9998->f_4C == 2)) event = -1;
+        if (event == 14 && (g_9998->f_50 == 3 || g_9998->f_50 == 2)) event = -1;
+        if (event == 15 && (g_9998->f_54 == 3 || g_9998->f_54 == 2)) event = -1;
+        if (event == 16 && (g_9998->f_58 == 3 || g_9998->f_58 == 2)) event = -1;
+        if (event == 17 && (g_9998->f_5C == 3 || g_9998->f_5C == 2)) event = -1;
+        if (event == 18 && (g_9998->f_60 == 3 || g_9998->f_60 == 2)) event = -1;
+        n = 0;
+        if (g_9998->f_4C == 2) n++;
+        if (g_9998->f_50 == 2) n++;
+        if (g_9998->f_54 == 2) n++;
+        if (g_9998->f_58 == 2) n++;
+        if (g_9998->f_5C == 2) n++;
+        if (g_9998->f_60 == 2) n++;
+        if (n >= 1 && (event == 13 || event == 14 || event == 15 || event == 16 || event == 17 || event == 18))
+            event = -1;
+        if (event == 6 && g_9ECA[player].f_356 < 100) event = -1;
+        if (event == 1 || event == 4 || event == 5 || event == 7 || event == 8 || event == 12) {
+            target = FUN_615C4(player);
+            if (target == -1) event = -1;
+            if (event == 4) {
+                target2 = FUN_615C4(5);
+                if (target2 == -1) event = -1;
+            }
+        }
+        if (event == 4 && g_BD90 < 150) event = -1;
+        if (event == 1 && g_BD90 < 150) event = -1;
+        if (event == 8) {
+            strong = 0;
+            weak = 0;
+            if (FUN_451E0(player) == target) event = -1;
+            else {
+                FUN_4533A(target, &count, units);
+                for (i = 0; i < count && event == 8; i++) {
+                    if (g_019C[g_9EC2[units[i]].f_05].f_0D >= 15) strong++;
+                    else weak++;
+                    if (g_9EC2[units[i]].f_06 > -1) event = -1;
+                }
+                if (strong > weak) event = -1;
+            }
+        }
+        if (event == 10 && FUN_C5309(player, &a, &b, &c, &d) == -1) event = -1;
+        if (event == 11 && FUN_C54B8(player, &a, &b, &c, &d) == -1) event = -1;
+        if (event == 3 && FUN_60F20() == 0) event = -1;
+        if (event == 13 && g_9998->f_50 == 2) event = -1;
+        if (event == 14 && g_9998->f_4C == 2) event = -1;
+        if (event == 7 && g_9998->f_44 == 2 && g_9998->f_46 == target) event = -1;
+        if (event == 12 && g_9998->f_24 == 2 && g_9998->f_28 == target) event = -1;
+    }
+    if (event == -1) return;
+    g_9998->f_00 = g_BD90;
+    g_4A32 = 0;
+    switch (g_BD96) {
+    case 0: scale = g_BD90 / 20; break;
+    case 1: scale = g_BD90 / 18; break;
+    case 2: scale = g_BD90 / 15; break;
+    case 3: scale = g_BD90 / 13; break;
+    case 4: scale = g_BD90 / 10; break;
+    }
+    switch (event) {
+    case 1:
+        g_9998->f_02 = 1;
+        g_9998->f_06 = target;
+        g_9998->f_04 = player;
+        break;
+    case 2:
+        g_9998->f_08 = 1;
+        g_9998->f_0A = player;
+        g_9998->f_0C = FUN_8D987(2, g_9ECA[player].f_5A, 0);
+        break;
+    case 3:
+        g_9998->f_0E = 1;
+        break;
+    case 4:
+        g_9998->f_10 = 1;
+        g_9998->f_14 = target2;
+        g_9998->f_16 = target;
+        g_9998->f_12 = player;
+        break;
+    case 5:
+        g_9998->f_18 = 1;
+        g_9998->f_1A = player;
+        g_9998->f_1C = target;
+        break;
+    case 6:
+        g_9998->f_1E = 1;
+        g_9998->f_20 = player;
+        n = (long)g_9ECA[player].f_356 * (FUN_0FFA8(21) + 29L) / 100;
+        n -= n % 10;
+        g_9998->f_22 = n;
+        break;
+    case 7:
+        g_9998->f_24 = 1;
+        g_9998->f_28 = target;
+        g_9998->f_26 = player;
+        break;
+    case 8:
+        g_9998->f_2C = 1;
+        g_9998->f_30 = target;
+        g_9998->f_2E = player;
+        break;
+    case 9:
+        g_9998->f_32 = 1;
+        g_9998->f_34 = player;
+        g_9998->f_36 = FUN_0FFA8(100) * 5 + 100;
+        break;
+    case 10:
+        g_9998->f_38 = 1;
+        g_9998->f_3A = player;
+        break;
+    case 11:
+        g_9998->f_3E = 1;
+        g_9998->f_42 = player;
+        break;
+    case 12:
+        g_9998->f_44 = 1;
+        g_9998->f_46 = target;
+        g_9998->f_48 = player;
+        break;
+    case 13: g_9998->f_4C = 1; break;
+    case 14: g_9998->f_50 = 1; break;
+    case 15: g_9998->f_54 = 1; break;
+    case 16: g_9998->f_58 = 1; break;
+    case 17: g_9998->f_5C = 1; break;
+    case 18: g_9998->f_60 = 1; break;
+    }
 }
 
 void far FUN_600E7(void)
