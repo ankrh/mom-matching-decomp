@@ -7,6 +7,7 @@ DOS_IOCTL_GET_INFO EQU 00h      ; get device information of handle BX: DX
 DOS_IOCTL_OUT_STATUS EQU 07h    ; get output status of handle BX: AL = FFh ready, 0 not ready
 DOS_DEVINFO_DEVICE EQU 80h      ; device information: the handle is a device, not a disk file
 ; BIOS palette subfunctions (INT_VIDEO, AH = VIDEO_PALETTE, number in AL)
+VIDEO_SET_DAC_REG EQU 10h       ; set DAC entry BX to red DH, green CH, blue CL (0-63 each)
 VIDEO_READ_DAC_BLOCK EQU 17h    ; read CX DAC entries from entry BX on into ES:DX, 3 bytes
 ; Low memory: interrupt vectors and the BIOS data area
 LOW_MEM_SEGMENT EQU 0000h       ; segment of the interrupt vectors and the BIOS data area
@@ -61,6 +62,7 @@ DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
+DAC_BYTES       EQU 300h        ; the whole palette: 256 DAC entries of red, green, blue
 
 ; VGA ports
 SC_INDEX        EQU 3C4h        ; sequencer: register index

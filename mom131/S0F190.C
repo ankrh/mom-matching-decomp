@@ -1,4 +1,14 @@
 /*
+ * The palette: the shadow copy of the VGA DAC that the game draws with, its colour-remap tables,
+ * and colour cycling.
+ *
+ * The shadow palette lives in segment g_E7E8: 300h bytes of red, green, blue (0-63 each) for the
+ * 256 DAC entries, then one flag byte per entry, 1 where the entry has changed since the DAC was
+ * last loaded (g_E7E0 = g_E7E8 + 30h addresses the flags from offset 0). FUN_0F818 (0xF7E0)
+ * writes the flagged entries to the DAC during vertical retrace and clears the flags, so most
+ * routines here only change the shadow and flag what they changed. g_E7E6 holds a saved copy of
+ * the 300h colour bytes.
+ *
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
  * FUN_0F280: calls FUN_0FBF9 with entry 0 and values 0, 0, 0, 0x32.
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
@@ -16,12 +26,35 @@
  * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
  */
 #include "MOM.H"
+
+/*
+ * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
+ * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
+ * statements; keep them equal to HARDWARE.INC's.
+ */
+#define INT_VIDEO               0x10    /* BIOS video services */
+#define VIDEO_PALETTE           0x10    /* palette and DAC services: subfunction in AL */
+#define VIDEO_SET_DAC_REG       0x10    /* set DAC entry BX to red DH, green CH, blue CL */
+#define DAC_BYTES               0x300   /* the whole palette: 256 entries of red, green, blue */
+
 int g_E85C;
 int g_E85E;
 int g_7844 = -1;
+
+/*
+ * FUN_0F19E: palette. Loads palette p, entry p + 2 of the LBX file named in g_E7EA, into the block
+ * at segment g_E7FE, and copies its colours first..last (all 256 if first is -1) into the shadow
+ * palette, flagging each entry whose red, green or blue changes.
+ * The loaded entry (segment g_E7FC) holds the 300h colour bytes, then from paragraph 30h on the
+ * tables g_E828, g_E826 and g_E824, and from paragraph 150h the remap specifications g_E7E2.
+ * Arguments on the stack: p at [bp+6], first at [bp+8], last at [bp+0Ah]. Locals start and
+ * count: the first entry and the number of entries. Returns nothing. Changes AX, BX, CX, DX
+ * (C convention); the assembly saves SI, DI, ES and DS.
+ */
 void far FUN_0F19E(int p, int first, int last)
 {
     int count, start;
+    /* Load the entry and point the tables that follow its colours. */
     g_E7FC = FUN_08266(g_E7EA, p + 2, g_E7FE);
     g_E828 = g_E7FC + 0x30;
     g_E826 = g_E828 + 0x10;
@@ -34,18 +67,22 @@ void far FUN_0F19E(int p, int first, int last)
     asm push di
     asm push es
     asm push ds
+    /* SI = DI = start * 3, the entry's colours; BX = its changed flag after the colours. */
     asm mov di, start
     asm mov bx, di
-    asm add bx, 300h
+    asm add bx, DAC_BYTES
     asm mov ax, di
     asm shl di, 1
     asm add di, ax
     asm mov si, di
     asm mov cx, count
+    /* Source DS = the loaded palette, destination ES = the shadow palette; both segments are
+       read from DGROUP before DS changes. */
     asm mov ax, g_E7FC
     asm mov dx, g_E7E8
     asm mov ds, ax
     asm mov es, dx
+    /* For each entry, copy red, green and blue, flagging the entry if any of them differs. */
 copy_loop:
     asm lodsb
     asm cmp al, es:[di]
@@ -71,16 +108,29 @@ same3:
     asm pop es
     asm pop di
     asm pop si
+    /* Rebuild the font colours from the new tables, then flag the whole range for the DAC
+       anyway. */
     FUN_0DE88(0, 0);
     if (first == -1) FUN_0F3BB(0, 255);
     else FUN_0F3BB(first, last);
 }
 
+/*
+ * FUN_0F280: game logic. Builds colour-remap table 0 (FUN_0FBF9 at 0xF7E0, tables in segment
+ * g_E7E4) as the palette shaded 50% toward black. No arguments. Returns nothing. Changes AX, BX,
+ * CX, DX, ES (C convention).
+ */
 void far FUN_0F280(void)
 {
     FUN_0FBF9(0, 0, 0, 0, 0x32);
 }
 
+/*
+ * FUN_0F29D: game logic. Builds all 24 colour-remap tables: table 0 shaded 50% toward black,
+ * tables 1-23 tinted by the four bytes (red, green, blue, percent) of each in the loaded
+ * palette's specifications at segment g_E7E2. No arguments. Returns nothing. Changes AX, BX, CX,
+ * DX, ES (C convention).
+ */
 void far FUN_0F29D(void)
 {
     int i;
@@ -94,6 +144,11 @@ void far FUN_0F29D(void)
     }
 }
 
+/*
+ * FUN_0F31B: game logic. Builds colour-remap tables first..last as FUN_0F29D does, swapping the
+ * bounds into order. Arguments on the stack: first at [bp+6], last at [bp+8]. Returns nothing.
+ * Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F31B(int first, int last)
 {
     int i;
@@ -113,6 +168,11 @@ void far FUN_0F31B(int first, int last)
     }
 }
 
+/*
+ * FUN_0F3BB: palette. Flags shadow palette entries first..last as changed, so that FUN_0F818
+ * writes them to the DAC at the next retrace. Arguments on the stack: first at [bp+6], last at
+ * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F3BB(int first, int last)
 {
     int i;
@@ -120,6 +180,11 @@ void far FUN_0F3BB(int first, int last)
         FUN_07A68(g_E7E0, i, 1);
 }
 
+/*
+ * FUN_0F3DE: palette. Clears the changed flags of shadow palette entries first..last, so that
+ * FUN_0F818 leaves those DAC entries as they are. Arguments on the stack: first at [bp+6], last at
+ * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F3DE(int first, int last)
 {
     int i;
@@ -127,6 +192,11 @@ void far FUN_0F3DE(int first, int last)
         FUN_07A68(g_E7E0, i, 0);
 }
 
+/*
+ * FUN_0F400: palette. Sets shadow palette entries first..last to black (0, 0, 0) without flagging
+ * them. Arguments on the stack: first at [bp+6], last at [bp+8]. Local count: the number of
+ * entries. Returns nothing. Changes AX, CX (C convention); the assembly saves ES and DI.
+ */
 void far FUN_0F400(int first, int last)
 {
     int count;
@@ -134,6 +204,7 @@ void far FUN_0F400(int first, int last)
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push es
     asm push di
+    /* CX = count * 3 bytes from ES:DI = g_E7E8:first * 3, filled with 0. */
     asm mov cx, count
     asm mov ax, cx
     asm shl cx, 1
@@ -150,12 +221,21 @@ void far FUN_0F400(int first, int last)
     asm pop es
 }
 
+/*
+ * FUN_0F435: palette. Saves the shadow palette's 300h colour bytes (g_E7E8) in g_E7E6.
+ * No arguments. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F435(void)
 {
     FUN_10336((void _seg *)g_E7E6 + (void near *)0,
               (void _seg *)g_E7E8 + (void near *)0, 0x300);
 }
 
+/*
+ * FUN_0F454: palette. Restores the shadow palette's colours from the copy FUN_0F435 saved in
+ * g_E7E6 and flags all 256 entries for the DAC. No arguments. Returns nothing. Changes AX, BX,
+ * CX, DX, ES (C convention).
+ */
 void far FUN_0F454(void)
 {
     FUN_10336((void _seg *)g_E7E8 + (void near *)0,
@@ -163,6 +243,13 @@ void far FUN_0F454(void)
     FUN_0F3BB(0, 255);
 }
 
+/*
+ * FUN_0F480: palette. Copies count entries (3 bytes each: red, green, blue) from source into the
+ * shadow palette from entry first on, and flags them for the DAC.
+ * Arguments on the stack: first at [bp+6] (kept in SI), count at [bp+8] (kept in DI), source at
+ * [bp+0Ah] (near pointer into DS). Local data_seg: DS, for the far source pointer. Returns
+ * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F480(register int first, register int count, void *source)
 {
     int data_seg;
@@ -174,11 +261,27 @@ void far FUN_0F480(register int first, register int count, void *source)
     FUN_0F3BB(first, first + count - 1);
 }
 
+/*
+ * FUN_0F4C8: game logic. Restarts colour cycling: the next FUN_0F4D3 starts from the first colour
+ * of its gradient (g_7844 = -1). No arguments. Returns nothing. Changes nothing but g_7844.
+ */
 void far FUN_0F4C8(void)
 {
     g_7844 = -1;
 }
 
+/*
+ * FUN_0F4D3: video, palette. Cycles one DAC entry along a colour gradient: sets DAC entry color,
+ * straight through the BIOS rather than the shadow palette, to the colour at position g_E85E on
+ * the line from (r1, g1, b1) to (r2, g2, b2), then moves g_E85E on by step (FUN_0F69F), back and
+ * forth between the ends. Position is measured along the component that changes most; while
+ * g_7844 is -1 it starts at the first colour.
+ * Arguments on the stack: color at [bp+6] (DAC entry, 0-255), r1, g1, b1 at [bp+8], [bp+0Ah],
+ * [bp+0Ch], r2, g2, b2 at [bp+0Eh], [bp+10h], [bp+12h] (0-63 each), step at [bp+14h]. Locals:
+ * dr and dg in SI and DI, db, mode (0, 1, 2: red, green or blue changes most) and red, green,
+ * blue, the colour to set. Returns nothing. Changes AX, BX, CX, DX, ES (C convention), g_E85C,
+ * g_E85E and g_7844.
+ */
 void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, int step)
 {
     int db;
@@ -230,6 +333,7 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
     case 2: FUN_0F69F(&b1, &b2); break;
     }
     /* Assembly: BIOS call, int 10h set-DAC with mov dh, dl in the inline assembler's 88 encoding. */
+    /* BIOS: set DAC entry BX = color to red DH, green CH, blue CL. */
     asm mov dx, red
     asm mov dh, dl
     asm mov ax, green
@@ -237,10 +341,17 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
     asm mov ax, blue
     asm mov cl, al
     asm mov bx, color
-    asm mov ax, 1010h
-    asm int 10h
+    asm mov ax, VIDEO_PALETTE * 256 + VIDEO_SET_DAC_REG
+    asm int INT_VIDEO
 }
 
+/*
+ * FUN_0F69F: game logic. Moves the cycling position g_E85E by g_E85C from bound *a toward bound
+ * *b while g_7844 is 0, and back toward *a while it is 1, turning round just inside either bound.
+ * Arguments on the stack: a at [bp+6] (kept in SI), b at [bp+8] (kept in DI), near pointers to
+ * the gradient's two ends of one component. Returns nothing. Changes AX, BX, CX, DX, ES
+ * (C convention), g_E85E and g_7844.
+ */
 void far FUN_0F69F(register int *a, register int *b)
 {
     if (g_7844 == 0) {
@@ -274,6 +385,14 @@ void far FUN_0F69F(register int *a, register int *b)
     }
 }
 
+/*
+ * FUN_0F733: palette. Fills count shadow palette entries from first on with the even gradient
+ * from (r1, g1, b1) to (r2, g2, b2), both ends included, and flags them for the DAC.
+ * Arguments on the stack: first at [bp+6], count at [bp+8] (kept in SI), r1, g1, b1 at [bp+0Ah],
+ * [bp+0Ch], [bp+0Eh], r2, g2, b2 at [bp+10h], [bp+12h], [bp+14h] (0-63 each). Locals: i in DI,
+ * data_seg (DS, stored but not used), red, green, blue and pos, the entry's byte offset.
+ * Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
     int data_seg, red, green, blue, pos;
