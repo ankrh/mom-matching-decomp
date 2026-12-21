@@ -6,6 +6,7 @@
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
  *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
  * FUN_56155 builds the list of active enchantment spells and their owners.
+ * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
  * FUN_56668 draws an animated gold/power panel: steps the frame counter g_C220, picks the reserve
  *   (f_356 or f_25C by g_347E), prints the amount scaled by g_C222 (capped at 999) as GP and PP.
  */
@@ -565,11 +566,40 @@ void far FUN_56155(void)
 
 void far FUN_561EE(void)
 {
-    "MAGIC";
-    "LILWIZ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    register int i;
+
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(0x1e);
+    g_C23C = FUN_07B09(0xc0);
+    g_C23A = FUN_07B09(0x60);
+    g_C230 = FUN_07B09(0x28);
+    g_C22E = FUN_07B09(0xc);
+    for (i = 0; i < 0x60; i++) {
+        g_C23C[i] = 0;
+        g_C23A[i] = -1;
+    }
+    g_95CE = FUN_08266("MAGIC", 0, g_998E);
+    g_95B2 = FUN_08283("MAGIC", 13, g_998E);
+    g_95B0 = FUN_08283("MAGIC", 14, g_998E);
+    for (i = 0; i < g_C214; i++) {
+        g_958E[i] = 0;
+        if (g_C20C[i] > -1)
+            g_958E[i] = FUN_08283("LILWIZ",
+                g_9ECA[g_C20C[i]].f_00 * 5 + g_9ECA[g_C20C[i]].f_16, g_998E);
+    }
+    g_95C0 = FUN_08283("MAGIC", 6, g_998E);
+    g_95C2 = FUN_08283("MAGIC", 0x33, g_998E);
+    g_95BE = FUN_08283("MAGIC", 7, g_998E);
+    g_95BC = FUN_08283("MAGIC", 8, g_998E);
+    g_95BA = FUN_08283("MAGIC", 9, g_998E);
+    g_95B8 = FUN_08283("MAGIC", 10, g_998E);
+    g_95B6 = FUN_08283("MAGIC", 11, g_998E);
+    g_95B4 = FUN_08283("MAGIC", 12, g_998E);
+    g_95AE = FUN_08283("MAGIC", 15, g_998E);
+    g_95AC = FUN_08283("MAGIC", 16, g_998E);
+    g_95AA = FUN_08283("MAGIC", 17, g_998E);
+    for (i = 0; i < 15; i++)
+        g_C1EA[i] = FUN_08283("MAGIC", i + 0x3c, g_998E);
 }
 
 void far FUN_56437(int p1, int p2)
