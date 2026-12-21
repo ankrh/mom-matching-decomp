@@ -1,7 +1,7 @@
 # Match one routine of Master of Magic 1.31
 
 Write C source that Borland C++ 3.1 (BCC, 16-bit DOS, medium memory model) compiles to exactly the
-code of one routine in the game's executable, `WIZARDS.EXE`, which has no symbol table.
+code of one routine in the game's executable, `{exe}`, which has no symbol table.
 
 Target: the routine at file offset `{target}`, named `{routine}`, in the code segment whose source
 is `src/{segfile}`.

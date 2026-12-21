@@ -13,7 +13,6 @@ and the overlays. TLINK stamps the overlay information with the date; DOS's date
 game's for the link.
 """
 import argparse
-import json
 import os
 import re
 import shutil
@@ -23,6 +22,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
+from version_dos import Manifest  # noqa: E402
 from match_dos import (DOSBOX_CPU, Exe, compile_candidate, game_exe, scratch,  # noqa: E402
                        setting)
 
@@ -155,9 +155,9 @@ def main():
     ap.add_argument('--all-messages', action='store_true')
     ap.add_argument('--regions', type=int, default=40, help='most differing regions to list')
     a = ap.parse_args()
-    game = Exe(a.exe or game_exe())
-    man = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
-    cfg = {'bcc': man['bcc'], 'tasm': man['tasm']}
+    game = Exe(game_exe(a.exe))
+    man = Manifest(a.version)
+    cfg = {'bcc': man.bcc, 'tasm': man.tasm}
     res, ovl = link_order(game, a.version)
     with scratch('_link') as tmp:
         objdir = build(a.version, tmp, cfg)

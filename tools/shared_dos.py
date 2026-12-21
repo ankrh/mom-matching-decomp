@@ -38,6 +38,8 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from inventory_dos import Inventory  # noqa: E402
+from version_dos import Manifest, Symbols, exe_name  # noqa: E402
+from match_dos import game_exe  # noqa: E402
 
 MIN_SIZE = 12
 MIN_ADDR = 0x100
@@ -192,6 +194,7 @@ def main():
     ap.add_argument('--version')
     ap.add_argument('--json')
     a = ap.parse_args()
+    a.exe, a.other = game_exe(a.exe), [game_exe(o) for o in a.other]
     from capstone import CS_ARCH_X86, CS_MODE_16, Cs
     md = Cs(CS_ARCH_X86, CS_MODE_16)
     md.detail = True
@@ -203,8 +206,8 @@ def main():
             found[at][oth.name] = v
     matched = set()
     if a.version:
-        m = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
-        matched = {int(r['target'], 0) for r in m['routines']}
+        syms = Symbols(os.path.join(a.version, 'symbols.json'))
+        matched = {int(r['target'], 0) for r in Manifest(a.version).routines(exe_name(a.exe), syms)}
     best = {at: max(s for _h, s in v.values()) for at, v in found.items()}
     print(f'routines of {mom.name} also in {" ".join(os.path.basename(p) for p in a.other)}')
     print(f'{"seg":>4} {"start":>6} {"game":>5} {"shared":>6} {"near":>5} {"bytes":>6} '

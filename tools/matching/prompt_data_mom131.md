@@ -1,6 +1,6 @@
 # Correct the initialized data of one source file of Master of Magic 1.31
 
-`src/{segfile}` holds the routines of one code segment of the game's executable, `WIZARDS.EXE`. Borland C++ 3.1 (BCC, 16-bit DOS, medium memory model) compiles the matched ones to exactly the game's code. The file's initialized data does not match the executable's, though: some string literals are wrong, or data is missing where routines not yet matched have theirs. Make the data match without changing the code of any routine.
+`src/{segfile}` holds the routines of one code segment of the game's executable, `{exe}`. Borland C++ 3.1 (BCC, 16-bit DOS, medium memory model) compiles the matched ones to exactly the game's code. The file's initialized data does not match the executable's, though: some string literals are wrong, or data is missing where routines not yet matched have theirs. Make the data match without changing the code of any routine.
 
 This directory holds everything you need:
 

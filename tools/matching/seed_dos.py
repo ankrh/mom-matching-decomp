@@ -1,4 +1,5 @@
-"""Seed a segment file's placeholders with their routines' string literals, from WIZARDS.EXE.
+"""Seed a segment file's placeholders with their routines' string literals, from the executable
+its name is for (WIZARDS.EXE's S*.C, MAGIC.EXE's M*.C, ITEMMAKE.EXE's I*.C).
 
     seed_dos.py [--version DIR] [--exe EXE] [FILES...]
 
@@ -26,6 +27,7 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [MATCHING, os.path.dirname(MATCHING)]
 from match_dos import Exe, game_exe  # noqa: E402
 from layout_dos import FILL, definitions  # noqa: E402
+from version_dos import PREFIX, Manifest, Symbols, fun_name  # noqa: E402
 
 WINDOW = 0x400                  # how far before its data's place now a file's first literal may be
 LITERAL = re.compile(r'^\s*"(?:[^"\\]|\\.)*";\s*$')
@@ -94,18 +96,21 @@ def data_places(verify_out):
     """{segment file: (ds offset, size)} of the files whose matched routines place their data, from
     the output of `match_dos.py verify`."""
     return {m.group(1) + '.C': (int(m.group(3), 16), int(m.group(2)))
-            for m in re.finditer(r'^DATA MATCH (S[0-9A-F]{5})\.OBJ: (\d+) bytes at ds:0x([0-9A-F]+)',
+            for m in re.finditer(r'^DATA MATCH ([SMI][0-9A-F]{5})\.OBJ: (\d+) bytes at ds:0x([0-9A-F]+)',
                                  verify_out, re.M)}
 
 
-def seed_file(version, sf, exe, inv, places, man):
-    """Seed version's sf; (its literals, how many placeholders hold, whether the file changed)."""
-    names = {r['routine'].lstrip('_') for r in man['routines'] if r['file'] == sf}
-    matched = {int(n[4:], 16) for n in names}
+def seed_file(version, sf, exe, inv, places):
+    """Seed version's sf, named for its segment in exe; (its literals, how many placeholders hold,
+    whether the file changed)."""
+    rows = [r for r in Manifest(version).routines(exe.name, Symbols(os.path.join(version, 'symbols.json')))
+            if r['file'] == sf]
+    names = {r['routine'].lstrip('_') for r in rows}
+    matched = {int(r['target'], 0) for r in rows}
     lits = plan(exe, inv, sf, matched, places[sf]) if sf in places else []
     path = os.path.join(version, sf)
     raw = open(path, encoding='latin1', newline='').read()
-    new = seed_text(raw.replace('\r\n', '\n'), lits, names)
+    new = seed_text(raw.replace('\r\n', '\n'), lits, names, exe.name)
     if '\r\n' in raw:
         new = new.replace('\n', '\r\n')
     if new != raw:
@@ -138,13 +143,14 @@ def plan(exe, inv, sf, matched, place):
     return best if key and key[0] else []
 
 
-def seed_text(text, lits, matched_names):
-    """text with each placeholder's literal statements replaced by those of lits."""
+def seed_text(text, lits, matched_names, exe):
+    """text with each placeholder's literal statements replaced by those of lits; exe: the
+    executable's name."""
     lines = [ln for ln in text.split('\n')]
     by = {}
     for _a, s, r in lits:
-        by.setdefault(f'FUN_{r:05X}', []).append(c_string(s))
-    for name, _at, i, j in reversed(definitions(lines)):
+        by.setdefault(fun_name(exe, r), []).append(c_string(s))
+    for name, _at, i, j in reversed(definitions(lines, {})):     # placeholders: FUN_ names
         if name in matched_names:
             continue
         body = [ln for ln in lines[i + 2:j] if not LITERAL.match(ln)]
@@ -161,18 +167,17 @@ def main():
     p.add_argument('--exe')
     p.add_argument('files', nargs='*')
     a = p.parse_args()
-    import json
     import subprocess
     from inventory_dos import Inventory
-    exe_path = a.exe or game_exe()
+    exe_path = game_exe(a.exe)
     exe, inv = Exe(exe_path), Inventory(exe_path)
     inv.run()
-    man = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
     places = data_places(subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify',
                                          a.version, exe_path], capture_output=True, text=True).stdout)
-    files = a.files or sorted(f for f in os.listdir(a.version) if re.fullmatch(r'S[0-9A-F]{5}\.C', f))
+    lead = PREFIX[exe.name] or 'S'
+    files = a.files or sorted(f for f in os.listdir(a.version) if re.fullmatch(lead + r'[0-9A-F]{5}\.C', f))
     for sf in files:
-        lits, held, changed = seed_file(a.version, sf, exe, inv, places, man)
+        lits, held, changed = seed_file(a.version, sf, exe, inv, places)
         print(f'{sf}: ' + (f'{len(lits)} literals at ds:0x{lits[0][0]:04X}-0x{lits[-1][0] + len(lits[-1][1]):04X}, '
                            f'{held} held by placeholders' + ('' if changed else ', unchanged')
                            if lits else 'not seeded: ' + ('no chain covers its matched routines\' literals'

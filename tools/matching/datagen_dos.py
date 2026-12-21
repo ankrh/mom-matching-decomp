@@ -30,7 +30,6 @@ file in descending address order; apply writes only when every file matches.
 """
 import argparse
 import io
-import json
 import os
 import re
 import sys
@@ -40,6 +39,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from data_dos import account  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
+from version_dos import Manifest, Symbols, data_name  # noqa: E402
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
 
@@ -317,8 +317,7 @@ class Version:
     def __init__(self, version, got):
         self.dir = version
         self.mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read()
-        self.sym_path = os.path.join(version, 'symbols.json')
-        self.syms = json.load(open(self.sym_path, encoding='utf-8'))
+        self.syms = Symbols(os.path.join(version, 'symbols.json'))
         self.texts = {}
         self.types = {n: t for n, t in declarations(self.mom_h, self.texts).items()
                       if re.fullmatch(r'g_[0-9A-F]{4}', n)}
@@ -362,7 +361,7 @@ class Version:
         return self._targets
 
     def named(self):
-        return {int(k[3:], 0): v for k, v in self.syms.items() if k.startswith('ds:')}
+        return {a: n for (k, a), n in self.syms.of(self.got['exe'].name).items() if k == 'ds'}
 
 
 class Unwritable(Exception):
@@ -450,7 +449,7 @@ def pointer_tables(v, items, lo, hi):
             if k:
                 if w > x:
                     out.append((x, w, None))
-                m = f'g_{w:04X}'
+                m = data_name(v.got['exe'].name, w)
                 v.new[m] = ('char', f'*{m}[]')
                 v.types[m] = ('array', ('ptr', 2, 'char'), None)
                 v.texts[m] = v.new[m]
@@ -626,7 +625,7 @@ def write_file(v, stem, runs, refs):
     while kinds:
         a, e, n = kinds.pop(0)
         if n is None or n not in v.types:            # unnamed, or named only in assembly
-            n = n or f'g_{a:04X}'
+            n = n or data_name(v.got['exe'].name, a)
             v.new[n] = ('char', f'{n}[]')
             v.types[n] = ('array', ('int', 1, True), None)
             v.texts[n] = v.new[n]
@@ -866,9 +865,9 @@ def write_bss(v, stem, lo, hi):
     defs, names = [], []
     while items:
         a, e, n = items.pop(0)
-        names.append(n or f'g_{a:04X}')
+        names.append(n or data_name(v.got['exe'].name, a))
         if n is None or n not in v.types:
-            n = n or f'g_{a:04X}'
+            n = n or data_name(v.got['exe'].name, a)
             v.new[n] = ('char', f'{n}[]')
             v.types[n] = ('array', ('int', 1, True), None)
             v.texts[n] = v.new[n]
@@ -1001,13 +1000,14 @@ def save(v):
     for stem, text in v.src.items():
         open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
     open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
-    syms = {k: n for k, n in v.syms.items() if n not in v.drop}
-    syms.update({f'ds:0x{int(n[2:], 16):X}': n for n in v.new})
-    code = [(k, n) for k, n in syms.items() if not k.startswith('ds:')]
-    data = sorted(((k, n) for k, n in syms.items() if k.startswith('ds:')),
-                  key=lambda kn: int(kn[0][3:], 16))
-    open(v.sym_path, 'w', encoding='utf-8', newline='').write(
-        json.dumps(dict(code + data), indent=2) + '\n')
+    exe = v.got['exe'].name
+    for n in v.drop:
+        v.syms.names.get(n, {}).pop(exe, None)
+        if not v.syms.names.get(n, True):
+            del v.syms.names[n]
+    for n in v.new:
+        v.syms.set(n, exe, 'ds', int(n[-4:], 16))
+    v.syms.save()
 
 
 def bss_main(a, v, owners, cfg):
@@ -1044,7 +1044,7 @@ def main():
     ap.add_argument('--exe')
     ap.add_argument('--bss', action='store_true', help='the uninitialized data instead')
     a = ap.parse_args()
-    exe = a.exe or game_exe()
+    exe = game_exe(a.exe)
     got = survey(a.version, exe)
     runs = (plan_bss if a.bss else plan)(got, link_order(got['exe'], a.version))
     if a.command == 'plan':
@@ -1052,8 +1052,8 @@ def main():
             print(f'ds:0x{lo:04X}..0x{hi:04X} {hi - lo:5}  {stem or "(no owner)":8} '
                   f'{len(names)} named')
         return 0
-    man = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
-    cfg = {'bcc': man['bcc'], 'tasm': man['tasm']}
+    man = Manifest(a.version)
+    cfg = {'bcc': man.bcc, 'tasm': man.tasm}
     v = Version(a.version, got)
     refs = references(got['objs'])
     owners = {}

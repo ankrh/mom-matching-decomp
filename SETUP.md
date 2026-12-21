@@ -7,7 +7,8 @@ executable. You need:
 - Borland C++ 3.1, installed: the folder holding its `BIN`, `INCLUDE` and `LIB`, usually
   `BORLANDC`. The repository does not supply it.
 - Master of Magic 1.31 as Steam's Master of Magic Classic ships it: the folder holding
-  `WIZARDS.EXE`. Another copy passes the check only if its `WIZARDS.EXE` is the same file.
+  `WIZARDS.EXE`, `MAGIC.EXE` and `ITEMMAKE.EXE`. Another copy passes the check only if those three
+  are the same files.
 - DOSBox-X 2026.12.01. On 64-bit Windows, setup downloads it; elsewhere, install it and pass its
   executable with `--dosbox`.
 

@@ -110,6 +110,32 @@ class Overlays:
                 'target': base + ovl_off, 'seg': seg, 'off': off}
 
 
+class Resident:
+    """An executable without overlays, in place of Overlays: everything is in the load module."""
+    segnum = 0
+
+    def __init__(self, path):
+        self.data = d = open(path, 'rb').read()
+        self.hdr = struct.unpack_from('<H', d, 0x08)[0] * 16
+        self.load_end = len(d)
+
+    def segments(self, relocs):
+        """Its code segments, (index, frame base, start, end, False): the frames of the entry
+        point and of relocated far calls below DGROUP, which the startup code loads first
+        (`mov dx, DGROUP`), each ending at the next. With no table of the segments' lengths, a
+        segment whose code runs past the next frame's paragraph is cut there."""
+        d, hdr = self.data, self.hdr
+        ip, cs = struct.unpack_from('<HH', d, 0x14)
+        entry = hdr + cs * 16 + ip
+        if d[entry] != 0xBA or entry + 1 not in relocs:
+            raise ValueError('the entry point does not load DGROUP: not a Borland C program')
+        code_end = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16
+        frames = {cs} | {struct.unpack_from('<H', d, r)[0] for r in relocs
+                         if r >= 3 and d[r - 3] == 0x9A and r < code_end}
+        bases = sorted(b for b in (hdr + f * 16 for f in frames) if hdr <= b < code_end)
+        return [(k, b, b, e, False) for k, (b, e) in enumerate(zip(bases, bases[1:] + [code_end]))]
+
+
 def describe(r):
     if r['kind'] == 'overlay':
         return (f"overlay seg {r['idx']} slot {r['slot']} "

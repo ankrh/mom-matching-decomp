@@ -1,4 +1,5 @@
-"""Instrument: lists the routines of a DOS WIZARDS.EXE build, segment by segment, with each
+"""Instrument: lists the routines of a DOS executable (WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE),
+segment by segment, with each
 routine's extent, the evidence that it is one, its callers, its callees and the DS offsets it
 addresses directly; read by agents choosing what to match next and by the user tracking
 coverage.
@@ -27,7 +28,7 @@ one (an instruction Borland C does not emit), or no `push bp; mov bp, sp` at ent
 sign, makes it `asm`; only WEAK ones, or no frame alone, `maybe`; JUNK ones `junk?`, which
 suggest data decoded as code.
 
-With --version, routines listed in DIR/matches.json are marked matched and DIR/symbols.json
+With --version, the routines DIR/matches.json lists for EXE are marked matched and DIR/symbols.json
 names them. A segment with an .ASM source there is whole and verified byte for byte, so what this
 finds in it beyond the matched routines is data or a label inside one of them (inside_asm): it is
 left out of the game code counted. The printed table has one line per segment, then the coverage of game code by
@@ -43,8 +44,9 @@ from collections import defaultdict
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.join(_here, 'matching')]
-from resolve_dos_overlays import Overlays  # noqa: E402
-from match_dos import branch_target  # noqa: E402
+from resolve_dos_overlays import Overlays, Resident  # noqa: E402
+from match_dos import branch_target, game_exe  # noqa: E402
+from version_dos import Manifest, Symbols, exe_name, file_stem, fun_name  # noqa: E402
 
 PROLOGUE = b'\x55\x8B\xEC'
 INTERRUPT_PROLOGUE = b'\x50\x53\x51\x52\x06\x1E\x56\x57\x55'    # a Borland C interrupt function
@@ -76,32 +78,6 @@ KINDS = {'DS copy': 'DS copy', 'DS switched': 'DS switched',
 ASM_ENC = {0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19, 0x20, 0x21, 0x28, 0x29, 0x30, 0x31,
            0x38, 0x39, 0x88, 0x89}
 DIRECT = re.compile(r'(?<![sc]s:)(?<!es:)\[0x([0-9a-f]+)\]')     # a DS operand with no register
-
-
-class Resident:
-    """An executable without overlays, in place of Overlays: everything is in the load module."""
-    segnum = 0
-
-    def __init__(self, path):
-        self.data = d = open(path, 'rb').read()
-        self.hdr = struct.unpack_from('<H', d, 0x08)[0] * 16
-        self.load_end = len(d)
-
-    def segments(self, relocs):
-        """Its code segments, (index, frame base, start, end, False): the frames of the entry
-        point and of relocated far calls below DGROUP, which the startup code loads first
-        (`mov dx, DGROUP`), each ending at the next. With no table of the segments' lengths, a
-        segment whose code runs past the next frame's paragraph is cut there."""
-        d, hdr = self.data, self.hdr
-        ip, cs = struct.unpack_from('<HH', d, 0x14)
-        entry = hdr + cs * 16 + ip
-        if d[entry] != 0xBA or entry + 1 not in relocs:
-            raise ValueError('the entry point does not load DGROUP: not a Borland C program')
-        code_end = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16
-        frames = {cs} | {struct.unpack_from('<H', d, r)[0] for r in relocs
-                         if r >= 3 and d[r - 3] == 0x9A and r < code_end}
-        bases = sorted(b for b in (hdr + f * 16 for f in frames) if hdr <= b < code_end)
-        return [(k, b, b, e, False) for k, (b, e) in enumerate(zip(bases, bases[1:] + [code_end]))]
 
 
 class Inventory:
@@ -364,18 +340,21 @@ def main():
     ap.add_argument('--version')
     ap.add_argument('--json')
     a = ap.parse_args()
+    a.exe = game_exe(a.exe)
     inv = Inventory(a.exe)
     inv.run()
+    exe = exe_name(a.exe)
     matched, names, asm_segs = set(), {}, set()
     if a.version:
-        asm_segs = {int(f[1:-4], 16) for f in os.listdir(a.version)
-                    if re.fullmatch(r'S[0-9A-F]{5}\.ASM', f, re.I)}
-        m = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
-        matched = {int(r['target'], 0) for r in m['routines']}
-        sp = os.path.join(a.version, 'symbols.json')
-        if os.path.exists(sp):
-            names = {int(k, 0): v for k, v in json.load(open(sp, encoding='utf-8')).items()
-                     if not k.startswith('ds:')}
+        syms = Symbols(os.path.join(a.version, 'symbols.json'))
+        rows = Manifest(a.version).routines(exe, syms)
+        matched = {int(r['target'], 0) for r in rows}
+        names = {v: n for (k, v), n in syms.of(exe).items() if k == 'code'}
+        for f in {r['file'] for r in rows if r['file'].upper().endswith('.ASM')}:
+            at = min(int(r['target'], 0) for r in rows if r['file'] == f)
+            asm_segs.add(inv.seg_of(at)[1])
+        asm_segs |= {s[1] for s in inv.segs if os.path.exists(
+            os.path.join(a.version, file_stem(exe, s[1]) + '.ASM'))}
     by_seg = defaultdict(list)
     for at in inv.routines:
         by_seg[inv.seg_of(at)[0]].append(at)
@@ -427,7 +406,7 @@ def main():
         for at in sorted(inv.routines):
             r = inv.routines[at]
             s = inv.seg_of(at)
-            out.append({'at': f'0x{at:X}', 'name': names.get(at, f'FUN_{at:05X}'),
+            out.append({'at': f'0x{at:X}', 'name': names.get(at, fun_name(exe, at)),
                         'seg': s[0], 'overlay': s[4], 'size': r['end'] - at,
                         'evidence': sorted(r['evidence']), 'matched': at in matched,
                         'library': r['library'], 'inside_asm': at in inside_asm,

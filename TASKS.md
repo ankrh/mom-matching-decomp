@@ -9,9 +9,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Matching
 
-- **MULTI** Make the tools serve the three executables as AGENTS.md lays them out: `matches.json`
-  and `symbols.json` per executable, `verify` checking all three, and the inventory, layout and
-  batch driver taking an executable.
 - **MATCH-I** Match ITEMMAKE.EXE, whose game code `tools/shared_dos.py` finds 93% of in
   WIZARDS.EXE: first the segments it builds from WIZARDS.EXE's files, then its own code (about
   9 KB). Code MAGIC.EXE also holds takes its MAGIC.EXE name (AGENTS.md: Names).

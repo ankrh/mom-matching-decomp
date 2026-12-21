@@ -1,13 +1,14 @@
-"""Translates a code segment of a DOS WIZARDS.EXE build that was written in assembly into TASM 3.1
+"""Translates a code segment of a DOS executable (WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE) that was
+written in assembly into TASM 3.1
 source, assembles it, and checks every line against the executable's bytes; read by agents
 reconstructing a version's .ASM segments.
 
     translate_dos.py EXE SEGMENT... --version DIR --out DIR [--integrate]
 
 SEGMENT is the file offset (hex) of the segment's start (its frame for a resident segment, its
-body for an overlaid one), as in the source file's name. For each, DIR/S<SEGMENT>/ gets
-S<SEGMENT>.ASM, a matches.json listing its routines, a copy of the version's symbols.json and the
-verify output (verify.txt). With --integrate, a segment whose routines all verify is added to the
+body for an overlaid one), as in the source file's name (S, M or I and the offset, AGENTS.md:
+Names). For each, DIR/<NAME>/ gets <NAME>.ASM, a matches.json listing its routines, a copy of the
+version's symbols.json with their names and the verify output (verify.txt). With --integrate, a segment whose routines all verify is added to the
 version: its .ASM file, its routines in matches.json (with the TASM options, "tasm") and the names
 it uses in symbols.json. Decide first, from ASSEMBLY.md's evidence, that the segment was written in
 assembly: the translation matches C code just as well.
@@ -34,7 +35,6 @@ a comment and listed in the report: those lines are left for an agent. Lengths a
 since a wrong length moves every branch across it.
 """
 import argparse
-import json
 import os
 import re
 import shutil
@@ -44,8 +44,9 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from match_dos import Exe, Obj, branch_target, candidate_fields, compile_candidate  # noqa: E402
+from match_dos import Exe, Obj, game_exe, branch_target, candidate_fields, compile_candidate  # noqa: E402
 from inventory_dos import JUNK, Inventory  # noqa: E402
+from version_dos import Manifest, Symbols, data_name, file_stem, fun_name  # noqa: E402
 
 TASM = '/ml'                        # the options a version's .ASM files are assembled with
 TASM_OPTS = TASM + ' /l'            # and a listing, to check each line
@@ -80,22 +81,18 @@ class Segment:
         if seg is None:
             raise SystemExit(f'no code segment starts at 0x{segment:X}')
         self.k, self.base, self.start, self.end, self.overlaid = seg
-        self.symbols = {}
-        sp = os.path.join(version, 'symbols.json')
-        if os.path.exists(sp):
-            for key, v in json.load(open(sp, encoding='utf-8')).items():
-                self.symbols[('ds', int(key[3:], 0)) if key.startswith('ds:')
-                             else ('code', int(key, 0))] = v
+        self.symbols = Symbols(os.path.join(version, 'symbols.json')).of(exe.name)
+        self.stem = file_stem(exe.name, self.base)
         self.report = []
 
     # -----------------------------------------------------------------------------------------
     # Decoding
 
     def name(self, at):
-        return '_' + self.symbols.get(('code', at), f'FUN_{at:05X}')
+        return '_' + self.symbols.get(('code', at), fun_name(self.exe.name, at))
 
     def data_name(self, off):
-        return '_' + self.symbols.get(('ds', off), f'g_{off:04X}')
+        return '_' + self.symbols.get(('ds', off), data_name(self.exe.name, off))
 
     def decode(self):
         from capstone import CS_ARCH_X86, CS_MODE_16, Cs
@@ -460,7 +457,7 @@ class Segment:
         if frame == self.exe.ds:
             return 'DGROUP'
         if frame == self.base:
-            return f'S{self.base:05X}_TEXT'
+            return f'{self.stem}_TEXT'
         seg = next((s for s in self.inv.segs if s[1] == frame and not s[4]), None)
         first = min((a for a in self.inv.routines if seg and seg[2] <= a < seg[3]), default=None)
         if first is None:
@@ -474,7 +471,7 @@ class Segment:
 
     def source(self, lines, fallback):
         """The .ASM text, and {source line number: index into lines}."""
-        name = f'S{self.base:05X}'
+        name = self.stem
         head = [f'; Segment at file offset 0x{self.base:X}, written in assembly (ASSEMBLY.md: TASM '
                 f'segments).', '']
         for nm in sorted(self.ext_far):
@@ -552,7 +549,7 @@ def listing_bytes(lst):
 
 def assemble(seg, lines, outdir, fallback):
     src, where = seg.source(lines, fallback)
-    name = f'S{seg.base:05X}'
+    name = seg.stem
     os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
     for f in os.listdir(os.path.join(outdir, 'src')):
         os.remove(os.path.join(outdir, 'src', f))
@@ -597,15 +594,16 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--integrate', action='store_true')
     a = ap.parse_args()
+    a.exe = game_exe(a.exe)
     exe, inv = Exe(a.exe), Inventory(a.exe)
     inv.run()
     failed = 0
     for segment in a.segments:
-        outdir = os.path.join(os.path.abspath(a.out), f'S{segment:05X}')
+        outdir = os.path.join(os.path.abspath(a.out), file_stem(exe.name, segment))
         try:
             failed |= translate(exe, inv, a.exe, segment, a.version, outdir, a.integrate)
         except SystemExit as e:
-            print(f'S{segment:05X}: {e}')
+            print(f'{file_stem(exe.name, segment)}: {e}')
             failed = 1
     return failed
 
@@ -626,15 +624,13 @@ def translate(exe, inv, exe_path, segment, version, outdir, integrate=False):
             break
         for i in bad:
             fallback[i] = fallback.get(i, 0) + 1
-    name = f'S{seg.base:05X}'
+    name = seg.stem
     fallback = {i for i, k in fallback.items() if k > len(alternatives(lines[i][2]))}
     shutil.copy2(os.path.join(outdir, 'src', name + '.ASM'), outdir)
-    sp = os.path.join(version, 'symbols.json')
-    if os.path.exists(sp):
-        shutil.copy2(sp, outdir)
-    json.dump({'bcc': '-mm -d', 'routines': [
-        {'file': name + '.ASM', 'routine': seg.name(e), 'target': f'0x{e:X}'} for e in seg.entries]},
-        open(os.path.join(outdir, 'matches.json'), 'w', encoding='utf-8'), indent=1)
+    syms = name_segment(seg, Symbols(os.path.join(version, 'symbols.json')))
+    syms.save(os.path.join(outdir, 'symbols.json'))
+    Manifest(outdir, {'bcc': '-mm -d', 'tasm': TASM,
+              exe.name: {name + '.ASM': [seg.name(e)[1:] for e in seg.entries]}}).save()
     for i in sorted(fallback):
         at, _n, text, _k = lines[i]
         seg.report.append(f'written as db at 0x{at:X}: {text}')
@@ -653,41 +649,32 @@ def translate(exe, inv, exe_path, segment, version, outdir, integrate=False):
     return v.returncode
 
 
+def name_segment(seg, syms):
+    """syms with the names the segment's source uses at their addresses in its executable, where
+    no other name has one there."""
+    exe, taken = seg.exe.name, syms.of(seg.exe.name)
+    for nm, kind, at in ([(seg.name(e), 'code', e) for e in seg.entries]
+                         + [(n, 'code', a) for n, a in seg.ext_far.items()]
+                         + [(n, 'ds', o) for n, o in seg.data_at.items()]):
+        if (kind, at) not in taken:
+            syms.set(nm[1:], exe, kind, at)
+            taken[(kind, at)] = nm[1:]
+    return syms
+
+
 def add_to_version(seg, version, asm):
     """The segment's .ASM file, routines and names, into the version."""
     name = os.path.basename(asm)
     text = open(asm, encoding='latin1').read().replace('\r\n', '\n')
     open(os.path.join(version, name), 'w', encoding='latin1', newline='\r\n').write(text)
-    mp = os.path.join(version, 'matches.json')
-    man = json.load(open(mp, encoding='utf-8'))
-    man.setdefault('tasm', TASM)
-    rows = [r for r in man['routines'] if r['file'] != name]
-    rows += [{'file': name, 'routine': seg.name(e), 'target': f'0x{e:X}'} for e in seg.entries]
-    man['routines'] = rows
-    write_manifest(mp, man)
-    sp = os.path.join(version, 'symbols.json')
-    syms = json.load(open(sp, encoding='utf-8'))
+    syms = name_segment(seg, Symbols(os.path.join(version, 'symbols.json')))
+    syms.save()
+    man = Manifest(version)
+    man.data.setdefault('tasm', TASM)
+    man.data[seg.exe.name][name] = []
     for e in seg.entries:
-        syms.setdefault(f'0x{e:X}', seg.name(e)[1:])
-    for nm, at in seg.ext_far.items():
-        syms.setdefault(f'0x{at:X}', nm[1:])
-    for nm, off in seg.data_at.items():
-        syms.setdefault(f'ds:0x{off:X}', nm[1:])
-
-    def key(k):
-        ds = k.startswith('ds:')
-        return ds, int(k[3:] if ds else k, 16)
-    open(sp, 'w', encoding='latin1', newline='\n').write(
-        json.dumps(dict(sorted(syms.items(), key=lambda kv: key(kv[0]))), indent=2) + '\n')
-
-
-def write_manifest(path, man):
-    """matches.json as batch_dos.py writes it: options first, one routine a line, by address."""
-    rows = sorted(man['routines'], key=lambda r: int(r['target'], 0))
-    head = ''.join(f'  {json.dumps(k)}: {json.dumps(v)},\n' for k, v in man.items() if k != 'routines')
-    open(path, 'w', encoding='latin1', newline='\n').write(
-        '{\n' + head + '  "routines": [\n' + ',\n'.join('    ' + json.dumps(r) for r in rows)
-        + '\n  ]\n}\n')
+        man.add(seg.exe.name, name, seg.name(e)[1:], syms)
+    man.save()
 
 
 if __name__ == '__main__':

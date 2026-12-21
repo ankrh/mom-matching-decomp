@@ -1,6 +1,6 @@
 """Instrument: compiles a candidate C reconstruction with Borland C++ 3.1 (run in DOSBox-X) and
-compares one routine's code with a DOS WIZARDS.EXE build's; read by agents doing matching
-reconstruction of the DOS builds.
+compares one routine's code with a DOS executable's (WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE); read
+by agents doing matching reconstruction of the DOS builds.
 
     match_dos.py [--config match.json] [--show NAME]
                                                  build src/ and check (the default in a task dir)
@@ -13,12 +13,13 @@ reconstruction of the DOS builds.
                                                  make a task directory
     match_dos.py verify DIR [EXE]                re-check every routine DIR/matches.json lists, its
                                                  place in its segment, and each file's
-                                                 initialized data and code length (EXE: the
-                                                 toolchain's WIZARDS.EXE)
+                                                 initialized data and code length, in every
+                                                 executable it lists (or in EXE alone)
 
-A verified directory holds its .C, .H and .ASM files, matches.json ({"bcc": OPTS, "tasm": OPTS,
-"routines": [{"file": "S0FED0.C", "routine": "_FUN_0FFA8", "target": "0xFFA8"}, ...]}) and an
-optional symbols.json; each listed routine's name joins the symbols at its target. A task
+An executable is given as a path, or as a name in the toolchain's game folder (game_exe). A
+verified directory holds its .C, .H and .ASM files, matches.json and symbols.json (version_dos):
+for each executable, the files that build into it with the routines matched in each, found at
+their addresses in symbols.json. Only those files are checked against that executable. A task
 directory whose src/ is such a directory is checked the same way (check_tree), its target
 routine first and in full; --show NAME shows one matched routine in full.
 
@@ -83,7 +84,8 @@ import time
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
-from resolve_dos_overlays import Overlays  # noqa: E402
+from resolve_dos_overlays import Overlays, Resident  # noqa: E402
+from version_dos import PREFIX, Manifest, Symbols, exe_name  # noqa: E402
 
 NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
 TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
@@ -128,8 +130,11 @@ def setting(key, cfg=None):
     raise SystemExit(f'No {key} path: set {PATHS[key]}, or run python tools/setup_toolchain.py setup')
 
 
-def game_exe(name='WIZARDS.EXE'):
-    return os.path.join(setting('game'), name)
+def game_exe(name=None):
+    """An executable's path: name as it is when it has a folder, else that file of the game's
+    folder (default WIZARDS.EXE)."""
+    name = name or 'WIZARDS.EXE'
+    return name if os.path.dirname(name) else os.path.join(setting('game'), name)
 
 
 def toolchain():
@@ -340,8 +345,12 @@ FIELD_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2}
 class Exe:
     def __init__(self, path):
         self.path = path
+        self.name = exe_name(path)
         self._extents = self._stubs = None
-        self.ov = Overlays(path)
+        try:
+            self.ov = Overlays(path)
+        except ValueError:                  # no FBOV: an executable without overlays
+            self.ov = Resident(path)
         self.d = self.ov.data
         d, hdr = self.d, self.ov.hdr
         n, tab = struct.unpack_from('<H', d, 0x06)[0], struct.unpack_from('<H', d, 0x18)[0]
@@ -353,6 +362,8 @@ class Exe:
         entry = hdr + cs * 16 + ip
         assert d[entry] == 0xBA and entry + 1 in self.relocs, 'no mov dx, DGROUP at the entry'
         self.ds = hdr + struct.unpack_from('<H', d, entry + 1)[0] * 16   # file offset of ds:0
+        self._frames = (sorted(s[1] for s in self.ov.segments(self.relocs))
+                        if isinstance(self.ov, Resident) else None)
 
     def resident(self, at):
         return at < self.ov.load_end
@@ -366,6 +377,9 @@ class Exe:
     def segment_base(self, at):
         """File offset of offset 0 of the code segment holding `at`."""
         ov = self.ov
+        if self._frames is not None:
+            k = bisect.bisect_right(self._frames, at)
+            return self._frames[k - 1] if k else None
         if not self.resident(at):
             for k in range(ov.segnum):
                 if ov.is_overlaid(k):
@@ -498,16 +512,9 @@ def branch_target(ins):
     return None
 
 
-def load_symbols(path):
-    if not path:
-        return {}
-    out = {}
-    for k, v in json.load(open(path, encoding='utf-8')).items():
-        if k.startswith('ds:'):
-            out[('ds', int(k[3:], 0))] = v
-        else:
-            out[('code', int(k, 0))] = v
-    return out
+def load_symbols(path, exe):
+    """{(kind, address): name} that a symbols.json (version_dos) gives exe, an executable's name."""
+    return Symbols(path).of(exe) if path else {}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -635,7 +642,8 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
         elif known is not None and f['name'] not in (known, '_' + known):
             problems.append((o, f'{f["name"]} binds {fmt(base)}, which the symbols name {known}'))
         elif known is None and base[0] in ('code', 'ds') and f['name'].startswith('_'):
-            want = f'FUN_{base[1]:05X}' if base[0] == 'code' else f'g_{base[1]:04X}'
+            pre = PREFIX[exe.name]
+            want = f'FUN_{pre}{base[1]:05X}' if base[0] == 'code' else f'g_{pre}{base[1]:04X}'
             if f['name'].removeprefix('_') != want:     # AGENTS.md: Names
                 problems.append((o, f'{f["name"]} binds {fmt(base)}, which is named {want} '
                                     f'(AGENTS.md: Names)'))
@@ -928,7 +936,7 @@ def run_dosbox(cfg, borland, build, names):
     subprocess.run(cmd, cwd=build, capture_output=True, timeout=600)
 
 
-DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_([0-9A-F]{5}))\s*\(')
+DEF = re.compile(r'^[A-Za-z_][^;(]*\b(FUN_[MI]?([0-9A-F]{5}))\s*\(')
 FILL = re.compile(r'^\s*__emit__\((?:PAD256|PAD16|0)(?:, (?:PAD16|0))*\);\s*$')
 
 
@@ -1197,7 +1205,7 @@ def check(cfg_path, show=None):
     obj, (seg, start, end) = found[0]
     exe = Exe(cfg['exe'])
     target = int(str(cfg['target']), 0)
-    symbols = load_symbols(cfg.get('symbols') and os.path.join(root, cfg['symbols']))
+    symbols = load_symbols(cfg.get('symbols') and os.path.join(root, cfg['symbols']), exe.name)
     for w in warnings:
         print(w)
     return 0 if check_routine(exe, obj, seg, start, end, target, cfg['routine'], symbols, record)[0] else 1
@@ -1230,14 +1238,22 @@ def check_routine(exe, obj, seg, start, end, target, name, symbols, record=None,
     return True, ds
 
 
-def tree_symbols(d, man):
-    """A version's symbols.json, with each matched routine's name at its target."""
-    sym_path = os.path.join(d, 'symbols.json')
-    syms = json.load(open(sym_path, encoding='utf-8')) if os.path.exists(sym_path) else {}
-    for r in man['routines']:
-        syms[f"0x{int(r['target'], 0):X}"] = r['routine'].lstrip('_')
-    return {(('ds', int(k[3:], 0)) if k.startswith('ds:') else ('code', int(k, 0))): v
-            for k, v in syms.items()}
+def file_bases(exe, files, routines, spans):
+    """{object name: file offset of its segment in exe} for each file that builds into exe: the
+    segment its name gives when it is named for exe's (S07240.C in WIZARDS.EXE), else the one its
+    matched routines lie in; a file with none is left out."""
+    out = {}
+    for f in files:
+        stem = os.path.splitext(f)[0].upper()
+        b = re.fullmatch(r'([A-Z])([0-9A-F]{5})', stem)
+        if b and (PREFIX[exe.name] or 'S') == b.group(1) and int(b.group(2), 16) in spans:
+            out[stem + '.OBJ'] = int(b.group(2), 16)
+            continue
+        at = min((int(r['target'], 0) for r in routines if r['file'] == f), default=None)
+        base = next((s for s, (a, e, _n) in spans.items() if a <= at < e), None) if at else None
+        if base is not None:
+            out[stem + '.OBJ'] = base
+    return out
 
 
 def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False, record=None,
@@ -1250,9 +1266,12 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     full; show, a routine's name, shows only that routine in full. spans: segment_spans().
     after(exe, objs, places, symbols), if given, is called once the data is checked (places: each
     object's ds offsets, as its routines bind them). Returns 0 when everything matches."""
-    man = json.load(open(os.path.join(d, 'matches.json'), encoding='utf-8'))
-    symbols = tree_symbols(d, man)
-    bcfg = {**cfg, 'bcc': man['bcc'], 'tasm': man.get('tasm', TASM_OPTS), 'src': os.path.abspath(d)}
+    man = Manifest(d)
+    exe = Exe(exe_path)
+    syms = Symbols(os.path.join(d, 'symbols.json'))
+    symbols = syms.of(exe.name)
+    routines = man.routines(exe.name, syms)
+    bcfg = {**cfg, 'bcc': man.bcc, 'tasm': man.tasm or TASM_OPTS, 'src': os.path.abspath(d)}
     with scratch() as tmp:
         bcfg.setdefault('build', os.path.join(tmp, 'build'))
         built, err = compile_candidate(bcfg, tmp)
@@ -1262,16 +1281,19 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             print('COMPILE ERROR\n' + err)
             return 2
         objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
+    mine = {os.path.splitext(f)[0].upper() + '.OBJ' for f in man.files(exe.name)}
+    if target is not None:                              # the task's file, which may be new
+        mine |= {f for f, o in objs.items() if o.routine(routine)}
+    objs = {f: o for f, o in objs.items() if f in mine}  # the files that build into exe
+    bases = file_bases(exe, man.files(exe.name), routines, spans)
     header = os.path.join(d, 'MOM.H')
     tables = table_extents(header, bcfg) if os.path.exists(header) else Extents()
-    exe = Exe(exe_path)
-    exe.keep_extents([int(r['target'], 0) for r in man['routines']] + ([target] if target else []))
-    failed, places, notes = [], {}, []
+    exe.keep_extents([int(r['target'], 0) for r in routines] + ([target] if target else []))
+    failed, places = [], {}
 
     def place(objname, start, at):
-        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)
-        if b and int(b.group(1), 16) in spans:
-            want = at - spans[int(b.group(1), 16)][0]
+        if objname in bases:
+            want = at - spans[bases[objname]][0]
             if start != want:
                 return (f'it compiles at +0x{start:X} in {objname[:-4]}, and the executable has '
                         f'it at +0x{want:X} in its segment: a routine before it is not as long as '
@@ -1279,7 +1301,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         return None
 
     if show:
-        r = next((r for r in man['routines'] if r['routine'].lstrip('_') == show.lstrip('_')), None)
+        r = next((r for r in routines if r['routine'].lstrip('_') == show.lstrip('_')), None)
         if r is None:
             print(f'{show} is not a matched routine of this version (matches.json)')
             return 1
@@ -1336,7 +1358,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 places.setdefault(objname, set()).add(ds)
         print()
 
-    for r in man['routines']:                           # the matched routines
+    for r in routines:                                  # the matched routines
         if verbose:
             print(f"== {r['file']} {r['routine']} at {r['target']}")
         objname = os.path.splitext(r['file'])[0].upper() + '.OBJ'
@@ -1371,14 +1393,13 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     bad_data, bad_length, bad_gap = [], [], []
     asm_files = {f[:-4].upper() for f in os.listdir(d) if f.upper().endswith('.ASM')}
     for objname, obj in sorted(objs.items()):           # an assembly segment's bytes outside its
-        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)     # matched routines: its data and labels
-        if not b or objname[:-4] not in asm_files or int(b.group(1), 16) not in spans:
-            continue
+        if objname[:-4] not in asm_files or objname not in bases:   # matched routines: its data
+            continue                                                # and labels
         code = [k for k, sg in enumerate(obj.segs) if sg and sg['class'] == 'CODE']
         if len(code) != 1:
             continue
         seg, n = code[0], len(obj.segs[code[0]]['data'])
-        done = sorted(obj.routine(r['routine'])[1:] for r in man['routines']
+        done = sorted(obj.routine(r['routine'])[1:] for r in routines
                       if r['file'].upper() == objname[:-4] + '.ASM' and obj.routine(r['routine']))
         gaps, at = [], 0
         for a, e in done + [(n, n)]:
@@ -1386,7 +1407,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 gaps.append((at, a))
             at = max(at, e)
         for a, e in gaps:
-            problems, _b, _f = compare(exe, obj, seg, a, e, spans[int(b.group(1), 16)][0] + a, symbols,
+            problems, _b, _f = compare(exe, obj, seg, a, e, spans[bases[objname]][0] + a, symbols,
                                        tables, routine=False)
             if problems:
                 print(f'GAP MISMATCH {objname}: its bytes +0x{a:X}..+0x{e:X}, outside its matched '
@@ -1395,10 +1416,9 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 bad_gap.append(objname)
                 break
     for objname, obj in sorted(objs.items()):           # each object's code length
-        b = re.fullmatch(r'S([0-9A-F]{5})\.OBJ', objname)
-        if not b or int(b.group(1), 16) not in spans:
+        if objname not in bases:
             continue
-        seg_start, seg_end, _entries = spans[int(b.group(1), 16)]
+        seg_start, seg_end, _entries = spans[bases[objname]]
         size = sum(len(s['data']) for s in obj.segs[1:] if s and s['class'] == 'CODE')
         if size != seg_end - seg_start:
             print(f'LENGTH {objname}: its code is {size} bytes, its segment {seg_end - seg_start}')
@@ -1426,8 +1446,8 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 print(f'DATA MATCH {objname}: {size} bytes at ds:0x{ds:04X}')
     if after:
         after(exe, objs, places, symbols)
-    n = len(man['routines'])
-    print(f"{n - len(failed)} of {n} match" + (': failed ' + ', '.join(failed) if failed else ''))
+    n = len(routines)
+    print(f"{exe.name}: {n - len(failed)} of {n} match" + (': failed ' + ', '.join(failed) if failed else ''))
     if bad_data:
         print('data differs in ' + ', '.join(bad_data))
     if bad_length:
@@ -1580,7 +1600,7 @@ def show_mismatch(exe, obj, seg, start, end, target, problems, fields, symbols, 
 
 def init(a):
     os.makedirs(os.path.join(a.dir, 'src'), exist_ok=True)
-    for f in ('match_dos.py',):
+    for f in ('match_dos.py', 'version_dos.py'):
         shutil.copy2(os.path.join(_here, f), a.dir)
     shutil.copy2(os.path.join(os.path.dirname(_here), 'resolve_dos_overlays.py'), a.dir)
     cfg = {'exe': os.path.abspath(a.exe), 'target': a.offset, 'routine': a.routine,
@@ -1591,7 +1611,7 @@ def init(a):
     json.dump(cfg, open(os.path.join(a.dir, 'match.json'), 'w', encoding='utf-8'), indent=2)
     exe = Exe(a.exe)
     open(os.path.join(a.dir, 'target.txt'), 'w', encoding='utf-8').write(
-        listing(exe, int(a.offset, 0), symbols=load_symbols(a.symbols)))
+        listing(exe, int(a.offset, 0), symbols=load_symbols(a.symbols, exe.name)))
 
 
 def data_problems(exe, obj, ds, symbols):
@@ -1617,7 +1637,12 @@ def data_problems(exe, obj, ds, symbols):
         if o not in covered and data[o] != want[o]:
             problems.append((o, f'byte {want[o]:02X} expected, candidate {data[o]:02X}'))
     for name, s, off, _l in obj.pubs:
-        if s == seg and re.fullmatch(r'_g_[0-9A-F]{4}', name) and int(name[3:], 16) != ds + off:
+        if s != seg:
+            continue
+        place = named.get(name[1:])
+        if place is None and re.fullmatch(rf'_g_{PREFIX[exe.name]}[0-9A-F]{{4}}', name):
+            place = int(name[-4:], 16)
+        if place is not None and place != ds + off:
             problems.append((off, f'{name} is at ds:0x{ds + off:04X}'))
     return sorted(problems)
 
@@ -1641,10 +1666,16 @@ def show_data(exe, obj, ds, problems):
         print(f'  and {len(runs) - 8} more runs')
 
 
-def verify(d, exe):
-    """The version check of TESTS.md: check_tree() of version directory d, every routine shown."""
+def verify(d, exe=None):
+    """The version check of TESTS.md: check_tree() of version directory d for each executable its
+    files build into (or exe, a path), every routine shown."""
     from layout_dos import segment_spans
-    return check_tree(d, exe, segment_spans(exe), {}, verbose=True)
+    paths = [game_exe(exe)] if exe else [game_exe(e) for e in Manifest(d).exes()]
+    worst = 0
+    for path in paths:
+        print(f'== {exe_name(path)}')
+        worst = max(worst, check_tree(d, path, segment_spans(path), {}, verbose=True))
+    return worst
 
 
 def main():
@@ -1656,7 +1687,8 @@ def main():
         ap.add_argument('--symbols')
         ap.add_argument('--out')
         a = ap.parse_args(sys.argv[2:])
-        text = listing(Exe(a.exe), a.offset, a.length, load_symbols(a.symbols))
+        exe = Exe(a.exe)
+        text = listing(exe, a.offset, a.length, load_symbols(a.symbols, exe.name))
         if a.out:
             open(a.out, 'w', encoding='utf-8').write(text)
         else:
@@ -1676,7 +1708,7 @@ def main():
         init(ap.parse_args(sys.argv[2:]))
         return 0
     if len(sys.argv) > 1 and sys.argv[1] == 'verify':
-        return verify(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else game_exe())
+        return verify(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='match.json')
     ap.add_argument('--show', metavar='NAME', help='show one matched routine of the version in full')

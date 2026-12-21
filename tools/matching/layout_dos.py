@@ -6,7 +6,9 @@ only at its own address.
 
     layout_dos.py EXE [--version DIR] [FILE...]
 
-Each FILE (default: every S*.C of the version) is laid out in place; a matched routine whose
+EXE is the executable whose segments the files are named for (WIZARDS.EXE's S*.C, MAGIC.EXE's
+M*.C, ITEMMAKE.EXE's I*.C). Each FILE (default: every such file of the version) is laid out in
+place; a matched routine whose
 compiled length is not its length in the executable is reported, and the routines after it are
 left where they fall. An inventory entry inside a matched routine's compiled extent is taken to be
 part of it and gets no placeholder, as does one shorter than the shortest routine BCC compiles,
@@ -14,7 +16,6 @@ which is left to the routine before it; a matched routine counts even where the 
 not list it, and a placeholder where it does not (an entry an earlier inventory found) is removed.
 """
 import argparse
-import json
 import os
 import re
 import sys
@@ -22,7 +23,9 @@ import tempfile
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from match_dos import DEF, FILL, Obj, compile_candidate, signature, types  # noqa: E402
+from match_dos import DEF, FILL, Obj, compile_candidate, game_exe, signature, types  # noqa: E402
+from version_dos import PREFIX, Manifest, Symbols, exe_name, fun_name  # noqa: E402
+NAMED = re.compile(r'^[A-Za-z_][^;(]*\b([A-Za-z_]\w*)\s*\(')
 LEADING = re.compile(r'^\s*(/\*|\*|#pragma)|\*/\s*$')
 MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routine BCC compiles
 
@@ -35,16 +38,24 @@ def spans(inv):
     return out
 
 
-def definitions(lines):
-    """[(name, address, first line, line of the closing brace)] in file order."""
+def definitions(lines, where):
+    """[(name, address, first line, line of the closing brace)] in file order: each routine
+    defined at its address in where ({name: file offset}), else at the one its FUN_ name gives."""
     out = []
     for i, l in enumerate(lines):
-        m = DEF.match(l)
-        if m and not l.rstrip().endswith(';'):
-            j = i
-            while lines[j].rstrip() != '}':
-                j += 1
-            out.append((m.group(1), int(m.group(2), 16), i, j))
+        m = NAMED.match(l)
+        if not m or l.rstrip().endswith(';'):
+            continue
+        at = where.get(m.group(1))
+        if at is None:
+            f = DEF.match(l)
+            if not f:
+                continue
+            at = int(f.group(2), 16)
+        j = i
+        while lines[j].rstrip() != '}':
+            j += 1
+        out.append((m.group(1), at, i, j))
     return out
 
 
@@ -83,18 +94,19 @@ def build(text, mom_h, name, bcc):
     return out
 
 
-def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
-    """`text` (LF line ends) laid out; also the problems found, as lines."""
+def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where):
+    """`text` (LF line ends) laid out; also the problems found, as lines. exe: the executable's
+    name; where: {routine name: file offset} there (Symbols)."""
     lines = [l for l in text.split('\n') if not FILL.match(l)]
-    for n, _at, i, j in definitions(lines):     # a placeholder is defined as MOM.H declares it
+    for n, _at, i, j in definitions(lines, where):     # a placeholder is defined as MOM.H declares it
         if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
                 and types(lines[i]) != types(signature(n, mom_h)):
             lines[i] = signature(n, mom_h)
-    for n, at, i, j in reversed(definitions(lines)):   # placeholders the inventory dropped
+    for n, at, i, j in reversed(definitions(lines, where)):   # placeholders the inventory dropped
         if n not in matched and at not in entries and \
                 all(FILL.match(l) for l in lines[i + 2:j]) and lines[i + 1].strip() == '{':
             del lines[i:j + 1 + (j + 1 < len(lines) and not lines[j + 1].strip())]
-    have = definitions(lines)
+    have = definitions(lines, where)
     sizes = build('\n'.join(lines), mom_h, name, bcc)
     problems = []
     inside = set()                      # inventory entries within a matched routine
@@ -106,8 +118,8 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
     ends = entries[1:] + [end]
     entries = [e for e, nxt in zip(entries, ends) if e in defined or nxt - e >= MIN_PLACEHOLDER]
     for at in sorted(set(entries) - defined, reverse=True):     # insert the missing routines
-        n = f'FUN_{at:05X}'
-        later = [d for d in definitions(lines) if d[1] > at]
+        n = fun_name(exe, at)
+        later = [d for d in definitions(lines, where) if d[1] > at]
         if later:
             i = later[0][2]
             while i > 0 and LEADING.search(lines[i - 1]):
@@ -117,13 +129,13 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
             while i > 0 and not lines[i - 1].strip():
                 i -= 1
         lines[i:i] = [signature(n, mom_h), '{', '}', '']
-    order = [d[1] for d in definitions(lines)]
+    order = [d[1] for d in definitions(lines, where)]
     if order != sorted(order):
         problems.append('routines are not in address order')
         return '\n'.join(lines), problems
     for _ in range(6):                  # pad each placeholder; jumps may grow, so repeat
         sizes = build('\n'.join(lines), mom_h, name, bcc)
-        defs = definitions(lines)
+        defs = definitions(lines, where)
         changed = False
         for n, at, i, j in reversed(defs):
             nxt = next((e for e in entries if e > at), end)
@@ -143,12 +155,12 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
         if not changed:
             break
     sizes = build('\n'.join(lines), mom_h, name, bcc)
-    for n, at, _i, _j in definitions(lines):
+    for n, at, _i, _j in definitions(lines, where):
         if sizes[n][0] != at - start:
             problems.append(f'{n} compiles at +0x{sizes[n][0]:X}, the executable has it at '
                             f'+0x{at - start:X}')
             break
-    for n, at, _i, _j in definitions(lines):
+    for n, at, _i, _j in definitions(lines, where):
         if n in matched:
             nxt = next((e for e in entries if e > at), end)
             if sizes[n][1] != nxt - at:
@@ -184,13 +196,15 @@ def segment_spans(exe):
 
 
 def lay_out_file(name, text, version, exe):
-    """lay_out() for segment file `name` of `version`, with `text` as its source (LF line ends)
-    and the version's MOM.H and matches.json."""
-    man = json.load(open(os.path.join(version, 'matches.json'), encoding='utf-8'))
+    """lay_out() for segment file `name` of `version`, named for its segment in exe (a path), with
+    `text` as its source (LF line ends) and the version's MOM.H and matches.json."""
+    man, x = Manifest(version), exe_name(exe)
     mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read().replace('\r\n', '\n')
     start, end, entries = segment_spans(exe)[int(name[1:-2], 16)]
-    matched = {r['routine'].lstrip('_') for r in man['routines'] if r['file'] == name}
-    return lay_out(text, mom_h, name, start, end, entries, matched, man['bcc'])
+    matched = set(man.names(x, name))
+    where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
+             if k == 'code'}
+    return lay_out(text, mom_h, name, start, end, entries, matched, man.bcc, x, where)
 
 
 def main():
@@ -200,17 +214,19 @@ def main():
                                                      'mom131'))
     p.add_argument('files', nargs='*')
     a = p.parse_args()
-    files = a.files or sorted(f for f in os.listdir(a.version) if re.match(r'S[0-9A-F]+\.C$', f))
+    a.exe = game_exe(a.exe)
+    lead = PREFIX[exe_name(a.exe)] or 'S'
+    files = a.files or sorted(f for f in os.listdir(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f))
     bad = 0
     for f in files:
         path = os.path.join(a.version, f)
         raw = open(path, encoding='latin1', newline='').read()
         try:
             text, problems = lay_out_file(f, raw.replace('\r\n', '\n'), a.version, a.exe)
+            if '\r\n' in raw:
+                text = text.replace('\n', '\r\n')
         except LayoutError as e:
             text, problems = raw, [str(e)]
-        if '\r\n' in raw:
-            text = text.replace('\n', '\r\n')
         if text != raw:
             open(path, 'w', encoding='latin1', newline='').write(text)
         print(f'{f}: ' + ('laid out' if not problems else '; '.join(problems)))

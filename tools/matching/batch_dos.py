@@ -1,5 +1,5 @@
 """Batch matching for MoM 1.31: runs one matching agent per routine over chosen code segments of
-WIZARDS.EXE and integrates each match into the version's source.
+an executable (--exe, default WIZARDS.EXE) and integrates each match into the version's source.
 
     batch_dos.py plan SEGS [--only FUN_X,... | --only-for AGENT=FUN_X,... ...]
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
@@ -12,7 +12,7 @@ WIZARDS.EXE and integrates each match into the version's source.
     batch_dos.py integrate RUN_DIR... [--commit] [--asm-ok]
                                            judge and integrate finished runs, run no agent
 
-SEGS is a comma list of segment starts (S80330 or 0x80330), or `combat`: the segments where at
+SEGS is a comma list of segment starts (S80330, M0A2B0 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
 routines run in turn, callees first, except library code and frameless assembly (needs_module),
 which only a TASM module rebuilds, and none in a segment written as an .ASM file; up to --jobs segments run at once.
@@ -78,6 +78,7 @@ TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
+from version_dos import Manifest, Symbols, exe_name, file_stem, fun_name  # noqa: E402
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, LayoutError, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
@@ -85,6 +86,7 @@ from run_bench import (HERE as BENCH, MODELS, NOT_C, codex_home, codex_login_ref
                        ensure_python, parse_claude, parse_codex, run_agent, run_nudged)
 
 VERSION = os.path.join(REPO, 'mom131')
+EXE = 'WIZARDS.EXE'                                     # the executable worked on (--exe)
 AGENT = 'opus-high'                                     # the default matching agent
 MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',   # AGENTS.md:
             'terra-high': 'Matched by GPT-6.1 Terra on high effort.'}               # the agents whose
@@ -100,11 +102,22 @@ COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
 
 
 def fun(at):
-    return f'FUN_{at:05X}'
+    return fun_name(EXE, at)
+
+
+def at_of(name):
+    """The address in EXE of a routine name: symbols.json's, else the one its FUN_ name gives."""
+    at = symbols().address(name, EXE)
+    if at is not None and at[0] == 'code':
+        return at[1]
+    m = re.fullmatch(r'(?:FUN_)?[MI]?([0-9A-F]{5})', name.strip().upper())
+    if not m:
+        sys.exit(f'{name}: not a routine name')
+    return int(m.group(1), 16)
 
 
 def segfile(base):
-    return f'S{base:05X}.C'
+    return file_stem(EXE, base) + '.C'
 
 
 def read_lf(path):
@@ -116,23 +129,16 @@ def write_lf(path, text):
 
 
 def manifest():
-    return json.load(open(os.path.join(VERSION, 'matches.json'), encoding='utf-8'))
+    return Manifest(VERSION)
 
 
-def write_manifest(man):
-    rows = sorted(man['routines'], key=lambda r: int(r['target'], 0))
-    head = ''.join(f'  {json.dumps(k)}: {json.dumps(v)},\n' for k, v in man.items() if k != 'routines')
-    write_lf(os.path.join(VERSION, 'matches.json'),
-             '{\n' + head + '  "routines": [\n'
-             + ',\n'.join('    ' + json.dumps(r) for r in rows) + '\n  ]\n}\n')
+def symbols():
+    return Symbols(os.path.join(VERSION, 'symbols.json'))
 
 
-def write_symbols(syms):
-    def key(k):
-        ds = k.startswith('ds:')
-        return ds, int(k[3:] if ds else k, 16)
-    write_lf(os.path.join(VERSION, 'symbols.json'),
-             json.dumps(dict(sorted(syms.items(), key=lambda kv: key(kv[0]))), indent=2) + '\n')
+def matched_rows():
+    """EXE's matched routines, [{'file', 'routine', 'target'}] (version_dos)."""
+    return manifest().routines(EXE, symbols())
 
 
 # ---------------------------------------------------------------------------------------------
@@ -149,7 +155,7 @@ def segments(inv, spec):
     bases = {s[1] for s in inv.segs}
     out = []
     for p in spec.split(','):
-        b = int(p[1:] if p.upper().startswith('S') else p, 16)
+        b = int(p[1:] if p.upper()[:1] in 'SMI' else p, 16)
         if b not in bases:
             sys.exit(f'{p}: no code segment starts at file offset {b:X}')
         out.append(b)
@@ -166,7 +172,7 @@ def queue(inv, base, matched):
     """The segment's unmatched routines, library code and needs_module ones aside, each after the
     routines of the segment it calls. A segment written as an .ASM file is whole: what the
     inventory finds there beyond its matched routines is data or a label inside one of them."""
-    if os.path.exists(os.path.join(VERSION, f'S{base:05X}.ASM')):
+    if os.path.exists(os.path.join(VERSION, file_stem(EXE, base) + '.ASM')):
         return []
     left = {at for at, r in inv.routines.items()
             if inv.seg_of(at)[1] == base and at not in matched and not r['library']
@@ -300,6 +306,7 @@ def task_dir(run_dir, exe_path, edits=None):
     shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
+    shutil.copy2(os.path.join(MATCHING, 'version_dos.py'), run_dir)
 
 
 def tools_sentence(agent):
@@ -323,15 +330,15 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT
     json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'src': 'src',
                'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
-    symbols = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'))
-    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man['bcc'], **toolchain()}):
+    names = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'), EXE)
+    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man.bcc, **toolchain()}):
         for x in range(a + 1, e):       # an address inside a global reads as that global's field
-            symbols.setdefault(('ds', x), f'{n} +0x{x - a:X}')
-    write_lf(os.path.join(run_dir, 'target.txt'), listing(Exe(exe_path), at, symbols=symbols))
+            names.setdefault(('ds', x), f'{n} +0x{x - a:X}')
+    write_lf(os.path.join(run_dir, 'target.txt'), listing(Exe(exe_path), at, symbols=names))
     attempt = runs_dir and best_attempt(runs_dir, fun(at))
     note = seed(run_dir, sf, fun(at), attempt) if attempt else ''
     prompt = open(os.path.join(MATCHING, 'prompt_mom131.md'), encoding='utf-8').read().format(
-        target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man['bcc'], others=note,
+        exe=EXE, target=f'0x{at:X}', routine=fun(at), segfile=sf, bcc=man.bcc, others=note,
         asm_evidence=evidence, tools=tools_sentence(agent))
     if agent not in MATCHERS:       # only with --judge-only: main() refuses it otherwise
         prompt += ('\nThis run is an experiment the user asked for, comparing agents: AGENTS.md\'s '
@@ -393,7 +400,7 @@ def judge(run_dir, at, base, asm_ok, span):
         return bad[0], {}, bad[1]
     for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines():
         d = DEFN.match(ln)
-        if d and not span[0] <= int(d.group(1)[4:], 16) < span[1]:
+        if d and not span[0] <= at_of(d.group(1)) < span[1]:
             return 'foreign_def', {}, f'defines {d.group(1)}, which is not in this segment'
     added = []                                  # the code lines it adds, comments blanked
     for f in (sf, 'MOM.H'):
@@ -431,8 +438,8 @@ def merge(ours, base, theirs, tmp):
     return r.stdout.decode('latin1'), r.returncode
 
 
-DECL = re.compile(r'\b(FUN_[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_[0-9A-F]{4})\b')
-DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[0-9A-F]{5})\s*\([^;]*$')
+DECL = re.compile(r'\b(FUN_[MI]?[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_[MI]?[0-9A-F]{4})\b')
+DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[MI]?[0-9A-F]{5})\s*\([^;]*$')
 
 
 def elements(text, source):
@@ -675,14 +682,14 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
     try:
         for f, t in merged.items():
             write_lf(os.path.join(VERSION, f), t)
-        man = manifest()
-        man['routines'].append({'file': sf, 'routine': '_' + fun(at), 'target': f'0x{at:X}'})
-        write_manifest(man)
-        syms = json.load(open(os.path.join(VERSION, 'symbols.json'), encoding='utf-8'))
-        syms[f'0x{at:X}'] = fun(at)
+        syms = symbols()
+        syms.set(fun(at), EXE, 'code', at)
         for n, (k, v) in bindings.items():
-            syms[f'0x{v:X}' if k == 'code' else f'ds:0x{v:X}'] = n
-        write_symbols(syms)
+            syms.set(n, EXE, k, v)
+        syms.save()
+        man = manifest()
+        man.add(EXE, sf, fun(at), syms)
+        man.save()
         relayout(sf, exe_path, run_dir)
         for f in stale_placeholders(saved['MOM.H'] or '', merged['MOM.H'], exe_path, sf):
             saved[f] = read_lf(os.path.join(VERSION, f))
@@ -705,14 +712,14 @@ def stale_placeholders(old_h, new_h, exe_path, sf):
     placeholder is defined as its prototype says (layout_dos.signature), so they are laid out
     again."""
     lines = set(old_h.splitlines()) ^ set(new_h.splitlines())
-    names = set(re.findall(r'\bFUN_([0-9A-F]{5})\s*\(', '\n'.join(lines)))
-    matched = {r['routine'].lstrip('_') for r in manifest()['routines']}
+    names = set(re.findall(r'\b(FUN_[MI]?[0-9A-F]{5})\s*\(', '\n'.join(lines)))
+    matched = {r['routine'].lstrip('_') for r in matched_rows()}
     spans = segment_spans(exe_path)
     out = set()
     for n in names:
-        if 'FUN_' + n in matched:
+        if n in matched:
             continue
-        at = int(n, 16)
+        at = at_of(n)
         for base, (start, end, _) in spans.items():
             f = segfile(base)
             if start <= at < end and f != sf and os.path.exists(os.path.join(VERSION, f)):
@@ -741,8 +748,9 @@ def restore(saved):
 
 
 def verify_version(exe_path):
-    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION,
-                        exe_path], capture_output=True, text=True)
+    """match_dos verify of the whole version, every executable its files build into."""
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify', VERSION],
+                       capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -766,7 +774,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         before = read_lf(os.path.join(VERSION, sf))
         try:
             verdict = read_lf(os.path.join(run_dir, '_verify', 'verdict.txt'))
-            seeded = seed_file(VERSION, sf, Exe(exe_path), seed[1], data_places(verdict), manifest())[2]
+            seeded = seed_file(VERSION, sf, Exe(exe_path), seed[1], data_places(verdict))[2]
         except Exception:                   # the match stays; its file goes unseeded
             write_lf(os.path.join(VERSION, sf), before)
             write_lf(os.path.join(run_dir, 'seed-error.txt'), traceback.format_exc())
@@ -1038,7 +1046,7 @@ class Batch:
 # ---------------------------------------------------------------------------------------------
 # Integrating runs a batch did not: stopped before their turn to merge, or held for review
 
-RUN_NAME = re.compile(r'^(FUN_[0-9A-F]+)-(?:([a-z]+-[a-z]+)-)?(\d{8}-\d{6})$')
+RUN_NAME = re.compile(r'^(FUN_[MI]?[0-9A-F]+)-(?:([a-z]+-[a-z]+)-)?(\d{8}-\d{6})$')
 
 
 def run_summary(run_dir, agent):
@@ -1073,14 +1081,14 @@ def integrate_runs(a, inv):
             print(f'{d}: not a run directory (FUN_X-[agent-]YYYYMMDD-HHMMSS)')
             continue
         name, agent, stamp = m.group(1), m.group(2) or AGENT, m.group(3)
-        at = int(name[4:], 16)
+        at = at_of(name)
         if agent not in MATCHERS:
             print(f'{name}: run by {agent}, whose matches AGENTS.md does not accept')
             continue
         if at not in inv.routines:
             print(f'{name}: not a routine the inventory finds')
             continue
-        if f'0x{at:X}' in {r['target'] for r in manifest()['routines']}:
+        if f'0x{at:X}' in {r['target'] for r in matched_rows()}:
             print(f'{name}: matched already')
             continue
         base = inv.seg_of(at)[1]
@@ -1130,7 +1138,7 @@ def data_faults(exe_path):
     return out
 
 
-def data_listing(exe, inv, sf, size, at, man):
+def data_listing(exe, inv, sf, size, at, rows):
     """data.txt for a repair: the executable's bytes around the file's data and the routines of
     its segment with the data offsets their code names."""
     from capstone import CS_ARCH_X86, CS_MODE_16, Cs
@@ -1141,7 +1149,7 @@ def data_listing(exe, inv, sf, size, at, man):
         out.append(f'ds:{a:04X}  {b.hex(" "):47}  ' + ''.join(chr(c) if 32 <= c < 127 else '.' for c in b))
     base = int(sf[1:6], 16)
     seg = next(s for s in inv.segs if s[1] == base)
-    matched = {int(r['target'], 0) for r in man['routines'] if r['file'] == sf}
+    matched = {int(r['target'], 0) for r in rows if r['file'] == sf}
     md = Cs(CS_ARCH_X86, CS_MODE_16)
     out += ['', f'The routines of this segment, in address order, and the offsets in ds:0x{lo:04X}-'
                 f'0x{hi:04X} their code names (as an address or an immediate, which may be a number):']
@@ -1160,17 +1168,17 @@ def repair_one(a, inv, lock, sf, fault):
     run_dir = os.path.join(a.runs_dir, 'repair', f'{sf[:-2]}-{stamp}')
     block, size, at = fault
     with lock:                                  # the version's files as of one integration
-        man = manifest()
+        man, rows = manifest(), matched_rows()
         task_dir(run_dir, a.exe)
     json.dump({'exe': a.exe, 'src': 'src', 'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
-    names = [r['routine'].lstrip('_') for r in man['routines'] if r['file'] == sf]
+    names = [r['routine'].lstrip('_') for r in rows if r['file'] == sf]
     exe = Exe(a.exe)
     write_lf(os.path.join(run_dir, 'data.txt'),
              'What `match.py verify` finds:\n' + '\n'.join(block) + '\n\n'
-             + data_listing(exe, inv, sf, size, at, man))
+             + data_listing(exe, inv, sf, size, at, rows))
     prompt = open(os.path.join(MATCHING, 'prompt_data_mom131.md'), encoding='utf-8').read().format(
-        segfile=sf, bcc=man['bcc'], names=', '.join(names), tools=tools_sentence(AGENT))
+        exe=EXE, segfile=sf, bcc=man.bcc, names=', '.join(names), tools=tools_sentence(AGENT))
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     s = run_agent(AGENT, prompt, run_dir, a.runs_dir, a.timeout, None)
     verdict, detail = judge_repair(run_dir, sf)
@@ -1260,7 +1268,7 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('segs')
         p.add_argument('--only', help='comma list of FUN_ names to restrict the work to')
-        p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
+        p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--retry-failed', action='store_true')
     r = sub.choices['run']
@@ -1288,7 +1296,7 @@ def main():
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
-        p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
+        p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--jobs', type=int, default=4)
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
@@ -1296,17 +1304,19 @@ def main():
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
-    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
+    p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     p = sub.add_parser('integrate')
     p.add_argument('dirs', nargs='+', help='run directories')
-    p.add_argument('--exe', help="the game's WIZARDS.EXE (default: the toolchain's)")
+    p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where batch.jsonl is')
     p.add_argument('--commit', action='store_true', help='commit each integrated routine')
     p.add_argument('--asm-ok', action='store_true',
                    help='accept assembly the inventory finds no sign of (the user reviewed it)')
     a = ap.parse_args()
-    a.exe = a.exe or game_exe()
+    global EXE
+    a.exe = game_exe(a.exe)
+    EXE = exe_name(a.exe)
     if getattr(a, 'only_for', None):
         if a.only or getattr(a, 'split', False):
             sys.exit('--only-for takes the place of --only and --split')
@@ -1327,7 +1337,7 @@ def main():
     inv = Inventory(a.exe)
     inv.run()
     if a.cmd == 'prepare':
-        at = int(a.routine.upper().removeprefix('FUN_'), 16)
+        at = at_of(a.routine)
         if at not in inv.routines:
             sys.exit(f'{a.routine}: not a routine the inventory finds')
         prepare(a.dir, inv.seg_of(at)[1], at, a.exe, a.runs_dir, asm_evidence(inv, at))
@@ -1338,9 +1348,9 @@ def main():
         if rc != 0:
             sys.exit('The version does not verify, so no run could be judged fairly; fix it first.')
         return integrate_runs(a, inv)
-    matched = {int(r['target'], 0) for r in manifest()['routines']}
+    matched = {int(r['target'], 0) for r in matched_rows()}
     def ats(names):
-        return {int(n.strip().upper().removeprefix('FUN_'), 16) for n in names}
+        return {at_of(n) for n in names}
     # {agent (None: --agent's, by segment): its routines}
     only = {ag: ats(n) for ag, n in a.only_for.items()} if a.only_for \
         else {None: ats(a.only.split(',')) if a.only else None}

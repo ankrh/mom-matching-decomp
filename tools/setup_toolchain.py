@@ -28,7 +28,9 @@ DOSBOX_URL = ('https://github.com/joncampbell123/dosbox-x/releases/download/dosb
               'dosbox-x-vsbuild-win64-2026.12.01-portable.zip')
 DOSBOX_SHA256 = '631ec7d088e60695bedf567b02d586fc0d8217b6b144588a3992064200141ab6'
 DEFAULT_DOSBOX_DIR = os.path.join(os.path.dirname(os.path.dirname(_here)), 'dosbox-x-2026.12.01')
-GAME_FILES = {'WIZARDS.EXE': '83e273105b49ebb758b041c965298e45d491513e448e84ede2c6152232ad4e3d'}
+GAME_FILES = {'WIZARDS.EXE': '83e273105b49ebb758b041c965298e45d491513e448e84ede2c6152232ad4e3d',
+              'MAGIC.EXE': 'e9b96da031097fee92d8f00213f7406d5d22003c63e486b7f6394eaa078c3ebb',
+              'ITEMMAKE.EXE': '41496cce8b6924d09128e46257d0e2abbd2f050a2b7ca5dcc18a3a9d23ddf7af'}
 PROBE = ('#include <dos.h>\nint far F(int a)\n{\n    _AH = 0x4C;\n    geninterrupt(0x67);\n'
          '    asm mov ax, ds\n    return a + 1;\n}\n')
 PROBE_CODE = '558becb44ccd678cd88b460640eb005dcb'      # what BCC 3.1 -mm -d -a makes of PROBE

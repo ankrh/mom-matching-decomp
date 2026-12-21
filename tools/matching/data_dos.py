@@ -1,12 +1,12 @@
-"""Instrument: maps a version's data segment (DGROUP) against WIZARDS.EXE's, read by the user and
-by agents working on the data.
+"""Instrument: maps a version's data segment (DGROUP) against an executable's (default WIZARDS.EXE),
+read by the user and by agents working on the data.
 
     data_dos.py DIR [EXE] [--gaps N]
 
 Builds and checks the version as `match_dos.py verify` does, then accounts for every byte of
 DGROUP. Its bounds are C0M.OBJ's: initialized data from ds:0 to its _BSS, uninitialized data from
 there to its _BSSEND. The Borland library's part is placed by libmatch_dos.library_data(). A
-source file's _DATA is placed where its routines bind it, else by the public g_XXXX it defines,
+source file's _DATA is placed where its routines bind it, else by the publics it defines that symbols.json places,
 else where its bytes (pointer fields aside) occur at exactly one free place; its _BSS by the
 publics it defines. It reports what contradicts the executable (a file's data in two places,
 contributions that overlap, bytes or pointers that differ, a public away from its name's
@@ -16,7 +16,6 @@ order of the files that the places imply.
 """
 import argparse
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +40,7 @@ def account(exe, objs, places, symbols):
     init_end, bss_end = c0m['_BSS'], c0m['_BSSEND']
     contrib = [(p['start'], p['end'], f"{p['lib']} {p['module']}", p['seg']) for p in lib]
     named = sorted((v[1], n) for v, n in symbols.items() if v[0] == 'ds')
+    at = {n: o for o, n in named}
 
     def free_at(a, n):
         return not any(s < a + n and a < e for s, e, _w, _s in contrib)
@@ -54,8 +54,8 @@ def account(exe, objs, places, symbols):
             if sg['name'] not in ('_DATA', '_BSS'):
                 problems.append(f"{name}: {len(sg['data'])} bytes in {sg['name']}, not mapped")
                 continue
-            pubs = {int(n[3:], 16) - off for n, s, off, _l in obj.pubs
-                    if s == k and re.fullmatch(r'_g_[0-9A-F]{4}', n)}
+            pubs = {at[n[1:]] - off for n, s, off, _l in obj.pubs
+                    if s == k and n[1:] in at}
             bases = set(places.get(name, ())) if sg['name'] == '_DATA' else set()
             way = 'routines' if bases else 'publics'
             bases |= pubs
@@ -156,7 +156,7 @@ def main():
     ap.add_argument('exe', nargs='?')
     ap.add_argument('--gaps', type=int, default=20, help='how many unaccounted runs to list')
     a = ap.parse_args()
-    exe = a.exe or game_exe()
+    exe = game_exe(a.exe)
     check_tree(a.dir, exe, segment_spans(exe), {},
                after=lambda e, o, p, s: report(e, o, p, s, a.gaps))
     return 0
