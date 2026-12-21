@@ -8,7 +8,7 @@
 int far FUN_70EA3(int, int, int);
 extern int g_I1F88, g_I1F84, g_I1F82;
 void *far FUN_I0CFD1(int);
-struct s_I1C06 { char f_00[20]; int f_14; signed char f_16; char f_17[7]; };
+struct s_I1C06 { char f_00[20]; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
 extern struct s_I1C06 *g_I1C06;
 extern int *g_I1C04, *g_I1C02, *g_I1C00, *g_I1BFE, *g_I1BFC;
 extern int g_I1C70, g_I1C6E, g_I1BFA, g_I1BF2[], g_I1CFE, g_I1CFC, g_I1D1C, g_I1D22, g_I1D26;
@@ -19,7 +19,8 @@ extern int g_I1C76[], g_I1C74, g_I1C72, g_I1BEE, g_I1BF0;
 extern char g_I1C08[], g_I028C[], g_I0290[];
 int far FUN_I21A5E(int, int, int, char *, int, int, int, int, char *, char *, int);
 extern char g_I02B6[];
-struct s_I1D3E { char f_00[43]; unsigned char f_2B; signed char f_2C; char f_2D[11]; };
+struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
+extern int g_I1D24, g_I1D38;
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
 extern struct s_I1D3E far *g_I1D3E;
 extern struct s_I1D52 far *g_I1D52;

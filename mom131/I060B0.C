@@ -5,6 +5,7 @@
  * FUN_I07201: calculates an item's cost from its type and selected powers.
  * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
  * FUN_I07364: creates item editor controls and lays out the available powers.
+ * FUN_I07E0F: builds an item record from the selected type and powers.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -250,10 +251,46 @@ void far FUN_I0765C(void)
 
 void far FUN_I07E0F(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int category, saved, charges;
+    register int i;
+    saved = g_I1D3E[g_I1D3C].f_2B;
+    charges = g_I1D3E[g_I1D3C].f_2C;
+    FUN_10272(&g_I1D3E[g_I1D3C], 0x38);
+    g_I1D3E[g_I1D3C].f_2B = saved;
+    g_I1D3E[g_I1D3C].f_2C = charges;
+    FUN_08211(&g_I1D3E[g_I1D3C], g_I1C08, 0);
+    i = g_I028A;
+    category = 0;
+    while (i > 1) { category++; i = i >> 1; }
+    for (i = 0; i < 5; i++) g_I1D3E[g_I1D3C].f_32[i] = 0;
+    for (i = 0; i < 4; i++) {
+        if (g_I1D2A[i] > 33 && g_I1D3E[g_I1D3C].f_32[i] < g_I1C06[g_I1D2A[i]].f_18)
+            g_I1D3E[g_I1D3C].f_32[i] = g_I1C06[g_I1D2A[i]].f_18;
+        if (g_I1D2A[i] >= 0 && g_I1C06[g_I1D2A[i]].f_14 > 200)
+            g_I1D3E[g_I1D3C].f_37 = 1;
+    }
+    g_I1D3E[g_I1D3C].f_1E = g_I1D24;
+    g_I1D3E[g_I1D3C].f_21 = category;
+    g_I1D3E[g_I1D3C].f_22 = g_I1D38;
+    switch (category) {
+    case 0: case 1: case 2: g_I1D3E[g_I1D3C].f_20 = 1; break;
+    case 3: g_I1D3E[g_I1D3C].f_20 = 2; break;
+    case 4: case 5: g_I1D3E[g_I1D3C].f_20 = 4; break;
+    case 6: g_I1D3E[g_I1D3C].f_20 = 6; break;
+    case 7: case 8: case 9: g_I1D3E[g_I1D3C].f_20 = 5; break;
+    }
+    for (i = 0; i < 4; i++) {
+        if (g_I1D2A[i] > -1) {
+            if (g_I1D2A[i] < 6) g_I1D3E[g_I1D3C].f_24 = g_I1D2A[i] + 1;
+            else if (g_I1D2A[i] < 12) g_I1D3E[g_I1D3C].f_26 = g_I1D2A[i] - 5;
+            else if (g_I1D2A[i] < 15) g_I1D3E[g_I1D3C].f_25 = g_I1D2A[i] - 11;
+            else if (g_I1D2A[i] < 19) g_I1D3E[g_I1D3C].f_27 = g_I1D2A[i] - 14;
+            else if (g_I1D2A[i] < 25) g_I1D3E[g_I1D3C].f_28 = g_I1D2A[i] - 18;
+            else if (g_I1D2A[i] < 29) g_I1D3E[g_I1D3C].f_29 = (g_I1D2A[i] - 24) * 5;
+            else if (g_I1D2A[i] < 33) g_I1D3E[g_I1D3C].f_2A = g_I1D2A[i] - 28;
+            else g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E | g_I1C06[g_I1D2A[i]].f_1A;
+        }
+    }
 }
 
 void far FUN_I08202(void)
