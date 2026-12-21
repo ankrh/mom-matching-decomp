@@ -5,7 +5,9 @@
    in the reverse of the order their names first appear, and TLINK makes the thunks in the
    reverse of that. */
 
-extern int g_M38D8, g_M38DA, g_M948C;
+extern int g_M38D8, g_M38DA, g_M38DC, g_M948C;
+struct s_M38DE { char *f_0; char *f_2; };
+extern struct s_M38DE g_M38DE[];
 extern int g_M87A4;
 void far FUN_M303A0(void);
 void far FUN_M304CF(int);
@@ -1940,7 +1942,7 @@ int far FUN_13DD3(int);
 int far FUN_13DE7(int);
 int far FUN_1BDB9(void);
 void far FUN_13D92(int);
-void far FUN_M499B0(void);
+int far FUN_M499B0(void);
 extern int g_M206C;
 extern int g_M52B6;
 extern int g_M52B8;
