@@ -852,8 +852,8 @@ int far FUN_6DDF3(int, int, int, int);
 void far FUN_6DE9D(int, int);
 int far FUN_6DFB1(int, int, int);
 void far FUN_0FF7D(void);
-extern char g_6E4C[];
-extern char g_6E54[];
+extern char unit_limit_message_lbx[];
+extern char must_disband_units_text[];
 void far FUN_493B0(void);
 void far FUN_4948F(int *, int *, int, int, int, int);
 void far FUN_49568(int);
@@ -3053,7 +3053,7 @@ extern int g_CA44, g_CA42, g_CA40, g_CA3E, g_CA3C, g_CA3A, g_CA38, g_CA36, g_CA3
 /* SB8A10.C */
 extern int raise_background_picture, g_CA62, g_CA60, g_CA5E, raised_unit_picture, g_CA5A, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
 /* SBC4A0.C */
-extern char g_CA6A[], far *g_CA66;
+extern char g_CA6A[], far *unit_heal_divisors;
 /* SBFB20.C */
 extern int g_CA74;
 /* SC4570.C */

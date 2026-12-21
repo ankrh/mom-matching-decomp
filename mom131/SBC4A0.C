@@ -52,8 +52,8 @@
    *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
    *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
    * FUN_BE9A3: takes FUN_8E668 times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
-   *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
-   * FUN_BEAC2: fills a new g_CA66 per unit_list record (20, or 10/6 inside a city_list record, whose
+   *            a fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
+   * FUN_BEAC2: fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record, whose
    *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
    *            flag on the stack (thinned past 9 via FUN_96984) of each unit_types f_1E 0x10 record.
    * FUN_BEE1F: for each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52
@@ -71,10 +71,10 @@
    *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
    *            hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
-char far *g_CA66;
+char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
 char g_CA6A[10];
-char g_6E4C[8] = "message";
-char g_6E54[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
+char unit_limit_message_lbx[8] = "message";
+char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 
 void far FUN_BC4A0(void)
 {
@@ -161,10 +161,10 @@ void far FUN_BC4F0(int unit)
                         city_list[unit].producing = -4;
                     }
                 } else if (city_list[unit].owner == 0) {
-                    FUN_08C3F(g_6E4C, 0, g_C7FC, 0x42, 1, 0x96);
+                    FUN_08C3F(unit_limit_message_lbx, 0, g_C7FC, 0x42, 1, 0x96);
                     FUN_08211(name, 0, &city_list[unit]);
                     strcat(g_C7FC, name);
-                    strcat(g_C7FC, g_6E54);
+                    strcat(g_C7FC, must_disband_units_text);
                     FUN_CF636(g_C7FC);
                     if (city_list[unit].owner == 0 && g_9D22 == 0) {
                         city_list[unit].producing = 1;
@@ -983,7 +983,7 @@ void far FUN_BE9A3(int unit, int amount, int flag)
         if (unit_list[unit].damage < 0) {
             unit_list[unit].damage = 0;
         }
-        g_CA66[unit] = 0x42;
+        unit_heal_divisors[unit] = 0x42;
     } else if (unit_list[unit].damage < value && unit_list[unit].damage > 0) {
         while (value > amount) {
             unit_list[unit].damage--;
@@ -1006,9 +1006,9 @@ void far FUN_BEAC2(void)
     int k;
     int i;
 
-    g_CA66 = (char far *)FUN_07F20(FUN_07D1E(g_998E, ((unsigned)g_BD92 >> 4) + 4));
+    unit_heal_divisors = (char far *)FUN_07F20(FUN_07D1E(g_998E, ((unsigned)g_BD92 >> 4) + 4));
     for (i = 0; i < g_BD92; i++) {
-        g_CA66[i] = 20;
+        unit_heal_divisors[i] = 20;
     }
     for (i = 0; i < g_BD94; i++) {
         FUN_4533A(i, &n, list);
@@ -1018,11 +1018,11 @@ void far FUN_BEAC2(void)
             }
         }
         for (k = 0; k < n; k++) {
-            g_CA66[list[k]] = 10;
+            unit_heal_divisors[list[k]] = 10;
         }
         if (city_list[i].buildings[0x29 - 0x1F] > 0) {
             for (k = 0; k < n; k++) {
-                g_CA66[list[k]] = 6;
+                unit_heal_divisors[list[k]] = 6;
             }
         }
     }
@@ -1031,7 +1031,7 @@ void far FUN_BEAC2(void)
             continue;
         }
         if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0) {
-            FUN_BE9A3(i, g_CA66[i], 0);
+            FUN_BE9A3(i, unit_heal_divisors[i], 0);
         }
         if (!(unit_types[unit_list[i].unit_type].abilities & 0x10)) {
             continue;
@@ -1058,7 +1058,7 @@ void far FUN_BEAC2(void)
         }
         for (k = 0; k < n; k++) {
             if (unit_types[unit_list[list[k]].unit_type].race != 20 &&
-                (unit_list[list[k]].mutations & 0x20) == 0 && g_CA66[list[k]] != 0x42) {
+                (unit_list[list[k]].mutations & 0x20) == 0 && unit_heal_divisors[list[k]] != 0x42) {
                 FUN_BE9A3(list[k], 0, 1);
             }
         }
