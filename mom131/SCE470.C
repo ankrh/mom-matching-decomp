@@ -6,6 +6,7 @@
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
  * FUN_CEC7F: after FUN_0AD61, builds the g_9CA4 movement map of plane p7: with p6, fills it with 2 and clears tiles whose g_9CB4 bits 0x18 are both set; with p5, copies g_9CAC layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
  * FUN_CF036: marks the selected g_9C90 record with -1 when its index is between 1 and 139.
+ * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free g_9C90 record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
  */
 #include "MOM.H"
 int far FUN_CE470(void)
@@ -257,10 +258,45 @@ void far FUN_CF036(void)
         ((struct s_9C90 far *)g_9C90)[g_6EE8[5][2][3]].f_00 = -1;
 }
 
-void far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
+int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int last, found, i, first;
+    if (p1 == 0)
+        return 0;
+    first = -1;
+    last = -1;
+    for (i = 0; i < 35 && (first == -1 || last == -1); i++) {
+        if (p7[i] == p2 && p8[i] == p3)
+            first = i;
+        if (p7[i] == p4 && p8[i] == p5)
+            last = i;
+    }
+    if (first == -1 || last == -1 || last <= first)
+        return 0;
+    for (i = 0; i < 140 && g_6F76 == -1; i++) {
+        if (((struct s_9C90 far *)g_9C90)[i].f_00 == -1)
+            g_6F76 = i;
+    }
+    if (g_6F76 == -1)
+        return 0;
+    found = 0;
+    for (i = 0; i < 140 && found == 0; i++) {
+        if (((struct s_9C90 far *)g_9C90)[i].f_00 == p2 &&
+            ((struct s_9C90 far *)g_9C90)[i].f_02 == p3 &&
+            ((struct s_9C90 far *)g_9C90)[i].f_04 == p4 &&
+            ((struct s_9C90 far *)g_9C90)[i].f_06 == p5)
+            found = 1;
+    }
+    if (found == 1)
+        return 0;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_00 = p2;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_02 = p3;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_04 = p4;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_06 = p5;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_08 = p6;
+    ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A = last - first;
+    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_0C, &p7[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
+    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_2F, &p8[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
+    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_52, &p9[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
 }
 

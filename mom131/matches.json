@@ -1673,6 +1673,7 @@
     {"file": "SCE470.C", "routine": "_FUN_CEB6B", "target": "0xCEB6B"},
     {"file": "SCE470.C", "routine": "_FUN_CEC7F", "target": "0xCEC7F"},
     {"file": "SCE470.C", "routine": "_FUN_CF036", "target": "0xCF036"},
+    {"file": "SCE470.C", "routine": "_FUN_CF05D", "target": "0xCF05D"},
     {"file": "SCF300.C", "routine": "_FUN_CF300", "target": "0xCF300"},
     {"file": "SCF300.C", "routine": "_FUN_CF4F1", "target": "0xCF4F1"},
     {"file": "SCF300.C", "routine": "_FUN_CF622", "target": "0xCF622"},
