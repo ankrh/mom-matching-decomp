@@ -4,6 +4,7 @@
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
+ * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
  * FUN_4A496 finds the first record matching three field values, or returns -1.
@@ -238,10 +239,59 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     }
 }
 
-void far FUN_49C64(int p1, int p2, int p3)
+void far FUN_49C64(int x, int y, int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int color, type, j, px, py, lx, ly, maxhp, hp, len, i, start, level;
+    int pic;
+
+    type = g_9EC2[unit].f_05;
+    maxhp = FUN_8E668(unit) * g_019C[type].f_15;
+    hp = maxhp - g_9EC2[unit].f_11;
+    if (hp != maxhp && hp > 0) {
+        len = hp * 10 / maxhp - 1;
+        if (len >= 6)
+            color = 0xD9;
+        else if (len >= 3)
+            color = 0xD3;
+        else
+            color = 0xCA;
+        FUN_0BB1E(x + 5, y + 0x13, x + len + 5, y + 0x13, color);
+    }
+    if (g_9EC2[unit].f_0C > 0) {
+        if (g_9EC2[unit].f_0C > 6) {
+            pic = g_9946;
+            start = 6;
+        } else if (g_9EC2[unit].f_0C > 3) {
+            pic = g_9948;
+            start = 3;
+        } else {
+            pic = g_994A;
+            start = 0;
+        }
+        for (i = 0, j = start; j < g_9EC2[unit].f_0C; i++, j++) {
+            px = x + i * 4 + 2;
+            py = y + 0x15;
+            FUN_13913(px, py, pic);
+        }
+    }
+    level = g_9EC2[unit].f_17 & 3;
+    if (level > 0) {
+        lx = x + 0x0D;
+        ly = y + 0x13;
+        switch (level) {
+        case 1:
+            pic = g_9950;
+            break;
+        case 2:
+            pic = g_994E;
+            break;
+        case 3:
+            pic = g_994C;
+            break;
+        }
+        FUN_13D2C(pic, g_305C);
+        FUN_13913(lx, ly, pic);
+    }
 }
 
 void far FUN_49E47(void)
