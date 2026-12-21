@@ -634,7 +634,6 @@ void far FUN_92548(int dir, int mode, int p)
     pos[0] = pos[3] = 0x55;
     pos[1] = pos[2] = 0x37;
     FUN_22515();
-    "book";
     FUN_15BC0("book", 0);
     if (mode == 0)
         FUN_4A5D0();

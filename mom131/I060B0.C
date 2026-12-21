@@ -529,7 +529,7 @@ void far FUN_I07364(void)
         else
             g_I1D08[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02CA + 0x2F, g_I1C00[i], g_I02CA + 0x2F, -1);
     }
-    g_I1D06 = FUN_1DB79(281, 180, g_I02CA + 0x2F, g_I1D26, g_I02CA + 0x283, -1);
+    g_I1D06 = FUN_1DB79(281, 180, g_I02CA + 0x2F, g_I1D26, "\033", -1);
     g_I1C72 = FUN_1DB79(4, 24, g_I02CA + 0x2F, g_I1C70, g_I02CA + 0x2F, -1);
     g_I1D00 = FUN_1DB79(17, 24, g_I02CA + 0x2F, g_I1C6E, g_I02CA + 0x2F, -1);
     g_I1BEE = FUN_1DB79(45, 24, g_I02CA + 0x2F, g_I1C70, g_I02CA + 0x2F, -1);
@@ -561,7 +561,6 @@ int far FUN_I0765C(void)
     int i, group, input, done, edited, toggled, value, category, offset, unused;
     struct range_array { struct { int first, count; } r[10]; } ranges;
     register int j;
-    "\033";
     ranges = *(struct range_array *)g_I02CA;
     g_I1D20 = 0;
     g_I1D3A = 0;
@@ -1044,7 +1043,6 @@ void far FUN_06E70(void)
 
 void far FUN_I08E5D(void)
 {
-    "Time:";
     g_I1F34 = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 0);
     g_I1F2E = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 2);
 }

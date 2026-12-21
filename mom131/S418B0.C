@@ -241,9 +241,6 @@ void far FUN_41DEC(void)
         for (i = 0; i < g_C190; i++)
             g_BB7A[i + 38].f_00 = g_BFF6->f_5A0[i];
     }
-    "\x1b";
-    "There are already too many units currently in the city.";
-    "There is not enough population to support new construction.";
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
     g_C008 = FUN_1DB79(g_C03C + 0x63, g_C03A + 0xb5, "Cancel", g_9498, "C", -1);

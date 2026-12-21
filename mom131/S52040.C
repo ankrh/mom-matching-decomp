@@ -229,12 +229,12 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             if (g_9EC2[g_C1E2].f_06 == -1) {
                 strcpy(g_BFBC, "Do you wish to disband the unit of \x02");
                 strcat(g_BFBC, g_019C[g_9EC2[g_C1E2].f_05].f_00);
+                strcat(g_BFBC, "\x01?");
             } else {
-                "\x01?";
                 strcpy(g_BFBC, "Do you wish to dismiss \x02");
                 strcat(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[g_C1E2].f_06].f_02);
+                strcat(g_BFBC, "\x01?");
             }
-            strcat(g_BFBC, "\x01?");
             FUN_1A147();
             if (FUN_CF300(g_BFBC) == 1) {
                 done = 1;
