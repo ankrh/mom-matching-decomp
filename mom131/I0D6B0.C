@@ -13,6 +13,7 @@
  * FUN_08325: like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result.
  * FUN_08343: like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result.
  * FUN_08361: loads an LBX entry into new memory, a given block, or the end of a block.
+ *   Unlike WIZARDS.EXE's copy, it fails at once when NAME.LBX does not open (no g_7394 path retry).
  * FUN_08777: loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading
  *   its header if needed) into new memory, a given block or the end of a given block (mode 0, 1,
  *   2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.
@@ -76,12 +77,119 @@ int far FUN_08343(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
-int far FUN_08361(char * p1, int p2, int p3, int p4, int p5)
+int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result;
+    int offs;
+    int hdr;
+    unsigned paras;
+    int dst;
+    unsigned chunk;
+    long pos;
+    long start;
+    long end;
+    long size;
+    char file[20];
+
+    if (entry < 0) {
+        FUN_0919A(name, 1, entry);
+    }
+    if (g_738E == 0) {
+        g_738E = 1;
+        g_E5D4 = FUN_07C2E(32);
+    }
+    FUN_09359(name);
+    if (flag == 0 || g_7392 == 2) {
+        hdr = 0;
+    } else {
+        hdr = 1;
+    }
+    result = FUN_09FCB((int)name, entry, seg, mode, hdr);
+    if (result == 0) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
+            g_E5D2 = hdr;
+            if (g_7390 != -1) {
+                FUN_08156(g_7390);
+            }
+            strcpy(g_E5D6, name);
+            strcpy(file, name);
+            strcat(file, g_73C6);
+            g_7390 = FUN_08136(file);
+            if (g_7390 == 0) {
+                FUN_0919A(name, 1, entry);
+            }
+            if (g_E5D2) {
+                pos = 0x200;
+            } else {
+                pos = 0;
+            }
+            if (!FUN_0816A(pos, g_7390)) {
+                FUN_0919A(name, 2, entry);
+            } else {
+                FUN_081BC(g_E5D4, 0x200, g_7390);
+            }
+            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+                FUN_0919A(name, 7, entry);
+            }
+            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+        }
+        if (entry >= g_E5D0) {
+            FUN_0919A(name, 8, entry);
+        }
+        offs = entry * 4 + 8;
+        start = FUN_07A4F(g_E5D4, offs);
+        end = FUN_07A4F(g_E5D4, offs + 4);
+        size = end - start;
+        if (!FUN_0816A(start, g_7390)) {
+            FUN_0919A(g_E5D6, 2, entry);
+        }
+        paras = size / 16 + 1;
+        switch (mode) {
+        case 0:
+            result = FUN_07C78(paras);
+            if (result == 0) {
+                FUN_0919A(name, 3, entry);
+            }
+            break;
+        case 1:
+            if (!FUN_07A02(seg)) {
+                FUN_0919A(name, 2, entry);
+            }
+            if (FUN_07A3D(seg, 8) - 1 < paras) {
+                FUN_0919A(name, 4, entry, paras - FUN_07A3D(seg, 8) + 1);
+            }
+            result = seg + 1;
+            FUN_07A7D(seg, 10, paras + 1);
+            break;
+        case 2:
+            if (!FUN_07A02(seg)) {
+                FUN_0919A(name, 2, entry);
+            }
+            if (FUN_07EED(seg) < paras) {
+                FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
+            }
+            result = seg + FUN_07A3D(seg, 10);
+            FUN_07A7D(seg, 10, paras + FUN_07A3D(seg, 10));
+            break;
+        }
+        dst = result;
+        chunk = 0x8000;
+        while (size >= 0x8000L) {
+            size -= 0x8000L;
+            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+                FUN_0919A(name, 2, entry);
+            }
+            dst += 0x800;
+        }
+        if (size > 0) {
+            chunk = size;
+            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+                FUN_0919A(name, 2, entry);
+            }
+        }
+    }
+    FUN_07795();
+    return result;
 }
 
 int far FUN_08777(char * p1, int p2, int p3, int p4, unsigned p5, unsigned p6, int p7)
