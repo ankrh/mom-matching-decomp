@@ -4,6 +4,7 @@
    FUN_EE329: sets f_0B of every unit at g_9108[n]'s x, y, plane to 1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
+   FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
@@ -213,11 +214,59 @@ int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
     return 0;
 }
 
-void far FUN_EFB62(void)
+int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int region, best, bestx, besty, dist, dx, dy, x, y;
+    char used[60];
+    register int i;
+
+    for (i = 0; i < 60; i++) {
+        if (FUN_10431(i, &g_8FB4[p][i]))
+            used[i] = 1;
+        else
+            used[i] = 0;
+    }
+    for (i = 0; i < g_910C; i++) {
+        if ((g_9108[i].f_03 & 0x80) && (int)g_9108[i].f_08 < 60)
+            used[g_9108[i].f_08] = 1;
+    }
+    for (i = 0; i < g_910A; i++) {
+        if ((int)g_9106[i].f_03 < 60)
+            used[g_9106[i].f_03] = 1;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_11 == p) {
+            region = g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+            if (region < 60)
+                used[region] = 1;
+        }
+    }
+    used[0] = 1;
+    best = 1000;
+    for (y = 2; y < 38; y++) {
+        for (x = 2; x < 58; x++) {
+            region = g_9CD0[p][y][x];
+            if (used[region] == 0 && g_9C94[p][y * 60 + x] == 0) {
+                dx = FUN_02CC8(x0 - x);
+                dy = FUN_02CC8(y0 - y);
+                dist = (dx > dy) ? dx : dy;
+                if (dist < best) {
+                    best = dist;
+                    bestx = x;
+                    besty = y;
+                }
+            }
+        }
+    }
+    if (best != 1000) {
+        *outx = bestx;
+        *outy = besty;
+        return 1;
+    } else {
+        *outx = x0;
+        *outy = y0;
+        return 0;
+    }
 }
 
 void far FUN_EFDBD(void)
