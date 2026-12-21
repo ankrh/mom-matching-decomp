@@ -286,6 +286,12 @@ void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, in
 
 void far FUN_0B977(char * p1)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    /* Assembly: a DOS call, which also loads SI (ASSEMBLY.md). */
+    asm {
+        mov si, p1
+        mov dx, p1
+        mov ah, 9
+        int 0x21
+    }
 }
 
