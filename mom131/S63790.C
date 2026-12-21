@@ -20,22 +20,22 @@
  * FUN_650B2: sums unit_types's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's wizard_fortresses entry into *p3 and *p4; returns 0 if either wizard is 5.
  */
 #include "MOM.H"
-int g_C308;
-int *g_C30A;
-int *g_C30C;
-int g_C30E;
+int num_allies;
+int *ally_list; /* wizard indexes of the diplomacy wizard's allies */
+int *war_target_list; /* wizard indexes the diplomacy wizard may declare war on */
+int last_acceptance_score; /* below -75 refused, below 0 a counter-offer, else accepted */
 char g_C310[2];
 char *g_C312[6];
 char *g_C31E;
 int g_4C44 = 0;
-int g_4C46 = 0;
-char *g_4C48[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
-char *g_4C56[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
-char *g_4C64[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack", "[ Forget It", "", 0};
-char g_4C70[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101, 116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-char *g_4CA0 = "How may I serve you:";
-char *g_4CA2 = "You propose a treaty: ";
-char *g_4CA4 = "Your actions: ";
+int num_war_targets = 0;
+char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
+char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
+char *threaten_menu_options[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack", "[ Forget It", "", 0};
+char agree_options[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101, 116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char *serve_prompt = "How may I serve you:";
+char *propose_treaty_prompt = "You propose a treaty: ";
+char *your_actions_prompt = "Your actions: ";
 int far FUN_63790(void)
 {
     int key;
@@ -193,8 +193,8 @@ void far FUN_63B23(void)
         }
         FUN_224B9(FUN_63A7D, 3);
         FUN_1FC82(1);
-        strcpy(message_text, g_4CA0);
-        for (i = 0; i < 7; i++) strcpy(menu_options[i], g_4C48[i]);
+        strcpy(message_text, serve_prompt);
+        for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(187);
         choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
@@ -229,28 +229,28 @@ void far FUN_63CC5(void)
     register int result, i;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    strcpy(message_text, g_4CA2);
+    strcpy(message_text, propose_treaty_prompt);
     if (wizard_records[0].treaty[diplomacy_wizard] != 0) active[0] = 0;
     if (wizard_records[0].treaty[diplomacy_wizard] >= 2) active[1] = 0;
     if (wizard_records[0].treaty[diplomacy_wizard] < 3) active[2] = 0;
     if (wizard_records[0].treaty[diplomacy_wizard] >= 3) active[3] = 0;
-    g_4C46 = 0;
+    num_war_targets = 0;
     for (i = 1; i < num_players; i++) {
         if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] < 3 && i != diplomacy_wizard) {
-            g_C30C[g_4C46] = i;
-            g_4C46++;
+            war_target_list[num_war_targets] = i;
+            num_war_targets++;
         }
     }
-    if (g_4C46 == 0) active[3] = 0;
-    g_C308 = 0;
+    if (num_war_targets == 0) active[3] = 0;
+    num_allies = 0;
     for (i = 1; i < num_players; i++) {
         if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] == 2 && i != diplomacy_wizard) {
-            g_C30A[g_C308] = i;
-            g_C308++;
+            ally_list[num_allies] = i;
+            num_allies++;
         }
     }
-    if (g_C308 == 0) active[4] = 0;
-    for (i = 0; i < 6; i++) strcpy(menu_options[i], g_4C56[i]);
+    if (num_allies == 0) active[4] = 0;
+    for (i = 0; i < 6; i++) strcpy(menu_options[i], treaty_menu_options[i]);
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     FUN_0C63A(2);
@@ -317,11 +317,11 @@ int far FUN_64104(int mode)
 {
     int choice, count;
     int i;
-    count = mode == 0 ? g_4C46 : g_C308;
+    count = mode == 0 ? num_war_targets : num_allies;
     for (i = 0; i < count; i++) {
         strcpy(menu_options[i], "[ ");
-        if (mode == 0) strcat(menu_options[i], wizard_records[g_C30C[i]].name);
-        else strcat(menu_options[i], wizard_records[g_C30A[i]].name);
+        if (mode == 0) strcat(menu_options[i], wizard_records[war_target_list[i]].name);
+        else strcat(menu_options[i], wizard_records[ally_list[i]].name);
     }
     strcpy(menu_options[i], "[ Forget It");
     menu_options[i + 1][0] = 0;
@@ -331,8 +331,8 @@ int far FUN_64104(int mode)
     choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == count) return 0;
-    if (mode == 0) return g_C30C[choice];
-    else return g_C30A[choice];
+    if (mode == 0) return war_target_list[choice];
+    else return ally_list[choice];
 }
 
 void far FUN_6423A(int msg, int result)
@@ -460,10 +460,10 @@ void far FUN_646A2(void)
     register int i, msg;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    strcpy(message_text, g_4CA4);
+    strcpy(message_text, your_actions_prompt);
     if (wizard_records[0].treaty[diplomacy_wizard] != 1) active[0] = 0;
     if (wizard_records[0].treaty[diplomacy_wizard] != 2) active[1] = 0;
-    for (i = 0; i < 5; i++) strcpy(menu_options[i], g_4C64[i]);
+    for (i = 0; i < 5; i++) strcpy(menu_options[i], threaten_menu_options[i]);
     *menu_options[5] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
@@ -656,8 +656,8 @@ void far FUN_64E3C(void)
     for (i = 0; i < 7; i++) menu_options[i] = FUN_07B09(100);
     for (i = 0; i < 6; i++) g_C312[i] = FUN_07B09(50);
     g_C31E = FUN_07B09(20);
-    g_C30C = FUN_07B09(20);
-    g_C30A = FUN_07B09(20);
+    war_target_list = FUN_07B09(20);
+    ally_list = FUN_07B09(20);
     left_relation_images = FUN_07B09(22);
     right_relation_images = FUN_07B09(22);
     g_979A = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, g_998E);
