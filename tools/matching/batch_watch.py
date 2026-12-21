@@ -115,7 +115,7 @@ def snapshot(runs_dir):
     plan = read_json(os.path.join(runs_dir, 'plan.json'), None)
     since = when(plan['started']) if plan else dt.datetime.now() - dt.timedelta(hours=6)
     latest = {}                             # routine: its newest run directory since the start
-    for d in glob.glob(os.path.join(runs_dir, 'S*', 'FUN_*')):
+    for d in glob.glob(os.path.join(runs_dir, '[SMI]*', 'FUN_*')):   # any executable's segment folder
         m = STAMP.search(d)
         if m and when(m.group(1)) >= since - dt.timedelta(seconds=5):
             name = os.path.basename(d).split('-')[0]
