@@ -1,6 +1,7 @@
 /*
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
+ * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
@@ -57,7 +58,22 @@ int far FUN_639F9(int unit, int amount)
 
 void far FUN_63A7D(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    register int height;
+    FUN_1278A();
+    FUN_1295D();
+    FUN_64AC1();
+    FUN_13913(95, 1, g_9918);
+    FUN_64FAD();
+    FUN_0C54E(4, 4);
+    FUN_0C62F(0);
+    FUN_0C701(187);
+    FUN_0C63A(1);
+    height = FUN_0ECA8(245, g_C3E4);
+    if (height > 39) {
+        FUN_0C63A(0);
+        height = FUN_0ECA8(245, g_C3E4);
+    }
+    FUN_0E3D1(38, 138, 245, g_C3E4, 0);
 }
 
 void far FUN_63B23(void)
