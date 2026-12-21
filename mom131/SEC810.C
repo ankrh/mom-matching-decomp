@@ -14,6 +14,7 @@
  * FUN_ECC94: checks whether a wrapped tile's value modulo 0x2FA lies in one of three ranges.
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
+ * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
  */
 #include "MOM.H"
@@ -232,9 +233,23 @@ int far FUN_ED1CC(int x, int y, int p)
     return 0;
 }
 
-int far FUN_ED20B(int p1, int p2, int p3, int p4, int p5)
+int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int value;
+    register int cost;
+    value = g_9CB8[p3][p2][p1] & 15;
+    cost = 0;
+    if (value == 1) {
+        if (p4 == 1) cost = 10;
+        else cost = 5;
+    }
+    if (value == 2) {
+        if (p4 == 1) cost = 20;
+        else cost = 10;
+    }
+    if (p5 == 1) cost = cost << 1;
+    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    return cost;
 }
 
 int far FUN_ED297(int p1)
