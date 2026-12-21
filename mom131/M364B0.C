@@ -3,7 +3,8 @@
    FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
    FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the g_M3334/g_M333E offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
    * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
-   FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. */
+   FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
+   FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -282,12 +283,44 @@ void far FUN_M38CF9(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M38F59(void)
+void far FUN_M38F59(int plane, int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int val;
+    int i;
+    int j;
+    int xx;
+    int yy;
+    int old;
+    int found[10];
+    int count;
+
+    val = 0;
+    count = 0;
+    if (g_9CD0[plane][y][x] != 0) found[count++] = g_9CD0[plane][y][x];
+    if (g_9CD0[plane][y - 1][x - 1] != 0) found[count++] = g_9CD0[plane][y - 1][x - 1];
+    if (g_9CD0[plane][y - 1][x] != 0) found[count++] = g_9CD0[plane][y - 1][x];
+    if (g_9CD0[plane][y - 1][x + 1] != 0) found[count++] = g_9CD0[plane][y - 1][x + 1];
+    if (g_9CD0[plane][y][x - 1] != 0) found[count++] = g_9CD0[plane][y][x - 1];
+    if (g_9CD0[plane][y][x + 1] != 0) found[count++] = g_9CD0[plane][y][x + 1];
+    if (g_9CD0[plane][y + 1][x - 1] != 0) found[count++] = g_9CD0[plane][y + 1][x - 1];
+    if (g_9CD0[plane][y + 1][x] != 0) found[count++] = g_9CD0[plane][y + 1][x];
+    if (g_9CD0[plane][y + 1][x + 1] != 0) found[count++] = g_9CD0[plane][y + 1][x + 1];
+    if (count == 0) {
+        g_9CD0[plane][y][x] = g_M9040;
+        g_M9040++;
+        return;
+    }
+    val = found[0];
+    for (i = 1; i < count; i++) {
+        if (found[i] == val) continue;
+        old = found[i];
+        for (j = i; j < count; j++)
+            if (found[j] == old) found[j] = val;
+        for (yy = 0; yy < 40; yy++)
+            for (xx = 0; xx < 60; xx++)
+                if (g_9CD0[plane][yy][xx] == old) g_9CD0[plane][yy][xx] = val;
+    }
+    g_9CD0[plane][y][x] = val;
 }
 
 void far FUN_M39336(void)
