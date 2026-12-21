@@ -5,6 +5,7 @@
  * FUN_4D256 groups matching records into an index list and counts them per row.
  * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
  * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
+ * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
  */
 #include "MOM.H"
 void far FUN_4C040(void)
@@ -159,8 +160,11 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
     }
 }
 
-void far FUN_4D5D0(void)
+void far FUN_4D5D0(int n, int *x1, int *y1, int *x2, int *y2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    *x1 = g_C0D4 + (n % 2) * 265;
+    *y1 = g_C0D2 + (n / 2) * 51;
+    *x2 = *x1 + 32;
+    *y2 = *y1 + 32;
 }
 
