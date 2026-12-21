@@ -85,6 +85,15 @@ struct s_5DDD5 {
     int f_550[40];
     int f_5A0[40];
 };
+/* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
+   in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
+   that precede the frame offsets (FUN_138DC; the routines copy its first 16 bytes). */
+struct s_138DC {
+    int f_00, f_02, f_04, f_06, f_08;
+    char f_0A, f_0B;
+    int f_0C, f_0E;
+    char f_10, f_11;
+};
 struct s_9106 {
     char f_00, f_01, f_02;
     signed char f_03;
