@@ -3353,6 +3353,7 @@ extern struct s_9CCC far *g_9CCC;
 int far FUN_M3FEBC(int, int, int);
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CC4 far *g_9CC4;
+int far FUN_M3FF18(int, int);
 extern struct s_9CC0 far *g_9CC0;
 extern struct s_9CBC far *g_9CBC;
 extern unsigned char (far *g_9CB8)[40][60];

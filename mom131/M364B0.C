@@ -25,7 +25,8 @@
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
    FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of g_9CBC records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
-   * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane. */
+   * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane.
+   * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1486,9 +1487,13 @@ int far FUN_M3FEBC(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M3FF18(void)
+int far FUN_M3FF18(int x, int y)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < 6; i++)
+        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+            return 1;
+    return 0;
 }
 
 void far FUN_M3FF5B(void)
