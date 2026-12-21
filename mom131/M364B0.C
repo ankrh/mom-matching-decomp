@@ -1,6 +1,7 @@
 /* * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
    FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
+   FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the g_M3334/g_M333E offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
    * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. */
 #include "MOM.H"
@@ -211,10 +212,48 @@ void far FUN_M38575(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M38A72(void)
+void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int nx;
+    int ny;
+    int dx;
+    int dy;
+    int taken;
+    register int i;
+    register int j;
+
+    xs[0] = x;
+    ys[0] = y;
+    for (i = 1; i < count && i < 9; i++) {
+        do {
+            dx = FUN_0FFA8(4) - 1;
+            dy = FUN_0FFA8(4) - 1;
+            nx = g_M3334[dx] + x;
+            ny = g_M333E[dy] + y;
+            taken = 0;
+            for (j = 0; j < i; j++) {
+                if (xs[j] == (char)nx && ys[j] == (char)ny) taken = 1;
+            }
+            if (nx <= 0 || ny <= 0 || nx >= 59 || ny >= 39) taken = 1;
+        } while (taken == 1);
+        xs[i] = nx;
+        ys[i] = ny;
+    }
+    for (i = 9; i < count; i++) {
+        do {
+            dx = FUN_0FFA8(4) - 1;
+            dy = FUN_0FFA8(4) - 1;
+            nx = FUN_0FFA8(2) * g_M3334[dx] + x;
+            ny = FUN_0FFA8(2) * g_M333E[dy] + y;
+            taken = 0;
+            for (j = 0; j < i; j++) {
+                if (xs[j] == (char)nx && ys[j] == (char)ny) taken = 1;
+            }
+            if (nx <= 0 || ny <= 0 || (char)nx >= 59 || (char)ny >= 39) taken = 1;
+        } while (taken == 1);
+        xs[i] = nx;
+        ys[i] = ny;
+    }
 }
 
 int far FUN_M38C0F(int index)
