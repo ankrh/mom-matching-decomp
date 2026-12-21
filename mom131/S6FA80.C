@@ -1,5 +1,6 @@
 /*
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
+ * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -29,7 +30,18 @@ void far FUN_6FCAF(void)
 
 void far FUN_6FD69(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_13913(0, 0, g_9922);
+    FUN_4DB9D(251, 21, 58, 30);
+    FUN_447D4();
+    FUN_493B0();
+    FUN_13913(242, 173, g_9522);
+    FUN_13913(240, 76, g_9518);
+    FUN_13913(240, 173, g_9524);
+    FUN_6FE21();
+    FUN_D24E0();
 }
 
 void far FUN_6FE21(void)

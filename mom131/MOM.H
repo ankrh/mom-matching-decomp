@@ -4,6 +4,7 @@
 
 /* Zero bytes that tools/matching/layout_dos.py gives a placeholder, so that it is as long as its
    routine and every routine compiles at its address. */
+void far FUN_6FE21(void);
 #define PAD16 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 #define PAD256 PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, \
     PAD16, PAD16, PAD16, PAD16, PAD16
