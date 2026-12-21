@@ -11,12 +11,82 @@
    special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts.
    FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
    FUN_M35DC1 loads and registers one help entry from hlpentry.lbx entry 31.
-   FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them. */
+   FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
+   FUN_M303A0 runs the new-game screens as a state loop (0-7, -1 returns 0, 99 finishes), then
+   runs the closing updates and FUN_M304CF(8). */
 #include "MOM.H"
-void far FUN_M303A0(void)
+int far FUN_M303A0(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done;
+    register int screen;
+    register int flag;
+
+    g_BD9A = 1;
+    g_BD98 = 1;
+    g_BD9C = 1;
+    g_BD96 = 1;
+    screen = 0;
+    done = 0;
+    while (done == 0) {
+        FUN_1A147();
+        switch (screen) {
+        case -1:
+            return 0;
+        case 0:
+            screen = FUN_M30B4E();
+            break;
+        case 1:
+            screen = FUN_M31510();
+            if (screen == 2)
+                flag = 1;
+            else
+                flag = 0;
+            break;
+        case 2:
+            screen = FUN_M31D36();
+            break;
+        case 3:
+            screen = FUN_M31F20();
+            if (flag) {
+                if (screen == -1)
+                    screen = 2;
+                else
+                    screen = 4;
+            } else {
+                if (screen == -1)
+                    screen = 1;
+                else
+                    screen = 6;
+            }
+            break;
+        case 4:
+            screen = FUN_M32FED();
+            break;
+        case 5:
+            screen = FUN_M343CF();
+            break;
+        case 6:
+            screen = FUN_M32550();
+            if (screen == -1) {
+                if (flag)
+                    screen = 5;
+                else
+                    screen = 3;
+            }
+            break;
+        case 7:
+            screen = FUN_M32148();
+            break;
+        case 99:
+            done = -1;
+            break;
+        }
+    }
+    FUN_M364B0();
+    FUN_M47C2B();
+    FUN_M45943();
+    FUN_37F90(8);
+    FUN_M304CF(8);
 }
 
 void far FUN_M304CF(int p1)
@@ -137,7 +207,7 @@ char g_M303E[0x29] = {
     0x45, 0x00, 0x2e, 0x47, 0x41, 0x4d, 0x00
 };
 
-void far FUN_M30B4E(void)
+int far FUN_M30B4E(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -169,7 +239,7 @@ void far FUN_M31442(void)
     }
 }
 
-void far FUN_M31510(void)
+int far FUN_M31510(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -186,13 +256,13 @@ void far FUN_M31741(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_M31D36(void)
+int far FUN_M31D36(void)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M31F20(void)
+int far FUN_M31F20(void)
 {
     __emit__(PAD256);
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -204,7 +274,7 @@ void far FUN_M3202F(void)
     __emit__(PAD16, 0, 0, 0, 0);
 }
 
-void far FUN_M32148(void)
+int far FUN_M32148(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -217,7 +287,7 @@ void far FUN_M3237C(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M32550(void)
+int far FUN_M32550(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -279,7 +349,7 @@ void far FUN_M32EF4(int p)
     }
 }
 
-void far FUN_M32FED(void)
+int far FUN_M32FED(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -308,7 +378,7 @@ void far FUN_M33830(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M343CF(void)
+int far FUN_M343CF(void)
 {
     __emit__(PAD256);
     __emit__(PAD256);
