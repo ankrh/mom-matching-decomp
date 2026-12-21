@@ -14,8 +14,17 @@
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each g_9CBC record on it gets g_7010 for kind 5 or g_700A[g_9ECA[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
- * FUN_D3A4A: builds a 160-wide overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
+ * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the g_9CDC tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
+ *
+ * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
+ * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
+ * frame (segment g_760C), after FUN_09720 has mapped the tile's four logical pages into it, in
+ * inline assembly; the other routines are the game's own logic.
+ *
+ * The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the
+ * first is at [bp+6], the next at [bp+8] and so on. Each may change AX, BX, CX, DX, ES and the
+ * flags, as Borland's convention allows, and keeps SI, DI, DS and BP.
  */
 #include "MOM.H"
 int g_CB56;
@@ -87,12 +96,23 @@ unsigned char g_7011[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201,
 signed char g_7034[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 long g_7048 = 0xF9F9B;
 
+/*
+ * FUN_D24E0: game logic. Forgets the map window's last position (g_6FFE, g_7000 = -1), so that
+ * the next FUN_D2525 redraws every square.
+ * No arguments. Returns nothing.
+ */
 void far FUN_D24E0(void)
 {
     g_6FFE = -1;
     g_7000 = -1;
 }
 
+/*
+ * FUN_D24F1: game logic. Saves the map window's last position and redraw countdown (g_6FFE,
+ * g_7000, g_7002) in g_CB58, g_CB56 and g_CB5A for FUN_D250E, then forgets the last x so that the
+ * next FUN_D2525 redraws every square.
+ * No arguments. Returns nothing.
+ */
 void far FUN_D24F1(void)
 {
     g_CB58 = g_6FFE;
@@ -101,6 +121,11 @@ void far FUN_D24F1(void)
     g_6FFE = -1;
 }
 
+/*
+ * FUN_D250E: game logic. Restores the map window's last position and redraw countdown (g_6FFE,
+ * g_7000, g_7002) that FUN_D24F1 saved.
+ * No arguments. Returns nothing.
+ */
 void far FUN_D250E(void)
 {
     g_6FFE = g_CB58;
@@ -108,6 +133,19 @@ void far FUN_D250E(void)
     g_7002 = g_CB5A;
 }
 
+/*
+ * FUN_D2525: game logic. Draws the map window, w x h squares of 20 x 18 pixels whose top left
+ * square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain
+ * (FUN_D266B), terrain specials (FUN_D330B), the square flags of g_9CB4 and g_9CB8 (FUN_D3182),
+ * roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units
+ * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (FUN_D2877); then it
+ * advances the animation counters (FUN_D2837).
+ * g_CB5C tells the terrain layers whether to redraw every square (1) or only animated ones (0):
+ * every square in the call that moves the window and in the call after it, by the countdown
+ * g_7002.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     if (x0 != g_6FFE || y0 != g_7000) {
@@ -134,6 +172,20 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     FUN_D2877(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D2837();
 }
+
+/*
+ * FUN_D266B: draws the map window's terrain from the EMS page frame. For each square of a w x h
+ * window (x wrapping at 60) at 20 x 18 pixel steps from (scr_x, scr_y): an explored square
+ * (g_9CB0) draws its tile (g_9CDC, + 0x2FA on plane 1) by g_CC22[tile], whose first byte is the
+ * first of the four EMS logical pages (handle g_CC28) that hold the tile's picture, bit 0x80
+ * marking an animated tile, and whose second the picture's index in those 64K (g_CC26, + frame
+ * g_6FF4 if animated). It maps the four pages into the page frame (FUN_09720) and draws the
+ * picture at segment g_760C + index * 24 (FUN_152D2). Unless g_CB5C asks for every square, it
+ * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
+ * With the debug flag g_7004 set it also prints each square's g_9CD0 value and its x.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing. Its inline assembly uses AX and BX.
+ */
 void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int flags;
@@ -171,6 +223,9 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 } else if (g_CB5C == 0)
                     continue;
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
+                /* The picture's segment in the EMS page frame: each tile picture (16-byte header
+                   and 20 x 18 pixels) takes 24 paragraphs, so g_760C + index * 24, the multiply
+                   done as (index * 3) << 3. */
                 _AX = g_CC26;
                 asm {
                     mov bx, ax
@@ -182,6 +237,8 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     add ax, g_760C
                 }
                 tseg = _AX;
+                /* Map the tile's four EMS logical pages into the page frame. last stays -1, so
+                   this maps them for every square. */
                 if (last != flags)
                     FUN_09720(flags, g_CC28);
                 FUN_152D2(sx, sy, tseg);
@@ -199,6 +256,12 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D2837: game logic. Advances the map's animation counters every second call (g_6FFC
+ * toggles): the terrain frame g_6FF4 (0-3), the node aura step g_6FF8 (0-29999) and the
+ * enchanted road frame g_6FF6 (0-5).
+ * No arguments. Returns nothing.
+ */
 void far FUN_D2837(void)
 {
     g_6FFC = 1 - g_6FFC;
@@ -208,6 +271,15 @@ void far FUN_D2837(void)
         g_6FF6 = (g_6FF6 + 1) % 6;
     }
 }
+
+/*
+ * FUN_D2877: game logic. Draws the edges of unexplored land over the map window: for each square
+ * whose g_9CB0 value t is 1-14 (0 unexplored, 15 fully explored), the edge picture g_CC02[t] at
+ * 20 x 18 pixel steps, skipping squares of tiles that do not animate unless g_CB5C asks for every
+ * square.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int t;
@@ -238,6 +310,15 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D2954: game logic. Draws the cities (g_9CBC records) on explored squares in or touching the
+ * map window: picture g_CBD8 or g_CBDA (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
+ * at most 4, copied to g_CB60 with colours 0xD6-0xDA recoloured to the owner's banner colours
+ * (from 0x33 for the neutral owner 5, else g_7011 by g_9ECA[owner].f_16), 6 pixels up and left of
+ * the square. First calls FUN_0B250 with one of two screen rectangles, by g_9990.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int x;
@@ -299,6 +380,13 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D2BC3: game logic. Draws the wizards' fortresses (the 6 g_9CC4 records) on explored squares
+ * in the map window: picture g_CBD4 for owner -1, else g_CBD6 with colours 0xE0-0xE4 recoloured
+ * to the owner's banner colour (g_9ECA[owner].f_16 * 5 + 0xAA), through g_CB60.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int i;
@@ -334,6 +422,12 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D2D04: game logic. Draws the lairs (the 0x66 g_9CC0 records) that are active (f_03 == 1),
+ * of a kind above 3 (f_04) and on explored squares in the map window, as picture g_CBBC[f_04].
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int i;
@@ -365,6 +459,16 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D2E21: game logic. Draws the nodes (the 30 g_9CCC records) that have an owner, while g_BDBE
+ * is 1: each of a node's f_04 aura squares (f_05[j], f_19[j]) that is explored and in the map
+ * window as the owner's aura picture g_CB82[g_9ECA[owner].f_16] at frame (g_6FF8 + j) % 6. A
+ * warped node (f_2E bit 0) also gets, on its first square, picture g_CB5E distorted through
+ * g_CB90 by the 20 offsets of g_7034, which drift by -1..1 under the random seed g_7048 kept
+ * apart from the game's own.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int x;
@@ -450,6 +554,13 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D3182: game logic. Draws the square flags over each explored square of the map window:
+ * g_CB6A for g_9CB4 bit 0x20; for g_9CB8 bit 0x40, unless a city (g_9CBC record) stands there,
+ * g_CB66 and, with bit 0x10 too, g_CB62; and g_CB64 for g_9CB8 bit 0x80.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int wx;
@@ -497,6 +608,12 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D330B: game logic. Draws the terrain specials: on each explored square of the map window
+ * whose g_9CB8 low nibble t is not 0 and where no city (g_9CBC record) stands, picture g_CB6E[t].
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int wx;
@@ -539,6 +656,13 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
 }
 
+/*
+ * FUN_D3452: game logic. Draws the roads: on each explored square of the map window with a road
+ * (g_9CB4 bit 0x08), one picture for each of its 8 neighbours that also has one, g_CBB2-g_CBC0
+ * for a plain road, or g_CBA0-g_CBAE at frame g_6FF6 for an enchanted one (bit 0x10).
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
+ * plane [bp+18]. Returns nothing.
+ */
 void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
     int wx;
@@ -623,6 +747,13 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 
+/*
+ * FUN_D3724: game logic. Draws the units of the w x h map window from the g_964C grid of unit
+ * indices, offset (when w is 3, a small window) by x0 - g_BD8A, wrapped at 60, and y0 - g_BD88:
+ * FUN_498CB(sx, sy, index, 2) for each index other than -1 and below 1000.
+ * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16].
+ * Returns nothing.
+ */
 void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
 {
     int row;
@@ -659,6 +790,15 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
     }
 }
 
+/*
+ * FUN_D37D3: game logic. Builds a minimap picture of w x h squares, one pixel each, from square
+ * (x0, y0) on plane, in the picture at segment pic (FUN_136B6 sets it up filled with colour 1;
+ * its pixels, column by column, start a paragraph on): each explored square in the colour
+ * g_9CA8 gives its tile, each city on one in its owner's colour (g_7010 for the neutral owner 5,
+ * else g_700A by g_9ECA[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
+ * Arguments: x0 [bp+6], y0 [bp+8], plane [bp+10], pic [bp+12], w [bp+14], h [bp+16],
+ * mark_x [bp+18], mark_y [bp+20], mark [bp+22]. Returns nothing.
+ */
 void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x, int mark_y,
                    int mark)
 {
@@ -733,6 +873,16 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
     }
 }
 
+/*
+ * FUN_D3A4A: builds a grey overview of a whole plane, 4 x 4 pixels per square, from the terrain
+ * pictures in the EMS page frame. The buffer at segment pic holds a 256-byte grey map (pic:0),
+ * then at pseg = pic + 0x10 a 240 x 160 picture (16-byte header, then pixels column by column,
+ * 160 bytes a column). First it fills the grey map from the palette g_E7E8, then samples every
+ * explored square's tile picture 4 x 4 through it, and last clears to colour 0 the edges of the
+ * squares that g_9CB0 marks partly unexplored (1-14).
+ * Arguments: plane [bp+6], pic [bp+8] (a segment). Returns nothing. Its inline assembly uses AX,
+ * BX, ES, DS and DI, saving ES, DS and DI around each block.
+ */
 void far FUN_D3A4A(int plane, int pic)
 {
     int flags;
@@ -754,6 +904,9 @@ void far FUN_D3A4A(int plane, int pic)
     FUN_13176(0xF0, 0xA0, pseg);
     pal = (char far *)FUN_07F20(g_E7E8);
     dst = (char far *)FUN_07F20(pic);
+    /* The grey map at pic:0: each of the 256 colours of g_E7E8 (DAC levels 0-63, red, green,
+       blue) to one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to
+       colour 0. */
     n = 0;
     for (j = 0; j < 0x300; n++, j += 3) {
         if (n == 0x66)
@@ -765,6 +918,8 @@ void far FUN_D3A4A(int plane, int pic)
             dst[n] = grey / 5 + 0xE0;
         }
     }
+    /* off walks pic:0x110, the overview's pixels: 4 rows (bytes) a square down, 4 columns of
+       160 bytes (0x280) a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
     last = -1;
     off = 0x110;
     for (x = 0; x < 60; off += 0x1E0, x++) {
@@ -781,6 +936,8 @@ void far FUN_D3A4A(int plane, int pic)
                     flags = flags & 0x7F;
                 }
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
+                /* The picture's segment in the EMS page frame, g_760C + index * 24, as in
+                   FUN_D266B. */
                 _AX = g_CC26;
                 asm {
                     mov bx, ax
@@ -792,10 +949,16 @@ void far FUN_D3A4A(int plane, int pic)
                     add ax, g_760C
                 }
                 tseg = _AX;
+                /* Map the tile's four EMS logical pages into the page frame (every time: last
+                   stays -1). */
                 if (last != flags)
                     FUN_09720(flags, g_CC28);
                 /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
+                /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
+                   (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
                 asm {
+                    /* DS:0 = the tile's pixels, a paragraph past its header; ES = pic, both the
+                       grey map (ES:BX, BH kept 0) and the overview (ES:DI) */
                     push es
                     push ds
                     push di
@@ -806,6 +969,7 @@ void far FUN_D3A4A(int plane, int pic)
                     mov ds, ax
                     mov es, bx
                     mov bx, 0
+                    /* Tile column 0 into the block's column 0 */
                     mov bl, ds:[0]
                     mov al, es:[bx]
                     stosb
@@ -818,6 +982,7 @@ void far FUN_D3A4A(int plane, int pic)
                     mov bl, ds:[0x0F]
                     mov al, es:[bx]
                     stosb
+                    /* Tile column 5 into the block's column 1: 160 bytes on, less the 4 stored */
                     add di, 0x9C
                     mov bl, ds:[0x5A]
                     mov al, es:[bx]
@@ -831,6 +996,7 @@ void far FUN_D3A4A(int plane, int pic)
                     mov bl, ds:[0x69]
                     mov al, es:[bx]
                     stosb
+                    /* Tile column 10 into the block's column 2 */
                     add di, 0x9C
                     mov bl, ds:[0xB4]
                     mov al, es:[bx]
@@ -844,6 +1010,7 @@ void far FUN_D3A4A(int plane, int pic)
                     mov bl, ds:[0xC3]
                     mov al, es:[bx]
                     stosb
+                    /* Tile column 15 into the block's column 3 */
                     add di, 0x9C
                     mov bl, ds:[0x10E]
                     mov al, es:[bx]
@@ -857,6 +1024,7 @@ void far FUN_D3A4A(int plane, int pic)
                     mov bl, ds:[0x11D]
                     mov al, es:[bx]
                     stosb
+                    /* Back to the C code's DS, DI and ES */
                     pop di
                     pop ds
                     pop es
@@ -864,6 +1032,10 @@ void far FUN_D3A4A(int plane, int pic)
             }
         }
     }
+    /* Clear the unexplored edges. off now counts from pseg, whose pixels start at pseg:0x10,
+       so the block's pixel (column i, row j) is at pseg:off + 0x10 + i * 0xA0 + j: its top row
+       0x10, 0xB0, 0x150, 0x1F0, its bottom row 0x13, 0xB3, 0x153, 0x1F3, its left column
+       0x10-0x13 and its right column 0x1F0-0x1F3. */
     off = 0;
     for (x = 0; x < 60; off += 0x1E0, x++) {
         for (y = 0; y < 40; off += 4, y++) {
@@ -873,8 +1045,11 @@ void far FUN_D3A4A(int plane, int pic)
             if (t == 15)
                 continue;
             /* Assembly: ES saved around far writes (ASSEMBLY.md). */
+            /* Each case points ES:DI at the square's block (pseg:off) and stores colour 0 (AL)
+               in the pixels of the sides and corners that value t leaves unexplored, an inner
+               pixel rounding the corner where two sides meet. */
             switch (t) {
-            case 1:
+            case 1:     /* top and right sides, inner pixel (2, 1) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -892,7 +1067,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 2:
+            case 2:     /* bottom and right sides, inner pixel (2, 2) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -910,7 +1085,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 3:
+            case 3:     /* right side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -924,7 +1099,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 4:
+            case 4:     /* left and bottom sides, inner pixel (1, 2) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -942,7 +1117,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 5:
+            case 5:     /* bottom left and top right corners */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -954,7 +1129,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 6:
+            case 6:     /* bottom side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -968,7 +1143,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 7:
+            case 7:     /* bottom right corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -979,7 +1154,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 8:
+            case 8:     /* left and top sides, inner pixel (1, 1) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -997,7 +1172,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 9:
+            case 9:     /* top side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1011,7 +1186,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 10:
+            case 10:    /* top left and bottom right corners */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1023,7 +1198,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 11:
+            case 11:    /* bottom left corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1034,7 +1209,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 12:
+            case 12:    /* left side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1048,7 +1223,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 13:
+            case 13:    /* top left corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1059,7 +1234,7 @@ void far FUN_D3A4A(int plane, int pic)
                 asm pop di
                 asm pop es
                 break;
-            case 14:
+            case 14:    /* top right corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1075,6 +1250,12 @@ void far FUN_D3A4A(int plane, int pic)
     }
 }
 
+/*
+ * FUN_D3F24: game logic. Tells whether the tile at square (x, y) on plane (g_9CDC, taken mod
+ * 0x2FA, the tiles of one plane) is one of the ranges 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 and
+ * 0x1D9-0x259, other than tile 1.
+ * Arguments: x [bp+6], y [bp+8], plane [bp+10]. Returns 1 or 0 in AX.
+ */
 int far FUN_D3F24(int x, int y, int plane)
 {
     register int t;
