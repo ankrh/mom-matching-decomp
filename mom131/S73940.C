@@ -1,4 +1,5 @@
-/* FUN_73F07 finds the first record matching three fields and excluding a fourth value.
+/* FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, encounters or full stacks.
+   FUN_73F07 finds the first record matching three fields and excluding a fourth value.
    FUN_73F83 finds the first record matching three fields.
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
    FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
@@ -8,12 +9,160 @@
 #include "MOM.H"
 void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int r2, r4, r6, r8, unit, count, city, r10, r12, r14, r16, cost, r1A, r1C, r1E,
+        r20, r22, r24, r26, units[9];
+    register int j, i;
+    r2 = -1;
+    r4 = *p8;
+    r6 = *p9;
+    r1A = *p10;
+    r1E = *p9;
+    r2 = -1;
+    r4 = *p8;
+    r1A = *p10;
+    r6 = r1E;
+    cost = 0;
+    r8 = 0;
+    for (i = 0; i < r6 && r8 == 0; i++) {
+        cost += p5[i];
+        if (cost >= p6) {
+            r6 = i + 1;
+            r1A = 1;
+            r4 = 0;
+            r8 = 1;
+        }
+        r16 = FUN_61F20(p2[i], p3[i], p4);
+        if (r16 != -1) {
+            r8 = 1;
+            r14 = 1;
+            r1A = 0;
+            r6 = i;
+            r6 = i + 1;
+            r4 = 1;
+            g_9284 = 5;
+            g_9286 = r16;
+            r2 = 5;
+            r1A = 0;
+        } else {
+            city = FUN_73F83(p2[i], p3[i], p4);
+            if (city != -1) {
+                r20 = FUN_74096(city, &p12, p11);
+                if (r20 == 1) {
+                    r8 = 1;
+                    r6 = i;
+                    r12 = 1;
+                    r1A = 0;
+                } else if (g_9CBC[city].f_12 != p1) {
+                    r8 = 1;
+                    r6 = i;
+                    r12 = 1;
+                    r1A = 0;
+                    r6 = i + 1;
+                    r4 = 1;
+                    r2 = g_9CBC[city].f_12;
+                    g_9286 = city;
+                    g_9284 = 1;
+                    r1A = 0;
+                } else {
+                    FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
+                    if (p12 + count > 9) {
+                        r8 = 1;
+                        r6 = i;
+                        r1A = 0;
+                    }
+                }
+            } else {
+                FUN_4548C(p2[i], p3[i], p4, p1, &count, units);
+                if (count > 0) {
+                    r8 = 1;
+                    r10 = 1;
+                    r1A = 0;
+                    r6 = i;
+                    r6 = i + 1;
+                    r1A = 0;
+                    r4 = 1;
+                    r2 = units[0];
+                    g_9284 = 0;
+                } else {
+                    FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
+                    if (p12 + count > 9) {
+                        r8 = 1;
+                        r6 = i;
+                        r1A = 0;
+                    } else if (count > 0) {
+                        r22 = 0;
+                        for (j = 0; j < count; j++) {
+                            if (g_019C[g_9EC2[units[j]].f_05].f_14 > 0) {
+                                r22 += g_019C[g_9EC2[units[j]].f_05].f_14;
+                                r8 = 1;
+                                r6 = i + 1;
+                                r1A = 0;
+                            }
+                        }
+                        for (j = 0; j < p12; j++) {
+                            if (g_019C[g_9EC2[p11[j]].f_05].f_14 > 0) {
+                                r22 += g_019C[g_9EC2[p11[j]].f_05].f_14;
+                                r8 = 1;
+                                r6 = i + 1;
+                                r1A = 0;
+                            }
+                        }
+                        if (r8 == 1 && r22 > 0) {
+                            r24 = count;
+                            for (j = 0; j < count; j++) {
+                                if (g_9EC2[units[j]].f_05 <= 0x22 ||
+                                    FUN_51E11(units[j]) == 1 ||
+                                    FUN_51DB8(units[j]) == 1 ||
+                                    FUN_51D4D(units[j]) == 1 ||
+                                    FUN_51C3C(units[j]) == 1 ||
+                                    FUN_51BBC(units[j]) == 1)
+                                    r24--;
+                            }
+                            r26 = p12;
+                            for (j = 0; j < p12; j++) {
+                                if (g_9EC2[p11[j]].f_05 <= 0x22 ||
+                                    FUN_51E11(p11[j]) == 1 ||
+                                    FUN_51DB8(p11[j]) == 1 ||
+                                    FUN_51D4D(p11[j]) == 1 ||
+                                    FUN_51C3C(p11[j]) == 1 ||
+                                    FUN_51BBC(p11[j]) == 1)
+                                    r26--;
+                            }
+                            if (r24 + r26 - 1 <= r22) {
+                                for (j = 0; j < p12; j++) {
+                                    if (g_019C[g_9EC2[p11[j]].f_05].f_14 < 1) {
+                                    }
+                                }
+                            } else {
+                                r6 = i;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (r1A == 0 && r8 == 1) {
+        r1C = 0;
+        for (j = 0; j < p12; j++) {
+            unit = p11[j];
+            if (g_9EC2[unit].f_0B == 3 && p1 == g_BD8C) {
+                if (r4 == 1) {
+                    r4 = 0;
+                    r1C = 1;
+                }
+                g_9EC2[unit].f_0B = 0;
+                g_9EC2[unit].f_09 = 0;
+                g_9EC2[unit].f_0A = 0;
+            }
+        }
+        if (r1C == 1)
+            r6--;
+    }
+    *p7 = r2;
+    *p8 = r4;
+    *p9 = r6;
+    *p10 = r1A;
 }
 
 int far FUN_73F07(int p1, int p2, int p3, int p4)
