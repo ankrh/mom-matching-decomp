@@ -2302,35 +2302,6 @@ void far FUN_06E70(void)
 
 void far FUN_M35D28(void)
 {
-    /* Strings belonging to earlier placeholder routines. */
-    "NEWGAME.LBX";
-    "MAGIC.SET";
-    "rb";
-    "wb";
-    "Select Wizard";
-    "Select Picture";
-    ".";
-    "Wizard's Name";
-    "Select Banner";
-    "You can not select a Myrran race unless you have the Myrran special.";
-    "Select Race";
-    "Arcanian Races:";
-    "Myrran Races:";
-    "You need to make all your picks before you can continue";
-    "You may not select more than 6 special abilities";
-    "To select ";
-    " you need:   ";
-    " picks in ";
-    " Magic";
-    " pick";
-    "s in any ";
-    " Realms of Magic";
-    "Realm of Magic";
-    ", ";
-    " pick in ";
-    "You can not select both Life and Death magic";
-    "You have already made all your picks";
-    "You don't have enough picks left to make this selection. You need 2 picks";
     FUN_08C3F("hlpentry.lbx", 26, (char *)g_BB7A, 0, 4, 10);
     FUN_1A130(g_BB7A, 4);
 }
@@ -2377,10 +2348,6 @@ void far FUN_62B5C(int * p1, int p2, char * p3)
 {
     register int *count = p1;
     register char *text = p3;
-    "You have no picks left in this area, to deselect click on a selected item";
-    "Select ";
-    " Spells";
-    ": ";
     *count = *count + 1;
     if (*count == p2) {
         if (*count > 1)
