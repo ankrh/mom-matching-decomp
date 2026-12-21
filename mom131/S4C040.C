@@ -1,6 +1,7 @@
 /*
  * FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave.
  * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
+ * FUN_4CDFE creates the armies screen's click regions: one per unit in the grid, one per grid row, and one per occupied hero slot.
  * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
  * FUN_4D0E7 searches successive groups for a record index and returns its position.
@@ -335,8 +336,41 @@ void far FUN_4C732(void)
 
 void far FUN_4CDFE(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int x1, y1, x2, y2, slot;
+    register int i, j;
+    g_C0CC = 0;
+    FUN_4D327();
+    for (i = 0; i < g_C0C6; i++) {
+        for (j = 0; j < g_C114[i]; j++) {
+            x1 = g_C0E0 + j * 18 + 1;
+            y1 = g_C0DE + i * 22 + 1;
+            x2 = x1 + 18;
+            y2 = y1 + 15;
+            g_C0DC[g_C0CC] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            g_C0CC++;
+        }
+    }
+    g_C0C0 = 0;
+    for (i = 0; i < g_C0C6; i++) {
+        x1 = g_C0E0 + 1;
+        y1 = g_C0DE + i * 22 + 1;
+        x2 = x1 + 0xA2;
+        y2 = y1 + 15;
+        g_C0C2[g_C0C0] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+        g_C0C0++;
+    }
+    g_C0D8 = 6;
+    for (i = 0; i < 6; i++) {
+        slot = g_9ECA[g_BD8C].f_76[i].f_00;
+        if (slot > -1 && g_9EC2[slot].f_03 != -1) {
+            FUN_4D5D0(i, &x1, &y1, &x2, &y2);
+            g_C0DA[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            g_C0D6[i] = g_9ECA[g_BD8C].f_76[i].f_00;
+        } else {
+            g_C0DA[i] = -1000;
+            g_C0D6[i] = -1;
+        }
+    }
 }
 
 void far FUN_4CFC9(int n, int *x1, int *y1, int *x2, int *y2)
