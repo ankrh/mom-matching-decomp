@@ -1041,6 +1041,7 @@ struct s_8890 { signed char f_00[60]; signed char f_3C[840]; };
 extern struct s_8890 g_8890[];
 void far FUN_E6E11(int, int, int);
 void far FUN_E7074(int, int, int, int, int, int, int);
+void far FUN_E875E(int);
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
 void far FUN_E90C2(int, int, int);
 extern struct s_9EC2 far *g_9EC2;

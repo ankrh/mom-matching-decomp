@@ -2,6 +2,7 @@
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
+ * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
@@ -203,12 +204,83 @@ void far FUN_E8501(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E875E(void)
+void far FUN_E875E(int player)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int a;
+    int b;
+    int c;
+    int count;
+    int best;
+    int cost;
+    int bestIdx;
+    int needB;
+    int needA;
+    int needC;
+    int plane;
+    int terrain;
+    int upkeep;
+    int unused;
+    int i;
+
+    FUN_96496(player, &a, &b, &c);
+    needC = 0;
+    needB = 0;
+    needA = 0;
+    unused = 0;
+    if (b < 0) needB += -b;
+    if (a < 0) needA += -a;
+    if (c < 0) needC += -c;
+    for (count = 0; (needB > 0 || needA > 0) && count < 200; count++) {
+        best = 10000;
+        bestIdx = -1;
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_05 >= 0x9A) continue;
+            if (g_9EC2[i].f_03 != player) continue;
+            plane = g_9EC2[i].f_02;
+            terrain = g_9CD0[plane][g_9EC2[i].f_01][g_9EC2[i].f_00];
+            if (terrain > 0) {
+                cost = FUN_98918(i) / 10;
+                if (g_90F2[plane][terrain] == 0) cost = cost * 2;
+                if (cost < best) {
+                    best = cost;
+                    bestIdx = i;
+                }
+            }
+        }
+        if (bestIdx != -1) {
+            needB--;
+            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FF2[g_BD96][3] / 100;
+            if (upkeep == 0) upkeep = 1;
+            needA -= upkeep;
+            FUN_96984(bestIdx, 0);
+            g_9EC2[bestIdx].f_02 = 0;
+        }
+    }
+    for (count = 0; needC > 0 && count < 200; count++) {
+        best = 10000;
+        bestIdx = -1;
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_05 < 0x9A) continue;
+            if (g_9EC2[i].f_03 != player) continue;
+            plane = g_9EC2[i].f_02;
+            terrain = g_9CD0[plane][g_9EC2[i].f_01][g_9EC2[i].f_00];
+            if (terrain > 0) {
+                cost = FUN_98918(g_9EC2[i].f_05) / 10;
+                if (g_90F2[plane][terrain] == 0) cost = cost * 2;
+                if (cost < best) {
+                    best = cost;
+                    bestIdx = i;
+                }
+            }
+        }
+        if (bestIdx != -1) {
+            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FF2[g_BD96][3] / 100;
+            if (upkeep <= 0) upkeep = 1;
+            needC -= upkeep;
+            FUN_96984(bestIdx, 0);
+            g_9EC2[bestIdx].f_02 = 0;
+        }
+    }
 }
 
 void far FUN_E8AAE(void)
