@@ -320,6 +320,7 @@
     {"file": "S10E60.C", "routine": "_FUN_11302", "target": "0x11302"},
     {"file": "S10E60.C", "routine": "_FUN_1130D", "target": "0x1130D"},
     {"file": "S10E60.C", "routine": "_FUN_11317", "target": "0x11317"},
+    {"file": "S10E60.C", "routine": "_FUN_11371", "target": "0x11371"},
     {"file": "S113F0.ASM", "routine": "_FUN_113FE", "target": "0x113FE"},
     {"file": "S113F0.ASM", "routine": "_FUN_115C5", "target": "0x115C5"},
     {"file": "S113F0.ASM", "routine": "_FUN_115F4", "target": "0x115F4"},

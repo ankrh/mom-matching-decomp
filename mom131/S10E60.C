@@ -6,6 +6,7 @@
  * FUN_11302: sets g_7876 to 1, disabling the memory report and screen capture.
  * FUN_1130D: returns the memory report and screen capture disable flag.
  * FUN_11317: computes absolute inclusive dimensions, sets them up, and passes the rectangle on.
+ * FUN_11371: copies a rectangular region from planar video memory into a buffer.
  */
 #include "MOM.H"
 int far FUN_10E66(void)
@@ -184,6 +185,56 @@ void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
 
 void far FUN_11371(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int width, height, start;
+
+    width = p4 - p2 + 1;
+    height = p5 - p3 + 1;
+    start = p3 * 80 + p2 / 4;
+    /* Assembly: DS switched, ES saved around a far access, string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push es
+    asm push si
+    asm push di
+    asm mov ax, p1
+    asm mov es, ax
+    asm mov bx, width
+    asm mov si, start
+    asm mov ax, p2
+    asm and al, 3
+    asm mov ah, al
+    asm mov di, height
+    asm mov dx, g_76EC
+    asm mov ds, dx
+    asm mov dx, di
+    asm mov di, 0
+copy_column:
+    asm push si
+    asm push dx
+    asm mov al, 4
+    asm mov dx, 0x3ce
+    asm out dx, al
+    asm inc dx
+    asm mov al, ah
+    asm out dx, al
+    asm pop dx
+    asm mov cx, dx
+copy_row:
+    asm lodsb
+    asm stosb
+    asm add si, 0x4f
+    asm loop copy_row
+    asm pop si
+    asm inc ah
+    asm cmp ah, 4
+    asm js next_column
+    asm mov ah, 0
+    asm inc si
+next_column:
+    asm dec bx
+    asm jne copy_column
+    asm pop di
+    asm pop si
+    asm pop es
+    asm pop ds
 }
 
