@@ -15,6 +15,7 @@
  * FUN_I08D36: plays the sound resource held in g_I1F2E.
  * FUN_I08D54: plays the sound resource held in g_I1F2E.
  * FUN_I08DEE: applies four timed steps with values from 25 through 100.
+ * FUN_I08E26: applies four timed steps with values from 75 down to 0.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -473,7 +474,13 @@ void far FUN_I08DEE(void)
 
 void far FUN_I08E26(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    register int i;
+    for (i = 75; i >= 0; i -= 25) {
+        FUN_07246();
+        FUN_0F3BB(0, 255);
+        FUN_0F878(i);
+        FUN_0726C(1);
+    }
 }
 
 void far FUN_I08E5D(void)
