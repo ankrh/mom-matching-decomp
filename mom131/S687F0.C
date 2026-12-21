@@ -2,6 +2,7 @@
  * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (g_BD8C) sets f_188[i] to 1 and clears f_158 both ways.
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
  * FUN_68EE4: when g_9ECA[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
+ * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
  */
 #include "MOM.H"
 void far FUN_687F0(void)
@@ -106,9 +107,25 @@ int far FUN_68EE4(int a, int b)
     }
 }
 
-void far FUN_6903C(void)
+void far FUN_6903C(register int player)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    volatile int a;
+    volatile int b;
+    int found;
+    register int i;
+    a = 0;
+    b = player;
+    if (g_9ECA[a].f_158[b] == 2 && FUN_0FFA8(10) == 1) {
+        found = -1;
+        for (i = 0; i < g_BD9C; i++) {
+            if (i != a && i != b && g_9ECA[i].f_158[b] == 3 &&
+                g_9ECA[a].f_128[i] == 1 && g_9ECA[a].f_158[i] != 3)
+                found = i;
+        }
+        g_9ECA[0].f_22A[b] = found;
+    } else {
+    }
+    g_9ECA[0].f_16A[player] = 0;
 }
 
 void far FUN_690DF(void)
