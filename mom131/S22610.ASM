@@ -8,20 +8,21 @@ _DATA   ENDS
 
 S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S22610_TEXT, DS:DGROUP
-        PUBLIC  _FUN_229CA, _FUN_22A02, _FUN_22AEB, _FUN_22B27, _FUN_22B2E
-        PUBLIC  _FUN_22B7A, _FUN_22BAA, _FUN_22BD3, _FUN_22BFD, _FUN_22C48
-        PUBLIC  _FUN_22CDD, _FUN_22D28, _FUN_22D8D, _FUN_22E58, _FUN_22EA1
-        PUBLIC  _FUN_22EBF, _FUN_22F22, _FUN_22F4B, _FUN_22FA0, _FUN_23012
-        PUBLIC  _FUN_2301D, _FUN_23031, _FUN_23150, _FUN_2315B, _FUN_23181
-        PUBLIC  _FUN_23187, _FUN_23239, _FUN_23284, _FUN_2328A, _FUN_23296
-        PUBLIC  _FUN_2329C, _FUN_232C6, _FUN_232CC, _FUN_232D2, _FUN_232D8
-        PUBLIC  _FUN_232DE, _FUN_232E4, _FUN_232EA, _FUN_23302, _FUN_23308
-        PUBLIC  _FUN_23314, _FUN_2331A, _FUN_23326, _FUN_2348A, _FUN_234C1
-        PUBLIC  _FUN_234F8, _FUN_2353F, _FUN_2354E, _FUN_23565, _FUN_235A0
-        PUBLIC  _FUN_23653, _FUN_236C0, _FUN_23715, _FUN_2373C, _FUN_23893
-        PUBLIC  _FUN_238E6, _FUN_23911, _FUN_239E8, _FUN_23A68, _FUN_23A76
-        PUBLIC  _FUN_23ADB, _FUN_23B0E, _FUN_23C34, _FUN_23C93, _FUN_23CA8
-        PUBLIC  _FUN_23D4E, _FUN_23E3C, _FUN_23E79, _FUN_23EC1, _FUN_23F05
+        PUBLIC  _FUN_229CA, _FUN_22A02, _FUN_22A1A, _FUN_22AEB, _FUN_22B27
+        PUBLIC  _FUN_22B2E, _FUN_22B7A, _FUN_22BAA, _FUN_22BD3, _FUN_22BFD
+        PUBLIC  _FUN_22C48, _FUN_22CDD, _FUN_22D28, _FUN_22D8D, _FUN_22E58
+        PUBLIC  _FUN_22EA1, _FUN_22EBF, _FUN_22F22, _FUN_22F4B, _FUN_22FA0
+        PUBLIC  _FUN_23012, _FUN_2301D, _FUN_23031, _FUN_23114, _FUN_23150, _FUN_2315B
+        PUBLIC  _FUN_23181, _FUN_23187, _FUN_23239, _FUN_23284, _FUN_2328A
+        PUBLIC  _FUN_23296, _FUN_2329C, _FUN_232C6, _FUN_232CC, _FUN_232D2
+        PUBLIC  _FUN_232D8, _FUN_232DE, _FUN_232E4, _FUN_232EA, _FUN_23302
+        PUBLIC  _FUN_23308, _FUN_23314, _FUN_2331A, _FUN_23326, _FUN_2348A
+        PUBLIC  _FUN_234C1, _FUN_234F8, _FUN_2353F, _FUN_2354E, _FUN_23565
+        PUBLIC  _FUN_235A0, _FUN_23653, _FUN_2366D, _FUN_2368C, _FUN_236C0
+        PUBLIC  _FUN_23715, _FUN_2373C, _FUN_23893, _FUN_238E6, _FUN_23911
+        PUBLIC  _FUN_239E8, _FUN_23A68, _FUN_23A76, _FUN_23ADB, _FUN_23B0E
+        PUBLIC  _FUN_23C34, _FUN_23C93, _FUN_23CA8, _FUN_23D4E, _FUN_23E3C
+        PUBLIC  _FUN_23E79, _FUN_23EC1, _FUN_23F05
 
 L22610 LABEL BYTE
         db      0, 0
@@ -120,8 +121,11 @@ L22794 LABEL BYTE
 L227B8 LABEL BYTE
         db      0, 0, 0, 0, 0, 0
 L227BE LABEL BYTE
-        db      0, 0, 54h, 65h, 73h, 74h, 0, 0
-        db      0, 0, 0, 0, 0, 0, 0, 0
+        db      0, 0
+L227C0 LABEL BYTE
+        db      54h, 65h
+L227C2 LABEL BYTE
+        db      73h, 74h, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
@@ -186,6 +190,10 @@ L227BE LABEL BYTE
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0
+L229C4 LABEL BYTE
+        db      0, 0
+L229C6 LABEL BYTE
+        db      0, 0
 L229C8 LABEL BYTE
         db      0D3h, 0
 _FUN_229CA PROC FAR
@@ -231,34 +239,85 @@ L22A16:
         ret
 L22A19:
         ret
-        db      2Eh, 0FFh, 6, 2, 0, 0FCh, 50h, 53h
-        db      51h, 52h, 56h, 57h, 55h, 6, 1Eh, 2Eh
-        db      83h, 3Eh, 2, 0, 1, 74h, 3, 0E9h
-        db      8Eh, 0, 2Eh, 8Ch, 16h, 0B4h, 3, 2Eh
-        db      89h, 26h, 0B6h, 3, 8Ch, 0C8h, 8Eh, 0D0h
-        db      0BCh, 0B4h, 3, 2Eh, 0C7h, 6, 1Ch, 1
-        db      0, 0, 2Eh, 8Bh, 36h, 1Ch, 1, 0D1h
-        db      0E6h, 2Eh, 83h, 0BCh, 6Ah, 0, 2, 75h
-        db      50h, 2Eh, 8Eh, 9Ch, 48h, 0, 0D1h, 0E6h
-        db      2Eh, 8Bh, 84h, 8Ch, 0, 2Eh, 8Bh, 94h
-        db      8Eh, 0, 2Eh, 3, 6, 14h, 1, 2Eh
-        db      13h, 16h, 16h, 1, 2Eh, 3Bh, 94h, 0D2h
-        db      0, 72h, 9, 77h, 13h, 2Eh, 3Bh, 84h
-        db      0D0h, 0, 73h, 0Ch, 2Eh, 89h, 84h, 8Ch
-        db      0, 2Eh, 89h, 94h, 8Eh, 0, 0EBh, 19h
-        db      2Eh, 2Bh, 84h, 0D0h, 0, 2Eh, 1Bh, 94h
-        db      0D2h, 0, 2Eh, 89h, 84h, 8Ch, 0, 2Eh
-        db      89h, 94h, 8Eh, 0, 2Eh, 0FFh, 9Ch, 4
-        db      0, 2Eh, 0FFh, 6, 1Ch, 1, 2Eh, 83h
-        db      3Eh, 1Ch, 1, 10h, 76h, 94h, 2Eh, 8Eh
-        db      16h, 0B4h, 3, 2Eh, 8Bh, 26h, 0B6h, 3
-        db      1Fh, 7, 5Dh, 5Fh, 5Eh, 5Ah, 59h, 5Bh
-        db      0B0h, 20h, 0E6h, 20h, 58h, 2Eh, 81h, 3Eh
-        db      0B0h, 1, 54h, 65h, 75h, 0Fh, 2Eh, 81h
-        db      3Eh, 0B2h, 1, 73h, 74h, 75h, 6, 2Eh
-        db      0FFh, 0Eh, 2, 0, 0CFh, 0FBh, 0CCh, 0EBh
-        db      0FCh
 _FUN_22A02 ENDP
+
+_FUN_22A1A PROC NEAR
+        inc     word ptr cs:L22612
+        cld
+        push    ax
+        push    bx
+        push    cx
+        push    dx
+        push    si
+        push    di
+        push    bp
+        push    es
+        push    ds
+        cmp     word ptr cs:L22612, 1
+        je      short L22A34
+        jmp     near ptr L22AC2
+L22A34:
+        mov     word ptr cs:L229C4, ss
+        mov     word ptr cs:L229C6, sp
+        mov     ax, cs
+        mov     ss, ax
+        mov     sp, offset L229C4
+        mov     word ptr cs:L2272C, 0
+L22A4C:
+        mov     si, word ptr cs:L2272C
+        shl     si, 1
+        cmp     word ptr cs:L2267A[si], 2
+        jne     short L22AAB
+        mov     ds, word ptr cs:L22658[si]
+        shl     si, 1
+        mov     ax, word ptr cs:L2269C[si]
+        mov     dx, word ptr cs:L2269E[si]
+        add     ax, word ptr cs:L22724
+        adc     dx, word ptr cs:L22726
+        cmp     dx, word ptr cs:L226E2[si]
+        jb      short L22A86
+        ja      short L22A92
+        cmp     ax, word ptr cs:L226E0[si]
+        jae     short L22A92
+L22A86:
+        mov     word ptr cs:L2269C[si], ax
+        mov     word ptr cs:L2269E[si], dx
+        jmp     short L22AAB
+L22A92:
+        sub     ax, word ptr cs:L226E0[si]
+        sbb     dx, word ptr cs:L226E2[si]
+        mov     word ptr cs:L2269C[si], ax
+        mov     word ptr cs:L2269E[si], dx
+        call    dword ptr cs:L22614[si]
+L22AAB:
+        inc     word ptr cs:L2272C
+        cmp     word ptr cs:L2272C, 10h
+        jbe     short L22A4C
+        mov     ss, word ptr cs:L229C4
+        mov     sp, word ptr cs:L229C6
+L22AC2:
+        pop     ds
+        pop     es
+        pop     bp
+        pop     di
+        pop     si
+        pop     dx
+        pop     cx
+        pop     bx
+        mov     al, 20h
+        out     20h, al
+        pop     ax
+        cmp     word ptr cs:L227C0, 6554h
+        jne     short L22AE7
+        cmp     word ptr cs:L227C2, 7473h
+        jne     short L22AE7
+        dec     word ptr cs:L22612
+        iret
+L22AE7:
+        sti
+        int     3
+        jmp     short L22AE7
+_FUN_22A1A ENDP
 
 _FUN_22AEB PROC FAR
         push    ds
@@ -271,14 +330,14 @@ _FUN_22AEB PROC FAR
         mov     word ptr cs:L22726, 0FFFFh
         push    cs
         pop     es
-        mov     di, 6Ah
+        mov     di, offset L2267A
         mov     cx, 11h
         mov     ax, 0
         rep stosw
-        mov     di, 8Ch
+        mov     di, offset L2269C
         mov     cx, 22h
         rep stosw
-        mov     di, 0D0h
+        mov     di, offset L226E0
         mov     cx, 22h
         rep stosw
 L22B1C:
@@ -309,12 +368,12 @@ _FUN_22B2E PROC FAR
         mov     es, word ptr es:[22h]
         mov     word ptr cs:L22728, bx
         mov     word ptr cs:L2272A, es
-        mov     bx, 517h
+        mov     bx, offset _FUN_22B27
         mov     word ptr cs:L22654, bx
         mov     word ptr cs:L22656, cs
         mov     ax, cs
         mov     ds, ax
-        mov     dx, 40Ah
+        mov     dx, offset _FUN_22A1A
         mov     ax, 0
         mov     es, ax
         mov     word ptr es:[20h], dx
@@ -501,7 +560,7 @@ L22CAD:
         add     sp, 2
         push    cs
         pop     es
-        mov     di, 8Ch
+        mov     di, offset L2269C
         mov     cx, 22h
         mov     ax, 0
         rep stosw
@@ -527,15 +586,15 @@ _FUN_22CDD PROC FAR
         cld
         mov     ax, cs
         mov     es, ax
-        mov     di, 124h
+        mov     di, offset L22734
         mov     cx, 20h
         mov     ax, 0
         rep stosw
-        mov     di, 164h
+        mov     di, offset L22774
         mov     cx, 10h
         mov     ax, 0FFFFh
         rep stosw
-        mov     di, 184h
+        mov     di, offset L22794
         mov     cx, 10h
         mov     ax, 0
         rep stosw
@@ -762,8 +821,10 @@ L22EDB:
         db      4Eh, 7Dh, 0F5h, 80h, 0CFh, 0, 0Eh, 0E8h
         db      0FAh, 0FFh, 5Fh, 5Eh, 1Fh, 0CBh, 55h, 8Bh
         db      0ECh, 1Eh, 56h, 57h, 9Ch, 0FAh, 8Bh, 5Eh
-        db      6, 0D1h, 0E3h, 2Eh, 83h, 0BFh, 6Ah, 0
-        db      2, 75h, 7, 2Eh, 0C7h, 87h, 6Ah, 0
+        db      6, 0D1h, 0E3h, 2Eh, 83h, 0BFh
+        dw      offset L2267A
+        db      2, 75h, 7, 2Eh, 0C7h, 87h
+        dw      offset L2267A
         db      1, 0, 80h
 _FUN_22EBF ENDP
 
@@ -953,25 +1014,46 @@ L230D3:
         add     di, 100h
         mov     word ptr cs:L23436, ax
         mov     word ptr cs:L23434, di
-        mov     word ptr cs:L22734[si], 0D7Ch
+        mov     word ptr cs:L22734[si], offset L2338C
         mov     word ptr cs:L22736[si], cs
         mov     word ptr cs:L23432, 0
         jmp     short L230C3
-        db      55h, 8Bh, 0ECh, 1Eh, 56h, 57h, 9Ch, 0FAh
-        db      8Bh, 5Eh, 6, 83h, 0FBh, 10h, 73h, 2Bh
-        db      0D1h, 0E3h, 0D1h, 0E3h, 2Eh, 0C7h, 87h, 24h
-        db      1, 0, 0, 2Eh, 0C7h, 87h, 26h, 1
-        db      0, 0, 2Eh, 83h, 3Eh, 20h, 0Eh, 0
-        db      74h, 11h, 8Bh, 46h, 6, 2Eh, 3Bh, 6
-        db      1Eh, 0Eh, 75h, 7, 2Eh, 0C7h, 6, 20h
-        db      0Eh, 0, 0, 80h
 _FUN_23031 ENDP
 
-_FUN_23150 PROC NEAR
+_FUN_23114 PROC FAR
+        push    bp
+        mov     bp, sp
+        push    ds
+        push    si
+        push    di
+        pushf
+        cli
+        mov     bx, word ptr [bp+6]
+        cmp     bx, 10h
+        jae     short L2314F
+        shl     bx, 1
+        shl     bx, 1
+        mov     word ptr cs:L22734[bx], 0
+        mov     word ptr cs:L22736[bx], 0
+        cmp     word ptr cs:L23430, 0
+        je      short L2314F
+        mov     ax, word ptr [bp+6]
+        cmp     ax, word ptr cs:L2342E
+        jne     short L2314F
+        mov     word ptr cs:L23430, 0
+L2314F:
+        db      80h                     ; or bh, 0, whose operand byte is the iret the call
+_FUN_23150 LABEL NEAR                   ; below reaches: popf without the 286's bug
         iret
-        db      0, 0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh
-        db      5Dh, 0CBh
-_FUN_23150 ENDP
+        db      0
+        push    cs
+        call    _FUN_23150
+        pop     di
+        pop     si
+        pop     ds
+        pop     bp
+        ret
+_FUN_23114 ENDP
 
 _FUN_2315B PROC FAR
         push    bp
@@ -984,7 +1066,7 @@ _FUN_2315B PROC FAR
         push    ax
         push    bp
         mov     bp, sp
-        mov     word ptr [bp+2], 0A0Dh
+        mov     word ptr [bp+2], offset _FUN_2301D
         pop     bp
         push    word ptr [bp+6]
         mov     ax, 64h
@@ -1200,14 +1282,19 @@ _FUN_23326 PROC FAR
         db      0B8h, 0BFh, 0, 0E9h, 88h, 0F6h, 0B8h, 0C0h
         db      0, 0E9h, 82h, 0F6h, 0B8h, 0C1h, 0, 0E9h
         db      7Ch, 0F6h, 0B8h, 0C2h, 0, 0E9h, 76h, 0F6h
-        db      64h, 0, 0D8h, 13h, 65h, 0, 58h, 14h
-        db      66h, 0, 66h, 14h, 68h, 0, 0CBh, 14h
-        db      7Bh, 0, 98h, 16h, 7Dh, 0, 69h, 18h
-        db      7Eh, 0, 0B1h, 18h, 7Ch, 0, 0F5h, 18h
-        db      78h, 0, 0FEh, 14h, 79h, 0, 24h, 16h
-        db      7Ah, 0, 83h, 16h, 85h, 0, 3Eh, 17h
-        db      86h, 0, 2Ch, 18h, 0FFh, 0FFh, 0D2h, 0
-        db      2, 0, 56h, 4Fh, 43h, 0, 0CAh, 0Dh
+L2338C LABEL BYTE
+        dw      64h, offset _FUN_239E8, 65h, offset _FUN_23A68
+        dw      66h, offset _FUN_23A76, 68h, offset _FUN_23ADB
+        dw      7Bh, offset _FUN_23CA8, 7Dh, offset _FUN_23E79
+        dw      7Eh, offset _FUN_23EC1, 7Ch, offset _FUN_23F05
+        dw      78h, offset _FUN_23B0E, 79h, offset _FUN_23C34
+        dw      7Ah, offset _FUN_23C93, 85h, offset _FUN_23D4E
+        dw      86h, offset _FUN_23E3C, 0FFFFh
+L233C2 LABEL BYTE
+        dw      0D2h
+        dw      2
+        db      'VOC', 0
+        dw      offset L233DA
 L233CC LABEL BYTE
         db      0, 0, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh
         db      0FFh, 0FFh
@@ -1303,7 +1390,9 @@ L2347C LABEL BYTE
 L2347E LABEL BYTE
         db      0, 0
 L23480 LABEL BYTE
-        db      0, 0, 0, 0, 0, 0
+        db      0, 0, 0, 0
+L23484 LABEL BYTE
+        db      0, 0
 L23486 LABEL BYTE
         db      0, 0
 L23488 LABEL BYTE
@@ -1323,8 +1412,9 @@ _FUN_2348A PROC FAR
         call    _FUN_22B7A
         mov     word ptr cs:L23488, 0
         jmp     short L234BD
-        db      0B8h, 93h, 6, 2Eh, 8Bh, 16h, 22h, 1
-        db      0CDh, 66h
+        mov     ax, 693h                ; unreached
+        mov     dx, word ptr cs:L22732
+        int     66h
 L234BD:
         pop     di
         pop     si
@@ -1468,7 +1558,7 @@ _FUN_235A0 PROC FAR
         jne     short L235B2
         jmp     near ptr L2364E
 L235B2:
-        mov     word ptr cs:L2344C, 0E74h
+        mov     word ptr cs:L2344C, offset L23484
         mov     word ptr cs:L2344E, cs
         mov     ax, word ptr [bp+6]
         mov     word ptr cs:L23450, ax
@@ -1486,7 +1576,7 @@ L235DF:
         push    si
         push    cs
         pop     ds
-        mov     si, 0E36h
+        mov     si, offset L23446
         mov     ax, 68Ah
         int     66h
         pop     si
@@ -1529,7 +1619,7 @@ L2363A:
         mov     word ptr cs:L2344A, cx
         push    cs
         pop     ds
-        mov     si, 0E36h
+        mov     si, offset L23446
         mov     ax, 68Ah
         int     66h
 L2364E:
@@ -1557,18 +1647,49 @@ _FUN_23653 PROC FAR
         pop     ds
         pop     bp
         ret
-        db      0FCh, 0Eh, 0E8h, 4Fh, 0FEh, 2Eh, 0A1h, 6Eh
-        db      0Eh, 2Eh, 0Bh, 6, 70h, 0Eh, 74h, 6
-        db      0Eh, 0E8h, 90h, 2, 0EBh, 8, 0Eh, 0E8h
-        db      39h, 0, 0Eh, 0E8h, 0B1h, 0, 0CBh, 0FCh
-        db      0Eh, 0E8h, 30h, 0FEh, 2Eh, 0A1h, 6Eh, 0Eh
-        db      2Eh, 0Bh, 6, 70h, 0Eh, 74h, 6, 0Eh
-        db      0E8h, 71h, 2, 0EBh, 1Dh, 2Eh, 8Bh, 1Eh
-        db      5Eh, 0Eh, 2Eh, 0C7h, 87h, 56h, 0Eh, 3
-        db      0, 0Eh, 0E8h, 63h, 0, 3Dh, 0FFh, 0FFh
-        db      74h, 8, 50h, 0Eh, 0E8h, 0D7h, 1, 83h
-        db      0C4h, 2, 0CBh
 _FUN_23653 ENDP
+
+_FUN_2366D PROC FAR
+        cld
+        call    _FUN_234C1
+        mov     ax, word ptr cs:L2347E
+        or      ax, word ptr cs:L23480
+        je      short L23683
+        push    cs
+        call    near ptr _FUN_23911
+        jmp     short L2368B
+L23683:
+        push    cs
+        call    near ptr _FUN_236C0
+        push    cs
+        call    near ptr _FUN_2373C
+L2368B:
+        ret
+_FUN_2366D ENDP
+
+_FUN_2368C PROC FAR
+        cld
+        call    _FUN_234C1
+        mov     ax, word ptr cs:L2347E
+        or      ax, word ptr cs:L23480
+        je      short L236A2
+        push    cs
+        call    near ptr _FUN_23911
+        jmp     short L236BF
+L236A2:
+        mov     bx, word ptr cs:L2346E
+        mov     word ptr cs:L23466[bx], 3
+        push    cs
+        call    near ptr _FUN_23715
+        cmp     ax, 0FFFFh
+        je      short L236BF
+        push    ax
+        push    cs
+        call    near ptr _FUN_23893
+        add     sp, 2
+L236BF:
+        ret
+_FUN_2368C ENDP
 
 _FUN_236C0 PROC FAR
         push    ds
@@ -1684,7 +1805,7 @@ L23797:
         jmp     short L2373F
 L237BD:
         lds     si, dword ptr cs:L23470
-        mov     ax, 105Dh
+        mov     ax, offset _FUN_2366D
         push    cs
         push    ax
         call    _FUN_23653
@@ -1735,7 +1856,7 @@ L2381D:
         call    _FUN_23565
         add     sp, 2
         mov     word ptr cs:L23444, ax
-        mov     ax, 105Dh
+        mov     ax, offset _FUN_2366D
         push    cs
         push    ax
         call    _FUN_23653
@@ -1802,7 +1923,7 @@ _FUN_23893 PROC FAR
         call    _FUN_23565
         add     sp, 2
         mov     word ptr cs:L23444, ax
-        mov     ax, 107Ch
+        mov     ax, offset _FUN_2368C
         push    cs
         push    ax
         call    _FUN_23653
@@ -1859,7 +1980,7 @@ _FUN_23911 PROC FAR
 L23930:
         mov     word ptr [bp-2], ax
         mov     word ptr cs:L2343E, ax
-        mov     word ptr cs:L23440, 0E74h
+        mov     word ptr cs:L23440, offset L23484
         mov     word ptr cs:L23442, cs
         lds     si, dword ptr cs:L2347A
         push    ax
@@ -1917,7 +2038,7 @@ L23930:
         call    _FUN_2348A
         mov     ax, cs
         mov     ds, ax
-        mov     si, 0E2Ah
+        mov     si, offset L2343A
         mov     ax, 688h
         test    word ptr cs:L23438, 2
         je      short L239DF
@@ -1972,7 +2093,7 @@ L23A4D:
         mov     byte ptr cs:L233DB[si], 0
         mov     dx, cs
         mov     word ptr cs:L233CC, dx
-        mov     ax, 0DB2h
+        mov     ax, offset L233C2
         pop     di
         pop     si
         pop     ds
