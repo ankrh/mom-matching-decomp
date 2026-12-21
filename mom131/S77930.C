@@ -6,6 +6,7 @@
  * FUN_77BA1: lists the selected units and returns the result of checking them with FUN_77BCA.
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
+ * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and g_C480/g_C47E) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
@@ -177,13 +178,56 @@ int far FUN_77EB7(int x, int y, int plane, int owner)
     return result;
 }
 
-void far FUN_77F8D(int p1)
+void far FUN_77F8D(int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, y0, x0, range, wx, found, result, x, y, plane, owner, nx, ny;
+    int units[2];
+    int j;
+
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    plane = g_9EC2[unit].f_02;
+    owner = g_9EC2[unit].f_03;
+    y0 = y - 1;
+    if (y0 < 0)
+        y0 = 0;
+    x0 = x - 1;
+    if (x0 < 0)
+        x0 = x0 + 60;
+    range = 3;
+    found = 0;
+    result = 0;
+    for (j = y0; j < y0 + range && found == 0; j++) {
+        if (j >= 40)
+            continue;
+        for (i = x0; i < x0 + range && found == 0; i++) {
+            if (i >= 60)
+                wx = i - 60;
+            else
+                wx = i;
+            if (wx == g_C480 && j == g_C47E)
+                continue;
+            if (FUN_61F20(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
+                result = FUN_7813D(wx, j, plane, owner, unit);
+                if (result > 0) {
+                    found = 1;
+                    nx = wx;
+                    ny = j;
+                }
+            }
+        }
+    }
+    if (result > 0) {
+        g_9EC2[unit].f_00 = nx;
+        g_9EC2[unit].f_01 = ny;
+        units[0] = unit;
+        FUN_45805(1, units, g_9EC2[unit].f_02);
+    } else {
+        FUN_96984(unit, 1);
+    }
 }
 
-void far FUN_7813D(void)
+int far FUN_7813D(int p1, int p2, int p3, int p4, int p5)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
