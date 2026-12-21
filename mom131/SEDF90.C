@@ -6,6 +6,7 @@
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
+   FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
@@ -256,9 +257,46 @@ success:
 
 int far FUN_F0046(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
+    int unused;
+    int found;
+    int j;
+    int plane;
+    int terrain;
+    int k;
+    int m;
+    int i;
+
+    plane = g_9CBC[b].f_11;
+    terrain = g_9CD0[plane][g_9CBC[b].f_10][g_9CBC[b].f_0F];
+    unused = 0;
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 != plane) continue;
+        if (g_9CCC[i].f_03 == a) continue;
+        if (g_9CD0[plane][g_9CCC[i].f_01][g_9CCC[i].f_00] != terrain) continue;
+        found = 0;
+        for (k = 0; k < 102; k++) {
+            if (g_9CC0[k].f_00 == g_9CCC[i].f_00 &&
+                g_9CC0[k].f_01 == g_9CCC[i].f_01 &&
+                g_9CC0[k].f_02 == g_9CCC[i].f_02 &&
+                g_9CC0[k].f_03 == 1)
+                found = 1;
+        }
+        for (j = 0; j < g_910A && found == 0; j++) {
+            if (g_9106[j].f_00 == g_9CCC[i].f_00 &&
+                g_9106[j].f_01 == g_9CCC[i].f_01 &&
+                g_9106[j].f_02 == g_9CCC[i].f_02)
+                found = 1;
+        }
+        if (found != 0) continue;
+        for (m = 0; m < g_BD92; m++) {
+            if (g_9EC2[m].f_03 == a && g_9EC2[m].f_02 == plane &&
+                (g_019C[g_9EC2[m].f_05].f_1E & 0x400) &&
+                g_9CD0[plane][g_9EC2[m].f_01][g_9EC2[m].f_00] == terrain)
+                found = 1;
+        }
+        if (found == 0) return 1;
+    }
+    return 0;
 }
 
 void far FUN_F034B(void)

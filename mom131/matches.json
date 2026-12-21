@@ -1749,6 +1749,7 @@
     {"file": "SEDF90.C", "routine": "_FUN_EFACC", "target": "0xEFACC"},
     {"file": "SEDF90.C", "routine": "_FUN_EFF3A", "target": "0xEFF3A"},
     {"file": "SEDF90.C", "routine": "_FUN_EFF69", "target": "0xEFF69"},
+    {"file": "SEDF90.C", "routine": "_FUN_F0046", "target": "0xF0046"},
     {"file": "SEDF90.C", "routine": "_FUN_F04BA", "target": "0xF04BA"},
     {"file": "SEDF90.C", "routine": "_FUN_F055F", "target": "0xF055F"},
     {"file": "SEDF90.C", "routine": "_FUN_F086F", "target": "0xF086F"},
