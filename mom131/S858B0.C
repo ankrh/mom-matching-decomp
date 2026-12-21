@@ -29,7 +29,7 @@ void far FUN_858B0(void)
     int y;
     int margin;
 
-    g_C522->f_00 = 1;
+    combat_mouse_region->cursor = 1;
     g_C58A = -1;
     margin = 4;
     mx = FUN_187EA() + margin;
@@ -41,15 +41,15 @@ void far FUN_858B0(void)
         switch (g_C524[y][x]) {
         case -2:
             if (g_C8A6 < 10)
-                g_C522->f_00 = 2;
+                combat_mouse_region->cursor = 2;
             else
-                g_C522->f_00 = 3;
+                combat_mouse_region->cursor = 3;
             break;
         case -1:
             if (g_C8A6 < 10)
-                g_C522->f_00 = 2;
+                combat_mouse_region->cursor = 2;
             else
-                g_C522->f_00 = 3;
+                combat_mouse_region->cursor = 3;
             break;
         default:
             g_9282 = 1;
@@ -61,44 +61,44 @@ void far FUN_858B0(void)
             if (battle_units[unit].owner != 0) {
                 if (g_C8A6 == 10 || g_C8A6 == 2 || g_C8A6 == 30
                     || (g_C8A6 == 11 && battle_units[unit].race < 15))
-                    g_C522->f_00 = 2;
+                    combat_mouse_region->cursor = 2;
                 else
-                    g_C522->f_00 = 3;
+                    combat_mouse_region->cursor = 3;
             } else {
                 if (g_C8A6 == 20 || g_C8A6 == 2 || g_C8A6 == 30
                     || (g_C8A6 == 21 && battle_units[unit].race < 15)
                     || (g_C8A6 == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1))
-                    g_C522->f_00 = 2;
+                    combat_mouse_region->cursor = 2;
                 else
-                    g_C522->f_00 = 3;
+                    combat_mouse_region->cursor = 3;
             }
             break;
         }
     }
     if (g_C8A6 == 4 && x < 11)
-        g_C522->f_00 = 3;
+        combat_mouse_region->cursor = 3;
     if (g_C8A6 == 5 && x > 10)
-        g_C522->f_00 = 3;
+        combat_mouse_region->cursor = 3;
     if (g_C8A6 == 3) {
-        g_C522->f_00 = 3;
+        combat_mouse_region->cursor = 3;
         if (FUN_9F046(x, y) != 0)
-            g_C522->f_00 = 2;
+            combat_mouse_region->cursor = 2;
     }
     if (g_C8A6 == 30) {
         for (i = 0; i < g_D152; i++) {
             if (g_D14E[i].f_00 == x && g_D14E[i].f_02 == y)
-                g_C522->f_00 = 2;
+                combat_mouse_region->cursor = 2;
         }
     }
-    if (g_C522->f_00 == 2)
-        g_C522->f_00 = g_C8FC + 9;
+    if (combat_mouse_region->cursor == 2)
+        combat_mouse_region->cursor = g_C8FC + 9;
     g_C8FC = (g_C8FC + 1) % 5;
-    g_C522->f_02 = 2;
-    g_C522->f_04 = 0;
-    g_C522->f_06 = 0;
-    g_C522->f_08 = 319;
-    g_C522->f_0A = 199;
-    FUN_181FC(1, g_C522);
+    combat_mouse_region->hotspot = 2;
+    combat_mouse_region->x1 = 0;
+    combat_mouse_region->y1 = 0;
+    combat_mouse_region->x2 = 319;
+    combat_mouse_region->y2 = 199;
+    FUN_181FC(1, combat_mouse_region);
 }
 
 void far FUN_85B59(void)

@@ -72,7 +72,7 @@ void far FUN_3D460(void)
     FUN_127E3();
     FUN_1291A();
     FUN_06DC3();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_22515();
     FUN_224B9(FUN_3D97D, 1);
     g_BFF0 = 0x3C;

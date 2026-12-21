@@ -29,7 +29,7 @@ int g_C166;
 int g_C168;
 int g_C16A;
 int g_C16C;
-struct s_00EE *g_C16E;
+struct Mouse_Region *spell_target_mouse_regions;
 int g_C170;
 int g_C172;
 int g_C174;
@@ -338,7 +338,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         redraw = 0;
     }
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_1A147();
     FUN_22515();
     FUN_1E9D3();
@@ -419,7 +419,7 @@ int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
 void far FUN_50CC9(void)
 {
     g_C086 = FUN_07D1E(g_998E, 0x12f);
-    g_C16E = FUN_07AD2(0x618);
+    spell_target_mouse_regions = FUN_07AD2(0x618);
     g_C148 = FUN_07B09(100);
 }
 
@@ -518,12 +518,12 @@ void far FUN_50F0A(void)
 
     if (g_C164 == 7)
         FUN_4E10C(g_BD8A, g_BD88, g_BD86);
-    g_C16E[0].f_00 = 1;
-    g_C16E[0].f_02 = 0;
-    g_C16E[0].f_04 = 0;
-    g_C16E[0].f_06 = 0;
-    g_C16E[0].f_08 = 319;
-    g_C16E[0].f_0A = 199;
+    spell_target_mouse_regions[0].cursor = 1;
+    spell_target_mouse_regions[0].hotspot = 0;
+    spell_target_mouse_regions[0].x1 = 0;
+    spell_target_mouse_regions[0].y1 = 0;
+    spell_target_mouse_regions[0].x2 = 319;
+    spell_target_mouse_regions[0].y2 = 199;
     g_C16C = g_3312 + 9;
     i = 1;
     for (row = 0; row < 10; row++) {
@@ -532,20 +532,20 @@ void far FUN_50F0A(void)
             y = row * 18 + 20;
             x2 = x + 19;
             y2 = y + 17;
-            g_C16E[i].f_02 = 0;
-            g_C16E[i].f_04 = x;
-            g_C16E[i].f_06 = y;
-            g_C16E[i].f_08 = x2;
-            g_C16E[i].f_0A = y2;
+            spell_target_mouse_regions[i].hotspot = 0;
+            spell_target_mouse_regions[i].x1 = x;
+            spell_target_mouse_regions[i].y1 = y;
+            spell_target_mouse_regions[i].x2 = x2;
+            spell_target_mouse_regions[i].y2 = y2;
             if (g_C164 == 4) {
-                g_C16E[i].f_00 = g_C16C;
+                spell_target_mouse_regions[i].cursor = g_C16C;
                 mx = g_BD8A + col;
                 if (mx >= 60) mx = mx - 60;
                 my = g_BD88 + row;
                 if (g_9CB0[g_BD86][my][mx] == 0 && g_C13E != 10)
-                    g_C16E[i].f_00 = 3;
+                    spell_target_mouse_regions[i].cursor = 3;
             } else {
-                g_C16E[i].f_00 = 3;
+                spell_target_mouse_regions[i].cursor = 3;
                 id = g_964C[row][col];
                 if (id != -1) {
                     id = abs(id);
@@ -554,16 +554,16 @@ void far FUN_50F0A(void)
                         case 0:
                         case 1:
                             if (unit_list[id].owner == g_BD8C)
-                                g_C16E[i].f_00 = g_C16C;
+                                spell_target_mouse_regions[i].cursor = g_C16C;
                             else
-                                g_C16E[i].f_00 = 3;
+                                spell_target_mouse_regions[i].cursor = 3;
                             break;
                         case 2:
                         case 3:
                             if (unit_list[id].owner != g_BD8C)
-                                g_C16E[i].f_00 = g_C16C;
+                                spell_target_mouse_regions[i].cursor = g_C16C;
                             else
-                                g_C16E[i].f_00 = 3;
+                                spell_target_mouse_regions[i].cursor = 3;
                             break;
                         }
                     } else if (id < 1100) {
@@ -571,18 +571,18 @@ void far FUN_50F0A(void)
                         switch (g_C164) {
                         case 5:
                             if (g_9CBC[id].f_12 == g_BD8C)
-                                g_C16E[i].f_00 = g_C16C;
+                                spell_target_mouse_regions[i].cursor = g_C16C;
                             break;
                         case 6:
                             if (g_9CBC[id].f_12 != g_BD8C)
-                                g_C16E[i].f_00 = g_C16C;
+                                spell_target_mouse_regions[i].cursor = g_C16C;
                             break;
                         case 0:
                         case 1:
                             if (g_9CBC[id].f_12 == g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
-                                    g_C16E[i].f_00 = g_C16C;
+                                    spell_target_mouse_regions[i].cursor = g_C16C;
                             }
                             break;
                         case 2:
@@ -590,18 +590,18 @@ void far FUN_50F0A(void)
                             if (g_9CBC[id].f_12 != g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
-                                    g_C16E[i].f_00 = g_C16C;
+                                    spell_target_mouse_regions[i].cursor = g_C16C;
                             }
                         }
                     } else if (g_C164 == 7) {
-                        g_C16E[i].f_00 = g_C16C;
+                        spell_target_mouse_regions[i].cursor = g_C16C;
                     }
                 }
             }
             i++;
         }
     }
-    FUN_181FC(i, g_C16E);
+    FUN_181FC(i, spell_target_mouse_regions);
     if (g_C164 == 7)
         FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     g_3312 = (g_3312 + 1) % 5;

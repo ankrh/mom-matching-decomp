@@ -378,7 +378,7 @@ void far FUN_3A900(void)
             cost = g_9ECA[g_BD8C].f_356;
             if (g_BFB2 > 1 && FUN_3F007(g_9644) <= cost) {
                 FUN_1A147();
-                FUN_181FC(1, &g_00EE[0]);
+                FUN_181FC(1, &standard_mouse_regions[0]);
                 strcpy(g_BFBC, "Do you wish to spend \002");
                 itoa(FUN_3F007(g_9644), g_BFBA, 10);
                 strcat(g_BFBC, g_BFBA);

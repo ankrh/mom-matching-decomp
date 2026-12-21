@@ -216,7 +216,7 @@ int far FUN_93B00(int spell, int mode)
             FUN_2467B(g_9134);
         }
         FUN_06E38();
-        FUN_181FC(1, &g_00EE[1]);
+        FUN_181FC(1, &standard_mouse_regions[1]);
         FUN_93A35();
         FUN_1278A();
         FUN_939B3();
@@ -366,7 +366,7 @@ int far FUN_93B00(int spell, int mode)
         g_C922 = 1;
         FUN_1278A();
         FUN_93854();
-        FUN_181FC(1, &g_00EE[0]);
+        FUN_181FC(1, &standard_mouse_regions[0]);
         FUN_06DC3();
     } else {
         FUN_07DE7(g_998E);
@@ -686,7 +686,7 @@ int far FUN_95103(void)
     FUN_13913(0, 0, g_9460);
     FUN_1291A();
     FUN_90E8B(2, 4);
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     g_C922 = 0;
     FUN_07DE7(g_998E);
     for (i = 0; i < 16; i++)

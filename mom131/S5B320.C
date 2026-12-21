@@ -81,7 +81,7 @@ void far FUN_5B593(int p1, int p2, int p3)
 
     redraw = 0;
     g_9C8E = 0;
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
@@ -294,7 +294,7 @@ void far FUN_5BCC9(int idx)
     FUN_1278A();
     FUN_127E3();
     FUN_06DC3();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_C5229(g_9CBC[idx].f_0E, &g_9CBC[idx]);
     FUN_08211(name, 0, &g_9CBC[idx]);
     strcpy(old, name);

@@ -17,7 +17,7 @@ void far FUN_EB900(int entry)
     register int e;
 
     FUN_127E3();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);

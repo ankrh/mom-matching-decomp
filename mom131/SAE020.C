@@ -30,8 +30,8 @@
  * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
  *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
- * FUN_AF74B: sets g_C522->f_00 to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
- *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills the rest of g_C522 and calls FUN_181FC.
+ * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
+ *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
  * FUN_AF8BF: unless g_D14E[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to g_D14E[index]'s moves it there with FUN_AFBDC.
  * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each g_D14E record 3 times with
@@ -754,7 +754,7 @@ void far FUN_AF74B(int index)
     int ty;
     int off;
 
-    g_C522->f_00 = 3;
+    combat_mouse_region->cursor = 3;
     off = 4;
     mx = FUN_187EA() + off;
     my = FUN_187F5() + off;
@@ -773,18 +773,18 @@ void far FUN_AF74B(int index)
                         g_9282 = 1;
                         g_9280 = tx;
                         g_927E = ty;
-                        g_C522->f_00 = 7;
+                        combat_mouse_region->cursor = 7;
                     }
                 }
             }
         }
     }
-    g_C522->f_02 = 2;
-    g_C522->f_04 = 0;
-    g_C522->f_06 = 0;
-    g_C522->f_08 = 0x13F;
-    g_C522->f_0A = 0xC7;
-    FUN_181FC(1, g_C522);
+    combat_mouse_region->hotspot = 2;
+    combat_mouse_region->x1 = 0;
+    combat_mouse_region->y1 = 0;
+    combat_mouse_region->x2 = 0x13F;
+    combat_mouse_region->y2 = 0xC7;
+    FUN_181FC(1, combat_mouse_region);
 }
 
 void far FUN_AF8BF(int index)

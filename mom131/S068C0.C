@@ -1,6 +1,6 @@
 /*
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &g_00EE[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_45064 (now 1) or FUN_24AEF.
+   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
@@ -69,7 +69,7 @@ int *g_9124;
 int *g_9126;
 int *g_9128;
 int g_912A;
-struct s_00EE g_00EE[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199},
+struct Mouse_Region standard_mouse_regions[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199},
     {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}};
 char g_012A[6] = {1, 2, 4, 8, 16, 32};
 char *g_0130[18] = {g_2082, g_2089 + 1, g_2089 + 9, g_2089 + 23, g_2089 + 38, g_2089 + 54, g_2089 + 69, g_2089 + 82, g_2089 + 94, g_2089 + 104, g_2089 + 111, g_2089 + 120, g_2089 + 134, g_2089 + 147, g_2089 + 154, g_2089 + 165, g_2089 + 174, g_2089 + 186};
@@ -235,7 +235,7 @@ void far FUN_06CCF(void)
     done = 0;
     while (done == 0) {
         FUN_1E9D3();
-        FUN_181FC(1, &g_00EE[0]);
+        FUN_181FC(1, &standard_mouse_regions[0]);
         switch (g_9990) {
         case 0:
             FUN_3A900();

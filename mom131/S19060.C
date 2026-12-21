@@ -106,7 +106,7 @@
    FUN_1FB53: truncates the control table g_E8AC to n + 1 entries (g_E8A2) and resets g_8250.
    FUN_1FB65: returns g_E8A2, the number of entries in the control table g_E8AC.
    FUN_1FB6F: allocates the control table g_E8AC, sets g_824E by mode (0/2: 0 and pointer to
-   158,100; 1: FUN_181FC(1, g_825C) then FUN_182F6's result as a flag), then resets the table.
+   158,100; 1: FUN_181FC(1, mouse_setup_region) then FUN_182F6's result as a flag), then resets the table.
    FUN_1FC38: counts down g_E898 or handles a control using the selected input mode.
    FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873.
    FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
@@ -151,7 +151,7 @@ int g_8254 = -1;
 int g_8256 = -1;
 int g_8258 = 0;
 int g_825A = 2;
-struct s_00EE g_825C = {0, 0, 0, 0x13F, 199, 0};
+struct Mouse_Region mouse_setup_region = {0, 0, 0, 0x13F, 199, 0};
 int g_8268 = 0;
 int g_826A = 1;
 int g_826C = 0;
@@ -2977,7 +2977,7 @@ void far FUN_1FB6F(int mode)
         FUN_18800(158, 100);
         break;
     case 1:
-        FUN_181FC(1, &g_825C);
+        FUN_181FC(1, &mouse_setup_region);
         g_824E = FUN_182F6();
         if (g_824E == 0) {
             FUN_1838C();

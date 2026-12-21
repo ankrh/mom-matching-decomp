@@ -94,7 +94,7 @@ char g_M8EA6[4];
 int g_M8EAA;
 int g_M8EAC;
 int g_M8EAE;
-struct s_00EE g_M2ABC[] = {{1, 0, 0, 0, 0x13F, 199}};
+struct Mouse_Region new_game_mouse_region[] = {{1, 0, 0, 0, 0x13F, 199}};
 char g_M2AC8[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
 struct s_M2AD0 g_M2AD0[15] = {
     {"Merlin", {5, 0, 5, 0, 0}, 7}, {"Raven", {0, 6, 5, 0, 0}, -1}, {"Sharee", {0, 0, 0, 5, 5}, 15},
@@ -235,7 +235,7 @@ void far FUN_M30516(void)
     }
     x = 0x2B;
     y = 0xAB;
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\x1b");
     g_M52C0 = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
@@ -396,7 +396,7 @@ int far FUN_M30B4E(void)
         g_BDCA = 0;
     if (g_BDCC < 0 || g_BDCC > 2)
         g_BDCC = 0;
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_12778();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
@@ -576,7 +576,7 @@ int far FUN_M31510(void)
         g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -727,7 +727,7 @@ int far FUN_M31D36(void)
     for (i = 0; i < 15; i++)
         (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -776,7 +776,7 @@ int far FUN_M31F20(void)
 
     g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x28, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_224B9(FUN_M3202F, 1);
     FUN_M3202F();
@@ -833,7 +833,7 @@ int far FUN_M32148(void)
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
     g_M8DD6 = FUN_08283("NEWGAME.LBX", 0x35, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -951,7 +951,7 @@ int far FUN_M32550(void)
     g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -1225,7 +1225,7 @@ int far FUN_M32FED(void)
     g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
     g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
     g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
-    FUN_181FC(1, g_M2ABC);
+    FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_1A104();
     abilities = &g_9ECA[0].f_64;

@@ -112,7 +112,7 @@ void far FUN_619C5(void)
     g_C2FA = FUN_07D1E(g_998E, 0x4B0);
     g_C25E = FUN_07E1C(g_998E, 0x3C);
     FUN_224B9(FUN_61A99, 1);
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     done = 0;
     while (!done) {
         FUN_07246();
@@ -127,7 +127,7 @@ void far FUN_619C5(void)
             FUN_0726C(1);
         }
     }
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
 }
 
 void far FUN_61A99(void)

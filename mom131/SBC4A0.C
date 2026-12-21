@@ -811,9 +811,9 @@ void far FUN_BE267(void)
                     if (g_9ECA[0].f_74 > 0) {
                         price /= 2;
                     }
-                    FUN_181FC(1, &g_00EE[0]);
+                    FUN_181FC(1, &standard_mouse_regions[0]);
                     FUN_A1D62();
-                    FUN_181FC(1, &g_00EE[2]);
+                    FUN_181FC(1, &standard_mouse_regions[2]);
                 } else {
                     FUN_7DB64(g_C9E0);
                 }
@@ -841,9 +841,9 @@ void far FUN_BE267(void)
             if (count > 0 && g_BD92 + count < 1000 && g_9ECA[i].f_356 >= cost) {
                 ok = 1;
                 if (i == 0) {
-                    FUN_181FC(1, &g_00EE[0]);
+                    FUN_181FC(1, &standard_mouse_regions[0]);
                     ok = FUN_A27A1(a, count, type, cost);
-                    FUN_181FC(1, &g_00EE[2]);
+                    FUN_181FC(1, &standard_mouse_regions[2]);
                 }
                 if (ok == 1) {
                     g_9ECA[i].f_356 -= cost;
@@ -880,9 +880,9 @@ void far FUN_BE267(void)
             a = FUN_98369(i, 0, 0);
             if (b > -1 && a > -1) {
                 if (i == 0) {
-                    FUN_181FC(1, &g_00EE[0]);
+                    FUN_181FC(1, &standard_mouse_regions[0]);
                     FUN_A2144(b, a, 0);
-                    FUN_181FC(1, &g_00EE[2]);
+                    FUN_181FC(1, &standard_mouse_regions[2]);
                 } else {
                     FUN_A2A35(i, b, a);
                 }
@@ -904,9 +904,9 @@ void far FUN_BE657(void)
         }
         if (g_9ECA[i].f_262 < 0 || (g_9ECA[i].f_262 == 0 && g_BD90 < 2)) {
             if (i == 0) {
-                FUN_181FC(1, &g_00EE[0]);
+                FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_95103();
-                FUN_181FC(1, &g_00EE[2]);
+                FUN_181FC(1, &standard_mouse_regions[2]);
                 if (cast == 1) {
                     FUN_24A57();
                     FUN_45064();

@@ -198,7 +198,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_24A57();
     FUN_07CF0(g_998E);
     FUN_45064();
-    FUN_181FC(1, c == 0 ? &g_00EE[0] : &g_00EE[2]);
+    FUN_181FC(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
 
 void far FUN_B6DD9(int a, int b)

@@ -18,7 +18,7 @@ void far FUN_7CDC0(void)
 
     g_C7E8 = 0;
     FUN_24A57();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_22515();
     FUN_1E9D3();
     FUN_06E38();
@@ -34,7 +34,7 @@ void far FUN_7CDC0(void)
     FUN_0F29D();
     FUN_1291A();
     FUN_129A0();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     g_C7F6 = FUN_08266("HALOFAM", 0x1D, g_998E);
@@ -100,7 +100,7 @@ void far FUN_7CDC0(void)
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_0F818();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_7D1A1(void)

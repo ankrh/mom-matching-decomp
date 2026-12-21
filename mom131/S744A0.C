@@ -2,7 +2,7 @@
    FUN_74621(): g_C586 if its g_C896 entry is greater than g_C584's, else g_C584.
    FUN_7464F(idx): unless idx is g_C436, calls FUN_831CB(idx + 20, g_C480, g_C47E, g_C47C); then if
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
-   FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, &g_00EE[0]) and FUN_7464F(g_C434) if
+   FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (g_C5E0, g_C5DE), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
@@ -11,8 +11,8 @@
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
-   FUN_755BB(): sets the combat mouse cursor g_C522->f_00 for the tile under the pointer (g_C524 grid: 3, 7, or by
-   distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, g_C522).
+   FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (g_C524 grid: 3, 7, or by
+   distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, combat_mouse_region).
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
    FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
@@ -107,7 +107,7 @@ void far FUN_74699(void)
     g_C58A = -1;
     g_927C = 0;
     g_9282 = 0;
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     g_C79A = 0;
     if (g_C430 == 0) {
         g_927C = 0;
@@ -447,7 +447,7 @@ void far FUN_755BB(void)
                 g_927C = 0;
         }
     }
-    g_C522->f_00 = 1;
+    combat_mouse_region->cursor = 1;
     mx = FUN_187EA() + 4;
     my = FUN_187F5() + 4;
     g_9282 = 0;
@@ -456,13 +456,13 @@ void far FUN_755BB(void)
         ty = FUN_DBA05(mx, my);
         switch (g_C524[ty][tx]) {
         case -2:
-            g_C522->f_00 = 3;
+            combat_mouse_region->cursor = 3;
             break;
         case -1:
             g_9282 = 1;
             g_9280 = tx;
             g_927E = ty;
-            g_C522->f_00 = 7;
+            combat_mouse_region->cursor = 7;
             break;
         case 99:
             g_9282 = 1;
@@ -472,14 +472,14 @@ void far FUN_755BB(void)
             target = g_C524[ty][tx];
             dist_x = abs(tx - battle_units[g_C582].x);
             dist_y = abs(ty - battle_units[g_C582].y);
-            g_C522->f_00 = 3;
+            combat_mouse_region->cursor = 3;
             if (battle_units[g_C582].moves > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
-                    g_C522->f_00 = 5;
+                    combat_mouse_region->cursor = 5;
                 else {
                     tier = battle_units[g_C582].ranged_attack_type / 10;
                     if (tier == 1 || tier == 2 || tier == 3)
-                        g_C522->f_00 = 4;
+                        combat_mouse_region->cursor = 4;
                 }
             }
             break;
@@ -495,15 +495,15 @@ void far FUN_755BB(void)
             } else {
                 dist_x = abs(battle_units[target].x - battle_units[g_C582].x);
                 dist_y = abs(battle_units[target].y - battle_units[g_C582].y);
-                g_C522->f_00 = 3;
+                combat_mouse_region->cursor = 3;
                 if (battle_units[g_C582].moves > 0 && FUN_7645F(g_C582, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
                         if (FUN_87D2D(g_C582, target) == 1)
-                            g_C522->f_00 = 5;
+                            combat_mouse_region->cursor = 5;
                         else
-                            g_C522->f_00 = FUN_7592D(g_C582, target);
+                            combat_mouse_region->cursor = FUN_7592D(g_C582, target);
                     } else
-                        g_C522->f_00 = FUN_7592D(g_C582, target);
+                        combat_mouse_region->cursor = FUN_7592D(g_C582, target);
                 }
             }
             break;
@@ -513,12 +513,12 @@ void far FUN_755BB(void)
         g_927C = 0;
         g_9282 = 0;
     }
-    g_C522->f_02 = 0;
-    g_C522->f_04 = 0;
-    g_C522->f_06 = 0;
-    g_C522->f_08 = 0x13F;
-    g_C522->f_0A = 0xC7;
-    FUN_181FC(1, g_C522);
+    combat_mouse_region->hotspot = 0;
+    combat_mouse_region->x1 = 0;
+    combat_mouse_region->y1 = 0;
+    combat_mouse_region->x2 = 0x13F;
+    combat_mouse_region->y2 = 0xC7;
+    FUN_181FC(1, combat_mouse_region);
 }
 int far FUN_7592D(int attacker_idx, int defender_idx)
 {

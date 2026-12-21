@@ -164,7 +164,7 @@ int far FUN_6E3DC(int winner, int loser)
     g_C5C4 = winner;
     g_C5C2 = loser;
     FUN_24A57();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -267,7 +267,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();
 }
 
@@ -476,7 +476,7 @@ void far FUN_6EE2F(int player)
     FUN_DBB1E();
     g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
     FUN_24A57();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -556,7 +556,7 @@ void far FUN_6EE2F(int player)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();
     FUN_DBAA0();
 }
@@ -601,7 +601,7 @@ void far FUN_6F208(int player)
     register int done;
 
     FUN_24A57();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -653,7 +653,7 @@ void far FUN_6F208(int player)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();
 }
 

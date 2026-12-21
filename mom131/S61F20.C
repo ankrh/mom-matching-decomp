@@ -172,7 +172,7 @@ int far FUN_623EE(int p1)
     int anim;
     int result;
 
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     kind = g_9CC0[idx].f_04;
     g_C2FC = FUN_07AD2(500);
     buf = FUN_07B09(100);

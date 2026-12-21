@@ -61,13 +61,13 @@ int g_M333E[5] = { 1, 0, -1, 0, 0 };
 int g_M3348[4] = { 2, 3, 0, 1 };
 int g_M3350[5] = { 0, -1, 0, 1, 0 };
 int g_M335A[5] = { 1, 0, -1, 0, 0 };
-struct s_00EE g_M3364 = { 6, 0, 0, 0, 319, 199 };
+struct Mouse_Region building_worlds_mouse_region = { 6, 0, 0, 0, 319, 199 };
 
 void far FUN_M364B0(void)
 {
     int pass, tries;
     g_M6712 = (struct s_938C far *)FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
-    FUN_181FC(1, &g_M3364);
+    FUN_181FC(1, &building_worlds_mouse_region);
     FUN_127E3();
     FUN_1278A();
     FUN_13913(75, 67, g_M8DD6);

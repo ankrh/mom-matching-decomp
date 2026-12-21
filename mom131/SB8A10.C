@@ -112,7 +112,7 @@ void far FUN_B8F98(void)
     if (g_BDA0 == 1)
         FUN_2467B(g_9134);
     FUN_06E38();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
@@ -167,7 +167,7 @@ void far FUN_B9123(int p1)
     g_9134 = FUN_08266("music", 0xC, g_9390);
     FUN_15BC0("spellscr", 0x43);
     g_CA2C = 0x43;
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_06E38();
     FUN_12778();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
@@ -202,7 +202,7 @@ void far FUN_B9123(int p1)
     FUN_0F19E(0, -1);
     FUN_4A5D0();
     FUN_224B9(FUN_44927, 2);
-    FUN_181FC(1, p1 ? &g_00EE[2] : &g_00EE[0]);
+    FUN_181FC(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     FUN_1278A();
     FUN_44927();
     FUN_225C1();
@@ -261,7 +261,7 @@ void far FUN_B94AC(int p1)
     g_C9F6 = p1;
     FUN_24A57();
     g_9134 = FUN_08266("music", 0xC, g_9390);
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_06E38();
     FUN_B931A();
     FUN_1278A();

@@ -45,7 +45,7 @@ _g_78D6 dw      0               ; nonzero: a background was saved once with no c
 _g_78D8 dw      9Eh             ; pointer x kept while the driver is shut down (FUN_1839A)
 _g_78DA dw      64h             ; pointer y kept likewise
 _g_78DC dw      0               ; g_78BC kept while FUN_1852C holds the handler's drawing off
-_g_78DE dw      0               ; near pointer to the cursor regions (s_00EE, 12 bytes each)
+_g_78DE dw      0               ; near pointer to the cursor regions (Mouse_Region, 12 bytes each)
 _g_78E0 dw      600 dup (0)     ; background under the cursor on the shown page: offset of its
                                 ; top-left byte, words per row, rows; then for each plane 0-3, for
                                 ; each word column, its rows' words
@@ -89,7 +89,7 @@ L18194 LABEL BYTE
 L181F8 LABEL BYTE                                       ; the last entry
         db      0, 2Ch, 0B9h, 0                         ; Alt+Z
 
-; void far FUN_181FC(int count, struct s_00EE *regions)
+; void far FUN_181FC(int count, struct Mouse_Region *regions)
 ;
 ; Game logic: takes the cursor regions, count [bp+6] records at the near pointer regions [bp+8]
 ; (g_78C6, g_78DE), each a shape, an offset and a rectangle; region 0 is the default. Starts with

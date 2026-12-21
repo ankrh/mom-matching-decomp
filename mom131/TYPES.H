@@ -20,9 +20,11 @@ struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; sign
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
 struct s_M2AD0 { char f_00[10]; int f_0A[5]; int f_14; };
-/* A mouse region: cursor shape, a second word, then x1, y1, x2, y2 (FUN_181FC). */
-struct s_00EE {
-    int f_00, f_02, f_04, f_06, f_08, f_0A;
+/* A mouse region: the cursor shown while the pointer is in a screen rectangle (FUN_181FC). */
+struct Mouse_Region {
+    int cursor;   /* shape number, from 1; 0 for none */
+    int hotspot;   /* pixels from the shape's top-left to the point it marks, in x and in y */
+    int x1, y1, x2, y2; /* the rectangle in screen pixels, edges included */
 };
 /* A unit type: its bytes from offset 2 on are copied whole into a Battle_Unit (FUN_8EAB9). */
 struct Unit_Type {

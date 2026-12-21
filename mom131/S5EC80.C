@@ -28,7 +28,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_1291A();
     result = -1;
     g_C2CC = p1;
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     g_C2CA = FUN_07B09(18);

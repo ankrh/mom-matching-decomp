@@ -12,7 +12,7 @@ void far FUN_7C8F0(void)
     int done;
 
     FUN_22515();
-    FUN_181FC(1, &g_00EE[1]);
+    FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -57,7 +57,7 @@ void far FUN_7C8F0(void)
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_0F818();
-    FUN_181FC(1, &g_00EE[0]);
+    FUN_181FC(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_7CA92(void)
