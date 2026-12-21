@@ -2,6 +2,7 @@
    FUN_0795E, g_71EA, g_7628) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
+   FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
    FUN_07795: updates the lowest recorded free memory value.
  */
 #include "MOM.H"
@@ -62,11 +63,31 @@ void far FUN_076B5(int value)
     FUN_07908(num);
 }
 
-void far FUN_076FA(void)
+void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
 {
-    "Error- game file ";
-    " could not be found";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int i;
+    char msg[80];
+
+    FUN_24AEF();
+    if (!FUN_127A0()) {
+        FUN_127E3();
+        FUN_225C1();
+    }
+    FUN_1839A();
+    FUN_24B6C();
+    FUN_05482();
+    for (i = 5; i < 30; i++) {
+        /* DOS call */
+        asm mov ah, 0x3e
+        asm mov bx, i
+        asm int 0x21
+    }
+    FUN_0A960();
+    FUN_045B7(name, name, arg1, arg2, arg3, 0);
+    FUN_06637(msg, "Error- game file ");
+    FUN_065FE(msg, name);
+    FUN_065FE(msg, " could not be found");
+    FUN_07689(msg);
 }
 
 void far FUN_07795(void)
