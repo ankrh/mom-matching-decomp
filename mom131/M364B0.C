@@ -1,4 +1,5 @@
-/* * FUN_M36769 copies each lair's two unit counts into their high nibbles.
+/* * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
+   * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
    FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
    FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the g_M3334/g_M333E offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
@@ -382,6 +383,7 @@ void far FUN_M3A177(void)
 
 void far FUN_M3A1F7(void)
 {
+    "TERRTYPE";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -529,9 +531,27 @@ void far FUN_M3EEC3(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M3F2AF(void)
+int far FUN_M3F2AF(int mode)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result = 0;
+    int roll;
+
+    if (mode == 0)
+        roll = FUN_0FFA8(9);
+    else
+        roll = FUN_0FFA8(5) + 5;
+    switch (roll) {
+    case 1: case 2: case 3: case 4: case 5: case 6:
+        result = 5;
+        break;
+    case 7: case 8: case 9:
+        result = 8;
+        break;
+    case 10:
+        result = 9;
+        break;
+    }
+    return result;
 }
 
 void far FUN_M3F311(void)
