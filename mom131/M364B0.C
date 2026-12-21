@@ -20,7 +20,8 @@
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
-   * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes. */
+   * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
+   FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1050,11 +1051,62 @@ void far FUN_M3A56F(void)
 
 void far FUN_M3B751(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int plane;
+    int roll;
+    char *tbl;
+    register int col;
+    register int row;
+
+    tbl = FUN_07AD2(0xA00);
+    FUN_08C3F("TERRTYPE", 0, tbl, 0, 5, 0x200);
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0xA2) {
+                    roll = FUN_0FFA8(4);
+                    switch (roll) {
+                    case 1: g_9CDC[plane][row][col] = 0xA2; break;
+                    case 2: g_9CDC[plane][row][col] = 0xB4; break;
+                    case 3: g_9CDC[plane][row][col] = 0xAC; break;
+                    case 4: g_9CDC[plane][row][col] = 0xAD; break;
+                    }
+                }
+                if (g_9CDC[plane][row][col] == 0xA3) {
+                    roll = FUN_0FFA8(3);
+                    switch (roll) {
+                    case 1: g_9CDC[plane][row][col] = 0xA3; break;
+                    case 2: g_9CDC[plane][row][col] = 0xB7; break;
+                    case 3: g_9CDC[plane][row][col] = 0xB8; break;
+                    }
+                }
+                if (g_9CDC[plane][row][col] == 0xA5) {
+                    roll = FUN_0FFA8(4);
+                    switch (roll) {
+                    case 1: g_9CDC[plane][row][col] = 0xA5; break;
+                    case 2: g_9CDC[plane][row][col] = 0xAE; break;
+                    case 3: g_9CDC[plane][row][col] = 0xAF; break;
+                    case 4: g_9CDC[plane][row][col] = 0xB0; break;
+                    }
+                }
+                if (g_9CDC[plane][row][col] == 0xA6) {
+                    roll = FUN_0FFA8(3);
+                    switch (roll) {
+                    case 1: g_9CDC[plane][row][col] = 0xA6; break;
+                    case 2: g_9CDC[plane][row][col] = 0xB1; break;
+                    case 3: g_9CDC[plane][row][col] = 0xB2; break;
+                    }
+                }
+                if (g_9CDC[plane][row][col] == 0xA7) {
+                    roll = FUN_0FFA8(3);
+                    switch (roll) {
+                    case 1: g_9CDC[plane][row][col] = 0xA7; break;
+                    case 3: g_9CDC[plane][row][col] = 0xB5; break;
+                    case 4: g_9CDC[plane][row][col] = 0xB6; break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M3BB93(void)
