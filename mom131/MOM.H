@@ -2988,7 +2988,7 @@ extern int g_C5E0, g_C5DE, g_C5DC;
 /* S744A0.C */
 extern int g_C79A;
 /* S78920.C */
-extern int g_C7A8, g_C7A6, g_C7A4, g_C7A2, g_C7A0, g_C79E, g_C79C;
+extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, g_C79C;
 /* S799B0.C */
 extern int combat_info_left, combat_info_top;
 extern struct Combat_Effect *combat_effects[];

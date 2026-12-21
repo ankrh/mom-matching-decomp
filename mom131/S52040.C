@@ -53,7 +53,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (unit_list[unit].unit_type > 0x22)
         FUN_6A2D5(unit, 0);
     else
-        g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, g_998E);
+        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, g_998E);
     unit_view_no_zoom = 1;
     FUN_5219F(x, y, a, b, c, d, mode, unit);
     FUN_07CF0(g_998E);
@@ -72,7 +72,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (unit_list[i].unit_type > 0x22)
         FUN_6A2D5(i, 0);
     else
-        g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, g_998E);
+        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, g_998E);
     FUN_5219F(x, y, a, b, c, d, mode, i);
     FUN_07CF0(g_998E);
     FUN_3A631();
@@ -173,7 +173,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
-                        g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, g_998E);
+                        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, g_998E);
                     FUN_5C1E0(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
@@ -207,7 +207,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
-                        g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, g_998E);
+                        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, g_998E);
                     FUN_8EAB9(unit_view_unit, battle_unit);
                     FUN_5C1E0(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
@@ -362,7 +362,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C62F(0xfb);
         if (m != 0 && unit_list[u].hero_idx != -1) {
             owner = unit_list[u].owner;
-            FUN_13913(unit_view_x + 9, unit_view_y + 7, g_C79E);
+            FUN_13913(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
             FUN_13913(unit_view_x + 8, unit_view_y + 6, g_979E);
             FUN_0CC63(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
             FUN_0CC63(unit_view_x + 0x33, unit_view_y + 0x11, "The");
@@ -951,7 +951,7 @@ void far FUN_5458B(int unit, int count)
     if (unit_list[i].hero_idx != -1) {
         unit_view_is_hero = 1;
         first_shown_ability = 4;
-        g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, g_998E);
+        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, g_998E);
     }
     if (unit_view_is_hero == 1 && num_abilities > 4)
         abilities_scroll = 1;
