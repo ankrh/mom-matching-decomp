@@ -7,6 +7,7 @@
  * FUN_4D0E7 searches successive groups for a record index and returns its position.
  * FUN_4D256 groups matching records into an index list and counts them per row.
  * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
+ * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets g_C086.
  * FUN_4D509 draws text, splitting it into two lines with a hyphen if it does not fit.
  * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
  */
@@ -470,10 +471,33 @@ void far FUN_4D327(void)
 
 void far FUN_4D351(void)
 {
-    "ARMYLIST";
-    "PORTRAIT";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    register int i, unit;
+    g_C118 = FUN_07AD2(1000);
+    g_C116 = FUN_07B09(1000);
+    g_C112 = FUN_07B09(1000);
+    g_C114 = FUN_07B09(0x36);
+    g_C110 = FUN_07B09(0x6C);
+    g_BFBC = FUN_07B09(100);
+    for (i = 0; i < 20; i++)
+        g_C0E8[i] = FUN_07B09(20);
+    g_C0DC = FUN_07B09(0x6C);
+    g_C0DA = FUN_07B09(12);
+    g_C0D6 = FUN_07B09(12);
+    g_C0C2 = FUN_07B09(12);
+    FUN_1278A();
+    g_9578[0] = FUN_08266("ARMYLIST", 0, g_998E);
+    FUN_13913(0, 0, g_9578[0]);
+    FUN_1291A();
+    g_9576 = FUN_08266("ARMYLIST", 1, g_998E);
+    g_9574 = FUN_08283("ARMYLIST", 2, g_998E);
+    g_9572 = FUN_08283("ARMYLIST", 3, g_998E);
+    g_9570 = FUN_08283("ARMYLIST", 4, g_998E);
+    for (i = 0; i < 6; i++) {
+        unit = g_9ECA[g_BD8C].f_76[i].f_00;
+        if (unit > -1 && g_9EC2[unit].f_03 != -1)
+            g_95F4[i] = FUN_08283("PORTRAIT", g_019C[g_9EC2[unit].f_05].f_0E, g_998E);
+    }
+    g_C086 = FUN_07E1C(g_998E, 0x99);
 }
 
 void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
