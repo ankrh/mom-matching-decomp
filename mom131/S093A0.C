@@ -1,14 +1,14 @@
 /*
    FUN_093A1: opens the file name with DOS int 21h by mode ("r"/"rb": 3D00h read, "w"/"wb":
-   3C00h create, else 3D02h read/write), stores the handle (or error) in g_E5E8 and returns it.
-   FUN_09418: reads size*count bytes (stored in g_E5E6) from the DOS file handle g_E5E8 into
+   3C00h create, else 3D02h read/write), stores the handle (or error) in dos_file_handle and returns it.
+   FUN_09418: reads size*count bytes (stored in dos_byte_count) from the DOS file handle dos_file_handle into
    buf_seg:buf (DS when buf_seg is 0) with int 21h function 3Fh.
-   FUN_09447: writes size*count bytes from buf_seg:buf to g_E5E8 using DOS int 21h function 40h.
-   FUN_09476: seeks in the DOS file handle g_E5E8 using int 21h function 42h.
+   FUN_09447: writes size*count bytes from buf_seg:buf to dos_file_handle using DOS int 21h function 40h.
+   FUN_09476: seeks in the DOS file handle dos_file_handle using int 21h function 42h.
  */
 #include "MOM.H"
-int g_E5E6;
-int g_E5E8;
+int dos_byte_count;
+int dos_file_handle;
 int far FUN_093A1(char * name, char * mode)
 {
     if (stricmp(mode, "r") == 0 || stricmp(mode, "rb") == 0) {
@@ -17,7 +17,7 @@ int far FUN_093A1(char * name, char * mode)
             mov ax, 0x3D00
             mov dx, name
             int 0x21
-            mov g_E5E8, ax
+            mov dos_file_handle, ax
         }
     } else if (stricmp(mode, "w") == 0 || stricmp(mode, "wb") == 0) {
         /* Assembly: a DOS call (ASSEMBLY.md). */
@@ -26,7 +26,7 @@ int far FUN_093A1(char * name, char * mode)
             mov cx, 0
             mov dx, name
             int 0x21
-            mov g_E5E8, ax
+            mov dos_file_handle, ax
         }
     } else {
         /* Assembly: a DOS call (ASSEMBLY.md). */
@@ -34,15 +34,15 @@ int far FUN_093A1(char * name, char * mode)
             mov ax, 0x3D02
             mov dx, name
             int 0x21
-            mov g_E5E8, ax
+            mov dos_file_handle, ax
         }
     }
-    return g_E5E8;
+    return dos_file_handle;
 }
 
 void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
 {
-    g_E5E6 = size * count;
+    dos_byte_count = size * count;
     if (buf_seg == 0) {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
@@ -51,8 +51,8 @@ void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
     /* Assembly: DS switched to the buffer's segment for DOS read (ASSEMBLY.md). */
     asm {
         push ds
-        mov bx, g_E5E8
-        mov cx, g_E5E6
+        mov bx, dos_file_handle
+        mov cx, dos_byte_count
         mov ax, buf_seg
         mov ds, ax
         mov dx, buf
@@ -64,7 +64,7 @@ void far FUN_09418(int buf, int buf_seg, int size, int count, int p5)
 
 int far FUN_09447(int buf, int buf_seg, int size, int count)
 {
-    g_E5E6 = size * count;
+    dos_byte_count = size * count;
     if (buf_seg == 0) {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
@@ -73,8 +73,8 @@ int far FUN_09447(int buf, int buf_seg, int size, int count)
     /* Assembly: DS switched to the buffer's segment for DOS write (ASSEMBLY.md). */
     asm {
         push ds
-        mov bx, g_E5E8
-        mov cx, g_E5E6
+        mov bx, dos_file_handle
+        mov cx, dos_byte_count
         mov ax, buf_seg
         mov ds, ax
         mov dx, buf
@@ -90,7 +90,7 @@ int far FUN_09476(int handle, long position, int mode)
     asm {
         mov ax, mode
         mov ah, 0x42
-        mov bx, g_E5E8
+        mov bx, dos_file_handle
         mov dx, word ptr position
         mov cx, word ptr position+2
         int 0x21
@@ -102,7 +102,7 @@ void far FUN_0948C(int p1)
     /* Assembly: a DOS call (ASSEMBLY.md). */
     asm {
         mov ah, 0x3E
-        mov bx, g_E5E8
+        mov bx, dos_file_handle
         int 0x21
     }
 }

@@ -3136,7 +3136,7 @@ extern unsigned near_buffer_saved_used;
 extern char lbx_open_name[];
 extern int lbx_header_seg, lbx_second_header, lbx_num_entries, required_free_memory;
 /* S093A0.C */
-extern int g_E5E8, g_E5E6;
+extern int dos_file_handle, dos_byte_count;
 /* S09750.C */
 extern struct Emm_Handle emm_handles[];
 extern int emm_ready, yo_moma_handle, found_emm_reserved, vga_file_handle;
