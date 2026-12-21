@@ -2,6 +2,10 @@
 ; function numbers, and the video memory's segment. Each has one name here, which every file that
 ; needs it includes (INCLUDE HARDWARE.INC).
 
+; DOS IOCTL subfunctions (INT_DOS, AH = DOS_IOCTL, number in AL)
+DOS_IOCTL_GET_INFO EQU 00h      ; get device information of handle BX: DX
+DOS_IOCTL_OUT_STATUS EQU 07h    ; get output status of handle BX: AL = FFh ready, 0 not ready
+DOS_DEVINFO_DEVICE EQU 80h      ; device information: the handle is a device, not a disk file
 ; BIOS palette subfunctions (INT_VIDEO, AH = VIDEO_PALETTE, number in AL)
 VIDEO_READ_DAC_BLOCK EQU 17h    ; read CX DAC entries from entry BX on into ES:DX, 3 bytes
 ; Low memory: interrupt vectors and the BIOS data area
@@ -40,6 +44,7 @@ DOS_CLOSE_FILE  EQU 3Eh         ; close file handle BX; CF on error
 DOS_READ_FILE   EQU 3Fh         ; read CX bytes from handle BX to DS:DX; AX = bytes read, CF on error
 DOS_DELETE_FILE EQU 41h         ; delete file DS:DX; CF and AX = error code on failure
 DOS_SEEK_FILE   EQU 42h         ; move handle BX's position to CX:DX from origin AL;
+DOS_IOCTL       EQU 44h         ; device control of handle BX: subfunction in AL; CF on error
 DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
 DOS_FREE        EQU 49h         ; free the block at segment ES; CF and AX = error on failure
 DOS_EXIT        EQU 4Ch         ; end the program with return code AL
@@ -95,3 +100,20 @@ CRIT_ERR_IGNORE EQU 00h         ; critical-error handler's AL on return: ignore 
 DOS_GET_CUR_DIR EQU 47h         ; current directory of drive DL (0 = current) to DS:SI (64 bytes),
 DTA_FIND_TIME   EQU 16h         ; time last written, DOS packed (date follows at 18h)
 DTA_FIND_SIZE   EQU 1Ah         ; size in bytes, a dword
+EMS_OK          EQU 00h         ; status: success
+EMS_GET_FRAME   EQU 41h         ; get the page frame's segment: BX
+EMS_GET_FREE_PAGES EQU 42h      ; get page counts: BX = unallocated pages, DX = all pages
+EMS_ALLOCATE    EQU 43h         ; allocate BX logical pages: DX = the new handle
+EMS_MAP_PAGE    EQU 44h         ; map logical page BX of handle DX into physical page AL
+EMS_DEALLOCATE  EQU 45h         ; free handle DX and its pages
+EMS_GET_VERSION EQU 46h         ; get the driver's version: AL, BCD, major in the high nibble
+EMS_GET_HANDLE_COUNT EQU 4Bh    ; get the number of open handles: BX
+EMS_GET_HANDLE_PAGES EQU 4Ch    ; get the number of pages of handle DX: BX
+EMS_MAP_MULTIPLE EQU 50h        ; (4.0) map CX (logical, physical) word pairs at DS:SI of handle DX
+EMS_HANDLE_NAME EQU 53h         ; (4.0) get or set handle DX's name: subfunction in AL
+EMS_MAP_BY_NUMBER EQU 00h       ; map multiple: physical pages given by number, not segment
+EMS_NAME_GET    EQU 00h         ; handle name: copy the name to ES:DI
+EMS_NAME_SET    EQU 01h         ; handle name: set the name from DS:SI
+EMS_NAME_LEN    EQU 8           ; bytes of a handle name, zero-padded, with no terminator
+EMS_VERSION_4   EQU 40h         ; version 4.0 in EMS_GET_VERSION's BCD
+EMS_FRAME_PAGES EQU 4           ; 16K physical pages in the page frame, numbered 0 to 3
