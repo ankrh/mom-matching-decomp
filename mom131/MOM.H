@@ -1283,6 +1283,11 @@ void far FUN_569CB(void);
 extern struct s_019C g_019C[];
 extern struct s_019C g_M020C[];
 extern int g_M1DE4[];
+struct s_M1DF6 {
+    char *f_00;
+    char pad02[0x18 - 0x02];
+};
+extern struct s_M1DF6 g_M1DF6[];
 int far FUN_M3FA85(int, int, int, int, int, int);
 void far FUN_M483A0(int, int *);
 extern int g_1D74[];

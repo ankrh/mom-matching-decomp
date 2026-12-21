@@ -16,6 +16,7 @@
    FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
    FUN_M303A0 runs the new-game screens as a state loop (0-7, -1 returns 0, 99 finishes), then
    runs the closing updates and FUN_M304CF(8).
+   FUN_M329A7 draws the Select Race screen: background, portrait, wizard name, realm book icons, special abilities, and the 9 Arcanian and 5 Myrran race names (selected highlighted; Myrran greyed without the Myrran special).
    FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33.
    FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
    FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
@@ -858,14 +859,11 @@ void far FUN_M3237C(void)
     FUN_M32DAA();
 }
 
-char g_M2ED7[0x5E] = {
+char g_M2ED7[0x2B] = {
     0x00, 0x00, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00,
     0x08, 0x00, 0x09, 0x00, 0x0a, 0x00, 0x0b, 0x00, 0x0c, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00,
     0x04, 0x00, 0x0d, 0x00, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0x14, 0xb0, 0x19, 0x32,
-    0x02, 0x02, 0x00, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00, 0x08, 0x00, 0x09, 0x00, 0x0a, 0x00,
-    0x0b, 0x00, 0x0c, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x0d, 0x00, 0x1f, 0x1f,
-    0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xb4, 0xb4, 0xb4, 0xb4, 0xb4, 0x14, 0xb0, 0x19,
-    0x32, 0x19, 0x16, 0x02, 0x02
+    0x02, 0x02
 };
 
 int far FUN_M32550(void)
@@ -880,13 +878,83 @@ int far FUN_M32550(void)
 
 void far FUN_M329A7(void)
 {
-    "Select Race";
-    "Arcanian Races:";
-    "Myrran Races:";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int arcanian[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
+    int x;
+    int sel;
+    int myrran[5] = { 1, 2, 3, 4, 13 };
+    char hi[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
+    char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char title[5] = { 0xb4, 0xb4, 0xb4, 0xb4, 0xb4 };
+    char selected[2] = { 0x14, 0xb0 };
+    char normal[2] = { 0x19, 0x32 };
+    char disabled[2] = { 0x19, 0x16 };
+    char shadow[2] = { 0x02, 0x02 };
+    signed char *abilities;
+    register int i, j;
+
+    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0xA4, 0x12, g_M8E68);
+    FUN_13913(0xD0, 0x22, g_M8E4A);
+    FUN_0C54E(5, 5);
+    FUN_0CA11(0xF2, 1, "Select Race");
+    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
+    FUN_0DE88(4, 15);
+    FUN_0C6BD(4, hi);
+    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0C6BD(4, lo);
+    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    sel = FUN_1BDB9();
+    abilities = &g_9ECA[0].f_64;
+    x = 0x24;
+    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
+        x += 8;
+    }
+    FUN_M32DAA();
+    FUN_0C6BD(3, title);
+    FUN_0C54E(3, 15);
+    FUN_0CC63(0xC6, 0x19, "Arcanian Races:");
+    for (j = 0; j < 9; j++) {
+        FUN_0C6BD(2, shadow);
+        FUN_0CC63(0xDD, j * 10 + 0x27, g_M1DF6[arcanian[j]].f_00);
+        if (g_M8E0C[j] == sel)
+            FUN_0C6BD(2, selected);
+        else
+            FUN_0C6BD(2, normal);
+        FUN_0CC63(0xDC, j * 10 + 0x26, g_M1DF6[arcanian[j]].f_00);
+    }
+    FUN_0C6BD(3, title);
+    FUN_0C54E(3, 15);
+    FUN_0CC63(0xCA, 0x86, "Myrran Races:");
+    for (j = 0; j < 5; j++) {
+        FUN_0C6BD(2, shadow);
+        FUN_0CC63(0xDD, j * 10 + 0x94, g_M1DF6[myrran[j]].f_00);
+        if (abilities[9] == 1) {
+            if (g_M8E0C[j + 9] == sel)
+                FUN_0C6BD(2, selected);
+            else
+                FUN_0C6BD(2, normal);
+        } else
+            FUN_0C6BD(2, disabled);
+        FUN_0CC63(0xDC, j * 10 + 0x93, g_M1DF6[myrran[j]].f_00);
+    }
 }
 
 void far FUN_M32DAA(void)
