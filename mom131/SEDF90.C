@@ -2,6 +2,7 @@
    FUN_EDF90: sets f_0B of every unit at g_9108[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets g_9108[n].f_04 to -1.
    FUN_EE083: sets f_0B of every unit at g_9108[n]'s x, y, plane to 8, then sets g_9108[n].f_04 to -1.
    FUN_EE329: sets f_0B of every unit at g_9108[n]'s x, y, plane to 1.
+   FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
@@ -85,10 +86,42 @@ void far FUN_EE3D2(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
 }
 
-void far FUN_EE4C8(void)
+int far FUN_EE4C8(int n, int a, int b, int c1, int c2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    int p;
+    int i;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    if (FUN_F0909(n, x, y, p) == 0) return 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p &&
+            (g_019C[g_9EC2[i].f_05].f_1E & 0x20)) {
+            g_9EC2[i].f_0B = 3;
+            g_9EC2[i].f_09 = a;
+            g_9EC2[i].f_0A = b;
+            c1--;
+            c2--;
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p &&
+            (g_019C[g_9EC2[i].f_05].f_1E & 0x20)) {
+            if (c1 > 0 && c2 > 0) {
+                g_9EC2[i].f_0B = 3;
+                g_9EC2[i].f_09 = a;
+                g_9EC2[i].f_0A = b;
+                c1--;
+                c2--;
+            } else {
+                g_9EC2[i].f_0B = 1;
+            }
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 void far FUN_EE6C5(void)
