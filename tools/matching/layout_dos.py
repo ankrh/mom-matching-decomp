@@ -31,11 +31,32 @@ MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routi
 
 
 def spans(inv):
-    """{frame base: (start, end, routine entries)} of the inventory's code segments."""
+    """{frame base: (start, end, routine entries)} of the inventory's code segments. Without a
+    segment table (Resident) a segment runs from its frame to the next frame: its code is taken to
+    start at its first routine, and it may end up to 15 bytes past the next frame (no_table)."""
+    from resolve_dos_overlays import Resident
     out = {}
     for _k, base, start, end, _ovl in inv.segs:
-        out[base] = (start, end, sorted(a for a in inv.routines if start <= a < end))
+        entries = sorted(a for a in inv.routines if start <= a < end)
+        if isinstance(inv.ov, Resident) and entries:
+            start = entries[0]
+        out[base] = (start, end, entries)
     return out
+
+
+_no_table = {}
+
+
+def no_table(exe):
+    """Whether exe (a path) has no segment table, as ITEMMAKE.EXE has none."""
+    if exe not in _no_table:
+        from resolve_dos_overlays import Overlays
+        try:
+            Overlays(exe)
+            _no_table[exe] = False
+        except ValueError:
+            _no_table[exe] = True
+    return _no_table[exe]
 
 
 def definitions(lines, where):
@@ -94,9 +115,10 @@ def build(text, mom_h, name, bcc):
     return out
 
 
-def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where):
+def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, exact_end=True):
     """`text` (LF line ends) laid out; also the problems found, as lines. exe: the executable's
-    name; where: {routine name: file offset} there (Symbols)."""
+    name; where: {routine name: file offset} there (Symbols). Without exact_end (no segment
+    table), the last routine may run up to 15 bytes past `end`, the next frame."""
     lines = [l for l in text.split('\n') if not FILL.match(l)]
     for n, _at, i, j in definitions(lines, where):     # a placeholder is defined as MOM.H declares it
         if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
@@ -117,8 +139,9 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where):
     entries = sorted((set(entries) - inside) | defined)     # the file may know a routine more
     ends = entries[1:] + [end]
     entries = [e for e, nxt in zip(entries, ends) if e in defined or nxt - e >= MIN_PLACEHOLDER]
+    named = {v: k for k, v in where.items()}
     for at in sorted(set(entries) - defined, reverse=True):     # insert the missing routines
-        n = fun_name(exe, at)
+        n = named.get(at) or fun_name(exe, at)    # a name symbols.json gives it: callers use it
         later = [d for d in definitions(lines, where) if d[1] > at]
         if later:
             i = later[0][2]
@@ -162,7 +185,13 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where):
             break
     for n, at, _i, _j in definitions(lines, where):
         if n in matched:
-            nxt = next((e for e in entries if e > at), end)
+            nxt = next((e for e in entries if e > at), None)
+            if nxt is None and not exact_end:     # it ends within 15 bytes past the next frame
+                if not 0 <= sizes[n][1] - (end - at) < 16:
+                    problems.append(f'{n} (matched) compiles to {sizes[n][1]} bytes; the next '
+                                    f'frame is {end - at} bytes on')
+                continue
+            nxt = end if nxt is None else nxt
             if sizes[n][1] != nxt - at:
                 problems.append(f'{n} (matched) compiles to {sizes[n][1]} bytes; the executable '
                                 f'gives it {nxt - at}')
@@ -206,7 +235,8 @@ def lay_out_file(name, text, version, exe):
     matched = set(man.names(x, name))
     where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
              if k == 'code'}
-    return lay_out(text, mom_h, name, start, end, entries, matched, man.bcc, x, where)
+    return lay_out(text, mom_h, name, start, end, entries, matched, man.bcc, x, where,
+                   exact_end=not no_table(exe))
 
 
 def main():

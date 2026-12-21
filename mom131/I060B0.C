@@ -40,11 +40,11 @@ void far FUN_I06594(void)
     int temp;
     register int i;
     g_I1C06 = FUN_07AD2(0x7da);
-    g_I1C04 = FUN_I0CFD1(0x88);
-    g_I1C02 = FUN_I0CFD1(0x88);
-    g_I1C00 = FUN_I0CFD1(0x14);
-    g_I1BFE = FUN_I0CFD1(0x14);
-    g_I1BFC = FUN_I0CFD1(0x82);
+    g_I1C04 = FUN_07B09(0x88);
+    g_I1C02 = FUN_07B09(0x88);
+    g_I1C00 = FUN_07B09(0x14);
+    g_I1BFE = FUN_07B09(0x14);
+    g_I1BFC = FUN_07B09(0x82);
     FUN_08C3F("ITEMPOW.LBX", 0, (char *)g_I1C06, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, g_998E);
     FUN_1278A();

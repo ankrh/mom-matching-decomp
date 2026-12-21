@@ -7,7 +7,6 @@
 
 int far FUN_70EA3(int, int, int);
 extern int g_I1F88, g_I1F84, g_I1F82;
-void *far FUN_I0CFD1(int);
 extern int *g_I1C06, *g_I1C04, *g_I1C02, *g_I1C00, *g_I1BFE, *g_I1BFC;
 extern int g_I1C70, g_I1C6E, g_I1BFA, g_I1BF2[], g_I1CFE, g_I1CFC, g_I1D1C, g_I1D22, g_I1D26;
 void far FUN_6FA80(void);
@@ -1939,6 +1938,7 @@ int far FUN_10E7B(void);
 extern int g_7876;
 void far FUN_1127E(int, int);
 void far FUN_112A7(int, int);
+int far FUN_1906C(void);
 int far FUN_1A959(int *);
 int far FUN_1BCE9(void);
 void far FUN_1E770(int);
