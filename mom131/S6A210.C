@@ -3,6 +3,7 @@
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
+ * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
  * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
@@ -79,8 +80,38 @@ void far FUN_6A390(int unit, char **names, int *count)
 
 void far FUN_6A454(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n, count, unused, type, owner, color, x, y;
+    register int unit, i;
+    unit = p3;
+    if (p4 == 0) {
+        type = unit;
+        count = g_019C[type].f_15;
+        color = g_9ECA[g_BD8C].f_16;
+    } else {
+        type = g_9EC2[unit].f_05;
+        count = g_9226->f_0D;
+        owner = g_9EC2[unit].f_03;
+        color = g_9ECA[owner].f_16;
+        if (g_912C[111].f_20.w == type)
+            count = 1;
+    }
+    unused = count - 1;
+    for (n = 0; n < count; n++) {
+        FUN_13D2C(g_C17C, 2);
+        FUN_13BBB(g_C17C, g_9648);
+        for (i = 0; i < 5; i++)
+            FUN_173E7(g_9648, i + 0xD6, g_00AA[color][i]);
+        if (p4 != 0) {
+            if (FUN_51E69(unit) == 1)
+                FUN_1387D(g_9648, 0xE9);
+            FUN_49568(unit);
+        } else if (g_019C[type].f_1E & 0x40)
+            FUN_1387D(g_9648, 0xE9);
+        FUN_15FD4(g_9648);
+        FUN_6A5E2(count, n, &x, &y);
+        FUN_152D2(p1 + x, p2 + y, g_9648);
+    }
+    FUN_49897();
 }
 
 void far FUN_6A5E2(int kind, int n, int *px, int *py)

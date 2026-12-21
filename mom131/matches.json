@@ -1082,6 +1082,7 @@
     {"file": "S6A210.C", "routine": "_FUN_6A2A4", "target": "0x6A2A4"},
     {"file": "S6A210.C", "routine": "_FUN_6A2D5", "target": "0x6A2D5"},
     {"file": "S6A210.C", "routine": "_FUN_6A390", "target": "0x6A390"},
+    {"file": "S6A210.C", "routine": "_FUN_6A454", "target": "0x6A454"},
     {"file": "S6A210.C", "routine": "_FUN_6A5E2", "target": "0x6A5E2"},
     {"file": "S6A210.C", "routine": "_FUN_6A7C0", "target": "0x6A7C0"},
     {"file": "S6A210.C", "routine": "_FUN_6AB74", "target": "0x6AB74"},
