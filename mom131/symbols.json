@@ -4116,7 +4116,7 @@
   "g_M2077": {"MAGIC.EXE": "ds:0x2077"},
   "g_M2ABC": {"MAGIC.EXE": "ds:0x2ABC"},
   "g_M2AC8": {"MAGIC.EXE": "ds:0x2AC8"},
-  "g_M2ADA": {"MAGIC.EXE": "ds:0x2AD0"},
+  "g_M2AD0": {"MAGIC.EXE": "ds:0x2AD0"},
   "g_M2C1A": {"MAGIC.EXE": "ds:0x2C1A"},
   "g_M2C24": {"MAGIC.EXE": "ds:0x2C24"},
   "g_M2C2C": {"MAGIC.EXE": "ds:0x2C2C"},

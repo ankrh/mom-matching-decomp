@@ -13,7 +13,7 @@
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
-   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2ADA table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
+   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2AD0 table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
    * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 char g_M354A[2] = {1, 0};
@@ -378,18 +378,18 @@ restart:
         g_9ECA[i].f_00 = pick;
     }
     for (i = 1; i < g_BD9C; i++)
-        strcpy(g_9ECA[i].f_01, g_M2ADA[g_9ECA[i].f_00].f_00);
+        strcpy(g_9ECA[i].f_01, g_M2AD0[g_9ECA[i].f_00].f_00);
     for (i = 1; i < g_BD9C; i++) {
-        g_9ECA[i].f_5A[3] = g_M2ADA[g_9ECA[i].f_00].f_0A[0];
-        g_9ECA[i].f_5A[4] = g_M2ADA[g_9ECA[i].f_00].f_0A[3];
-        g_9ECA[i].f_5A[2] = g_M2ADA[g_9ECA[i].f_00].f_0A[4];
-        g_9ECA[i].f_5A[0] = g_M2ADA[g_9ECA[i].f_00].f_0A[2];
-        g_9ECA[i].f_5A[1] = g_M2ADA[g_9ECA[i].f_00].f_0A[1];
+        g_9ECA[i].f_5A[3] = g_M2AD0[g_9ECA[i].f_00].f_0A[0];
+        g_9ECA[i].f_5A[4] = g_M2AD0[g_9ECA[i].f_00].f_0A[3];
+        g_9ECA[i].f_5A[2] = g_M2AD0[g_9ECA[i].f_00].f_0A[4];
+        g_9ECA[i].f_5A[0] = g_M2AD0[g_9ECA[i].f_00].f_0A[2];
+        g_9ECA[i].f_5A[1] = g_M2AD0[g_9ECA[i].f_00].f_0A[1];
         if (FUN_0FFA8(5) == 1 && g_BD96 > 2) FUN_M48411(i);
         flags = &g_9ECA[i].f_64;
         for (j = 0; j < 18; j++) flags[j] = 0;
-        if (g_M2ADA[g_9ECA[i].f_00].f_14 != -1)
-            flags[g_M2ADA[g_9ECA[i].f_00].f_14] = 1;
+        if (g_M2AD0[g_9ECA[i].f_00].f_14 != -1)
+            flags[g_M2AD0[g_9ECA[i].f_00].f_14] = 1;
     }
     for (i = 1; i < g_BD9C; i++) {
         switch (g_BD96) {
@@ -519,8 +519,8 @@ restart:
         if (g_9ECA[j].f_6D != 0) cnt++;
     if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && g_BD9C > 3) {
         goto restart;
-        g_M2ADA[7].f_14 = -1;
-        g_M2ADA[7].f_0A[4] = 7;
+        g_M2AD0[7].f_14 = -1;
+        g_M2AD0[7].f_0A[4] = 7;
     }
     for (i = 1; i < g_BD9C; i++) {
         if (g_9ECA[i].f_5A[0] > 3 && used[1] == 0) {
