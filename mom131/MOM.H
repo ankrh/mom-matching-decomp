@@ -2986,7 +2986,7 @@ extern int g_C5EE, g_C5EC;
 extern char g_C5E2[];
 extern int g_C5E0, g_C5DE, g_C5DC;
 /* S744A0.C */
-extern int g_C79A;
+extern int combat_turn_started;
 /* S78920.C */
 extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, g_C79C;
 /* S799B0.C */

@@ -151,7 +151,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_06DC3();
     g_C418 = 0;
     done = 0;
-    g_C79A = 1;
+    combat_turn_started = 1;
     g_C432 = 0;
     FUN_6C5C7();
     g_C406 = 0;

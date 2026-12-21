@@ -3468,7 +3468,7 @@
   "g_C5F0": {"WIZARDS.EXE": "ds:0xC5F0"},
   "g_C668": {"WIZARDS.EXE": "ds:0xC668"},
   "g_C6E0": {"WIZARDS.EXE": "ds:0xC6E0"},
-  "g_C79A": {"WIZARDS.EXE": "ds:0xC79A"},
+  "combat_turn_started": {"WIZARDS.EXE": "ds:0xC79A"},
   "g_C79C": {"WIZARDS.EXE": "ds:0xC79C"},
   "hero_portrait_pic": {"WIZARDS.EXE": "ds:0xC79E"},
   "level_up_bottom_pic": {"WIZARDS.EXE": "ds:0xC7A0"},

@@ -2,7 +2,7 @@
    FUN_74621(): g_C586 if its leadership_bonus entry is greater than g_C584's, else g_C584.
    FUN_7464F(idx): unless idx is g_C436, calls FUN_831CB(idx + 20, g_C480, g_C47E, g_C47C); then if
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
-   FUN_74699(): resets g_C58A, active_tile_shown, mouse_tile_shown, g_C79A, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(g_C434) if
+   FUN_74699(): resets g_C58A, active_tile_shown, mouse_tile_shown, combat_turn_started, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (g_C5E0, g_C5DE), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
@@ -37,7 +37,7 @@
    FUN_744A0(): for each of 30 combat_wide_enchantments entries that is 1 (entries 20 and 21: > 0), appends the pair
    (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
 #include "MOM.H"
-int g_C79A;
+int combat_turn_started; /* 1 once the new combat turn has started, 0 while the turn passes to the other side */
 
 void far FUN_744A0(void)
 {
@@ -108,7 +108,7 @@ void far FUN_74699(void)
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     FUN_181FC(1, &standard_mouse_regions[0]);
-    g_C79A = 0;
+    combat_turn_started = 0;
     if (g_C430 == 0) {
         active_tile_shown = 0;
         mouse_tile_shown = 0;
@@ -121,7 +121,7 @@ void far FUN_74699(void)
             FUN_7464F(g_C584);
             g_C430 = 1;
         }
-        g_C79A = 1;
+        combat_turn_started = 1;
         if (g_C432 == 1)
             FUN_7464F(g_C436);
     }

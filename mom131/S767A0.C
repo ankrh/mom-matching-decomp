@@ -156,7 +156,7 @@ void far FUN_767A0(void)
     if (g_C406 == 1 && g_C432 == 0 && g_C582 != -1) {
         if (battle_units[g_C582].owner != g_C436) {
             FUN_76D57();
-        } else if (g_C79A == 1) {
+        } else if (combat_turn_started == 1) {
             colors[0] = 0xE3;
             colors[1] = 0xF3;
             FUN_0C6BD(0, colors);
