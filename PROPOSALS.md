@@ -8,15 +8,32 @@ Text:
   declarations must give all three executables at once.
 
 Document: AGENTS.md
-Section: Source layout, after the paragraph on headers split off MOM.H
-Change: addition
+Section: Source layout
+Change: deletion
 Text:
-Where such a header declares a global of a record type, the record layouts it needs, with those
-they contain, move to a header of their own, guarded against a second inclusion, which `MOM.H`
-includes where they stood and that file includes before its other headers (user, 2026-12-21).
+Record layouts, global declarations and routine prototypes live in `MOM.H`, one header per
+version, which every file includes; each field keeps one type throughout (user, 2026-12-18).
+Where a file's uninitialized data shows its globals first declared in an order that one run of
+declarations cannot give together with the other files' (Borland lays a file's uninitialized
+data out in the reverse of the order its globals first appear), the declarations whose order
+differs move to headers of their own, which `MOM.H` and that file include in the orders the data
+shows; each declaration still has one home (user, 2026-12-21).
 
 Document: AGENTS.md
-Section: Names, after the sentence naming a split-off header
+Section: Source layout
 Change: addition
 Text:
-A header of record layouts is named `T<lowest DS offset among its types' names>.H`.
+Global declarations and routine prototypes live in `MOM.H`, record layouts in `TYPES.H`, which
+`MOM.H` includes first: one of each per version, and every file includes `MOM.H`; each field
+keeps one type throughout (user, 2026-12-18). Where a file's uninitialized data shows its globals
+first declared in an order that one order of `MOM.H` cannot give together with the other files'
+(Borland lays a file's uninitialized data out in the reverse of the order its globals first
+appear), that file includes `TYPES.H`, defines its uninitialized globals in the order the data
+shows, and then includes `MOM.H` (user, 2026-12-21).
+
+Document: AGENTS.md
+Section: Names
+Change: deletion
+Text:
+Such a header is named
+`H<lowest DS offset of the globals it declares>.H`, by the same offsets as the globals' names.
