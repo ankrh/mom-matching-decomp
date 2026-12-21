@@ -4,27 +4,33 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EE:WORD
-        EXTRN   _g_78BC:WORD
-        EXTRN   _g_78BE:WORD
-        EXTRN   _g_78C0:WORD
-        EXTRN   _g_78C2:WORD
-        EXTRN   _g_78C4:WORD
-        EXTRN   _g_78C6:WORD
-        EXTRN   _g_78CA:WORD
-        EXTRN   _g_78CC:WORD
-        EXTRN   _g_78CE:WORD
-        EXTRN   _g_78D0:WORD
-        EXTRN   _g_78D2:WORD
-        EXTRN   _g_78D4:WORD
-        EXTRN   _g_78D6:WORD
-        EXTRN   _g_78D8:WORD
-        EXTRN   _g_78DA:WORD
-        EXTRN   _g_8240:WORD
-        EXTRN   _g_8242:WORD
-        EXTRN   _g_8244:WORD
-        EXTRN   _g_8246:WORD
-        EXTRN   _g_8248:WORD
         EXTRN   _g_E824:WORD
+        PUBLIC  _g_78BC, _g_78BE, _g_78C0, _g_78C2, _g_78C4
+        PUBLIC  _g_78C6, _g_78CA, _g_78CC, _g_78CE, _g_78D0
+        PUBLIC  _g_78D2, _g_78D4, _g_78D6, _g_78D8, _g_78DA
+        PUBLIC  _g_8240, _g_8242, _g_8244, _g_8246, _g_8248
+_g_78BC dw      0
+_g_78BE dw      0
+_g_78C0 dw      0
+_g_78C2 dw      9Eh
+_g_78C4 dw      64h
+_g_78C6 dw      1
+        db      2 dup (0)
+_g_78CA dw      0
+_g_78CC dw      0
+_g_78CE dw      0
+_g_78D0 dw      0
+_g_78D2 dw      0
+_g_78D4 dw      0
+_g_78D6 dw      0
+_g_78D8 dw      9Eh
+_g_78DA dw      64h
+        db      2404 dup (0)
+_g_8240 dw      0
+_g_8242 dw      0
+_g_8244 dw      0
+_g_8246 dw      0
+_g_8248 dw      0
 _DATA   ENDS
 
 S18190_TEXT SEGMENT WORD PUBLIC 'CODE'

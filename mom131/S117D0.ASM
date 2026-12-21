@@ -17,7 +17,13 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _g_76EE:WORD
-        EXTRN   _g_7898:WORD
+        PUBLIC  _g_7898
+        db      0, 0, 1, 2, 4, 8
+_g_7898 dw      0
+        db      1, 2, 4, 8, 0, 0, 1, 2, 4, 8, 1, 2
+        db      4, 8, 1, 2, 4, 8, 0, 0, 1, 2, 4, 8
+        db      0, 0, 1, 2, 4, 8
+        db      4 dup (0)
 _DATA   ENDS
 
 S117D0_TEXT SEGMENT BYTE PUBLIC USE16 'CODE'

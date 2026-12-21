@@ -6,9 +6,10 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_71E0:WORD
-        EXTRN   _g_71E2:WORD
-        EXTRN   _g_71E4:WORD
+        PUBLIC  _g_71E0, _g_71E2, _g_71E4
+_g_71E0 dw      0
+_g_71E2 dw      0
+_g_71E4 dw      1
 _DATA   ENDS
 
 S07240_TEXT SEGMENT WORD PUBLIC 'CODE'
