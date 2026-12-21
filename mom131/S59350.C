@@ -180,8 +180,8 @@ void far FUN_599B1(void)
     int cancel, input;
     register int done;
 
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_C2A4 = FUN_08266("RELOAD", 0, g_998E);
     FUN_1278A();
     FUN_138DC(g_C2A4);
@@ -241,11 +241,11 @@ void far FUN_59AA4(void)
     FUN_0C701(0xf6); FUN_0C62F(0xfe);
     FUN_0CA11(160,10,"History Of Wizards Power");
     year=g_BD90/12; month=g_BD90%12;
-    strcpy(g_BFBC,months[month]);
-    itoa(year+1400,g_BFBA,10);
-    strcat(g_BFBC,space); strcat(g_BFBC,g_BFBA);
+    strcpy(text_buf,months[month]);
+    itoa(year+1400,text_part_buf,10);
+    strcat(text_buf,space); strcat(text_buf,text_part_buf);
     FUN_0C54E(2,15,0,0); FUN_0C62F(0xfe);
-    FUN_0C9DC(309,11,g_BFBC);
+    FUN_0C9DC(309,11,text_buf);
     FUN_0BB1E(16,183,303,183,180);
     FUN_0B89D(16,184,303,184,3);
     first=0; start=0;
@@ -317,8 +317,8 @@ void far FUN_5A0F5(void)
     int cancel, input;
     register int done;
 
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_C2A2 = FUN_08266("RELOAD", 1, g_998E);
     FUN_1E9D3();
     FUN_1278A();
@@ -386,18 +386,18 @@ void far FUN_5A213(void)
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
-    strcpy(g_BFBC, "Army");
-    strcat(g_BFBC, space);
-    strcat(g_BFBC, "Strength");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x17, g_BFBC);
-    strcpy(g_BFBC, "Magic");
-    strcat(g_BFBC, space);
-    strcat(g_BFBC, "Power");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x48, g_BFBC);
-    strcpy(g_BFBC, "Spell");
-    strcat(g_BFBC, space);
-    strcat(g_BFBC, "Research");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x79, g_BFBC);
+    strcpy(text_buf, "Army");
+    strcat(text_buf, space);
+    strcat(text_buf, "Strength");
+    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x17, text_buf);
+    strcpy(text_buf, "Magic");
+    strcat(text_buf, space);
+    strcat(text_buf, "Power");
+    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x48, text_buf);
+    strcpy(text_buf, "Spell");
+    strcat(text_buf, space);
+    strcat(text_buf, "Research");
+    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x79, text_buf);
     FUN_0C54E(0, 15, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
@@ -433,7 +433,7 @@ void far FUN_5A539(void)
     int esc;
     register int done, input;
 
-    g_BFBC = FUN_07AD2(100);
+    text_buf = FUN_07AD2(100);
     FUN_224B9((void (far *)(void))FUN_5A6F0, 1);
     FUN_1A147();
     g_C296 = g_BD86;
@@ -585,11 +585,11 @@ void far FUN_5A906(int plane)
     FUN_0C701(0x19);
     FUN_0C62F(0xef);
     if (plane == 0)
-        strcpy(g_BFBC, "Arcanus");
+        strcpy(text_buf, "Arcanus");
     else
-        strcpy(g_BFBC, "Myrror");
-    strcat(g_BFBC, " Plane");
-    FUN_0CA11(0xa0, 0xc, g_BFBC);
+        strcpy(text_buf, "Myrror");
+    strcat(text_buf, " Plane");
+    FUN_0CA11(0xa0, 0xc, text_buf);
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane
             && g_9CB0[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {

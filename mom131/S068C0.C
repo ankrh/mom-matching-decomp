@@ -22,11 +22,11 @@ unsigned char g_00AA[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45
 unsigned char g_00CD = 50;
 int g_00CE[16] = {201, 165, 203, 121, 122, 123, 13, 14, 15, 73, 74, 75, 105, 106, 107, 0};
 struct Ai_Landmass_Plan ai_landmass_plans[2];
-int *g_8F98;
-int *g_8F9A;
-int *g_8F9C;
-int *g_8F9E;
-int *g_8FA0;
+int *summoning_circle_countdown;
+int *ai_new_landmass_y_arcanus;
+int *ai_new_landmass_y_myrror;
+int *ai_new_landmass_x_arcanus;
+int *ai_new_landmass_x_myrror;
 int *g_8FA2;
 int *g_8FA4;
 int *g_8FA6;

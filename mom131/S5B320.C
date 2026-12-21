@@ -2,7 +2,7 @@
  * FUN_5B320: founds an outpost (new city_list record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
- * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
+ * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
  * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
@@ -122,10 +122,10 @@ void far FUN_5B593(int p1, int p2, int p3)
             if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
                 FUN_071FF();
                 FUN_1A147();
-                strcpy(g_BFBC, "Do you wish to turn off the \002");
-                strcat(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
-                strcat(g_BFBC, "\001 spell?");
-                if (FUN_CF300(g_BFBC) == 1) {
+                strcpy(text_buf, "Do you wish to turn off the \002");
+                strcat(text_buf, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(text_buf, "\001 spell?");
+                if (FUN_CF300(text_buf) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
                     FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
                     g_BF96 = 0;
@@ -229,10 +229,10 @@ void far FUN_5B9BC(void)
     FUN_0C62F(1);
     if (g_C2A8 == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
-        strcpy(g_BFBC, "Outpost Of ");
-        FUN_08211(g_BFBA, 0, &city_list[g_9644]);
-        strcat(g_BFBC, g_BFBA);
-        FUN_0CA11(x + 124, y + 6, g_BFBC);
+        strcpy(text_buf, "Outpost Of ");
+        FUN_08211(text_part_buf, 0, &city_list[g_9644]);
+        strcat(text_buf, text_part_buf);
+        FUN_0CA11(x + 124, y + 6, text_buf);
     }
     FUN_3FDDD(x + 114, y + 54);
     colors[0] = 0xbe;
@@ -247,8 +247,8 @@ void far FUN_5BC07(void)
 {
     int r;
 
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_BF9E = FUN_07B09(52);
     g_BF9C = FUN_07B09(52);
     g_BFA0 = FUN_07B09(52);

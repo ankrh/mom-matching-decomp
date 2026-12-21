@@ -128,8 +128,8 @@ void far FUN_418B0(void)
                 FUN_1A147();
                 if (i < g_BFFE) {
                     if (g_BFFA == 1 && i < g_BFFC) {
-                        strcpy(g_BFBC, "There are already too many units currently in the city.");
-                        FUN_CF622(g_BFBC);
+                        strcpy(text_buf, "There are already too many units currently in the city.");
+                        FUN_CF622(text_buf);
                         FUN_224B9(FUN_41F9F, 1);
                         redraw = 1;
                     } else if (g_C02C == i) {
@@ -146,8 +146,8 @@ void far FUN_418B0(void)
                             FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
                     }
                 } else {
-                    strcpy(g_BFBC, "There is not enough population to support new construction.");
-                    FUN_CF622(g_BFBC);
+                    strcpy(text_buf, "There is not enough population to support new construction.");
+                    FUN_CF622(text_buf);
                     FUN_224B9(FUN_41F9F, 1);
                     redraw = 1;
                 }
@@ -189,7 +189,7 @@ void far FUN_418B0(void)
 
 void far FUN_41D4C(void)
 {
-    g_BFBC = FUN_07AD2(0x50);
+    text_buf = FUN_07AD2(0x50);
     build_abilities = FUN_07B09(0x5F0);
     g_BFF4 = FUN_07B09(0x6E);
     g_BFF8 = FUN_07B09(0x28);

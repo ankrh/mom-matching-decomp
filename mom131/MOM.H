@@ -2815,17 +2815,17 @@ extern int g_9390;
 extern struct Terrain_Move_Cost far *terrain_move_costs;
 extern char g_M5A36[];
 /* S068C0.C */
-extern int *g_8FB2, *g_8FB0, *g_8FAE, *g_8FAC, *g_8FAA, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *g_8FA0;
-extern int *g_8F9E, *g_8F9C, *g_8F9A, *g_8F98;
+extern int *g_8FB2, *g_8FB0, *g_8FAE, *g_8FAC, *g_8FAA, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *ai_new_landmass_x_myrror;
+extern int *ai_new_landmass_x_arcanus, *ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
 /* M05A00.C */
-extern int g_M5300[], g_M52FE, g_M52FC;
+extern int save_slots[], num_saved_games, pending_menu_choice;
 extern char g_M52FA[];
-extern int g_M52F8;
+extern int load_button_disabled;
 extern char g_M52F6[];
-extern int g_M52F4, g_M52F2, g_M52F0, g_M52EE, g_M52EC, g_M52EA, g_M52E8;
+extern int main_menu_background, continue_save_exists, continue_button, continue_control, new_game_button, new_game_control, main_menu_animation;
 extern char g_M52E6[];
-extern int g_M52E4, g_M52C6[], g_M52C4, g_M52C2, g_M52C0, g_M52BE, g_M52BC, g_M52BA, g_M52B8;
-extern int g_M52B6;
+extern int saved_games_exist, wizard_portraits[], menu_selection, load_button, quit_control, hall_of_fame_button, hall_of_fame_control, quit_button, screen_background;
+extern int load_control;
 /* S068C0.C */
 extern struct Ai_Landmass_Plan ai_landmass_plans[];
 /* S38AB0.C */
@@ -2852,8 +2852,8 @@ extern int item_pictures[];
 extern int g_BFF0, g_BFEE, g_BFEC;
 extern void *g_BFEA, *g_BFE8;
 extern int g_BFE6, g_BFE4, g_BFE2, g_BFE0, g_BFDE, *g_BFDC;
-extern char *g_BFBE[], *g_BFBC;
-extern void *g_BFBA;
+extern char *g_BFBE[], *text_buf;
+extern void *text_part_buf;
 /* S418B0.C */
 extern int g_C03C, g_C03A;
 extern char g_C02E[];

@@ -193,7 +193,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 if (g_C194[i] != -1L && g_C194[i] != -99L) {
                 FUN_071FF();
                 FUN_1A147();
-                result = FUN_6A7C0(g_C1E2, g_C194[i], g_BFBC);
+                result = FUN_6A7C0(g_C1E2, g_C194[i], text_buf);
                 if (result == 1) {
                     done = -1;
                     FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
@@ -227,16 +227,16 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         if (input == g_C182) {
             FUN_071FF();
             if (unit_list[g_C1E2].hero_idx == -1) {
-                strcpy(g_BFBC, "Do you wish to disband the unit of \x02");
-                strcat(g_BFBC, unit_types[unit_list[g_C1E2].unit_type].name);
-                strcat(g_BFBC, "\x01?");
+                strcpy(text_buf, "Do you wish to disband the unit of \x02");
+                strcat(text_buf, unit_types[unit_list[g_C1E2].unit_type].name);
+                strcat(text_buf, "\x01?");
             } else {
-                strcpy(g_BFBC, "Do you wish to dismiss \x02");
-                strcat(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[g_C1E2].hero_idx].name);
-                strcat(g_BFBC, "\x01?");
+                strcpy(text_buf, "Do you wish to dismiss \x02");
+                strcat(text_buf, wizard_records[g_BD8C].heroes[unit_list[g_C1E2].hero_idx].name);
+                strcat(text_buf, "\x01?");
             }
             FUN_1A147();
-            if (FUN_CF300(g_BFBC) == 1) {
+            if (FUN_CF300(text_buf) == 1) {
                 done = 1;
                 FUN_45A73(g_C1E2);
                 FUN_485E0(g_BD8C);

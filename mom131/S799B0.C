@@ -20,7 +20,7 @@
    FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
    g_C4FE, g_C42x, g_C5A8, g_C7AA, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, combat_mouse_region, g_C524's 22
-   rows and g_BFBC with FUN_07AD2 and FUN_07B09.
+   rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
@@ -74,7 +74,7 @@ void far FUN_799B0(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_127E3();
     FUN_1291A();
-    g_BFBC = FUN_07AD2(0x50);
+    text_buf = FUN_07AD2(0x50);
     for (i = 0; i < 14; i++) {
         combat_effects[i] = FUN_07B09(0x1E);
     }
@@ -184,13 +184,13 @@ void far FUN_79C5B(void)
             row = 0xB;
         }
         if (g_C43E < 5) {
-            strcpy(g_BFBC, wizard_records[g_C43E].name);
-            strcat(g_BFBC, g_585B);
-            FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, g_BFBC);
+            strcpy(text_buf, wizard_records[g_C43E].name);
+            strcat(text_buf, g_585B);
+            FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, text_buf);
         }
-        strcpy(g_BFBC, wizard_records[g_C436].name);
-        strcat(g_BFBC, g_585B);
-        FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, g_BFBC);
+        strcpy(text_buf, wizard_records[g_C436].name);
+        strcat(text_buf, g_585B);
+        FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, text_buf);
     }
     if (g_C7C4 > 0) {
         row = 0xA;
@@ -767,7 +767,7 @@ void far FUN_7AF70(void)
     for (i = 0; i < 22; i++) {
         g_C524[i] = FUN_07B09(0x15);
     }
-    g_BFBC = FUN_07B09(0x14);
+    text_buf = FUN_07B09(0x14);
 }
 void far FUN_7AFEE(int unit)
 {

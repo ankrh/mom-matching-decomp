@@ -149,11 +149,11 @@ void far FUN_54860(void)
         for (i = 0; i < g_C22C; i++) {
             if (g_C230[i] == input && g_C23A[i + g_C236] == g_BD8C) {
                 FUN_071FF();
-                strcpy(g_BFBC, "Do you wish to cancel your \002");
-                FUN_08211(g_BFBA, 0, &spell_data[g_C23C[i + g_C236]]);
-                strcat(g_BFBC, g_BFBA);
-                strcat(g_BFBC, "\001 spell.");
-                if (FUN_CF300(g_BFBC) == 1) {
+                strcpy(text_buf, "Do you wish to cancel your \002");
+                FUN_08211(text_part_buf, 0, &spell_data[g_C23C[i + g_C236]]);
+                strcat(text_buf, text_part_buf);
+                strcat(text_buf, "\001 spell.");
+                if (FUN_CF300(text_buf) == 1) {
                     spells = wizard_records[0].enchantments;
                     spells[spell_data[g_C23C[i + g_C236]].f_20.w] = 0;
                     if (spell_data[g_C23C[i + g_C236]].f_20.w == 7) FUN_6DA79();
@@ -399,30 +399,30 @@ void far FUN_54EF3(void)
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C62F(0x13);
     FUN_0C701(0xb9);
-    itoa(a, g_BFBC, 10);
-    strcat(g_BFBC, " MP");
-    FUN_0C9DC(0x36, 0xa0, g_BFBC);
+    itoa(a, text_buf, 10);
+    strcat(text_buf, " MP");
+    FUN_0C9DC(0x36, 0xa0, text_buf);
     if (wizard_records[g_BD8C].researching_spell == 0)
         FUN_0CC63(0x43, 0xa0, "No Spell");
     else {
-        itoa(c, g_BFBC, 10);
-        strcat(g_BFBC, " RP");
-        FUN_0C9DC(0x65, 0xa0, g_BFBC);
+        itoa(c, text_buf, 10);
+        strcat(text_buf, " RP");
+        FUN_0C9DC(0x65, 0xa0, text_buf);
     }
-    itoa(b, g_BFBC, 10);
-    strcat(g_BFBC, " SP");
-    FUN_0C9DC(0x94, 0xa0, g_BFBC);
+    itoa(b, text_buf, 10);
+    strcat(text_buf, " SP");
+    FUN_0C9DC(0x94, 0xa0, text_buf);
     FUN_0C54E(1, 3, 0, 0);
     FUN_0C62F(0xf0);
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xb1, "Casting Skill:");
-    itoa(FUN_9801A(g_BD8C) + FUN_BDED6(g_BD8C), g_BFBC, 10);
-    strcat(g_BFBC, "(");
-    itoa(FUN_9801A(g_BD8C), g_BFBA, 10);
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, ")");
-    FUN_0C9DC(0x5a, 0xb1, g_BFBC);
+    itoa(FUN_9801A(g_BD8C) + FUN_BDED6(g_BD8C), text_buf, 10);
+    strcat(text_buf, "(");
+    itoa(FUN_9801A(g_BD8C), text_part_buf, 10);
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, ")");
+    FUN_0C9DC(0x5a, 0xb1, text_buf);
     FUN_0CC63(5, 0xb9, "Magic Reserve:");
     if (wizard_records[0].mana > 19999) {
         FUN_0C54E(0, 3, 0, 0);
@@ -608,8 +608,8 @@ void far FUN_561EE(void)
 {
     register int i;
 
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(0x1e);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(0x1e);
     g_C23C = FUN_07B09(0xc0);
     g_C23A = FUN_07B09(0x60);
     g_C230 = FUN_07B09(0x28);

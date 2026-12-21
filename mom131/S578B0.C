@@ -268,8 +268,8 @@ void far FUN_57E31(void)
 void far FUN_58266(void)
 {
     int i, hero;
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_C282 = FUN_07B09(8);
     for (i = 0; i < 6; i++)
         g_C276[i] = FUN_07B09(6);
@@ -317,8 +317,8 @@ void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, g_C25E);
     FUN_1530B(x, y, g_C25E);
-    FUN_08211(g_BFBC, 0, &item_list[item]);
-    FUN_0CB97(x + 12, y + 19, g_BFBC);
+    FUN_08211(text_buf, 0, &item_list[item]);
+    FUN_0CB97(x + 12, y + 19, text_buf);
 }
 
 void far FUN_585CC(void)
@@ -337,15 +337,15 @@ void far FUN_585CC(void)
     FUN_06DC3();
     FUN_127E3();
     amount = item_list[g_C294].cost / 2;
-    strcpy(g_BFBC, "Do you want to destroy your \002");
-    FUN_08211(g_BFBA, 0, &item_list[g_C294]);
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, "\001 and gain ");
-    itoa(amount, g_BFBA, 10);
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, " mana crystals?");
+    strcpy(text_buf, "Do you want to destroy your \002");
+    FUN_08211(text_part_buf, 0, &item_list[g_C294]);
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, "\001 and gain ");
+    itoa(amount, text_part_buf, 10);
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, " mana crystals?");
     FUN_181FC(1, &standard_mouse_regions[0]);
-    if (FUN_CF300(g_BFBC) == 1) {
+    if (FUN_CF300(text_buf) == 1) {
         FUN_404EC(g_BD8C, amount);
         item_list[g_C294].cost = -1;
         g_C292 = -1;
@@ -410,11 +410,11 @@ void far FUN_58724(int slot, int idx)
             } else if (wizard_records[g_BD8C].mana >= 20) {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_06DC3();
-                strcpy(g_BFBC, "Do you wish to make this transfer at a cost of \002");
-                itoa(20, g_BFBA, 10);
-                strcat(g_BFBC, g_BFBA);
-                strcat(g_BFBC, " mana crystals\001?");
-                flag = FUN_CF300(g_BFBC);
+                strcpy(text_buf, "Do you wish to make this transfer at a cost of \002");
+                itoa(20, text_part_buf, 10);
+                strcat(text_buf, text_part_buf);
+                strcat(text_buf, " mana crystals\001?");
+                flag = FUN_CF300(text_buf);
                 FUN_181FC(1, &standard_mouse_regions[1]);
                 if (flag == 1)
                     wizard_records[g_BD8C].mana = wizard_records[g_BD8C].mana - 20;

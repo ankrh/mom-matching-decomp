@@ -119,19 +119,19 @@ void far FUN_56E4C(void)
     if (g_C254 != g_BD8C) {
         relation = (wizard_records[g_C254].relations[g_BD8C] + 100) / 20;
         FUN_0C54E(1, 15, 0, 0);
-        strcpy(g_BFBC, "Relations:");
-        strcat(g_BFBC, space);
-        strcat(g_BFBC, g_35A4[relation]);
-        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x19, g_BFBC);
+        strcpy(text_buf, "Relations:");
+        strcat(text_buf, space);
+        strcat(text_buf, g_35A4[relation]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x19, text_buf);
         help_regions[14].help_entry = 0x10F;
         help_regions[14].x1 = g_C25A + 0x3B;
         help_regions[14].y1 = g_C258 + 0x19;
         help_regions[14].x2 = g_C25A + 0x9F;
         help_regions[14].y2 = g_C258 + 0x20;
-        strcpy(g_BFBC, "Treaties:");
-        strcat(g_BFBC, space);
-        strcat(g_BFBC, g_35A4[wizard_records[g_C254].treaty[g_BD8C] + 11]);
-        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, g_BFBC);
+        strcpy(text_buf, "Treaties:");
+        strcat(text_buf, space);
+        strcat(text_buf, g_35A4[wizard_records[g_C254].treaty[g_BD8C] + 11]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, text_buf);
         help_regions[15].help_entry = -1;
         if (wizard_records[g_C254].treaty[g_BD8C] == 1)
             help_regions[15].help_entry = 0x319;
@@ -141,19 +141,19 @@ void far FUN_56E4C(void)
         help_regions[15].y1 = g_C258 + 0x21;
         help_regions[15].x2 = g_C25A + 0x9F;
         help_regions[15].y2 = g_C258 + 0x28;
-        strcpy(g_BFBC, "Personality:");
-        strcat(g_BFBC, space);
-        strcat(g_BFBC, (char *)g_1F8C[wizard_records[g_C254].personality + 24]);
-        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x29, g_BFBC);
+        strcpy(text_buf, "Personality:");
+        strcat(text_buf, space);
+        strcat(text_buf, (char *)g_1F8C[wizard_records[g_C254].personality + 24]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x29, text_buf);
         help_regions[16].help_entry = wizard_records[g_C254].personality + 0x30E;
         help_regions[16].x1 = g_C25A + 0x3B;
         help_regions[16].y1 = g_C258 + 0x29;
         help_regions[16].x2 = g_C25A + 0x9F;
         help_regions[16].y2 = g_C258 + 0x30;
-        strcpy(g_BFBC, "Objective:");
-        strcat(g_BFBC, space);
-        strcat(g_BFBC, (char *)g_1FC8[wizard_records[g_C254].objective + 6]);
-        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x31, g_BFBC);
+        strcpy(text_buf, "Objective:");
+        strcat(text_buf, space);
+        strcat(text_buf, (char *)g_1FC8[wizard_records[g_C254].objective + 6]);
+        FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x31, text_buf);
         help_regions[17].help_entry = wizard_records[g_C254].objective + 0x314;
         help_regions[17].x1 = g_C25A + 0x3B;
         help_regions[17].y1 = g_C258 + 0x31;
@@ -184,7 +184,7 @@ void far FUN_56E4C(void)
     help_regions[11].help_entry = -1;
     help_regions[12].help_entry = -1;
     help_regions[13].help_entry = -1;
-    strcpy(g_BFBC, "");
+    strcpy(text_buf, "");
     count = 0;
     retorts = &wizard_records[g_C254].alchemy;
     for (i = 0; i < 18; i++) {
@@ -195,7 +195,7 @@ void far FUN_56E4C(void)
         FUN_0C62F(0xEA);
         FUN_0C54E(1, 15, 0, 0);
         FUN_0C662(1);
-        strcpy(g_BFBC, "");
+        strcpy(text_buf, "");
         x0 = g_C25A + 13;
         x = x0;
         y = g_C258 + 0x6F;
@@ -203,24 +203,24 @@ void far FUN_56E4C(void)
             y = y - 2;
         unused = 0;
         for (i = 0; i < count; i++) {
-            strcpy(g_BFBC, g_0130[list[i]]);
+            strcpy(text_buf, g_0130[list[i]]);
             if (i + 1 != count) {
-                strcat(g_BFBC, i + 2 == count ? (strcat(g_BFBC, space), "and") : ",");
-                strcat(g_BFBC, space);
+                strcat(text_buf, i + 2 == count ? (strcat(text_buf, space), "and") : ",");
+                strcat(text_buf, space);
             }
-            width = FUN_0E26A(g_BFBC);
+            width = FUN_0E26A(text_buf);
             if (x + width > x0 + 0x9B) {
                 x = x0;
                 y += 7;
             }
-            FUN_0CC63(x, y, g_BFBC);
+            FUN_0CC63(x, y, text_buf);
             help_regions[i + 8].x1 = x;
             help_regions[i + 8].y1 = y;
             help_regions[i + 8].x2 = x + width;
             help_regions[i + 8].y2 = y + 5;
             help_regions[i + 8].help_entry = helps[list[i]];
             x = x + width + 1;
-            strcpy(g_BFBC, "");
+            strcpy(text_buf, "");
         }
         FUN_0CC63(x, y, ".");
     }
@@ -231,12 +231,12 @@ void far FUN_56E4C(void)
     for (i = 0; i < 6; i++) {
         hero = wizard_records[g_C254].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1) {
-            strcpy(g_BFBC, wizard_records[g_C254].heroes[i].name);
-            strcat(g_BFBC, space);
-            strcat(g_BFBC, "The");
-            strcat(g_BFBC, space);
-            strcat(g_BFBC, unit_types[unit_list[hero].unit_type].name);
-            FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
+            strcpy(text_buf, wizard_records[g_C254].heroes[i].name);
+            strcat(text_buf, space);
+            strcat(text_buf, "The");
+            strcat(text_buf, space);
+            strcat(text_buf, unit_types[unit_list[hero].unit_type].name);
+            FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, text_buf);
             count++;
         }
     }
@@ -249,8 +249,8 @@ void far FUN_576CB(void)
     register int i;
     register int realm;
 
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(20);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(20);
     g_C256 = FUN_07B09(40);
     g_958E[0] = FUN_08266("LILWIZ", wizard_records[g_C254].portrait * 5 + wizard_records[g_C254].banner, g_998E);
     for (i = 0; i < 18; i++)

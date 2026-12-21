@@ -24,7 +24,7 @@ int far FUN_78920(int p1)
     g_C7A0 = FUN_08283("RELOAD", 24, g_998E);
     g_C79E = FUN_08283("PORTRAIT", battle_unit->portrait, g_998E);
     if (g_BDA2 == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
-    g_BFBC = FUN_07AD2(100);
+    text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);
     g_C190 = 0;
     FUN_78FA1(p1, unit_abilities, &g_C190);
@@ -72,9 +72,9 @@ void far FUN_78C3C(void)
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0xf0);
-    strcpy(g_BFBC, wizard_records[owner].heroes[unit_list[g_C7A8].hero_idx].name);
-    strcat(g_BFBC, " has made a level.");
-    FUN_0CC63(g_C7A6 + 48, g_C7A4 + 9, g_BFBC);
+    strcpy(text_buf, wizard_records[owner].heroes[unit_list[g_C7A8].hero_idx].name);
+    strcat(text_buf, " has made a level.");
+    FUN_0CC63(g_C7A6 + 48, g_C7A4 + 9, text_buf);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;
     FUN_0C6BD(2, colors);
     FUN_0C54E(2, 15, 0, 0);
@@ -92,10 +92,10 @@ void far FUN_78C3C(void)
     if (defense != -1) {
         FUN_13913(g_C7A6 + 139, g_C7A4 + 35, g_976A);
         itoa(defense, text, 10);
-        strcpy(g_BFBC, "+");
-        strcat(g_BFBC, text);
-        strcat(g_BFBC, " Defense");
-        FUN_0CC63(g_C7A6 + 147, g_C7A4 + 34, g_BFBC);
+        strcpy(text_buf, "+");
+        strcat(text_buf, text);
+        strcat(text_buf, " Defense");
+        FUN_0CC63(g_C7A6 + 147, g_C7A4 + 34, text_buf);
     }
     y = g_C7A4 + 48;
     x = g_C7A6 + 13;

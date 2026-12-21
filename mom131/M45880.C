@@ -55,7 +55,7 @@ void far FUN_M45943(void)
     wizard_records[0].gold = (5 - g_BD96) * 25;
     for (i = 1; i < g_BD9C; i++) {
         wizard_records[i].gold = 150;
-        g_8F98[i] = FUN_0FFA8(40) + 80;
+        summoning_circle_countdown[i] = FUN_0FFA8(40) + 80;
     }
 }
 

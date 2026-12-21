@@ -241,30 +241,30 @@ void far FUN_4C732(void)
     FUN_4D327();
     FUN_1278A();
     FUN_1295D();
-    strcpy(g_BFBC, "The Armies Of ");
-    strcat(g_BFBC, wizard_records[g_BD8C].name);
+    strcpy(text_buf, "The Armies Of ");
+    strcat(text_buf, wizard_records[g_BD8C].name);
     for (i = 0; i < 5; i++)
         c1[i] = 0xED;
     FUN_0C6BD(4, c1);
-    FUN_0CA11(0xA2, 9, g_BFBC);
-    FUN_0CA11(0xA1, 9, g_BFBC);
-    FUN_0CA11(0xA2, 8, g_BFBC);
+    FUN_0CA11(0xA2, 9, text_buf);
+    FUN_0CA11(0xA1, 9, text_buf);
+    FUN_0CA11(0xA2, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEE;
     FUN_0C6BD(4, c1);
-    FUN_0CA11(0xA1, 7, g_BFBC);
-    FUN_0CA11(0xA0, 8, g_BFBC);
+    FUN_0CA11(0xA1, 7, text_buf);
+    FUN_0CA11(0xA0, 8, text_buf);
     for (i = 0; i < 5; i++)
         c1[i] = 0xEF;
     FUN_0C6BD(4, c1);
-    FUN_0CA11(0xA1, 8, g_BFBC);
+    FUN_0CA11(0xA1, 8, text_buf);
     c2[0] = 0xEC;
     c2[1] = 0xB1;
     c2[2] = 0xB2;
     c2[3] = 0xB1;
     c2[4] = 0xB0;
     FUN_0C6BD(4, c2);
-    FUN_0CA11(0xA0, 7, g_BFBC);
+    FUN_0CA11(0xA0, 7, text_buf);
     FUN_0C62F(0xE7);
     c2[0] = 0xEC;
     c2[1] = 0x81;
@@ -328,17 +328,17 @@ void far FUN_4C732(void)
         type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
-            strcpy(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[unit].hero_idx].name);
+            strcpy(text_buf, wizard_records[g_BD8C].heroes[unit_list[unit].hero_idx].name);
         } else if (unit_types[type].immunities & 0x8000) {
             race = unit_types[type].race;
             if (race >= 15)
-                strcpy(g_BFBC, g_1EE4[race - 21]);
+                strcpy(text_buf, g_1EE4[race - 21]);
             else
-                strcpy(g_BFBC, race_types[race].name);
-            strcat(g_BFBC, " ");
-            strcat(g_BFBC, unit_types[type].name);
+                strcpy(text_buf, race_types[race].name);
+            strcat(text_buf, " ");
+            strcat(text_buf, unit_types[type].name);
         } else {
-            strcpy(g_BFBC, unit_types[type].name);
+            strcpy(text_buf, unit_types[type].name);
         }
         FUN_0C62F(0xE7);
         c2[0] = 0xEC;
@@ -346,8 +346,8 @@ void far FUN_4C732(void)
         c2[2] = 0x81;
         FUN_0C6BD(1, c2);
         FUN_0C54E(1, 0xF, 0, 0);
-        FUN_10038(g_BFBC);
-        FUN_0CA11(0xBC, 0xA1, g_BFBC);
+        FUN_10038(text_buf);
+        FUN_0CA11(0xBC, 0xA1, text_buf);
         FUN_6A390(unit, g_C0E8, &count);
         if (count > 0) {
             FUN_0C54E(1, 0xF, 0, 0);
@@ -529,7 +529,7 @@ void far FUN_4D351(void)
     g_C112 = FUN_07B09(1000);
     g_C114 = FUN_07B09(0x36);
     g_C110 = FUN_07B09(0x6C);
-    g_BFBC = FUN_07B09(100);
+    text_buf = FUN_07B09(100);
     for (i = 0; i < 20; i++)
         g_C0E8[i] = FUN_07B09(20);
     g_C0DC = FUN_07B09(0x6C);

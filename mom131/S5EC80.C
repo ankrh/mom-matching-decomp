@@ -29,8 +29,8 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     result = -1;
     g_C2CC = p1;
     FUN_181FC(1, &standard_mouse_regions[0]);
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_C2CA = FUN_07B09(18);
     g_C2C8 = FUN_07B09(18);
     g_C2C2 = unit_list[g_C2CC].owner;
@@ -122,16 +122,16 @@ void far FUN_5EF82(void)
     FUN_13913(g_C2D4, g_C2C0, g_9754);
     if (g_C2C2 == 5) {
         if (unit_types[unit_list[g_C2CA[0]].unit_type].abilities & 1)
-            strcpy(g_BFBC, "Rampaging Monsters");
+            strcpy(text_buf, "Rampaging Monsters");
         else
-            strcpy(g_BFBC, "Raiders");
+            strcpy(text_buf, "Raiders");
     } else {
-        strcpy(g_BFBC, wizard_records[g_C2C2].name);
-        strcat(g_BFBC, " Units");
+        strcpy(text_buf, wizard_records[g_C2C2].name);
+        strcat(text_buf, " Units");
     }
     FUN_0C5D5(4, 15, 0, 0);
     FUN_0C62F(252);
-    FUN_0CA11(g_C2D4 + 118, g_C2D2 + 7, g_BFBC);
+    FUN_0CA11(g_C2D4 + 118, g_C2D2 + 7, text_buf);
     x = g_C2D4 + g_C2D0;
     y = g_C2D2 + g_C2CE;
     for (i = 0; i < g_C2C6; i++) {
@@ -140,9 +140,9 @@ void far FUN_5EF82(void)
                   unit_list[g_C2CA[i]].owner == g_BD8C ? 1 : 3);
         a = unit_list[g_C2CA[i]].hero_idx;
         if (a != -1)
-            strcpy(g_BFBC, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].name);
+            strcpy(text_buf, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].name);
         else
-            strcpy(g_BFBC, unit_types[kind].name);
+            strcpy(text_buf, unit_types[kind].name);
         colors[0] = 0xC5;
         colors[1] = -1;
         colors[2] = 0x50;
@@ -150,7 +150,7 @@ void far FUN_5EF82(void)
         FUN_0C6BD(2, colors);
         FUN_0C5D5(2, 15, 0, 0);
         FUN_0C62F(251);
-        FUN_0CC63(x + 24, y + 5, g_BFBC);
+        FUN_0CC63(x + 24, y + 5, text_buf);
         saved = unit_list[g_C2CA[i]].unit_type;
         FUN_8EAB9(g_C2CA[i], battle_unit);
         unit_list[g_C2CA[i]].unit_type = saved;

@@ -51,7 +51,7 @@ void far FUN_CAB1F(void)
     for (p = 1; p < g_BD9C; p++) {
         if (g_912A != 0 && g_912A - 1 != p) continue;
         if (wizard_fortresses[p].active != 1 && wizard_records[p].casting_spell != 0xD6) continue;
-        g_8F98[p]--;
+        summoning_circle_countdown[p]--;
         FUN_F419C(p);
         FUN_F3F51(p);
         g_6F60 = 0;

@@ -212,10 +212,10 @@ void far FUN_M30516(void)
     register int i;
     register int done;
 
-    g_M52B8 = FUN_08266("LOAD.LBX", 0, g_998E);
+    screen_background = FUN_08266("LOAD.LBX", 0, g_998E);
     g_M8E8E = FUN_08283("LOAD.LBX", 2, g_998E);
     g_M8E90 = FUN_08283("LOAD.LBX", 1, g_998E);
-    g_M52F8 = FUN_08283("LOAD.LBX", 5, g_998E);
+    load_button_disabled = FUN_08283("LOAD.LBX", 5, g_998E);
     g_M8EAE = FUN_08283("LOAD.LBX", 7, g_998E);
     g_M8EAC = FUN_08283("LOAD.LBX", 8, g_998E);
     g_M8EA2 = FUN_08283("LOAD.LBX", 9, g_998E);
@@ -238,25 +238,25 @@ void far FUN_M30516(void)
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\x1b");
-    g_M52C0 = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
-    g_M52B6 = FUN_1DCC9(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
+    quit_control = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
+    load_control = FUN_1DCC9(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
     g_M8E92 = -1000;
-    g_M52FE = 0;
+    num_saved_games = 0;
     for (i = 1; i < 9; i++) {
         strcpy(name, "SAVE");
         itoa(i, num, 10);
         strcat(name, num);
         strcat(name, ".GAM");
         if (FUN_074B0(name, buf)) {
-            g_C99C[g_M52FE] = i - 1;
-            g_M52FE++;
+            g_C99C[num_saved_games] = i - 1;
+            num_saved_games++;
         } else {
-            g_C99C[g_M52FE] = -1;
+            g_C99C[num_saved_games] = -1;
         }
     }
     for (i = 0; i < 8; i++)
         fields[i] = -1000;
-    for (i = 0; i < g_M52FE; i++)
+    for (i = 0; i < num_saved_games; i++)
         fields[g_C99C[i]] = FUN_1DCC9(x, g_C99C[i] * 15 + 0x2F, x + 0xDC, g_C99C[i] * 15 + 0x38, g_M303E + 11, -1);
     g_M8E9E = FUN_1DCC9(0xAC, y, 0xE5, y + 13, g_M303E + 11, -1);
     g_M8E98 = -1;
@@ -268,17 +268,17 @@ void far FUN_M30516(void)
         FUN_07246();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
-                for (j = 0; j < g_M52FE; j++) {
+                for (j = 0; j < num_saved_games; j++) {
                     if (g_C99C[j] == i)
                         g_M8E98 = i;
                 }
             }
         }
-        if (input == g_M52C0 || input == esc) {
+        if (input == quit_control || input == esc) {
             done = 1;
             FUN_07215();
         }
-        if (input == g_M52B6 && g_M8E98 >= 0) {
+        if (input == load_control && g_M8E98 >= 0) {
             FUN_1A147();
             FUN_M304CF(g_M8E98);
             done = 1;
@@ -286,7 +286,7 @@ void far FUN_M30516(void)
         if (input == g_M8E9E) {
             FUN_1A147();
             FUN_9FE90();
-            g_M52FC = 1;
+            pending_menu_choice = 1;
             done = 1;
         }
         if (done == 0) {
@@ -315,15 +315,15 @@ void far FUN_M308FC(void)
 
     colors[0] = 0x22;
     colors[1] = 0x2B;
-    g_M52C4 = FUN_1A2DA();
+    menu_selection = FUN_1A2DA();
     x = 0x2B;
     y = 0xAB;
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_0B9E0(0x2A, 0xAA, 0x7B, 0xB8, 0);
     FUN_0B9E0(0xAB, 0xAA, 0x10F, 0xB8, 0);
-    for (i = 0; i < g_M52FE; i++) {
+    for (i = 0; i < num_saved_games; i++) {
         FUN_13913(x, g_C99C[i] * 15 + 0x2F, g_M8EA2);
         if (g_C99C[i] == g_M8E98) {
             FUN_0C6BD(3, on);
@@ -335,21 +335,21 @@ void far FUN_M308FC(void)
         }
         FUN_0CC63(x + 10, g_C99C[i] * 15 + 0x2F, g_M8814[g_C99C[i]]);
     }
-    if (g_M52C4 == g_M52C0)
+    if (menu_selection == quit_control)
         FUN_13913(0x2C, 0xAC, g_M8E8E);
     else
         FUN_13913(0x2B, 0xAB, g_M8E8E);
-    if (g_M52C4 == g_M8E9E)
+    if (menu_selection == g_M8E9E)
         FUN_13913(0xAD, 0xAC, g_M8EA0);
     else
         FUN_13913(0xAC, 0xAB, g_M8EA0);
     if (g_M8E98 >= 0) {
-        if (g_M52C4 == g_M52B6)
+        if (menu_selection == load_control)
             FUN_13913(0x54, 0xAC, g_M8E90);
         else
             FUN_13913(0x53, 0xAB, g_M8E90);
     } else {
-        FUN_13913(0x53, 0xAB, g_M52F8);
+        FUN_13913(0x53, 0xAB, load_button_disabled);
     }
     FUN_13913(0xE7, 0xAB, g_M8EAC);
     FUN_13913(0x7A, 0xAB, g_M8EAE);
@@ -373,7 +373,7 @@ int far FUN_M30B4E(void)
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_0F19E(0, -1);
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 1, g_998E);
     g_M5CB0 = FUN_08283("NEWGAME.LBX", 2, g_998E);
     g_M8E8E = FUN_08283("NEWGAME.LBX", 3, g_998E);
@@ -403,7 +403,7 @@ int far FUN_M30B4E(void)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     g_M8E92 = FUN_1DB79(0xFC, 0xB3, g_M303E + 11, g_M5CB0, g_M303E + 11, -1);
-    g_M52C0 = FUN_1DB79(0xAB, 0xB3, g_M303E + 11, g_M8E8E, "\x1b", -1);
+    quit_control = FUN_1DB79(0xAB, 0xB3, g_M303E + 11, g_M8E8E, "\x1b", -1);
     g_M8E0A = FUN_1DCC9(0xFA, 0x26, 0x13B, 0x36, g_M303E + 11, -1);
     g_M8E08 = FUN_1DCC9(0xFA, 0x41, 0x13B, 0x51, g_M303E + 11, -1);
     g_M8E04 = FUN_1DCC9(0xFA, 0x5C, 0x13B, 0x6C, g_M303E + 11, -1);
@@ -415,7 +415,7 @@ int far FUN_M30B4E(void)
     while (done == 0) {
         input = FUN_1FC38();
         FUN_07246();
-        if (input == g_M52C0) {
+        if (input == quit_control) {
             FUN_22515();
             FUN_1A147();
             return -1;
@@ -475,7 +475,7 @@ void far FUN_M30F7E(void)
     char magic[3][9] = { "Weak", "Normal", "Powerful" };
     char opponents[4][8] = { "One", "Two", "Three", "Four" };
 
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_0B9E0(0xFA, 0x26, 0x13B, 0x36, 0);
     FUN_0B9E0(0xFA, 0x41, 0x13B, 0x52, 0);
     FUN_0B9E0(0xFA, 0x5C, 0x13B, 0x6B, 0);
@@ -483,9 +483,9 @@ void far FUN_M30F7E(void)
     FUN_0B9E0(0xFB, 0xB2, 0x13B, 0xC1, 0);
     FUN_0B9E0(0xAA, 0xB2, 0xEA, 0xC1, 0);
     FUN_13913(0xA5, 0, g_M8E68);
-    g_M52C4 = FUN_1A2DA();
+    menu_selection = FUN_1A2DA();
     FUN_0DE88(3, 15);
-    if (g_M52C4 != g_M8E0A) {
+    if (menu_selection != g_M8E0A) {
         FUN_13913(0xFB, 0x27, g_M8E4A);
         FUN_0C6BD(3, on);
         FUN_0CA11(0x11B, 0x2B, difficulty[g_BDC6]);
@@ -498,7 +498,7 @@ void far FUN_M30F7E(void)
         FUN_0C6BD(3, off);
         FUN_0CA11(0x11B, 0x2B, difficulty[g_BDC6]);
     }
-    if (g_M52C4 != g_M8E08) {
+    if (menu_selection != g_M8E08) {
         FUN_13913(0xFB, 0x42, g_M8E4C);
         FUN_0C6BD(3, on);
         FUN_0CA11(0x11B, 0x47, opponents[g_BDC8 - 1]);
@@ -511,7 +511,7 @@ void far FUN_M30F7E(void)
         FUN_0C6BD(3, off);
         FUN_0CA11(0x11B, 0x47, opponents[g_BDC8 - 1]);
     }
-    if (g_M52C4 != g_M8E04) {
+    if (menu_selection != g_M8E04) {
         FUN_13913(0xFB, 0x5D, g_M8E4E);
         FUN_0C6BD(3, on);
         FUN_0CA11(0x11B, 0x61, land[g_BDCA]);
@@ -524,7 +524,7 @@ void far FUN_M30F7E(void)
         FUN_0C6BD(3, off);
         FUN_0CA11(0x11B, 0x61, land[g_BDCA]);
     }
-    if (g_M52C4 != g_M8E06) {
+    if (menu_selection != g_M8E06) {
         FUN_13913(0xFB, 0x78, g_M8E50);
         FUN_0C6BD(3, on);
         FUN_0CA11(0x11B, 0x7C, magic[g_BDCC]);
@@ -567,7 +567,7 @@ int far FUN_M31510(void)
         count = 7;
     else
         count = 8;
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     for (i = 0; i < 15; i++)
         (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
     if (count == 0)
@@ -635,7 +635,7 @@ void far FUN_M31741(void)
     sel = FUN_1A2DA();
     if (FUN_1BDB9())
         g_M8E48 = FUN_1BDB9() - 1;
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_13913(0xA5, 0x11, g_M8E68);
     FUN_0C54E(5, 5);
     if (g_M8DE2 == 8)
@@ -659,7 +659,7 @@ void far FUN_M31741(void)
     if (g_M8DE2 == 8 && g_BDC6 > 0)
         FUN_0B9E0(0xF4, 0xB4, 0x139, 0xC4, 0);
     if (g_M8E48 < 14)
-        FUN_13913(0x18, 0x0A, g_M52C6[g_M8E48]);
+        FUN_13913(0x18, 0x0A, wizard_portraits[g_M8E48]);
     FUN_0DE88(3, 15);
     for (i = 0; i < 7; i++) {
         if (g_M8E0C[i] != sel) {
@@ -723,7 +723,7 @@ int far FUN_M31D36(void)
     register int done;
     register int faded;
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     for (i = 0; i < 15; i++)
         (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
@@ -774,7 +774,7 @@ int far FUN_M31F20(void)
     int result;
     char name[16];
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x28, g_998E);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
@@ -801,11 +801,11 @@ void far FUN_M3202F(void)
     char hi[8] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x00 };
     char lo[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
 
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_13913(0xB5, 0x11, g_M8E68);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Wizard's Name");
-    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
+    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
@@ -828,7 +828,7 @@ int far FUN_M32148(void)
     register int i;
     register int done;
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2E, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
@@ -894,11 +894,11 @@ void far FUN_M3237C(void)
     char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
     register int i, x;
 
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_13913(0x9E, 0, g_M8E68);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Banner");
-    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
+    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
@@ -944,7 +944,7 @@ int far FUN_M32550(void)
     int esc;
     register int i, j;
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x36, g_998E);
     g_M8E4A = FUN_08283("NEWGAME.LBX", 0x37, g_998E);
     g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
@@ -1054,12 +1054,12 @@ void far FUN_M329A7(void)
     signed char *abilities;
     register int i, j;
 
-    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0, 0, screen_background);
     FUN_13913(0xA4, 0x12, g_M8E68);
     FUN_13913(0xD0, 0x22, g_M8E4A);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Race");
-    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
+    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
@@ -1217,7 +1217,7 @@ int far FUN_M32FED(void)
     int esc;
     register int i, j;
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0x29, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0x29, g_998E);
     g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, g_998E);
     g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
     for (i = 0; i < 15; i++)
@@ -1421,8 +1421,8 @@ void far FUN_M33830(void)
     abilities = &wizard_records[0].alchemy;
     sel = FUN_1A2DA();
     x = 0x24;
-    FUN_13913(0, 0, g_M52B8);
-    FUN_13913(0x18, 10, g_M52C6[wizard_records[0].portrait]);
+    FUN_13913(0, 0, screen_background);
+    FUN_13913(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
     FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
     count = 0;
     for (i = 0; i < 18; i++)
@@ -1688,7 +1688,7 @@ int far FUN_M343CF(void)
     char text[150];
     register int i, k;
 
-    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2F, g_998E);
     g_M8E4A = FUN_08283("NEWGAME.LBX", 0x30, g_998E);
     g_M8E4C = FUN_08283("NEWGAME.LBX", 0x31, g_998E);
@@ -1717,7 +1717,7 @@ int far FUN_M343CF(void)
         g_M8E9C = order[r];
         g_M8EAA = 0;
         FUN_1E9D3();
-        g_M52C0 = FUN_1DF57("\x1b");
+        quit_control = FUN_1DF57("\x1b");
         g_M8E92 = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, g_M303E + 11, -1);
         for (i = 0; i < 30; i++)
             g_M8E0C[i] = -1000;
@@ -1762,7 +1762,7 @@ int far FUN_M343CF(void)
         while (done == 0) {
             FUN_07246();
             input = FUN_1FC38();
-            if (input == g_M52C0)
+            if (input == quit_control)
                 return 4;
             if (input == g_M8E92 && g_M8EAA != 0)
                 done = 1;
@@ -1946,8 +1946,8 @@ void far FUN_M34E2B(void)
     char text[10];
     register int i, x;
 
-    g_M52C4 = FUN_1A2DA();
-    FUN_13913(0, 0, g_M52B8);
+    menu_selection = FUN_1A2DA();
+    FUN_13913(0, 0, screen_background);
     FUN_13913(0xB5, 0x12, g_M8E68);
     FUN_13913(0xC4, 0xB4, g_M8E50);
     FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
@@ -1979,13 +1979,13 @@ void far FUN_M34E2B(void)
         x += 8;
     }
     if (g_M8EAA != 0) {
-        if (g_M52C4 == g_M8E92)
+        if (menu_selection == g_M8E92)
             FUN_13913(0xFD, 0xB7, g_M5CB0);
         else
             FUN_13913(0xFC, 0xB6, g_M5CB0);
     } else {
         FUN_13913(0xFC, 0xB6, g_M8EAC);
-        if (g_M52C4 == g_M8E92)
+        if (menu_selection == g_M8E92)
             g_M8D50 = 1;
     }
     itoa(g_M8E94, text, 10);
@@ -2063,7 +2063,7 @@ void far FUN_M350DF(void)
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15);
     FUN_0CA11(0xF1, 6, text);
-    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
+    FUN_13913(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
     count = wizard_records[0].spell_books[g_M8E9C] - 1;
     row = 0;
     y = 0x27;

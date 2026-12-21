@@ -1,5 +1,5 @@
 /*
- * FUN_D5540: allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and points g_8F98..g_8FB2 at the static arrays g_B916..g_B9F6.
+ * FUN_D5540: allocates the FIGUREX/TILEXXX/CONTXXX memory blocks and the game's world buffers (map layers, unit/city/node tables), carving most from one FUN_07B8F block via FUN_07D1E/FUN_07E1C, and points summoning_circle_countdown..g_8FB2 at the static arrays g_B916..g_B9F6.
  */
 #include "MOM.H"
 void far FUN_D5540(int size)
@@ -58,11 +58,11 @@ void far FUN_D5540(int size)
     g_8FA4 = g_B97A;
     g_8FAC = g_B98E;
     g_8FAE = g_B9A2;
-    g_8F9E = g_B9B6;
-    g_8FA0 = g_B9CA;
-    g_8F9A = g_B9DE;
-    g_8F9C = g_B9EA;
-    g_8F98 = g_B9F6;
+    ai_new_landmass_x_arcanus = g_B9B6;
+    ai_new_landmass_x_myrror = g_B9CA;
+    ai_new_landmass_y_arcanus = g_B9DE;
+    ai_new_landmass_y_myrror = g_B9EA;
+    summoning_circle_countdown = g_B9F6;
     g_9EC0 = FUN_0AA8A(4, "CONTXXX", 1);
 }
 

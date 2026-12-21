@@ -1,7 +1,7 @@
 /*
  * FUN_6F0F9: draws the victory animation and timed text, then advances g_C5C8.
- * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws g_BFBC, and advances the frame.
- * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
+ * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws text_buf, and advances the frame.
+ * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws text_buf, and advances g_C5C8.
  * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
  * FUN_6F3F4: updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in city_list's f_12 fields; otherwise returns 0.
@@ -9,7 +9,7 @@
  * FUN_6ED16: unless g_C5C2 is 5 (then returns 0), draws g_C5D4, calls FUN_15C35, and draws g_C5D2 and g_C5D0.
  * FUN_6E9EA: unless g_C5C2 is 5 (then returns 0), draws g_C5CE, g_C5D2 and g_C5D0 like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards g_C5C4 and g_C5C2 and, if g_BD9E is 1, the SOUNDFX sound 0x22 or 0x23 picked by g_C5C4's wizard.
  * FUN_6EBC1(mode): unless g_C5C2 is 5 (then returns 0), with mode 1 draws g_C5D4 at (0x45, 0x4B) and g_C5CC at (0xB1, 0x3E); otherwise draws g_C5CC, sets its frame to its FUN_13DA9 count - 1, and draws g_C5CA at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(g_C5CA, 0) for counts 1-3); then draws g_C5D2 and g_C5D0 via FUN_13A01.
- * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in g_BFBC, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
+ * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into g_C5BE, a g_998E buffer into g_C5BA, FUN_15BC0("LOSE", 0) and (if g_BDA0 is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or g_C5C8 passes 45, then restores the screen.
@@ -183,33 +183,33 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_13913(0, 0, i);
     FUN_1291A();
     FUN_129A0();
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     if (g_C5C2 != 5) {
-        strcpy(g_BFBC, wizard_records[loser].name);
-        strcat(g_BFBC, buf);
+        strcpy(text_buf, wizard_records[loser].name);
+        strcat(text_buf, buf);
         if (count > 1) {
-            strcat(g_BFBC, "banishes");
+            strcat(text_buf, "banishes");
         } else {
-            strcat(g_BFBC, "defeats");
+            strcat(text_buf, "defeats");
         }
-        strcat(g_BFBC, buf);
-        strcat(g_BFBC, wizard_records[winner].name);
+        strcat(text_buf, buf);
+        strcat(text_buf, wizard_records[winner].name);
     } else {
-        strcpy(g_BFBC, "Raiders");
-        strcat(g_BFBC, buf);
-        strcat(g_BFBC, "destroy");
-        strcat(g_BFBC, buf);
-        strcpy(g_BFBA, wizard_records[winner].name);
+        strcpy(text_buf, "Raiders");
+        strcat(text_buf, buf);
+        strcat(text_buf, "destroy");
+        strcat(text_buf, buf);
+        strcpy(text_part_buf, wizard_records[winner].name);
         if (count > 1) {
-            FUN_40624(g_BFBA);
-            strcat(g_BFBC, g_BFBA);
-            strcat(g_BFBC, buf);
-            strcat(g_BFBC, "fortress");
+            FUN_40624(text_part_buf);
+            strcat(text_buf, text_part_buf);
+            strcat(text_buf, buf);
+            strcat(text_buf, "fortress");
         } else {
-            strcat(g_BFBC, g_BFBA);
+            strcat(text_buf, text_part_buf);
         }
-        strcat(g_BFBC, ".");
+        strcat(text_buf, ".");
     }
     g_C5D4 = FUN_08266("WIZLAB", wizard_records[winner].portrait, g_998E);
     g_C5D2 = FUN_08283("CONQUEST", wizard_records[loser].portrait, g_998E);
@@ -304,7 +304,7 @@ void far FUN_6E80F(void)
     }
     FUN_0C602(5, 5, 0, 0);
     FUN_0C62F(1);
-    FUN_0CA11(0xA0, 6, g_BFBC);
+    FUN_0CA11(0xA0, 6, text_buf);
     g_C5C8++;
 }
 
@@ -581,15 +581,15 @@ void far FUN_6F0F9(void)
     FUN_0C602(5, 5, 0, 0);
     FUN_0C62F(0);
     if (g_C5C8 < 15) {
-        strcpy(g_BFBC, "Having conquered both the");
+        strcpy(text_buf, "Having conquered both the");
     } else if (g_C5C8 < 30) {
-        strcpy(g_BFBC, "world of Arcanus and Myrror,");
+        strcpy(text_buf, "world of Arcanus and Myrror,");
     } else if (g_C5C8 < 45) {
-        strcpy(g_BFBC, "I and only I, remain the one");
+        strcpy(text_buf, "I and only I, remain the one");
     } else if (g_C5C8 < 60) {
-        strcpy(g_BFBC, "and true Master of Magic.");
+        strcpy(text_buf, "and true Master of Magic.");
     }
-    FUN_0CA11(0xA0, 0xB4, g_BFBC);
+    FUN_0CA11(0xA0, 0xB4, text_buf);
     g_C5C8++;
 }
 
@@ -729,9 +729,9 @@ void far FUN_6F66A(int player)
     register int done;
 
     strcpy(buf, " ");
-    g_BFBC = FUN_07AD2(100);
-    strcpy(g_BFBC, wizard_records[player].name);
-    strcat(g_BFBC, " begins casting the Spell Of Return.");
+    text_buf = FUN_07AD2(100);
+    strcpy(text_buf, wizard_records[player].name);
+    strcat(text_buf, " begins casting the Spell Of Return.");
     g_C5CA = FUN_08266("VORTEX", 0, g_998E);
     g_C5D0 = FUN_08283("CMBTFX", 0x1B, g_998E);
     FUN_224B9(FUN_6F78B, 6);
@@ -770,7 +770,7 @@ void far FUN_6F78B(void)
     FUN_0C62F(0x10);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(0xbe);
-    FUN_0E3D1(x + 7, y + 0x72, 0xa5, g_BFBC, 2);
+    FUN_0E3D1(x + 7, y + 0x72, 0xa5, text_buf, 2);
     g_C5C8++;
 }
 

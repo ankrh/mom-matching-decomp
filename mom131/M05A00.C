@@ -1,44 +1,44 @@
 /* FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
    FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
-   FUN_M05FEA: the main menu: returns a pending g_M52FC choice if set; else scans SAVE1..9.GAM into g_M5300 (g_M52E4 when any of 1..8 exists, g_M52F2 when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning g_M52C4 (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
-   FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20.
+   FUN_M05FEA: the main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
+   FUN_M064BA: clears the screen and redraws a menu: background main_menu_animation (all its frames) and main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20.
    * main: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
    FUN_07215 does nothing.
    FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in terrain_move_costs.
    FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in spell_data.
    FUN_M066EE loads four help records from hlpentry entry 25 and registers them. */
 #include "MOM.H"
-void *g_BFBA;
-char *g_BFBC;
-int g_M52B6;
-int g_M52B8;
-int g_M52BA;
-int g_M52BC;
-int g_M52BE;
-int g_M52C0;
-int g_M52C2;
-int g_M52C4;
-int g_M52C6[15];
-int g_M52E4;
+void *text_part_buf;
+char *text_buf;
+int load_control;
+int screen_background;
+int quit_button;
+int hall_of_fame_control;
+int hall_of_fame_button;
+int quit_control;
+int load_button;
+int menu_selection; /* main menu: 0 continue, 1 load, 2 new game, 3 quit, 4 hall of fame, -1 none */
+int wizard_portraits[15];
+int saved_games_exist;
 char g_M52E6[2];
-int g_M52E8;
-int g_M52EA;
-int g_M52EC;
-int g_M52EE;
-int g_M52F0;
-int g_M52F2;
-int g_M52F4;
+int main_menu_animation;
+int new_game_control;
+int new_game_button;
+int continue_control;
+int continue_button;
+int continue_save_exists;
+int main_menu_background;
 char g_M52F6[2];
-int g_M52F8;
+int load_button_disabled;
 char g_M52FA[2];
-int g_M52FC;
-int g_M52FE;
-int g_M5300[909];
-int *g_8F98;
-int *g_8F9A;
-int *g_8F9C;
-int *g_8F9E;
-int *g_8FA0;
+int pending_menu_choice; /* as menu_selection; -1 none */
+int num_saved_games;
+int save_slots[909]; /* 0-based slot of each SAVE1..8.GAM found */
+int *summoning_circle_countdown; /* per player, turns */
+int *ai_new_landmass_y_arcanus;
+int *ai_new_landmass_y_myrror;
+int *ai_new_landmass_x_arcanus;
+int *ai_new_landmass_x_myrror;
 int *g_8FA2;
 int *g_8FA4;
 int *g_8FA6;
@@ -253,7 +253,7 @@ void far FUN_M05E3F(void)
     fclose(fp);
     done = 0;
     g_M64AE = 1;
-    g_M52FC = -1;
+    pending_menu_choice = -1;
     FUN_1A104();
     while (!done) {
         FUN_0C62F(0);
@@ -276,16 +276,16 @@ void far FUN_M05F2A(void)
 {
     int i;
     FUN_0991C("MAINSCRN");
-    g_M52E8 = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 0);
-    g_M52F0 = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 1);
-    g_M52BE = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 2);
-    g_M52C2 = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 5);
-    g_M52EC = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 4);
-    g_M52BA = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 3);
-    g_M52F4 = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 5);
+    main_menu_animation = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 0);
+    continue_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 1);
+    hall_of_fame_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 2);
+    load_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 5);
+    new_game_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 4);
+    quit_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 3);
+    main_menu_background = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 5);
     FUN_0991C("WIZARDS");
     for (i = 0; i < 14; i++)
-        g_M52C6[i] = ((int (far *)(char *, int))FUN_0824A)("WIZARDS", i);
+        wizard_portraits[i] = ((int (far *)(char *, int))FUN_0824A)("WIZARDS", i);
     FUN_0991C("SPELLDAT");
 }
 
@@ -306,16 +306,16 @@ int far FUN_M05FEA(void)
     char num[30];
     char buf[30];
 
-    if (g_M52FC != -1) {
-        i = g_M52FC;
-        g_M52FC = -1;
+    if (pending_menu_choice != -1) {
+        i = pending_menu_choice;
+        pending_menu_choice = -1;
         return i;
     }
     g_60E0 = -1;
     first = 0;
-    g_M52F2 = 0;
-    g_M52C4 = -1;
-    g_M52E4 = 0;
+    continue_save_exists = 0;
+    menu_selection = -1;
+    saved_games_exist = 0;
     g_M206C = 0;
     done = 0;
     g_M64AE = 1;
@@ -332,7 +332,7 @@ int far FUN_M05FEA(void)
     help_regions[2].help_entry = -1;
     help_regions[3].help_entry = -1;
     help_regions[4].help_entry = -1;
-    g_M52FE = 0;
+    num_saved_games = 0;
     for (i = 1; i < 10; i++) {
         strcpy(name, "SAVE");
         itoa(i, num, 10);
@@ -340,63 +340,63 @@ int far FUN_M05FEA(void)
         strcat(name, ".GAM");
         if (FUN_074B0(name, buf) != 0) {
             if (i < 9) {
-                g_M5300[g_M52FE] = i - 1;
-                g_M52FE++;
+                save_slots[num_saved_games] = i - 1;
+                num_saved_games++;
             } else {
-                g_M52F2 = 1;
+                continue_save_exists = 1;
             }
         } else {
-            g_M5300[g_M52FE] = -1;
+            save_slots[num_saved_games] = -1;
         }
     }
-    if (g_M52FE > 0)
-        g_M52E4 = 1;
+    if (num_saved_games > 0)
+        saved_games_exist = 1;
     FUN_1E9D3();
     row = 0;
-    if (g_M52E4 != 0) {
-        g_M52B6 = FUN_1DCC9(0x6C, 0x96, 0xD3, 0xA1, g_M2077, -1);
+    if (saved_games_exist != 0) {
+        load_control = FUN_1DCC9(0x6C, 0x96, 0xD3, 0xA1, g_M2077, -1);
         help_regions[0].help_entry = 0x275;
         help_regions[0].x1 = 0x6C;
         help_regions[0].y1 = 0x94;
         help_regions[0].x2 = 0xD3;
         help_regions[0].y2 = 0xA2;
     } else {
-        g_M52B6 = -1000;
+        load_control = -1000;
         row = 1;
     }
-    if (g_M52F2 != 0) {
-        g_M52EE = FUN_1DCC9(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, g_M2077, -1);
+    if (continue_save_exists != 0) {
+        continue_control = FUN_1DCC9(0x6C, row * 12 + 0x8A, 0xD3, row * 12 + 0x95, g_M2077, -1);
         help_regions[1].help_entry = 0x274;
         help_regions[1].x1 = 0x6C;
         help_regions[1].y1 = row * 12 + 0x8A;
         help_regions[1].x2 = 0xD3;
         help_regions[1].y2 = row * 12 + 0x95;
     } else {
-        g_M52EE = -1000;
+        continue_control = -1000;
     }
-    g_M52EA = FUN_1DCC9(0x6C, 0xA2, 0xD3, 0xAD, g_M2077, -1);
+    new_game_control = FUN_1DCC9(0x6C, 0xA2, 0xD3, 0xAD, g_M2077, -1);
     help_regions[2].help_entry = 0x276;
     help_regions[2].x1 = 0x6C;
     help_regions[2].y1 = 0xA2;
     help_regions[2].x2 = 0xD3;
     help_regions[2].y2 = 0xAD;
-    g_M52BC = FUN_1DCC9(0x6C, 0xAE, 0xD3, 0xB9, g_M2077, -1);
+    hall_of_fame_control = FUN_1DCC9(0x6C, 0xAE, 0xD3, 0xB9, g_M2077, -1);
     help_regions[3].help_entry = 0x31E;
     help_regions[3].x1 = 0x6C;
     help_regions[3].y1 = 0xAE;
     help_regions[3].x2 = 0xD3;
     help_regions[3].y2 = 0xB9;
-    g_M52C0 = FUN_1DCC9(0x6C, 0xBA, 0xD3, 0xC7, g_M2077, -1);
+    quit_control = FUN_1DCC9(0x6C, 0xBA, 0xD3, 0xC7, g_M2077, -1);
     help_regions[4].help_entry = 0x277;
     help_regions[4].x1 = 0x6C;
     help_regions[4].y1 = 0xBA;
     help_regions[4].x2 = 0xD3;
     help_regions[4].y2 = 0xC7;
-    if (g_M52F2 != 0)
+    if (continue_save_exists != 0)
         cont = FUN_1DF57("C", -1);
     else
         cont = -1000;
-    if (g_M52E4 != 0)
+    if (saved_games_exist != 0)
         load = FUN_1DF57("L", -1);
     else
         load = -1000;
@@ -406,9 +406,9 @@ int far FUN_M05FEA(void)
     esc = FUN_1DF57("\x1b", -1);
     FUN_181FC(1, main_menu_mouse_region);
     FUN_18906(FUN_187EA(), FUN_187F5());
-    FUN_1BBD1(g_M52EA);
-    FUN_13D92(g_M52E8);
-    g_M52C4 = -1;
+    FUN_1BBD1(new_game_control);
+    FUN_13D92(main_menu_animation);
+    menu_selection = -1;
     FUN_224B9(FUN_M064BA, 2);
     FUN_1A130(help_regions, 5);
     FUN_1FC82(4);
@@ -417,27 +417,27 @@ int far FUN_M05FEA(void)
         hit = FUN_1FC38();
         if (hit != 0)
             done = 1;
-        if (hit == cont || hit == g_M52EE) {
+        if (hit == cont || hit == continue_control) {
             done = 1;
-            g_M52C4 = 0;
+            menu_selection = 0;
         }
-        if (hit == load || hit == g_M52B6) {
+        if (hit == load || hit == load_control) {
             done = 1;
-            g_M52C4 = 1;
+            menu_selection = 1;
         }
-        if (hit == newg || hit == g_M52EA) {
+        if (hit == newg || hit == new_game_control) {
             done = 1;
-            g_M52C4 = 2;
+            menu_selection = 2;
         }
-        if (hit == quit || hit == g_M52C0 || hit == esc) {
+        if (hit == quit || hit == quit_control || hit == esc) {
             done = 1;
-            g_M52C4 = 3;
+            menu_selection = 3;
         }
-        if (hit == hof || hit == g_M52BC) {
+        if (hit == hof || hit == hall_of_fame_control) {
             done = 1;
-            g_M52C4 = 4;
+            menu_selection = 4;
         }
-        if (g_M52C4 == -1)
+        if (menu_selection == -1)
             done = 0;
         if (done == 0) {
             FUN_M064BA();
@@ -453,7 +453,7 @@ int far FUN_M05FEA(void)
     }
     FUN_22515();
     FUN_1A147();
-    return g_M52C4;
+    return menu_selection;
 }
 
 void far FUN_M064BA(void)
@@ -468,45 +468,45 @@ void far FUN_M064BA(void)
     hit = FUN_1BDB9();
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
-    n = FUN_13DA9(g_M52E8);
-    FUN_13D2C(g_M52E8, 0);
+    n = FUN_13DA9(main_menu_animation);
+    FUN_13D2C(main_menu_animation, 0);
     for (i = 0; i <= n; i++)
-        FUN_13913(0, 0, g_M52E8);
-    FUN_13913(0, 0x29, g_M52F4);
+        FUN_13913(0, 0, main_menu_animation);
+    FUN_13913(0, 0x29, main_menu_background);
     if (g_M64AE == 0)
         FUN_M499B0();
     row = 0;
-    if (g_M52E4 != 0) {
-        if (hit == g_M52B6)
-            FUN_13D92(g_M52C2);
+    if (saved_games_exist != 0) {
+        if (hit == load_control)
+            FUN_13D92(load_button);
         else
-            FUN_13D2C(g_M52C2, 1);
-        FUN_13913(x, y + 12, g_M52C2);
+            FUN_13D2C(load_button, 1);
+        FUN_13913(x, y + 12, load_button);
     } else {
         row = 1;
     }
-    if (g_M52F2 != 0) {
-        if (hit == g_M52EE)
-            FUN_13D92(g_M52F0);
+    if (continue_save_exists != 0) {
+        if (hit == continue_control)
+            FUN_13D92(continue_button);
         else
-            FUN_13D2C(g_M52F0, 1);
-        FUN_13913(x, y + row * 12, g_M52F0);
+            FUN_13D2C(continue_button, 1);
+        FUN_13913(x, y + row * 12, continue_button);
     }
-    if (hit == g_M52EA)
-        FUN_13D92(g_M52EC);
+    if (hit == new_game_control)
+        FUN_13D92(new_game_button);
     else
-        FUN_13D2C(g_M52EC, 1);
-    FUN_13913(x, y + 24, g_M52EC);
-    if (hit == g_M52BC)
-        FUN_13D92(g_M52BE);
+        FUN_13D2C(new_game_button, 1);
+    FUN_13913(x, y + 24, new_game_button);
+    if (hit == hall_of_fame_control)
+        FUN_13D92(hall_of_fame_button);
     else
-        FUN_13D2C(g_M52BE, 1);
-    FUN_13913(x, y + 36, g_M52BE);
-    if (hit == g_M52C0)
-        FUN_13D92(g_M52BA);
+        FUN_13D2C(hall_of_fame_button, 1);
+    FUN_13913(x, y + 36, hall_of_fame_button);
+    if (hit == quit_control)
+        FUN_13D92(quit_button);
     else
-        FUN_13D2C(g_M52BA, 1);
-    FUN_13913(x, y + 48, g_M52BA);
+        FUN_13D2C(quit_button, 1);
+    FUN_13913(x, y + 48, quit_button);
     g_M206C = (g_M206C + 1) % 20;
 }
 

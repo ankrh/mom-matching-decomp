@@ -117,11 +117,11 @@ void far FUN_767A0(void)
             }
             break;
         case 5:
-            strcpy(g_BFBC, g_4AB4[lair_sites[combat_target_idx].type]);
+            strcpy(text_buf, g_4AB4[lair_sites[combat_target_idx].type]);
             pos = 0;
             found = 0;
-            for (i = 0; i < strlen(g_BFBC); pos++, i++) {
-                if (g_BFBC[pos] == ' ') {
+            for (i = 0; i < strlen(text_buf); pos++, i++) {
+                if (text_buf[pos] == ' ') {
                     found = 1;
                     break;
                 }
@@ -130,14 +130,14 @@ void far FUN_767A0(void)
             if (found == 0) {
                 pos = 0;
             }
-            g_BFBC[pos] = g_BFBC[pos] - 0x20;
+            text_buf[pos] = text_buf[pos] - 0x20;
             for (i = 1; i < 5; i++) {
                 colors[i] = g_56E8[g_C43E * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
             FUN_0C62F(0xF1);
-            FUN_0CA11(0x28, 0xA7, g_BFBC + pos);
+            FUN_0CA11(0x28, 0xA7, text_buf + pos);
             break;
         }
     }
@@ -224,11 +224,11 @@ void far FUN_76D57(void)
         owner = unit_list[type].owner;
         hero = unit_list[type].hero_idx;
         if (hero != -1) {
-            strcpy(g_BFBC, wizard_records[owner].heroes[hero].name);
+            strcpy(text_buf, wizard_records[owner].heroes[hero].name);
         } else {
-            strcpy(g_BFBC, unit_types[kind].name);
+            strcpy(text_buf, unit_types[kind].name);
         }
-        FUN_0CA11(0x70, 0xA7, g_BFBC);
+        FUN_0CA11(0x70, 0xA7, text_buf);
         FUN_13913(0x75, 0xC2, g_C7B0);
         FUN_77729(g_C582, 0x76, 0xC3);
     } else {

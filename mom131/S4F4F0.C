@@ -66,8 +66,8 @@ int far FUN_4F4F0(void)
     FUN_22515();
     FUN_224B9(FUN_4F98D, 1);
     g_C086 = FUN_07D1E(g_998E, 153);
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_D24E0();
     FUN_4A5FE();
@@ -186,19 +186,19 @@ void far FUN_4FA0E(void)
     FUN_0C6BD(1, colors);
     FUN_0C54E(1, 15, 0, 0);
     FUN_0C62F(148);
-    strcpy(g_BFBC, "");
+    strcpy(text_buf, "");
     if (g_C134 == -1)
-        strcpy(g_BFBC, "Blocked.  Roads can not be built across large bodies of water.");
+        strcpy(text_buf, "Blocked.  Roads can not be built across large bodies of water.");
     else if (g_C134 > 0) {
-        strcpy(g_BFBC, "It will take ");
-        itoa(g_C134, g_BFBA, 10);
-        strcat(g_BFBC, g_BFBA);
-        strcat(g_BFBC, " turn");
+        strcpy(text_buf, "It will take ");
+        itoa(g_C134, text_part_buf, 10);
+        strcat(text_buf, text_part_buf);
+        strcat(text_buf, " turn");
         if (g_C134 > 1)
-            strcat(g_BFBC, "s");
-        strcat(g_BFBC, " to complete the construction of this road.");
+            strcat(text_buf, "s");
+        strcat(text_buf, " to complete the construction of this road.");
     }
-    FUN_0E3D1(250, 106, 60, g_BFBC, 0);
+    FUN_0E3D1(250, 106, 60, text_buf, 0);
 }
 
 void far FUN_4FBBF(void)

@@ -379,16 +379,16 @@ void far FUN_3A900(void)
             if (g_BFB2 > 1 && FUN_3F007(g_9644) <= cost) {
                 FUN_1A147();
                 FUN_181FC(1, &standard_mouse_regions[0]);
-                strcpy(g_BFBC, "Do you wish to spend \002");
-                itoa(FUN_3F007(g_9644), g_BFBA, 10);
-                strcat(g_BFBC, g_BFBA);
-                strcat(g_BFBC, " Gold");
-                strcat(g_BFBC, "\001 by purchasing ");
-                strcat(g_BFBC, FUN_62B9B((int)g_BFAE));
-                strcat(g_BFBC, " ");
-                strcat(g_BFBC, g_BFAE);
-                strcat(g_BFBC, "?");
-                if (FUN_CF300(g_BFBC) == 1)
+                strcpy(text_buf, "Do you wish to spend \002");
+                itoa(FUN_3F007(g_9644), text_part_buf, 10);
+                strcat(text_buf, text_part_buf);
+                strcat(text_buf, " Gold");
+                strcat(text_buf, "\001 by purchasing ");
+                strcat(text_buf, FUN_62B9B((int)g_BFAE));
+                strcat(text_buf, " ");
+                strcat(text_buf, g_BFAE);
+                strcat(text_buf, "?");
+                if (FUN_CF300(text_buf) == 1)
                     FUN_3EFB1(g_BD8C, g_9644);
                 FUN_22515();
                 FUN_224B9(FUN_3BAEF, 1);
@@ -409,10 +409,10 @@ void far FUN_3A900(void)
             if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
                 FUN_071FF();
                 FUN_1A147();
-                strcpy(g_BFBC, "Do you wish to turn off the \002");
-                strcat(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
-                strcat(g_BFBC, "\001 spell?");
-                if (FUN_CF300(g_BFBC) == 1) {
+                strcpy(text_buf, "Do you wish to turn off the \002");
+                strcat(text_buf, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(text_buf, "\001 spell?");
+                if (FUN_CF300(text_buf) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
                     FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
                     g_BF96 = 0;
@@ -444,30 +444,30 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         k = 0;
                         if (FUN_3EC1F(g_9644, bld) == 0) {
-                            strcpy(g_BFBC, "Selling back your \002");
-                            FUN_08211(g_BFBA, 0, &building_data[bld]);
-                            strcat(g_BFBC, g_BFBA);
-                            strcat(g_BFBC, "\001 will cease production of your \002");
+                            strcpy(text_buf, "Selling back your \002");
+                            FUN_08211(text_part_buf, 0, &building_data[bld]);
+                            strcat(text_buf, text_part_buf);
+                            strcat(text_buf, "\001 will cease production of your \002");
                             if (city_list[g_9644].producing >= 100) {
-                                strcat(g_BFBC, unit_types[city_list[g_9644].producing - 100].name);
+                                strcat(text_buf, unit_types[city_list[g_9644].producing - 100].name);
                             } else {
-                                FUN_08211(g_BFBA, 0, &building_data[city_list[g_9644].producing]);
-                                strcat(g_BFBC, g_BFBA);
+                                FUN_08211(text_part_buf, 0, &building_data[city_list[g_9644].producing]);
+                                strcat(text_buf, text_part_buf);
                             }
-                            strcat(g_BFBC, "\001.");
-                            FUN_CF636(g_BFBC);
+                            strcat(text_buf, "\001.");
+                            FUN_CF636(text_buf);
                             k = 1;
                         }
                         FUN_1A147();
                         cost = ((int far (*)(int, int))FUN_3EF23)(bld, g_9644);
-                        strcpy(g_BFBC, "Do you wish to sell back the \002");
-                        FUN_08211(g_BFBA, 0, &building_data[bld]);
-                        strcat(g_BFBC, g_BFBA);
-                        strcat(g_BFBC, "\001 for ");
-                        itoa(cost, g_BFBA, 10);
-                        strcat(g_BFBC, g_BFBA);
-                        strcat(g_BFBC, " gold?");
-                        if (FUN_CF300(g_BFBC) == 1) {
+                        strcpy(text_buf, "Do you wish to sell back the \002");
+                        FUN_08211(text_part_buf, 0, &building_data[bld]);
+                        strcat(text_buf, text_part_buf);
+                        strcat(text_buf, "\001 for ");
+                        itoa(cost, text_part_buf, 10);
+                        strcat(text_buf, text_part_buf);
+                        strcat(text_buf, " gold?");
+                        if (FUN_CF300(text_buf) == 1) {
                             FUN_3EB10(bld, g_9644, cost);
                             if (k == 1)
                                 city_list[g_9644].producing = 2;
@@ -487,16 +487,16 @@ void far FUN_3A900(void)
                     } else {
                         FUN_1A147();
                         if (k > -1) {
-                            strcpy(g_BFBC, "You cannot sell back the ");
-                            FUN_08211(g_BFBA, 0, &building_data[bld]);
-                            strcat(g_BFBC, g_BFBA);
-                            strcat(g_BFBC, " because it is required by the ");
-                            FUN_08211(g_BFBA, 0, &building_data[k]);
-                            strcat(g_BFBC, g_BFBA);
-                            strcat(g_BFBC, ".");
+                            strcpy(text_buf, "You cannot sell back the ");
+                            FUN_08211(text_part_buf, 0, &building_data[bld]);
+                            strcat(text_buf, text_part_buf);
+                            strcat(text_buf, " because it is required by the ");
+                            FUN_08211(text_part_buf, 0, &building_data[k]);
+                            strcat(text_buf, text_part_buf);
+                            strcat(text_buf, ".");
                             FUN_127E3();
                             FUN_1E9D3();
-                            FUN_CF636(g_BFBC);
+                            FUN_CF636(text_buf);
                         }
                     }
                 }
@@ -665,55 +665,55 @@ void far FUN_3BE07(void)
     register int n;
     register int k;
 
-    strcpy(g_BFBC, g_0156[city_list[g_9644].size]);
-    strcat(g_BFBC, " of ");
-    FUN_08211(g_BFBA, 0, &city_list[g_9644]);
-    strcat(g_BFBC, g_BFBA);
+    strcpy(text_buf, g_0156[city_list[g_9644].size]);
+    strcat(text_buf, " of ");
+    FUN_08211(text_part_buf, 0, &city_list[g_9644]);
+    strcat(text_buf, text_part_buf);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
     FUN_0C62F(0);
-    FUN_0CA11(0x69, 3, g_BFBC);
+    FUN_0CA11(0x69, 3, text_buf);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    strcpy(g_BFBC, race_types[city_list[g_9644].race].name);
+    strcpy(text_buf, race_types[city_list[g_9644].race].name);
     if (random_events->plague_status == 2 && random_events->plague_city == g_9644) {
         g_BC06 = 0x300;
-        strcat(g_BFBC, " (Plague)");
+        strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == 2 && random_events->population_boom_city == g_9644) {
         g_BC06 = 0x301;
-        strcat(g_BFBC, " (Pop. Boom)");
+        strcat(text_buf, " (Pop. Boom)");
     }
-    FUN_0CC63(6, 0x13, g_BFBC);
+    FUN_0CC63(6, 0x13, text_buf);
     n = city_list[g_9644].population * 1000 + city_list[g_9644].population_tens * 10;
-    strcpy(g_BFBC, "Population: ");
+    strcpy(text_buf, "Population: ");
     if (n > 999) {
-        itoa(n / 1000, g_BFBA, 10);
-        strcat(g_BFBC, g_BFBA);
-        strcat(g_BFBC, ",");
+        itoa(n / 1000, text_part_buf, 10);
+        strcat(text_buf, text_part_buf);
+        strcat(text_buf, ",");
         n = n - n / 1000 * 1000;
-        itoa(n, g_BFBA, 10);
+        itoa(n, text_part_buf, 10);
         if (n < 10)
-            strcat(g_BFBC, "00");
+            strcat(text_buf, "00");
         else if (n < 100)
-            strcat(g_BFBC, "0");
+            strcat(text_buf, "0");
     } else {
-        itoa(n, g_BFBA, 10);
+        itoa(n, text_part_buf, 10);
     }
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, " (");
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, " (");
     FUN_0AD61();
     n = FUN_C0EF0(g_9644) * 10;
-    itoa(n, g_BFBA, 10);
+    itoa(n, text_part_buf, 10);
     if (n > -1)
-        strcat(g_BFBC, "+");
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, ")");
+        strcat(text_buf, "+");
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, ")");
     FUN_0C662(1);
-    FUN_0C9DC(0xD0, 0x13, g_BFBC);
+    FUN_0C9DC(0xD0, 0x13, text_buf);
     FUN_3FFED(g_9644, 4, 0x1B);
     FUN_3F5E1(g_9644, 6, 0x34);
     FUN_3FDDD(0x8B, 0x33);
@@ -726,10 +726,10 @@ void far FUN_3BE07(void)
     if (g_BFB2 > 0 && city_list[g_9644].producing != 2 && city_list[g_9644].producing != 1) {
         FUN_0CA4C(0x11E, 0x8C, g_BFB2);
         if (g_BFB2 > 1)
-            strcpy(g_BFBC, "Turns");
+            strcpy(text_buf, "Turns");
         else
-            strcpy(g_BFBC, "Turn");
-        FUN_0CC63(0x123, 0x8C, g_BFBC);
+            strcpy(text_buf, "Turn");
+        FUN_0CC63(0x123, 0x8C, text_buf);
     }
     type = city_list[g_9644].producing;
     if (type >= 100) {
@@ -863,24 +863,24 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_B16B3();
     FUN_127E3();
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     image = FUN_07D1E(g_998E, 500);
-    strcpy(g_BFBC, "The ");
-    strcat(g_BFBC, g_0156[city_list[g_9644].size]);
-    strcat(g_BFBC, " of ");
-    FUN_08211(g_BFBA, 0, &city_list[g_9644]);
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, " has completed the construction of ");
-    FUN_08211(g_BFBA, 0, &building_data[g_C08C]);
-    strcat(g_BFBC, FUN_62B9B((int)g_BFBA));
-    strcat(g_BFBC, " ");
+    strcpy(text_buf, "The ");
+    strcat(text_buf, g_0156[city_list[g_9644].size]);
+    strcat(text_buf, " of ");
+    FUN_08211(text_part_buf, 0, &city_list[g_9644]);
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, " has completed the construction of ");
+    FUN_08211(text_part_buf, 0, &building_data[g_C08C]);
+    strcat(text_buf, FUN_62B9B((int)text_part_buf));
+    strcat(text_buf, " ");
     if (g_C08C == 35) {
-        len = strlen(g_BFBA);
-        ((char *)g_BFBA)[len - 1] = 0;
+        len = strlen(text_part_buf);
+        ((char *)text_part_buf)[len - 1] = 0;
     }
-    strcat(g_BFBC, g_BFBA);
-    strcat(g_BFBC, ".");
+    strcat(text_buf, text_part_buf);
+    strcat(text_buf, ".");
     if (g_BDA2 == 1) {
         music = FUN_08266("MUSIC", 108, g_9390);
         FUN_2467B(music);
@@ -896,9 +896,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     y = y + ((43 - y2) / 2 - y1);
     FUN_127E3();
     if (g_C08C == 35)
-        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, g_9D18, x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, g_9D18, x, y, 0, 0);
     else
-        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
     FUN_45064();
     FUN_C60E0();
     g_BFB4 = p4;
@@ -976,8 +976,8 @@ int far FUN_3CB90(void)
 void far FUN_3CBF2(void)
 {
     int count;
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_BFAE = FUN_07B09(40);
     g_BF82 = FUN_07B09(72);
     count = 72;

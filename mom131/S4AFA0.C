@@ -200,7 +200,7 @@ void far FUN_4B56E(void)
 {
     g_C0B6 = FUN_07AD2(200);
     g_C0B8 = FUN_07B09(18);
-    g_BFBC = FUN_07B09(80);
+    text_buf = FUN_07B09(80);
     g_BF9E = FUN_07B09(52);
     g_BF9C = FUN_07B09(52);
     g_C086 = FUN_07D1E(g_998E, 0x99);
@@ -247,30 +247,30 @@ void far FUN_4B622(void)
         FUN_13D2C(g_9510, 0);
         FUN_13913(0x12B, 0x8B, g_9510);
     }
-    strcpy(g_BFBC, "The Cities Of ");
-    strcat(g_BFBC, wizard_records[g_BD8C].name);
+    strcpy(text_buf, "The Cities Of ");
+    strcat(text_buf, wizard_records[g_BD8C].name);
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     FUN_0C6BD(4, colors);
-    FUN_0CA11(0xA2, 5, g_BFBC);
-    FUN_0CA11(0xA1, 5, g_BFBC);
-    FUN_0CA11(0xA2, 4, g_BFBC);
+    FUN_0CA11(0xA2, 5, text_buf);
+    FUN_0CA11(0xA1, 5, text_buf);
+    FUN_0CA11(0xA2, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEE;
     FUN_0C6BD(4, colors);
-    FUN_0CA11(0xA1, 3, g_BFBC);
-    FUN_0CA11(0xA0, 4, g_BFBC);
+    FUN_0CA11(0xA1, 3, text_buf);
+    FUN_0CA11(0xA0, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEF;
     FUN_0C6BD(4, colors);
-    FUN_0CA11(0xA1, 4, g_BFBC);
+    FUN_0CA11(0xA1, 4, text_buf);
     colors2[0] = 0xEC;
     colors2[1] = 0xB1;
     colors2[2] = 0xB2;
     colors2[3] = 0xB1;
     colors2[4] = 0xB0;
     FUN_0C6BD(4, colors2);
-    FUN_0CA11(0xA0, 3, g_BFBC);
+    FUN_0CA11(0xA0, 3, text_buf);
     FUN_0C62F(0xE7);
     colors[0] = 0xEC;
     colors[1] = 0x81;
@@ -284,12 +284,12 @@ void far FUN_4B622(void)
     FUN_0CC63(0xB0, 0x11, "Prd");
     FUN_0CC63(0xC5, 0x11, "Producing");
     FUN_0CC63(0x110, 0x11, "Time");
-    itoa(wizard_records[g_BD8C].gold, g_BFBC, 10);
-    strcat(g_BFBC, "GP");
-    FUN_0CA11(0xF2, 0xAC, g_BFBC);
-    itoa(wizard_records[g_BD8C].mana, g_BFBC, 10);
-    strcat(g_BFBC, "MP");
-    FUN_0CA11(0x114, 0xAC, g_BFBC);
+    itoa(wizard_records[g_BD8C].gold, text_buf, 10);
+    strcat(text_buf, "GP");
+    FUN_0CA11(0xF2, 0xAC, text_buf);
+    itoa(wizard_records[g_BD8C].mana, text_buf, 10);
+    strcat(text_buf, "MP");
+    FUN_0CA11(0x114, 0xAC, text_buf);
     FUN_0C662(1);
     for (i = 0; i < g_C0C6; i++) {
         city = g_C0B8[i];
@@ -316,11 +316,11 @@ void far FUN_4B622(void)
         bld = city_list[city].producing;
         if (bld >= 100) {
             n = bld - 100;
-            strcpy(g_BFBC, unit_types[n].name);
+            strcpy(text_buf, unit_types[n].name);
         } else {
-            FUN_08211(g_BFBC, 0, &building_data[bld]);
+            FUN_08211(text_buf, 0, &building_data[bld]);
         }
-        FUN_0CC63(0xC4, i * 14 + 0x1B, g_BFBC);
+        FUN_0CC63(0xC4, i * 14 + 0x1B, text_buf);
         a = FUN_42BB1(bld, city);
         b = FUN_42C28(a, city);
         FUN_0CA4C(0x11F, i * 14 + 0x1B, b);
@@ -333,9 +333,9 @@ void far FUN_4B622(void)
         colors[2] = 0x81;
         FUN_0C6BD(1, colors);
         FUN_0C54E(1, 0xF, 0, 0);
-        FUN_08211(g_BFBC, 0, &city_list[city]);
-        FUN_10038(g_BFBC);
-        FUN_0CC63(0x63, 0x9E, g_BFBC);
+        FUN_08211(text_buf, 0, &city_list[city]);
+        FUN_10038(text_buf);
+        FUN_0CC63(0x63, 0x9E, text_buf);
         FUN_3FC9A(city, g_BF9E, g_BF9C, &g_BF9A);
         n = g_BF9A;
         if (n > 8)

@@ -454,9 +454,9 @@ void far FUN_E60B6(int a, int b)
                         ty = 0;
                         for (dy = -1; dy < 2; dy++) {
                             for (dx = -1; dx < 2; dx++) {
-                                if (g_9CD0[b][dy + (&g_8F9A)[b][a]][dx + (&g_8F9E)[b][a]] == 0) {
-                                    tx = dx + (&g_8F9E)[b][a];
-                                    ty = dy + (&g_8F9A)[b][a];
+                                if (g_9CD0[b][dy + (&ai_new_landmass_y_arcanus)[b][a]][dx + (&ai_new_landmass_x_arcanus)[b][a]] == 0) {
+                                    tx = dx + (&ai_new_landmass_x_arcanus)[b][a];
+                                    ty = dy + (&ai_new_landmass_y_arcanus)[b][a];
                                     found = 1;
                                 }
                             }
@@ -1926,8 +1926,8 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
         busy = 1;
     if ((&g_8FAC)[plane][player] == 0)
         return 0;
-    rx = (&g_8F9E)[plane][player];
-    ry = (&g_8F9A)[plane][player];
+    rx = (&ai_new_landmass_x_arcanus)[plane][player];
+    ry = (&ai_new_landmass_y_arcanus)[plane][player];
     if (busy == 1) {
         FUN_EA19B(unit, rx, ry, i2, j2);
     } else {

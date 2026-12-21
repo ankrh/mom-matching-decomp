@@ -434,11 +434,11 @@ void far FUN_7C326(void)
     n = unit_list[type].hero_idx;
     kind = unit_list[type].unit_type;
     if (n != -1) {
-        strcpy(g_BFBC, wizard_records[owner].heroes[n].name);
+        strcpy(text_buf, wizard_records[owner].heroes[n].name);
     } else {
-        strcpy(g_BFBC, unit_types[kind].name);
+        strcpy(text_buf, unit_types[kind].name);
     }
-    FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
+    FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, text_buf);
     n = FUN_7C1EE(g_C58A);
     if (n != -1) {
         j = battle_units[g_C58A].melee;

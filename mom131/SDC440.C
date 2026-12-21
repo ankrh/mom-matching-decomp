@@ -112,8 +112,8 @@
    FUN_E3861: takes g_9CDC[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
    468..472 and 602 and up, else 1.
    FUN_E38DE: finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is not also
-   on wizard_records[owner]'s f_2E/f_30/f_32 square, sets g_8F98[owner] to 2d50 and stores it in *out; else
-   sets g_8F98[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
+   on wizard_records[owner]'s f_2E/f_30/f_32 square, sets summoning_circle_countdown[owner] to 2d50 and stores it in *out; else
+   sets summoning_circle_countdown[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
    FUN_E3CA0: returns 1 if the last city_list record on wizard_fortresses[owner]'s square is also the last on
    wizard_records[owner]'s f_2E/f_30/f_32 square, else 0 (0 if either has none).
@@ -540,7 +540,7 @@ int far FUN_DCE25(int p)
         w[9] = 0;
         w[8] = 0;
     }
-    if (has[0xCB] == 2 && g_8F98[p] < 0) {
+    if (has[0xCB] == 2 && summoning_circle_countdown[p] < 0) {
         count = 0;
         for (i = 0; i < g_BD94; i++)
             if (city_list[i].owner == p)
@@ -2949,11 +2949,11 @@ int far FUN_E38DE(int owner, int *out)
     if (at_site == -1)
         return 0;
     if (at_home == -1 || at_site != at_home) {
-        g_8F98[owner] = FUN_0FFA8(50) + FUN_0FFA8(50);
+        summoning_circle_countdown[owner] = FUN_0FFA8(50) + FUN_0FFA8(50);
         *out = at_site;
         return 1;
     } else {
-        g_8F98[owner] = FUN_0FFA8(30) + 20;
+        summoning_circle_countdown[owner] = FUN_0FFA8(30) + 20;
         best = -100;
         best_terrain = -1;
         best_plane = 0;

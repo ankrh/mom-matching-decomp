@@ -31,8 +31,8 @@ void far FUN_6FA80(void)
     FUN_224B9(FUN_6FD69, 1);
     saved_plane = g_BD86;
     g_C086 = FUN_07D1E(g_998E, 0x99);
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     g_C5DA = FUN_07B09(100);
     g_C5D8 = FUN_07B09(50);
     g_C5D6 = FUN_07B09(50);
@@ -161,38 +161,38 @@ void far FUN_6FE21(void)
                 FUN_0CC63(245, 151, "Maximum Pop");
                 FUN_0CA4C(306, 151, pop);
                 FUN_0CC63(245, 158, "Prod Bonus");
-                itoa(prod, g_BFBC, 10);
-                strcpy(g_BFBA, "+");
-                strcat(g_BFBA, g_BFBC);
-                strcat(g_BFBA, "%");
-                FUN_0C9DC(312, 158, g_BFBA);
+                itoa(prod, text_buf, 10);
+                strcpy(text_part_buf, "+");
+                strcat(text_part_buf, text_buf);
+                strcat(text_part_buf, "%");
+                FUN_0C9DC(312, 158, text_part_buf);
                 FUN_0CC63(245, 165, "Gold Bonus");
-                itoa(gold, g_BFBC, 10);
-                strcpy(g_BFBA, "+");
-                strcat(g_BFBA, g_BFBC);
-                strcat(g_BFBA, "%");
-                FUN_0C9DC(312, 165, g_BFBA);
+                itoa(gold, text_buf, 10);
+                strcpy(text_part_buf, "+");
+                strcat(text_part_buf, text_buf);
+                strcat(text_part_buf, "%");
+                FUN_0C9DC(312, 165, text_part_buf);
                 break;
             case 1:
-                strcpy(g_BFBC, "on water.");
+                strcpy(text_buf, "on water.");
                 break;
             case 2:
-                strcpy(g_BFBC, "on lairs.");
+                strcpy(text_buf, "on lairs.");
                 break;
             case 3:
-                strcpy(g_BFBC, "on towers.");
+                strcpy(text_buf, "on towers.");
                 break;
             case 4:
-                strcpy(g_BFBC, "on magic nodes.");
+                strcpy(text_buf, "on magic nodes.");
                 break;
             case 5:
-                strcpy(g_BFBC, "less than 3 squares from any other city.");
+                strcpy(text_buf, "less than 3 squares from any other city.");
                 break;
             }
             if (kind > 0) {
-                strcpy(g_BFBA, "Cities cannot be built ");
-                strcat(g_BFBA, g_BFBC);
-                FUN_0E3D1(246, 143, 67, g_BFBA, 0);
+                strcpy(text_part_buf, "Cities cannot be built ");
+                strcat(text_part_buf, text_buf);
+                FUN_0E3D1(246, 143, 67, text_part_buf, 0);
             }
         }
         if (g_9CB0[g_BD86][y][x] != 0) {
@@ -246,132 +246,132 @@ void far FUN_6FE21(void)
 void far FUN_703E4(int terrain, int special)
 {
     FUN_70E12();
-    strcpy(g_BFBC, "");
-    strcpy(g_BFBA, "");
+    strcpy(text_buf, "");
+    strcpy(text_part_buf, "");
     switch (terrain) {
     case 12:
         FUN_0CA11(280, 91, "River");
-        strcpy(g_BFBC, "2 food");
-        strcpy(g_BFBA, "+20% gold");
+        strcpy(text_buf, "2 food");
+        strcpy(text_part_buf, "+20% gold");
         break;
     case 8:
         FUN_0CA11(280, 91, "River Mouth");
-        strcpy(g_BFBC, "1/2 food");
-        strcpy(g_BFBA, "+30% gold");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+30% gold");
         break;
     case 1:
         FUN_0CA11(280, 91, "Grasslands");
-        strcpy(g_BFBC, "1   1/2 food");
+        strcpy(text_buf, "1   1/2 food");
         break;
     case 2:
         FUN_0CA11(280, 91, "Forest");
-        strcpy(g_BFBC, "1/2 food");
-        strcpy(g_BFBA, "+3% production");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+3% production");
         break;
     case 3:
         FUN_0CA11(280, 91, "Mountain");
-        strcpy(g_BFBC, "+5% production");
+        strcpy(text_buf, "+5% production");
         break;
     case 4:
         FUN_0CA11(280, 91, "Desert");
-        strcpy(g_BFBC, "+3% production");
+        strcpy(text_buf, "+3% production");
         break;
     case 5:
         FUN_0CA11(280, 91, "Swamp");
-        strcpy(g_BFBC, "1/2 food");
+        strcpy(text_buf, "1/2 food");
         break;
     case 6:
         FUN_0CA11(280, 91, "Tundra");
-        strcpy(g_BFBC, "");
+        strcpy(text_buf, "");
         break;
     case 10:
         FUN_0CA11(280, 91, "Hills");
-        strcpy(g_BFBC, "1/2 food");
-        strcpy(g_BFBA, "+3% production");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+3% production");
         break;
     case 11:
         FUN_0CA11(280, 91, "Plains");
-        strcpy(g_BFBC, "1 food");
+        strcpy(text_buf, "1 food");
         break;
     case 0:
         FUN_0CA11(280, 91, "Ocean");
-        strcpy(g_BFBC, "");
-        strcpy(g_BFBA, "");
+        strcpy(text_buf, "");
+        strcpy(text_part_buf, "");
         break;
     case 7:
         FUN_0CA11(280, 91, "Shore");
-        strcpy(g_BFBC, "1/2 food");
-        strcpy(g_BFBA, "+10% gold");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+10% gold");
         break;
     case 13:
         FUN_0CA11(280, 91, "Volcano");
-        strcpy(g_BFBC, "");
+        strcpy(text_buf, "");
         break;
     }
     FUN_70E6B();
     if (special == 32 || special > 1000) {
-        strcpy(g_BFBC, "Corruption");
-        strcpy(g_BFBA, "");
+        strcpy(text_buf, "Corruption");
+        strcpy(text_part_buf, "");
         if (special > 1000)
             special = special - 1032;
     }
-    FUN_0CA11(280, 98, g_BFBC);
-    FUN_0CA11(280, 105, g_BFBA);
+    FUN_0CA11(280, 98, text_buf);
+    FUN_0CA11(280, 105, text_part_buf);
     FUN_70E12();
     if (special >= 300) {
         special -= 300;
-        strcpy(g_BFBC, g_0156[city_list[special].size]);
-        strcat(g_BFBC, " of");
-        FUN_0CA11(280, 114, g_BFBC);
-        FUN_08211(g_BFBC, 0, &city_list[special]);
-        FUN_0CA11(280, 121, g_BFBC);
+        strcpy(text_buf, g_0156[city_list[special].size]);
+        strcat(text_buf, " of");
+        FUN_0CA11(280, 114, text_buf);
+        FUN_08211(text_buf, 0, &city_list[special]);
+        FUN_0CA11(280, 121, text_buf);
         return;
     }
-    strcpy(g_BFBC, "");
+    strcpy(text_buf, "");
     switch (special) {
     case 4:
         FUN_0CA11(280, 114, "Gold Ore");
-        strcpy(g_BFBC, "+3 gold");
+        strcpy(text_buf, "+3 gold");
         break;
     case 3:
         FUN_0CA11(280, 114, "Silver Ore");
-        strcpy(g_BFBC, "+2 gold");
+        strcpy(text_buf, "+2 gold");
         break;
     case 5:
         FUN_0CA11(280, 114, "Gems");
-        strcpy(g_BFBC, "+5 gold");
+        strcpy(text_buf, "+5 gold");
         break;
     case 6:
         FUN_0CA11(280, 114, "Mithril Ore");
-        strcpy(g_BFBC, "+1 power");
+        strcpy(text_buf, "+1 power");
         break;
     case 7:
         FUN_0CA11(280, 114, "Adamantium Ore");
-        strcpy(g_BFBC, "+2 power");
+        strcpy(text_buf, "+2 power");
         break;
     case 8:
         FUN_0CA11(280, 114, "Quork Crystals");
-        strcpy(g_BFBC, "+3 power");
+        strcpy(text_buf, "+3 power");
         break;
     case 9:
         FUN_0CA11(280, 114, "Crysx Crystals");
-        strcpy(g_BFBC, "+5 power");
+        strcpy(text_buf, "+5 power");
         break;
     case 1:
         FUN_0CA11(280, 114, "Iron Ore");
-        strcpy(g_BFBC, "Reduces normal unit cost by 5%");
+        strcpy(text_buf, "Reduces normal unit cost by 5%");
         break;
     case 2:
         FUN_0CA11(280, 114, "Coal");
-        strcpy(g_BFBC, "Reduces normal unit cost by 10%");
+        strcpy(text_buf, "Reduces normal unit cost by 10%");
         break;
     case 64:
         FUN_0CA11(280, 114, "Wild Game");
-        strcpy(g_BFBC, "+2 food");
+        strcpy(text_buf, "+2 food");
         break;
     case 128:
         FUN_0CA11(280, 114, "Nightshade");
-        strcpy(g_BFBC, "Protects city from spells");
+        strcpy(text_buf, "Protects city from spells");
         break;
     case 100:
     case 104:
@@ -395,7 +395,7 @@ void far FUN_703E4(int terrain, int special)
         FUN_0CA11(280, 128, g_C5D6);
     }
     FUN_70E6B();
-    FUN_0E3D1(247, 121, 66, g_BFBC, 2);
+    FUN_0E3D1(247, 121, 66, text_buf, 2);
 }
 
 int far FUN_7090B(int x, int y, int plane)

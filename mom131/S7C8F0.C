@@ -24,8 +24,8 @@ void far FUN_7C8F0(void)
     FUN_0F818();
     FUN_1291A();
     FUN_129A0();
-    g_BFBC = FUN_07AD2(100);
-    g_BFBA = FUN_07B09(100);
+    text_buf = FUN_07AD2(100);
+    text_part_buf = FUN_07B09(100);
     FUN_1A147();
     FUN_224B9(FUN_7CA92, 2);
     done = 0;
@@ -92,12 +92,12 @@ void far FUN_7CA92(void)
     FUN_0C6BD(2, colors);
     FUN_0C54E(5, 15, 0, 0);
     FUN_0C62F(250);
-    strcpy(g_BFBC, "Hall");
-    strcat(g_BFBC, space);
-    strcat(g_BFBC, "Of");
-    strcat(g_BFBC, space);
-    strcat(g_BFBC, "Fame");
-    FUN_0CA11(160, 7, g_BFBC);
+    strcpy(text_buf, "Hall");
+    strcat(text_buf, space);
+    strcat(text_buf, "Of");
+    strcat(text_buf, space);
+    strcat(text_buf, "Fame");
+    FUN_0CA11(160, 7, text_buf);
     for (i = 0; i < 16; i++)
         colors[i] = 0xB3;
     colors[0] = 0xF6;
@@ -111,22 +111,22 @@ void far FUN_7CA92(void)
             if (i == 0) {
                 FUN_0C9DC(x, y, "Master");
             } else {
-                itoa(i + 1, g_BFBA, 10);
-                strcpy(g_BFBC, g_BFBA);
-                strcat(g_BFBC, ")");
-                FUN_0C9DC(x, y, g_BFBC);
+                itoa(i + 1, text_part_buf, 10);
+                strcpy(text_buf, text_part_buf);
+                strcat(text_buf, ")");
+                FUN_0C9DC(x, y, text_buf);
             }
-            strcpy(g_BFBC, g_BE80[i]);
-            strcat(g_BFBC, " of the ");
-            strcat(g_BFBC, g_59B4[g_BF5C[i]]);
-            FUN_0CC63(x + 9, y, g_BFBC);
+            strcpy(text_buf, g_BE80[i]);
+            strcat(text_buf, " of the ");
+            strcat(text_buf, g_59B4[g_BF5C[i]]);
+            FUN_0CC63(x + 9, y, text_buf);
             FUN_0CA4C(x + 170, y, g_BF48[i]);
             pct = (long)g_BF48[i] * 100 / 8000;
-            itoa(pct, g_BFBA, 10);
-            strcpy(g_BFBC, "(");
-            strcat(g_BFBC, g_BFBA);
-            strcat(g_BFBC, "%)");
-            FUN_0C9DC(x + 198, y, g_BFBC);
+            itoa(pct, text_part_buf, 10);
+            strcpy(text_buf, "(");
+            strcat(text_buf, text_part_buf);
+            strcat(text_buf, "%)");
+            FUN_0C9DC(x + 198, y, text_buf);
             y += 13;
         }
     }

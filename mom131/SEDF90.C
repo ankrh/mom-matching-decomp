@@ -1076,8 +1076,8 @@ int far FUN_F0AB2(int n)
         }
         if (best < 1000) {
             (&g_8FAC)[p][n] = bj;
-            (&g_8F9E)[p][n] = bx;
-            (&g_8F9A)[p][n] = by;
+            (&ai_new_landmass_x_arcanus)[p][n] = bx;
+            (&ai_new_landmass_y_arcanus)[p][n] = by;
         } else {
             (&g_8FAC)[p][n] = 0;
         }
