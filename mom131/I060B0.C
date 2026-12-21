@@ -8,6 +8,7 @@
  * FUN_I07E0F: builds an item record from the selected type and powers.
  * FUN_I08202: loads an item record into the editor's selected powers and cost.
  * FUN_I084D9: collects eligible item powers into groups and returns their count.
+ * FUN_I08BCC: loads an item record and copies it into an available slot.
  * FUN_I08C29: copies an item into the first available slot and returns its index.
  */
 #include "MOM.H"
@@ -382,9 +383,19 @@ void far FUN_I08875(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
 }
 
-void far FUN_I08BCC(void)
+void far FUN_I08BCC(int n)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    char record[0x38];
+    register int i = n;
+    "\033";
+    "Only four powers may be enchanted into an item";
+    "Choose a spell to embed in this item";
+    "Charges";
+    g_I1D4E[i] = 1;
+    FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
+    FUN_10336(&g_I1D3E[0x84], record, 0x38);
+    FUN_I08C29(0x84);
+    return;
 }
 
 int far FUN_I08C29(int n)
