@@ -3,7 +3,7 @@
    FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
-   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against g_9094, the count of such units on its tile.
+   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against ai_num_transports, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -169,8 +169,8 @@ int far FUN_E3FE8(int player, int unit)
                     weights[i] = 0;
                 }
             } else if (unit_types[t12].transport_capacity > 0) {
-                if (g_BD90 / 40 >= g_9094 && g_9094 <= 8)
-                    weights[i] = weights[i] * (g_BD90 / 40 - g_9094);
+                if (g_BD90 / 40 >= ai_num_transports && ai_num_transports <= 8)
+                    weights[i] = weights[i] * (g_BD90 / 40 - ai_num_transports);
                 else
                     weights[i] = 0;
             } else if (lucky == 0) {
@@ -275,7 +275,7 @@ int far FUN_E4ACD(int unit)
     tile = square_landmass[plane][y][x];
     noA = 1;
     noB = 1;
-    g_9094 = 0;
+    ai_num_transports = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
             && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
@@ -284,7 +284,7 @@ int far FUN_E4ACD(int unit)
             if (unit_types[unit_list[i].unit_type].construction > 0)
                 noB = 0;
             if (unit_types[unit_list[i].unit_type].transport_capacity > 0)
-                g_9094++;
+                ai_num_transports++;
         }
     }
     for (i = 0; i < g_BD94; i++) {
@@ -361,8 +361,8 @@ int far FUN_E4ACD(int unit)
                     weights[i] = 0;
                 }
             } else if (unit_types[t12].transport_capacity > 0) {
-                if (g_BD90 / 30 >= g_9094 && g_9094 <= 10)
-                    weights[i] = weights[i] * (g_BD90 / 30 - g_9094);
+                if (g_BD90 / 30 >= ai_num_transports && ai_num_transports <= 10)
+                    weights[i] = weights[i] * (g_BD90 / 30 - ai_num_transports);
                 else
                     weights[i] = 0;
             } else if (lucky == 0) {

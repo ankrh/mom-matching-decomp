@@ -4,17 +4,17 @@
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
- * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
+ * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7074: registers by FUN_EAB55 a free (square_landmass region 0) tile around (u, v) on plane `plane`, moves up to `count` units of g_9D4C stack idx (if it is not already at (u, v)) there by FUN_EA19B, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by FUN_EA19B, or by FUN_EA33D if there are none, while room (9 less those units) and budget remain.
- * FUN_E7440: for player p, map region r and plane `plane`, clears the g_9092 target list and adds to it by FUN_E7D55 the region's targets with their g_9C94 tile value and a weight: allied (wizard_records f_49E 3) wizard_fortresses homes, neutral (owner 5) and enemy city_list sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied g_9EA0/g_9EA8 tiles (a third unless p's home is in the region), enemy or free magic_nodes sites by f_04, f_03 1 lair_sites entries, and, if p's home is on the plane, tower_sites entries FUN_EABBF accepts; with none found it sets p's ai_landmass_plans f_78[r] status to 6.
- * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
- * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
+ * FUN_E7440: for player p, map region r and plane `plane`, clears the ai_num_targets target list and adds to it by FUN_E7D55 the region's targets with their g_9C94 tile value and a weight: allied (wizard_records f_49E 3) wizard_fortresses homes, neutral (owner 5) and enemy city_list sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied g_9EA0/g_9EA8 tiles (a third unless p's home is in the region), enemy or free magic_nodes sites by f_04, f_03 1 lair_sites entries, and, if p's home is on the plane, tower_sites entries FUN_EABBF accepts; with none found it sets p's ai_landmass_plans f_78[r] status to 6.
+ * FUN_E7D55: while ai_num_targets < 25, appends (a, b, c, d) to ai_target_x/ai_target_y/ai_target_strength/ai_target_value and counts it in ai_num_targets.
+ * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum, picks the one with the highest ai_target_value / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0 if none.
  * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose g_9C94 value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * FUN_E8501: for each ai_own_groups entry with f_09 3 at (x, y, plane), looks for a city_list site of player a (f_12 not b) within one tile of it holding fewer than 4 unit_list units; if one exists, clears f_0B of every unit_list unit at the entry's location and sets the entry's f_09 to 0.
- * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
+ * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
@@ -33,7 +33,7 @@
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EA4E5: checks for a unit within a coordinate range on the given plane and region, excluding one owner.
  * FUN_EA600: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (FUN_10A48) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
- * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in g_90D4/g_90B6/g_9098.
+ * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EABBF: for player p and tile x, y on plane `plane`, takes the square_landmass region of x, y on the opposite plane; returns 1 if, unless p's ai_landmass_plans f_78 status of that region is 1 or 4, a city_list site lies in it whose owner f_12 is 5 or has p's wizard_records f_49E 2+, or if, unless the status is 3, its g_9EA0/g_9EA8 tile list has more than 10 entries; else 0.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
@@ -70,7 +70,7 @@ void far FUN_E51D0(int p)
     if ((wizard_records[p].hostility[0] >= 3 || wizard_records[p].treaty[0] >= 3) && wizard_records[p].peace_turns[0] == 0)
         g_7116 = 1;
     FUN_CD58D();
-    g_9096 = 0;
+    ai_num_pickup_points = 0;
     g_D48E = g_BD90 / 30 + 2;
     if (g_D48E > 9)
         g_D48E = 9;
@@ -340,15 +340,15 @@ void far FUN_E60B6(int a, int b)
         cap[i] = 9;
     for (k = 0; k < g_BD92; k++) {
         if (unit_list[k].order == 3 && unit_list[k].owner == a && unit_list[k].plane == b) {
-            for (i = 0; i < g_9096; i++) {
-                if (unit_list[k].dest_x == g_90D4[i] && unit_list[k].dest_y == g_90B6[i] && g_9098[i] == b)
+            for (i = 0; i < ai_num_pickup_points; i++) {
+                if (unit_list[k].dest_x == ai_pickup_x[i] && unit_list[k].dest_y == ai_pickup_y[i] && ai_pickup_plane[i] == b)
                     cap[i] -= unit_types[unit_list[i].unit_type].transport_capacity + 1;
             }
         }
     }
-    for (i = 0; i < g_9096; i++) {
+    for (i = 0; i < ai_num_pickup_points; i++) {
         if (cap[i] <= 0)
-            g_9098[i] = -1;
+            ai_pickup_plane[i] = -1;
     }
     FUN_E7F76(a, 0, b);
     FUN_E956F(a);
@@ -501,13 +501,13 @@ void far FUN_E60B6(int a, int b)
                 }
             } else {
                 best = 10000;
-                for (i = 0; i < g_9096; i++) {
-                    if (g_9098[i] == b) {
-                        d = FUN_10A48(x, y, g_90D4[i], g_90B6[i], 60);
+                for (i = 0; i < ai_num_pickup_points; i++) {
+                    if (ai_pickup_plane[i] == b) {
+                        d = FUN_10A48(x, y, ai_pickup_x[i], ai_pickup_y[i], 60);
                         if (d < best) {
                             best = d;
-                            bx_ = g_90D4[i];
-                            by_ = g_90B6[i];
+                            bx_ = ai_pickup_x[i];
+                            by_ = ai_pickup_y[i];
                             bestIdx = i;
                         }
                     }
@@ -521,7 +521,7 @@ void far FUN_E60B6(int a, int b)
                     }
                     cap[bestIdx] = remain;
                     if (remain <= 0)
-                        g_9098[bestIdx] = -1;
+                        ai_pickup_plane[bestIdx] = -1;
                 }
             }
         }
@@ -785,7 +785,7 @@ void far FUN_E7440(int p, int r, int plane)
     int val;
     register int i;
 
-    g_9092 = 0;
+    ai_num_targets = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].plane == plane) {
             if (wizard_records[p].treaty[i] == 3)
@@ -890,18 +890,18 @@ void far FUN_E7440(int p, int r, int plane)
             }
         }
     }
-    if (g_9092 == 0)
+    if (ai_num_targets == 0)
         ai_landmass_plans[plane].status[p * 180 + r] = 6;
 }
 
 void far FUN_E7D55(int a, int b, int c, int d)
 {
-    if (g_9092 < 25) {
-        g_905E[g_9092] = a;
-        g_902C[g_9092] = b;
-        g_8FFA[g_9092] = c;
-        g_8FC8[g_9092] = d;
-        g_9092++;
+    if (ai_num_targets < 25) {
+        ai_target_x[ai_num_targets] = a;
+        ai_target_y[ai_num_targets] = b;
+        ai_target_strength[ai_num_targets] = c;
+        ai_target_value[ai_num_targets] = d;
+        ai_num_targets++;
     }
 }
 
@@ -934,14 +934,14 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
     }
     best = 0;
     bestIdx = -1;
-    for (i = 0; i < g_9092; i++) {
-        if (g_8FC8[i] > 0 && g_8FFA[i] * 3 / 4 < sum) {
-            dist = FUN_10A48(g_905E[i], g_902C[i], a, b, 60);
+    for (i = 0; i < ai_num_targets; i++) {
+        if (ai_target_value[i] > 0 && ai_target_strength[i] * 3 / 4 < sum) {
+            dist = FUN_10A48(ai_target_x[i], ai_target_y[i], a, b, 60);
             if (dist < 1) dist = 1;
-            ratio = g_8FC8[i] / (dist * 4);
+            ratio = ai_target_value[i] / (dist * 4);
             if (ratio < 1) ratio = 1;
             if (ratio > best) {
-                if (f10 == 0 || FUN_CE51E(0, 0, 0, 0, 0, 0, a, b, g_905E[i], g_902C[i], f2,
+                if (f10 == 0 || FUN_CE51E(0, 0, 0, 0, 0, 0, a, b, ai_target_x[i], ai_target_y[i], f2,
                         g_C6E0, g_C668, g_C5F0, 1, 4, count, count, f3) > 0) {
                     best = ratio;
                     bestIdx = i;
@@ -951,9 +951,9 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
         }
     }
     if (bestIdx == -1) return 0;
-    *outA = g_905E[bestIdx];
-    *outB = g_902C[bestIdx];
-    g_8FC8[bestIdx] = 0;
+    *outA = ai_target_x[bestIdx];
+    *outB = ai_target_y[bestIdx];
+    ai_target_value[bestIdx] = 0;
     return 1;
 }
 
@@ -1094,7 +1094,7 @@ void far FUN_E8501(int player, int other)
     int i;
     int n;
 
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         if (ai_own_groups[i].group_order != 3)
             continue;
         x = ai_own_groups[i].x;
@@ -1177,7 +1177,7 @@ void far FUN_E875E(int player)
             terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
                 cost = FUN_98918(i) / 10;
-                if (g_90F2[plane][terrain] == 0) cost = cost * 2;
+                if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
                 if (cost < best) {
                     best = cost;
                     bestIdx = i;
@@ -1203,7 +1203,7 @@ void far FUN_E875E(int player)
             terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
                 cost = FUN_98918(unit_list[i].unit_type) / 10;
-                if (g_90F2[plane][terrain] == 0) cost = cost * 2;
+                if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
                 if (cost < best) {
                     best = cost;
                     bestIdx = i;
@@ -1235,7 +1235,7 @@ int far FUN_E8AAE(int player)
             return 0;
     }
     plane = 1 - wizard_fortresses[player].plane;
-    for (j = 0; j < g_910C; j++) {
+    for (j = 0; j < ai_num_own_groups; j++) {
         curPlane = ai_own_groups[j].plane;
         if (curPlane == plane)
             continue;
@@ -1272,7 +1272,7 @@ void far FUN_E8CD7(void)
 {
     int x, y, plane, region, dy, tx, ty, found;
     register int i, dx;
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         if (ai_own_groups[i].strength == -1) continue;
         if ((ai_own_groups[i].flags & 1u) == 0) continue;
         x = ai_own_groups[i].x;
@@ -1954,7 +1954,7 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
                 FUN_EA19B(unit, tx, ty, i2, j2);
         } else {
             found2 = 0;
-            for (i = 0; i < g_910C && found2 == 0; i++) {
+            for (i = 0; i < ai_num_own_groups && found2 == 0; i++) {
                 if (ai_own_groups[i].plane == plane) {
                     if (ai_own_groups[i].flags & 1) {
                         ux = ai_own_groups[i].x;
@@ -1971,12 +1971,12 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
             }
             if (found2 == 1) {
                 FUN_EA19B(unit, fx, fy, i2, j2);
-            } else if (g_9096 < 15) {
+            } else if (ai_num_pickup_points < 15) {
                 FUN_EA33D(unit, i2, j2);
-                g_90D4[g_9096] = tx;
-                g_90B6[g_9096] = ty;
-                g_9098[g_9096] = plane;
-                g_9096++;
+                ai_pickup_x[ai_num_pickup_points] = tx;
+                ai_pickup_y[ai_num_pickup_points] = ty;
+                ai_pickup_plane[ai_num_pickup_points] = plane;
+                ai_num_pickup_points++;
             }
         }
     }
@@ -1985,16 +1985,16 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
 int far FUN_EAB55(int a, int b, int c)
 {
     int i;
-    for (i = 0; i < g_9096; i++) {
-        if (g_90D4[i] == a && g_90B6[i] == b && g_9098[i] == c)
+    for (i = 0; i < ai_num_pickup_points; i++) {
+        if (ai_pickup_x[i] == a && ai_pickup_y[i] == b && ai_pickup_plane[i] == c)
             return 0;
     }
-    if (g_9096 >= 15)
+    if (ai_num_pickup_points >= 15)
         return 0;
-    g_90D4[g_9096] = a;
-    g_90B6[g_9096] = b;
-    g_9098[g_9096] = c;
-    g_9096++;
+    ai_pickup_x[ai_num_pickup_points] = a;
+    ai_pickup_y[ai_num_pickup_points] = b;
+    ai_pickup_plane[ai_num_pickup_points] = c;
+    ai_num_pickup_points++;
 }
 
 int far FUN_EABBF(int p, int x, int y, int plane)

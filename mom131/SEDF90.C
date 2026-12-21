@@ -27,7 +27,7 @@
    FUN_EFF3A: returns whether any enemy_groups record has f_03 equal to the argument.
    FUN_EFF69: finds a matching city_list record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some magic_nodes record on city_list[b]'s plane, not owned by a, on the same terrain, is free of lair_sites and enemy_groups records and of a's units with type flag 0x400 on that terrain.
-   FUN_F034B: marks regions used by ai_own_groups records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
+   FUN_F034B: marks regions used by ai_own_groups records with a positive ai_landmass_surplus count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a ai_own_groups record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
@@ -615,11 +615,11 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
         else
             used[i] = 0;
     }
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         if ((ai_own_groups[i].flags & 0x80) && (int)ai_own_groups[i].landmass < 60)
             used[ai_own_groups[i].landmass] = 1;
     }
-    for (i = 0; i < g_910A; i++) {
+    for (i = 0; i < ai_num_enemy_groups; i++) {
         if ((int)enemy_groups[i].f_03 < 60)
             used[enemy_groups[i].f_03] = 1;
     }
@@ -682,7 +682,7 @@ int far FUN_EFDBD(int skip, int x, int y, int plane)
 int far FUN_EFF3A(int value)
 {
     int i;
-    for (i = 0; i < g_910A; i++) {
+    for (i = 0; i < ai_num_enemy_groups; i++) {
         if (enemy_groups[i].f_03 == value)
             return 1;
     }
@@ -737,7 +737,7 @@ int far FUN_F0046(int a, int b)
                 lair_sites[k].active == 1)
                 found = 1;
         }
-        for (j = 0; j < g_910A && found == 0; j++) {
+        for (j = 0; j < ai_num_enemy_groups && found == 0; j++) {
             if (enemy_groups[j].x == magic_nodes[i].x &&
                 enemy_groups[j].y == magic_nodes[i].y &&
                 enemy_groups[j].plane == magic_nodes[i].plane)
@@ -768,10 +768,10 @@ int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
         flag = 0;
     for (i = 0; i < 60; i++)
         seen[i] = 0;
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         p = ai_own_groups[i].plane;
         t = ai_own_groups[i].landmass;
-        if (t < 60 && g_90F2[p][t] > 0)
+        if (t < 60 && ai_landmass_surplus[p][t] > 0)
             seen[t] = 1;
     }
     seen[0] = 1;

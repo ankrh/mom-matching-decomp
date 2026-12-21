@@ -1,6 +1,6 @@
 /*
    FUN_7B750: counts the units still in play on the g_C586 and g_C584 sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five g_00AA bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
+   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
    FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
    FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
@@ -71,7 +71,7 @@ void far FUN_7B8A0(int player)
 
     k = wizard_records[player].banner;
     for (i = 0; i < 5; i++) {
-        FUN_173E7(g_998C, i + 0xD6, g_00AA[k][i]);
+        FUN_173E7(g_998C, i + 0xD6, banner_colors[k][i]);
     }
 }
 

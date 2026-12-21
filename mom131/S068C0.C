@@ -18,8 +18,8 @@
  */
 #include <dos.h>
 #include "MOM.H"
-unsigned char g_00AA[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};
-unsigned char g_00CD = 50;
+unsigned char banner_colors[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};  /* [banner][shade]: rows 0-5 replace picture colours 0xD6-0xDA (row 5 neutral); row 6 one colour per banner, banner 5's being neutral_banner_color */
+unsigned char neutral_banner_color = 50;  /* colour of the neutral player (banner 5) on the map */
 int g_00CE[16] = {201, 165, 203, 121, 122, 123, 13, 14, 15, 73, 74, 75, 105, 106, 107, 0};
 struct Ai_Landmass_Plan ai_landmass_plans[2];
 int *summoning_circle_countdown;
@@ -39,29 +39,29 @@ int *g_8FB2;
 char g_8FB4[2][8];
 int g_8FC4;
 int g_8FC6;
-int g_8FC8[25];
-int g_8FFA[25];
-int g_902C[25];
-int g_905E[25];
+int ai_target_value[25];  /* weight of each target; 0 once a stack is sent there */
+int ai_target_strength[25];  /* strength of the units guarding each target (unit ratings / 10) */
+int ai_target_y[25];
+int ai_target_x[25];
 char g_9090[2];
-int g_9092;
-int g_9094;
-int g_9096;
-int g_9098[15];
-int g_90B6[15];
-int g_90D4[15];
-int *g_90F2[2];
-int *g_90F6[2];
-int *g_90FA[2];
-unsigned *g_90FE[2];
-unsigned *g_9102[2];
+int ai_num_targets;
+int ai_num_transports;
+int ai_num_pickup_points;
+int ai_pickup_plane[15];  /* -1 once enough units are headed there */
+int ai_pickup_y[15];
+int ai_pickup_x[15];
+int *ai_landmass_surplus[2];  /* [plane][landmass], shares ai_landmass_enemy_strength's buffer: own strength less own value / 10 and enemy strength, less 25 if positive */
+int *ai_landmass_enemy_value[2];  /* [plane][landmass]: value of hostile and neutral cities and of nodes not the wizard's */
+int *ai_landmass_own_value[2];  /* [plane][landmass]: value of the wizard's own cities and nodes */
+unsigned *ai_landmass_enemy_strength[2];  /* [plane][landmass]: strength of other players' units and lair guards, unit ratings / 10 */
+unsigned *ai_landmass_own_strength[2];  /* [plane][landmass]: strength of the wizard's own groups, unit ratings / 10 */
 struct Enemy_Group *enemy_groups;
 struct Ai_Group *ai_own_groups;
-int g_910A;
-int g_910C;
-int g_910E[6];
-int g_911A;
-char *g_911C;
+int ai_num_enemy_groups;
+int ai_num_own_groups;
+int ai_hostile_wizards[6];
+int ai_num_hostile_wizards;
+char *ai_known_spells;  /* spell indices of the wizard's known spells, but for some AI groups; count in g_911E */
 int g_911E;
 char *g_9120;
 int *g_9122;

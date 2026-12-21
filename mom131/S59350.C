@@ -496,11 +496,11 @@ int far FUN_5A6F0(void)
     register int i;
 
     colors[0] = 0xac;
-    colors[1] = g_00AA[6][1];
-    colors[2] = g_00AA[6][2];
+    colors[1] = banner_colors[6][1];
+    colors[2] = banner_colors[6][2];
     colors[3] = 0xc9;
-    colors[4] = g_00AA[6][4];
-    colors[5] = g_00CD;
+    colors[4] = banner_colors[6][4];
+    colors[5] = neutral_banner_color;
     FUN_1278A();
     switch (g_C296) {
     case 0:
@@ -550,11 +550,11 @@ void far FUN_5A906(int plane)
     register int i;
 
     colors[0] = 0xac;
-    colors[1] = g_00AA[6][1];
-    colors[2] = g_00AA[6][2];
+    colors[1] = banner_colors[6][1];
+    colors[2] = banner_colors[6][2];
     colors[3] = 0xc9;
-    colors[4] = g_00AA[6][4];
-    colors[5] = g_00CD;
+    colors[4] = banner_colors[6][4];
+    colors[5] = neutral_banner_color;
     FUN_1278A();
     pic = FUN_08266("RELOAD", 2, g_998E);
     FUN_13913(0, 0, pic);

@@ -3,7 +3,7 @@
  * FUN_F3092: selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
- * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
+ * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (g_BD90), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
@@ -160,7 +160,7 @@ void far FUN_F3877(void)
 
     FUN_0AD61();
     FUN_F4477(5);
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         x = ai_own_groups[i].x;
         y = ai_own_groups[i].y;
         plane = ai_own_groups[i].plane;
@@ -234,17 +234,17 @@ void far FUN_F3E70(void)
     ai_own_groups = FUN_07B09(800);
     enemy_groups = FUN_07B09(1440);
     g_9120 = FUN_07B09(92);
-    g_911C = FUN_07B09(50);
-    g_9102[0] = FUN_07B09(120);
-    g_9102[1] = FUN_07B09(120);
-    g_90FE[0] = FUN_07B09(120);
-    g_90FE[1] = FUN_07B09(120);
-    g_90FA[0] = FUN_07B09(120);
-    g_90FA[1] = FUN_07B09(120);
-    g_90F6[0] = FUN_07B09(120);
-    g_90F6[1] = FUN_07B09(120);
-    g_90F2[0] = g_90FE[0];
-    g_90F2[1] = g_90FE[1];
+    ai_known_spells = FUN_07B09(50);
+    ai_landmass_own_strength[0] = FUN_07B09(120);
+    ai_landmass_own_strength[1] = FUN_07B09(120);
+    ai_landmass_enemy_strength[0] = FUN_07B09(120);
+    ai_landmass_enemy_strength[1] = FUN_07B09(120);
+    ai_landmass_own_value[0] = FUN_07B09(120);
+    ai_landmass_own_value[1] = FUN_07B09(120);
+    ai_landmass_enemy_value[0] = FUN_07B09(120);
+    ai_landmass_enemy_value[1] = FUN_07B09(120);
+    ai_landmass_surplus[0] = ai_landmass_enemy_strength[0];
+    ai_landmass_surplus[1] = ai_landmass_enemy_strength[1];
 }
 
 int far FUN_F3F51(register int p)
@@ -344,14 +344,14 @@ void far FUN_F4477(int p1)
     int found1, found2, x, y, plane;
     int i, j;
 
-    g_910C = 0;
-    for (i = 0; i < g_BD92 && g_910C < 80; i++) {
+    ai_num_own_groups = 0;
+    for (i = 0; i < g_BD92 && ai_num_own_groups < 80; i++) {
         if (unit_list[i].owner != 5) continue;
         x = unit_list[i].x;
         y = unit_list[i].y;
         plane = unit_list[i].plane;
         found1 = 0;
-        for (j = 0; j < g_910C; j++) {
+        for (j = 0; j < ai_num_own_groups; j++) {
             if (ai_own_groups[j].x == x && ai_own_groups[j].y == y && ai_own_groups[j].plane == plane) {
                 found1 = 1;
                 if (FUN_51BBC(i) == 0 && FUN_51C9B(i) == 0) ai_own_groups[j].flags = 0;
@@ -363,13 +363,13 @@ void far FUN_F4477(int p1)
             if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) found2 = 1;
         }
         if (found2) continue;
-        ai_own_groups[g_910C].x = x;
-        ai_own_groups[g_910C].y = y;
-        ai_own_groups[g_910C].plane = plane;
-        ai_own_groups[g_910C].group_order = unit_list[i].order;
-        if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) ai_own_groups[g_910C].flags = 8;
-        else ai_own_groups[g_910C].flags = 0;
-        g_910C++;
+        ai_own_groups[ai_num_own_groups].x = x;
+        ai_own_groups[ai_num_own_groups].y = y;
+        ai_own_groups[ai_num_own_groups].plane = plane;
+        ai_own_groups[ai_num_own_groups].group_order = unit_list[i].order;
+        if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) ai_own_groups[ai_num_own_groups].flags = 8;
+        else ai_own_groups[ai_num_own_groups].flags = 0;
+        ai_num_own_groups++;
     }
 }
 

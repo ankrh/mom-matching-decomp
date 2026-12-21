@@ -9,7 +9,7 @@
    p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
    FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in g_D386, mostly by squared cost/10,
    damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DDCC8: lists in g_911C the unit types player p has with f_236 == 2, skipping a fixed set of
+   FUN_DDCC8: lists in ai_known_spells the unit types player p has with f_236 == 2, skipping a fixed set of
    f_13 kinds, and marks each listed kind in g_9120 (count in g_911E).
    FUN_DE6E2: gives fixed weights in g_D386 to 40 unit types player p has (f_236 == 2), some only
    while certain flags are clear, damps them when other players have certain settings, and returns
@@ -72,7 +72,7 @@
    FUN_E1708: takes the ai_own_groups site with the highest f_04 that no city_list record stands on (else
    player p's wizard_fortresses site), then of the unit_list units there that pass the a/b/c/mask filters and
    unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
-   FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
+   FUN_E1AEB: for spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or FUN_0FFA8(ai_num_hostile_wizards), stores in
    *out the magic_nodes node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
@@ -103,8 +103,8 @@
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E3652: of owner's unit_list units, stores the x, y and plane of the one with the highest f_11 (> 0)
    in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E36FC: returns 0 if g_911A is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out g_910E[0]
-   (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_52 is set and
+   FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
+   (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and
    spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
    FUN_E37D5: counts the first g_BD94 city_list records by plane (f_11 0 or not), those of owner 0 and
@@ -341,10 +341,10 @@ int far FUN_DCE25(int p)
             w[1] += 30;
     }
     sum1 = 0;
-    for (i = 0; i < g_910C; i++)
+    for (i = 0; i < ai_num_own_groups; i++)
         sum1 += ai_own_groups[i].strength;
     sum2 = 0;
-    for (i = 0; i < g_910A; i++)
+    for (i = 0; i < ai_num_enemy_groups; i++)
         sum2 += enemy_groups[i].strength;
     if (wizard_records[p].conjurer != 0 || wizard_records[p].channeler != 0)
         w[1] = w[1] * 3 / 2;
@@ -436,19 +436,19 @@ int far FUN_DCE25(int p)
     }
     if (has[0xD5] == 2)
         w[10] = 500;
-    if (g_911A > 0) {
+    if (ai_num_hostile_wizards > 0) {
         for (i = 0; i < 6; i++)
             w2[i] = 0;
-        for (i = 0; i < g_911A; i++) {
-            w2[i] = 100 - wizard_records[p].relations[g_910E[i]] - wizard_records[p].hidden_relations[g_910E[i]] * 2;
+        for (i = 0; i < ai_num_hostile_wizards; i++) {
+            w2[i] = 100 - wizard_records[p].relations[ai_hostile_wizards[i]] - wizard_records[p].hidden_relations[ai_hostile_wizards[i]] * 2;
             if (w2[i] < 0)
                 w2[i] = 0;
-            if (wizard_records[p].treaty[g_910E[i]] >= 3)
+            if (wizard_records[p].treaty[ai_hostile_wizards[i]] >= 3)
                 w2[i] += 50;
-            if (g_910E[i] == 0)
+            if (ai_hostile_wizards[i] == 0)
                 w2[i] *= g_BD96 + 1;
         }
-        wizard_records[p].target_wizard_idx = FUN_06F96(w2, g_911A);
+        wizard_records[p].target_wizard_idx = FUN_06F96(w2, ai_num_hostile_wizards);
     } else
         wizard_records[p].target_wizard_idx = -1;
     if (wizard_records[p].target_wizard_idx != -1) {
@@ -574,7 +574,7 @@ void far FUN_DDCC8(int p)
                     && type != 0x11 && type != 0x24 && type != 0x3C && type != 0x52
                     && type != 0x01 && type != 0x14 && type != 0x2B && type != 0x13
                     && type != 0x00) {
-                    g_911C[g_911E] = idx;
+                    ai_known_spells[g_911E] = idx;
                     g_9120[type] = 1;
                     g_911E++;
                 }
@@ -609,7 +609,7 @@ int far FUN_DDDD5(int p)
         g_D386[8] = spell_data[0x24].cost / 10;
     if (has[0x27] == 2)
         g_D386[9] = spell_data[0x27].cost / 10;
-    if (has[0x2B] == 2 && g_9094 < 10 && g_BD90 / 60 > g_9094)
+    if (has[0x2B] == 2 && ai_num_transports < 10 && g_BD90 / 60 > ai_num_transports)
         g_D386[10] = spell_data[0x2B].cost / 5;
     if (has[0x41] == 2)
         g_D386[11] = spell_data[0x41].cost / 10;
@@ -2103,7 +2103,7 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
 
     site = -1;
     max = 0;
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         found = 0;
         /* The code compares these as ints (cwde on both sides), the unit_list ones below as bytes. */
         for (j = 0; j < g_BD94 && found == 0; j++)
@@ -2116,7 +2116,7 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
         }
     }
     if (site == -1)
-        for (i = 0; i < g_910C; i++)
+        for (i = 0; i < ai_num_own_groups; i++)
             if (ai_own_groups[i].x == (int)wizard_fortresses[p].x && ai_own_groups[i].y == (int)wizard_fortresses[p].y
                 && ai_own_groups[i].plane == (int)wizard_fortresses[p].plane)
                 site = i;
@@ -2170,12 +2170,12 @@ int far FUN_E1AEB(int *out, int spell)
     int best;
     int i;
 
-    if (spell != 0xBA || g_911A == 0)
+    if (spell != 0xBA || ai_num_hostile_wizards == 0)
         return 0;
     if (FUN_0FFA8(2) == 1)
         plane = 0;
     else
-        plane = FUN_0FFA8(g_911A);
+        plane = FUN_0FFA8(ai_num_hostile_wizards);
     best = -1;
     max = 0;
     for (i = 0; i < 30; i++)
@@ -2427,7 +2427,7 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
 
     best_x = -1;
     best = 0;
-    for (i = 0; i < g_910A; i++) {
+    for (i = 0; i < ai_num_enemy_groups; i++) {
         if (enemy_groups[i].strength > best) {
             found = 0;
             x = enemy_groups[i].x;
@@ -2796,7 +2796,7 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
 
     best = -1;
     max = 0;
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         val = ai_own_groups[i].strength;
         if ((ai_own_groups[i].flags & 0x80) == 0)
             val = 0;
@@ -2851,10 +2851,10 @@ int far FUN_E3652(int owner, int *out_x, int *out_y, int *out_plane)
 }
 int far FUN_E36FC(int *out, int type, int p)
 {
-    if (g_911A == 0)
+    if (ai_num_hostile_wizards == 0)
         return 0;
     if (type == 0xAB || type == 0xB1 || type == 0xBF || type == 0x3A) {
-        *out = FUN_0FFA8(2) == 1 ? g_910E[0] : g_910E[FUN_0FFA8(g_911A) - 1];
+        *out = FUN_0FFA8(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1];
         if (wizard_records[*out].casting_spell == 0)
             return 0;
         if (spell_data[wizard_records[*out].casting_spell].cost - wizard_records[*out].casting_cost_left > wizard_records[p].mana - 50)

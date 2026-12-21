@@ -100,7 +100,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         FUN_13D2C(g_C17C, 2);
         FUN_13BBB(g_C17C, g_9648);
         for (i = 0; i < 5; i++)
-            FUN_173E7(g_9648, i + 0xD6, g_00AA[color][i]);
+            FUN_173E7(g_9648, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {
             if (FUN_51E69(unit) == 1)
                 FUN_1387D(g_9648, 0xE9);

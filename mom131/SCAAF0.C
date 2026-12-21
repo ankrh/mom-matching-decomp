@@ -5,9 +5,9 @@
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
- * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to g_9124, groups other units into enemy_groups adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
+ * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to g_9124, groups other units into enemy_groups adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
- * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
+ * FUN_CCACF: finds the plane and area with nonzero ai_landmass_own_value and the lowest ai_landmass_surplus below 10000.
  * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
@@ -111,28 +111,28 @@ void far FUN_CAE63(int p1)
     int area, plane, value;
     register int i;
     for (i = 0; i < 60; i++) {
-        g_9102[0][i] = 0; g_9102[1][i] = 0;
-        g_90FE[0][i] = 0; g_90FE[1][i] = 0;
-        g_90FA[0][i] = 0; g_90FA[1][i] = 0;
-        g_90F6[0][i] = 0; g_90F6[1][i] = 0;
+        ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
+        ai_landmass_enemy_strength[0][i] = 0; ai_landmass_enemy_strength[1][i] = 0;
+        ai_landmass_own_value[0][i] = 0; ai_landmass_own_value[1][i] = 0;
+        ai_landmass_enemy_value[0][i] = 0; ai_landmass_enemy_value[1][i] = 0;
     }
-    for (i = 0; i < g_910C; i++) {
+    for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
         area = square_landmass[plane][ai_own_groups[i].y][ai_own_groups[i].x];
-        if (area < 60) g_9102[plane][area] += ai_own_groups[i].strength / 10;
+        if (area < 60) ai_landmass_own_strength[plane][area] += ai_own_groups[i].strength / 10;
     }
-    for (i = 0; i < g_910A; i++) {
+    for (i = 0; i < ai_num_enemy_groups; i++) {
         plane = enemy_groups[i].plane;
         area = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
-        if (area < 60) g_90FE[plane][area] += enemy_groups[i].strength / 10;
+        if (area < 60) ai_landmass_enemy_strength[plane][area] += enemy_groups[i].strength / 10;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1) {
             plane = lair_sites[i].plane;
             area = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
             if (area < 60) {
-                g_90FE[plane][area] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
-                g_90FE[plane][area] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
+                ai_landmass_enemy_strength[plane][area] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
+                ai_landmass_enemy_strength[plane][area] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
             }
         }
     }
@@ -140,8 +140,8 @@ void far FUN_CAE63(int p1)
         plane = city_list[i].plane;
         area = square_landmass[plane][city_list[i].y][city_list[i].x];
         if (area < 60) {
-            g_90FA[plane][area] += g_9128[i];
-            g_90F6[plane][area] += g_9126[i];
+            ai_landmass_own_value[plane][area] += g_9128[i];
+            ai_landmass_enemy_value[plane][area] += g_9126[i];
         }
     }
     for (i = 0; i < 30; i++) {
@@ -149,19 +149,19 @@ void far FUN_CAE63(int p1)
         area = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
         if (area < 60) {
             if (magic_nodes[i].owner == p1)
-                g_90FA[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
+                ai_landmass_own_value[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
             else
-                g_90F6[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
+                ai_landmass_enemy_value[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
         }
     }
     for (plane = 0; plane < 2; plane++) {
         for (area = 0; area < 60; area++) {
-            value = g_9102[plane][area] - g_90FA[plane][area] / 10 - g_90FE[plane][area];
+            value = ai_landmass_own_strength[plane][area] - ai_landmass_own_value[plane][area] / 10 - ai_landmass_enemy_strength[plane][area];
             if (value > 0) {
                 value -= 25;
                 if (value < 0) value = 0;
             }
-            g_90F2[plane][area] = value;
+            ai_landmass_surplus[plane][area] = value;
         }
     }
 }
@@ -318,8 +318,8 @@ void far FUN_CB7C7(int p)
                 g_9126[i] *= 2;
         }
     }
-    g_910C = 0;
-    g_910A = 0;
+    ai_num_own_groups = 0;
+    ai_num_enemy_groups = 0;
     for (unit = 0; unit < g_BD92; unit++) {
         value = FUN_98918(unit);
         a0c = FUN_51BBC(unit);
@@ -328,9 +328,9 @@ void far FUN_CB7C7(int p)
         if (unit_list[unit].unit_type < 40) a10 = 1; else a10 = 0;
         if (unit_types[unit_list[unit].unit_type].abilities & 0x400) a12 = 1; else a12 = 0;
         if (unit_list[unit].owner == p) {
-            if (g_910C < 80) {
+            if (ai_num_own_groups < 80) {
                 found = 0;
-                for (j = 0; j < g_910C && found == 0; j++) {
+                for (j = 0; j < ai_num_own_groups && found == 0; j++) {
                     if (unit_list[unit].x == ai_own_groups[j].x && unit_list[unit].y == ai_own_groups[j].y &&
                         unit_list[unit].plane == ai_own_groups[j].plane) {
                         ai_own_groups[j].num_units = ai_own_groups[j].num_units + 1;
@@ -384,62 +384,62 @@ void far FUN_CB7C7(int p)
                     }
                 }
                 if (found == 0) {
-                    ai_own_groups[g_910C].x = unit_list[unit].x;
-                    ai_own_groups[g_910C].y = unit_list[unit].y;
-                    ai_own_groups[g_910C].plane = unit_list[unit].plane;
-                    ai_own_groups[g_910C].flags = 8;
-                    ai_own_groups[g_910C].strength = 0;
-                    ai_own_groups[g_910C].transport_room = 0;
-                    ai_own_groups[g_910C].num_units = 1;
-                    ai_own_groups[g_910C].landmass = 0;
-                    ai_own_groups[g_910C].landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                    ai_own_groups[ai_num_own_groups].x = unit_list[unit].x;
+                    ai_own_groups[ai_num_own_groups].y = unit_list[unit].y;
+                    ai_own_groups[ai_num_own_groups].plane = unit_list[unit].plane;
+                    ai_own_groups[ai_num_own_groups].flags = 8;
+                    ai_own_groups[ai_num_own_groups].strength = 0;
+                    ai_own_groups[ai_num_own_groups].transport_room = 0;
+                    ai_own_groups[ai_num_own_groups].num_units = 1;
+                    ai_own_groups[ai_num_own_groups].landmass = 0;
+                    ai_own_groups[ai_num_own_groups].landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 1;
-                        ai_own_groups[g_910C].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 1;
+                        ai_own_groups[ai_num_own_groups].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
                         value = 0;
                     } else if (a14 == 0 && a0c == 0) {
-                        ai_own_groups[g_910C].transport_room = ai_own_groups[g_910C].transport_room - 1;
+                        ai_own_groups[ai_num_own_groups].transport_room = ai_own_groups[ai_num_own_groups].transport_room - 1;
                     }
                     if (unit_types[unit_list[unit].unit_type].construction > 0) {
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 2;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 2;
                         value = 0;
                     }
                     if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 4;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 4;
                     if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x80;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x80;
                         value = 0;
                     }
                     if (a0c == 0 && a14 == 0)
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags & 0xF7;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags & 0xF7;
                     if (a0e == 1) {
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x10;
-                        ai_own_groups[g_910C].transport_room = 8;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x10;
+                        ai_own_groups[ai_num_own_groups].transport_room = 8;
                     }
                     if (a10 == 1)
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x20;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x20;
                     if (a12 == 1)
-                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x40;
-                    ai_own_groups[g_910C].strength = value;
-                    ai_own_groups[g_910C].group_order = unit_list[unit].order;
+                        ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | 0x40;
+                    ai_own_groups[ai_num_own_groups].strength = value;
+                    ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
                     if (unit_list[unit].order == 2)
-                        ai_own_groups[g_910C].group_order = 2;
-                    else if (ai_own_groups[g_910C].group_order != 2 && unit_list[unit].order == 3)
-                        ai_own_groups[g_910C].group_order = 3;
+                        ai_own_groups[ai_num_own_groups].group_order = 2;
+                    else if (ai_own_groups[ai_num_own_groups].group_order != 2 && unit_list[unit].order == 3)
+                        ai_own_groups[ai_num_own_groups].group_order = 3;
                     if (p == 5) {
                         found = 0;
-                        if ((ai_own_groups[g_910C].flags & 0x80) == 0)
+                        if ((ai_own_groups[ai_num_own_groups].flags & 0x80) == 0)
                             found = 1;
                         for (k = 0; k < g_BD94 && found == 0; k++) {
-                            if (city_list[k].x == ai_own_groups[g_910C].x &&
-                                city_list[k].y == ai_own_groups[g_910C].y &&
-                                city_list[k].plane == ai_own_groups[g_910C].plane)
+                            if (city_list[k].x == ai_own_groups[ai_num_own_groups].x &&
+                                city_list[k].y == ai_own_groups[ai_num_own_groups].y &&
+                                city_list[k].plane == ai_own_groups[ai_num_own_groups].plane)
                                 found = 1;
                         }
                         if (found == 0)
-                            g_910C++;
+                            ai_num_own_groups++;
                     } else {
-                        g_910C++;
+                        ai_num_own_groups++;
                     }
                 }
                 for (j = 0; j < g_BD94; j++) {
@@ -448,14 +448,14 @@ void far FUN_CB7C7(int p)
                         g_9124[j] += value;
                 }
             }
-        } else if (g_910A < 240) {
+        } else if (ai_num_enemy_groups < 240) {
             found = 0;
             for (j = 0; j < g_BD94 && found == 0; j++) {
                 if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
                     unit_list[unit].plane == city_list[j].plane)
                     found = 1;
             }
-            for (j = 0; j < g_910A && found == 0; j++) {
+            for (j = 0; j < ai_num_enemy_groups && found == 0; j++) {
                 if (unit_list[unit].x == enemy_groups[j].x && unit_list[unit].y == enemy_groups[j].y &&
                     unit_list[unit].plane == enemy_groups[j].plane) {
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
@@ -469,17 +469,17 @@ void far FUN_CB7C7(int p)
                 }
             }
             if (found == 0) {
-                enemy_groups[g_910A].x = unit_list[unit].x;
-                enemy_groups[g_910A].y = unit_list[unit].y;
-                enemy_groups[g_910A].plane = unit_list[unit].plane;
+                enemy_groups[ai_num_enemy_groups].x = unit_list[unit].x;
+                enemy_groups[ai_num_enemy_groups].y = unit_list[unit].y;
+                enemy_groups[ai_num_enemy_groups].plane = unit_list[unit].plane;
                 if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
                     value = 0;
                 if (unit_types[unit_list[unit].unit_type].abilities & 0x20)
                     value = 0;
                 if (unit_types[unit_list[unit].unit_type].construction > 0)
                     value = 0;
-                enemy_groups[g_910A].strength = value;
-                g_910A++;
+                enemy_groups[ai_num_enemy_groups].strength = value;
+                ai_num_enemy_groups++;
             }
             for (j = 0; j < g_BD94; j++) {
                 if (unit_list[unit].plane == city_list[j].plane) {
@@ -492,28 +492,28 @@ void far FUN_CB7C7(int p)
             }
         }
     }
-    for (unit = 0; unit < g_910A; unit++)
+    for (unit = 0; unit < ai_num_enemy_groups; unit++)
         if (wizard_records[p].hostility[owner] == 2)
             g_9122[unit] *= 2;
-    for (unit = 0; unit < g_910C; unit++)
+    for (unit = 0; unit < ai_num_own_groups; unit++)
         if (ai_own_groups[unit].flags & 0x10)
             ai_own_groups[j].flags = ai_own_groups[j].flags | 8;
-    g_9094 = 0;
+    ai_num_transports = 0;
     for (unit = 0; unit < g_BD92; unit++)
         if (unit_list[unit].owner == p && unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-            g_9094++;
+            ai_num_transports++;
 }
 
 void far FUN_CCA7A(int p1)
 {
     register int wizard = p1;
     register int i;
-    g_911A = 0;
+    ai_num_hostile_wizards = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[wizard].hostility[i] >= 2 &&
             wizard_records[wizard].peace_turns[i] == 0 && wizard != i) {
-            g_910E[g_911A] = i;
-            g_911A++;
+            ai_hostile_wizards[ai_num_hostile_wizards] = i;
+            ai_num_hostile_wizards++;
         }
     }
 }
@@ -527,10 +527,10 @@ int far FUN_CCACF(int *p1, int *p2)
     min = 10000;
     for (plane = 0; plane < 2; plane++)
         for (i = 0; i < 60; i++)
-            if (g_90FA[plane][i] != 0 && g_90F2[plane][i] < min) {
+            if (ai_landmass_own_value[plane][i] != 0 && ai_landmass_surplus[plane][i] < min) {
                 best = i;
                 selected = plane;
-                min = g_90F2[plane][i];
+                min = ai_landmass_surplus[plane][i];
             }
     *p1 = best;
     *p2 = selected;

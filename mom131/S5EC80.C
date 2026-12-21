@@ -103,12 +103,12 @@ void far FUN_5EF82(void)
 
     if (g_C2C2 == 5)
         wizard_records[g_C2C2].banner = 5;
-    colors[0] = g_00AA[6][wizard_records[g_C2C2].banner];
-    colors[1] = g_00AA[6][wizard_records[g_C2C2].banner];
-    colors[2] = g_00AA[6][wizard_records[g_C2C2].banner];
-    colors[3] = g_00AA[6][wizard_records[g_C2C2].banner];
-    colors[4] = g_00AA[6][wizard_records[g_C2C2].banner];
-    colors[5] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[0] = banner_colors[6][wizard_records[g_C2C2].banner];
+    colors[1] = banner_colors[6][wizard_records[g_C2C2].banner];
+    colors[2] = banner_colors[6][wizard_records[g_C2C2].banner];
+    colors[3] = banner_colors[6][wizard_records[g_C2C2].banner];
+    colors[4] = banner_colors[6][wizard_records[g_C2C2].banner];
+    colors[5] = banner_colors[6][wizard_records[g_C2C2].banner];
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0);
