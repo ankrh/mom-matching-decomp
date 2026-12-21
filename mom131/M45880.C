@@ -1,6 +1,5 @@
-/*
- * FUN_M459EA: clears g_9D22, then for every pair of players in g_9ECA sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
- */
+/* * FUN_M459EA: clears g_9D22, then for every pair of players in g_9ECA sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
+   * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -70,7 +69,11 @@ void far FUN_M459EA(void)
 
 void far FUN_M45C0E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0);
+    register int i;
+    for (i = 0; i < 138; i++)
+        g_9136[i].f_22 = 0;
+    for (i = 0; i < 250; i++)
+        g_913A[i] = 0;
 }
 
 void far FUN_M45C46(void)
