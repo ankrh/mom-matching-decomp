@@ -11,6 +11,7 @@
  * FUN_0B695 draws a rectangle border with two colors.
  * FUN_0B6F6 draws a rectangle border from a position, size, and color.
  * FUN_0B76E draws a rectangle border from a position, size, and color using FUN_0B37E.
+ * FUN_0B7E2 draws two nested rectangle borders with four colors.
  */
 #include "MOM.H"
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
@@ -163,9 +164,21 @@ void far FUN_0B76E(int a, int b, int width, int height, int color)
     FUN_0B37E(right, y + 1, right, bottom, color);
 }
 
-void far FUN_0B7E2(void)
+void far FUN_0B7E2(int a, int b, int c, int d, int e, int f, int g, int h)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int x = a, y = b;
+    FUN_0BB1E(x, y, c, y, e);
+    FUN_0BB1E(x, y, x, d, e);
+    FUN_0BB1E(x + 1, d, c, d, g);
+    FUN_0BB1E(c, y + 1, c, d, g);
+    x++;
+    y++;
+    c--;
+    d--;
+    FUN_0BB1E(x, y, c, y, f);
+    FUN_0BB1E(x, y, x, d, f);
+    FUN_0BB1E(x + 1, d, c, d, h);
+    FUN_0BB1E(c, y + 1, c, d, h);
 }
 
 void far FUN_0B89D(int p1, int p2, int p3, int p4, int p5, ...)
