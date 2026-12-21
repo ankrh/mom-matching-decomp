@@ -3363,7 +3363,7 @@ void far FUN_DC12F(int, int, int);
 void far FUN_D7ED5(void);
 void far FUN_CF636(char *);
 int far FUN_CF300(char *);
-void far FUN_E4ACD(int);
+int far FUN_E4ACD(int);
 void far FUN_E4A28(int, int);
 void far FUN_E3F00(int);
 int far FUN_E3FE8(int, int);
