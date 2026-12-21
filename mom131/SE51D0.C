@@ -12,6 +12,7 @@
  * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
+ * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has g_019C f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has g_019C f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
@@ -1143,10 +1144,37 @@ void far FUN_E8CD7(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E8E27(void)
+void far FUN_E8E27(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, count, type, unit, ux, uy, j, found;
+    register int i, k;
+    for (i = 0; i < g_9D4A; i++) {
+        if (g_9E90[i] < 3)
+            continue;
+        count = g_9E8C[i];
+        for (k = 0; k < count; k++) {
+            unit = g_9D4C[i][k];
+            if (unit == -1)
+                continue;
+            type = g_9EC2[unit].f_05;
+            if ((g_019C[type].f_1E & 0x20) || g_019C[type].f_16 > 0) {
+                if (FUN_F05E0(g_9E9C[i], g_9E98[i], g_9E94[i], &x, &y) == 1)
+                    FUN_EA19B(unit, x, y, i, k);
+            } else if (g_019C[type].f_1E & 0x400) {
+                ux = g_9EC2[unit].f_00;
+                uy = g_9EC2[unit].f_01;
+                found = 0;
+                for (j = 0; j < 30 && found == 0; j++) {
+                    if (g_9CCC[j].f_00 == ux && g_9CCC[j].f_01 == uy && g_9CCC[j].f_02 == plane)
+                        found = 1;
+                }
+                if (!found) {
+                    if (FUN_F05E0(g_9E9C[i], g_9E98[i], g_9E94[i], &x, &y) == 1)
+                        FUN_EA19B(unit, x, y, i, k);
+                }
+            }
+        }
+    }
 }
 
 void far FUN_E9006(void)
