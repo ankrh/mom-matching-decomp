@@ -35,7 +35,8 @@
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
-   FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112. */
+   FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1616,11 +1617,55 @@ int far FUN_M3FA23(int p1)
     FUN_225C1();
 }
 
-void far FUN_M3FA85(void)
+int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int slot;
+
+    if (type == 0) {
+        return 0;
+    }
+    g_9EC2[g_BD92].f_00 = x;
+    g_9EC2[g_BD92].f_01 = y;
+    g_9EC2[g_BD92].f_02 = plane;
+    g_9EC2[g_BD92].f_03 = owner;
+    g_9EC2[g_BD92].f_04 = g_M020C[type].f_09;
+    g_9EC2[g_BD92].f_05 = type;
+    g_9EC2[g_BD92].f_06 = -1;
+    g_9EC2[g_BD92].f_07 = 0;
+    g_9EC2[g_BD92].f_08 = g_M020C[type].f_09;
+    g_9EC2[g_BD92].f_16 = g_M020C[type].f_13;
+    g_9EC2[g_BD92].f_09 = 0;
+    g_9EC2[g_BD92].f_0A = 0;
+    g_9EC2[g_BD92].f_0B = 0;
+    g_9EC2[g_BD92].f_0C = 0;
+    g_9EC2[g_BD92].f_0E = 0;
+    g_9EC2[g_BD92].f_11 = 0;
+    g_9EC2[g_BD92].f_12 = 0;
+    g_9EC2[g_BD92].f_18 = 0;
+    g_9EC2[g_BD92].f_10 = 0;
+    g_9EC2[g_BD92].f_1C = -1;
+    g_9EC2[g_BD92].f_17 = 0;
+    if (g_9ECA[owner].f_64 != 0) {
+        g_9EC2[g_BD92].f_17 = 1;
+    }
+    if (hero >= 0) {
+        if (g_9CBC[slot].f_1F[0x24 - 0x1F] > 0) {
+            g_9EC2[g_BD92].f_0E = g_M1DE4[1];
+            g_9EC2[g_BD92].f_0C = 1;
+        }
+        if (g_9CBC[slot].f_1F[0x26 - 0x1F] > 0) {
+            g_9EC2[g_BD92].f_0E = g_M1DE4[2];
+            g_9EC2[g_BD92].f_0C = 2;
+        }
+        if (g_9EC2[g_BD92].f_0C > 3) {
+            g_9EC2[g_BD92].f_0E = g_M1DE4[3];
+            g_9EC2[g_BD92].f_0C = 3;
+        }
+        if (g_9ECA[owner].f_65 > 0) {
+            g_9EC2[g_BD92].f_0C = g_9EC2[g_BD92].f_0C + 1;
+        }
+    }
+    g_BD92++;
 }
 
 void far FUN_M3FD65(void)
