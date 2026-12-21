@@ -16,6 +16,7 @@
  * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
  */
 #include "MOM.H"
+int g_7844 = -1;
 void far FUN_0F19E(int p, int first, int last)
 {
     int count, start;

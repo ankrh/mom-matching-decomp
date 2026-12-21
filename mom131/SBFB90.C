@@ -37,6 +37,7 @@
    FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's g_9ECA f_5A[0..4] (plus 5 off plane 0) at the owner's g_9CC8 location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
  */
 #include "MOM.H"
+int g_6E9E[6] = {0, 10, 20, 30, 45, 60};
 
 void far FUN_BFB90(int x, int y, int p)
 {

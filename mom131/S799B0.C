@@ -14,7 +14,7 @@
    g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
    FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
-   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message g_5938 for 2 or g_5965 for 1.
+   FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads g_998E's tables (g_922A, g_C89E/9A/96, a cleared g_922E) and pictures into
@@ -25,6 +25,20 @@
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
+char g_5852[6] = "COMPIX";
+char g_5858[1] = {0};
+char g_5859[2] = {27, 0};
+char g_585B[8] = " Spells";
+char g_5863[8] = "Crusade";
+char g_586B[10] = "Holy Arms";
+char g_5875[14] = "Charm Of Life";
+char g_5883[15] = "Zombie Mastery";
+char g_5892[21] = "Dispells Non-Sorcery";
+char g_58A7[19] = "Dispells Non-Chaos";
+char g_58BA[20] = "Dispells Non-Nature";
+char g_58CE[18] = "Sorcery Node Aura";
+char g_58E0[17] = "Nature Node Aura";
+char g_58F1[16] = "Chaos Node Aura";
 
 void far FUN_799B0(void)
 {
@@ -292,13 +306,13 @@ void far FUN_7A10C(void)
         if (g_C7B5 > 0) {
             g_C7C8[n]->f_00 = g_C59C;
             g_C7C8[n]->f_02 = 0x26A;
-            FUN_06637(g_C7C8[n]->f_04, g_5901);
+            FUN_06637(g_C7C8[n]->f_04, "Cloud Of Darkness");
             n++;
         }
         if (g_C7B4 > 0) {
             g_C7C8[n]->f_00 = g_C590;
             g_C7C8[n]->f_02 = 0x26B;
-            FUN_06637(g_C7C8[n]->f_04, g_5913);
+            FUN_06637(g_C7C8[n]->f_04, "Holy Light");
             n++;
         }
     }
@@ -306,7 +320,7 @@ void far FUN_7A10C(void)
         if (g_9ECA[i].f_482[10] > 0) {
             g_C7C8[n]->f_00 = g_C594;
             g_C7C8[n]->f_02 = 0x26C;
-            FUN_06637(g_C7C8[n]->f_04, g_591E);
+            FUN_06637(g_C7C8[n]->f_04, "Chaos Surge");
             n++;
             break;
         }
@@ -315,7 +329,7 @@ void far FUN_7A10C(void)
         if (g_9ECA[i].f_482[0] > 0) {
             g_C7C8[n]->f_00 = g_C59A;
             g_C7C8[n]->f_02 = 0x26D;
-            FUN_06637(g_C7C8[n]->f_04, g_592A);
+            FUN_06637(g_C7C8[n]->f_04, "Eternal Night");
             n++;
             break;
         }
@@ -630,10 +644,10 @@ void far FUN_7AAAE(int which)
     FUN_1E9D3();
     switch (which) {
     case 2:
-        FUN_CF622(g_5938);
+        FUN_CF622("You are unable to throw spells at this time.");
         break;
     case 1:
-        FUN_CF622(g_5965);
+        FUN_CF622("You may only cast once per turn.");
         break;
     }
 }
@@ -747,10 +761,10 @@ void far FUN_7AFEE(int unit)
     if (g_C438 == 1) {
         list[0] = g_9ECA[0].f_01;
         list[1] = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00;
-        list[2] = g_5986;
+        list[2] = "Cancel";
         list[3] = g_5858;
         FUN_1E9D3();
-        choice = FUN_CF89D(3, list, 0, g_598D);
+        choice = FUN_CF89D(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:
             result = ((int (far *)(int, int, int, int))FUN_831CB)(g_BD8C + 0x14, g_C480, g_C47E, g_C47C);

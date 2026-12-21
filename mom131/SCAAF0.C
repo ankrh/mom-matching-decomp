@@ -19,6 +19,8 @@
  * FUN_CD965: like FUN_CD798, but links only the g_9CD0 squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: g_9D2A heads each list, g_9D32 chains the entries, g_9D42/g_9D3A hold each entry's x/y; ends with FUN_0AD61.
  */
 #include "MOM.H"
+int g_6F60 = 0;
+char g_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
 int far FUN_CAAF0(int p1, int p2)
 {
     if (g_BD90 < 50) return 0;

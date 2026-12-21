@@ -1,6 +1,6 @@
 /*
  * FUN_B06C0: runs a fixed sequence of calls, passing FUN_0B89D the full-screen rectangle
- *            0,0-319,199 with 3 and FUN_08C3F g_6994 and the g_BB7A table.
+ *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the g_BB7A table.
  * FUN_B072F: calls FUN_1295D, then FUN_921A7 with 16 and 10.
  * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell g_9ECA[0].f_52, lets
  *            the player page through with the arrows, confirms replacing the spell in progress,
@@ -16,12 +16,12 @@
  * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in g_C7FC a message from
  *            target's and caster's g_9ECA names, `name` and spell `spell`, and shows it with
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
- * FUN_B1904: loads into g_9134 with FUN_08266 picture `base` of g_69D5, offset by spell
+ * FUN_B1904: loads into g_9134 with FUN_08266 picture `base` of "MUSIC", offset by spell
  *            `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
  * FUN_B1A03: loads into g_9130 with FUN_08283 the animation for spell `spell` (a fixed picture
  *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
  * FUN_B1D29: when g_BD9E is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
- *            (from g_6A29, or from g_6A31 via FUN_02CC8 when negative); otherwise sets it to -1.
+ *            (from "SOUNDFX", or from "NEWSOUND" via FUN_02CC8 when negative); otherwise sets it to -1.
  * FUN_B1D9F: plays the g_9130 animation at map square x,y,z (at least 12 frames, from the
  *            fourth frame on) over g_9132, with g_BD8A/g_BD88/g_BD86 set there and restored.
  */
@@ -37,7 +37,7 @@ void far FUN_B06C0(void)
     FUN_13913(16, 10, g_946E);
     FUN_1291A();
     FUN_12778();
-    FUN_08C3F(g_6994, 0, (char *)g_BB7A, 0, 15, 10);
+    FUN_08C3F("hlpentry", 0, (char *)g_BB7A, 0, 15, 10);
 }
 
 void far FUN_B072F(void)
@@ -98,13 +98,13 @@ void far FUN_B0748(void)
     y0 = 12;
     for (i = 0; i < 6; i++)
         fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89, y0 + i * 0x16 + 0x22,
-                              g_699C, -1);
+                              "", -1);
     for (i = 0; i < 6; i++)
         fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
-                                  y0 + i * 0x16 + 0x22, g_699C, -1);
+                                  y0 + i * 0x16 + 0x22, "", -1);
     btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, (char *)-1, -1);
-    btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, g_699D, -1);
-    btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, g_699F, -1);
+    btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
+    btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
     done = 0;
     while (done == 0) {
         input = FUN_1FC38();
@@ -152,10 +152,10 @@ void far FUN_B0748(void)
                     spell = g_C8FA[g_C924].f_10[i];
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
-                        FUN_06637(g_C7FC, g_69A1);
+                        FUN_06637(g_C7FC, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
                         FUN_065FE(g_C7FC, buf);
-                        FUN_065FE(g_C7FC, g_69BC);
+                        FUN_065FE(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
                         if (answer == 1) {
                             g_9ECA[0].f_4E = 0;
@@ -175,10 +175,10 @@ void far FUN_B0748(void)
                     slot = i;
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
-                        FUN_06637(g_C7FC, g_69A1);
+                        FUN_06637(g_C7FC, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
                         FUN_065FE(g_C7FC, buf);
-                        FUN_065FE(g_C7FC, g_69BC);
+                        FUN_065FE(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
                         if (answer == 1) {
                             g_9ECA[0].f_4E = 0;
@@ -193,10 +193,10 @@ void far FUN_B0748(void)
             }
             if (spell > -1) {
                 if (g_9ECA[0].f_52 > 0) {
-                    FUN_06637(g_C7FC, g_69A1);
+                    FUN_06637(g_C7FC, "Do you wish to abort your ");
                     FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
                     FUN_065FE(g_C7FC, buf);
-                    FUN_065FE(g_C7FC, g_69BC);
+                    FUN_065FE(g_C7FC, " spell?");
                     answer = FUN_CF300(g_C7FC);
                     if (answer == 1) {
                         g_9ECA[0].f_4E = g_9ECA[0].f_4E - g_9ECA[0].f_50;
@@ -223,13 +223,13 @@ void far FUN_B0748(void)
             y0 = 12;
             for (i = 0; i < 6; i++)
                 fields[i] = FUN_1DCC9(x0 + 0x10, y0 + i * 0x16 + 0x11, x0 + 0x89,
-                                      y0 + i * 0x16 + 0x22, g_699C, -1);
+                                      y0 + i * 0x16 + 0x22, "", -1);
             for (i = 0; i < 6; i++)
                 fields[i + 6] = FUN_1DCC9(x0 + 0x94, y0 + i * 0x16 + 0x11, x0 + 0x10C,
-                                          y0 + i * 0x16 + 0x22, g_699C, -1);
-            btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, g_69C4, -1);
-            btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, g_699D, -1);
-            btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, g_699F, -1);
+                                          y0 + i * 0x16 + 0x22, "", -1);
+            btn_ok = FUN_1DCC9(x0 + 0x9F, y0 + 0x9A, x0 + 0xB1, y0 + 0xB7, "\033", -1);
+            btn_next = FUN_1DCC9(x0 + 0x103, y0 + 2, x0 + 0x110, y0 + 0x0F, "F", -1);
+            btn_prev = FUN_1DCC9(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
             FUN_1278A();
             FUN_B072F();
             FUN_06DC3();
@@ -345,14 +345,14 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 1) {
-            FUN_08C3F(g_69C6, 0, g_C7FC, 12, 1, 150);
+            FUN_08C3F("message", 0, g_C7FC, 12, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
     }
     if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
         found = FUN_97575(0);
         if (found == -1) {
-            FUN_08C3F(g_69C6, 0, g_C7FC, 13, 1, 150);
+            FUN_08C3F("message", 0, g_C7FC, 13, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
     }
@@ -366,7 +366,7 @@ void far FUN_B1427(int spell, int *result)
             }
         }
         if (found == 0) {
-            FUN_08C3F(g_69C6, 0, g_C7FC, 14, 1, 150);
+            FUN_08C3F("message", 0, g_C7FC, 14, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
     }
@@ -377,19 +377,19 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F(g_69C6, 0, g_C7FC, 15, 1, 150);
+            FUN_08C3F("message", 0, g_C7FC, 15, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
     }
     if (g_912C[spell].f_15 == 9) {
         p = (unsigned char far *)g_9ECA[0].f_482;
         if (p[g_912C[spell].f_20.w] > 0) {
-            FUN_08C3F(g_69C6, 0, g_C7FC, 16, 1, 150);
+            FUN_08C3F("message", 0, g_C7FC, 16, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
     }
     if (spell == 0x7C && g_9ECA[0].f_482[19] > 0) {
-        FUN_08C3F(g_69C6, 0, g_C7FC, 17, 1, 150);
+        FUN_08C3F("message", 0, g_C7FC, 17, 1, 150);
         FUN_CF636(g_C7FC);
         value = 0;
     }
@@ -428,35 +428,35 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     g_C9F0 = 1;
     FUN_24A57();
     FUN_07CC2(g_998E);
-    pic = FUN_08283(g_69CE, 0x32, g_998E);
-    g_9134 = FUN_08283(g_69D5, 0x11, g_998E);
+    pic = FUN_08283("Specfx", 0x32, g_998E);
+    g_9134 = FUN_08283("MUSIC", 0x11, g_998E);
     if (g_BDA0 == 1)
         FUN_2467B(g_9134);
     if (target == 0) {
-        FUN_06637(g_C7FC, g_69DB);
+        FUN_06637(g_C7FC, "Your ");
     } else {
         FUN_06637(g_C7FC, g_9ECA[target].f_01);
         len = FUN_06699(g_9ECA[target].f_01);
         if (g_9ECA[target].f_01[len - 1] == 's')
-            FUN_065FE(g_C7FC, g_69E1);
+            FUN_065FE(g_C7FC, "' ");
         else
-            FUN_065FE(g_C7FC, g_69E4);
+            FUN_065FE(g_C7FC, "'s ");
     }
     FUN_065FE(g_C7FC, name);
-    FUN_065FE(g_C7FC, g_69E8);
+    FUN_065FE(g_C7FC, " spell has caused ");
     if (caster == 0) {
-        FUN_065FE(g_C7FC, g_69B6);
+        FUN_065FE(g_C7FC, "your ");
     } else {
         FUN_065FE(g_C7FC, g_9ECA[caster].f_01);
         len = FUN_06699(g_9ECA[caster].f_01);
         if (g_9ECA[caster].f_01[len - 1] == 's')
-            FUN_065FE(g_C7FC, g_69E1);
+            FUN_065FE(g_C7FC, "' ");
         else
-            FUN_065FE(g_C7FC, g_69E4);
+            FUN_065FE(g_C7FC, "'s ");
     }
     FUN_08211(buf, 0, &g_912C[spell]);
     FUN_065FE(g_C7FC, buf);
-    FUN_065FE(g_C7FC, g_69FB);
+    FUN_065FE(g_C7FC, " spell to fizzle.");
     FUN_127E3();
     FUN_06DC3();
     FUN_D0CC4(0xA0, 0x50, 1, g_C7FC, 0, pic, -1, 7, 0, 0, 0, 1, 0);
@@ -472,17 +472,17 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 void far FUN_B1904(int spell, int base)
 {
     if (g_912C[spell].f_17 == 3)
-        g_9134 = FUN_08266(g_69D5, base + 3, g_9390);
+        g_9134 = FUN_08266("MUSIC", base + 3, g_9390);
     else if (g_912C[spell].f_17 == 2)
-        g_9134 = FUN_08266(g_69D5, base + 1, g_9390);
+        g_9134 = FUN_08266("MUSIC", base + 1, g_9390);
     else if (g_912C[spell].f_17 == 1)
-        g_9134 = FUN_08266(g_69D5, base + 5, g_9390);
+        g_9134 = FUN_08266("MUSIC", base + 5, g_9390);
     else if (g_912C[spell].f_17 == 4)
-        g_9134 = FUN_08266(g_69D5, base + 2, g_9390);
+        g_9134 = FUN_08266("MUSIC", base + 2, g_9390);
     else if (g_912C[spell].f_17 == 0)
-        g_9134 = FUN_08266(g_69D5, base + 4, g_9390);
+        g_9134 = FUN_08266("MUSIC", base + 4, g_9390);
     else
-        g_9134 = FUN_08266(g_69D5, base, g_9390);
+        g_9134 = FUN_08266("MUSIC", base, g_9390);
 }
 
 int far FUN_B1A03(int spell)
@@ -492,58 +492,58 @@ int far FUN_B1A03(int spell)
     FUN_07E1C(g_998E, 0x3F2);
     big = 0;
     switch (spell) {
-    case 0x60: g_9130 = FUN_08283(g_6A0D, 0x17, g_998E); break;
-    case 0x69: g_9130 = FUN_08283(g_6A0D, 0x19, g_998E); break;
-    case 0x6D: g_9130 = FUN_08283(g_6A0D, 0x21, g_998E); break;
-    case 0x53: g_9130 = FUN_08283(g_6A0D, 0, g_998E); break;
-    case 0x52: g_9130 = FUN_08283(g_6A0D, 1, g_998E); break;
-    case 0x51: g_9130 = FUN_08283(g_6A0D, 2, g_998E); break;
-    case 0x65: g_9130 = FUN_08283(g_6A0D, 3, g_998E); break;
-    case 0x70: g_9130 = FUN_08283(g_6A0D, 4, g_998E); break;
-    case 0x68: g_9130 = FUN_08283(g_6A0D, 5, g_998E); break;
-    case 0xA7: g_9130 = FUN_08283(g_6A0D, 6, g_998E); break;
-    case 0xAC: g_9130 = FUN_08283(g_6A0D, 8, g_998E); break;
-    case 0x7A: g_9130 = FUN_08283(g_6A0D, 9, g_998E); break;
-    case 0x86: g_9130 = FUN_08283(g_6A0D, 10, g_998E); break;
-    case 0x0D: g_9130 = FUN_08283(g_6A0D, 11, g_998E); break;
-    case 0x16: g_9130 = FUN_08283(g_6A0D, 12, g_998E); break;
-    case 0x05: g_9130 = FUN_08283(g_6A0D, 13, g_998E); break;
-    case 0x01: g_9130 = FUN_08283(g_6A0D, 14, g_998E); big = 1; break;
-    case 0x0B: g_9130 = FUN_08283(g_6A0D, 15, g_998E); break;
-    case 0x32: g_9130 = FUN_08283(g_6A0D, 16, g_998E); break;
-    case 0x35: g_9130 = FUN_08283(g_6A0D, 17, g_998E); break;
-    case 0x40: g_9130 = FUN_08283(g_6A0D, 19, g_998E); break;
-    case 0x2E: g_9130 = FUN_08283(g_6A0D, 20, g_998E); break;
-    case 0x43: g_9130 = FUN_08283(g_6A0D, 21, g_998E); break;
+    case 0x60: g_9130 = FUN_08283("cmbtfx", 0x17, g_998E); break;
+    case 0x69: g_9130 = FUN_08283("cmbtfx", 0x19, g_998E); break;
+    case 0x6D: g_9130 = FUN_08283("cmbtfx", 0x21, g_998E); break;
+    case 0x53: g_9130 = FUN_08283("cmbtfx", 0, g_998E); break;
+    case 0x52: g_9130 = FUN_08283("cmbtfx", 1, g_998E); break;
+    case 0x51: g_9130 = FUN_08283("cmbtfx", 2, g_998E); break;
+    case 0x65: g_9130 = FUN_08283("cmbtfx", 3, g_998E); break;
+    case 0x70: g_9130 = FUN_08283("cmbtfx", 4, g_998E); break;
+    case 0x68: g_9130 = FUN_08283("cmbtfx", 5, g_998E); break;
+    case 0xA7: g_9130 = FUN_08283("cmbtfx", 6, g_998E); break;
+    case 0xAC: g_9130 = FUN_08283("cmbtfx", 8, g_998E); break;
+    case 0x7A: g_9130 = FUN_08283("cmbtfx", 9, g_998E); break;
+    case 0x86: g_9130 = FUN_08283("cmbtfx", 10, g_998E); break;
+    case 0x0D: g_9130 = FUN_08283("cmbtfx", 11, g_998E); break;
+    case 0x16: g_9130 = FUN_08283("cmbtfx", 12, g_998E); break;
+    case 0x05: g_9130 = FUN_08283("cmbtfx", 13, g_998E); break;
+    case 0x01: g_9130 = FUN_08283("cmbtfx", 14, g_998E); big = 1; break;
+    case 0x0B: g_9130 = FUN_08283("cmbtfx", 15, g_998E); break;
+    case 0x32: g_9130 = FUN_08283("cmbtfx", 16, g_998E); break;
+    case 0x35: g_9130 = FUN_08283("cmbtfx", 17, g_998E); break;
+    case 0x40: g_9130 = FUN_08283("cmbtfx", 19, g_998E); break;
+    case 0x2E: g_9130 = FUN_08283("cmbtfx", 20, g_998E); break;
+    case 0x43: g_9130 = FUN_08283("cmbtfx", 21, g_998E); break;
     case 0x2A:
-    case 0xCA: g_9130 = FUN_08283(g_6A0D, 0x1A, g_998E); break;
-    case 0x0F: g_9130 = FUN_08283(g_6A14, 8, g_998E); break;
-    case 0x44: g_9130 = FUN_08283(g_6A14, 0x35, g_998E); break;
-    case 0x34: g_9130 = FUN_08283(g_6A14, 9, g_998E); break;
-    case 0x3A: g_9130 = FUN_08283(g_6A14, 0x28, g_998E); break;
-    case 0x3D: g_9130 = FUN_08283(g_6A14, 0x2F, g_998E); break;
-    case 0x4C: g_9130 = FUN_08283(g_6A14, 0x2C, g_998E); break;
-    case 0x55: g_9130 = FUN_08283(g_6A14, 7, g_998E); break;
-    case 0xBA: g_9130 = FUN_08283(g_6A14, 13, g_998E); break;
-    case 0x62: g_9130 = FUN_08283(g_6A1B, 11, g_998E); break;
-    case 0x77: g_9130 = FUN_08283(g_6A14, 12, g_998E); break;
-    case 0xB1: g_9130 = FUN_08283(g_6A14, 0x2B, g_998E); break;
+    case 0xCA: g_9130 = FUN_08283("cmbtfx", 0x1A, g_998E); break;
+    case 0x0F: g_9130 = FUN_08283("specfx", 8, g_998E); break;
+    case 0x44: g_9130 = FUN_08283("specfx", 0x35, g_998E); break;
+    case 0x34: g_9130 = FUN_08283("specfx", 9, g_998E); break;
+    case 0x3A: g_9130 = FUN_08283("specfx", 0x28, g_998E); break;
+    case 0x3D: g_9130 = FUN_08283("specfx", 0x2F, g_998E); break;
+    case 0x4C: g_9130 = FUN_08283("specfx", 0x2C, g_998E); break;
+    case 0x55: g_9130 = FUN_08283("specfx", 7, g_998E); break;
+    case 0xBA: g_9130 = FUN_08283("specfx", 13, g_998E); break;
+    case 0x62: g_9130 = FUN_08283("SPECFX", 11, g_998E); break;
+    case 0x77: g_9130 = FUN_08283("specfx", 12, g_998E); break;
+    case 0xB1: g_9130 = FUN_08283("specfx", 0x2B, g_998E); break;
     case 0xBB:
     case 0xC0:
-    case 0xC2: big = 1; g_9130 = FUN_08283(g_6A14, 14, g_998E); break;
-    case 0xAB: g_9130 = FUN_08283(g_6A14, 0x2A, g_998E); break;
-    case 0xBF: g_9130 = FUN_08283(g_6A14, 0x29, g_998E); break;
-    case 0xCC: g_9130 = FUN_08283(g_6A14, 9, g_998E); break;
-    case 0xD2: g_9130 = FUN_08283(g_6A14, 0x30, g_998E); break;
-    case 0x6B: g_9130 = FUN_08283(g_6A14, 6, g_998E); break;
-    case 0x19: g_9130 = FUN_08283(g_6A14, 10, g_998E); break;
-    case 0x23: g_9130 = FUN_08283(g_6A22, 0x18, g_998E); break;
+    case 0xC2: big = 1; g_9130 = FUN_08283("specfx", 14, g_998E); break;
+    case 0xAB: g_9130 = FUN_08283("specfx", 0x2A, g_998E); break;
+    case 0xBF: g_9130 = FUN_08283("specfx", 0x29, g_998E); break;
+    case 0xCC: g_9130 = FUN_08283("specfx", 9, g_998E); break;
+    case 0xD2: g_9130 = FUN_08283("specfx", 0x30, g_998E); break;
+    case 0x6B: g_9130 = FUN_08283("specfx", 6, g_998E); break;
+    case 0x19: g_9130 = FUN_08283("specfx", 10, g_998E); break;
+    case 0x23: g_9130 = FUN_08283("CMBTFX", 0x18, g_998E); break;
     default:
         if ((g_912C[spell].f_15 == 0 && spell != 0x2B) || spell == 0x89 || spell == 0xC3) {
-            g_9130 = FUN_08283(g_6A0D, 0x16, g_998E);
+            g_9130 = FUN_08283("cmbtfx", 0x16, g_998E);
             big = 0;
         } else {
-            g_9130 = FUN_08283(g_6A14, g_912C[spell].f_17, g_998E);
+            g_9130 = FUN_08283("specfx", g_912C[spell].f_17, g_998E);
             big = 1;
         }
         break;
@@ -555,9 +555,9 @@ void far FUN_B1D29(int spell)
 {
     if (g_BD9E == 1) {
         if (g_912C[spell].f_1E > -1)
-            g_9132 = FUN_08283(g_6A29, g_912C[spell].f_1E, g_998E);
+            g_9132 = FUN_08283("SOUNDFX", g_912C[spell].f_1E, g_998E);
         else
-            g_9132 = FUN_08283(g_6A31, FUN_02CC8(g_912C[spell].f_1E), g_998E);
+            g_9132 = FUN_08283("NEWSOUND", FUN_02CC8(g_912C[spell].f_1E), g_998E);
     } else {
         g_9132 = -1;
     }
@@ -576,7 +576,7 @@ void far FUN_B1D9F(int x, int y, int z)
 
     sx = x;
     sy = y;
-    pic = FUN_08283(g_6A3A, 0x6A, g_998E);
+    pic = FUN_08283("soundfx", 0x6A, g_998E);
     frames = FUN_13DBE(g_9130);
     if (frames < 12)
         frames = 12;

@@ -9,6 +9,7 @@
  * FUN_11371: copies a rectangular region from planar video memory into a buffer.
  */
 #include "MOM.H"
+int g_7876 = 0;
 int far FUN_10E66(void)
 {
     if (g_7876 == 1) return 0;

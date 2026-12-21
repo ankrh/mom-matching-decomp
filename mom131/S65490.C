@@ -19,6 +19,9 @@
  * FUN_674E3: for each g_9CBC record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
+char *g_4EBA = "What do you offer as tribute?";
+char *g_4EBC = "What type of spell interests you?";
+char *g_4EBE = "What will you trade for it?";
 
 void far FUN_65490(void)
 {
@@ -488,18 +491,18 @@ void far FUN_66AB0(void)
     FUN_06637(g_C3E4, g_4EBA);
     for (i = 0; i < count; i++) {
         FUN_05CD0(amounts[i], buf, 10);
-        FUN_06637(g_C3F0[i], g_4F1C);
+        FUN_06637(g_C3F0[i], "[ ");
         FUN_065FE(g_C3F0[i], buf);
-        FUN_065FE(g_C3F0[i], g_4F1F);
+        FUN_065FE(g_C3F0[i], " gold");
         if (amounts[i] > g_9ECA[g_BD8C].f_356) avail[i] = 0;
     }
-    FUN_06637(g_C3F0[i], g_4F25);
-    FUN_06637(g_C3F0[i + 1], g_4F2E);
+    FUN_06637(g_C3F0[i], "[ Spells");
+    FUN_06637(g_C3F0[i + 1], "[ Forget It");
     *g_C3F0[i + 2] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(0xBB);
     FUN_0C63A(2);
-    choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return;
     if (count + 1 == choice) return;
     if (choice < count) {
@@ -527,16 +530,16 @@ void far FUN_66AB0(void)
     if (g_C3C2 > 0) {
         choice = 0;
         for (i = 0; i < g_C3C2 && i < 4; i++) {
-            FUN_06637(g_C3F0[i], g_4F1C);
+            FUN_06637(g_C3F0[i], "[ ");
             FUN_08211(buf, 0, g_912C + g_C3B8[i]);
             FUN_065FE(g_C3F0[i], buf);
         }
-        FUN_06637(g_C3F0[i], g_4F2E);
+        FUN_06637(g_C3F0[i], "[ Forget It");
         *g_C3F0[i + 1] = 0;
         FUN_06637(g_C3E4, g_4EBA);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(0xBB);
-        choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+        choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
         if (choice != -1 && g_C3C2 > choice && choice < 4) {
             FUN_65CBF(g_C3FE, g_C3B8[choice]);
             if (g_9ECA[0].f_152[g_C3FE] < 0) {
@@ -605,7 +608,7 @@ void far FUN_67051(void)
             g_9ECA[0].f_146[g_C3FE] -= FUN_0FFA8(50) + 20;
             choice = 0;
             for (i = 0; i < g_C398 && i < 5; i++) {
-                FUN_06637(g_C3F0[i], g_4F1C);
+                FUN_06637(g_C3F0[i], "[ ");
                 FUN_08211(buf, 0, g_912C + g_C38E[i]);
                 FUN_065FE(g_C3F0[i], buf);
             }
@@ -613,24 +616,24 @@ void far FUN_67051(void)
             FUN_06637(g_C3E4, g_4EBC);
             FUN_0DE88(1, 4, 3);
             FUN_0C701(0xBB);
-            choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+            choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
                 theirs = g_C38E[choice];
                 count = g_C384[choice];
                 sel = choice;
                 for (i = 0; i < count && i < 4; i++) {
-                    FUN_06637(g_C3F0[i], g_4F1C);
+                    FUN_06637(g_C3F0[i], "[ ");
                     FUN_08211(buf, 0, g_912C + g_C320[sel][i]);
                     FUN_065FE(g_C3F0[i], buf);
                 }
-                FUN_06637(g_C3F0[i], g_4F2E);
+                FUN_06637(g_C3F0[i], "[ Forget It");
                 last = i;
                 *g_C3F0[last + 1] = 0;
                 choice = 0;
                 FUN_06637(g_C3E4, g_4EBE);
                 FUN_0DE88(1, 4, 3);
                 FUN_0C701(0xBB);
-                choice = FUN_1F4B7(0x26, 0x8E, 0xF5, g_4EDD, g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+                choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
                 if (choice != -1 && choice != last) {
                     mine = g_C320[sel][choice];
                     FUN_65CBF(g_BD8C, theirs);

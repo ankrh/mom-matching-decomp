@@ -34,6 +34,24 @@
    g_CA34 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
+char g_6B4A[5] = " the ";
+char g_6B4F[1] = {0};
+char g_6B50[27] = "Select a hero to Ressurect";
+char g_6B6B[9] = "SPELLSCR";
+char g_6B74[2] = "+";
+char g_6B76[18] = "Additional Power:";
+char g_6B88[2] = "O";
+char g_6B8A[7] = "Lilwiz";
+char g_6B91[6] = "MAGIC";
+char g_6B97[9] = "RESOURCE";
+char g_6BA0[19] = "Select a spell to ";
+char g_6BB3[10] = "disjunct.";
+char g_6BBD[6] = "bind.";
+char g_6BC3[29] = "Spell succesfully dispelled.";
+char g_6BE0[25] = "Spell succesfully bound.";
+char g_6BF9[24] = "Disjunction unsuccesful";
+char g_6C11[26] = "Spell Binding unsuccesful";
+char g_6C2B[31] = "There are no global spells to ";
 
 int far FUN_B4B90(int count, int *list)
 {

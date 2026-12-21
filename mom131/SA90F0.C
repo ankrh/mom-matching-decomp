@@ -26,6 +26,11 @@
    0x20 and placing it with FUN_AF380 spell 0xC3.
  */
 #include "MOM.H"
+char g_6844[7] = "SPECFX";
+char g_684B[21] = " has been dispelled.";
+char g_6860[8] = "message";
+char g_6868[7] = "specfx";
+char g_686F[23] = "Select a unit to Raise";
 
 void far FUN_A90F0(int c, int d)
 {
@@ -784,9 +789,9 @@ void far FUN_AB474(int side, int c)
         }
     }
     if (count < 7) {
-        choice = FUN_CF89D(count, names, 0, g_6886);
+        choice = FUN_CF89D(count, names, 0, "Select a unit to Animate");
     } else {
-        choice = FUN_CF89D(6, names, 1, g_6886);
+        choice = FUN_CF89D(6, names, 1, "Select a unit to Animate");
     }
     if (choice == -1) {
         return;

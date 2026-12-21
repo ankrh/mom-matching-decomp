@@ -4,6 +4,7 @@
    side in g_C586 won.
  */
 #include "MOM.H"
+int g_50AC[15][2] = {{0, 0x258}, {1, 0x259}, {2, 0x25A}, {3, 0x25B}, {4, 0x25C}, {5, 0x25D}, {6, 0x25E}, {7, 0x25F}, {8, 0x260}, {9, 0x261}, {10, 0x262}, {11, 0x263}, {12, 0x278}, {13, 0x2FF}, {14, 0x31D}};
 
 int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,
     int p16)
@@ -75,12 +76,12 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     g_C7C6 = FUN_7A36B();
     FUN_9A8AB(g_C520);
     FUN_DBB1E();
-    g_C41A = FUN_08266(g_50E8, 0x6A, g_9D20);
+    g_C41A = FUN_08266("SOUNDFX", 0x6A, g_9D20);
     if (g_C43E != 5) {
-        g_C41C = FUN_08283(g_50F0, g_9ECA[g_C43E].f_00 * 2 + FUN_0FFA8(2) + 70, g_9D20);
+        g_C41C = FUN_08283("MUSIC", g_9ECA[g_C43E].f_00 * 2 + FUN_0FFA8(2) + 70, g_9D20);
     } else {
         i = FUN_0FFA8(2) + 101;
-        g_C41C = FUN_08283(g_50F0, i, g_9D20);
+        g_C41C = FUN_08283("MUSIC", i, g_9D20);
     }
     if (g_BDA0 == 1) FUN_2467B(g_C41C);
     g_C406 = 0;
@@ -137,7 +138,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         FUN_07246();
         FUN_1E9D3();
         if (g_C432 == 1) {
-            h2C = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_50F6, -1);
+            h2C = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
             key = FUN_1FC38();
             if (key == h2C) {
                 FUN_071FF();
@@ -159,24 +160,24 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         } else {
             if ((g_922A[g_C582].f_07 > 0 && (g_922A[g_C582].f_40 >= 3
                     || FUN_7458C(g_C582) == 1 || g_922A[g_C582].f_41 > 0)) || g_C438 == 1) {
-                h14 = FUN_1DB79(0x90, 0xA8, g_50EF, g_C580, g_50F8, -1);
+                h14 = FUN_1DB79(0x90, 0xA8, "", g_C580, "S", -1);
             } else {
                 h14 = -1000;
             }
-            h16 = FUN_1DB79(0xAA, 0xA8, g_50EF, g_C57E, g_50FA, -1);
-            h18 = FUN_1DB79(0xAA, 0xBC, g_50EF, g_C57C, g_50FC, -1);
+            h16 = FUN_1DB79(0xAA, 0xA8, "", g_C57E, "W", -1);
+            h18 = FUN_1DB79(0xAA, 0xBC, "", g_C57C, "D", -1);
             if (g_C7C6 > 0) {
-                h1E = FUN_1DB79(0x90, 0xB2, g_50EF, g_C576, g_50FE, -1);
+                h1E = FUN_1DB79(0x90, 0xB2, "", g_C576, "U", -1);
             } else {
                 h1E = -1000;
             }
-            h1A = FUN_1DB79(0xAA, 0xB2, g_50EF, g_C57A, g_5100, -1);
-            h1C = FUN_1DB79(0x90, 0xBC, g_50EF, g_C578, g_5102, -1);
-            h22 = FUN_1DCC9(0x53, 0xAD, 0x74, 0xC6, g_50EF, -1);
+            h1A = FUN_1DB79(0xAA, 0xB2, "", g_C57A, "A", -1);
+            h1C = FUN_1DB79(0x90, 0xBC, "", g_C578, "F", -1);
+            h22 = FUN_1DCC9(0x53, 0xAD, 0x74, 0xC6, "", -1);
             FUN_75A81();
-            h08 = FUN_1DCC9(0, 0xA4, 0x13F, 0xC7, g_50F6, -1);
+            h08 = FUN_1DCC9(0, 0xA4, 0x13F, 0xC7, "\033", -1);
             hMap = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
-            h20 = FUN_1DF57(g_5104);
+            h20 = FUN_1DF57(" ");
             key = FUN_1FC38();
             if (key == h1A) {
                 FUN_071FF();
@@ -252,7 +253,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 g_C406 = 0;
                 FUN_071FF();
                 FUN_181FC(1, 0xEE);
-                if (FUN_CF300(g_5106) == 1) {
+                if (FUN_CF300("Do you wish to flee?") == 1) {
                     for (i = 0; i < g_C588; i++) {
                         if (g_922A[i].f_35 == g_C436) {
                             g_922A[i].f_54 = 150;

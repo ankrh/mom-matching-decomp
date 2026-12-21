@@ -4,6 +4,8 @@
  * FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
  */
 #include "MOM.H"
+char g_5E90[2] = {0, 0};
+long g_5E92 = 0x2A57;
 void far FUN_957C0(void)
 {
     int i;

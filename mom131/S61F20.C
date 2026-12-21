@@ -14,6 +14,8 @@
    Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
+char *g_4AB4[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"};
+char *g_4ACA[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"};
 
 int far FUN_61F20(int p1, int p2, int p3)
 {
@@ -263,7 +265,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
                 FUN_065FE(g_C2FC, g_1EDA[ids[i]]);
                 FUN_065FE(g_C2FC, " spell book");
                 if (cnt[i] > 1)
-                    FUN_065FE(g_C2FC, g_4B51);
+                    FUN_065FE(g_C2FC, "s");
             } else {
                 FUN_065FE(g_C2FC, "a retort of ");
                 FUN_065FE(g_C2FC, g_0130[ids[i] - 100]);
@@ -304,7 +306,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
                 FUN_065FE(g_C2FC, buf);
                 FUN_065FE(g_C2FC, " ");
                 FUN_065FE(g_C2FC, names[i]);
-                FUN_065FE(g_C2FC, g_4B51);
+                FUN_065FE(g_C2FC, "s");
             } else {
                 FUN_06637(buf, names[i]);
                 FUN_065FE(g_C2FC, FUN_62B9B((int)buf));
@@ -343,8 +345,8 @@ char *far FUN_62B9B(int p1)
 {
     register char *p = (char *)p1;
     char *words[3];
-    words[0] = g_4B63;
-    words[1] = g_4B61;
+    words[0] = "an";
+    words[1] = "a";
     if (*p == 'A' || *p == 'a' || *p == 'E' || *p == 'e' ||
         *p == 'I' || *p == 'i' || *p == 'O' || *p == 'o' ||
         *p == 'U' || *p == 'u')
@@ -477,9 +479,9 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     no = -1000;
     box = -1000;
     if (g_C2FE == 1) {
-        yes = FUN_1DB79(g_CB52 + 100, y + 5, g_4AE5, g_CACE, "Y", -1);
-        no = FUN_1DB79(g_CB52 + 0x11, y + 5, g_4AE5, g_CACC, "N", -1);
-        box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, g_4AE5, -1);
+        yes = FUN_1DB79(g_CB52 + 100, y + 5, "", g_CACE, "Y", -1);
+        no = FUN_1DB79(g_CB52 + 0x11, y + 5, "", g_CACC, "N", -1);
+        box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, "", -1);
     }
     esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(0x57, 0x298, 1);

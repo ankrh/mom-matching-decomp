@@ -18,10 +18,37 @@
  *   FUN_224B9 on 0x43, 0x1C8, 1 among them), then sets g_C088 to 1.
  * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from g_9EC2[g_999E]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
- *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows g_2F42 via
+ *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
  */
 #include "MOM.H"
+int g_2E10 = 0;
+int g_2E12 = 0;
+int g_2E14 = 0;
+char g_2E16[1] = {88};
+char g_2E17[1] = {0};
+char g_2E18[2] = "!";
+char g_2E1A[2] = "@";
+char g_2E1C[2] = "#";
+char g_2E1E[2] = "C";
+char g_2E20[2] = "T";
+char g_2E22[2] = "N";
+char g_2E24[2] = "P";
+char g_2E26[2] = "Q";
+char g_2E28[2] = "U";
+char g_2E2A[2] = {26, 0};
+char g_2E2C[2] = {3, 0};
+char g_2E2E[2] = {25, 0};
+char g_2E30[2] = {1, 0};
+char g_2E32[2] = {2, 0};
+char g_2E34[2] = {28, 0};
+char g_2E36[2] = {4, 0};
+char g_2E38[2] = {29, 0};
+char g_2E3A[2] = {23, 0};
+char g_2E3C[2] = {14, 0};
+char g_2E3E[2] = {15, 0};
+char g_2E40[2] = {16, 0};
+char g_2E42[2] = {17, 0};
 
 void far FUN_42F20(void)
 {
@@ -145,13 +172,13 @@ void far FUN_42F20(void)
         k_2E3E = FUN_1DF57(g_2E3E);
         k_2E40 = FUN_1DF57(g_2E40);
         k_2E42 = FUN_1DF57(g_2E42);
-        k_2E44 = FUN_1DF57(g_2E44);
-        k_2E46 = FUN_1DF57(g_2E46);
-        k_2E48 = FUN_1DF57(g_2E48);
-        k_2E4A = FUN_1DF57(g_2E4A);
-        k_2E4C = FUN_1DF57(g_2E4C);
-        k_2E4E = FUN_1D577(g_2E4E);
-        k_2E50 = FUN_1D577(g_2E50);
+        k_2E44 = FUN_1DF57("\022");
+        k_2E46 = FUN_1DF57("\023");
+        k_2E48 = FUN_1DF57("\024");
+        k_2E4A = FUN_1DF57("\025");
+        k_2E4C = FUN_1DF57("\026");
+        k_2E4E = FUN_1D577("K");
+        k_2E50 = FUN_1D577("A");
         input = FUN_1FC38();
         if (input == k_2E3C) {
             FUN_59350(0);
@@ -270,9 +297,9 @@ void far FUN_42F20(void)
             if (g_9ECA[g_BD8C].f_52 == 0xD6) {
                 i = g_9ECA[g_BD8C].f_4E / g_9ECA[g_BD8C].f_56;
                 FUN_05CD0(i, buf, 10);
-                FUN_06637(g_C7FC, g_2E52);
+                FUN_06637(g_C7FC, "You may not throw any spells while you are banished.  There are at least ");
                 FUN_065FE(g_C7FC, buf);
-                FUN_065FE(g_C7FC, g_2E9C);
+                FUN_065FE(g_C7FC, " turns remaining until you may return.");
                 FUN_CF636(g_C7FC);
                 FUN_224B9(0x43, 0x1C8, 1);
             } else {
@@ -406,7 +433,7 @@ void far FUN_42F20(void)
                     if (g_912A > 0 && g_BD8C + 1 != g_912A) {
                         confirm = 1;
                     } else if (b36 < 0) {
-                        confirm = FUN_CF300(g_2EC3);
+                        confirm = FUN_CF300("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");
                     }
                     if (confirm == 1) {
                         done = -1;
@@ -515,13 +542,13 @@ void far FUN_42F20(void)
                             if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
                                 FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                             } else {
-                                FUN_CF636(g_2F42);
+                                FUN_CF636("The selected units cannot move on this plane.");
                             }
                         } else {
                             if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
                                 FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                             } else {
-                                FUN_CF636(g_2F42);
+                                FUN_CF636("The selected units cannot move on this plane.");
                             }
                         }
                     }
@@ -641,7 +668,7 @@ void far FUN_42F20(void)
             } else {
                 idle++;
             }
-            FUN_0D0F5(0x19, 0, g_BD90, g_2F70);
+            FUN_0D0F5(0x19, 0, g_BD90, "turn");
         }
         if (done == 0 && redraw == 0) {
             FUN_44927();
@@ -708,9 +735,9 @@ void far FUN_44287(void)
 void far FUN_443D1(void)
 {
     if (g_999C > 0) {
-        g_C06A = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, g_2F75, -1);
+        g_C06A = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, "D", -1);
         g_C06E = FUN_1DB79(0x118, 0xB0, g_2E17, g_9968, g_2E17, -1);
-        g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, g_2F77, -1);
+        g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
         g_C070 = -1000;
         if (g_C04E != -1) {
             switch (g_C04E) {
@@ -721,7 +748,7 @@ void far FUN_443D1(void)
                 g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_995C, g_2E17, -1);
                 break;
             default:
-                g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_9962, g_2F79, -1);
+                g_C070 = FUN_1DB79(0x118, 0xBA, g_2E17, g_9962, "B", -1);
                 break;
             }
         }
@@ -732,7 +759,7 @@ void far FUN_443D1(void)
         g_C06C = -1000;
         g_C070 = -1000;
         if (g_9444 == 0) {
-            g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, g_2F77, -1);
+            g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
         }
     }
 }
@@ -789,12 +816,12 @@ void far FUN_444EF(void)
 
 void far FUN_446DA(void)
 {
-    g_C07E = FUN_1DB79(7, 4, g_2E17, g_9972, g_2F7B, -1);
-    g_C07C = FUN_1DB79(0x2F, 4, g_2E17, g_996A, g_2F7D, -1);
-    g_C07A = FUN_1DB79(0x59, 4, g_2E17, g_9974, g_2E50, -1);
+    g_C07E = FUN_1DB79(7, 4, g_2E17, g_9972, "G", -1);
+    g_C07C = FUN_1DB79(0x2F, 4, g_2E17, g_996A, "S", -1);
+    g_C07A = FUN_1DB79(0x59, 4, g_2E17, g_9974, "A", -1);
     g_C078 = FUN_1DB79(0x8C, 4, g_2E17, g_9970, g_2E17, -1);
-    g_C076 = FUN_1DB79(0xB8, 4, g_2E17, g_996E, g_2F7F, -1);
-    g_C074 = FUN_1DB79(0xE2, 4, g_2E17, g_996C, g_2F81, -1);
+    g_C076 = FUN_1DB79(0xB8, 4, g_2E17, g_996E, "M", -1);
+    g_C074 = FUN_1DB79(0xE2, 4, g_2E17, g_996C, "I", -1);
     g_C072 = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
 }
 
@@ -919,7 +946,7 @@ void far FUN_449C0(int dir)
     } else if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
         FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
     } else {
-        FUN_CF636(g_2F42);
+        FUN_CF636("The selected units cannot move on this plane.");
     }
     FUN_44956();
 }

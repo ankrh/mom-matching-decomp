@@ -6,6 +6,8 @@
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
  */
 #include "MOM.H"
+int g_60D4[6] = {1, 0, 0, 0, 0x13F, 199};
+int g_60E0 = -1;
 void far FUN_9FE90(void)
 {
     int done;

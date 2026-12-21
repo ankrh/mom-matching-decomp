@@ -9,7 +9,7 @@
  * FUN_C4812: like FUN_C46FA, but picks the square's tile from g_6EB6 by FUN_0FFA8(3).
  * FUN_C489E: like FUN_C46FA, but sets the square's tile to 0xA4 (terrain class 5).
  * FUN_C4918: like FUN_C46FA, but sets the square's tile to 0xAB (terrain class 4).
- * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the g_6EBE file into it, then
+ * FUN_C4992: allocates g_CA76 and loads five 512-byte records of the "TERRTYPE" file into it, then
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
  *   neighbours share (or, for 3 and 6, differ from) that class and picks its g_9CDC tile from g_CA76.
@@ -17,7 +17,7 @@
  *   classifies the plane's g_9CDC terrain value (mod 762) into a terrain class from 0 to 6.
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
  *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
- * FUN_C5229: loads record `record` of 20 14-byte names from the g_6EC7 file, picks one at random
+ * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
  *   that no g_9CBC record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
  * FUN_C5309: looks for a random g_9CBC record of `player` (f_12) and a square within two of it (corners excluded)
  *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
@@ -32,6 +32,9 @@
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
+int g_6EAA[3] = {75, 162, 172};
+int g_6EB0[3] = {173, 163, 183};
+int g_6EB6[4] = {184, 174, 175, 175};
 
 void far FUN_C4570(int x, int y, int plane, int player)
 {
@@ -102,7 +105,7 @@ void far FUN_C4918(int x, int y, int plane)
 void far FUN_C4992(int x, int y, int plane)
 {
     g_CA76 = FUN_07AD2(0xA00);
-    FUN_08C3F(g_6EBE, 0, (char *)g_CA76, 0, 5, 0x200);
+    FUN_08C3F("TERRTYPE", 0, (char *)g_CA76, 0, 5, 0x200);
     FUN_C4A65(x, y, plane);
     FUN_C4A65(x - 1, y - 1, plane);
     FUN_C4A65(x, y - 1, plane);
@@ -297,7 +300,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     register char *names;
 
     names = FUN_07AD2(0x118);
-    FUN_08C3F(g_6EC7, 0, names, record, 1, 0x118);
+    FUN_08C3F("CITYNAME", 0, names, record, 1, 0x118);
     tries = 0;
 retry:
     tries++;
@@ -308,7 +311,7 @@ retry:
             if (tries < 200) {
                 goto retry;
             } else {
-                FUN_08C3F(g_6EC7, 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+                FUN_08C3F("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
             }
         }
     }

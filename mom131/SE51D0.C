@@ -39,6 +39,8 @@
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
 #include "MOM.H"
+char g_7114[2] = {0, 0};
+int g_7116 = 0;
 void far FUN_E51D0(int p)
 {
     int plane;

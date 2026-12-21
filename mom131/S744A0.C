@@ -16,7 +16,7 @@
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
    FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
-   g_56CC, pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is g_BD8C, else 8).
+   "", pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is g_BD8C, else 8).
    FUN_75B58(idx): by battle unit idx's f_16: 2 if bit 8, else 5 if 4, else 1 if 0x20 or 0x40, else 4 if 2; else 1.
    FUN_75BE4(player, unit, x, y): if g_C588 < 36, adds battle unit g_C588 with FUN_75C69 and increments g_C588;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
@@ -32,7 +32,7 @@
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <g_019C[id]
-   name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); g_56CC if count < 1.
+   name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
    FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
    (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
@@ -554,14 +554,14 @@ void far FUN_75A81(void)
     else
         x = 8;
     for (i = 0; i + g_C43C < g_C482 && i < 4; i++)
-        g_C45E[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C4C2[i + g_C43C][0], g_56CC,
+        g_C45E[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C4C2[i + g_C43C][0], "",
                               g_C4C2[i + g_C43C][1]);
     if (g_C584 == g_BD8C)
         x = 0xF7;
     else
         x = 8;
     for (i = 0; i + g_C43A < g_C484 && i < 4; i++)
-        g_C440[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C486[i + g_C43A][0], g_56CC,
+        g_C440[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C486[i + g_C43A][0], "",
                               g_C486[i + g_C43A][1]);
 }
 int far FUN_75B58(int battle_unit_idx)
@@ -809,7 +809,7 @@ void far FUN_7651F(int count, int *ids)
         }
         FUN_065FE(g_C7FC, ".");
     } else
-        FUN_06637(g_C7FC, g_56CC);
+        FUN_06637(g_C7FC, "");
 }
 
 

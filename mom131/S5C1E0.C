@@ -1,9 +1,21 @@
 /*
  * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, g_9226 movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its g_019C flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or g_9226 numbers appended) and of g_9226's g_3C7A entries, and stores how many in *count.
- * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" g_49DA), its g_912C charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
+ * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its g_912C charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
+struct s_3A50 g_3A50[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
+struct s_3B08 g_3B08[15] = {{(char *)((char *)g_3F64 + 256), 2, 14, 0, 0x18C}, {g_4070 + 1, 4, 4, 0, 0x18D}, {g_4070 + 13, 8, 15, 0, 0x18E}, {g_4070 + 26, 16, 16, 0, 0x18F}, {g_4070 + 33, 32, 17, 0, 0x190}, {g_4070 + 48, 64, 18, 0, 0x191}, {g_4070 + 61, 128, 19, 0, 0x192}, {g_40B4 + 7, 0x100, 129, 0, 0x193}, {g_40B4 + 18, 0x200, 21, 0, 0x194}, {g_40B4 + 34, 0x400, 40, 0, 0x195}, {g_40B4 + 49, 0x800, 22, 0, 0x196}, {g_40B4 + 63, 0x1000, 23, 0, 0x197}, {g_40B4 + 76, 0x2000, 24, 0, 0x198}, {g_40B4 + 89, 0x4000, 25, 0, 0x199}, {g_40B4 + 96, -0x8000, 48, 0, 0x19A}};
+struct s_3B08 g_3B80[10] = {{g_4128, 0x400, 127, 0, 0x19B}, {g_4128 + 6, 128, 5, 0, 0x19C}, {g_4128 + 22, 1, 6, 0, 0x19D}, {g_4128 + 36, 2, 7, 0, 0x19E}, {g_4128 + 53, 0x100, 8, 0, 0x19F}, {g_4128 + 69, 4, 9, 0, 0x1A0}, {g_4128 + 87, 8, 10, 0, 0x1A1}, {g_4128 + 106, 16, 11, 0, 0x1A2}, {g_4128 + 120, 32, 12, 0, 0x1A3}, {g_4128 + 135, 64, 49, 0, 0x1A4}};
+struct s_3B08 g_3BD0[8] = {{g_4128 + 150, 1, 38, 0, 0x1A5}, {g_41C6 + 6, 2, 39, 0, 0x1A6}, {g_41C6 + 22, 4, 41, 0, 0x1A7}, {g_41C6 + 37, 8, 32, 0, 0x1A8}, {g_41C6 + 48, 32, 132, 0, 0x1A9}, {g_41C6 + 65, 16, 131, 0, 0x1AA}, {g_41C6 + 75, 64, 33, 0, 0x1AB}, {g_41C6 + 93, 128, 34, 0, 0x1AC}};
+struct s_3B08 g_3C10[11] = {{g_422C + 2, 1, 28, 0, 0x1AD}, {g_40B4 + 103, 2, 29, 0, 0x1AE}, {g_422C + 17, 4, 30, 0, 0x1AF}, {g_422C + 24, 8, 31, 0, 0x1B0}, {g_422C + 35, 16, 140, 0, 0x1B1}, {g_422C + 52, 32, 116, 0, 0x1B2}, {g_422C + 64, 64, 35, 0, 0x1B3}, {g_422C + 73, 128, 27, 0, 0x1B4}, {g_422C + 87, 0x200, 141, 0, 0x1B5}, {g_422C + 99, 0x400, 142, 0, 0x1B6}, {g_422C + 111, 0x800, 133, 0, 0x1B7}};
+struct s_3C68 g_3C68[3] = {{g_422C + 123, 4, 62, 0x1B8}, {g_422C + 123, 8, 63, 0x1B9}, {g_422C + 123, 16, 64, 0x1BA}};
+struct s_3C74 g_3C7A[6] = {{g_422C + 137, 100, 130, 0x1BB}, {g_422C + 144, 101, 138, 0x1BC}, {g_422C + 156, 102, 137, 0x1BD}, {g_422C + 166, 103, 26, 0x1BE}, {g_422C + 179, 104, 134, 0x1BF}, {g_422C + 189, 105, 135, 0x1C0}};
+struct s_3C9E g_3C9E[32] = {{g_41C6 + 37, 1, 117, 0, 0x1C1}, {g_422C + 200, 2, 118, 0, 0x1C2}, {g_422C + 214, 4, 128, 0, 0x1C3}, {g_422C + 222, 8, 97, 0, 0x1C4}, {g_422C + 236, 16, 67, 0, 0x1C5}, {g_422C + 251, 32, 68, 0, 0x1C6}, {g_422C + 263, 64, 69, 0, 0x1C7}, {g_422C + 274, 128, 70, 0, 0x1C8}, {g_422C + 287, 0x100, 71, 0, 0x1C9}, {g_422C + 301, 0x400, 73, 0, 0x1CA}, {g_422C + 317, 0x200, 72, 0, 0x1CB}, {g_422C + 333, 0x800, 74, 0, 0x1CC}, {g_422C + 344, 0x1000, 75, 0, 0x1CD}, {g_422C + 354, 0x2000, 76, 0, 0x1CE}, {g_422C + 364, 0x4000, 119, 0, 0x1CF}, {g_4070 + 48, 0x8000, 78, 0, 0x1D0}, {g_40B4 + 63, 0x10000, 79, 0, 0x1D1}, {g_422C + 375, 0x20000, 80, 0, 0x1D2}, {g_422C + 382, 0x40000, 81, 0, 0x1D3}, {g_4128 + 120, 0x80000, 82, 0, 0x1D4}, {g_422C + 395, 0x100000, 83, 0, 0x1D5}, {g_422C + 407, 0x200000, 84, 0, 0x1D6}, {g_422C + 423, 0x400000, 85, 0, 0x1D7}, {g_422C + 434, 0x800000, 86, 0, 0x1D8}, {g_422C + 446, 0x1000000, 87, 0, 0x1D9}, {g_422C + 454, 0x2000000, 88, 0, 0x1DA}, {g_422C + 460, 0x4000000, 89, 0, 0x1DB}, {g_422C + 471, 0x8000000, 65, 0, 0x1DC}, {g_422C + 486, 0x10000000, 91, 0, 0x1DD}, {g_422C + 500, 0x20000000, 92, 0, 0x1DE}, {g_422C + 511, 0x40000000, 93, 0, 0x1DF}, {g_422C + 525, -0x80000000, 94, 0, 0x1E0}};
+struct s_3C9E g_3DDE[15] = {{g_422C + 541, 1, 101, 0, 0x1E1}, {g_422C + 549, 2, 111, 0, 0x1E2}, {g_422C + 559, 4, 112, 0, 0x1E3}, {g_422C + 569, 8, 113, 0, 0x1E4}, {g_422C + 580, 16, 95, 0, 0x1E5}, {g_422C + 588, 32, 96, 0, 0x1E6}, {g_422C + 597, 64, 114, 0, 0x1E7}, {g_422C + 609, 128, 122, 0, 0x1E8}, {g_422C + 609, 0x100, 123, 0, 0x1E9}, {g_422C + 609, 0x200, 124, 0, 0x1EA}, {g_422C + 623, 0x400, 121, 0, 0x1EB}, {g_422C + 634, 0x800, 77, 0, 0x1EC}, {g_422C + 640, 0x1000, 99, 0, 0x1ED}, {g_422C + 644, 0x2000, 100, 0, 0x1EE}, {g_422C + 661, 0x4000, 98, 0, 0x1EF}};
+struct s_3C9E g_3E74[21] = {{g_4128 + 120, 0x80000, 0, 0, 0x22C}, {g_422C + 263, 64, 1, 0, 0x22D}, {g_422C + 634, 0x4000, 2, 0, 0x22E}, {g_422C + 423, 0x400000, 3, 0, 0x22F}, {g_422C + 274, 128, 4, 0, 0x230}, {g_422C + 287, 0x100, 5, 0, 0x231}, {g_422C + 454, 0x2000000, 6, 0, 0x232}, {g_422C + 460, 0x4000000, 7, 0, 0x233}, {g_4070 + 48, 0x8000, 8, 0, 0x234}, {g_422C + 486, 0x10000000, 9, 0, 0x235}, {g_422C + 354, 0x2000, 10, 0, 0x236}, {g_422C + 511, 0x40000000, 11, 0, 0x237}, {g_422C + 525, -0x80000000, 12, 0, 0x238}, {g_422C + 317, 0x200, 13, 0, 0x239}, {g_422C + 301, 0x400, 14, 0, 0x23A}, {g_422C + 222, 8, 15, 0, 0x23B}, {g_422C + 375, 0x20000, 16, 0, 0x23C}, {g_422C + 382, 0x40000, 17, 0, 0x23D}, {g_422C + 200, 2, 21, 0, 0x23E}, {g_422C + 471, 0x8000000, 20, 0, 0x23F}, {g_44CB, 0x20000000, 18, 0, 0x240}};
+char *g_3F46[6] = {g_44CB + 8, g_44CB + 16, g_44CB + 24, g_44CB + 32, g_44CB + 38, g_44CB + 50};
+char *g_3F52[9] = {g_44CB + 59, g_44CB + 64, g_44CB + 73, g_44CB + 81, g_44CB + 50, g_44CB + 91, g_44CB + 96, g_44CB + 107, g_44CB + 118};
 void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
 {
     int value;
@@ -475,7 +487,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
     }
     bits = g_9EC2[unit].f_17;
     if (bits & 0xC0) {
-        FUN_06637(list->f_000[n], g_4656);
+        FUN_06637(list->f_000[n], "Stasis");
         list->f_4B0[n] = -1L;
         list->f_550[n] = g_97F8[115];
         list->f_5A0[n] = 0x22a;
@@ -493,6 +505,52 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
     }
     *count = n;
 }
+
+struct s_3F64 g_3F64[33] = {{"Vampiric", ", life draining", 1}, {g_422C + 156, ", armor piercing", 4}, {"Cloak of Fear", ", as cloak of fear spell", 8}, {g_422C + 52, ", resist or be disintegrated", 16}, {"Wraithform", ", as wraithform spell", 32}, {g_40B4 + 76, ", as regeneration spell", 64}, {g_4627, ", as pathfinding spell", 128}, {g_422C + 287, ", as water walking spell", 0x100}, {g_422C + 317, ", as resist elements spell", 0x200}, {g_422C + 301, ", as elemental armor spell", 0x400}, {"Doom", ", ignores armor", 0x800}, {g_422C + 354, ", as swiftness spell", 0x2000}, {g_422C + 634, ", doubles attacks", 0x4000}, {g_4070 + 48, ", as the invisibility spell", 0x8000}, {"Death", ", save at -3 or die", 0x10000}, {g_422C + 375, ", as flight spell", 0x20000}, {g_422C + 382, ", as resist magic spell", 0x40000}, {g_4128 + 120, ", as magic immunity spell", 0x80000}, {g_422C + 99, ", target loses 2-20 mana", 0x1000000}, {"Holy Avenger", ", as bless & dispel evil spell", 0x200000}, {g_422C + 423, ", as true sight spell", 0x400000}, {"Phantasmal", ", ignores armor & illusion attacks", 0x800000}, {"Flaming", ", +3 attack strength", 0x100000}, {g_422C + 454, ", as bless spell", 0x2000000}, {g_422C + 460, ", as lion heart spell", 0x4000000}, {"Stoning", ", resist at -1 or be stoned", 0x1000}, {g_422C + 486, ", as planar travel spell", 0x10000000}, {g_44CB, ", as merging spell", 0x20000000}, {g_422C + 511, ", as righteousness spell", 0x40000000}, {g_422C + 525, ", as invulnerability spell", 0x80000000}, {g_422C + 200, ", as guardian wind spell", 2}, {g_422C + 471, ", as giant strength spell", 0x8000000}, {(char *)0x614C, (char *)0x6772, 0x68532065}};
+char g_406C[4] = "ield";
+char g_4070[68] = "\000Plane Shift\000Wall Crusher\000Healer\000Create Outpost\000Invisibility\000Create ";
+char g_40B4[116] = "Undead\000Long Range\000Land Corruption\000Meld With Node\000Non Corporeal\000Wind Walking\000Regeneration\000Purify\000Negate First Strike";
+char g_4128[158] = "Lucky\000Poison Immunity\000Fire Immunity\000Stoning Immunity\000Weapon Immunity\000Missiles Immunity\000Illusions Immunity\000Cold Immunity\000Magic Immunity\000Death Immunity\000Healing ";
+char g_41C6[102] = "Spell\000Fire Ball Spell\000Doombolt Spell\000Immolation\000Cause Fear Spell\000Web Spell\000Resistance To All\000Holy Bonu";
+char g_422C[671] = "s\000Armor Piercing\000Poison\000Life Steal\000Automatic Damage\000Destruction\000Illusion\000Stoning Touch\000Death Touch\000Power Drain\000Dispel Evil\000Chaos Channel\000Thrown\000Fire Breath\000Lightning\000Stoning Gaze\000Doom Gaze\000Death Gaze\000Guardian Wind\000Berserk\000Cloak Of Fear\000Black Channels\000Wraith Form\000Regenerate\000Path Finding\000Water Walking\000Elemental Armor\000Resist Elements\000Stone Skin\000Iron Skin\000Endurance\000Spell Lock\000Flight\000Resist Magic\000Flame Blade\000Eldritch Weapon\000True Sight\000Holy Weapon\000Heroism\000Bless\000Lion Heart\000Giant Strength\000Planar Travel\000Holy Armor\000Righteousness\000Invulnerability\000Vertigo\000Confusion\000Whirlwind\000Mind Storm\000Shatter\000Weakness\000Black Sleep\000Warp Creature\000Mind Twist\000Haste\000Web\000Creature Binding\000Posession";
+char g_44CB[127] = "Merging\000Recruit\000Regular\000Veteran\000Elite\000Ultra Elite\000Champion\000Hero\000Myrmidon\000Captain\000Commander\000Lord\000Grand Lord\000Super Hero\000Demi-God";
+char g_454A[2] = "I";
+char g_454C[3] = "II";
+char g_454F[4] = "III";
+char g_4553[3] = "IV";
+char g_4556[3] = " (";
+char g_4559[5] = " ep)";
+char g_455E[11] = "Leadership";
+char g_4569[2] = "}";
+char g_456B[10] = "Legendary";
+char g_4575[12] = "Blademaster";
+char g_4581[11] = "Armsmaster";
+char g_458C[13] = "Constitution";
+char g_4599[6] = "Might";
+char g_459F[13] = "Arcane Power";
+char g_45AC[5] = "Sage";
+char g_45B1[2] = " ";
+char g_45B3[4] = " rp";
+char g_45B7[13] = "Prayermaster";
+char g_45C4[8] = "Agility";
+char g_45CC[8] = "Charmed";
+char g_45D4[6] = "Noble";
+char g_45DA[1] = {32};
+char g_45DB[2] = "+";
+char g_45DD[7] = "Caster";
+char g_45E4[4] = " mp";
+char g_45E8[5] = "Rock";
+char g_45ED[6] = "Arrow";
+char g_45F3[7] = "Bullet";
+char g_45FA[3] = " x";
+char g_45FD[8] = " To Hit";
+char g_4605[13] = "Construction";
+char g_4612[9] = "Scouting";
+char g_461B[12] = "Teleporting";
+char g_4627[12] = "Pathfinding";
+char g_4633[12] = "Mountaineer";
+char g_463F[9] = "Forester";
+char g_4648[14] = "Summon Demons";
 
 void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
 {
@@ -649,7 +707,7 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
         FUN_06637(names[n], g_45DB);
         FUN_05CD0(g_9136[item].f_24, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49A4);
+        FUN_065FE(names[n], " Attack");
         n++;
     }
     if (g_9136[item].f_25 > 0 && n < 5) {
@@ -663,35 +721,35 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
         FUN_06637(names[n], g_45DB);
         FUN_05CD0(g_9136[item].f_26, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49AC);
+        FUN_065FE(names[n], " Defense");
         n++;
     }
     if (g_9136[item].f_27 > 0 && n < 5) {
         FUN_06637(names[n], g_45DB);
         FUN_05CD0(g_9136[item].f_27 / 2, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49B5);
+        FUN_065FE(names[n], " Movement");
         n++;
     }
     if (g_9136[item].f_28 > 0 && n < 5) {
         FUN_06637(names[n], g_45DB);
         FUN_05CD0(g_9136[item].f_28, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49BF);
+        FUN_065FE(names[n], " Resistance");
         n++;
     }
     if (g_9136[item].f_29 > 0 && n < 5) {
         FUN_06637(names[n], g_45DB);
         FUN_05CD0(g_9136[item].f_29, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49CB);
+        FUN_065FE(names[n], " Spell Skill");
         n++;
     }
     if (g_9136[item].f_2A > 0 && n < 5) {
-        FUN_06637(names[n], g_49D8);
+        FUN_06637(names[n], "-");
         FUN_05CD0(g_9136[item].f_2A, buf, 10);
         FUN_065FE(names[n], buf);
-        FUN_065FE(names[n], g_49DA);
+        FUN_065FE(names[n], " Spell Save");
         n++;
     }
     if (g_9136[item].f_2B > 0 && n < 5) {

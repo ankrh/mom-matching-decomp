@@ -33,6 +33,35 @@
    g_9ECA[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
  */
 #include "MOM.H"
+char g_6C4A[8] = "Spellscr";
+char g_6C52[1] = {0};
+char g_6C53[8] = "Monster";
+char g_6C5B[10] = " Summoned";
+char g_6C65[15] = "Item Enchanted";
+char g_6C74[14] = "Hero Summoned";
+char g_6C82[18] = "Champion Summoned";
+char g_6C94[6] = "Music";
+char g_6C9A[9] = "spellscr";
+char g_6CA3[5] = " of ";
+char g_6CA8[10] = "You cast ";
+char g_6CB2[8] = " casts ";
+char g_6CBA[10] = "Destroyed";
+char g_6CC4[8] = "moodwiz";
+char g_6CCC[9] = "BACKGRND";
+char g_6CD5[7] = "Specfx";
+char g_6CDC[9] = "Diplomac";
+char g_6CE5[30] = "You have completed casting...";
+char g_6D03[13] = " has cast...";
+char g_6D10[9] = "SPELLSCR";
+char g_6D19[6] = "MAGIC";
+char g_6D1F[7] = "Lilwiz";
+char g_6D26[9] = "hlpentry";
+char g_6D2F[4] = " MP";
+char g_6D33[21] = "Choose target for a ";
+char g_6D48[7] = " spell";
+char g_6D4F[24] = " has been spell blasted";
+char g_6D67[8] = " loses ";
+char g_6D6F[27] = " points of casting ability";
 
 void far FUN_B6960(int a, int b)
 {
@@ -646,11 +675,11 @@ void far FUN_B7D85(void)
             FUN_065FE(g_C7FC, g_6D67);
             FUN_05CD0(g_CA12, num, 10);
             FUN_065FE(g_C7FC, num);
-            FUN_065FE(g_C7FC, g_6D8A);
+            FUN_065FE(g_C7FC, " points of mana");
             break;
         case 3:
-            FUN_065FE(g_C7FC, g_C7FC[FUN_06699(g_C7FC) - 1] == 's' ? g_6D9A : g_6D9D);
-            FUN_065FE(g_C7FC, g_6DA1);
+            FUN_065FE(g_C7FC, g_C7FC[FUN_06699(g_C7FC) - 1] == 's' ? "' " : "'s ");
+            FUN_065FE(g_C7FC, " relations have been subverted");
             break;
         }
     }
@@ -683,14 +712,14 @@ int far FUN_B8101(int a)
                               x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, g_6C52, -1);
     }
     if (a != 0x3a) {
-        done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, g_6DC0, -1);
+        done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, "\033", -1);
         g_BB7A[1].f_00 = -1;
         g_BB7A[2].f_00 = -1;
         for (i = 0; i < 4; i++) {
             g_BB7A[i + 3].f_00 = 0x10f;
         }
     } else {
-        done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, g_6DC0, -1);
+        done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
         g_BB7A[0].f_00 = -1;
         for (i = 0; i < 4; i++) {
             if (g_9ECA[i + 1].f_52 == 0) {
@@ -716,7 +745,7 @@ int far FUN_B8101(int a)
                 if (a == 0x3a) {
                     cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
                     if (cost > g_9ECA[0].f_25C) {
-                        FUN_08C3F(g_6DC2, 0, g_C7FC, 0x44, 1, 0x96);
+                        FUN_08C3F("message", 0, g_C7FC, 0x44, 1, 0x96);
                         FUN_CF622(g_C7FC);
                     } else {
                         g_CA4C = 1;
@@ -738,14 +767,14 @@ int far FUN_B8101(int a)
                                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, g_6C52, -1);
                 }
                 if (a != 0x3a) {
-                    done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, g_6DC0, -1);
+                    done_key = FUN_1DB79(x + 0x28, y + 0x91, g_6C52, g_CA2A, "\033", -1);
                     g_BB7A[1].f_00 = -1;
                     g_BB7A[2].f_00 = -1;
                     for (i = 0; i < 4; i++) {
                         g_BB7A[i + 3].f_00 = 0x10f;
                     }
                 } else {
-                    done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, g_6DC0, -1);
+                    done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
                     g_BB7A[0].f_00 = -1;
                     for (i = 0; i < 4; i++) {
                         if (g_9ECA[i + 1].f_52 == 0) {

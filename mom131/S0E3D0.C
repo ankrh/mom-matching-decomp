@@ -27,6 +27,8 @@
    each FUN_07F20 of a block of 8 from FUN_07B8F.
  */
 #include "MOM.H"
+int g_7840 = 0;
+int g_7842 = 0;
 
 void far FUN_0E3D1(int x, int y, int w, char *s, int align)
 {

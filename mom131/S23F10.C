@@ -27,6 +27,19 @@
    or has no T, else the T value g_E8CA capped at 4.
  */
 #include "MOM.H"
+int g_82A8 = 0;
+int g_82AA = 0;
+int g_82AC = 0;
+int g_82AE = -1;
+int g_82B0 = -1;
+int g_82B2 = -2;
+char g_82B4[2] = {-2, -1};
+long g_82B6 = 0;
+char g_82BA[4] = {0, 0, 0, 0};
+int g_82BE = 0;
+char g_82C0[6] = "AIDT\000";
+int g_82C6[4] = {16, 10, 10, 10};
+int *g_82CE[4] = {(int *)0xE8BE, (int *)0xE8C0, (int *)0xE8C2, (int *)&g_E8CA};
 
 int far *far FUN_23F14(int handle, int b, int a)
 {

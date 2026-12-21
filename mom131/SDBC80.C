@@ -7,6 +7,9 @@
  *   cost is below range, else 0.
  */
 #include "MOM.H"
+int g_70C8[8] = {-20, 20, 22, -22, -21, 21, -1, 1};
+int g_70D8[8] = {-20, -0x3E8, 22, -0x3E8, -21, 21, -0x3E8, 1};
+int g_70E8[8] = {-0x3E8, 20, -0x3E8, -22, -21, 21, -1, -0x3E8};
 
 int far FUN_DBC80(int x0, int y0, int x1, int y1)
 {

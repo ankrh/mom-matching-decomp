@@ -465,7 +465,7 @@ void far FUN_7C326(void)
         n = 13;
     }
     FUN_13913(x1 + 11, y1 + 22, g_924C[n]);
-    FUN_0CC63(x1 + 3, y1 + 32, g_59A6);
+    FUN_0CC63(x1 + 3, y1 + 32, "Hits");
     FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
     FUN_77729(g_C58A, x1 + 19, y1 + 34);
@@ -477,10 +477,10 @@ void far FUN_7C326(void)
     FUN_13913(x1 + 50, y1 + 15, g_924C[14]);
     if (g_922A[g_C58A].f_40 > 0) {
         FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_40);
-        FUN_0CC63(x1 + 51, y1 + 24, g_59AB);
+        FUN_0CC63(x1 + 51, y1 + 24, "mp");
     } else if (g_922A[g_C58A].f_03 > 0) {
         FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_03);
-        FUN_0CC63(x1 + 51, y1 + 24, g_59AE);
+        FUN_0CC63(x1 + 51, y1 + 24, "ammo");
     }
     if (g_9EC2[type].f_0C > 0) {
         if (g_9EC2[type].f_0C > 6) {

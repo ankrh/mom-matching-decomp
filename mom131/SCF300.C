@@ -16,7 +16,7 @@
  *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
  * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
  *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
- * FUN_D05B4: after FUN_D20A6, loads from the g_6FE4 file the three box pictures of the given
+ * FUN_D05B4: after FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given
  *            style (into g_CAF6, g_CAEE, g_CAE6) and the 5 portraits of g_9408.
  * FUN_D0744: like FUN_D0CC4 with the box centred on the given x (less half the text width) and
  *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
@@ -41,6 +41,21 @@
  * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from g_998E to the FUN_EBE80 segment.
  */
 #include "MOM.H"
+char g_6F78[5] = {17, 17, 17, 17, 17};
+char g_6F7D[5] = {6, 9, 11, 13, 15};
+char g_6F82[5] = {20, -78, -77, -76, -76};
+char g_6F87[5] = {102, -5, -5, -5, -5};
+char g_6F8C[5] = {-28, -28, -28, -28, -28};
+char g_6F91[5] = "-----";
+int g_6F96 = 0;
+int g_6F98 = 0;
+int g_6F9A = 0;
+char g_6F9C[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}};
+char g_6FB0[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}};
+int g_6FC4[5] = {-2, 0, -22, 8, 2};
+int g_6FCE[5] = {2, -20, -4, -12, -3};
+int g_6FD8[5] = {70, 73, 62, 68, 70};
+int g_6FE2 = 1;
 
 int far FUN_CF300(char *msg)
 {
@@ -57,10 +72,10 @@ int far FUN_CF300(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    g_CAD2 = FUN_08266(g_6FE4, 0, g_998E);
-    g_CAD0 = FUN_08283(g_6FE4, 1, g_998E);
-    g_CACE = FUN_08283(g_6FE4, 3, g_998E);
-    g_CACC = FUN_08283(g_6FE4, 4, g_998E);
+    g_CAD2 = FUN_08266("RESOURCE", 0, g_998E);
+    g_CAD0 = FUN_08283("RESOURCE", 1, g_998E);
+    g_CACE = FUN_08283("RESOURCE", 3, g_998E);
+    g_CACC = FUN_08283("RESOURCE", 4, g_998E);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);
@@ -133,10 +148,10 @@ void far FUN_CF64A(char *msg)
     int done;
 
     FUN_D20A6();
-    g_CB08 = FUN_08266(g_6FE4, 0x26, g_998E);
-    g_CB06 = FUN_08283(g_6FE4, 0x27, g_998E);
-    g_CB04 = FUN_08283(g_6FE4, 0x31, g_998E);
-    g_CB02 = FUN_08283(g_6FE4, 0x32, g_998E);
+    g_CB08 = FUN_08266("RESOURCE", 0x26, g_998E);
+    g_CB06 = FUN_08283("RESOURCE", 0x27, g_998E);
+    g_CB04 = FUN_08283("RESOURCE", 0x31, g_998E);
+    g_CB02 = FUN_08283("RESOURCE", 0x32, g_998E);
     FUN_224E9();
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
@@ -197,22 +212,22 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     FUN_127E3();
     FUN_1291A();
     FUN_D20A6();
-    g_CB4A = FUN_08266(g_6FE4, 5, g_998E);
-    g_CB48 = FUN_08283(g_6FE4, 6, g_998E);
-    g_CB46 = FUN_08283(g_6FE4, 7, g_998E);
-    g_CB44 = FUN_08283(g_6FE4, 9, g_998E);
-    g_CB42 = FUN_08283(g_6FE4, 8, g_998E);
-    g_CB40 = FUN_08283(g_6FE4, 10, g_998E);
-    g_CB3E = FUN_08283(g_6FE4, 11, g_998E);
-    g_CB14 = FUN_08283(g_6FE4, 0x20, g_998E);
-    g_CB12 = FUN_08283(g_6FE4, 0x21, g_998E);
-    g_CB10 = FUN_08283(g_6FE4, 0x22, g_998E);
-    g_CB0E = FUN_08283(g_6FE4, 0x23, g_998E);
-    g_CB0C = FUN_08283(g_6FE4, 0x24, g_998E);
-    g_CB0A = FUN_08283(g_6FE4, 0x25, g_998E);
+    g_CB4A = FUN_08266("RESOURCE", 5, g_998E);
+    g_CB48 = FUN_08283("RESOURCE", 6, g_998E);
+    g_CB46 = FUN_08283("RESOURCE", 7, g_998E);
+    g_CB44 = FUN_08283("RESOURCE", 9, g_998E);
+    g_CB42 = FUN_08283("RESOURCE", 8, g_998E);
+    g_CB40 = FUN_08283("RESOURCE", 10, g_998E);
+    g_CB3E = FUN_08283("RESOURCE", 11, g_998E);
+    g_CB14 = FUN_08283("RESOURCE", 0x20, g_998E);
+    g_CB12 = FUN_08283("RESOURCE", 0x21, g_998E);
+    g_CB10 = FUN_08283("RESOURCE", 0x22, g_998E);
+    g_CB0E = FUN_08283("RESOURCE", 0x23, g_998E);
+    g_CB0C = FUN_08283("RESOURCE", 0x24, g_998E);
+    g_CB0A = FUN_08283("RESOURCE", 0x25, g_998E);
     for (i = 0; i < 5; i++) {
-        g_CB2A[i] = FUN_08283(g_6FE4, i + 12, g_998E);
-        g_CB16[i] = FUN_08283(g_6FE4, 0x16, g_998E);
+        g_CB2A[i] = FUN_08283("RESOURCE", i + 12, g_998E);
+        g_CB16[i] = FUN_08283("RESOURCE", 0x16, g_998E);
     }
     for (i = 5; i < 10; i++) {
         g_CB2A[i] = g_CB2A[i - 5];
@@ -404,28 +419,28 @@ void far FUN_D05B4(int style, unsigned need)
     FUN_07A7D(g_998E, 10, g_998E + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
-        g_CAF6[0] = FUN_08283(g_6FE4, 0x2E, g_998E);
-        g_CAEE[0] = FUN_08283(g_6FE4, 0x2F, g_998E);
-        g_CAE6[0] = FUN_08283(g_6FE4, 0x30, g_998E);
+        g_CAF6[0] = FUN_08283("RESOURCE", 0x2E, g_998E);
+        g_CAEE[0] = FUN_08283("RESOURCE", 0x2F, g_998E);
+        g_CAE6[0] = FUN_08283("RESOURCE", 0x30, g_998E);
         break;
     case 1:
-        g_CAF6[1] = FUN_08283(g_6FE4, 0x2B, g_998E);
-        g_CAEE[1] = FUN_08283(g_6FE4, 0x2C, g_998E);
-        g_CAE6[1] = FUN_08283(g_6FE4, 0x2D, g_998E);
+        g_CAF6[1] = FUN_08283("RESOURCE", 0x2B, g_998E);
+        g_CAEE[1] = FUN_08283("RESOURCE", 0x2C, g_998E);
+        g_CAE6[1] = FUN_08283("RESOURCE", 0x2D, g_998E);
         break;
     case 2:
-        g_CAF6[2] = FUN_08283(g_6FE4, 0x28, g_998E);
-        g_CAEE[2] = FUN_08283(g_6FE4, 0x29, g_998E);
-        g_CAE6[2] = FUN_08283(g_6FE4, 0x2A, g_998E);
+        g_CAF6[2] = FUN_08283("RESOURCE", 0x28, g_998E);
+        g_CAEE[2] = FUN_08283("RESOURCE", 0x29, g_998E);
+        g_CAE6[2] = FUN_08283("RESOURCE", 0x2A, g_998E);
         break;
     case 3:
-        g_CAF6[3] = FUN_08283(g_6FE4, 0x38, g_998E);
-        g_CAEE[3] = FUN_08283(g_6FE4, 0x39, g_998E);
-        g_CAE6[3] = FUN_08283(g_6FE4, 0x3A, g_998E);
+        g_CAF6[3] = FUN_08283("RESOURCE", 0x38, g_998E);
+        g_CAEE[3] = FUN_08283("RESOURCE", 0x39, g_998E);
+        g_CAE6[3] = FUN_08283("RESOURCE", 0x3A, g_998E);
         break;
     }
     for (i = 0; i < 5; i++)
-        g_9408[i] = FUN_08283(g_6FE4, i + 0x33, g_998E);
+        g_9408[i] = FUN_08283("RESOURCE", i + 0x33, g_998E);
 }
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)

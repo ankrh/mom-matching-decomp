@@ -16,11 +16,11 @@
    FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active g_922A
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
    FUN_9EC30: returns FUN_08283 of the g_019C f_22 / 16 of a g_922A record's g_9EC2 type
-   (g_6066 entry 0x6A if 0, g_606E entry 0 if 13, else g_6066 entry of that value).
+   ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
    FUN_9ECB2: returns FUN_08283 of the g_019C f_22 & 0xF of a g_922A record's g_9EC2 type
-   (g_6066 entry 0x6A if 8, else g_6077 entry of that value).
-   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of g_607F (g_912C field 0x1E >= 0)
-   or g_6087 (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
+   ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
+   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (g_912C field 0x1E >= 0)
+   or "NEWSOUND" (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
    FUN_9EDAA: if g_9274 field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a g_922A record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
@@ -36,7 +36,7 @@
    plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
-   f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, g_6090 refused
+   f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
    via FUN_40478; loads g_922A with owner 5's units if g_019C f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's g_922A records with
@@ -45,7 +45,7 @@
    (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active g_922A records, +ours*50/theirs - 50 over g_9EC2
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
-   FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its g_60BD/g_60C6 images,
+   FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the g_CACE button, 0 for the other or escape.
    FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
    g_CAD2/g_CAD0 at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
@@ -297,11 +297,11 @@ int far FUN_9EC30(int unit)
 
     result = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_22 / 16;
     if (result == 0) {
-        result = FUN_08283(g_6066, 0x6A, g_9D20);
+        result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else if (result == 13) {
-        result = FUN_08283(g_606E, 0, g_9D20);
+        result = FUN_08283("newsound", 0, g_9D20);
     } else {
-        result = FUN_08283(g_6066, result, g_9D20);
+        result = FUN_08283("soundfx", result, g_9D20);
     }
     return result;
 }
@@ -311,9 +311,9 @@ int far FUN_9ECB2(int unit)
 
     result = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_22 & 0xF;
     if (result == 8) {
-        result = FUN_08283(g_6066, 0x6A, g_9D20);
+        result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else {
-        result = FUN_08283(g_6077, result, g_9D20);
+        result = FUN_08283("cmbtsnd", result, g_9D20);
     }
     return result;
 }
@@ -323,9 +323,9 @@ void far FUN_9ED16(int wizard)
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
         if (g_912C[wizard].f_1E > -1) {
-            g_9132 = FUN_08283(g_607F, g_912C[wizard].f_1E, g_9D20);
+            g_9132 = FUN_08283("SOUNDFX", g_912C[wizard].f_1E, g_9D20);
         } else {
-            g_9132 = FUN_08283(g_6087, FUN_02CC8(g_912C[wizard].f_1E), g_9D20);
+            g_9132 = FUN_08283("NEWSOUND", FUN_02CC8(g_912C[wizard].f_1E), g_9D20);
         }
         FUN_07CF0(g_9D20);
     } else {
@@ -514,7 +514,7 @@ void far FUN_9F3E7(int count, int *units)
         g_C974 = 0;
         if (attacker == 0) {
             if (g_BDAC == 1) {
-                i = FUN_9FACE(g_6090);
+                i = FUN_9FACE("Do you wish to completely destroy this city?");
                 if (i == 0) {
                     g_C974 = 1;
                 }
@@ -713,10 +713,10 @@ int far FUN_9FACE(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    g_CAD2 = FUN_08266(g_60BD, 0, g_998E);
-    g_CAD0 = FUN_08283(g_60BD, 1, g_998E);
-    g_CACE = FUN_08283(g_60C6, 0x51, g_998E);
-    g_CACC = FUN_08283(g_60C6, 0x52, g_998E);
+    g_CAD2 = FUN_08266("RESOURCE", 0, g_998E);
+    g_CAD0 = FUN_08283("RESOURCE", 1, g_998E);
+    g_CACE = FUN_08283("compix", 0x51, g_998E);
+    g_CACC = FUN_08283("compix", 0x52, g_998E);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);
@@ -725,10 +725,10 @@ int far FUN_9FACE(char *msg)
     g_CB52 = g_6F96 + 0x44;
     g_CB50 = (200 - height) / 2 + g_6F98;
     FUN_1E9D3();
-    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, g_606D, g_CACE, g_60CD, -1);
-    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, g_606D, g_CACC, g_60CF, -1);
-    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, g_606D, -1);
-    background = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_60D1, -1);
+    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", g_CACE, "N", -1);
+    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "R", -1);
+    box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
+    background = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(0x70, 0x3E0, 1);
     done = 0;
     while (done == 0) {

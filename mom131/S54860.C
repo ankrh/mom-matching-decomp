@@ -14,6 +14,7 @@
  * FUN_569CB sets up the alchemy panel's slider, buttons and click areas.
  */
 #include "MOM.H"
+int g_347E = 1;
 void far FUN_54860(void)
 {
     register int i;

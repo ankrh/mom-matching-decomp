@@ -3,6 +3,8 @@
    FUN_EBE80: calls FUN_09720 with 1 and g_E5F4, then returns g_760C.
  */
 #include "MOM.H"
+char g_7118[5] = "\271////";
+char g_711D[5] = "\2707777";
 
 void far FUN_EB900(int entry)
 {

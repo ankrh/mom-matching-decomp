@@ -7,6 +7,7 @@
    images, and builds the row of book images from the wizard's spell books per realm.
  */
 #include "MOM.H"
+char *g_35A4[16] = {"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed", "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
 void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
 {
@@ -178,7 +179,7 @@ void far FUN_56E4C(void)
     g_BB7A[11].f_00 = -1;
     g_BB7A[12].f_00 = -1;
     g_BB7A[13].f_00 = -1;
-    FUN_06637(g_BFBC, g_35C8);
+    FUN_06637(g_BFBC, "");
     count = 0;
     retorts = &g_9ECA[g_C254].f_64;
     for (i = 0; i < 18; i++) {
@@ -189,7 +190,7 @@ void far FUN_56E4C(void)
         FUN_0C62F(0xEA);
         FUN_0C54E(1, 15, 0, 0);
         FUN_0C662(1);
-        FUN_06637(g_BFBC, g_35C8);
+        FUN_06637(g_BFBC, "");
         x0 = g_C25A + 13;
         x = x0;
         y = g_C258 + 0x6F;
@@ -214,7 +215,7 @@ void far FUN_56E4C(void)
             g_BB7A[i + 8].f_08 = y + 5;
             g_BB7A[i + 8].f_00 = helps[list[i]];
             x = x + width + 1;
-            FUN_06637(g_BFBC, g_35C8);
+            FUN_06637(g_BFBC, "");
         }
         FUN_0CC63(x, y, ".");
     }

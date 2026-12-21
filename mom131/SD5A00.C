@@ -41,6 +41,30 @@
  * FUN_D887C: does nothing (an empty routine).
  */
 #include "MOM.H"
+int g_706E = 0;
+int g_7070 = 0;
+char g_7072[2] = {1, 0};
+int g_7074 = 0;
+int g_7076 = 0;
+int g_7078 = 0;
+int g_707A = 0;
+char g_707C[2] = {0, 0};
+int g_707E = 0;
+int g_7080 = 0;
+int g_7082 = 0;
+int g_7084 = 0;
+int g_7086 = 0;
+int g_7088 = 0;
+int g_708A = 0;
+char g_708C[2] = {0, 0};
+int g_708E = 0;
+int g_7090 = 0;
+int g_7092 = 0;
+int g_7094 = 0;
+int g_7096 = 0;
+int g_7098 = 1;
+int g_709A = 3;
+int g_709C = 0;
 
 void far FUN_D5A00(int a, int b, int c)
 {

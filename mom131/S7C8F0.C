@@ -3,6 +3,7 @@
    FUN_7CA92: draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and percentage.
  */
 #include "MOM.H"
+char *g_59B4[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
 void far FUN_7C8F0(void)
 {
     int picture;

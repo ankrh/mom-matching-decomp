@@ -128,6 +128,37 @@
    pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
    key char) and returns its index. */
 #include "MOM.H"
+int g_824A = 0;
+int g_824C = 0;
+int g_824E = 0;
+int g_8250 = -1;
+int g_8252 = 1;
+int g_8254 = -1;
+int g_8256 = -1;
+int g_8258 = 0;
+int g_825A = 2;
+int g_825C[6] = {0, 0, 0, 0x13F, 199, 0};
+int g_8268 = 0;
+int g_826A = 1;
+int g_826C = 0;
+int g_826E = 0;
+int g_8270 = 0;
+int g_8272 = 0;
+int g_8274 = 0;
+char g_8276[12] = "NOT IN USE\000";
+int g_8282 = 0;
+int g_8284 = 0;
+int g_8286 = 0;
+int g_8288 = 0;
+int g_828A = 0;
+int g_828C = 0;
+int g_828E = -1;
+int g_8290 = 0;
+int g_8292 = 0;
+int g_8294 = 0;
+int g_8296 = 0;
+int g_8298 = 0;
+int g_829A = 0;
 
 int far FUN_1906C(void)
 {

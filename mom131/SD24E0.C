@@ -18,6 +18,21 @@
  * FUN_D3F24: returns 1 if the g_9CDC tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  */
 #include "MOM.H"
+int g_6FF4 = 0;
+int g_6FF6 = 0;
+int g_6FF8 = 0;
+char g_6FFA[2] = {0, 0};
+int g_6FFC = 0;
+int g_6FFE = -1;
+int g_7000 = -1;
+int g_7002 = 2;
+int g_7004 = 0;
+char g_7006[4] = {0, 0, 0, 0};
+unsigned char g_700A[6] = {171, 216, 205, 201, 210, 50};
+unsigned char g_7010 = 50;
+unsigned char g_7011[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};
+signed char g_7034[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long g_7048 = 0xF9F9B;
 
 void far FUN_D24E0(void)
 {

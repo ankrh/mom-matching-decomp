@@ -42,6 +42,8 @@
  *            in the same two parts, then closes it.
  */
 #include "MOM.H"
+int g_70A2[5] = {0, -1, 0, 1, 0};
+int g_70AC[5] = {1, 0, -1, 0, 0};
 
 void far FUN_D89F0(int x, int y, int plane)
 {

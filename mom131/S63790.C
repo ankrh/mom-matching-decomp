@@ -20,6 +20,15 @@
  * FUN_650B2: sums g_019C's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's g_9CC8 entry into *p3 and *p4; returns 0 if either wizard is 5.
  */
 #include "MOM.H"
+int g_4C44 = 0;
+int g_4C46 = 0;
+char *g_4C48[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
+char *g_4C56[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
+char *g_4C64[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack", "[ Forget It", "", 0};
+char g_4C70[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101, 116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char *g_4CA0 = "How may I serve you:";
+char *g_4CA2 = "You propose a treaty: ";
+char *g_4CA4 = "Your actions: ";
 int far FUN_63790(void)
 {
     int key;
@@ -75,7 +84,7 @@ int far FUN_63790(void)
         case 0:
         case 1:
         case 2:
-            key = FUN_1DCC9(0, 0, 319, 199, g_4CB6, -1);
+            key = FUN_1DCC9(0, 0, 319, 199, "", -1);
             break;
         }
         if (done == 0) {
@@ -181,7 +190,7 @@ void far FUN_63B23(void)
         for (i = 0; i < 7; i++) FUN_06637(g_C3F0[i], g_4C48[i]);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(187);
-        choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+        choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
         switch (choice) {
         case -1:
         case 4:
@@ -238,7 +247,7 @@ void far FUN_63CC5(void)
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     FUN_0C63A(2);
-    choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:
         if (g_9ECA[0].f_152[g_C3FE] > 10) result = FUN_65A1E(75, 0);
@@ -307,12 +316,12 @@ int far FUN_64104(int mode)
         if (mode == 0) FUN_065FE(g_C3F0[i], g_9ECA[g_C30C[i]].f_01);
         else FUN_065FE(g_C3F0[i], g_9ECA[g_C30A[i]].f_01);
     }
-    FUN_06637(g_C3F0[i], g_4D70);
+    FUN_06637(g_C3F0[i], "[ Forget It");
     g_C3F0[i + 1][0] = 0;
     FUN_06637(g_C3E4, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
-    choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == count) return 0;
     if (mode == 0) return g_C30C[choice];
@@ -357,7 +366,7 @@ void far FUN_6423A(int msg, int result)
     FUN_682D9(g_C3EC, g_C3FE);
     done = 0;
     FUN_1E9D3();
-    handle = FUN_1DCC9(0, 0, 319, 199, g_4CB6, -1);
+    handle = FUN_1DCC9(0, 0, 319, 199, "", -1);
     while (done == 0) {
         FUN_07246();
         if (FUN_1FC38()) done = 1;
@@ -411,7 +420,7 @@ int far FUN_643DB(int mode)
     height = FUN_0ECA8(245, g_C3E4, 0);
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
-    choice = FUN_1F4B7(38, height + 142, 245, g_4CB6, g_4CB6 - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
     if (kind == 0) FUN_65CBF(g_C3FE, unit);
     else {
@@ -451,7 +460,7 @@ void far FUN_646A2(void)
     *g_C3F0[5] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
-    choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     result = 3;
     switch (choice) {
     case 0:

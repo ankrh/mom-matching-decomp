@@ -10,6 +10,7 @@
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
  */
 #include "MOM.H"
+int g_2F84 = 0;
 int far FUN_44E70(void)
 {
     int x, y, a, b;

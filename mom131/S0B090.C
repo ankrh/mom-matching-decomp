@@ -16,6 +16,10 @@
  * FUN_0B89D selects a rectangle drawing operation by mode.
  */
 #include "MOM.H"
+int g_76DA = 0;
+int g_76DC = 0;
+int g_76DE = 0x13F;
+int g_76E0 = 199;
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
     FUN_0797C();

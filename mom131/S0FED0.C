@@ -18,6 +18,12 @@
    FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
    FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y). */
 #include "MOM.H"
+unsigned long g_7846 = 0x35683568;
+int g_784A[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+int g_785A = 100;
+int g_785C = 50;
+int g_785E = 0;
+int g_7860 = 0;
 
 void far FUN_0FEDE(void)
 {

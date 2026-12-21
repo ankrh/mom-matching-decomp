@@ -589,14 +589,14 @@ int far FUN_9AD04(int a, int b, int x, int y)
             if (r1 != 0) {
                 if (r1 == 1) {
                     if (g_922A[a].f_35 == 0 && g_C432 == 0) {
-                        FUN_08C3F(g_5E9E, 0, g_C7FC, 3, 1, 0x96);
+                        FUN_08C3F("message", 0, g_C7FC, 3, 1, 0x96);
                         FUN_CF622(g_C7FC);
                     }
                     return 0;
                 }
                 if (r1 == 2) {
                     if (g_922A[a].f_35 == 0 && g_C432 == 0) {
-                        FUN_08C3F(g_5E9E, 0, g_C7FC, 4, 1, 0x96);
+                        FUN_08C3F("message", 0, g_C7FC, 4, 1, 0x96);
                         FUN_CF622(g_C7FC);
                     }
                     return 0;
