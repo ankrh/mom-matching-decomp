@@ -1088,8 +1088,8 @@ void far FUN_EB900(int);
 void far FUN_EBE7B(void);
 int far FUN_EBE80(void);
 void far FUN_07B45(int);
-extern int g_70A2[];
-extern int g_70AC[];
+extern int direction_dx[];
+extern int direction_dy[];
 extern int g_70C8[];
 extern int g_70D8[];
 extern int g_70E8[];
@@ -3113,7 +3113,7 @@ extern char g_M9488[];
 /* SD5A00.C */
 extern int g_CF9C, g_CF9A;
 /* SD89F0.C */
-extern int g_D382, g_D380;
+extern int attacker_floating_island, defender_floating_island;
 /* SDBC80.C */
 extern int *g_D384;
 /* SDC440.C */

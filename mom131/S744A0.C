@@ -627,7 +627,7 @@ int far FUN_75D93(int count, int *units)
     for (i = 0; i < count; i++) {
         FUN_8EAB9(units[i], &battle_units[g_C588]);
         if (unit_list[battle_units[g_C588].unit_idx].unit_type == spell_data[43].f_20.w) {
-            g_D382 = 1;
+            attacker_floating_island = 1;
             battle_units[g_C588].status = 3;
         }
         battle_units[g_C588].figure_pictures_idx = FUN_F2D72(unit_list[units[i]].unit_type, i);
@@ -648,7 +648,7 @@ int far FUN_75D93(int count, int *units)
                 unit_list[i].order = 0;
             FUN_8EAB9(i, &battle_units[g_C588]);
             if (unit_list[battle_units[g_C588].unit_idx].unit_type == spell_data[43].f_20.w) {
-                g_D380 = 1;
+                defender_floating_island = 1;
                 battle_units[g_C588].status = 3;
             }
             battle_units[g_C588].figure_pictures_idx = FUN_F2D72(unit_list[i].unit_type, g_C588);

@@ -42,10 +42,10 @@
  *            in the same two parts, then closes it.
  */
 #include "MOM.H"
-int g_D380;
-int g_D382;
-int g_70A2[5] = {0, -1, 0, 1, 0};
-int g_70AC[5] = {1, 0, -1, 0, 0};
+int defender_floating_island; /* 1 if the defender has a Floating Island in the combat */
+int attacker_floating_island; /* 1 if the attacker has a Floating Island in the combat */
+int direction_dx[5] = {0, -1, 0, 1, 0}; /* combat grid x step of direction 0 south, 1 west, 2 north, 3 east */
+int direction_dy[5] = {1, 0, -1, 0, 0}; /* combat grid y step of the same directions */
 
 void far FUN_D89F0(int x, int y, int plane)
 {
@@ -166,7 +166,7 @@ void far FUN_D89F0(int x, int y, int plane)
     FUN_0FF48((long)x * y * (plane + 5) + 10039);
     FUN_F2710(e, plane);
     if (g_709C == 0)
-        FUN_D8FC8(a, b, c, d, e, f, g, g_D382, g_D380, j, n, flags);
+        FUN_D8FC8(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
     g_D152 = 0;
     FUN_0FF48(saved);
     FUN_F2840();
@@ -652,8 +652,8 @@ void far FUN_DA0AE(int a, int *p)
                     cnt = 1;
                 }
                 prev = dir;
-                nx = x + g_70A2[dir];
-                ny = y + g_70AC[dir];
+                nx = x + direction_dx[dir];
+                ny = y + direction_dy[dir];
                 if (nx >= 0 && nx < 21 && ny >= 0 && dir != 1 && ny < 22) {
                     x = nx;
                     y = ny;
@@ -688,8 +688,8 @@ void far FUN_DA0AE(int a, int *p)
                         cnt = 1;
                 }
                 prev = dir;
-                nx = x + g_70A2[dir];
-                ny = y + g_70AC[dir];
+                nx = x + direction_dx[dir];
+                ny = y + direction_dy[dir];
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
@@ -723,8 +723,8 @@ void far FUN_DA0AE(int a, int *p)
                     cnt = 1;
                 }
                 prev = dir;
-                nx = x + g_70A2[dir];
-                ny = y + g_70AC[dir];
+                nx = x + direction_dx[dir];
+                ny = y + direction_dy[dir];
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
@@ -758,8 +758,8 @@ void far FUN_DA0AE(int a, int *p)
                     cnt = 1;
                 }
                 prev = dir;
-                nx = x + g_70A2[dir];
-                ny = y + g_70AC[dir];
+                nx = x + direction_dx[dir];
+                ny = y + direction_dy[dir];
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
@@ -847,8 +847,8 @@ void far FUN_DA7F3(int *p)
             } else
                 dir = FUN_0FFA8(4) - 1;
             alt = 1 - alt;
-            nx = x + g_70A2[dir];
-            ny = y + g_70AC[dir];
+            nx = x + direction_dx[dir];
+            ny = y + direction_dy[dir];
             ok = 1;
             if (dir == 1)
                 ok = 0;
@@ -872,8 +872,8 @@ void far FUN_DA7F3(int *p)
             } else
                 dir = FUN_0FFA8(4) - 1;
             alt = 1 - alt;
-            nx = x + g_70A2[dir];
-            ny = y + g_70AC[dir];
+            nx = x + direction_dx[dir];
+            ny = y + direction_dy[dir];
             ok = 1;
             if (dir == 1)
                 ok = 0;
@@ -1261,14 +1261,14 @@ void far FUN_DB7D5(int value, int count, int range, int base)
     for (i = 0; i < count; i++) {
         rx = FUN_0FFA8(21) - 1;
         ry = FUN_0FFA8(22) - 1;
-        x0 = g_70A2[FUN_0FFA8(4) - 1] + rx;
-        y0 = g_70AC[FUN_0FFA8(4) - 1] + ry;
+        x0 = direction_dx[FUN_0FFA8(4) - 1] + rx;
+        y0 = direction_dy[FUN_0FFA8(4) - 1] + ry;
         unused = -1;
         len = FUN_0FFA8(range) + base;
         for (j = 0; j < len; j++) {
             dir = FUN_0FFA8(4) - 1;
-            x = x0 + g_70A2[dir];
-            y = y0 + g_70AC[dir];
+            x = x0 + direction_dx[dir];
+            y = y0 + direction_dy[dir];
             if (x >= 21)
                 x = 20;
             if (y >= 22)
