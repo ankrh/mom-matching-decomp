@@ -1170,6 +1170,7 @@ void far FUN_E7440(int, int, int);
 void far FUN_E7D55(int, int, int, int);
 int far FUN_EABBF(int, int, int, int);
 void far FUN_E875E(int);
+void far FUN_E8501(int, int);
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
 extern signed char *g_D3EE, *g_D3F0;
 void far FUN_E54D2(int, int, int);

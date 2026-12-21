@@ -9,6 +9,7 @@
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
+ * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
@@ -943,11 +944,69 @@ int far FUN_E83F5(int a, int b, int *c, int *d, int e)
     __emit__(0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E8501(void)
+void far FUN_E8501(int player, int other)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j;
+    int x;
+    int y;
+    int plane;
+    int found;
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+    int ux;
+    int uy;
+    int up;
+    int count;
+    int i;
+    int n;
+
+    for (i = 0; i < g_910C; i++) {
+        if (g_9108[i].f_09 != 3)
+            continue;
+        x = g_9108[i].f_00;
+        y = g_9108[i].f_01;
+        plane = g_9108[i].f_02;
+        x0 = x - 1;
+        y0 = y - 1;
+        x1 = x + 1;
+        y1 = y + 1;
+        found = 0;
+        for (n = 0; n < g_BD94 && found == 0; n++) {
+            if (g_9CBC[n].f_0F < x0)
+                continue;
+            if (g_9CBC[n].f_0F > x1)
+                continue;
+            if (g_9CBC[n].f_10 < y0)
+                continue;
+            if (g_9CBC[n].f_10 > y1)
+                continue;
+            if (g_9CBC[n].f_11 != player)
+                continue;
+            if (g_9CBC[n].f_12 == other)
+                continue;
+            count = 0;
+            ux = g_9CBC[n].f_0F;
+            uy = g_9CBC[n].f_10;
+            up = g_9CBC[n].f_11;
+            for (j = 0; j < g_BD92; j++) {
+                if (g_9EC2[j].f_00 == ux && g_9EC2[j].f_01 == uy
+                    && g_9EC2[j].f_02 == up)
+                    count++;
+            }
+            if (count < 4)
+                found = 1;
+        }
+        if (found == 1) {
+            for (n = 0; n < g_BD92; n++) {
+                if (g_9EC2[n].f_00 == x && g_9EC2[n].f_01 == y
+                    && g_9EC2[n].f_02 == plane)
+                    g_9EC2[n].f_0B = 0;
+            }
+            g_9108[i].f_09 = 0;
+        }
+    }
 }
 
 void far FUN_E875E(int player)
