@@ -317,7 +317,7 @@ void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, g_C25E);
     FUN_1530B(x, y, g_C25E);
-    FUN_08211(g_BFBC, 0, (struct s_912C far *)&g_9136[item]);
+    FUN_08211(g_BFBC, 0, &g_9136[item]);
     FUN_0CB97(x + 12, y + 19, g_BFBC);
 }
 
@@ -338,7 +338,7 @@ void far FUN_585CC(void)
     FUN_127E3();
     amount = g_9136[g_C294].f_22 / 2;
     strcpy(g_BFBC, "Do you want to destroy your \002");
-    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9136[g_C294]);
+    FUN_08211(g_BFBA, 0, &g_9136[g_C294]);
     strcat(g_BFBC, g_BFBA);
     strcat(g_BFBC, "\001 and gain ");
     itoa(amount, g_BFBA, 10);

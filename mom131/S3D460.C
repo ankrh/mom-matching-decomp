@@ -236,7 +236,7 @@ void far FUN_3D97D(void)
     FUN_0C62F(0);
     strcpy(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
     strcat(g_BFBC, " of ");
-    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_08211(g_BFBA, 0, &g_9CBC[g_9644]);
     strcat(g_BFBC, g_BFBA);
     FUN_0CA11(g_BFF0 + 0x6A, g_BFEE + 3, g_BFBC);
     buf[0] = 0xBE;
@@ -1626,7 +1626,7 @@ void far FUN_40A89(void)
         row = save;
         for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
             px = max;
-            FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_938C[g_BFDC[g_BFE0 + i]]);
+            FUN_08211(g_BFBA, 0, &g_938C[g_BFDC[g_BFE0 + i]]);
             strcpy(g_BFBC, g_BFBA);
             if (g_9CBC[g_9644].f_1F[g_BFDC[g_BFE0 + i]] == 0) {
                 strcat(g_BFBC, " (Replaced)");

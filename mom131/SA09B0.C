@@ -54,7 +54,7 @@ int far FUN_A0A45(int show_empty)
     }
     for (i = 0; i < g_9ADB; i++) {
         strcpy(g_C7FC, "The outpost of ");
-        FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[(unsigned char)g_9ADC[i]]);
+        FUN_08211(name, 0, &g_9CBC[(unsigned char)g_9ADC[i]]);
         strcat(g_C7FC, name);
         strcat(g_C7FC, " has grown into a hamlet.");
         FUN_CF636(g_C7FC);
@@ -273,7 +273,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C662(2);
         for (i = 0; i < g_9BE6; i++) {
             if (g_9BE8[i].f_00 <= 0x22)
-                FUN_08211(g_C7FC, 0, (struct s_912C far *)&g_9EC6[g_9BE8[i].f_00]);
+                FUN_08211(g_C7FC, 0, &g_9EC6[g_9BE8[i].f_00]);
             else
                 strcpy(g_C7FC, g_019C[g_9BE8[i].f_00].f_00);
             strcat(g_C7FC, " killed by ");
@@ -281,7 +281,7 @@ void far FUN_A1129(int show_empty)
             strcat(g_C7FC, name);
             if (g_9BE8[i].f_02 >= 0) {
                 strcat(g_C7FC, "Plague in " + 6);
-                FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[g_9BE8[i].f_02]);
+                FUN_08211(name, 0, &g_9CBC[g_9BE8[i].f_02]);
                 strcat(g_C7FC, name);
             }
             FUN_0D400(0x46, g_C9D8 + g_C9DC + y, g_C7FC);

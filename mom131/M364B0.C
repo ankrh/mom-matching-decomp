@@ -410,7 +410,7 @@ again:
         g_9CBC[g_BD94].f_1F[0x27 - 0x1F] = 1;
         g_9CBC[g_BD94].f_1F[0x22 - 0x1F] = 1;
         g_9CBC[g_BD94].f_1F[0x3F - 0x1F] = 1;
-        FUN_C5229(g_9CBC[g_BD94].f_0E, (char far *)&g_9CBC[g_BD94]);
+        FUN_C5229(g_9CBC[g_BD94].f_0E, &g_9CBC[g_BD94]);
         g_BD94++;
     }
     for (j = 0; j < g_BD9C; j++) {
@@ -2385,7 +2385,7 @@ int far FUN_M3D872(int plane)
             for (i = 0; i < g_9CBC[g_BD94].f_14 / 4 && i < 9; i++)
                 FUN_M3FA85(unit2, 5, g_9CBC[g_BD94].f_0F, g_9CBC[g_BD94].f_10, g_9CBC[g_BD94].f_11, g_BD94);
         }
-        FUN_C5229(g_9CBC[g_BD94].f_0E, (char far *)&g_9CBC[g_BD94]);
+        FUN_C5229(g_9CBC[g_BD94].f_0E, &g_9CBC[g_BD94]);
         g_BD94++;
     }
 }
@@ -2405,7 +2405,7 @@ retry:
     tries++;
     pick = FUN_0FFA8(20) - 1;
     for (i = 0; i < g_BD94; i++) {
-        FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[i]);
+        FUN_08211(name, 0, &g_9CBC[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;

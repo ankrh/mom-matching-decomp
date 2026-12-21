@@ -66,7 +66,7 @@ void far FUN_6118C(void)
         g_C2EE[out] = g_C2EC[in];
         switch ((unsigned char)g_C2EE[out]) {
         case 0x80:
-            FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9CBC[g_C2E4]);
+            FUN_08211(g_C2EE + out, 0, &g_9CBC[g_C2E4]);
             out = strlen(g_C2EE);
             break;
         case 0x8B:
@@ -74,7 +74,7 @@ void far FUN_6118C(void)
             out = strlen(g_C2EE);
             break;
         case 0x81:
-            FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9CBC[g_C2E2]);
+            FUN_08211(g_C2EE + out, 0, &g_9CBC[g_C2E2]);
             out = strlen(g_C2EE);
             break;
         case 0x82:
@@ -97,7 +97,7 @@ void far FUN_6118C(void)
             out = strlen(g_C2EE);
             break;
         case 0x8A:
-            FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9136[g_C2E2]);
+            FUN_08211(g_C2EE + out, 0, &g_9136[g_C2E2]);
             out = strlen(g_C2EE);
             break;
         case 0x8F:

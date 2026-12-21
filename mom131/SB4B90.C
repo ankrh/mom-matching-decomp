@@ -86,7 +86,7 @@ int far FUN_B4B90(int count, int *list)
 
     buf = FUN_07AD2(0x4D8);
     for (i = 0; i < count; i++) {
-        FUN_08211(buf[i], 0, (struct s_912C far *)&g_9EC6[list[i]]);
+        FUN_08211(buf[i], 0, &g_9EC6[list[i]]);
         strcat(buf[i], g_6B4A);
         strcat(buf[i], g_019C[list[i]].f_00);
         labels[i] = buf[i];

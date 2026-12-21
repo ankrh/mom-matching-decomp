@@ -371,7 +371,7 @@ void far FUN_682D9(int message, int player)
             case 128: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[0].f_01); pos = strlen(g_C3E4); break;
             case 129: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[player].f_01); pos = strlen(g_C3E4); break;
             case 130: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_170[player]].f_01); pos = strlen(g_C3E4); break;
-            case 131: FUN_08211(g_C3E4 + pos, 0, (struct s_912C far *)&g_9CBC[g_9ECA[0].f_17C[player]]); pos = strlen(g_C3E4); break;
+            case 131: FUN_08211(g_C3E4 + pos, 0, &g_9CBC[g_9ECA[0].f_17C[player]]); pos = strlen(g_C3E4); break;
             case 132: strcpy(g_C3E4 + pos, g_0156[g_9CBC[g_9ECA[0].f_17C[player]].f_13]); pos = strlen(g_C3E4); break;
             case 133: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_22A[player]].f_01); pos = strlen(g_C3E4); break;
             case 135: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_194[player]].f_01); pos = strlen(g_C3E4); break;

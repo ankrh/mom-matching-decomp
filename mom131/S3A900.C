@@ -668,7 +668,7 @@ void far FUN_3BE07(void)
 
     strcpy(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
     strcat(g_BFBC, " of ");
-    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_08211(g_BFBA, 0, &g_9CBC[g_9644]);
     strcat(g_BFBC, g_BFBA);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
@@ -870,10 +870,10 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcpy(g_BFBC, "The ");
     strcat(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
     strcat(g_BFBC, " of ");
-    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_08211(g_BFBA, 0, &g_9CBC[g_9644]);
     strcat(g_BFBC, g_BFBA);
     strcat(g_BFBC, " has completed the construction of ");
-    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_938C[g_C08C]);
+    FUN_08211(g_BFBA, 0, &g_938C[g_C08C]);
     strcat(g_BFBC, FUN_62B9B((int)g_BFBA));
     strcat(g_BFBC, " ");
     if (g_C08C == 35) {
@@ -921,8 +921,8 @@ void far FUN_3C94E(int p1)
     FUN_22515();
     FUN_224B9(FUN_3CADB, 1);
     FUN_1291A();
-    FUN_C5229(g_9CBC[city].f_0E, (char far *)&g_9CBC[city]);
-    FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[city]);
+    FUN_C5229(g_9CBC[city].f_0E, &g_9CBC[city]);
+    FUN_08211(name, 0, &g_9CBC[city]);
     strcpy(oldname, name);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 3, 3);

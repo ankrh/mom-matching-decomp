@@ -230,7 +230,7 @@ void far FUN_5B9BC(void)
     if (g_C2A8 == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(g_BFBC, "Outpost Of ");
-        FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+        FUN_08211(g_BFBA, 0, &g_9CBC[g_9644]);
         strcat(g_BFBC, g_BFBA);
         FUN_0CA11(x + 124, y + 6, g_BFBC);
     }

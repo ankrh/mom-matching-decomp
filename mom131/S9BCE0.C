@@ -622,7 +622,7 @@ int far FUN_9D9FC(void)
         FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
         break;
     case 12:
-        FUN_08211(g_C7FC, 0, (struct s_912C far *)&g_9CBC[g_9286]);
+        FUN_08211(g_C7FC, 0, &g_9CBC[g_9286]);
         strcat(g_C7FC, " has been conquered");
         FUN_0CA11(0xA0, g_C9DC + 0x19, g_C7FC);
         break;
@@ -643,13 +643,13 @@ int far FUN_9D9FC(void)
     }
     if (g_C582 == 0x29C) {
         FUN_0C6BD(1, color1);
-        FUN_08211(buf, 0, (struct s_912C far *)&g_9CBC[g_9286]);
+        FUN_08211(buf, 0, &g_9CBC[g_9286]);
         strcat(buf, " has been reduced to ruins");
         FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C582 == 0x29B) {
-        FUN_08211(buf, 0, (struct s_912C far *)&g_9CBC[g_9286]);
+        FUN_08211(buf, 0, &g_9CBC[g_9286]);
         strcat(buf, " has fallen to raiders");
         FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;

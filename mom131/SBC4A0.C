@@ -162,7 +162,7 @@ void far FUN_BC4F0(int unit)
                     }
                 } else if (g_9CBC[unit].f_12 == 0) {
                     FUN_08C3F(g_6E4C, 0, g_C7FC, 0x42, 1, 0x96);
-                    FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[unit]);
+                    FUN_08211(name, 0, &g_9CBC[unit]);
                     strcat(g_C7FC, name);
                     strcat(g_C7FC, g_6E54);
                     FUN_CF636(g_C7FC);
@@ -608,7 +608,7 @@ void far FUN_BD98D(void)
         if (g_9CBC[i].f_14 == 0) {
             if (g_9CBC[i].f_18 <= 0) {
                 if (g_9CBC[i].f_12 == 0 && g_99C2 < 20) {
-                    FUN_08211(g_99C3[g_99C2], 0, (struct s_912C far *)&g_9CBC[i]);
+                    FUN_08211(g_99C3[g_99C2], 0, &g_9CBC[i]);
                     g_99C2 = g_99C2 + 1;
                 }
                 FUN_3E82A(i);

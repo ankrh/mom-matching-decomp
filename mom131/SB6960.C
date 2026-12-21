@@ -213,7 +213,7 @@ void far FUN_B6DD9(int a, int b)
     FUN_0C54E(5, 5, 0, 0);
     strcpy(g_C7FC, g_0156[g_9CBC[g_CA50].f_13]);
     strcat(g_C7FC, g_6CA3);
-    FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[g_CA50]);
+    FUN_08211(name, 0, &g_9CBC[g_CA50]);
     strcat(g_C7FC, name);
     FUN_0CA11(160, 44, g_C7FC);
     FUN_0C62F(17);

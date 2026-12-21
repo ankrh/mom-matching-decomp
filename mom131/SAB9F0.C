@@ -296,7 +296,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
         g_9ECA[a].f_76[c].f_10[i] = -1;
     if (d == 1) {
         if (a == 0) {
-            FUN_08211(g_9ECA[0].f_76[c].f_02, 0, (struct s_912C far *)&g_9EC6[b]);
+            FUN_08211(g_9ECA[0].f_76[c].f_02, 0, &g_9EC6[b]);
             g_9EC2[g_BD92 - 1].f_0E = g_9EC6[b].f_0E;
             g_9EC2[g_BD92 - 1].f_0C = FUN_9761F(g_BD92 - 1);
         } else {

@@ -100,7 +100,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_225C1();
     g_9C8E = 0;
     if (g_9284 == 1) {
-        FUN_08211(g_C40A, 0, (struct s_912C far *)&g_9CBC[g_9286]);
+        FUN_08211(g_C40A, 0, &g_9CBC[g_9286]);
     }
     FUN_F2B08();
     FUN_7AB77();

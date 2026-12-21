@@ -44,7 +44,7 @@ void far FUN_A1C40(void)
     FUN_1295D();
     FUN_13913(x, y, g_C9E8);
     strcpy(g_C7FC, "A merchant arrives and offers a magic ");
-    FUN_08211(buf, 0, (struct s_912C far *)&g_9136[g_C9E0]);
+    FUN_08211(buf, 0, &g_9136[g_C9E0]);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " for sale.  The price is only ");
     itoa(g_C9EE, buf, 10);

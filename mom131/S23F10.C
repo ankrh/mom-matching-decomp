@@ -291,7 +291,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     handle2 = FUN_07B8F((size >> 4) + 1);
     g_82B6 = (long)FUN_07F20(handle2);
     strcpy(g_E908, "FAT.");
-    FUN_08211(g_E8D2, 0, (struct s_912C far *)g_E8FC->f_04);
+    FUN_08211(g_E8D2, 0, g_E8FC->f_04);
     strcat(g_E908, g_E8D2);
     len = FUN_232D8(g_82AE);
     if (len > 2000) {
