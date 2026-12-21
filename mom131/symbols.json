@@ -2555,7 +2555,7 @@
   "g_90FE": {"WIZARDS.EXE": "ds:0x90FE"},
   "g_9102": {"WIZARDS.EXE": "ds:0x9102"},
   "g_9106": {"WIZARDS.EXE": "ds:0x9106"},
-  "g_9108": {"WIZARDS.EXE": "ds:0x9108"},
+  "ai_own_groups": {"WIZARDS.EXE": "ds:0x9108"},
   "g_910A": {"WIZARDS.EXE": "ds:0x910A"},
   "g_910C": {"WIZARDS.EXE": "ds:0x910C"},
   "g_910E": {"WIZARDS.EXE": "ds:0x910E"},

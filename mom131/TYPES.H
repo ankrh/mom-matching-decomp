@@ -102,11 +102,15 @@ struct s_9106 {
     signed char f_03;
     unsigned f_04;
 };
-struct s_9108 {
-    char f_00, f_01, f_02;
-    unsigned char f_03;
-    int f_04;
-    char f_06, f_07, f_08, f_09;
+/* One of the AI wizard's own groups, the units on one map square (FUN_CB7C7). */
+struct Ai_Group {
+    char x, y, plane;
+    unsigned char flags;
+    int strength;               /* sum of its units' ratings (FUN_98918); -1 once given orders */
+    char transport_room;              /* transport capacity left after its units that cannot cross water; 8 if one passes FUN_51C3C */
+    char num_units;
+    char landmass;              /* g_9CD0 land region of its square */
+    char group_order;              /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
 };
 struct Spell_Data {
     char pad0[0x13];

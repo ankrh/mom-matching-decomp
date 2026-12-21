@@ -5,7 +5,7 @@
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
- * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into g_9108 stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
+ * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
@@ -117,9 +117,9 @@ void far FUN_CAE63(int p1)
         g_90F6[0][i] = 0; g_90F6[1][i] = 0;
     }
     for (i = 0; i < g_910C; i++) {
-        plane = g_9108[i].f_02;
-        area = g_9CD0[plane][g_9108[i].f_01][g_9108[i].f_00];
-        if (area < 60) g_9102[plane][area] += g_9108[i].f_04 / 10;
+        plane = ai_own_groups[i].plane;
+        area = g_9CD0[plane][ai_own_groups[i].y][ai_own_groups[i].x];
+        if (area < 60) g_9102[plane][area] += ai_own_groups[i].strength / 10;
     }
     for (i = 0; i < g_910A; i++) {
         plane = g_9106[i].f_02;
@@ -331,109 +331,109 @@ void far FUN_CB7C7(int p)
             if (g_910C < 80) {
                 found = 0;
                 for (j = 0; j < g_910C && found == 0; j++) {
-                    if (unit_list[unit].x == g_9108[j].f_00 && unit_list[unit].y == g_9108[j].f_01 &&
-                        unit_list[unit].plane == g_9108[j].f_02) {
-                        g_9108[j].f_07 = g_9108[j].f_07 + 1;
+                    if (unit_list[unit].x == ai_own_groups[j].x && unit_list[unit].y == ai_own_groups[j].y &&
+                        unit_list[unit].plane == ai_own_groups[j].plane) {
+                        ai_own_groups[j].num_units = ai_own_groups[j].num_units + 1;
                         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 1;
-                            g_9108[j].f_06 += unit_types[unit_list[unit].unit_type].transport_capacity;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 1;
+                            ai_own_groups[j].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
                             value = 0;
                         } else if (a14 == 0 && a0c == 0) {
-                            g_9108[j].f_06 = g_9108[j].f_06 - 1;
+                            ai_own_groups[j].transport_room = ai_own_groups[j].transport_room - 1;
                         }
                         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 2;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 2;
                             value = 0;
                         }
                         if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
-                            g_9108[j].f_03 = g_9108[j].f_03 | 4;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 4;
                         if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 0x80;
                             value = 0;
                         }
                         if (p == 5 && (unit_types[unit_list[unit].unit_type].abilities & 1)) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 0x80;
                             value = 0;
                         }
                         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 1;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 1;
                             value = 0;
                         }
                         if (a0c == 0 && a14 == 0)
-                            g_9108[j].f_03 = g_9108[j].f_03 & 0xF7;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags & 0xF7;
                         if (a0e == 1) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 0x10;
-                            g_9108[j].f_06 = 8;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 0x10;
+                            ai_own_groups[j].transport_room = 8;
                         }
                         if (a10 == 1) {
-                            g_9108[j].f_03 = g_9108[j].f_03 | 0x20;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 0x20;
                             value = value * 2 / 3;
                         }
                         if (a12 == 1)
-                            g_9108[j].f_03 = g_9108[j].f_03 | 0x40;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 0x40;
                         if (unit_types[unit_list[unit].unit_type].construction > 0) {
                             value = 0;
-                            g_9108[j].f_03 = g_9108[j].f_03 | 2;
+                            ai_own_groups[j].flags = ai_own_groups[j].flags | 2;
                         }
-                        g_9108[j].f_04 += value;
+                        ai_own_groups[j].strength += value;
                         if (unit_list[unit].order == 2)
-                            g_9108[j].f_09 = 2;
-                        else if (g_9108[j].f_09 != 2 && unit_list[unit].order == 3)
-                            g_9108[j].f_09 = 3;
+                            ai_own_groups[j].group_order = 2;
+                        else if (ai_own_groups[j].group_order != 2 && unit_list[unit].order == 3)
+                            ai_own_groups[j].group_order = 3;
                         found = 1;
                     }
                 }
                 if (found == 0) {
-                    g_9108[g_910C].f_00 = unit_list[unit].x;
-                    g_9108[g_910C].f_01 = unit_list[unit].y;
-                    g_9108[g_910C].f_02 = unit_list[unit].plane;
-                    g_9108[g_910C].f_03 = 8;
-                    g_9108[g_910C].f_04 = 0;
-                    g_9108[g_910C].f_06 = 0;
-                    g_9108[g_910C].f_07 = 1;
-                    g_9108[g_910C].f_08 = 0;
-                    g_9108[g_910C].f_08 = g_9CD0[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                    ai_own_groups[g_910C].x = unit_list[unit].x;
+                    ai_own_groups[g_910C].y = unit_list[unit].y;
+                    ai_own_groups[g_910C].plane = unit_list[unit].plane;
+                    ai_own_groups[g_910C].flags = 8;
+                    ai_own_groups[g_910C].strength = 0;
+                    ai_own_groups[g_910C].transport_room = 0;
+                    ai_own_groups[g_910C].num_units = 1;
+                    ai_own_groups[g_910C].landmass = 0;
+                    ai_own_groups[g_910C].landmass = g_9CD0[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 1;
-                        g_9108[g_910C].f_06 += unit_types[unit_list[unit].unit_type].transport_capacity;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 1;
+                        ai_own_groups[g_910C].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
                         value = 0;
                     } else if (a14 == 0 && a0c == 0) {
-                        g_9108[g_910C].f_06 = g_9108[g_910C].f_06 - 1;
+                        ai_own_groups[g_910C].transport_room = ai_own_groups[g_910C].transport_room - 1;
                     }
                     if (unit_types[unit_list[unit].unit_type].construction > 0) {
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 2;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 2;
                         value = 0;
                     }
                     if (unit_types[unit_list[unit].unit_type].abilities & 0x4000)
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 4;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 4;
                     if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x80;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x80;
                         value = 0;
                     }
                     if (a0c == 0 && a14 == 0)
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 & 0xF7;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags & 0xF7;
                     if (a0e == 1) {
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x10;
-                        g_9108[g_910C].f_06 = 8;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x10;
+                        ai_own_groups[g_910C].transport_room = 8;
                     }
                     if (a10 == 1)
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x20;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x20;
                     if (a12 == 1)
-                        g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x40;
-                    g_9108[g_910C].f_04 = value;
-                    g_9108[g_910C].f_09 = unit_list[unit].order;
+                        ai_own_groups[g_910C].flags = ai_own_groups[g_910C].flags | 0x40;
+                    ai_own_groups[g_910C].strength = value;
+                    ai_own_groups[g_910C].group_order = unit_list[unit].order;
                     if (unit_list[unit].order == 2)
-                        g_9108[g_910C].f_09 = 2;
-                    else if (g_9108[g_910C].f_09 != 2 && unit_list[unit].order == 3)
-                        g_9108[g_910C].f_09 = 3;
+                        ai_own_groups[g_910C].group_order = 2;
+                    else if (ai_own_groups[g_910C].group_order != 2 && unit_list[unit].order == 3)
+                        ai_own_groups[g_910C].group_order = 3;
                     if (p == 5) {
                         found = 0;
-                        if ((g_9108[g_910C].f_03 & 0x80) == 0)
+                        if ((ai_own_groups[g_910C].flags & 0x80) == 0)
                             found = 1;
                         for (k = 0; k < g_BD94 && found == 0; k++) {
-                            if (city_list[k].x == g_9108[g_910C].f_00 &&
-                                city_list[k].y == g_9108[g_910C].f_01 &&
-                                city_list[k].plane == g_9108[g_910C].f_02)
+                            if (city_list[k].x == ai_own_groups[g_910C].x &&
+                                city_list[k].y == ai_own_groups[g_910C].y &&
+                                city_list[k].plane == ai_own_groups[g_910C].plane)
                                 found = 1;
                         }
                         if (found == 0)
@@ -496,8 +496,8 @@ void far FUN_CB7C7(int p)
         if (wizard_records[p].hostility[owner] == 2)
             g_9122[unit] *= 2;
     for (unit = 0; unit < g_910C; unit++)
-        if (g_9108[unit].f_03 & 0x10)
-            g_9108[j].f_03 = g_9108[j].f_03 | 8;
+        if (ai_own_groups[unit].flags & 0x10)
+            ai_own_groups[j].flags = ai_own_groups[j].flags | 8;
     g_9094 = 0;
     for (unit = 0; unit < g_BD92; unit++)
         if (unit_list[unit].owner == p && unit_types[unit_list[unit].unit_type].transport_capacity > 0)

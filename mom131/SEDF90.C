@@ -1,34 +1,34 @@
 /*
-   FUN_EDF90: sets f_0B of every unit at g_9108[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets g_9108[n].f_04 to -1.
-   FUN_EE083: sets f_0B of every unit at g_9108[n]'s x, y, plane to 8, then sets g_9108[n].f_04 to -1.
-   FUN_EE13E: if FUN_F0909 allows it, sets matching units' f_0B to 11 and f_09 to 10, then sets g_9108[n].f_04 to -1 and f_09 to 11.
-   FUN_EE236: sets f_0B of every unit at g_9108[n]'s x, y, plane to 9 (type flag 0x400) or 1, then sets g_9108[n].f_04 to -1.
-   FUN_EE329: sets f_0B of every unit at g_9108[n]'s x, y, plane to 1.
-   FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at g_9108[n]'s x, y, plane, then sets g_9108[n].f_04 to -1.
-   FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
-   FUN_EE6C5: if FUN_F0909 allows it, gives units at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
-   FUN_EE7ED: if FUN_F0909 allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or FUN_51BBC or FUN_51C9B succeeds (else f_0B to 1), then sets g_9108[n].f_04 to -1.
-   FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets g_9108[n].f_04 to -1.
-   FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at g_9108[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets g_9108[n].f_04 to -1.
-   FUN_EEC69: returns 0 if the first unit at (x, y) on g_9108[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets g_9108[n].f_04 to -1.
-   FUN_EEE4F: if FUN_F0909 allows it, gives units at g_9108[n]'s x, y, plane whose type has f_16 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
-   FUN_EEF72: gives units at g_9108[n]'s x, y, plane whose type has f_14 zero f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
-   FUN_EF07A: if FUN_F0909 allows it, sends eligible units to a, b up to the remaining capacity of nine after subtracting matching g_9108 records' counts, then sets g_9108[n].f_04 to -1.
-   FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a city_list city is there and g_9108[n].f_07 < 3, then sets g_9108[n].f_04 to -1.
-   FUN_EF413: if FUN_F0909 allows it, gives matching units whose type has f_16 positive f_0B 2, f_1D/f_1E from their location and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
-   FUN_EF55F: if FUN_F0909 allows it, gives up to count matching units whose type lacks flag 0x20 f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
-   FUN_EF68C: gives matching units whose type has f_14 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
+   FUN_EDF90: sets f_0B of every unit at ai_own_groups[n]'s x, y, plane to 10 (type flag 0x20) or 1, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE083: sets f_0B of every unit at ai_own_groups[n]'s x, y, plane to 8, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE13E: if FUN_F0909 allows it, sets matching units' f_0B to 11 and f_09 to 10, then sets ai_own_groups[n].f_04 to -1 and f_09 to 11.
+   FUN_EE236: sets f_0B of every unit at ai_own_groups[n]'s x, y, plane to 9 (type flag 0x400) or 1, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE329: sets f_0B of every unit at ai_own_groups[n]'s x, y, plane to 1.
+   FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y, plane, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE6C5: if FUN_F0909 allows it, gives units at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b while counts c1 and c2 last (else f_0B 1), then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE7ED: if FUN_F0909 allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or FUN_51BBC or FUN_51C9B succeeds (else f_0B to 1), then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at ai_own_groups[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EEC69: returns 0 if the first unit at (x, y) on ai_own_groups[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EEE4F: if FUN_F0909 allows it, gives units at ai_own_groups[n]'s x, y, plane whose type has f_16 positive f_0B 3 and f_09/f_0A from a, b, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EEF72: gives units at ai_own_groups[n]'s x, y, plane whose type has f_14 zero f_0B 3 and f_09/f_0A from a, b, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EF07A: if FUN_F0909 allows it, sends eligible units to a, b up to the remaining capacity of nine after subtracting matching ai_own_groups records' counts, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a city_list city is there and ai_own_groups[n].f_07 < 3, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EF413: if FUN_F0909 allows it, gives matching units whose type has f_16 positive f_0B 2, f_1D/f_1E from their location and f_09/f_0A from a, b, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EF55F: if FUN_F0909 allows it, gives up to count matching units whose type lacks flag 0x20 f_0B 3 and f_09/f_0A from a, b, then sets ai_own_groups[n].f_04 to -1.
+   FUN_EF68C: gives matching units whose type has f_14 positive f_0B 3 and f_09/f_0A from a, b, then sets ai_own_groups[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
    FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
-   FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
+   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/g_9106 records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus FUN_987FF / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching city_list record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some magic_nodes record on city_list[b]'s plane, not owned by a, on the same terrain, is free of lair_sites and g_9106 records and of a's units with type flag 0x400 on that terrain.
-   FUN_F034B: marks regions used by g_9108 records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when g_9108[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
-   FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
+   FUN_F034B: marks regions used by ai_own_groups records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
+   FUN_F04BA: counts units at the x, y and plane of a ai_own_groups record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
@@ -44,9 +44,9 @@ void far FUN_EDF90(int n)
     int i;
     int x, y, p;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20) {
@@ -56,7 +56,7 @@ void far FUN_EDF90(int n)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 void far FUN_EE083(int n)
@@ -64,15 +64,15 @@ void far FUN_EE083(int n)
     int i;
     int x, y, p;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
             unit_list[i].order = 8;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EE13E(register int n)
@@ -80,9 +80,9 @@ int far FUN_EE13E(register int n)
     register int i;
     int x, y, p;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
@@ -90,8 +90,8 @@ int far FUN_EE13E(register int n)
             unit_list[i].dest_x = 10;
         }
     }
-    g_9108[n].f_04 = -1;
-    g_9108[n].f_09 = 11;
+    ai_own_groups[n].strength = -1;
+    ai_own_groups[n].group_order = 11;
 }
 
 void far FUN_EE236(int n)
@@ -99,9 +99,9 @@ void far FUN_EE236(int n)
     int i;
     int x, y, p;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x400) {
@@ -111,7 +111,7 @@ void far FUN_EE236(int n)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 void far FUN_EE329(int n)
@@ -119,9 +119,9 @@ void far FUN_EE329(int n)
     int i;
     int x, y, p;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
             unit_list[i].order = 1;
@@ -133,9 +133,9 @@ void far FUN_EE3D2(register int n)
 {
     int x, y, p;
     register int i;
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_785E8(x, y, p) == 1) {
         for (i = 0; i < g_BD92; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
@@ -143,7 +143,7 @@ void far FUN_EE3D2(register int n)
                 unit_list[i].plane = 1 - unit_list[i].plane;
             }
         }
-        g_9108[n].f_04 = -1;
+        ai_own_groups[n].strength = -1;
     }
 }
 
@@ -154,9 +154,9 @@ int far FUN_EE4C8(int n, int a, int b, int c1, int c2)
     int p;
     int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
@@ -182,7 +182,7 @@ int far FUN_EE4C8(int n, int a, int b, int c1, int c2)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EE6C5(register int n, int a, int b, int c1, int c2)
@@ -190,9 +190,9 @@ int far FUN_EE6C5(register int n, int a, int b, int c1, int c2)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
@@ -207,7 +207,7 @@ int far FUN_EE6C5(register int n, int a, int b, int c1, int c2)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EE7ED(register int n, int a, int b)
@@ -215,13 +215,13 @@ int far FUN_EE7ED(register int n, int a, int b)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
-            if ((g_9108[n].f_03 & 0x10) || FUN_51BBC(i) || FUN_51C9B(i)) {
+            if ((ai_own_groups[n].flags & 0x10) || FUN_51BBC(i) || FUN_51C9B(i)) {
                 unit_list[i].order = 3;
                 unit_list[i].dest_x = a;
                 unit_list[i].dest_y = b;
@@ -230,7 +230,7 @@ int far FUN_EE7ED(register int n, int a, int b)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EE92F(int n, int p2, int p3)
@@ -242,9 +242,9 @@ int far FUN_EE92F(int n, int p2, int p3)
     int limit;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    plane = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    plane = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, plane) == 0) return 0;
     limit = FUN_F04BA(n) / 3;
     count = 0;
@@ -263,7 +263,7 @@ int far FUN_EE92F(int n, int p2, int p3)
             count++;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EEAD2(int n, int p2, int p3, int count)
@@ -271,9 +271,9 @@ int far FUN_EEAD2(int n, int p2, int p3, int count)
     int i;
     int x, y, z;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    z = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    z = ai_own_groups[n].plane;
     if (!FUN_F0909(n, x, y, z))
         return 0;
     for (i = 0; i < g_BD92 && count > 0; i++) {
@@ -288,7 +288,7 @@ int far FUN_EEAD2(int n, int p2, int p3, int count)
             count--;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EEC69(int stack, int x, int y, int player)
@@ -300,9 +300,9 @@ int far FUN_EEC69(int stack, int x, int y, int player)
     int owner;
     int i;
 
-    sx = g_9108[stack].f_00;
-    sy = g_9108[stack].f_01;
-    plane = g_9108[stack].f_02;
+    sx = ai_own_groups[stack].x;
+    sy = ai_own_groups[stack].y;
+    plane = ai_own_groups[stack].plane;
     found = 0;
     for (i = 0; i < g_BD92 && found == 0; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
@@ -324,7 +324,7 @@ int far FUN_EEC69(int stack, int x, int y, int player)
             unit_list[i].dest_y = y;
         }
     }
-    g_9108[stack].f_04 = -1;
+    ai_own_groups[stack].strength = -1;
 }
 
 int far FUN_EEE4F(register int n, int a, int b)
@@ -332,9 +332,9 @@ int far FUN_EEE4F(register int n, int a, int b)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
@@ -344,7 +344,7 @@ int far FUN_EEE4F(register int n, int a, int b)
             unit_list[i].dest_y = b;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 void far FUN_EEF72(register int n, int a, int b)
@@ -352,9 +352,9 @@ void far FUN_EEF72(register int n, int a, int b)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
             unit_types[unit_list[i].unit_type].transport_capacity == 0) {
@@ -363,7 +363,7 @@ void far FUN_EEF72(register int n, int a, int b)
             unit_list[i].dest_y = b;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EF07A(register int n, int a, int b)
@@ -371,14 +371,14 @@ int far FUN_EF07A(register int n, int a, int b)
     int x, y, p, count;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     count = 9;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9108[i].f_00 == a && g_9108[i].f_01 == b)
-            count -= g_9108[i].f_07;
+        if (ai_own_groups[i].x == a && ai_own_groups[i].y == b)
+            count -= ai_own_groups[i].num_units;
     }
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
@@ -389,7 +389,7 @@ int far FUN_EF07A(register int n, int a, int b)
             count--;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EF1F6(int n, int a, int b)
@@ -401,11 +401,11 @@ int far FUN_EF1F6(int n, int a, int b)
     int j;
     int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
-    v = g_9108[n].f_07;
+    v = ai_own_groups[n].num_units;
     found = 0;
     for (j = 0; j < g_BD94; j++) {
         if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == p) {
@@ -428,7 +428,7 @@ int far FUN_EF1F6(int n, int a, int b)
             }
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EF413(register int n, int a, int b)
@@ -436,9 +436,9 @@ int far FUN_EF413(register int n, int a, int b)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
@@ -450,7 +450,7 @@ int far FUN_EF413(register int n, int a, int b)
             unit_list[i].dest_y = b;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EF55F(register int n, int a, int b, int count)
@@ -458,9 +458,9 @@ int far FUN_EF55F(register int n, int a, int b, int count)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
@@ -471,7 +471,7 @@ int far FUN_EF55F(register int n, int a, int b, int count)
             count--;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 void far FUN_EF68C(register int n, int a, int b)
@@ -479,9 +479,9 @@ void far FUN_EF68C(register int n, int a, int b)
     int x, y, p;
     register int i;
 
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p &&
             unit_types[unit_list[i].unit_type].transport_capacity > 0) {
@@ -490,7 +490,7 @@ void far FUN_EF68C(register int n, int a, int b)
             unit_list[i].dest_y = b;
         }
     }
-    g_9108[n].f_04 = -1;
+    ai_own_groups[n].strength = -1;
 }
 
 int far FUN_EF794(int x, int y, int p)
@@ -616,8 +616,8 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
             used[i] = 0;
     }
     for (i = 0; i < g_910C; i++) {
-        if ((g_9108[i].f_03 & 0x80) && (int)g_9108[i].f_08 < 60)
-            used[g_9108[i].f_08] = 1;
+        if ((ai_own_groups[i].flags & 0x80) && (int)ai_own_groups[i].landmass < 60)
+            used[ai_own_groups[i].landmass] = 1;
     }
     for (i = 0; i < g_910A; i++) {
         if ((int)g_9106[i].f_03 < 60)
@@ -762,15 +762,15 @@ int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
     register int i;
     register int dx;
 
-    if (g_9108[n].f_03 & 0x80)
+    if (ai_own_groups[n].flags & 0x80)
         flag = 1;
     else
         flag = 0;
     for (i = 0; i < 60; i++)
         seen[i] = 0;
     for (i = 0; i < g_910C; i++) {
-        p = g_9108[i].f_02;
-        t = g_9108[i].f_08;
+        p = ai_own_groups[i].plane;
+        t = ai_own_groups[i].landmass;
         if (t < 60 && g_90F2[p][t] > 0)
             seen[t] = 1;
     }
@@ -797,9 +797,9 @@ int far FUN_F04BA(register int n)
 {
     int x, y, p, count;
     register int i;
-    x = g_9108[n].f_00;
-    y = g_9108[n].f_01;
-    p = g_9108[n].f_02;
+    x = ai_own_groups[n].x;
+    y = ai_own_groups[n].y;
+    p = ai_own_groups[n].plane;
     count = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].plane == p && unit_list[i].x == x && unit_list[i].y == y)

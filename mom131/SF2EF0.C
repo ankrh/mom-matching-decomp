@@ -2,11 +2,11 @@
  * FUN_F2EF0: for each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
  * FUN_F3092: selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
- * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
+ * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (g_BD90), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
- * FUN_F4477: rebuilds the g_9108 list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
+ * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -161,16 +161,16 @@ void far FUN_F3877(void)
     FUN_0AD61();
     FUN_F4477(5);
     for (i = 0; i < g_910C; i++) {
-        x = g_9108[i].f_00;
-        y = g_9108[i].f_01;
-        plane = g_9108[i].f_02;
+        x = ai_own_groups[i].x;
+        y = ai_own_groups[i].y;
+        plane = ai_own_groups[i].plane;
         region = g_9CD0[plane][y][x];
         city = -1;
         for (j = 0; j < g_BD94 && city == -1; j++) {
             if (city_list[j].owner != 5 && city_list[j].plane == plane &&
                 abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) city = j;
         }
-        if (city > -1 && g_9108[i].f_09 == 3) {
+        if (city > -1 && ai_own_groups[i].group_order == 3) {
             FUN_96E87(x, y, plane, &n, units);
             ex = unit_list[units[0]].dest_x;
             ey = unit_list[units[0]].dest_y;
@@ -189,11 +189,11 @@ void far FUN_F3877(void)
                 if (g_BD96 > 3 && city_list[best].owner == 0) score2 += 5;
                 if (score > score2) {
                     FUN_EEC69(i, city_list[city].x, city_list[city].y, 5);
-                    g_9108[i].f_09 = 3;
+                    ai_own_groups[i].group_order = 3;
                 }
             }
         }
-        if (g_9108[i].f_09 == 3) continue;
+        if (ai_own_groups[i].group_order == 3) continue;
         score = -1000;
         best = -1;
         count = 0;
@@ -201,7 +201,7 @@ void far FUN_F3877(void)
             if (city_list[k].owner == 5) continue;
             if (count >= 30) continue;
             if (city_list[k].plane != plane) continue;
-            if ((g_9108[i].f_03 & 8) ||
+            if ((ai_own_groups[i].flags & 8) ||
                 g_9CD0[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
                 FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
                 score2 = 10 - n - FUN_10A48(city_list[k].x, city_list[k].y, x, y, 60);
@@ -231,7 +231,7 @@ void far FUN_F3E70(void)
     g_9126 = FUN_07B09(200);
     g_9124 = FUN_07B09(200);
     g_9122 = FUN_07B09(200);
-    g_9108 = FUN_07B09(800);
+    ai_own_groups = FUN_07B09(800);
     g_9106 = FUN_07B09(1440);
     g_9120 = FUN_07B09(92);
     g_911C = FUN_07B09(50);
@@ -352,9 +352,9 @@ void far FUN_F4477(int p1)
         plane = unit_list[i].plane;
         found1 = 0;
         for (j = 0; j < g_910C; j++) {
-            if (g_9108[j].f_00 == x && g_9108[j].f_01 == y && g_9108[j].f_02 == plane) {
+            if (ai_own_groups[j].x == x && ai_own_groups[j].y == y && ai_own_groups[j].plane == plane) {
                 found1 = 1;
-                if (FUN_51BBC(i) == 0 && FUN_51C9B(i) == 0) g_9108[j].f_03 = 0;
+                if (FUN_51BBC(i) == 0 && FUN_51C9B(i) == 0) ai_own_groups[j].flags = 0;
             }
         }
         if (found1) continue;
@@ -363,12 +363,12 @@ void far FUN_F4477(int p1)
             if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) found2 = 1;
         }
         if (found2) continue;
-        g_9108[g_910C].f_00 = x;
-        g_9108[g_910C].f_01 = y;
-        g_9108[g_910C].f_02 = plane;
-        g_9108[g_910C].f_09 = unit_list[i].order;
-        if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) g_9108[g_910C].f_03 = 8;
-        else g_9108[g_910C].f_03 = 0;
+        ai_own_groups[g_910C].x = x;
+        ai_own_groups[g_910C].y = y;
+        ai_own_groups[g_910C].plane = plane;
+        ai_own_groups[g_910C].group_order = unit_list[i].order;
+        if (FUN_51BBC(i) != 0 || FUN_51C9B(i) != 0) ai_own_groups[g_910C].flags = 8;
+        else ai_own_groups[g_910C].flags = 0;
         g_910C++;
     }
 }

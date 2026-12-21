@@ -56,7 +56,7 @@ int *g_90FA[2];
 unsigned *g_90FE[2];
 unsigned *g_9102[2];
 struct s_9106 *g_9106;
-struct s_9108 *g_9108;
+struct Ai_Group *ai_own_groups;
 int g_910A;
 int g_910C;
 int g_910E[6];
