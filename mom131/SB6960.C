@@ -26,7 +26,7 @@
    or until the key FUN_1DCC9 set up is pressed.
    FUN_B7BA5: draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one lilwiz_capitalized_lbx
    picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
-   FUN_B7D85: labels that panel's slots with g_35A4's relation text for wizard_records[i + 1] (or, when
+   FUN_B7D85: labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1] (or, when
    cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption choose_target_text +
    spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
    FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
@@ -650,7 +650,7 @@ void far FUN_B7D85(void)
         if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
             if (cur_spell != 0x3a) {
                 rel = (wizard_records[i + 1].relations[g_BD8C] + 100) / 20;
-                FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
+                FUN_0CA11(px + 0x15, py + 0x31, relation_treaty_names[rel]);
             } else {
                 if (opponent_wizards[i] == g_CA2C) {
                     FUN_0C62F(0xfe);

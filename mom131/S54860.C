@@ -464,7 +464,7 @@ void far FUN_54EF3(void)
         default:
             FUN_13913(i * 0x4d + 0x18, 4, g_958E[i]);
             e = (wizard_records[opponent_wizards[i]].relations[g_BD8C] + 100) / 20;
-            FUN_0CA11(i * 0x4d + 0x2d, 0x35, g_35A4[e]);
+            FUN_0CA11(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
             k = wizard_records[opponent_wizards[i]].treaty[g_BD8C];
             if (k > 0) {
                 if (k > 2) k = 3;

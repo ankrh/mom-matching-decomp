@@ -1027,7 +1027,7 @@ extern char spellscr_caps_lbx[];
 extern char magic_caps_lbx[];
 extern char lilwiz_capitalized_lbx[];
 extern char hlpentry_lbx[];
-extern char *g_35A4[];
+extern char *relation_treaty_names[];
 extern char mp_text[];
 extern char choose_target_text[];
 extern char spell_text[];
@@ -2925,7 +2925,7 @@ extern int num_active_enchantments, first_shown_enchantment, show_more, more_con
 extern int alchemy_slider, alchemy_frame, alchemy_cancel_control, alchemy_ok_control, alchemy_direction_control, alchemy_panel_control, alchemy_screen_control, num_opponent_wizards, opponent_wizards[], summoning_circle_city, alchemy_ratio;
 extern int treaty_pictures[];
 /* S56D20.C */
-extern int g_C25C, g_C25A, g_C258, *g_C256, g_C254;
+extern int mirror_num_books, mirror_left, mirror_top, *mirror_book_pictures, mirror_wizard;
 /* S578B0.C */
 extern int held_item, held_item_source, destroy_item_field, hero_items_x, hero_items_y, hero_items_alchemy_button, hero_items_ok_button, hero_items_window_field, full_screen_field, *vault_item_fields;
 extern int *hero_item_slot_fields[], *hero_portrait_fields, num_pending_items, pending_item, next_pending_item, has_pending_items, pending_items[], hero_items_picture_buf;
