@@ -1757,6 +1757,7 @@
     {"file": "SE51D0.C", "routine": "_FUN_E6B00", "target": "0xE6B00"},
     {"file": "SE51D0.C", "routine": "_FUN_E6E11", "target": "0xE6E11"},
     {"file": "SE51D0.C", "routine": "_FUN_E7074", "target": "0xE7074"},
+    {"file": "SE51D0.C", "routine": "_FUN_E7440", "target": "0xE7440"},
     {"file": "SE51D0.C", "routine": "_FUN_E7D55", "target": "0xE7D55"},
     {"file": "SE51D0.C", "routine": "_FUN_E7D99", "target": "0xE7D99"},
     {"file": "SE51D0.C", "routine": "_FUN_E7F76", "target": "0xE7F76"},
