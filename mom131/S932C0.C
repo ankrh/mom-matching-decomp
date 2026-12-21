@@ -1,4 +1,5 @@
 /*
+ * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on g_9448) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
@@ -7,16 +8,113 @@
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
-void far FUN_932C0(void)
+void far FUN_932C0(register int mode)
 {
-    "book";
-    "scroll";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int page;
+    int flag;
+    int i;
+    int delays[4];
+    register int color;
+
+    delays[0] = 0x5A;
+    delays[1] = 0x3C;
+    delays[2] = 0x3C;
+    delays[3] = 0x5A;
+    FUN_22515();
+    FUN_15BC0("book", 1);
+    FUN_07CC2(g_998E);
+    color = FUN_07E1C(g_998E, 0x708);
+    g_9454[9] = FUN_08283("scroll", 7, g_998E);
+    g_9454[8] = FUN_08283("scroll", 8, g_998E);
+    for (i = 0; i < 4; i++) {
+        FUN_1278A();
+        FUN_1295D();
+        if (mode >= 1)
+            page = g_C924;
+        else
+            page = g_C924 - 2;
+        FUN_94AA1(page, color, 1);
+        FUN_1530B(0x19, -20, color);
+        if (page != 0 && g_C922 > 1)
+            FUN_13913(0xF, 9, g_9454[9]);
+        if (mode == 1)
+            page = g_C924 + 3;
+        else if (mode == 0)
+            page = g_C924 + 1;
+        else
+            page = g_9448 + 1;
+        FUN_94AA1(page, color, 0);
+        FUN_1530B(0xAD, -20, color);
+        if (g_C914 - 2 > page && g_C922 > 1)
+            FUN_13913(0x121, 9, g_9454[8]);
+        if (mode == 0)
+            FUN_15F2C(3 - i);
+        FUN_15C35();
+        if (i < 2) {
+            if (mode >= 1) {
+                page = g_C924 + 1;
+                flag = 0;
+            } else {
+                page = g_C924;
+                flag = 1;
+            }
+        } else if (mode == 1) {
+            page = g_C924 + 2;
+            flag = 1;
+        } else if (mode == 0x29A) {
+            page = g_9448;
+            flag = 1;
+        } else {
+            page = g_C924 - 1;
+            flag = 0;
+        }
+        FUN_94AA1(page, color, flag);
+        FUN_15AE7(color, delays[i], 100);
+        if ((mode >= 1 && i == 0) || (mode == 0 && i == 3)) {
+            FUN_131FA(0, 0, 4, -6, color);
+            FUN_131FA(5, -7, 0xC, -0xC, color);
+            FUN_131FA(0xD, -0xD, 0x1D, -0x13, color);
+            FUN_131FA(0x1E, -0x13, 0x29, -0x13, color);
+            FUN_131FA(0x2A, -0x13, 0x43, -0xE, color);
+            FUN_131FA(0x44, -0xD, 0x54, -7, color);
+            FUN_131FA(0x55, -6, 0x73, 8, color);
+            FUN_1530B(0xA5, -0x18, color);
+        }
+        if ((mode >= 1 && i == 1) || (mode == 0 && i == 2)) {
+            FUN_131FA(0, -4, 5, -9, color);
+            FUN_131FA(6, -0xA, 0xE, -0x12, color);
+            FUN_131FA(0xF, -0x13, 0x20, -0x1A, color);
+            FUN_131FA(0x21, -0x1A, 0x2A, -0x1C, color);
+            FUN_131FA(0x2B, -0x1C, 0x38, -0x19, color);
+            FUN_131FA(0x39, -0x19, 0x45, -0x12, color);
+            FUN_131FA(0x46, -0x12, 0x4C, -0xC, color);
+            FUN_1530B(0xA5, -0x1A, color);
+        }
+        if ((mode >= 1 && i == 2) || (mode == 0 && i == 1)) {
+            FUN_131FA(0, -0x14, 6, -0x19, color);
+            FUN_131FA(7, -0x19, 0x10, -0x1E, color);
+            FUN_131FA(0x11, -0x1E, 0x18, -0x20, color);
+            FUN_131FA(0x19, -0x20, 0x20, -0x21, color);
+            FUN_131FA(0x21, -0x21, 0x2F, -0x1D, color);
+            FUN_131FA(0x30, -0x1D, 0x3D, -0x15, color);
+            FUN_131FA(0x3E, -0x14, 0x46, -0xC, color);
+            FUN_131FA(0x47, -0xB, 0x4B, 0, color);
+            FUN_1530B(0x50, -0x14, color);
+        }
+        if ((mode >= 1 && i == 3) || (mode == 0 && i == 0)) {
+            FUN_131FA(0, 0, 0x24, -0x12, color);
+            FUN_131FA(0x25, -0x12, 0x40, -0x1A, color);
+            FUN_131FA(0x41, -0x1A, 0x49, -0x1B, color);
+            FUN_131FA(0x4A, -0x1B, 0x54, -0x1A, color);
+            FUN_131FA(0x55, -0x19, 0x5C, -0x17, color);
+            FUN_131FA(0x5D, -0x16, 0x66, -0x12, color);
+            FUN_131FA(0x67, -0x11, 0x73, -6, color);
+            FUN_1530B(0x27, -0x16, color);
+        }
+        FUN_06DC3();
+    }
+    FUN_224B9(0x25, 0x3B0, 2);
+    FUN_07CF0(g_998E);
 }
 
 void far FUN_93854(void)
