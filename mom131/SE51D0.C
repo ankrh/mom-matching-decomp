@@ -1,5 +1,6 @@
 /*
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
+ * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's g_8890 region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
@@ -169,13 +170,65 @@ void far FUN_E54D2(int a, int b, int c)
     }
 }
 
-void far FUN_E5C84(void)
+int far FUN_E5C84(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int v, x, y, d, best, hx, hy, done, hit, n, k, count, sx, sy;
+    register int i;
+
+    if ((&g_8FB0)[b][a] == 0)
+        return 0;
+    x = g_8890[b].f_00[a * 180 + (&g_8FB0)[b][a]];
+    y = g_8890[b].f_3C[a * 180 + (&g_8FB0)[b][a]];
+    hx = g_9CC8[a].f_00;
+    hy = g_9CC8[a].f_01;
+    if (x == 0 && y == 0) {
+        best = 1000;
+        for (i = 0; i < 60; i++) {
+            if (g_8890[b].f_78[a * 180 + i] == 2 || g_8890[b].f_78[a * 180 + i] == 3) {
+                d = FUN_10A48(hx, hy, g_8890[b].f_00[a * 180 + i], g_8890[b].f_3C[a * 180 + i], 60);
+                if (d < best) {
+                    best = d;
+                    x = g_8890[b].f_00[a * 180 + i];
+                    y = g_8890[b].f_3C[a * 180 + i];
+                }
+            }
+        }
+    }
+    if (x != 0 || y != 0) {
+        for (i = 0; i < g_BD92; i++) {
+            if (g_9EC2[i].f_03 == a && g_9EC2[i].f_02 == b &&
+                g_9CD0[b][g_9EC2[i].f_01][g_9EC2[i].f_00] == 0 && g_9EC2[i].f_0B == 0 &&
+                (g_019C[g_9EC2[i].f_05].f_1E & 0x400) == 0 && g_019C[g_9EC2[i].f_05].f_14 == 0) {
+                if (FUN_51BBC(i) || FUN_51C9B(i) || FUN_51F8A(i)) {
+                    g_9EC2[i].f_0B = 3;
+                    g_9EC2[i].f_09 = x;
+                    g_9EC2[i].f_0A = y;
+                }
+            }
+        }
+    }
+    FUN_E7F76(a, 0, b);
+    for (n = 0; n < g_9D4A; n++) {
+        done = 0;
+        hit = 0;
+        count = g_9E8C[n];
+        for (k = 0; k < count && done == 0; k++) {
+            v = g_9D4C[n][k];
+            if (v == -1)
+                done = 1;
+            else if (FUN_51BBC(v) || FUN_51C9B(v) || FUN_51F8A(v))
+                hit = 1;
+        }
+        if (done == 0 && hit == 0) {
+            sx = g_9E9C[n];
+            sy = g_9E98[n];
+            for (i = 0; i < g_BD92; i++) {
+                if (g_9EC2[i].f_00 == sx && g_9EC2[i].f_01 == sy && g_9EC2[i].f_02 == b &&
+                    g_9EC2[i].f_03 == a)
+                    FUN_96984(i, 0);
+            }
+        }
+    }
 }
 
 void far FUN_E60B6(void)

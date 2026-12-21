@@ -1117,6 +1117,7 @@ void far FUN_E875E(int);
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
 extern signed char *g_D3EE, *g_D3F0;
 void far FUN_E54D2(int, int, int);
+int far FUN_E5C84(int, int);
 void far FUN_E90C2(int, int, int);
 extern int g_D3FA[], g_D40C[], g_D41E[], g_D430[], g_D442[], g_D454[], g_D466[], g_D478[];
 extern struct s_9EC2 far *g_9EC2;
