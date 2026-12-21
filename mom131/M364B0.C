@@ -1,4 +1,5 @@
-/* FUN_M40465 does nothing.
+/* FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, g_9CC4 positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
+   FUN_M40465 does nothing.
    FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
    FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
@@ -1957,12 +1958,80 @@ void far FUN_M3EE54(int plane)
     FUN_M44E70((unsigned char far *)&g_9CAC[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
 }
 
-void far FUN_M3EEC3(void)
+void far FUN_M3EEC3(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int k;
+    int col;
+    int row;
+    int near_city;
+    int near_unit;
+    int step;
+    int x, y;
+
+    for (y = 0; y < 40; y++)
+        for (x = 0; x < 60; x++) {
+            g_9CB8[plane][y][x] = 0;
+            g_9CB4[plane][y][x] = 0;
+        }
+    if (plane == 0)
+        step = 4;
+    else
+        step = 3;
+    for (row = 0; row < 40; row += step)
+        for (col = 0; col < 60; col += step) {
+            y = row + FUN_0FFA8(step * 2);
+            x = col + FUN_0FFA8(step * 2);
+            near_unit = 0;
+            near_city = 0;
+            for (k = 0; k < 0x66; k++)
+                if (g_9CC0[k].f_02 == plane && g_9CC0[k].f_00 == x && g_9CC0[k].f_01 == y)
+                    near_city = 1;
+            for (k = 0; k < 6; k++)
+                if (g_9CC4[k].f_00 == x && g_9CC4[k].f_01 == y)
+                    near_city = 1;
+            for (k = 0; k < g_BD94; k++)
+                if (g_9CBC[k].f_11 == plane && g_9CBC[k].f_0F == x && g_9CBC[k].f_10 == y)
+                    near_unit = 1;
+            if (g_9CB8[plane][y][x] == 0 && near_unit == 0 && near_city == 0
+                && (y > 2 || y < 38 || x > 2 || x < 58)) {
+                if (FUN_M4021C(x, y, plane) == 1
+                    || (FUN_M3FF5B(x, y, plane) == 1 && FUN_0FFA8(2) == 1)) {
+                    switch (FUN_0FFA8(7)) {
+                    case 1:
+                        g_9CDC[plane][y][x] = 0xA4;
+                        break;
+                    case 2:
+                        g_9CDC[plane][y][x] = 0xA4;
+                        break;
+                    case 3:
+                        g_9CDC[plane][y][x] = 0xA4;
+                        break;
+                    case 4:
+                        g_9CDC[plane][y][x] = 0xAB;
+                        break;
+                    case 5:
+                        g_9CDC[plane][y][x] = 0xAB;
+                        break;
+                    case 6:
+                        g_9CDC[plane][y][x] = 0xAB;
+                        break;
+                    case 7:
+                        g_9CDC[plane][y][x] = 0xA6;
+                        break;
+                    }
+                }
+                if (FUN_M3FF5B(x, y, plane) == 1)
+                    g_9CB8[plane][y][x] = 0x40;
+                if (FUN_M400DE(x, y, plane) == 1)
+                    g_9CB8[plane][y][x] = FUN_M3F39D(plane);
+                if (FUN_M40129(x, y, plane) == 1)
+                    g_9CB8[plane][y][x] = FUN_M3F311(plane);
+                if (FUN_M40174(x, y, plane) == 1)
+                    g_9CB8[plane][y][x] = 0x80;
+                if (FUN_M401BF(x, y, plane) == 1)
+                    g_9CB8[plane][y][x] = FUN_M3F2AF(plane);
+            }
+        }
 }
 
 int far FUN_M3F2AF(int mode)

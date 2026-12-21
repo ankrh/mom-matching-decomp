@@ -1972,6 +1972,7 @@ void far FUN_M461ED(void);
 void far FUN_M45D32(void);
 void far FUN_M45C46(void);
 void far FUN_M459EA(void);
+void far FUN_M3EEC3(int plane);
 int far FUN_M3F2AF(int);
 int far FUN_M3F311(int);
 int far FUN_M3F39D(int);
