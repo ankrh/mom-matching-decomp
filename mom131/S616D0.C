@@ -3,6 +3,7 @@
    FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates.
    FUN_617FC draws a g_9136 record's panel: its image and icon (FUN_61AD4), its name, then up to five
      name/value text rows from FUN_5E5CF, spaced closer when there are five.
+   FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon.
    FUN_61AD4 draws a unit image and an icon selected from its flags.
    FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
  */
@@ -101,7 +102,11 @@ void far FUN_619C5(void)
 
 void far FUN_61A99(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    FUN_1295D();
+    FUN_617FC(g_C270, g_C2FA, g_C25E);
+    FUN_152D2(0x32, 0x32, g_C2FA);
+    FUN_61E5C();
 }
 
 void far FUN_61AD4(int p1, int p2)
