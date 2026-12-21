@@ -23,6 +23,7 @@
    FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
+   FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each g_9EC2 unit there not owned by skip, plus FUN_987FF / 10 times the low-nibble counts of both guard groups of each f_03 == 1 g_9CC0 site there.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
@@ -656,10 +657,25 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
     }
 }
 
-void far FUN_EFDBD(void)
+int far FUN_EFDBD(int skip, int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int total;
+    int i;
+    total = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 != skip && g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y
+            && g_9EC2[i].f_02 == plane) {
+            total += FUN_98918(g_9EC2[i].f_05) / 10;
+        }
+    }
+    for (i = 0; i < 0x66; i++) {
+        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_00 == x && g_9CC0[i].f_01 == y
+            && g_9CC0[i].f_02 == plane) {
+            total += FUN_987FF(g_9CC0[i].f_05) / 10 * (g_9CC0[i].f_06 & 0xF);
+            total += FUN_987FF(g_9CC0[i].f_07) / 10 * (g_9CC0[i].f_08 & 0xF);
+        }
+    }
+    return total;
 }
 
 int far FUN_EFF3A(int value)
