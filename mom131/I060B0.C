@@ -1,26 +1,25 @@
-/*
- * FUN_I06559: loads entries 34, 35, and 36 of special2.LBX into globals.
- * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
- * FUN_I06E5D: constructs an item name from its type and selected powers.
- * FUN_I07201: calculates an item's cost from its type and selected powers.
- * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
- * FUN_I07364: creates item editor controls and lays out the available powers.
- * FUN_I07E0F: builds an item record from the selected type and powers.
- * FUN_I08202: loads an item record into the editor's selected powers and cost.
- * FUN_I084D9: collects eligible item powers into groups and returns their count.
- * FUN_I08BCC: loads an item record and copies it into an available slot.
- * FUN_I08C29: copies an item into the first available slot and returns its index.
- * FUN_I08C8D: selects an unused random item within power and cost limits.
- * FUN_I08D1D: clears the cost of an item record.
- * FUN_I08D36: plays the sound resource held in g_I1F2E.
- * FUN_I08D54: plays the sound resource held in g_I1F2E.
- * FUN_06E38: applies four timed steps with values from 25 through 100.
- * FUN_06E70: applies four timed steps with values from 75 down to 0.
- * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
- * FUN_I08EAD: draws the item picture g_I1D56[g_I1BDA] into a 19x19 picture and, when a g_I1BEA power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame g_I1D42).
- * FUN_071F5: returns without doing anything.
- * FUN_071FA: returns without doing anything.
- */
+/* * FUN_I06559: loads entries 34, 35, and 36 of special2.LBX into globals.
+   * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
+   * FUN_I06E5D: constructs an item name from its type and selected powers.
+   * FUN_I07201: calculates an item's cost from its type and selected powers.
+   * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
+   * FUN_I07364: creates item editor controls and lays out the available powers.
+   * FUN_I07E0F: builds an item record from the selected type and powers.
+   * FUN_I08202: loads an item record into the editor's selected powers and cost.
+   * FUN_I084D9: collects eligible item powers into groups and returns their count.
+   * FUN_I08BCC: loads an item record and copies it into an available slot.
+   * FUN_I08C29: copies an item into the first available slot and returns its index.
+   * FUN_I08C8D: selects an unused random item within power and cost limits.
+   * FUN_I08D1D: clears the cost of an item record.
+   * FUN_I08D36: plays the sound resource held in g_I1F2E.
+   * FUN_I08D54: plays the sound resource held in g_I1F2E.
+   * FUN_06E38: applies four timed steps with values from 25 through 100.
+   * FUN_06E70: applies four timed steps with values from 75 down to 0.
+   * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
+   * FUN_I08EAD: draws the item picture g_I1D56[g_I1BDA] into a 19x19 picture and, when a g_I1BEA power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame g_I1D42).
+   * FUN_071F5: returns without doing anything.
+   * FUN_071FA: returns without doing anything.
+   * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -89,16 +88,107 @@ void far FUN_I06594(void)
 
 void far FUN_I0676A(void)
 {
-    " x";
-    "Cost: ";
-    "Item #";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int row, n, y, x;
+    char on[4] = {0, 0xb1, 0xb2, 0xb3};
+    char off[4] = {0, 0x1f, 0x1d, 0x1c};
+    char num[6];
+    int start;
+    char text[20];
+    char name[20];
+    register int i, base;
+    FUN_1295D();
+    for (row = 0; row < 3; row++) {
+        base = 0;
+        for (n = 0; n < row; n++)
+            base += g_I1D32[n];
+        if (g_I1C04[base] == -1 && row != 2)
+            y = 36;
+        else
+            y = 41;
+        x = row * 85 + 10;
+        start = 0;
+        if (row == 2) {
+            x += 17;
+            start = g_I1D20;
+        }
+        for (i = start; g_I1D32[row] > i && (i - start < 12 || row != 2); i++) {
+            if (g_I1C04[i + base] == -1) {
+                y += 3;
+                continue;
+            }
+            if (g_I1C02[i + base] == 1) {
+                FUN_0C62F(18);
+                FUN_0C6BD(3, on);
+                FUN_0C57B(3, 15, 0, 0);
+                if (g_I1C04[i + base] == 0x41) {
+                    FUN_08211(name, 0, &g_I1D52[g_I1D3E[g_I1D3C].f_2B]);
+                    n = FUN_0CC63(x, y, name);
+                    n = FUN_0CC63(n, y, " x");
+                    FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
+                } else if (row != 2) {
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_I1C06[g_I1C04[i + base]].f_00);
+                    FUN_0CC63(x + 14, y, g_I1C06[g_I1C04[i + base]].f_00 + 4);
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_I1C06[g_I1C04[i + base]].f_00);
+                }
+                FUN_0C62F(16);
+                FUN_0C6BD(3, on);
+                FUN_0C54E(3, 15, 0, 0);
+                if (g_I1C04[i + base] == 0x41) {
+                    FUN_08211(name, 0, &g_I1D52[g_I1D3E[g_I1D3C].f_2B]);
+                    n = FUN_0CC63(x, y, name);
+                    n = FUN_0CC63(n, y, " x");
+                    FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
+                } else if (row != 2) {
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_I1C06[g_I1C04[i + base]].f_00);
+                    FUN_0CC63(x + 14, y, g_I1C06[g_I1C04[i + base]].f_00 + 4);
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_I1C06[g_I1C04[i + base]].f_00);
+                }
+            } else {
+                FUN_0C62F(18);
+                FUN_0C6BD(3, off);
+                FUN_0C57B(3, 15, 0, 0);
+                if (row != 2) {
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_I1C06[g_I1C04[i + base]].f_00);
+                    FUN_0CC63(x + 14, y, g_I1C06[g_I1C04[i + base]].f_00 + 4);
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_I1C06[g_I1C04[i + base]].f_00);
+                }
+                FUN_0C62F(16);
+                FUN_0C6BD(3, off);
+                FUN_0C54E(3, 15, 0, 0);
+                if (row != 2) {
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = 0;
+                    FUN_0C9DC(x + 10, y, g_I1C06[g_I1C04[i + base]].f_00);
+                    FUN_0CC63(x + 14, y, g_I1C06[g_I1C04[i + base]].f_00 + 4);
+                    g_I1C06[g_I1C04[i + base]].f_00[3] = ' ';
+                } else {
+                    FUN_0CC63(x, y, g_I1C06[g_I1C04[i + base]].f_00);
+                }
+            }
+            y += 11;
+        }
+    }
+    FUN_0C6BD(3, g_I028C);
+    FUN_0C54E(3, 15, 4, 4);
+    FUN_0C62F(17);
+    x = FUN_0CC63(198, 185, "Cost: ");
+    x = FUN_0C96B(x - 1, 185, g_I1D38);
+    strcpy(text, "Item #");
+    itoa(g_I1D3C + 1, num, 10);
+    strcat(text, num);
+    FUN_0CA11(85, 23, text);
+    FUN_10336(g_I1BBC, &g_I1D3E[g_I1D3C], 50);
+    FUN_I08EAD(g_I1D1C);
+    FUN_152D2(6, 5, g_I1D1C);
+    FUN_I08E85();
 }
 
 char *far FUN_I06E5D(int type)
