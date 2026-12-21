@@ -46,6 +46,7 @@
    FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
    FUN_160C6: like FUN_15FEC, outlines a picture in colour p2, but treats pixels above 0xDF as transparent too.
    FUN_161A8: replaces every pixel of colour p2 in a picture with a colour from the 8-byte table p3, stepping through the table in a triangular-number pattern.
+   FUN_16217: draws the outline of a p4 x p5 rectangle at (p2, p3) in colour p6 into a picture, skipping pixels outside it (rows indexed by p5, not the picture's height).
    FUN_16368: finds the bounding rectangle of nonzero picture pixels.
  */
 #include "MOM.H"
@@ -1683,10 +1684,40 @@ remap_next:
     asm pop es
 }
 
-void far FUN_16217(void)
+void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int height, width, size;
+    char far *pixels;
+    int x, y;
+
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    size = height * width;
+    pixels = (char far *)FUN_07F20(p1);
+    if (p2 < width && p2 > 0) {
+        for (y = p3; y < p3 + p5; y++) {
+            if (y < height && y > 0)
+                pixels[p2 * p5 + y] = p6;
+        }
+    }
+    if (p2 + p4 - 1 < width && p2 + p4 - 1 > 0) {
+        for (y = p3; y < p3 + p5; y++) {
+            if (y < height && y > 0)
+                pixels[(p2 + p4 - 1) * p5 + y] = p6;
+        }
+    }
+    if (p3 < height && p3 > 0) {
+        for (x = p2; x < p2 + p4; x++) {
+            if (x < width && x > 0)
+                pixels[x * p5 + p3] = p6;
+        }
+    }
+    if (p3 + p5 - 1 < height && p3 + p5 - 1 > 0) {
+        for (x = p2; x < p2 + p4; x++) {
+            if (x < width && x > 0)
+                pixels[x * p5 + (p3 + p5 - 1)] = p6;
+        }
+    }
 }
 
 void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
