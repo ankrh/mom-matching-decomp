@@ -15,7 +15,8 @@
    FUN_10468(bit, bits): sets the indexed bit in a near byte array.
    FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
    FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860.
-   FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape. */
+   FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
+   FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y). */
 #include "MOM.H"
 
 void far FUN_0FEDE(void)
@@ -663,10 +664,37 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
     }
 }
 
-void far FUN_10731()
+void far FUN_10731(int x, int y, int steps, int page)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int a, b, c, d, scale;
+    register int seg;
+    register int i;
+    FUN_1E9D3();
+    seg = page + 1;
+    FUN_13176(320, 200, seg);
+    FUN_1278A();
+    FUN_108B9(seg + 1);
+    FUN_127E3();
+    FUN_0965B(0, seg, 0L, 32000, g_E5F4);
+    FUN_0965B(0, seg + 2000, 32000L, 32000, g_E5F4);
+    for (i = 0; i < steps; i++) {
+        FUN_07246();
+        FUN_095DC(0, seg, 0L, 32000, g_E5F4);
+        FUN_095DC(0, seg + 2000, 32000L, 32000, g_E5F4);
+        a = x - (i + 1) * x / steps;
+        b = y - (i + 1) * y / steps;
+        scale = (i + 1) * 100 / steps;
+        c = scale * 32 / 10 + a;
+        d = scale * 2 + b;
+        if (c > 320) a = 320 - scale * 32 / 10;
+        if (d > 200) b = 200 - scale * 2;
+        FUN_15AE7(seg, scale, scale);
+        FUN_173E7(seg, 0, 1);
+        FUN_1278A();
+        FUN_152D2(a, b, seg);
+        FUN_225C1();
+        FUN_0726C(1);
+    }
 }
 
 void far FUN_108B9(unsigned dst)
