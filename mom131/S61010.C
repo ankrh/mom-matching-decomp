@@ -1,6 +1,7 @@
 /*
  * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
  * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/g_9ECA records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
 #include "MOM.H"
@@ -161,8 +162,45 @@ void far FUN_6118C(void)
 
 int far FUN_61475(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int roll;
+    int index;
+    int done;
+    int weights[6];
+    register int i;
+    register int total;
+
+    for (i = 0; i < 6; i++)
+        weights[i] = 0;
+    for (i = 0; i < g_BD9C; i++)
+        weights[i] = g_9ECA[i].f_35A + g_9ECA[i].f_35C + g_9ECA[i].f_35E;
+    if (p1 == 1) {
+        for (i = 0; i < g_BD9C; i++) {
+            weights[i] = 600 - weights[i];
+            if (weights[i] < 1)
+                weights[i] = 0;
+        }
+    }
+    done = 0;
+    while (done == 0) {
+        total = 0;
+        for (i = 0; i < g_BD9C; i++)
+            total = total + weights[i];
+        if (total > 500) {
+            for (i = 0; i < g_BD9C; i++)
+                weights[i] = weights[i] / 2;
+        } else
+            done = 1;
+    }
+    if (total < 1)
+        return -1;
+    roll = FUN_0FFA8(total) - 1;
+    index = 0;
+    while (roll >= 0 && index < g_BD9C - 1) {
+        roll -= weights[index];
+        if (roll >= 0)
+            index++;
+    }
+    return index;
 }
 
 int far FUN_615C4(int player)
