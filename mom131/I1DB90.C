@@ -1,4 +1,7 @@
-/* FUN_1F4B7: draws every entry of a list (records of `stride` bytes) as controls under a title
+/* FUN_1906C: polls keyboard and mouse once for the control table g_E8AC: handles hotkeys, text
+   entry fields, toggles, sliders and clicks, and returns the chosen control (negated for a right
+   click), its f_16 value for type 9, 0 for none or -1 for Esc/cancel.
+   FUN_1F4B7: draws every entry of a list (records of `stride` bytes) as controls under a title
    control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
    FUN_21202(n, state): redraws control n of g_E8AC by its type f_08 and the given state: picture and
    centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
@@ -176,21 +179,492 @@ int g_829A = 0;
 
 int far FUN_1906C(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int j;
+    int mx;
+    int my;
+    int state;
+    int flag;
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    int unused;
+    int field;
+    char key;
+
+    field = 0;
+    g_8250 = -1;
+    state = 0;
+    g_8268 = 0;
+    mx = FUN_187EA();
+    my = FUN_187F5();
+    g_E89E = FUN_182A5();
+    if (FUN_1856B() != 0) {
+        key = FUN_1A959(&field);
+        if (key == 0) {
+            FUN_18417();
+            return 0;
+        }
+        if (key == (char)0x91) {
+            FUN_10E66();
+        }
+        if (key == (char)0x92) {
+            FUN_1852C();
+            FUN_18B89();
+            FUN_10E7B();
+            FUN_18906(FUN_187EA(), FUN_187F5());
+            FUN_18D32(FUN_187EA(), FUN_187F5());
+            FUN_18800(FUN_187EA(), FUN_187F5());
+            FUN_18544();
+        }
+        if (key == 0x1B && g_8272 == 0) {
+            return -1;
+        }
+        if (key == '`' && FUN_1130D() == 0) {
+            if (g_828A == 0) {
+                g_828A = 1;
+            } else {
+                g_828A = 0;
+            }
+        }
+        if (key == '~' && FUN_1130D() == 0) {
+            if (g_828C == 0) {
+                g_828C = 1;
+            } else {
+                g_828C = 0;
+            }
+        }
+        if (g_E8AC[field].f_08 == 8) {
+            FUN_18417();
+            return field;
+        }
+        if (field != 0 && g_E8AC[field].f_24 == key) {
+            if (g_E8AC[field].f_08 == 6) {
+                FUN_18417();
+                return 0;
+            }
+            if (field != 0) {
+                mx = g_E8AC[field].f_00 + (g_E8AC[field].f_04 - g_E8AC[field].f_00) / 2;
+                my = g_E8AC[field].f_02 + (g_E8AC[field].f_06 - g_E8AC[field].f_02) / 2;
+                FUN_222C8(field, mx, my);
+                FUN_18417();
+                switch (g_E8AC[field].f_08) {
+                case 2:
+                    if (*(int *)g_E8AC[field].f_1A == 0) {
+                        *(int *)g_E8AC[field].f_1A = 1;
+                    } else {
+                        FUN_2253B();
+                        g_8250 = -1;
+                        return 0;
+                    }
+                    break;
+                case 9:
+                    g_8250 = -1;
+                    return g_E8AC[field].f_16;
+                case 1:
+                    if (*(int *)g_E8AC[field].f_1A == 0) {
+                        *(int *)g_E8AC[field].f_1A = 1;
+                    } else {
+                        *(int *)g_E8AC[field].f_1A = 0;
+                    }
+                    break;
+                default:
+                    break;
+                }
+            }
+            FUN_2253B();
+            g_8250 = -1;
+            return field;
+        } else {
+            if (key == 0x0C) {
+                if (g_8288 != 0) {
+                    i = g_828E;
+                    strcpy((char *)g_E8AC[i].f_16, g_E87A);
+                    if (g_8274 == 0) {
+                        FUN_2253B();
+                    }
+                    g_8250 = -1;
+                    return i;
+                }
+                i = FUN_1BCE9();
+                if (i == 0) {
+                    return 0;
+                }
+                if (i > 0) {
+                    if (g_E8AC[i].f_08 == 11) {
+                        if (g_8288 == 0) {
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
+                            g_8284 = 0;
+                            g_8286 = 0;
+                            g_8288 = 1;
+                            g_828E = i;
+                        } else if (g_828E != i) {
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
+                            g_8284 = 0;
+                            g_8286 = 0;
+                            g_828E = i;
+                        } else {
+                            for (j = 0; g_E87A[j] != 0 && g_E8AC[i].f_20 > j; j++) {
+                            }
+                            if (g_E87A[j - 1] == '_') {
+                                j--;
+                            }
+                            g_E87A[j] = 0;
+                            g_8284 = 0;
+                            g_828E = -1;
+                            strcpy((char *)g_E8AC[i].f_16, g_E87A);
+                        }
+                    } else if (g_8288 != 0 && g_E8AC[i].f_08 != 11) {
+                        for (j = 0; g_E87A[j] != 0 && g_E8AC[g_828E].f_20 > j; j++) {
+                        }
+                        if (g_E87A[j - 1] == '_') {
+                            j--;
+                        }
+                        g_E87A[j] = 0;
+                        strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
+                        g_8284 = 0;
+                        g_8288 = 0;
+                        g_828E = -1;
+                    }
+                }
+                if (i != 0) {
+                    if (g_E8AC[i].f_08 != 6 && g_E8AC[i].f_08 != 11) {
+                        FUN_222C8(i, mx, my);
+                    }
+                    FUN_18417();
+                    switch (g_E8AC[i].f_08) {
+                    case 2:
+                        if (*(int *)g_E8AC[i].f_1A == 0) {
+                            *(int *)g_E8AC[i].f_1A = 1;
+                        } else {
+                            g_8250 = -1;
+                            return 0;
+                        }
+                        break;
+                    case 9:
+                        g_8250 = -1;
+                        return g_E8AC[i].f_16;
+                    case 1:
+                        if (*(int *)g_E8AC[i].f_1A == 0) {
+                            *(int *)g_E8AC[i].f_1A = 1;
+                        } else {
+                            *(int *)g_E8AC[i].f_1A = 0;
+                        }
+                        break;
+                    default:
+                        break;
+                    }
+                    if (g_8274 == 0) {
+                        FUN_2253B();
+                    }
+                    g_8250 = -1;
+                    return i;
+                }
+                if (g_8258 != 0) {
+                    for (i = 1; i < g_E8A2; i++) {
+                        if (g_E8AC[i].f_08 == 10
+                            && *(int *)g_E8AC[i].f_1A == g_E8AC[i].f_18
+                            && g_E8AC[i].f_12 != 0) {
+                            g_8250 = -1;
+                            return i;
+                        }
+                    }
+                }
+            }
+            if (key == '+' || key == '-') {
+                i = FUN_1BCE9();
+                if (i != 0 && g_E8AC[i].f_08 == 6) {
+                    if (key == '+') {
+                        FUN_1E770(i);
+                    }
+                    if (key == '-') {
+                        FUN_1E8A2(i);
+                    }
+                    FUN_18417();
+                    g_8250 = -1;
+                    return i;
+                }
+            }
+            if (g_8288 > 0) {
+                if (key != 0x0B) {
+                    flag = 0;
+                    if ((key > '@' && key < ']') || (key > '-' && key < ';')
+                        || key == ' ' || key == '-') {
+                        flag = 1;
+                    } else if (key > '`' && key < '{') {
+                        flag = 1;
+                    }
+                    if (flag == 1) {
+                        for (i = 0; g_E87A[i] != '_' && g_E87A[i] != 0
+                             && g_E8AC[g_828E].f_20 - 1 > i; i++) {
+                        }
+                        if (g_E8AC[g_828E].f_20 - 1 > i) {
+                            g_E87A[i] = key;
+                            g_E87A[i + 1] = 0;
+                        } else {
+                            g_E87A[i] = 0;
+                        }
+                        g_8286 = 0;
+                        g_8284 = 0;
+                    }
+                } else {
+                    for (i = 0; g_E87A[i] != 0 && g_E87A[i] != '_'
+                         && g_E8AC[g_828E].f_20 - 1 > i; i++) {
+                    }
+                    if (i > 0) {
+                        g_E87A[i - 1] = 0;
+                        g_8284 = 0;
+                    }
+                }
+            }
+            g_8250 = -1;
+            FUN_18417();
+            return 0;
+        }
+    }
+    FUN_183E2();
+    if (FUN_182B0() == 0) {
+        if (FUN_18862() == 0) {
+            FUN_18417();
+            return 0;
+        } else {
+            state = FUN_18857();
+            if (state == 2) {
+                if (g_8296 != 0 && FUN_1A15E() == 0) {
+                    FUN_18862();
+                    FUN_18873();
+                    return 0;
+                }
+                if (g_8272 == 0) {
+                    FUN_18862();
+                    FUN_18873();
+                    return -1;
+                }
+            }
+            mx = FUN_18841();
+            my = FUN_1884C();
+            field = 0;
+            unused = -1;
+            key = 0;
+            FUN_18240(mx, my);
+            g_E89E = FUN_182A5();
+            for (i = 1; i < g_E8A2; i = i + 1) {
+                x1 = g_E8AC[i].f_00;
+                y1 = g_E8AC[i].f_02;
+                x2 = g_E8AC[i].f_04;
+                y2 = g_E8AC[i].f_06;
+                if (mx + g_E89E >= x1 && mx + g_E89E <= x2 &&
+                    my + g_E89E >= y1 && my + g_E89E <= y2) {
+                    field = i;
+                    break;
+                }
+            }
+            if (field != 0 && g_E8AC[field].f_08 != 11) {
+                g_8268 = field;
+                FUN_222C8(field, mx, my);
+                FUN_2253B();
+            }
+            if (field != 0) {
+                if (g_E8AC[field].f_08 == 11) {
+                    if (g_8288 == 0) {
+                        strcpy(g_E87A, (char *)g_E8AC[field].f_16);
+                        g_8284 = 0;
+                        g_8286 = 0;
+                        g_8288 = 1;
+                        g_828E = field;
+                    } else if (g_828E != field) {
+                        strcpy(g_E87A, (char *)g_E8AC[field].f_16);
+                        g_8284 = 0;
+                        g_8286 = 0;
+                        g_828E = field;
+                    } else {
+                        for (j = 0; g_E87A[j] != 0 && g_E8AC[field].f_20 > j; j++) {
+                        }
+                        if (g_E87A[j - 1] == '_') {
+                            j--;
+                        }
+                        g_E87A[j] = 0;
+                        g_8284 = 0;
+                        g_828E = -1;
+                        strcpy((char *)g_E8AC[field].f_16, g_E87A);
+                    }
+                } else if (g_8288 != 0) {
+                    for (j = 0; g_E87A[j] != 0 && g_E8AC[g_828E].f_20 > j; j++) {
+                    }
+                    if (g_E87A[j - 1] == '_') {
+                        j--;
+                    }
+                    g_E87A[j] = 0;
+                    strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
+                    g_8288 = 0;
+                    g_828E = -1;
+                }
+            }
+            g_8250 = -1;
+            if (field != 0) {
+                FUN_18873();
+                g_E878 = mx;
+                g_E876 = my;
+                g_E874 = state;
+            }
+            if (field != 0 && g_E8AC[field].f_08 == 9) {
+                FUN_18417();
+                return g_E8AC[field].f_16;
+            }
+            FUN_18417();
+            g_8268 = 0;
+            if (state == 2) {
+                return -field;
+            } else {
+                return field;
+            }
+        }
+    } else {
+        state = FUN_182B0();
+        if (state == 2) {
+            if (g_8296 != 0 && FUN_1A15E() == 0) {
+                FUN_18862();
+                FUN_18873();
+                return 0;
+            }
+            if (g_8272 == 0) {
+                while (FUN_182B0() == 2) {
+                    FUN_2253B();
+                }
+                FUN_18862();
+                FUN_18873();
+                return -1;
+            }
+        }
+        while (FUN_182B0() != 0) {
+            mx = FUN_187EA();
+            my = FUN_187F5();
+            g_E89E = FUN_182A5();
+            field = 0;
+            unused = -1;
+            key = 0;
+            field = FUN_1BCE9();
+            if (field == 0) {
+                if (g_8250 != -1) {
+                    if (g_E8AC[g_8250].f_08 == 6) {
+                        FUN_2252B();
+                    }
+                    if (g_E8AC[g_8250].f_08 != 3 && g_E8AC[g_8250].f_08 != 10
+                        && g_E8AC[g_8250].f_08 != 11) {
+                        FUN_1852C();
+                        FUN_18B89();
+                        FUN_21202(g_8250, 0);
+                        FUN_18906(mx, my);
+                        FUN_18D32(mx, my);
+                        FUN_18800(mx, my);
+                        FUN_18544();
+                    }
+                    g_8250 = -1;
+                }
+                FUN_18884(mx, my);
+                break;
+            }
+            if (field != g_8250 && g_E8AC[field].f_08 != 4 && g_E8AC[field].f_08 != 11
+                && (g_8250 == -1 || g_E8AC[field].f_08 != 12
+                    || g_E8AC[g_8250].f_08 != 12)) {
+                if (g_E8AC[g_8250].f_08 == 6) {
+                    FUN_2252B();
+                }
+                FUN_222C8(field, mx, my);
+            }
+            if (g_E8AC[field].f_08 == 11) {
+                if (g_8288 == 0) {
+                    strcpy(g_E87A, (char *)g_E8AC[field].f_16);
+                    g_8284 = 0;
+                    g_8286 = 0;
+                    g_8288 = 1;
+                    g_828E = field;
+                } else if (g_828E != field) {
+                    strcpy(g_E87A, (char *)g_E8AC[field].f_16);
+                    g_8284 = 0;
+                    g_8286 = 0;
+                    g_8288 = 1;
+                    g_828E = field;
+                }
+            } else if (g_8288 != 0) {
+                for (j = 0; g_E87A[j] != 0 && g_E8AC[g_828E].f_20 > j; j++) {
+                }
+                if (g_E87A[j - 1] == '_') {
+                    j--;
+                }
+                g_E87A[j] = 0;
+                strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
+                g_8288 = 0;
+                g_828E = -1;
+            }
+            g_8268 = field;
+            if (g_8274 != 0) {
+                break;
+            }
+            if (FUN_182B0() != 0) {
+                FUN_22575();
+            }
+        }
+        if (g_E8AC[g_8268].f_08 == 6) {
+            FUN_2252B();
+        }
+    }
+    g_8268 = 0;
+    if (field != 0) {
+        FUN_18862();
+        FUN_18873();
+        g_E878 = mx;
+        g_E876 = my;
+        g_E874 = state;
+        switch (g_E8AC[field].f_08) {
+        case 2:
+            if (*(int *)g_E8AC[field].f_1A == 0) {
+                *(int *)g_E8AC[field].f_1A = 1;
+            } else {
+                FUN_18417();
+                g_8250 = -1;
+                return 0;
+            }
+            break;
+        case 9:
+            if (state == 2) {
+                FUN_18417();
+                g_8250 = -1;
+                if (g_8272 != 0) {
+                    return -g_E8AC[field].f_16;
+                } else {
+                    return -1;
+                }
+            } else {
+                FUN_18417();
+                g_8250 = -1;
+                return g_E8AC[field].f_16;
+            }
+        case 1:
+            if (*(int *)g_E8AC[field].f_1A == 0) {
+                *(int *)g_E8AC[field].f_1A = 1;
+            } else {
+                *(int *)g_E8AC[field].f_1A = 0;
+            }
+            break;
+        case 4:
+            FUN_222C8(field, mx, my);
+            break;
+        default:
+            break;
+        }
+    }
+    FUN_18417();
+    g_8250 = -1;
+    switch (state) {
+    case 0:
+        return 0;
+    case 1:
+        return field;
+    case 2:
+        return -field;
+    }
 }
 
 void far FUN_19FF0(void)
