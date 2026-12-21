@@ -1,7 +1,6 @@
-/*
- * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
- *   available menu item, the selected item's button frames, and the copyright line.
- */
+/* * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
+   *   available menu item, the selected item's button frames, and the copyright line.
+   FUN_M31442 computes a value and fills six arrays with random values from 0 to 2. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -139,7 +138,16 @@ void far FUN_M30F7E(void)
 
 void far FUN_M31442(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    long value, i;
+    value = (int)((g_BDCC * g_BDC8) * (unsigned)(g_BDC6 * g_BDCA) * 123 + 1234);
+    for (i = 0; i < 11; i++) {
+        g_M8DC0[i] = FUN_0FFA8(3) - 1;
+        g_M8DAA[i] = FUN_0FFA8(3) - 1;
+        g_M8D94[i] = FUN_0FFA8(3) - 1;
+        g_M8D68[i] = FUN_0FFA8(3) - 1;
+        g_M8D7E[i] = FUN_0FFA8(3) - 1;
+        g_M8D52[i] = FUN_0FFA8(3) - 1;
+    }
 }
 
 void far FUN_M31510(void)
