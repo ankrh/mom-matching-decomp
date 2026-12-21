@@ -4,6 +4,7 @@
  * FUN_68EE4: when g_9ECA[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
  * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
+ * FUN_6911D(a, b): unless g_9ECA[b].f_158[a] is 3 (returns 0), finds a unit of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a] 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254 and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
  * FUN_6942A: decrements each player's f_4B0 for every other player, clamping negative values to zero.
  * FUN_6948F: increases each player's f_12E, f_146 and f_13A values for every other player by 10 when below 100.
  */
@@ -144,12 +145,56 @@ int far FUN_690DF(void)
     }
 }
 
-void far FUN_6911D()
+int far FUN_6911D(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0);
+    int i, k, dist, found, unit, roll;
+    if (g_9ECA[b].f_158[a] == 3) return 0;
+    unit = -1;
+    found = 0;
+    for (i = 0; i < g_BD92 && !found; i++) {
+        if (g_9EC2[i].f_03 != b) continue;
+        if (g_9EC2[i].f_03 == -1) continue;
+        if (g_9EC2[i].f_03 == 5) continue;
+        if (g_019C[g_9EC2[i].f_05].f_1E & 0x20) continue;
+        if (g_019C[g_9EC2[i].f_05].f_16 >= 1) continue;
+        for (k = 0; k < g_BD94 && !found; k++) {
+            if (g_9CBC[k].f_12 != a) continue;
+            if (g_9EC2[i].f_02 == g_9CBC[k].f_11 || g_9EC2[i].f_14 == 1) {
+                dist = FUN_10A48(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
+                if (dist < 3) {
+                    unit = k;
+                    found = 1;
+                }
+            }
+        }
+    }
+    if (unit != -1) {
+        if (g_9ECA[b].f_158[a] == 2 || g_9ECA[b].f_158[a] == 1) {
+            if (g_9ECA[b].f_254[a] == 0) {
+                roll = FUN_0FFA8(5);
+                FUN_65F71(-roll, b, a, 0x49, unit, 0);
+                g_9ECA[b].f_254[a] = 1;
+            } else if (g_9ECA[b].f_254[a] == 1) {
+                g_9ECA[b].f_254[a] = 2;
+            } else {
+                g_9ECA[b].f_254[a] = 0;
+                FUN_65F71(-5, b, a, 5, unit, 0);
+                FUN_66736(a, b);
+                FUN_66736(b, a);
+            }
+        } else {
+            g_9ECA[b].f_254[a] = 0;
+            if (FUN_0FFA8(100) < 6) {
+                roll = FUN_0FFA8(5);
+                if (FUN_0FFA8(5) == 1)
+                    FUN_65F71(-roll, b, a, 0x49, unit, 0);
+                else
+                    FUN_65F71(-roll, b, a, 0, unit, 0);
+            }
+        }
+    } else {
+        g_9ECA[b].f_254[a] = 0;
+    }
 }
 
 void far FUN_6942A(void)

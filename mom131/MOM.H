@@ -560,7 +560,7 @@ struct s_9ECA {
     int f_23C[6];
     char f_248[6];
     signed char f_24E[6];
-    char pad254[0x25A - 0x254];
+    char f_254[6];
     unsigned f_25A;
     int f_25C;
     long f_25E;
@@ -2546,7 +2546,7 @@ void far FUN_65CE3(void);
 void far FUN_65D6B(int, int, int);
 int far FUN_68A41(int, int);
 int far FUN_68EE4(int, int);
-void far FUN_6911D();
+int far FUN_6911D(int, int);
 int far FUN_66A49(int, int, int);
 void far FUN_66AB0(void);
 void far FUN_67051(void);

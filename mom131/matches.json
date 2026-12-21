@@ -934,6 +934,7 @@
     {"file": "S687F0.C", "routine": "_FUN_68EE4", "target": "0x68EE4"},
     {"file": "S687F0.C", "routine": "_FUN_6903C", "target": "0x6903C"},
     {"file": "S687F0.C", "routine": "_FUN_690DF", "target": "0x690DF"},
+    {"file": "S687F0.C", "routine": "_FUN_6911D", "target": "0x6911D"},
     {"file": "S687F0.C", "routine": "_FUN_6942A", "target": "0x6942A"},
     {"file": "S687F0.C", "routine": "_FUN_6948F", "target": "0x6948F"},
     {"file": "S695A0.C", "routine": "_FUN_69AFD", "target": "0x69AFD"},
