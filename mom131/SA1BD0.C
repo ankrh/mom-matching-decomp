@@ -28,7 +28,7 @@ void far FUN_A1BD0(void)
     FUN_12778();
     hire_background = FUN_08283("HIRE", 2, g_998E);
     merchant_button = FUN_08283("HIRE", 1, g_998E);
-    g_C8DC = FUN_07E1C(g_998E, 1200);
+    item_picture_work_buf = FUN_07E1C(g_998E, 1200);
     work_picture_buf2 = FUN_07E1C(g_998E, 30);
 }
 
@@ -40,7 +40,7 @@ void far FUN_A1C40(void)
     x = 5;
     y = 15;
     FUN_61E5C();
-    FUN_617FC(merchant_item, g_C8DC, work_picture_buf2);
+    FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
     FUN_1295D();
     FUN_13913(x, y, hire_background);
     strcpy(g_C7FC, "A merchant arrives and offers a magic ");
@@ -54,7 +54,7 @@ void far FUN_A1C40(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C62F(0xFD);
     FUN_0E3D1(x + 0x39, y + 9, 0xB6, g_C7FC, 0);
-    FUN_152D2(x + 0x0E, y + 0x41, g_C8DC);
+    FUN_152D2(x + 0x0E, y + 0x41, item_picture_work_buf);
 }
 
 void far FUN_A1D62(void)
@@ -108,7 +108,7 @@ void far FUN_A1EB4(int n)
     FUN_6A2A4();
     minimap_picture = FUN_07E1C(g_998E, 0x12F);
     hire_background = FUN_08283("HIRE", 0, g_998E);
-    g_C8DC = FUN_07E1C(g_998E, 30);
+    item_picture_work_buf = FUN_07E1C(g_998E, 30);
     g_C9E4 = FUN_08283("HIRE", 4, g_998E);
     hero_name = FUN_07B09(13);
     if (i > 34)
@@ -124,7 +124,7 @@ void far FUN_A1F6E(void)
     x = 0x19;
     y = 0x11;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, g_C8DC);
+    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 0x19, 0, hire_background);
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
@@ -275,7 +275,7 @@ void far FUN_A26A2(void)
     char buf[10];
     register int x = 25, y = 17;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, g_C8DC);
+    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 25, 0, hire_background);
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);

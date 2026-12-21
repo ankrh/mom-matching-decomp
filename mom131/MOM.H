@@ -3006,14 +3006,14 @@ extern int spell_target_mode;
 /* S886A0.C */
 extern int ai_wall_flags, ai_defend_walls, ai_idle_turns, ai_heroes_attack_all, combat_caster, *enchantment_spells, *combat_spell_spells;
 /* S8B3D0.C */
-extern int g_C8F8, g_C8F6, g_C8F0[], g_C8E8[], g_C8E6, g_C8E4, g_C8E2, g_C8E0, g_C8DE, g_C8DC;
-extern int *g_C8DA, g_C8D8, g_C8D6, *g_C8D4, g_C8D2, g_C8D0;
-extern char *g_C8CE;
-extern int g_C8CC;
-extern char *g_C8CA;
-extern int *g_C8C8, *g_C8C6, *g_C8C4, *g_C8C2;
-extern char *g_C8C0;
-extern int g_C8BE, g_C8B6[];
+extern int item_type_bit, new_item_cost, power_column_lengths[], chosen_item_powers[], num_chosen_item_powers, item_done_button_picture, new_item_picture, item_spell_embedded, chosen_spell_list_entry, item_picture_work_buf;
+extern int *item_type_buttons, item_screen_done_button, next_item_picture_button, *item_power_fields, item_name_field, prev_item_picture_button;
+extern char *item_name_field_colors;
+extern int first_shown_spell_entry;
+extern char *itempow_records;
+extern int *listed_item_powers, *listed_power_chosen, *item_type_pictures, *chosen_item_type_pictures;
+extern char *known_embeddable_spells;
+extern int charges_label_picture, charges_choice_pictures[];
 /* S90C20.C */
 extern int num_summoning_or_arcane, num_special_or_chaos, num_city_spell_or_death, num_unit_spell_or_nature, num_enchantment_or_life, num_combat_spell_or_sorcery, num_spell_book_pages, far *spell_list, mana_income, *research_per_realm;
 extern int casting_limit, realm_bar_pictures[], anim_frame;
