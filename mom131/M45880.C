@@ -8,7 +8,8 @@
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
    * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
-   * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other. */
+   * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
+   * FUN_M483A0 sets three values according to an entry's f_0F category. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -745,9 +746,17 @@ void far FUN_BC4B9(void)
     g_M62FB = 0;
 }
 
-void far FUN_M483A0(void)
+void far FUN_M483A0(register int i, register int *v)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_M020C[i].f_0F == 2) {
+        v[0] = 3; v[1] = 5; v[2] = 6;
+    } else if (g_M020C[i].f_0F == 3) {
+        v[0] = 4; v[1] = 6;
+        v[2] = 6;
+    } else {
+        if (g_M020C[i].f_0F == 1) { v[0] = 2; v[1] = 5; v[2] = 6; }
+        else { v[0] = 1; v[1] = 5; v[2] = 6; }
+    }
 }
 
 void far FUN_M48411(int player)

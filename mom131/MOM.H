@@ -1250,6 +1250,7 @@ void far FUN_56668(void);
 void far FUN_569CB(void);
 extern struct s_019C g_019C[];
 extern struct s_019C g_M020C[];
+void far FUN_M483A0(int, int *);
 extern int g_1D74[];
 extern struct s_1D9C g_1D9C[];
 extern char *g_1EE4[];
