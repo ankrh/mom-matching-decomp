@@ -2,6 +2,7 @@
  * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
  * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
  * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+ * FUN_ECABC: returns a score based on the center tile and its neighboring tiles.
  * FUN_ECD1F: returns a modified cost based on the tile's g_9CB8 low nibble.
  * FUN_ECDAC: returns a modified cost for tiles with g_9CB8 low nibble 3.
  * FUN_ECE30: returns a modified cost for tiles with g_9CB8 low nibble 4.
@@ -72,7 +73,27 @@ int far FUN_EC9EA(int p1, int p2, int p3, int p4)
 
 int far FUN_ECABC(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result, center, adjacent;
+    register int y, x;
+    center = 0;
+    adjacent = 0;
+    for (y = -1; y < 2; y++) {
+        for (x = -1; x < 2; x++) {
+            if (y == 0 && x == 0) {
+                if (FUN_ECC94(p1, p2, p3) == 1)
+                    center = 1;
+            } else if (p2 + y >= 0 && p2 + y < 40) {
+                if (FUN_ED6A5(p1 + x, p2 + y, p3))
+                    adjacent = 1;
+            }
+        }
+    }
+    result = 0;
+    if (center == 1) {
+        if (adjacent == 1) result = 30;
+        else result = 20;
+    } else if (adjacent == 1) result = 10;
+    return result;
 }
 
 int far FUN_ECB6F(int p1)
