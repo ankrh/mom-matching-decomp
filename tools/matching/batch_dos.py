@@ -331,7 +331,8 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT
                'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     names = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'), EXE)
-    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man.bcc, **toolchain()}):
+    for a, e, n in table_extents(os.path.join(run_dir, 'src', 'MOM.H'), {'bcc': man.bcc, **toolchain()},
+                                 dict(names)):
         for x in range(a + 1, e):       # an address inside a global reads as that global's field
             names.setdefault(('ds', x), f'{n} +0x{x - a:X}')
     write_lf(os.path.join(run_dir, 'target.txt'), listing(Exe(exe_path), at, symbols=names))

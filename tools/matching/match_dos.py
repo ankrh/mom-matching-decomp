@@ -836,14 +836,17 @@ def scratch(name='_scratch'):
         shutil.rmtree(path, ignore_errors=True)
 
 
-GLOBAL_DECL = re.compile(r'^extern\s+[^;(]*?\b(g_([0-9A-F]{4}))\s*(\[[^\]]*\])?[^;(]*;', re.M)
+GLOBAL_DECL = re.compile(r'^extern\s+[^;(]*?\b(g_[0-9A-Z]+)\s*(\[[^\]]*\])?[^;(]*;', re.M)
 
 
-def table_extents(header, cfg):
-    """[(start, end, name)]: the ds bytes each global MOM.H declares takes, as BCC's sizeof gives
-    them. An array declared with [] counts as one element long."""
-    decls = [(m.group(1), int(m.group(2), 16), m.group(3))
-             for m in GLOBAL_DECL.finditer(open(header, encoding='latin1').read())]
+def table_extents(header, cfg, symbols):
+    """[(start, end, name)]: the ds bytes each global MOM.H declares takes in the executable whose
+    symbols ({(kind, address): name}, Symbols.of) are given, as BCC's sizeof gives them; a global
+    the executable lacks is left out. An array declared with [] counts as one element long."""
+    where = {n: v for (k, v), n in symbols.items() if k == 'ds'}
+    decls = [(m.group(1), where[m.group(1)], m.group(2))
+             for m in GLOBAL_DECL.finditer(open(header, encoding='latin1').read())
+             if m.group(1) in where]
     if not decls:
         return Extents()
     with scratch('_sizes') as tmp:
@@ -1301,7 +1304,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     objs = {f: o for f, o in objs.items() if f in mine}  # the files that build into exe
     bases = file_bases(exe, man.files(exe.name), routines, spans)
     header = os.path.join(d, 'MOM.H')
-    tables = table_extents(header, bcfg) if os.path.exists(header) else Extents()
+    tables = table_extents(header, bcfg, symbols) if os.path.exists(header) else Extents()
     exe.keep_extents([int(r['target'], 0) for r in routines] + ([target] if target else []))
     failed, places = [], {}
 
