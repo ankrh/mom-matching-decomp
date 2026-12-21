@@ -3,6 +3,7 @@
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
    FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
    FUN_7433F displays the reasons troops cannot enter the city.
+   FUN_743C3 formats a half-unit value and draws it at the given coordinates.
  */
 #include "MOM.H"
 void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)
@@ -106,7 +107,22 @@ void far FUN_7433F(void)
 
 void far FUN_743C3(int p1, int p2, int p3, int p4)
 {
-    ".5";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char text[8], number[8];
+    register int value = p3, whole;
+    if (value >= 0)
+        whole = value / 2;
+    else
+        whole = 0;
+    FUN_06637(text, "");
+    if (whole > 0) {
+        FUN_05CD0(whole, number, 10);
+        FUN_065FE(text, number);
+    }
+    if (value % 2)
+        FUN_065FE(text, ".5");
+    switch (p4) {
+    case 0: FUN_0CC63(p1, p2, text); break;
+    case 1: FUN_0C9DC(p1, p2, text); break;
+    }
 }
 
