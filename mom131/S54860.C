@@ -223,7 +223,7 @@ void far FUN_54860(void)
                     FUN_CF622("You may not contact other wizards while you are banished.");
                 } else {
                     FUN_071FF();
-                    g_C3FE = opponent_wizards[i];
+                    diplomacy_wizard = opponent_wizards[i];
                     g_9990 = 15;
                     quit = 2;
                 }

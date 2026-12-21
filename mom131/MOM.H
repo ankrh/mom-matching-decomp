@@ -2954,15 +2954,15 @@ extern int g_C30E, *g_C30C, *g_C30A, g_C308;
 extern unsigned char g_C3C2, g_C3B8[], g_C3AE[], g_C3AD, g_C3A3[], g_C399[], g_C398, g_C38E[];
 extern unsigned char g_C384[], g_C320[][10];
 /* S67690.C */
-extern int g_C404, g_C402, g_C400, g_C3FE;
-extern char *g_C3F0[];
-extern int g_C3EE, g_C3EC, g_C3EA, g_C3E8, g_C3E6;
-extern char *g_C3E4, *g_C3E2;
-extern int g_C3E0, g_C3DE, g_C3DC;
+extern int num_message_variants, message_mood, message_music, diplomacy_wizard;
+extern char *menu_options[];
+extern int diplomacy_mode, cur_message, message_variant, proposal_message, requested_target;
+extern char *message_text, *message_cache;
+extern int portrait_mood, drawn_portrait_mood, diplomacy_background;
 extern char g_C3DA[];
-extern int g_C3D8, g_C3D6, g_C3D4, g_C3D2;
+extern int wizard_music_1, wizard_music_2, cur_music_mode, portrait_appear_image;
 extern char g_C3CE[];
-extern int *g_C3CC, *g_C3CA, g_C3C8, g_C3C6, g_C3C4;
+extern int *left_relation_images, *right_relation_images, reply_spell, reply_gold, war_target;
 /* S6B110.C */
 extern int g_C58A, g_C588, g_C586, g_C584, g_C582, g_C580, g_C57E, g_C57C, g_C57A, g_C578, g_C576;
 extern int g_C550[];

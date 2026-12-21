@@ -46,10 +46,10 @@ int far FUN_6885B(void)
         } else if (wizard_records[0].diplomacy_message[i] == 39 || wizard_records[0].diplomacy_message[i] == 30 ||
                    wizard_records[0].diplomacy_message[i] == 40 || wizard_records[0].diplomacy_message[i] == 41) {
         } else {
-            g_C3FE = i;
+            diplomacy_wizard = i;
             t = FUN_65BFA();
-            v = wizard_records[0].hidden_relations[g_C3FE] + wizard_records[0].relations[g_C3FE] + t + g_1FC8[wizard_records[g_C3FE].personality];
-            if (v + wizard_records[0].relations[g_C3FE] >= -100) {
+            v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + t + g_1FC8[wizard_records[diplomacy_wizard].personality];
+            if (v + wizard_records[0].relations[diplomacy_wizard] >= -100) {
                 wizard_records[0].diplomacy_message[i] = 0;
             } else {
                 chance = wizard_records[0].diplomacy_reaction[i] * 2;
@@ -190,7 +190,7 @@ int far FUN_690DF(void)
     if (wizard_records[g_BD8C].casting_spell == 214) return 0;
     for (i = 1; i < num_players; i++) {
         if (wizard_records[0].diplomacy_message[i]) {
-            g_C3FE = i;
+            diplomacy_wizard = i;
             FUN_67690();
         }
         wizard_records[0].diplomacy_message[i] = 0;

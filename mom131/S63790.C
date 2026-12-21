@@ -1,7 +1,7 @@
 /*
- * FUN_63790: runs the diplomacy session with the wizard g_C3FE: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.
+ * FUN_63790: runs the diplomacy session with the wizard diplomacy_wizard: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
- * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
+ * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at message_text.
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
  * FUN_63B23: runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.
  * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
@@ -10,9 +10,9 @@
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_6462E: draws the diplomacy screen and displays the current message.
  * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
- * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when background_music is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
- * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
- * FUN_64C83: opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless g_C3EE is 1, then calls FUN_64E3C.
+ * FUN_64A7C: returns 0 if mode is already cur_music_mode; else, when background_music is 1, plays sound wizard_music_1 (mode 0 or 1) or wizard_music_2 (mode 2), and stores mode in cur_music_mode.
+ * FUN_64AC1: updates and draws the image at (107, 13) according to portrait_mood and the frame count, advancing states 0-2 when the count reaches 24.
+ * FUN_64C83: opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
  * FUN_64FAD: draws two diplomacy images selected by the current wizard's relation value.
  * FUN_65006: loads and draws a wizard-specific diplomacy image over five frames.
@@ -41,37 +41,37 @@ int far FUN_63790(void)
     int key;
     register int done, input;
     FUN_65C47();
-    g_C3D4 = -1;
-    g_C3DE = -1;
-    g_C3E0 = 0;
+    cur_music_mode = -1;
+    drawn_portrait_mood = -1;
+    portrait_mood = 0;
     FUN_0F818();
     done = 0;
     FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
     FUN_1E9D3();
-    g_C3EE = 6;
-    g_C3EC = wizard_records[0].diplomacy_message[g_C3FE];
+    diplomacy_mode = 6;
+    cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
     screen_transition = 0;
-    if (g_C3EC == 54 || g_C3EC == 1) return 0;
-    if (g_C3EC == 0) {
-        g_C3EE = 0;
+    if (cur_message == 54 || cur_message == 1) return 0;
+    if (cur_message == 0) {
+        diplomacy_mode = 0;
         FUN_65490();
     }
     FUN_64C83();
-    g_C3EA = -1;
-    if ((g_C3EC >= 45 && g_C3EC <= 49) || g_C3EC == 2 || g_C3EC == 47) {
-        g_C3E8 = g_C3EC;
-        g_C3EC = 42;
-        g_C3EE = 2;
-        g_C3E6 = wizard_records[0].war_request_target[g_C3FE];
+    message_variant = -1;
+    if ((cur_message >= 45 && cur_message <= 49) || cur_message == 2 || cur_message == 47) {
+        proposal_message = cur_message;
+        cur_message = 42;
+        diplomacy_mode = 2;
+        requested_target = wizard_records[0].war_request_target[diplomacy_wizard];
     }
     key = -1000;
     while (done == 0) {
         FUN_07246();
         input = FUN_1FC38();
-        switch (g_C3EE) {
+        switch (diplomacy_mode) {
         case 6:
-            FUN_6423A(g_C3EC, 3);
+            FUN_6423A(cur_message, 3);
             done = 1;
             break;
         case 0:
@@ -87,7 +87,7 @@ int far FUN_63790(void)
         }
         FUN_1E9D3();
         key = -1000;
-        switch (g_C3EE) {
+        switch (diplomacy_mode) {
         case 0:
         case 1:
         case 2:
@@ -116,10 +116,10 @@ void far FUN_6395A(void)
 {
     FUN_1278A();
     FUN_1295D();
-    if (g_C3EE != 1) FUN_64AC1();
+    if (diplomacy_mode != 1) FUN_64AC1();
     FUN_13913(95, 1, g_9918);
     FUN_64FAD();
-    switch (g_C3EE) {
+    switch (diplomacy_mode) {
     case 0:
     case 1:
     case 2:
@@ -127,8 +127,8 @@ void far FUN_6395A(void)
         FUN_0C62F(0);
         FUN_0C701(187);
         FUN_0C63A(1);
-        FUN_682D9(g_C3EC, g_C3FE);
-        FUN_0E3D1(38, 140, 245, g_C3E4, 0);
+        FUN_682D9(cur_message, diplomacy_wizard);
+        FUN_0E3D1(38, 140, 245, message_text, 0);
         break;
     }
 }
@@ -142,12 +142,12 @@ int far FUN_639F9(int unit, int amount)
     }
     if (unit != 0) {
         FUN_08211(buf, 0, &spell_data[unit]);
-        strcat(g_C3E4, buf);
-        strcat(g_C3E4, " spell");
+        strcat(message_text, buf);
+        strcat(message_text, " spell");
     } else {
         itoa(amount, buf, 10);
-        strcat(g_C3E4, buf);
-        strcat(g_C3E4, " gold");
+        strcat(message_text, buf);
+        strcat(message_text, " gold");
     }
 }
 
@@ -163,12 +163,12 @@ void far FUN_63A7D(void)
     FUN_0C62F(0);
     FUN_0C701(187);
     FUN_0C63A(1);
-    height = FUN_0ECA8(245, g_C3E4);
+    height = FUN_0ECA8(245, message_text);
     if (height > 39) {
         FUN_0C63A(0);
-        height = FUN_0ECA8(245, g_C3E4);
+        height = FUN_0ECA8(245, message_text);
     }
-    FUN_0E3D1(38, 138, 245, g_C3E4, 0);
+    FUN_0E3D1(38, 138, 245, message_text, 0);
 }
 
 void far FUN_63B23(void)
@@ -180,11 +180,11 @@ void far FUN_63B23(void)
     while (done == 0) {
         choice = 0;
         for (i = 0; i < 6; i++) active[i] = 1;
-        if (wizard_records[0].treaty[g_C3FE] >= 3) {
+        if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
             active[1] = 0;
             active[3] = 0;
         }
-        FUN_66A49(g_BD8C, g_C3FE, 0);
+        FUN_66A49(g_BD8C, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && g_C3C2 == 0) active[2] = 0;
         if (FUN_65BFA() < -100) {
             FUN_6423A(71, 3);
@@ -193,11 +193,11 @@ void far FUN_63B23(void)
         }
         FUN_224B9(FUN_63A7D, 3);
         FUN_1FC82(1);
-        strcpy(g_C3E4, g_4CA0);
-        for (i = 0; i < 7; i++) strcpy(g_C3F0[i], g_4C48[i]);
+        strcpy(message_text, g_4CA0);
+        for (i = 0; i < 7; i++) strcpy(menu_options[i], g_4C48[i]);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(187);
-        choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+        choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
         switch (choice) {
         case -1:
         case 4:
@@ -211,7 +211,7 @@ void far FUN_63B23(void)
             break;
         case 2:
             FUN_66AB0();
-            if (g_C3EC == 71) done = 1;
+            if (cur_message == 71) done = 1;
             break;
         case 3:
             FUN_67051();
@@ -229,14 +229,14 @@ void far FUN_63CC5(void)
     register int result, i;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    strcpy(g_C3E4, g_4CA2);
-    if (wizard_records[0].treaty[g_C3FE] != 0) active[0] = 0;
-    if (wizard_records[0].treaty[g_C3FE] >= 2) active[1] = 0;
-    if (wizard_records[0].treaty[g_C3FE] < 3) active[2] = 0;
-    if (wizard_records[0].treaty[g_C3FE] >= 3) active[3] = 0;
+    strcpy(message_text, g_4CA2);
+    if (wizard_records[0].treaty[diplomacy_wizard] != 0) active[0] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] >= 2) active[1] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] < 3) active[2] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] >= 3) active[3] = 0;
     g_4C46 = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[g_C3FE].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[g_C3FE].treaty[i] < 3 && i != g_C3FE) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] < 3 && i != diplomacy_wizard) {
             g_C30C[g_4C46] = i;
             g_4C46++;
         }
@@ -244,64 +244,64 @@ void far FUN_63CC5(void)
     if (g_4C46 == 0) active[3] = 0;
     g_C308 = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[g_C3FE].contacted[i] == 1 && wizard_records[g_C3FE].treaty[i] == 2 && i != g_C3FE) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] == 2 && i != diplomacy_wizard) {
             g_C30A[g_C308] = i;
             g_C308++;
         }
     }
     if (g_C308 == 0) active[4] = 0;
-    for (i = 0; i < 6; i++) strcpy(g_C3F0[i], g_4C56[i]);
+    for (i = 0; i < 6; i++) strcpy(menu_options[i], g_4C56[i]);
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     FUN_0C63A(2);
-    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:
-        if (wizard_records[0].relations[g_C3FE] > 10) result = FUN_65A1E(75, 0);
+        if (wizard_records[0].relations[diplomacy_wizard] > 10) result = FUN_65A1E(75, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65D6B(0, g_C3FE, 1);
+        if (result == 3) FUN_65D6B(0, diplomacy_wizard, 1);
         msg = 51;
         break;
     case 1:
-        if (wizard_records[0].relations[g_C3FE] > 50) result = FUN_65A1E(125, 0);
+        if (wizard_records[0].relations[diplomacy_wizard] > 50) result = FUN_65A1E(125, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65D6B(0, g_C3FE, 2);
+        if (result == 3) FUN_65D6B(0, diplomacy_wizard, 2);
         msg = 52;
         break;
     case 2:
         result = FUN_65A1E(60, 0);
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65DE2(0, g_C3FE);
-        FUN_65F28(0, g_C3FE);
-        FUN_65F28(0, g_C3FE);
+        if (result == 3) FUN_65DE2(0, diplomacy_wizard);
+        FUN_65F28(0, diplomacy_wizard);
+        FUN_65F28(0, diplomacy_wizard);
         msg = 53;
         break;
     case 3:
-        g_C3C4 = FUN_64104(0);
+        war_target = FUN_64104(0);
         result = 2;
         msg = 56;
-        if (g_C3C4 != 0) {
-            if (wizard_records[0].treaty[g_C3FE] == 2 && wizard_records[0].treaty[g_C3C4] == 3) {
+        if (war_target != 0) {
+            if (wizard_records[0].treaty[diplomacy_wizard] == 2 && wizard_records[0].treaty[war_target] == 3) {
                 if (FUN_0FFA8(8) < 5) result = 3;
                 else result = 2;
             } else {
-                unused = wizard_records[g_C3FE].treaty[g_C3C4] * 30 + 150;
-                result = FUN_65A1E(wizard_records[g_C3FE].relations[g_C3C4] + 150, 0);
+                unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;
+                result = FUN_65A1E(wizard_records[diplomacy_wizard].relations[war_target] + 150, 0);
             }
             if (result == 1 || result == 2) result = FUN_643DB(result);
-            if (result == 3) FUN_6652C(g_C3FE, g_C3C4);
+            if (result == 3) FUN_6652C(diplomacy_wizard, war_target);
             msg = 56;
         } else choice = -1;
         break;
     case 4:
-        g_C3E6 = FUN_64104(1);
-        if (g_C3E6 != 0) {
-            if (wizard_records[g_C3FE].relations[0] > 24) {
-                result = FUN_65A1E(wizard_records[g_C3FE].relations[g_C3E6] + 175, 0);
+        requested_target = FUN_64104(1);
+        if (requested_target != 0) {
+            if (wizard_records[diplomacy_wizard].relations[0] > 24) {
+                result = FUN_65A1E(wizard_records[diplomacy_wizard].relations[requested_target] + 175, 0);
                 if (result == 1 || result == 2) result = FUN_643DB(result);
-                if (result == 3) FUN_66736(g_C3FE, g_C3E6);
+                if (result == 3) FUN_66736(diplomacy_wizard, requested_target);
             } else result = 2;
             msg = 55;
         } else choice = -1;
@@ -319,16 +319,16 @@ int far FUN_64104(int mode)
     int i;
     count = mode == 0 ? g_4C46 : g_C308;
     for (i = 0; i < count; i++) {
-        strcpy(g_C3F0[i], "[ ");
-        if (mode == 0) strcat(g_C3F0[i], wizard_records[g_C30C[i]].name);
-        else strcat(g_C3F0[i], wizard_records[g_C30A[i]].name);
+        strcpy(menu_options[i], "[ ");
+        if (mode == 0) strcat(menu_options[i], wizard_records[g_C30C[i]].name);
+        else strcat(menu_options[i], wizard_records[g_C30A[i]].name);
     }
-    strcpy(g_C3F0[i], "[ Forget It");
-    g_C3F0[i + 1][0] = 0;
-    strcpy(g_C3E4, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
+    strcpy(menu_options[i], "[ Forget It");
+    menu_options[i + 1][0] = 0;
+    strcpy(message_text, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
-    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == count) return 0;
     if (mode == 0) return g_C30C[choice];
@@ -344,33 +344,33 @@ void far FUN_6423A(int msg, int result)
     if (m == 57) special = 1;
     if (m >= 58 && m <= 66) special = 1;
     if (m >= 51 && m <= 56) special = 1;
-    g_C3EC = m;
+    cur_message = m;
     if (special == 1) {
         switch (result) {
         case 0:
         case 1:
         case 2:
-            if (wizard_records[0].reply_message[g_C3FE] != 0 && FUN_0FFA8(2) == 1) {
-                g_C3EC = wizard_records[0].reply_message[g_C3FE];
-                wizard_records[0].reply_message[g_C3FE] = 0;
-            } else if (wizard_records[0].broken_treaty[g_C3FE] != 0 && FUN_0FFA8(4) == 1) {
-                wizard_records[0].broken_treaty[g_C3FE] = 0;
-                g_C3EC = 58;
-            } else g_C3EC = 57;
+            if (wizard_records[0].reply_message[diplomacy_wizard] != 0 && FUN_0FFA8(2) == 1) {
+                cur_message = wizard_records[0].reply_message[diplomacy_wizard];
+                wizard_records[0].reply_message[diplomacy_wizard] = 0;
+            } else if (wizard_records[0].broken_treaty[diplomacy_wizard] != 0 && FUN_0FFA8(4) == 1) {
+                wizard_records[0].broken_treaty[diplomacy_wizard] = 0;
+                cur_message = 58;
+            } else cur_message = 57;
             break;
         case 3:
-            if (FUN_0FFA8(4) == 1 && wizard_records[0].tribute_spell[g_C3FE] != 0) {
-                g_C3C8 = wizard_records[0].tribute_spell[g_C3FE];
-                wizard_records[0].tribute_spell[g_C3FE] = 0;
-                g_C3EC = 54;
-            } else g_C3EC = m;
+            if (FUN_0FFA8(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != 0) {
+                reply_spell = wizard_records[0].tribute_spell[diplomacy_wizard];
+                wizard_records[0].tribute_spell[diplomacy_wizard] = 0;
+                cur_message = 54;
+            } else cur_message = m;
             break;
         }
-    } else g_C3EC = m;
+    } else cur_message = m;
     FUN_224B9(FUN_6462E, 3);
     FUN_1FC82(1);
-    g_C3EA = -1;
-    FUN_682D9(g_C3EC, g_C3FE);
+    message_variant = -1;
+    FUN_682D9(cur_message, diplomacy_wizard);
     done = 0;
     FUN_1E9D3();
     handle = FUN_1DCC9(0, 0, 319, 199, "", -1);
@@ -394,7 +394,7 @@ int far FUN_643DB(int mode)
     unused = 0;
     amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * g_BD90 / 25) * 25;
     if (amount > wizard_records[0].gold) amount = 0;
-    FUN_66A49(0, g_C3FE, g_BD90);
+    FUN_66A49(0, diplomacy_wizard, g_BD90);
     if (g_C3C2 > 0) unit = g_C3B8[0];
     else available = 0;
     if (!amount && !available) return 0;
@@ -409,13 +409,13 @@ int far FUN_643DB(int mode)
         kind = 1;
     }
     if (FUN_0FFA8(2) == 1) {
-        strcpy(g_C3E4, "Perhaps if you were to throw in ");
-        strcat(g_C3E4, text);
-        strcat(g_C3E4, " we could deal.");
+        strcpy(message_text, "Perhaps if you were to throw in ");
+        strcat(message_text, text);
+        strcat(message_text, " we could deal.");
     } else {
-        strcpy(g_C3E4, "If you also offer me ");
-        strcat(g_C3E4, text);
-        strcat(g_C3E4, " I would accept.");
+        strcpy(message_text, "If you also offer me ");
+        strcat(message_text, text);
+        strcat(message_text, " I would accept.");
     }
     FUN_224B9(FUN_6462E, 3);
     FUN_1FC82(1);
@@ -424,15 +424,15 @@ int far FUN_643DB(int mode)
     FUN_0C62F(0);
     FUN_0C701(187);
     FUN_0C63A(1);
-    height = FUN_0ECA8(245, g_C3E4, 0);
+    height = FUN_0ECA8(245, message_text, 0);
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
-    if (kind == 0) FUN_65CBF(g_C3FE, unit);
+    if (kind == 0) FUN_65CBF(diplomacy_wizard, unit);
     else {
         wizard_records[0].gold -= amount;
-        FUN_40478(g_C3FE, amount);
+        FUN_40478(diplomacy_wizard, amount);
     }
     return 3;
 }
@@ -448,7 +448,7 @@ void far FUN_6462E(void)
     FUN_0C62F(0);
     FUN_0C701(187);
     FUN_0C63A(1);
-    FUN_0E3D1(38, 140, 245, g_C3E4, 0);
+    FUN_0E3D1(38, 140, 245, message_text, 0);
 }
 
 void far FUN_646A2(void)
@@ -460,25 +460,25 @@ void far FUN_646A2(void)
     register int i, msg;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    strcpy(g_C3E4, g_4CA4);
-    if (wizard_records[0].treaty[g_C3FE] != 1) active[0] = 0;
-    if (wizard_records[0].treaty[g_C3FE] != 2) active[1] = 0;
-    for (i = 0; i < 5; i++) strcpy(g_C3F0[i], g_4C64[i]);
-    *g_C3F0[5] = 0;
+    strcpy(message_text, g_4CA4);
+    if (wizard_records[0].treaty[diplomacy_wizard] != 1) active[0] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] != 2) active[1] = 0;
+    for (i = 0; i < 5; i++) strcpy(menu_options[i], g_4C64[i]);
+    *menu_options[5] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
-    choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     result = 3;
     switch (choice) {
     case 0:
     case 1:
-        FUN_66736(0, g_C3FE);
+        FUN_66736(0, diplomacy_wizard);
         msg = 5;
         choice = 0;
         break;
     case 2:
         choice = 0;
-        if (!FUN_650B2(g_BD8C, g_C3FE, &theirs, &mine)) break;
+        if (!FUN_650B2(g_BD8C, diplomacy_wizard, &theirs, &mine)) break;
         if (mine > theirs) {
             if (theirs > 0) pct = -(int)(mine * 100 / theirs) - 50;
             else pct = -100;
@@ -486,39 +486,39 @@ void far FUN_646A2(void)
             if (mine > 0) pct = (int)(theirs * 100 / mine) - 50;
             else pct = 100;
         }
-        roll = g_1FC8[wizard_records[g_C3FE].personality] + wizard_records[0].hidden_relations[g_C3FE] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
-        wizard_records[0].diplomacy_reaction[g_C3FE] -= FUN_0FFA8(5);
-        wizard_records[0].threats[g_C3FE] = wizard_records[0].threats[g_C3FE] + 1;
-        wizard_records[0].relations[g_C3FE] = wizard_records[0].relations[g_C3FE] - FUN_0FFA8(15);
-        wizard_records[0].treaty_interest[g_C3FE] = -120;
-        if (wizard_records[0].relations[g_C3FE] < -100) wizard_records[0].relations[g_C3FE] = -100;
-        wizard_records[g_C3FE].relations[0] = wizard_records[0].relations[g_C3FE];
+        roll = g_1FC8[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
+        wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= FUN_0FFA8(5);
+        wizard_records[0].threats[diplomacy_wizard] = wizard_records[0].threats[diplomacy_wizard] + 1;
+        wizard_records[0].relations[diplomacy_wizard] = wizard_records[0].relations[diplomacy_wizard] - FUN_0FFA8(15);
+        wizard_records[0].treaty_interest[diplomacy_wizard] = -120;
+        if (wizard_records[0].relations[diplomacy_wizard] < -100) wizard_records[0].relations[diplomacy_wizard] = -100;
+        wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
         if (roll < 90) {
             if (roll < 0) {
-                FUN_6652C(0, g_C3FE);
+                FUN_6652C(0, diplomacy_wizard);
                 msg = 39;
             } else msg = 67;
         } else {
             msg = 67;
             if (roll >= 200) {
-                FUN_66A49(g_C3FE, 0, 0);
+                FUN_66A49(diplomacy_wizard, 0, 0);
                 if (g_C3C2 > 0) {
-                    wizard_records[0].peace_turns[g_C3FE] = FUN_0FFA8(15) + 5;
+                    wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
                     msg = 70;
-                    g_C3C8 = g_C3B8[0];
-                    FUN_65CBF(0, g_C3C8);
+                    reply_spell = g_C3B8[0];
+                    FUN_65CBF(0, reply_spell);
                 }
             } else if (roll >= 90) {
                 amount = (long)(FUN_0FFA8(8) + 2) * g_BD90 / 25 * 25;
-                if (wizard_records[g_C3FE].gold < amount) {
-                    if (wizard_records[g_C3FE].gold > 0) amount = wizard_records[g_C3FE].gold / 4;
+                if (wizard_records[diplomacy_wizard].gold < amount) {
+                    if (wizard_records[diplomacy_wizard].gold > 0) amount = wizard_records[diplomacy_wizard].gold / 4;
                     else amount = 0;
                 }
                 if (amount != 0) {
-                    wizard_records[0].peace_turns[g_C3FE] = FUN_0FFA8(15) + 5;
+                    wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
                     FUN_40478(g_BD8C, amount);
                     msg = 69;
-                    g_C3C6 = amount;
+                    reply_gold = amount;
                 }
             }
         }
@@ -526,27 +526,27 @@ void far FUN_646A2(void)
     default:
         ;
     }
-    for (i = 0; i < 10; i++) FUN_65F28(0, g_C3FE);
+    for (i = 0; i < 10; i++) FUN_65F28(0, diplomacy_wizard);
     if (choice != -1 && result != 1 && choice != 3) FUN_6423A(msg, result);
 }
 
 int far FUN_64A7C(int mode)
 {
-    if (mode == g_C3D4) return 0;
+    if (mode == cur_music_mode) return 0;
     if (background_music == 1) {
         switch (mode) {
         case 0:
-            FUN_2467B(g_C3D8);
+            FUN_2467B(wizard_music_1);
             break;
         case 1:
-            FUN_2467B(g_C3D8);
+            FUN_2467B(wizard_music_1);
             break;
         case 2:
-            FUN_2467B(g_C3D6);
+            FUN_2467B(wizard_music_2);
             break;
         }
     }
-    g_C3D4 = mode;
+    cur_music_mode = mode;
 }
 
 void far FUN_64AC1(void)
@@ -555,38 +555,38 @@ void far FUN_64AC1(void)
     int frame, i;
     x = 107;
     y = 13;
-    if (g_C3E0 != g_C3DE) {
-        switch (g_C3E0) {
-        case 0: FUN_13D2C(g_C3D2, 0); break;
-        case 1: FUN_13D2C(g_C3D2, 0); break;
-        case 2: FUN_13D2C(g_C3D2, 0); break;
+    if (portrait_mood != drawn_portrait_mood) {
+        switch (portrait_mood) {
+        case 0: FUN_13D2C(portrait_appear_image, 0); break;
+        case 1: FUN_13D2C(portrait_appear_image, 0); break;
+        case 2: FUN_13D2C(portrait_appear_image, 0); break;
         case 3: FUN_13D2C(g_979A, 0); break;
         case 4: FUN_13D2C(g_979A, 1); break;
-        case 5: FUN_13D2C(g_C3D2, 0); break;
-        case 6: FUN_13D2C(g_C3D2, 0); break;
+        case 5: FUN_13D2C(portrait_appear_image, 0); break;
+        case 6: FUN_13D2C(portrait_appear_image, 0); break;
         case 7: FUN_13D2C(g_979A, 2); break;
         }
     }
-    frame = FUN_13DA9(g_C3D2);
+    frame = FUN_13DA9(portrait_appear_image);
     FUN_1278A();
-    switch (g_C3E0) {
+    switch (portrait_mood) {
     case 0:
     case 1:
         if (frame < 24) {
-            FUN_13D2C(g_C3D2, 0);
-            for (i = 0; i <= frame; i++) FUN_13913(x, y, g_C3D2);
+            FUN_13D2C(portrait_appear_image, 0);
+            for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
             FUN_13D2C(g_979A, 0);
             FUN_13913(x, y, g_979A);
-            g_C3E0 = 3;
+            portrait_mood = 3;
         }
         break;
     case 2:
         if (frame < 24) {
-            FUN_13D2C(g_C3D2, 0);
-            for (i = 0; i <= frame; i++) FUN_13913(x, y, g_C3D2);
+            FUN_13D2C(portrait_appear_image, 0);
+            for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
-            g_C3E0 = 4;
+            portrait_mood = 4;
             FUN_13D2C(g_979A, 0);
             FUN_13913(x, y, g_979A);
             FUN_13913(x, y, g_979A);
@@ -609,7 +609,7 @@ void far FUN_64AC1(void)
         break;
     case 5: break;
     }
-    g_C3DE = g_C3E0;
+    drawn_portrait_mood = portrait_mood;
 }
 
 void far FUN_64C83(void)
@@ -620,28 +620,28 @@ void far FUN_64C83(void)
     FUN_3A674();
     FUN_DBB1E();
     city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
-    g_C3D8 = FUN_08283("MUSIC", wizard_records[g_C3FE].portrait * 2 + 41, g_9D20);
-    g_C3D6 = FUN_08283("MUSIC", wizard_records[g_C3FE].portrait * 2 + 42, g_9D20);
-    unused = (wizard_records[0].relations[g_C3FE] + 100) / 20;
-    g_C3CC = FUN_07AD2(22);
-    g_C3CA = FUN_07B09(22);
-    g_C3DC = FUN_08266("DIPLOMAC", 0, g_998E);
-    for (i = 0; i < 11; i++) g_C3CC[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
-    for (i = 0; i < 11; i++) g_C3CA[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
+    wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, g_9D20);
+    wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, g_9D20);
+    unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    left_relation_images = FUN_07AD2(22);
+    right_relation_images = FUN_07B09(22);
+    diplomacy_background = FUN_08266("DIPLOMAC", 0, g_998E);
+    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
+    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
     FUN_1278A();
     FUN_0B9E0(0, 0, 319, 199, 0);
-    FUN_13913(0, 0, g_C3DC);
+    FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_1E9D3();
     FUN_0F818();
     FUN_225C1();
     FUN_1278A();
     FUN_0B9E0(0, 0, 319, 199, 0);
-    FUN_13913(0, 0, g_C3DC);
+    FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_127E3();
     FUN_1291A();
-    if (g_C3EE != 1) FUN_65006();
+    if (diplomacy_mode != 1) FUN_65006();
     FUN_64E3C();
 }
 
@@ -649,37 +649,37 @@ void far FUN_64E3C(void)
 {
     int mood, unused;
     register int i;
-    mood = wizard_records[g_C3FE].portrait + 24;
-    unused = (wizard_records[0].relations[g_C3FE] + 100) / 20;
-    g_C3E4 = FUN_07AD2(220);
-    g_C3E2 = FUN_07B09(220);
-    for (i = 0; i < 7; i++) g_C3F0[i] = FUN_07B09(100);
+    mood = wizard_records[diplomacy_wizard].portrait + 24;
+    unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    message_text = FUN_07AD2(220);
+    message_cache = FUN_07B09(220);
+    for (i = 0; i < 7; i++) menu_options[i] = FUN_07B09(100);
     for (i = 0; i < 6; i++) g_C312[i] = FUN_07B09(50);
     g_C31E = FUN_07B09(20);
     g_C30C = FUN_07B09(20);
     g_C30A = FUN_07B09(20);
-    g_C3CC = FUN_07B09(22);
-    g_C3CA = FUN_07B09(22);
-    g_979A = FUN_08266("MOODWIZ", wizard_records[g_C3FE].portrait, g_998E);
+    left_relation_images = FUN_07B09(22);
+    right_relation_images = FUN_07B09(22);
+    g_979A = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, g_998E);
     g_9918 = FUN_08283("BACKGRND", 18, g_998E);
-    g_C3D2 = FUN_08283("DIPLOMAC", mood, g_998E);
-    for (i = 0; i < 11; i++) g_C3CC[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
-    for (i = 0; i < 11; i++) g_C3CA[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
+    portrait_appear_image = FUN_08283("DIPLOMAC", mood, g_998E);
+    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
+    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
 }
 
 void far FUN_64FAD(void)
 {
     register int mood;
-    mood = (wizard_records[g_C3FE].relations[0] + 100) / 20;
-    FUN_13913(64, 58, g_C3CC[mood]);
-    FUN_13913(233, 58, g_C3CA[mood]);
+    mood = (wizard_records[diplomacy_wizard].relations[0] + 100) / 20;
+    FUN_13913(64, 58, left_relation_images[mood]);
+    FUN_13913(233, 58, right_relation_images[mood]);
 }
 
 void far FUN_65006(void)
 {
     int mood, image;
     register int i;
-    mood = wizard_records[g_C3FE].portrait + 38;
+    mood = wizard_records[diplomacy_wizard].portrait + 38;
     image = FUN_08266("DIPLOMAC", mood, g_998E);
     g_9918 = FUN_08283("BACKGRND", 18, g_998E);
     FUN_07246();
