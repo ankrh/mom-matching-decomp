@@ -2624,7 +2624,7 @@ extern int g_97BA, g_97B8, g_97B6, g_97B4, g_97A4[], g_97A2, g_97A0, g_979E, g_9
 extern char g_9794[];
 extern int g_9792, g_976E[], g_976C, g_976A, g_9768, g_9766, g_9764, g_9762, g_9760, g_975E, g_975C;
 extern int g_975A, g_9758, g_9756, g_9754, g_9752, g_9750, g_974E, g_974C, g_974A, g_9748, g_9746;
-extern int g_9744, g_9742, g_9740, g_973E, g_973C, g_964C[][12];
+extern int g_9744, g_9742, g_9740, minimap_control, combat_panel_picture, map_view_squares[][12];
 extern char g_964A[];
 /* S3A900.C */
 extern char g_BFB8[];
@@ -2745,15 +2745,15 @@ extern char g_M5CB2[];
 extern int g_M5CB0;
 /* S38AB0.C */
 extern char g_9646[];
-extern int g_9644, g_95F4[], g_95F2, g_95F0;
+extern int cur_city, hero_portrait_pictures[], path_marker_picture, shared_square_picture;
 extern char g_95D0[];
-extern int g_95CE;
+extern int magic_background_picture;
 extern char g_95C4[];
-extern int g_95C2, g_95C0, g_95BE, g_95BC, g_95BA, g_95B8, g_95B6, g_95B4, g_95B2, g_95B0, g_95AE;
-extern int g_95AC, g_95AA, g_958E[], g_958C, g_958A, g_9588, g_9586, g_9578[], g_9576, g_9574;
-extern int g_9572, g_9570, g_956E, g_954A[], g_9548;
+extern int defeated_wizard_gem_picture, wizard_gem_picture, mana_staff_empty_picture, mana_staff_full_picture, research_staff_empty_picture, research_staff_full_picture, skill_staff_empty_picture, skill_staff_full_picture, magic_alchemy_button_picture, magic_ok_button_picture, mana_staff_locked_picture;
+extern int research_staff_locked_picture, skill_staff_locked_picture, wizard_portrait_pictures[], hero_items_background_picture, hero_items_row_picture, hero_alchemy_button_picture, hero_items_ok_button_picture, item_slot_pictures[], army_list_up_arrow_picture, army_list_down_arrow_picture;
+extern int army_list_info_button_picture, army_list_ok_button_picture, mirror_background_picture, spell_book_pictures[], g_9548;
 extern char g_9542[];
-extern int g_9540, g_953E, g_953C, g_9536[], g_9530[], g_952E, g_952C;
+extern int unit_view_button_panel_picture, outpost_background_picture, name_dialog_picture, outpost_full_house_pictures[], outpost_empty_house_pictures[], income_panel_picture, next_turn_panel_picture;
 extern char g_952A[];
 extern int casting_panel_picture, panel_cancel_button_picture, cancel_panel_picture, bottom_panel_backdrop_picture;
 extern char g_9520[];

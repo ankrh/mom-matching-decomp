@@ -5,11 +5,11 @@
  * FUN_4D9D7 sets group_blink_frame to -1.
  * FUN_4D9E2 sets group_blink_frame to -2.
  * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in minimap_width and minimap_height.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
- * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
- * FUN_4E10C adds visible magic_nodes entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
+ * FUN_4DCE7 fills the 12x10 map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
+ * FUN_4E10C adds visible magic_nodes entries on the given plane to the map_view_squares view grid as index + 1100, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the cur_group_units list.
@@ -163,7 +163,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         group_blink_frame = (group_blink_frame + 1) % 8;
     if (group_blink_frame != -1 && group_blink_frame <= 3)
         return;
-    if ((group_blink_frame != -1 || g_964C[y - p2][x] != -1) && group_blink_frame == -1)
+    if ((group_blink_frame != -1 || map_view_squares[y - p2][x] != -1) && group_blink_frame == -1)
         return;
     if (r == 1) {
         k = 0;
@@ -220,7 +220,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
 
     for (j = 0; j < 10; j++)
         for (i = 0; i < 12; i++)
-            g_964C[j][i] = -1;
+            map_view_squares[j][i] = -1;
 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == -1)
@@ -236,14 +236,14 @@ void far FUN_4DCE7(int p1, int p2, int plane)
             continue;
         x = unit_list[i].x;
         if (x >= p1 && p1 + 12 > x) {
-            other = g_964C[y - p2][x - p1];
+            other = map_view_squares[y - p2][x - p1];
             if (other != -1) {
                 if (unit_list[i].draw_priority > unit_list[other].draw_priority)
-                    g_964C[y - p2][x - p1] = i;
+                    map_view_squares[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority > 0) {
-                g_964C[y - p2][x - p1] = i;
+                map_view_squares[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
-                g_964C[y - p2][x - p1] = i;
+                map_view_squares[y - p2][x - p1] = i;
             }
         } else {
             x += 60;
@@ -251,14 +251,14 @@ void far FUN_4DCE7(int p1, int p2, int plane)
                 continue;
             if (p1 + 12 <= x)
                 continue;
-            other = g_964C[y - p2][x - p1];
+            other = map_view_squares[y - p2][x - p1];
             if (other != -1) {
                 if (unit_list[i].draw_priority > unit_list[other].draw_priority)
-                    g_964C[y - p2][x - p1] = i;
+                    map_view_squares[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority > 0) {
-                g_964C[y - p2][x - p1] = i;
+                map_view_squares[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
-                g_964C[y - p2][x - p1] = i;
+                map_view_squares[y - p2][x - p1] = i;
             }
         }
     }
@@ -287,7 +287,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
             }
         }
         if (found == 1)
-            g_964C[y][x] = i + 1000;
+            map_view_squares[y][x] = i + 1000;
     }
 }
 
@@ -317,7 +317,7 @@ void far FUN_4E10C(int p1, int p2, int p3)
             }
         }
         if (found == 1)
-            g_964C[y][x] = i + 1100;
+            map_view_squares[y][x] = i + 1100;
     }
 }
 

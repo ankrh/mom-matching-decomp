@@ -1,8 +1,8 @@
 /*
- * FUN_3A900: runs the city screen of city g_9644: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
- * FUN_3BAEF: fills the city screen's help entries in help_regions from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
+ * FUN_3A900: runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
+ * FUN_3BAEF: fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.
- * FUN_3C421: clears the input areas, resets g_9740/g_973E/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city g_9644.
+ * FUN_3C421: clears the input areas, resets g_9740/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
  * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in city_view_area_controls.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons g_9942 (g_993E when city_buy_disabled), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
@@ -220,44 +220,44 @@ void far FUN_3A900(void)
     FUN_3CBF2();
     city_map_x = 0;
     city_map_y = 0;
-    FUN_4E57D(&city_map_x, &city_map_y, city_list[g_9644].x, city_list[g_9644].y, map_plane);
+    FUN_4E57D(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
     city_unit_grid_left = 0xD7;
     city_unit_grid_top = 0x66;
     empty = 0;
     if (num_cur_group_units == 0)
         empty = 1;
-    x = city_list[g_9644].x;
-    y = city_list[g_9644].y;
+    x = city_list[cur_city].x;
+    y = city_list[cur_city].y;
     FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
     FUN_4D9D7();
     FUN_4DCE7(city_map_x, city_map_y, map_plane);
     FUN_D24E0();
-    FUN_3CB30(g_9644);
+    FUN_3CB30(cur_city);
     FUN_3FDA8();
-    minpop = FUN_C1A99(g_9644);
-    if (city_list[g_9644].farmers < minpop)
-        city_list[g_9644].farmers = minpop;
-    used = FUN_C22BC(g_9644);
-    if (city_list[g_9644].farmers > city_list[g_9644].population - used)
-        city_list[g_9644].farmers = city_list[g_9644].population - used;
-    if (city_list[g_9644].producing == 0)
-        city_list[g_9644].producing = 2;
-    FUN_95BA0(g_9644);
-    production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-    production_turns_left = FUN_42C28(production_left, g_9644);
-    if (city_list[g_9644].producing >= 100) {
-        k = city_list[g_9644].producing - 100;
+    minpop = FUN_C1A99(cur_city);
+    if (city_list[cur_city].farmers < minpop)
+        city_list[cur_city].farmers = minpop;
+    used = FUN_C22BC(cur_city);
+    if (city_list[cur_city].farmers > city_list[cur_city].population - used)
+        city_list[cur_city].farmers = city_list[cur_city].population - used;
+    if (city_list[cur_city].producing == 0)
+        city_list[cur_city].producing = 2;
+    FUN_95BA0(cur_city);
+    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+    production_turns_left = FUN_42C28(production_left, cur_city);
+    if (city_list[cur_city].producing >= 100) {
+        k = city_list[cur_city].producing - 100;
         strcpy(producing_name, unit_types[k].name);
     } else {
-        FUN_08211(producing_name, 0, &building_data[city_list[g_9644].producing]);
+        FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
     }
     num_city_view_areas = 0;
     FUN_3CF93();
     g_9752 = -1;
     FUN_3CC78();
-    FUN_95BA0(g_9644);
-    production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-    production_turns_left = FUN_42C28(production_left, g_9644);
+    FUN_95BA0(cur_city);
+    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+    production_turns_left = FUN_42C28(production_left, cur_city);
     FUN_0F4C8();
     FUN_1FC82(2);
     redraw = 0;
@@ -278,11 +278,11 @@ void far FUN_3A900(void)
                 FUN_7B31F();
                 FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CF93();
-                if (city_list[g_9644].producing >= 100) {
-                    k = city_list[g_9644].producing - 100;
+                if (city_list[cur_city].producing >= 100) {
+                    k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    FUN_08211(producing_name, 0, &building_data[city_list[g_9644].producing]);
+                    FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 FUN_3CC78();
                 FUN_3FDA8();
@@ -298,26 +298,26 @@ void far FUN_3A900(void)
             FUN_0FF07();
             row = 5;
             row++;
-            FUN_0D0F5(0, row, city_list[g_9644].population, "population");
+            FUN_0D0F5(0, row, city_list[cur_city].population, "population");
             row++;
-            FUN_0D0F5(0, row, city_list[g_9644].production, "production");
+            FUN_0D0F5(0, row, city_list[cur_city].production, "production");
             row++;
             for (i = 0; i < 20; i++)
-                FUN_0D1F0(i, row, city_list[g_9644].buildings[i]);
+                FUN_0D1F0(i, row, city_list[cur_city].buildings[i]);
             row++;
             for (i = 20; i < 36; i++)
-                FUN_0D1F0(i - 20, row, city_list[g_9644].buildings[i]);
+                FUN_0D1F0(i - 20, row, city_list[cur_city].buildings[i]);
             row++;
-            FUN_0D1F0(0, row, city_list[g_9644].x);
-            FUN_0D1F0(5, row, city_list[g_9644].y);
-            FUN_0D1F0(10, row, city_list[g_9644].plane);
+            FUN_0D1F0(0, row, city_list[cur_city].x);
+            FUN_0D1F0(5, row, city_list[cur_city].y);
+            FUN_0D1F0(10, row, city_list[cur_city].plane);
             row++;
-            FUN_0D0F5(0, row, g_9644, "city");
+            FUN_0D0F5(0, row, cur_city, "city");
             row++;
-            FUN_0D0F5(0, row, city_list[g_9644].buildings[0x23], "walls");
+            FUN_0D0F5(0, row, city_list[cur_city].buildings[0x23], "walls");
             for (k = 0; k < 5; k++)
                 for (i = 0; i < 5; i++)
-                    FUN_0D1F0(i, k, g_964C[k][i]);
+                    FUN_0D1F0(i, k, map_view_squares[k][i]);
             getch();
             FUN_D24E0();
         }
@@ -345,15 +345,15 @@ void far FUN_3A900(void)
             FUN_1A147();
             FUN_7B31F();
             FUN_224B9(FUN_3BAEF, 1);
-            FUN_95BA0(g_9644);
-            production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-            production_turns_left = FUN_42C28(production_left, g_9644);
+            FUN_95BA0(cur_city);
+            production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+            production_turns_left = FUN_42C28(production_left, cur_city);
             FUN_3CF93();
-            if (city_list[g_9644].producing >= 100) {
-                k = city_list[g_9644].producing - 100;
+            if (city_list[cur_city].producing >= 100) {
+                k = city_list[cur_city].producing - 100;
                 strcpy(producing_name, unit_types[k].name);
             } else {
-                FUN_08211(producing_name, 0, &building_data[city_list[g_9644].producing]);
+                FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
             }
             FUN_3CC78();
             build_screen_caller = 2;
@@ -376,11 +376,11 @@ void far FUN_3A900(void)
         if (input == city_buy_control) {
             FUN_071FF();
             cost = wizard_records[human_player].gold;
-            if (production_turns_left > 1 && FUN_3F007(g_9644) <= cost) {
+            if (production_turns_left > 1 && FUN_3F007(cur_city) <= cost) {
                 FUN_1A147();
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 strcpy(text_buf, "Do you wish to spend \002");
-                itoa(FUN_3F007(g_9644), text_part_buf, 10);
+                itoa(FUN_3F007(cur_city), text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " Gold");
                 strcat(text_buf, "\001 by purchasing ");
@@ -389,12 +389,12 @@ void far FUN_3A900(void)
                 strcat(text_buf, producing_name);
                 strcat(text_buf, "?");
                 if (FUN_CF300(text_buf) == 1)
-                    FUN_3EFB1(human_player, g_9644);
+                    FUN_3EFB1(human_player, cur_city);
                 FUN_22515();
                 FUN_224B9(FUN_3BAEF, 1);
-                FUN_95BA0(g_9644);
-                production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-                production_turns_left = FUN_42C28(production_left, g_9644);
+                FUN_95BA0(cur_city);
+                production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+                production_turns_left = FUN_42C28(production_left, cur_city);
                 FUN_3CF93();
             } else {
             }
@@ -413,16 +413,16 @@ void far FUN_3A900(void)
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
-                    FUN_3EA00(g_9644, ((int *)city_spell_list)[first_shown_city_spell + i]);
-                    FUN_3FC9A(g_9644, city_spell_list, city_spell_owners, &num_city_spells);
+                    FUN_3EA00(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
                         city_spells_scroll = 1;
                     else
                         first_shown_city_spell = 0;
-                    FUN_95BA0(g_9644);
-                    production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-                    production_turns_left = FUN_42C28(production_left, g_9644);
+                    FUN_95BA0(cur_city);
+                    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+                    production_turns_left = FUN_42C28(production_left, cur_city);
                 }
                 FUN_22515();
                 FUN_224B9(FUN_3BAEF, 1);
@@ -438,20 +438,20 @@ void far FUN_3A900(void)
                 FUN_071FF();
                 bld = city_view_areas[i].building;
                 if (bld <= 0x24) {
-                    if (city_list[g_9644].sold_building == 1) {
+                    if (city_list[cur_city].sold_building == 1) {
                         FUN_CF636("You can only sell back one building each turn.");
-                    } else if (FUN_3EB4F(bld, g_9644, &k) == 1) {
+                    } else if (FUN_3EB4F(bld, cur_city, &k) == 1) {
                         FUN_1A147();
                         k = 0;
-                        if (FUN_3EC1F(g_9644, bld) == 0) {
+                        if (FUN_3EC1F(cur_city, bld) == 0) {
                             strcpy(text_buf, "Selling back your \002");
                             FUN_08211(text_part_buf, 0, &building_data[bld]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, "\001 will cease production of your \002");
-                            if (city_list[g_9644].producing >= 100) {
-                                strcat(text_buf, unit_types[city_list[g_9644].producing - 100].name);
+                            if (city_list[cur_city].producing >= 100) {
+                                strcat(text_buf, unit_types[city_list[cur_city].producing - 100].name);
                             } else {
-                                FUN_08211(text_part_buf, 0, &building_data[city_list[g_9644].producing]);
+                                FUN_08211(text_part_buf, 0, &building_data[city_list[cur_city].producing]);
                                 strcat(text_buf, text_part_buf);
                             }
                             strcat(text_buf, "\001.");
@@ -459,7 +459,7 @@ void far FUN_3A900(void)
                             k = 1;
                         }
                         FUN_1A147();
-                        cost = ((int far (*)(int, int))FUN_3EF23)(bld, g_9644);
+                        cost = ((int far (*)(int, int))FUN_3EF23)(bld, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
                         FUN_08211(text_part_buf, 0, &building_data[bld]);
                         strcat(text_buf, text_part_buf);
@@ -468,21 +468,21 @@ void far FUN_3A900(void)
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, " gold?");
                         if (FUN_CF300(text_buf) == 1) {
-                            FUN_3EB10(bld, g_9644, cost);
+                            FUN_3EB10(bld, cur_city, cost);
                             if (k == 1)
-                                city_list[g_9644].producing = 2;
-                            FUN_3CB30(g_9644);
-                            FUN_95BA0(g_9644);
-                            production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-                            production_turns_left = FUN_42C28(production_left, g_9644);
+                                city_list[cur_city].producing = 2;
+                            FUN_3CB30(cur_city);
+                            FUN_95BA0(cur_city);
+                            production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+                            production_turns_left = FUN_42C28(production_left, cur_city);
                             FUN_3CF93();
-                            if (city_list[g_9644].producing >= 100) {
-                                k = city_list[g_9644].producing - 100;
+                            if (city_list[cur_city].producing >= 100) {
+                                k = city_list[cur_city].producing - 100;
                                 strcpy(producing_name, unit_types[k].name);
                             } else {
-                                FUN_08211(producing_name, 0, &building_data[city_list[g_9644].producing]);
+                                FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
                             }
-                            city_list[g_9644].sold_building = 1;
+                            city_list[cur_city].sold_building = 1;
                         }
                     } else {
                         FUN_1A147();
@@ -527,17 +527,17 @@ void far FUN_3A900(void)
                 FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CBF2();
-                FUN_3CB30(g_9644);
-                if (city_list[g_9644].producing >= 100) {
-                    k = city_list[g_9644].producing - 100;
+                FUN_3CB30(cur_city);
+                if (city_list[cur_city].producing >= 100) {
+                    k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    FUN_08211(producing_name, 0, &building_data[city_list[g_9644].producing]);
+                    FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 redraw = 1;
                 FUN_3CC78();
-                x = city_list[g_9644].x;
-                y = city_list[g_9644].y;
+                x = city_list[cur_city].x;
+                y = city_list[cur_city].y;
                 FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
                 FUN_3FDA8();
                 FUN_D24E0();
@@ -546,28 +546,28 @@ void far FUN_3A900(void)
                 break;
             }
         }
-        for (i = 0; i < city_list[g_9644].population - FUN_C22BC(g_9644); i++) {
+        for (i = 0; i < city_list[cur_city].population - FUN_C22BC(cur_city); i++) {
             if (((int *)townsfolk_controls)[i] == input) {
                 FUN_071FF();
-                minpop = FUN_C1A99(g_9644);
-                used = FUN_C22BC(g_9644);
+                minpop = FUN_C1A99(cur_city);
+                used = FUN_C22BC(cur_city);
                 if (minpop == 0) {
-                    if (city_list[g_9644].farmers == 0)
-                        city_list[g_9644].farmers = i + 1;
+                    if (city_list[cur_city].farmers == 0)
+                        city_list[cur_city].farmers = i + 1;
                     else if (i == 0)
-                        city_list[g_9644].farmers = 0;
+                        city_list[cur_city].farmers = 0;
                     else
-                        city_list[g_9644].farmers = i + 1;
+                        city_list[cur_city].farmers = i + 1;
                 } else {
                     if (i < minpop)
-                        city_list[g_9644].farmers = minpop;
+                        city_list[cur_city].farmers = minpop;
                     else
-                        city_list[g_9644].farmers = i + 1;
+                        city_list[cur_city].farmers = i + 1;
                 }
-                FUN_95BA0(g_9644);
-                production_left = FUN_42BB1(city_list[g_9644].producing, g_9644);
-                production_turns_left = FUN_42C28(production_left, g_9644);
-                FUN_95BA0(g_9644);
+                FUN_95BA0(cur_city);
+                production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
+                production_turns_left = FUN_42C28(production_left, cur_city);
+                FUN_95BA0(cur_city);
                 FUN_3CF93();
                 break;
             }
@@ -592,21 +592,21 @@ void far FUN_3BAEF(void)
 {
     register int i;
 
-    help_regions[1].help_entry = city_list[g_9644].race + 0x117;
+    help_regions[1].help_entry = city_list[cur_city].race + 0x117;
     help_regions[2].help_entry = -1;
-    if (city_list[g_9644].food > 0)
+    if (city_list[cur_city].food > 0)
         help_regions[2].help_entry = 0x127;
     help_regions[3].help_entry = -1;
-    if (city_list[g_9644].production > 0)
+    if (city_list[cur_city].production > 0)
         help_regions[3].help_entry = 0x128;
     help_regions[4].help_entry = -1;
-    if (city_list[g_9644].gold > 0 || city_list[g_9644].maintenance > 0)
+    if (city_list[cur_city].gold > 0 || city_list[cur_city].maintenance > 0)
         help_regions[4].help_entry = 0x129;
     help_regions[5].help_entry = -1;
-    if (city_list[g_9644].power > 0)
+    if (city_list[cur_city].power > 0)
         help_regions[5].help_entry = 0x12B;
     help_regions[6].help_entry = -1;
-    if (city_list[g_9644].research > 0)
+    if (city_list[cur_city].research > 0)
         help_regions[6].help_entry = 0x12C;
     help_regions[7].help_entry = 0x12D;
     for (i = 0; i < 6; i++)
@@ -641,20 +641,20 @@ void far FUN_3BAEF(void)
     if (city_screen_new_building != -1) {
     } else {
     }
-    FUN_C60EB(g_9644, 4, 0x65, city_screen_new_building, city_screen_new_building);
-    FUN_3DDE0(g_9752, 1, city_list[g_9644].owner);
-    if (city_list[g_9644].producing == 1 || city_list[g_9644].producing == 2) {
+    FUN_C60EB(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
+    FUN_3DDE0(g_9752, 1, city_list[cur_city].owner);
+    if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         FUN_13913(0x104, 0x95, g_9938);
         FUN_0C57B(0, 0, 0, 0);
         FUN_0C62F(4);
         FUN_0C701(0x1A);
         FUN_0C63A(0);
-        if (city_list[g_9644].producing == 1)
+        if (city_list[cur_city].producing == 1)
             FUN_0E3D1(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
         else
             FUN_0E3D1(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
     } else {
-        FUN_3FB79(g_9644);
+        FUN_3FB79(cur_city);
     }
 }
 
@@ -665,9 +665,9 @@ void far FUN_3BE07(void)
     register int n;
     register int k;
 
-    strcpy(text_buf, city_size_names[city_list[g_9644].size]);
+    strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    FUN_08211(text_part_buf, 0, &city_list[g_9644]);
+    FUN_08211(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
@@ -678,17 +678,17 @@ void far FUN_3BE07(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    strcpy(text_buf, race_types[city_list[g_9644].race].name);
-    if (random_events->plague_status == 2 && random_events->plague_city == g_9644) {
+    strcpy(text_buf, race_types[city_list[cur_city].race].name);
+    if (random_events->plague_status == 2 && random_events->plague_city == cur_city) {
         help_region14_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
-    if (random_events->population_boom_status == 2 && random_events->population_boom_city == g_9644) {
+    if (random_events->population_boom_status == 2 && random_events->population_boom_city == cur_city) {
         help_region14_entry = 0x301;
         strcat(text_buf, " (Pop. Boom)");
     }
     FUN_0CC63(6, 0x13, text_buf);
-    n = city_list[g_9644].population * 1000 + city_list[g_9644].population_tens * 10;
+    n = city_list[cur_city].population * 1000 + city_list[cur_city].population_tens * 10;
     strcpy(text_buf, "Population: ");
     if (n > 999) {
         itoa(n / 1000, text_part_buf, 10);
@@ -706,7 +706,7 @@ void far FUN_3BE07(void)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " (");
     FUN_0AD61();
-    n = FUN_C0EF0(g_9644) * 10;
+    n = FUN_C0EF0(cur_city) * 10;
     itoa(n, text_part_buf, 10);
     if (n > -1)
         strcat(text_buf, "+");
@@ -714,8 +714,8 @@ void far FUN_3BE07(void)
     strcat(text_buf, ")");
     FUN_0C662(1);
     FUN_0C9DC(0xD0, 0x13, text_buf);
-    FUN_3FFED(g_9644, 4, 0x1B);
-    FUN_3F5E1(g_9644, 6, 0x34);
+    FUN_3FFED(cur_city, 4, 0x1B);
+    FUN_3F5E1(cur_city, 6, 0x34);
     FUN_3FDDD(0x8B, 0x33);
     FUN_3CB90(city_unit_grid_left, city_unit_grid_top);
     colors[0] = 0xBE;
@@ -723,7 +723,7 @@ void far FUN_3BE07(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    if (production_turns_left > 0 && city_list[g_9644].producing != 2 && city_list[g_9644].producing != 1) {
+    if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
         FUN_0CA4C(0x11E, 0x8C, production_turns_left);
         if (production_turns_left > 1)
             strcpy(text_buf, "Turns");
@@ -731,7 +731,7 @@ void far FUN_3BE07(void)
             strcpy(text_buf, "Turn");
         FUN_0CC63(0x123, 0x8C, text_buf);
     }
-    type = city_list[g_9644].producing;
+    type = city_list[cur_city].producing;
     if (type >= 100) {
         k = type - 100;
         if (unit_types[k].transport_capacity > 0) {
@@ -747,7 +747,7 @@ void far FUN_3BE07(void)
         FUN_07CC2(screen_space);
         image = FUN_07E1C(screen_space, 500);
         FUN_07CF0(screen_space);
-        FUN_3CCCF(g_9644, type, &x1, &y1, &x2, &y2, image);
+        FUN_3CCCF(cur_city, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);
         FUN_15FD4(image);
@@ -788,7 +788,7 @@ void far FUN_3C421(void)
     FUN_1E9D3();
     num_city_view_area_controls = 0;
     g_9740 = -1000;
-    g_973E = -1000;
+    minimap_control = -1000;
     g_BF94 = 0;
     for (i = 0; i < 9; i++)
         group_unit_controls[i] = -100;
@@ -803,8 +803,8 @@ void far FUN_3C421(void)
     FUN_3FEF6(0x8B, 0x33);
     FUN_3C507();
     FUN_3C5A6();
-    FUN_401DF(g_9644, 4, 0x1B);
-    FUN_3F079(g_9644, 6, 0x34);
+    FUN_401DF(cur_city, 4, 0x1B);
+    FUN_3F079(cur_city, 6, 0x34);
 }
 
 void far FUN_3C507(void)
@@ -867,9 +867,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     text_part_buf = FUN_07B09(100);
     image = FUN_07D1E(screen_space, 500);
     strcpy(text_buf, "The ");
-    strcat(text_buf, city_size_names[city_list[g_9644].size]);
+    strcat(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    FUN_08211(text_part_buf, 0, &city_list[g_9644]);
+    FUN_08211(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " has completed the construction of ");
     FUN_08211(text_part_buf, 0, &building_data[completed_building]);
@@ -941,7 +941,7 @@ void far FUN_3CADB(void)
 
     FUN_1278A();
     FUN_1295D();
-    FUN_13913(x, y, g_953C);
+    FUN_13913(x, y, name_dialog_picture);
     FUN_0DE88(4, 4, 0, 0);
     FUN_0CC63(x + 10, y + 6, "Name Starting City");
 }
@@ -993,8 +993,8 @@ void far FUN_3CC78(void)
     int value;
 
     minimap_picture = FUN_07D1E(screen_space, 0x12f);
-    if (city_list[g_9644].producing >= 100) {
-        value = city_list[g_9644].producing - 100;
+    if (city_list[cur_city].producing >= 100) {
+        value = city_list[cur_city].producing - 100;
         FUN_6A2D5(value, 1);
     }
 }
@@ -1083,9 +1083,9 @@ void far FUN_3CF93(void)
     city_buy_disabled = 0;
     if (production_turns_left < 2)
         city_buy_disabled = 1;
-    if (city_list[g_9644].producing == 2 || city_list[g_9644].producing == 1)
+    if (city_list[cur_city].producing == 2 || city_list[cur_city].producing == 1)
         city_buy_disabled = 1;
-    else if (FUN_3F007(g_9644) > wizard_records[human_player].gold)
+    else if (FUN_3F007(cur_city) > wizard_records[human_player].gold)
         city_buy_disabled = 1;
     if (production_left == 0)
         city_buy_disabled = 1;
@@ -1110,7 +1110,7 @@ void far FUN_3D00C(void)
             if (skip == 0) {
                 FUN_0AD61();
                 if (FUN_C2F24(worldx, worldy, plane) == 1)
-                    FUN_13913(x + 7, y + 4, g_95F0);
+                    FUN_13913(x + 7, y + 4, shared_square_picture);
             }
             x += 20;
             worldx++;

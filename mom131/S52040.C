@@ -312,7 +312,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     else {
         FUN_13913(unit_view_x, unit_view_y, g_97B8);
         if (m != 2)
-            FUN_13913(unit_view_x + 0xd5, unit_view_y + 0x85, g_9540);
+            FUN_13913(unit_view_x + 0xd5, unit_view_y + 0x85, unit_view_button_panel_picture);
     }
     kind = m;
     if (m == 0) {
@@ -334,10 +334,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     FUN_0C62F(0xfb);
     xoff = 0;
     if (m == 0) {
-        w = city_list[g_9644].producing;
-        city_list[g_9644].producing = unit;
-        cost = FUN_C1257(g_9644);
-        city_list[g_9644].producing = w;
+        w = city_list[cur_city].producing;
+        city_list[cur_city].producing = unit;
+        cost = FUN_C1257(cur_city);
+        city_list[cur_city].producing = w;
         xoff = 4;
         FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
         itoa(cost, message_buffer, 10);
@@ -474,7 +474,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_07CC2(screen_space);
         pic = FUN_07E1C(screen_space, 500);
         FUN_07CF0(screen_space);
-        FUN_3CCCF(g_9644, u2, &t, &off, &pw, &ph, pic);
+        FUN_3CCCF(cur_city, u2, &t, &off, &pw, &ph, pic);
         px = px + ((0x2c - pw) / 2 - t);
         py = py + ((0x24 - ph) / 2 - off);
         FUN_15FD4(pic);

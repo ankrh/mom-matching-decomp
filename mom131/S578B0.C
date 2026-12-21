@@ -47,7 +47,7 @@ void far FUN_578B0(void)
     held_item_source = -1;
     FUN_1E9D3();
     FUN_1278A();
-    FUN_138DC(g_958C);
+    FUN_138DC(hero_items_background_picture);
     FUN_0F818();
     FUN_1291A();
     FUN_1A147();
@@ -197,14 +197,14 @@ void far FUN_57E31(void)
     FUN_181FC(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
     FUN_1278A();
     FUN_1295D();
-    FUN_13913(hero_items_x, hero_items_y, g_958C);
+    FUN_13913(hero_items_x, hero_items_y, hero_items_background_picture);
     for (i = 0; i < 6; i++) {
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
             kind = unit_list[hero->unit_idx].unit_type;
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
-            FUN_13913(x1, y1, g_958A);
-            FUN_13913(x1 + 1, y1 + 1, g_95F4[i]);
+            FUN_13913(x1, y1, hero_items_row_picture);
+            FUN_13913(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
             colors[0] = 0xe1; colors[1] = 0xb3;
             FUN_0C6BD(1, colors);
             FUN_0C54E(1, 15, 0, 0);
@@ -215,7 +215,7 @@ void far FUN_57E31(void)
                     FUN_61AD4(hero->items[j], hero_items_picture_buf);
                     FUN_152D2(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
-                    FUN_13913(x1 + j * 29 + 41, y1 + 17, g_9578[hero->item_slots[j]]);
+                    FUN_13913(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
                     help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 0x246;
                 }
             }
@@ -253,10 +253,10 @@ void far FUN_57E31(void)
     FUN_0C62F(0);
     FUN_0CC63(hero_items_x + 169, hero_items_y + 164, "GP");
     FUN_0CC63(hero_items_x + 203, hero_items_y + 164, "MP");
-    FUN_13D2C(g_9588, 0);
-    FUN_13913(hero_items_x + 219, hero_items_y + 155, g_9588);
-    FUN_13D2C(g_9586, 0);
-    FUN_13913(hero_items_x + 219, hero_items_y + 175, g_9586);
+    FUN_13D2C(hero_alchemy_button_picture, 0);
+    FUN_13913(hero_items_x + 219, hero_items_y + 155, hero_alchemy_button_picture);
+    FUN_13D2C(hero_items_ok_button_picture, 0);
+    FUN_13913(hero_items_x + 219, hero_items_y + 175, hero_items_ok_button_picture);
     if (held_item > -1) {
         x = FUN_187EA() - 5;
         y = FUN_187F5() - 5;
@@ -275,14 +275,14 @@ void far FUN_58266(void)
         hero_item_slot_fields[i] = FUN_07B09(6);
     hero_portrait_fields = FUN_07B09(12);
     hero_items_picture_buf = FUN_07D1E(screen_space, 30);
-    g_958C = FUN_08283("ARMYLIST", 5, screen_space);
-    g_958A = FUN_08283("ARMYLIST", 6, screen_space);
-    g_9588 = FUN_08283("ARMYLIST", 7, screen_space);
-    g_9586 = FUN_08283("ARMYLIST", 8, screen_space);
+    hero_items_background_picture = FUN_08283("ARMYLIST", 5, screen_space);
+    hero_items_row_picture = FUN_08283("ARMYLIST", 6, screen_space);
+    hero_alchemy_button_picture = FUN_08283("ARMYLIST", 7, screen_space);
+    hero_items_ok_button_picture = FUN_08283("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
         hero = wizard_records[human_player].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
     }
 }
 
@@ -466,8 +466,8 @@ void far FUN_58B3D(void)
     hero_items_alchemy_button = -1000;
     hero_items_ok_button = -1000;
     if (held_item == -1) {
-        hero_items_alchemy_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 155, "", g_9588, "A", -1);
-        hero_items_ok_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 175, "", g_9586, "O", -1);
+        hero_items_alchemy_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
+        hero_items_ok_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
     }
     destroy_item_field = FUN_1DCC9(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
     hero_items_window_field = FUN_1DCC9(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);

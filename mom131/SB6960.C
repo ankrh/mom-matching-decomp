@@ -597,10 +597,10 @@ void far FUN_B7BA5(int a)
         wizard_target_background = FUN_08283(spellscr_caps_lbx, 0x48, screen_space);
     }
     cancel_button = FUN_08283(spellscr_capitalized_lbx, 0x47, screen_space);
-    g_95C0 = FUN_08283(magic_caps_lbx, 6, screen_space);
-    g_95C2 = FUN_08283(magic_caps_lbx, 0x33, screen_space);
+    wizard_gem_picture = FUN_08283(magic_caps_lbx, 6, screen_space);
+    defeated_wizard_gem_picture = FUN_08283(magic_caps_lbx, 0x33, screen_space);
     for (n = 1; n < num_players; n++) {
-        g_958E[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
+        wizard_portrait_pictures[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
     }
     FUN_1278A();
     FUN_44927();
@@ -611,11 +611,11 @@ void far FUN_B7BA5(int a)
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
         if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
-            FUN_13913(px, py, g_958E[i + 1]);
+            FUN_13913(px, py, wizard_portrait_pictures[i + 1]);
         } else if (wizard_fortresses[i + 1].active == 1) {
-            FUN_13913(px, py, g_95C0);
+            FUN_13913(px, py, wizard_gem_picture);
         } else {
-            FUN_13913(px, py - 1, g_95C2);
+            FUN_13913(px, py - 1, defeated_wizard_gem_picture);
         }
     }
     FUN_1291A();

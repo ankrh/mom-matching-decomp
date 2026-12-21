@@ -68,7 +68,7 @@ void far FUN_4C040(void)
     army_gold_upkeep = FUN_9632E(human_player);
     army_mana_upkeep = FUN_966A2(human_player);
     army_food_upkeep = FUN_96380(human_player);
-    FUN_138DC(g_9576);
+    FUN_138DC(army_list_up_arrow_picture);
     FUN_0F818();
     FUN_0F3DE(0, 0xF3);
     FUN_0F3BB(0, 0xFF);
@@ -81,8 +81,8 @@ void far FUN_4C040(void)
         FUN_07246();
         FUN_1E9D3();
         FUN_4CDFE();
-        info = FUN_1DB79(0x111, 0xA3, "", g_9572, "I", -1);
-        ok = FUN_1DB79(0x111, 0xB6, "", g_9570, "O", -1);
+        info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
+        ok = FUN_1DB79(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
         esc = FUN_1DF57("\033");
         if (first_shown_row == 0) {
             upKey = -1000;
@@ -90,8 +90,8 @@ void far FUN_4C040(void)
             upL = -1000;
         } else {
             upKey = FUN_1DF57("U");
-            upR = FUN_1DB79(0xFA, 0x1A, "", g_9576, "", -1);
-            upL = FUN_1DB79(0x3C, 0x1A, "", g_9576, "", -1);
+            upR = FUN_1DB79(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            upL = FUN_1DB79(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
             downKey = -1000;
@@ -99,8 +99,8 @@ void far FUN_4C040(void)
             downL = -1000;
         } else {
             downKey = FUN_1DF57("D");
-            downR = FUN_1DB79(0xFA, 0x8B, "", g_9574, "", -1);
-            downL = FUN_1DB79(0x3C, 0x8B, "", g_9574, "", -1);
+            downR = FUN_1DB79(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            downL = FUN_1DB79(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
         hover = FUN_1BDB9();
@@ -275,16 +275,16 @@ void far FUN_4C732(void)
     FUN_0CA82(0x2D, 0xB7, army_mana_upkeep);
     FUN_0CA82(0x2D, 0xC0, army_food_upkeep);
     FUN_0CA11(0x1E, 0xA2, "UPKEEP");
-    FUN_13D2C(g_9576, (first_shown_row == 0 && army_num_groups > 6) ?
-        (FUN_13D2C(g_9576, 1), FUN_13913(0xFA, 0x1A, g_9576), 1) :
-        (FUN_13D2C(g_9576, 0), FUN_13913(0xFA, 0x1A, g_9576), 0));
-    FUN_13913(0x3C, 0x1A, g_9576);
-    FUN_13D2C(g_9574, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
-        (FUN_13D2C(g_9574, 1), FUN_13913(0xFA, 0x8B, g_9574), 1) :
-        (FUN_13D2C(g_9574, 0), FUN_13913(0xFA, 0x8B, g_9574), 0));
-    FUN_13913(0x3C, 0x8B, g_9574);
-    FUN_13913(0x111, 0xA3, g_9572);
-    FUN_13913(0x111, 0xB6, g_9570);
+    FUN_13D2C(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
+        (FUN_13D2C(army_list_up_arrow_picture, 1), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
+        (FUN_13D2C(army_list_up_arrow_picture, 0), FUN_13913(0xFA, 0x1A, army_list_up_arrow_picture), 0));
+    FUN_13913(0x3C, 0x1A, army_list_up_arrow_picture);
+    FUN_13D2C(army_list_down_arrow_picture, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
+        (FUN_13D2C(army_list_down_arrow_picture, 1), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
+        (FUN_13D2C(army_list_down_arrow_picture, 0), FUN_13913(0xFA, 0x8B, army_list_down_arrow_picture), 0));
+    FUN_13913(0x3C, 0x8B, army_list_down_arrow_picture);
+    FUN_13913(0x111, 0xA3, army_list_info_button_picture);
+    FUN_13913(0x111, 0xB6, army_list_ok_button_picture);
     if (army_num_groups <= 6) {
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
@@ -297,7 +297,7 @@ void far FUN_4C732(void)
         slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
-            FUN_13913(x1, y1, g_95F4[i]);
+            FUN_13913(x1, y1, hero_portrait_pictures[i]);
             c2[0] = 0xEC;
             c2[1] = 0x81;
             c2[2] = 0x81;
@@ -537,17 +537,17 @@ void far FUN_4D351(void)
     army_hero_units = FUN_07B09(12);
     army_row_controls = FUN_07B09(12);
     FUN_1278A();
-    g_9578[0] = FUN_08266("ARMYLIST", 0, screen_space);
-    FUN_13913(0, 0, g_9578[0]);
+    item_slot_pictures[0] = FUN_08266("ARMYLIST", 0, screen_space);
+    FUN_13913(0, 0, item_slot_pictures[0]);
     FUN_1291A();
-    g_9576 = FUN_08266("ARMYLIST", 1, screen_space);
-    g_9574 = FUN_08283("ARMYLIST", 2, screen_space);
-    g_9572 = FUN_08283("ARMYLIST", 3, screen_space);
-    g_9570 = FUN_08283("ARMYLIST", 4, screen_space);
+    army_list_up_arrow_picture = FUN_08266("ARMYLIST", 1, screen_space);
+    army_list_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
+    army_list_info_button_picture = FUN_08283("ARMYLIST", 3, screen_space);
+    army_list_ok_button_picture = FUN_08283("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
         unit = wizard_records[human_player].heroes[i].unit_idx;
         if (unit > -1 && unit_list[unit].owner != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
     minimap_picture = FUN_07E1C(screen_space, 0x99);
 }

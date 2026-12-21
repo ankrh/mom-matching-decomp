@@ -138,7 +138,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     ai_defend_walls = 1;
     g_C58A = -1;
     FUN_0F4C8();
-    FUN_138DC(g_973C);
+    FUN_138DC(combat_panel_picture);
     FUN_0F818();
     FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     FUN_0F3BB(0, 0xF3);

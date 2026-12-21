@@ -12,7 +12,7 @@
  * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
  *   into path_x/path_y (FUN_CE51E, or FUN_10C2A toward f_1D, f_1E), drops the steps up to the
  *   unit's own position, and sets path_shown when steps remain; returns 0 when there is none.
- * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
+ * FUN_4AEA5: transforms coordinate pairs and draws path_marker_picture at each accepted position.
  */
 #include "MOM.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
@@ -58,7 +58,7 @@ void far FUN_4A662(void)
     help_regions[15].help_entry = 0xe9;
     help_regions[16].help_entry = 0xea;
     help_regions[24].help_entry = 0xeb;
-    FUN_13913(0xf0, 0x4c, g_952E);
+    FUN_13913(0xf0, 0x4c, income_panel_picture);
     FUN_96496(human_player, &gold, &food, &mana);
     colors[0] = 0xc6;
     colors[1] = 0xc6;
@@ -108,7 +108,7 @@ void far FUN_4AB36(void)
     help_regions[11].help_entry = -1;
     if (all_units_moved == 1) {
         help_regions[11].help_entry = 0xe5;
-        FUN_13913(0xf0, 0xad, g_952C);
+        FUN_13913(0xf0, 0xad, next_turn_panel_picture);
         FUN_4D9E2();
         if (g_9990 == -1)
             FUN_13913(0xf6, 0xb2, next_turn_pressed_picture);
@@ -212,7 +212,7 @@ void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
         x = xs[i];
         y = ys[i];
         if (FUN_50C2C(map_view_x, map_view_y, &x, &y) == 1)
-            FUN_13913(x + 8, y + 6, g_95F2);
+            FUN_13913(x + 8, y + 6, path_marker_picture);
     }
 }
 

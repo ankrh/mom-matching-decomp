@@ -104,8 +104,8 @@ void far FUN_56E4C(void)
     if (mirror_wizard != human_player)
         FUN_D1503();
     FUN_1278A();
-    FUN_13913(mirror_left, mirror_top, g_956E);
-    FUN_13913(mirror_left + 11, mirror_top + 11, g_958E[0]);
+    FUN_13913(mirror_left, mirror_top, mirror_background_picture);
+    FUN_13913(mirror_left + 11, mirror_top + 11, wizard_portrait_pictures[0]);
     FUN_0C62F(0xEA);
     colors[0] = 0x96;
     for (i = 1; i < 6; i++)
@@ -253,9 +253,9 @@ void far FUN_576CB(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(20);
     mirror_book_pictures = FUN_07B09(40);
-    g_958E[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
+    wizard_portrait_pictures[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
-        g_954A[i] = FUN_08283("MAGIC", i + 0x21, screen_space);
+        spell_book_pictures[i] = FUN_08283("MAGIC", i + 0x21, screen_space);
     for (i = 0; i < 15; i++)
         treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3C, screen_space);
     mirror_num_books = 0;
@@ -263,7 +263,7 @@ void far FUN_576CB(void)
         base = realm * 3;
         k = 0;
         for (i = 0; i < wizard_records[mirror_wizard].spell_books[realm]; i++) {
-            mirror_book_pictures[mirror_num_books] = g_954A[base + k];
+            mirror_book_pictures[mirror_num_books] = spell_book_pictures[base + k];
             k = (k + 1) % 3;
             mirror_num_books++;
         }

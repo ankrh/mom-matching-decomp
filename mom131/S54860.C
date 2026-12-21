@@ -283,11 +283,11 @@ void far FUN_54EF3(void)
         j++;
     }
     FUN_1278A();
-    FUN_13913(0, 0, g_95CE);
-    FUN_13D2C(g_95B0, 0);
-    FUN_13913(0x123, 0xb5, g_95B0);
-    FUN_13D2C(g_95B2, 0);
-    FUN_13913(0xe8, 0xb5, g_95B2);
+    FUN_13913(0, 0, magic_background_picture);
+    FUN_13D2C(magic_ok_button_picture, 0);
+    FUN_13913(0x123, 0xb5, magic_ok_button_picture);
+    FUN_13D2C(magic_alchemy_button_picture, 0);
+    FUN_13913(0xe8, 0xb5, magic_alchemy_button_picture);
     if (prev_skill_slider != skill_slider && skill_locked) skill_slider = prev_skill_slider;
     if (prev_research_slider != research_slider && research_locked) research_slider = prev_research_slider;
     if (prev_mana_slider != mana_slider && mana_locked) mana_slider = prev_mana_slider;
@@ -377,20 +377,20 @@ void far FUN_54EF3(void)
     if (prev_research_slider < 0) prev_research_slider = 0;
     if (prev_skill_slider < 0) prev_skill_slider = 0;
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - mana_slider);
-    FUN_13A01(0x1d, 0x53, g_95BE);
+    FUN_13A01(0x1d, 0x53, mana_staff_empty_picture);
     FUN_0B250(0, 0x98 - mana_slider, 0x13f, 0xa6);
-    if (mana_locked) FUN_13913(0x1b, 0x51, g_95AE);
-    FUN_13A01(0x20, 0x66, g_95BC);
+    if (mana_locked) FUN_13913(0x1b, 0x51, mana_staff_locked_picture);
+    FUN_13A01(0x20, 0x66, mana_staff_full_picture);
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - research_slider);
-    FUN_13A01(0x4b, 0x55, g_95BA);
+    FUN_13A01(0x4b, 0x55, research_staff_empty_picture);
     FUN_0B250(0, 0x98 - research_slider, 0x13f, 0xa6);
-    if (research_locked) FUN_13913(0x4a, 0x51, g_95AC);
-    FUN_13A01(0x4f, 0x66, g_95B8);
+    if (research_locked) FUN_13913(0x4a, 0x51, research_staff_locked_picture);
+    FUN_13A01(0x4f, 0x66, research_staff_full_picture);
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - skill_slider);
-    FUN_13A01(0x7a, 0x53, g_95B6);
+    FUN_13A01(0x7a, 0x53, skill_staff_empty_picture);
     FUN_0B250(0, 0x98 - skill_slider, 0x13f, 0xa6);
-    if (skill_locked) FUN_13913(0x79, 0x51, g_95AA);
-    FUN_13A01(0x7e, 0x66, g_95B4);
+    if (skill_locked) FUN_13913(0x79, 0x51, skill_staff_locked_picture);
+    FUN_13A01(0x7e, 0x66, skill_staff_full_picture);
     FUN_0B2A7();
     wizard_records[0].mana_percent = mana_slider * 2;
     wizard_records[0].research_percent = research_slider * 2;
@@ -448,7 +448,7 @@ void far FUN_54EF3(void)
         FUN_0C863(0x9c, 0xc1, &city_list[summoning_circle_city]);
     FUN_0C62F(0);
     for (i = 0; i < 4; i++)
-        FUN_13913(i * 0x4d + 0x18, 4, g_95C0);
+        FUN_13913(i * 0x4d + 0x18, 4, wizard_gem_picture);
     x = 0x44;
     for (i = 0; i < opponent_wizards[4]; i++) {
         y = 2;
@@ -456,13 +456,13 @@ void far FUN_54EF3(void)
         FUN_0C701(0xe4);
         switch (opponent_wizards[i]) {
         case -2:
-            FUN_13913(i * 0x4d + 0x17, 3, g_95C2);
+            FUN_13913(i * 0x4d + 0x17, 3, defeated_wizard_gem_picture);
             break;
         case -1:
-            FUN_13913(i * 0x4d + 0x18, 4, g_95C0);
+            FUN_13913(i * 0x4d + 0x18, 4, wizard_gem_picture);
             break;
         default:
-            FUN_13913(i * 0x4d + 0x18, 4, g_958E[i]);
+            FUN_13913(i * 0x4d + 0x18, 4, wizard_portrait_pictures[i]);
             e = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
             FUN_0CA11(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
             k = wizard_records[opponent_wizards[i]].treaty[human_player];
@@ -552,8 +552,8 @@ void far FUN_55E9C(void)
     FUN_1E2E5(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
     FUN_1E2E5(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
     FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
-    magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, g_95B0, "O", -1);
-    alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, g_95B2, "A", -1);
+    magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, magic_ok_button_picture, "O", -1);
+    alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, magic_alchemy_button_picture, "A", -1);
     mana_lock_control = FUN_1DCC9(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
     research_lock_control = FUN_1DCC9(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
     skill_lock_control = FUN_1DCC9(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
@@ -618,26 +618,26 @@ void far FUN_561EE(void)
         active_enchantment_spells[i] = 0;
         active_enchantment_owners[i] = -1;
     }
-    g_95CE = FUN_08266("MAGIC", 0, screen_space);
-    g_95B2 = FUN_08283("MAGIC", 13, screen_space);
-    g_95B0 = FUN_08283("MAGIC", 14, screen_space);
+    magic_background_picture = FUN_08266("MAGIC", 0, screen_space);
+    magic_alchemy_button_picture = FUN_08283("MAGIC", 13, screen_space);
+    magic_ok_button_picture = FUN_08283("MAGIC", 14, screen_space);
     for (i = 0; i < num_opponent_wizards; i++) {
-        g_958E[i] = 0;
+        wizard_portrait_pictures[i] = 0;
         if (opponent_wizards[i] > -1)
-            g_958E[i] = FUN_08283("LILWIZ",
+            wizard_portrait_pictures[i] = FUN_08283("LILWIZ",
                 wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, screen_space);
     }
-    g_95C0 = FUN_08283("MAGIC", 6, screen_space);
-    g_95C2 = FUN_08283("MAGIC", 0x33, screen_space);
-    g_95BE = FUN_08283("MAGIC", 7, screen_space);
-    g_95BC = FUN_08283("MAGIC", 8, screen_space);
-    g_95BA = FUN_08283("MAGIC", 9, screen_space);
-    g_95B8 = FUN_08283("MAGIC", 10, screen_space);
-    g_95B6 = FUN_08283("MAGIC", 11, screen_space);
-    g_95B4 = FUN_08283("MAGIC", 12, screen_space);
-    g_95AE = FUN_08283("MAGIC", 15, screen_space);
-    g_95AC = FUN_08283("MAGIC", 16, screen_space);
-    g_95AA = FUN_08283("MAGIC", 17, screen_space);
+    wizard_gem_picture = FUN_08283("MAGIC", 6, screen_space);
+    defeated_wizard_gem_picture = FUN_08283("MAGIC", 0x33, screen_space);
+    mana_staff_empty_picture = FUN_08283("MAGIC", 7, screen_space);
+    mana_staff_full_picture = FUN_08283("MAGIC", 8, screen_space);
+    research_staff_empty_picture = FUN_08283("MAGIC", 9, screen_space);
+    research_staff_full_picture = FUN_08283("MAGIC", 10, screen_space);
+    skill_staff_empty_picture = FUN_08283("MAGIC", 11, screen_space);
+    skill_staff_full_picture = FUN_08283("MAGIC", 12, screen_space);
+    mana_staff_locked_picture = FUN_08283("MAGIC", 15, screen_space);
+    research_staff_locked_picture = FUN_08283("MAGIC", 16, screen_space);
+    skill_staff_locked_picture = FUN_08283("MAGIC", 17, screen_space);
     for (i = 0; i < 15; i++)
         treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3c, screen_space);
 }

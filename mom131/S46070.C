@@ -72,18 +72,18 @@ void far FUN_46209(void)
         FUN_485E0(human_player);
         for (i = 0; i < num_production_reports; i++) {
             if (production_reports[i].city != -1) {
-                g_9644 = production_reports[i].city;
+                cur_city = production_reports[i].city;
                 saved = map_plane;
-                map_plane = city_list[g_9644].plane;
+                map_plane = city_list[cur_city].plane;
                 if (production_reports[i].producing < 0) {
-                    if (city_list[g_9644].producing != -4) {
+                    if (city_list[cur_city].producing != -4) {
                         strcpy(message_buffer, "The ");
-                        strcat(message_buffer, city_size_names[city_list[g_9644].size]);
+                        strcat(message_buffer, city_size_names[city_list[cur_city].size]);
                         strcat(message_buffer, " of ");
-                        FUN_08211(near_buffer, 0, &city_list[g_9644]);
+                        FUN_08211(near_buffer, 0, &city_list[cur_city]);
                         strcat(message_buffer, near_buffer);
                         strcat(message_buffer, " can no longer produce ");
-                        k = city_list[g_9644].producing;
+                        k = city_list[cur_city].producing;
                         if (k >= 100) {
                             k -= 100;
                             strcat(message_buffer, unit_types[k].name);
@@ -96,11 +96,11 @@ void far FUN_46209(void)
                         strcat(message_buffer, ".");
                         FUN_CF636(message_buffer);
                     }
-                    city_list[g_9644].producing = 2;
+                    city_list[cur_city].producing = 2;
                 } else {
                     completed_building = production_reports[i].producing;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x, city_list[g_9644].y, map_plane);
-                    FUN_3C6F1(5, 0x65, g_9644, completed_building);
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
+                    FUN_3C6F1(5, 0x65, cur_city, completed_building);
                 }
                 g_9990 = 0;
                 FUN_3A900();

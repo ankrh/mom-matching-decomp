@@ -1,16 +1,16 @@
 /*
-   FUN_418B0 runs the city g_9644 build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
+   FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    FUN_41D4C allocates six buffers and stores their addresses in globals.
    FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
-   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
+   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city cur_city: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
-   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its race_types forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
+   FUN_42CB8 returns building p2 if city cur_city's race may build it (not in its race_types forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
@@ -67,12 +67,12 @@ void far FUN_418B0(void)
     building_column_y = build_screen_y + 4;
     FUN_7B451();
     FUN_41D4C();
-    FUN_424B4(g_9644, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
-    FUN_4533A(g_9644, &count, list);
+    FUN_424B4(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
+    FUN_4533A(cur_city, &count, list);
     city_garrison_full = 0;
     if (count == 9)
         city_garrison_full = 1;
-    n = city_list[g_9644].producing;
+    n = city_list[cur_city].producing;
     for (i = 0; i < num_build_choices; i++) {
         if (((int *)build_choices)[i] == n) {
             build_choice_idx = i;
@@ -133,10 +133,10 @@ void far FUN_418B0(void)
                         FUN_224B9(FUN_41F9F, 1);
                         redraw = 1;
                     } else if (build_choice_idx == i) {
-                        city_list[g_9644].producing = ((int *)build_choices)[build_choice_idx];
+                        city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
                         done = 1;
                         g_9990 = 0;
-                        FUN_95BA0(g_9644);
+                        FUN_95BA0(cur_city);
                     } else {
                         build_choice_idx = i;
                         value = ((int *)build_choices)[build_choice_idx];
@@ -157,10 +157,10 @@ void far FUN_418B0(void)
         }
         if (input == build_ok_control) {
             FUN_071FF();
-            city_list[g_9644].producing = ((int *)build_choices)[build_choice_idx];
+            city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
             done = 1;
             g_9990 = 0;
-            FUN_95BA0(g_9644);
+            FUN_95BA0(cur_city);
         }
         FUN_543D4(input, &help);
         if (done == 0 && redraw == 0) {
@@ -356,7 +356,7 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     register int i;
 
     *count = 0;
-    race = city_list[g_9644].race;
+    race = city_list[cur_city].race;
     for (i = 0; i < 0x24; i++) {
         found = 0;
         if (building_data[i].building_1_or_terrain == need_of || building_data[i].building_2 == need_of) {
@@ -369,8 +369,8 @@ void far FUN_422A0(int need_of, register int *count, int *list)
             if (found == 0) {
                 if (building_data[i].building_1_or_terrain > 100) {
                     need = building_data[i].building_1_or_terrain;
-                    if (FUN_42A30(g_9644, need) == 1
-                        && city_list[g_9644].buildings[building_data[i].building_2] != 1) {
+                    if (FUN_42A30(cur_city, need) == 1
+                        && city_list[cur_city].buildings[building_data[i].building_2] != 1) {
                         list[*count] = i;
                         *count = *count + 1;
                     }
@@ -387,8 +387,8 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     for (i = 0x23; i < 0xc6; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == 14)
             && (unit_types[i].building_1_or_portrait == need_of || unit_types[i].building_2_or_slots == need_of)
-            && (city_list[g_9644].buildings[unit_types[i].building_1_or_portrait] != -1
-                || city_list[g_9644].buildings[unit_types[i].building_2_or_slots] != -1)) {
+            && (city_list[cur_city].buildings[unit_types[i].building_1_or_portrait] != -1
+                || city_list[cur_city].buildings[unit_types[i].building_2_or_slots] != -1)) {
             list[*count] = i + 100;
             *count = *count + 1;
         }
@@ -563,10 +563,10 @@ int far FUN_42CB8(int p1, int p2)
     building = p2;
     for (i = 0; i < 36; i++)
         allowed[i] = 1;
-    race = city_list[g_9644].race;
+    race = city_list[cur_city].race;
     result = -1;
-    if (city_list[g_9644].buildings[building_data[building].building_1_or_terrain] != 1
-        || city_list[g_9644].buildings[building_data[building].building_2] != 1) {
+    if (city_list[cur_city].buildings[building_data[building].building_1_or_terrain] != 1
+        || city_list[cur_city].buildings[building_data[building].building_2] != 1) {
         for (j = 0; j < race_types[race].num_forbidden_buildings; j++)
             allowed[race_types[race].forbidden_buildings[j]] = 0;
         for (i = 0; i < 50; i++) {

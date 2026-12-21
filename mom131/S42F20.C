@@ -588,7 +588,7 @@ void far FUN_42F20(void)
             }
         }
         if (-g_9740 == input) {
-            val = g_964C[g_974E][g_9750];
+            val = map_view_squares[g_974E][g_9750];
             if (val != -1) {
                 FUN_0722B();
                 val = abs(val);
@@ -627,9 +627,9 @@ void far FUN_42F20(void)
                     redraw = 1;
                     g_C088 = 1;
                 } else if (val < 1100) {
-                    g_9644 = val - 1000;
-                    if (city_list[g_9644].owner == human_player) {
-                        if (city_list[g_9644].size == 0) {
+                    cur_city = val - 1000;
+                    if (city_list[cur_city].owner == human_player) {
+                        if (city_list[cur_city].size == 0) {
                             screen_transition = 4;
                             transition_zoom_x = g_9750 * 20;
                             transition_zoom_y = g_974E * 18 + 20;
@@ -676,7 +676,7 @@ void far FUN_42F20(void)
                 FUN_4D970();
             }
         }
-        if (abs(input) == g_973E) {
+        if (abs(input) == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 0x3A, 0x1E);
             g_974C = g_9744 + x;
@@ -731,7 +731,7 @@ void far FUN_44287(void)
     g_C048 = -1000;
     g_C046 = -1000;
     g_9740 = -1000;
-    g_973E = -1000;
+    minimap_control = -1000;
     next_turn_control = -1000;
     special_action_control = -1000;
     patrol_control = -1000;
@@ -756,7 +756,7 @@ void far FUN_44287(void)
         g_9740 = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &g_9750, &g_974E, -1);
     }
     if (map_view_x == g_974C && map_view_y == g_974A) {
-        g_973E = FUN_1E187(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &g_9744, &g_9742, -1);
+        minimap_control = FUN_1E187(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &g_9744, &g_9742, -1);
     }
     FUN_446DA();
     FUN_443D1();

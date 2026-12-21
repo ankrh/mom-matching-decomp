@@ -124,16 +124,16 @@ void far FUN_4AFA0(void)
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (cities_screen_row_controls[i] == input) {
                 FUN_071FF();
-                g_9644 = cities_screen_shown_cities[i];
-                if (city_list[g_9644].size == 0) {
-                    map_plane = city_list[g_9644].plane;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x,
-                              city_list[g_9644].y, city_list[g_9644].plane);
+                cur_city = cities_screen_shown_cities[i];
+                if (city_list[cur_city].size == 0) {
+                    map_plane = city_list[cur_city].plane;
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
+                              city_list[cur_city].y, city_list[cur_city].plane);
                     g_9990 = 5;
                 } else {
-                    map_plane = city_list[g_9644].plane;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x,
-                              city_list[g_9644].y, city_list[g_9644].plane);
+                    map_plane = city_list[cur_city].plane;
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
+                              city_list[cur_city].y, city_list[cur_city].plane);
                     g_9990 = 0;
                 }
                 done = 1;
@@ -144,8 +144,8 @@ void far FUN_4AFA0(void)
             if (-cities_screen_row_controls[i] == input) {
                 FUN_071FF();
                 cities_screen_first_row = first_shown_row;
-                g_9644 = cities_screen_shown_cities[i];
-                if (city_list[g_9644].size == 0) {
+                cur_city = cities_screen_shown_cities[i];
+                if (city_list[cur_city].size == 0) {
                     FUN_5B593(0, -1, -1);
                     FUN_224B9(FUN_4B622, 1);
                     FUN_4B56E();

@@ -64,7 +64,7 @@ void far FUN_6FA80(void)
             FUN_22515();
             FUN_224B9(FUN_6FD69, 1);
         }
-        if (ctl == g_973E) {
+        if (ctl == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
             g_974C = g_9744 + dx;
@@ -97,12 +97,12 @@ void far FUN_6FA80(void)
 void far FUN_6FCAF(void)
 {
     g_9740 = -1000;
-    g_973E = -1000;
+    minimap_control = -1000;
     FUN_446DA();
     if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (map_view_x == g_974C && map_view_y == g_974A)
-        g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
+        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     map_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 

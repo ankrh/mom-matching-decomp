@@ -107,7 +107,7 @@ void far FUN_619C5(void)
     int input, key;
     int done;
     FUN_1291A();
-    FUN_138DC(g_958C);
+    FUN_138DC(hero_items_background_picture);
     FUN_0F280();
     item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);

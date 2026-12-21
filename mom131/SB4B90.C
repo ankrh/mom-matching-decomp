@@ -18,10 +18,10 @@
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
    FUN_B57C8: allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
-   g_958E[1..] (from wizard_records[i]), g_95C0/2, work_picture_buf1/6 and g_CB12/4, then counts active_enchantment_owners into num_wizard_enchantments,
+   wizard_portrait_pictures[1..] (from wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and g_CB12/4, then counts active_enchantment_owners into num_wizard_enchantments,
    points wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and clears enchantment_list_scroll.
-   FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a g_958E/g_95C0/
-   g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
+   FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a wizard_portrait_pictures/wizard_gem_picture/
+   defeated_wizard_gem_picture picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
    enchantment_list_scroll[i-1], then a message_buffer caption picked by showing_prompt, g_CA50 and cur_spell == 0x4C.
    FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows a
    no_global_spells_text message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
@@ -374,10 +374,10 @@ void far FUN_B57C8(int arg)
     selection_highlight = FUN_08283(spellscr_lbx, 7, screen_space);
     FUN_B1A03(arg);
     for (i = 1; i < num_players; i++) {
-        g_958E[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
+        wizard_portrait_pictures[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
     }
-    g_95C0 = FUN_08283(magic_lbx, 6, screen_space);
-    g_95C2 = FUN_08283(magic_lbx, 0x33, screen_space);
+    wizard_gem_picture = FUN_08283(magic_lbx, 6, screen_space);
+    defeated_wizard_gem_picture = FUN_08283(magic_lbx, 0x33, screen_space);
     work_picture_buf1 = FUN_07E1C(screen_space, 0x64);
     work_picture_buf2 = FUN_07E1C(screen_space, 0x64);
     g_CB14 = FUN_08283(resource_lbx, 0x20, screen_space);
@@ -426,11 +426,11 @@ void far FUN_B5AE5(void)
         x2 = x + 8;
         y2 = y + (i - 1) * 0x2E + 0xE;
         if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || num_wizard_enchantments[i] > 0) {
-            FUN_13913(x2, y2, g_958E[i]);
+            FUN_13913(x2, y2, wizard_portrait_pictures[i]);
         } else if (wizard_fortresses[i].active == 1) {
-            FUN_13913(x2, y2, g_95C0);
+            FUN_13913(x2, y2, wizard_gem_picture);
         } else {
-            FUN_13913(x2 - 1, y2 - 1, g_95C2);
+            FUN_13913(x2 - 1, y2 - 1, defeated_wizard_gem_picture);
         }
         if (num_wizard_enchantments[i] != 0) {
             x2 = x + 0x4C;

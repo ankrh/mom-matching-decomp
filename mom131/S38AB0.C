@@ -17,7 +17,7 @@
  * FUN_395EF loads the SPELLDAT.LBX records into spell_data.
  * FUN_3961C loads the BUILDDAT.LBX records into building_data.
  * FUN_39649 does nothing.
- * FUN_3964E loads BACKGRND entry 3 into g_973C.
+ * FUN_3964E loads BACKGRND entry 3 into combat_panel_picture.
  * FUN_39665 initializes a block after picture_space with size 1.
  * FUN_39679 initializes a block after world_data_rest_block with size 1.
  * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
@@ -183,53 +183,53 @@ int cancel_panel_picture;
 int panel_cancel_button_picture;
 int casting_panel_picture;
 char g_952A[2];
-int g_952C;
-int g_952E;
-int g_9530[3];
-int g_9536[3];
-int g_953C;
-int g_953E;
-int g_9540;
+int next_turn_panel_picture;
+int income_panel_picture;
+int outpost_empty_house_pictures[3]; /* by house_type; drawn for each of the 10 places past population_tens */
+int outpost_full_house_pictures[3]; /* by house_type; drawn for each population_tens */
+int name_dialog_picture;
+int outpost_background_picture;
+int unit_view_button_panel_picture;
 char g_9542[6];
 int g_9548;
-int g_954A[18];
-int g_956E;
-int g_9570;
-int g_9572;
-int g_9574;
-int g_9576;
-int g_9578[7];
-int g_9586;
-int g_9588;
-int g_958A;
-int g_958C;
-int g_958E[14];
-int g_95AA;
-int g_95AC;
-int g_95AE;
-int g_95B0;
-int g_95B2;
-int g_95B4;
-int g_95B6;
-int g_95B8;
-int g_95BA;
-int g_95BC;
-int g_95BE;
-int g_95C0;
-int g_95C2;
+int spell_book_pictures[18]; /* [realm * 3 + 0 .. 2], three looks per realm */
+int mirror_background_picture;
+int army_list_ok_button_picture;
+int army_list_info_button_picture;
+int army_list_down_arrow_picture;
+int army_list_up_arrow_picture;
+int item_slot_pictures[7]; /* [1] .. [6] by item_slots value; [0] the Army List background while that screen is up */
+int hero_items_ok_button_picture;
+int hero_alchemy_button_picture;
+int hero_items_row_picture;
+int hero_items_background_picture;
+int wizard_portrait_pictures[14]; /* LILWIZ portraits, by the column or player each screen shows */
+int skill_staff_locked_picture;
+int research_staff_locked_picture;
+int mana_staff_locked_picture;
+int magic_ok_button_picture;
+int magic_alchemy_button_picture;
+int skill_staff_full_picture;
+int skill_staff_empty_picture;
+int research_staff_full_picture;
+int research_staff_empty_picture;
+int mana_staff_full_picture;
+int mana_staff_empty_picture;
+int wizard_gem_picture;
+int defeated_wizard_gem_picture;
 char g_95C4[10];
-int g_95CE;
+int magic_background_picture;
 char g_95D0[32];
-int g_95F0;
-int g_95F2;
-int g_95F4[40];
-int g_9644;
+int shared_square_picture;
+int path_marker_picture;
+int hero_portrait_pictures[40]; /* by the wizard's hero slot */
+int cur_city; /* city_list index */
 char g_9646[2];
 int g_9648;
 char g_964A[2];
-int g_964C[10][12];
-int g_973C;
-int g_973E;
+int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 + magic_nodes index, -1 none */
+int combat_panel_picture;
+int minimap_control;
 int g_9740;
 int g_9742;
 int g_9744;
@@ -464,8 +464,8 @@ void far FUN_38F1B(void)
     for (i = 0; i < 9; i++)
         g_9924[i] = LBX_LOAD("MAIN", i + 24);
     next_turn_pressed_picture = LBX_LOAD("MAIN", 58);
-    g_952E = LBX_LOAD("MAIN", 34);
-    g_952C = LBX_LOAD("MAIN", 35);
+    income_panel_picture = LBX_LOAD("MAIN", 34);
+    next_turn_panel_picture = LBX_LOAD("MAIN", 35);
     casting_panel_picture = LBX_LOAD("MAIN", 40);
     panel_cancel_button_picture = LBX_LOAD("MAIN", 41);
     cancel_panel_picture = LBX_LOAD("MAIN", 47);
@@ -474,8 +474,8 @@ void far FUN_38F1B(void)
     panel_ok_button_picture = LBX_LOAD("MAIN", 46);
     ok_cancel_panel_picture = LBX_LOAD("MAIN", 48);
     surveyor_panel_picture = LBX_LOAD("MAIN", 57);
-    g_956E = LBX_LOAD("BACKGRND", 4);
-    g_95F2 = LBX_LOAD("MAIN", 50);
+    mirror_background_picture = LBX_LOAD("BACKGRND", 4);
+    path_marker_picture = LBX_LOAD("MAIN", 50);
     for (i = 0; i < 6; i++)
         g_942E[i] = LBX_LOAD("MAIN", i + 59);
 }
@@ -507,16 +507,16 @@ void far FUN_392B5(void)
     for (i = 0; i < 6; i++)
         resource_ten_pictures[i] = FUN_08283("BACKGRND", i + 88, picture_space);
     food_deficit_ten_picture = FUN_08283("BACKGRND", 95, picture_space);
-    g_953E = FUN_08283("BACKGRND", 32, picture_space);
-    g_953C = FUN_08283("BACKGRND", 33, picture_space);
+    outpost_background_picture = FUN_08283("BACKGRND", 32, picture_space);
+    name_dialog_picture = FUN_08283("BACKGRND", 33, picture_space);
     for (i = 0; i < 3; i++)
-        g_9536[i] = FUN_08283("BACKGRND", i + 34, picture_space);
+        outpost_full_house_pictures[i] = FUN_08283("BACKGRND", i + 34, picture_space);
     for (i = 0; i < 3; i++)
-        g_9530[i] = FUN_08283("BACKGRND", i + 37, picture_space);
+        outpost_empty_house_pictures[i] = FUN_08283("BACKGRND", i + 37, picture_space);
     g_991A = FUN_08283("BACKGRND", 25, picture_space);
     g_991E = FUN_08283("BACKGRND", 26, picture_space);
     g_991C = FUN_08283("BACKGRND", 27, picture_space);
-    g_95F0 = FUN_08283("BACKGRND", 0, picture_space);
+    shared_square_picture = FUN_08283("BACKGRND", 0, picture_space);
 }
 
 void far FUN_3959F(void)
@@ -573,7 +573,7 @@ void far FUN_39649(void)
 
 void far FUN_3964E(void)
 {
-    g_973C = LBX_LOAD("BACKGRND", 3);
+    combat_panel_picture = LBX_LOAD("BACKGRND", 3);
 }
 
 int far FUN_39665(void)
@@ -741,7 +741,7 @@ void far FUN_3A120(void)
         g_98D6[i] = FUN_08283("SPECIAL2", i, picture_space);
     g_97BA = FUN_08283("UNITVIEW", 0, picture_space);
     g_97B8 = FUN_08283("UNITVIEW", 1, picture_space);
-    g_9540 = FUN_08283("UNITVIEW", 2, picture_space);
+    unit_view_button_panel_picture = FUN_08283("UNITVIEW", 2, picture_space);
     g_97B6 = FUN_08283("UNITVIEW", 3, picture_space);
     g_97B4 = FUN_08283("UNITVIEW", 4, picture_space);
     for (i = 0; i < 8; i++)
@@ -779,12 +779,12 @@ void far FUN_3A3D2(void)
     g_976E[19] = FUN_08283("ITEMISC", 33, picture_space);
     g_976E[20] = FUN_08283("ITEMISC", 34, picture_space);
     g_976E[21] = FUN_08283("ITEMISC", 35, picture_space);
-    g_9578[1] = FUN_08283("ITEMISC", 19, picture_space);
-    g_9578[2] = FUN_08283("ITEMISC", 20, picture_space);
-    g_9578[3] = FUN_08283("ITEMISC", 21, picture_space);
-    g_9578[4] = FUN_08283("ITEMISC", 22, picture_space);
-    g_9578[5] = FUN_08283("ITEMISC", 24, picture_space);
-    g_9578[6] = FUN_08283("ITEMISC", 23, picture_space);
+    item_slot_pictures[1] = FUN_08283("ITEMISC", 19, picture_space);
+    item_slot_pictures[2] = FUN_08283("ITEMISC", 20, picture_space);
+    item_slot_pictures[3] = FUN_08283("ITEMISC", 21, picture_space);
+    item_slot_pictures[4] = FUN_08283("ITEMISC", 22, picture_space);
+    item_slot_pictures[5] = FUN_08283("ITEMISC", 24, picture_space);
+    item_slot_pictures[6] = FUN_08283("ITEMISC", 23, picture_space);
     g_976C = FUN_08283("ITEMISC", 25, picture_space);
     g_976A = FUN_08283("ITEMISC", 26, picture_space);
     g_975E = FUN_08283("ITEMISC", 27, picture_space);

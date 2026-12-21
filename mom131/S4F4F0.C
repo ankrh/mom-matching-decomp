@@ -108,7 +108,7 @@ int far FUN_4F4F0(void)
             FUN_D24E0();
             FUN_4FD24(x, y);
         }
-        if (input == g_973E) {
+        if (input == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             g_974C = g_9744 + x;
@@ -140,7 +140,7 @@ int far FUN_4F4F0(void)
 void far FUN_4F897(void)
 {
     g_9740 = -1000;
-    g_973E = -1000;
+    minimap_control = -1000;
     road_ok_control = -1000;
     g_C04C = -1000;
     g_C04A = -1000;
@@ -149,7 +149,7 @@ void far FUN_4F897(void)
     if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (map_view_x == g_974C && map_view_y == g_974A)
-        g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
+        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     map_cancel_control = FUN_1DB79(280, 181, "", panel_cancel_button_picture, "C", -1);
     road_ok_control = FUN_1DB79(246, 181, "", panel_ok_button_picture, "O", -1);
 }

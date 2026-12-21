@@ -109,7 +109,7 @@ void far FUN_F2840(void)
         defender_melee_frame = 3;
     else
         defender_melee_frame = 1;
-    FUN_13913(0, 0xA4, g_973C);
+    FUN_13913(0, 0xA4, combat_panel_picture);
     FUN_1291A();
 }
 

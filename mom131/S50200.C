@@ -105,7 +105,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 if (id != -1)
                     id += 1100;
             } else {
-                id = g_964C[g_974E][g_9750];
+                id = map_view_squares[g_974E][g_9750];
             }
             if (id != -1) {
                 FUN_071FF();
@@ -236,7 +236,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 done = FUN_50E5B(g_9750, g_974E);
             }
         }
-        if (abs(input) == g_973E) {
+        if (abs(input) == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             g_974C = g_9744 + sx;
@@ -249,7 +249,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             redraw = 1;
         }
         if (input == -g_9740) {
-            id = g_964C[g_974E][g_9750];
+            id = map_view_squares[g_974E][g_9750];
             if (id != -1) {
                 FUN_071FF();
                 id = abs(id);
@@ -311,7 +311,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         break;
                     }
                     if (ok == 1) {
-                        g_9644 = id;
+                        cur_city = id;
                         FUN_1A147();
                         FUN_3D460();
                         FUN_224B9(FUN_50B84, 1);
@@ -355,7 +355,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
 void far FUN_50AB2(void)
 {
     g_9740 = -1000;
-    g_973E = -1000;
+    minimap_control = -1000;
     g_C04C = -1000;
     g_C04A = -1000;
     g_C048 = -1000;
@@ -364,7 +364,7 @@ void far FUN_50AB2(void)
     if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (map_view_x == g_974C && map_view_y == g_974A)
-        g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
+        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
@@ -546,7 +546,7 @@ void far FUN_50F0A(void)
                     spell_target_mouse_regions[i].cursor = 3;
             } else {
                 spell_target_mouse_regions[i].cursor = 3;
-                id = g_964C[row][col];
+                id = map_view_squares[row][col];
                 if (id != -1) {
                     id = abs(id);
                     if (id < 1000) {

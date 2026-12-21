@@ -143,7 +143,7 @@ void far FUN_A1F6E(void)
     FUN_0CA11(x + 0x67, y - 0x0B, message_buffer);
     if (merchant_item == 1) {
         FUN_0DE88(4, 4, 4, 4);
-        FUN_13913(x + 0x1D, y + 0x37, g_953C);
+        FUN_13913(x + 0x1D, y + 0x37, name_dialog_picture);
         FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
         FUN_13D92(blank_button_picture);
         FUN_13913(x + 0xDD, y + 0x8F, blank_button_picture);
