@@ -6,6 +6,7 @@
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_6462E: draws the diplomacy screen and displays the current message.
+ * FUN_646A2: shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
@@ -271,10 +272,81 @@ void far FUN_6462E(void)
 
 void far FUN_646A2(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int choice, result, roll, amount;
+    long mine, theirs;
+    int pct;
+    int active[10];
+    register int i, msg;
+    choice = 0;
+    for (i = 0; i < 6; i++) active[i] = 1;
+    FUN_06637(g_C3E4, g_4CA4);
+    if (g_9ECA[0].f_158[g_C3FE] != 1) active[0] = 0;
+    if (g_9ECA[0].f_158[g_C3FE] != 2) active[1] = 0;
+    for (i = 0; i < 5; i++) FUN_06637(g_C3F0[i], g_4C64[i]);
+    *g_C3F0[5] = 0;
+    FUN_0DE88(1, 4, 3);
+    FUN_0C701(187);
+    choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    result = 3;
+    switch (choice) {
+    case 0:
+    case 1:
+        FUN_66736(0, g_C3FE);
+        msg = 5;
+        choice = 0;
+        break;
+    case 2:
+        choice = 0;
+        if (!FUN_650B2(g_BD8C, g_C3FE, &theirs, &mine)) break;
+        if (mine > theirs) {
+            if (theirs > 0) pct = -(int)(mine * 100 / theirs) - 50;
+            else pct = -100;
+        } else {
+            if (mine > 0) pct = (int)(theirs * 100 / mine) - 50;
+            else pct = 100;
+        }
+        roll = g_1FC8[g_9ECA[g_C3FE].f_18] + g_9ECA[0].f_1A0[g_C3FE] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
+        g_9ECA[0].f_15E[g_C3FE] -= FUN_0FFA8(5);
+        g_9ECA[0].f_24E[g_C3FE] = g_9ECA[0].f_24E[g_C3FE] + 1;
+        g_9ECA[0].f_152[g_C3FE] = g_9ECA[0].f_152[g_C3FE] - FUN_0FFA8(15);
+        g_9ECA[0].f_12E[g_C3FE] = -120;
+        if (g_9ECA[0].f_152[g_C3FE] < -100) g_9ECA[0].f_152[g_C3FE] = -100;
+        g_9ECA[g_C3FE].f_152[0] = g_9ECA[0].f_152[g_C3FE];
+        if (roll < 90) {
+            if (roll < 0) {
+                FUN_6652C(0, g_C3FE);
+                msg = 39;
+            } else msg = 67;
+        } else {
+            msg = 67;
+            if (roll >= 200) {
+                FUN_66A49(g_C3FE, 0, 0);
+                if (g_C3C2 > 0) {
+                    g_9ECA[0].f_4B0[g_C3FE] = FUN_0FFA8(15) + 5;
+                    msg = 70;
+                    g_C3C8 = g_C3B8[0];
+                    FUN_65CBF(0, g_C3C8);
+                }
+            } else if (roll >= 90) {
+                amount = (long)(FUN_0FFA8(8) + 2) * g_BD90 / 25 * 25;
+                if (g_9ECA[g_C3FE].f_356 < amount) {
+                    if (g_9ECA[g_C3FE].f_356 > 0) amount = g_9ECA[g_C3FE].f_356 / 4;
+                    else amount = 0;
+                }
+                if (amount != 0) {
+                    g_9ECA[0].f_4B0[g_C3FE] = FUN_0FFA8(15) + 5;
+                    FUN_40478(g_BD8C, amount);
+                    msg = 69;
+                    g_C3C6 = amount;
+                }
+            }
+        }
+        break;
+    default:
+        ;
+    }
+    for (i = 0; i < 10; i++) FUN_65F28(0, g_C3FE);
+    if (choice != -1 && result != 1 && choice != 3) FUN_6423A(msg, result);
 }
 
 int far FUN_64A7C(int mode)
@@ -420,7 +492,7 @@ void far FUN_650AD(void)
 {
 }
 
-void far FUN_650B2(int p1, int p2, long * p3, long * p4)
+int far FUN_650B2(int p1, int p2, long * p3, long * p4)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
