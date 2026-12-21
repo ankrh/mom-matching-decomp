@@ -1,4 +1,5 @@
 /*
+   FUN_9FE90: runs the settings screen: loads its LOAD.LBX images and MAGIC.SET (or defaults), toggles options on click until Esc or OK (OK saves MAGIC.SET).
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
    FUN_A07DE: initializes settings and clears player names and associated arrays.
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
@@ -6,16 +7,101 @@
 #include "MOM.H"
 void far FUN_9FE90(void)
 {
-    "LOAD.LBX";
-    "MAGIC.SET";
-    "rb";
-    "\033";
-    "O";
-    "wb";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int done;
+    int key;
+    int esc;
+    int drawn;
+    int fh;
+    int ok;
+    int fields[18];
+    int ys[13] = { 0x35, 0x40, 0x4B, 0x66, 0x71, 0x7C, 0x87, 0x99, 0x92, 0x9D, 0xA7, 0xA3, 0xAE };
+    char buf[30];
+    int i;
+    int j;
+
+    g_C9CA = FUN_08266("LOAD.LBX", 11, g_998E);
+    g_C9C4 = FUN_08283("LOAD.LBX", 4, g_998E);
+    for (i = 0; i < 3; i++)
+        g_C992[i] = FUN_08283("LOAD.LBX", i + 13, g_998E);
+    for (i = 0; i < 3; i++)
+        g_C98C[i] = FUN_08283("LOAD.LBX", i + 16, g_998E);
+    for (i = 0; i < 2; i++)
+        g_C986[i] = FUN_08283("LOAD.LBX", i + 19, g_998E);
+    if (FUN_074B0("MAGIC.SET", buf) == 0) {
+        FUN_A07DE();
+    } else {
+        fh = FUN_05808("MAGIC.SET", "rb");
+        FUN_058FE(&g_BD9E, 0x1D2, 1, fh);
+        FUN_0554B(fh);
+    }
+    g_C998 = &g_BD9E;
+    FUN_181FC(1, (int)g_60D4);
+    FUN_1E9D3();
+    esc = FUN_1DF57("\033");
+    g_C9B0 = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);
+    for (i = 0; i < 8; i++) {
+        j = i;
+        if (j == 7)
+            j = 8;
+        fields[i] = FUN_1DCC9(0x1F, ys[j], 0xAF, ys[j] + 9, "", -1);
+    }
+    fields[8] = FUN_1DCC9(0x1F, ys[11], 0xAF, ys[11] + 9, "", -1);
+    fields[9] = FUN_1DCC9(0x1F, ys[12], 0xAF, ys[12] + 9, "", -1);
+    for (i = 0; i < 8; i++) {
+        j = i;
+        if (i > 5)
+            j++;
+        if (i > 1)
+            j++;
+        fields[i + 10] = FUN_1DCC9(0xC0, ys[j], 0x136, ys[j] + 9, "", -1);
+    }
+    ok = FUN_1DCC9(0xC0, 0x4A, 0x136, 0x53, "", -1);
+    done = 0;
+    drawn = 0;
+    g_C9B8 = 0;
+    FUN_224B9(0x20, 1000, 1);
+    FUN_A08C3();
+    while (done == 0) {
+        key = FUN_1FC38();
+        FUN_07246();
+        if (key == esc)
+            done = 1;
+        if (key == g_C9B0) {
+            fh = FUN_05808("MAGIC.SET", "wb");
+            FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
+            FUN_0554B(fh);
+            done = 1;
+        }
+        for (i = 0; i < 18; i++) {
+            if (fields[i] == key) {
+                if (g_C998[i] == 0)
+                    g_C998[i] = 1;
+                else
+                    g_C998[i] = 0;
+            }
+            if (key == fields[14]) {
+                g_944C = 0;
+                g_944A = 0;
+                g_9448 = 0;
+            }
+        }
+        if (key == ok)
+            g_BE7E = 1 - g_BE7E;
+        if (done == 0) {
+            FUN_A0248();
+            FUN_225C1();
+            if (drawn == 0) {
+                FUN_127E3();
+                drawn = 1;
+            }
+            FUN_0726C(1);
+        }
+    }
+    FUN_22515();
+    FUN_1A147();
+    if (g_60E0 == 2)
+        g_9990 = 1;
+    g_60E0 = 3;
 }
 
 void far FUN_A0248(void)
