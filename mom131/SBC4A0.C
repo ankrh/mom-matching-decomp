@@ -12,7 +12,7 @@
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
    * FUN_BD06D: from the last unit_list record down, while count > limit, calls FUN_96984 on each of
    *            the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on
-   *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
+   *            its FUN_6AEA4 list, counting them off and logging them in disbanded_units for player 0.
    * FUN_BD217: from the last unit_list record down, while the player's wizard_records f_356 < count, calls
    *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
    *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
@@ -325,16 +325,16 @@ void far FUN_BD06D(int player, int limit, int count)
                     count--;
                 }
                 if (g_9B94 < 20 && player == 0) {
-                    g_9B96[g_9B94].f_00 = unit_list[i].unit_type;
-                    g_9B96[g_9B94].f_02 = 4;
+                    disbanded_units[g_9B94].unit_type = unit_list[i].unit_type;
+                    disbanded_units[g_9B94].reason = 4;
                     g_9B94++;
                 }
                 FUN_96984(list[k], 0);
             }
         }
         if (g_9B94 < 20 && player == 0) {
-            g_9B96[g_9B94].f_00 = unit_list[i].unit_type;
-            g_9B96[g_9B94].f_02 = 0;
+            disbanded_units[g_9B94].unit_type = unit_list[i].unit_type;
+            disbanded_units[g_9B94].reason = 0;
             g_9B94++;
         }
         FUN_96984(i, 1);
@@ -369,16 +369,16 @@ int far FUN_BD217(int player, int count)
             for (k = 0; k < n; k++) {
                 count -= FUN_961F3(list[k]);
                 if (g_9B94 < 20 && player == 0) {
-                    g_9B96[g_9B94].f_00 = unit_list[list[k]].unit_type;
-                    g_9B96[g_9B94].f_02 = 4;
+                    disbanded_units[g_9B94].unit_type = unit_list[list[k]].unit_type;
+                    disbanded_units[g_9B94].reason = 4;
                     g_9B94++;
                 }
                 FUN_96984(list[k], 0);
             }
         }
         if (g_9B94 < 20 && unit_list[i].owner == 0) {
-            g_9B96[g_9B94].f_00 = unit_list[i].unit_type;
-            g_9B96[g_9B94].f_02 = 1;
+            disbanded_units[g_9B94].unit_type = unit_list[i].unit_type;
+            disbanded_units[g_9B94].reason = 1;
             g_9B94++;
         }
         FUN_96984(i, 1);
@@ -449,16 +449,16 @@ int far FUN_BD4A9(int player, int count)
             for (k = 0; k < n; k++) {
                 count -= FUN_96718(list[k]) / div;
                 if (g_9B94 < 20 && player == 0) {
-                    g_9B96[g_9B94].f_00 = unit_list[list[k]].unit_type;
-                    g_9B96[g_9B94].f_02 = 4;
+                    disbanded_units[g_9B94].unit_type = unit_list[list[k]].unit_type;
+                    disbanded_units[g_9B94].reason = 4;
                     g_9B94++;
                 }
                 FUN_96984(list[k], 0);
             }
         }
         if (g_9B94 < 20 && player == 0) {
-            g_9B96[g_9B94].f_00 = unit_list[i].unit_type;
-            g_9B96[g_9B94].f_02 = 2;
+            disbanded_units[g_9B94].unit_type = unit_list[i].unit_type;
+            disbanded_units[g_9B94].reason = 2;
             g_9B94++;
         }
         FUN_96984(i, 1);

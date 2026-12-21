@@ -36,7 +36,7 @@ struct Production_Report production_reports[20];
 char g_9B42;
 struct Destroyed_Building destroyed_buildings[20];
 signed char g_9B94;
-struct s_9B96 g_9B96[20];
+struct Disbanded_Unit disbanded_units[20];
 char g_9BE6;
 struct s_9BE8 g_9BE8[20];
 char g_9C38;

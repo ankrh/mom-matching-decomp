@@ -271,9 +271,9 @@ struct Destroyed_Building {
     char pad1;
     int building;
 };
-struct s_9B96 {
-    int f_00;
-    char f_02;
+struct Disbanded_Unit {
+    int unit_type;
+    char reason;         /* 0 lack of food, 1 lack of gold, 2 lack of mana, 3 no room for new units, 4 drowned */
     char pad3;
 };
 struct s_9BE8 {

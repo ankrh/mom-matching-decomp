@@ -2714,7 +2714,7 @@ extern unsigned char g_9C39[];
 extern char g_9C38;
 extern struct s_9BE8 g_9BE8[];
 extern char g_9BE6;
-extern struct s_9B96 g_9B96[];
+extern struct Disbanded_Unit disbanded_units[];
 extern signed char g_9B94;
 extern struct Destroyed_Building destroyed_buildings[];
 extern char g_9B42;
