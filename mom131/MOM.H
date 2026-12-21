@@ -883,6 +883,7 @@ extern int *g_9126;
 extern int *g_9128;
 extern int g_912A;
 extern int g_911A;
+void far FUN_CCA7A(int);
 extern char *g_911C;
 extern int g_911E;
 extern char *g_9120;

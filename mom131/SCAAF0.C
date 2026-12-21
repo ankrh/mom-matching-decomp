@@ -3,6 +3,7 @@
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
+ * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -131,9 +132,18 @@ void far FUN_CB7C7(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_CCA7A(void)
+void far FUN_CCA7A(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int wizard = p1;
+    register int i;
+    g_911A = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[wizard].f_49E[i] >= 2 &&
+            g_9ECA[wizard].f_4B0[i] == 0 && wizard != i) {
+            g_910E[g_911A] = i;
+            g_911A++;
+        }
+    }
 }
 
 void far FUN_CCACF(void)
