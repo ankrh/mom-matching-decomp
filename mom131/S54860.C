@@ -7,6 +7,8 @@
  *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
  * FUN_56155 builds the list of active enchantment spells and their owners.
  * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
+ * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
+ *   loops until cancel/Esc or OK (which converts g_C224 gold<->power by g_347E), toggling direction.
  * FUN_56668 draws an animated gold/power panel: steps the frame counter g_C220, picks the reserve
  *   (f_356 or f_25C by g_347E), prints the amount scaled by g_C222 (capped at 999) as GP and PP.
  */
@@ -602,11 +604,73 @@ void far FUN_561EE(void)
         g_C1EA[i] = FUN_08283("MAGIC", i + 0x3c, g_998E);
 }
 
-void far FUN_56437(int p1, int p2)
+void far FUN_56437(int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int input;
+    register int done;
+    int hk_esc;
+
+    g_C228 = x;
+    g_C226 = y;
+    g_C220 = 0;
+    g_C224 = 0;
+    g_C222 = 3;
+    FUN_1A147();
+    FUN_224B9(0x3e, 0x248, 1);
+    FUN_7B41E();
+    g_C22A = FUN_07D1E(g_998E, 0x28);
+    g_9496 = FUN_08283("MAGIC", 0x34, g_998E);
+    g_948C = FUN_08283("MAGIC", 0x35, g_998E);
+    g_948E = FUN_08283("MAGIC", 0x36, g_998E);
+    g_948A = FUN_08283("MAGIC", 0x38, g_998E);
+    g_9488 = FUN_08283("MAGIC", 0x37, g_998E);
+    g_9486 = FUN_08283("MAGIC", 0x39, g_998E);
+    g_9494 = FUN_08283("MAGIC", 0x3a, g_998E);
+    g_9484 = FUN_08283("MAGIC", 0x3b, g_998E);
+    g_C208 = 2;
+    if (g_9ECA[g_BD8C].f_64 == 1) g_C208 = 1;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_06DC3();
+    FUN_1FC82(1);
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_569CB();
+        hk_esc = FUN_1DF57("\033");
+        input = FUN_1FC38();
+        if (input == g_C21E || input == g_C216 || input == hk_esc) {
+            FUN_071FF();
+            done = 1;
+        }
+        if (input == g_C21C) {
+            FUN_071FF();
+            done = 1;
+            if (g_347E == 1) {
+                g_9ECA[0].f_356 = g_9ECA[0].f_356 - g_C224;
+                FUN_404EC(g_BD8C, g_C224 / g_C208);
+            } else {
+                FUN_40478(g_BD8C, g_C224 / g_C208);
+                g_9ECA[0].f_25C = g_9ECA[0].f_25C - g_C224;
+            }
+        }
+        if (input == g_C21A) {
+            FUN_071FF();
+            g_347E = !g_347E;
+        }
+        if (!done) {
+            FUN_1295D();
+            FUN_56668();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
 }
 
 void far FUN_56668(void)
