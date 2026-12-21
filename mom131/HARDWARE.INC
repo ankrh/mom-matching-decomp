@@ -15,12 +15,16 @@ LOW_MEM_SEGMENT EQU 0000h       ; segment of the interrupt vectors and the BIOS 
 BIOS_TICKS_LO   EQU 046Ch       ; (LOW_MEM_SEGMENT) timer ticks since midnight, low word, 18.2/s
 BIOS_TICKS_HI   EQU 046Eh       ; (LOW_MEM_SEGMENT) timer ticks since midnight, high word
 ; Interrupts
+INT_BREAKPOINT  EQU 03h         ; breakpoint: a debugger's trap; DOS's own handler only returns
+INT_TIMER       EQU 08h         ; IRQ 0 from the PIT's channel 0 (PIT_CHANNEL0), 18.2 a second unless
+                                ; reprogrammed; its vector is at LOW_MEM_SEGMENT:INT_TIMER*4
 INT_VIDEO       EQU 10h         ; BIOS video services
 INT_KEYBOARD    EQU 16h         ; BIOS keyboard services
 INT_DOS         EQU 21h         ; DOS services
 INT_CRITICAL_ERROR EQU 24h      ; DOS's critical-error handler ("Abort, Retry, Fail?"), which
                                 ; DOS calls when a disk operation fails, e.g. drive not ready
 INT_MOUSE       EQU 33h         ; mouse driver
+INT_DIGPAK      EQU 66h         ; DIGPAK digitised-sound driver (functions DIGPAK_*)
 INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
 ; BIOS video functions (INT_VIDEO, number in AH)
@@ -212,3 +216,74 @@ MOUSE_EV_LEFT_DOWN EQU 02h      ; handler event mask: left button pressed
 MOUSE_EV_RIGHT_DOWN EQU 08h     ; handler event mask: right button pressed
 MOUSE_EV_MIDDLE_DOWN EQU 20h    ; handler event mask: middle button pressed
 MOUSE_X_SCALE   EQU 2           ; in the 320-pixel modes the driver counts x in half pixels, 0-639
+DOS_COM_ORIGIN  EQU 100h        ; offset of a .COM program's first byte, after its 256-byte PSP
+DOS_PSP_PARAS   EQU 10h         ; paragraphs of the PSP: a .COM image at seg:0 runs as
+PIC1_COMMAND    EQU 20h         ; master PIC: command port
+PIC_EOI         EQU 20h         ; PIC command: non-specific end of interrupt
+PIT_CHANNEL0    EQU 40h         ; PIT channel 0, which raises IRQ 0 (INT_TIMER): its divisor
+PIT_COMMAND     EQU 43h         ; PIT mode and command register
+PIT_CH0_MODE3   EQU 36h         ; command: channel 0, divisor low byte then high, mode 3 (square
+PIT_PERIOD_MAX_US EQU 0D68Dh    ; microseconds between IRQ 0s at divisor 0 (65536), the BIOS's
+PIT_US_SCALE    EQU 10000       ; divisor = microseconds * PIT_US_SCALE / PIT_CLOCK_SCALED
+PIT_CLOCK_SCALED EQU 8380       ; one clock of the PIT (1.193182 MHz, 0.838 microseconds) times
+AIL_DRV_COPYRIGHT EQU 2         ; offset in a driver image of its "Copyright" notice
+AIL_FN_END      EQU -1          ; function number that ends a driver's function table
+AIL_DESCRIBE_DRIVER EQU 64h     ; returns DX:AX = far address of the description (AIL_DESC_*)
+AIL_DETECT_DEVICE EQU 65h       ; (IO, IRQ, DMA, DRQ): AX nonzero if the card answers there
+AIL_INIT_DRIVER EQU 66h         ; (IO, IRQ, DMA, DRQ): set the card up for use
+AIL_SERVE_DRIVER EQU 67h        ; the driver's service routine, which the timer calls
+AIL_SHUTDOWN_DRIVER EQU 68h     ; (far sign-off text or 0): put the card back as it was
+AIL_INDEX_VOC_BLOCK EQU 78h     ; (far VOC file, marker or -1, far sound buffer): fill the buffer
+AIL_REGISTER_SOUND_BUFFER EQU 79h ; (buffer 0 or 1, far sound buffer): queue it for playing
+AIL_SOUND_BUFFER_STATUS EQU 7Ah ; (buffer 0 or 1): AX = AIL_DAC_*
+AIL_PLAY_VOC_FILE EQU 7Bh       ; (far VOC file, marker or -1): make it the sound to play
+AIL_VOC_PLAYBACK_STATUS EQU 7Ch ; AX = AIL_DAC_*
+AIL_START_DIGITAL_PLAYBACK EQU 7Dh ; start playing the VOC file or the queued buffers
+AIL_STOP_DIGITAL_PLAYBACK EQU 7Eh ; stop playing
+AIL_FORMAT_VOC_FILE EQU 85h     ; (far VOC file, marker or -1): convert its samples for the card,
+AIL_FORMAT_SOUND_BUFFER EQU 86h ; (far sound buffer): convert its samples for the card, in place
+AIL_STATE_TABLE_SIZE EQU 96h    ; DX:AX = bytes of a sequence's state table
+AIL_REGISTER_SEQUENCE EQU 97h   ; (far XMIDI file, sequence number, far state table, far controller
+AIL_RELEASE_SEQUENCE EQU 98h    ; (sequence handle): free it
+AIL_TIMBRE_CACHE_SIZE EQU 99h   ; AX = bytes the driver's timbre cache should have, 0 for none
+AIL_DEFINE_TIMBRE_CACHE EQU 9Ah ; (far buffer, bytes): give the driver its timbre cache
+AIL_TIMBRE_REQUEST EQU 9Bh      ; (sequence handle): AX = bank * 256 + patch of a timbre it still
+AIL_INSTALL_TIMBRE EQU 9Ch      ; (bank, patch, far timbre data): load a timbre into the cache
+AIL_START_SEQUENCE EQU 0AAh     ; (sequence handle): play it
+AIL_STOP_SEQUENCE EQU 0ABh      ; (sequence handle): stop it
+AIL_SEQUENCE_STATUS EQU 0AEh    ; (sequence handle): AX = 1 playing, 2 done
+AIL_RELATIVE_VOLUME EQU 0AFh    ; (sequence handle): AX = its volume, percent
+AIL_SET_RELATIVE_VOLUME EQU 0B1h ; (sequence handle, percent, milliseconds to reach it)
+AIL_DESC_SERVICE_RATE EQU 14h   ; description: calls a second wanted for AIL_SERVE_DRIVER, -1 none
+AIL_DRVR_DSP    EQU 2           ; description's driver type: digitised sound (DSP)
+AIL_SB_RATE     EQU 2           ; sound buffer: the samples' VOC time constant (VOC_BLOCK_BODY)
+AIL_SB_DATA     EQU 4           ; sound buffer: far address of the samples
+AIL_SB_LEN      EQU 8           ; sound buffer: bytes of samples, a dword
+AIL_DAC_STOPPED EQU 0           ; ready but not playing
+AIL_DAC_PLAYING EQU 2           ; playing
+AIL_DAC_DONE    EQU 3           ; played to its end, stopped, or nothing to play
+DIGPAK_ID_OFS   EQU 3           ; offset in the image of the signature "DIGPAK"
+DIGPAK_NAME_OFS EQU 0Ch         ; offset in the image of the card's name, ended by a control code
+DIGPAK_INIT_OFS EQU 100h        ; offset in the image of its far entry that installs the driver
+DIGPAK_DEINIT_OFS EQU 103h      ; offset in the image of its far entry that removes it
+DIGPAK_PLAY     EQU 688h        ; play the sound DS:SI in the background
+DIGPAK_MASSAGE  EQU 68Ah        ; convert the samples of sound DS:SI to the card's form, in place
+DIGPAK_PLAY_MASSAGED EQU 68Bh   ; play the sound DS:SI, converted by DIGPAK_MASSAGE
+DIGPAK_CAPABILITIES EQU 68Ch    ; AX = DIGPAK_CAP_* bits
+DIGPAK_SET_CALLBACK EQU 68Eh    ; call far BX:DX, with DS as given, when a sound ends; 0:0 for none
+DIGPAK_STOP     EQU 68Fh        ; stop the sound playing
+DIGPAK_SET_TIMER_RATE EQU 693h  ; DX = the PIT divisor the program runs IRQ 0 at
+DIGPAK_CAP_MASSAGE EQU 02h      ; capabilities: samples need DIGPAK_MASSAGE before playing
+DIGPAK_CAP_USES_TIMER EQU 08h   ; capabilities: the driver takes IRQ 0 (INT_TIMER) while it plays
+VOC_DATA_START  EQU 14h         ; header: word, offset in the file of the first block
+VOC_BLOCK_LEN   EQU 1           ; block: 24-bit length of its body, after its type byte
+VOC_BLOCK_BODY  EQU 4           ; block: offset of its body; a sound block's time constant
+VOC_SOUND_PACK  EQU VOC_BLOCK_BODY + 1 ; sound block: packing in the low nibble, 0 = 8-bit
+VOC_SOUND_DATA  EQU VOC_BLOCK_BODY + 2 ; sound block: the samples, 2 bytes short of the body
+VOC_END         EQU 0           ; block type: end of the file
+VOC_SOUND       EQU 1           ; block type: sound data with its rate and packing
+VOC_CONTINUE    EQU 2           ; block type: more samples in the last sound block's form
+VOC_MARKER      EQU 4           ; block type: marker, a word
+VOC_REPEAT      EQU 6           ; block type: repeat the blocks up to VOC_REPEAT_END, a count
+VOC_REPEAT_END  EQU 7           ; block type: end of the repeated blocks
+VOC_REPEAT_FOREVER EQU -1       ; repeat count: without end
