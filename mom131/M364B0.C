@@ -19,7 +19,8 @@
    FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
-   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4). */
+   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
+   * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1305,7 +1306,17 @@ void far FUN_M3FA85(void)
 
 void far FUN_M3FD65(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int plane, row;
+    int col;
+
+    for (plane = 0; plane < 2; plane++)
+        for (row = 0; row <= 40; row++)
+            for (col = 0; col <= 60; col++) {
+                if (g_9CDC[plane][row][col] == 0 && FUN_0FFA8(5) == 1)
+                    g_9CDC[plane][row][col] = 0x259;
+                if (g_9CDC[plane][row][col] == 0x2FA && FUN_0FFA8(5) == 1)
+                    g_9CDC[plane][row][col] = 0x553;
+            }
 }
 
 int far FUN_D3F24(int p1, int p2, int p3)
