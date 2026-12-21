@@ -17,6 +17,7 @@
  * FUN_06E38: applies four timed steps with values from 25 through 100.
  * FUN_06E70: applies four timed steps with values from 75 down to 0.
  * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
+ * FUN_I08EAD: draws the item picture g_I1D56[g_I1BDA] into a 19x19 picture and, when a g_I1BEA power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame g_I1D42).
  * FUN_071F5: returns without doing anything.
  * FUN_071FA: returns without doing anything.
  */
@@ -498,12 +499,53 @@ void far FUN_I08E85(void)
     __emit__(PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_I08EAD(void)
+void far FUN_I08EAD(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16);
+    unsigned long flags;
+    register int category;
+    FUN_13BBB(g_I1D56[g_I1BDA], g_998C);
+    FUN_13176(19, 19, p1);
+    FUN_15438(2, 2, p1, g_998C);
+    flags = g_I1BEA;
+    category = -1;
+    if (flags != 0) {
+    if (flags & 0x4000UL) category = 4;
+    else if (flags & 0x800000UL) category = 4;
+    else if (flags & 0x800UL) category = 0;
+    else if (flags & 0x400000UL) category = 2;
+    else if (flags & 0x4000000UL) category = 2;
+    else if (flags & 0x40UL) category = 3;
+    else if (flags & 0x8000UL) category = 4;
+    else if (flags & 0x20UL) category = 1;
+    else if (flags & 0x10000000UL) category = 2;
+    else if (flags & 0x80000000UL) category = 2;
+    else if (flags & 1UL) category = 0;
+    else if (flags & 4UL) category = 0;
+    else if (flags & 0x10UL) category = 0;
+    else if (flags & 0x1000000UL) category = 1;
+    else if (flags & 0x400UL) category = 3;
+    else if (flags & 0x80000UL) category = 4;
+    else if (flags & 0x40000000UL) category = 2;
+    else if (flags & 0x20000000UL) category = 3;
+    else if (flags & 0x20000UL) category = 4;
+    else if (flags & 0x80UL) category = 3;
+    else if (flags & 0x8000000UL) category = 3;
+    else if (flags & 0x200000UL) category = 2;
+    else if (flags & 0x10000UL) category = 1;
+    else if (flags & 0x100000UL) category = 0;
+    else if (flags & 2UL) category = 4;
+    else if (flags & 0x200UL) category = 3;
+    else if (flags & 0x1000UL) category = 3;
+    else if (flags & 0x40000UL) category = 4;
+    else if (flags & 8UL) category = 1;
+    else if (flags & 0x2000000UL) category = 2;
+    else if (flags & 0x2000UL) category = 2;
+    else if (flags & 0x100UL) category = 3;
+    }
+    if (category != -1) {
+        FUN_15FEC(p1, 255);
+        FUN_161A8(p1, 255, g_I014A[category][g_I1D42]);
+    }
 }
 
 void far FUN_I09202(void)
