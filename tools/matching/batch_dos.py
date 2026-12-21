@@ -102,7 +102,9 @@ COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
 
 
 def fun(at):
-    return fun_name(EXE, at)
+    """The routine at `at` in EXE: symbols.json's name for it (a routine WIZARDS.EXE also holds
+    keeps its name there), else its FUN_ name."""
+    return symbols().of(EXE).get(('code', at)) or fun_name(EXE, at)
 
 
 def at_of(name):
