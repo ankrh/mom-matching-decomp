@@ -36,6 +36,7 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
+   FUN_15C35: advances g_E7DE's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle g_E5F4, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
    FUN_15DA3: loads entry g_E870 of LBX file g_E860, skipping skip bytes and at most max_size, into
    EMM handle g_E5F4 in 16K pages from first_page, reporting errors through FUN_0919A.
    FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
@@ -1331,8 +1332,31 @@ void far FUN_15BC0(char * p1, int p2)
 
 void far FUN_15C35(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int frame;
+    register unsigned next;
+    long start;
+    long page;
+    long end;
+    long size;
+
+    frame = FUN_07A3D(g_E7DE, 4);
+    next = frame + 1;
+    if (FUN_07A3D(g_E7DE, 6) <= next)
+        FUN_07A7D(g_E7DE, 4, FUN_07A3D(g_E7DE, 8));
+    else
+        FUN_07A7D(g_E7DE, 4, next);
+    if (FUN_07A3D(g_E7DE, 14))
+        FUN_0FE29(g_E7DE, frame);
+    FUN_095DC(&start, 0, (long)(frame * 4 + 0x12), 4, g_E5F4);
+    FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, g_E5F4);
+    size = end - start;
+    if (size > 0x10000L)
+        FUN_0919A(g_E860, 16, g_E870);
+    page = 0x4000L;
+    FUN_0965B((int)&page, 0, frame * 4 + 0x12, 4, g_E5F4);
+    FUN_15DA3(start, size, 1);
+    FUN_113FE(0, 0, g_E7DE, frame);
+    FUN_0965B((int)&start, 0, frame * 4 + 0x12, 4, g_E5F4);
 }
 
 void far FUN_15DA3(long skip, long max_size, int first_page)
