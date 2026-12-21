@@ -131,7 +131,7 @@ def snapshot(runs_dir):
             tally['waiting'] += 1                   # once the usage window resets
             held = wait_text(r.get('agent'))
             rows.append(((name, r.get('agent', ''), n_bytes or '',
-                          'held: usage limit or login' if held == 'waiting' else held.replace('waiting', 'held'),
+                          'waiting to run again' if held == 'waiting' else held.replace('waiting', 'held'),
                           '', '', '', '', ''), 'waiting'))
         elif r:
             ok = r['outcome'] in ('integrated', 'match')
