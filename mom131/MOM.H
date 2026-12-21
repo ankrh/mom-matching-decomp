@@ -234,6 +234,8 @@ extern char g_422C[];
 extern char g_44CB[];
 extern int g_9792;
 extern int g_913E[];
+extern int g_976E[];
+extern int g_975E, g_9760, g_9762, g_9764, g_9766, g_9768;
 void far FUN_6A390(int, char **, int *);
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
 struct s_5DDD5 {

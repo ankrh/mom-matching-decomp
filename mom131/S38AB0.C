@@ -25,6 +25,7 @@
  * FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables.
  * FUN_3A11B does nothing.
  * FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables.
+ * FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables.
  * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
  * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
  * FUN_3A64E initializes a block and loads special, item and city graphics.
@@ -468,10 +469,28 @@ void far FUN_3A120(void)
 
 void far FUN_3A3D2(void)
 {
-    "ITEMS";
-    "ITEMISC";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < 116; i++)
+        g_913E[i] = FUN_08283("ITEMS", i, g_9D1E);
+    for (i = 0; i < 19; i++)
+        g_976E[i] = FUN_08283("ITEMISC", i, g_9D1E);
+    g_976E[19] = FUN_08283("ITEMISC", 33, g_9D1E);
+    g_976E[20] = FUN_08283("ITEMISC", 34, g_9D1E);
+    g_976E[21] = FUN_08283("ITEMISC", 35, g_9D1E);
+    g_9578[1] = FUN_08283("ITEMISC", 19, g_9D1E);
+    g_9578[2] = FUN_08283("ITEMISC", 20, g_9D1E);
+    g_9578[3] = FUN_08283("ITEMISC", 21, g_9D1E);
+    g_9578[4] = FUN_08283("ITEMISC", 22, g_9D1E);
+    g_9578[5] = FUN_08283("ITEMISC", 24, g_9D1E);
+    g_9578[6] = FUN_08283("ITEMISC", 23, g_9D1E);
+    g_976C = FUN_08283("ITEMISC", 25, g_9D1E);
+    g_976A = FUN_08283("ITEMISC", 26, g_9D1E);
+    g_975E = FUN_08283("ITEMISC", 27, g_9D1E);
+    g_9760 = FUN_08283("ITEMISC", 28, g_9D1E);
+    g_9762 = FUN_08283("ITEMISC", 29, g_9D1E);
+    g_9764 = FUN_08283("ITEMISC", 30, g_9D1E);
+    g_9766 = FUN_08283("ITEMISC", 32, g_9D1E);
+    g_9768 = FUN_08283("ITEMISC", 31, g_9D1E);
 }
 
 void far FUN_3A5A6(void)
