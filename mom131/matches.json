@@ -388,7 +388,7 @@
       "FUN_F419C", "FUN_F4477"]
   },
   "MAGIC.EXE": {
-    "M05A00.C": ["FUN_07215"],
+    "M05A00.C": ["FUN_07215", "FUN_M064BA"],
     "M364B0.C": ["FUN_M36769"],
     "M45880.C": ["FUN_M459EA", "FUN_M45C0E"],
     "M48E70.C": ["FUN_M4920F"],
