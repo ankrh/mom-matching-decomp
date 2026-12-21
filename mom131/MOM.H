@@ -6,7 +6,8 @@
    reverse of that. */
 
 extern int g_M38D8, g_M38DA, g_M38DC, g_M948C;
-extern int far *g_M5BAC;
+struct s_M5BAC { char f_0, f_1, f_2, f_3, f_4, f_5; };
+extern struct s_M5BAC far *g_M5BAC;
 struct s_M38DE { char *f_0; char *f_2; };
 extern struct s_M38DE g_M38DE[];
 extern int g_M87A4;
@@ -3367,6 +3368,7 @@ extern struct s_9CBC far *g_9CBC;
 extern unsigned char (far *g_9CB8)[40][60];
 extern char (far *g_9CB4)[40][60], (far *g_9CB0)[40][60], (far *g_9CAC)[6][40][60];
 void far FUN_M3F68E(int plane, int x, int y, int value);
+void far FUN_M3F6CC(int plane);
 extern unsigned char far *g_9CA8;
 extern struct s_9CA4 far *g_9CA4;
 extern char far *g_9CA0, far *g_9C9C;
