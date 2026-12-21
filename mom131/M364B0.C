@@ -8,7 +8,8 @@
    FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
    * FUN_C5229 selects a random city name, retrying names already in use.
    * FUN_M3EE54 builds two block grids for a map plane.
-   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there. */
+   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
+   FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -91,11 +92,75 @@ void far FUN_M37900(int plane)
             g_9CD0[plane][y][x] = 0;
 }
 
-void far FUN_M3793E(void)
+void far FUN_M3793E(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n2, n0, n1, i, add2, add1, excess;
+    int idx;
+    n2 = 0;
+    n0 = 0;
+    n1 = 0;
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 == plane) {
+            switch (g_9CCC[i].f_2D) {
+            case 0:
+                n0++;
+                break;
+            case 1:
+                n1++;
+                break;
+            case 2:
+                n2++;
+                break;
+            }
+        }
+    }
+    add2 = 0;
+    add1 = 0;
+    if (plane == 0) {
+        if (n0 > 9)
+            excess = n0 - 9;
+        else
+            excess = 0;
+        while (n2 < 6 && excess > 0) {
+            n2++;
+            add2++;
+        }
+        while (n1 < 6 && excess > 0) {
+            n1++;
+            add1++;
+        }
+    } else {
+        if (n0 > 4)
+            excess = n0 - 4;
+        else
+            excess = 0;
+        while (n2 < 3 && excess > 0) {
+            n2++;
+            add2++;
+        }
+        while (n1 < 3 && excess > 0) {
+            n1++;
+            add1++;
+        }
+    }
+    while (add2 > 0) {
+        idx = FUN_0FFA8(30) - 1;
+        if (g_9CCC[idx].f_02 == plane && g_9CCC[idx].f_2D == 0) {
+            g_9CCC[idx].f_2D = 2;
+            g_9CDC[plane][g_9CCC[idx].f_01][g_9CCC[idx].f_00] = 0xAA;
+            FUN_M38F59(plane, g_9CCC[idx].f_00, g_9CCC[idx].f_01);
+            add2--;
+        }
+    }
+    while (add1 > 0) {
+        idx = FUN_0FFA8(30) - 1;
+        if (g_9CCC[idx].f_02 == plane && g_9CCC[idx].f_2D == 0) {
+            g_9CCC[idx].f_2D = 1;
+            g_9CDC[plane][g_9CCC[idx].f_01][g_9CCC[idx].f_00] = 0xA9;
+            FUN_M38F59(plane, g_9CCC[idx].f_00, g_9CCC[idx].f_01);
+            add1--;
+        }
+    }
 }
 
 void far FUN_M37BEB(int plane)
