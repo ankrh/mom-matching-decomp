@@ -9,7 +9,7 @@
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
    has FUN_9B50C(unit, other) below 2; else 1.
-   FUN_6D85B: returns 0 unless g_9284 is 1; then adds to g_C418 one for each g_C586-owned unit
+   FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to g_C418 one for each g_C586-owned unit
    with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
    FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
    FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit.
@@ -37,13 +37,13 @@ void far FUN_6C5C7(void)
     g_C58A = -1;
     g_C430 = 0;
     FUN_87E1D();
-    if (g_922E[0x12])
+    if (combat_wide_enchantments[0x12])
         FUN_AE3E9(g_C586);
-    if (g_922E[0x13])
+    if (combat_wide_enchantments[0x13])
         FUN_AE3E9(g_C584);
-    if (g_922E[0x08])
+    if (combat_wide_enchantments[0x08])
         FUN_AE126(g_C586);
-    if (g_922E[0x09])
+    if (combat_wide_enchantments[0x09])
         FUN_AE126(g_C584);
     saved = g_C582;
     FUN_AFA31();
@@ -58,16 +58,16 @@ void far FUN_6C5C7(void)
         FUN_8FF09(&battle_units[i]);
         battle_units[i].moves = FUN_9F12D(i);
         battle_units[i].action = 0;
-        if ((g_922E[0x10] && battle_units[i].owner == g_C584) ||
-            (g_922E[0x11] && battle_units[i].owner == g_C586)) {
+        if ((combat_wide_enchantments[0x10] && battle_units[i].owner == g_C584) ||
+            (combat_wide_enchantments[0x11] && battle_units[i].owner == g_C586)) {
             r = FUN_98FCB(battle_units[i], g_C89A[battle_units[i].owner] + 1, spell_data[168].realm);
             if (r > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
             }
         }
-        if ((g_922E[0x18] && battle_units[i].owner == g_C584) ||
-            (g_922E[0x19] && battle_units[i].owner == g_C586)) {
+        if ((combat_wide_enchantments[0x18] && battle_units[i].owner == g_C584) ||
+            (combat_wide_enchantments[0x19] && battle_units[i].owner == g_C586)) {
             if (battle_units[i].moves > 0)
                 battle_units[i].moves = battle_units[i].moves - 2;
             if (battle_units[i].moves < 1)
@@ -417,7 +417,7 @@ int far FUN_6D85B(void)
 {
     int i;
 
-    if (g_9284 != 1)
+    if (combat_target_type != 1)
         return 0;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == g_C586) {

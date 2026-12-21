@@ -21,13 +21,13 @@
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
    *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
-   * FUN_CA247: appends 3 records to city_view_areas at g_92B4 with value v and boxes g_6EE8[n][i] offset
+   * FUN_CA247: appends 3 records to city_view_areas at num_city_view_areas with value v and boxes g_6EE8[n][i] offset
    *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
    *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
    *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
-   *            g_9324 picture of its race_types kind, between FUN_0B250 and FUN_0B2A7.
+   *            city_house_pictures picture of its race_types kind, between FUN_0B250 and FUN_0B2A7.
    * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
@@ -407,8 +407,8 @@ void far FUN_C6462(int x0, int y0)
     if (g_CA7A[13][18] == -5) n++;
     if (n > 1) g_CA7A[14][18] = -5;
 
-    FUN_13D2C(g_9344, g_CA82);
-    FUN_13BBB(g_9344, g_CA88);
+    FUN_13D2C(city_ground_picture, g_CA82);
+    FUN_13BBB(city_ground_picture, g_CA88);
     ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
     FUN_13BBB(g_CA80, g_998C);
     FUN_C73C3(g_CA88);
@@ -752,7 +752,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
     register int sx;
     register int sy;
 
-    g_92B4 = 0;
+    num_city_view_areas = 0;
     plane = race_types[city_list[player].race].house_type;
     for (row = 1; row < 15; row++) {
         for (col = 0; col < 23; col++) {
@@ -769,18 +769,18 @@ void far FUN_C8021(int player, int x, int y, int extra)
             sx += x + 0x1B - (sy - y - 0x1B);
             v = g_CA7A[row][col];
             if (v == 2 && x + 0xC3 > sx) {
-                FUN_13913(sx, sy - 0x13, g_9324[plane][FUN_0FFA8(5)]);
+                FUN_13913(sx, sy - 0x13, city_house_pictures[plane][FUN_0FFA8(5)]);
             }
             if (v == -3) {
                 r = FUN_0FFA8(3) - 1;
                 if (x + 0xC3 > sx + r) {
-                    FUN_13913(sx + r, sy - 6 - r, g_931E[FUN_0FFA8(3)]);
+                    FUN_13913(sx + r, sy - 6 - r, city_tree_pictures[FUN_0FFA8(3)]);
                 }
             }
             if (v == -4) {
                 r = FUN_0FFA8(3) - 1;
                 if (x + 0xC3 > sx + r) {
-                    FUN_13913(sx + r, sy - 6, g_9318[FUN_0FFA8(3)]);
+                    FUN_13913(sx + r, sy - 6, city_rock_pictures[FUN_0FFA8(3)]);
                 }
             }
             if (v >= 3 && v <= 0x22) {
@@ -791,47 +791,47 @@ void far FUN_C8021(int player, int x, int y, int extra)
                     FUN_15FD4(g_998C);
                     FUN_13BBB(pic, g_998C);
                 } else {
-                    FUN_13D2C(g_92B8[v], g_6ED0);
-                    FUN_13BBB(g_92B8[v], g_998C);
+                    FUN_13D2C(building_pictures[v], g_6ED0);
+                    FUN_13BBB(building_pictures[v], g_998C);
                     if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                     FUN_15FD4(g_998C);
                 }
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
-                    FUN_13D2C(g_930E, g_6ED0);
-                    FUN_13BBB(g_930E, g_998C);
+                    FUN_13D2C(evil_presence_picture, g_6ED0);
+                    FUN_13BBB(evil_presence_picture, g_998C);
                     if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                     FUN_15FD4(g_998C);
                     FUN_152D2(sx, sy - 0x20, g_998C);
                 }
             }
             if (v == 0x69 && extra != 0x69) {
-                FUN_13D2C(g_9310, g_6ED0);
-                FUN_13BBB(g_9310, g_998C);
+                FUN_13D2C(dark_rituals_picture, g_6ED0);
+                FUN_13BBB(dark_rituals_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x69, 1);
             }
             if (v == 0x64 && extra != 0x64) {
-                FUN_13D2C(g_9318[0], g_6ED0);
-                FUN_13BBB(g_9318[0], g_998C);
+                FUN_13D2C(city_rock_pictures[0], g_6ED0);
+                FUN_13BBB(city_rock_pictures[0], g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x64, 1);
             }
             if (v == 0x65 && extra != 0x65) {
-                FUN_13D2C(g_9316, g_6ED0);
-                FUN_13BBB(g_9316, g_998C);
+                FUN_13D2C(earth_gate_picture, g_6ED0);
+                FUN_13BBB(earth_gate_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x65, 0);
             }
             if (v == 0x66 && extra != 0x66) {
-                FUN_13D2C(g_9314, g_6ED0);
-                FUN_13BBB(g_9314, g_998C);
+                FUN_13D2C(stream_of_life_picture, g_6ED0);
+                FUN_13BBB(stream_of_life_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_15FD4(g_998C);
@@ -839,24 +839,24 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_CA247(sx, sy, 0x66, 0);
             }
             if (v == 0x67 && extra != 0x67) {
-                FUN_13D2C(g_9312, g_6ED0);
-                FUN_13BBB(g_9312, g_998C);
+                FUN_13D2C(astral_gate_picture, g_6ED0);
+                FUN_13BBB(astral_gate_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x67, 0);
             }
             if (v == 0x68 && extra != 0x68) {
-                FUN_13D2C(g_9308, g_6ED0);
-                FUN_13BBB(g_9308, g_998C);
+                FUN_13D2C(fortress_picture, g_6ED0);
+                FUN_13BBB(fortress_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x2F, g_998C);
                 FUN_CA247(sx, sy, 0x68, 4);
             }
             if (v == 0x6A && extra != 0x6A) {
-                FUN_13D2C(g_930C, g_6ED0);
-                FUN_13BBB(g_930C, g_998C);
+                FUN_13D2C(altar_of_battle_picture, g_6ED0);
+                FUN_13BBB(altar_of_battle_picture, g_998C);
                 if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
@@ -865,19 +865,19 @@ void far FUN_C8021(int player, int x, int y, int extra)
         }
     }
     if (city_list[player].buildings[0x42 - 0x1F] == 1) {
-        FUN_13D2C(g_930A, 0);
-        FUN_13BBB(g_930A, g_998C);
+        FUN_13D2C(city_walls_picture, 0);
+        FUN_13BBB(city_walls_picture, g_998C);
         if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
         FUN_15FD4(g_998C);
         FUN_152D2(x, y + 0x52, g_998C);
-        city_view_areas[g_92B4].building = 0x23;
-        city_view_areas[g_92B4].x1 = x;
-        city_view_areas[g_92B4].y1 = y + 0x52;
-        city_view_areas[g_92B4].x2 = x + 0xCC;
-        city_view_areas[g_92B4].y2 = y + 0x5D;
-        city_view_areas[g_92B4].label_x = x + 0x66;
-        city_view_areas[g_92B4].label_y = y + 0x55;
-        g_92B4++;
+        city_view_areas[num_city_view_areas].building = 0x23;
+        city_view_areas[num_city_view_areas].x1 = x;
+        city_view_areas[num_city_view_areas].y1 = y + 0x52;
+        city_view_areas[num_city_view_areas].x2 = x + 0xCC;
+        city_view_areas[num_city_view_areas].y2 = y + 0x5D;
+        city_view_areas[num_city_view_areas].label_x = x + 0x66;
+        city_view_areas[num_city_view_areas].label_y = y + 0x55;
+        num_city_view_areas++;
     }
 }
 
@@ -1131,7 +1131,7 @@ void far FUN_C8765(int player, int extra)
         }
     }
 
-    g_92B4 = 0;
+    num_city_view_areas = 0;
     n0 = 0;
     n2 = 0;
     n1 = 0;
@@ -1203,18 +1203,18 @@ void far FUN_C9B02(int player, int x, int y)
     if (city_list[player].city_spells[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, g_9358);
     if (city_list[player].city_spells[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, g_9356);
     if (city_list[player].city_spells[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, g_9354);
-    if (city_list[player].city_spells[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, g_9352);
-    if (city_list[player].city_spells[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, g_9350);
-    if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, g_934E);
-    if (city_list[player].city_spells[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, g_934C);
+    if (city_list[player].city_spells[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, natures_eye_picture);
+    if (city_list[player].city_spells[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, inspirations_picture);
+    if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, prosperity_picture);
+    if (city_list[player].city_spells[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, consecration_picture);
     if (city_list[player].city_spells[0x5A - 0x43] != 0) {
-        FUN_13D2C(g_9346, g_6ED4);
-        FUN_13BBB(g_9346, g_CA88);
+        FUN_13D2C(wall_of_darkness_picture, g_6ED4);
+        FUN_13BBB(wall_of_darkness_picture, g_CA88);
         FUN_152D2(x, y + 0x54, g_CA88);
     }
     if (city_list[player].city_spells[0x43 - 0x43] != 0) {
-        FUN_13D2C(g_934A, g_6ED4);
-        FUN_13BBB(g_934A, g_CA88);
+        FUN_13D2C(wall_of_fire_picture, g_6ED4);
+        FUN_13BBB(wall_of_fire_picture, g_CA88);
         FUN_152D2(x, y + 0x54, g_CA88);
     }
 }
@@ -1298,17 +1298,17 @@ void far FUN_CA247(int x, int y, int v, int n)
     hi = 0;
     lo = 1000;
     for (i = 0; i < 3; i++) {
-        city_view_areas[g_92B4].building = v;
-        city_view_areas[g_92B4].x1 = x + g_6EE8[n][i][0];
-        city_view_areas[g_92B4].y1 = y + g_6EE8[n][i][1];
-        city_view_areas[g_92B4].x2 = x + g_6EE8[n][i][2];
-        city_view_areas[g_92B4].y2 = y + g_6EE8[n][i][3];
-        city_view_areas[g_92B4].label_y = y + 1;
-        if (city_view_areas[g_92B4].x1 < lo) lo = city_view_areas[g_92B4].x1;
-        if (city_view_areas[g_92B4].x2 > hi) hi = city_view_areas[g_92B4].x2;
-        g_92B4++;
+        city_view_areas[num_city_view_areas].building = v;
+        city_view_areas[num_city_view_areas].x1 = x + g_6EE8[n][i][0];
+        city_view_areas[num_city_view_areas].y1 = y + g_6EE8[n][i][1];
+        city_view_areas[num_city_view_areas].x2 = x + g_6EE8[n][i][2];
+        city_view_areas[num_city_view_areas].y2 = y + g_6EE8[n][i][3];
+        city_view_areas[num_city_view_areas].label_y = y + 1;
+        if (city_view_areas[num_city_view_areas].x1 < lo) lo = city_view_areas[num_city_view_areas].x1;
+        if (city_view_areas[num_city_view_areas].x2 > hi) hi = city_view_areas[num_city_view_areas].x2;
+        num_city_view_areas++;
     }
-    for (i = g_92B4 - 3; i < g_92B4; i++) {
+    for (i = num_city_view_areas - 3; i < num_city_view_areas; i++) {
         city_view_areas[i].label_x = (lo + hi) / 2 - 3;
     }
 }
@@ -1387,8 +1387,8 @@ void far FUN_CA4E5(int player, int x, int y)
         for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9360);
     }
     k = race_types[city_list[player].race].house_type;
-    FUN_13D2C(g_9324[k][1], 0);
-    FUN_13A01(x + 0x1E, y + 0x1E, g_9324[k][1]);
+    FUN_13D2C(city_house_pictures[k][1], 0);
+    FUN_13A01(x + 0x1E, y + 0x1E, city_house_pictures[k][1]);
     FUN_0B2A7();
 }
 

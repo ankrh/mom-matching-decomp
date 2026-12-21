@@ -13,7 +13,7 @@
  * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when g_BD8E is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
- * FUN_3CCCF: draws each frame of a city picture (g_92B8 by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
+ * FUN_3CCCF: draws each frame of a city picture (building_pictures by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
  * FUN_3CF93: sets g_BF80 when city or player conditions restrict the current city.
  * FUN_3D00C: draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.
  */
@@ -251,7 +251,7 @@ void far FUN_3A900(void)
     } else {
         FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
     }
-    g_92B4 = 0;
+    num_city_view_areas = 0;
     FUN_3CF93();
     g_9752 = -1;
     FUN_3CC78();
@@ -289,7 +289,7 @@ void far FUN_3A900(void)
                 g_9752 = -1;
                 redraw = 1;
                 FUN_1E9D3();
-                g_92B4 = 0;
+                num_city_view_areas = 0;
                 FUN_1FC82(2);
                 break;
             }
@@ -737,8 +737,8 @@ void far FUN_3BE07(void)
         if (unit_types[k].transport_capacity > 0) {
             FUN_13913(0xDB, 0x9D, g_979C);
         } else {
-            FUN_13D2C(g_92B6, 0);
-            FUN_13913(0xDA, 0x90, g_92B6);
+            FUN_13D2C(unit_land_backdrop, 0);
+            FUN_13913(0xDA, 0x90, unit_land_backdrop);
         }
         FUN_6A454(0xE0, 0x88, k, 0);
     } else {
@@ -813,7 +813,7 @@ void far FUN_3C507(void)
     int i;
 
     g_BF8E = 0;
-    for (i = 0; i < g_92B4; i++) {
+    for (i = 0; i < num_city_view_areas; i++) {
         x1 = city_view_areas[i].x1;
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
@@ -890,7 +890,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     if (g_C08C == 35)
         FUN_13BBB(g_9D18, image);
     else
-        FUN_13BBB(g_92B8[p4], image);
+        FUN_13BBB(building_pictures[p4], image);
     FUN_16368(image, &x1, &y1, &x2, &y2);
     x = x + ((41 - x2) / 2 - x1);
     y = y + ((43 - y2) / 2 - y1);
@@ -898,7 +898,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     if (g_C08C == 35)
         FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, g_9D18, x, y, 0, 0);
     else
-        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, g_92B8[p4], x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, g_BFBC, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
     FUN_45064();
     FUN_C60E0();
     g_BFB4 = p4;
@@ -1007,20 +1007,20 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
 
     switch (type) {
     case 1:
-        frame0 = FUN_13DA9(g_92B8[36]);
-        frames = FUN_13DBE(g_92B8[36]);
+        frame0 = FUN_13DA9(building_pictures[36]);
+        frames = FUN_13DBE(building_pictures[36]);
         break;
     case 2:
-        frame0 = FUN_13DA9(g_92B8[race_types[city_list[p1].race].house_type + 37]);
-        frames = FUN_13DBE(g_92B8[race_types[city_list[p1].race].house_type + 37]);
+        frame0 = FUN_13DA9(building_pictures[race_types[city_list[p1].race].house_type + 37]);
+        frames = FUN_13DBE(building_pictures[race_types[city_list[p1].race].house_type + 37]);
         break;
     case 35:
         frame0 = FUN_13DA9(g_9D18);
         frames = FUN_13DBE(g_9D18);
         break;
     default:
-        frame0 = FUN_13DA9(g_92B8[type]);
-        frames = FUN_13DBE(g_92B8[type]);
+        frame0 = FUN_13DA9(building_pictures[type]);
+        frames = FUN_13DBE(building_pictures[type]);
         break;
     }
     bx1 = 0;
@@ -1030,20 +1030,20 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     for (i = 0; i < frames; i++) {
         switch (type) {
         case 1:
-            FUN_13D2C(g_92B8[36], i);
-            FUN_13BBB(g_92B8[36], image);
+            FUN_13D2C(building_pictures[36], i);
+            FUN_13BBB(building_pictures[36], image);
             break;
         case 2:
-            FUN_13D2C(g_92B8[race_types[city_list[p1].race].house_type + 37], i);
-            FUN_13BBB(g_92B8[race_types[city_list[p1].race].house_type + 37], image);
+            FUN_13D2C(building_pictures[race_types[city_list[p1].race].house_type + 37], i);
+            FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
             break;
         case 35:
             FUN_13D2C(g_9D18, i);
             FUN_13BBB(g_9D18, image);
             break;
         default:
-            FUN_13D2C(g_92B8[type], i);
-            FUN_13BBB(g_92B8[type], image);
+            FUN_13D2C(building_pictures[type], i);
+            FUN_13BBB(building_pictures[type], image);
             break;
         }
         FUN_16368(image, &x1, &y1, &x2, &y2);
@@ -1060,20 +1060,20 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
     *p5 = best;
     switch (type) {
     case 1:
-        FUN_13D2C(g_92B8[36], frame0);
-        FUN_13BBB(g_92B8[36], image);
+        FUN_13D2C(building_pictures[36], frame0);
+        FUN_13BBB(building_pictures[36], image);
         break;
     case 2:
-        FUN_13D2C(g_92B8[race_types[city_list[p1].race].house_type + 37], frame0);
-        FUN_13BBB(g_92B8[race_types[city_list[p1].race].house_type + 37], image);
+        FUN_13D2C(building_pictures[race_types[city_list[p1].race].house_type + 37], frame0);
+        FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
         break;
     case 35:
         FUN_13D2C(g_9D18, frame0);
         FUN_13BBB(g_9D18, image);
         break;
     default:
-        FUN_13D2C(g_92B8[type], frame0);
-        FUN_13BBB(g_92B8[type], image);
+        FUN_13D2C(building_pictures[type], frame0);
+        FUN_13BBB(building_pictures[type], image);
         break;
     }
 }

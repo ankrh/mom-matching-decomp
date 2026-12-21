@@ -19,7 +19,7 @@
  * FUN_8FB42: applies the hero_stats[owner][type] ability bits of unit_list[n] to the battle unit p,
  *            raising its stats by the level, clearing f_0A and setting f_3F from hero_stats's f_06.
  * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
- *            g_922E effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
+ *            combat_wide_enchantments effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
  * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
  *            share a bit with spell_data[m].f_20, else 0.
  */
@@ -635,7 +635,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
     }
     flags2 = unit_list[p->unit_idx].mutations;
-    if ((g_922E[0x0E] == 1 && p->owner == g_C586) || (g_922E[0x0F] == 1 && p->owner == g_C584)) {
+    if ((combat_wide_enchantments[0x0E] == 1 && p->owner == g_C586) || (combat_wide_enchantments[0x0F] == 1 && p->owner == g_C584)) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
         p->resistance = p->resistance + 1;
@@ -648,14 +648,14 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         p->resistance_bonus = p->resistance_bonus + 2;
         p->defense = p->defense + 2;
         p->defense_bonus = p->defense_bonus + 2;
-    } else if ((g_922E[0x0C] == 1 && p->owner == g_C586) || (g_922E[0x0D] == 1 && p->owner == g_C584)) {
+    } else if ((combat_wide_enchantments[0x0C] == 1 && p->owner == g_C586) || (combat_wide_enchantments[0x0D] == 1 && p->owner == g_C584)) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
         p->resistance = p->resistance + 1;
         p->resistance_bonus = p->resistance_bonus + 1;
     }
     if (p->race == 0x13) {
-        if (g_922E[0] != 0 || g_922E[1] != 0) {
+        if (combat_wide_enchantments[0] != 0 || combat_wide_enchantments[1] != 0) {
             if (p->melee > 0) {
                 p->melee = p->melee + 1;
                 p->melee_bonus = p->melee_bonus + 1;
@@ -669,7 +669,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
             p->defense = p->defense + 1;
             p->defense_bonus = p->defense_bonus + 1;
         }
-        if (g_922E[2] != 0 || g_922E[3] != 0) {
+        if (combat_wide_enchantments[2] != 0 || combat_wide_enchantments[3] != 0) {
             p->melee = p->melee - 1;
             p->melee_penalty = p->melee_penalty + 1;
             p->range = p->range - 1;
@@ -681,7 +681,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
     }
     if (p->race == 0x14) {
-        if (g_922E[2] != 0 || g_922E[3] != 0) {
+        if (combat_wide_enchantments[2] != 0 || combat_wide_enchantments[3] != 0) {
             if (p->melee > 0) {
                 p->melee = p->melee + 1;
                 p->melee_bonus = p->melee_bonus + 1;
@@ -695,7 +695,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
             p->defense = p->defense + 1;
             p->defense_bonus = p->defense_bonus + 1;
         }
-        if (g_922E[0] != 0 || g_922E[1] != 0) {
+        if (combat_wide_enchantments[0] != 0 || combat_wide_enchantments[1] != 0) {
             p->melee = p->melee - 1;
             p->melee_penalty = p->melee_penalty + 1;
             p->range = p->range - 1;
@@ -707,7 +707,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
     }
     flags = unit_list[p->unit_idx].enchantments | p->combat_enchantments;
-    if (((g_922E[0x0A] != 0 && p->owner == g_C586) || (g_922E[0x0B] != 0 && p->owner != g_C586))
+    if (((combat_wide_enchantments[0x0A] != 0 && p->owner == g_C586) || (combat_wide_enchantments[0x0B] != 0 && p->owner != g_C586))
         && !(p->abilities & 1) && !(flags & 0x100000L)) {
         if (p->melee > 0) {
             p->melee = p->melee + 1;
@@ -719,11 +719,11 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
         if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
-    if ((g_922E[0x16] != 0 && p->owner == g_C586) || (g_922E[0x17] != 0 && p->owner != g_C586)) {
+    if ((combat_wide_enchantments[0x16] != 0 && p->owner == g_C586) || (combat_wide_enchantments[0x17] != 0 && p->owner != g_C586)) {
         p->combat_enchantments = p->combat_enchantments | 0x8000L;
     }
-    if ((g_922E[4] != 0 || g_922E[5] != 0) && p->race != 0x12) p->to_hit = p->to_hit - 2;
-    if ((g_922E[6] != 0 && p->owner != g_C586) || (g_922E[7] != 0 && p->owner == g_C586)) {
+    if ((combat_wide_enchantments[4] != 0 || combat_wide_enchantments[5] != 0) && p->race != 0x12) p->to_hit = p->to_hit - 2;
+    if ((combat_wide_enchantments[6] != 0 && p->owner != g_C586) || (combat_wide_enchantments[7] != 0 && p->owner == g_C586)) {
         p->melee = p->melee - 1;
         p->range = p->range - 1;
         p->resistance = p->resistance - 2;

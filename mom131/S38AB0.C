@@ -35,55 +35,55 @@
  * FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
  */
 #include "MOM.H"
-int g_913E[116];
+int item_pictures[116];
 struct Battle_Unit far *battle_unit;
 struct Battle_Unit far *battle_units;
-signed char far *g_922E;
+signed char far *combat_wide_enchantments; /* 30 bytes: [2n] cast by the attacker, [2n + 1] by the defender; > 0 in effect */
 struct Hero_Stats far *hero_stats[6];
-int g_924A;
-int g_924C[18];
-int g_9270;
-int g_9272;
+int opponent_fled; /* 1 when the computer's side fled */
+int combat_stat_icons[18];
+int wall_spell_frame;
+int wall_spell_animating; /* 1 while a wall spell's animation plays */
 struct Combat_Map far *combat_map;
-int g_9278;
-int g_927A;
-int g_927C;
-int g_927E;
-int g_9280;
-int g_9282;
-int g_9284;
-int g_9286;
+int active_tile_y;
+int active_tile_x;
+int active_tile_shown;
+int mouse_tile_y;
+int mouse_tile_x;
+int mouse_tile_shown;
+int combat_target_type; /* -1 none, 0 a unit's stack, 1 a city, 5 a lair */
+int combat_target_idx; /* city_list index (city) or lair_sites index (lair) */
 char g_9288[12];
 int g_9294;
 int g_9296;
-int g_9298[5];
-int g_92A2[5];
-int g_92AC;
-int g_92AE;
+int defender_realm_strength[5]; /* per realm, percent of the defender's units' strength */
+int attacker_realm_strength[5]; /* per realm, percent of the attacker's units' strength */
+int defender_spell_realms; /* bit 1 << realm per realm of the defender's affordable combat spells */
+int attacker_spell_realms; /* bit 1 << realm per realm of the attacker's affordable combat spells */
 struct City_View_Area far *city_view_areas;
-int g_92B4;
-int g_92B6;
-int g_92B8[40];
-int g_9308;
-int g_930A;
-int g_930C;
-int g_930E;
-int g_9310;
-int g_9312;
-int g_9314;
-int g_9316;
-int g_9318[3];
-int g_931E[3];
-int g_9324[3][5];
+int num_city_view_areas;
+int unit_land_backdrop;
+int building_pictures[40]; /* by building type; 36 trade goods, 37 + house_type housing */
+int fortress_picture;
+int city_walls_picture;
+int altar_of_battle_picture;
+int evil_presence_picture;
+int dark_rituals_picture;
+int astral_gate_picture;
+int stream_of_life_picture;
+int earth_gate_picture;
+int city_rock_pictures[3]; /* [0] the summoning circle, [1] .. [3] rocks */
+int city_tree_pictures[3]; /* [1] .. [3] */
+int city_house_pictures[3][5]; /* [house_type][1] .. [5] */
 char g_9342[2];
-int g_9344;
-int g_9346;
+int city_ground_picture; /* frame 0 Cursed Lands, 1 Flying Fortress, 2 Famine, 3 Gaia's Blessing, 4 none */
+int wall_of_darkness_picture;
 char g_9348[2];
-int g_934A;
-int g_934C;
-int g_934E;
-int g_9350;
-int g_9352;
+int wall_of_fire_picture;
+int consecration_picture;
+int prosperity_picture;
+int inspirations_picture;
+int natures_eye_picture;
 int g_9354;
 int g_9356;
 int g_9358;
@@ -685,41 +685,41 @@ void far FUN_39AFB(void)
     g_9358 = FUN_08283("CITYSCAP", 0x62, g_9D1E);
     g_9356 = FUN_08283("CITYSCAP", 0x60, g_9D1E);
     g_9354 = FUN_08283("CITYSCAP", 0x61, g_9D1E);
-    g_9352 = FUN_08283("CITYSCAP", 0x63, g_9D1E);
-    g_9350 = FUN_08283("CITYSCAP", 0x64, g_9D1E);
-    g_934E = FUN_08283("CITYSCAP", 0x65, g_9D1E);
-    g_934C = FUN_08283("CITYSCAP", 0x66, g_9D1E);
-    g_934A = FUN_08283("CITYSCAP", 0x4D, g_9D1E);
-    g_9346 = FUN_08283("CITYSCAP", 0x4F, g_9D1E);
+    natures_eye_picture = FUN_08283("CITYSCAP", 0x63, g_9D1E);
+    inspirations_picture = FUN_08283("CITYSCAP", 0x64, g_9D1E);
+    prosperity_picture = FUN_08283("CITYSCAP", 0x65, g_9D1E);
+    consecration_picture = FUN_08283("CITYSCAP", 0x66, g_9D1E);
+    wall_of_fire_picture = FUN_08283("CITYSCAP", 0x4D, g_9D1E);
+    wall_of_darkness_picture = FUN_08283("CITYSCAP", 0x4F, g_9D1E);
     for (i = 3; i <= 30; i++)
-        g_92B8[i] = FUN_08283("CITYSCAP", i + 0x2A, g_9D1E);
-    g_92B8[31] = FUN_08283("CITYSCAP", 0x4E, g_9D1E);
+        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x2A, g_9D1E);
+    building_pictures[31] = FUN_08283("CITYSCAP", 0x4E, g_9D1E);
     for (i = 32; i <= 34; i++)
-        g_92B8[i] = FUN_08283("CITYSCAP", i + 0x29, g_9D1E);
-    g_9344 = FUN_08283("CITYSCAP", 5, g_9D1E);
+        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x29, g_9D1E);
+    city_ground_picture = FUN_08283("CITYSCAP", 5, g_9D1E);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
-            g_9324[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, g_9D1E);
+            city_house_pictures[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, g_9D1E);
     for (i = 0; i < 3; i++)
-        g_931E[i + 1] = FUN_08283("CITYSCAP", i + 0x13, g_9D1E);
+        city_tree_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x13, g_9D1E);
     for (i = 0; i < 3; i++)
-        g_9318[i + 1] = FUN_08283("CITYSCAP", i + 0x16, g_9D1E);
-    g_9318[0] = FUN_08283("CITYSCAP", 6, g_9D1E);
-    g_9316 = FUN_08283("CITYSCAP", 0x53, g_9D1E);
-    g_9314 = FUN_08283("CITYSCAP", 0x54, g_9D1E);
-    g_9312 = FUN_08283("CITYSCAP", 0x55, g_9D1E);
-    g_930C = FUN_08283("CITYSCAP", 0xC, g_9D1E);
-    g_9310 = FUN_08283("CITYSCAP", 0x51, g_9D1E);
-    g_930E = FUN_08283("CITYSCAP", 0x52, g_9D1E);
-    g_930A = FUN_08283("CITYSCAP", 0x4C, g_9D1E);
-    g_9308 = FUN_08283("CITYSCAP", 0x28, g_9D1E);
-    g_92B8[36] = FUN_08283("CITYSCAP", 0x29, g_9D1E);
-    g_92B8[37] = FUN_08283("CITYSCAP", 0x2A, g_9D1E);
-    g_92B8[38] = FUN_08283("CITYSCAP", 0x2B, g_9D1E);
-    g_92B8[39] = FUN_08283("CITYSCAP", 0x2C, g_9D1E);
+        city_rock_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x16, g_9D1E);
+    city_rock_pictures[0] = FUN_08283("CITYSCAP", 6, g_9D1E);
+    earth_gate_picture = FUN_08283("CITYSCAP", 0x53, g_9D1E);
+    stream_of_life_picture = FUN_08283("CITYSCAP", 0x54, g_9D1E);
+    astral_gate_picture = FUN_08283("CITYSCAP", 0x55, g_9D1E);
+    altar_of_battle_picture = FUN_08283("CITYSCAP", 0xC, g_9D1E);
+    dark_rituals_picture = FUN_08283("CITYSCAP", 0x51, g_9D1E);
+    evil_presence_picture = FUN_08283("CITYSCAP", 0x52, g_9D1E);
+    city_walls_picture = FUN_08283("CITYSCAP", 0x4C, g_9D1E);
+    fortress_picture = FUN_08283("CITYSCAP", 0x28, g_9D1E);
+    building_pictures[36] = FUN_08283("CITYSCAP", 0x29, g_9D1E);
+    building_pictures[37] = FUN_08283("CITYSCAP", 0x2A, g_9D1E);
+    building_pictures[38] = FUN_08283("CITYSCAP", 0x2B, g_9D1E);
+    building_pictures[39] = FUN_08283("CITYSCAP", 0x2C, g_9D1E);
     g_979C = FUN_08283("UNITVIEW", 0x22, g_9D1E);
-    g_92B6 = FUN_08283("CITYSCAP", 0x67, g_9D1E);
-    g_92B8[35] = FUN_08283("CITYSCAP", 0x68, g_9D1E);
+    unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, g_9D1E);
+    building_pictures[35] = FUN_08283("CITYSCAP", 0x68, g_9D1E);
     for (i = 0; i < 4; i++)
         g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, g_9D1E);
     g_CA80 = FUN_08283("CITYSCAP", 0x6D, g_9D1E);
@@ -760,7 +760,7 @@ void far FUN_3A120(void)
     g_949A = FUN_08283("UNITVIEW", 32, g_9D1E);
     g_979E = FUN_08283("UNITVIEW", 33, g_9D1E);
     g_979C = FUN_08283("UNITVIEW", 34, g_9D1E);
-    g_92B6 = FUN_08283("CITYSCAP", 103, g_9D1E);
+    unit_land_backdrop = FUN_08283("CITYSCAP", 103, g_9D1E);
     for (i = 0; i < 5; i++)
         g_94E6[i] = FUN_08283("BACKGRND", i + 40, g_9D1E);
     g_94F0 = FUN_08283("BACKGRND", 94, g_9D1E);
@@ -773,7 +773,7 @@ void far FUN_3A3D2(void)
 {
     register int i;
     for (i = 0; i < 116; i++)
-        g_913E[i] = FUN_08283("ITEMS", i, g_9D1E);
+        item_pictures[i] = FUN_08283("ITEMS", i, g_9D1E);
     for (i = 0; i < 19; i++)
         g_976E[i] = FUN_08283("ITEMISC", i, g_9D1E);
     g_976E[19] = FUN_08283("ITEMISC", 33, g_9D1E);

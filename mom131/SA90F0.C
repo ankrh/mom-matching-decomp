@@ -1,5 +1,5 @@
 /*
-   FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (g_922E),
+   FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (combat_wide_enchantments),
    the side's matching magic_nodes entries, vortexes entries and global enchantments, then dispels at
    every unit's square through FUN_A9746.
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
@@ -68,7 +68,7 @@ void far FUN_A90F0(int c, int d)
 
     if (other != 5) {
         for (i = 0; i < 30; i += 2) {
-            if (g_922E[i + k] > 0) {
+            if (combat_wide_enchantments[i + k] > 0) {
                 spell = spells[i / 2];
                 chance = FUN_B207C(spell_data[spell].cost, other, spell_data[spell].realm) + d;
                 chance = 250L * d / chance;
@@ -80,7 +80,7 @@ void far FUN_A90F0(int c, int d)
                             }
                         }
                     }
-                    g_922E[i + k] = 0;
+                    combat_wide_enchantments[i + k] = 0;
                     FUN_07CC2(g_998E);
                     pic = FUN_08283(g_6844, 0x34, g_998E);
                     if (count < 5) {
@@ -285,9 +285,9 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if (other == g_C586) {
-                        if (g_922E[0x16] > 0 && mask == 0x8000L) continue;
+                        if (combat_wide_enchantments[0x16] > 0 && mask == 0x8000L) continue;
                     } else {
-                        if (g_922E[0x17] > 0 && mask == 0x8000L) continue;
+                        if (combat_wide_enchantments[0x17] > 0 && mask == 0x8000L) continue;
                     }
                     if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[u].combat_enchantments & mask) > 0) {

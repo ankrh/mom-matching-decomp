@@ -94,9 +94,9 @@ int far FUN_62084(int p1, int p2)
     }
     delay = 100;
     g_6F9A = 0;
-    g_C480 = lair_sites[g_9286].x;
-    g_C47E = lair_sites[g_9286].y;
-    g_C47C = lair_sites[g_9286].plane;
+    g_C480 = lair_sites[combat_target_idx].x;
+    g_C47E = lair_sites[combat_target_idx].y;
+    g_C47C = lair_sites[combat_target_idx].plane;
     if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
         g_6F9A = 0;
         result = FUN_736A0(idx, player);

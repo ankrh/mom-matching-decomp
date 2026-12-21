@@ -6,8 +6,8 @@
    unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
    block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
-   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if g_9284 is 1
-   and the flag is 1 (also setting g_922E bytes 1 and 3 from city_list fields 0x58 and 0x49),
+   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
+   and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
    flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
@@ -35,7 +35,7 @@
    FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
    plus its item_list items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
-   FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
+   FUN_9F3E7: settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
    f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
    via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
@@ -191,12 +191,12 @@ int far FUN_9E8C0(int x, int y, int plane, int flag)
     if (FUN_ED6A5(x, y, plane)) {
         result = 6;
     }
-    if (g_9284 == 1) {
-        if ((signed char)city_list[g_9286].city_spells[0x58 - 0x43] > 0) {
-            g_922E[1] = 2;
+    if (combat_target_type == 1) {
+        if ((signed char)city_list[combat_target_idx].city_spells[0x58 - 0x43] > 0) {
+            combat_wide_enchantments[1] = 2;
         }
-        if ((signed char)city_list[g_9286].city_spells[0x49 - 0x43] > 0) {
-            g_922E[3] = 2;
+        if ((signed char)city_list[combat_target_idx].city_spells[0x49 - 0x43] > 0) {
+            combat_wide_enchantments[3] = 2;
         }
         if (flag == 1) {
             result = 1;
@@ -497,18 +497,18 @@ void far FUN_9F3E7(int count, int *units)
     FUN_44927();
     FUN_1291A();
     attacker = unit_list[units[0]].owner;
-    defender = city_list[g_9286].owner;
+    defender = city_list[combat_target_idx].owner;
     g_C926 = 0;
     if (defender < g_BD9C) {
-        wizard_records[defender].fame -= city_list[g_9286].size;
+        wizard_records[defender].fame -= city_list[combat_target_idx].size;
         if (defender == 0) {
-            g_C926 -= city_list[g_9286].size;
+            g_C926 -= city_list[combat_target_idx].size;
         }
         if (wizard_records[defender].fame < 0) {
             wizard_records[defender].fame = 0;
         }
     }
-    if (city_list[g_9286].population == 0) {
+    if (city_list[combat_target_idx].population == 0) {
         g_C974 = 1;
     } else {
         g_C974 = 0;
@@ -520,11 +520,11 @@ void far FUN_9F3E7(int count, int *units)
                 }
             }
         } else if (attacker < g_BD9C) {
-            g_C974 = FUN_9F89B(attacker, g_9286);
+            g_C974 = FUN_9F89B(attacker, combat_target_idx);
         }
     }
     if (g_C974 == 0) {
-        g_C976 = city_list[g_9286].size - 2;
+        g_C976 = city_list[combat_target_idx].size - 2;
         if (g_C976 < 0) {
             g_C976 = 0;
         }
@@ -533,7 +533,7 @@ void far FUN_9F3E7(int count, int *units)
             g_C926 += g_C976;
         }
         g_C976 = 0;
-        g_C976 = FUN_9DF98(g_9286);
+        g_C976 = FUN_9DF98(combat_target_idx);
         if (attacker < g_BD9C) {
             FUN_40478(attacker, g_C976);
         }
@@ -544,7 +544,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
     } else {
-        g_C976 = city_list[g_9286].size;
+        g_C976 = city_list[combat_target_idx].size;
         if (attacker == 0) {
             g_C926 -= g_C976;
         }
@@ -554,7 +554,7 @@ void far FUN_9F3E7(int count, int *units)
                 wizard_records[attacker].fame = 0;
             }
         }
-        g_C976 = FUN_9DF98(g_9286);
+        g_C976 = FUN_9DF98(combat_target_idx);
         if (defender < g_BD9C) {
             wizard_records[defender].gold -= g_C976;
             if (wizard_records[defender].gold < 0) {
@@ -562,7 +562,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
         for (i = 3; i < 0x24; i++) {
-            if (city_list[g_9286].buildings[i] > -1) {
+            if (city_list[combat_target_idx].buildings[i] > -1) {
                 g_C976 += building_data[i].cost / 10;
             }
         }

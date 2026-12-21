@@ -15,7 +15,7 @@
  *   highest ((f_00 + f_01) * f_0D), else -1.
  * FUN_81987: returns the index of the battle_units record with f_34 zero that scores highest above 0,
  *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
- *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by g_92AE).
+ *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
  * FUN_82FA1: scans the battle_units records for one with f_34 above zero, f_35 != arg, f_0B at least
@@ -213,7 +213,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         } else {
             n = 1;
         }
-        if (g_922E[spell_data[spell].f_20.w + n] > 0) {
+        if (combat_wide_enchantments[spell_data[spell].f_20.w + n] > 0) {
             return -1;
         }
         if (spell == 0x80 || spell == 0xA9) {
@@ -446,15 +446,15 @@ int far FUN_81987(int arg)
     best = 0;
     result = -1;
     if (arg == g_C586) {
-        own = g_92AC;
-        own_list = g_9298;
-        foe = g_92AE;
-        foe_list = g_92A2;
+        own = defender_spell_realms;
+        own_list = defender_realm_strength;
+        foe = attacker_spell_realms;
+        foe_list = attacker_realm_strength;
     } else {
-        foe = g_92AE;
-        foe_list = g_92A2;
-        own = g_92AC;
-        own_list = g_9298;
+        foe = attacker_spell_realms;
+        foe_list = attacker_realm_strength;
+        own = defender_spell_realms;
+        own_list = defender_realm_strength;
     }
     count = g_9294;
     for (i = 0; i < g_C588; i++) {
@@ -715,9 +715,9 @@ apply:
                 resisted++;
             }
             if (spell == 0x30) {
-                g_922E[resisted] = strength;
+                combat_wide_enchantments[resisted] = strength;
             } else {
-                g_922E[resisted] = 1;
+                combat_wide_enchantments[resisted] = 1;
             }
             for (i = 0; i < g_C588; i++) {
                 if (battle_units[i].status != 0) continue;

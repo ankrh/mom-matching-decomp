@@ -65,7 +65,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             if (item > -1) {
                 FUN_08211(list->names[n], 0, &item_list[item]);
                 list->enchantments[n] = -99L;
-                list->pictures[n] = g_913E[item_list[item].picture];
+                list->pictures[n] = item_pictures[item_list[item].picture];
                 list->help_entries[n] = item;
             } else {
                 strcpy(list->names[n], g_4070);

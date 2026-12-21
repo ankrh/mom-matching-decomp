@@ -1,5 +1,5 @@
 /*
- * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city g_9286 or lair g_9286 by g_9284): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
+ * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
  * FUN_734F2 creates units from two unit types, up to a total of nine.
  * FUN_736A0 gathers a player's units at a lair and resolves their attack on it.
  * FUN_73718 gathers the human player's units at a unit's location and resolves their attack on another unit's owner.
@@ -28,35 +28,35 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         unit_list[units[i]].y = g_C5DE;
     }
     if (attacker == 5) {
-        switch (g_9284) {
+        switch (combat_target_type) {
         case 0:
             if (unit_list[defender].owner == 5) {
                 for (i = 0; i < count; i++)
                     unit_list[units[i]].order = 0;
-                g_9286 = -1;
-                g_9284 = -1;
+                combat_target_idx = -1;
+                combat_target_type = -1;
                 return 0;
             }
             break;
         case 1:
-            if (city_list[g_9286].owner == 5) {
+            if (city_list[combat_target_idx].owner == 5) {
                 for (i = 0; i < count; i++)
                     unit_list[units[i]].order = 0;
-                g_9286 = -1;
-                g_9284 = -1;
+                combat_target_idx = -1;
+                combat_target_type = -1;
                 return 0;
             }
             break;
         case 5:
             for (i = 0; i < count; i++)
                 unit_list[units[i]].order = 0;
-            g_9286 = -1;
-            g_9284 = -1;
+            combat_target_idx = -1;
+            combat_target_type = -1;
             return 0;
             break;
         }
     }
-    switch (g_9284) {
+    switch (combat_target_type) {
     case 0:
         g_C480 = unit_list[defender].x;
         g_C47E = unit_list[defender].y;
@@ -65,9 +65,9 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         break;
     case 1:
         wizard_records[5].banner = 5;
-        g_C480 = city_list[g_9286].x;
-        g_C47E = city_list[g_9286].y;
-        g_C47C = city_list[g_9286].plane;
+        g_C480 = city_list[combat_target_idx].x;
+        g_C47E = city_list[combat_target_idx].y;
+        g_C47C = city_list[combat_target_idx].plane;
         stacks = 0;
         for (i = 0; i < g_BD92; i++) {
             if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E &&
@@ -77,21 +77,21 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         break;
     case 5:
         wizard_records[5].banner = 5;
-        FUN_734F2(g_9286);
-        g_C480 = lair_sites[g_9286].x;
-        g_C47E = lair_sites[g_9286].y;
-        g_C47C = lair_sites[g_9286].plane;
+        FUN_734F2(combat_target_idx);
+        g_C480 = lair_sites[combat_target_idx].x;
+        g_C47E = lair_sites[combat_target_idx].y;
+        g_C47C = lair_sites[combat_target_idx].plane;
         break;
     }
-    if (attacker < 5 && defender < 5 && (g_9284 == 1 || g_9284 == 0) &&
+    if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
         (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
         if (attacker == g_BD8C) {
             strcpy(g_C7FC, "You have a treaty with ");
             strcat(g_C7FC, wizard_records[defender].name);
             strcat(g_C7FC, ".  Do you still wish to attack?");
             if (FUN_CF300(g_C7FC) == 0) {
-                g_9286 = -1;
-                g_9284 = -1;
+                combat_target_idx = -1;
+                combat_target_type = -1;
                 return 0;
             } else if (attacker < 6 && defender < 6) {
                 FUN_65F71(-40, attacker, defender, 5, 0, 0);
@@ -100,12 +100,12 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         } else {
             for (i = 0; i < count; i++)
                 unit_list[units[i]].order = 0;
-            g_9286 = -1;
-            g_9284 = -1;
+            combat_target_idx = -1;
+            combat_target_type = -1;
             return 0;
         }
     }
-    if (g_9284 == 1 && stacks < 1) {
+    if (combat_target_type == 1 && stacks < 1) {
         result = 1;
         l8 = 0;
         FUN_9F3E7(count, units);
@@ -135,18 +135,18 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         g_C300 = g_C47C;
         FUN_7DAF0(attacker, l8, buf);
         g_C306 = 0;
-        if (g_9284 == 1 && city_list[g_9286].owner != attacker) {
-            if (city_list[g_9286].size != 0) {
+        if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
+            if (city_list[combat_target_idx].size != 0) {
                 if (attacker < 6 && defender < 6)
-                    FUN_65F71(-40, attacker, defender, 9, g_9286, 0);
+                    FUN_65F71(-40, attacker, defender, 9, combat_target_idx, 0);
                 if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         FUN_6652C(attacker, defender);
                     if (g_C974 == 0) {
-                        FUN_3E4F9(g_9286, attacker);
+                        FUN_3E4F9(combat_target_idx, attacker);
                         if (attacker != g_BD8C)
-                            city_list[g_9286].producing = -4;
+                            city_list[combat_target_idx].producing = -4;
                     }
                 }
             } else {
@@ -158,34 +158,34 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     } else {
         FUN_7DAF0(defender, l8, buf);
         g_C306 = 0;
-        if (g_9284 == 1) {
-            if (city_list[g_9286].owner != defender) {
-                if (city_list[g_9286].size != 0) {
+        if (combat_target_type == 1) {
+            if (city_list[combat_target_idx].owner != defender) {
+                if (city_list[combat_target_idx].size != 0) {
                     if (g_C974 == 0)
-                        FUN_3E4F9(g_9286, defender);
+                        FUN_3E4F9(combat_target_idx, defender);
                 } else
                     flag = 1;
-            } else if (attacker < 6 && defender < 6 && city_list[g_9286].size != 0) {
-                if (FUN_451E0(defender) == g_9286)
-                    FUN_65F71(-60, attacker, defender, 9, g_9286, 0);
+            } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
+                if (FUN_451E0(defender) == combat_target_idx)
+                    FUN_65F71(-60, attacker, defender, 9, combat_target_idx, 0);
                 else
-                    FUN_65F71(-20, attacker, defender, 9, g_9286, 0);
+                    FUN_65F71(-20, attacker, defender, 9, combat_target_idx, 0);
             }
         }
     }
     FUN_737AA(attacker, defender);
     if (flag == 1) {
-        FUN_3E4F9(g_9286, attacker);
-        FUN_3E82A(g_9286);
+        FUN_3E4F9(combat_target_idx, attacker);
+        FUN_3E82A(combat_target_idx);
         g_C974 = 0;
     }
     if (g_C974 == 1) {
-        FUN_3E4F9(g_9286, attacker);
-        FUN_3E82A(g_9286);
+        FUN_3E4F9(combat_target_idx, attacker);
+        FUN_3E82A(combat_target_idx);
         g_C974 = 0;
     }
-    g_9286 = -1;
-    g_9284 = -1;
+    combat_target_idx = -1;
+    combat_target_type = -1;
     FUN_D887C();
     FUN_4A5D0();
     if (attacker == g_BD8C || defender == g_BD8C) {
@@ -244,7 +244,7 @@ int far FUN_73718(int attacker, int unit, int plane)
     defender = unit_list[attacker].owner;
     g_C5E0 = x;
     g_C5DE = y;
-    g_9284 = 0;
+    combat_target_type = 0;
     FUN_453FB(x, y, z, g_BD8C, &count, units);
     FUN_72D60(g_BD8C, defender, count, units);
 }

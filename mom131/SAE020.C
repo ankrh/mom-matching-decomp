@@ -10,7 +10,7 @@
  *   and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
- *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
+ *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.
  * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
@@ -30,7 +30,7 @@
  * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
  *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index g_D152 and increments g_D152.
- * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
+ * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
  *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
  * FUN_AF8BF: unless vortexes[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
@@ -233,7 +233,7 @@ void far FUN_AE656(int spell, int arg)
         frames -= 2;
     }
     FUN_F2A2D(kind);
-    g_9272 = 1;
+    wall_spell_animating = 1;
     switch (kind) {
     case 0:
         combat_map->city_walls = 1;
@@ -250,13 +250,13 @@ void far FUN_AE656(int spell, int arg)
         combat_map->wall_of_darkness = 1;
         break;
     }
-    for (g_9270 = 0; g_9270 < frames; g_9270++) {
+    for (wall_spell_frame = 0; wall_spell_frame < frames; wall_spell_frame++) {
         FUN_1278A();
         FUN_767A0();
         FUN_88174(arg, spell);
         FUN_06DC3();
     }
-    g_9272 = 0;
+    wall_spell_animating = 0;
 }
 
 void far FUN_AE73A(int unit, int player, int item, char *what)
@@ -758,21 +758,21 @@ void far FUN_AF74B(int index)
     off = 4;
     mx = FUN_187EA() + off;
     my = FUN_187F5() + off;
-    g_927C = 1;
-    g_927A = vortexes[index].x;
-    g_9278 = vortexes[index].y;
+    active_tile_shown = 1;
+    active_tile_x = vortexes[index].x;
+    active_tile_y = vortexes[index].y;
     g_7080 = (g_7080 + 1) % 3;
     if (off + 0xA8 > my) {
-        g_9282 = 0;
+        mouse_tile_shown = 0;
         tx = FUN_DB9DC(mx, my);
         ty = FUN_DBA05(mx, my);
         if (vortexes[index].x != tx || vortexes[index].y != ty) {
             if (combat_map->flying_costs[ty][tx] != 0xFF) {
                 if (abs(tx - vortexes[index].x) <= 1) {
                     if (abs(ty - vortexes[index].y) <= 1) {
-                        g_9282 = 1;
-                        g_9280 = tx;
-                        g_927E = ty;
+                        mouse_tile_shown = 1;
+                        mouse_tile_x = tx;
+                        mouse_tile_y = ty;
                         combat_mouse_region->cursor = 7;
                     }
                 }
@@ -878,7 +878,7 @@ void far FUN_AFBDC(int index, int x, int y)
 
     old_x = vortexes[index].x;
     old_y = vortexes[index].y;
-    g_927C = 0;
+    active_tile_shown = 0;
     vortexes[index].prev_x = x;
     vortexes[index].prev_y = y;
     if (g_BD9E == 1) {

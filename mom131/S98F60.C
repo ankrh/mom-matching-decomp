@@ -13,7 +13,7 @@
    halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
    FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
    unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
-   FUN_9A8AB: sets the g_922E flags, then fills the per-player tables g_C89E, g_C89A and g_C896
+   FUN_9A8AB: sets the combat_wide_enchantments flags, then fills the per-player tables g_C89E, g_C89A and g_C896
    from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
    g_C584's units' f_05), and adds g_C89E into g_C89A.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
@@ -358,8 +358,8 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
             dmg = (aflags2 & 0x10) ? str / 2 : str;
         } else {
             dmg += FUN_98F60(str, tohit);
-            if ((battle_units[b].owner == g_C586 && g_922E[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
-                (battle_units[b].owner == g_C584 && g_922E[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
+            if ((battle_units[b].owner == g_C586 && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
+                (battle_units[b].owner == g_C584 && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
                 for (k = 0; k < dmg; k++) {
                     if (FUN_0FFA8(10) == 10)
                         dmg--;
@@ -519,18 +519,18 @@ void far FUN_9A8AB(int a)
     int v2, v4;
 
     if (((signed char far *)combat_map)[0x1584] > 0)
-        g_922E[3] = 2;
+        combat_wide_enchantments[3] = 2;
     if (((signed char far *)combat_map)[0x1593] > 0)
-        g_922E[1] = 2;
+        combat_wide_enchantments[1] = 2;
     for (i = 0; i < g_BD9C; i++) {
-        if (wizard_records[i].enchantments[0] > 0 && g_922E[1] != 2) {
+        if (wizard_records[i].enchantments[0] > 0 && combat_wide_enchantments[1] != 2) {
             if (i == g_C586)
-                g_922E[2] = 3;
+                combat_wide_enchantments[2] = 3;
             else if (i == g_C584)
-                g_922E[3] = 3;
+                combat_wide_enchantments[3] = 3;
             else {
-                g_922E[3] = 3;
-                g_922E[2] = 3;
+                combat_wide_enchantments[3] = 3;
+                combat_wide_enchantments[2] = 3;
             }
         }
     }

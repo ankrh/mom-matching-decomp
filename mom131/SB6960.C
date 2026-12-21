@@ -385,7 +385,7 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_224B9(FUN_B6F75, 2);
     FUN_1E9D3();
     g_BF8E = 0;
-    for (i = 0; i < g_92B4; i++) {
+    for (i = 0; i < num_city_view_areas; i++) {
         x1 = city_view_areas[i].x1;
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;

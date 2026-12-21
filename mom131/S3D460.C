@@ -95,7 +95,7 @@ void far FUN_3D460(void)
     FUN_3FDA8();
     FUN_95BA0(g_9644);
     g_9752 = -1;
-    g_92B4 = 0;
+    num_city_view_areas = 0;
     FUN_1E9D3();
     FUN_1FC82(1);
     redraw = 0;

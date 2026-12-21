@@ -162,8 +162,8 @@ fail:
         g_C044 = 0;
         g_C5EE = lead;
         g_C5EC = found;
-        if (g_9284 == 5) {
-            switch (FUN_62084(g_9286, player)) {
+        if (combat_target_type == 5) {
+            switch (FUN_62084(combat_target_idx, player)) {
             case 0:
                 for (i = 0; i < count; i++) {
                     if (unit_list[units[i]].x == g_C480 && unit_list[units[i]].y == g_C47E) {

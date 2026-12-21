@@ -10,7 +10,7 @@
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
-   FUN_87E1D: picks a side from g_922E's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
+   FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures g_C7FC with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws g_C7FC inside it (FUN_0E3D1).
    FUN_88174: builds a caption in g_C7FC from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
    FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
@@ -34,7 +34,7 @@ void far FUN_858B0(void)
     margin = 4;
     mx = FUN_187EA() + margin;
     my = FUN_187F5() + margin;
-    g_9282 = 0;
+    mouse_tile_shown = 0;
     if (margin + 0xA8 > my) {
         x = FUN_DB9DC(mx, my);
         y = FUN_DBA05(mx, my);
@@ -52,9 +52,9 @@ void far FUN_858B0(void)
                 combat_mouse_region->cursor = 3;
             break;
         default:
-            g_9282 = 1;
-            g_9280 = x;
-            g_927E = y;
+            mouse_tile_shown = 1;
+            mouse_tile_x = x;
+            mouse_tile_y = y;
             g_7080 = (g_7080 + 1) % 3;
             unit = g_C524[y][x];
             g_C58A = unit;
@@ -904,11 +904,11 @@ void far FUN_87E1D(void)
     int i;
 
     side = -1;
-    if (g_922E[0x1A] > 0) {
+    if (combat_wide_enchantments[0x1A] > 0) {
         side = g_C584;
-        if (g_922E[0x1B] > 0)
+        if (combat_wide_enchantments[0x1B] > 0)
             side = 0x29A;
-    } else if (g_922E[0x1B] > 0) {
+    } else if (combat_wide_enchantments[0x1B] > 0) {
         side = g_C586;
     }
     if (side < 0)

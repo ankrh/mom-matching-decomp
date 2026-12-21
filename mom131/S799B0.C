@@ -17,8 +17,8 @@
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
-   FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared g_922E) and pictures into
-   g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
+   FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
+   g_C4FE, g_C42x, g_C5A8, g_C7AA, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, combat_mouse_region, g_C524's 22
    rows and g_BFBC with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
@@ -319,7 +319,7 @@ void far FUN_7A10C(void)
         n++;
         break;
     }
-    if (g_9284 == 1) {
+    if (combat_target_type == 1) {
         if (g_C7B5 > 0) {
             combat_effects[n]->picture = g_C59C;
             combat_effects[n]->help_entry = 0x26A;
@@ -405,7 +405,7 @@ int far FUN_7A36B(void)
         n++;
         break;
     }
-    if (g_9284 == 1) {
+    if (combat_target_type == 1) {
         if (combat_map->city_enchantments[6] > 0) {
             n++;
         }
@@ -711,9 +711,9 @@ void far FUN_7AB77(void)
     g_C57A = FUN_08283(g_5852, 4, g_998E);
     g_C576 = FUN_08283(g_5852, 0x14, g_998E);
     g_C578 = FUN_08283(g_5852, 0x15, g_998E);
-    g_922E = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     for (i = 0; i < 30; i++) {
-        g_922E[i] = 0;
+        combat_wide_enchantments[i] = 0;
     }
     g_C4FE[0] = FUN_08283(g_5852, 5, g_998E);
     g_C4FE[1] = FUN_08283(g_5852, 6, g_998E);
@@ -744,7 +744,7 @@ void far FUN_7AB77(void)
         g_C7AA[i] = FUN_08283(g_5852, i + 0x26, g_998E);
     }
     for (i = 0; i < 18; i++) {
-        g_924C[i] = FUN_08283(g_5852, i + 0x3D, g_998E);
+        combat_stat_icons[i] = FUN_08283(g_5852, i + 0x3D, g_998E);
     }
     g_C7B0 = FUN_08283(g_5852, 0x12, g_998E);
     FUN_07CC2(g_998E);

@@ -89,8 +89,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
 
     g_C8B0 = 0;
     g_C408 = 0;
-    if (g_9284 == 1 && p08 != 5) g_C408 = 1;
-    g_924A = 0;
+    if (combat_target_type == 1 && p08 != 5) g_C408 = 1;
+    opponent_fled = 0;
     fled = 0;
     FUN_22515();
     FUN_1E9D3();
@@ -99,8 +99,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     g_9C8E = 0;
-    if (g_9284 == 1) {
-        FUN_08211(g_C40A, 0, &city_list[g_9286]);
+    if (combat_target_type == 1) {
+        FUN_08211(g_C40A, 0, &city_list[combat_target_idx]);
     }
     FUN_F2B08();
     FUN_7AB77();
@@ -144,8 +144,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0F3BB(0, 0xF3);
     FUN_0F29D();
     FUN_6D18C(g_C586 == g_BD8C ? 0 : g_C588 - n32);
-    g_927C = 0;
-    g_9282 = 0;
+    active_tile_shown = 0;
+    mouse_tile_shown = 0;
     g_C79C = 1;
     FUN_767A0();
     FUN_06DC3();
@@ -156,8 +156,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_6C5C7();
     g_C406 = 0;
     FUN_6D18C(g_C586 == g_BD8C ? 0 : g_C588 - n32);
-    g_927C = 0;
-    g_9282 = 0;
+    active_tile_shown = 0;
+    mouse_tile_shown = 0;
     g_C79C = 1;
     FUN_767A0();
     FUN_06DC3();
@@ -232,8 +232,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h1A) {
                 FUN_071FF();
                 FUN_181FC(1, &standard_mouse_regions[0]);
-                g_927C = 0;
-                g_9282 = 0;
+                active_tile_shown = 0;
+                mouse_tile_shown = 0;
                 g_C432 = 1 - g_C432;
                 g_C51E = 0;
                 FUN_1E9D3();
@@ -321,9 +321,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (key == hMap) {
                 g_C406 = 0;
-                g_9280 = FUN_DB9DC(x + 4, y + 4);
-                g_927E = FUN_DBA05(x + 4, y + 4);
-                FUN_6D1AB(g_C582, g_9280, g_927E);
+                mouse_tile_x = FUN_DB9DC(x + 4, y + 4);
+                mouse_tile_y = FUN_DBA05(x + 4, y + 4);
+                FUN_6D1AB(g_C582, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < g_C588; i++) FUN_7BE3B(i);
                 FUN_6D3EE();
                 g_C79C = 1;
@@ -522,7 +522,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_127E3();
     FUN_129A0();
-    if (g_924A == 1) {
+    if (opponent_fled == 1) {
         outcome = 5;
     } else if (winner == g_BD8C) {
         outcome = 1;

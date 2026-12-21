@@ -2,7 +2,7 @@
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the battle_units record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
- * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
+ * FUN_BBB4E: for both wizards (g_C586, g_C584) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
  * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
  */
@@ -72,19 +72,19 @@ int far FUN_B9C1D(int player, int spell, int level)
     a1C[4] = 30; a28[4] = 10; a34[4] = 20; a40[4] = 0; a4C[4] = 10;
     a1C[5] = 40; a28[5] = 0; a34[5] = 10; a40[5] = 0; a4C[5] = -10;
     if (player == g_C586) {
-        flags = g_92AC;
-        realms = g_9298;
+        flags = defender_spell_realms;
+        realms = defender_realm_strength;
         bonus = g_9294;
-        if (g_922E[9] > 0 || g_922E[0x1B] > 0 || g_922E[0x13] > 0) {
+        if (combat_wide_enchantments[9] > 0 || combat_wide_enchantments[0x1B] > 0 || combat_wide_enchantments[0x13] > 0) {
             v10 = 500;
         } else {
             v10 = 0;
         }
     } else {
-        flags = g_92AE;
-        realms = g_92A2;
+        flags = attacker_spell_realms;
+        realms = attacker_realm_strength;
         bonus = g_9296;
-        if (g_922E[8] > 0 || g_922E[0x1A] > 0 || g_922E[0x12] > 0) {
+        if (combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x1A] > 0 || combat_wide_enchantments[0x12] > 0) {
             v10 = 500;
         } else {
             v10 = 0;
@@ -877,7 +877,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         count = 0;
         for (i = tmp; i < 30; i += 2) {
-            if (g_922E[i] == 1) {
+            if (combat_wide_enchantments[i] == 1) {
                 count++;
             }
         }
@@ -947,7 +947,7 @@ void far FUN_BBB4E(void)
         type = spell_data[list[i]].type;
         if (type == 4 || type == 0x16 || type == 0xC || type == 0xD || type == 0x10
             || list[i] == 0x49) {
-            g_92AE = g_92AE | (1 << spell_data[list[i]].realm);
+            attacker_spell_realms = attacker_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
     percent = FUN_84EAD(g_C584);
@@ -956,11 +956,11 @@ void far FUN_BBB4E(void)
         type = spell_data[list[i]].type;
         if (type == 4 || type == 0xC || type == 0x16 || type == 0xD || type == 0x10
             || list[i] == 0x49 || list[i] == 0x5D) {
-            g_92AC = g_92AC | (1 << spell_data[list[i]].realm);
+            defender_spell_realms = defender_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
-    FUN_BBCCC(g_C586, g_92A2);
-    FUN_BBCCC(g_C584, g_9298);
+    FUN_BBCCC(g_C586, attacker_realm_strength);
+    FUN_BBCCC(g_C584, defender_realm_strength);
 }
 void far FUN_BBCCC(int player, int *shares)
 {

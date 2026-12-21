@@ -490,7 +490,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                     }
                 }
                 if (spell_data[abs(unit)].type == 2 || abs(unit) == 3) {
-                    if (g_C586 == 0 || g_9284 != 1)
+                    if (g_C586 == 0 || combat_target_type != 1)
                         bars = 0;
                 }
                 if (spell_data[abs(unit)].type == 0 && g_C520 == 6 &&

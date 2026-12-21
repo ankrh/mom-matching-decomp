@@ -137,7 +137,7 @@ void far FUN_889E4(int unit, int x, int y)
             if (found == 1) {
                 moves = 220;
                 if (battle_units[unit].target_idx == -1 && battle_units[unit].owner == 5 && battle_units[unit].owner == g_C586
-                    && g_9284 == 1)
+                    && combat_target_type == 1)
                     FUN_8A6F6(unit, 0, 0, -1, 0, 0);
                 else {
                     while (battle_units[unit].moves < moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
@@ -336,8 +336,8 @@ void far FUN_8972C(int player)
                 g_C8B4 = 0;
                 g_C8B2 = 0;
             }
-            if (blockers > 0 || g_922E[8] > 0 || g_922E[0x12] > 0
-                || (g_922E[0x1A] > 0 && player < g_BD9C)) {
+            if (blockers > 0 || combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x12] > 0
+                || (combat_wide_enchantments[0x1A] > 0 && player < g_BD9C)) {
                 g_C8B4 = 0;
                 g_C8B2 = 0;
             }

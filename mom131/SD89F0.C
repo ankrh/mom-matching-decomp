@@ -68,7 +68,7 @@ void far FUN_D89F0(int x, int y, int plane)
     int f[9];
     register int i;
 
-    g_9272 = 0;
+    wall_spell_animating = 0;
     flags = 0;
     src = (unsigned char far *)combat_map->city_enchantments;
     for (i = 0; i < 30; i++)

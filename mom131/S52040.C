@@ -372,8 +372,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 FUN_ED6A5(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
                 FUN_13913(xoff + g_C1E8 + 6, g_C1E6 + 0x12, g_979C);
             else {
-                FUN_13D2C(g_92B6, 0);
-                FUN_13913(xoff + g_C1E8 + 5, g_C1E6 + 5, g_92B6);
+                FUN_13D2C(unit_land_backdrop, 0);
+                FUN_13913(xoff + g_C1E8 + 5, g_C1E6 + 5, unit_land_backdrop);
             }
             FUN_6A454(xoff + g_C1E8 + 0xb, g_C1E6 - 3, u, m);
             if (m != 0 && (battle_unit->immunities & 0x8000)) {

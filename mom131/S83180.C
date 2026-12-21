@@ -166,8 +166,8 @@ int far FUN_831CB(int unit)
                 vc = 0x14;
                 v16 = g_C586;
             }
-            if (g_922E[vc] > 0) {
-                if (FUN_AEA76(g_922E[vc], amt, pl, spell_data[spell].realm)) {
+            if (combat_wide_enchantments[vc] > 0) {
+                if (FUN_AEA76(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
                     FUN_1278A();
                     FUN_767A0();
                     FUN_06DC3();
@@ -196,9 +196,9 @@ int far FUN_831CB(int unit)
                     ret = 2;
                     spell = -1;
                 }
-                g_922E[vc] = g_922E[vc] - 5;
-                if (g_922E[vc] < 0) {
-                    g_922E[vc] = 0;
+                combat_wide_enchantments[vc] = combat_wide_enchantments[vc] - 5;
+                if (combat_wide_enchantments[vc] < 0) {
+                    combat_wide_enchantments[vc] = 0;
                     FUN_744A0();
                 }
             }
@@ -401,7 +401,7 @@ int far FUN_83F12(int unit, int *slot)
                     (unit_types[spell_data[abs(result)].f_20.w].abilities & 0x800) == 0)
                     result = -1;
                 if ((spell_data[abs(result)].type == 2 || abs(result) == 3) &&
-                    (g_C586 == 0 || g_9284 != 1))
+                    (g_C586 == 0 || combat_target_type != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
                     item_list[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell != result))
@@ -534,7 +534,7 @@ int far FUN_846C8(int spell)
             found = 0;
         else
             found = 1;
-        if (g_922E[spell_data[spell].f_20.w + found] > 0) {
+        if (combat_wide_enchantments[spell_data[spell].f_20.w + found] > 0) {
             FUN_08C3F("message", 0, g_C7FC, 0x52, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;

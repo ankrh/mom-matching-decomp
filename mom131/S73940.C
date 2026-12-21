@@ -40,8 +40,8 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
             r6 = i;
             r6 = i + 1;
             r4 = 1;
-            g_9284 = 5;
-            g_9286 = r16;
+            combat_target_type = 5;
+            combat_target_idx = r16;
             r2 = 5;
             r1A = 0;
         } else {
@@ -61,8 +61,8 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     r6 = i + 1;
                     r4 = 1;
                     r2 = city_list[city].owner;
-                    g_9286 = city;
-                    g_9284 = 1;
+                    combat_target_idx = city;
+                    combat_target_type = 1;
                     r1A = 0;
                 } else {
                     FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
@@ -83,7 +83,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     r1A = 0;
                     r4 = 1;
                     r2 = units[0];
-                    g_9284 = 0;
+                    combat_target_type = 0;
                 } else {
                     FUN_453FB(p2[i], p3[i], p4, p1, &count, units);
                     if (p12 + count > 9) {

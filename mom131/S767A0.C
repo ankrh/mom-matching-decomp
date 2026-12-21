@@ -1,6 +1,6 @@
 /*
    FUN_767A0: redraws the combat status bar: the two sides' g_C4C2/g_C486 pictures, the
-              attacker's name (or g_9286's text, or "Monsters"/"Raiders") and wizard g_BD8C's
+              attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard g_BD8C's
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
    FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
@@ -83,7 +83,7 @@ void far FUN_767A0(void)
             }
         }
     }
-    if (g_9284 == 0) {
+    if (combat_target_type == 0) {
         for (i = 1; i < 5; i++) {
             colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
         }
@@ -98,7 +98,7 @@ void far FUN_767A0(void)
             } while (0);
         }
     } else {
-        switch (g_9284) {
+        switch (combat_target_type) {
         case 1:
             for (i = 1; i < 5; i++) {
                 colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
@@ -117,7 +117,7 @@ void far FUN_767A0(void)
             }
             break;
         case 5:
-            strcpy(g_BFBC, g_4AB4[lair_sites[g_9286].type]);
+            strcpy(g_BFBC, g_4AB4[lair_sites[combat_target_idx].type]);
             pos = 0;
             found = 0;
             for (i = 0; i < strlen(g_BFBC); pos++, i++) {

@@ -11,7 +11,7 @@
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
-   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -58,7 +58,7 @@ int far FUN_7B750(void)
                 }
             }
         }
-        g_924A = 1;
+        opponent_fled = 1;
         return g_C436;
     }
     return -1;
@@ -443,13 +443,13 @@ void far FUN_7C326(void)
     if (n != -1) {
         j = battle_units[g_C58A].melee;
         FUN_0CA4C(x1 + 9, y1 + 10, j);
-        FUN_13913(x1 + 11, y1 + 8, g_924C[n]);
+        FUN_13913(x1 + 11, y1 + 8, combat_stat_icons[n]);
     }
     n = FUN_7C256(g_C58A);
     if (n != -1) {
         j = battle_units[g_C58A].range;
         FUN_0CA4C(x1 + 9, y1 + 17, j);
-        FUN_13913(x1 + 11, y1 + 15, g_924C[n]);
+        FUN_13913(x1 + 11, y1 + 15, combat_stat_icons[n]);
     }
     if (battle_units[g_C58A].moves != 0) {
         FUN_743C3(x1 + 9, y1 + 24, battle_units[g_C58A].moves, 1);
@@ -464,17 +464,17 @@ void far FUN_7C326(void)
     if (r == 4 || r == 5) {
         n = 13;
     }
-    FUN_13913(x1 + 11, y1 + 22, g_924C[n]);
+    FUN_13913(x1 + 11, y1 + 22, combat_stat_icons[n]);
     FUN_0CC63(x1 + 3, y1 + 32, "Hits");
     FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
     FUN_77729(g_C58A, x1 + 19, y1 + 34);
     v1 = battle_units[g_C58A].defense;
     FUN_0CA4C(x1 + 48, y1 + 10, v1);
-    FUN_13913(x1 + 50, y1 + 8, g_924C[9]);
+    FUN_13913(x1 + 50, y1 + 8, combat_stat_icons[9]);
     v2 = battle_units[g_C58A].resistance;
     FUN_0CA4C(x1 + 48, y1 + 17, v2);
-    FUN_13913(x1 + 50, y1 + 15, g_924C[14]);
+    FUN_13913(x1 + 50, y1 + 15, combat_stat_icons[14]);
     if (battle_units[g_C58A].mana > 0) {
         FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].mana);
         FUN_0CC63(x1 + 51, y1 + 24, "mp");
@@ -484,13 +484,13 @@ void far FUN_7C326(void)
     }
     if (unit_list[type].level > 0) {
         if (unit_list[type].level > 6) {
-            pic = g_924C[17];
+            pic = combat_stat_icons[17];
             n = 6;
         } else if (unit_list[type].level > 3) {
-            pic = g_924C[16];
+            pic = combat_stat_icons[16];
             n = 3;
         } else {
-            pic = g_924C[15];
+            pic = combat_stat_icons[15];
             n = 0;
         }
         for (i = 0, j = n; j < unit_list[type].level; i++, j++) {

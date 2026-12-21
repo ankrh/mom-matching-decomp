@@ -11,10 +11,10 @@
  * FUN_D66B0: adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4
  *   pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
  * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by FUN_DB8CE (0..6 if its argument is
- *   0, 7..11 if it is 1), from g_CFA2 with g_9270, or else from g_D0C0[g_706E] by combat_map->f_1558.
+ *   0, 7..11 if it is 1), from g_CFA2 with wall_spell_frame, or else from g_D0C0[g_706E] by combat_map->f_1558.
  * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
- *   0, 7..13 if it is 1), from g_CFA2 with g_9270 if g_D27E is 2, or else from g_D088 with g_7074.
- * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with g_9270 if g_D27E is 1, or else from g_D0A4.
+ *   0, 7..13 if it is 1), from g_CFA2 with wall_spell_frame if g_D27E is 2, or else from g_D088 with g_7074.
+ * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with wall_spell_frame if g_D27E is 1, or else from g_D0A4.
  * FUN_D78AA: adds an FUN_D82A8 entry of picture g_D13C (frame (g_7088 + i) mod its frame count)
  *   for each of the g_D152 vortexes records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
  * FUN_D79CA: adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one
@@ -268,11 +268,11 @@ void far FUN_D5A1B(void)
             row = b - j;
             x = j * 32 - (i & 1) * 16;
             y = i * 8 - 8;
-            if (g_9282 == 1 && col == g_9280 && row == g_927E) {
+            if (mouse_tile_shown == 1 && col == mouse_tile_x && row == mouse_tile_y) {
                 FUN_13D2C(g_D18A, g_7080);
                 FUN_13A01(x, y, g_D18A);
             }
-            if (g_927C == 1 && col == g_927A && row == g_9278) {
+            if (active_tile_shown == 1 && col == active_tile_x && row == active_tile_y) {
                 FUN_13D2C(g_D188, g_7080);
                 FUN_13A01(x, y, g_D188);
             }
@@ -491,8 +491,8 @@ void far FUN_D690F(int all)
         FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (g_D27E == 0 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 15, 18, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 0 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 15, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (combat_map->wall_sections[i][0] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], FUN_13DD3(g_D0C0[g_706E][i]) / 2, 18, 0,
@@ -510,8 +510,8 @@ void far FUN_D690F(int all)
         if (i > 0) {
             y++;
         }
-        if (g_D27E == 0 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 0 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (combat_map->wall_sections[i][0] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -524,8 +524,8 @@ void far FUN_D690F(int all)
     for (i = 4; i < 7 && all == 0; i++) {
         FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
         x++;
-        if (g_D27E == 0 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 0 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (combat_map->wall_sections[0][i - 3] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -538,8 +538,8 @@ void far FUN_D690F(int all)
     for (i = 7; i < 10 && all == 1; i++) {
         FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 0 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 0 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (combat_map->wall_sections[3][i - 6] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -552,8 +552,8 @@ void far FUN_D690F(int all)
     for (i = 10; i < 12 && all == 1; i++) {
         FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 0 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 0 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (combat_map->wall_sections[i - 9][3] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -575,8 +575,8 @@ void far FUN_D6F42(int all)
         FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 15, 19, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], FUN_13DD3(g_D088[i]) / 2, 19, g_7074, 0, 0, 0, 0, 0, 0,
                       0);
@@ -588,8 +588,8 @@ void far FUN_D6F42(int all)
         if (i > 0) {
             y++;
         }
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 18, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 17, 18, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -597,8 +597,8 @@ void far FUN_D6F42(int all)
     for (i = 4; i < 7 && all == 0; i++) {
         FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
         x++;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 17, 17, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -606,8 +606,8 @@ void far FUN_D6F42(int all)
     for (i = 7; i < 10 && all == 1; i++) {
         FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -615,8 +615,8 @@ void far FUN_D6F42(int all)
     for (i = 10; i < 12 && all == 1; i++) {
         FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -624,8 +624,8 @@ void far FUN_D6F42(int all)
     for (i = 12; i < 13 && all == 1; i++) {
         FUN_DB8CE(5, 13, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -633,8 +633,8 @@ void far FUN_D6F42(int all)
     for (i = 13; i < 14 && all == 1; i++) {
         FUN_DB8CE(8, 10, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 2 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 2 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D088[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -650,8 +650,8 @@ void far FUN_D73F6(int all)
         FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 15, 19, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], FUN_13DD3(g_D0A4[i]) / 2, 19, g_7074, 0, 0, 0, 0, 0, 0,
                       0);
@@ -663,8 +663,8 @@ void far FUN_D73F6(int all)
         if (i > 0) {
             y++;
         }
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 18, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 17, 18, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -672,8 +672,8 @@ void far FUN_D73F6(int all)
     for (i = 4; i < 7 && all == 0; i++) {
         FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
         x++;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 17, 17, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -681,8 +681,8 @@ void far FUN_D73F6(int all)
     for (i = 7; i < 10 && all == 1; i++) {
         FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -690,8 +690,8 @@ void far FUN_D73F6(int all)
     for (i = 10; i < 12 && all == 1; i++) {
         FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 29, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 16, 29, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -699,8 +699,8 @@ void far FUN_D73F6(int all)
     for (i = 12; i < 13 && all == 1; i++) {
         FUN_DB8CE(5, 13, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -708,8 +708,8 @@ void far FUN_D73F6(int all)
     for (i = 13; i < 14 && all == 1; i++) {
         FUN_DB8CE(8, 10, 0, 0, &x, &y);
         y += 14;
-        if (g_D27E == 1 && g_9272 == 1) {
-            FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
+        if (g_D27E == 1 && wall_spell_animating == 1) {
+            FUN_D82A8(x, y, g_CFA2[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             FUN_D82A8(x, y, g_D0A4[i], 16, 30, g_7074, 0, 0, 0, 0, 0, 0, 0);
         }
