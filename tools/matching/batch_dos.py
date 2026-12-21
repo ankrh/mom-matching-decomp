@@ -722,12 +722,14 @@ def same(a, b):
     return a == b or lit.sub(lambda m: m.group(1) or '', a) == lit.sub(lambda m: m.group(1) or '', b)
 
 
-def merge_elements(ours, base, theirs, tmp, source, target):
+def merge_elements(ours, base, theirs, tmp, source, target, strict=False):
     """A 3-way merge by element (elements()): an element one side changed takes that side's
     text, one both changed alike (but for whitespace) takes it. When both changed it differently,
     a top comment takes the union of their lines, a struct merges by field (merge_struct, else git
     merge-file), the target routine's definition takes theirs and another routine's ours; anything
-    else conflicts. A new element goes after the element before it on its side; then a header's
+    else conflicts. A run's deletion of a declaration is ignored, as matching runs drop what they
+    should not. strict (a run that may change any routine and declaration, as UNCONTORT's): a
+    deletion counts, and a routine both changed conflicts. A new element goes after the element before it on its side; then a header's
     globals are joined into `extern` lines again (joined()), and a source's routine definitions
     are put in address order in the places routine definitions hold."""
     if source:                                  # layout filler is not merged but laid out again
@@ -741,7 +743,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
         ov, bv, tv = o.get(k), b.get(k), t.get(k)
         if same(ov, tv) or same(tv, bv):
             v = ov
-        elif tv is None and k[0].startswith(('decl ', 'struct ')):
+        elif tv is None and k[0].startswith(('decl ', 'struct ')) and not strict:
             v = ov                              # an agent's deletion of a declaration is ignored
         elif same(ov, bv):
             v = tv
@@ -749,7 +751,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
             v = merge_comment(ov, bv or '', tv)
         elif k[0] == 'fn ' + target and tv:
             v = tv
-        elif k[0].startswith('fn ') and ov:
+        elif k[0].startswith('fn ') and ov and not strict:
             v = ov
         elif k[0].startswith('struct ') and ov and bv and tv:
             v = merge_struct(ov, bv, tv)
@@ -1491,7 +1493,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message):
         if f == 'symbols.json':
             merged[f], c = merge_symbols(saved[f], was, theirs)
         else:
-            merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '')
+            merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '', strict=True)
         conflicts += c
     if conflicts:
         return 'conflict', f'{conflicts} conflicts'
