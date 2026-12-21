@@ -7,6 +7,7 @@
  * FUN_77BCA: finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with FUN_5B320.
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
  * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and g_C480/g_C47E) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
+ * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals g_019C[f_05].f_16 (+1 when FUN_51F04 is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to FUN_ED393(...) / total and f_1D, f_1E to the square's x, y.
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
@@ -251,11 +252,38 @@ int far FUN_782C4(int unit)
     }
 }
 
-void far FUN_783B3(int unit)
+int far FUN_783B3(int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16);
+    int result, f9, fA, x, y, plane, owner, count, total, units[9];
+    register int i;
+
+    if (g_9EC2[unit].f_07 == 1)
+        return 0;
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    plane = g_9EC2[unit].f_02;
+    f9 = g_9EC2[unit].f_09;
+    fA = g_9EC2[unit].f_0A;
+    owner = g_9EC2[unit].f_03;
+    FUN_453FB(x, y, plane, owner, &count, units);
+    result = FUN_C5E36(x, y, f9, fA, plane, g_C6E0, g_C668);
+    total = 0;
+    for (i = 0; i < count; i++) {
+        if (g_9EC2[units[i]].f_0B == 2) {
+            total = total + g_019C[g_9EC2[units[i]].f_05].f_16;
+            if (FUN_51F04(units[i]) == 1)
+                total++;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (g_9EC2[units[i]].f_0B == 2) {
+            g_9EC2[units[i]].f_0B = 3;
+            g_9EC2[units[i]].f_1C = FUN_ED393(g_C6E0[0], g_C668[0], plane);
+            g_9EC2[units[i]].f_1C = g_9EC2[units[i]].f_1C / total;
+            g_9EC2[units[i]].f_1D = x;
+            g_9EC2[units[i]].f_1E = y;
+        }
+    }
 }
 
 int far FUN_785E8(int p1, int p2, int p3)
