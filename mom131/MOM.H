@@ -2900,7 +2900,7 @@ extern int army_list_selected;
 extern char g_C124[];
 extern int minimap_x, minimap_y, minimap_width, minimap_height;
 /* S4E4C0.C */
-extern int g_C126;
+extern int minimap_mark_blink_count;
 /* S4F4F0.C */
 extern int road_start_x, road_start_y, road_dest_x, road_dest_y, road_turns, road_path_length, map_cancel_control, road_path_color_phase, road_ok_control, road_builder_unit, road_construction_total;
 /* S50200.C */

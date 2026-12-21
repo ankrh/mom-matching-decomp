@@ -10,7 +10,7 @@
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
 #include "MOM.H"
-int g_C126;
+int minimap_mark_blink_count; /* 0..7 each redraw; mark shown while below 4 */
 void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
 {
     int tx;
@@ -377,9 +377,9 @@ void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 
     width = p3;
     height = p4;
-    g_C126 = (g_C126 + 1) % 8;
+    minimap_mark_blink_count = (minimap_mark_blink_count + 1) % 8;
     flag = 0;
-    if (g_C126 < 4)
+    if (minimap_mark_blink_count < 4)
         flag = 1;
     FUN_4E61C(&x, &y, p6, p7, width, height);
     FUN_D37D3(x, y, p5, minimap_picture, width, height, p6, p7, flag);
