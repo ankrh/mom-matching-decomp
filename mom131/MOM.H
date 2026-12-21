@@ -12,6 +12,7 @@ extern struct s_M38DE g_M38DE[];
 extern int g_M87A4;
 extern char g_M303E[];
 void far FUN_M303A0(void);
+void far FUN_M35DF4(int);
 void far FUN_M304CF(int);
 void far FUN_M30516(void);
 void far FUN_M49B83(void);
