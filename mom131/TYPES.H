@@ -73,11 +73,12 @@ struct Hero_Ability {
     char pad5;
     int help_entry;            /* HELP.LBX entry */
 };
-struct s_3C74 {
-    char *f_00;
-    char f_02;
-    unsigned char f_03;
-    int f_04;
+/* A Thrown, Breath or Gaze ability, listed when a battle unit's ranged_attack_type matches. */
+struct Ranged_Attack_Ability {
+    char *name;
+    signed char ranged_attack_type;       /* 100-105: Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
+    unsigned char picture;     /* index into g_97F8, the SPECIAL.LBX pictures */
+    int help_entry;               /* HELP.LBX entry */
 };
 struct s_3C68 { char *f_00; unsigned char f_02; unsigned char f_03; int f_04; };
 struct s_3C9E { char *f_00; long f_02; unsigned char f_06; char pad7; int f_08; };

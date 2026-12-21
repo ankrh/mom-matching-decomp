@@ -2173,7 +2173,7 @@
   "g_3BD0": {"WIZARDS.EXE": "ds:0x3BD0"},
   "g_3C10": {"WIZARDS.EXE": "ds:0x3C10"},
   "g_3C68": {"WIZARDS.EXE": "ds:0x3C68"},
-  "g_3C7A": {"WIZARDS.EXE": "ds:0x3C7A"},
+  "ranged_attack_abilities": {"WIZARDS.EXE": "ds:0x3C7A"},
   "g_3C9E": {"WIZARDS.EXE": "ds:0x3C9E"},
   "g_3DDE": {"WIZARDS.EXE": "ds:0x3DDE"},
   "g_3E74": {"WIZARDS.EXE": "ds:0x3E74"},

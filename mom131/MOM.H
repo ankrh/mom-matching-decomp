@@ -724,7 +724,7 @@ extern struct s_3B08 g_3B08[];
 extern struct s_3B08 g_3B80[];
 extern struct s_3B08 g_3BD0[];
 extern struct s_3B08 g_3C10[];
-extern struct s_3C74 g_3C7A[];
+extern struct Ranged_Attack_Ability ranged_attack_abilities[];
 extern char g_4070[];
 extern char g_454A[];
 extern char g_454C[];
