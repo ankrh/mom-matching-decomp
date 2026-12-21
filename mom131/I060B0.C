@@ -16,6 +16,7 @@
    * FUN_06E38: applies four timed steps with values from 25 through 100.
    * FUN_06E70: applies four timed steps with values from 75 down to 0.
    * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
+   * FUN_I08E85: advances the item picture animation frame every two calls.
    * FUN_I08EAD: draws the item picture g_I1D56[g_I1BDA] into a 19x19 picture and, when a g_I1BEA power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame g_I1D42).
    * FUN_071F5: returns without doing anything.
    * FUN_071FA: returns without doing anything.
@@ -636,7 +637,9 @@ void far FUN_I08E5D(void)
 
 void far FUN_I08E85(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0);
+    g_I1D44 = (g_I1D44 + 1) % 2;
+    if (g_I1D44 < 1)
+        g_I1D42 = (g_I1D42 + 1) % 8;
 }
 
 void far FUN_I08EAD(int p1)

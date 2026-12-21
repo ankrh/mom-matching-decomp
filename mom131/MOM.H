@@ -30,7 +30,7 @@ void far FUN_I08BCC(int);
 void far FUN_I08D1D(int);
 int far FUN_I08C8D(int, int *, int);
 extern struct s_I1D52 far *g_I1D52;
-extern int g_I1BDA, g_I1D56[], g_I1D42;
+extern int g_I1BDA, g_I1D56[], g_I1D42, g_I1D44;
 extern long g_I1BEA;
 extern unsigned char g_I014A[][8][8];
 void far FUN_I08EAD(int);
