@@ -17,6 +17,7 @@
  * FUN_3961C loads the BUILDDAT.LBX records into g_938C.
  * FUN_39649 does nothing.
  * FUN_3964E loads BACKGRND entry 3 into g_973C.
+ * FUN_39665 initializes a block after g_9D1E with size 1.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -259,9 +260,9 @@ void far FUN_3964E(void)
     g_973C = LBX_LOAD("BACKGRND", 3);
 }
 
-void far FUN_39665(void)
+int far FUN_39665(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_07D1E(g_9D1E, 1);
 }
 
 void far FUN_39679(void)
