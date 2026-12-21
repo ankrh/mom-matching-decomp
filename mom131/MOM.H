@@ -154,6 +154,7 @@ void far FUN_A0248(void);
 void far FUN_A07DE(void);
 void far FUN_A08C3(void);
 int far FUN_EF794(int, int, int);
+int far FUN_F034B(int, int, int, int, int, int *, int *);
 int far FUN_F04BA(int);
 int far FUN_F055F(int, int, int);
 int far FUN_EFACC(int, int, int, int *, int *);

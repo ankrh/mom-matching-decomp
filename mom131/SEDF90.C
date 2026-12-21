@@ -27,6 +27,7 @@
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
    FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
+   FUN_F034B: marks regions used by g_9108 records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when g_9108[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a g_9EC2 unit, an f_03 == 1 g_9CC0 site or a g_9CBC city there, storing it in *p4, *p5 and returning 1, else returning 0.
@@ -754,10 +755,42 @@ int far FUN_F0046(int a, int b)
     return 0;
 }
 
-void far FUN_F034B(void)
+int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int dy, flag, t, type;
+    char seen[60];
+    register int i;
+    register int dx;
+
+    if (g_9108[n].f_03 & 0x80)
+        flag = 1;
+    else
+        flag = 0;
+    for (i = 0; i < 60; i++)
+        seen[i] = 0;
+    for (i = 0; i < g_910C; i++) {
+        p = g_9108[i].f_02;
+        t = g_9108[i].f_08;
+        if (t < 60 && g_90F2[p][t] > 0)
+            seen[t] = 1;
+    }
+    seen[0] = 1;
+    for (dy = y - 1; dy < y + 2; dy++) {
+        if (dy >= 0 && dy < 40) {
+            for (dx = x - 1; dx < x + 2; dx++) {
+                if (dx >= 0 && dx < 60) {
+                    type = g_9CD0[p][dy][dx];
+                    if (seen[type] == 0 && (flag == 0 || FUN_10431(type, g_8FB4[p]) != 0) &&
+                        g_9C94[p][dy * 60 + dx] == 0) {
+                        *outx = dx;
+                        *outy = dy;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 int far FUN_F04BA(register int n)
