@@ -1645,6 +1645,7 @@
     {"file": "SCAAF0.C", "routine": "_FUN_CD52A", "target": "0xCD52A"},
     {"file": "SCAAF0.C", "routine": "_FUN_CD58D", "target": "0xCD58D"},
     {"file": "SCAAF0.C", "routine": "_FUN_CD798", "target": "0xCD798"},
+    {"file": "SCAAF0.C", "routine": "_FUN_CD965", "target": "0xCD965"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC30", "target": "0xCDC30"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC35", "target": "0xCDC35"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC3A", "target": "0xCDC3A"},

@@ -15,6 +15,7 @@
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls FUN_09720(0, g_9EC0), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, g_9C94, g_9D42, g_9D3A, g_9D32, g_9D2A and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base g_760C.
  * FUN_CD798: calls FUN_CD58D, then for each plane links the g_9CD0 map squares of each nonzero type into lists: g_9EA0[plane][type] heads each list, g_9EA8 chains the entries (-1 ends a list), and g_9EB8/g_9EB0 hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD965: like FUN_CD798, but links only the g_9CD0 squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: g_9D2A heads each list, g_9D32 chains the entries, g_9D42/g_9D3A hold each entry's x/y; ends with FUN_0AD61.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -772,7 +773,57 @@ void far FUN_CD798(void)
 
 void far FUN_CD965(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int x;
+    int y;
+    int i;
+    int count[2];
+    int type;
+    int prev;
+    int dx;
+    int dy;
+    int found;
+    register int plane;
+
+    FUN_CD58D();
+    for (i = 0; i < 60; i++) {
+        g_9D2A[0][i] = -1;
+        g_9D2A[1][i] = -1;
+    }
+    count[0] = 0;
+    count[1] = 0;
+    for (plane = 0; plane < 2; plane++) {
+        for (y = 0; y < 40; y++) {
+            for (x = 0; x < 60; x++) {
+                type = g_9CD0[plane][y][x];
+                if (type == 0) continue;
+                found = 0;
+                for (dx = -1; dx < 2 && found == 0; dx++) {
+                    for (dy = -1; dy < 2 && found == 0; dy++) {
+                        if (FUN_ED5AE(x + dx, y + dy, plane) == 1) {
+                            found = 1;
+                        }
+                    }
+                }
+                if (found == 1) {
+                    if (g_9D2A[plane][type] == -1) {
+                        g_9D2A[plane][type] = count[plane];
+                    } else {
+                        i = g_9D2A[plane][type];
+                        prev = i;
+                        while (i != -1) {
+                            prev = i;
+                            i = g_9D32[plane][i];
+                        }
+                        g_9D32[plane][prev] = count[plane];
+                    }
+                    g_9D42[plane][count[plane]] = x;
+                    g_9D3A[plane][count[plane]] = y;
+                    g_9D32[plane][count[plane]] = -1;
+                    count[plane]++;
+                }
+            }
+        }
+    }
+    FUN_0AD61();
 }
 
