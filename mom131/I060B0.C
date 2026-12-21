@@ -26,6 +26,7 @@
    * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
    * FUN_I09202: returns without doing anything.
    * FUN_I09207: returns without doing anything.
+   * FUN_I0928E: initializes item editor settings and clears eight entries.
    * FUN_I0920C: calls FUN_1FC38. */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -771,7 +772,32 @@ void far FUN_I09218(void)
 
 void far FUN_I0928E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    g_I4748 = 0;
+    g_I474A = 0;
+    g_I474C = 0;
+    g_I4760 = 0;
+    g_I4762 = 0;
+    g_I4758 = 0;
+    g_I475A = 0;
+    g_I4754 = 0;
+    g_I4764 = 0;
+    g_I475C = 0;
+    g_I4766 = 0;
+    g_I474E = 0;
+    g_I4750 = 0;
+    g_I4752 = 0;
+    g_I475E = 0;
+    g_I4768 = 0;
+    g_BDC0 = 0;
+    g_I4770 = 0;
+    g_I4772 = 4;
+    g_I4776 = 1;
+    g_I4774 = 1;
+    g_I476E = 1;
+    g_I476C = 2;
+    for (i = 0; i < 8; i++)
+        g_I4778[i] = 0;
 }
 
 void far FUN_071F5(void)
