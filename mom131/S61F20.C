@@ -1,4 +1,4 @@
-/* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
+/* FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
    FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
@@ -14,14 +14,14 @@
    Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
-char *g_C2FC;
-int g_C2FE;
-int g_C300;
-int g_C302;
-int g_C304;
-int g_C306;
-char *g_4AB4[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"};
-char *g_4ACA[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"};
+char *treasure_text;
+int treasure_box_has_buttons;    /* 1 Yes/No buttons, 0 none */
+int found_items_plane;
+int found_items_y;
+int found_items_x;
+int found_items_at_square;    /* 1 while placing items found at a map square */
+char *lair_site_names[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"}; /* by Lair_Site type */
+char *lair_site_articles[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"}; /* by Lair_Site type */
 
 int far FUN_61F20(int p1, int p2, int p3)
 {
@@ -142,12 +142,12 @@ int far FUN_62084(int p1, int p2)
             FUN_44927();
             FUN_06DC3();
             FUN_127E3();
-            g_C306 = 1;
-            g_C304 = lair_sites[idx].x;
-            g_C302 = lair_sites[idx].y;
-            g_C300 = lair_sites[idx].plane;
+            found_items_at_square = 1;
+            found_items_x = lair_sites[idx].x;
+            found_items_y = lair_sites[idx].y;
+            found_items_plane = lair_sites[idx].plane;
             FUN_58D6D(lair_sites[idx].num_items, items);
-            g_C306 = 0;
+            found_items_at_square = 0;
             g_9990 = save;
         }
         if (spell > -1)
@@ -174,25 +174,25 @@ int far FUN_623EE(int p1)
 
     FUN_181FC(1, &standard_mouse_regions[0]);
     kind = lair_sites[idx].type;
-    g_C2FC = FUN_07AD2(500);
+    treasure_text = FUN_07AD2(500);
     buf = FUN_07B09(100);
-    strcpy(g_C2FC, "You have found ");
-    strcat(g_C2FC, g_4ACA[kind]);
-    strcat(g_C2FC, " ");
-    strcat(g_C2FC, g_4AB4[kind]);
-    strcat(g_C2FC, ".");
+    strcpy(treasure_text, "You have found ");
+    strcat(treasure_text, lair_site_articles[kind]);
+    strcat(treasure_text, " ");
+    strcat(treasure_text, lair_site_names[kind]);
+    strcat(treasure_text, ".");
     guarded = 0;
     if ((lair_sites[idx].guard1_count & 15) > 0) {
         guarded = 1;
-        strcat(g_C2FC, "  Scouts have spotted ");
+        strcat(treasure_text, "  Scouts have spotted ");
         if (unit_types[lair_sites[idx].guard1_unit_type].figures == 1) {
-            strcat(g_C2FC, FUN_62B9B((int)unit_types[lair_sites[idx].guard1_unit_type].name));
-            strcat(g_C2FC, " ");
+            strcat(treasure_text, FUN_62B9B((int)unit_types[lair_sites[idx].guard1_unit_type].name));
+            strcat(treasure_text, " ");
         }
-        strcat(g_C2FC, unit_types[lair_sites[idx].guard1_unit_type].name);
-        strcat(g_C2FC, " within the ");
-        strcat(g_C2FC, g_4AB4[kind]);
-        strcat(g_C2FC, ".  Do you wish to enter?");
+        strcat(treasure_text, unit_types[lair_sites[idx].guard1_unit_type].name);
+        strcat(treasure_text, " within the ");
+        strcat(treasure_text, lair_site_names[kind]);
+        strcat(treasure_text, ".  Do you wish to enter?");
     }
     anim = 0;
     if (kind > 0 && kind < 4)
@@ -201,7 +201,7 @@ int far FUN_623EE(int p1)
     h = FUN_08266("RELOAD", kind + 9, g_998E);
     confirm_yes_button = FUN_08283("RESOURCE", 3, g_998E);
     confirm_no_button = FUN_08283("RESOURCE", 4, g_998E);
-    result = FUN_62F3C(0xA0, 0x3C, g_C2FC, h, 0, 0, guarded, anim);
+    result = FUN_62F3C(0xA0, 0x3C, treasure_text, h, 0, 0, guarded, anim);
     FUN_D20F0();
     if (guarded == 0)
         result = 1;
@@ -220,38 +220,38 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     int found;
     char name[30];
 
-    g_C2FC = FUN_07AD2(500);
+    treasure_text = FUN_07AD2(500);
     buf = FUN_07B09(100);
     for (i = 0; i < 3; i++)
         names[i] = FUN_07B09(20);
     h = FUN_08266("RELOAD", 20, g_998E);
-    strcpy(g_C2FC, "Inside you find ");
+    strcpy(treasure_text, "Inside you find ");
     if (total < 1)
-        strcat(g_C2FC, "absolutely nothing");
+        strcat(treasure_text, "absolutely nothing");
     found = 0;
     if (lair_sites[idx].gold > 1) {
-        FUN_62B5C(&found, total, g_C2FC);
+        FUN_62B5C(&found, total, treasure_text);
         itoa(lair_sites[idx].gold, buf, 10);
-        strcat(g_C2FC, buf);
-        strcat(g_C2FC, " gold");
+        strcat(treasure_text, buf);
+        strcat(treasure_text, " gold");
     }
     if (lair_sites[idx].mana > 1) {
-        FUN_62B5C(&found, total, g_C2FC);
+        FUN_62B5C(&found, total, treasure_text);
         itoa(lair_sites[idx].mana, buf, 10);
-        strcat(g_C2FC, buf);
-        strcat(g_C2FC, " mana crystals");
+        strcat(treasure_text, buf);
+        strcat(treasure_text, " mana crystals");
     }
     if (prisoner != -1) {
-        FUN_62B5C(&found, total, g_C2FC);
-        strcat(g_C2FC, "a prisoner");
+        FUN_62B5C(&found, total, treasure_text);
+        strcat(treasure_text, "a prisoner");
     }
     if (spell > -1) {
-        FUN_62B5C(&found, total, g_C2FC);
+        FUN_62B5C(&found, total, treasure_text);
         FUN_08211(name, 0, &spell_data[spell]);
-        strcat(g_C2FC, FUN_62B9B((int)name));
-        strcat(g_C2FC, " ");
-        strcat(g_C2FC, name);
-        strcat(g_C2FC, " spell");
+        strcat(treasure_text, FUN_62B9B((int)name));
+        strcat(treasure_text, " ");
+        strcat(treasure_text, name);
+        strcat(treasure_text, " spell");
     }
     if (count > 0) {
         cnt[0] = 1;
@@ -263,18 +263,18 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
             total--;
         }
         for (i = 0; i < count; i++) {
-            FUN_62B5C(&found, total, g_C2FC);
+            FUN_62B5C(&found, total, treasure_text);
             if (ids[i] < 100) {
                 itoa(cnt[i], buf, 10);
-                strcat(g_C2FC, buf);
-                strcat(g_C2FC, " ");
-                strcat(g_C2FC, g_1EDA[ids[i]]);
-                strcat(g_C2FC, " spell book");
+                strcat(treasure_text, buf);
+                strcat(treasure_text, " ");
+                strcat(treasure_text, g_1EDA[ids[i]]);
+                strcat(treasure_text, " spell book");
                 if (cnt[i] > 1)
-                    strcat(g_C2FC, "s");
+                    strcat(treasure_text, "s");
             } else {
-                strcat(g_C2FC, "a retort of ");
-                strcat(g_C2FC, g_0130[ids[i] - 100]);
+                strcat(treasure_text, "a retort of ");
+                strcat(treasure_text, g_0130[ids[i] - 100]);
             }
         }
     }
@@ -306,23 +306,23 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         for (i = 0; i < n; i++) {
             if (cnt[i] == -1)
                 continue;
-            FUN_62B5C(&found, total, g_C2FC);
+            FUN_62B5C(&found, total, treasure_text);
             if (cnt[i] > 1) {
                 itoa(cnt[i], buf, 10);
-                strcat(g_C2FC, buf);
-                strcat(g_C2FC, " ");
-                strcat(g_C2FC, names[i]);
-                strcat(g_C2FC, "s");
+                strcat(treasure_text, buf);
+                strcat(treasure_text, " ");
+                strcat(treasure_text, names[i]);
+                strcat(treasure_text, "s");
             } else {
                 strcpy(buf, names[i]);
-                strcat(g_C2FC, FUN_62B9B((int)buf));
-                strcat(g_C2FC, " ");
-                strcat(g_C2FC, buf);
+                strcat(treasure_text, FUN_62B9B((int)buf));
+                strcat(treasure_text, " ");
+                strcat(treasure_text, buf);
             }
         }
     }
-    strcat(g_C2FC, ".");
-    FUN_D0744(0xBE, p2, 3, g_C2FC, 0, h, 2, 8, 0, 0, 0, 2, 0);
+    strcat(treasure_text, ".");
+    FUN_D0744(0xBE, p2, 3, treasure_text, 0, h, 2, 8, 0, 0, 0, 2, 0);
 }
 
 void far FUN_62B1B(int p1, int p2)
@@ -465,7 +465,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     FUN_138DC(p4);
     FUN_0F818();
     g_CB4E = p3;
-    g_C2FE = p7;
+    treasure_box_has_buttons = p7;
     notice_picture1 = p4;
     notice_picture1_x = p5;
     notice_picture1_y = p6;
@@ -484,7 +484,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     yes = -1000;
     no = -1000;
     box = -1000;
-    if (g_C2FE == 1) {
+    if (treasure_box_has_buttons == 1) {
         yes = FUN_1DB79(g_CB52 + 100, y + 5, "", confirm_yes_button, "Y", -1);
         no = FUN_1DB79(g_CB52 + 0x11, y + 5, "", confirm_no_button, "N", -1);
         box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, "", -1);
@@ -532,7 +532,7 @@ void far FUN_63138(void)
     FUN_13A01(g_CB52, g_CB50, g_991A);
     FUN_0B2A7();
     FUN_13913(g_CB52 + 7, g_CB50 + 7, notice_picture1);
-    if (g_C2FE == 0)
+    if (treasure_box_has_buttons == 0)
         FUN_13913(g_CB52, h, g_991C);
     else
         FUN_13913(g_CB52, h, g_991E);

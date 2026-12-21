@@ -763,8 +763,8 @@ extern char spells_suffix[];
 extern char compix_lbx[];
 extern char escape_hotkey[];
 extern char g_5B9B[];
-extern char *g_4AB4[];
-extern char *g_4ACA[];
+extern char *lair_site_names[];
+extern char *lair_site_articles[];
 extern int g_707A;
 extern int g_305E;
 extern int g_3060;
@@ -2945,8 +2945,8 @@ extern char *g_C2EE, *g_C2EC;
 /* S616D0.C */
 extern int g_C2FA, g_C2F8, g_C2F6, g_C2F4, g_C2F2, g_C2F0;
 /* S61F20.C */
-extern int g_C306, g_C304, g_C302, g_C300, g_C2FE;
-extern char *g_C2FC;
+extern int found_items_at_square, found_items_x, found_items_y, found_items_plane, treasure_box_has_buttons;
+extern char *treasure_text;
 /* S63790.C */
 extern char *g_C31E, *g_C312[], g_C310[];
 extern int last_acceptance_score, *war_target_list, *ally_list, num_allies;

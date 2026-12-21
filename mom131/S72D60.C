@@ -129,12 +129,12 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                 unit_list[units[i]].plane = g_C47C;
             }
         }
-        g_C306 = 1;
-        g_C304 = g_C480;
-        g_C302 = g_C47E;
-        g_C300 = g_C47C;
+        found_items_at_square = 1;
+        found_items_x = g_C480;
+        found_items_y = g_C47E;
+        found_items_plane = g_C47C;
         FUN_7DAF0(attacker, l8, buf);
-        g_C306 = 0;
+        found_items_at_square = 0;
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != 0) {
                 if (attacker < 6 && defender < 6)
@@ -157,7 +157,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         }
     } else {
         FUN_7DAF0(defender, l8, buf);
-        g_C306 = 0;
+        found_items_at_square = 0;
         if (combat_target_type == 1) {
             if (city_list[combat_target_idx].owner != defender) {
                 if (city_list[combat_target_idx].size != 0) {

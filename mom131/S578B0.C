@@ -63,7 +63,7 @@ void far FUN_578B0(void)
             FUN_619C5();
             held_item = pending_item;
             held_item_source = 6;
-            if (g_C306 == 1) held_item_source = 7;
+            if (found_items_at_square == 1) held_item_source = 7;
             FUN_224B9(FUN_57E27, 1);
             FUN_58266();
             continue;
@@ -298,9 +298,9 @@ int far FUN_5839E(int a, int b)
         else return 0;
     }
     if (a == 7) {
-        if (unit_list[wizard_records[0].heroes[b].unit_idx].x == g_C304 &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].y == g_C302 &&
-            unit_list[wizard_records[0].heroes[b].unit_idx].plane == g_C300)
+        if (unit_list[wizard_records[0].heroes[b].unit_idx].x == found_items_x &&
+            unit_list[wizard_records[0].heroes[b].unit_idx].y == found_items_y &&
+            unit_list[wizard_records[0].heroes[b].unit_idx].plane == found_items_plane)
             return 1;
         else return 0;
     }

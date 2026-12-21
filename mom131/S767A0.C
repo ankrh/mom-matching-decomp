@@ -117,7 +117,7 @@ void far FUN_767A0(void)
             }
             break;
         case 5:
-            strcpy(text_buf, g_4AB4[lair_sites[combat_target_idx].type]);
+            strcpy(text_buf, lair_site_names[lair_sites[combat_target_idx].type]);
             pos = 0;
             found = 0;
             for (i = 0; i < strlen(text_buf); pos++, i++) {

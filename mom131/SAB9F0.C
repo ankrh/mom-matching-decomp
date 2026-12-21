@@ -179,10 +179,10 @@ void far FUN_ABD91(int arg)
         }
         FUN_4533A(arg, &n, list);
     }
-    g_C306 = 1;
-    g_C304 = city_list[arg].x;
-    g_C302 = city_list[arg].y;
-    g_C300 = city_list[arg].plane;
+    found_items_at_square = 1;
+    found_items_x = city_list[arg].x;
+    found_items_y = city_list[arg].y;
+    found_items_plane = city_list[arg].plane;
     FUN_7DAF0(city_list[arg].owner, cnt, buf);
     if (n != old_n && city_list[arg].owner == 0) {
         j = 0;
@@ -254,10 +254,10 @@ void far FUN_ABFDD(int arg)
             continue;
         a = unit_list[i].owner;
         b = 0;
-        g_C306 = 1;
-        g_C304 = unit_list[i].x;
-        g_C302 = unit_list[i].y;
-        g_C300 = unit_list[i].plane;
+        found_items_at_square = 1;
+        found_items_x = unit_list[i].x;
+        found_items_y = unit_list[i].y;
+        found_items_plane = unit_list[i].plane;
         FUN_A41C0(i, 0x73, &b, c, 0);
         FUN_7DAF0(a, b, c);
         if (a == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {

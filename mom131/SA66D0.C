@@ -84,10 +84,10 @@ int far FUN_A6741(int player)
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
-        g_C306 = 1;
-        g_C304 = unit_list[i].x;
-        g_C302 = unit_list[i].y;
-        g_C300 = unit_list[i].plane;
+        found_items_at_square = 1;
+        found_items_x = unit_list[i].x;
+        found_items_y = unit_list[i].y;
+        found_items_plane = unit_list[i].plane;
         FUN_96984(i, 0);
         FUN_7DAF0(owner, n, found);
     }
@@ -136,10 +136,10 @@ int far FUN_A697D(int player)
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
             if (n > 0) {
-                g_C306 = 1;
-                g_C304 = unit_list[i].x;
-                g_C302 = unit_list[i].y;
-                g_C300 = unit_list[i].plane;
+                found_items_at_square = 1;
+                found_items_x = unit_list[i].x;
+                found_items_y = unit_list[i].y;
+                found_items_plane = unit_list[i].plane;
                 FUN_7DAF0(owner, n, found);
             }
         }

@@ -1,7 +1,7 @@
 /*
    FUN_A4010: takes 1-10% of player p's FUN_9801A value as r (at least 1), stores the sum of
    the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
-   FUN_A40CE: stores unit's unit_list f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
+   FUN_A40CE: stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs
    FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.
    FUN_A41C0: applies FUN_87036's three damage values to unit's record in battle_units (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
@@ -78,10 +78,10 @@ void far FUN_A40CE(int unit, int e)
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
     count = 0;
-    g_C306 = 1;
-    g_C304 = x;
-    g_C302 = y;
-    g_C300 = plane;
+    found_items_at_square = 1;
+    found_items_x = x;
+    found_items_y = y;
+    found_items_plane = plane;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
@@ -172,10 +172,10 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         FUN_96984(i, 0);
     }
     FUN_07CF0(g_998E);
-    g_C306 = 1;
-    g_C304 = x;
-    g_C302 = y;
-    g_C300 = plane;
+    found_items_at_square = 1;
+    found_items_x = x;
+    found_items_y = y;
+    found_items_plane = plane;
     FUN_7DAF0(owner, count, list);
 }
 
@@ -615,10 +615,10 @@ int far FUN_A5B60(int p)
             FUN_07CF0(g_998E);
         }
         city_list[c].population = left;
-        g_C306 = 1;
-        g_C304 = city_list[c].x;
-        g_C302 = city_list[c].y;
-        g_C300 = city_list[c].plane;
+        found_items_at_square = 1;
+        found_items_x = city_list[c].x;
+        found_items_y = city_list[c].y;
+        found_items_plane = city_list[c].plane;
         FUN_7DAF0(city_list[c].owner, count, list);
     }
     return r;
@@ -755,10 +755,10 @@ void far FUN_A6061(int p)
                 }
             }
         }
-        g_C306 = 1;
-        g_C304 = city_list[i].x;
-        g_C302 = city_list[i].y;
-        g_C300 = city_list[i].plane;
+        found_items_at_square = 1;
+        found_items_x = city_list[i].x;
+        found_items_y = city_list[i].y;
+        found_items_plane = city_list[i].plane;
         FUN_7DAF0(p, n, list);
     }
     FUN_24A57();
