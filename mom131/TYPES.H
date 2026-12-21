@@ -715,7 +715,13 @@ struct Path_Cache_Entry {
     signed char step_y[0x23];
     signed char step_move_cost[0x23];     /* moves each step costs */
 };
-struct s_511C { int f_00; int f_02; int f_04; signed char f_06; char f_07; };
+struct Defeat_Frame {
+    int x;           /* screen column of the picture's top left */
+    int y;           /* screen row of the picture's top left */
+    int angle;           /* rotation, degrees */
+    signed char scale;   /* size, percent */
+    char f_07;
+};
 struct s_999E { int f_00, f_02; };
 struct Help_Record {
     char title[0x1E];

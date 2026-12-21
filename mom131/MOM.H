@@ -929,7 +929,7 @@ extern int g_8298;
 extern char *g_0130[];
 extern int g_347E;
 void far FUN_173A5(int);
-extern struct s_511C g_511C[];
+extern struct Defeat_Frame defeat_frames[];
 extern char g_2E22[];
 extern char g_2E17[];
 extern char g_2E24[];

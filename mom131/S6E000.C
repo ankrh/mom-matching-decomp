@@ -3,7 +3,7 @@
  * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws g_BFBC, and advances the frame.
  * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
  * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
- * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
+ * FUN_6F3F4: updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in city_list's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws g_C5CE, g_C5D2 unless g_C5C2 is 5, and g_C5D0 at fixed positions.
  * FUN_6ED16: unless g_C5C2 is 5 (then returns 0), draws g_C5D4, calls FUN_15C35, and draws g_C5D2 and g_C5D0.
@@ -46,7 +46,7 @@ int g_C5CE;
 int g_C5D0;
 int g_C5D2;
 int g_C5D4;
-struct s_511C g_511C[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 0x104, 5, 0}};
+struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 0x104, 5, 0}};
 void far FUN_6E000(int loser, int winner, int city)
 {
     int k;
@@ -665,11 +665,11 @@ void far FUN_6F3F4(void)
     FUN_1278A();
     FUN_15C35();
     if (g_C5BC < 27) {
-        x = g_511C[g_C5BC].f_00;
-        y = g_511C[g_C5BC].f_02;
+        x = defeat_frames[g_C5BC].x;
+        y = defeat_frames[g_C5BC].y;
         FUN_13BBB(g_C5BE, g_C5BA);
-        FUN_15AE7(g_C5BA, g_511C[g_C5BC].f_06, g_511C[g_C5BC].f_06);
-        FUN_13DFC(x, y, g_511C[g_C5BC].f_04, g_C5BA);
+        FUN_15AE7(g_C5BA, defeat_frames[g_C5BC].scale, defeat_frames[g_C5BC].scale);
+        FUN_13DFC(x, y, defeat_frames[g_C5BC].angle, g_C5BA);
     }
     g_C5C8++;
     g_C5BC++;

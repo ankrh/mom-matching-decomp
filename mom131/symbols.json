@@ -2242,7 +2242,7 @@
   "g_4EBC": {"WIZARDS.EXE": "ds:0x4EBC"},
   "g_4EBE": {"WIZARDS.EXE": "ds:0x4EBE"},
   "g_50AC": {"WIZARDS.EXE": "ds:0x50AC"},
-  "g_511C": {"WIZARDS.EXE": "ds:0x511C"},
+  "defeat_frames": {"WIZARDS.EXE": "ds:0x511C"},
   "g_56E8": {"WIZARDS.EXE": "ds:0x56E8"},
   "g_5852": {"WIZARDS.EXE": "ds:0x5852"},
   "g_5858": {"WIZARDS.EXE": "ds:0x5858"},
