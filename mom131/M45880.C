@@ -3,7 +3,8 @@
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
-   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set. */
+   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
+   * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -473,7 +474,25 @@ void far FUN_M46FA6(void)
 
 void far FUN_M47C2B(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_9998->f_00 = 50;
+    g_9998->f_02 = 0;
+    g_9998->f_08 = 0;
+    g_9998->f_0E = 0;
+    g_9998->f_10 = 0;
+    g_9998->f_18 = 0;
+    g_9998->f_1E = 0;
+    g_9998->f_24 = 0;
+    g_9998->f_2C = 0;
+    g_9998->f_32 = 0;
+    g_9998->f_38 = 0;
+    g_9998->f_3E = 0;
+    g_9998->f_44 = 0;
+    g_9998->f_4C = 0;
+    g_9998->f_50 = 0;
+    g_9998->f_54 = 0;
+    g_9998->f_58 = 0;
+    g_9998->f_5C = 0;
+    g_9998->f_60 = 0;
 }
 
 void far FUN_M47CED(void)
