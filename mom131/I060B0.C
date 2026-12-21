@@ -450,9 +450,9 @@ void far FUN_I08D36(void)
     FUN_2467B(g_I1F2E);
 }
 
-void far FUN_I08D45(void)
+void far FUN_07215(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_2467B(g_I1F34);
 }
 
 void far FUN_I08D54(void)
