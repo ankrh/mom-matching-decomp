@@ -10,17 +10,17 @@
    and have f_03 == -1 to g_9BE8.
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
-   FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of g_9ECA[a], links
+   FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
    it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
    FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
-   one, or FUN_B4B90's pick for a == 0, which also moves the new record to g_9ECA[a]'s position),
+   one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
    FUN_AC84E: compares FUN_96E87's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
    FUN_AC91B: flips f_02 of the unit_list records FUN_96E87 lists at (a, b) for side c, redraws
    (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
-   FUN_ACA3D: fails if a g_9ECA entry has f_482[20] > 0; else flips f_02 of the unit_list records at
+   FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
@@ -40,10 +40,10 @@
    animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
    FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
-   which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, g_9ECA[0].f_482[22] > 0) place.
+   which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, wizard_records[0].f_482[22] > 0) place.
    FUN_ADCA5: picks a g_9CBC entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
-   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to g_9ECA[a] and g_9CC8[a] (f_03 = 1)
-   and its f_0E to g_9ECA[a].f_15; returns the pick's result.
+   FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and g_9CC8[a] (f_03 = 1)
+   and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
 #include "MOM.H"
 
@@ -92,7 +92,7 @@ int far FUN_AB9F0(register int a, int b)
             FUN_450AA();
         }
     } else {
-        if (g_BDB8 == 1 && g_9ECA[0].f_482[22] > 0 && g_9ECA[0].f_128[a] == 1) {
+        if (g_BDB8 == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
             if (g_9232[a][j].f_02 & 0x40000000L)
                 FUN_B6C92(-3, 3, a);
             else
@@ -142,9 +142,9 @@ int far FUN_ABC11(register int a)
         FUN_4A5D0();
         r = FUN_A2144(slot, j, 1);
         if (r == 1) {
-            g_BD84 = g_9ECA[a].f_2E;
-            g_BD82 = g_9ECA[a].f_30;
-            g_BD86 = g_9ECA[a].f_32;
+            g_BD84 = wizard_records[a].summoning_circle_x;
+            g_BD82 = wizard_records[a].summoning_circle_y;
+            g_BD86 = wizard_records[a].summoning_circle_plane;
             FUN_450AA();
         }
     } else {
@@ -290,22 +290,22 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     unit_list[g_BD92 - 1].finished = 0;
     unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
     unit_list[g_BD92 - 1].hero_idx = c;
-    g_9ECA[a].f_76[c].f_00 = g_BD92 - 1;
-    FUN_A66D0(b, g_9ECA[a].f_76[c].f_16);
+    wizard_records[a].heroes[c].f_00 = g_BD92 - 1;
+    FUN_A66D0(b, wizard_records[a].heroes[c].f_16);
     for (i = 0; i < 3; i++)
-        g_9ECA[a].f_76[c].f_10[i] = -1;
+        wizard_records[a].heroes[c].f_10[i] = -1;
     if (d == 1) {
         if (a == 0) {
-            FUN_08211(g_9ECA[0].f_76[c].f_02, 0, &g_9EC6[b]);
+            FUN_08211(wizard_records[0].heroes[c].f_02, 0, &g_9EC6[b]);
             unit_list[g_BD92 - 1].experience = g_9EC6[b].f_0E;
             unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
         } else {
-            FUN_08C3F("NAMES", 0, g_9ECA[a].f_76[c].f_02, a * 35 + b, 1, 13);
+            FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
             unit_list[g_BD92 - 1].level = abs(g_9232[a][b].f_00) - 1;
             unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
         }
     } else {
-        FUN_08C3F("NAMES", 0, g_9ECA[a].f_76[c].f_02, a * 35 + b, 1, 13);
+        FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
         if (g_9232[a][b].f_00 > 6)
             g_9232[a][b].f_00 = 6;
         unit_list[g_BD92 - 1].level = g_9232[a][b].f_00;
@@ -355,13 +355,13 @@ int far FUN_AC5A0(register int a)
             else
                 j = FUN_B4B90(count, list);
             FUN_AC2B6(a, j, slot, 1);
-            unit_list[g_BD92 - 1].x = g_9ECA[a].f_2E;
-            unit_list[g_BD92 - 1].y = g_9ECA[a].f_30;
-            unit_list[g_BD92 - 1].plane = g_9ECA[a].f_32;
+            unit_list[g_BD92 - 1].x = wizard_records[a].summoning_circle_x;
+            unit_list[g_BD92 - 1].y = wizard_records[a].summoning_circle_y;
+            unit_list[g_BD92 - 1].plane = wizard_records[a].summoning_circle_plane;
             FUN_979A2(g_BD92 - 1);
             FUN_B1A03(0x85);
             FUN_B1D29(0x85);
-            FUN_B1D9F(g_9ECA[a].f_2E, g_9ECA[a].f_30, g_9ECA[a].f_32);
+            FUN_B1D9F(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
             unit_list[g_BD92 - 1].finished = 0;
             unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
             if (a == 0) {
@@ -463,7 +463,7 @@ int far FUN_ACA3D(register int a)
     save86 = g_BD86;
     n = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[i].f_482[20] > 0) {
+        if (wizard_records[i].enchantments[20] > 0) {
             if (a == 0) {
                 FUN_08C3F("message", 0, g_C7FC, 0x36, 1, 0x96);
                 FUN_CF636(g_C7FC);
@@ -878,13 +878,13 @@ int far FUN_ADA97(register int a)
         if (a == 0 || g_9CBC[u].f_12 == 0
             || (g_BDB8 == 1
                 && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
-                && g_9ECA[0].f_482[22] > 0))
+                && wizard_records[0].enchantments[22] > 0))
             FUN_B7148(u, 3, a);
         g_9CBC[u].f_1F[0x42 - 0x1F] = 1;
         if (a == 0 || g_9CBC[u].f_12 == 0
             || (g_BDB8 == 1
                 && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
-                && g_9ECA[0].f_482[22] > 0))
+                && wizard_records[0].enchantments[22] > 0))
             FUN_B73AF(u, 3, a);
     }
     FUN_07CF0(g_998E);
@@ -911,14 +911,14 @@ int far FUN_ADCA5(int arg)
         r = FUN_E0F89(5, &u, 0x1C, a);
     if (r == 1) {
         FUN_B7148(u, 0xD6, a);
-        g_9ECA[a].f_2E = g_9CBC[u].f_0F;
-        g_9ECA[a].f_30 = g_9CBC[u].f_10;
-        g_9ECA[a].f_32 = g_9CBC[u].f_11;
+        wizard_records[a].summoning_circle_x = g_9CBC[u].f_0F;
+        wizard_records[a].summoning_circle_y = g_9CBC[u].f_10;
+        wizard_records[a].summoning_circle_plane = g_9CBC[u].f_11;
         g_9CC8[a].f_00 = g_9CBC[u].f_0F;
         g_9CC8[a].f_01 = g_9CBC[u].f_10;
         g_9CC8[a].f_02 = g_9CBC[u].f_11;
         g_9CC8[a].f_03 = 1;
-        g_9ECA[a].f_15 = g_9CBC[u].f_0E;
+        wizard_records[a].capital_race = g_9CBC[u].f_0E;
         FUN_B73AF(u, 0xD6, a);
     }
     FUN_07CF0(g_998E);

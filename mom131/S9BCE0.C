@@ -1,6 +1,6 @@
 /*
    FUN_9BCE0: settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5
-   units and raises f_34 4 ones as type 0xAE, moves g_9ECA f_24 and g_C926 for a g_9284 1 city,
+   units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a g_9284 1 city,
    removes the dead (their heroes go to the count/list arrays or FUN_7DB64), recomputes survivors'
    f_11, adds experience to f_0E, then shows FUN_9D71C and the g_C7FC report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
@@ -9,11 +9,11 @@
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D71C: loads the g_C9D0 picture chosen by g_C97E, g_9284 and g_C586, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
-   pays g_9CBC[g_9286].f_13 + 1 from g_9ECA[0].f_24 and g_C926, adding g_938C f_2C / 10 to g_C976.
+   pays g_9CBC[g_9286].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding g_938C f_2C / 10 to g_C976.
    FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
    g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
    FUN_9DF98: for a g_9CBC record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
-   otherwise its f_14 share, among the g_BD94 records of the same f_12, of g_9ECA[f_12].f_356.
+   otherwise its f_14 share, among the g_BD94 records of the same f_12, of wizard_records[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
@@ -106,9 +106,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
         if (battle_units[i].status == 1) {
             owner = battle_units[i].owner;
-            unit_list[battle_units[i].unit_idx].x = g_9ECA[owner].f_2E;
-            unit_list[battle_units[i].unit_idx].y = g_9ECA[owner].f_30;
-            unit_list[battle_units[i].unit_idx].plane = g_9ECA[owner].f_32;
+            unit_list[battle_units[i].unit_idx].x = wizard_records[owner].summoning_circle_x;
+            unit_list[battle_units[i].unit_idx].y = wizard_records[owner].summoning_circle_y;
+            unit_list[battle_units[i].unit_idx].plane = wizard_records[owner].summoning_circle_plane;
             unit_list[battle_units[i].unit_idx].finished = 1;
             FUN_979A2(battle_units[i].unit_idx);
             battle_units[i].status = 0;
@@ -138,7 +138,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             alive++;
             exp += 2;
         }
-        if (g_9ECA[player].f_482[2] > 0 && battle_units[i].status == 4 && battle_units[i].race < 0xF &&
+        if (wizard_records[player].enchantments[2] > 0 && battle_units[i].status == 4 && battle_units[i].race < 0xF &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && alive < 9) {
             if (battle_units[i].owner != player) {
                 exp += 2;
@@ -163,9 +163,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         g_C978 = 0;
         if (player == g_C586) {
             if (g_C584 != 5) {
-                g_9ECA[g_C584].f_24 -= g_9CBC[g_9286].f_13;
-                if (g_9ECA[g_C584].f_24 < 0) {
-                    g_9ECA[g_C584].f_24 = 0;
+                wizard_records[g_C584].fame -= g_9CBC[g_9286].f_13;
+                if (wizard_records[g_C584].fame < 0) {
+                    wizard_records[g_C584].fame = 0;
                 }
             }
             if (g_C584 == 0) {
@@ -188,7 +188,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 if (g_C976 < 0) {
                     g_C976 = 0;
                 }
-                g_9ECA[player].f_24 = g_9ECA[player].f_24 + g_C976;
+                wizard_records[player].fame = wizard_records[player].fame + g_C976;
                 if (player == 0) {
                     g_C926 += g_C976;
                 }
@@ -198,20 +198,20 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     FUN_40478(player, g_C976);
                 }
                 if (g_9CBC[g_9286].f_12 < g_BD9C) {
-                    g_9ECA[g_C584].f_356 -= g_C976;
+                    wizard_records[g_C584].gold -= g_C976;
                 }
             } else {
                 g_C976 = g_9CBC[g_9286].f_13;
                 if (player == 0) {
                     g_C926 -= g_C976;
                 }
-                g_9ECA[player].f_24 -= g_C976;
-                if (g_9ECA[player].f_24 < 0) {
-                    g_9ECA[player].f_24 = 0;
+                wizard_records[player].fame -= g_C976;
+                if (wizard_records[player].fame < 0) {
+                    wizard_records[player].fame = 0;
                 }
                 g_C976 = FUN_9DF98(g_9286);
                 if (g_9CBC[g_9286].f_12 < g_BD9C) {
-                    g_9ECA[g_C584].f_356 -= g_C976;
+                    wizard_records[g_C584].gold -= g_C976;
                 }
                 for (i = 3; i < 0x24; i++) {
                     if (g_9CBC[g_9286].f_1F[i] > -1) {
@@ -334,23 +334,23 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] > -1) {
+                    if (wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] > -1) {
                         if (battle_units[i].status == 6) {
-                            FUN_7DB64(g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
+                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
                         } else if (*(int *)count < 18) {
-                            ((int *)list)[*(int *)count] = g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
+                            ((int *)list)[*(int *)count] = wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
                             *(int *)count = *(int *)count + 1;
                         } else {
-                            FUN_7DB64(g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
+                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
                         }
                     }
-                    g_9ECA[unit_list[battle_units[i].unit_idx].owner].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] = -1;
+                    wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] = -1;
                 }
                 if (battle_units[i].owner != player) {
                     if (battle_units[i].owner == 0) {
                         g_C926 -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                     }
-                    g_9ECA[battle_units[i].owner].f_24 -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
+                    wizard_records[battle_units[i].owner].fame -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                 }
             }
             FUN_96984(battle_units[i].unit_idx,
@@ -390,25 +390,25 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         if (player == 0) {
             g_C926++;
         }
-        g_9ECA[player].f_24 = g_9ECA[player].f_24 + 1;
+        wizard_records[player].fame = wizard_records[player].fame + 1;
         if (player == g_C586) {
-            if (g_9ECA[g_C584].f_24 > 20) {
+            if (wizard_records[g_C584].fame > 20) {
                 if (g_C584 == 0) {
                     g_C926--;
                 }
-                g_9ECA[g_C584].f_24--;
+                wizard_records[g_C584].fame--;
             }
-        } else if (g_9ECA[g_C586].f_24 > 20) {
+        } else if (wizard_records[g_C586].fame > 20) {
             if (g_C586 == 0) {
                 g_C926--;
             }
-            g_9ECA[g_C586].f_24--;
+            wizard_records[g_C586].fame--;
         }
     }
     if (player == 0) {
         g_C926 += fame;
     }
-    g_9ECA[player].f_24 += fame;
+    wizard_records[player].fame += fame;
     if (g_C586 == 0 || g_C584 == 0) {
         FUN_9D71C();
     }
@@ -433,7 +433,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             if (player == 0) {
                 strcat(g_C7FC, "you.");
             } else if (player != 5) {
-                strcat(g_C7FC, g_9ECA[player].f_01);
+                strcat(g_C7FC, wizard_records[player].name);
                 strcat(g_C7FC, ".");
             } else if (joined > 1) {
                 strcat(g_C7FC, " their creator.");
@@ -468,7 +468,7 @@ int far FUN_9D535(int player)
             }
         } else if (best < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                unit = g_9ECA[player].f_76[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
+                unit = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
                 if (unit > -1 && (g_9136[unit].f_2E & 1)) {
                     best = 10;
                     result = 10;
@@ -550,7 +550,7 @@ void far FUN_9D71C(void)
             result = FUN_9FACE("Do you wish to completely destroy this city?");
             if (result == 0) {
                 g_C974 = 1;
-                g_9ECA[0].f_24 -= g_9CBC[g_9286].f_13 + 1;
+                wizard_records[0].fame -= g_9CBC[g_9286].f_13 + 1;
                 g_C926 -= g_9CBC[g_9286].f_13 + 1;
                 for (i = 3; i < 0x24; i++) {
                     if (g_9CBC[g_9286].f_1F[i] > -1) {
@@ -731,7 +731,7 @@ int far FUN_9DF98(int city)
                 total += g_9CBC[i].f_14;
             }
         }
-        result = (long)g_9CBC[city].f_14 * g_9ECA[g_9CBC[city].f_12].f_356 / total;
+        result = (long)g_9CBC[city].f_14 * wizard_records[g_9CBC[city].f_12].gold / total;
     }
     return result;
 }

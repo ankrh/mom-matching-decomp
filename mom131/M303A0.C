@@ -22,7 +22,7 @@
    FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
    FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
    per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
-   FUN_M32DAA lists player 0's special abilities (flags of g_9ECA[0] from f_64, names from g_M1F96),
+   FUN_M32DAA lists player 0's special abilities (flags of wizard_records[0] from f_64, names from g_M1F96),
    comma-separated and ending in ".", and draws the list twice as a shadowed text block.
    FUN_M31741 draws the select-wizard/picture screen: background, button frames, the 14 preset names (the selected one pressed), the chosen wizard's portrait, special ability and name.
    FUN_62B5C increments a count and appends a list separator when needed.
@@ -39,7 +39,7 @@
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
    FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities.
    FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
-   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99).
+   FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner wizard_records[0].f_16 (returns 99).
    FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (g_M8D50) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7.
@@ -750,8 +750,8 @@ int far FUN_M31D36(void)
             if (g_M8E0C[i] == input) {
                 FUN_22515();
                 FUN_1A147();
-                g_9ECA[0].f_00 = i;
-                strcpy(g_9ECA[0].f_01, g_M2AD0[i].f_00);
+                wizard_records[0].portrait = i;
+                strcpy(wizard_records[0].name, g_M2AD0[i].f_00);
                 done = 1;
             }
         }
@@ -783,12 +783,12 @@ int far FUN_M31F20(void)
     FUN_0F818();
     FUN_225C1();
     FUN_0DE88(3, 8, 8);
-    strcpy(name, g_9ECA[0].f_01);
+    strcpy(name, wizard_records[0].name);
     result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, g_M2AC8, -1);
     FUN_0D89A(name);
     if (strlen(name) < 1)
-        strcpy(name, g_9ECA[0].f_01);
-    strcpy(g_9ECA[0].f_01, name);
+        strcpy(name, wizard_records[0].name);
+    strcpy(wizard_records[0].name, name);
     FUN_22515();
     if (result == -1)
         return -1;
@@ -805,16 +805,16 @@ void far FUN_M3202F(void)
     FUN_13913(0xB5, 0x11, g_M8E68);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Wizard's Name");
-    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
+    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
-    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
-    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
+    FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
     FUN_0C6BD(4, lo);
-    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     if (g_M8DE2 != 7) {
         g_M8DE2 = 0;
-        FUN_M32EF4(g_9ECA[0].f_00);
+        FUN_M32EF4(wizard_records[0].portrait);
         FUN_M32DAA();
     }
 }
@@ -854,19 +854,19 @@ int far FUN_M32148(void)
             if (g_M8E0C[i] == input) {
                 switch (i) {
                 case 0:
-                    g_9ECA[0].f_16 = 1;
+                    wizard_records[0].banner = 1;
                     break;
                 case 1:
-                    g_9ECA[0].f_16 = 0;
+                    wizard_records[0].banner = 0;
                     break;
                 case 2:
-                    g_9ECA[0].f_16 = 3;
+                    wizard_records[0].banner = 3;
                     break;
                 case 3:
-                    g_9ECA[0].f_16 = 2;
+                    wizard_records[0].banner = 2;
                     break;
                 case 4:
-                    g_9ECA[0].f_16 = 4;
+                    wizard_records[0].banner = 4;
                     break;
                 }
                 done = 1;
@@ -898,31 +898,31 @@ void far FUN_M3237C(void)
     FUN_13913(0x9E, 0, g_M8E68);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Banner");
-    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
+    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
-    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
-    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
+    FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
     FUN_0C6BD(4, lo);
-    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
-    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
         x += 8;
     }
@@ -955,7 +955,7 @@ int far FUN_M32550(void)
     FUN_1E9D3();
     done = 0;
     faded = 0;
-    abilities = &g_9ECA[0].f_64;
+    abilities = &wizard_records[0].alchemy;
     for (i = 0; i < 9; i++)
         g_M8E0C[i] = FUN_1DCC9(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, g_M303E + 11, -1);
     for (i = 0; i < 5; i++)
@@ -1059,33 +1059,33 @@ void far FUN_M329A7(void)
     FUN_13913(0xD0, 0x22, g_M8E4A);
     FUN_0C54E(5, 5);
     FUN_0CA11(0xF2, 1, "Select Race");
-    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
+    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
-    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
-    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
+    FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
     FUN_0C6BD(4, lo);
-    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     sel = FUN_1BDB9();
-    abilities = &g_9ECA[0].f_64;
+    abilities = &wizard_records[0].alchemy;
     x = 0x24;
-    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
         x += 8;
     }
@@ -1134,7 +1134,7 @@ void far FUN_M32DAA(void)
     unused = 0;
     n = 0;
     text[0] = 0;
-    abilities = &g_9ECA[0].f_64;
+    abilities = &wizard_records[0].alchemy;
     count = 0;
     for (i = 0; i < 18; i++)
         if (abilities[i] == 1)
@@ -1228,7 +1228,7 @@ int far FUN_M32FED(void)
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_1A104();
-    abilities = &g_9ECA[0].f_64;
+    abilities = &wizard_records[0].alchemy;
     done = 0;
     faded = 0;
     g_M8E48 = 0;
@@ -1256,11 +1256,11 @@ int far FUN_M32FED(void)
         g_M8E6A[i + 12] = FUN_1DCC9(0xFD, i * 7 + 5, 0x13F, i * 7 + 10, g_M303E + 11, -1);
     }
     esc = FUN_1DF57("\x1b");
-    g_9ECA[0].f_5A[0] = 0;
-    g_9ECA[0].f_5A[1] = 0;
-    g_9ECA[0].f_5A[2] = 0;
-    g_9ECA[0].f_5A[3] = 0;
-    g_9ECA[0].f_5A[4] = 0;
+    wizard_records[0].spell_books[0] = 0;
+    wizard_records[0].spell_books[1] = 0;
+    wizard_records[0].spell_books[2] = 0;
+    wizard_records[0].spell_books[3] = 0;
+    wizard_records[0].spell_books[4] = 0;
     FUN_224B9(FUN_M33830, 1);
     FUN_M35E33();
     while (done == 0) {
@@ -1274,8 +1274,8 @@ int far FUN_M32FED(void)
         for (i = 0; i < 18; i++)
             if (abilities[i] == 1)
                 picked++;
-        if ((input == g_M8E0C[0] && g_9ECA[0].f_5A[4] != 0)
-            || (input == g_M8E0C[1] && g_9ECA[0].f_5A[3] != 0))
+        if ((input == g_M8E0C[0] && wizard_records[0].spell_books[4] != 0)
+            || (input == g_M8E0C[1] && wizard_records[0].spell_books[3] != 0))
             g_M8D50 = 4;
         if (g_M8D50 > 0) {
             switch (g_M8D50) {
@@ -1418,11 +1418,11 @@ void far FUN_M33830(void)
     char flags[18] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
     register int i, j;
 
-    abilities = &g_9ECA[0].f_64;
+    abilities = &wizard_records[0].alchemy;
     sel = FUN_1A2DA();
     x = 0x24;
     FUN_13913(0, 0, g_M52B8);
-    FUN_13913(0x18, 10, g_M52C6[g_9ECA[0].f_00]);
+    FUN_13913(0x18, 10, g_M52C6[wizard_records[0].portrait]);
     FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
     count = 0;
     for (i = 0; i < 18; i++)
@@ -1434,68 +1434,68 @@ void far FUN_M33830(void)
             total++;
     if (abilities[9] == 1)
         total += 2;
-    g_M8E94 = 11 - total - g_9ECA[0].f_5A[3] - g_9ECA[0].f_5A[4] - g_9ECA[0].f_5A[2]
-        - g_9ECA[0].f_5A[0] - g_9ECA[0].f_5A[1];
+    g_M8E94 = 11 - total - wizard_records[0].spell_books[3] - wizard_records[0].spell_books[4] - wizard_records[0].spell_books[2]
+        - wizard_records[0].spell_books[0] - wizard_records[0].spell_books[1];
     before = g_M8E94;
     for (i = 0; i < 5; i++) {
         if (g_M8E0C[i] == sel) {
             switch (i) {
             case 0:
-                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[3];
+                g_M8E94 = g_M8E94 + wizard_records[0].spell_books[3];
                 for (j = 0; j < g_M8DE0 / 8; j++) {
-                    if (g_9ECA[0].f_5A[4] != 0)
+                    if (wizard_records[0].spell_books[4] != 0)
                         break;
                     if (g_M8E94 == 0)
                         break;
                     g_M8E94--;
                 }
-                g_9ECA[0].f_5A[3] = j;
+                wizard_records[0].spell_books[3] = j;
                 if (g_M8DE0 / 8 == j && g_M8E94 == before && g_M8E94 == 0)
                     g_M8E94 = -1;
                 break;
             case 1:
-                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[4];
+                g_M8E94 = g_M8E94 + wizard_records[0].spell_books[4];
                 for (j = 0; j < g_M8DDE / 8; j++) {
-                    if (g_9ECA[0].f_5A[3] != 0)
+                    if (wizard_records[0].spell_books[3] != 0)
                         break;
                     if (g_M8E94 == 0)
                         break;
                     g_M8E94--;
                 }
-                g_9ECA[0].f_5A[4] = j;
+                wizard_records[0].spell_books[4] = j;
                 if (g_M8DDE / 8 == j && g_M8E94 == before && g_M8E94 == 0)
                     g_M8E94 = -1;
                 break;
             case 2:
-                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[2];
+                g_M8E94 = g_M8E94 + wizard_records[0].spell_books[2];
                 for (j = 0; j < g_M8DDC / 8; j++) {
                     if (g_M8E94 == 0)
                         break;
                     g_M8E94--;
                 }
-                g_9ECA[0].f_5A[2] = j;
+                wizard_records[0].spell_books[2] = j;
                 if (g_M8DDC / 8 == j && g_M8E94 == before && g_M8E94 == 0)
                     g_M8E94 = -1;
                 break;
             case 3:
-                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[0];
+                g_M8E94 = g_M8E94 + wizard_records[0].spell_books[0];
                 for (j = 0; j < g_M8DDA / 8; j++) {
                     if (g_M8E94 == 0)
                         break;
                     g_M8E94--;
                 }
-                g_9ECA[0].f_5A[0] = j;
+                wizard_records[0].spell_books[0] = j;
                 if (g_M8DDA / 8 == j && g_M8E94 == before && g_M8E94 == 0)
                     g_M8E94 = -1;
                 break;
             case 4:
-                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[1];
+                g_M8E94 = g_M8E94 + wizard_records[0].spell_books[1];
                 for (j = 0; j < g_M8DD8 / 8; j++) {
                     if (g_M8E94 == 0)
                         break;
                     g_M8E94--;
                 }
-                g_9ECA[0].f_5A[1] = j;
+                wizard_records[0].spell_books[1] = j;
                 if (g_M8DD8 / 8 == j && g_M8E94 == before && g_M8E94 == 0)
                     g_M8E94 = -1;
                 break;
@@ -1507,27 +1507,27 @@ void far FUN_M33830(void)
         }
     }
     g_M8E98 = sel;
-    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         FUN_13913(i * 8 + 0xC5, 0x31, g_M8DE6[g_M8D7E[i]]);
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
         FUN_13913(i * 8 + 0xC5, 0x4B, g_M8DE6[g_M8D68[i] + 9]);
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
         FUN_13913(i * 8 + 0xC5, 0x65, g_M8DE6[g_M8DC0[i] + 12]);
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
         FUN_13913(i * 8 + 0xC5, 0x7F, g_M8DE6[g_M8D94[i] + 6]);
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
         FUN_13913(i * 8 + 0xC5, 0x99, g_M8DE6[g_M8DAA[i] + 3]);
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
         x += 8;
@@ -1542,27 +1542,27 @@ void far FUN_M33830(void)
         if (sel == g_M8E92)
             g_M8D50 = 1;
     }
-    if (g_9ECA[0].f_5A[0] > 3) {
+    if (wizard_records[0].spell_books[0] > 3) {
         flags[13] = 1;
         flags[3] = 1;
         flags[16] = 1;
     }
-    if (g_9ECA[0].f_5A[1] > 3) {
+    if (wizard_records[0].spell_books[1] > 3) {
         flags[14] = 1;
         flags[3] = 1;
         flags[16] = 1;
     }
-    if (g_9ECA[0].f_5A[2] > 3) {
+    if (wizard_records[0].spell_books[2] > 3) {
         flags[12] = 1;
         flags[3] = 1;
         flags[16] = 1;
     }
-    if (g_9ECA[0].f_5A[4] > 3) {
+    if (wizard_records[0].spell_books[4] > 3) {
         flags[15] = 1;
         flags[3] = 1;
         flags[16] = 1;
     }
-    if (g_9ECA[0].f_5A[3] > 3) {
+    if (wizard_records[0].spell_books[3] > 3) {
         flags[8] = 1;
         flags[3] = 1;
         flags[16] = 1;
@@ -1570,9 +1570,9 @@ void far FUN_M33830(void)
     n0 = 0;
     n1 = 0;
     for (i = 0; i < 5; i++) {
-        if (g_9ECA[0].f_5A[i] > 0)
+        if (wizard_records[0].spell_books[i] > 0)
             n0++;
-        if (g_9ECA[0].f_5A[i] > 1)
+        if (wizard_records[0].spell_books[i] > 1)
             n1++;
     }
     if (n0 > 1)
@@ -1584,7 +1584,7 @@ void far FUN_M33830(void)
             flags[realms[i]] = 0;
     if (abilities[9] != 1 && g_M8E94 < 3)
         flags[7] = 0;
-    if (g_9ECA[0].f_5A[2] > 0 && g_9ECA[0].f_5A[1] > 0 && g_9ECA[0].f_5A[0] > 0)
+    if (wizard_records[0].spell_books[2] > 0 && wizard_records[0].spell_books[1] > 0 && wizard_records[0].spell_books[0] > 0)
         flags[17] = 1;
     FUN_0DE88(0, 15);
     for (j = 0; j < 2; j++) {
@@ -1662,10 +1662,10 @@ void far FUN_M33830(void)
     FUN_0CA11(0xDD, 0xB9, text);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
-    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
-    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
+    FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
     FUN_0C6BD(4, lo);
-    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     FUN_M32DAA();
 }
 
@@ -1721,7 +1721,7 @@ int far FUN_M343CF(void)
         g_M8E92 = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, g_M303E + 11, -1);
         for (i = 0; i < 30; i++)
             g_M8E0C[i] = -1000;
-        if (g_9ECA[0].f_5A[g_M8E9C] > 1) {
+        if (wizard_records[0].spell_books[g_M8E9C] > 1) {
             FUN_M34B4A();
             done = 0;
             faded = 0;
@@ -1750,7 +1750,7 @@ int far FUN_M343CF(void)
                 src = g_M2C6A.f_68;
                 realm = 4;
             }
-            n = g_9ECA[0].f_5A[g_M8E9C] - 1;
+            n = wizard_records[0].spell_books[g_M8E9C] - 1;
             idx = n - 1;
             for (i = 0; i < g_M2C2C[idx + 1]; i++)
                 list[i] = src[i];
@@ -1895,7 +1895,7 @@ void far FUN_M34B4A(void)
     if (g_M8E9C == 0) realm = 0;
     if (g_M8E9C == 3) realm = 3;
     if (g_M8E9C == 4) realm = 4;
-    n = g_9ECA[0].f_5A[g_M8E9C] - 1;
+    n = wizard_records[0].spell_books[g_M8E9C] - 1;
     k = 0;
     cnt = 0;
     y = 0x27;
@@ -1953,28 +1953,28 @@ void far FUN_M34E2B(void)
     FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
-    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
-    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4E, 0x78, wizard_records[0].name);
+    FUN_0CA11(0x4D, 0x78, wizard_records[0].name);
     FUN_0C6BD(4, lo);
-    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x77, wizard_records[0].name);
     x = 0x24;
-    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
         FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
         x += 8;
     }
@@ -2063,8 +2063,8 @@ void far FUN_M350DF(void)
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15);
     FUN_0CA11(0xF1, 6, text);
-    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
-    count = g_9ECA[0].f_5A[g_M8E9C] - 1;
+    FUN_13913(0x18, 0x0A, g_M52C6[wizard_records[0].portrait]);
+    count = wizard_records[0].spell_books[g_M8E9C] - 1;
     row = 0;
     y = 0x27;
     g_M8E94 = 0;
@@ -2216,13 +2216,13 @@ void far FUN_M35A14(int p)
 {
     char *abil;
     register int i, n;
-    g_9ECA[0].f_00 = p;
-    g_9ECA[0].f_5A[0] = g_M2AD0[p].f_0A[2];
-    g_9ECA[0].f_5A[1] = g_M2AD0[p].f_0A[1];
-    g_9ECA[0].f_5A[2] = g_M2AD0[p].f_0A[4];
-    g_9ECA[0].f_5A[3] = g_M2AD0[p].f_0A[0];
-    g_9ECA[0].f_5A[4] = g_M2AD0[p].f_0A[3];
-    abil = &g_9ECA[0].f_64;
+    wizard_records[0].portrait = p;
+    wizard_records[0].spell_books[0] = g_M2AD0[p].f_0A[2];
+    wizard_records[0].spell_books[1] = g_M2AD0[p].f_0A[1];
+    wizard_records[0].spell_books[2] = g_M2AD0[p].f_0A[4];
+    wizard_records[0].spell_books[3] = g_M2AD0[p].f_0A[0];
+    wizard_records[0].spell_books[4] = g_M2AD0[p].f_0A[3];
+    abil = &wizard_records[0].alchemy;
     for (i = 0; i < 18; i++) {
         if (g_M2AD0[p].f_14 == i)
             abil[i] = 1;
@@ -2236,7 +2236,7 @@ void far FUN_M35A14(int p)
         g_M8A42[0].f_4E[i] = 0;
         g_M8A42[0].f_68[i] = 0;
     }
-    n = g_9ECA[0].f_5A[0];
+    n = wizard_records[0].spell_books[0];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
             g_M8A42[0].f_00[i] = g_M2C6A.f_00[i];
@@ -2245,7 +2245,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_14[2] = g_M2C6A.f_14[2];
     }
-    n = g_9ECA[0].f_5A[1];
+    n = wizard_records[0].spell_books[1];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
             g_M8A42[0].f_1A[i] = g_M2C6A.f_1A[i];
@@ -2254,7 +2254,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_2E[2] = g_M2C6A.f_2E[2];
     }
-    n = g_9ECA[0].f_5A[2];
+    n = wizard_records[0].spell_books[2];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
             g_M8A42[0].f_34[i] = g_M2C6A.f_34[i];
@@ -2263,7 +2263,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_48[2] = g_M2C6A.f_48[2];
     }
-    n = g_9ECA[0].f_5A[3];
+    n = wizard_records[0].spell_books[3];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
             g_M8A42[0].f_4E[i] = g_M2C6A.f_4E[i];
@@ -2272,7 +2272,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_62[2] = g_M2C6A.f_62[2];
     }
-    n = g_9ECA[0].f_5A[4];
+    n = wizard_records[0].spell_books[4];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
             g_M8A42[0].f_68[i] = g_M2C6A.f_68[i];
@@ -2281,7 +2281,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             g_M8A42[0].f_7C[2] = g_M2C6A.f_7C[2];
     }
-    strcpy(g_9ECA[0].f_01, g_M2AD0[p].f_00);
+    strcpy(wizard_records[0].name, g_M2AD0[p].f_00);
 }
 
 void far FUN_06E38(void)

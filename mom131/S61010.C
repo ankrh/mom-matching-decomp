@@ -1,6 +1,6 @@
 /*
  * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
- * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/g_9ECA records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
  * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
@@ -14,7 +14,7 @@ int far FUN_61010(void)
     int music;
     int song;
 
-    if (g_C2DE != 99 && g_C2DE != g_BD8C && g_9ECA[g_BD8C].f_128[g_C2DE] != 1)
+    if (g_C2DE != 99 && g_C2DE != g_BD8C && wizard_records[g_BD8C].contacted[g_C2DE] != 1)
         return 0;
     FUN_24A57();
     FUN_4A5D0();
@@ -33,9 +33,9 @@ int far FUN_61010(void)
             song = 0x6A;
         else
             song = 0x72;
-        if (g_C2E6 == 13 && g_9ECA[0].f_5A[4] > 0)
+        if (g_C2E6 == 13 && wizard_records[0].spell_books[4] > 0)
             song = 0x72;
-        if (g_C2E6 == 14 && g_9ECA[0].f_5A[3] > 0)
+        if (g_C2E6 == 14 && wizard_records[0].spell_books[3] > 0)
             song = 0x72;
         music = FUN_08266("MUSIC", song, g_9390);
         FUN_2467B(music);
@@ -82,7 +82,7 @@ void far FUN_6118C(void)
             out = strlen(g_C2EE);
             break;
         case 0x8C:
-            strcpy(g_C2EE + out, g_9ECA[g_C2DE].f_01);
+            strcpy(g_C2EE + out, wizard_records[g_C2DE].name);
             out = strlen(g_C2EE);
             break;
         case 0x83:
@@ -175,7 +175,7 @@ int far FUN_61475(int p1)
     for (i = 0; i < 6; i++)
         weights[i] = 0;
     for (i = 0; i < g_BD9C; i++)
-        weights[i] = g_9ECA[i].f_35A + g_9ECA[i].f_35C + g_9ECA[i].f_35E;
+        weights[i] = wizard_records[i].astrologer_magic_power + wizard_records[i].astrologer_spell_research + wizard_records[i].astrologer_army_strength;
     if (p1 == 1) {
         for (i = 0; i < g_BD9C; i++) {
             weights[i] = 600 - weights[i];
@@ -219,7 +219,7 @@ int far FUN_615C4(int player)
     for (count = 0; count < g_BD94 && found == -1; count++) {
         if (g_9CBC[index].f_12 == player)
             found = index;
-        if (found != -1 && g_9CE0[g_9ECA[player].f_15][g_9CBC[index].f_0E] > 1)
+        if (found != -1 && g_9CE0[wizard_records[player].capital_race][g_9CBC[index].f_0E] > 1)
             found = -1;
         index = (index + 1) % g_BD94;
     }

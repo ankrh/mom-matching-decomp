@@ -184,11 +184,11 @@ void far FUN_79C5B(void)
             row = 0xB;
         }
         if (g_C43E < 5) {
-            strcpy(g_BFBC, g_9ECA[g_C43E].f_01);
+            strcpy(g_BFBC, wizard_records[g_C43E].name);
             strcat(g_BFBC, g_585B);
             FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, g_BFBC);
         }
-        strcpy(g_BFBC, g_9ECA[g_C436].f_01);
+        strcpy(g_BFBC, wizard_records[g_C436].name);
         strcat(g_BFBC, g_585B);
         FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, g_BFBC);
     }
@@ -232,28 +232,28 @@ void far FUN_79F7B(void)
     player = g_C43E;
     for (pass = 0; pass < 2; pass++) {
         if (player < 5) {
-            if (g_9ECA[player].f_482[17] > 0) {
+            if (wizard_records[player].enchantments[17] > 0) {
                 g_C7C8[slot]->f_00 = g_C58C;
                 g_C7C8[slot]->f_02 = 0x26E;
                 strcpy(g_C7C8[slot]->f_04, g_5863);
                 g_C7C6++;
                 slot += 2;
             }
-            if (g_9ECA[player].f_482[19] > 0) {
+            if (wizard_records[player].enchantments[19] > 0) {
                 g_C7C8[slot]->f_00 = g_C58E;
                 g_C7C8[slot]->f_02 = 0x26F;
                 strcpy(g_C7C8[slot]->f_04, g_586B);
                 g_C7C6++;
                 slot += 2;
             }
-            if (g_9ECA[player].f_482[21] > 0) {
+            if (wizard_records[player].enchantments[21] > 0) {
                 g_C7C8[slot]->f_00 = g_C592;
                 g_C7C8[slot]->f_02 = 0x270;
                 strcpy(g_C7C8[slot]->f_04, g_5875);
                 g_C7C6++;
                 slot += 2;
             }
-            if (g_9ECA[player].f_482[2] > 0) {
+            if (wizard_records[player].enchantments[2] > 0) {
                 g_C7C8[slot]->f_00 = g_C59E;
                 g_C7C8[slot]->f_02 = 0x271;
                 strcpy(g_C7C8[slot]->f_04, g_5883);
@@ -334,7 +334,7 @@ void far FUN_7A10C(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[i].f_482[10] > 0) {
+        if (wizard_records[i].enchantments[10] > 0) {
             g_C7C8[n]->f_00 = g_C594;
             g_C7C8[n]->f_02 = 0x26C;
             strcpy(g_C7C8[n]->f_04, "Chaos Surge");
@@ -343,7 +343,7 @@ void far FUN_7A10C(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[i].f_482[0] > 0) {
+        if (wizard_records[i].enchantments[0] > 0) {
             g_C7C8[n]->f_00 = g_C59A;
             g_C7C8[n]->f_02 = 0x26D;
             strcpy(g_C7C8[n]->f_04, "Eternal Night");
@@ -368,16 +368,16 @@ int far FUN_7A36B(void)
     player = g_C43E;
     for (i = 0; i < 2; i++) {
         if (player < 5) {
-            if (g_9ECA[player].f_482[17] > 0) {
+            if (wizard_records[player].enchantments[17] > 0) {
                 n++;
             }
-            if (g_9ECA[player].f_482[19] > 0) {
+            if (wizard_records[player].enchantments[19] > 0) {
                 n++;
             }
-            if (g_9ECA[player].f_482[21] > 0) {
+            if (wizard_records[player].enchantments[21] > 0) {
                 n++;
             }
-            if (g_9ECA[player].f_482[2] > 0) {
+            if (wizard_records[player].enchantments[2] > 0) {
                 n++;
             }
         }
@@ -414,13 +414,13 @@ int far FUN_7A36B(void)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[i].f_482[10] > 0) {
+        if (wizard_records[i].enchantments[10] > 0) {
             n++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[i].f_482[0] > 0) {
+        if (wizard_records[i].enchantments[0] > 0) {
             n++;
             break;
         }
@@ -776,7 +776,7 @@ void far FUN_7AFEE(int unit)
     register int result;
 
     if (g_C438 == 1) {
-        list[0] = g_9ECA[0].f_01;
+        list[0] = wizard_records[0].name;
         list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
         list[2] = "Cancel";
         list[3] = g_5858;

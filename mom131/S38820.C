@@ -16,7 +16,7 @@ void far FUN_38820(void)
         else unit_list[i].in_tower = 0;
     }
     g_9482 = 0; g_947E = 0; g_9480 = 0;
-    g_9ECA[0].f_56 = FUN_9801A(0);
+    wizard_records[0].skill = FUN_9801A(0);
     g_9748 = 0; g_9746 = 0; g_974C = 0; g_974A = 0;
     g_BD8A = 0; g_BD88 = 0;
     FUN_485E0(g_BD8C);

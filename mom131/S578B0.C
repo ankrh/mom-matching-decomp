@@ -93,7 +93,7 @@ void far FUN_578B0(void)
                 FUN_0722B();
                 FUN_1A147();
                 FUN_58DD2(i, &x1, &y1, &x2, &y2);
-                j = g_9ECA[g_BD8C].f_76[i].f_00;
+                j = wizard_records[g_BD8C].heroes[i].f_00;
                 FUN_49323(j, x1, y1, x2, y2);
                 if (g_C294 != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
@@ -104,14 +104,14 @@ void far FUN_578B0(void)
         }
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
-                if (-g_C276[i][j] == input && g_9ECA[g_BD8C].f_76[i].f_10[j] > -1) {
+                if (-g_C276[i][j] == input && wizard_records[g_BD8C].heroes[i].f_10[j] > -1) {
                     FUN_1A147();
                     FUN_0722B();
                     x = g_C28E + i % 2 * 136 + j * 29 + 54;
                     y = g_C28C + i / 2 * 47 + 28;
                     if (g_C294 != -1) FUN_181FC(1, &standard_mouse_regions[0]);
                     pic = FUN_07D1E(g_998E, 1);
-                    FUN_616D0(g_9ECA[0].f_76[i].f_10[j], x + 8, y + 8);
+                    FUN_616D0(wizard_records[0].heroes[i].f_10[j], x + 8, y + 8);
                     if (g_C294 != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                     FUN_224B9(FUN_57E27, 1);
                     FUN_58266();
@@ -122,12 +122,12 @@ void far FUN_578B0(void)
             }
         }
         for (i = 0; i < 4; i++) {
-            if (-g_C282[i] == input && g_9ECA[g_BD8C].f_120[i] > -1) {
+            if (-g_C282[i] == input && wizard_records[g_BD8C].vault_items[i] > -1) {
                 FUN_0722B();
                 FUN_1A147();
                 if (g_C294 != -1) FUN_181FC(1, &standard_mouse_regions[0]);
                 pic = FUN_07D1E(g_998E, 1);
-                FUN_616D0(g_9ECA[0].f_120[i], g_C28E + i * 21 + 59, g_C28C + 179);
+                FUN_616D0(wizard_records[0].vault_items[i], g_C28E + i * 21 + 59, g_C28C + 179);
                 if (g_C294 != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
                 FUN_58266();
@@ -199,7 +199,7 @@ void far FUN_57E31(void)
     FUN_1295D();
     FUN_13913(g_C28E, g_C28C, g_958C);
     for (i = 0; i < 6; i++) {
-        hero = &g_9ECA[g_BD8C].f_76[i];
+        hero = &wizard_records[g_BD8C].heroes[i];
         if (hero->f_00 > -1) {
             kind = unit_list[hero->f_00].unit_type;
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
@@ -235,20 +235,20 @@ void far FUN_57E31(void)
         }
     }
     for (i = 0; i < 4; i++) {
-        if (g_9ECA[g_BD8C].f_120[i] > -1) {
+        if (wizard_records[g_BD8C].vault_items[i] > -1) {
             x = g_C28E + i * 21 + 52;
             y = g_C28C + 170;
-            FUN_61AD4(g_9ECA[g_BD8C].f_120[i], g_C25E);
+            FUN_61AD4(wizard_records[g_BD8C].vault_items[i], g_C25E);
             FUN_152D2(x, y, g_C25E);
         }
     }
-    if (g_9ECA[g_BD8C].f_356 > 19999 || g_9ECA[g_BD8C].f_25C > 19999)
+    if (wizard_records[g_BD8C].gold > 19999 || wizard_records[g_BD8C].mana > 19999)
         FUN_0C54E(0, 0, 0, 0);
     else FUN_0C54E(1, 0, 0, 0);
     FUN_0C62F(0);
     FUN_0C701(0xe1);
-    FUN_0CA4C(g_C28E + 166, g_C28C + 164, g_9ECA[0].f_356);
-    FUN_0CA4C(g_C28E + 200, g_C28C + 164, g_9ECA[0].f_25C);
+    FUN_0CA4C(g_C28E + 166, g_C28C + 164, wizard_records[0].gold);
+    FUN_0CA4C(g_C28E + 200, g_C28C + 164, wizard_records[0].mana);
     FUN_0C54E(0, 0, 0, 0);
     FUN_0C62F(0);
     FUN_0CC63(g_C28E + 169, g_C28C + 164, "GP");
@@ -280,7 +280,7 @@ void far FUN_58266(void)
     g_9588 = FUN_08283("ARMYLIST", 7, g_998E);
     g_9586 = FUN_08283("ARMYLIST", 8, g_998E);
     for (i = 0; i < 6; i++) {
-        hero = g_9ECA[g_BD8C].f_76[i].f_00;
+        hero = wizard_records[g_BD8C].heroes[i].f_00;
         if (hero > -1 && unit_list[hero].owner != -1)
             g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, g_998E);
     }
@@ -291,22 +291,22 @@ int far FUN_5839E(int a, int b)
     int result;
     if (b == 6) return 1;
     if (a == 6) {
-        if (unit_list[g_9ECA[0].f_76[b].f_00].x == g_9CC8->f_00 &&
-            unit_list[g_9ECA[0].f_76[b].f_00].y == g_9CC8->f_01 &&
-            unit_list[g_9ECA[0].f_76[b].f_00].plane == g_9CC8->f_02)
+        if (unit_list[wizard_records[0].heroes[b].f_00].x == g_9CC8->f_00 &&
+            unit_list[wizard_records[0].heroes[b].f_00].y == g_9CC8->f_01 &&
+            unit_list[wizard_records[0].heroes[b].f_00].plane == g_9CC8->f_02)
             return 1;
         else return 0;
     }
     if (a == 7) {
-        if (unit_list[g_9ECA[0].f_76[b].f_00].x == g_C304 &&
-            unit_list[g_9ECA[0].f_76[b].f_00].y == g_C302 &&
-            unit_list[g_9ECA[0].f_76[b].f_00].plane == g_C300)
+        if (unit_list[wizard_records[0].heroes[b].f_00].x == g_C304 &&
+            unit_list[wizard_records[0].heroes[b].f_00].y == g_C302 &&
+            unit_list[wizard_records[0].heroes[b].f_00].plane == g_C300)
             return 1;
         else return 0;
     }
-    if (unit_list[g_9ECA[0].f_76[a].f_00].x == unit_list[g_9ECA[0].f_76[b].f_00].x &&
-           unit_list[g_9ECA[0].f_76[a].f_00].y == unit_list[g_9ECA[0].f_76[b].f_00].y &&
-           unit_list[g_9ECA[0].f_76[a].f_00].plane == unit_list[g_9ECA[0].f_76[b].f_00].plane)
+    if (unit_list[wizard_records[0].heroes[a].f_00].x == unit_list[wizard_records[0].heroes[b].f_00].x &&
+           unit_list[wizard_records[0].heroes[a].f_00].y == unit_list[wizard_records[0].heroes[b].f_00].y &&
+           unit_list[wizard_records[0].heroes[a].f_00].plane == unit_list[wizard_records[0].heroes[b].f_00].plane)
         result = 1;
     else
         result = 0;
@@ -359,8 +359,8 @@ void far FUN_58724(int slot, int idx)
     int flag;
     int *p;
     int ok;
-    if (slot == 6) p = g_9ECA[g_BD8C].f_120;
-    else p = g_9ECA[g_BD8C].f_76[slot].f_10;
+    if (slot == 6) p = wizard_records[g_BD8C].vault_items;
+    else p = wizard_records[g_BD8C].heroes[slot].f_10;
     if (g_C294 == -1) {
         if (p[idx] > -1) {
             ok = 1;
@@ -376,23 +376,23 @@ void far FUN_58724(int slot, int idx)
     } else {
         flag = 0;
         if (p[idx] < 0) {
-            if (g_9ECA[g_BD8C].f_76[slot].f_16[idx] == 3 &&
+            if (wizard_records[g_BD8C].heroes[slot].f_16[idx] == 3 &&
                 (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
                 flag = 1;
-            if (g_9ECA[0].f_76[slot].f_16[idx] == 2 &&
+            if (wizard_records[0].heroes[slot].f_16[idx] == 2 &&
                 (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
                 flag = 1;
-            if (g_9136[g_C294].f_20 == g_9ECA[0].f_76[slot].f_16[idx])
+            if (g_9136[g_C294].f_20 == wizard_records[0].heroes[slot].f_16[idx])
                 flag = 1;
             if (slot == 6) flag = 1;
         } else {
             if (slot == 6) flag = 1;
             if (g_9136[g_C294].f_20 == g_9136[p[idx]].f_20)
                 flag = 1;
-            if (g_9ECA[0].f_76[slot].f_16[idx] == 3 &&
+            if (wizard_records[0].heroes[slot].f_16[idx] == 3 &&
                 (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
                 flag = 1;
-            if (g_9ECA[0].f_76[slot].f_16[idx] == 2 &&
+            if (wizard_records[0].heroes[slot].f_16[idx] == 2 &&
                 (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
                 flag = 1;
         }
@@ -407,7 +407,7 @@ void far FUN_58724(int slot, int idx)
         if (ok == 1) {
             if (FUN_5839E(g_C292, slot) == 1) {
                 flag = 1;
-            } else if (g_9ECA[g_BD8C].f_25C >= 20) {
+            } else if (wizard_records[g_BD8C].mana >= 20) {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_06DC3();
                 strcpy(g_BFBC, "Do you wish to make this transfer at a cost of \002");
@@ -417,7 +417,7 @@ void far FUN_58724(int slot, int idx)
                 flag = FUN_CF300(g_BFBC);
                 FUN_181FC(1, &standard_mouse_regions[1]);
                 if (flag == 1)
-                    g_9ECA[g_BD8C].f_25C = g_9ECA[g_BD8C].f_25C - 20;
+                    wizard_records[g_BD8C].mana = wizard_records[g_BD8C].mana - 20;
             } else {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_127E3();
@@ -451,7 +451,7 @@ void far FUN_58B3D(void)
         g_C276[i][1] = -1000;
         g_C276[i][2] = -1000;
         g_C274[i] = -1000;
-        if (g_9ECA[0].f_76[i].f_00 > -1) {
+        if (wizard_records[0].heroes[i].f_00 > -1) {
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
             g_C274[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
             for (j = 0; j < 3; j++)
@@ -505,7 +505,7 @@ int far FUN_58E29(int slot, int item)
     int other;
     int units[9];
     int unit, i;
-    unit = g_9ECA[g_BD8C].f_76[slot].f_00;
+    unit = wizard_records[g_BD8C].heroes[slot].f_00;
     if (unit == -1) return 1;
     ok = 0;
     unused = 0;
@@ -519,7 +519,7 @@ int far FUN_58E29(int slot, int item)
     }
     if (flag == 1) {
         for (i = 0; i < 3; i++) {
-            other = g_9ECA[g_BD8C].f_76[slot].f_10[i];
+            other = wizard_records[g_BD8C].heroes[slot].f_10[i];
             if (other > -1 && other != item) {
                 flags = g_9136[other].f_2E;
                 if ((flags & 0x100) || (flags & 0x20000L))

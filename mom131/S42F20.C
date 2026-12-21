@@ -260,7 +260,7 @@ void far FUN_42F20(void)
         }
         if (input == k_2E24) {
             for (i = 1; i < g_BD9C; i++) {
-                g_9ECA[i].f_18 = FUN_0FFA8(6) - 1;
+                wizard_records[i].personality = FUN_0FFA8(6) - 1;
             }
         }
         if (input == k_2E4E && FUN_1130D() == 0) {
@@ -324,8 +324,8 @@ void far FUN_42F20(void)
         }
         if (input == g_C07C) {
             FUN_071FF();
-            if (g_9ECA[g_BD8C].f_52 == 0xD6) {
-                i = g_9ECA[g_BD8C].f_4E / g_9ECA[g_BD8C].f_56;
+            if (wizard_records[g_BD8C].casting_spell == 0xD6) {
+                i = wizard_records[g_BD8C].casting_cost_left / wizard_records[g_BD8C].skill;
                 itoa(i, buf, 10);
                 strcpy(g_C7FC, "You may not throw any spells while you are banished.  There are at least ");
                 strcat(g_C7FC, buf);

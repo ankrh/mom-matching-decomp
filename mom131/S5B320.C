@@ -45,7 +45,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 FUN_C5229(g_9CBC[city].f_0E, &g_9CBC[city]);
             }
             for (i = 0; i < g_BD9C; i++) {
-                if (g_9ECA[i].f_482[23] > 0) {
+                if (wizard_records[i].enchantments[23] > 0) {
                     if (i == g_BD8C)
                         FUN_45B1F(x, y, plane, 1);
                     else

@@ -361,7 +361,7 @@ void far FUN_06EA7(void)
     FUN_46070();
     FUN_46509();
     for (i = 1; i < g_BD9C; i++)
-        g_9ECA[i].f_48 = 0;
+        wizard_records[i].average_unit_cost = 0;
     FUN_788C0();
     if (g_BD96 == 0)
         g_BDAE = 0;
@@ -374,7 +374,7 @@ void far FUN_06EA7(void)
         g_8FAA[i] = 0;
     g_912A = 0;
     for (i = 0; i < g_BD9C; i++)
-        if (g_9ECA[i].f_482[6] > 0)
+        if (wizard_records[i].enchantments[6] > 0)
             g_912A = i + 1;
 }
 

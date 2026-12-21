@@ -111,13 +111,13 @@ void far FUN_56E4C(void)
         colors[i] = i + 0xB1;
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
-    FUN_0CA11(g_C25A + 0x72, g_C258 + 11, g_9ECA[g_C254].f_01);
+    FUN_0CA11(g_C25A + 0x72, g_C258 + 11, wizard_records[g_C254].name);
     g_BB7A[14].f_00 = -1;
     g_BB7A[15].f_00 = -1;
     g_BB7A[16].f_00 = -1;
     g_BB7A[17].f_00 = -1;
     if (g_C254 != g_BD8C) {
-        relation = (g_9ECA[g_C254].f_152[g_BD8C] + 100) / 20;
+        relation = (wizard_records[g_C254].relations[g_BD8C] + 100) / 20;
         FUN_0C54E(1, 15, 0, 0);
         strcpy(g_BFBC, "Relations:");
         strcat(g_BFBC, space);
@@ -130,12 +130,12 @@ void far FUN_56E4C(void)
         g_BB7A[14].f_08 = g_C258 + 0x20;
         strcpy(g_BFBC, "Treaties:");
         strcat(g_BFBC, space);
-        strcat(g_BFBC, g_35A4[g_9ECA[g_C254].f_158[g_BD8C] + 11]);
+        strcat(g_BFBC, g_35A4[wizard_records[g_C254].treaty[g_BD8C] + 11]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, g_BFBC);
         g_BB7A[15].f_00 = -1;
-        if (g_9ECA[g_C254].f_158[g_BD8C] == 1)
+        if (wizard_records[g_C254].treaty[g_BD8C] == 1)
             g_BB7A[15].f_00 = 0x319;
-        if (g_9ECA[g_C254].f_158[g_BD8C] == 2)
+        if (wizard_records[g_C254].treaty[g_BD8C] == 2)
             g_BB7A[15].f_00 = 0x31A;
         g_BB7A[15].f_02 = g_C25A + 0x3B;
         g_BB7A[15].f_04 = g_C258 + 0x21;
@@ -143,26 +143,26 @@ void far FUN_56E4C(void)
         g_BB7A[15].f_08 = g_C258 + 0x28;
         strcpy(g_BFBC, "Personality:");
         strcat(g_BFBC, space);
-        strcat(g_BFBC, (char *)g_1F8C[g_9ECA[g_C254].f_18 + 24]);
+        strcat(g_BFBC, (char *)g_1F8C[wizard_records[g_C254].personality + 24]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x29, g_BFBC);
-        g_BB7A[16].f_00 = g_9ECA[g_C254].f_18 + 0x30E;
+        g_BB7A[16].f_00 = wizard_records[g_C254].personality + 0x30E;
         g_BB7A[16].f_02 = g_C25A + 0x3B;
         g_BB7A[16].f_04 = g_C258 + 0x29;
         g_BB7A[16].f_06 = g_C25A + 0x9F;
         g_BB7A[16].f_08 = g_C258 + 0x30;
         strcpy(g_BFBC, "Objective:");
         strcat(g_BFBC, space);
-        strcat(g_BFBC, (char *)g_1FC8[g_9ECA[g_C254].f_1A + 6]);
+        strcat(g_BFBC, (char *)g_1FC8[wizard_records[g_C254].objective + 6]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x31, g_BFBC);
-        g_BB7A[17].f_00 = g_9ECA[g_C254].f_1A + 0x314;
+        g_BB7A[17].f_00 = wizard_records[g_C254].objective + 0x314;
         g_BB7A[17].f_02 = g_C25A + 0x3B;
         g_BB7A[17].f_04 = g_C258 + 0x31;
         g_BB7A[17].f_06 = g_C25A + 0x9F;
         g_BB7A[17].f_08 = g_C258 + 0x38;
     }
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0CA4C(g_C25A + 0x1F, g_C258 + 0x4B, g_9ECA[g_C254].f_356);
-    FUN_0CA4C(g_C25A + 0x9F, g_C258 + 0x4B, g_9ECA[g_C254].f_25C);
+    FUN_0CA4C(g_C25A + 0x1F, g_C258 + 0x4B, wizard_records[g_C254].gold);
+    FUN_0CA4C(g_C25A + 0x9F, g_C258 + 0x4B, wizard_records[g_C254].mana);
     FUN_0C54E(0, 15, 0, 0);
     FUN_0CC63(g_C25A + 0x22, g_C258 + 0x4B, "GP");
     FUN_0CC63(g_C25A + 0xA2, g_C258 + 0x4B, "MP");
@@ -186,7 +186,7 @@ void far FUN_56E4C(void)
     g_BB7A[13].f_00 = -1;
     strcpy(g_BFBC, "");
     count = 0;
-    retorts = &g_9ECA[g_C254].f_64;
+    retorts = &wizard_records[g_C254].alchemy;
     for (i = 0; i < 18; i++) {
         if (retorts[i] == 1)
             list[count++] = i;
@@ -229,9 +229,9 @@ void far FUN_56E4C(void)
     FUN_0C54E(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
-        hero = g_9ECA[g_C254].f_76[i].f_00;
+        hero = wizard_records[g_C254].heroes[i].f_00;
         if (hero > -1 && unit_list[hero].owner != -1) {
-            strcpy(g_BFBC, g_9ECA[g_C254].f_76[i].f_02);
+            strcpy(g_BFBC, wizard_records[g_C254].heroes[i].f_02);
             strcat(g_BFBC, space);
             strcat(g_BFBC, "The");
             strcat(g_BFBC, space);
@@ -252,7 +252,7 @@ void far FUN_576CB(void)
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(20);
     g_C256 = FUN_07B09(40);
-    g_958E[0] = FUN_08266("LILWIZ", g_9ECA[g_C254].f_00 * 5 + g_9ECA[g_C254].f_16, g_998E);
+    g_958E[0] = FUN_08266("LILWIZ", wizard_records[g_C254].portrait * 5 + wizard_records[g_C254].banner, g_998E);
     for (i = 0; i < 18; i++)
         g_954A[i] = FUN_08283("MAGIC", i + 0x21, g_998E);
     for (i = 0; i < 15; i++)
@@ -261,7 +261,7 @@ void far FUN_576CB(void)
     for (realm = 0; realm < 5; realm++) {
         base = realm * 3;
         k = 0;
-        for (i = 0; i < g_9ECA[g_C254].f_5A[realm]; i++) {
+        for (i = 0; i < wizard_records[g_C254].spell_books[realm]; i++) {
             g_C256[g_C25C] = g_954A[base + k];
             k = (k + 1) % 3;
             g_C25C++;

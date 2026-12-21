@@ -694,17 +694,17 @@ int far FUN_75D93(int count, int *units)
     }
     FUN_87823(g_C586);
     FUN_87823(g_C584);
-    if (g_9ECA[g_C586].f_52 == 0xD6)
-        g_9ECA[g_C586].f_4C = 0;
+    if (wizard_records[g_C586].casting_spell == 0xD6)
+        wizard_records[g_C586].combat_skill_left = 0;
     else
-        g_9ECA[g_C586].f_4C = g_9ECA[g_C586].f_56;
+        wizard_records[g_C586].combat_skill_left = wizard_records[g_C586].skill;
     if (g_C584 != 6) {
-        if (g_9ECA[g_C584].f_52 == 0xD6)
-            g_9ECA[g_C584].f_4C = 0;
+        if (wizard_records[g_C584].casting_spell == 0xD6)
+            wizard_records[g_C584].combat_skill_left = 0;
         else
-            g_9ECA[g_C584].f_4C = g_9ECA[g_C584].f_56;
+            wizard_records[g_C584].combat_skill_left = wizard_records[g_C584].skill;
     } else
-        g_9ECA[g_C584].f_4C = 0;
+        wizard_records[g_C584].combat_skill_left = 0;
     return n;
 }
 int far FUN_762FB(int battle_unit_idx)

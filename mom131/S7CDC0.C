@@ -41,15 +41,15 @@ void far FUN_7CDC0(void)
     g_C7F8 = FUN_08283("HALOFAM", 0x1E, g_998E);
     g_C7EC = FUN_08283("HALOFAM", 0x1F, g_998E);
     g_C7EA = FUN_08283("HALOFAM", 0x20, g_998E);
-    g_C7FA = FUN_08283("HALOFAM", g_9ECA[g_BD8C].f_15 + 15, g_998E);
+    g_C7FA = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, g_998E);
     FUN_224B9(FUN_7D1A1, 2);
     if (g_CA56 == g_BD8C)
         for (i = 1; i < g_BD9C; i++)
-            if (g_9CC8[i].f_03 == 1) FUN_10468(i, g_9ECA[g_BD8C].pad354);
+            if (g_9CC8[i].f_03 == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
     count = 0;
     for (i = 0; i < g_BD9C; i++)
-        if (FUN_10431(i, g_9ECA[g_BD8C].pad354) == 1) {
-            g_C7EE[count] = FUN_08283("HALOFAM", g_9ECA[i].f_00 + 1, g_998E);
+        if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) {
+            g_C7EE[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, g_998E);
             count++;
         }
     FUN_1A147();
@@ -81,8 +81,8 @@ void far FUN_7CDC0(void)
                 g_BF5C[j + 1] = g_BF5C[j];
             }
             g_BF48[i] = g_C7E8;
-            g_BF5C[i] = g_9ECA[g_BD8C].f_15;
-            strcpy(g_BE80[i], g_9ECA[g_BD8C].f_01);
+            g_BF5C[i] = wizard_records[g_BD8C].capital_race;
+            strcpy(g_BE80[i], wizard_records[g_BD8C].name);
             fp = fopen("MAGIC.SET", "wb");
             fwrite(&g_BD9E, 0x1D2, 1, fp);
             fclose(fp);
@@ -120,12 +120,12 @@ void far FUN_7D1A1(void)
     FUN_0C54E(3, 4, 0, 0);
     FUN_0C62F(250);
     FUN_0C701(246);
-    FUN_0CA11(160, 3, g_9ECA[g_BD8C].f_01);
+    FUN_0CA11(160, 3, wizard_records[g_BD8C].name);
     total = 0;
     value = 0;
     for (j = 0; j < 6; j++)
         for (i = 0; i < 40; i++)
-            if (g_9ECA[g_BD8C].f_264[j][i] == 2) value++;
+            if (wizard_records[g_BD8C].spell_status[j][i] == 2) value++;
     total += value;
     FUN_0C54E(2, 4, 0, 0);
     FUN_0C62F(250);
@@ -173,7 +173,7 @@ void far FUN_7D1A1(void)
     value = 0;
     count = 0;
     for (i = 0; i < g_BD9C; i++)
-        if (FUN_10431(i, g_9ECA[g_BD8C].pad354) == 1) count++;
+        if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) count++;
     value = count;
     if (value == 0) strcpy(g_BFBC, "No");
     else {

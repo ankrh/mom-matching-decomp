@@ -289,7 +289,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     } else {
                         if (g_922E[0x17] > 0 && mask == 0x8000L) continue;
                     }
-                    if (mask == 0x800000L && g_9ECA[side].f_482[19] > 0) continue;
+                    if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[u].combat_enchantments & mask) > 0) {
                         chance = FUN_B207C(spell_data[g_C8AA[j]].cost, battle_units[u].owner,
                                            spell_data[g_C8AA[j]].realm) + d;

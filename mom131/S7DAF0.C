@@ -1,9 +1,9 @@
 /*
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears g_9136[p1].f_22.
- * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of g_9ECA[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
- * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
- * FUN_7E443: for each of g_9ECA[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of wizard_records[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
+ * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
 char g_C7FC[154];
@@ -53,14 +53,14 @@ void far FUN_7DB7D(int p1, int p2, int *p3)
         count++;
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[p1].f_76[i].f_00 > -1) {
-            types[n] = g_9ECA[p1].f_76[i].f_00;
+        if (wizard_records[p1].heroes[i].f_00 > -1) {
+            types[n] = wizard_records[p1].heroes[i].f_00;
             n++;
             for (k = 0; k < 3; k++) {
-                if (g_9ECA[p1].f_76[i].f_10[k] > -1) {
-                    list[count] = g_9ECA[p1].f_76[i].f_10[k];
+                if (wizard_records[p1].heroes[i].f_10[k] > -1) {
+                    list[count] = wizard_records[p1].heroes[i].f_10[k];
                     count++;
-                    g_9ECA[p1].f_76[i].f_10[k] = -1;
+                    wizard_records[p1].heroes[i].f_10[k] = -1;
                 }
             }
         }
@@ -93,8 +93,8 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
 
     count = *pcount;
     for (k = 0; k < 3; k++) {
-        type = unit_list[g_9ECA[p1].f_76[p2].f_00].unit_type;
-        switch (g_9ECA[p1].f_76[p2].f_16[k]) {
+        type = unit_list[wizard_records[p1].heroes[p2].f_00].unit_type;
+        switch (wizard_records[p1].heroes[p2].f_16[k]) {
         case 1:
             bestIdx = -1;
             best = 0;
@@ -196,7 +196,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             break;
         }
         if (bestIdx > -1) {
-            g_9ECA[p1].f_76[p2].f_10[k] = list[bestIdx];
+            wizard_records[p1].heroes[p2].f_10[k] = list[bestIdx];
             FUN_1014C(bestIdx, (char *)list, 2, count);
             count--;
         }
@@ -216,9 +216,9 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
 
     count = *pcount;
     for (k = 0; k < 3; k++) {
-        t = unit_list[g_9ECA[p1].f_76[p2].f_00].unit_type;
-        if (g_9ECA[p1].f_76[p2].f_10[k] < 0) {
-            switch (g_9ECA[p1].f_76[p2].f_16[k]) {
+        t = unit_list[wizard_records[p1].heroes[p2].f_00].unit_type;
+        if (wizard_records[p1].heroes[p2].f_10[k] < 0) {
+            switch (wizard_records[p1].heroes[p2].f_16[k]) {
             case 1:
                 best = -1;
                 bestval = 0;
@@ -304,7 +304,7 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 break;
             }
             if (best > -1) {
-                g_9ECA[p1].f_76[p2].f_10[k] = list[best];
+                wizard_records[p1].heroes[p2].f_10[k] = list[best];
                 FUN_1014C(best, (char *)list, 2, count);
                 count--;
             }

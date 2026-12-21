@@ -4,10 +4,10 @@
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with "Destroyed" beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
- * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9ECA record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
+ * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive g_9CBC[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
  * FUN_3E82A: removes record a from g_9CBC: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
- * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owners[i] (all 6 for owner 10).
+ * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of g_9CBC[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of g_9CBC[a], or 0 if there is none.
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
@@ -17,8 +17,8 @@
  * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (unit_types[t - 100].f_0E/f_0F when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
  * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  * FUN_3EF23: returns g_938C[a].f_2C / 3, halved for a = 0x23, at least 1.
- * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most g_9ECA[a].f_356, else 0.
- * FUN_3EFB1: subtracts FUN_3F007(b) from g_9ECA[a].f_356 and adds FUN_42BB1(g_9CBC[b].f_1C, b) to g_9CBC[b]'s int at 0x5E.
+ * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most wizard_records[a].f_356, else 0.
+ * FUN_3EFB1: subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(g_9CBC[b].f_1C, b) to g_9CBC[b]'s int at 0x5E.
  * FUN_3F007: returns v = FUN_42BB1(g_9CBC[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
  * FUN_3F079: draws five icon rows of g_9CBC[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two parts (f_14 vs f_64, f_60 vs f_61), storing each part's FUN_1DCC9 area in g_BF70[0..6].
  * FUN_3F5E1: draws the same five icon rows of g_9CBC[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
@@ -26,14 +26,14 @@
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
  * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of g_9CBC[a] is positive, val being that byte - 1 (10 where stricmp(g_1EE4[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
- * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_9ECA[5].f_16 to 5 when an owner is 5.
+ * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
  * FUN_3FFED: clamps g_9CBC[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps g_9CBC[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
  * FUN_403C7: for each of the g_BD94 records of g_9CBC, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[g_938C[j].f_18] to 1 first when that is not -1.
- * FUN_40478: adds b to g_9ECA[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
- * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
+ * FUN_40478: adds b to wizard_records[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
+ * FUN_404EC: adds b to wizard_records[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends "'" to name via strcat if its last character (length from strlen) is 's' or 'S', else "'s" (likely a possessive suffix).
  * FUN_4065A: runs the FUN_40A89 screen for page g_BFE6 (0..6): allocates g_BFBC/g_BFBA/g_BFDC and the 15 g_BFBE labels, loads the g_BFE4/g_BFE2 box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and g_BFDC values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in g_BFDE; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling g_BFE0 between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
@@ -316,7 +316,7 @@ int far FUN_3DDE0(int a, int b, int c)
             FUN_0C701(8);
             FUN_0C62F(0);
             if (g_92B0[i].f_00 == 0x68) {
-                strcpy(buf, g_9ECA[c].f_01);
+                strcpy(buf, wizard_records[c].name);
                 FUN_40624(buf);
                 FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C - 4, buf);
                 FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 3, g_0156[g_92B0[i].f_00 - 94]);
@@ -434,9 +434,9 @@ void far FUN_3E4F9(int a, int b)
         FUN_6E000(old, b, a);
     }
     if (a == y && x != -1) {
-        g_9ECA[old].f_32 = g_9CBC[x].f_11;
-        g_9ECA[old].f_2E = g_9CBC[x].f_0F;
-        g_9ECA[old].f_30 = g_9CBC[x].f_10;
+        wizard_records[old].summoning_circle_plane = g_9CBC[x].f_11;
+        wizard_records[old].summoning_circle_x = g_9CBC[x].f_0F;
+        wizard_records[old].summoning_circle_y = g_9CBC[x].f_10;
     }
     if (b == g_BD8C) {
         FUN_45B1F(g_9CBC[a].f_0F, g_9CBC[a].f_10, g_9CBC[a].f_11, 2);
@@ -534,7 +534,7 @@ void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)
                 buf[j] = 6;
             }
         } else {
-            c = g_9ECA[owners[i]].f_16;
+            c = wizard_records[owners[i]].banner;
             for (j = 0; j < 6; j++) {
                 buf[j] = colors[c];
             }
@@ -715,7 +715,7 @@ int far FUN_3EF60(int a, int b)
     int ok;
 
     v = FUN_42BB1(g_9CBC[b].f_1C, b);
-    limit = g_9ECA[a].f_356;
+    limit = wizard_records[a].gold;
     if (v <= limit) {
         ok = 1;
     } else {
@@ -729,7 +729,7 @@ void far FUN_3EFB1(int a, int b)
     int cost;
 
     cost = FUN_3F007(b);
-    g_9ECA[a].f_356 -= cost;
+    wizard_records[a].gold -= cost;
     g_9CBC[b].f_5E += FUN_42BB1(g_9CBC[b].f_1C, b);
 }
 int far FUN_3F007(int a)
@@ -1073,9 +1073,9 @@ void far FUN_3FDDD(int a, int b)
             }
         } else {
             if (((int *)g_BF9C)[i + g_BF98] == 5) {
-                g_9ECA[5].f_16 = 5;
+                wizard_records[5].banner = 5;
             }
-            c = g_9ECA[((int *)g_BF9C)[i + g_BF98]].f_16;
+            c = wizard_records[((int *)g_BF9C)[i + g_BF98]].banner;
             for (j = 0; j < 6; j++) {
                 buf[j] = colors[c];
             }
@@ -1246,31 +1246,31 @@ void far FUN_403C7(void)
 
 void far FUN_40478(int player, int amount)
 {
-    if (g_9ECA[player].f_356 >= 30000) {
+    if (wizard_records[player].gold >= 30000) {
         if (amount < 0) {
-            g_9ECA[player].f_356 += amount;
+            wizard_records[player].gold += amount;
         } else {
-            g_9ECA[player].f_356 = 30000;
+            wizard_records[player].gold = 30000;
         }
-    } else if (30000 - g_9ECA[player].f_356 < amount) {
-        g_9ECA[player].f_356 = 30000;
+    } else if (30000 - wizard_records[player].gold < amount) {
+        wizard_records[player].gold = 30000;
     } else {
-        g_9ECA[player].f_356 += amount;
+        wizard_records[player].gold += amount;
     }
 }
 
 void far FUN_404EC(int player, int amount)
 {
-    if (g_9ECA[player].f_25C >= 30000) {
+    if (wizard_records[player].mana >= 30000) {
         if (amount < 0) {
-            g_9ECA[player].f_25C += amount;
+            wizard_records[player].mana += amount;
         } else {
-            g_9ECA[player].f_25C = 30000;
+            wizard_records[player].mana = 30000;
         }
-    } else if (30000 - g_9ECA[player].f_25C < amount) {
-        g_9ECA[player].f_25C = 30000;
+    } else if (30000 - wizard_records[player].mana < amount) {
+        wizard_records[player].mana = 30000;
     } else {
-        g_9ECA[player].f_25C += amount;
+        wizard_records[player].mana += amount;
     }
 }
 

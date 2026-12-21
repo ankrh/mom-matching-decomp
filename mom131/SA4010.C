@@ -27,7 +27,7 @@
    FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
    seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
-   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9ECA f_2E..f_32 if equal) there.
+   at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and wizard_records f_2E..f_32 if equal) there.
    FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's FUN_4533A units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
@@ -53,14 +53,14 @@ int far FUN_A4010(int p)
     r = (long)x * r / 100;
     if (r == 0) r = 1;
     n = x - r;
-    if (g_9ECA[p].f_6E > 0) n -= 10;
+    if (wizard_records[p].archmage > 0) n -= 10;
     sum = 0;
     k = 0;
     for (i = 0; i < n; i++) {
         sum += k;
         k += 2;
     }
-    g_9ECA[p].f_25E = sum + 1;
+    wizard_records[p].skill_points = sum + 1;
     return r;
 }
 
@@ -115,11 +115,11 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     if (battle_units->figures <= 0) {
         if (unit_list[unit].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] > -1) {
-                    list[*count] = g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j];
+                if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] > -1) {
+                    list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j];
                     *count = *count + 1;
                 }
-                g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] = 0;
+                wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] = 0;
             }
         }
         FUN_96984(unit, 0);
@@ -162,11 +162,11 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         if (battle_units->status <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j] > -1) {
-                    list[count] = g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j];
+                if (wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j] > -1) {
+                    list[count] = wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j];
                     count++;
                 }
-                g_9ECA[owner].f_76[unit_list[i].hero_idx].f_10[j] = 0;
+                wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j] = 0;
             }
         }
         FUN_96984(i, 0);
@@ -286,7 +286,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
         ok = 0;
     }
     if ((signed char)g_9CBC[c].f_43[0x5C - 0x43] > 0) {
-        chance = FUN_B207C(g_9ECA[p].f_50, p, spell_data[spell].realm) +
+        chance = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
                  (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {
@@ -399,7 +399,7 @@ int far FUN_A5052(int p)
         if (p == 0 || g_9CCC[node].f_03 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CCC[node].f_02][g_9CCC[node].f_01][g_9CCC[node].f_00] != 0 &&
-             g_9ECA[0].f_482[22] > 0)) {
+             wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -552,24 +552,24 @@ int far FUN_A57CE(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_9ECA[0].f_482[22] > 0)) {
+             wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_B7148(c, 0x1C, p);
         }
-        if (g_9CC8[p].f_00 == g_9ECA[p].f_2E && g_9CC8[p].f_01 == g_9ECA[p].f_30 &&
-            g_9CC8[p].f_02 == g_9ECA[p].f_32) {
-            g_9ECA[p].f_2E = g_9CBC[c].f_0F;
-            g_9ECA[p].f_30 = g_9CBC[c].f_10;
-            g_9ECA[p].f_32 = g_9CBC[c].f_11;
+        if (g_9CC8[p].f_00 == wizard_records[p].summoning_circle_x && g_9CC8[p].f_01 == wizard_records[p].summoning_circle_y &&
+            g_9CC8[p].f_02 == wizard_records[p].summoning_circle_plane) {
+            wizard_records[p].summoning_circle_x = g_9CBC[c].f_0F;
+            wizard_records[p].summoning_circle_y = g_9CBC[c].f_10;
+            wizard_records[p].summoning_circle_plane = g_9CBC[c].f_11;
         }
         g_9CC8[p].f_00 = g_9CBC[c].f_0F;
         g_9CC8[p].f_01 = g_9CBC[c].f_10;
         g_9CC8[p].f_02 = g_9CBC[c].f_11;
-        g_9ECA[p].f_15 = g_9CBC[c].f_0E;
+        wizard_records[p].capital_race = g_9CBC[c].f_0E;
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_9ECA[0].f_482[22] > 0)) {
+             wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1C, p);
             FUN_07CF0(g_998E);
         }
@@ -596,7 +596,7 @@ int far FUN_A5B60(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_9ECA[0].f_482[22] > 0)) {
+             wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
@@ -610,7 +610,7 @@ int far FUN_A5B60(int p)
         if (p == 0 || g_9CBC[c].f_12 == 0 ||
             (g_BDB8 == 1 &&
              g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
-             g_9ECA[0].f_482[22] > 0)) {
+             wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1A, p);
             FUN_07CF0(g_998E);
         }
@@ -645,11 +645,11 @@ int far FUN_A5DDF(int c, int *count, int *list)
             unit = units[i];
             if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] > -1) {
-                        list[*count] = g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j];
+                    if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] > -1) {
+                        list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j];
                         *count = *count + 1;
                     }
-                    g_9ECA[unit_list[unit].owner].f_76[unit_list[unit].hero_idx].f_10[j] = -1;
+                    wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] = -1;
                 }
             }
             FUN_96984(units[i], 0);
@@ -690,7 +690,7 @@ void far FUN_A6061(int p)
     g_9134 = FUN_08266("music", 0x1B, g_9390);
     if (g_BDA0 == 1) FUN_2467B(g_9134);
     strcpy(g_C7FC, "Nature's Wrath strikes ");
-    strcat(g_C7FC, p == 0 ? "you" : g_9ECA[p].f_01);
+    strcat(g_C7FC, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     g_9130 = FUN_08283("Specfx", 0x17, g_998E);
@@ -734,11 +734,11 @@ void far FUN_A6061(int p)
                 if (FUN_0FFA8(100) > 15) continue;
                 if (unit_list[units[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
-                        if (g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j] > -1) {
-                            list[n] = g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j];
+                        if (wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j] > -1) {
+                            list[n] = wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j];
                             n++;
                         }
-                        g_9ECA[unit_list[units[k]].owner].f_76[unit_list[units[k]].hero_idx].f_10[j] = 0;
+                        wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j] = 0;
                     }
                 }
                 FUN_96984(units[k], 0);

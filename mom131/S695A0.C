@@ -12,28 +12,28 @@ int far FUN_695A0(int a, int player)
     int result, score, roll, other, amount, factor, found, threshold, bonus, adjustment;
     register int i, p = player;
 
-    if ((g_9ECA[g_BD8C].f_128[p] == 0 || g_9ECA[p].f_128[g_BD8C] == 0) &&
-        (g_9ECA[0].f_15E[0] == 0 || g_9ECA[0].f_158[p] >= 3 || FUN_69FAF(p) == 1)) {
-        g_9ECA[0].f_16A[p] = 0;
+    if ((wizard_records[g_BD8C].contacted[p] == 0 || wizard_records[p].contacted[g_BD8C] == 0) &&
+        (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[p] >= 3 || FUN_69FAF(p) == 1)) {
+        wizard_records[0].diplomacy_message[p] = 0;
         return 0;
     }
-    if (g_9ECA[a].f_16A[p] != 0 && FUN_0FFA8(2) == 1) return 0;
+    if (wizard_records[a].diplomacy_message[p] != 0 && FUN_0FFA8(2) == 1) return 0;
     result = 0;
     bonus = 0;
-    score = g_9ECA[a].f_1A0[p] + g_9ECA[a].f_152[p] + bonus + g_1FC8[g_9ECA[p].f_18];
-    if (g_9ECA[a].f_158[p] == 0 && g_9ECA[a].f_152[p] > 15) {
-        roll = score + FUN_0FFA8(100) + g_9ECA[a].f_12E[p];
+    score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] + bonus + g_1FC8[wizard_records[p].personality];
+    if (wizard_records[a].treaty[p] == 0 && wizard_records[a].relations[p] > 15) {
+        roll = score + FUN_0FFA8(100) + wizard_records[a].treaty_interest[p];
         if (roll >= 50) result = 1;
     }
-    if ((g_9ECA[a].f_158[p] == 1 || result == 1) && g_9ECA[a].f_152[p] > 50) {
-        roll = score + FUN_0FFA8(100) + g_9ECA[a].f_12E[p];
+    if ((wizard_records[a].treaty[p] == 1 || result == 1) && wizard_records[a].relations[p] > 50) {
+        roll = score + FUN_0FFA8(100) + wizard_records[a].treaty_interest[p];
         if (roll >= 100) result = 2;
     }
     if (result == 0) {
         other = 0;
         for (i = 1; i < g_BD9C; i++)
-            if (i != p && g_9ECA[p].f_158[i] >= 3 && g_9ECA[g_BD8C].f_128[i] != 1) other = i;
-        if (other != 0 && FUN_0FFA8(10) == 1 && g_9ECA[a].f_194[p] == 0) {
+            if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[g_BD8C].contacted[i] != 1) other = i;
+        if (other != 0 && FUN_0FFA8(10) == 1 && wizard_records[a].f_194[p] == 0) {
             FUN_66A49(p, 0, 0);
             amount = 0;
             if (g_C3C2 == 0) amount = (FUN_0FFA8(3) + 1) * g_BD90 / 50 * 50;
@@ -43,11 +43,11 @@ int far FUN_695A0(int a, int player)
         roll = score + FUN_0FFA8(100);
         if (roll >= 25) {
             bonus = 0;
-            adjustment = g_9ECA[a].f_146[p];
+            adjustment = wizard_records[a].exchange_interest[p];
             if (adjustment > 0) adjustment = adjustment / 5;
             if (adjustment > 30) adjustment = 30;
-            if (g_9ECA[p].f_158[a] == 2) adjustment += 25;
-            score = g_9ECA[a].f_1A0[p] + g_9ECA[a].f_152[p] / 2 + bonus + g_1FC8[g_9ECA[p].f_18] + adjustment - 125;
+            if (wizard_records[p].treaty[a] == 2) adjustment += 25;
+            score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] / 2 + bonus + g_1FC8[wizard_records[p].personality] + adjustment - 125;
             roll = score + FUN_0FFA8(100) + adjustment - 125;
             factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (factor < 50) factor = 50;
@@ -63,35 +63,35 @@ int far FUN_695A0(int a, int player)
             }
         }
     }
-    if (result == 0 && g_9ECA[0].f_152[p] > 0 && g_9ECA[p].f_360 < g_9ECA[0].f_360 && g_9ECA[0].f_158[p] == 0) result = 1;
+    if (result == 0 && wizard_records[0].relations[p] > 0 && wizard_records[p].population_rating < wizard_records[0].population_rating && wizard_records[0].treaty[p] == 0) result = 1;
     switch (result) {
-    case 1: g_9ECA[0].f_16A[p] = 45; break;
-    case 2: g_9ECA[0].f_16A[p] = 46; break;
+    case 1: wizard_records[0].diplomacy_message[p] = 45; break;
+    case 2: wizard_records[0].diplomacy_message[p] = 46; break;
     case 5:
         if (g_C3C2 > 0) {
-            g_9ECA[0].f_218[p] = 0;
+            wizard_records[0].num_exchange_spells[p] = 0;
             for (i = 0; i < g_C3C2 && i < 6; i++) {
                 if (g_C3AE[i] <= g_C399[0]) {
-                    g_9ECA[0].f_1D0[p][g_9ECA[0].f_218[p]] = g_C3B8[i];
-                    g_9ECA[0].f_218[p] = g_9ECA[0].f_218[p] + 1;
+                    wizard_records[0].exchange_spells[p][wizard_records[0].num_exchange_spells[p]] = g_C3B8[i];
+                    wizard_records[0].num_exchange_spells[p] = wizard_records[0].num_exchange_spells[p] + 1;
                 }
             }
-            if (g_9ECA[0].f_218[p] > 0) {
-                g_9ECA[0].f_16A[p] = 48;
-                g_9ECA[0].f_1C4[p] = g_C3A3[0];
+            if (wizard_records[0].num_exchange_spells[p] > 0) {
+                wizard_records[0].diplomacy_message[p] = 48;
+                wizard_records[0].exchange_spell_wanted[p] = g_C3A3[0];
             }
-            g_9ECA[p].f_146[0] = 0;
-            g_9ECA[0].f_146[p] = 0;
+            wizard_records[p].exchange_interest[0] = 0;
+            wizard_records[0].exchange_interest[p] = 0;
         }
         break;
     }
-    if (g_9ECA[p].f_360 != 0 && (result == 1 || result == 2) && g_9ECA[p].f_18 > 1 &&
-        FUN_0FFA8(100) <= g_9ECA[0].f_360 * 30 / g_9ECA[p].f_360 && FUN_0FFA8(8) == 1) {
+    if (wizard_records[p].population_rating != 0 && (result == 1 || result == 2) && wizard_records[p].personality > 1 &&
+        FUN_0FFA8(100) <= wizard_records[0].population_rating * 30 / wizard_records[p].population_rating && FUN_0FFA8(8) == 1) {
         if (FUN_0FFA8(4) > 1)
-            g_9ECA[0].f_21E[p] = ((g_9ECA[p].f_360 / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
+            wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
         else {
             FUN_66A49(p, 0, 0);
-            if (g_C3C2 > 0) g_9ECA[0].f_1BE[p] = g_C3B8[0];
+            if (g_C3C2 > 0) wizard_records[0].incentive_spell[p] = g_C3B8[0];
         }
     }
 }
@@ -102,46 +102,46 @@ int far FUN_69AFD(int player)
     int bonus = 0;
     int roll;
 
-    if (g_9ECA[g_BD8C].f_128[player] != 1 || g_9ECA[0].f_15E[player] == 0) {
-        g_9ECA[0].f_16A[player] = 0;
+    if (wizard_records[g_BD8C].contacted[player] != 1 || wizard_records[0].diplomacy_reaction[player] == 0) {
+        wizard_records[0].diplomacy_message[player] = 0;
         return 0;
     }
-    score = g_9ECA[0].f_1A0[player] + g_9ECA[0].f_152[player] + bonus +
-        g_1FC8[g_9ECA[player].f_18];
-    if (g_9ECA[0].f_158[player] < 3) {
-        if (g_9ECA[0].f_152[player] <= -75) {
+    score = wizard_records[0].hidden_relations[player] + wizard_records[0].relations[player] + bonus +
+        g_1FC8[wizard_records[player].personality];
+    if (wizard_records[0].treaty[player] < 3) {
+        if (wizard_records[0].relations[player] <= -75) {
             FUN_6652C(player, 0);
-            g_9ECA[0].f_16A[player] = 39;
+            wizard_records[0].diplomacy_message[player] = 39;
         } else {
-            roll = score - FUN_0FFA8(100) + g_9ECA[0].f_12E[player];
+            roll = score - FUN_0FFA8(100) + wizard_records[0].treaty_interest[player];
             if (roll <= -100) {
-                if (g_9ECA[0].f_24E[player] > 0) {
-                    g_9ECA[0].f_24E[player] = g_9ECA[0].f_24E[player] + 1;
-                    if (g_9ECA[0].f_24E[player] > 2 || g_9ECA[0].f_158[player] == 0) {
-                        if (FUN_0FFA8(100) < -(g_9ECA[0].f_15E[player] + g_1FC8[g_9ECA[player].f_18] / 2)) {
+                if (wizard_records[0].threats[player] > 0) {
+                    wizard_records[0].threats[player] = wizard_records[0].threats[player] + 1;
+                    if (wizard_records[0].threats[player] > 2 || wizard_records[0].treaty[player] == 0) {
+                        if (FUN_0FFA8(100) < -(wizard_records[0].diplomacy_reaction[player] + g_1FC8[wizard_records[player].personality] / 2)) {
                             FUN_6652C(player, 0);
-                            g_9ECA[0].f_16A[player] = 39;
-                            g_9ECA[0].f_24E[player] = 1;
+                            wizard_records[0].diplomacy_message[player] = 39;
+                            wizard_records[0].threats[player] = 1;
                         }
                     } else {
                         FUN_66736(player, 0);
                     }
                 } else {
-                    g_9ECA[0].f_24E[player] = 1;
+                    wizard_records[0].threats[player] = 1;
                 }
             }
         }
     } else {
-        roll = score + FUN_0FFA8(100) + g_9ECA[0].f_13A[player];
+        roll = score + FUN_0FFA8(100) + wizard_records[0].peace_interest[player];
         if (roll >= 50 && FUN_0FFA8(8) == 1) {
-            g_9ECA[0].f_16A[player] = 49;
-            if (FUN_0FFA8(100) <= g_9ECA[player].f_360 * 30 / g_9ECA[0].f_360) {
+            wizard_records[0].diplomacy_message[player] = 49;
+            if (FUN_0FFA8(100) <= wizard_records[player].population_rating * 30 / wizard_records[0].population_rating) {
                 if (FUN_0FFA8(4) > 1)
-                    g_9ECA[0].f_21E[player] = ((g_9ECA[player].f_360 / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
+                    wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
                 else {
                     FUN_66A49(player, 0, 0);
                     if (g_C3C2 > 0)
-                        g_9ECA[0].f_1BE[player] = g_C3B8[0];
+                        wizard_records[0].incentive_spell[player] = g_C3B8[0];
                 }
             }
         }
@@ -157,30 +157,30 @@ void far FUN_69CE8(void)
     for (i = 0; i < g_BD9C; i++) {
         for (j = 1; j < g_BD9C; j++) {
             if (j == i) continue;
-            value = g_9ECA[i].f_16A[j];
-            if (g_9ECA[i].f_158[j] == 4) continue;
-            if (g_9ECA[i].f_12E[j] < 0) g_9ECA[i].f_12E[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_12E[j] < 50) g_9ECA[i].f_12E[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_146[j] < 0) g_9ECA[i].f_146[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_146[j] < 50) g_9ECA[i].f_146[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_13A[j] < 0) g_9ECA[i].f_13A[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_13A[j] < 50) g_9ECA[i].f_13A[j] += FUN_0FFA8(5);
-            if (g_9ECA[i].f_13A[j] < -200) g_9ECA[i].f_13A[j] = -200;
-            if (g_9ECA[i].f_13A[j] > 200) g_9ECA[i].f_13A[j] = 200;
+            value = wizard_records[i].diplomacy_message[j];
+            if (wizard_records[i].treaty[j] == 4) continue;
+            if (wizard_records[i].treaty_interest[j] < 0) wizard_records[i].treaty_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].treaty_interest[j] < 50) wizard_records[i].treaty_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].exchange_interest[j] < 0) wizard_records[i].exchange_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].exchange_interest[j] < 50) wizard_records[i].exchange_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].peace_interest[j] < 0) wizard_records[i].peace_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].peace_interest[j] < 50) wizard_records[i].peace_interest[j] += FUN_0FFA8(5);
+            if (wizard_records[i].peace_interest[j] < -200) wizard_records[i].peace_interest[j] = -200;
+            if (wizard_records[i].peace_interest[j] > 200) wizard_records[i].peace_interest[j] = 200;
         }
     }
     for (k = 0; k < g_BD9C; k++) {
         for (j = 0; j < g_BD9C; j++) {
-            g_9ECA[j].f_15E[k] = 0;
-            g_9ECA[j].f_16A[k] = 0;
-            if (g_9ECA[j].f_248[k] != 0) {
-                g_9ECA[j].f_194[k] = 0;
-                g_9ECA[j].f_248[k] = 0;
+            wizard_records[j].diplomacy_reaction[k] = 0;
+            wizard_records[j].diplomacy_message[k] = 0;
+            if (wizard_records[j].f_248[k] != 0) {
+                wizard_records[j].f_194[k] = 0;
+                wizard_records[j].f_248[k] = 0;
             }
-            g_9ECA[j].f_218[k] = 0;
-            g_9ECA[j].f_1BE[k] = 0;
-            g_9ECA[j].f_1C4[k] = 0;
-            g_9ECA[j].f_21E[k] = 0;
+            wizard_records[j].num_exchange_spells[k] = 0;
+            wizard_records[j].incentive_spell[k] = 0;
+            wizard_records[j].exchange_spell_wanted[k] = 0;
+            wizard_records[j].incentive_gold[k] = 0;
         }
     }
 }
@@ -195,8 +195,8 @@ int far FUN_69FB8(int a, int b)
     long x, y, difference;
     register int value;
 
-    x = g_9ECA[a].f_35E;
-    y = g_9ECA[b].f_35E;
+    x = wizard_records[a].astrologer_army_strength;
+    y = wizard_records[b].astrologer_army_strength;
     if (x > 3250000L) x = 3250000L;
     if (x == 0) x = 1;
     if (y > 3250000L) y = 3250000L;
@@ -215,8 +215,8 @@ int far FUN_6A0CA(int a, int b)
     long x, y, difference;
     register int value;
 
-    x = g_9ECA[a].f_360;
-    y = g_9ECA[b].f_360;
+    x = wizard_records[a].population_rating;
+    y = wizard_records[b].population_rating;
     if (y > 3250000L) y = 3250000L;
     if (y == 0) y = 1;
     difference = 100L * (x - y) / y;

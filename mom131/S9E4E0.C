@@ -33,16 +33,16 @@
    FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
    spell_data records 90, 30, 60, 45 or 66, else 0.
    FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
-   plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
+   plus its g_9136 items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
-   f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
+   f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
    via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
    field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
-   (0 if field 0x12 is 5): +25/+10/-200 by g_9ECA f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
+   (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
@@ -442,7 +442,7 @@ int far FUN_9F12D(int unit)
     flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_moves = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
-        items = g_9ECA[battle_units[unit].owner].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10;
+        items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(g_9136[items[i]].f_2E & 0x2000) > 0) {
@@ -457,7 +457,7 @@ int far FUN_9F12D(int unit)
     if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
-            if (g_9ECA[i].f_482[4] > 0) {
+            if (wizard_records[i].enchantments[4] > 0) {
                 if (battle_units[unit].owner == i) {
                     balance++;
                 } else {
@@ -500,12 +500,12 @@ void far FUN_9F3E7(int count, int *units)
     defender = g_9CBC[g_9286].f_12;
     g_C926 = 0;
     if (defender < g_BD9C) {
-        g_9ECA[defender].f_24 -= g_9CBC[g_9286].f_13;
+        wizard_records[defender].fame -= g_9CBC[g_9286].f_13;
         if (defender == 0) {
             g_C926 -= g_9CBC[g_9286].f_13;
         }
-        if (g_9ECA[defender].f_24 < 0) {
-            g_9ECA[defender].f_24 = 0;
+        if (wizard_records[defender].fame < 0) {
+            wizard_records[defender].fame = 0;
         }
     }
     if (g_9CBC[g_9286].f_14 == 0) {
@@ -528,7 +528,7 @@ void far FUN_9F3E7(int count, int *units)
         if (g_C976 < 0) {
             g_C976 = 0;
         }
-        g_9ECA[attacker].f_24 = g_9ECA[attacker].f_24 + g_C976;
+        wizard_records[attacker].fame = wizard_records[attacker].fame + g_C976;
         if (attacker == 0) {
             g_C926 += g_C976;
         }
@@ -538,9 +538,9 @@ void far FUN_9F3E7(int count, int *units)
             FUN_40478(attacker, g_C976);
         }
         if (defender < g_BD9C) {
-            g_9ECA[defender].f_356 -= g_C976;
-            if (g_9ECA[defender].f_356 < 0) {
-                g_9ECA[defender].f_356 = 0;
+            wizard_records[defender].gold -= g_C976;
+            if (wizard_records[defender].gold < 0) {
+                wizard_records[defender].gold = 0;
             }
         }
     } else {
@@ -549,16 +549,16 @@ void far FUN_9F3E7(int count, int *units)
             g_C926 -= g_C976;
         }
         if (attacker < g_BD9C) {
-            g_9ECA[attacker].f_24 -= g_C976;
-            if (g_9ECA[attacker].f_24 < 0) {
-                g_9ECA[attacker].f_24 = 0;
+            wizard_records[attacker].fame -= g_C976;
+            if (wizard_records[attacker].fame < 0) {
+                wizard_records[attacker].fame = 0;
             }
         }
         g_C976 = FUN_9DF98(g_9286);
         if (defender < g_BD9C) {
-            g_9ECA[defender].f_356 -= g_C976;
-            if (g_9ECA[defender].f_356 < 0) {
-                g_9ECA[defender].f_356 = 0;
+            wizard_records[defender].gold -= g_C976;
+            if (wizard_records[defender].gold < 0) {
+                wizard_records[defender].gold = 0;
             }
         }
         for (i = 3; i < 0x24; i++) {
@@ -639,7 +639,7 @@ int far FUN_9F89B(int wizard, int city)
     if (g_9CBC[city].f_12 == 5) {
         return 0;
     }
-    switch (g_9ECA[wizard].f_18) {
+    switch (wizard_records[wizard].personality) {
     case 0:
         chance += 25;
         break;
@@ -653,7 +653,7 @@ int far FUN_9F89B(int wizard, int city)
     case 3:
         break;
     case 4:
-        if (g_9ECA[wizard].f_1A0[g_9CBC[city].f_12]) {
+        if (wizard_records[wizard].hidden_relations[g_9CBC[city].f_12]) {
             chance += 25;
         } else {
             chance -= 200;
@@ -689,7 +689,7 @@ int far FUN_9F89B(int wizard, int city)
     } else {
         chance += ours * 50 / theirs - 50;
     }
-    if (g_9ECA[wizard].f_18 == 3 && chance < 10) {
+    if (wizard_records[wizard].personality == 3 && chance < 10) {
         chance = 10;
     }
     if (FUN_0FFA8(100) <= chance) {

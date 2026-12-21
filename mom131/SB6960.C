@@ -1,12 +1,12 @@
 /*
    FUN_B6960: loads a screen's pictures from the g_6C4A/g_6C53 files (background, a picture by
-   record a's f_03 or a's special value, one by g_9ECA[b].f_00), draws it and shows it.
+   record a's f_03 or a's special value, one by wizard_records[b].f_00), draws it and shows it.
    FUN_B6AFF: draws that screen's pictures (g_CA38 raised by g_CA14 while it is below 30) and
    prints a caption by g_CA2C: a unit type's name with g_6C5B, or one of three fixed texts.
    FUN_B6C92: plays item b + 13 of the g_6C94 file, sets that screen up for a and c and redraws
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
-   g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with spell_data[a]'s.
+   g_9CBC[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or g_6CA8) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
    value is g_CA2C: a g_0156 text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
    g_9CBC[g_CA50].f_1F[f_00] is 2.
@@ -16,21 +16,21 @@
    FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
    area per g_92B0 entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
    frames or until a key.
-   FUN_B753F: loads pictures for unit type a and record b: g_6CC4 by g_9ECA[b].f_00, g_6CCC 18,
+   FUN_B753F: loads pictures for unit type a and record b: g_6CC4 by wizard_records[b].f_00, g_6CCC 18,
    two 0x302 buffers, then by g_CA12/g_BDBC the g_6CD5 picture f_20 + 15 (23/24/41 for 199/75/209)
    or g_6CDC 1, and g_6CD5 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
    FUN_B76DE: unless g_CA4C is 1, draws that unit screen's frame by stage g_CA12 (if g_BDBC), with
-   a caption g_6CE5 or g_9ECA[g_CA50]'s name + g_6D03, and from g_CA12 34 spell_data[g_CA16]'s name.
+   a caption g_6CE5 or wizard_records[g_CA50]'s name + g_6D03, and from g_CA12 34 spell_data[g_CA16]'s name.
    FUN_B79D0: plays the g_6C94 item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
    pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
    or until the key FUN_1DCC9 set up is pressed.
    FUN_B7BA5: draws a four-slot panel (g_6D10 picture 72 if a is 0x3A, else 0), one g_6D1F
-   picture per g_9ECA record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
-   FUN_B7D85: labels that panel's slots with g_35A4's relation text for g_9ECA[i + 1] (or, when
+   picture per wizard_records record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
+   FUN_B7D85: labels that panel's slots with g_35A4's relation text for wizard_records[i + 1] (or, when
    g_CA16 is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
-   spell_data[g_CA16]'s name, or g_9ECA[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
+   spell_data[g_CA16]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
    FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
-   g_9ECA[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
+   wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
  */
 #include "MOM.H"
 int g_CA32;
@@ -114,7 +114,7 @@ void far FUN_B6960(int a, int b)
             g_CA38 = FUN_08283(g_6C53, 44, g_998E);
         }
     }
-    g_CA54 = FUN_08283(g_6C4A, g_9ECA[b].f_00 + 46, g_998E);
+    g_CA54 = FUN_08283(g_6C4A, wizard_records[b].portrait + 46, g_998E);
     handle = FUN_08283(g_6C4A, pic, g_998E);
     FUN_138DC(handle);
     FUN_0F818();
@@ -142,7 +142,7 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        strcpy(g_C7FC, unit_types[spell_data[g_9ECA[g_CA50].f_52].f_20.w].name);
+        strcpy(g_C7FC, unit_types[spell_data[wizard_records[g_CA50].casting_spell].f_20.w].name);
         strcat(g_C7FC, g_6C5B);
     } else if (g_CA2C == -1) {
         strcpy(g_C7FC, g_6C65);
@@ -222,7 +222,7 @@ void far FUN_B6DD9(int a, int b)
     if (b == 0) {
         strcpy(g_C7FC, g_6CA8);
     } else {
-        strcpy(g_C7FC, g_9ECA[b].f_01);
+        strcpy(g_C7FC, wizard_records[b].name);
         strcat(g_C7FC, g_6CB2);
     }
     FUN_08211(name, 0, &spell_data[a]);
@@ -418,7 +418,7 @@ void far FUN_B753F(int a, int b)
     register int unit;
 
     unit = a;
-    g_CA44 = FUN_08283(g_6CC4, g_9ECA[b].f_00, g_998E);
+    g_CA44 = FUN_08283(g_6CC4, wizard_records[b].portrait, g_998E);
     g_9918 = FUN_08283(g_6CCC, 18, g_998E);
     if (unit == 199) {
         pic = 23;
@@ -467,7 +467,7 @@ void far FUN_B76DE(void)
             if (g_CA50 == 0) {
                 strcpy(g_C7FC, g_6CE5);
             } else {
-                strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
+                strcpy(g_C7FC, wizard_records[g_CA50].name);
                 strcat(g_C7FC, g_6D03);
             }
             FUN_0CA11(x + 62, y + 133, g_C7FC);
@@ -502,7 +502,7 @@ void far FUN_B76DE(void)
         if (g_CA50 == 0) {
             strcpy(g_C7FC, g_6CE5);
         } else {
-            strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
+            strcpy(g_C7FC, wizard_records[g_CA50].name);
             strcat(g_C7FC, g_6D03);
         }
         FUN_0CA11(x + 62, y + 133, g_C7FC);
@@ -600,7 +600,7 @@ void far FUN_B7BA5(int a)
     g_95C0 = FUN_08283(g_6D19, 6, g_998E);
     g_95C2 = FUN_08283(g_6D19, 0x33, g_998E);
     for (n = 1; n < g_BD9C; n++) {
-        g_958E[n] = FUN_08283(g_6D1F, g_9ECA[n].f_00 * 5 + g_9ECA[n].f_16, g_998E);
+        g_958E[n] = FUN_08283(g_6D1F, wizard_records[n].portrait * 5 + wizard_records[n].banner, g_998E);
     }
     FUN_1278A();
     FUN_44927();
@@ -610,7 +610,7 @@ void far FUN_B7BA5(int a)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
             FUN_13913(px, py, g_958E[i + 1]);
         } else if (g_9CC8[i + 1].f_03 == 1) {
             FUN_13913(px, py, g_95C0);
@@ -647,21 +647,21 @@ void far FUN_B7D85(void)
     for (i = 0; i < 4; i++) {
         px = x + i % 2 * 0x4d + 0x13;
         py = y + i / 2 * 0x3d + 0x1b;
-        if (g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+        if (wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
             if (g_CA16 != 0x3a) {
-                rel = (g_9ECA[i + 1].f_152[g_BD8C] + 100) / 20;
+                rel = (wizard_records[i + 1].relations[g_BD8C] + 100) / 20;
                 FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
             } else {
                 if (g_C20C[i] == g_CA2C) {
                     FUN_0C62F(0xfe);
                     FUN_0C6BD(4, colors);
-                    itoa(g_9ECA[i + 1].f_50 - g_9ECA[i + 1].f_4E, text, 10);
+                    itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
                     strcat(text, g_6D2F);
                     FUN_0CA11(x + 0x27, y + 0x95, text);
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
                 FUN_0C701(0xf9);
-                FUN_0C88F(px + 0x15, py + 0x31, &spell_data[g_9ECA[i + 1].f_52]);
+                FUN_0C88F(px + 0x15, py + 0x31, &spell_data[wizard_records[i + 1].casting_spell]);
             }
         }
     }
@@ -675,7 +675,7 @@ void far FUN_B7D85(void)
         strcat(g_C7FC, text);
         strcat(g_C7FC, g_6D48);
     } else {
-        strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
+        strcpy(g_C7FC, wizard_records[g_CA50].name);
         switch (spell_data[g_CA16].f_20.w) {
         case 0:
             strcat(g_C7FC, g_6D4F);
@@ -737,10 +737,10 @@ int far FUN_B8101(int a)
         done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
         g_BB7A[0].f_00 = -1;
         for (i = 0; i < 4; i++) {
-            if (g_9ECA[i + 1].f_52 == 0) {
+            if (wizard_records[i + 1].casting_spell == 0) {
                 g_BB7A[i + 3].f_00 = 0x2f9;
             } else {
-                g_BB7A[i + 3].f_00 = g_9ECA[i + 1].f_52;
+                g_BB7A[i + 3].f_00 = wizard_records[i + 1].casting_spell;
             }
         }
     }
@@ -754,12 +754,12 @@ int far FUN_B8101(int a)
             done = 1;
         }
         for (i = 0; i < 4; i++) {
-            if (g_C20C[i] == key && g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
                 FUN_071FF();
                 target = i + 1;
                 if (a == 0x3a) {
-                    cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
-                    if (cost > g_9ECA[0].f_25C) {
+                    cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
+                    if (cost > wizard_records[0].mana) {
                         FUN_08C3F("message", 0, g_C7FC, 0x44, 1, 0x96);
                         FUN_CF622(g_C7FC);
                     } else {
@@ -769,7 +769,7 @@ int far FUN_B8101(int a)
                     g_CA4C = 1;
                 }
             }
-            if (-g_C20C[i] == key && g_9ECA[0].f_128[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
+            if (-g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && g_9CC8[i + 1].f_03 == 1) {
                 FUN_071FF();
                 target = i + 1;
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -792,10 +792,10 @@ int far FUN_B8101(int a)
                     done_key = FUN_1DB79(x + 0x4e, y + 0x91, g_6C52, g_CA2A, "\033", -1);
                     g_BB7A[0].f_00 = -1;
                     for (i = 0; i < 4; i++) {
-                        if (g_9ECA[i + 1].f_52 == 0) {
+                        if (wizard_records[i + 1].casting_spell == 0) {
                             g_BB7A[i + 3].f_00 = 0x2f9;
                         } else {
-                            g_BB7A[i + 3].f_00 = g_9ECA[i + 1].f_52;
+                            g_BB7A[i + 3].f_00 = wizard_records[i + 1].casting_spell;
                         }
                     }
                 }
@@ -822,15 +822,15 @@ int far FUN_B8101(int a)
         done_key = FUN_1DCC9(0, 0, 0x13f, 0xc7, g_6C52, -1);
         switch (spell_data[a].f_20.w) {
         case 0:
-            cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
-            if (cost <= g_9ECA[0].f_25C) {
-                g_9ECA[0].f_25C -= cost;
-                if (g_9ECA[target].f_52 != 0xd6) {
-                    g_9ECA[target].f_52 = 0;
-                    g_9ECA[target].f_4E = 0;
-                    g_9ECA[target].f_50 = 0;
+            cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
+            if (cost <= wizard_records[0].mana) {
+                wizard_records[0].mana -= cost;
+                if (wizard_records[target].casting_spell != 0xd6) {
+                    wizard_records[target].casting_spell = 0;
+                    wizard_records[target].casting_cost_left = 0;
+                    wizard_records[target].casting_cost = 0;
                 } else {
-                    g_9ECA[target].f_4E = FUN_9807C(target, 0xd6, 0);
+                    wizard_records[target].casting_cost_left = FUN_9807C(target, 0xd6, 0);
                 }
             }
             break;

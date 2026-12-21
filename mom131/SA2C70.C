@@ -29,13 +29,13 @@ int far FUN_A2C70(int p1)
     flag = 0;
     list = FUN_07AD2(200);
     FUN_A2EBF(p1, list);
-    if (g_9ECA[p1].f_264[5][12] == 2) {
+    if (wizard_records[p1].spell_status[5][12] == 2) {
         flag = 1;
     } else {
         for (i = 0; i < n; i++) {
-            if (g_9ECA[p1].f_34[i] > 0) {
+            if (wizard_records[p1].research_spells[i] > 0) {
                 count++;
-                if (g_9ECA[p1].f_34[i] == 0xD5) {
+                if (wizard_records[p1].research_spells[i] == 0xD5) {
                     flag = 1;
                 }
             }
@@ -45,11 +45,11 @@ int far FUN_A2C70(int p1)
         k = FUN_0FFA8(g_C926) - 1;
         count++;
         for (i = 0; i < n; i++) {
-            if (g_9ECA[p1].f_34[i] == 0) {
-                g_9ECA[p1].f_34[i] = list[k];
+            if (wizard_records[p1].research_spells[i] == 0) {
+                wizard_records[p1].research_spells[i] = list[k];
                 col = (list[k] - 1) % 40;
                 row = (list[k] - 1) / 40;
-                g_9ECA[p1].f_264[row][col] = 3;
+                wizard_records[p1].spell_status[row][col] = 3;
                 FUN_A2EBF(p1, list);
                 break;
             }
@@ -57,29 +57,29 @@ int far FUN_A2C70(int p1)
     }
     count = 0;
     for (i = 0; i < n; i++) {
-        if (g_9ECA[p1].f_34[i] > 0) {
+        if (wizard_records[p1].research_spells[i] > 0) {
             count++;
         }
     }
     if (count < n && g_C926 == 0 && flag == 0) {
         for (i = 0; i < n; i++) {
-            if (g_9ECA[p1].f_34[i] == 0) {
-                g_9ECA[p1].f_34[i] = 0xD5;
+            if (wizard_records[p1].research_spells[i] == 0) {
+                wizard_records[p1].research_spells[i] = 0xD5;
                 break;
             }
         }
     }
     FUN_A3846(p1, count);
-    if (g_9ECA[p1].f_262 == 0 && count > 0 && g_BD90 > 1) {
+    if (wizard_records[p1].researching_spell == 0 && count > 0 && g_BD90 > 1) {
         if (p1 == 0) {
             FUN_95103();
         } else {
             FUN_DC440(p1);
         }
-        if (g_9ECA[p1].f_262 == 0xD5) {
-            g_9ECA[p1].f_25A = g_9ECA[p1].f_22;
+        if (wizard_records[p1].researching_spell == 0xD5) {
+            wizard_records[p1].research_left = wizard_records[p1].spell_of_mastery_research;
         } else {
-            g_9ECA[p1].f_25A = spell_data[g_9ECA[p1].f_262].research_cost;
+            wizard_records[p1].research_left = spell_data[wizard_records[p1].researching_spell].research_cost;
         }
     }
     return count;
@@ -102,7 +102,7 @@ void far FUN_A2EBF(int p1, int *p2)
             if (col / 10 > first) {
                 break;
             }
-            if (g_9ECA[p1].f_264[row][col] == 1) {
+            if (wizard_records[p1].spell_status[row][col] == 1) {
                 p2[g_C926] = row * 40 + col + 1;
                 g_C926++;
                 found = 1;
@@ -114,7 +114,7 @@ void far FUN_A2EBF(int p1, int *p2)
         if (found == 1 && (col == 3 || col == 8)) {
             break;
         }
-        if (g_9ECA[p1].f_264[5][col] == 1) {
+        if (wizard_records[p1].spell_status[5][col] == 1) {
             p2[g_C926] = col + 201;
             g_C926++;
             found = 1;
@@ -137,7 +137,7 @@ int far FUN_A2F89(int p1, int p2)
     count = 0;
     found = 0;
     for (i = 0; i < 6; i++) {
-        if (i == 6 || g_9ECA[p1].f_5A[i] > 0) {
+        if (i == 6 || wizard_records[p1].spell_books[i] > 0) {
             count++;
             open[i] = 0;
         } else {
@@ -153,9 +153,9 @@ int far FUN_A2F89(int p1, int p2)
         j--;
         if (j == 5)
             mod = 3;
-        else if (g_9ECA[p1].f_5A[j] == 1)
+        else if (wizard_records[p1].spell_books[j] == 1)
             mod = 2;
-        else if (g_9ECA[p1].f_5A[j] == 2)
+        else if (wizard_records[p1].spell_books[j] == 2)
             mod = 3;
         else
             mod = 4;
@@ -166,7 +166,7 @@ int far FUN_A2F89(int p1, int p2)
                     res = FUN_0FFA8(11) - 1;
                 else
                     res = (r + i) % 10 + (p2 + k - 1) % mod * 10;
-                if (g_9ECA[p1].f_264[j][res] != 2) {
+                if (wizard_records[p1].spell_status[j][res] != 2) {
                     found = 1;
                     res = j * 40 + res + 1;
                 }
@@ -186,17 +186,17 @@ int far FUN_A312E(int p1, int p2)
     register int realm = spell_data[p2].realm;
     int index = (p2 - 1) % 40;
 
-    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 0)
+    if (realm != 5 && wizard_records[p1].spell_books[realm] == 0)
         return -1;
-    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 1 && index > 19)
+    if (realm != 5 && wizard_records[p1].spell_books[realm] == 1 && index > 19)
         return -1;
-    if (realm != 5 && g_9ECA[p1].f_5A[realm] == 2 && index > 29)
+    if (realm != 5 && wizard_records[p1].spell_books[realm] == 2 && index > 29)
         return -1;
-    if (g_9ECA[p1].f_264[realm][index] == 2)
+    if (wizard_records[p1].spell_status[realm][index] == 2)
         return 0;
-    if (g_9ECA[p1].f_264[realm][index] == 3)
+    if (wizard_records[p1].spell_status[realm][index] == 3)
         cost = cost - cost / 10;
-    if (g_9ECA[p1].f_264[realm][index] == 0)
+    if (wizard_records[p1].spell_status[realm][index] == 0)
         cost = cost + cost / 2;
     return cost;
 }
@@ -213,11 +213,11 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
     for (i = 1; i < 214; i++) {
         realm = spell_data[i].realm;
         index = (i - 1) % 40;
-        if (realm != 5 && (g_9ECA[p1].f_5A[realm] == 0 || g_9ECA[p2].f_5A[realm] == 0)) {
+        if (realm != 5 && (wizard_records[p1].spell_books[realm] == 0 || wizard_records[p2].spell_books[realm] == 0)) {
             i += 39;
             continue;
         }
-        if (g_9ECA[p2].f_264[realm][index] != 2 || g_9ECA[p1].f_264[realm][index] == 2)
+        if (wizard_records[p2].spell_status[realm][index] != 2 || wizard_records[p1].spell_status[realm][index] == 2)
             continue;
         list[n++] = i;
     }
@@ -269,7 +269,7 @@ void far FUN_A34FB(int p1, int p2, int p3)
         if (p2 == 0xC5) {
             FUN_65F71(-12 / p3, p1, i, 12, 0, p2);
         }
-        if (p2 == 0xC6 && (g_9ECA[i].f_5A[3] > 0 || g_9ECA[i].f_5A[0] > 0)) {
+        if (p2 == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
             FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0xBC) {
@@ -290,13 +290,13 @@ void far FUN_A34FB(int p1, int p2, int p3)
         if (p2 == 0x22) {
             FUN_65F71(0 / p3, p1, i, 12, 0, p2);
         }
-        if (p2 == 0x28 && (g_9ECA[i].f_5A[2] > 0 || g_9ECA[i].f_5A[4] > 0)) {
+        if (p2 == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
             FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x26) {
             FUN_65F71(0 / p3, p1, i, 12, 0, p2);
         }
-        if (p2 == 0x74 && g_9ECA[i].f_5A[2] == 0) {
+        if (p2 == 0x74 && wizard_records[i].spell_books[2] == 0) {
             FUN_65F71(-10 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x75) {
@@ -311,10 +311,10 @@ void far FUN_A34FB(int p1, int p2, int p3)
         if (p2 == 0x78) {
             FUN_65F71(-25 / p3, p1, i, 12, 0, p2);
         }
-        if (p2 == 0x9D && g_9ECA[i].f_5A[2] > 0) {
+        if (p2 == 0x9D && wizard_records[i].spell_books[2] > 0) {
             FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
         }
-        if (p2 == 0x9C && g_9ECA[i].f_5A[4] > 0) {
+        if (p2 == 0x9C && wizard_records[i].spell_books[4] > 0) {
             FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
         }
         if (p2 == 0x9E) {
@@ -348,18 +348,18 @@ void far FUN_A3846(int p1, int p2)
         arr[i] = b + (long)b * a / 100;
     }
     for (k = 1; k < p2; k++) {
-        cur = g_9ECA[p1].f_34[k];
+        cur = wizard_records[p1].research_spells[k];
         j = k - 1;
-        v1 = (arr[spell_data[g_9ECA[p1].f_34[j]].realm] == 0) ? spell_data[g_9ECA[p1].f_34[j]].research_cost : spell_data[g_9ECA[p1].f_34[j]].research_cost / arr[spell_data[g_9ECA[p1].f_34[j]].realm];
+        v1 = (arr[spell_data[wizard_records[p1].research_spells[j]].realm] == 0) ? spell_data[wizard_records[p1].research_spells[j]].research_cost : spell_data[wizard_records[p1].research_spells[j]].research_cost / arr[spell_data[wizard_records[p1].research_spells[j]].realm];
         v2 = (arr[spell_data[cur].realm] == 0) ? spell_data[cur].research_cost : spell_data[cur].research_cost / arr[spell_data[cur].realm];
         while (j > -1 && v1 > v2) {
-            g_9ECA[p1].f_34[j + 1] = g_9ECA[p1].f_34[j];
+            wizard_records[p1].research_spells[j + 1] = wizard_records[p1].research_spells[j];
             j--;
             if (j > -1) {
-                v1 = (arr[spell_data[g_9ECA[p1].f_34[j]].realm] == 0) ? spell_data[g_9ECA[p1].f_34[j]].research_cost : spell_data[g_9ECA[p1].f_34[j]].research_cost / arr[spell_data[g_9ECA[p1].f_34[j]].realm];
+                v1 = (arr[spell_data[wizard_records[p1].research_spells[j]].realm] == 0) ? spell_data[wizard_records[p1].research_spells[j]].research_cost : spell_data[wizard_records[p1].research_spells[j]].research_cost / arr[spell_data[wizard_records[p1].research_spells[j]].realm];
             }
         }
-        g_9ECA[p1].f_34[j + 1] = cur;
+        wizard_records[p1].research_spells[j + 1] = cur;
     }
 }
 
@@ -383,26 +383,26 @@ void far FUN_A3B11(int p1, int p2)
     quota[7][0] = 0; quota[7][1] = 2; quota[7][2] = 1; quota[7][3] = 1;
     quota[8][0] = 0; quota[8][1] = 0; quota[8][2] = 2; quota[8][3] = 1;
     quota[9][0] = 0; quota[9][1] = 0; quota[9][2] = 2; quota[9][3] = 1;
-    level = g_9ECA[p1].f_5A[p2];
+    level = wizard_records[p1].spell_books[p2];
     if (level != 10) {
         for (i = 0; i < 4; i++) {
             n = 0;
             for (j = 0; j < 10; j++) {
-                if (g_9ECA[p1].f_264[p2][j + i * 10] == 0) {
+                if (wizard_records[p1].spell_status[p2][j + i * 10] == 0) {
                     list[n] = j + i * 10;
                     n++;
                 }
             }
             while (n > 0 && quota[level][i] > 0) {
                 pick = FUN_0FFA8(n) - 1;
-                g_9ECA[p1].f_264[p2][list[pick]] = 1;
+                wizard_records[p1].spell_status[p2][list[pick]] = 1;
                 FUN_1014C(pick, (char *)list, 2, n);
                 n--;
                 quota[level][i]--;
             }
         }
     }
-    g_9ECA[p1].f_5A[p2]++;
+    wizard_records[p1].spell_books[p2]++;
     FUN_A2C70(p1);
 }
 

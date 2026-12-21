@@ -100,7 +100,7 @@ int far FUN_5F7A0(void)
         if (g_9998->f_60 == 2) n++;
         if (n >= 1 && (event == 13 || event == 14 || event == 15 || event == 16 || event == 17 || event == 18))
             event = -1;
-        if (event == 6 && g_9ECA[player].f_356 < 100) event = -1;
+        if (event == 6 && wizard_records[player].gold < 100) event = -1;
         if (event == 1 || event == 4 || event == 5 || event == 7 || event == 8 || event == 12) {
             target = FUN_615C4(player);
             if (target == -1) event = -1;
@@ -152,7 +152,7 @@ int far FUN_5F7A0(void)
     case 2:
         g_9998->f_08 = 1;
         g_9998->f_0A = player;
-        g_9998->f_0C = FUN_8D987(2, g_9ECA[player].f_5A, 0);
+        g_9998->f_0C = FUN_8D987(2, wizard_records[player].spell_books, 0);
         break;
     case 3:
         g_9998->f_0E = 1;
@@ -171,7 +171,7 @@ int far FUN_5F7A0(void)
     case 6:
         g_9998->f_1E = 1;
         g_9998->f_20 = player;
-        n = (long)g_9ECA[player].f_356 * (FUN_0FFA8(21) + 29L) / 100;
+        n = (long)wizard_records[player].gold * (FUN_0FFA8(21) + 29L) / 100;
         n -= n % 10;
         g_9998->f_22 = n;
         break;
@@ -274,7 +274,7 @@ void far FUN_600E7(void)
         g_C2E8 = 3;
         g_9998->f_0E = 0;
         for (i = 0; i < 6; i++) {
-            entries = (unsigned char *)g_9ECA[i].f_482;
+            entries = (unsigned char *)wizard_records[i].enchantments;
             for (n = 0; n < 24; n++)
                 if ((int)entries[n] > 0) entries[n] = 0;
         }
@@ -337,8 +337,8 @@ void far FUN_600E7(void)
         if (player == g_BD8C) g_C2E8 = 0;
         else g_C2E8 = 4;
         FUN_61010();
-        g_9ECA[player].f_356 = g_9ECA[player].f_356 - g_9998->f_22;
-        if (g_9ECA[player].f_356 < 0) g_9ECA[player].f_356 = 0;
+        wizard_records[player].gold = wizard_records[player].gold - g_9998->f_22;
+        if (wizard_records[player].gold < 0) wizard_records[player].gold = 0;
     }
     if (g_9998->f_24 == 1 || g_9998->f_24 == 2) {
         player = g_9998->f_26;
@@ -393,7 +393,7 @@ void far FUN_600E7(void)
         if (player == g_BD8C) g_C2E8 = 0;
         else g_C2E8 = 4;
         g_9998->f_32 = 0;
-        g_9ECA[player].f_356 += g_C2E2;
+        wizard_records[player].gold += g_C2E2;
         FUN_61010();
     }
     if (g_9998->f_38 == 1 || g_9998->f_38 == 2) {
@@ -522,7 +522,7 @@ int far FUN_60F20(void)
     int found;
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        entries = (unsigned char *)g_9ECA[i].f_482;
+        entries = (unsigned char *)wizard_records[i].enchantments;
         for (n = 0; n < 24 && found == 0; n++)
             if ((int)entries[n] > 0) found = 1;
     }

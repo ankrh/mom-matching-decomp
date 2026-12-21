@@ -102,13 +102,13 @@ void far FUN_5EF82(void)
     register int i, j;
 
     if (g_C2C2 == 5)
-        g_9ECA[g_C2C2].f_16 = 5;
-    colors[0] = g_00AA[6][g_9ECA[g_C2C2].f_16];
-    colors[1] = g_00AA[6][g_9ECA[g_C2C2].f_16];
-    colors[2] = g_00AA[6][g_9ECA[g_C2C2].f_16];
-    colors[3] = g_00AA[6][g_9ECA[g_C2C2].f_16];
-    colors[4] = g_00AA[6][g_9ECA[g_C2C2].f_16];
-    colors[5] = g_00AA[6][g_9ECA[g_C2C2].f_16];
+        wizard_records[g_C2C2].banner = 5;
+    colors[0] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[1] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[2] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[3] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[4] = g_00AA[6][wizard_records[g_C2C2].banner];
+    colors[5] = g_00AA[6][wizard_records[g_C2C2].banner];
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0);
@@ -126,7 +126,7 @@ void far FUN_5EF82(void)
         else
             strcpy(g_BFBC, "Raiders");
     } else {
-        strcpy(g_BFBC, g_9ECA[g_C2C2].f_01);
+        strcpy(g_BFBC, wizard_records[g_C2C2].name);
         strcat(g_BFBC, " Units");
     }
     FUN_0C5D5(4, 15, 0, 0);
@@ -140,7 +140,7 @@ void far FUN_5EF82(void)
                   unit_list[g_C2CA[i]].owner == g_BD8C ? 1 : 3);
         a = unit_list[g_C2CA[i]].hero_idx;
         if (a != -1)
-            strcpy(g_BFBC, g_9ECA[(int)unit_list[g_C2CA[i]].owner].f_76[a].f_02);
+            strcpy(g_BFBC, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].f_02);
         else
             strcpy(g_BFBC, unit_types[kind].name);
         colors[0] = 0xC5;

@@ -380,7 +380,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     prisoner = FUN_103A4(0, &g_9CC0[idx].f_0F);
     n = g_9CC0[idx].f_10;
     for (i = 0; i < n; i++)
-        items[i] = FUN_8D987((&g_9CC0[idx].f_12)[i], g_9ECA[player].f_5A, 0);
+        items[i] = FUN_8D987((&g_9CC0[idx].f_12)[i], wizard_records[player].spell_books, 0);
     *p8 = 0;
     *p4 = -1;
     if (kind > 0) {
@@ -398,7 +398,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
                 if (g_9CC0[idx].f_10 < 3) {
                     g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
                     n = g_9CC0[idx].f_10;
-                    items[n - 1] = FUN_8D987(0, g_9ECA[player].f_5A, 1200);
+                    items[n - 1] = FUN_8D987(0, wizard_records[player].spell_books, 1200);
                 } else {
                     g_9CC0[idx].f_0C += 1000;
                 }
@@ -410,7 +410,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
                 if (g_9CC0[idx].f_10 < 3) {
                     g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
                     n = g_9CC0[idx].f_10;
-                    items[n - 1] = FUN_8D987(0, g_9ECA[player].f_5A, 1200);
+                    items[n - 1] = FUN_8D987(0, wizard_records[player].spell_books, 1200);
                 } else {
                     g_9CC0[idx].f_0C += 1000;
                 }
@@ -580,13 +580,13 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
     done = 0;
     for (i = 0; i < count && done == 0; i++) {
         owned = 0;
-        flags = &g_9ECA[player].f_64;
+        flags = &wizard_records[player].alchemy;
         for (j = 0; j < 18; j++)
             if (flags[j] == 1) owned++;
         chance = FUN_0FFA8(100);
         sum = 0;
         for (j = 0; j < 5; j++)
-            sum += g_9ECA[player].f_5A[j];
+            sum += wizard_records[player].spell_books[j];
         if (owned > 5 && sum > 12) done = -1;
         if (done != 0) continue;
         if (owned > 5) chance = 0;
@@ -594,8 +594,8 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
         if (chance < 75) {
             realm = FUN_635C8(idx);
             ok = 1;
-            if (realm == 3 && g_9ECA[player].f_5A[4] > 0) ok = 0;
-            if (realm == 4 && g_9ECA[player].f_5A[3] > 0) ok = 0;
+            if (realm == 3 && wizard_records[player].spell_books[4] > 0) ok = 0;
+            if (realm == 4 && wizard_records[player].spell_books[3] > 0) ok = 0;
             if (ok == 1) {
                 FUN_A3B11(player, realm);
                 list[*n] = realm;
@@ -620,13 +620,13 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
                 } else {
                     ok = 1;
                     if (r == 9) ok = 0;
-                    if (r == 5 && g_9ECA[player].f_5A[3] > 0) ok = 0;
-                    if (r == 6 && g_9ECA[player].f_5A[4] > 0) ok = 0;
+                    if (r == 5 && wizard_records[player].spell_books[3] > 0) ok = 0;
+                    if (r == 6 && wizard_records[player].spell_books[4] > 0) ok = 0;
                     if (ok == 1) {
                         flags[r] = 1;
                         list[*n] = r + 100;
                         *n = *n + 1;
-                        if (r == 13) g_9ECA[player].f_24 += 10;
+                        if (r == 13) wizard_records[player].fame += 10;
                         tries = 1000;
                     }
                 }

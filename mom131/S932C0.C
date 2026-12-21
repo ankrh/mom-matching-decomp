@@ -178,8 +178,8 @@ void far FUN_93A17(void)
 void far FUN_93A35(void)
 {
     signed char value;
-    value = g_9ECA[0].f_4C4;
-    g_C968 = FUN_08266("Wizlab", g_9ECA[0].f_00, g_998E);
+    value = wizard_records[0].primary_realm;
+    g_C968 = FUN_08266("Wizlab", wizard_records[0].portrait, g_998E);
     FUN_138DC(g_C968);
     g_C96E = FUN_08266("Wizlab", 19, g_998E);
     FUN_1278A();
@@ -189,7 +189,7 @@ void far FUN_93A35(void)
     g_C96E = FUN_08266("Wizlab", 20, g_998E);
     g_C96A = FUN_08283("Wizlab", value + 14, g_998E);
     g_C96C = FUN_08283("Wizlab", 21, g_998E);
-    g_C968 = FUN_08283("Wizlab", g_9ECA[0].f_00, g_998E);
+    g_C968 = FUN_08283("Wizlab", wizard_records[0].portrait, g_998E);
 }
 
 int far FUN_93B00(int spell, int mode)
@@ -268,7 +268,7 @@ int far FUN_93B00(int spell, int mode)
             }
         }
         if (found == 0) {
-            g_9ECA[0].f_264[(spell - 2) / 40][(spell - 1) % 40] = 1;
+            wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
             FUN_90E8B(2, 4);
             for (i = 0; i < g_C914 - 1 && found == 0; i++) {
                 for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
@@ -331,7 +331,7 @@ int far FUN_93B00(int spell, int mode)
         if (mode == 1) {
             count = 0;
             for (i = 0; i < 8; i++)
-                if (g_9ECA[0].f_34[i] > 0)
+                if (wizard_records[0].research_spells[i] > 0)
                     count++;
             if (count == 0) {
                 FUN_24A57();
@@ -567,7 +567,7 @@ void far FUN_94AA1(int n, int color, int mode)
         colors[i] = 0xBA;
     FUN_13176(0x81, 0xC8, color);
     for (i = 0; i < g_C8FA[n].f_1C; i++) {
-        if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262) {
+        if (g_C8FA[n].f_10[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
             FUN_0C6BD(4, colors);
@@ -581,7 +581,7 @@ void far FUN_94AA1(int n, int color, int mode)
         }
         FUN_08211(num, 0, &spell_data[abs(g_C8FA[n].f_10[i])]);
         FUN_0D8F9(0, i * 37 + 48, num, color);
-        if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262) {
+        if (g_C8FA[n].f_10[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
             FUN_0C6BD(0, colors);
@@ -610,10 +610,10 @@ void far FUN_94AA1(int n, int color, int mode)
             else
                 strcat(text, " turns)");
         } else {
-            if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262)
-                research = g_9ECA[0].f_25A;
+            if (g_C8FA[n].f_10[i] == wizard_records[0].researching_spell)
+                research = wizard_records[0].research_left;
             else if (abs(g_C8FA[n].f_10[i]) == 0xD5)
-                research = (unsigned)g_9ECA[0].f_22;
+                research = (unsigned)wizard_records[0].spell_of_mastery_research;
             else
                 research = spell_data[abs(g_C8FA[n].f_10[i])].research_cost;
             if (g_C90C[spell_data[abs(g_C8FA[n].f_10[i])].realm] == 0)
@@ -677,7 +677,7 @@ int far FUN_95103(void)
 
     done = 0;
     for (i = 0; i < 8; i++)
-        if (g_9ECA[0].f_34[i] > 0)
+        if (wizard_records[0].research_spells[i] > 0)
             done++;
     if (done == 0)
         return 0;
@@ -730,8 +730,8 @@ int far FUN_95103(void)
                 g_BB7A[i + 6].f_00 = -1;
         }
         for (i = 0; i < 8; i++) {
-            if (areas[i] == input && g_9ECA[0].f_34[i] > 0) {
-                g_9ECA[0].f_262 = g_9ECA[0].f_34[i];
+            if (areas[i] == input && wizard_records[0].research_spells[i] > 0) {
+                wizard_records[0].researching_spell = wizard_records[0].research_spells[i];
                 done = 1;
             }
         }
@@ -748,8 +748,8 @@ int far FUN_95103(void)
 void far FUN_9545B(int mode)
 {
     register int m = mode, spell;
-    spell = abs(g_9ECA[0].f_262);
-    if (g_9ECA[0].f_264[(spell - 1) / 40][(spell - 1) % 40] == 2) {
+    spell = abs(wizard_records[0].researching_spell);
+    if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
         if (m == 1) {
             FUN_1278A();
             FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
@@ -758,7 +758,7 @@ void far FUN_9545B(int mode)
             FUN_06E70();
         }
         FUN_95103();
-        g_9ECA[0].f_25A = g_9ECA[0].f_262 == 0xD5 ? g_9ECA[0].f_22 : spell_data[g_9ECA[0].f_262].research_cost;
+        wizard_records[0].research_left = wizard_records[0].researching_spell == 0xD5 ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
         if (m == 1) {
             FUN_06E38();
             FUN_1278A();

@@ -1,5 +1,5 @@
 /*
-   FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and g_9ECA[0].f_4C4 + 0x1E,
+   FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E,
    draws the first, puts the casting wizard g_CA56's name + " has cast the" into g_C7FC and sets g_CA34 = FUN_07E1C(g_998E, 900).
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter g_CA14: titles, then g_CA5A, a growing wave over g_CA34 and g_CA58, then g_CA58 alone, and g_C96A.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
@@ -26,13 +26,13 @@ int g_CA64;
 void far FUN_B8A10(int p1)
 {
     g_CA26 = FUN_08266("spellose", 0x1C, g_998E);
-    g_C96A = FUN_08283("spellose", g_9ECA[0].f_4C4 + 0x1E, g_998E);
+    g_C96A = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, g_998E);
     FUN_138DC(g_CA26);
     FUN_0F818();
     FUN_1278A();
     FUN_13913(0, 0, g_CA26);
     FUN_1291A();
-    strcpy(g_C7FC, g_9ECA[g_CA56].f_01);
+    strcpy(g_C7FC, wizard_records[g_CA56].name);
     strcat(g_C7FC, " has cast the");
     g_CA5A = FUN_08266("spellose", 0x1D, g_998E);
     g_CA58 = FUN_08283("spellose", p1, g_998E);
@@ -117,7 +117,7 @@ void far FUN_B8F98(void)
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_127E3();
-    FUN_B8A10(g_9ECA[0].f_00);
+    FUN_B8A10(wizard_records[0].portrait);
     FUN_224B9(FUN_B8AF2, 2);
     g_CA14 = 0;
     g_9C8E = 3;
@@ -162,7 +162,7 @@ void far FUN_B9123(int p1)
 
     FUN_22515();
     FUN_24A57();
-    strcpy(g_C7FC, g_9ECA[p1].f_01);
+    strcpy(g_C7FC, wizard_records[p1].name);
     strcat(g_C7FC, " has started casting the");
     g_9134 = FUN_08266("music", 0xC, g_9390);
     FUN_15BC0("spellscr", 0x43);
@@ -218,7 +218,7 @@ void far FUN_B931A(void)
     FUN_1291A();
     FUN_12778();
     g_C96C = FUN_08266("splmastr", 0x1D, g_998E);
-    g_CA54 = FUN_08266("splmastr", g_9ECA[g_C9F6].f_00 + 0xE, g_9D20);
+    g_CA54 = FUN_08266("splmastr", wizard_records[g_C9F6].portrait + 0xE, g_9D20);
     g_CA24 = FUN_08283("splmastr", 0x1C, g_9D20);
 }
 
@@ -278,14 +278,14 @@ void far FUN_B94AC(int p1)
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     end = (g_BD9C - 1) * 0x3C + 0xC;
     for (j = 1; j < g_BD9C; j++)
-        if (g_9ECA[j].f_52 == 0xD6)
+        if (wizard_records[j].casting_spell == 0xD6)
             end -= 0x3C;
     i = 0;
     for (g_CA14 = 0; g_CA14 < end && FUN_1FC38() != key; g_CA14++) {
         if ((g_CA14 - 6) % 0x3C == 0) {
-            while (g_9ECA[++i].f_52 == 0xD6)
+            while (wizard_records[++i].casting_spell == 0xD6)
                 ;
-            FUN_15BC0("splmastr", g_9ECA[i].f_00);
+            FUN_15BC0("splmastr", wizard_records[i].portrait);
             FUN_13D92(g_CA24);
         }
         if (end - 6 == g_CA14) {

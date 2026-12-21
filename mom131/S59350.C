@@ -1,6 +1,6 @@
 /*
    FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets g_9C8E to 3 and g_9990 to 5.
-   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
@@ -122,7 +122,7 @@ void far FUN_596A8(void)
 
     strcpy(gold, " gold,");
     strcpy(unrest, "% unrest");
-    rate = g_9ECA[g_BD8C].f_58;
+    rate = wizard_records[g_BD8C].tax_rate;
     strcpy(buf[0], "0");
     strcat(buf[0], gold);
     strcat(buf[0], "\x1d;");
@@ -171,7 +171,7 @@ void far FUN_596A8(void)
     choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
     FUN_1A147();
     if (choice != -1)
-        g_9ECA[g_BD8C].f_58 = choice;
+        wizard_records[g_BD8C].tax_rate = choice;
     FUN_BC4A0();
 }
 
@@ -265,20 +265,20 @@ void far FUN_59AA4(void)
         turn++;
     }
     for(i=1;i<g_BD9C;i++)
-        if(g_9CC8[i].f_03==1 && g_9ECA[g_BD8C].f_128[i]==1)
+        if(g_9CC8[i].f_03==1 && wizard_records[g_BD8C].contacted[i]==1)
             FUN_5A027(i,limit,start);
     FUN_5A027(g_BD8C,limit,start);
-    palette[0]=colors[g_9ECA[0].f_16]; palette[1]=colors[g_9ECA[0].f_16];
-    palette[2]=colors[g_9ECA[0].f_16]; palette[3]=colors[g_9ECA[0].f_16];
-    palette[4]=colors[g_9ECA[0].f_16]; palette[5]=colors[g_9ECA[0].f_16];
+    palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];
+    palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
+    palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
     FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); FUN_0C62F(0xfe);
-    FUN_0CC63(10,23,g_9ECA[0].f_01);
-    for(i=1;i<g_BD9C;i++) if(g_9ECA[g_BD8C].f_128[i]==1) {
-        palette[0]=colors[g_9ECA[i].f_16]; palette[1]=colors[g_9ECA[i].f_16];
-        palette[2]=colors[g_9ECA[i].f_16]; palette[3]=colors[g_9ECA[i].f_16];
-        palette[4]=colors[g_9ECA[i].f_16]; palette[5]=colors[g_9ECA[i].f_16];
+    FUN_0CC63(10,23,wizard_records[0].name);
+    for(i=1;i<g_BD9C;i++) if(wizard_records[g_BD8C].contacted[i]==1) {
+        palette[0]=colors[wizard_records[i].banner]; palette[1]=colors[wizard_records[i].banner];
+        palette[2]=colors[wizard_records[i].banner]; palette[3]=colors[wizard_records[i].banner];
+        palette[4]=colors[wizard_records[i].banner]; palette[5]=colors[wizard_records[i].banner];
         FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); FUN_0C62F(0xfe);
-        FUN_0CC63(10,i*9+23,g_9ECA[i].f_01);
+        FUN_0CC63(10,i*9+23,wizard_records[i].name);
     }
 }
 
@@ -297,15 +297,15 @@ void far FUN_5A027(int player, int end, int start)
     n = 0;
     for (i = start; i < limit; i++) {
         x = n + 16;
-        y = 181 - (unsigned char)g_9ECA[player].f_362[i];
+        y = 181 - (unsigned char)wizard_records[player].historian[i];
         if (y < 22) y = 22;
         if (i > start) {
-            FUN_0BB1E(oldx, oldy, x, y, colors[g_9ECA[player].f_16]);
+            FUN_0BB1E(oldx, oldy, x, y, colors[wizard_records[player].banner]);
             oldx = x;
             oldy = y;
         } else {
             oldx = 16;
-            oldy = 181 - (unsigned char)g_9ECA[player].f_362[0];
+            oldy = 181 - (unsigned char)wizard_records[player].historian[0];
             if (oldy < 22) oldy = 22;
         }
         n++;
@@ -403,19 +403,19 @@ void far FUN_5A213(void)
     FUN_0C62F(0xfe);
     row = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[g_BD8C].f_128[i] == 1) {
+        if (wizard_records[g_BD8C].contacted[i] == 1) {
             x = 0x23;
-            vals[0] = g_9ECA[i].f_35E;
-            vals[1] = g_9ECA[i].f_35A;
-            vals[2] = g_9ECA[i].f_35C;
+            vals[0] = wizard_records[i].astrologer_army_strength;
+            vals[1] = wizard_records[i].astrologer_magic_power;
+            vals[2] = wizard_records[i].astrologer_spell_research;
             for (j = 0; j < 3; j++) {
                 if (vals[j] > 200)
                     vals[j] = 200;
                 y = g_C29E + x + row * 7;
-                FUN_0CC63(g_C2A0 + 0xe, y, g_9ECA[i].f_01);
+                FUN_0CC63(g_C2A0 + 0xe, y, wizard_records[i].name);
                 FUN_0B89D(g_C2A0 + 0x40, y + 2, g_C2A0 + vals[j] + 0x41, y + 3, 3);
                 FUN_0B9E0(g_C2A0 + 0x40, y + 1, g_C2A0 + vals[j] + 0x40, y + 2,
-                          colors[g_9ECA[i].f_16]);
+                          colors[wizard_records[i].banner]);
                 x += 0x31;
             }
             row++;
@@ -528,7 +528,7 @@ int far FUN_5A6F0(void)
             sx = g_C29C + x * 4;
             sy = g_C29A + y * 4;
             palette[0] = 1;
-            palette[1] = colors[g_9ECA[g_9CBC[i].f_12].f_16];
+            palette[1] = colors[wizard_records[g_9CBC[i].f_12].banner];
             FUN_0C6BD(0, palette);
             FUN_0C62F(1);
             FUN_0C5D5(0, 15, 0, 0);
@@ -569,9 +569,9 @@ void far FUN_5A906(int plane)
     FUN_0C662(1);
     n = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[g_BD8C].f_128[i] == 1) {
-            FUN_13913(0x104, n * 9 + 0x50, pics[g_9ECA[i].f_16]);
-            FUN_0CC63(0x10d, n * 9 + 0x52, g_9ECA[i].f_01);
+        if (wizard_records[g_BD8C].contacted[i] == 1) {
+            FUN_13913(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
+            FUN_0CC63(0x10d, n * 9 + 0x52, wizard_records[i].name);
             n++;
         }
     }
@@ -620,12 +620,12 @@ void far FUN_5A906(int plane)
             y = g_C29A + unit_list[i].y * 4 + 1;
             if (unit_list[i].owner != -1) {
                 if (unit_list[i].owner == g_BD8C)
-                    FUN_0BAE4(x, y, colors[g_9ECA[unit_list[i].owner].f_16]);
+                    FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 else {
                     if (unit_list[i].owner == 5)
                         continue;
                     if (FUN_51E69(i) != 1)
-                        FUN_0BAE4(x, y, colors[g_9ECA[unit_list[i].owner].f_16]);
+                        FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 }
             }
         }
@@ -638,7 +638,7 @@ void far FUN_5A906(int plane)
             y = g_C29A + g_9CBC[i].f_10 * 4;
             FUN_0B9E0(x + 1, y + 1, x + 3, y + 3, 1);
             if (g_9CBC[i].f_12 != 5)
-                FUN_0B9E0(x, y, x + 2, y + 2, colors[g_9ECA[g_9CBC[i].f_12].f_16]);
+                FUN_0B9E0(x, y, x + 2, y + 2, colors[wizard_records[g_9CBC[i].f_12].banner]);
             else {
                 FUN_0B9E0(x, y, x + 2, y + 2, 0x10);
                 n = 1;

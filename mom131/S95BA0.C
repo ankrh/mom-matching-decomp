@@ -11,29 +11,29 @@
    (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
    FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
-   FUN_968CA, halved if g_9ECA f_6C > 0.
+   FUN_968CA, halved if wizard_records f_6C > 0.
    FUN_96718: battle unit idx's unit_types f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
-   cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
+   cut to 3/4 (rounded up) if its owner's wizard_records f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
-   FUN_968CA: sums g_1F8C[i] over the first 24 g_9ECA[player] f_482 entries that are nonzero.
+   FUN_968CA: sums g_1F8C[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
-   f_07; a hero (f_06 > -1) frees its g_9ECA f_76 slot and items (FUN_7DB64 if mode 1 or type
+   f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (FUN_7DB64 if mode 1 or type
    0x22), stores its level in g_9232 f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into g_9EC6 and saves the slot with FUN_08211.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
    FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's g_9CBC cities.
-   FUN_96F84: splits player's g_9ECA f_26 into f_2B and f_2C percent shares (rounded) and the rest,
+   FUN_96F84: splits player's wizard_records f_26 into f_2B and f_2C percent shares (rounded) and the rest,
    plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
    FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
-   the type at g_9ECA f_262; all 0 if the player's f_52 is 0xd6.
+   the type at wizard_records f_262; all 0 if the player's f_52 is 0xd6.
    FUN_972A8: player's percent bonus for spell_data[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
-   g_9ECA flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
+   wizard_records flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
    FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
-   plus 10 if g_9ECA f_482[18] > 0, plus f_24.
-   FUN_97575: player's first of 6 g_9ECA f_76 hero slots whose unit is -1 (empty), else -1.
+   plus 10 if wizard_records f_482[18] > 0, plus f_24.
+   FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
    FUN_975AB: sums abs(g_938C[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
@@ -74,7 +74,7 @@ void far FUN_95E3B(void)
     int amount;
 
     for (i = 0; i < g_BD9C; i++) {
-        g_9ECA[i].f_26 = 0;
+        wizard_records[i].power = 0;
         counts[i] = 0;
     }
     if (g_9998->f_60 == 2)
@@ -83,7 +83,7 @@ void far FUN_95E3B(void)
         if (g_9CCC[i].f_03 > -1) {
             owner = g_9CCC[i].f_03;
             if ((g_9CCC[i].f_2E & 1) > 0) {
-                g_9ECA[owner].f_26 -= 5;
+                wizard_records[owner].power -= 5;
             } else {
                 amount = g_9CCC[i].f_04 * (g_BD98 + 1) / 2;
                 if (g_9998->f_54 == 2) {
@@ -110,31 +110,31 @@ void far FUN_95E3B(void)
                     if (g_9CCC[i].f_2D == 2)
                         amount /= 2;
                 }
-                if (g_9CCC[i].f_2D == 0 && g_9ECA[owner].f_68 > 0)
+                if (g_9CCC[i].f_2D == 0 && wizard_records[owner].sorcery_mastery > 0)
                     amount *= 2;
-                if (g_9CCC[i].f_2D == 2 && g_9ECA[owner].f_66 > 0)
+                if (g_9CCC[i].f_2D == 2 && wizard_records[owner].chaos_mastery > 0)
                     amount *= 2;
-                if (g_9CCC[i].f_2D == 1 && g_9ECA[owner].f_67 > 0)
+                if (g_9CCC[i].f_2D == 1 && wizard_records[owner].nature_mastery > 0)
                     amount *= 2;
-                if (g_9ECA[owner].f_70 > 0)
+                if (wizard_records[owner].node_mastery > 0)
                     amount *= 2;
-                g_9ECA[owner].f_26 += amount;
+                wizard_records[owner].power += amount;
             }
         }
     }
     for (i = 1; i < g_BD9C; i++)
-        g_9ECA[i].f_26 = (long)g_9ECA[i].f_26 * g_1FEA[g_BD96][4] / 100;
+        wizard_records[i].power = (long)wizard_records[i].power * g_1FEA[g_BD96][4] / 100;
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_12 != 5)
-            g_9ECA[g_9CBC[i].f_12].f_26 += g_9CBC[i].f_62;
+            wizard_records[g_9CBC[i].f_12].power += g_9CBC[i].f_62;
     }
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[i].f_52 == 0xd6) {
-            g_9ECA[i].f_26 = 0;
+        if (wizard_records[i].casting_spell == 0xd6) {
+            wizard_records[i].power = 0;
         } else {
-            g_9ECA[i].f_26 += g_9ECA[i].f_28;
-            if (g_9ECA[i].f_26 < 0)
-                g_9ECA[i].f_26 = 0;
+            wizard_records[i].power += wizard_records[i].volcanoes;
+            if (wizard_records[i].power < 0)
+                wizard_records[i].power = 0;
         }
     }
 }
@@ -242,8 +242,8 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[player].f_76[i].f_00 > -1) {
-            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x20000000L)
+        if (wizard_records[player].heroes[i].f_00 > -1) {
+            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x20000000L)
                 food_total += 10;
         }
     }
@@ -265,7 +265,7 @@ int far FUN_966A2(int player)
     for (i = 0; i < g_BD94; i++)
         total += FUN_9687A(i, player);
     total += FUN_968CA(player);
-    if (g_9ECA[player].f_6C > 0)
+    if (wizard_records[player].channeler > 0)
         total /= 2;
     return total;
 }
@@ -286,7 +286,7 @@ int far FUN_96718(int idx)
     }
     if (unit_list[idx].unit_type == 0x22)
         value += unit_types[unit_list[idx].unit_type].upkeep;
-    if (unit_list[idx].owner < g_BD9C && g_9ECA[unit_list[idx].owner].f_73 > 0)
+    if (unit_list[idx].owner < g_BD9C && wizard_records[unit_list[idx].owner].conjurer > 0)
         value = (value * 3 + 3) / 4;
     for (i = 0; i < 32; i++) {
         bit = (int)flags & 1;
@@ -317,7 +317,7 @@ int far FUN_968CA(int player)
     int i;
 
     total = 0;
-    p = (unsigned char *)g_9ECA[player].f_482;
+    p = (unsigned char *)wizard_records[player].enchantments;
     for (i = 0; i < 24; i++) {
         if (p[i] > 0)
             total += g_1F8C[i];
@@ -343,29 +343,29 @@ void far FUN_96984(int idx, int mode)
         unit_list[idx].finished = 1;
         if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
-                if (g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] > -1)
-                    FUN_7DB64(g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i]);
-                g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] = -1;
+                if (wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] > -1)
+                    FUN_7DB64(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i]);
+                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] = -1;
             }
-            g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_00 = -1;
+            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_00 = -1;
             g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = unit_list[idx].level;
             if (unit_list[idx].owner == 0) {
                 g_9EC6[unit_list[idx].unit_type].f_0E = unit_list[idx].experience;
                 ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
-                    g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_02, 0);
+                    wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_02, 0);
             }
         }
     } else {
         unit_list[idx].finished = 1;
         if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++)
-                g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_10[i] = -1;
-            g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_00 = -1;
+                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] = -1;
+            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_00 = -1;
             if (mode != 2) {
                 if (unit_list[idx].owner == 0) {
                     g_9EC6[unit_list[idx].unit_type].f_0E = unit_list[idx].experience;
                     ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
-                        g_9ECA[unit_list[idx].owner].f_76[unit_list[idx].hero_idx].f_02, 0);
+                        wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_02, 0);
                 }
                 g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = -(unit_list[idx].level + 1);
             } else {
@@ -440,18 +440,18 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     int sum;
     int i;
 
-    total = g_9ECA[player].f_26;
-    a = ((long)g_9ECA[player].f_2B * total + 50) / 100;
-    b = ((long)g_9ECA[player].f_2C * total + 50) / 100;
+    total = wizard_records[player].power;
+    a = ((long)wizard_records[player].mana_percent * total + 50) / 100;
+    b = ((long)wizard_records[player].skill_percent * total + 50) / 100;
     c = total - a - b;
-    if (g_9ECA[player].f_2A == 0 && c > 0) {
-        if (g_9ECA[player].f_2C != 0)
+    if (wizard_records[player].research_percent == 0 && c > 0) {
+        if (wizard_records[player].skill_percent != 0)
             b += c;
         else
             a += c;
         c = 0;
     }
-    if (g_9ECA[player].f_6F > 0)
+    if (wizard_records[player].mana_focusing > 0)
         a += a / 4;
     sum = 0;
     for (i = 0; i < g_BD94; i++) {
@@ -460,11 +460,11 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     }
     c += sum;
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[player].f_76[i].f_00 > -1) {
-            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x200000L)
-                c += (unit_list[g_9ECA[player].f_76[i].f_00].level + 1) * 3;
-            if (g_9232[player][unit_list[g_9ECA[player].f_76[i].f_00].unit_type].f_02 & 0x400000L)
-                c += (unit_list[g_9ECA[player].f_76[i].f_00].level + 1) * 9 / 2;
+        if (wizard_records[player].heroes[i].f_00 > -1) {
+            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x200000L)
+                c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 3;
+            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x400000L)
+                c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 9 / 2;
         }
     }
     *first = a;
@@ -478,9 +478,9 @@ void far FUN_971E3(int *first, int *second, int *rest, int player)
     int b;
     int c;
 
-    if (g_9ECA[player].f_52 != 0xd6) {
+    if (wizard_records[player].casting_spell != 0xd6) {
         FUN_96F84(&a, &c, &b, player);
-        bonus = FUN_972A8(player, g_9ECA[player].f_262);
+        bonus = FUN_972A8(player, wizard_records[player].researching_spell);
         if (b < 0)
             b = 0;
         if (a < 0)
@@ -504,39 +504,39 @@ int far FUN_972A8(int player, int type)
 
     bonus = 0;
     kind = spell_data[type].realm;
-    if (g_9ECA[player].f_6B > 0)
+    if (wizard_records[player].sage_master > 0)
         bonus += 25;
-    if (g_9ECA[player].f_73 > 0 && spell_data[type].type == 0)
+    if (wizard_records[player].conjurer > 0 && spell_data[type].type == 0)
         bonus += 25;
     switch (kind) {
     case 2:
-        if (g_9ECA[player].f_66 > 0)
+        if (wizard_records[player].chaos_mastery > 0)
             bonus += 15;
-        if (g_9ECA[player].f_5A[2] > 7)
-            bonus += (g_9ECA[player].f_5A[2] - 7) * 10;
+        if (wizard_records[player].spell_books[2] > 7)
+            bonus += (wizard_records[player].spell_books[2] - 7) * 10;
         break;
     case 0:
-        if (g_9ECA[player].f_67 > 0)
+        if (wizard_records[player].nature_mastery > 0)
             bonus += 15;
-        if (g_9ECA[player].f_5A[0] > 7)
-            bonus += (g_9ECA[player].f_5A[0] - 7) * 10;
+        if (wizard_records[player].spell_books[0] > 7)
+            bonus += (wizard_records[player].spell_books[0] - 7) * 10;
         break;
     case 1:
-        if (g_9ECA[player].f_68 > 0)
+        if (wizard_records[player].sorcery_mastery > 0)
             bonus += 15;
-        if (g_9ECA[player].f_5A[1] > 7)
-            bonus += (g_9ECA[player].f_5A[1] - 7) * 10;
+        if (wizard_records[player].spell_books[1] > 7)
+            bonus += (wizard_records[player].spell_books[1] - 7) * 10;
         break;
     case 3:
-        if (g_9ECA[player].f_5A[3] > 7)
-            bonus += (g_9ECA[player].f_5A[3] - 7) * 10;
+        if (wizard_records[player].spell_books[3] > 7)
+            bonus += (wizard_records[player].spell_books[3] - 7) * 10;
         break;
     case 4:
-        if (g_9ECA[player].f_5A[4] > 7)
-            bonus += (g_9ECA[player].f_5A[4] - 7) * 10;
+        if (wizard_records[player].spell_books[4] > 7)
+            bonus += (wizard_records[player].spell_books[4] - 7) * 10;
         break;
     case 5:
-        if (g_9ECA[player].f_72 > 0)
+        if (wizard_records[player].runemaster > 0)
             bonus += 25;
         break;
     default:
@@ -552,17 +552,17 @@ int far FUN_9744E(int player)
 
     total = 0;
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[player].f_76[i].f_00 > -1) {
-            hero = g_9ECA[player].f_76[i].f_00;
+        if (wizard_records[player].heroes[i].f_00 > -1) {
+            hero = wizard_records[player].heroes[i].f_00;
             if (g_9232[player][unit_list[hero].unit_type].f_02 & 8)
                 total += (unit_list[hero].level + 1) * 3;
             if (g_9232[player][unit_list[hero].unit_type].f_02 & 0x10)
                 total += (unit_list[hero].level + 1) * 9 / 2;
         }
     }
-    if (g_9ECA[player].f_482[18] > 0)
+    if (wizard_records[player].enchantments[18] > 0)
         total += 10;
-    total += g_9ECA[player].f_24;
+    total += wizard_records[player].fame;
     return total;
 }
 int far FUN_97575(int player)
@@ -572,7 +572,7 @@ int far FUN_97575(int player)
 
     slot = -1;
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[player].f_76[i].f_00 == -1) {
+        if (wizard_records[player].heroes[i].f_00 == -1) {
             slot = i;
             break;
         }
@@ -619,9 +619,9 @@ int far FUN_9761F(int idx)
             unit_list[idx].enchantments = unit_list[idx].enchantments ^ 0x1000000L;
         if ((unit_list[idx].enchantments & 0x1000000L) && level < 3)
             level = 3;
-        if (g_9ECA[unit_list[idx].owner].f_65 > 0)
+        if (wizard_records[unit_list[idx].owner].warlord > 0)
             level++;
-        if (g_9ECA[unit_list[idx].owner].f_482[17] > 0 && unit_list[idx].unit_type < 0x9a && (unit_list[idx].mutations & 0x20) == 0)
+        if (wizard_records[unit_list[idx].owner].enchantments[17] > 0 && unit_list[idx].unit_type < 0x9a && (unit_list[idx].mutations & 0x20) == 0)
             level++;
     }
     if (level > 8)

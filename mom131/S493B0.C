@@ -24,13 +24,13 @@ unsigned char g_3062[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+"
 void far FUN_493B0(void)
 {
     FUN_0C62F(0);
-    if (g_9ECA[g_BD8C].f_356 > 9999 || g_9ECA[g_BD8C].f_25C > 9999)
+    if (wizard_records[g_BD8C].gold > 9999 || wizard_records[g_BD8C].mana > 9999)
         FUN_0C54E(0, 0, 0, 0);
     else
         FUN_0C54E(1, 0, 0, 0);
     FUN_0C701(8);
-    FUN_0CA4C(0x109, 0x44, g_9ECA[g_BD8C].f_356);
-    FUN_0CA4C(0x12f, 0x44, g_9ECA[g_BD8C].f_25C);
+    FUN_0CA4C(0x109, 0x44, wizard_records[g_BD8C].gold);
+    FUN_0CA4C(0x12f, 0x44, wizard_records[g_BD8C].mana);
     FUN_0C54E(0, 0, 0, 0);
     FUN_0CC63(0x10c, 0x44, "GP");
     FUN_0CC63(0x132, 0x44, "MP");
@@ -169,9 +169,9 @@ void far FUN_498CB(int p1, int p2, int p3, int p4)
         if (player > -1) {
             if (player == 5) {
                 color = 5;
-                g_9ECA[player].f_16 = 5;
+                wizard_records[player].banner = 5;
             } else {
-                color = g_9ECA[player].f_16;
+                color = wizard_records[player].banner;
             }
             FUN_13913(p1, p2, g_CB92[color]);
         }
@@ -196,7 +196,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         if (player == 5)
             color = 5;
         else
-            color = g_9ECA[player].f_16;
+            color = wizard_records[player].banner;
         for (i = 0; i < 5; i++)
             FUN_173E7(g_9648, i + 0xd6, g_00AA[color][i]);
         break;
@@ -207,7 +207,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         if (player == 5)
             color = 5;
         else
-            color = g_9ECA[player].f_16;
+            color = wizard_records[player].banner;
         FUN_13BBB(unit_types[utype].picture, g_9648);
         for (i = 0; i < 5; i++)
             FUN_173E7(g_9648, i + 0xd6, g_00AA[color][i]);
@@ -502,7 +502,7 @@ int far FUN_4A4FB(void)
     int found, i;
     found = 0;
     for (i = 0; i < g_BD9C && !found; i++) {
-        if (g_9ECA[i].f_482[20] > 0)
+        if (wizard_records[i].enchantments[20] > 0)
             found = 1;
     }
     return found;

@@ -11,7 +11,7 @@
  *   g_C8F8, plus each used g_C8E8 slot's g_C8CA word (doubled for entries below 0x21 at position 6),
  *   or 20 times its spell_data f_1A by its f_2C for entry 0x41.
  * FUN_8C142: clears g_C8C0 and fills it with the spell_data numbers (row * 40 + column + 1) of the
- *   g_9ECA f_264 cells that hold 2 and whose spell_data f_18 is neither 1 nor 5, counting them in g_C926.
+ *   wizard_records f_264 cells that hold 2 and whose spell_data f_18 is neither 1 nor 5, counting them in g_C926.
  * FUN_8C1E5: creates the screen's controls: one from g_C8CE, ten picture buttons (g_C8C2's
  *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
  *   of the three columns into g_C8D4 (-1000 for an empty entry); "" is the tail of "ITEMPOW".
@@ -23,7 +23,7 @@
  *   each used g_C8E8 slot's level into f_24-f_2A by its range, or ORs its g_C8CA flags into f_2E.
  * FUN_8CF0D: lists into g_C8C8 the g_C8CA entries allowed for g_C8F8 and costing at most the limit,
  *   entries below 0x21 in columns 0-1 (a -1 between groups, a new column past 16 rows) and the rest,
- *   if the player's g_9ECA f_5A value reaches their requirement, in column 2; counts per column in g_C8F0.
+ *   if the player's wizard_records f_5A value reaches their requirement, in column 2; counts per column in g_C8F0.
  * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from
  *   g_C8C0 (from g_C8CC on) in two columns of 14 with the g_C8DE entry highlighted, and a marker and
  *   label beside that entry.
@@ -393,7 +393,7 @@ void far FUN_8C142(void)
         for (col = 0; col < 40; col++) {
             unused = 0;
             entry = i * 40 + col + 1;
-            if (g_9ECA[0].f_264[i][col] == 2 && spell_data[entry].eligibility != 1 && spell_data[entry].eligibility != 5) {
+            if (wizard_records[0].spell_status[i][col] == 2 && spell_data[entry].eligibility != 1 && spell_data[entry].eligibility != 5) {
                 g_C8C0[g_C926] = entry;
                 g_C926++;
             }
@@ -772,7 +772,7 @@ int far FUN_8CF0D(int player, int limit)
     col = 2;
     for (i = 0x21; i < 0x42; i++) {
         if ((*(int *)(g_C8CA + i * 0x1E + 0x12) & g_C8F8) > 0
-            && g_9ECA[player].f_5A[(g_C8CA + i * 0x1E)[0x17]]
+            && wizard_records[player].spell_books[(g_C8CA + i * 0x1E)[0x17]]
                 >= (g_C8CA + i * 0x1E)[0x18]
             && *(int *)(g_C8CA + i * 0x1E + 0x14) <= limit) {
             g_C8C8[count] = i;

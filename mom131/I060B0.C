@@ -100,7 +100,7 @@ int g_I23E0;
 char g_I23E2[758];
 int g_I26D8;
 char g_I26DA[410];
-struct s_9ECA g_9ECA[6];
+struct Wizard_Record wizard_records[6];
 char g_I4524[500];
 int g_I4718;
 int g_I471A;

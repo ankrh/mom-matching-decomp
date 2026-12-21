@@ -311,8 +311,8 @@ int far FUN_EEC69(int stack, int x, int y, int player)
         }
     }
     if (found == 1 && owner != player && owner != 5 &&
-        (g_9ECA[player].f_4B0[owner] != 0 || g_9ECA[player].f_158[owner] == 1 ||
-         g_9ECA[player].f_158[owner] == 2)) {
+        (wizard_records[player].peace_turns[owner] != 0 || wizard_records[player].treaty[owner] == 1 ||
+         wizard_records[player].treaty[owner] == 2)) {
         return 0;
     }
     if (FUN_F0909(stack, sx, sy, plane) == 0) return 0;
@@ -694,9 +694,9 @@ int far FUN_EFF69(int value, int *result)
     int found, i;
     found = value;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_0F == g_9ECA[value].f_2E &&
-            g_9CBC[i].f_10 == g_9ECA[value].f_30 &&
-            g_9CBC[i].f_11 == g_9ECA[value].f_32)
+        if (g_9CBC[i].f_0F == wizard_records[value].summoning_circle_x &&
+            g_9CBC[i].f_10 == wizard_records[value].summoning_circle_y &&
+            g_9CBC[i].f_11 == wizard_records[value].summoning_circle_plane)
             found = i;
     }
     if (FUN_F0046(value, found) == 1) {
@@ -1045,7 +1045,7 @@ int far FUN_F0AB2(int n)
     }
     for (i = 0; i < g_BD94; i++) {
         if (g_9CBC[i].f_12 != n && g_9CBC[i].f_12 != 5 &&
-            g_9ECA[n].f_158[g_9CBC[i].f_12] == 2) {
+            wizard_records[n].treaty[g_9CBC[i].f_12] == 2) {
             p = g_9CBC[i].f_11;
             j = g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F];
             if (g_8890[p].f_78[n * 180 + j] == 3)
@@ -1195,8 +1195,8 @@ void far FUN_F1A3B(int p)
 
     FUN_CD58D();
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[p].f_158[i] == 1 || g_9ECA[p].f_158[i] == 2 ||
-            g_9ECA[p].f_4B0[i] > 0 || g_9ECA[p].f_49E[i] < 2)
+        if (wizard_records[p].treaty[i] == 1 || wizard_records[p].treaty[i] == 2 ||
+            wizard_records[p].peace_turns[i] > 0 || wizard_records[p].hostility[i] < 2)
             flag[i] = 1;
         else
             flag[i] = 0;
@@ -1268,7 +1268,7 @@ void far FUN_F1EA4(int n)
     target = -1;
     FUN_CD58D();
     for (i = 0; i < g_BD9C && target == -1; i++) {
-        if (g_9ECA[n].f_158[i] >= 3 || g_9ECA[i].f_52 == 90)
+        if (wizard_records[n].treaty[i] >= 3 || wizard_records[i].casting_spell == 90)
             target = i;
     }
     for (p = 0; p < 2; p++) {
@@ -1308,7 +1308,7 @@ void far FUN_F1EA4(int n)
                         flag = 0;
                     } else {
                         for (i = 0; i < g_BD9C && flag == 1; i++) {
-                            if (g_9ECA[n].f_49E[i] >= 2 && cnt[i] > 0)
+                            if (wizard_records[n].hostility[i] >= 2 && cnt[i] > 0)
                                 flag = 0;
                         }
                     }
@@ -1368,7 +1368,7 @@ void far FUN_F1EA4(int n)
                         if (w[r] < 10)
                             w[r] = 10;
                     }
-                    if (g_9ECA[n].f_49E[target] == 4 && g_9CC8[target].f_02 == p &&
+                    if (wizard_records[n].hostility[target] == 4 && g_9CC8[target].f_02 == p &&
                         g_9CD0[p][g_9CC8[target].f_01][g_9CC8[target].f_00] == r)
                         w[r] += 1000;
                 } else {

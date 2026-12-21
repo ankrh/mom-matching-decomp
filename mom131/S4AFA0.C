@@ -248,7 +248,7 @@ void far FUN_4B622(void)
         FUN_13913(0x12B, 0x8B, g_9510);
     }
     strcpy(g_BFBC, "The Cities Of ");
-    strcat(g_BFBC, g_9ECA[g_BD8C].f_01);
+    strcat(g_BFBC, wizard_records[g_BD8C].name);
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     FUN_0C6BD(4, colors);
@@ -284,10 +284,10 @@ void far FUN_4B622(void)
     FUN_0CC63(0xB0, 0x11, "Prd");
     FUN_0CC63(0xC5, 0x11, "Producing");
     FUN_0CC63(0x110, 0x11, "Time");
-    itoa(g_9ECA[g_BD8C].f_356, g_BFBC, 10);
+    itoa(wizard_records[g_BD8C].gold, g_BFBC, 10);
     strcat(g_BFBC, "GP");
     FUN_0CA11(0xF2, 0xAC, g_BFBC);
-    itoa(g_9ECA[g_BD8C].f_25C, g_BFBC, 10);
+    itoa(wizard_records[g_BD8C].mana, g_BFBC, 10);
     strcat(g_BFBC, "MP");
     FUN_0CA11(0x114, 0xAC, g_BFBC);
     FUN_0C662(1);

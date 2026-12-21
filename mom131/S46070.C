@@ -1,5 +1,5 @@
 /*
- * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each g_9ECA[p].f_76[j].f_00 index above the removed one (except -1).
+ * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
  * FUN_46204 does nothing.
  * FUN_46209 refreshes state, then for each pending g_9AF2 entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
@@ -22,8 +22,8 @@ void far FUN_46070(void)
             FUN_101C2(i, unit_list, 0x20, g_BD92);
             for (p = 0; p < g_BD9C; p++) {
                 for (j = 0; j < 6; j++) {
-                    if (g_9ECA[p].f_76[j].f_00 != -1 && g_9ECA[p].f_76[j].f_00 > i)
-                        g_9ECA[p].f_76[j].f_00--;
+                    if (wizard_records[p].heroes[j].f_00 != -1 && wizard_records[p].heroes[j].f_00 > i)
+                        wizard_records[p].heroes[j].f_00--;
                 }
             }
             g_BD92--;
@@ -115,7 +115,7 @@ void far FUN_46209(void)
     FUN_4663C();
     FUN_485E0(g_BD8C);
     FUN_45798();
-    if (g_9ECA[g_BD8C].f_4E <= 0 && g_9ECA[g_BD8C].f_52 > 0)
+    if (wizard_records[g_BD8C].casting_cost_left <= 0 && wizard_records[g_BD8C].casting_spell > 0)
         FUN_B29D4(g_BD8C);
     g_9444 = 0;
     FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
@@ -166,13 +166,13 @@ void far FUN_46755(void)
 {
     register int i, j;
     for (i = 0; i < g_BD9C; i++) {
-        g_9ECA[i].f_128[i] = 1;
-        if (g_9ECA[i].f_482[7] != 0) {
+        wizard_records[i].contacted[i] = 1;
+        if (wizard_records[i].enchantments[7] != 0) {
             for (j = 0; j < g_BD92; j++) {
                 if (unit_list[j].owner != -1 && unit_list[j].owner != i &&
                     unit_list[j].owner != 5 && !(unit_list[j].enchantments & 0x8000L)) {
-                    g_9ECA[i].f_128[unit_list[j].owner] = 1;
-                    g_9ECA[unit_list[j].owner].f_128[i] = 1;
+                    wizard_records[i].contacted[unit_list[j].owner] = 1;
+                    wizard_records[unit_list[j].owner].contacted[i] = 1;
                 }
             }
         }

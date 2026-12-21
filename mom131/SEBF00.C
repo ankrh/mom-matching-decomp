@@ -202,6 +202,6 @@ void far FUN_EC67E(void)
     for (i = 0; i < g_BD9C; i++) g_8FAA[i] = 0;
     g_912A = 0;
     for (i = 0; i < g_BD9C; i++)
-        if (g_9ECA[i].f_482[6] > 0) g_912A = i + 1;
+        if (wizard_records[i].enchantments[6] > 0) g_912A = i + 1;
 }
 

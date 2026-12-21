@@ -7,7 +7,7 @@
  *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
  *   FUN_AF5D2 at its tile and FUN_87389, then waits FUN_0FFA8(10) + 3 ticks.
  * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4)
- *   and stores a positive result in out[1], adding 3 times it to g_9ECA[player - 20].f_25E for
+ *   and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
  *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
@@ -207,7 +207,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
     if (result > 0) {
         out[1] = result;
         if (player >= 20) {
-            g_9ECA[player - 20].f_25E += result * 3;
+            wizard_records[player - 20].skill_points += result * 3;
         } else {
             FUN_7FCBA(player, result, 1);
         }
@@ -270,9 +270,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
         if (player == 0) {
             strcpy(g_C7FC, "Your ");
         } else {
-            strcpy(g_C7FC, g_9ECA[player].f_01);
-            n = strlen(g_9ECA[player].f_01);
-            if (g_9ECA[player].f_01[n - 1] == 's') {
+            strcpy(g_C7FC, wizard_records[player].name);
+            n = strlen(wizard_records[player].name);
+            if (wizard_records[player].name[n - 1] == 's') {
                 strcat(g_C7FC, "' ");
             } else {
                 strcat(g_C7FC, "'s ");
@@ -300,7 +300,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     } else if (unit < 20) {
         kind = unit_list[battle_units[unit].unit_idx].hero_idx;
         if (kind > -1) {
-            strcpy(name, g_9ECA[battle_units[unit].owner].f_76[kind].f_02);
+            strcpy(name, wizard_records[battle_units[unit].owner].heroes[kind].f_02);
             strcat(g_C7FC, name);
             n = strlen(name);
             if (name[n - 1] == 's') {
@@ -319,9 +319,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         }
     } else {
-        strcat(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
-        n = strlen(&g_9ECA[unit - 20].f_01[0]);
-        if (g_9ECA[unit - 20].f_01[n - 1] == 's') {
+        strcat(g_C7FC, &wizard_records[unit - 20].name[0]);
+        n = strlen(&wizard_records[unit - 20].name[0]);
+        if (wizard_records[unit - 20].name[n - 1] == 's') {
             strcat(g_C7FC, "' ");
         } else {
             strcat(g_C7FC, "'s ");

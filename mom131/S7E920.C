@@ -172,11 +172,11 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         }
     }
     if (g_C586 < g_BD9C) {
-        mana_a = 10L * g_9ECA[g_C586].f_25C / FUN_84EAD(g_C586);
-        if (g_9ECA[g_C586].f_56 < mana_a) {
-            mana_a = g_9ECA[g_C586].f_56;
+        mana_a = 10L * wizard_records[g_C586].mana / FUN_84EAD(g_C586);
+        if (wizard_records[g_C586].skill < mana_a) {
+            mana_a = wizard_records[g_C586].skill;
         }
-        spend_a = g_9ECA[g_C586].f_56 / 3;
+        spend_a = wizard_records[g_C586].skill / 3;
         if (spend_a > mana_a) {
             spend_a = mana_a;
         }
@@ -184,7 +184,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         spell_a2 = 0;
         spell_a3 = 0;
         if (mana_a >= 10) {
-            level = g_9ECA[g_C586].f_5A[0];
+            level = wizard_records[g_C586].spell_books[0];
             if (mode == 2 || mode == 4) {
                 level = 0;
             }
@@ -193,7 +193,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a2 = level * 10;
                 spell_a3 = level * 25;
             }
-            level = g_9ECA[g_C586].f_5A[1];
+            level = wizard_records[g_C586].spell_books[1];
             if (mode == 3 || mode == 4) {
                 level = 0;
             }
@@ -201,7 +201,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a1 = level * 75;
                 spell_a3 = level * 25;
             }
-            level = g_9ECA[g_C586].f_5A[2];
+            level = wizard_records[g_C586].spell_books[2];
             if (mode == 2 || mode == 3) {
                 level = 0;
             }
@@ -209,7 +209,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a1 = level * 100;
                 spell_a2 = level * 30;
             }
-            level = g_9ECA[g_C586].f_5A[3];
+            level = wizard_records[g_C586].spell_books[3];
             if (mode == 2 || mode == 4 || mode == 3) {
                 level = 0;
             }
@@ -217,7 +217,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a2 = level * 15;
                 spell_a3 = level * 40;
             }
-            level = g_9ECA[g_C586].f_5A[4];
+            level = wizard_records[g_C586].spell_books[4];
             if (mode == 2 || mode == 4 || mode == 3) {
                 level = 0;
             }
@@ -233,11 +233,11 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         mana_a = 0;
     }
     if (g_C584 < g_BD9C) {
-        mana_b = 10L * g_9ECA[g_C584].f_25C / FUN_84EAD(g_C584);
-        if (g_9ECA[g_C584].f_56 < mana_b) {
-            mana_b = g_9ECA[g_C584].f_56;
+        mana_b = 10L * wizard_records[g_C584].mana / FUN_84EAD(g_C584);
+        if (wizard_records[g_C584].skill < mana_b) {
+            mana_b = wizard_records[g_C584].skill;
         }
-        spend_b = g_9ECA[g_C584].f_56 / 3;
+        spend_b = wizard_records[g_C584].skill / 3;
         if (spend_b > mana_b) {
             spend_b = mana_b;
         }
@@ -245,28 +245,28 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         spell_b2 = 0;
         spell_b3 = 0;
         if (mana_b >= 10) {
-            level = g_9ECA[g_C584].f_5A[0];
+            level = wizard_records[g_C584].spell_books[0];
             if (level > 0) {
                 spell_b1 = level * 50;
                 spell_b2 = level * 10;
                 spell_b3 = level * 25;
             }
-            level = g_9ECA[g_C584].f_5A[1];
+            level = wizard_records[g_C584].spell_books[1];
             if (level > 0) {
                 spell_b1 = level * 75;
                 spell_b3 = level * 25;
             }
-            level = g_9ECA[g_C584].f_5A[2];
+            level = wizard_records[g_C584].spell_books[2];
             if (level > 0) {
                 spell_b1 = level * 100;
                 spell_b2 = level * 30;
             }
-            level = g_9ECA[g_C584].f_5A[3];
+            level = wizard_records[g_C584].spell_books[3];
             if (level > 0) {
                 spell_b2 = level * 15;
                 spell_b3 = level * 40;
             }
-            level = g_9ECA[g_C584].f_5A[4];
+            level = wizard_records[g_C584].spell_books[4];
             if (level > 0) {
                 spell_b1 = level * 75;
                 spell_b3 = level * 15;
@@ -313,7 +313,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a3 = spell_a3 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
             spell_a3 = spell_a3 / 2;
-            g_9ECA[g_C586].f_25C -= FUN_84EAD(g_C586) * spend_a / 10;
+            wizard_records[g_C586].mana -= FUN_84EAD(g_C586) * spend_a / 10;
             mana_a -= spend_a;
             if (spend_a > mana_a) {
                 spend_a = mana_a;
@@ -329,7 +329,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b3 = spell_b3 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
             spell_b3 = spell_b3 / 2;
-            g_9ECA[g_C584].f_25C -= FUN_84EAD(g_C584) * spend_b / 10;
+            wizard_records[g_C584].mana -= FUN_84EAD(g_C584) * spend_b / 10;
             mana_b -= spend_b;
             if (spend_b > mana_b) {
                 spend_b = mana_b;
@@ -362,7 +362,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a2 = spell_a2 * spend_a / 5;
             bonus_a3 = spell_a2 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
-            g_9ECA[g_C586].f_25C -= FUN_84EAD(g_C586) * spend_a / 10;
+            wizard_records[g_C586].mana -= FUN_84EAD(g_C586) * spend_a / 10;
             mana_a -= spend_a / 2;
             if (mana_a / 2 < spend_a) {
                 spend_a = mana_a / 2;
@@ -377,7 +377,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b2 = spell_b2 * spend_b / 5;
             bonus_b3 = spell_b2 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
-            g_9ECA[g_C584].f_25C -= FUN_84EAD(g_C584) * spend_b / 10;
+            wizard_records[g_C584].mana -= FUN_84EAD(g_C584) * spend_b / 10;
             mana_b -= spend_b / 2;
             if (mana_b / 2 < spend_b) {
                 spend_b = mana_b / 2;

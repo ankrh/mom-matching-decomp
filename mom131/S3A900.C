@@ -94,7 +94,7 @@ char far *g_9EB8[2];
 int g_9EC0;
 struct Overland_Unit far *unit_list;
 struct s_9EC6 far *g_9EC6;
-struct s_9ECA g_9ECA[5];
+struct Wizard_Record wizard_records[5];
 char g_B6B2[22];
 char g_B6C8;
 char g_B6C9[49];
@@ -375,7 +375,7 @@ void far FUN_3A900(void)
         }
         if (input == g_BFAC) {
             FUN_071FF();
-            cost = g_9ECA[g_BD8C].f_356;
+            cost = wizard_records[g_BD8C].gold;
             if (g_BFB2 > 1 && FUN_3F007(g_9644) <= cost) {
                 FUN_1A147();
                 FUN_181FC(1, &standard_mouse_regions[0]);
@@ -1085,7 +1085,7 @@ void far FUN_3CF93(void)
         g_BF80 = 1;
     if (g_9CBC[g_9644].f_1C == 2 || g_9CBC[g_9644].f_1C == 1)
         g_BF80 = 1;
-    else if (FUN_3F007(g_9644) > g_9ECA[g_BD8C].f_356)
+    else if (FUN_3F007(g_9644) > wizard_records[g_BD8C].gold)
         g_BF80 = 1;
     if (g_BFB0 == 0)
         g_BF80 = 1;

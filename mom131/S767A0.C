@@ -85,13 +85,13 @@ void far FUN_767A0(void)
     }
     if (g_9284 == 0) {
         for (i = 1; i < 5; i++) {
-            colors[i] = g_56E8[g_9ECA[g_C43E].f_16 * 4 + i - 1];
+            colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
         }
         FUN_0C6BD(4, colors);
         FUN_0C54E(4, 0x0F, 0, 0);
         FUN_0C62F(0xF1);
         if (g_C43E != 5) {
-            FUN_0CA11(0x28, 0xA8, g_9ECA[g_C43E].f_01);
+            FUN_0CA11(0x28, 0xA8, wizard_records[g_C43E].name);
         } else {
             do {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
@@ -101,13 +101,13 @@ void far FUN_767A0(void)
         switch (g_9284) {
         case 1:
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E8[g_9ECA[g_C43E].f_16 * 4 + i - 1];
+                colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
             FUN_0C62F(0xF1);
             if (g_C43E != 5) {
-                FUN_0CA11(0x28, 0xA8, g_9ECA[g_C43E].f_01);
+                FUN_0CA11(0x28, 0xA8, wizard_records[g_C43E].name);
             } else if (side != 0 && g_C586 == 5) {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
             } else {
@@ -142,12 +142,12 @@ void far FUN_767A0(void)
         }
     }
     for (i = 1; i < 5; i++) {
-        colors[i] = g_56E8[g_9ECA[g_BD8C].f_16 * 4 + i - 1];
+        colors[i] = g_56E8[wizard_records[g_BD8C].banner * 4 + i - 1];
     }
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0x0F, 0, 0);
     FUN_0C62F(0xF1);
-    FUN_0CA11(0x116, 0xA7, g_9ECA[g_BD8C].f_01);
+    FUN_0CA11(0x116, 0xA7, wizard_records[g_BD8C].name);
     FUN_7724C();
     if (g_BDB4 == 1) {
         FUN_7C326();
@@ -224,7 +224,7 @@ void far FUN_76D57(void)
         owner = unit_list[type].owner;
         hero = unit_list[type].hero_idx;
         if (hero != -1) {
-            strcpy(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
+            strcpy(g_BFBC, wizard_records[owner].heroes[hero].f_02);
         } else {
             strcpy(g_BFBC, unit_types[kind].name);
         }
@@ -302,9 +302,9 @@ void far FUN_7724C(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
-    FUN_0CA4C(0xEC, 0xAC, g_9ECA[g_BD8C].f_4C);
+    FUN_0CA4C(0xEC, 0xAC, wizard_records[g_BD8C].combat_skill_left);
     FUN_0CC63(0xC8, 0xAC, "Skill:");
-    FUN_0CA4C(0xEC, 0xB5, g_9ECA[g_BD8C].f_25C);
+    FUN_0CA4C(0xEC, 0xB5, wizard_records[g_BD8C].mana);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
     value = FUN_84EAD(g_BD8C);
     itoa(value, num, 10);

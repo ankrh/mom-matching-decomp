@@ -88,7 +88,7 @@ int g_B916[6];
 char g_M8132[538];
 int g_M8130;
 char g_M80E8[72];
-struct s_9ECA g_9ECA[5];
+struct Wizard_Record wizard_records[5];
 struct s_9EC6 far *g_9EC6;
 struct Overland_Unit far *unit_list;
 int g_9EC0;
@@ -134,7 +134,7 @@ void far FUN_37F90(int p1)
     FUN_09447(&g_BD92, 0, 2, 1, handle);
     FUN_09447(&g_BD90, 0, 2, 1, handle);
     FUN_09447(&g_BD8E, 0, 2, 1, handle);
-    FUN_09447(g_9ECA, 0, 0x4c8, 6, handle);
+    FUN_09447(wizard_records, 0, 0x4c8, 6, handle);
     FUN_09447(g_9CDC, 0x12c0, 2, handle);
     FUN_09447(g_9CD8, 0x60, 2, handle);
     FUN_09447(g_9CD4, 0x60, 2, handle);
@@ -192,7 +192,7 @@ void far FUN_38388(int p1)
     FUN_09418(&g_BD92, 0, 2, 1, handle);
     FUN_09418(&g_BD90, 0, 2, 1, handle);
     FUN_09418(&g_BD8E, 0, 2, 1, handle);
-    FUN_09418(g_9ECA, 0, 0x4c8, 6, handle);
+    FUN_09418(wizard_records, 0, 0x4c8, 6, handle);
     FUN_09418(g_9CDC, 0x12c0, 2, handle);
     FUN_09418(g_9CD8, 0x60, 2, handle);
     FUN_09418(g_9CD4, 0x60, 2, handle);

@@ -46,11 +46,11 @@
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 g_9CC8 sites (one per g_9ECA record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a g_9CBC record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 g_9CC8 sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a g_9CBC record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 int g_M8EB0[200];
@@ -288,7 +288,7 @@ again:
     retry:
         tries++;
         plane = 0;
-        if (g_9ECA[i].f_6D != 0)
+        if (wizard_records[i].myrran != 0)
             plane = 1;
         x = FUN_0FFA8(54) + 2;
         y = FUN_0FFA8(34) + 2;
@@ -332,7 +332,7 @@ again:
         if (j == 0) {
             g_9CBC[g_BD94].f_0E = g_M8EA4;
         } else {
-            if (g_9ECA[j].f_6D != 0) {
+            if (wizard_records[j].myrran != 0) {
                 switch (FUN_0FFA8(5)) {
                 case 1: g_9CBC[g_BD94].f_0E = 1; break;
                 case 2: g_9CBC[g_BD94].f_0E = 2; break;
@@ -2786,7 +2786,7 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     unit_list[g_BD92].f_10 = 0;
     unit_list[g_BD92].road_turns_left = -1;
     unit_list[g_BD92].mutations = 0;
-    if (g_9ECA[owner].f_64 != 0) {
+    if (wizard_records[owner].alchemy != 0) {
         unit_list[g_BD92].mutations = 1;
     }
     if (hero >= 0) {
@@ -2802,7 +2802,7 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
             unit_list[g_BD92].experience = g_M1DE4[3];
             unit_list[g_BD92].level = 3;
         }
-        if (g_9ECA[owner].f_65 > 0) {
+        if (wizard_records[owner].warlord > 0) {
             unit_list[g_BD92].level = unit_list[g_BD92].level + 1;
         }
     }

@@ -4,7 +4,7 @@
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the battle_units record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
  * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
- * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9ECA f_264 known-spell table or the unit type's g_9232 entries.
+ * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's g_9232 entries.
  */
 #include "MOM.H"
 
@@ -240,7 +240,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 47:
-        if (g_9ECA[player].f_52 == 0xD6) {
+        if (wizard_records[player].casting_spell == 0xD6) {
             score = -100;
         } else if (player == 0) {
             score = -100;
@@ -859,7 +859,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)
-                && (g_9ECA[battle_units[i].owner].f_482[19] == 0
+                && (wizard_records[battle_units[i].owner].enchantments[19] == 0
                     || battle_units[i].combat_enchantments != 0x800000L
                     || (battle_units[i].combat_spells & 0x6800) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
@@ -887,7 +887,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         break;
     case 205:
-        if (g_9ECA[player].f_52 == 0xD6) {
+        if (wizard_records[player].casting_spell == 0xD6) {
             score = -100;
         }
         if (player == 0) {
@@ -1041,9 +1041,9 @@ void far FUN_BC1C9(int unit, int *list, int percent)
     g_C926 = 0;
     if (unit > 19) {
         player = unit - 20;
-        limit = g_9ECA[player].f_4C;
-        if ((int)((long)g_9ECA[player].f_25C * 10 / percent) < limit) {
-            limit = (int)((long)g_9ECA[player].f_25C * 10 / percent);
+        limit = wizard_records[player].combat_skill_left;
+        if ((int)((long)wizard_records[player].mana * 10 / percent) < limit) {
+            limit = (int)((long)wizard_records[player].mana * 10 / percent);
         }
     } else {
         player = battle_units[unit].owner;
@@ -1064,7 +1064,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         for (row = 0; row < 6; row++) {
             for (col = 0; col < 40; col++) {
                 slot = row * 40 + col + 1;
-                if (g_9ECA[player].f_264[row][col] == 2 && spell_data[slot].eligibility != 1) {
+                if (wizard_records[player].spell_status[row][col] == 2 && spell_data[slot].eligibility != 1) {
                     cost = unit > 19 ? FUN_9807C(player, slot, 1) : spell_data[slot].cost;
                     if (cost <= limit) {
                         list[g_C926] = slot;

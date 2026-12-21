@@ -62,7 +62,7 @@ void far FUN_6DA79(void)
     p = 0;
     for (pass = 0; pass < 2; pass++) {
         FUN_6D960(p);
-        if (g_9ECA[g_BD8C].f_482[7] != 0) {
+        if (wizard_records[g_BD8C].enchantments[7] != 0) {
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
                     if (FUN_6DFB1(i, y, p) == 1)
@@ -70,8 +70,8 @@ void far FUN_6DA79(void)
                 }
             }
             for (i = 0; i < g_BD9C; i++) {
-                g_9ECA[g_BD8C].f_128[i] = 1;
-                g_9ECA[i].f_128[g_BD8C] = 1;
+                wizard_records[g_BD8C].contacted[i] = 1;
+                wizard_records[i].contacted[g_BD8C] = 1;
             }
         } else {
             for (i = 0; i < g_BD92; i++) {
@@ -106,8 +106,8 @@ void far FUN_6DA79(void)
                     (g_9CBC[i].f_11 == p || g_9CBC[i].f_11 == 2) &&
                     FUN_6D9A2(g_9CBC[i].f_0F, g_9CBC[i].f_10, p) == 1 &&
                     g_9CBC[i].f_12 < 5) {
-                    g_9ECA[g_BD8C].f_128[g_9CBC[i].f_12] = 1;
-                    g_9ECA[g_9CBC[i].f_12].f_128[g_BD8C] = 1;
+                    wizard_records[g_BD8C].contacted[g_9CBC[i].f_12] = 1;
+                    wizard_records[g_9CBC[i].f_12].contacted[g_BD8C] = 1;
                 }
             }
             for (i = 0; i < g_BD92; i++)
@@ -149,8 +149,8 @@ void far FUN_6DE9D(register int i, register int p)
         (unit_list[i].plane == p || unit_list[i].in_tower == 1) &&
         (unit_list[i].enchantments & 0x8000L) == 0 &&
         FUN_6D9A2(unit_list[i].x, unit_list[i].y, p) == 1) {
-        g_9ECA[g_BD8C].f_128[unit_list[i].owner] = 1;
-        g_9ECA[unit_list[i].owner].f_128[g_BD8C] = 1;
+        wizard_records[g_BD8C].contacted[unit_list[i].owner] = 1;
+        wizard_records[unit_list[i].owner].contacted[g_BD8C] = 1;
     }
 }
 

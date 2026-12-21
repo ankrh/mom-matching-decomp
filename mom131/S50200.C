@@ -49,7 +49,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     register int id, ok;
 
     g_9C8E = 0;
-    g_C13E = g_9ECA[g_BD8C].f_52;
+    g_C13E = wizard_records[g_BD8C].casting_spell;
     g_C170 = 0;
     g_C172 = 0;
     g_C164 = kind;

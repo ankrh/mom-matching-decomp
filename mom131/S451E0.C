@@ -43,9 +43,9 @@ int far FUN_452A0(register int p1)
     if (p1 == 5) return -1;
     found = -1;
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CBC[i].f_11 == g_9ECA[p1].f_32 &&
-            g_9CBC[i].f_0F == g_9ECA[p1].f_2E &&
-            g_9CBC[i].f_10 == g_9ECA[p1].f_30)
+        if (g_9CBC[i].f_11 == wizard_records[p1].summoning_circle_plane &&
+            g_9CBC[i].f_0F == wizard_records[p1].summoning_circle_x &&
+            g_9CBC[i].f_10 == wizard_records[p1].summoning_circle_y)
             found = i;
     }
     return found;
@@ -266,10 +266,10 @@ void far FUN_45A86(void)
         }
     for (i = 0; i < g_BD9C; i++)
         for (j = 0; j < g_BD9C; j++) {
-            g_9ECA[j].f_128[i] = 1;
-            g_9ECA[i].f_128[j] = 1;
+            wizard_records[j].contacted[i] = 1;
+            wizard_records[i].contacted[j] = 1;
         }
-    g_9ECA[g_BD8C].f_482[7] = 1;
+    wizard_records[g_BD8C].enchantments[7] = 1;
     FUN_6DA79();
     FUN_D24E0();
 }

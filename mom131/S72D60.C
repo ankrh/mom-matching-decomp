@@ -64,7 +64,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         defender = unit_list[defender].owner;
         break;
     case 1:
-        g_9ECA[5].f_16 = 5;
+        wizard_records[5].banner = 5;
         g_C480 = g_9CBC[g_9286].f_0F;
         g_C47E = g_9CBC[g_9286].f_10;
         g_C47C = g_9CBC[g_9286].f_11;
@@ -76,7 +76,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         }
         break;
     case 5:
-        g_9ECA[5].f_16 = 5;
+        wizard_records[5].banner = 5;
         FUN_734F2(g_9286);
         g_C480 = g_9CC0[g_9286].f_00;
         g_C47E = g_9CC0[g_9286].f_01;
@@ -84,10 +84,10 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         break;
     }
     if (attacker < 5 && defender < 5 && (g_9284 == 1 || g_9284 == 0) &&
-        (g_9ECA[defender].f_158[attacker] == 2 || g_9ECA[defender].f_158[attacker] == 1)) {
+        (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
         if (attacker == g_BD8C) {
             strcpy(g_C7FC, "You have a treaty with ");
-            strcat(g_C7FC, g_9ECA[defender].f_01);
+            strcat(g_C7FC, wizard_records[defender].name);
             strcat(g_C7FC, ".  Do you still wish to attack?");
             if (FUN_CF300(g_C7FC) == 0) {
                 g_9286 = -1;
@@ -251,12 +251,12 @@ int far FUN_73718(int attacker, int unit, int plane)
 
 void far FUN_737AA(int i, int player)
 {
-    g_9ECA[player].f_49E[i] = 2;
-    if (g_9ECA[player].f_158[i] >= 3)
-        g_9ECA[player].f_49E[i] = 3;
-    if (g_9ECA[player].f_158[i] == 2)
-        g_9ECA[player].f_49E[i] = 0;
-    g_9ECA[player].f_4AA = FUN_0FFA8(10) + 15;
+    wizard_records[player].hostility[i] = 2;
+    if (wizard_records[player].treaty[i] >= 3)
+        wizard_records[player].hostility[i] = 3;
+    if (wizard_records[player].treaty[i] == 2)
+        wizard_records[player].hostility[i] = 0;
+    wizard_records[player].hostility_timer = FUN_0FFA8(10) + 15;
 }
 
 void far FUN_73838(void)

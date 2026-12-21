@@ -140,7 +140,7 @@ int far FUN_E3FE8(int player, int unit)
             weights[i] *= weights[i];
         } else {
             weights[i] = g_206C[g_938C[targets[i]].f_32]
-                + g_203A[g_938C[targets[i]].f_32][g_9ECA[player].f_1A];
+                + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
         }
     }
     if (g_9CBC[i].f_14 < 5) {
@@ -156,7 +156,7 @@ int far FUN_E3FE8(int player, int unit)
                 if (noA == 1 && g_9CBC[unit].f_14 > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -164,7 +164,7 @@ int far FUN_E3FE8(int player, int unit)
                 if (noB == 1) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -176,7 +176,7 @@ int far FUN_E3FE8(int player, int unit)
             } else if (lucky == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (g_203A[8][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                weights[i] = (g_203A[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (lucky == 1) {
             weights[i] = 0;
@@ -240,7 +240,7 @@ void far FUN_E4A28(int player, int unit)
             cost = (FUN_0FFA8(5) + 3) * FUN_3F007(u);
     } else
         cost = (FUN_0FFA8(4) + 1) * FUN_3F007(u);
-    if (g_9ECA[player].f_356 > cost)
+    if (wizard_records[player].gold > cost)
         FUN_3EFB1(player, u);
 }
 
@@ -332,7 +332,7 @@ int far FUN_E4ACD(int unit)
             weights[i] *= weights[i];
         } else {
             weights[i] = g_206C[g_938C[targets[i]].f_32]
-                + g_203A[g_938C[targets[i]].f_32][g_9ECA[player].f_1A];
+                + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
         }
     }
     if (g_9CBC[i].f_14 < 5) {
@@ -348,7 +348,7 @@ int far FUN_E4ACD(int unit)
                 if (noA == 1 && g_9CBC[unit].f_14 > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -356,7 +356,7 @@ int far FUN_E4ACD(int unit)
                 if (noB == 1) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -368,7 +368,7 @@ int far FUN_E4ACD(int unit)
             } else if (lucky == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (g_203A[8][g_9ECA[player].f_1A] + 10) * weights[i] / 10;
+                weights[i] = (g_203A[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (lucky == 1) {
             weights[i] = 0;

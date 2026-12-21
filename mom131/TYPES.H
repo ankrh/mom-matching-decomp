@@ -390,115 +390,115 @@ struct s_9F40 {
     int f_10[3];
     int f_16[3];
 };
-struct s_9ECA {
-    signed char f_00;
-    char f_01[20];
-    char f_15;
-    signed char f_16;
+struct Wizard_Record {
+    signed char portrait;
+    char name[20];
+    char capital_race;
+    signed char banner;
     char pad17;
-    int f_18;
-    int f_1A;
+    int personality; /* 0 Maniacal, 1 Ruthless, 2 Aggressive, 3 Chaotic, 4 Lawful, 5 Peaceful */
+    int objective; /* 0 Pragmatist, 1 Militarist, 2 Theurgist, 3 Perfectionist, 4 Expansionist */
     char pad1C[0x22 - 0x1C];
-    int f_22;
-    int f_24;
-    int f_26;
-    int f_28;
-    char f_2A;
-    signed char f_2B;
-    signed char f_2C;
+    int spell_of_mastery_research; /* research points; lowered by half of each spell learned */
+    int fame;
+    int power;
+    int volcanoes;
+    char research_percent; /* percent of the magic income; the three shares add to 100 */
+    signed char mana_percent;
+    signed char skill_percent;
     char pad2D;
-    int f_2E;
-    int f_30;
-    int f_32;
-    int f_34[8];
+    int summoning_circle_x;
+    int summoning_circle_y;
+    int summoning_circle_plane;
+    int research_spells[8]; /* spell numbers, 0 for an empty choice */
     char pad44[0x48 - 0x44];
-    int f_48;
+    int average_unit_cost;
     char pad4A[0x4C - 0x4A];
-    int f_4C;
-    int f_4E;
-    int f_50;
-    int f_52;
-    int f_54;
-    int f_56;
-    int f_58;
-    int f_5A[5];
-    signed char f_64;
-    char f_65;
-    signed char f_66;
-    signed char f_67;
-    signed char f_68;
-    char f_69;
-    char f_6A;
-    signed char f_6B;
-    signed char f_6C;
-    signed char f_6D;
-    signed char f_6E;
-    signed char f_6F;
-    signed char f_70;
-    signed char f_71;
-    signed char f_72;
-    signed char f_73;
-    signed char f_74;
-    signed char f_75;
-    struct s_9F40 f_76[6];
+    int combat_skill_left;
+    int casting_cost_left;
+    int casting_cost;
+    int casting_spell; /* spell number; 0xD6 Spell of Return while banished */
+    int skill_left;
+    int skill;
+    int tax_rate; /* 0..6: 0 to 3 GP per population in steps of .5 */
+    int spell_books[5]; /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    signed char alchemy;
+    char warlord;
+    signed char chaos_mastery;
+    signed char nature_mastery;
+    signed char sorcery_mastery;
+    char infernal_power;
+    char divine_power;
+    signed char sage_master;
+    signed char channeler;
+    signed char myrran;
+    signed char archmage;
+    signed char mana_focusing;
+    signed char node_mastery;
+    signed char famous;
+    signed char runemaster;
+    signed char conjurer;
+    signed char charismatic;
+    signed char artificer;
+    struct s_9F40 heroes[6];
     char pad11E[2];
-    int f_120[4];
-    char f_128[6];
-    int f_12E[6];
-    int f_13A[6];
-    int f_146[6];
-    signed char f_152[6];
-    signed char f_158[6];
-    int f_15E[6];
-    char f_16A[6];
-    int f_170[6];
-    char f_17C[6];
-    signed char f_182[6];
-    signed char f_188[6];
-    signed char f_18E[6];
+    int vault_items[4]; /* item numbers, -1 for an empty slot */
+    char contacted[6]; /* per wizard: 1 once met */
+    int treaty_interest[6]; /* per wizard, -200..120 */
+    int peace_interest[6]; /* per wizard, -200..200 */
+    int exchange_interest[6]; /* per wizard */
+    signed char relations[6]; /* per wizard, -100 (Hate) to 100 (Harmony) */
+    signed char treaty[6]; /* per wizard: 0 none, 1 wizard pact, 2 alliance, 3 war, 4 final war */
+    int diplomacy_reaction[6]; /* per wizard: the change of mood behind the pending message */
+    char diplomacy_message[6]; /* per wizard: DIPLOMSG entry the wizard opens with, 0 none */
+    int diplomacy_subject[6]; /* per wizard: wizard, spell or unit type the message names */
+    char diplomacy_city[6]; /* per wizard: city the message names */
+    signed char base_relations[6]; /* per wizard: the mood (-100..100) drifts toward it */
+    signed char greeting_state[6]; /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
+    signed char broken_treaty[6]; /* per wizard: the pact (1) or alliance (2) last broken */
     int f_194[6];
-    signed char f_1A0[6];
-    signed char f_1A6[6];
-    signed char f_1AC[6];
-    int f_1B2[6];
-    char f_1BE[6];
-    int f_1C4[6];
-    int f_1D0[6][6];
-    char f_218[6];
-    int f_21E[6];
-    signed char f_22A[6];
+    signed char hidden_relations[6]; /* per wizard: added to the mood in every diplomacy roll */
+    signed char break_alliance_target[6];
+    signed char reply_message[6];
+    int tribute_spell[6];
+    char incentive_spell[6];
+    int exchange_spell_wanted[6];
+    int exchange_spells[6][6];
+    char num_exchange_spells[6];
+    int incentive_gold[6];
+    signed char war_request_target[6];
     char pad230[0x23C - 0x230];
     int f_23C[6];
     char f_248[6];
-    signed char f_24E[6];
-    char f_254[6];
-    unsigned f_25A;
-    int f_25C;
-    long f_25E;
-    int f_262;
-    char f_264[6][40];
+    signed char threats[6];
+    char border_warnings[6]; /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
+    unsigned research_left; /* research points left on the spell being researched */
+    int mana;
+    long skill_points;
+    int researching_spell; /* spell number; negative once learned until a new one is chosen */
+    char spell_status[6][40]; /* by realm and spell: 0 unknown, 1 or 3 learnable, 2 known */
     char pad354[0x356 - 0x354];
-    int f_356;
+    int gold;
     char pad358[0x35A - 0x358];
-    int f_35A;
-    int f_35C;
-    int f_35E;
-    int f_360;
-    char f_362[0x120];
-    signed char f_482[24];
-    int f_49A;
+    int astrologer_magic_power;
+    int astrologer_spell_research;
+    int astrologer_army_strength;
+    int population_rating; /* population of the wizard's cities / 10 */
+    char historian[0x120]; /* one score per turn, 0..160, drawn as the Historian graph */
+    signed char enchantments[24];
+    int ai_mode; /* 0..5, chosen again every 15..24 turns */
     char pad49C[0x49E - 0x49C];
-    int f_49E[6];
-    int f_4AA;
-    int f_4AC;
-    int f_4AE;
-    signed char f_4B0[6];
+    int hostility[6]; /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
+    int hostility_timer; /* turns */
+    int ai_mode_timer; /* turns */
+    int power_distribution_timer; /* turns */
+    signed char peace_turns[6]; /* per wizard: turns left without declaring war */
     int f_4B6, f_4B8;
-    int f_4BA;
+    int target_wizard_idx; /* index into the list of hostile wizards, -1 none */
     int f_4BC;
     char pad4BE[0x4C4 - 0x4BE];
-    int f_4C4;
-    int f_4C6;
+    int primary_realm; /* realm with the most spell books, 0 Nature .. 4 Death */
+    int secondary_realm; /* realm with the next most */
 };
 struct s_9998 {
     int f_00, f_02, f_04, f_06, f_08, f_0A, f_0C, f_0E;

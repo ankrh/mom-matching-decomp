@@ -86,12 +86,12 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     if (p4 == 0) {
         type = unit;
         count = unit_types[type].figures;
-        color = g_9ECA[g_BD8C].f_16;
+        color = wizard_records[g_BD8C].banner;
     } else {
         type = unit_list[unit].unit_type;
         count = battle_unit->figures;
         owner = unit_list[unit].owner;
-        color = g_9ECA[owner].f_16;
+        color = wizard_records[owner].banner;
         if (spell_data[111].f_20.w == type)
             count = 1;
     }

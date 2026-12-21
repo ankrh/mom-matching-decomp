@@ -128,7 +128,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_DBB1E();
     g_C41A = FUN_08266("SOUNDFX", 0x6A, g_9D20);
     if (g_C43E != 5) {
-        g_C41C = FUN_08283("MUSIC", g_9ECA[g_C43E].f_00 * 2 + FUN_0FFA8(2) + 70, g_9D20);
+        g_C41C = FUN_08283("MUSIC", wizard_records[g_C43E].portrait * 2 + FUN_0FFA8(2) + 70, g_9D20);
     } else {
         i = FUN_0FFA8(2) + 101;
         g_C41C = FUN_08283("MUSIC", i, g_9D20);

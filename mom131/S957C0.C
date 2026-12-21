@@ -62,11 +62,11 @@ void far FUN_957C0(void)
         FUN_69CE8();
         FUN_BF5BF();
     } else {
-        g_9ECA[g_912A - 1].f_25C -= 200;
-        if (g_9ECA[g_912A - 1].f_25C < 0) {
-            g_9ECA[g_912A - 1].f_25C = 0;
-            /* g_9ECA[g_912A - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
-            g_9ECA[g_912A].f_482[6 - (int)sizeof(struct s_9ECA)] = 0;
+        wizard_records[g_912A - 1].mana -= 200;
+        if (wizard_records[g_912A - 1].mana < 0) {
+            wizard_records[g_912A - 1].mana = 0;
+            /* wizard_records[g_912A - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
+            wizard_records[g_912A].enchantments[6 - (int)sizeof(struct Wizard_Record)] = 0;
             if (g_912A == 1)
                 g_9C8C = 1;
             g_912A = 0;
@@ -83,10 +83,10 @@ void far FUN_957C0(void)
     FUN_44F3E();
     g_BD90++;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[i].f_356 > 30000)
-            g_9ECA[i].f_356 = 30000;
-        if (g_9ECA[i].f_25C > 30000)
-            g_9ECA[i].f_25C = 30000;
+        if (wizard_records[i].gold > 30000)
+            wizard_records[i].gold = 30000;
+        if (wizard_records[i].mana > 30000)
+            wizard_records[i].mana = 30000;
     }
     FUN_4AB94();
     FUN_BFB20();

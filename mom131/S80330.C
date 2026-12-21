@@ -523,8 +523,8 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     modifier = FUN_84DF8(spell);
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            if (g_9ECA[owner].f_76[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i] > -1) {
-                modifier -= g_9136[g_9ECA[owner].f_76[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i]].f_2A;
+            if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i] > -1) {
+                modifier -= g_9136[wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i]].f_2A;
             }
         }
     }
@@ -745,7 +745,7 @@ apply:
         FUN_767A0();
         FUN_06DC3();
         g_9C8E = 0;
-        if (caster > 19 && g_9ECA[caster - 20].f_72 > 0) {
+        if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }
         if (spell == 0x34) {
@@ -777,7 +777,7 @@ apply:
         FUN_767A0();
         FUN_06DC3();
         g_9C8E = 0;
-        if (caster > 19 && g_9ECA[caster - 20].f_72 > 0) {
+        if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }
         if (spell == 0x2A) {

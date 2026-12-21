@@ -1,14 +1,14 @@
 /*
-   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
-   FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
-   FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
-   FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
-   FUN_982E9: returns how many of player p's six 0x1C-byte slots at g_9ECA offset 0x76 hold a word other than -1.
+   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at wizard_records offset 0x25E, plus 10 if p's f_6E is positive.
+   FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has wizard_records f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
+   FUN_98189: returns player p's percentage bonus for a spell: 10 per wizard_records f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
+   FUN_982E9: returns how many of player p's six 0x1C-byte slots at wizard_records offset 0x76 hold a word other than -1.
    FUN_9831B: returns how many of player p's 0x22 g_9232 records have a negative f_00 other than -20.
-   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose g_9ECA f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
-   FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its g_9ECA slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with g_9ECA f_482[4] are its owner than not.
+   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
+   FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
    FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
-   FUN_98706: clears g_9ECA[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets g_9ECA[0].f_482[22] to 1 and g_9ECA[0].f_262 to 0.
+   FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
    FUN_987FF: returns type n's rating from its unit_types fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
    FUN_98918: returns 0 unless 0 <= n <= g_BD92; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    FUN_98A30: sets unit_types f_0C for types 0..0x99 to (unit_types f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in unit_types f_22 for each of types 0..197.
@@ -74,9 +74,9 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                 FUN_3E82A(src);
             }
         }
-        if (g_9ECA[side].f_64 > 0 && unit_list[g_BD92].mutations == 0)
+        if (wizard_records[side].alchemy > 0 && unit_list[g_BD92].mutations == 0)
             unit_list[g_BD92].mutations = 1;
-        if (g_9ECA[side].f_482[11] > 0 && !(unit_types[type].abilities & 1))
+        if (wizard_records[side].enchantments[11] > 0 && !(unit_types[type].abilities & 1))
             FUN_A4DEF(g_BD92);
         unit_list[g_BD92].level = FUN_9761F(g_BD92);
     } else if (src < -1) {
@@ -97,12 +97,12 @@ int far FUN_9801A(int p)
     step = 0;
     n = 0;
     sum = 0;
-    while (g_9ECA[p].f_25E > sum) {
+    while (wizard_records[p].skill_points > sum) {
         n++;
         step += 2;
         sum += step;
     }
-    if (g_9ECA[p].f_6E > 0) n += 10;
+    if (wizard_records[p].archmage > 0) n += 10;
     return n;
 }
 
@@ -118,7 +118,7 @@ int far FUN_9807C(int p, int spell, int flag)
     if (spell_data[spell].realm == 0 || spell_data[spell].realm == 3) {
         found = 0;
         for (i = 0; i < g_BD9C; i++) {
-            if (g_9ECA[i].f_482[1] > 0) found = 1;
+            if (wizard_records[i].enchantments[1] > 0) found = 1;
         }
         if (found == 1) cost = cost * 3 / 2;
     }
@@ -136,19 +136,19 @@ int far FUN_98189(int p, int spell)
 
     pct = 0;
     if (spell_data[spell].realm != 5)
-        books = g_9ECA[p].f_5A[spell_data[spell].realm];
+        books = wizard_records[p].spell_books[spell_data[spell].realm];
     else
         books = 0;
     if (books > 7) {
         extra = books - 7;
         pct += extra * 10;
     }
-    if (spell_data[spell].realm == 0 && g_9ECA[p].f_67 > 0) pct += 15;
-    if (spell_data[spell].realm == 1 && g_9ECA[p].f_68 > 0) pct += 15;
-    if (spell_data[spell].realm == 2 && g_9ECA[p].f_66 > 0) pct += 15;
-    if (g_9ECA[p].f_75 > 0 && spell_data[spell].type == 11) pct += 50;
-    if (g_9ECA[p].f_73 > 0 && spell_data[spell].type == 0) pct += 25;
-    if (spell_data[spell].realm == 5 && g_9ECA[p].f_72 > 0) pct += 25;
+    if (spell_data[spell].realm == 0 && wizard_records[p].nature_mastery > 0) pct += 15;
+    if (spell_data[spell].realm == 1 && wizard_records[p].sorcery_mastery > 0) pct += 15;
+    if (spell_data[spell].realm == 2 && wizard_records[p].chaos_mastery > 0) pct += 15;
+    if (wizard_records[p].artificer > 0 && spell_data[spell].type == 11) pct += 50;
+    if (wizard_records[p].conjurer > 0 && spell_data[spell].type == 0) pct += 25;
+    if (spell_data[spell].realm == 5 && wizard_records[p].runemaster > 0) pct += 25;
     return pct;
 }
 
@@ -159,7 +159,7 @@ int far FUN_982E9(int p)
 
     n = 0;
     for (i = 0; i < 6; i++) {
-        if (g_9ECA[p].f_76[i].f_00 != -1) n++;
+        if (wizard_records[p].heroes[i].f_00 != -1) n++;
     }
     return n;
 }
@@ -198,8 +198,8 @@ retry:
             else if (kind == 1) i = FUN_0FFA8(0x18) - 1;
             else i = FUN_0FFA8(10) + 0x17;
             if (g_9232[p][i].f_00 >= 0
-                && ((i != 0x1B && i != 0x1C) || g_9ECA[p].f_5A[3] > 0)
-                && ((i != 0x1D && i != 0x20) || g_9ECA[p].f_5A[4] > 0)
+                && ((i != 0x1B && i != 0x1C) || wizard_records[p].spell_books[3] > 0)
+                && ((i != 0x1D && i != 0x20) || wizard_records[p].spell_books[4] > 0)
                 && (unit_types[i].cost - 100) / 10 <= limit)
                 found = 1;
         } while (found == 0 && tries < maxTries);
@@ -226,7 +226,7 @@ int far FUN_98494(int n)
     flagB = 0;
     flags = 0;
     if (unit_list[n].hero_idx > -1) {
-        slot = g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10;
+        slot = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (slot[i] > -1) {
                 if ((long)(g_9136[slot[i]].f_2E & 0x2000) > 0) flagB = 1;
@@ -244,7 +244,7 @@ int far FUN_98494(int n)
     if (unit_types[unit_list[n].unit_type].transport_capacity > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
-            if (g_9ECA[i].f_482[4] > 0) {
+            if (wizard_records[i].enchantments[4] > 0) {
                 if (unit_list[n].owner == i) balance++;
                 else balance--;
             }
@@ -270,22 +270,22 @@ void far FUN_98706(void)
     int j;
     int i;
 
-    for (i = 0; i < 8; i++) g_9ECA[0].f_34[i] = 0;
+    for (i = 0; i < 8; i++) wizard_records[0].research_spells[i] = 0;
     for (i = 0; i < g_BD9C; i++) {
-        g_9ECA[i].f_25C = 10000;
-        g_9ECA[i].f_356 = 10000;
-        g_9ECA[i].f_25E = 10000;
-        g_9ECA[i].f_56 = FUN_9801A(i);
-        g_9ECA[i].f_54 = g_9ECA[i].f_56;
+        wizard_records[i].mana = 10000;
+        wizard_records[i].gold = 10000;
+        wizard_records[i].skill_points = 10000;
+        wizard_records[i].skill = FUN_9801A(i);
+        wizard_records[i].skill_left = wizard_records[i].skill;
         for (k = 0; k <= 5; k++) {
             for (j = 0; j < 40; j++) {
-                if (g_9ECA[i].f_264[k][j] % 2 == 1)
-                    g_9ECA[i].f_264[k][j] = 2;
+                if (wizard_records[i].spell_status[k][j] % 2 == 1)
+                    wizard_records[i].spell_status[k][j] = 2;
             }
         }
     }
-    g_9ECA[0].f_482[22] = 1;
-    g_9ECA[0].f_262 = 0;
+    wizard_records[0].enchantments[22] = 1;
+    wizard_records[0].researching_spell = 0;
 }
 
 int far FUN_987FF(int n)

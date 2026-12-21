@@ -4,8 +4,8 @@
  * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
- * FUN_F3F51: counts down g_9ECA f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets g_9ECA f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its g_9ECA f_52 spell's spell_data f_1A is at least spell 0xBF's.
- * FUN_F419C: from turn 100 (g_BD90), counts down g_9ECA f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
+ * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
+ * FUN_F419C: from turn 100 (g_BD90), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the g_9108 list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a g_9CBC record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
@@ -257,12 +257,12 @@ int far FUN_F3F51(register int p)
     int big;
     int i;
 
-    g_9ECA[p].f_4AC--;
-    if (g_9ECA[p].f_4AC > 0) return 0;
-    g_9ECA[p].f_4AC = FUN_0FFA8(10) + 15;
+    wizard_records[p].ai_mode_timer--;
+    if (wizard_records[p].ai_mode_timer > 0) return 0;
+    wizard_records[p].ai_mode_timer = FUN_0FFA8(10) + 15;
     war = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[p].f_49E[i] >= 3) war = 1;
+        if (wizard_records[p].hostility[i] >= 3) war = 1;
     }
     if (FUN_9632E(p) + FUN_966A2(p) * 2 < FUN_9632E(0) + FUN_966A2(0) * 2) {
         weaker = 1;
@@ -283,17 +283,17 @@ int far FUN_F3F51(register int p)
     if (cities < 4) unused = 4;
     if (cities < 10) unused = 3;
     if (weaker == 1) unused = 1;
-    if (FUN_9632E(p) * 2 > g_9ECA[p].f_356) unused = 2;
+    if (FUN_9632E(p) * 2 > wizard_records[p].gold) unused = 2;
     mode = 0;
     if (weaker == 1) mode = 3;
     if (FUN_9801A(p) < FUN_9801A(0) * 3 / 2 || FUN_9801A(p) < 20) mode = 2;
     if (big == 1) mode = 1;
     if (war == 1) mode = 4;
     if (FUN_CB742(p, 0x3A) == 1 || FUN_CB742(p, 0xAB) == 1 || FUN_CB742(p, 0xBF) == 1) {
-        if (g_9ECA[0].f_52 == 0xD5) mode = 5;
-        if (g_9ECA[p].f_49E[0] >= 2 && spell_data[g_9ECA[p].f_52].cost >= spell_data[0xBF].cost) mode = 5;
+        if (wizard_records[0].casting_spell == 0xD5) mode = 5;
+        if (wizard_records[p].hostility[0] >= 2 && spell_data[wizard_records[p].casting_spell].cost >= spell_data[0xBF].cost) mode = 5;
     }
-    g_9ECA[p].f_49A = mode;
+    wizard_records[p].ai_mode = mode;
 }
 
 int far FUN_F419C(int p)
@@ -302,39 +302,39 @@ int far FUN_F419C(int p)
     int i;
 
     if (g_BD90 < 100) return 0;
-    g_9ECA[p].f_4AA--;
-    if (g_9ECA[p].f_4AA > 0) return 0;
-    g_9ECA[p].f_4AA = FUN_0FFA8(10) + 15;
-    g_9ECA[p].f_49E[5] = 3;
+    wizard_records[p].hostility_timer--;
+    if (wizard_records[p].hostility_timer > 0) return 0;
+    wizard_records[p].hostility_timer = FUN_0FFA8(10) + 15;
+    wizard_records[p].hostility[5] = 3;
     for (i = 0; i < g_BD9C; i++) {
-        g_9ECA[p].f_49E[i] = 0;
+        wizard_records[p].hostility[i] = 0;
         if (i == p) continue;
-        if (g_9ECA[p].f_128[i] != 1) continue;
-        if (g_9ECA[p].f_158[i] == 3 || g_9ECA[p].f_52 == 0x5A) {
-            g_9ECA[p].f_49E[i] = 3;
-            if (g_9ECA[p].f_18 == 0) {
-                if (FUN_0FFA8(10) <= 4) g_9ECA[p].f_49E[i] = 4;
-            } else if (g_9ECA[p].f_18 == 1) {
-                if (FUN_0FFA8(10) <= 2) g_9ECA[p].f_49E[i] = 4;
-            } else if (g_9ECA[p].f_18 >= 3) {
-                if (FUN_0FFA8(10) == 1) g_9ECA[p].f_49E[i] = 4;
+        if (wizard_records[p].contacted[i] != 1) continue;
+        if (wizard_records[p].treaty[i] == 3 || wizard_records[p].casting_spell == 0x5A) {
+            wizard_records[p].hostility[i] = 3;
+            if (wizard_records[p].personality == 0) {
+                if (FUN_0FFA8(10) <= 4) wizard_records[p].hostility[i] = 4;
+            } else if (wizard_records[p].personality == 1) {
+                if (FUN_0FFA8(10) <= 2) wizard_records[p].hostility[i] = 4;
+            } else if (wizard_records[p].personality >= 3) {
+                if (FUN_0FFA8(10) == 1) wizard_records[p].hostility[i] = 4;
             }
             continue;
         }
-        if ((g_9ECA[p].f_158[i] == 2 || g_9ECA[p].f_158[i] == 1 || g_9ECA[p].f_4B0[i] != 0)
-            && g_9ECA[i].f_52 != 0xD5) continue;
-        chance = g_9ECA[p].f_152[i] < 0 ? -g_9ECA[p].f_152[i] / 2 + 50
-                                        : (100 - g_9ECA[p].f_152[i]) / 4;
-        if (g_9ECA[p].f_18 == 4 && g_9ECA[p].f_1A0[i] < 0)
+        if ((wizard_records[p].treaty[i] == 2 || wizard_records[p].treaty[i] == 1 || wizard_records[p].peace_turns[i] != 0)
+            && wizard_records[i].casting_spell != 0xD5) continue;
+        chance = wizard_records[p].relations[i] < 0 ? -wizard_records[p].relations[i] / 2 + 50
+                                        : (100 - wizard_records[p].relations[i]) / 4;
+        if (wizard_records[p].personality == 4 && wizard_records[p].hidden_relations[i] < 0)
             chance -= g_1FC8[15];
         else
-            chance += g_1FC8[g_9ECA[p].f_18 + 11];
-        chance += g_9ECA[p].f_1A0[i];
-        if (g_9ECA[i].f_52 == 0xD5) chance += 50;
+            chance += g_1FC8[wizard_records[p].personality + 11];
+        chance += wizard_records[p].hidden_relations[i];
+        if (wizard_records[i].casting_spell == 0xD5) chance += 50;
         if (FUN_0FFA8(100) < chance) {
-            g_9ECA[p].f_49E[i] = 2;
+            wizard_records[p].hostility[i] = 2;
             if (FUN_0FFA8(100) < chance && FUN_0FFA8(100) < chance)
-                g_9ECA[p].f_49E[i] = 3;
+                wizard_records[p].hostility[i] = 3;
         }
     }
 }

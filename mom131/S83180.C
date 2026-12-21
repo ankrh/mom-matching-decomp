@@ -92,7 +92,7 @@ int far FUN_831CB(int unit)
     } else {
         FUN_BBB4E();
         if (unit < 20 && battle_units[unit].charges > 0 && battle_units[unit].action == 0x6b)
-            spell = g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B;
+            spell = g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B;
         else
             spell = FUN_B9B60(unit);
         if (spell > 0 && unit < 20) {
@@ -105,32 +105,32 @@ int far FUN_831CB(int unit)
     if (spell != 0) {
         if (spell_data[spell].type >= 0x11 && flag == 0) {
             if (pl == 0 && g_C432 == 0) {
-                v2 = g_9ECA[0].f_4E;
-                v4 = g_9ECA[0].f_52;
-                g_9ECA[0].f_52 = spell;
+                v2 = wizard_records[0].casting_cost_left;
+                v4 = wizard_records[0].casting_spell;
+                wizard_records[0].casting_spell = spell;
                 if (unit > 19)
-                    g_9ECA[0].f_4E = FUN_9807C(0, spell, 1);
+                    wizard_records[0].casting_cost_left = FUN_9807C(0, spell, 1);
                 else
-                    g_9ECA[0].f_4E = spell_data[spell].cost;
+                    wizard_records[0].casting_cost_left = spell_data[spell].cost;
                 amt = FUN_B54BD(spell, v8, unit);
                 if (unit > 19)
                     v6 = amt - (int)(amt * (long)FUN_98189(pl, spell) / 100);
                 else
                     v6 = amt;
-                g_9ECA[0].f_4E = v2;
-                g_9ECA[0].f_52 = v4;
+                wizard_records[0].casting_cost_left = v2;
+                wizard_records[0].casting_spell = v4;
                 FUN_F2840();
                 FUN_1278A();
                 FUN_767A0();
                 FUN_06DC3();
             } else {
                 if (unit > 19) {
-                    amt = g_9ECA[pl].f_4C;
+                    amt = wizard_records[pl].combat_skill_left;
                     if (spell_data[spell].cost << 2 < amt)
                         amt = spell_data[spell].cost << 2;
                     v12 = FUN_84EAD(pl);
-                    if ((int)(10L * g_9ECA[pl].f_25C / v12) < amt + spell_data[spell].cost)
-                        amt = (int)(10L * g_9ECA[pl].f_25C / v12) - spell_data[spell].cost;
+                    if ((int)(10L * wizard_records[pl].mana / v12) < amt + spell_data[spell].cost)
+                        amt = (int)(10L * wizard_records[pl].mana / v12) - spell_data[spell].cost;
                 } else {
                     amt = hits - spell_data[spell].cost;
                     if (spell_data[spell].cost << 2 < amt)
@@ -175,8 +175,8 @@ int far FUN_831CB(int unit)
                     FUN_AE73A(unit, v16, spell, "Counter Magic");
                     if (unit > 19) {
                         vc = FUN_84EAD(unit - 20);
-                        g_9ECA[unit - 20].f_4C -= v6;
-                        g_9ECA[unit - 20].f_25C -= v6 * vc / 10;
+                        wizard_records[unit - 20].combat_skill_left -= v6;
+                        wizard_records[unit - 20].mana -= v6 * vc / 10;
                     } else {
                         if (flag == 1) {
                             if (spell == 0x68) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 4;
@@ -184,7 +184,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                                g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -211,7 +211,7 @@ int far FUN_831CB(int unit)
                 vc = 0;
             else
                 vc = -1;
-            if (pl < g_BD9C && g_9ECA[pl].f_70 > 0)
+            if (pl < g_BD9C && wizard_records[pl].node_mastery > 0)
                 vc = -1;
 
             if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {
@@ -223,8 +223,8 @@ int far FUN_831CB(int unit)
                     FUN_AE73A(unit, 5, spell, "");
                     if (unit > 19) {
                         vc = FUN_84EAD(unit - 20);
-                        g_9ECA[unit - 20].f_4C -= amt;
-                        g_9ECA[unit - 20].f_25C -= amt * vc / 10;
+                        wizard_records[unit - 20].combat_skill_left -= amt;
+                        wizard_records[unit - 20].mana -= amt * vc / 10;
                     } else {
                         if (flag == 1) {
                             if (spell == 0x68) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 4;
@@ -232,7 +232,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                                g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -270,8 +270,8 @@ int far FUN_831CB(int unit)
             ret = 2;
             if (unit > 19) {
                 vc = FUN_84EAD(unit - 20);
-                g_9ECA[unit - 20].f_4C -= v6;
-                g_9ECA[unit - 20].f_25C -= v6 * vc / 10;
+                wizard_records[unit - 20].combat_skill_left -= v6;
+                wizard_records[unit - 20].mana -= v6 * vc / 10;
             } else {
                 if (flag == 1) {
                     if (spell == 0x68) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 4;
@@ -280,7 +280,7 @@ int far FUN_831CB(int unit)
                     if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                 } else {
                     if (battle_units[unit].charges > 0 &&
-                        g_9136[g_9ECA[pl].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                        g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
                         battle_units[unit].charges = battle_units[unit].charges - 1;
                     else
                         hits -= v6;
@@ -404,7 +404,7 @@ int far FUN_83F12(int unit, int *slot)
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
-                    g_9136[g_9ECA[battle_units[unit].owner].f_76[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B != result))
+                    g_9136[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B != result))
                     result = -1;
                 if (result > -1)
                     done = 1;
@@ -450,18 +450,18 @@ int far FUN_846C8(int spell)
         FUN_CF622(g_C7FC);
         ret = 1;
     }
-    if (spell == 0x2f && g_9ECA[0].f_52 == 0xd6) {
+    if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {
         FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
         FUN_CF622(g_C7FC);
         ret = 1;
     }
     if (spell == 0xcd) {
         found = 0;
-        if (g_9ECA[0].f_52 == 0xd6) {
+        if (wizard_records[0].casting_spell == 0xd6) {
             FUN_08C3F("message", 0, g_C7FC, 0x55, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
-        } else if (g_C480 == g_9ECA[0].f_2E && g_C47E == g_9ECA[0].f_30 && g_C47C == g_9ECA[0].f_32) {
+        } else if (g_C480 == wizard_records[0].summoning_circle_x && g_C47E == wizard_records[0].summoning_circle_y && g_C47C == wizard_records[0].summoning_circle_plane) {
             FUN_08C3F("message", 0, g_C7FC, 0x4d, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
@@ -629,7 +629,7 @@ int far FUN_84EAD(int pl)
     if (dist == 0) {
         return 5;
     } else {
-        if (g_9ECA[pl].f_6C > 0)
+        if (wizard_records[pl].channeler > 0)
             dist = 2;
         d = 10;
         if (dist > 5) d += 5;

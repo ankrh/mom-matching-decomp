@@ -75,7 +75,7 @@ void far FUN_6E000(int loser, int winner, int city)
         g_9CBC[city].f_12 = winner;
     }
     g_9CC8[loser].f_03 = 0;
-    g_9ECA[winner].f_24 += 5;
+    wizard_records[winner].fame += 5;
     for (i = 0; i < g_BD94; i++) {
         p = (signed char far *)g_9CBC[i].f_43;
         for (k = 0; k < 26; k++) {
@@ -107,14 +107,14 @@ void far FUN_6E000(int loser, int winner, int city)
             g_9CCC[i].f_2E = 0;
         }
     }
-    FUN_40478(winner, g_9ECA[loser].f_356 / 2);
-    FUN_404EC(winner, g_9ECA[loser].f_25C / 2);
+    FUN_40478(winner, wizard_records[loser].gold / 2);
+    FUN_404EC(winner, wizard_records[loser].mana / 2);
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == loser) {
             FUN_96984(i, 1);
         }
     }
-    q = g_9ECA[loser].f_482;
+    q = wizard_records[loser].enchantments;
     for (i = 0; i < 24; i++) {
         q[i] = 0;
     }
@@ -122,10 +122,10 @@ void far FUN_6E000(int loser, int winner, int city)
         FUN_6E3DC(loser, winner);
     }
     for (i = 0; i < g_BD9C; i++) {
-        g_9ECA[i].f_158[loser] = 0;
-        g_9ECA[loser].f_158[i] = 0;
-        g_9ECA[i].f_128[loser] = 0;
-        g_9ECA[loser].f_128[i] = 0;
+        wizard_records[i].treaty[loser] = 0;
+        wizard_records[loser].treaty[i] = 0;
+        wizard_records[i].contacted[loser] = 0;
+        wizard_records[loser].contacted[i] = 0;
         if (i != loser && i != winner) {
             FUN_65F71(-40, winner, i, 7, 0, 0);
         }
@@ -159,7 +159,7 @@ int far FUN_6E3DC(int winner, int loser)
         return 0;
     }
     if (loser == g_BD8C) {
-        FUN_10468(winner, g_9ECA[g_BD8C].pad354);
+        FUN_10468(winner, wizard_records[g_BD8C].pad354);
     }
     g_C5C4 = winner;
     g_C5C2 = loser;
@@ -186,7 +186,7 @@ int far FUN_6E3DC(int winner, int loser)
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     if (g_C5C2 != 5) {
-        strcpy(g_BFBC, g_9ECA[loser].f_01);
+        strcpy(g_BFBC, wizard_records[loser].name);
         strcat(g_BFBC, buf);
         if (count > 1) {
             strcat(g_BFBC, "banishes");
@@ -194,13 +194,13 @@ int far FUN_6E3DC(int winner, int loser)
             strcat(g_BFBC, "defeats");
         }
         strcat(g_BFBC, buf);
-        strcat(g_BFBC, g_9ECA[winner].f_01);
+        strcat(g_BFBC, wizard_records[winner].name);
     } else {
         strcpy(g_BFBC, "Raiders");
         strcat(g_BFBC, buf);
         strcat(g_BFBC, "destroy");
         strcat(g_BFBC, buf);
-        strcpy(g_BFBA, g_9ECA[winner].f_01);
+        strcpy(g_BFBA, wizard_records[winner].name);
         if (count > 1) {
             FUN_40624(g_BFBA);
             strcat(g_BFBC, g_BFBA);
@@ -211,8 +211,8 @@ int far FUN_6E3DC(int winner, int loser)
         }
         strcat(g_BFBC, ".");
     }
-    g_C5D4 = FUN_08266("WIZLAB", g_9ECA[winner].f_00, g_998E);
-    g_C5D2 = FUN_08283("CONQUEST", g_9ECA[loser].f_00, g_998E);
+    g_C5D4 = FUN_08266("WIZLAB", wizard_records[winner].portrait, g_998E);
+    g_C5D2 = FUN_08283("CONQUEST", wizard_records[loser].portrait, g_998E);
     g_C5D0 = FUN_08283("CONQUEST", 0xE, g_998E);
     g_C5CE = FUN_08283("CONQUEST", 0xF, g_998E);
     FUN_15BC0("CONQUEST", 0x11);
@@ -348,13 +348,13 @@ int far FUN_6E9EA(void)
     y = 0x3C - (g_C5C8 - 1) * 10;
     FUN_13A01(x + 0x64, y + 0x78, g_C5D0);
     FUN_1291A();
-    g_C5D4 = FUN_08266("WIZLAB", g_9ECA[g_C5C4].f_00, g_998E);
-    g_C5D2 = FUN_08283("CONQUEST", g_9ECA[g_C5C2].f_00 + 0x21, g_998E);
-    g_C5CA = FUN_08283("CONQUEST", g_9ECA[g_C5C4].f_00 + 0x12, g_998E);
+    g_C5D4 = FUN_08266("WIZLAB", wizard_records[g_C5C4].portrait, g_998E);
+    g_C5D2 = FUN_08283("CONQUEST", wizard_records[g_C5C2].portrait + 0x21, g_998E);
+    g_C5CA = FUN_08283("CONQUEST", wizard_records[g_C5C4].portrait + 0x12, g_998E);
     g_C5CC = FUN_08283("CONQUEST", 0x10, g_998E);
     g_C5D0 = FUN_08283("CONQUEST", 0x20, g_998E);
     if (g_BD9E == 1) {
-        switch (g_9ECA[g_C5C4].f_00) {
+        switch (wizard_records[g_C5C4].portrait) {
         case 2:
         case 9:
         case 11:
@@ -487,7 +487,7 @@ void far FUN_6EE2F(int player)
     FUN_1278A();
     pic = FUN_08266("WIN", 0, g_998E);
     FUN_13913(0, 0, pic);
-    switch (g_9ECA[player].f_00) {
+    switch (wizard_records[player].portrait) {
     case 1:
         n = 0x14;
         break;
@@ -513,7 +513,7 @@ void far FUN_6EE2F(int player)
     FUN_13913(0x16, 0x8F, pic);
     FUN_1291A();
     FUN_129A0();
-    g_C5BE = FUN_08266("WIN", g_9ECA[player].f_00 + 3, g_998E);
+    g_C5BE = FUN_08266("WIN", wizard_records[player].portrait + 3, g_998E);
     g_C5C0 = FUN_08266("WIN", 1, g_9D20);
     FUN_15BC0("WIN", 2);
     if (g_BDA0 == 1) {
@@ -611,7 +611,7 @@ void far FUN_6F208(int player)
     FUN_0F818();
     FUN_1278A();
     g_C5BC = 0;
-    g_C5BE = FUN_08266("LOSE", g_9ECA[player].f_00 + 1, g_998E);
+    g_C5BE = FUN_08266("LOSE", wizard_records[player].portrait + 1, g_998E);
     g_C5BA = FUN_07E1C(g_998E, 0x190);
     FUN_15BC0("LOSE", 0);
     if (g_BDA0 == 1) {
@@ -684,19 +684,19 @@ int far FUN_6F48A(int player, int winner)
     char num[50];
 
     strcpy(buf, " ");
-    g_9ECA[player].f_52 = 0xD6;
-    g_9ECA[player].f_4E = FUN_9807C(player, 0xD6, 0);
-    g_9ECA[player].f_50 = FUN_9807C(player, 0xD6, 0);
-    turns = g_9ECA[player].f_4E / g_9ECA[player].f_56;
+    wizard_records[player].casting_spell = 0xD6;
+    wizard_records[player].casting_cost_left = FUN_9807C(player, 0xD6, 0);
+    wizard_records[player].casting_cost = FUN_9807C(player, 0xD6, 0);
+    turns = wizard_records[player].casting_cost_left / wizard_records[player].skill;
     if (player != g_BD8C) {
-        if (FUN_9801A(player) + FUN_BDED6(player) < 40 || g_9ECA[player].f_25C < 1) {
+        if (FUN_9801A(player) + FUN_BDED6(player) < 40 || wizard_records[player].mana < 1) {
             return 99;
         }
     }
     g_9CC8[player].f_03 = 0;
-    g_9ECA[winner].f_24 += 5;
-    g_9ECA[player].f_25C = g_9ECA[player].f_25C / 2;
-    FUN_404EC(winner, g_9ECA[player].f_25C);
+    wizard_records[winner].fame += 5;
+    wizard_records[player].mana = wizard_records[player].mana / 2;
+    FUN_404EC(winner, wizard_records[player].mana);
     FUN_6E3DC(player, winner);
     for (i = 0; i < g_BD9C; i++) {
         if (i != player && i != winner) {
@@ -730,7 +730,7 @@ void far FUN_6F66A(int player)
 
     strcpy(buf, " ");
     g_BFBC = FUN_07AD2(100);
-    strcpy(g_BFBC, g_9ECA[player].f_01);
+    strcpy(g_BFBC, wizard_records[player].name);
     strcat(g_BFBC, " begins casting the Spell Of Return.");
     g_C5CA = FUN_08266("VORTEX", 0, g_998E);
     g_C5D0 = FUN_08283("CMBTFX", 0x1B, g_998E);

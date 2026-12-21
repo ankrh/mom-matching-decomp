@@ -2668,7 +2668,7 @@ extern char g_B6C9[], g_B6C8, g_B6B2[];
 /* I060B0.C */
 extern char g_I4524[];
 /* S3A900.C */
-extern struct s_9ECA g_9ECA[];
+extern struct Wizard_Record wizard_records[];
 /* I060B0.C */
 extern char g_I26DA[];
 extern int g_I26D8;

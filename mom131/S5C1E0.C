@@ -1,5 +1,5 @@
 /*
- * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
+ * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's g_3C7A entries, and stores how many in *count.
  * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
@@ -61,7 +61,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         owner = unit_list[unit].owner;
         slot = unit_list[unit].hero_idx;
         for (i = 0; i < 3; i++) {
-            item = g_9ECA[owner].f_76[slot].f_10[i];
+            item = wizard_records[owner].heroes[slot].f_10[i];
             if (item > -1) {
                 FUN_08211(list->f_000[n], 0, &g_9136[item]);
                 list->f_4B0[n] = -99L;
@@ -70,8 +70,8 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             } else {
                 strcpy(list->f_000[n], g_4070);
                 list->f_4B0[n] = -99L;
-                list->f_550[n] = g_97F8[g_9ECA[owner].f_76[slot].f_16[i] - 78];
-                list->f_5A0[n] = -(g_9ECA[owner].f_76[slot].f_16[i] + 0x240);
+                list->f_550[n] = g_97F8[wizard_records[owner].heroes[slot].f_16[i] - 78];
+                list->f_5A0[n] = -(wizard_records[owner].heroes[slot].f_16[i] + 0x240);
             }
             n++;
         }

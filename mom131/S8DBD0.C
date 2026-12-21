@@ -1,15 +1,15 @@
 /*
- * FUN_8DBD0: applies the three g_9136 items of unit_list[unit]'s g_9ECA f_76 slot to the battle unit p
+ * FUN_8DBD0: applies the three g_9136 items of unit_list[unit]'s wizard_records f_76 slot to the battle unit p
  *            (stat bonuses, flag bits via FUN_8E039/FUN_8E4C4) and returns p->f_2C, or 0 with no entry.
  * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
  * FUN_8E668: returns a value for unit_list[n] from unit_types's base, its flag bits, level and
- *            g_9232 ability bits, plus a quarter (at least 1) when g_9ECA[owner].f_482[21] > 0.
+ *            g_9232 ability bits, plus a quarter (at least 1) when wizard_records[owner].f_482[21] > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its unit_list entry p->f_30), also using p's
- *            flags, g_9ECA[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
+ *            flags, wizard_records[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
  * FUN_8EAB9: sets up the battle unit p for unit_list[n]: copies unit_types's base, clears its state,
- *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its g_9ECA f_76 slot's g_9136 f_2C.
+ *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its wizard_records f_76 slot's g_9136 f_2C.
  * FUN_8EDFD: rebuilds the battle unit p's stats from unit_types's base for its unit_list entry, applies
  *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
@@ -41,8 +41,8 @@ long far FUN_8DBD0(int unit, struct Battle_Unit far *p)
     if (slot == -1) return 0;
     flags = 0;
     for (i = 0; i < 3; i++) {
-        if (g_9ECA[owner].f_76[slot].f_10[i] == -1) continue;
-        n = g_9ECA[owner].f_76[slot].f_10[i];
+        if (wizard_records[owner].heroes[slot].f_10[i] == -1) continue;
+        n = wizard_records[owner].heroes[slot].f_10[i];
         FUN_8E039(n, p);
         if (g_9136[n].f_21 == 7) p->abilities = p->abilities | 2;
         if (p->caster > 0) p->caster += g_9136[n].f_29;
@@ -155,7 +155,7 @@ int far FUN_8E668(int n)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9ECA[unit_list[n].owner].f_482[21] > 0) {
+    if (wizard_records[unit_list[n].owner].enchantments[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -175,7 +175,7 @@ int far FUN_8E850(struct Battle_Unit far *p)
     level = unit_list[n].level;
     flags = unit_list[n].enchantments | p->combat_enchantments | p->item_enchantments;
     if ((flags & 0x1000000L) && level < 3) level = 3;
-    if (g_9ECA[p->owner].f_482[17] > 0 && !(unit_types[unit_list[n].unit_type].abilities & 1)) level++;
+    if (wizard_records[p->owner].enchantments[17] > 0 && !(unit_types[unit_list[n].unit_type].abilities & 1)) level++;
     value = unit_types[unit_list[n].unit_type].hit_points;
     if (flags & 0x10L) {
         value++;
@@ -197,7 +197,7 @@ int far FUN_8E850(struct Battle_Unit far *p)
     if (level > 5) value++;
     if (level > 6) value++;
     if (level > 7) value++;
-    if (g_9ECA[unit_list[n].owner].f_482[21] > 0) {
+    if (wizard_records[unit_list[n].owner].enchantments[21] > 0) {
         extra = value / 4;
         if (extra < 1) extra = 1;
         value += extra;
@@ -268,8 +268,8 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->picture_effect = 0;
     p->f_62 = 0;
     if (unit_list[n].hero_idx > -1) {
-        if (g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[0] > -1) {
-            value = g_9136[g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[0]].f_2C;
+        if (wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0] > -1) {
+            value = g_9136[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0]].f_2C;
         } else {
             value = 0;
         }
@@ -337,7 +337,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
     }
     found = 0;
     for (i = 0; i < g_BD9C; i++) {
-        if (g_9ECA[0].f_482[10] > 0) found = 1;
+        if (wizard_records[0].enchantments[10] > 0) found = 1;
     }
     if (found == 1 && p->race == 0x12) {
         if (p->range > 0) {
@@ -349,7 +349,7 @@ void far FUN_8EDFD(struct Battle_Unit far *p)
             p->melee_bonus = p->melee_bonus + 2;
         }
     }
-    if ((g_9ECA[unit_list[n].owner].f_482[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
+    if ((wizard_records[unit_list[n].owner].enchantments[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
         p->combat_enchantments = p->combat_enchantments | 0x800000L;
         p->melee_to_hit = p->melee_to_hit + 1;
         if (p->ranged_attack_type == 100 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type / 10 == 2) p->ranged_to_hit = p->ranged_to_hit + 1;
@@ -564,7 +564,7 @@ void far FUN_8FB42(int n, struct Battle_Unit far *p)
 
     owner = unit_list[n].owner;
     type = unit_list[n].unit_type;
-    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9ECA[owner].f_71 > 0) p->upkeep = 0;
+    if ((g_9232[owner][type].f_02 & 0x20000000L) || wizard_records[owner].famous > 0) p->upkeep = 0;
     if (g_9232[owner][type].f_02 & 0x80000000L) p->defense += unit_list[n].level + 1;
     if (g_9232[owner][type].f_02 & 0x4000000L) p->defense += (unit_list[n].level + 1) * 3 / 2;
     if (g_9232[owner][type].f_02 & 0x40L) p->to_hit += (unit_list[n].level + 1) / 2;
@@ -630,7 +630,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
     p->defense_bonus = p->defense_bonus + g_C89E[p->owner];
     if (unit_list[n].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            item = g_9ECA[unit_list[n].owner].f_76[unit_list[n].hero_idx].f_10[i];
+            item = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[i];
             if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
         }
     }
