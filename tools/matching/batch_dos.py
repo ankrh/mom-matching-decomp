@@ -1406,6 +1406,34 @@ def subject_rows(subject, version=VERSION):
     return [r for r in rows if pat.search(r)]
 
 
+class VersionLock:
+    """A lock on the version's directory, held across processes (two sweeps at once): a file
+    beside it that one holder creates and removes. A file left by a holder that died is taken
+    over after STALE_S."""
+    STALE_S = 3 * 3600
+
+    def __init__(self):
+        self.path, self.inner = VERSION.rstrip('/\\') + '.lock', threading.Lock()
+
+    def __enter__(self):
+        self.inner.acquire()
+        while True:
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > self.STALE_S:
+                        os.remove(self.path)
+                except OSError:
+                    pass
+                time.sleep(5)
+
+    def __exit__(self, *exc):
+        os.remove(self.path)
+        self.inner.release()
+
+
 def sweep_one(a, lock, kind, subject, agent):
     stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
     name = re.sub(r'\W+', '_', subject['name'])
@@ -1587,7 +1615,7 @@ def sweep(a):
     if any(x not in MATCHERS for x in agents):
         sys.exit(f'agents AGENTS.md accepts: {", ".join(MATCHERS)}')
     ensure_python(a.runs_dir)
-    lock, gate = threading.Lock(), threading.Lock()
+    lock, gate = VersionLock(), threading.Lock()
     hold = [0.0]                                # no run starts before this time
     def one(k_s):
         k, s = k_s
