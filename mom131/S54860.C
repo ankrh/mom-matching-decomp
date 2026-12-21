@@ -11,6 +11,7 @@
  *   loops until cancel/Esc or OK (which converts g_C224 gold<->power by g_347E), toggling direction.
  * FUN_56668 draws an animated gold/power panel: steps the frame counter g_C220, picks the reserve
  *   (f_356 or f_25C by g_347E), prints the amount scaled by g_C222 (capped at 999) as GP and PP.
+ * FUN_569CB sets up the alchemy panel's slider, buttons and click areas.
  */
 #include "MOM.H"
 void far FUN_54860(void)
@@ -733,8 +734,14 @@ void far FUN_56668(void)
 
 void far FUN_569CB(void)
 {
-    " ";
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0);
+    FUN_1E2E5(g_C228 + 0x32, g_C226 + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &g_C222, "A", -1);
+    g_C21E = FUN_1DB79(g_C228 + 0x0d, g_C226 + 0x27, "RVL" + 3, g_948C, "MAGIC" + 4, -1);
+    g_C21C = FUN_1DB79(g_C228 + 0x60, g_C226 + 0x27, "RVL" + 3, g_948E, "O", -1);
+    if (g_347E == 1)
+        g_C21A = FUN_1DB79(g_C228 + 0x42, g_C226 + 0x27, "RVL" + 3, g_948A, " ", -1);
+    else
+        g_C21A = FUN_1DB79(g_C228 + 0x42, g_C226 + 0x27, "RVL" + 3, g_9488, " ", -1);
+    g_C218 = FUN_1DCC9(g_C228, g_C226, g_C228 + 0x9d, g_C226 + 0x41, "RVL" + 3, -1);
+    g_C216 = FUN_1DCC9(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }
 

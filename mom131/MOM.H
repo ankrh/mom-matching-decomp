@@ -1343,7 +1343,7 @@ extern int *g_C22E, *g_C230;
 extern int g_347E, g_C208, g_C220, g_C222, g_C224, g_C226, g_C228, g_C22A;
 extern int g_9484, g_9486, g_9494, g_9496;
 extern int g_9488, g_948A, g_948C, g_948E;
-extern int g_C216, g_C21A, g_C21C, g_C21E;
+extern int g_C216, g_C218, g_C21A, g_C21C, g_C21E;
 void far FUN_7B41E(void);
 void far FUN_56668(void);
 void far FUN_569CB(void);
