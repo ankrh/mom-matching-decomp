@@ -70,6 +70,7 @@ VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plan
 VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
                                 ; at VGA_SEGMENT + n * VGA_PAGE_PARAS, at CRTC address n * 4000h
 DAC_BYTES       EQU 300h        ; the whole palette: 256 DAC entries of red, green, blue
+DAC_ENTRIES     EQU 100h        ; entries (colours) of the DAC
 
 ; VGA ports
 SC_INDEX        EQU 3C4h        ; sequencer: register index
