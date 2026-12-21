@@ -18,7 +18,7 @@
  *            unit_list[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
  * FUN_8FB42: applies the hero_stats[owner][type] ability bits of unit_list[n] to the battle unit p,
  *            raising its stats by the level, clearing f_0A and setting f_3F from hero_stats's f_06.
- * FUN_8FF09: applies modifiers (+2 when combat_node_aura suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
+ * FUN_8FF09: applies modifiers (+2 when combat_node_aura suits p->f_0B, leadership_bonus/resistance_to_all_bonus/holy_bonus by owner,
  *            combat_wide_enchantments effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
  * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
  *            share a bit with spell_data[m].f_20, else 0.
@@ -613,21 +613,21 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         p->defense_bonus = p->defense_bonus + 2;
     }
     if (p->melee > 0 && p->race < 0x0F) {
-        p->melee = p->melee + g_C896[p->owner];
-        p->melee_bonus = p->melee_bonus + g_C896[p->owner];
+        p->melee = p->melee + leadership_bonus[p->owner];
+        p->melee_bonus = p->melee_bonus + leadership_bonus[p->owner];
     }
     if (p->range > 0 && p->race < 0x0F && p->ranged_attack_type / 10 != 3) {
-        p->range = p->range + g_C896[p->owner] / 2;
-        p->range_bonus = p->range_bonus + g_C896[p->owner] / 2;
+        p->range = p->range + leadership_bonus[p->owner] / 2;
+        p->range_bonus = p->range_bonus + leadership_bonus[p->owner] / 2;
     }
     if (p->melee > 0) {
-        p->melee = p->melee + g_C89E[p->owner];
-        p->melee_bonus = p->melee_bonus + g_C89E[p->owner];
+        p->melee = p->melee + holy_bonus[p->owner];
+        p->melee_bonus = p->melee_bonus + holy_bonus[p->owner];
     }
-    p->resistance = p->resistance + g_C89A[p->owner];
-    p->resistance_bonus = p->resistance_bonus + g_C89A[p->owner];
-    p->defense = p->defense + g_C89E[p->owner];
-    p->defense_bonus = p->defense_bonus + g_C89E[p->owner];
+    p->resistance = p->resistance + resistance_to_all_bonus[p->owner];
+    p->resistance_bonus = p->resistance_bonus + resistance_to_all_bonus[p->owner];
+    p->defense = p->defense + holy_bonus[p->owner];
+    p->defense_bonus = p->defense_bonus + holy_bonus[p->owner];
     if (unit_list[n].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
             item = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[i];

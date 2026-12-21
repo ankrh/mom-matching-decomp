@@ -101,8 +101,8 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     g_C9F0 = 1;
     for (i = 0; i < 3; i++) dmg[i] = 0;
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
-    g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
-    for (i = 0; i < num_players; i++) g_C89E[i] = 0;
+    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
     FUN_8EAB9(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
     flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;

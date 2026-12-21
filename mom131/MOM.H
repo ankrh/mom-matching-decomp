@@ -3000,7 +3000,7 @@ extern int g_C7FA, g_C7F8, g_C7F6, g_C7EE[], g_C7EC, g_C7EA, g_C7E8;
 /* S7DAF0.C */
 extern char g_C7FC[];
 /* S7E920.C */
-extern int far *g_C8A2, far *g_C89E, far *g_C89A, far *g_C896;
+extern int far *g_C8A2, far *holy_bonus, far *resistance_to_all_bonus, far *leadership_bonus;
 /* S858B0.C */
 extern int g_C8A6;
 /* S886A0.C */

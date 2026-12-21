@@ -17,7 +17,7 @@
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
-   FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
+   FUN_7AB77: loads g_998E's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
    g_C4FE, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
@@ -703,9 +703,9 @@ void far FUN_7AB77(void)
     register int i;
 
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xF9));
-    g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    g_C89A = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
+    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
     g_C580 = FUN_08283(compix_lbx, 1, g_998E);
     g_C57E = FUN_08283(compix_lbx, 2, g_998E);
     g_C57C = FUN_08283(compix_lbx, 3, g_998E);

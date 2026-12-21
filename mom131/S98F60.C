@@ -13,9 +13,9 @@
    halved when d & 1; 0 when c has 8 and f_18 lacks it, 50 when an ability makes it immune.
    FUN_9A79E: the attack kind of attack type a (-1 for an unknown type); for a 0 it comes from
    unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
-   FUN_9A8AB: sets the combat_wide_enchantments flags, then fills the per-player tables g_C89E, g_C89A and g_C896
+   FUN_9A8AB: sets the combat_wide_enchantments flags, then fills the per-player tables holy_bonus, resistance_to_all_bonus and leadership_bonus
    from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
-   g_C584's units' f_05), and adds g_C89E into g_C89A.
+   g_C584's units' f_05), and adds holy_bonus into resistance_to_all_bonus.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost.
    FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
@@ -535,9 +535,9 @@ void far FUN_9A8AB(int a)
         }
     }
     for (i = 0; i < 7; i++) {
-        g_C89E[i] = 0;
-        g_C89A[i] = 0;
-        g_C896[i] = 0;
+        holy_bonus[i] = 0;
+        resistance_to_all_bonus[i] = 0;
+        leadership_bonus[i] = 0;
     }
     for (i = 0; i < g_C588; i++) {
         v4 = 0;
@@ -546,31 +546,31 @@ void far FUN_9A8AB(int a)
         if (a == 1 && battle_units[i].owner == g_C584)
             battle_units[i].defense = battle_units[i].defense + 3;
         p = battle_units[i].owner;
-        if ((battle_units[i].spell_abilities & 0x80) && battle_units[i].ability_strength > g_C89E[p])
-            g_C89E[p] = battle_units[i].ability_strength;
-        if ((battle_units[i].spell_abilities & 0x40) && battle_units[i].ability_strength > g_C89A[p])
-            g_C89A[p] = battle_units[i].ability_strength;
+        if ((battle_units[i].spell_abilities & 0x80) && battle_units[i].ability_strength > holy_bonus[p])
+            holy_bonus[p] = battle_units[i].ability_strength;
+        if ((battle_units[i].spell_abilities & 0x40) && battle_units[i].ability_strength > resistance_to_all_bonus[p])
+            resistance_to_all_bonus[p] = battle_units[i].ability_strength;
         if (unit_list[battle_units[i].unit_idx].hero_idx < 0)
             continue;
         if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x01000000L) {
             v2 = unit_list[battle_units[i].unit_idx].level + 1;
-            if (g_C89A[p] < v2)
-                g_C89A[p] = v2;
+            if (resistance_to_all_bonus[p] < v2)
+                resistance_to_all_bonus[p] = v2;
         }
         if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x02000000L) {
             v2 = (unit_list[battle_units[i].unit_idx].level + 1) * 3 / 2;
-            if (g_C89A[p] < v2)
-                g_C89A[p] = v2;
+            if (resistance_to_all_bonus[p] < v2)
+                resistance_to_all_bonus[p] = v2;
         }
         if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 1L)
             v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 3;
         if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 2L)
             v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 2;
-        if (g_C896[p] < v4)
-            g_C896[p] = v4;
+        if (leadership_bonus[p] < v4)
+            leadership_bonus[p] = v4;
     }
     for (i = 0; i < num_players; i++)
-        g_C89A[i] += g_C89E[i];
+        resistance_to_all_bonus[i] += holy_bonus[i];
 }
 int far FUN_9AD04(int a, int b, int x, int y)
 {
