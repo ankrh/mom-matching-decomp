@@ -714,17 +714,17 @@ struct s_D494 {
     int f_2E;
     char f_30[0x3E8];
 };
-struct s_M8A42 {
-    int f_00[10];
-    int f_14[3];
-    int f_1A[10];
-    int f_2E[3];
-    int f_34[10];
-    int f_48[3];
-    int f_4E[10];
-    int f_62[3];
-    int f_68[10];
-    int f_7C[3];
+struct Starting_Spells {
+    int nature_common_spells[10];                       /* spell numbers, 0 none */
+    int nature_uncommon_rare_spells[3];                        /* 2 uncommon, then 1 rare */
+    int sorcery_common_spells[10];
+    int sorcery_uncommon_rare_spells[3];
+    int chaos_common_spells[10];
+    int chaos_uncommon_rare_spells[3];
+    int life_common_spells[10];
+    int life_uncommon_rare_spells[3];
+    int death_common_spells[10];
+    int death_uncommon_rare_spells[3];
 };
 struct s_E8CC {
     char f_00;

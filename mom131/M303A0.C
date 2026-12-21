@@ -10,8 +10,8 @@
    FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
    FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
    FUN_M35A14 sets up player 0 from preset wizard p of g_M2AD0: name, realm book counts, the one
-   special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts.
-   FUN_M350DF draws the Select <realm> Spells screen for realm g_M8E9C: title, portrait, and for each of the g_M2C2C/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in g_M8A42 and counting the picks left in g_M8E94.
+   special ability, and the starting_spells spell picks copied from default_starting_spells by the g_M2C2C/C40/C54 counts.
+   FUN_M350DF draws the Select <realm> Spells screen for realm g_M8E9C: title, portrait, and for each of the g_M2C2C/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in starting_spells and counting the picks left in g_M8E94.
    FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
    FUN_M35DC1 loads and registers one help entry from hlpentry.lbx entry 31.
    FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
@@ -43,11 +43,11 @@
    FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (g_M8D50) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7.
-   FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's g_M8A42 spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from g_M2C6A and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (g_M8D50); returns 6 when done.
+   FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (g_M8D50); returns 6 when done.
    FUN_M34B4A sets up the spell-pick grid for realm g_M8E9C: clears 30 help entries, then for each of the g_M2C2C/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in g_M8E0C and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
    FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting g_M8D50 when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
-struct s_M8A42 g_M8A42[6];
+struct Starting_Spells starting_spells[6];
 int g_M8D4E;
 int g_M8D50;
 int g_M8D52[11];
@@ -107,7 +107,7 @@ char g_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
 int g_M2C2C[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 int g_M2C40[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 int g_M2C54[11] = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
-struct s_M8A42 g_M2C6A = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10}, {17, 15, 27}, {49, 50, 45, 43, 46, 48, 47, 42, 41, 44}, {56, 60, 65}, {83, 90, 86, 84, 85, 89, 88, 87, 82, 81}, {91, 97, 106}, {130, 129, 126, 127, 125, 124, 122, 123, 128, 121}, {133, 136, 147}, {167, 166, 162, 163, 165, 169, 168, 161, 170, 164}, {174, 175, 184}};
+struct Starting_Spells default_starting_spells = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10}, {17, 15, 27}, {49, 50, 45, 43, 46, 48, 47, 42, 41, 44}, {56, 60, 65}, {83, 90, 86, 84, 85, 89, 88, 87, 82, 81}, {91, 97, 106}, {130, 129, 126, 127, 125, 124, 122, 123, 128, 121}, {133, 136, 147}, {167, 166, 162, 163, 165, 169, 168, 161, 170, 164}, {174, 175, 184}};
 int g_M2CEC[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
 int g_M2DE8[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12};
 int far FUN_M303A0(void)
@@ -1705,11 +1705,11 @@ int far FUN_M343CF(void)
     g_M8D50 = 0;
     FUN_224B9(FUN_M34E2B, 1);
     for (i = 0; i < 13; i++) {
-        g_M8A42[0].f_34[i] = 0;
-        g_M8A42[0].f_00[i] = 0;
-        g_M8A42[0].f_1A[i] = 0;
-        g_M8A42[0].f_4E[i] = 0;
-        g_M8A42[0].f_68[i] = 0;
+        starting_spells[0].chaos_common_spells[i] = 0;
+        starting_spells[0].nature_common_spells[i] = 0;
+        starting_spells[0].sorcery_common_spells[i] = 0;
+        starting_spells[0].life_common_spells[i] = 0;
+        starting_spells[0].death_common_spells[i] = 0;
     }
     FUN_08C3F("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
     for (r = 0; r < 5; r++) {
@@ -1726,28 +1726,28 @@ int far FUN_M343CF(void)
             done = 0;
             faded = 0;
             if (g_M8E9C == 2) {
-                list = g_M8A42[0].f_34;
-                src = g_M2C6A.f_34;
+                list = starting_spells[0].chaos_common_spells;
+                src = default_starting_spells.chaos_common_spells;
                 realm = 2;
             }
             if (g_M8E9C == 1) {
-                list = g_M8A42[0].f_1A;
-                src = g_M2C6A.f_1A;
+                list = starting_spells[0].sorcery_common_spells;
+                src = default_starting_spells.sorcery_common_spells;
                 realm = 1;
             }
             if (g_M8E9C == 0) {
-                list = g_M8A42[0].f_00;
-                src = g_M2C6A.f_00;
+                list = starting_spells[0].nature_common_spells;
+                src = default_starting_spells.nature_common_spells;
                 realm = 0;
             }
             if (g_M8E9C == 3) {
-                list = g_M8A42[0].f_4E;
-                src = g_M2C6A.f_4E;
+                list = starting_spells[0].life_common_spells;
+                src = default_starting_spells.life_common_spells;
                 realm = 3;
             }
             if (g_M8E9C == 4) {
-                list = g_M8A42[0].f_68;
-                src = g_M2C6A.f_68;
+                list = starting_spells[0].death_common_spells;
+                src = default_starting_spells.death_common_spells;
                 realm = 4;
             }
             n = wizard_records[0].spell_books[g_M8E9C] - 1;
@@ -2031,27 +2031,27 @@ void far FUN_M350DF(void)
     register int i;
 
     if (g_M8E9C == 2) {
-        known = g_M8A42[0].f_34;
+        known = starting_spells[0].chaos_common_spells;
         color = 0xC9;
         realm = 2;
     }
     if (g_M8E9C == 1) {
-        known = g_M8A42[0].f_1A;
+        known = starting_spells[0].sorcery_common_spells;
         color = 0xAC;
         realm = 1;
     }
     if (g_M8E9C == 0) {
-        known = g_M8A42[0].f_00;
+        known = starting_spells[0].nature_common_spells;
         color = 0xD8;
         realm = 0;
     }
     if (g_M8E9C == 3) {
-        known = g_M8A42[0].f_4E;
+        known = starting_spells[0].life_common_spells;
         color = 0x0D;
         realm = 3;
     }
     if (g_M8E9C == 4) {
-        known = g_M8A42[0].f_68;
+        known = starting_spells[0].death_common_spells;
         color = 0x72;
         realm = 4;
     }
@@ -2230,56 +2230,56 @@ void far FUN_M35A14(int p)
             abil[i] = 0;
     }
     for (i = 0; i < 13; i++) {
-        g_M8A42[0].f_00[i] = 0;
-        g_M8A42[0].f_1A[i] = 0;
-        g_M8A42[0].f_34[i] = 0;
-        g_M8A42[0].f_4E[i] = 0;
-        g_M8A42[0].f_68[i] = 0;
+        starting_spells[0].nature_common_spells[i] = 0;
+        starting_spells[0].sorcery_common_spells[i] = 0;
+        starting_spells[0].chaos_common_spells[i] = 0;
+        starting_spells[0].life_common_spells[i] = 0;
+        starting_spells[0].death_common_spells[i] = 0;
     }
     n = wizard_records[0].spell_books[0];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
-            g_M8A42[0].f_00[i] = g_M2C6A.f_00[i];
+            starting_spells[0].nature_common_spells[i] = default_starting_spells.nature_common_spells[i];
         for (i = 0; i < g_M2C40[n]; i++)
-            g_M8A42[0].f_14[i] = g_M2C6A.f_14[i];
+            starting_spells[0].nature_uncommon_rare_spells[i] = default_starting_spells.nature_uncommon_rare_spells[i];
         if (g_M2C54[n] > 0)
-            g_M8A42[0].f_14[2] = g_M2C6A.f_14[2];
+            starting_spells[0].nature_uncommon_rare_spells[2] = default_starting_spells.nature_uncommon_rare_spells[2];
     }
     n = wizard_records[0].spell_books[1];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
-            g_M8A42[0].f_1A[i] = g_M2C6A.f_1A[i];
+            starting_spells[0].sorcery_common_spells[i] = default_starting_spells.sorcery_common_spells[i];
         for (i = 0; i < g_M2C40[n]; i++)
-            g_M8A42[0].f_2E[i] = g_M2C6A.f_2E[i];
+            starting_spells[0].sorcery_uncommon_rare_spells[i] = default_starting_spells.sorcery_uncommon_rare_spells[i];
         if (g_M2C54[n] > 0)
-            g_M8A42[0].f_2E[2] = g_M2C6A.f_2E[2];
+            starting_spells[0].sorcery_uncommon_rare_spells[2] = default_starting_spells.sorcery_uncommon_rare_spells[2];
     }
     n = wizard_records[0].spell_books[2];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
-            g_M8A42[0].f_34[i] = g_M2C6A.f_34[i];
+            starting_spells[0].chaos_common_spells[i] = default_starting_spells.chaos_common_spells[i];
         for (i = 0; i < g_M2C40[n]; i++)
-            g_M8A42[0].f_48[i] = g_M2C6A.f_48[i];
+            starting_spells[0].chaos_uncommon_rare_spells[i] = default_starting_spells.chaos_uncommon_rare_spells[i];
         if (g_M2C54[n] > 0)
-            g_M8A42[0].f_48[2] = g_M2C6A.f_48[2];
+            starting_spells[0].chaos_uncommon_rare_spells[2] = default_starting_spells.chaos_uncommon_rare_spells[2];
     }
     n = wizard_records[0].spell_books[3];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
-            g_M8A42[0].f_4E[i] = g_M2C6A.f_4E[i];
+            starting_spells[0].life_common_spells[i] = default_starting_spells.life_common_spells[i];
         for (i = 0; i < g_M2C40[n]; i++)
-            g_M8A42[0].f_62[i] = g_M2C6A.f_62[i];
+            starting_spells[0].life_uncommon_rare_spells[i] = default_starting_spells.life_uncommon_rare_spells[i];
         if (g_M2C54[n] > 0)
-            g_M8A42[0].f_62[2] = g_M2C6A.f_62[2];
+            starting_spells[0].life_uncommon_rare_spells[2] = default_starting_spells.life_uncommon_rare_spells[2];
     }
     n = wizard_records[0].spell_books[4];
     if (n > 1) {
         for (i = 0; i < g_M2C2C[n]; i++)
-            g_M8A42[0].f_68[i] = g_M2C6A.f_68[i];
+            starting_spells[0].death_common_spells[i] = default_starting_spells.death_common_spells[i];
         for (i = 0; i < g_M2C40[n]; i++)
-            g_M8A42[0].f_7C[i] = g_M2C6A.f_7C[i];
+            starting_spells[0].death_uncommon_rare_spells[i] = default_starting_spells.death_uncommon_rare_spells[i];
         if (g_M2C54[n] > 0)
-            g_M8A42[0].f_7C[2] = g_M2C6A.f_7C[2];
+            starting_spells[0].death_uncommon_rare_spells[2] = default_starting_spells.death_uncommon_rare_spells[2];
     }
     strcpy(wizard_records[0].name, g_M2AD0[p].f_00);
 }

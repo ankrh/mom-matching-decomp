@@ -1400,7 +1400,7 @@ extern struct Mouse_Region main_menu_mouse_region[];
 extern char g_M2077[];
 int far FUN_M05FEA(void);
 void far FUN_M064BA(void);
-extern struct s_M8A42 g_M2C6A;
+extern struct Starting_Spells default_starting_spells;
 extern int g_M2C2C[], g_M2C40[], g_M2C54[];
 extern int g_M2CEC[][7];
 void far FUN_13176(int, int, int);
@@ -2584,7 +2584,7 @@ extern int g_M8E04, g_M8DE6[];
 extern char g_M8DE4[];
 extern int g_M8DE2, g_M8DE0, g_M8DDE, g_M8DDC, g_M8DDA, g_M8DD8, g_M8DD6, g_M8DC0[], g_M8DAA[];
 extern int g_M8D94[], g_M8D7E[], g_M8D68[], g_M8D52[], g_M8D50, g_M8D4E;
-extern struct s_M8A42 g_M8A42[];
+extern struct Starting_Spells starting_spells[];
 /* M364B0.C */
 extern int g_M8EB0[];
 /* M05A00.C */

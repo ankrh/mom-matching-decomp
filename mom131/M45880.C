@@ -7,7 +7,7 @@
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
    * FUN_M46287: for each player sets f_24 to 10 if f_71 is 1 (else 0), calls FUN_M48853 until f_56 reaches twice the f_5A sum (plus 5 with f_6E), counting the calls in f_25E, then resets f_25A..f_262, f_2A..f_2C, f_264[5][12], f_4E, f_52, f_482 flags, f_28, f_58 and sets f_120[0..3] and each f_76[j].f_00 to -1.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
-   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
+   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets random_events's f_00 to 50 and clears selected fields through f_60.
    * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
@@ -26,11 +26,11 @@ void far FUN_M45880(void)
     FUN_M465BE();
     for (i = 1; i < g_BD9C; i++) {
         for (j = 0; j < 13; j++) {
-            g_M8A42[i].f_00[j] = g_M2C6A.f_00[j];
-            g_M8A42[i].f_1A[j] = g_M2C6A.f_1A[j];
-            g_M8A42[i].f_34[j] = g_M2C6A.f_34[j];
-            g_M8A42[i].f_4E[j] = g_M2C6A.f_4E[j];
-            g_M8A42[i].f_68[j] = g_M2C6A.f_68[j];
+            starting_spells[i].nature_common_spells[j] = default_starting_spells.nature_common_spells[j];
+            starting_spells[i].sorcery_common_spells[j] = default_starting_spells.sorcery_common_spells[j];
+            starting_spells[i].chaos_common_spells[j] = default_starting_spells.chaos_common_spells[j];
+            starting_spells[i].life_common_spells[j] = default_starting_spells.life_common_spells[j];
+            starting_spells[i].death_common_spells[j] = default_starting_spells.death_common_spells[j];
         }
     }
     FUN_M46FA6();
@@ -584,37 +584,37 @@ void far FUN_M46FA6(void)
                     case 0:
                         for (m = 0; m < 10; m++)
                             wizard_records[w].spell_status[r][m] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_14[0] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_14[1] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_14[2] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].nature_uncommon_rare_spells[0] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].nature_uncommon_rare_spells[1] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].nature_uncommon_rare_spells[2] - 1) % 40] = 2;
                         break;
                     case 4:
                         for (m = 0; m < 10; m++)
                             wizard_records[w].spell_status[r][m] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_7C[0] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_7C[1] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_7C[2] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].death_uncommon_rare_spells[0] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].death_uncommon_rare_spells[1] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].death_uncommon_rare_spells[2] - 1) % 40] = 2;
                         break;
                     case 2:
                         for (m = 0; m < 10; m++)
                             wizard_records[w].spell_status[r][m] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_48[0] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_48[1] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_48[2] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].chaos_uncommon_rare_spells[0] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].chaos_uncommon_rare_spells[1] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].chaos_uncommon_rare_spells[2] - 1) % 40] = 2;
                         break;
                     case 3:
                         for (m = 0; m < 10; m++)
                             wizard_records[w].spell_status[r][m] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_62[0] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_62[1] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_62[2] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].life_uncommon_rare_spells[0] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].life_uncommon_rare_spells[1] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].life_uncommon_rare_spells[2] - 1) % 40] = 2;
                         break;
                     case 1:
                         for (m = 0; m < 10; m++)
                             wizard_records[w].spell_status[r][m] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_2E[0] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_2E[1] - 1) % 40] = 2;
-                        wizard_records[w].spell_status[r][(g_M8A42[w].f_2E[2] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].sorcery_uncommon_rare_spells[0] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].sorcery_uncommon_rare_spells[1] - 1) % 40] = 2;
+                        wizard_records[w].spell_status[r][(starting_spells[w].sorcery_uncommon_rare_spells[2] - 1) % 40] = 2;
                         break;
                     }
                 } else {
@@ -635,23 +635,23 @@ void far FUN_M46FA6(void)
                     switch (r) {
                     case 0:
                         for (i = 0; i < wizard_records[w].spell_books[r] - 1; i++)
-                            wizard_records[w].spell_status[r][(g_M8A42[w].f_00[i] - 1) % 40] = 2;
+                            wizard_records[w].spell_status[r][(starting_spells[w].nature_common_spells[i] - 1) % 40] = 2;
                         break;
                     case 3:
                         for (i = 0; i < wizard_records[w].spell_books[r] - 1; i++)
-                            wizard_records[w].spell_status[r][(g_M8A42[w].f_4E[i] - 1) % 40] = 2;
+                            wizard_records[w].spell_status[r][(starting_spells[w].life_common_spells[i] - 1) % 40] = 2;
                         break;
                     case 4:
                         for (i = 0; i < wizard_records[w].spell_books[r] - 1; i++)
-                            wizard_records[w].spell_status[r][(g_M8A42[w].f_68[i] - 1) % 40] = 2;
+                            wizard_records[w].spell_status[r][(starting_spells[w].death_common_spells[i] - 1) % 40] = 2;
                         break;
                     case 2:
                         for (i = 0; i < wizard_records[w].spell_books[r] - 1; i++)
-                            wizard_records[w].spell_status[r][(g_M8A42[w].f_34[i] - 1) % 40] = 2;
+                            wizard_records[w].spell_status[r][(starting_spells[w].chaos_common_spells[i] - 1) % 40] = 2;
                         break;
                     case 1:
                         for (i = 0; i < wizard_records[w].spell_books[r] - 1; i++)
-                            wizard_records[w].spell_status[r][(g_M8A42[w].f_1A[i] - 1) % 40] = 2;
+                            wizard_records[w].spell_status[r][(starting_spells[w].sorcery_common_spells[i] - 1) % 40] = 2;
                         break;
                     }
                     for (cnt = wizard_records[w].spell_books[r] - 1; cnt < n; ) {
