@@ -1839,8 +1839,8 @@ void far FUN_90DA1(void);
 void far FUN_90E8B(int, int);
 int far FUN_9122D(int);
 int far FUN_91158(int, int);
-void far FUN_917E0(struct s_C8FA, int);
-void far FUN_91CB6(struct s_C8FA, int, int);
+void far FUN_917E0(struct Spell_Book_Page, int);
+void far FUN_91CB6(struct Spell_Book_Page, int, int);
 void far FUN_921A7(int, int);
 void far FUN_923B5(int, int, int);
 void far FUN_92548(int, int, int);
@@ -3016,7 +3016,7 @@ extern int g_C8BE, g_C8B6[];
 /* S90C20.C */
 extern int g_C920, g_C91E, g_C91C, g_C91A, g_C918, g_C916, g_C914, far *g_C910, g_C90E, *g_C90C;
 extern int g_C90A, g_C8FE[], g_C8FC;
-extern struct s_C8FA *g_C8FA;
+extern struct Spell_Book_Page *spell_book_pages;
 /* S932C0.C */
 extern char g_C970[];
 extern int g_C96E, g_C96C, g_C96A, g_C968;

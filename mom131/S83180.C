@@ -340,14 +340,14 @@ int far FUN_83F12(int unit, int *slot)
             result = 0;
         }
         for (i = 0; i < 6; i++) {
-            if (g_C8FA[g_C924].f_1C > i)
-                help_regions[i + 3].help_entry = abs(g_C8FA[g_C924].f_10[i]);
+            if (spell_book_pages[g_C924].num_spells > i)
+                help_regions[i + 3].help_entry = abs(spell_book_pages[g_C924].spells[i]);
             else
                 help_regions[i + 3].help_entry = -1;
         }
         for (i = 0; i < 6; i++) {
-            if (g_C8FA[g_C924 + 1].f_1C > i)
-                help_regions[i + 9].help_entry = abs(g_C8FA[g_C924 + 1].f_10[i]);
+            if (spell_book_pages[g_C924 + 1].num_spells > i)
+                help_regions[i + 9].help_entry = abs(spell_book_pages[g_C924 + 1].spells[i]);
             else
                 help_regions[i + 9].help_entry = -1;
         }
@@ -378,16 +378,16 @@ int far FUN_83F12(int unit, int *slot)
         for (i = 0; i < 12; i++) {
             if (left[i] == input) {
                 if (i < 6) {
-                    if (g_C8FA[g_C924].f_1C > i) {
+                    if (spell_book_pages[g_C924].num_spells > i) {
                         FUN_071FF();
                         idx = i;
-                        result = g_C8FA[g_C924].f_10[i];
+                        result = spell_book_pages[g_C924].spells[i];
                     } else
                         result = -1;
                 } else {
-                    if (g_C8FA[g_C924 + 1].f_1C > i - 6) {
+                    if (spell_book_pages[g_C924 + 1].num_spells > i - 6) {
                         FUN_071FF();
-                        result = g_C8FA[g_C924 + 1].f_10[i - 6];
+                        result = spell_book_pages[g_C924 + 1].spells[i - 6];
                         idx = i;
                     } else
                         result = -1;

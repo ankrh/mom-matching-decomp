@@ -77,8 +77,8 @@ void far FUN_B0748(void)
     g_C922 = 1;
     found = 0;
     for (i = 0; i < g_C914 && found == 0; i++) {
-        for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
-            if (abs(g_C8FA[i].f_10[j]) == wizard_records[0].casting_spell) {
+        for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
+            if (abs(spell_book_pages[i].spells[j]) == wizard_records[0].casting_spell) {
                 if (i % 2 == 1)
                     g_C924 = i - 1;
                 else
@@ -109,21 +109,21 @@ void far FUN_B0748(void)
     while (done == 0) {
         input = FUN_1FC38();
         for (i = 0; i < 6; i++) {
-            if (g_C8FA[g_C924].f_1C > i) {
-                if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
+            if (spell_book_pages[g_C924].num_spells > i) {
+                if (abs(spell_book_pages[g_C924].spells[i]) == 0xD6)
                     help_regions[i + 3].help_entry = 0x291;
                 else
-                    help_regions[i + 3].help_entry = abs(g_C8FA[g_C924].f_10[i]);
+                    help_regions[i + 3].help_entry = abs(spell_book_pages[g_C924].spells[i]);
             } else {
                 help_regions[i + 3].help_entry = -1;
             }
         }
         for (i = 0; i < 6; i++) {
-            if (g_C8FA[g_C924 + 1].f_1C > i) {
-                if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
+            if (spell_book_pages[g_C924 + 1].num_spells > i) {
+                if (abs(spell_book_pages[g_C924].spells[i]) == 0xD6)
                     help_regions[i + 9].help_entry = 0x291;
                 else
-                    help_regions[i + 9].help_entry = abs(g_C8FA[g_C924 + 1].f_10[i]);
+                    help_regions[i + 9].help_entry = abs(spell_book_pages[g_C924 + 1].spells[i]);
             } else {
                 help_regions[i + 9].help_entry = -1;
             }
@@ -146,10 +146,10 @@ void far FUN_B0748(void)
             if (fields[i] != input)
                 continue;
             if (i < 6) {
-                if (g_C8FA[g_C924].f_1C > i) {
+                if (spell_book_pages[g_C924].num_spells > i) {
                     FUN_071FF();
                     slot = i;
-                    spell = g_C8FA[g_C924].f_10[i];
+                    spell = spell_book_pages[g_C924].spells[i];
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;
                         strcpy(g_C7FC, "Do you wish to abort your ");
@@ -169,9 +169,9 @@ void far FUN_B0748(void)
                     spell = -1;
                 }
             } else {
-                if (g_C8FA[g_C924 + 1].f_1C > i - 6) {
+                if (spell_book_pages[g_C924 + 1].num_spells > i - 6) {
                     FUN_071FF();
-                    spell = g_C8FA[g_C924 + 1].f_10[i - 6];
+                    spell = spell_book_pages[g_C924 + 1].spells[i - 6];
                     slot = i;
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;

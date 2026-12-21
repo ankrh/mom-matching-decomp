@@ -539,10 +539,10 @@ struct s_9998 {
     int f_5E;
     int f_60;
 };
-struct s_C8FA {
-    char f_00[0x10];
-    int f_10[6];
-    signed char f_1C;
+struct Spell_Book_Page {
+    char title[0x10];
+    int spells[6]; /* spell numbers; negative: not yet known */
+    signed char num_spells;
     char pad1D;
 };
 struct s_C7C8 {

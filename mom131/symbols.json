@@ -3539,7 +3539,7 @@
   "g_C8F0": {"WIZARDS.EXE": "ds:0xC8F0"},
   "g_C8F6": {"WIZARDS.EXE": "ds:0xC8F6"},
   "g_C8F8": {"WIZARDS.EXE": "ds:0xC8F8"},
-  "g_C8FA": {"WIZARDS.EXE": "ds:0xC8FA"},
+  "spell_book_pages": {"WIZARDS.EXE": "ds:0xC8FA"},
   "g_C8FC": {"WIZARDS.EXE": "ds:0xC8FC"},
   "g_C8FE": {"WIZARDS.EXE": "ds:0xC8FE"},
   "g_C90A": {"WIZARDS.EXE": "ds:0xC90A"},
