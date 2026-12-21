@@ -1,6 +1,7 @@
 /*
  * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city g_9CBC[g_C0B8[g_C098]].
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
+ * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting g_C098's) and the selected city's name and units.
  * FUN_4BDE0: collects indices of cities belonging to g_BD8C and initializes their f_1C when zero.
  * FUN_4BE46: updates the count and copies entries from g_C0B6 into g_C0B8 starting at g_C0C8.
  * FUN_4BE79: creates a click area for each displayed city row and stores its handle in g_C0A0.
@@ -50,24 +51,137 @@ void far FUN_4B56E(void)
 
 void far FUN_4B622(void)
 {
-    "The Cities Of ";
-    "Name";
-    "Race";
-    "Pop";
-    "Gold";
-    "Prd";
-    "Producing";
-    "Time";
-    "GP";
-    "MP";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int city;
+    int n;
+    int bld;
+    int a;
+    int b;
+    char colors2[6];
+    char colors[6];
+    int i;
+    int y;
+
+    FUN_4BEE6();
+    FUN_1278A();
+    FUN_13913(0, 0, g_9514);
+    if (g_C0C8 == 0 && g_C09C > 9) {
+        FUN_13D2C(g_9512, 1);
+        FUN_13913(0xB, 0x1A, g_9512);
+        FUN_13D2C(g_9512, 1);
+        FUN_13913(0x12B, 0x1A, g_9512);
+    } else if (g_C09C > 9) {
+        FUN_13D2C(g_9512, 0);
+        FUN_13913(0xB, 0x1A, g_9512);
+        FUN_13D2C(g_9512, 0);
+        FUN_13913(0x12B, 0x1A, g_9512);
+    }
+    if (g_C09C > 9 && (g_C0C8 + 9 == g_C09C || g_C0C6 == g_C09C)) {
+        FUN_13D2C(g_9510, 1);
+        FUN_13913(0xB, 0x8B, g_9510);
+        FUN_13D2C(g_9510, 1);
+        FUN_13913(0x12B, 0x8B, g_9510);
+    } else if (g_C09C > 9) {
+        FUN_13D2C(g_9510, 0);
+        FUN_13913(0xB, 0x8B, g_9510);
+        FUN_13D2C(g_9510, 0);
+        FUN_13913(0x12B, 0x8B, g_9510);
+    }
+    FUN_06637(g_BFBC, "The Cities Of ");
+    FUN_065FE(g_BFBC, g_9ECA[g_BD8C].f_01);
+    for (i = 0; i < 5; i++)
+        colors[i] = 0xED;
+    FUN_0C6BD(4, colors);
+    FUN_0CA11(0xA2, 5, g_BFBC);
+    FUN_0CA11(0xA1, 5, g_BFBC);
+    FUN_0CA11(0xA2, 4, g_BFBC);
+    for (i = 0; i < 5; i++)
+        colors[i] = 0xEE;
+    FUN_0C6BD(4, colors);
+    FUN_0CA11(0xA1, 3, g_BFBC);
+    FUN_0CA11(0xA0, 4, g_BFBC);
+    for (i = 0; i < 5; i++)
+        colors[i] = 0xEF;
+    FUN_0C6BD(4, colors);
+    FUN_0CA11(0xA1, 4, g_BFBC);
+    colors2[0] = 0xEC;
+    colors2[1] = 0xB1;
+    colors2[2] = 0xB2;
+    colors2[3] = 0xB1;
+    colors2[4] = 0xB0;
+    FUN_0C6BD(4, colors2);
+    FUN_0CA11(0xA0, 3, g_BFBC);
+    FUN_0C62F(0xE7);
+    colors[0] = 0xEC;
+    colors[1] = 0x81;
+    colors[2] = 0x81;
+    FUN_0C6BD(1, colors);
+    FUN_0C54E(1, 0xF, 0, 0);
+    FUN_0CC63(0x20, 0x11, "Name");
+    FUN_0CC63(0x58, 0x11, "Race");
+    FUN_0CC63(0x88, 0x11, "Pop");
+    FUN_0CC63(0x9A, 0x11, "Gold");
+    FUN_0CC63(0xB0, 0x11, "Prd");
+    FUN_0CC63(0xC5, 0x11, "Producing");
+    FUN_0CC63(0x110, 0x11, "Time");
+    FUN_05CD0(g_9ECA[g_BD8C].f_356, g_BFBC, 10);
+    FUN_065FE(g_BFBC, "GP");
+    FUN_0CA11(0xF2, 0xAC, g_BFBC);
+    FUN_05CD0(g_9ECA[g_BD8C].f_25C, g_BFBC, 10);
+    FUN_065FE(g_BFBC, "MP");
+    FUN_0CA11(0x114, 0xAC, g_BFBC);
+    FUN_0C662(1);
+    for (i = 0; i < g_C0C6; i++) {
+        city = g_C0B8[i];
+        if (i == g_C098)
+            FUN_0C62F(0xE7);
+        else
+            FUN_0C62F(0xE7);
+        if (i == g_C098) {
+            g_C0BE = 0;
+            y = i * 14 + 0x19;
+            FUN_0B89D(0x1E, y + 1, 0x51, y + 9, 0xF, 1);
+            FUN_0B89D(0x56, y + 1, 0x82, y + 9, 0xF, 1);
+            FUN_0B89D(0x87, y + 1, 0x96, y + 9, 0xF, 1);
+            FUN_0B89D(0x9B, y + 1, 0xAA, y + 9, 0xF, 1);
+            FUN_0B89D(0xAF, y + 1, 0xBE, y + 9, 0xF, 1);
+            FUN_0B89D(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
+            FUN_0B89D(0x113, y + 1, 0x121, y + 9, 0xF, 1);
+        }
+        FUN_0C863(0x1F, i * 14 + 0x1B, (struct s_938C far *)&g_9CBC[city]);
+        FUN_0CC63(0x57, i * 14 + 0x1B, g_1D9C[g_9CBC[city].f_0E - 1].f_02);
+        FUN_0CA4C(0x94, i * 14 + 0x1B, g_9CBC[city].f_14);
+        FUN_0CA4C(0xA8, i * 14 + 0x1B, g_9CBC[city].f_60 - g_9CBC[city].f_61);
+        FUN_0CA4C(0xBC, i * 14 + 0x1B, g_9CBC[city].f_5D);
+        bld = g_9CBC[city].f_1C;
+        if (bld >= 100) {
+            n = bld - 100;
+            FUN_06637(g_BFBC, g_019C[n].f_00);
+        } else {
+            FUN_08211(g_BFBC, 0, &g_938C[bld]);
+        }
+        FUN_0CC63(0xC4, i * 14 + 0x1B, g_BFBC);
+        a = FUN_42BB1(bld, city);
+        b = FUN_42C28(a, city);
+        FUN_0CA4C(0x11F, i * 14 + 0x1B, b);
+    }
+    if (g_C09C > 0) {
+        city = g_C0B8[g_C098];
+        FUN_0C62F(0xE7);
+        colors[0] = 0xEC;
+        colors[1] = 0x81;
+        colors[2] = 0x81;
+        FUN_0C6BD(1, colors);
+        FUN_0C54E(1, 0xF, 0, 0);
+        FUN_08211(g_BFBC, 0, &g_9CBC[city]);
+        FUN_10038(g_BFBC);
+        FUN_0CC63(0x63, 0x9E, g_BFBC);
+        FUN_3FC9A(city, g_BF9E, g_BF9C, &g_BF9A);
+        n = g_BF9A;
+        if (n > 8)
+            n = 8;
+        FUN_3E8CB(0x64, 0xA8, g_BF9E, g_BF9C, n);
+        FUN_4B4E3();
+    }
 }
 
 void far FUN_4BDE0(void)

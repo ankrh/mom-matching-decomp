@@ -3607,6 +3607,8 @@ void far FUN_4BEE6(void);
 extern int g_950E, g_9510, g_9512, g_9514;
 extern int g_C09A;
 extern int *g_C0B8;
+extern int g_C0BE;
+void far FUN_3E8CB(int, int, int *, int *, int);
 void far FUN_4F428(int, int, int, int, int, int, int);
 extern int g_2E10;
 extern int g_2E12;
