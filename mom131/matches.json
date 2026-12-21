@@ -1912,6 +1912,7 @@
     {"file": "SEBF00.C", "routine": "_FUN_EC67E", "target": "0xEC67E"},
     {"file": "SEC810.C", "routine": "_FUN_EC810", "target": "0xEC810"},
     {"file": "SEC810.C", "routine": "_FUN_EC85C", "target": "0xEC85C"},
+    {"file": "SEC810.C", "routine": "_FUN_EC8B1", "target": "0xEC8B1"},
     {"file": "SEC810.C", "routine": "_FUN_EC9EA", "target": "0xEC9EA"},
     {"file": "SEC810.C", "routine": "_FUN_ECABC", "target": "0xECABC"},
     {"file": "SEC810.C", "routine": "_FUN_ECC94", "target": "0xECC94"},

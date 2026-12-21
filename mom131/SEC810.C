@@ -1,6 +1,7 @@
 /*
  * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in g_9CB4.
  * FUN_EC85C: returns whether the tile's g_9CDC value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
+ * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_ECABC: returns a score based on the center tile and its neighboring tiles.
  * FUN_ECD1F: returns a modified cost based on the tile's g_9CB8 low nibble.
@@ -54,8 +55,36 @@ int far FUN_EC85C(int x, int y, int plane)
 
 int far FUN_EC8B1(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    register int cost = 0;
+    register int tile;
+    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    if (tile == 0) return 0;
+    if (tile >= 0x259) return 0;
+    else if (tile == 1) cost = 3;
+    else if (tile < 0xA2) cost = 1;
+    else if (tile > 0x1D8) cost = 1;
+    else if (tile > 0x1D3) cost = 4;
+    else if (tile > 0x1C3) cost = 1;
+    else if (tile > 0x123) return 0;
+    else if (tile > 0x112) cost = 1;
+    else if (tile > 0x102) return 0;
+    else if (tile > 0xB8) cost = 4;
+    else switch (tile) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: cost = 3; break;
+    case 0xA3: case 0xB7: case 0xB8: cost = 1; break;
+    case 0xA4: cost = 0; break;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: cost = 0; break;
+    case 0xA6: case 0xB1: case 0xB2: cost = 0; break;
+    case 0xA7: case 0xB5: case 0xB6: cost = 0; break;
+    case 0xA8: cost = 4; break;
+    case 0xA9: cost = 5; break;
+    case 0xAA: cost = 0; break;
+    case 0xB3: cost = 0; break;
+    case 0xAB: cost = 1; break;
+    }
+    cost = cost + cost;
+    if (FUN_C2F24(p1, p2, p3)) cost /= 2;
+    return cost;
 }
 
 int far FUN_EC9EA(int p1, int p2, int p3, int p4)
