@@ -13,6 +13,7 @@
    FUN_071FF: plays sound g_9414 when g_BD9E is 1.
    FUN_07215: plays sound g_941A when g_BD9E is 1.
    FUN_0722B: plays sound g_9414 when g_BD9E is 1.
+   FUN_07241: returns without doing anything.
  */
 #include "MOM.H"
 void far FUN_068C7(void)
