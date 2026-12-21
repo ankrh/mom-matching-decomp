@@ -7,6 +7,7 @@
    FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
    FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then g_019C units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 g_019C units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
+   FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
    FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D9C forbidden list, nor needing one through the g_938C f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
@@ -455,8 +456,38 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
 
 int far FUN_42A30(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y, terrain, x, result, x2, y2, count, startx, starty;
+    int xs[25], ys[25];
+    register int i, city;
+    city = a;
+    result = 0;
+    if (b == 110) {
+        starty = g_9CBC[city].f_10 - 1;
+        if (starty < 0) starty = 0;
+        startx = g_9CBC[city].f_0F - 1;
+        if (startx < 0) startx = startx + 60;
+        for (y = starty; y < starty + 3; y++) {
+            if (y < 40) {
+                for (i = startx; i < startx + 3; i++) {
+                    if (i >= 60) x = i - 60;
+                    else x = i;
+                    if (FUN_EDDC7(x, y, g_9CBC[city].f_11) == 1) {
+                        result = 1;
+                        break;
+                    }
+                }
+            }
+        }
+    } else {
+        count = FUN_C008C(g_9CBC[city].f_0F, g_9CBC[city].f_10, g_9CBC[city].f_11, xs, ys);
+        for (i = 0; i < count && result == 0; i++) {
+            x2 = xs[i];
+            y2 = ys[i];
+            terrain = FUN_ED7D9(x2, y2, g_9CBC[city].f_11);
+            if (terrain == b) result = 1;
+        }
+    }
+    return result;
 }
 
 int far FUN_42BB1(int p1, int p2)

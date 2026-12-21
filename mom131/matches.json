@@ -755,6 +755,7 @@
     {"file": "S418B0.C", "routine": "_FUN_41FAE", "target": "0x41FAE"},
     {"file": "S418B0.C", "routine": "_FUN_422A0", "target": "0x422A0"},
     {"file": "S418B0.C", "routine": "_FUN_424B4", "target": "0x424B4"},
+    {"file": "S418B0.C", "routine": "_FUN_42A30", "target": "0x42A30"},
     {"file": "S418B0.C", "routine": "_FUN_42BB1", "target": "0x42BB1"},
     {"file": "S418B0.C", "routine": "_FUN_42C28", "target": "0x42C28"},
     {"file": "S418B0.C", "routine": "_FUN_42CB8", "target": "0x42CB8"},
