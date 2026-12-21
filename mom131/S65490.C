@@ -13,25 +13,25 @@
  * FUN_65F71: unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and g_BD90/g_BD96, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps wizard_records f_152 by wizard_records f_158, sets wizard_records f_49E and f_4AA of b; returns 0 on the early exits.
  * FUN_6652C: sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b and a to 15..24.
  * FUN_66736: unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_12E, f_146 and f_13A of the pair to -200 and wizard_records f_4AA of a and b to 15..24.
- * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
+ * FUN_66A49: stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to FUN_A312E(b, tradable_spells[i]).
  * FUN_66AB0: offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player g_BD8C's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_records f_1B2; ends with FUN_6423A.
- * FUN_67051: groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (g_C320/g_C384/g_C38E), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of diplomacy_wizard at 50.
+ * FUN_67051: groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of diplomacy_wizard at 50.
  * FUN_674E3: for each city_list record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
-unsigned char g_C320[10][10];
-unsigned char g_C384[10];
-unsigned char g_C38E[10];
-unsigned char g_C398;
-unsigned char g_C399[10];
-unsigned char g_C3A3[10];
-unsigned char g_C3AD;
-unsigned char g_C3AE[10];
-unsigned char g_C3B8[10];
-unsigned char g_C3C2;
-char *g_4EBA = "What do you offer as tribute?";
-char *g_4EBC = "What type of spell interests you?";
-char *g_4EBE = "What will you trade for it?";
+unsigned char exchange_offers[10][10]; /* per choice, the player's spells that pay for it */
+unsigned char exchange_num_offers[10];
+unsigned char exchange_choice_spells[10]; /* spells the player can get in an exchange */
+unsigned char num_exchange_choices;
+unsigned char exchange_wanted_costs[10]; /* research cost of each wanted spell to the wizard wanting it */
+unsigned char exchange_wanted_spells[10]; /* spells the other wizard knows that the wizard wanting them lacks */
+unsigned char num_exchange_wanted;
+unsigned char tradable_spell_costs[10]; /* research cost of each to the receiving wizard */
+unsigned char tradable_spells[10]; /* spells one wizard knows that another lacks */
+unsigned char num_tradable_spells;
+char *tribute_prompt = "What do you offer as tribute?";
+char *exchange_spell_prompt = "What type of spell interests you?";
+char *exchange_offer_prompt = "What will you trade for it?";
 
 void far FUN_65490(void)
 {
@@ -457,15 +457,15 @@ int far FUN_66A49(int a, int b, int c)
     int n;
     int i;
 
-    g_C3C2 = 0;
+    num_tradable_spells = 0;
     n = 0;
-    n = FUN_A3252(b, a, c, g_C3B8);
+    n = FUN_A3252(b, a, c, tradable_spells);
     if (n < 1) {
-        g_C3C2 = 0;
+        num_tradable_spells = 0;
         return 0;
     }
-    g_C3C2 = n;
-    for (i = 0; i < g_C3C2; i++) g_C3AE[i] = FUN_A312E(b, g_C3B8[i]);
+    num_tradable_spells = n;
+    for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = FUN_A312E(b, tradable_spells[i]);
 }
 void far FUN_66AB0(void)
 {
@@ -498,7 +498,7 @@ void far FUN_66AB0(void)
         amounts[3] = amt / 25 * 25;
     }
     choice = 0;
-    strcpy(message_text, g_4EBA);
+    strcpy(message_text, tribute_prompt);
     for (i = 0; i < count; i++) {
         itoa(amounts[i], buf, 10);
         strcpy(menu_options[i], "[ ");
@@ -536,22 +536,22 @@ void far FUN_66AB0(void)
         FUN_6423A(1, 3);
         return;
     }
-    FUN_66A49(0, diplomacy_wizard, g_C399[i]);
-    if (g_C3C2 > 0) {
+    FUN_66A49(0, diplomacy_wizard, exchange_wanted_costs[i]);
+    if (num_tradable_spells > 0) {
         choice = 0;
-        for (i = 0; i < g_C3C2 && i < 4; i++) {
+        for (i = 0; i < num_tradable_spells && i < 4; i++) {
             strcpy(menu_options[i], "[ ");
-            FUN_08211(buf, 0, spell_data + g_C3B8[i]);
+            FUN_08211(buf, 0, spell_data + tradable_spells[i]);
             strcat(menu_options[i], buf);
         }
         strcpy(menu_options[i], "[ Forget It");
         *menu_options[i + 1] = 0;
-        strcpy(message_text, g_4EBA);
+        strcpy(message_text, tribute_prompt);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(0xBB);
         choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
-        if (choice != -1 && g_C3C2 > choice && choice < 4) {
-            FUN_65CBF(diplomacy_wizard, g_C3B8[choice]);
+        if (choice != -1 && num_tradable_spells > choice && choice < 4) {
+            FUN_65CBF(diplomacy_wizard, tradable_spells[choice]);
             if (wizard_records[0].relations[diplomacy_wizard] < 0) {
                 mult = 20;
             } else {
@@ -565,7 +565,7 @@ void far FUN_66AB0(void)
             if (wizard_records[0].peace_interest[diplomacy_wizard] > 200) wizard_records[0].peace_interest[diplomacy_wizard] = 200;
             wizard_records[0].hidden_relations[diplomacy_wizard] += FUN_0FFA8(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
-            wizard_records[0].tribute_spell[diplomacy_wizard] = g_C3B8[choice];
+            wizard_records[0].tribute_spell[diplomacy_wizard] = tradable_spells[choice];
             FUN_6423A(1, 3);
         }
     } else {
@@ -596,56 +596,56 @@ void far FUN_67051(void)
     v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + g_1FC8[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
     t = FUN_0FFA8(100) + v;
     FUN_66A49(diplomacy_wizard, 0, 0);
-    if (g_C3C2 > 0) {
-        g_C3AD = g_C3C2;
-        for (i = 0; i < g_C3C2; i++) {
-            g_C3A3[i] = g_C3B8[i];
-            g_C399[i] = g_C3AE[i];
+    if (num_tradable_spells > 0) {
+        num_exchange_wanted = num_tradable_spells;
+        for (i = 0; i < num_tradable_spells; i++) {
+            exchange_wanted_spells[i] = tradable_spells[i];
+            exchange_wanted_costs[i] = tradable_spell_costs[i];
         }
-        g_C398 = 0;
-        for (i = 0; i < g_C3AD; i++) {
-            FUN_66A49(0, diplomacy_wizard, g_C399[i]);
-            if (g_C3C2 > 0) {
-                g_C384[g_C398] = g_C3C2;
-                for (j = 0; j < g_C3C2; j++) g_C320[g_C398][j] = g_C3B8[j];
-                g_C38E[g_C398] = g_C3A3[i];
-                g_C398 = g_C398 + 1;
+        num_exchange_choices = 0;
+        for (i = 0; i < num_exchange_wanted; i++) {
+            FUN_66A49(0, diplomacy_wizard, exchange_wanted_costs[i]);
+            if (num_tradable_spells > 0) {
+                exchange_num_offers[num_exchange_choices] = num_tradable_spells;
+                for (j = 0; j < num_tradable_spells; j++) exchange_offers[num_exchange_choices][j] = tradable_spells[j];
+                exchange_choice_spells[num_exchange_choices] = exchange_wanted_spells[i];
+                num_exchange_choices = num_exchange_choices + 1;
             }
         }
         FUN_224B9(FUN_63A7D, 3);
-        if (g_C398 > 0) {
+        if (num_exchange_choices > 0) {
             FUN_65F28(0, diplomacy_wizard);
             wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;
             choice = 0;
-            for (i = 0; i < g_C398 && i < 5; i++) {
+            for (i = 0; i < num_exchange_choices && i < 5; i++) {
                 strcpy(menu_options[i], "[ ");
-                FUN_08211(buf, 0, spell_data + g_C38E[i]);
+                FUN_08211(buf, 0, spell_data + exchange_choice_spells[i]);
                 strcat(menu_options[i], buf);
             }
             *menu_options[i] = 0;
-            strcpy(message_text, g_4EBC);
+            strcpy(message_text, exchange_spell_prompt);
             FUN_0DE88(1, 4, 3);
             FUN_0C701(0xBB);
             choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
-                theirs = g_C38E[choice];
-                count = g_C384[choice];
+                theirs = exchange_choice_spells[choice];
+                count = exchange_num_offers[choice];
                 sel = choice;
                 for (i = 0; i < count && i < 4; i++) {
                     strcpy(menu_options[i], "[ ");
-                    FUN_08211(buf, 0, spell_data + g_C320[sel][i]);
+                    FUN_08211(buf, 0, spell_data + exchange_offers[sel][i]);
                     strcat(menu_options[i], buf);
                 }
                 strcpy(menu_options[i], "[ Forget It");
                 last = i;
                 *menu_options[last + 1] = 0;
                 choice = 0;
-                strcpy(message_text, g_4EBE);
+                strcpy(message_text, exchange_offer_prompt);
                 FUN_0DE88(1, 4, 3);
                 FUN_0C701(0xBB);
                 choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
                 if (choice != -1 && choice != last) {
-                    mine = g_C320[sel][choice];
+                    mine = exchange_offers[sel][choice];
                     FUN_65CBF(g_BD8C, theirs);
                     FUN_65CBF(diplomacy_wizard, mine);
                     if (spell_data[theirs].research_cost < spell_data[mine].research_cost) {

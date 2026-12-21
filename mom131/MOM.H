@@ -900,9 +900,9 @@ extern char *threaten_menu_options[];
 extern char *your_actions_prompt;
 extern char *serve_prompt;
 extern char *diplomacy_menu_options[];
-extern char *g_4EBA;
-extern char *g_4EBC;
-extern char *g_4EBE;
+extern char *tribute_prompt;
+extern char *exchange_spell_prompt;
+extern char *exchange_offer_prompt;
 extern int g_1FC8[];
 extern int g_4C44;
 void far FUN_65490(void);
@@ -2951,8 +2951,8 @@ extern char *g_C2FC;
 extern char *g_C31E, *g_C312[], g_C310[];
 extern int last_acceptance_score, *war_target_list, *ally_list, num_allies;
 /* S65490.C */
-extern unsigned char g_C3C2, g_C3B8[], g_C3AE[], g_C3AD, g_C3A3[], g_C399[], g_C398, g_C38E[];
-extern unsigned char g_C384[], g_C320[][10];
+extern unsigned char num_tradable_spells, tradable_spells[], tradable_spell_costs[], num_exchange_wanted, exchange_wanted_spells[], exchange_wanted_costs[], num_exchange_choices, exchange_choice_spells[];
+extern unsigned char exchange_num_offers[], exchange_offers[][10];
 /* S67690.C */
 extern int num_message_variants, message_mood, message_music, diplomacy_wizard;
 extern char *menu_options[];

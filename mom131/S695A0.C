@@ -36,7 +36,7 @@ int far FUN_695A0(int a, int player)
         if (other != 0 && FUN_0FFA8(10) == 1 && wizard_records[a].f_194[p] == 0) {
             FUN_66A49(p, 0, 0);
             amount = 0;
-            if (g_C3C2 == 0) amount = (FUN_0FFA8(3) + 1) * g_BD90 / 50 * 50;
+            if (num_tradable_spells == 0) amount = (FUN_0FFA8(3) + 1) * g_BD90 / 50 * 50;
         }
     }
     if (result == 0) {
@@ -52,13 +52,13 @@ int far FUN_695A0(int a, int player)
             factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (factor < 50) factor = 50;
             FUN_66A49(0, p, 0);
-            if (g_C3C2 > 0) {
-                g_C3A3[0] = g_C3B8[0];
-                g_C399[0] = (long)g_C3AE[0] * 100 / factor;
-                threshold = g_C399[0];
+            if (num_tradable_spells > 0) {
+                exchange_wanted_spells[0] = tradable_spells[0];
+                exchange_wanted_costs[0] = (long)tradable_spell_costs[0] * 100 / factor;
+                threshold = exchange_wanted_costs[0];
                 FUN_66A49(p, 0, threshold);
                 found = 0;
-                for (i = 0; i < g_C3C2; i++) if (g_C3AE[i] <= g_C399[0]) found = 1;
+                for (i = 0; i < num_tradable_spells; i++) if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) found = 1;
                 if (found != 0) result = 5;
             }
         }
@@ -68,17 +68,17 @@ int far FUN_695A0(int a, int player)
     case 1: wizard_records[0].diplomacy_message[p] = 45; break;
     case 2: wizard_records[0].diplomacy_message[p] = 46; break;
     case 5:
-        if (g_C3C2 > 0) {
+        if (num_tradable_spells > 0) {
             wizard_records[0].num_exchange_spells[p] = 0;
-            for (i = 0; i < g_C3C2 && i < 6; i++) {
-                if (g_C3AE[i] <= g_C399[0]) {
-                    wizard_records[0].exchange_spells[p][wizard_records[0].num_exchange_spells[p]] = g_C3B8[i];
+            for (i = 0; i < num_tradable_spells && i < 6; i++) {
+                if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) {
+                    wizard_records[0].exchange_spells[p][wizard_records[0].num_exchange_spells[p]] = tradable_spells[i];
                     wizard_records[0].num_exchange_spells[p] = wizard_records[0].num_exchange_spells[p] + 1;
                 }
             }
             if (wizard_records[0].num_exchange_spells[p] > 0) {
                 wizard_records[0].diplomacy_message[p] = 48;
-                wizard_records[0].exchange_spell_wanted[p] = g_C3A3[0];
+                wizard_records[0].exchange_spell_wanted[p] = exchange_wanted_spells[0];
             }
             wizard_records[p].exchange_interest[0] = 0;
             wizard_records[0].exchange_interest[p] = 0;
@@ -91,7 +91,7 @@ int far FUN_695A0(int a, int player)
             wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
         else {
             FUN_66A49(p, 0, 0);
-            if (g_C3C2 > 0) wizard_records[0].incentive_spell[p] = g_C3B8[0];
+            if (num_tradable_spells > 0) wizard_records[0].incentive_spell[p] = tradable_spells[0];
         }
     }
 }
@@ -140,8 +140,8 @@ int far FUN_69AFD(int player)
                     wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
                 else {
                     FUN_66A49(player, 0, 0);
-                    if (g_C3C2 > 0)
-                        wizard_records[0].incentive_spell[player] = g_C3B8[0];
+                    if (num_tradable_spells > 0)
+                        wizard_records[0].incentive_spell[player] = tradable_spells[0];
                 }
             }
         }

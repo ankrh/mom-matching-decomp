@@ -185,7 +185,7 @@ void far FUN_63B23(void)
             active[3] = 0;
         }
         FUN_66A49(g_BD8C, diplomacy_wizard, 0);
-        if (wizard_records[0].gold < 25 && g_C3C2 == 0) active[2] = 0;
+        if (wizard_records[0].gold < 25 && num_tradable_spells == 0) active[2] = 0;
         if (FUN_65BFA() < -100) {
             FUN_6423A(71, 3);
             done = 1;
@@ -395,7 +395,7 @@ int far FUN_643DB(int mode)
     amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * g_BD90 / 25) * 25;
     if (amount > wizard_records[0].gold) amount = 0;
     FUN_66A49(0, diplomacy_wizard, g_BD90);
-    if (g_C3C2 > 0) unit = g_C3B8[0];
+    if (num_tradable_spells > 0) unit = tradable_spells[0];
     else available = 0;
     if (!amount && !available) return 0;
     if ((available && mode == 1) || !amount) {
@@ -502,10 +502,10 @@ void far FUN_646A2(void)
             msg = 67;
             if (roll >= 200) {
                 FUN_66A49(diplomacy_wizard, 0, 0);
-                if (g_C3C2 > 0) {
+                if (num_tradable_spells > 0) {
                     wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
                     msg = 70;
-                    reply_spell = g_C3B8[0];
+                    reply_spell = tradable_spells[0];
                     FUN_65CBF(0, reply_spell);
                 }
             } else if (roll >= 90) {

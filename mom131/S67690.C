@@ -184,10 +184,10 @@ int far FUN_67A20(void)
             } else if (v + wizard_records[i].treaty_interest[j] > 150 && wizard_records[i].treaty[j] != 1) {
                 FUN_65D6B(i, j, 1);
             } else if (wizard_records[i].exchange_interest[j] + 80 < v) {
-                ra = FUN_A3252(i, j, 1, g_C3B8);
-                ca = g_C3B8[0];
-                rb = FUN_A3252(j, i, 1, g_C3B8);
-                cb = g_C3B8[0];
+                ra = FUN_A3252(i, j, 1, tradable_spells);
+                ca = tradable_spells[0];
+                rb = FUN_A3252(j, i, 1, tradable_spells);
+                cb = tradable_spells[0];
                 if (ra > 0 && rb > 0) {
                     FUN_65CBF(j, ca);
                     FUN_65CBF(i, cb);
