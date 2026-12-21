@@ -1,5 +1,5 @@
 /* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (coreleft,
-   FUN_0795E, g_71EA, reserved_emm_left) and exits with it through FUN_07689.
+   FUN_0795E, worst_free_kb, reserved_emm_left) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
@@ -11,12 +11,12 @@
 
 #include "HARDWARE.H"
 
-int g_71EA = 64000;
+int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 
 /*
  * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
  * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
- * largest free block now (FUN_0795E) and at its lowest (g_71EA, kept by FUN_07795), and reserved_emm_left,
+ * largest free block now (FUN_0795E) and at its lowest (worst_free_kb, kept by FUN_07795), and reserved_emm_left,
  * and leaves the game with it through FUN_07689. Does not return.
  */
 void far FUN_07552(void)
@@ -28,7 +28,7 @@ void far FUN_07552(void)
     char num[20];
 
     dos_free = FUN_0795E();
-    worst = g_71EA;
+    worst = worst_free_kb;
     free = coreleft();
     strcpy(msg, "Data");
     strcat(msg, " Free: ");
@@ -131,15 +131,15 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
 }
 
 /*
- * FUN_07795: game logic. Keeps the low-water mark of DOS's largest free block: g_71EA, in KB, is
+ * FUN_07795: game logic. Keeps the low-water mark of DOS's largest free block: worst_free_kb, in KB, is
  * lowered to FUN_0795E's value when that is smaller.
  */
 void far FUN_07795(void)
 {
     unsigned free = FUN_0795E();
 
-    if (free < (unsigned)g_71EA)
-        g_71EA = free;
+    if (free < (unsigned)worst_free_kb)
+        worst_free_kb = free;
 }
 
 /*

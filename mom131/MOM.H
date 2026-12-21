@@ -1244,7 +1244,7 @@ void far FUN_136B6(int, int, int, int);
 void far FUN_07689(char *);
 int far FUN_0795E(void);
 unsigned far coreleft(void);
-extern int g_71EA;
+extern int worst_free_kb;
 void far FUN_07215(void);
 void far FUN_071FF(void);
 void far FUN_0722B(void);

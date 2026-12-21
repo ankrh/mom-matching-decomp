@@ -126,7 +126,7 @@ _FUN_07935 ENDP
 ; unsigned far FUN_0795E(void)
 ;
 ; Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory
-; report (FUN_07552), and the low-water mark FUN_07795 keeps in g_71EA.
+; report (FUN_07552), and the low-water mark FUN_07795 keeps in worst_free_kb.
 ;
 ; Takes no arguments. Returns the KB in AX. Changes BX and the flags; saves ES, DS, SI and DI,
 ; which it does not touch.
