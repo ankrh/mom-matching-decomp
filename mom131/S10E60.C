@@ -90,7 +90,7 @@ void far FUN_1127E(int block, int buffer)
     int first;
 
     first = block << 6;
-    /* Assembly: BIOS int 10h that saves ES, which compiled code never does, and loads ES via DX. */
+    /* Assembly: ES saved around a far access, here a BIOS int 10h call (ASSEMBLY.md). */
     asm push es
     asm mov ah, 0x10
     asm mov al, 0x17
@@ -105,7 +105,7 @@ void far FUN_1127E(int block, int buffer)
 
 void far FUN_112A7(int row, int buffer)
 {
-    /* DS switched; ES saved around a far access; string and register work in drawing code. */
+    /* Assembly: DS switched, ES saved around a far access, register work in drawing code (ASSEMBLY.md). */
     asm push si
     asm push di
     asm push ds

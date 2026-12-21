@@ -9,7 +9,7 @@
 int far FUN_093A1(char * name, char * mode)
 {
     if (FUN_06659(mode, "r") == 0 || FUN_06659(mode, "rb") == 0) {
-        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        /* Assembly: a DOS call (ASSEMBLY.md). */
         asm {
             mov ax, 0x3D00
             mov dx, name
@@ -17,7 +17,7 @@ int far FUN_093A1(char * name, char * mode)
             mov g_E5E8, ax
         }
     } else if (FUN_06659(mode, "w") == 0 || FUN_06659(mode, "wb") == 0) {
-        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        /* Assembly: a DOS call (ASSEMBLY.md). */
         asm {
             mov ax, 0x3C00
             mov cx, 0
@@ -26,7 +26,7 @@ int far FUN_093A1(char * name, char * mode)
             mov g_E5E8, ax
         }
     } else {
-        /* Assembly: int 21h in the routine, name reloaded, mov cx, 0 not xor (not in ASSEMBLY.md). */
+        /* Assembly: a DOS call (ASSEMBLY.md). */
         asm {
             mov ax, 0x3D02
             mov dx, name

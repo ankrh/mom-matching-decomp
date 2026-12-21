@@ -23,7 +23,7 @@ void far FUN_0F19E(int p, int first, int last)
     g_E7E2 = g_E824 + 0x100;
     if (first == -1) { start = 0; count = 0x100; }
     else { start = first; count = last - first + 1; }
-    /* DS switched; string moves. */
+    /* Assembly: DS switched, with string moves (ASSEMBLY.md). */
     asm push si
     asm push di
     asm push es
@@ -125,7 +125,7 @@ void far FUN_0F400(int first, int last)
 {
     int count;
     count = last - first + 1;
-    /* String moves. */
+    /* Assembly: a string move (ASSEMBLY.md). */
     asm push es
     asm push di
     asm mov cx, count

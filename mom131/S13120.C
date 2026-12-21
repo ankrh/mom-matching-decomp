@@ -42,7 +42,7 @@ void far FUN_13176(register int p1, int p2, int p3)
     FUN_07A7D(p3, 6, 0);
     FUN_07A7D(p3, 8, 0);
     count = p1 * p2;
-    /* String moves; ES saved around a far access. */
+    /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
     asm mov ax, p3

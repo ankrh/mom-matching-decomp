@@ -13,9 +13,10 @@ file (`tools/matching/translate_dos.py` writes it from the executable and checks
 0x7240, 0x7310, 0x74B0, 0x7900, 0x7980, 0x8130, 0x9490, 0xB980, 0xB9C0, 0xDE20, 0xF7E0, 0x113F0,
 0x117D0, 0x12770, 0x12A60, 0x16440, 0x16970, 0x16F90, 0x17A00, 0x18190, 0x22610 and 0xCDC60.
 
-- **No compiled routine.** Of the 901 routines matched as C, all start with Borland's prologue:
-  `push bp; mov bp, sp`, an optional `sub sp, N`, then at most `push si; push di` (one follows it
-  with a `push cs` for a call). In these segments the routines have no frame, or save ES and DS
+- **No compiled routine.** All 1614 routines matched in C files start with Borland's prologue:
+  `push bp; mov bp, sp`, an optional `sub sp, N`, then at most `push si; push di` (eight follow it
+  with a `push cs` for a call; three that push ES or DS there do it in inline assembly at the
+  routine's start). In these segments the routines have no frame, or save ES and DS
   as well (`push es; push ds; push si; push di` and other orders), which compiled code never does.
   The few routines with Borland's prologue (one each in 0x113F0, 0x12A60 and 0x18190, two in
   0x7900, which use string instructions and `int`, and ten in 0x22610) lie between such routines,
@@ -29,8 +30,8 @@ file (`tools/matching/translate_dos.py` writes it from the executable and checks
   (0xDE20, 0x113F0, 0x117D0, 0x12770, 0x12A60, 0x16970, 0x16F90, 0x18190) and in no segment of C,
   where TLINK's rewrite of a far call puts the `nop` first.
 
-Segments 0x7550, 0xF190, 0x10E60 and 0x13120 hold assembly in the 89/01 encodings inside routines
-with Borland's prologue: C with inline assembly, like the kinds below.
+Segments 0x7550, 0xC540, 0xF190, 0xFED0, 0x10E60, 0x13120 and 0xD24E0 hold assembly in the 89/01
+encodings inside routines with Borland's prologue: C with inline assembly, like the kinds below.
 
 ## Why not another compiler
 
@@ -69,10 +70,17 @@ in FUN_0D6D3) for the length of a loop. C cannot change DS safely, and `_DS = x`
 `mov ds, x`, not through AX. The same blocks zero-extend with `xor ah, ah` (30 E4), where Borland's
 code generator emits `mov ah, 0` (B4 00).
 
+**DOS call.** FUN_093A1 opens a file with `mov ax, 3D00h; mov dx, [bp+6]; int 21h` and stores AX,
+in each of three branches. Written with pseudo-registers (`_AX = 0x3D00; _DX = (unsigned)name;
+geninterrupt(0x21);`), Borland C++ 3.1 keeps `name` in DI and loads it with `mov dx, di`, and
+compiles `_CX = 0` to `xor cx, cx` (33 C9). The executable reloads `name` from the stack each
+time, as Borland does for a variable that inline assembly names, and zeroes CX with `mov cx, 0`
+(B9 00 00).
+
 **String and register work in drawing code.** FUN_D266B multiplies with `mov bx, ax; shl ax, 1;
 add ax, bx` in the 89 and 01 encodings, where Borland's code generator emits 8B and 03 for the same
-register-to-register instructions; Borland's inline assembler picks 89/01. None of the 1200
-routines matched as plain C has a register-to-register `add`, `or`, `adc`, `sbb`, `and`, `sub`,
+register-to-register instructions; Borland's inline assembler picks 89/01. None of the 1566
+routines matched as plain C (no inline assembly or pseudo-registers) has a register-to-register `add`, `or`, `adc`, `sbb`, `and`, `sub`,
 `xor`, `cmp` or `mov` with the direction bit clear, so the inventory takes one as a sign of
 assembly (`asm encodings`). FUN_D3A4A does the
 same and saves ES, DS and DI on the stack around blocks that use `stosb`.
@@ -81,8 +89,9 @@ same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 shift register in SI:DI with `shr dx, 1; rcr bx, 1` chains, and saves SI and DI with `push`/`pop`
 in the middle of the routine, where Borland saves the registers it uses only in the prologue.
 
-**String moves.** FUN_100A4 to FUN_10336, FUN_10431 and FUN_108B9 (0xFED0) copy, fill, compare and
-swap bytes with `rep movsb`, `rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
+**String moves.** FUN_100A4 to FUN_10336, FUN_10431, FUN_10468, FUN_10492 and FUN_108B9 (0xFED0)
+copy, fill, compare and swap bytes, and set and toggle bits in a byte array, with `rep movsb`,
+`rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
 matched as C contains. The blocks push SI and DI again (most also ES, some DS) although the
 prologue has saved them, load ES and DS through AX or BX, and use the inline assembler's encodings
 (`mov di, ax` as 89 C7, `mov al, ah` as 88 E0, `and cx, 7` as 81 E1 07 00). The C around them
