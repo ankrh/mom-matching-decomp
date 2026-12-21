@@ -10,6 +10,7 @@
  * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
+ * FUN_4A356 stores and returns the minimum unit f_08 with special cases, and may reset other units' movement fields.
  * FUN_4A496 finds the first record matching three field values, or returns -1.
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
@@ -446,8 +447,37 @@ int far FUN_4A278(void)
 
 int far FUN_4A356(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int best, found, selected;
+    int unit, i;
+    best = 1000;
+    found = 0;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        if (g_9EC2[unit].f_08 < best)
+            best = g_9EC2[unit].f_08;
+        if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+            best = g_9EC2[unit].f_08;
+            break;
+        }
+        if (FUN_51C3C(unit) == 1) {
+            found = 1;
+            best = g_9EC2[unit].f_08;
+            selected = unit;
+        }
+    }
+    if (found == 1 && g_9EC2[selected].f_08 > 0) {
+        for (i = 0; i < g_999C; i++) {
+            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            if (g_9EC2[unit].f_08 < 1 && FUN_51C3C(unit) != 1) {
+                g_9EC2[unit].f_08 = 1;
+                g_9EC2[unit].f_07 = 0;
+            }
+        }
+    }
+    if (best == 1000)
+        best = 0;
+    g_C08E = best;
+    return g_C08E;
 }
 
 int far FUN_4A496(int a, int b, int c)
