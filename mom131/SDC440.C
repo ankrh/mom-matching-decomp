@@ -252,7 +252,7 @@ void far FUN_DCD26(int p)
     int c;
     int type;
 
-    has = &g_9ECA[p].f_264[0][-1];
+    has = g_9ECA[p].f_264[0] - 1;
     FUN_DDCC8(p);
     choice = FUN_DCE25(p);
     switch (choice) {
