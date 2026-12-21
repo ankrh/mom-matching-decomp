@@ -6,6 +6,7 @@
    FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets g_9108[n].f_04 to -1.
    FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at g_9108[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets g_9108[n].f_04 to -1.
    FUN_EEC69: returns 0 if the first unit at (x, y) on g_9108[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets g_9108[n].f_04 to -1.
+   FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a g_9CBC city is there and g_9108[n].f_07 < 3, then sets g_9108[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
    FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
@@ -251,11 +252,43 @@ void far FUN_EF07A(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_EF1F6(void)
+int far FUN_EF1F6(int n, int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, p;
+    int done;
+    int v;
+    int found;
+    int j;
+    int i;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    if (FUN_F0909(n, x, y, p) == 0) return 0;
+    v = g_9108[n].f_07;
+    found = 0;
+    for (j = 0; j < g_BD94; j++) {
+        if (g_9CBC[j].f_0F == x && g_9CBC[j].f_10 == y && g_9CBC[j].f_11 == p) {
+            found = 1;
+        }
+    }
+    done = 0;
+    if (found == 1 && v < 3) done = 1;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x400) {
+                g_9EC2[i].f_0B = 3;
+                g_9EC2[i].f_09 = a;
+                g_9EC2[i].f_0A = b;
+            } else if (g_019C[g_9EC2[i].f_05].f_14 == 0 && done == 0) {
+                g_9EC2[i].f_0B = 3;
+                g_9EC2[i].f_09 = a;
+                g_9EC2[i].f_0A = b;
+                done = 1;
+            }
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 void far FUN_EF413(void)
