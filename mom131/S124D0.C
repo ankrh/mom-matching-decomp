@@ -6,6 +6,7 @@
    FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
    FUN_1268D: draws changing spans over 139 steps, then swaps the display page and restores the current point.
    FUN_12718: calls FUN_122DD for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
+   FUN_12748: calls FUN_1238D for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
  */
 #include "MOM.H"
 void far FUN_124D9(int p1, int p2)
@@ -121,5 +122,11 @@ void far FUN_12718(void)
 
 void far FUN_12748(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+
+    for (i = 0; i < 40; i++) {
+        FUN_1238D(i);
+    }
+    FUN_127AF();
+    FUN_18906(FUN_187EA(), FUN_187F5());
 }

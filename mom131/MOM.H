@@ -53,6 +53,7 @@ void far FUN_104BC(int, int, int, int);
 void far FUN_04711(int, int);
 void far FUN_07F72(int);
 void far FUN_122DD(int);
+void far FUN_1238D(int);
 void far FUN_11D42(void);
 void far FUN_11DD5(int);
 void far FUN_125D6(int, int, int);
