@@ -2794,16 +2794,16 @@ extern struct Spelldat_Record far *spelldat_records;
 extern char far *g_I1D4E, g_I1D46[];
 extern int g_I1D44, g_I1D42;
 extern struct Item_Data far *item_data;
-extern int g_I1D3C, g_I1D3A, g_I1D38, g_I1D32[], g_I1D2A[], g_I1D28, g_I1D26, g_I1D24, g_I1D22;
-extern int g_I1D20, g_I1D1E, g_I1D1C, g_I1D08[], g_I1D06, g_I1D04, g_I1D02, g_I1D00, g_I1CFE;
-extern int g_I1CFC, g_I1C76[], g_I1C74, g_I1C72, g_I1C70, g_I1C6E, g_I1C6C;
-extern char g_I1C08[];
+extern int g_I1D3C, g_I1D3A, item_cost, column_lengths[], chosen_powers[], num_chosen_powers, done_button_picture, item_picture, spell_embedded;
+extern int third_column_scroll, chosen_spell_entry, item_picture_buf, type_buttons[], done_button, scroll_down_button, scroll_up_button, next_picture_button, up_arrow_picture;
+extern int down_arrow_picture, power_fields[], name_field, prev_picture_button, left_arrow_picture, right_arrow_picture, num_embeddable_spells;
+extern char item_name[];
 extern struct Item_Power_Record *item_power_records;
-extern int *g_I1C04, *g_I1C02, *g_I1C00, *g_I1BFE, *g_I1BFC, g_I1BFA, g_I1BF2[], g_I1BF0, g_I1BEE;
-extern long g_I1BEA;
-extern char g_I1BDC[];
-extern int g_I1BDA;
-extern char g_I1BBC[];
+extern int *listed_powers, *listed_power_selected, *type_pictures, *selected_type_pictures, *embeddable_spells, charges_picture, charges_button_pictures[], next_item_button, prev_item_button;
+extern long shown_item_powers;
+extern char shown_item_attributes[];
+extern int shown_item_picture;
+extern char shown_item_name[];
 /* S38AB0.C */
 extern int g_939A[];
 /* M05A00.C */
