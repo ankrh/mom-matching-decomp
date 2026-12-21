@@ -319,9 +319,9 @@ void far FUN_8972C(int player)
     g_C8B4 = 0;
     if (g_9274->f_1556 == 1)
         g_C8B4 = g_C8B4 | 1;
-    if (g_9274->f_1558[4][1] == 1)
+    if (g_9274->f_157A == 1)
         g_C8B4 = g_C8B4 | 4;
-    if (g_9274->f_1558[4][0] == 1)
+    if (g_9274->f_1578 == 1)
         g_C8B4 = g_C8B4 | 2;
     if (player == g_C584) {
         if (g_C8B2 == 1) {
@@ -610,7 +610,7 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
     }
     FUN_9E544(unit);
     if (g_922A[unit].f_35 == g_C584 && g_C8B2 == 1
-        && (g_9274->f_1558[4][0] > 0 || g_9274->f_1558[4][1] > 0)
+        && (g_9274->f_1578 > 0 || g_9274->f_157A > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)
@@ -668,7 +668,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     }
     FUN_9E544(unit);
     if (g_922A[unit].f_35 == g_C584 && g_C8B2 == 1
-        && (g_9274->f_1558[4][0] > 0 || g_9274->f_1558[4][1] > 0)
+        && (g_9274->f_1578 > 0 || g_9274->f_157A > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)

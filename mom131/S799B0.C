@@ -66,8 +66,8 @@ void far FUN_799B0(void)
     register int height;
 
     g_C7B6 = g_9274->f_14F2;
-    g_C7B5 = ((char far *)g_9274->f_1558)[0x2C];
-    g_C7B4 = ((char far *)g_9274->f_1558)[0x3B];
+    g_C7B5 = g_9274->f_157E[6];
+    g_C7B4 = g_9274->f_157E[0x15];
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_79C5B, 1);
@@ -406,10 +406,10 @@ int far FUN_7A36B(void)
         break;
     }
     if (g_9284 == 1) {
-        if (((char far *)g_9274->f_1558)[0x2C] > 0) {
+        if (g_9274->f_157E[6] > 0) {
             n++;
         }
-        if (((char far *)g_9274->f_1558)[0x3B] > 0) {
+        if (g_9274->f_157E[0x15] > 0) {
             n++;
         }
     }

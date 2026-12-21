@@ -738,7 +738,7 @@ int far FUN_876C0(int unit, int other)
         result = 0;
     else if ((other_mask & 0x8000L) || (g_922A[other].f_1C & 0x40))
         result = 1;
-    if (g_9274->f_1558[4][1] == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
+    if (g_9274->f_157A == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
         && FUN_9EFE3(unit) == 0)
         result = 2;
     return result;

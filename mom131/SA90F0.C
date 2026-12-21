@@ -124,7 +124,7 @@ void far FUN_A90F0(int c, int d)
         }
     }
 
-    p = (unsigned char far *)&g_9274->f_1558[4][3];
+    p = (unsigned char far *)g_9274->f_157E;
     for (k = 0; k < 26; k++) {
         if (p[k] > 0 && p[k] != side + 1) {
             spell = FUN_B2010(k);
@@ -135,10 +135,10 @@ void far FUN_A90F0(int c, int d)
                 FUN_07CC2(g_998E);
                 pic = FUN_08283(g_6868, 0x34, g_998E);
                 if (spell == 0x57) {
-                    g_9274->f_1558[4][0] = 0;
+                    g_9274->f_1578 = 0;
                 }
                 if (spell == 0xB2) {
-                    g_9274->f_1558[4][1] = 0;
+                    g_9274->f_157A = 0;
                 }
                 if (count < 5) {
                     if (count < 4) {

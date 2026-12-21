@@ -244,10 +244,10 @@ void far FUN_AE656(int spell, int arg)
         }
         break;
     case 1:
-        g_9274->f_1558[4][0] = 1;
+        g_9274->f_1578 = 1;
         break;
     case 2:
-        g_9274->f_1558[4][1] = 1;
+        g_9274->f_157A = 1;
         break;
     }
     for (g_9270 = 0; g_9270 < frames; g_9270++) {

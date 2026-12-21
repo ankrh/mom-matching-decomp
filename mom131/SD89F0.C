@@ -70,7 +70,7 @@ void far FUN_D89F0(int x, int y, int plane)
 
     g_9272 = 0;
     flags = 0;
-    src = (unsigned char far *)&g_9274->f_1558[4][3];
+    src = (unsigned char far *)g_9274->f_157E;
     for (i = 0; i < 30; i++)
         src[i] = 0;
     a = 0;
@@ -112,11 +112,11 @@ void far FUN_D89F0(int x, int y, int plane)
             else
                 j = 0;
         }
-        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)&g_9274->f_1558[4][3];
+        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)g_9274->f_157E;
              src <= &g_9CBC[i].f_43[0x19]; src++, dst++)
             *dst = *src;
     }
-    g_9274->f_1558[4][2] = plane;
+    g_9274->f_157C = plane;
     for (i = 0; i < 6; i++)
         if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
             a = 4;
@@ -347,13 +347,13 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
         for (x = 0; x < 21; x++)
             g_9274->f_1324[y][x] = 0;
     if (flags & 1)
-        g_9274->f_1558[4][0] = 1;
+        g_9274->f_1578 = 1;
     else
-        g_9274->f_1558[4][0] = 0;
+        g_9274->f_1578 = 0;
     if (flags & 2)
-        g_9274->f_1558[4][1] = 1;
+        g_9274->f_157A = 1;
     else
-        g_9274->f_1558[4][1] = 0;
+        g_9274->f_157A = 0;
     g_CFA0 = d;
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)

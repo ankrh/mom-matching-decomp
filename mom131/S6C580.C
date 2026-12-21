@@ -180,7 +180,7 @@ int far FUN_6CC78(int unit, int x, int y)
         g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
     if (g_9274->f_14F2 != 0)
         g_D148[0xED] = 0xFF;
-    if (g_9274->f_1556 == 1 || (signed char)g_9274->f_1558[5][3] > 0)
+    if (g_9274->f_1556 == 1 || g_9274->f_157E[8] > 0)
         FUN_9E544(unit);
     special = 0;
     kind = FUN_6D8B4(unit);
@@ -338,7 +338,7 @@ void far FUN_6D3EE(void)
         g_D148[g_D14E[j].f_02 * 21 + g_D14E[j].f_00] = 0xFF;
     if (g_9274->f_14F2 != 0)
         g_D148[0xED] = 0xFF;
-    if (g_9274->f_1556 == 1 || (signed char)g_9274->f_1558[5][3] > 0)
+    if (g_9274->f_1556 == 1 || g_9274->f_157E[8] > 0)
         FUN_9E544(g_C582);
     special = 0;
     kind = FUN_6D8B4(g_C582);

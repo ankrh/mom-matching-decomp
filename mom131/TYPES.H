@@ -236,10 +236,12 @@ struct s_9274 {
     int f_1516[16];
     int f_1536[16];
     int f_1556;
-    int f_1558[5][4];
-    char pad1580[0x1586 - 0x1580];
-    signed char f_1586;
-    char pad1587[0x15F8 - 0x1587];
+    int f_1558[4][4];
+    int f_1578;
+    int f_157A;
+    int f_157C;
+    signed char f_157E[26];
+    char pad1598[0x15F8 - 0x1598];
 };
 struct s_9B44 {
     char f_00;
