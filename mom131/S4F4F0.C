@@ -1,16 +1,127 @@
 /*
+ * FUN_4F4F0: road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.
  * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
  * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
  * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
  * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
  */
 #include "MOM.H"
-void far FUN_4F4F0(void)
+int far FUN_4F4F0(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int done;
+    int scroll;
+    int i;
+    int x;
+    int y;
+    int count;
+    int turns;
+    int units[9];
+    register int unit;
+    register int input;
+    g_C132 = 0;
+    g_C134 = 0;
+    g_C12E = 0;
+    g_C128 = 0;
+    unit = g_999E;
+    g_C13C = g_9EC2[unit].f_00;
+    g_C13A = g_9EC2[unit].f_01;
+    if (FUN_ED6A5(g_C13C, g_C13A, g_9EC2[unit].f_02) == 1)
+        return 0;
+    g_C12A = unit;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+            g_C128 = g_C128 + g_019C[g_9EC2[unit].f_05].f_16;
+            g_C12A = unit;
+            if (FUN_51F04(unit) == 1) {
+                g_C128++;
+                g_C12A = unit;
+            }
+        }
+    }
+    turns = FUN_ED393(g_C13C, g_C13A, g_BD86);
+    if (g_C128 > 0) {
+        turns = turns / g_C128;
+        if (turns < 1)
+            turns = 1;
+    }
+    g_C134 = turns;
+    g_C138 = g_C13C;
+    g_C136 = g_C13A;
+    FUN_4D9ED();
+    FUN_0C62F(0);
+    FUN_22515();
+    FUN_224B9(42, 552, 1);
+    g_C086 = FUN_07D1E(g_998E, 153);
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_D24E0();
+    FUN_4A5FE();
+    FUN_1A147();
+    FUN_7B5B1();
+    FUN_1FC82(1);
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_4F897();
+        input = FUN_1FC38();
+        scroll = FUN_1BDB9();
+        if (input == g_C130) {
+            FUN_071FF();
+            g_9990 = 5;
+            done = -1;
+        }
+        if (input == g_C12C) {
+            FUN_071FF();
+            if (g_C134 > 0) {
+                FUN_1E9D3();
+                FUN_22515();
+                FUN_4FEDE(&count, units);
+                if (count > 0) {
+                    FUN_4FF70(count, units, g_C138, g_C136);
+                    FUN_46C43(g_BD8C, units[0], g_C138, g_C136, &g_BD8A, &g_BD88, g_BD86);
+                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+                }
+            }
+            g_9990 = 5;
+            done = -1;
+        }
+        if (input == g_9740) {
+            FUN_071FF();
+            x = (g_BD8A + g_9750) % 60;
+            y = g_BD88 + g_974E;
+            FUN_D24E0();
+            FUN_4FD24(x, y);
+        }
+        if (input == g_973E) {
+            FUN_071FF();
+            FUN_4E61C(&x, &y, (g_BD8A + 6) % 60, g_BD88 + 5, 58, 30);
+            g_974C = g_9744 + x;
+            g_974A = g_9742 + y;
+            g_BD8A = g_974C;
+            g_BD88 = g_974A;
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4A5FE();
+            FUN_44F1A();
+            FUN_D24E0();
+        }
+        if (-g_9740 == input) {
+            g_974C += g_9750 - 6;
+            g_974A += g_974E - 5;
+            FUN_4D970();
+        }
+        if (done == 0) {
+            FUN_4F98D();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    FUN_0B2A7();
 }
 
 void far FUN_4F897(void)
@@ -74,7 +185,7 @@ void far FUN_4FBBF(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_4FD24(void)
+void far FUN_4FD24(int p1, int p2)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16);
@@ -113,7 +224,7 @@ void far FUN_4FEDE(int *count, int *units)
     *count = n;
 }
 
-void far FUN_4FF70(void)
+void far FUN_4FF70(int p1, int * p2, int p3, int p4)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
