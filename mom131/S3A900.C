@@ -1,4 +1,5 @@
 /*
+ * FUN_3BAEF: fills the city screen's help entries in g_BB7A from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
@@ -58,12 +59,72 @@ void far FUN_3A900(void)
 
 void far FUN_3BAEF(void)
 {
-    "Converts production to gold.";
-    "Increases population growth rate.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0);
+    register int i;
+
+    g_BB7A[1].f_00 = g_9CBC[g_9644].f_0E + 0x117;
+    g_BB7A[2].f_00 = -1;
+    if (g_9CBC[g_9644].f_64 > 0)
+        g_BB7A[2].f_00 = 0x127;
+    g_BB7A[3].f_00 = -1;
+    if (g_9CBC[g_9644].f_5D > 0)
+        g_BB7A[3].f_00 = 0x128;
+    g_BB7A[4].f_00 = -1;
+    if (g_9CBC[g_9644].f_60 > 0 || g_9CBC[g_9644].f_61 > 0)
+        g_BB7A[4].f_00 = 0x129;
+    g_BB7A[5].f_00 = -1;
+    if (g_9CBC[g_9644].f_62 > 0)
+        g_BB7A[5].f_00 = 0x12B;
+    g_BB7A[6].f_00 = -1;
+    if (g_9CBC[g_9644].f_63 > 0)
+        g_BB7A[6].f_00 = 0x12C;
+    g_BB7A[7].f_00 = 0x12D;
+    for (i = 0; i < 6; i++)
+        g_BB7A[i + 16].f_00 = -1;
+    if (g_BF92 > 0) {
+        g_BB7A[7].f_00 = -1;
+        for (i = 0; i < g_BF92; i++)
+            g_BB7A[i + 16].f_00 = FUN_40560(((int *)g_BF9E)[g_BF98 + i]);
+    }
+    g_BB7A[9].f_00 = 0x12F;
+    for (i = 0; i < g_BF8E; i++) {
+        if (((int *)g_BF90)[i] == g_9752) {
+            if (g_92B0[i].f_00 >= 100)
+                g_BB7A[9].f_00 = g_92B0[i].f_00 + 0x289;
+            else
+                g_BB7A[9].f_00 = g_92B0[i].f_00 + 0x2C9;
+            break;
+        }
+    }
+    g_BC06 = -1;
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_4DB8C(0x3A, 0x1E);
+    FUN_4D7A0(0xD7, 4, 5, 5, &g_BF8C, &g_BF8A, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_3D00C();
+    FUN_0B2A7();
+    FUN_13913(0, 0, g_9936);
+    FUN_3BE07();
+    FUN_3C62E();
+    FUN_0B2A7();
+    if (g_BFB4 != -1) {
+    } else {
+    }
+    FUN_C60EB(g_9644, 4, 0x65, g_BFB4, g_BFB4);
+    FUN_3DDE0(g_9752, 1, g_9CBC[g_9644].f_12);
+    if (g_9CBC[g_9644].f_1C == 1 || g_9CBC[g_9644].f_1C == 2) {
+        FUN_13913(0x104, 0x95, g_9938);
+        FUN_0C57B(0, 0, 0, 0);
+        FUN_0C62F(4);
+        FUN_0C701(0x1A);
+        FUN_0C63A(0);
+        if (g_9CBC[g_9644].f_1C == 1)
+            FUN_0E3D1(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
+        else
+            FUN_0E3D1(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
+    } else {
+        FUN_3FB79(g_9644);
+    }
 }
 
 void far FUN_3BE07(void)
