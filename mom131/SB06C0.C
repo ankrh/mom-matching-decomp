@@ -76,7 +76,7 @@ void far FUN_B0748(void)
     FUN_90E8B(0, 6);
     g_C922 = 1;
     found = 0;
-    for (i = 0; i < g_C914 && found == 0; i++) {
+    for (i = 0; i < num_spell_book_pages && found == 0; i++) {
         for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
             if (abs(spell_book_pages[i].spells[j]) == wizard_records[0].casting_spell) {
                 if (i % 2 == 1)
@@ -132,7 +132,7 @@ void far FUN_B0748(void)
             FUN_0722B();
             done = 1;
         }
-        if (input == btn_next && g_C914 - 2 > g_C924) {
+        if (input == btn_next && num_spell_book_pages - 2 > g_C924) {
             FUN_0722B();
             FUN_92548(1, 0, 0);
             g_C924 += 2;

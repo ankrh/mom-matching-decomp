@@ -311,8 +311,8 @@ int far FUN_83F12(int unit, int *slot)
     FUN_07CC2(g_998E);
     g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
-        g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-        FUN_13BBB(g_9454[i], g_C8FE[i]);
+        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
     }
     g_C922 = 1;
     g_C924 = g_944C;
@@ -351,7 +351,7 @@ int far FUN_83F12(int unit, int *slot)
             else
                 help_regions[i + 9].help_entry = -1;
         }
-        if (input == next && g_C914 - 2 > g_C924) {
+        if (input == next && num_spell_book_pages - 2 > g_C924) {
             FUN_07CF0(g_998E);
             FUN_0722B();
             FUN_92548(1, 1, unit);
@@ -359,8 +359,8 @@ int far FUN_83F12(int unit, int *slot)
             FUN_07CC2(g_998E);
             g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
-                g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-                FUN_13BBB(g_9454[i], g_C8FE[i]);
+                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
             }
         }
         if (input == prev && g_C924 > 1) {
@@ -371,8 +371,8 @@ int far FUN_83F12(int unit, int *slot)
             FUN_07CC2(g_998E);
             g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
-                g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-                FUN_13BBB(g_9454[i], g_C8FE[i]);
+                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
             }
         }
         for (i = 0; i < 12; i++) {
@@ -403,7 +403,7 @@ int far FUN_83F12(int unit, int *slot)
                 if ((spell_data[abs(result)].type == 2 || abs(result) == 3) &&
                     (g_C586 == 0 || combat_target_type != 1))
                     result = -1;
-                if (cost > g_C90A && (unit > 19 ||
+                if (cost > casting_limit && (unit > 19 ||
                     item_list[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell != result))
                     result = -1;
                 if (result > -1)

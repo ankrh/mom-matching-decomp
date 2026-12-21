@@ -3,43 +3,43 @@
  *            record number (i*40+j+1), negated for kind 2, choosing cells by mode 0/1/2.
  * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
  *            spell_data f_18 is not 1.
- * FUN_90DA1: for each of the g_C926 entries of g_C910, tallies into g_C916..g_C920 the
+ * FUN_90DA1: for each of the g_C926 entries of spell_list, tallies into num_combat_spell_or_sorcery..num_summoning_or_arcane the
  *            spell_data f_16 (if spell_book_ordering is 1) or f_17 value (0..5) of its abs record.
- * FUN_90E8B: sets up the unit list: fills g_C910 with FUN_90C20, the limit g_C90A, tallies kinds,
+ * FUN_90E8B: sets up the unit list: fills spell_list with FUN_90C20, the limit casting_limit, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets wizard_records[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
  *            to 0..f_28, and returns FUN_9807C(p, arg, 0) divided by it (999 if it is 0).
- * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit g_C90A, and
+ * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and
  *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
- * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/g_C90A
+ * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
- *            g_C90A (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
+ *            casting_limit (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
  *            after g_C924, then records spell_book_pages[g_C924] and [g_C924 + 1] with FUN_917E0.
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
- * FUN_92D88: packs the count g_C910 units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
+ * FUN_92D88: packs the count spell_list units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
  *            spell_book_pages records of up to per units titled name, setting g_C924 to wizard_records[0].f_52's slot.
- * FUN_92F8D: packs each nonzero g_C916..g_C920 kind tally with FUN_92D88 in a spell_book_ordering-dependent
- *            order and title, then pads g_C914 to an even count with an empty record.
+ * FUN_92F8D: packs each nonzero num_combat_spell_or_sorcery..num_summoning_or_arcane kind tally with FUN_92D88 in a spell_book_ordering-dependent
+ *            order and title, then pads num_spell_book_pages to an even count with an empty record.
  */
 #include "MOM.H"
 struct Spell_Book_Page *spell_book_pages;
-int g_C8FC;
-int g_C8FE[6];
-int g_C90A;
-int *g_C90C;
-int g_C90E;
-int far *g_C910;
-int g_C914;
-int g_C916;
-int g_C918;
-int g_C91A;
-int g_C91C;
-int g_C91E;
-int g_C920;
+int anim_frame;             /* frame of the spell book's and combat cursor's animations */
+int realm_bar_pictures[6];          /* by realm: copy of its cost bar segment picture */
+int casting_limit;             /* mana the caster may spend per turn: min(skill, mana + income); in combat what is left to it */
+int *research_per_realm;            /* by realm: research points per turn, with the realm's bonus */
+int mana_income;             /* mana per turn from power, less upkeep */
+int far *spell_list;        /* spell numbers for the book; negative: researchable, not known */
+int num_spell_book_pages;
+int num_combat_spell_or_sorcery;             /* spells in Combat Spells (ordering 1) or Sorcery */
+int num_enchantment_or_life;             /* spells in Enchantment (ordering 1) or Life */
+int num_unit_spell_or_nature;             /* spells in Unit Spells (ordering 1) or Nature */
+int num_city_spell_or_death;             /* spells in City Spells (ordering 1) or Death */
+int num_special_or_chaos;             /* spells in Special Spells (ordering 1) or Chaos */
+int num_summoning_or_arcane;             /* spells in Summoning (ordering 1) or Arcane */
 
 void far FUN_90C20(int mode, int far *out)
 {
@@ -105,24 +105,24 @@ void far FUN_90DA1(void)
 
     if (spell_book_ordering == 1) {
         for (i = 0; i < g_C926; i++) {
-            switch (spell_data[abs(g_C910[i])].section) {
+            switch (spell_data[abs(spell_list[i])].section) {
             case 1:
-                g_C920++;
+                num_summoning_or_arcane++;
                 break;
             case 0:
-                g_C91E++;
+                num_special_or_chaos++;
                 break;
             case 3:
-                g_C91C++;
+                num_city_spell_or_death++;
                 break;
             case 2:
-                g_C918++;
+                num_enchantment_or_life++;
                 break;
             case 4:
-                g_C91A++;
+                num_unit_spell_or_nature++;
                 break;
             case 5:
-                g_C916++;
+                num_combat_spell_or_sorcery++;
                 break;
             default:
                 break;
@@ -130,24 +130,24 @@ void far FUN_90DA1(void)
         }
     } else {
         for (i = 0; i < g_C926; i++) {
-            switch (spell_data[abs(g_C910[i])].realm) {
+            switch (spell_data[abs(spell_list[i])].realm) {
             case 5:
-                g_C920++;
+                num_summoning_or_arcane++;
                 break;
             case 2:
-                g_C91E++;
+                num_special_or_chaos++;
                 break;
             case 4:
-                g_C91C++;
+                num_city_spell_or_death++;
                 break;
             case 3:
-                g_C918++;
+                num_enchantment_or_life++;
                 break;
             case 0:
-                g_C91A++;
+                num_unit_spell_or_nature++;
                 break;
             case 1:
-                g_C916++;
+                num_combat_spell_or_sorcery++;
                 break;
             }
         }
@@ -164,39 +164,39 @@ void far FUN_90E8B(int mode, int per)
     int extra;
 
     n = per;
-    g_C910 = FUN_07F20(FUN_07D1E(g_998E, 0xD));
-    g_C90C = FUN_07AD2(0xC);
-    g_C91C = 0;
-    g_C91E = 0;
-    g_C920 = 0;
-    g_C918 = 0;
-    g_C91A = 0;
-    g_C916 = 0;
+    spell_list = FUN_07F20(FUN_07D1E(g_998E, 0xD));
+    research_per_realm = FUN_07AD2(0xC);
+    num_city_spell_or_death = 0;
+    num_special_or_chaos = 0;
+    num_summoning_or_arcane = 0;
+    num_enchantment_or_life = 0;
+    num_unit_spell_or_nature = 0;
+    num_combat_spell_or_sorcery = 0;
     g_C926 = 0;
-    g_C914 = 0;
+    num_spell_book_pages = 0;
     FUN_95E3B();
     FUN_96F84(&count, &count, &base, 0);
     for (i = 0; i < 6; i++) {
         count = FUN_972A8(0, i * 40 + 1);
-        g_C90C[i] = base + (int)((long)base * count / 100L);
+        research_per_realm[i] = base + (int)((long)base * count / 100L);
     }
     wizard_records[0].skill = FUN_9801A(0);
-    g_C90E = wizard_records[0].mana_percent * wizard_records[0].power / 100 - FUN_966A2(0);
+    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - FUN_966A2(0);
     extra = FUN_BDED6(0);
-    if (g_C90E + wizard_records[0].mana > wizard_records[0].skill + extra)
-        g_C90A = wizard_records[0].skill + extra;
-    else if (g_C90E + wizard_records[0].mana > 0)
-        g_C90A = g_C90E + wizard_records[0].mana;
+    if (mana_income + wizard_records[0].mana > wizard_records[0].skill + extra)
+        casting_limit = wizard_records[0].skill + extra;
+    else if (mana_income + wizard_records[0].mana > 0)
+        casting_limit = mana_income + wizard_records[0].mana;
     else
-        g_C90A = 0;
-    FUN_90C20(mode, g_C910);
+        casting_limit = 0;
+    FUN_90C20(mode, spell_list);
     FUN_90DA1();
-    count = (g_C91C + n - 1) / n;
-    count += (g_C91E + n - 1) / n;
-    count += (g_C920 + n - 1) / n;
-    count += (g_C918 + n - 1) / n;
-    count += (g_C91A + n - 1) / n;
-    count += (g_C916 + n - 1) / n;
+    count = (num_city_spell_or_death + n - 1) / n;
+    count += (num_special_or_chaos + n - 1) / n;
+    count += (num_summoning_or_arcane + n - 1) / n;
+    count += (num_enchantment_or_life + n - 1) / n;
+    count += (num_unit_spell_or_nature + n - 1) / n;
+    count += (num_combat_spell_or_sorcery + n - 1) / n;
     spell_book_pages = FUN_07B09((count + 3) * 30);
     for (i = 0; i < count + 3; i++) {
         spell_book_pages[i].num_spells = 0;
@@ -206,11 +206,11 @@ void far FUN_90E8B(int mode, int per)
     }
     FUN_92F8D(n);
     if (n == 4) {
-        g_9448 = g_C914;
+        g_9448 = num_spell_book_pages;
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[0].research_spells[i] > 0)
-                g_C910[i - j] = wizard_records[0].research_spells[i];
+                spell_list[i - j] = wizard_records[0].research_spells[i];
             else
                 j++;
         }
@@ -218,7 +218,7 @@ void far FUN_90E8B(int mode, int per)
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[0].research_spells[i + 4] > 0)
-                g_C910[i - j] = wizard_records[0].research_spells[i + 4];
+                spell_list[i - j] = wizard_records[0].research_spells[i + 4];
             else
                 j++;
         }
@@ -260,28 +260,28 @@ int far FUN_9122D(int p)
 
     FUN_07AAB();
     FUN_07CC2(g_998E);
-    g_C910 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xD));
-    g_C91C = 0;
-    g_C91E = 0;
-    g_C920 = 0;
-    g_C918 = 0;
-    g_C91A = 0;
-    g_C916 = 0;
+    spell_list = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xD));
+    num_city_spell_or_death = 0;
+    num_special_or_chaos = 0;
+    num_summoning_or_arcane = 0;
+    num_enchantment_or_life = 0;
+    num_unit_spell_or_nature = 0;
+    num_combat_spell_or_sorcery = 0;
     g_C926 = 0;
-    g_C914 = 0;
+    num_spell_book_pages = 0;
     if (p > 0x13) {
         n = FUN_84EAD(0);
-        g_C90A = wizard_records[0].combat_skill_left;
-        if ((int)(wizard_records[0].mana * 10L / n) < g_C90A)
-            g_C90A = (int)(wizard_records[0].mana * 10L / n);
+        casting_limit = wizard_records[0].combat_skill_left;
+        if ((int)(wizard_records[0].mana * 10L / n) < casting_limit)
+            casting_limit = (int)(wizard_records[0].mana * 10L / n);
     } else {
-        g_C90A = battle_units[p].mana;
+        casting_limit = battle_units[p].mana;
     }
     if (p < 0x14) {
         if (battle_units[p].immunities & 0x6000) {
-            FUN_90D4E(g_C910, battle_units[p].race - 16);
+            FUN_90D4E(spell_list, battle_units[p].race - 16);
         } else {
-            FUN_90C20(1, g_C910);
+            FUN_90C20(1, spell_list);
             n = unit_list[battle_units[p].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 found = 0;
@@ -289,11 +289,11 @@ int far FUN_9122D(int p)
                     break;
                 } else {
                     for (k = 0; k < g_C926; k++) {
-                        if (hero_stats[0][n].spells[i] == g_C910[k])
+                        if (hero_stats[0][n].spells[i] == spell_list[k])
                             found = 1;
                     }
                     if (found == 0) {
-                        g_C910[g_C926] = hero_stats[0][n].spells[i];
+                        spell_list[g_C926] = hero_stats[0][n].spells[i];
                         g_C926++;
                     }
                 }
@@ -304,48 +304,48 @@ int far FUN_9122D(int p)
                 if (val > 0) {
                     found = 0;
                     for (k = 0; k < g_C926; k++) {
-                        if (g_C910[k] == val)
+                        if (spell_list[k] == val)
                             found = 1;
                     }
                     if (found == 0) {
-                        g_C910[g_C926] = val;
+                        spell_list[g_C926] = val;
                         g_C926++;
                     }
                 }
             }
         }
     } else {
-        FUN_90C20(1, g_C910);
+        FUN_90C20(1, spell_list);
     }
     result = 0;
     if (p > 0x13) {
         for (i = 0; i < g_C926; i++) {
-            if (FUN_9807C(p - 20, abs(g_C910[i]), 1) <= g_C90A &&
-                (spell_data[abs(g_C910[i])].type != 0 || g_C520 != 6 ||
-                 (unit_types[spell_data[abs(g_C910[i])].f_20.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(g_C910[i])].f_20.w].abilities & 0x800)) &&
-                (g_C910[i] != 11 || g_C520 != 6))
+            if (FUN_9807C(p - 20, abs(spell_list[i]), 1) <= casting_limit &&
+                (spell_data[abs(spell_list[i])].type != 0 || g_C520 != 6 ||
+                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
+                (spell_list[i] != 11 || g_C520 != 6))
                 result = 1;
         }
     } else if (battle_units[p].charges > 0) {
         result = 1;
     } else {
         for (i = 0; i < g_C926; i++) {
-            if (spell_data[abs(g_C910[i])].cost <= g_C90A &&
-                (spell_data[abs(g_C910[i])].type != 0 || g_C520 != 6 ||
-                 (unit_types[spell_data[abs(g_C910[i])].f_20.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(g_C910[i])].f_20.w].abilities & 0x800)) &&
-                (g_C910[i] != 11 || g_C520 != 6))
+            if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
+                (spell_data[abs(spell_list[i])].type != 0 || g_C520 != 6 ||
+                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
+                (spell_list[i] != 11 || g_C520 != 6))
                 result = 1;
         }
     }
     FUN_90DA1();
-    n = (g_C91C + 5) / 6;
-    n += (g_C91E + 5) / 6;
-    n += (g_C920 + 5) / 6;
-    n += (g_C918 + 5) / 6;
-    n += (g_C91A + 5) / 6;
-    n += (g_C916 + 5) / 6;
+    n = (num_city_spell_or_death + 5) / 6;
+    n += (num_special_or_chaos + 5) / 6;
+    n += (num_summoning_or_arcane + 5) / 6;
+    n += (num_enchantment_or_life + 5) / 6;
+    n += (num_unit_spell_or_nature + 5) / 6;
+    n += (num_combat_spell_or_sorcery + 5) / 6;
     spell_book_pages = (struct Spell_Book_Page *)combat_path_from_cells;
     for (i = 0; i < n + 3; i++) {
         spell_book_pages[i].num_spells = 0;
@@ -355,8 +355,8 @@ int far FUN_9122D(int p)
     }
     FUN_92F8D(6);
     FUN_07CF0(g_998E);
-    if (g_944C > g_C914)
-        g_944C = g_C914 - 2;
+    if (g_944C > num_spell_book_pages)
+        g_944C = num_spell_book_pages - 2;
     return result;
 }
 void far FUN_917E0(struct Spell_Book_Page rec, int color)
@@ -381,10 +381,10 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             FUN_0C6BD(1, marks);
             unit = rec.spells[i];
             val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : FUN_9807C(0, abs(unit), 0);
-            if (g_C90A == 0)
+            if (casting_limit == 0)
                 bars = 40;
             else
-                bars = val / g_C90A;
+                bars = val / casting_limit;
             if (bars > 40)
                 bars = 40;
             if (bars < 1) {
@@ -402,7 +402,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                     }
                 }
                 FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
-                FUN_15438(1, i * 22 + 7, color, g_C8FE[spell_data[abs(unit)].realm]);
+                FUN_15438(1, i * 22 + 7, color, realm_bar_pictures[spell_data[abs(unit)].realm]);
             } else {
                 if (bars < 20) {
                     FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
@@ -413,10 +413,10 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
                         FUN_15438(j * 6 + 1, i * 22 + 7, color,
-                                  g_C8FE[spell_data[abs(unit)].realm]);
+                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
                     else
                         FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  g_C8FE[spell_data[abs(unit)].realm]);
+                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
                 }
             }
             if (abs(unit) == wizard_records[0].casting_spell) {
@@ -479,10 +479,10 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                     else
                         bars = w / val;
                 } else {
-                    if (val > g_C90A)
+                    if (val > casting_limit)
                         bars = 0;
                     else
-                        bars = g_C90A / val;
+                        bars = casting_limit / val;
                     if (battle_units[p].charges > 0 &&
                         item_list[wizard_records[0].heroes[unit_list[battle_units[p].unit_idx].hero_idx].items[0]].spell == unit) {
                         bars = battle_units[p].charges;
@@ -515,10 +515,10 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
                         FUN_15438(j * 6 + 1, i * 22 + 7, color,
-                                  g_C8FE[spell_data[abs(unit)].realm]);
+                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
                     else
                         FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  g_C8FE[spell_data[abs(unit)].realm]);
+                                  realm_bar_pictures[spell_data[abs(unit)].realm]);
                 }
                 marks[0] = 0xB8;
                 for (j = 1; j < 5; j++)
@@ -557,15 +557,15 @@ void far FUN_921A7(int px, int y)
     FUN_07CC2(g_998E);
     color = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x41A);
     for (i = 0; i < 6; i++) {
-        g_C8FE[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-        FUN_13BBB(g_9454[i], g_C8FE[i]);
+        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
     }
     FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
     FUN_13913(x, y, g_946E);
     if (g_C922 == 1) {
         if (g_C924 != 0)
             FUN_13913(x + 0xD, y + 4, g_9454[11]);
-        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
     }
     FUN_917E0(spell_book_pages[g_C924], color);
@@ -597,7 +597,7 @@ void far FUN_923B5(int px, int y, int p)
     if (g_C922 == 1) {
         if (g_C924 != 0)
             FUN_13913(x + 0xD, y + 4, g_9454[11]);
-        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
     }
     FUN_91CB6(spell_book_pages[g_C924], g_CA34, p);
@@ -641,8 +641,8 @@ void far FUN_92548(int dir, int mode, int p)
     color = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x410);
     color2 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x578);
     for (k = 0; k < 6; k++) {
-        g_C8FE[k] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-        FUN_13BBB(g_9454[k], g_C8FE[k]);
+        realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        FUN_13BBB(g_9454[k], realm_bar_pictures[k]);
     }
     FUN_0F4D3(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
     for (k = 0; k < 4; k++) {
@@ -665,7 +665,7 @@ void far FUN_92548(int dir, int mode, int p)
         FUN_0C6BD(4, marks);
         FUN_0CA11(x + 0x46, y + 6, spell_book_pages[n].title);
         n = dir == 1 ? g_C924 + 3 : g_C924 + 1;
-        if (n < g_C914 && g_C922 == 1)
+        if (n < num_spell_book_pages && g_C922 == 1)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
         if (mode == 0)
             FUN_917E0(spell_book_pages[n], color);
@@ -758,76 +758,76 @@ void far FUN_92D88(int count, int kind, char *name, int per)
     int sel;
 
     k = 0;
-    strcpy(spell_book_pages[g_C914].title, name);
+    strcpy(spell_book_pages[num_spell_book_pages].title, name);
     for (i = 0; count > 0; i++) {
         sel = 0;
         if (spell_book_ordering == 1) {
-            if (spell_data[abs(g_C910[i])].section == kind || kind == -1)
+            if (spell_data[abs(spell_list[i])].section == kind || kind == -1)
                 sel = 1;
         } else {
-            if (spell_data[abs(g_C910[i])].realm == kind || kind == -1)
+            if (spell_data[abs(spell_list[i])].realm == kind || kind == -1)
                 sel = 1;
         }
         if (sel == 1) {
             k++;
             if (per + 1 == k) {
-                spell_book_pages[g_C914].num_spells = per;
+                spell_book_pages[num_spell_book_pages].num_spells = per;
                 k = 1;
-                g_C914++;
-                if (g_C914 % 2 == 1) {
+                num_spell_book_pages++;
+                if (num_spell_book_pages % 2 == 1) {
                     if (spell_book_ordering == 1) {
-                        if (spell_data[spell_book_pages[g_C914 - 1].spells[0]].section != kind)
-                            strcpy(spell_book_pages[g_C914].title, name);
+                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].section != kind)
+                            strcpy(spell_book_pages[num_spell_book_pages].title, name);
                     } else {
-                        if (spell_data[spell_book_pages[g_C914 - 1].spells[0]].realm != kind)
-                            strcpy(spell_book_pages[g_C914].title, name);
+                        if (spell_data[spell_book_pages[num_spell_book_pages - 1].spells[0]].realm != kind)
+                            strcpy(spell_book_pages[num_spell_book_pages].title, name);
                     }
                 } else {
-                    strcpy(spell_book_pages[g_C914].title, name);
+                    strcpy(spell_book_pages[num_spell_book_pages].title, name);
                 }
             }
             count--;
-            if (per != 4 && abs(g_C910[i]) == wizard_records[0].casting_spell)
+            if (per != 4 && abs(spell_list[i]) == wizard_records[0].casting_spell)
                 g_C924 = k;
-            spell_book_pages[g_C914].spells[k - 1] = g_C910[i];
+            spell_book_pages[num_spell_book_pages].spells[k - 1] = spell_list[i];
         }
     }
-    spell_book_pages[g_C914].num_spells = k;
-    g_C914++;
+    spell_book_pages[num_spell_book_pages].num_spells = k;
+    num_spell_book_pages++;
 }
 
 void far FUN_92F8D(register int per)
 {
     if (spell_book_ordering == 1) {
-        if (g_C920 > 0)
-            FUN_92D88(g_C920, 1, "Summoning", per);
-        if (g_C91E > 0)
-            FUN_92D88(g_C91E, 0, "Special Spells", per);
-        if (g_C91C > 0)
-            FUN_92D88(g_C91C, 3, "City Spells", per);
-        if (g_C918 > 0)
-            FUN_92D88(g_C918, 2, "Enchantment", per);
-        if (g_C91A > 0)
-            FUN_92D88(g_C91A, 4, "Unit Spells", per);
-        if (g_C916 > 0)
-            FUN_92D88(g_C916, 5, "Combat Spells", per);
+        if (num_summoning_or_arcane > 0)
+            FUN_92D88(num_summoning_or_arcane, 1, "Summoning", per);
+        if (num_special_or_chaos > 0)
+            FUN_92D88(num_special_or_chaos, 0, "Special Spells", per);
+        if (num_city_spell_or_death > 0)
+            FUN_92D88(num_city_spell_or_death, 3, "City Spells", per);
+        if (num_enchantment_or_life > 0)
+            FUN_92D88(num_enchantment_or_life, 2, "Enchantment", per);
+        if (num_unit_spell_or_nature > 0)
+            FUN_92D88(num_unit_spell_or_nature, 4, "Unit Spells", per);
+        if (num_combat_spell_or_sorcery > 0)
+            FUN_92D88(num_combat_spell_or_sorcery, 5, "Combat Spells", per);
     } else {
-        if (g_C920 > 0)
-            FUN_92D88(g_C920, 5, "Arcane", per);
-        if (g_C91E > 0)
-            FUN_92D88(g_C91E, 2, "Chaos", per);
-        if (g_C91C > 0)
-            FUN_92D88(g_C91C, 4, "Death", per);
-        if (g_C918 > 0)
-            FUN_92D88(g_C918, 3, "Life", per);
-        if (g_C91A > 0)
-            FUN_92D88(g_C91A, 0, "Nature", per);
-        if (g_C916 > 0)
-            FUN_92D88(g_C916, 1, "Sorcery", per);
+        if (num_summoning_or_arcane > 0)
+            FUN_92D88(num_summoning_or_arcane, 5, "Arcane", per);
+        if (num_special_or_chaos > 0)
+            FUN_92D88(num_special_or_chaos, 2, "Chaos", per);
+        if (num_city_spell_or_death > 0)
+            FUN_92D88(num_city_spell_or_death, 4, "Death", per);
+        if (num_enchantment_or_life > 0)
+            FUN_92D88(num_enchantment_or_life, 3, "Life", per);
+        if (num_unit_spell_or_nature > 0)
+            FUN_92D88(num_unit_spell_or_nature, 0, "Nature", per);
+        if (num_combat_spell_or_sorcery > 0)
+            FUN_92D88(num_combat_spell_or_sorcery, 1, "Sorcery", per);
     }
-    if (g_C914 % 2 == 1) {
-        spell_book_pages[g_C914].num_spells = 0;
-        g_C914++;
+    if (num_spell_book_pages % 2 == 1) {
+        spell_book_pages[num_spell_book_pages].num_spells = 0;
+        num_spell_book_pages++;
     }
 }
 

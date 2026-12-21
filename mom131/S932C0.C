@@ -5,7 +5,7 @@
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
- * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side g_C922 picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of g_C8FC), the page edge, and SPECFX frame g_C8FC - 16 for frames 16-28.
+ * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side g_C922 picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
  * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
@@ -59,7 +59,7 @@ void far FUN_932C0(register int mode)
             page = g_9448 + 1;
         FUN_94AA1(page, color, 0);
         FUN_1530B(0xAD, -20, color);
-        if (g_C914 - 2 > page && g_C922 > 1)
+        if (num_spell_book_pages - 2 > page && g_C922 > 1)
             FUN_13913(0x121, 9, g_9454[8]);
         if (mode == 0)
             FUN_15F2C(3 - i);
@@ -135,7 +135,7 @@ void far FUN_93854(void)
 {
     register int color;
 
-    g_C8FC = (g_C8FC + 1) % 8;
+    anim_frame = (anim_frame + 1) % 8;
     FUN_0F4D3(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
     FUN_07CC2(g_998E);
     color = FUN_07E1C(g_998E, 0x708);
@@ -145,7 +145,7 @@ void far FUN_93854(void)
     if (g_C922 > 1) {
         if (g_C924 != 0)
             FUN_13913(0xF, 9, g_9454[9]);
-        if (g_C924 != g_C914 && g_C914 - 2 > g_C924)
+        if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
             FUN_13913(0x121, 9, g_9454[8]);
     }
     FUN_94AA1(g_C924, color, 1);
@@ -250,7 +250,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_1291A();
         FUN_12778();
         found = 0;
-        for (i = 0; i < g_C914 - 2 && found == 0; i++) {
+        for (i = 0; i < num_spell_book_pages - 2 && found == 0; i++) {
             for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
                 if (abs(spell_book_pages[i].spells[j]) == spell) {
                     if (i % 2 == 0) {
@@ -270,7 +270,7 @@ int far FUN_93B00(int spell, int mode)
         if (found == 0) {
             wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
             FUN_90E8B(2, 4);
-            for (i = 0; i < g_C914 - 1 && found == 0; i++) {
+            for (i = 0; i < num_spell_book_pages - 1 && found == 0; i++) {
                 for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
                     if (abs(spell_book_pages[i].spells[j]) == spell) {
                         if (i % 2 == 0) {
@@ -312,18 +312,18 @@ int far FUN_93B00(int spell, int mode)
         FUN_0C67A(1);
         FUN_0EF89(0, 0x11, 0x80, text, 0, g_CA34);
         FUN_1E9D3();
-        g_C8FC = 0;
+        anim_frame = 0;
         win = FUN_1DCC9(0, 0, 0x13F, 0xC7, (char *)-1, -1);
         done = 0;
         FUN_224B9(FUN_94275, 2);
-        for (g_C8FC = 0; g_C8FC < 45 && done == 0; g_C8FC++) {
+        for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
             done = FUN_1FC38();
-            if (g_C8FC < 15)
+            if (anim_frame < 15)
                 FUN_0F4D3(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             FUN_1278A();
             FUN_94275();
             FUN_06DC3();
-            if (g_C8FC == 0)
+            if (anim_frame == 0)
                 g_9C8E = 0;
         }
         FUN_07CF0(g_998E);
@@ -400,27 +400,27 @@ void far FUN_94275(void)
         FUN_94AA1(g_C924, g_CA36, 1);
     else
         FUN_94AA1(g_C924 + 1, g_CA36, 0);
-    if (g_C8FC < 22) {
+    if (anim_frame < 22) {
         FUN_15896(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
-    } else if (g_C8FC < 28) {
-        FUN_15896(0, g_C926 * 37 + 0x30, xs[g_C8FC - 22], g_C926 * 37 + 0x52, g_CA36);
-        FUN_15896(ys[g_C8FC - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
-        FUN_15896(xs[g_C8FC - 22], 0, ys[g_C8FC - 22], 0x25, g_CA34);
+    } else if (anim_frame < 28) {
+        FUN_15896(0, g_C926 * 37 + 0x30, xs[anim_frame - 22], g_C926 * 37 + 0x52, g_CA36);
+        FUN_15896(ys[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
+        FUN_15896(xs[anim_frame - 22], 0, ys[anim_frame - 22], 0x25, g_CA34);
     }
     if (g_C922 == 0) {
         FUN_1530B(0x19, -20, g_CA36);
-        if (g_C8FC < 27)
+        if (anim_frame < 27)
             FUN_152D2(0x19, g_C926 * 37 + 0x1C, g_CA34);
-        if (g_C8FC > 15 && g_C8FC < 29) {
-            FUN_13D2C(g_9130, g_C8FC - 16);
+        if (anim_frame > 15 && anim_frame < 29) {
+            FUN_13D2C(g_9130, anim_frame - 16);
             FUN_13913(0x14, g_C926 * 37 + 0x15, g_9130);
         }
     } else {
         FUN_1530B(0xAD, -20, g_CA36);
-        if (g_C8FC < 27)
+        if (anim_frame < 27)
             FUN_152D2(0xAD, g_C926 * 37 + 0x1C, g_CA34);
-        if (g_C8FC > 15 && g_C8FC < 29) {
-            FUN_13D2C(g_9130, g_C8FC - 16);
+        if (anim_frame > 15 && anim_frame < 29) {
+            FUN_13D2C(g_9130, anim_frame - 16);
             FUN_13913(0xA8, g_C926 * 37 + 0x18, g_9130);
         }
     }
@@ -433,7 +433,7 @@ void far FUN_944E5(int start)
     for (i = 0; i < 16; i++)
         FUN_08211(g_C928[i], "", 0);
     for (i = g_C924; i <= g_C924 + 1; i++) {
-        if (i >= 0 && i < g_C914) {
+        if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
@@ -447,7 +447,7 @@ void far FUN_944E5(int start)
         }
     }
     for (i = start; i <= start + 1; i++) {
-        if (i >= 0 && i < g_C914) {
+        if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
@@ -514,7 +514,7 @@ void far FUN_946DC(void)
         }
         if (input == esc)
             done = 1;
-        if (input == right && g_C914 - 2 > g_C924) {
+        if (input == right && num_spell_book_pages - 2 > g_C924) {
             FUN_944E5(g_C924 + 2);
             FUN_932C0(1);
             g_C924 += 2;
@@ -595,10 +595,10 @@ void far FUN_94AA1(int n, int color, int mode)
         }
         if (n < g_9448) {
             cost = FUN_9807C(0, abs(spell_book_pages[n].spells[i]), 0);
-            if (g_C90A == 0)
+            if (casting_limit == 0)
                 turns = 999;
             else
-                turns = (cost + g_C90A - 1) / g_C90A;
+                turns = (cost + casting_limit - 1) / casting_limit;
             strcpy(text, "Casting Cost:");
             itoa(cost, num, 10);
             strcat(text, num);
@@ -616,11 +616,11 @@ void far FUN_94AA1(int n, int color, int mode)
                 research = (unsigned)wizard_records[0].spell_of_mastery_research;
             else
                 research = spell_data[abs(spell_book_pages[n].spells[i])].research_cost;
-            if (g_C90C[spell_data[abs(spell_book_pages[n].spells[i])].realm] == 0)
+            if (research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm] == 0)
                 turns = 999;
             else
-                turns = (research + g_C90C[spell_data[abs(spell_book_pages[n].spells[i])].realm] - 1)
-                    / g_C90C[spell_data[abs(spell_book_pages[n].spells[i])].realm];
+                turns = (research + research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm] - 1)
+                    / research_per_realm[spell_data[abs(spell_book_pages[n].spells[i])].realm];
             strcpy(text, "Research Cost:");
             ltoa(research, num, 10);
             strcat(text, num);

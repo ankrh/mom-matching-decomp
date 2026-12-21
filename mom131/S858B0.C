@@ -91,8 +91,8 @@ void far FUN_858B0(void)
         }
     }
     if (combat_mouse_region->cursor == 2)
-        combat_mouse_region->cursor = g_C8FC + 9;
-    g_C8FC = (g_C8FC + 1) % 5;
+        combat_mouse_region->cursor = anim_frame + 9;
+    anim_frame = (anim_frame + 1) % 5;
     combat_mouse_region->hotspot = 2;
     combat_mouse_region->x1 = 0;
     combat_mouse_region->y1 = 0;
@@ -133,7 +133,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     int done;
 
     FUN_224B9(FUN_85B59, 2);
-    g_C8FC = 0;
+    anim_frame = 0;
     if (spell == 0) {
         g_C8A6 = 1;
     } else {

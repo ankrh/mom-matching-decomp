@@ -181,12 +181,12 @@ void far FUN_54860(void)
             FUN_561EE();
             FUN_56155();
             redraw = 1;
-            if (g_C90E + wizard_records[0].mana > wizard_records[0].skill)
-                g_C90A = wizard_records[0].skill;
-            else if (g_C90E + wizard_records[0].mana > 0)
-                g_C90A = g_C90E + wizard_records[0].mana;
+            if (mana_income + wizard_records[0].mana > wizard_records[0].skill)
+                casting_limit = wizard_records[0].skill;
+            else if (mana_income + wizard_records[0].mana > 0)
+                casting_limit = mana_income + wizard_records[0].mana;
             else
-                g_C90A = 0;
+                casting_limit = 0;
             FUN_1A147();
             FUN_7B2EC();
             g_9C8E = 3;

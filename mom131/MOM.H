@@ -3015,8 +3015,8 @@ extern int *g_C8C8, *g_C8C6, *g_C8C4, *g_C8C2;
 extern char *g_C8C0;
 extern int g_C8BE, g_C8B6[];
 /* S90C20.C */
-extern int g_C920, g_C91E, g_C91C, g_C91A, g_C918, g_C916, g_C914, far *g_C910, g_C90E, *g_C90C;
-extern int g_C90A, g_C8FE[], g_C8FC;
+extern int num_summoning_or_arcane, num_special_or_chaos, num_city_spell_or_death, num_unit_spell_or_nature, num_enchantment_or_life, num_combat_spell_or_sorcery, num_spell_book_pages, far *spell_list, mana_income, *research_per_realm;
+extern int casting_limit, realm_bar_pictures[], anim_frame;
 extern struct Spell_Book_Page *spell_book_pages;
 /* S932C0.C */
 extern char g_C970[];
