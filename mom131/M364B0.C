@@ -34,7 +34,8 @@
    FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the g_9CC4 sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the g_9CCC records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
-   FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges. */
+   FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
+   FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1714,9 +1715,12 @@ int far FUN_M40070(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M400DE(void)
+int far FUN_M400DE(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile == 0xA4 || (tile > 0x102 && tile < 0x113))
+        return 1;
+    return 0;
 }
 
 void far FUN_M40129(void)
