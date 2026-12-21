@@ -1,43 +1,80 @@
 ; Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
+; Timing: a mark taken from the BIOS timer tick count, waits measured from it, and a wait for
+; the VGA's vertical retrace.
 
-        EXTRN   _FUN_182B0:FAR
-        EXTRN   _FUN_1856B:FAR
-        EXTRN   _FUN_18873:FAR
+        INCLUDE HARDWARE.INC
+
+        EXTRN   _FUN_182B0:FAR                  ; mouse: buttons held, 0 if none
+        EXTRN   _FUN_1856B:FAR                  ; keyboard: nonzero if a key is waiting
+        EXTRN   _FUN_18873:FAR                  ; mouse: pending click flag, cleared; leaves BX 0
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_71E0, _g_71E2, _g_71E4
-_g_71E0 dw      0
-_g_71E2 dw      0
-_g_71E4 dw      1
+_g_71E0 dw      0                               ; tick count at the mark, low word
+_g_71E2 dw      0                               ; tick count at the mark, high word
+_g_71E4 dw      1                               ; FUN_072A2 waits only while this is nonzero
 _DATA   ENDS
 
 S07240_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S07240_TEXT, DS:DGROUP
         PUBLIC  _FUN_07246, _FUN_0725C, _FUN_0726C, _FUN_072A2, _FUN_07303
 
+; void far FUN_07246(void)
+;
+; Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second)
+; into g_71E0 (low word) and g_71E2 (high word). The routines below measure from it.
+;
+; Takes no arguments, returns nothing. Changes AX; saves ES.
 _FUN_07246 PROC FAR
         push    es
-        mov     ax, 0
+
+        ; Point ES at the BIOS data area
+        mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
-        mov     ax, word ptr es:[46Ch]
+
+        ; Store the 32-bit tick count as the mark
+        mov     ax, word ptr es:[BIOS_TICKS_LO]
         mov     word ptr _g_71E0, ax
-        mov     ax, word ptr es:[46Eh]
+        mov     ax, word ptr es:[BIOS_TICKS_HI]
         mov     word ptr _g_71E2, ax
+
         pop     es
         ret
 _FUN_07246 ENDP
 
+; int far FUN_0725C(void)
+;
+; Returns in AX the timer ticks since the mark (FUN_07246), from the low words only, so modulo
+; 65536.
+;
+; Takes no arguments. Changes AX; saves ES.
 _FUN_0725C PROC FAR
         push    es
-        mov     ax, 0
+
+        ; Ticks now, from the BIOS data area, less the mark
+        mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
-        mov     ax, word ptr es:[46Ch]
+        mov     ax, word ptr es:[BIOS_TICKS_LO]
         sub     ax, word ptr _g_71E0
+
         pop     es
         ret
 _FUN_0725C ENDP
 
+; Stack slots of FUN_0726C (far call: [bp+2] return offset, [bp+4] return segment)
+delay_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
+
+; void far FUN_0726C(int delay_ticks)
+;
+; Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (FUN_07246), so that
+; a frame begun at the mark lasts that long. The wait never runs past 4 ticks after the mark,
+; and returns at once if the low word of the tick count has fallen below the mark's (the count
+; went back at midnight) or the mark lies 4 or more ticks back.
+;
+; Returns AX: the ticks since the mark less delay_ticks once the wait is over, or the ticks
+; since the mark when it gave up. Changes AX; saves ES, DS, SI and DI. Reserves a local word at
+; [bp-2] that it never uses.
 _FUN_0726C PROC FAR
         push    bp
         mov     bp, sp
@@ -47,7 +84,9 @@ _FUN_0726C PROC FAR
         push    si
         push    di
         jmp     short L07281
-        db      90h
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; Early return: the mark is behind by 4 ticks or more, or ahead
 L07279:
         pop     di
         pop     si
@@ -56,16 +95,23 @@ L07279:
         mov     sp, bp
         pop     bp
         ret
+
+        ; Ticks since the mark, from the BIOS data area
 L07281:
-        mov     ax, 0
+        mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
-        mov     ax, word ptr es:[46Ch]
+        mov     ax, word ptr es:[BIOS_TICKS_LO]
         sub     ax, word ptr _g_71E0
+
+        ; Give up if the count is below the mark or 4 or more ticks past it
         js      L07279
         cmp     ax, 4
         jns     L07279
-        sub     ax, word ptr [bp+6]
+
+        ; Keep polling until delay_ticks have passed
+        sub     ax, delay_ticks
         js      L07281
+
         pop     di
         pop     si
         pop     ds
@@ -75,16 +121,34 @@ L07281:
         ret
 _FUN_0726C ENDP
 
+; Stack slots of FUN_072A2 (far call: [bp+2] return offset, [bp+4] return segment)
+pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
+
+; int far FUN_072A2(int pause_ticks)
+;
+; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (FUN_07246), or
+; until the player presses a key, holds a mouse button or clicks. Does nothing while g_71E4 is
+; 0. Uses the 32-bit tick count, and gives up if it has fallen below the mark (midnight) or the
+; mark lies 400 ticks (about 22 seconds) or more back.
+;
+; Returns AX: the nonzero result of the input routine that ended the pause; else the ticks since
+; the mark less pause_ticks once they have passed, or the ticks since the mark when it gave up;
+; AX as on entry when g_71E4 is 0. Changes AX, BX, CX and DX, and what the input routines
+; change; saves ES.
 _FUN_072A2 PROC FAR
         push    bp
         mov     bp, sp
         push    es
+
+        ; Pauses switched off: return at once
         cmp     word ptr _g_71E4, 0
         jne     L072B0
 L072AD:
         pop     es
         pop     bp
         ret
+
+        ; A key waiting ends the pause
 L072B0:
         call    _FUN_1856B
         cmp     ax, 0
@@ -92,6 +156,8 @@ L072B0:
         pop     es
         pop     bp
         ret
+
+        ; So does a mouse button held, or a click since the last check
 L072BD:
         call    _FUN_182B0
         cmp     ax, 0
@@ -103,13 +169,18 @@ L072D1:
         pop     es
         pop     bp
         ret
+
+        ; Ticks since the mark, 32 bits, from the BIOS data area. ES is loaded from BX,
+        ; not from the AX just set: it gets segment 0 only because FUN_18873 returns BX 0
 L072D4:
-        mov     ax, 0
+        mov     ax, LOW_MEM_SEGMENT
         mov     es, bx
-        mov     ax, word ptr es:[46Ch]
-        mov     dx, word ptr es:[46Eh]
+        mov     ax, word ptr es:[BIOS_TICKS_LO]
+        mov     dx, word ptr es:[BIOS_TICKS_HI]
         sub     ax, word ptr _g_71E0
         sbb     dx, word ptr _g_71E2
+
+        ; Give up if the count is below the mark or 400 (190h) or more ticks past it
         js      L072AD
         cmp     dx, 0
         jne     L072AD
@@ -117,24 +188,38 @@ L072D4:
         js      L072AD
         cmp     ax, 190h
         jns     L072AD
-        sub     ax, word ptr [bp+6]
+
+        ; Keep checking for input until pause_ticks have passed
+        sub     ax, pause_ticks
         js      L072B0
         pop     es
         pop     bp
         ret
 _FUN_072A2 ENDP
 
+; void far FUN_07303(void)
+;
+; Waits for the start of the VGA's vertical retrace: first for any retrace under way to end,
+; then for the next to begin, so that the caller has the whole retrace to change the palette
+; or the displayed page without tearing.
+;
+; Takes no arguments, returns nothing. Changes AX and DX; saves ES, which it does not use.
 _FUN_07303 PROC FAR
         push    es
-        mov     dx, 3DAh
+        mov     dx, INPUT_STATUS_1
+
+        ; Wait while a retrace is under way
 L07307:
         in      al, dx
-        and     al, 8
+        and     al, IS1_VRETRACE
         jne     L07307
+
+        ; Wait for the next retrace to begin
 L0730C:
         in      al, dx
-        and     al, 8
+        and     al, IS1_VRETRACE
         je      L0730C
+
         pop     es
         ret
 _FUN_07303 ENDP

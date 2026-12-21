@@ -2,6 +2,10 @@
 ; function numbers, and the video memory's segment. Each has one name here, which every file that
 ; needs it includes (INCLUDE HARDWARE.INC).
 
+; Low memory: interrupt vectors and the BIOS data area
+LOW_MEM_SEGMENT EQU 0000h       ; segment of the interrupt vectors and the BIOS data area
+BIOS_TICKS_LO   EQU 046Ch       ; (LOW_MEM_SEGMENT) timer ticks since midnight, low word, 18.2/s
+BIOS_TICKS_HI   EQU 046Eh       ; (LOW_MEM_SEGMENT) timer ticks since midnight, high word
 ; Interrupts
 INT_VIDEO       EQU 10h         ; BIOS video services
 INT_KEYBOARD    EQU 16h         ; BIOS keyboard services
@@ -52,3 +56,4 @@ SC_MM_NO_ODD_EVEN EQU 04h       ; memory mode: odd/even addressing off
 SC_MM_CHAIN4    EQU 08h         ; memory mode: chain 4, low address bits pick the plane
 CRTC_UL_DWORD   EQU 40h         ; underline location: doubleword addressing for scan-out
 CRTC_MC_BYTE    EQU 40h         ; mode control: byte (rather than word) addressing for scan-out
+IS1_VRETRACE    EQU 08h         ; input status 1: vertical retrace in progress
