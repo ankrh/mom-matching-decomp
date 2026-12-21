@@ -15,8 +15,8 @@ assembly: the translation matches C code just as well.
 
 Code is decoded from the inventory's routines (inventory_dos.py), following branches, near calls
 and jump tables (`jmp cs:[bx+T]` after `cmp bx, N`): first those that are called, then those found
-by a prologue, then orphans (a gap after a ret or jmp that starts with a push or holds a
-relocation, and decodes to code ending in a ret or jmp), then those found only by a far pointer,
+by a prologue, then orphans (a gap after a ret or jmp that starts with a push, holds a
+relocation or is an offset a `mov` loads into a word, and decodes to code ending in a ret or jmp), then those found only by a far pointer,
 and orphans again. An entry inside an instruction is dropped; one without call evidence is dropped
 when its code overlaps other code or holds instructions the program never uses (data); a called
 one that starts with zero bytes is a far label in data. Bytes nothing reaches are written as `db`.
@@ -43,6 +43,7 @@ import subprocess
 import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
+WORD_REGS = {'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'sp'}
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import Exe, Obj, game_exe, branch_target, candidate_fields, compile_candidate  # noqa: E402
 from inventory_dos import JUNK, Inventory  # noqa: E402
@@ -178,13 +179,25 @@ class Segment:
             self.labels.add(anchor)
             self.cs_refs[pc] = (anchor, at - anchor)
 
+    def pointed(self):
+        """The segment offsets that a decoded `mov` loads as a word immediate (into a word
+        register or a word of memory): possible code pointers, such as an interrupt handler's."""
+        out = set()
+        for ins in self.ins.values():
+            m = re.fullmatch(r'(\w+|word ptr .*), (0x[0-9a-f]+|\d+)', ins.op_str)
+            if ins.mnemonic == 'mov' and m and (m.group(1) in WORD_REGS or m.group(1).startswith('word')):
+                out.add(int(m.group(2), 0))
+        return out
+
     def orphans(self, md):
-        """Routines no call reaches: a gap after a ret or jmp that starts with a push, or holds
-        a relocation, and decodes to code that ends in a ret or jmp without overlapping."""
+        """Routines no call reaches: a gap after a ret or jmp that starts with a push, holds a
+        relocation or is an offset a `mov` loads (pointed), and decodes to code that ends in a
+        ret or jmp without overlapping."""
         ends = ('ret', 'retf', 'iret', 'jmp', 'ljmp')
         found = True
         while found:
             found = False
+            pointed = self.pointed()
             for pc in range(self.start + 1, self.end):
                 if pc in self.owner or pc - 1 not in self.owner:
                     continue
@@ -195,7 +208,8 @@ class Segment:
                 while gap < self.end and gap not in self.owner:
                     gap += 1
                 push = self.d[pc] in (0x06, 0x1E, 0x50, 0x51, 0x52, 0x53, 0x55, 0x56, 0x57, 0x9C)
-                if not push and not any(a in self.exe.relocs for a in range(pc, gap)):
+                if not push and pc - self.base not in pointed \
+                        and not any(a in self.exe.relocs for a in range(pc, gap)):
                     continue
                 saved = (dict(self.ins), dict(self.owner), dict(self.tables), set(self.labels),
                          list(self.entries), len(self.report))
@@ -414,6 +428,8 @@ class Segment:
             return 1, 'cbw' if b == b'\x98' else 'cwd', ds_changed
         if mn == 'xlatb':
             return len(b), 'xlat', ds_changed
+        if mn == 'int3':                               # TASM writes CC as int 3
+            return len(b), 'int     3', ds_changed
         if mn in ('lcall', 'ljmp'):
             mn = mn[1:]
             op = op.replace('ptr', 'dword ptr') if 'dword' not in op else op

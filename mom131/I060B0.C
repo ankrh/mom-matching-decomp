@@ -17,6 +17,8 @@
  * FUN_I08DEE: applies four timed steps with values from 25 through 100.
  * FUN_I08E26: applies four timed steps with values from 75 down to 0.
  * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
+ * FUN_071F5: returns without doing anything.
+ * FUN_071FA: returns without doing anything.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -56,11 +58,11 @@ void far FUN_I06594(void)
     int temp;
     register int i;
     g_I1C06 = FUN_07AD2(0x7da);
-    g_I1C04 = FUN_I0CFD1(0x88);
-    g_I1C02 = FUN_I0CFD1(0x88);
-    g_I1C00 = FUN_I0CFD1(0x14);
-    g_I1BFE = FUN_I0CFD1(0x14);
-    g_I1BFC = FUN_I0CFD1(0x82);
+    g_I1C04 = FUN_07B09(0x88);
+    g_I1C02 = FUN_07B09(0x88);
+    g_I1C00 = FUN_07B09(0x14);
+    g_I1BFE = FUN_07B09(0x14);
+    g_I1BFC = FUN_07B09(0x82);
     FUN_08C3F("ITEMPOW.LBX", 0, (char *)g_I1C06, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, g_998E);
     FUN_1278A();
@@ -214,7 +216,7 @@ void far FUN_I07364(void)
     FUN_0C6BD(1, g_I028C);
     FUN_0DE88(1, 15, 4, 4);
     FUN_0C701(17);
-    g_I1C74 = FUN_I21A5E(30, 13, 118, g_I1C08, 26, 0, 0, 0, g_I0290, g_I02B6 + 0x43, -1);
+    g_I1C74 = FUN_1D008(30, 13, 118, g_I1C08, 26, 0, 0, 0, g_I0290, g_I02B6 + 0x43, -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == g_I028A)
             g_I1D08[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, g_I02B6 + 0x43, g_I1BFE[i], g_I02B6 + 0x43, -1);
@@ -524,6 +526,13 @@ void far FUN_I09218(void)
 
 void far FUN_I0928E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
+void far FUN_071F5(void)
+{
+}
+
+void far FUN_071FA(void)
+{
+}

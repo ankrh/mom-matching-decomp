@@ -8,7 +8,8 @@ Each module of C0M.OBJ and the medium-model libraries (CM.LIB, MATHM.LIB, EMU.LI
 OVERLAY.LIB, GRAPHICS.LIB) is split out of its library, and each of its code segments is looked
 for in the executable byte for byte, except the fields its fixups leave to the linker (and the
 opcode of a far call, which TLINK may turn into `nop; push cs; call near`). A segment is found
-when its bytes occur at exactly one place and no other module's are found there. A segment
+when its bytes occur at exactly one place and no other module's are found there, unless
+those are the same bytes (TOUPPER and FTOUPPER): library code either way, named by the first. A segment
 with fewer than MIN_ANCHOR bytes free of fixups in a row is too short to place by its bytes
 alone; it is found where it starts right after a found library segment and is the only short
 segment whose bytes fit there, since the linker puts a library's modules next to each other.
@@ -139,7 +140,7 @@ def run(exe, borland=None):
                     r['bytes'] += len(data)
                     pubs = {o: n for n, s2, o, _l in obj.pubs if s2 == s}
                     found.append({'lib': lib, 'module': name, 'seg': s, 'start': at[0],
-                                  'end': at[0] + len(data), 'publics': pubs})
+                                  'end': at[0] + len(data), 'publics': pubs, 'bytes': data})
             r['found'] += hit
     starts = {f['start'] for f in found}
     for at in sorted({f['end'] for f in found} - starts):      # short segments after found ones
@@ -154,6 +155,17 @@ def run(exe, borland=None):
             pubs = {o: n for n, s2, o, _l in obj.pubs if s2 == s}
             found.append({'lib': lib, 'module': name, 'seg': s, 'start': at,
                           'end': at + len(data), 'publics': pubs})
+    for at in sorted({f['start'] for f in found}):    # modules of the same bytes: library either way
+        same = [f for f in found if f['start'] == at]
+        if len(same) > 1 and all(f.get('bytes') is not None and f['bytes'] == same[0]['bytes']
+                                 for f in same):
+            same[0]['also'] = [f['module'] for f in same[1:]]
+            for f in same[1:]:
+                found.remove(f)
+                report[f['lib']]['found'] -= 1
+                report[f['lib']]['bytes'] -= f['end'] - f['start']
+    for f in found:
+        f.pop('bytes', None)
     starts = [f['start'] for f in found]
     for f in [f for f in found if starts.count(f['start']) > 1]:
         found.remove(f)                         # no two modules link to one place
