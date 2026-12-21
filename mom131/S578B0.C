@@ -6,6 +6,7 @@
  * FUN_5839E: compares hero positions, including the selected and current positions.
  * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
  *   below it at (x + 12, y + 19).
+ * FUN_585CC: asks whether to destroy the held item for half its value in mana crystals.
  * FUN_58724: picks up or drops the held item (g_C294) at hero slot's item slot idx (slot 6 is the
  *   vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.
  * FUN_58B3D: sets up the hero item screen's click fields (heroes, their item slots, vault slots,
@@ -304,11 +305,35 @@ void far FUN_58567(int x, int y, int item)
 
 void far FUN_585CC(void)
 {
-    "Do you want to destroy your \002";
-    "\001 and gain ";
-    " mana crystals?";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int saved, x, y;
+    int amount;
+    FUN_1E9D3();
+    FUN_181FC(1, 238);
+    saved = g_C294;
+    g_C294 = -1;
+    FUN_57E27();
+    g_C294 = saved;
+    x = g_C28E + 18;
+    y = g_C28C + 160;
+    FUN_58567(x, y, g_C294);
+    FUN_06DC3();
+    FUN_127E3();
+    amount = g_9136[g_C294].f_22 / 2;
+    FUN_06637(g_BFBC, "Do you want to destroy your \002");
+    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9136[g_C294]);
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, "\001 and gain ");
+    FUN_05CD0(amount, g_BFBA, 10);
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, " mana crystals?");
+    FUN_181FC(1, 238);
+    if (FUN_CF300(g_BFBC) == 1) {
+        FUN_404EC(g_BD8C, amount);
+        g_9136[g_C294].f_22 = -1;
+        g_C292 = -1;
+        g_C294 = -1;
+        FUN_181FC(1, 238);
+    } else FUN_181FC(1, 250);
 }
 
 void far FUN_58724(int slot, int idx)
