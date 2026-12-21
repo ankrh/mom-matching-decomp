@@ -27,7 +27,8 @@
    * FUN_I09202: returns without doing anything.
    * FUN_I09207: returns without doing anything.
    * FUN_I0928E: initializes item editor settings and clears eight entries.
-   * FUN_I0920C: calls FUN_1FC38. */
+   * FUN_I0920C: calls FUN_1FC38.
+   * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -349,18 +350,165 @@ void far FUN_I07364(void)
     }
 }
 
-void far FUN_I0765C(void)
+int far FUN_I0765C(void)
 {
+    int i, group, input, done, edited, toggled, value, category, offset, unused;
+    struct range_array { struct { int first, count; } r[10]; } ranges;
+    register int j;
     "\033";
-    "Only four powers may be enchanted into an item";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ranges = *(struct range_array *)(g_I02B6 + 0x14);
+    g_I1D20 = 0;
+    g_I1D3A = 0;
+    g_I1D3C = 0;
+    unused = 0;
+    edited = 1;
+    for (value = 0; value < 68; value++) g_I1C02[value] = 0;
+    FUN_I084D9();
+    FUN_I08202();
+    value = g_I028A;
+    category = 0;
+    while (value > 1) { category++; value = value >> 1; }
+    FUN_224B9(FUN_I0676A, 2);
+    g_I26D8 = 3;
+    done = 0;
+    g_I1D38 = FUN_I07201();
+    FUN_I07364();
+    while (done == 0) {
+        input = FUN_1FC38();
+        if (input == g_I1D06) done = 1;
+        if (input == g_I1BEE && g_I1D3C > 0) {
+            g_I1D3C--;
+            FUN_I08202();
+        }
+        if (input == g_I1BF0 && g_I1D3C < 249) {
+            g_I1D3C++;
+            FUN_I08202();
+        }
+        for (i = 0; g_I1D32[0] + g_I1D32[1] + 12 > i; i++) {
+            if (g_I1D32[0] + g_I1D32[1] <= i) offset = g_I1D20; else offset = 0;
+            if (g_I1C76[i] == input) {
+                if (g_I1C06[g_I1C04[i + offset]].f_16 != 9) {
+                    group = g_I1C06[g_I1C04[i + offset]].f_16;
+                    for (value = 0; g_I1C06[g_I1C04[value]].f_16 != group; value++);
+                    for (; g_I1C06[g_I1C04[value]].f_16 == group; value++) {
+                        if (i + offset != value) {
+                            if (g_I1C02[value] > 0) {
+                                g_I1D28--;
+                                for (j = 0; j < 4; j++) {
+                                    if (g_I1D2A[j] == g_I1C04[value]) {
+                                        g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~g_I1C06[g_I1C04[value]].f_1A;
+                                        FUN_1014C(j, (char *)g_I1D2A, 2, 4);
+                                        g_I1D2A[3] = -2;
+                                    }
+                                }
+                            }
+                            g_I1C02[value] = 0;
+                        }
+                    }
+                }
+                for (j = 0; j < 4; j++) {
+                    if (g_I1D2A[j] == g_I1C04[i + offset]) {
+                        g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~g_I1C06[g_I1C04[i + offset]].f_1A;
+                        FUN_1014C(j, (char *)g_I1D2A, 2, 4);
+                        g_I1D2A[3] = -2;
+                        g_I1D28--;
+                        value = 1 - g_I1C02[i + offset];
+                        g_I1C02[i + offset] = value;
+                        toggled = 1;
+                    }
+                }
+                if (g_I1D28 == 4)
+                    FUN_CF636("Only four powers may be enchanted into an item");
+                else if (toggled != 1) {
+                    if (g_I1C04[i + offset] == 65) {
+                        FUN_I072FE();
+                        value = (unsigned char)FUN_I08875();
+                        if (value > 0) {
+                            g_I1D3E[g_I1D3C].f_2B = value;
+                            g_I1D22 = 1;
+                            g_I1D2A[g_I1D28] = g_I1C04[i + offset];
+                            g_I1D28++;
+                            g_I1C02[i + offset] = 1 - g_I1C02[i + offset];
+                        } else {
+                            g_I1D3E[g_I1D3C].f_2C = 0;
+                            g_I1D3E[g_I1D3C].f_2B = 0;
+                            g_I1D22 = 0;
+                        }
+                        FUN_224B9(FUN_I0676A, 2);
+                    } else {
+                        g_I1D2A[g_I1D28] = g_I1C04[i + offset];
+                        g_I1D28++;
+                        g_I1C02[i + offset] = 1 - g_I1C02[i + offset];
+                    }
+                }
+                toggled = 0;
+                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(g_I1C08, FUN_I06E5D(g_I1D24), 0);
+                g_I1D38 = FUN_I07201();
+            }
+        }
+        for (i = 0; i < 10; i++) {
+            if (g_I1D08[i] == input) {
+                g_I028A = 1 << i;
+                value = g_I028A;
+                category = 0;
+                while (value > 1) { category++; value = value >> 1; }
+                g_I1D24 = ranges.r[category].first;
+                g_I1D3E[g_I1D3C].f_1E = g_I1D24;
+                FUN_I084D9();
+                g_I1D20 = 0;
+                for (value = 0; g_I1D32[0] + g_I1D32[1] + g_I1D32[2] > value; value++) {
+                    g_I1C02[value] = 0;
+                    for (j = 0; j < 4; j++) {
+                        if (g_I1C04[value] == g_I1D2A[j]) {
+                            g_I1D2A[j] += 100;
+                            g_I1C02[value] = 1;
+                        }
+                    }
+                }
+                for (j = 0; j < 4; j++) {
+                    if (g_I1D2A[j] < 100) {
+                        if (g_I1D2A[j] > -1) {
+                            g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~g_I1C06[g_I1D2A[j]].f_1A;
+                            FUN_1014C(j, (char *)g_I1D2A, 2, 4);
+                            j--;
+                            g_I1D2A[3] = -2;
+                            g_I1D28--;
+                        }
+                    } else {
+                        g_I1D2A[j] -= 100;
+                    }
+                }
+                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(g_I1C08, FUN_I06E5D(g_I1D24), 0);
+                g_I1D38 = FUN_I07201();
+                break;
+            }
+        }
+        if (input == g_I1C74) edited = 1;
+        if (input == g_I1D02 && g_I1D20 > 0) g_I1D20--;
+        if (input == g_I1D04 && g_I1D20 + 12 < g_I1D32[2]) g_I1D20++;
+        if (input == g_I1C72) {
+            g_I1D24--;
+            if (ranges.r[category].first > g_I1D24)
+                g_I1D24 = g_I1D24 + ranges.r[category].count;
+            if (g_I028A == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(g_I1C08, FUN_I06E5D(g_I1D24), 0);
+        }
+        if (input == g_I1D00) {
+            g_I1D24++;
+            if (ranges.r[category].first + ranges.r[category].count == g_I1D24)
+                g_I1D24 = ranges.r[category].first;
+            if (g_I028A == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(g_I1C08, FUN_I06E5D(g_I1D24), 0);
+        }
+        FUN_I07364();
+        FUN_I07E0F();
+        if (done == 0) {
+            FUN_1278A();
+            FUN_I0676A();
+            FUN_1FCFF();
+            FUN_06DC3();
+            g_I26D8 = 0;
+        }
+    }
+    return g_I1D38;
 }
 
 void far FUN_I07E0F(void)
