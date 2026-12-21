@@ -10,6 +10,7 @@
  * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with g_019C f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
+ * FUN_47E7A checks for a qualifying spirit and node, setting g_C04E when the node can be claimed or guarded.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  * FUN_47FF7 has a listed unit with g_019C f_1E bit 0x400 take the g_9CCC node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the g_912C[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by g_019C f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
@@ -558,8 +559,48 @@ int far FUN_47DBA(int count, int *list)
 
 int far FUN_47E7A(int count, int *list)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int unit, type, owner, found, node, special;
+    register int *units;
+    register int i;
+
+    units = list;
+    node = FUN_457A2(g_9EC2[units[0]].f_00, g_9EC2[units[0]].f_01, g_9EC2[units[0]].f_02);
+    owner = g_9EC2[units[0]].f_03;
+    found = 0;
+    special = 0;
+    if (node != -1) {
+        for (i = 0; i < count; i++) {
+            unit = units[i];
+            type = g_9EC2[unit].f_05;
+            if (g_019C[type].f_1E & 0x400) {
+                if (g_9EC2[unit].f_05 == g_912C[129].f_20.w) {
+                    special = 1;
+                    found = 1;
+                    break;
+                } else {
+                    found = 1;
+                }
+            }
+        }
+        if (found == 1) {
+            if (g_9CCC[node].f_03 != owner) {
+                if (g_9CCC[node].f_2E & 1)
+                    return 0;
+                else
+                    g_C04E = 9;
+                return 1;
+            } else {
+                if (g_9CCC[node].f_2E & 2)
+                    return 0;
+                else if (special == 1) {
+                    g_C04E = 9;
+                    return 1;
+                } else
+                    return 0;
+            }
+        }
+    }
+    return 0;
 }
 
 void far FUN_47FD1(void)
