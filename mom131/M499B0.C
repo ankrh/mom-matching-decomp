@@ -2,11 +2,11 @@
    FUN_M49B83 initializes two globals and allocates and clears a 280 by 122 buffer.
  */
 #include "MOM.H"
-int g_M948C;
+int credits_bitmap; /* segment of the 280 by 122 bitmap the credits are drawn into */
 
-int g_M38D8 = 0;
-int g_M38DA = 0;
-int g_M38DC = 0;
+int credits_top_line = 0; /* index in credits_lines of the topmost line shown */
+int credits_scroll_y = 0; /* y of the topmost line in the bitmap, counts down from 95 */
+int credits_frame_count = 0; /* frames drawn; the credits start scrolling at 70 */
 struct Credits_Line credits_lines[48] = {
     { "Game Designer", "Steve Barcia" },
     { "", "" },
@@ -68,49 +68,49 @@ int far FUN_M499B0(void)
     register int y;
     register int x;
 
-    g_M38DC++;
-    if (g_M38DC > 30000) g_M38DC = 0x46;
-    if (g_M38DC < 0x46) return 0;
+    credits_frame_count++;
+    if (credits_frame_count > 30000) credits_frame_count = 0x46;
+    if (credits_frame_count < 0x46) return 0;
     colors[0] = 0x44;
     for (i = 0; i < 10; i++) fade_in[i] = i + 0xE0;
     for (i = 0; i < 10; i++) fade_out[i] = 0xE9 - i;
     fade_out[0] = 0xE8;
-    FUN_13176(0x118, 0x7A, g_M948C);
+    FUN_13176(0x118, 0x7A, credits_bitmap);
     FUN_0B250(0, 0x28, 0x13F, 0x89);
-    y = g_M38DA;
+    y = credits_scroll_y;
     for (i = 0; i < 10; i++) {
-        if (y < 0x63 && g_M38D8 + i < 0x30) {
+        if (y < 0x63 && credits_top_line + i < 0x30) {
             colors[1] = 0xE0;
             if (y < 10) colors[1] = fade_in[10 - y];
             if (y > 0x58) colors[1] = fade_out[10 - (y - 0x58)];
             FUN_0C6BD(2, colors);
-            FUN_0D8F9(0, y, credits_lines[g_M38D8 + i].role, g_M948C);
-            w = FUN_0E26A(credits_lines[g_M38D8 + i].role);
+            FUN_0D8F9(0, y, credits_lines[credits_top_line + i].role, credits_bitmap);
+            w = FUN_0E26A(credits_lines[credits_top_line + i].role);
             if (w > 1) {
-                for (x = w + 1; x < 0x66; x += 4) FUN_0D8F9(x, y, ".", g_M948C);
+                for (x = w + 1; x < 0x66; x += 4) FUN_0D8F9(x, y, ".", credits_bitmap);
             }
-            FUN_0D8F9(0x69, y, credits_lines[g_M38D8 + i].name, g_M948C);
+            FUN_0D8F9(0x69, y, credits_lines[credits_top_line + i].name, credits_bitmap);
             y += 10;
         }
     }
-    g_M38DA--;
-    if (g_M38DA < 1) {
-        g_M38D8++;
-        g_M38DA += 10;
-        if (g_M38D8 > 0x30) {
-            g_M38DC = 0;
-            g_M38D8 = 0;
-            g_M38DA = 0x5F;
+    credits_scroll_y--;
+    if (credits_scroll_y < 1) {
+        credits_top_line++;
+        credits_scroll_y += 10;
+        if (credits_top_line > 0x30) {
+            credits_frame_count = 0;
+            credits_top_line = 0;
+            credits_scroll_y = 0x5F;
         }
     }
-    FUN_1530B(0x55, 0x23, g_M948C);
+    FUN_1530B(0x55, 0x23, credits_bitmap);
     FUN_0B2A7();
 }
 
 void far FUN_M49B83(void)
 {
-    g_M38D8 = 0;
-    g_M38DA = 95;
-    g_M948C = FUN_07D1E(g_998E, 0xC35);
-    FUN_13176(0x118, 0x7A, g_M948C);
+    credits_top_line = 0;
+    credits_scroll_y = 95;
+    credits_bitmap = FUN_07D1E(g_998E, 0xC35);
+    FUN_13176(0x118, 0x7A, credits_bitmap);
 }

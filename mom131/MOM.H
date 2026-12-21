@@ -5,7 +5,7 @@
    first appear, and TLINK makes the thunks in the reverse of that. */
 #include "TYPES.H"
 
-extern int g_M38D8, g_M38DA, g_M38DC;
+extern int credits_top_line, credits_scroll_y, credits_frame_count;
 extern struct Credits_Line credits_lines[];
 extern char g_M303E[];
 extern char *g_M1F96[];
@@ -2564,7 +2564,7 @@ extern char save_game_names[][20], g_M843C;
 extern int g_M8130, g_M87B0, g_M87AE, g_M87AC, g_M87AA, g_M87A8, g_M87A6;
 extern struct Building_Type far *magic_exe_building_data;
 /* M499B0.C */
-extern int g_M948C;
+extern int credits_bitmap;
 /* M364B0.C */
 extern char g_M9042[];
 extern int next_landmass;
