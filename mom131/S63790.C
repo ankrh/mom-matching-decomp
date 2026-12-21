@@ -2,6 +2,7 @@
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
+ * FUN_63CC5: shows a six-option diplomacy menu, greying out options by the wizards' relations, resolves the chosen proposal, and shows the reply.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
  * FUN_6462E: draws the diplomacy screen and displays the current message.
@@ -86,11 +87,93 @@ void far FUN_63B23(void)
 
 void far FUN_63CC5(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int choice, msg, unused;
+    int active[10];
+    register int result, i;
+    choice = 0;
+    for (i = 0; i < 6; i++) active[i] = 1;
+    FUN_06637(g_C3E4, g_4CA2);
+    if (g_9ECA[0].f_158[g_C3FE] != 0) active[0] = 0;
+    if (g_9ECA[0].f_158[g_C3FE] >= 2) active[1] = 0;
+    if (g_9ECA[0].f_158[g_C3FE] < 3) active[2] = 0;
+    if (g_9ECA[0].f_158[g_C3FE] >= 3) active[3] = 0;
+    g_4C46 = 0;
+    for (i = 1; i < g_BD9C; i++) {
+        if (g_9ECA[g_C3FE].f_128[i] == 1 && g_9ECA[0].f_128[i] == 1 && g_9ECA[g_C3FE].f_158[i] < 3 && i != g_C3FE) {
+            g_C30C[g_4C46] = i;
+            g_4C46++;
+        }
+    }
+    if (g_4C46 == 0) active[3] = 0;
+    g_C308 = 0;
+    for (i = 1; i < g_BD9C; i++) {
+        if (g_9ECA[g_C3FE].f_128[i] == 1 && g_9ECA[g_C3FE].f_158[i] == 2 && i != g_C3FE) {
+            g_C30A[g_C308] = i;
+            g_C308++;
+        }
+    }
+    if (g_C308 == 0) active[4] = 0;
+    for (i = 0; i < 6; i++) FUN_06637(g_C3F0[i], g_4C56[i]);
+    FUN_0DE88(1, 4, 3);
+    FUN_0C701(187);
+    FUN_0C63A(2);
+    choice = FUN_1F4B7(38, 142, 245, g_4CB6, g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    switch (choice) {
+    case 0:
+        if (g_9ECA[0].f_152[g_C3FE] > 10) result = FUN_65A1E(75, 0);
+        else result = 0;
+        if (result == 1 || result == 2) result = FUN_643DB(result);
+        if (result == 3) FUN_65D6B(0, g_C3FE, 1);
+        msg = 51;
+        break;
+    case 1:
+        if (g_9ECA[0].f_152[g_C3FE] > 50) result = FUN_65A1E(125, 0);
+        else result = 0;
+        if (result == 1 || result == 2) result = FUN_643DB(result);
+        if (result == 3) FUN_65D6B(0, g_C3FE, 2);
+        msg = 52;
+        break;
+    case 2:
+        result = FUN_65A1E(60, 0);
+        if (result == 1 || result == 2) result = FUN_643DB(result);
+        if (result == 3) FUN_65DE2(0, g_C3FE);
+        FUN_65F28(0, g_C3FE);
+        FUN_65F28(0, g_C3FE);
+        msg = 53;
+        break;
+    case 3:
+        g_C3C4 = FUN_64104(0);
+        result = 2;
+        msg = 56;
+        if (g_C3C4 != 0) {
+            if (g_9ECA[0].f_158[g_C3FE] == 2 && g_9ECA[0].f_158[g_C3C4] == 3) {
+                if (FUN_0FFA8(8) < 5) result = 3;
+                else result = 2;
+            } else {
+                unused = g_9ECA[g_C3FE].f_158[g_C3C4] * 30 + 150;
+                result = FUN_65A1E(g_9ECA[g_C3FE].f_152[g_C3C4] + 150, 0);
+            }
+            if (result == 1 || result == 2) result = FUN_643DB(result);
+            if (result == 3) FUN_6652C(g_C3FE, g_C3C4);
+            msg = 56;
+        } else choice = -1;
+        break;
+    case 4:
+        g_C3E6 = FUN_64104(1);
+        if (g_C3E6 != 0) {
+            if (g_9ECA[g_C3FE].f_152[0] > 24) {
+                result = FUN_65A1E(g_9ECA[g_C3FE].f_152[g_C3E6] + 175, 0);
+                if (result == 1 || result == 2) result = FUN_643DB(result);
+                if (result == 3) FUN_66736(g_C3FE, g_C3E6);
+            } else result = 2;
+            msg = 55;
+        } else choice = -1;
+        break;
+    case 5:
+        choice = -1;
+        break;
+    }
+    if (choice != -1 && result != 1) FUN_6423A(msg, result);
 }
 
 int far FUN_64104(int mode)
