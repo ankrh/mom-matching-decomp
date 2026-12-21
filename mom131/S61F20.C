@@ -1,5 +1,6 @@
 /* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
+   FUN_62084 enters a g_9CC0 record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62BF2 gathers a g_9CC0 record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_62B5C increments a count and appends a list separator when needed.
@@ -51,14 +52,105 @@ int far FUN_62050(int p1, int p2, int p3, int p4)
 
 int far FUN_62084(int p1, int p2)
 {
-    "MUSIC";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int idx = p1;
+    register int player = p2;
+    int result;
+    int delay;
+    int items[3];
+    int spell;
+    int prisoner;
+    int slot;
+    int total;
+    int save;
+    int h;
+    int count;
+    int ids[2];
+
+    FUN_1E9D3();
+    g_6F9A = 0;
+    result = 1;
+    if (player == g_BD8C) {
+        if (g_BDA2 == 1) {
+            h = FUN_08266("MUSIC", 0x69, g_9390);
+            FUN_2467B(h);
+        }
+        result = FUN_623EE(idx);
+        FUN_103D1(1, &g_9CC0[idx].f_0F);
+        FUN_45064();
+        if (result == 0)
+            return 99;
+    }
+    delay = 100;
+    g_6F9A = 0;
+    g_C480 = g_9CC0[g_9286].f_00;
+    g_C47E = g_9CC0[g_9286].f_01;
+    g_C47C = g_9CC0[g_9286].f_02;
+    if (result == 1 && (g_9CC0[idx].f_06 & 15) > 0) {
+        g_6F9A = 0;
+        result = FUN_736A0(idx, player);
+        if (player == g_BD8C)
+            FUN_103D1(2, &g_9CC0[idx].f_0F);
+    }
+    if (result == 1 && player == g_BD8C) {
+        delay = 60;
+        FUN_1E9D3();
+        FUN_4A5D0();
+        FUN_0F3DE(0, 0xFF);
+        FUN_0F3BB(0, 0xDF);
+        FUN_0F280();
+        FUN_1278A();
+        FUN_44927();
+        FUN_06DC3();
+        FUN_127E3();
+    }
+    if (result == 1) {
+        count = 0;
+        FUN_62BF2(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
+        if (player == g_BD8C)
+            FUN_62617(idx, delay, items, spell, prisoner, total, count, ids);
+        FUN_62B1B(idx, player);
+        g_6F9A = 0;
+        if (prisoner != -1 && player == g_BD8C) {
+            FUN_4D9D7();
+            if (FUN_A2144(prisoner, slot, 2) == 1) {
+                g_9EC2[g_BD92 - 1].f_00 = g_C480;
+                g_9EC2[g_BD92 - 1].f_01 = g_C47E;
+                g_9EC2[g_BD92 - 1].f_02 = g_C47C;
+            }
+            FUN_4D9ED();
+        }
+        if (g_9CC0[idx].f_10 > 0 && player == g_BD8C) {
+            save = g_9990;
+            FUN_1E9D3();
+            FUN_4A5D0();
+            FUN_0F3DE(0, 0xFF);
+            FUN_0F3BB(0, 0xDF);
+            FUN_0F280();
+            FUN_1278A();
+            FUN_44927();
+            FUN_06DC3();
+            FUN_127E3();
+            g_C306 = 1;
+            g_C304 = g_9CC0[idx].f_00;
+            g_C302 = g_9CC0[idx].f_01;
+            g_C300 = g_9CC0[idx].f_02;
+            FUN_58D6D(g_9CC0[idx].f_10, items);
+            g_C306 = 0;
+            g_9990 = save;
+        }
+        if (spell > -1)
+            FUN_BE765(player, spell, 1);
+        FUN_61F97(idx);
+    }
+    g_6F96 = 0;
+    g_6F98 = 0;
+    g_6F9A = 0;
+    if (player == g_BD8C)
+        FUN_9545B(0);
+    return result;
 }
 
-void far FUN_623EE(void)
+int far FUN_623EE(int p1)
 {
     "You have found ";
     ".";
