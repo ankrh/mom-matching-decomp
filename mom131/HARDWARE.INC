@@ -21,6 +21,9 @@ VIDEO_MODE_TEXT EQU 03h         ; 80x25 colour text, the DOS prompt's mode
 VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
 
 ; DOS functions (INT_DOS, number in AH)
+DOS_GET_DTA     EQU 2Fh         ; get disk transfer area: returns ES:BX
+DOS_GET_FREE_SPACE EQU 36h      ; get free disk space: DL = drive (0 = current); returns
+                                ; AX = sectors per cluster (DOS_BAD_DRIVE if none),
 DOS_PRINT_STRING EQU 09h        ; write DS:DX to standard output up to DOS_STRING_END
 DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
 DOS_EXIT        EQU 4Ch         ; end the program with return code AL
@@ -57,3 +60,9 @@ SC_MM_CHAIN4    EQU 08h         ; memory mode: chain 4, low address bits pick th
 CRTC_UL_DWORD   EQU 40h         ; underline location: doubleword addressing for scan-out
 CRTC_MC_BYTE    EQU 40h         ; mode control: byte (rather than word) addressing for scan-out
 IS1_VRETRACE    EQU 08h         ; input status 1: vertical retrace in progress
+
+DOS_FIND_FIRST  EQU 4Eh         ; find first file: DS:DX = pattern, CX = attributes; CF on error
+DOS_FIND_NEXT   EQU 4Fh         ; find next file of the last find first; CF on error
+DOS_BAD_DRIVE   EQU 0FFFFh      ; get free disk space: AX for an invalid drive
+DOS_ATTR_NORMAL EQU 00h         ; find first: attributes for plain files only
+DTA_FIND_NAME   EQU 1Eh         ; find first/next: offset in the DTA of the found

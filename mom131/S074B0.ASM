@@ -1,4 +1,7 @@
 ; Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
+; DOS file services: searching a directory for files, and the free space on the current drive.
+
+        INCLUDE HARDWARE.INC
 
         EXTRN   _FUN_1852C:FAR
         EXTRN   _FUN_18544:FAR
@@ -11,6 +14,24 @@ S074B0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S074B0_TEXT, DS:DGROUP
         PUBLIC  _FUN_074B0, _FUN_07530
 
+; int far FUN_074B0(char *pattern, char *found)
+;
+; Finds a file with DOS: the first that matches pattern (wildcards allowed) or, when pattern is
+; the empty string, the next match of the last search. Copies the name found, without its
+; path, to found (at least 13 bytes), or stores "" there when no (more) file matches. Searches
+; plain files only (no hidden, system or directory entries). Uses DOS's current disk transfer
+; area for the search state, so a search must not be interleaved with other DTA users.
+;
+; Arguments on the stack (near pointers into DGROUP): pattern at [bp+6], found at [bp+8].
+; Returns AX = -1 (0FFFFh) if a file was found, 0 if not. Changes BX, CX, DX and flags; saves
+; SI, DI, DS and ES. The mouse handler's cursor redraw is held off around the DOS calls
+; (FUN_1852C/FUN_18544) and restored to what it was.
+
+ff_pattern      EQU     word ptr [bp+6]         ; char *: pattern, or "" for the next match
+ff_found        EQU     word ptr [bp+8]         ; char *: receives the found name
+ff_dta_name_off EQU     word ptr [bp-4]         ; far address of the name in the DTA: offset
+ff_dta_name_seg EQU     word ptr [bp-2]         ; ... and segment
+
 _FUN_074B0 PROC FAR
         push    bp
         mov     bp, sp
@@ -19,43 +40,56 @@ _FUN_074B0 PROC FAR
         push    di
         push    ds
         push    si
-        push    ds
+        push    ds                              ; DGROUP, for after the copy loop
+
+        ; Keep the mouse handler from redrawing the cursor while DOS works
         call    _FUN_1852C
-        mov     ah, 2Fh
-        int     21h
-        add     bx, 1Eh
-        mov     word ptr [bp-4], bx
+
+        ; Note where DOS will leave the found name: in the current DTA
+        mov     ah, DOS_GET_DTA
+        int     INT_DOS                         ; ES:BX = DTA
+        add     bx, DTA_FIND_NAME
+        mov     ff_dta_name_off, bx
         mov     bx, es
-        mov     word ptr [bp-2], bx
-        mov     si, word ptr [bp+6]
+        mov     ff_dta_name_seg, bx
+
+        ; An empty pattern continues the last search
+        mov     si, ff_pattern
         lodsb
         cmp     al, 0
         je      L074E8
+
+        ; Start a search: first plain file matching the pattern
         push    ds
-        mov     ah, 4Eh
-        mov     cx, 0
-        mov     dx, word ptr [bp+6]
-        int     21h
+        mov     ah, DOS_FIND_FIRST
+        mov     cx, DOS_ATTR_NORMAL
+        mov     dx, ff_pattern                  ; DS:DX = pattern
+        int     INT_DOS
         pop     ds
-        jb      L07516
+        jb      L07516                          ; CF: no file matches
         jmp     short L074EE
         db      90h
 L074E8:
-        mov     ah, 4Fh
-        int     21h
-        jb      L07516
+        ; Continue the search: the next matching file
+        mov     ah, DOS_FIND_NEXT
+        int     INT_DOS
+        jb      L07516                          ; CF: no more files
+
 L074EE:
+        ; Copy the found name, with its terminating 0, from the DTA to found
         mov     ax, ds
         mov     es, ax
-        mov     di, word ptr [bp+8]
-        mov     si, word ptr [bp-4]
-        mov     ax, word ptr [bp-2]
-        mov     ds, ax
+        mov     di, ff_found                    ; ES:DI = found, in DGROUP
+        mov     si, ff_dta_name_off
+        mov     ax, ff_dta_name_seg
+        mov     ds, ax                          ; DS:SI = name in the DTA
 L074FD:
         lodsb
         stosb
         cmp     al, 0
         jne     L074FD
+
+        ; Found: restore DS and the cursor redraw, return -1
         mov     ax, 0FFFFh
         pop     ds
         push    ax
@@ -68,9 +102,11 @@ L074FD:
         mov     sp, bp
         pop     bp
         ret
+
 L07516:
+        ; Not found: found = "", restore DS and the cursor redraw, return 0
         mov     al, 0
-        mov     si, word ptr [bp+8]
+        mov     si, ff_found
         mov     byte ptr [si], al
         mov     ax, 0
         pop     ds
@@ -86,21 +122,33 @@ L07516:
         ret
 _FUN_074B0 ENDP
 
+; long far FUN_07530(void)
+;
+; Returns in DX:AX the free space, in bytes, on the current drive: free clusters x sectors per
+; cluster x bytes per sector, from DOS. The first product (the cluster size) is taken to fit in
+; 16 bits. Returns -1 (0FFFFFFFFh) if DOS reports the drive invalid.
+;
+; Takes no arguments. Changes BX, CX and flags; saves SI, DI, DS and ES.
 _FUN_07530 PROC FAR
         push    es
         push    di
         push    ds
         push    si
-        mov     dx, 0
-        mov     ah, 36h
-        int     21h
-        cmp     ax, 0FFFFh
+
+        ; Ask DOS for the current drive's cluster counts
+        mov     dx, 0                           ; DL = 0: current drive
+        mov     ah, DOS_GET_FREE_SPACE
+        int     INT_DOS
+        cmp     ax, DOS_BAD_DRIVE
         je      L07547
-        mul     cx
-        mul     bx
+
+        ; Bytes free = sectors per cluster x bytes per sector x free clusters
+        mul     cx                              ; AX = bytes per cluster
+        mul     bx                              ; DX:AX = bytes free
         jmp     short L0754D
         db      90h
 L07547:
+        ; Invalid drive: return -1
         mov     dx, 0FFFFh
         mov     ax, 0FFFFh
 L0754D:
