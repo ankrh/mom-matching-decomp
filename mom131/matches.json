@@ -1289,6 +1289,7 @@
     {"file": "SA1BD0.C", "routine": "_FUN_A1C40", "target": "0xA1C40"},
     {"file": "SA1BD0.C", "routine": "_FUN_A1D62", "target": "0xA1D62"},
     {"file": "SA1BD0.C", "routine": "_FUN_A1EB4", "target": "0xA1EB4"},
+    {"file": "SA1BD0.C", "routine": "_FUN_A2144", "target": "0xA2144"},
     {"file": "SA1BD0.C", "routine": "_FUN_A2A35", "target": "0xA2A35"},
     {"file": "SA2C70.C", "routine": "_FUN_A2EBF", "target": "0xA2EBF"},
     {"file": "SA2C70.C", "routine": "_FUN_A34FB", "target": "0xA34FB"},

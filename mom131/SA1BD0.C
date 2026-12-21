@@ -3,6 +3,7 @@
  * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * FUN_A1EB4 loads hire screen resources and a hero's name.
+ * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
 #include "MOM.H"
@@ -120,15 +121,115 @@ void far FUN_A1F6E(void)
 
 int far FUN_A2144(int p1, int p2, int p3)
 {
-    "H";
-    "A";
-    "hlpentry";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int input, done, i, reject, accept, y, ok, result;
+    char buf[20];
+    register int unit = p2, x;
+    for (i = 0; i < 20; i++)
+        buf[i] = i % 10 + 0xB0;
+    result = 0;
+    g_C9E0 = 0;
+    g_C9E2 = p3;
+    FUN_4AB89();
+    FUN_4A5D0();
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_44927();
+    FUN_1291A();
+    FUN_12778();
+    FUN_3A64E();
+    FUN_A1EB4(unit);
+    FUN_224B9(0x34, 0x3f8, 2);
+    FUN_1D9DE(1, 1);
+    g_9C8E = 0;
+    x = 0x19;
+    y = 0x11;
+    FUN_06637(g_9ECA[0].f_76[p1].f_02, g_C9DE);
+    ok = FUN_AC2B6(0, unit, p1, 0);
+    if (ok == 0) {
+        FUN_3A631();
+        return 0;
+    }
+    g_C9EE = g_019C[unit].f_0A + g_9EC2[g_BD92 - 1].f_0C * g_019C[unit].f_0A / 4;
+    if (g_9ECA[0].f_356 < g_C9EE && p3 == 0) {
+        if (g_9EC2[g_BD92 - 1].f_0C < 4) {
+            g_9EC2[g_BD92 - 1].f_0C = g_9EC2[g_BD92 - 1].f_0C + 1;
+            g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+        }
+        FUN_96984(g_BD92 - 1, 1);
+        FUN_3A631();
+        return 0;
+    }
+    if (g_9ECA[0].f_74 > 0) g_C9EE /= 2;
+    FUN_8EAB9(g_BD92 - 1, g_9226);
+    FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
+    FUN_5458B(g_BD92 - 1, g_C190);
+    FUN_1E9D3();
+    FUN_0DE88(4, 4, 0, 0);
+    if (g_C9E2 == 0)
+        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "H", -1);
+    else
+        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", g_9498, "A", -1);
+    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
+    FUN_54033(x + 8, y + 0x6c, g_C192, g_C190, g_C18C);
+    FUN_0DE88(0, 0, 2, 0);
+    FUN_1278A();
+    FUN_A1F6E();
+    FUN_1FCFF();
+    FUN_0F818();
+    FUN_11964();
+    FUN_08C3F("hlpentry", 0x17, (char *)g_BB7A, 0, 0x17, 10);
+    FUN_1A130(g_BB7A, 0x17);
+    done = 0;
+    FUN_1FC82(2);
+    while (!done) {
+        FUN_541D9(g_C192, g_C190, 0);
+        FUN_07246();
+        input = FUN_1FC38();
+        FUN_543D4(input, &i);
+        if (input == reject) {
+            done = 1;
+            FUN_0722B();
+            if (g_9EC2[g_BD92 - 1].f_0C < 4 && p3 == 0) {
+                g_9EC2[g_BD92 - 1].f_0C = g_9EC2[g_BD92 - 1].f_0C + 1;
+                g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
+            }
+            FUN_96984(g_BD92 - 1, 1);
+        }
+        if (input == accept) {
+            FUN_071FF();
+            g_C9E0 = 1;
+            g_9232[0][unit].f_00 = -20;
+            if (g_C9E2 == 0) g_9ECA[0].f_356 -= g_C9EE;
+            if (g_C9E2 % 2 == 1) {
+                g_9EC2[g_BD92 - 1].f_00 = g_9ECA[0].f_2E;
+                g_9EC2[g_BD92 - 1].f_01 = g_9ECA[0].f_30;
+                g_9EC2[g_BD92 - 1].f_02 = g_9ECA[0].f_32;
+            }
+            FUN_979A2(g_BD92 - 1);
+            result = 1;
+            done = 1;
+        }
+        FUN_1FB53(reject);
+        FUN_54033(x + 8, y + 0x6c, g_C192, g_C190, g_C18C);
+        if (!done) {
+            FUN_1278A();
+            FUN_A1F6E();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    if (result == 1) {
+        FUN_0DE88(4, 4, 4, 4);
+        FUN_1C841(x + 0x2d, y + 0x4b, 0x78, g_9ECA[0].f_76[p1].f_02, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
+        FUN_08211(&g_9EC6[unit], g_9ECA[0].f_76[p1].f_02, 0);
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_3A631();
+    FUN_B16B3();
+    FUN_4AB94();
+    FUN_1A147();
+    return result;
 }
 
 void far FUN_A26A2(void)
