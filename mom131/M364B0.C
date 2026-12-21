@@ -1,4 +1,5 @@
 /* FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
+   * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
    * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
    * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
    * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
@@ -1786,9 +1787,12 @@ int far FUN_M40174(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M401BF(void)
+int far FUN_M401BF(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile == 0xA5 || tile == 0xAE || tile == 0xAF || tile == 0xB0 || (tile > 0x123 && tile < 0x1C4))
+        return 1;
+    return 0;
 }
 
 void far FUN_M4021C(void)
