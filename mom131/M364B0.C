@@ -14,7 +14,8 @@
    FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
    FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
    FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
-   * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map. */
+   * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
+   FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -403,11 +404,85 @@ void far FUN_M382B9(int plane)
 
 void far FUN_M38575(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int ox, oy, x, y;
+    int i, j;
+    for (i = 0; i < 16; i++) {
+    retry0:
+        ox = i % 5 * 12;
+        oy = i / 5 * 10;
+        x = FUN_0FFA8(24) + ox - 1;
+        y = FUN_0FFA8(20) + oy - 1;
+        if (x >= 60)
+            x = x - 60;
+        if (y >= 40)
+            y = y - 40;
+        if (x < 0)
+            x = x + 60;
+        if (y < 0)
+            y = y + 40;
+        if (x < 3)
+            goto retry0;
+        if (y < 2)
+            goto retry0;
+        if (x >= 57)
+            goto retry0;
+        if (y >= 37)
+            goto retry0;
+        if (g_9CDC[0][y][x] == 0 && FUN_0FFA8(40) != 1)
+            goto retry0;
+        for (j = 0; j < i; j++)
+            if (FUN_10A48(x, y, g_9CCC[j].f_00, g_9CCC[j].f_01, 60) < 3)
+                goto retry0;
+        g_9CCC[i].f_00 = x;
+        g_9CCC[i].f_01 = y;
+        g_9CCC[i].f_02 = 0;
+        g_9CCC[i].f_2E = 0;
+        g_9CCC[i].f_03 = -1;
+        g_9CCC[i].f_04 = FUN_0FFA8(6) + 4;
+        FUN_M38A72(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, x, y);
+        if (FUN_M38C0F(i) == 1)
+            goto retry0;
+        FUN_M38CF9(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, g_9CCC[i].f_02, &g_9CCC[i].f_2D);
+    }
+    for (i = 16; i < 30; i++) {
+    retry1:
+        ox = (i - 20) % 5 * 12;
+        oy = (i - 20) / 5 * 20;
+        x = FUN_0FFA8(24) + ox - 1;
+        y = FUN_0FFA8(40) + oy - 1;
+        if (x >= 60)
+            x = x - 60;
+        if (y >= 40)
+            y = y - 40;
+        if (x < 0)
+            x = x + 60;
+        if (y < 0)
+            y = y + 40;
+        if (x < 3)
+            goto retry1;
+        if (y < 2)
+            goto retry1;
+        if (x >= 57)
+            goto retry1;
+        if (y >= 37)
+            goto retry1;
+        if (g_9CDC[0][y][x] == 0 && FUN_0FFA8(25) != 1)
+            goto retry1;
+        for (j = 0; j < i; j++)
+            if (g_9CCC[j].f_02 == 1)
+                if (FUN_10A48(x, y, g_9CCC[j].f_00, g_9CCC[j].f_01, 60) < 3)
+                    goto retry1;
+        g_9CCC[i].f_00 = x;
+        g_9CCC[i].f_01 = y;
+        g_9CCC[i].f_02 = 1;
+        g_9CCC[i].f_2E = 0;
+        g_9CCC[i].f_03 = -1;
+        g_9CCC[i].f_04 = FUN_0FFA8(11) + 9;
+        FUN_M38A72(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, x, y);
+        if (FUN_M38C0F(i) == 1)
+            goto retry1;
+        FUN_M38CF9(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, g_9CCC[i].f_02, &g_9CCC[i].f_2D);
+    }
 }
 
 void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
