@@ -92,10 +92,15 @@ struct Ability_List {
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
    that precede the frame offsets (FUN_138DC; the routines copy its first 16 bytes). */
-struct s_138DC {
-    int f_00, f_02, f_04, f_06, f_08;
-    char f_0A, f_0B;
-    int f_0C, f_0E;
+struct Picture_Header {
+    int width, height;
+    int next_frame;           /* the frame drawn next, from 0 */
+    int num_frames;
+    int loop_frame;           /* the frame drawing goes back to after the last */
+    char emm_handle;          /* EMS handle holding the picture's data; 0 when in conventional memory */
+    char emm_page;          /* EMS logical page where the data starts */
+    int emm_offset;           /* the data's offset in that page */
+    int palette_offset;           /* offset of the palette record from the header; 0 if none */
     char f_10, f_11;
 };
 struct Enemy_Group {

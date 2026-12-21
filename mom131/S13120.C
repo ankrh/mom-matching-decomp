@@ -464,9 +464,9 @@ replace_nonzero_next:
  */
 void far FUN_138DC(register int p1)
 {
-    struct s_138DC header;
+    struct Picture_Header header;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
-    if (header.f_0E != 0)
+    if (header.palette_offset != 0)
         FUN_0FE29(p1, 0);
 }
 
@@ -481,17 +481,17 @@ void far FUN_138DC(register int p1)
 void far FUN_13913(register int p1, register int p2, int p3)
 {
     int remap, frame, frame_off, frame_seg;
-    struct s_138DC header;
+    struct Picture_Header header;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
-    frame = header.f_04;
-    header.f_04++;
-    if (header.f_04 >= header.f_06)
-        FUN_07A7D(p3, 4, header.f_08);
+    frame = header.next_frame;
+    header.next_frame++;
+    if (header.next_frame >= header.num_frames)
+        FUN_07A7D(p3, 4, header.loop_frame);
     else
-        FUN_07A7D(p3, 4, header.f_04);
-    if (header.f_0E != 0)
+        FUN_07A7D(p3, 4, header.next_frame);
+    if (header.palette_offset != 0)
         FUN_0FE29(p3, frame);
-    if (header.f_0A == 0) {
+    if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
         /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
@@ -527,9 +527,9 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm mov frame_seg, ax
         asm pop es
         if (remap == 0)
-            FUN_12A6A(p1, p2, header.f_00, frame_off, frame_seg);
+            FUN_12A6A(p1, p2, header.width, frame_off, frame_seg);
         else
-            FUN_12B6A(p1, p2, header.f_00, frame_off, frame_seg);
+            FUN_12B6A(p1, p2, header.width, frame_off, frame_seg);
     } else {
         FUN_12D5C(p1, p2, p3, frame);
     }
@@ -546,15 +546,15 @@ void far FUN_13913(register int p1, register int p2, int p3)
 int far FUN_13A01(int p1, int p2, int p3)
 {
     int remap, frame, x2, y2, w, h, skipx, skipy, frame_off, frame_seg;
-    struct s_138DC header;
+    struct Picture_Header header;
     register int x, y;
 
     if (p1 > g_76DE) return 0;
     if (p2 > g_76E0) return 0;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
-    x2 = p1 + header.f_00 - 1;
+    x2 = p1 + header.width - 1;
     if (x2 < g_76DA) return 0;
-    y2 = p2 + header.f_02 - 1;
+    y2 = p2 + header.height - 1;
     if (y2 < g_76DC) return 0;
     if (p1 >= g_76DA) {
         skipx = 0;
@@ -572,15 +572,15 @@ int far FUN_13A01(int p1, int p2, int p3)
     }
     w = (x2 < g_76DE ? x2 : g_76DE) - x + 1;
     h = (y2 < g_76E0 ? y2 : g_76E0) - y + 1;
-    frame = header.f_04;
-    header.f_04++;
-    if (header.f_04 >= header.f_06)
-        FUN_07A7D(p3, 4, header.f_08);
+    frame = header.next_frame;
+    header.next_frame++;
+    if (header.next_frame >= header.num_frames)
+        FUN_07A7D(p3, 4, header.loop_frame);
     else
-        FUN_07A7D(p3, 4, header.f_04);
-    if (header.f_0E != 0)
+        FUN_07A7D(p3, 4, header.next_frame);
+    if (header.palette_offset != 0)
         FUN_0FE29(p3, frame);
-    if (header.f_0A == 0) {
+    if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
         /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
@@ -638,16 +638,16 @@ int far FUN_13A01(int p1, int p2, int p3)
 void far FUN_13BBB(int p1, int p2)
 {
     int remap, i, value, end, pos, page, handle, frame_off, frame_seg;
-    struct s_138DC header;
+    struct Picture_Header header;
     register int frame, start;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
-    frame = header.f_04;
-    header.f_04++;
-    if (header.f_04 >= header.f_06) FUN_07A7D(p1, 4, header.f_08);
-    else FUN_07A7D(p1, 4, header.f_04);
-    if (header.f_0E != 0) FUN_0FE29(p1, frame);
+    frame = header.next_frame;
+    header.next_frame++;
+    if (header.next_frame >= header.num_frames) FUN_07A7D(p1, 4, header.loop_frame);
+    else FUN_07A7D(p1, 4, header.next_frame);
+    if (header.palette_offset != 0) FUN_0FE29(p1, frame);
     FUN_16F96(p1, p2, frame);
-    if (header.f_0A == 0) {
+    if (header.emm_handle == 0) {
         value = FUN_07A29(p1, 16);
         if (value == 0) start = 0; else start = frame;
         end = frame;
@@ -691,9 +691,9 @@ void far FUN_13BBB(int p1, int p2)
     } else {
         /* Byte 10h of the picture's data in EMS: 10h past where the data starts (byte 0Bh,
            the logical page; word 0Ch, the offset in it), in the next 16K page if past its end. */
-        pos = header.f_0C + 16;
-        page = header.f_0B;
-        handle = header.f_0A;
+        pos = header.emm_offset + 16;
+        page = header.emm_page;
+        handle = header.emm_handle;
         if (pos >= 0x4000) { pos -= 0x4000; page++; }
         /* Assembly: DS switched (ASSEMBLY.md); EMS interrupt. */
         asm push ds
