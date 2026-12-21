@@ -23,16 +23,16 @@ void far FUN_EBF00(void)
         FUN_1278A();
         FUN_0F19E(1, -1);
     } else if (settings_screen_state != 3) settings_screen_state = -1;
-    load_screen_background = FUN_08266("LOAD.LBX", 0, g_998E);
-    quit_game_button = FUN_08283("LOAD.LBX", 2, g_998E);
-    load_game_button = FUN_08283("LOAD.LBX", 1, g_998E);
-    save_game_button = FUN_08283("LOAD.LBX", 3, g_998E);
-    ok_button = FUN_08283("LOAD.LBX", 4, g_998E);
-    load_game_button_disabled = FUN_08283("LOAD.LBX", 6, g_998E);
-    save_game_button_disabled = FUN_08283("LOAD.LBX", 7, g_998E);
-    saved_game_box = FUN_08283("LOAD.LBX", 9, g_998E);
-    save_slot_highlight = FUN_08283("LOAD.LBX", 10, g_998E);
-    settings_button = FUN_08283("LOAD.LBX", 12, g_998E);
+    load_screen_background = FUN_08266("LOAD.LBX", 0, screen_space);
+    quit_game_button = FUN_08283("LOAD.LBX", 2, screen_space);
+    load_game_button = FUN_08283("LOAD.LBX", 1, screen_space);
+    save_game_button = FUN_08283("LOAD.LBX", 3, screen_space);
+    ok_button = FUN_08283("LOAD.LBX", 4, screen_space);
+    load_game_button_disabled = FUN_08283("LOAD.LBX", 6, screen_space);
+    save_game_button_disabled = FUN_08283("LOAD.LBX", 7, screen_space);
+    saved_game_box = FUN_08283("LOAD.LBX", 9, screen_space);
+    save_slot_highlight = FUN_08283("LOAD.LBX", 10, screen_space);
+    settings_button = FUN_08283("LOAD.LBX", 12, screen_space);
     num_saved_game_slots = 0;
     for (i = 1; i < 9; i++) {
         strcpy(name, "SAVE");

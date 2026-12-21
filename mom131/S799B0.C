@@ -17,7 +17,7 @@
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
-   FUN_7AB77: loads g_998E's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
+   FUN_7AB77: loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
    g_C4FE, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
@@ -80,15 +80,15 @@ void far FUN_799B0(void)
         combat_effects[i] = FUN_07B09(0x1E);
     }
     FUN_07CC2(world_data_space);
-    FUN_07CC2(g_998E);
-    FUN_07E1C(g_998E, 0x3DE);
+    FUN_07CC2(screen_space);
+    FUN_07E1C(screen_space, 0x3DE);
     combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, world_data_space);
     combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, world_data_space);
     effect_frame_picture = FUN_08283(compix_lbx, 0x3B, world_data_space);
     for (i = 0; i < 14; i++) {
         (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, world_data_space);
     }
-    combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, g_998E);
+    combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, screen_space);
     FUN_79F7B();
     combat_info_left = 0x32;
     combat_info_top = 0xA;
@@ -129,7 +129,7 @@ void far FUN_799B0(void)
             FUN_0726C(1);
         }
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_07CF0(world_data_space);
     FUN_1E9D3();
     FUN_22515();
@@ -534,13 +534,13 @@ void far FUN_7A50E(int unit)
     table = FUN_07F20(handle);
     dir = 7;
     FUN_13D2C(table[dir], mode);
-    FUN_13BBB(table[dir], g_998C);
+    FUN_13BBB(table[dir], work_picture_buf);
     FUN_7B8A0(f35);
     FUN_7BD5E(f50);
     FUN_7B90E(f60);
     for (i = 0; i < count; i++) {
         FUN_D808B(frames, i, &x, &y);
-        FUN_15438(x, y - 4, unit_figures_picture, g_998C);
+        FUN_15438(x, y - 4, unit_figures_picture, work_picture_buf);
     }
 }
 
@@ -702,57 +702,57 @@ void far FUN_7AB77(void)
 {
     register int i;
 
-    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xF9));
-    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    g_C580 = FUN_08283(compix_lbx, 1, g_998E);
-    g_C57E = FUN_08283(compix_lbx, 2, g_998E);
-    g_C57C = FUN_08283(compix_lbx, 3, g_998E);
-    g_C57A = FUN_08283(compix_lbx, 4, g_998E);
-    g_C576 = FUN_08283(compix_lbx, 0x14, g_998E);
-    g_C578 = FUN_08283(compix_lbx, 0x15, g_998E);
-    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xF9));
+    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
+    g_C580 = FUN_08283(compix_lbx, 1, screen_space);
+    g_C57E = FUN_08283(compix_lbx, 2, screen_space);
+    g_C57C = FUN_08283(compix_lbx, 3, screen_space);
+    g_C57A = FUN_08283(compix_lbx, 4, screen_space);
+    g_C576 = FUN_08283(compix_lbx, 0x14, screen_space);
+    g_C578 = FUN_08283(compix_lbx, 0x15, screen_space);
+    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C4FE[0] = FUN_08283(compix_lbx, 5, g_998E);
-    g_C4FE[1] = FUN_08283(compix_lbx, 6, g_998E);
-    g_C4FE[2] = FUN_08283(compix_lbx, 7, g_998E);
-    g_C4FE[3] = FUN_08283(compix_lbx, 8, g_998E);
-    g_C4FE[4] = FUN_08283(compix_lbx, 9, g_998E);
-    g_C4FE[5] = FUN_08283(compix_lbx, 0xA, g_998E);
-    g_C4FE[6] = FUN_08283(compix_lbx, 0xB, g_998E);
-    g_C4FE[7] = FUN_08283(compix_lbx, 0xC, g_998E);
-    g_C4FE[8] = FUN_08283(compix_lbx, 0xD, g_998E);
-    g_C4FE[9] = FUN_08283(compix_lbx, 0xE, g_998E);
-    g_C4FE[10] = FUN_08283(compix_lbx, 0xF, g_998E);
-    g_C4FE[11] = FUN_08283(compix_lbx, 0x29, g_998E);
-    g_C4FE[12] = FUN_08283(compix_lbx, 0x3C, g_998E);
-    g_C4FE[13] = FUN_08283(compix_lbx, 0x4F, g_998E);
-    g_C4FE[14] = FUN_08283(compix_lbx, 0x50, g_998E);
-    g_C422 = FUN_08283(compix_lbx, 0x16, g_998E);
-    g_C42E = FUN_08283(compix_lbx, 0x17, g_998E);
-    g_C42C = FUN_08283(compix_lbx, 0x18, g_998E);
-    g_C42A = FUN_08283(compix_lbx, 0x1C, g_998E);
-    g_C428 = FUN_08283(compix_lbx, 0x1A, g_998E);
-    g_C424 = FUN_08283(compix_lbx, 0x19, g_998E);
-    g_C426 = FUN_08283(compix_lbx, 0x1B, g_998E);
+    g_C4FE[0] = FUN_08283(compix_lbx, 5, screen_space);
+    g_C4FE[1] = FUN_08283(compix_lbx, 6, screen_space);
+    g_C4FE[2] = FUN_08283(compix_lbx, 7, screen_space);
+    g_C4FE[3] = FUN_08283(compix_lbx, 8, screen_space);
+    g_C4FE[4] = FUN_08283(compix_lbx, 9, screen_space);
+    g_C4FE[5] = FUN_08283(compix_lbx, 0xA, screen_space);
+    g_C4FE[6] = FUN_08283(compix_lbx, 0xB, screen_space);
+    g_C4FE[7] = FUN_08283(compix_lbx, 0xC, screen_space);
+    g_C4FE[8] = FUN_08283(compix_lbx, 0xD, screen_space);
+    g_C4FE[9] = FUN_08283(compix_lbx, 0xE, screen_space);
+    g_C4FE[10] = FUN_08283(compix_lbx, 0xF, screen_space);
+    g_C4FE[11] = FUN_08283(compix_lbx, 0x29, screen_space);
+    g_C4FE[12] = FUN_08283(compix_lbx, 0x3C, screen_space);
+    g_C4FE[13] = FUN_08283(compix_lbx, 0x4F, screen_space);
+    g_C4FE[14] = FUN_08283(compix_lbx, 0x50, screen_space);
+    g_C422 = FUN_08283(compix_lbx, 0x16, screen_space);
+    g_C42E = FUN_08283(compix_lbx, 0x17, screen_space);
+    g_C42C = FUN_08283(compix_lbx, 0x18, screen_space);
+    g_C42A = FUN_08283(compix_lbx, 0x1C, screen_space);
+    g_C428 = FUN_08283(compix_lbx, 0x1A, screen_space);
+    g_C424 = FUN_08283(compix_lbx, 0x19, screen_space);
+    g_C426 = FUN_08283(compix_lbx, 0x1B, screen_space);
     for (i = 0; i < 9; i++) {
-        active_unit_attack_icons[i] = FUN_08283(compix_lbx, i + 0x1D, g_998E);
+        active_unit_attack_icons[i] = FUN_08283(compix_lbx, i + 0x1D, screen_space);
     }
     for (i = 0; i < 3; i++) {
-        movement_icons[i] = FUN_08283(compix_lbx, i + 0x26, g_998E);
+        movement_icons[i] = FUN_08283(compix_lbx, i + 0x26, screen_space);
     }
     for (i = 0; i < 18; i++) {
-        combat_stat_icons[i] = FUN_08283(compix_lbx, i + 0x3D, g_998E);
+        combat_stat_icons[i] = FUN_08283(compix_lbx, i + 0x3D, screen_space);
     }
-    damage_bar_picture = FUN_08283(compix_lbx, 0x12, g_998E);
-    FUN_07CC2(g_998E);
+    damage_bar_picture = FUN_08283(compix_lbx, 0x12, screen_space);
+    FUN_07CC2(screen_space);
     for (i = 0; i < 18; i++) {
-        g_C550[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x37);
+        g_C550[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x37);
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_7AF70();
 }
 void far FUN_7AF70(void)

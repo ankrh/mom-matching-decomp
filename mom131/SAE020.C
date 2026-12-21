@@ -21,12 +21,12 @@
  *   screen position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame 10.
  * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
  *   frame of spell_animation there over FUN_88174(a, b).
- * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades g_998C out at its
+ * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its
  *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
- * FUN_AF07F: like FUN_AEDF4, but draws g_998C sliding down at the old tile for 4 frames, then up at
+ * FUN_AF07F: like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
- *   when sound_effects is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
+ *   when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
  *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index num_vortexes and increments num_vortexes.
@@ -101,7 +101,7 @@ void far FUN_AE126(int player)
     for (i = 0; i < 0x24; i++) {
         counts[i] = 0;
     }
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     big = FUN_B1A03(0xB6);
     for (i = 0; i < g_C588; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
@@ -146,7 +146,7 @@ void far FUN_AE126(int player)
         }
         FUN_06DC3();
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 
 void far FUN_AE3E9(int player)
@@ -160,7 +160,7 @@ void far FUN_AE3E9(int player)
     for (unit = 0; unit < 3; unit++) {
         out[unit] = 0;
     }
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     FUN_B1A03(0x23);
     FUN_9ED16(0x5B);
     count = FUN_0FFA8(3) + 2;
@@ -185,7 +185,7 @@ void far FUN_AE3E9(int player)
     }
     FUN_07246();
     FUN_0726C(12);
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_07CF0(world_data_space);
 }
 void far FUN_AE597(int unit, int *out, int player, int value)
@@ -432,7 +432,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     FUN_767A0();
     FUN_88174(arg, spell);
     FUN_1291A();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     FUN_B1A03(spell);
     if (spell_sound != -1) {
         FUN_2467B(spell_sound);
@@ -462,7 +462,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
             FUN_0726C(1);
         }
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_F2840();
 }
 
@@ -535,18 +535,18 @@ void far FUN_AEDF4(int unit, int x, int y)
         FUN_1278A();
         FUN_767A0();
         if (i > 50) {
-            FUN_13176(45, 42, g_998C);
-            FUN_1312F(g_998C, unit_figures_picture);
-            FUN_17775(g_998C, i - 50);
-            FUN_15FD4(g_998C);
-            FUN_1530B(sx, sy, g_998C);
+            FUN_13176(45, 42, work_picture_buf);
+            FUN_1312F(work_picture_buf, unit_figures_picture);
+            FUN_17775(work_picture_buf, i - 50);
+            FUN_15FD4(work_picture_buf);
+            FUN_1530B(sx, sy, work_picture_buf);
         }
         if (i <= 100) {
-            FUN_13176(45, 42, g_998C);
-            FUN_1312F(g_998C, unit_figures_picture);
-            FUN_17775(g_998C, 100 - i);
-            FUN_15FD4(g_998C);
-            FUN_1530B(tx, ty, g_998C);
+            FUN_13176(45, 42, work_picture_buf);
+            FUN_1312F(work_picture_buf, unit_figures_picture);
+            FUN_17775(work_picture_buf, 100 - i);
+            FUN_15FD4(work_picture_buf);
+            FUN_1530B(tx, ty, work_picture_buf);
         }
         FUN_06DC3();
         FUN_0726C(2);
@@ -593,12 +593,12 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_07246();
         FUN_1278A();
         FUN_767A0();
-        FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, unit_figures_picture);
-        FUN_17775(g_998C, i * 20);
+        FUN_13176(45, 42, work_picture_buf);
+        FUN_1312F(work_picture_buf, unit_figures_picture);
+        FUN_17775(work_picture_buf, i * 20);
         FUN_0B250(0, 0, 0x13F, sy + 30);
-        FUN_15FD4(g_998C);
-        FUN_1530B(sx, sy + (5 - i) * 5, g_998C);
+        FUN_15FD4(work_picture_buf);
+        FUN_1530B(sx, sy + (5 - i) * 5, work_picture_buf);
         FUN_0B2A7();
         FUN_06DC3();
         FUN_0726C(2);
@@ -610,12 +610,12 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_07246();
         FUN_1278A();
         FUN_767A0();
-        FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, unit_figures_picture);
-        FUN_17775(g_998C, i * 20);
+        FUN_13176(45, 42, work_picture_buf);
+        FUN_1312F(work_picture_buf, unit_figures_picture);
+        FUN_17775(work_picture_buf, i * 20);
         FUN_0B250(0, 0, 0x13F, ty + 30);
-        FUN_15FD4(g_998C);
-        FUN_1530B(tx, ty + 20 - i * 5, g_998C);
+        FUN_15FD4(work_picture_buf);
+        FUN_1530B(tx, ty + 20 - i * 5, work_picture_buf);
         FUN_0B2A7();
         FUN_06DC3();
         FUN_0726C(2);
@@ -645,7 +645,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     unused_y = sy - 25;
     sx -= 13;
     sy -= 27;
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     FUN_B1A03(0x5A);
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
@@ -676,13 +676,13 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         FUN_1278A();
         FUN_767A0();
         FUN_88174(b, a);
-        FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, unit_figures_picture);
+        FUN_13176(45, 42, work_picture_buf);
+        FUN_1312F(work_picture_buf, unit_figures_picture);
         if (i > 6 && i < 14) {
-            FUN_17775(g_998C, (i - 6) * 14);
+            FUN_17775(work_picture_buf, (i - 6) * 14);
             FUN_0B250(0, 0, 0x13F, sy + 30);
-            FUN_15FD4(g_998C);
-            FUN_1530B(sx, sy + 21 - (i - 6) * 3, g_998C);
+            FUN_15FD4(work_picture_buf);
+            FUN_1530B(sx, sy + 21 - (i - 6) * 3, work_picture_buf);
             FUN_0B2A7();
         }
         FUN_06DC3();
@@ -692,7 +692,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_767A0();
     FUN_06DC3();
     tile_spell_animating = 0;
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_07CF0(world_data_space);
 }
 
@@ -955,14 +955,14 @@ int far FUN_AFE51(int unit, int animate)
     FUN_127E3();
     FUN_1291A();
     FUN_D20A6();
-    pics[0] = FUN_08266("monster", 0x2F, g_998E);
-    pics[1] = FUN_08283("specfx", 3, g_998E);
-    pics[2] = FUN_08283("specfx", 2, g_998E);
+    pics[0] = FUN_08266("monster", 0x2F, screen_space);
+    pics[1] = FUN_08283("specfx", 3, screen_space);
+    pics[2] = FUN_08283("specfx", 2, screen_space);
     pics[3] = pics[2];
-    pics[4] = FUN_08283("cmbtfx", 0x21, g_998E);
-    pics[5] = FUN_08283("cmbtfx", 3, g_998E);
+    pics[4] = FUN_08283("cmbtfx", 0x21, screen_space);
+    pics[5] = FUN_08283("cmbtfx", 3, screen_space);
     pics[6] = pics[2];
-    pics[7] = FUN_08283("cmbtfx", 4, g_998E);
+    pics[7] = FUN_08283("cmbtfx", 4, screen_space);
     for (i = 0; i < g_C588; i++) {
         actions[i] = FUN_0FFA8(8) - 1;
         frames = FUN_13DBE(pics[actions[i]]);
@@ -987,14 +987,14 @@ int far FUN_AFE51(int unit, int animate)
             FUN_88174(unit, 0x73);
             FUN_1291A();
             FUN_D20A6();
-            pics[0] = FUN_08266("monster", 0x2F, g_998E);
-            pics[1] = FUN_08283("specfx", 3, g_998E);
-            pics[2] = FUN_08283("specfx", 2, g_998E);
+            pics[0] = FUN_08266("monster", 0x2F, screen_space);
+            pics[1] = FUN_08283("specfx", 3, screen_space);
+            pics[2] = FUN_08283("specfx", 2, screen_space);
             pics[3] = pics[2];
-            pics[4] = FUN_08283("cmbtfx", 0x21, g_998E);
-            pics[5] = FUN_08283("cmbtfx", 3, g_998E);
+            pics[4] = FUN_08283("cmbtfx", 0x21, screen_space);
+            pics[5] = FUN_08283("cmbtfx", 3, screen_space);
             pics[6] = pics[2];
-            pics[7] = FUN_08283("cmbtfx", 4, g_998E);
+            pics[7] = FUN_08283("cmbtfx", 4, screen_space);
         }
         FUN_1295D();
         for (i = 0; i < g_C588; i++) {

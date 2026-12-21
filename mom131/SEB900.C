@@ -20,15 +20,15 @@ void far FUN_EB900(int entry)
     FUN_181FC(1, &standard_mouse_regions[0]);
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);
+        (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)(seg + 0x800) + (void near *)0,
-        (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
+        (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
     savedE8A2 = control_count;
     control_count = 0;
-    save = FUN_07D1E(g_998E, 0xfc);
+    save = FUN_07D1E(screen_space, 0xfc);
     FUN_10336((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
-    pic = FUN_07E1C(g_998E, 0xfa);
+    pic = FUN_07E1C(screen_space, 0xfa);
     FUN_07AAB();
     help_record = FUN_07AD2(0x418);
     count = 0;
@@ -41,7 +41,7 @@ void far FUN_EB900(int entry)
         if (next == -1) e++;
         else e = next;
         if (help_record->picture_lbx[0] != 0) {
-            pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, g_998E);
+            pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             FUN_13D92(pics[count]);
             FUN_13BBB(pics[count], pic);
             FUN_16368(pic, &ox, &picDy, &w, &h);
@@ -63,8 +63,8 @@ void far FUN_EB900(int entry)
         lineH = fontH + 2;
     }
     textX = maxW;
-    pic1 = FUN_08283("help", 0, g_998E);
-    pic2 = FUN_08283("help", 1, g_998E);
+    pic1 = FUN_08283("help", 0, screen_space);
+    pic2 = FUN_08283("help", 1, screen_space);
     y = 2;
     e = entry;
     for (i = 0; i < count; i++) {
@@ -98,7 +98,7 @@ void far FUN_EB900(int entry)
         if (next == -1) e++;
         else e = next;
         if (pics[i] != 0) {
-            pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, g_998E);
+            pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             FUN_13D92(pics[i]);
             FUN_13BBB(pics[i], pic);
             FUN_16368(pic, &ox, &oy, &w, &h);
@@ -124,9 +124,9 @@ void far FUN_EB900(int entry)
     FUN_07AB6();
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)g_998E + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+        (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)(g_998E + 0x800) + (void near *)0,
+        (void _seg *)(screen_space + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
     control_count = savedE8A2;
 }

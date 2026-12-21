@@ -30,7 +30,7 @@ void far FUN_6FA80(void)
     FUN_22515();
     FUN_224B9(FUN_6FD69, 1);
     saved_plane = g_BD86;
-    minimap_picture = FUN_07D1E(g_998E, 0x99);
+    minimap_picture = FUN_07D1E(screen_space, 0x99);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     surveyor_site_name = FUN_07B09(100);

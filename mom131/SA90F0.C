@@ -81,8 +81,8 @@ void far FUN_A90F0(int c, int d)
                         }
                     }
                     combat_wide_enchantments[i + k] = 0;
-                    FUN_07CC2(g_998E);
-                    pic = FUN_08283(specfx_caps_lbx, 0x34, g_998E);
+                    FUN_07CC2(screen_space);
+                    pic = FUN_08283(specfx_caps_lbx, 0x34, screen_space);
                     if (count < 5) {
                         if (count < 4) {
                             FUN_08211(message_buffer, 0, &spell_data[spell]);
@@ -94,7 +94,7 @@ void far FUN_A90F0(int c, int d)
                                   0);
                         count++;
                     }
-                    FUN_07CF0(g_998E);
+                    FUN_07CF0(screen_space);
                 }
             }
         }
@@ -132,8 +132,8 @@ void far FUN_A90F0(int c, int d)
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 p[k] = 0;
-                FUN_07CC2(g_998E);
-                pic = FUN_08283(specfx_lbx, 0x34, g_998E);
+                FUN_07CC2(screen_space);
+                pic = FUN_08283(specfx_lbx, 0x34, screen_space);
                 if (spell == 0x57) {
                     combat_map->wall_of_fire = 0;
                 }
@@ -150,7 +150,7 @@ void far FUN_A90F0(int c, int d)
                     FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
                     count++;
                 }
-                FUN_07CF0(g_998E);
+                FUN_07CF0(screen_space);
             }
         }
     }
@@ -266,8 +266,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 battle_units[u].movement_flags = battle_units[u].movement_flags ^ 8;
                             }
                             if (*count < 5) {
-                                FUN_07CC2(g_998E);
-                                pic = FUN_08283(specfx_lbx, 0x33, g_998E);
+                                FUN_07CC2(screen_space);
+                                pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                                 if (*count < 4) {
                                     FUN_08211(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
@@ -277,7 +277,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
-                                FUN_07CF0(g_998E);
+                                FUN_07CF0(screen_space);
                             }
                         }
                     }
@@ -295,8 +295,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                            spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
-                            FUN_07CC2(g_998E);
-                            pic = FUN_08283(specfx_lbx, 0x33, g_998E);
+                            FUN_07CC2(screen_space);
+                            pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                             battle_units[u].combat_enchantments = battle_units[u].combat_enchantments ^ mask;
                             if (j == 24) {
                                 unit_list[battle_units[u].unit_idx].level = FUN_9761F(battle_units[u].unit_idx);
@@ -315,7 +315,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
                             }
-                            FUN_07CF0(g_998E);
+                            FUN_07CF0(screen_space);
                         }
                     }
                 }
@@ -324,8 +324,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 chance = FUN_B207C(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
-                    FUN_07CC2(g_998E);
-                    pic = FUN_08283(specfx_lbx, 0x33, g_998E);
+                    FUN_07CC2(screen_space);
+                    pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
                     if (*count < 5) {
                         if (*count < 4) {
@@ -338,20 +338,20 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
-                    FUN_07CF0(g_998E);
+                    FUN_07CF0(screen_space);
                 }
             }
             if ((battle_units[u].combat_spells & 2) && battle_units[u].confusion == 2) {
                 chance = FUN_B207C(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
-                    FUN_07CC2(g_998E);
+                    FUN_07CC2(screen_space);
                     if (battle_units[u].owner == g_C586) {
                         battle_units[u].owner = g_C584;
                     } else {
                         battle_units[u].owner = g_C586;
                     }
-                    pic = FUN_08283(specfx_lbx, 0x33, g_998E);
+                    pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
                     if (*count < 5) {
                         if (*count < 4) {
@@ -364,7 +364,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
-                    FUN_07CF0(g_998E);
+                    FUN_07CF0(screen_space);
                 }
             }
         } else {
@@ -379,8 +379,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         if (bit == 0x1000) {
                             battle_units[u].web_hit_points = 0;
                         }
-                        FUN_07CC2(g_998E);
-                        pic = FUN_08283(specfx_lbx, 0x33, g_998E);
+                        FUN_07CC2(screen_space);
+                        pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {
@@ -394,7 +394,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                       0, 1, 0);
                             *count = *count + 1;
                         }
-                        FUN_07CF0(g_998E);
+                        FUN_07CF0(screen_space);
                     }
                 }
             }
@@ -463,7 +463,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             }
             return 0;
         }
-        FUN_07CC2(g_998E);
+        FUN_07CC2(screen_space);
         big = FUN_B1A03(spell);
         FUN_9ED16(spell);
         frames = FUN_13DBE(spell_animation);
@@ -520,7 +520,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             FUN_06DC3();
             FUN_0726C(2);
         }
-        FUN_07CF0(g_998E);
+        FUN_07CF0(screen_space);
         FUN_1278A();
         FUN_767A0();
         FUN_06DC3();
@@ -618,16 +618,16 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
             FUN_B1A03(0x23);
             FUN_AF5D2(a, b, d);
         } else {
-            FUN_07CC2(g_998E);
+            FUN_07CC2(screen_space);
             big = FUN_B1A03(spell);
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
             if (spell == 0x0B) {
                 FUN_AEAD6(a, b, d);
             } else {
                 FUN_AED48(a, b, big, d, spell);
             }
         }
-        FUN_07CF0(g_998E);
+        FUN_07CF0(screen_space);
     } else if (spell == 0x6D || spell == 0x96 || spell == 0xC2 || spell == 0x73 ||
                spell == 0x95) {
         FUN_AA6DD(side, spell, c, d);

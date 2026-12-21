@@ -111,6 +111,6 @@ void far FUN_M49B83(void)
 {
     credits_top_line = 0;
     credits_scroll_y = 95;
-    credits_bitmap = FUN_07D1E(g_998E, 0xC35);
+    credits_bitmap = FUN_07D1E(screen_space, 0xC35);
     FUN_13176(0x118, 0x7A, credits_bitmap);
 }

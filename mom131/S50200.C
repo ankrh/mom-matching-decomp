@@ -418,7 +418,7 @@ int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
 
 void far FUN_50CC9(void)
 {
-    minimap_picture = FUN_07D1E(g_998E, 0x12f);
+    minimap_picture = FUN_07D1E(screen_space, 0x12f);
     spell_target_mouse_regions = FUN_07AD2(0x618);
     spell_target_prompt = FUN_07B09(100);
 }

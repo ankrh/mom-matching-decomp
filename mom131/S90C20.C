@@ -164,7 +164,7 @@ void far FUN_90E8B(int mode, int per)
     int extra;
 
     n = per;
-    spell_list = FUN_07F20(FUN_07D1E(g_998E, 0xD));
+    spell_list = FUN_07F20(FUN_07D1E(screen_space, 0xD));
     research_per_realm = FUN_07AD2(0xC);
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
@@ -259,8 +259,8 @@ int far FUN_9122D(int p)
     int val;
 
     FUN_07AAB();
-    FUN_07CC2(g_998E);
-    spell_list = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xD));
+    FUN_07CC2(screen_space);
+    spell_list = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xD));
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
     num_summoning_or_arcane = 0;
@@ -354,7 +354,7 @@ int far FUN_9122D(int p)
             spell_book_pages[i].spells[j] = 0;
     }
     FUN_92F8D(6);
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     if (g_944C > num_spell_book_pages)
         g_944C = num_spell_book_pages - 2;
     return result;
@@ -554,10 +554,10 @@ void far FUN_921A7(int px, int y)
     int color;
 
     x = px;
-    FUN_07CC2(g_998E);
-    color = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x41A);
+    FUN_07CC2(screen_space);
+    color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x41A);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
@@ -583,7 +583,7 @@ void far FUN_921A7(int px, int y)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
     FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 
 void far FUN_923B5(int px, int y, int p)
@@ -637,11 +637,11 @@ void far FUN_92548(int dir, int mode, int p)
     FUN_15BC0("book", 0);
     if (mode == 0)
         FUN_4A5D0();
-    FUN_07CC2(g_998E);
-    color = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x410);
-    color2 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x578);
+    FUN_07CC2(screen_space);
+    color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x410);
+    color2 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x578);
     for (k = 0; k < 6; k++) {
-        realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
     }
     FUN_0F4D3(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
@@ -744,7 +744,7 @@ void far FUN_92548(int dir, int mode, int p)
         }
         FUN_06DC3();
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     if (mode == 0)
         FUN_224B9(FUN_B072F, 2);
     else

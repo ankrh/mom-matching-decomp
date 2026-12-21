@@ -110,7 +110,7 @@ void far FUN_578B0(void)
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[0]);
-                    pic = FUN_07D1E(g_998E, 1);
+                    pic = FUN_07D1E(screen_space, 1);
                     FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                     FUN_224B9(FUN_57E27, 1);
@@ -126,7 +126,7 @@ void far FUN_578B0(void)
                 FUN_0722B();
                 FUN_1A147();
                 if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[0]);
-                pic = FUN_07D1E(g_998E, 1);
+                pic = FUN_07D1E(screen_space, 1);
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
@@ -274,15 +274,15 @@ void far FUN_58266(void)
     for (i = 0; i < 6; i++)
         hero_item_slot_fields[i] = FUN_07B09(6);
     hero_portrait_fields = FUN_07B09(12);
-    hero_items_picture_buf = FUN_07D1E(g_998E, 30);
-    g_958C = FUN_08283("ARMYLIST", 5, g_998E);
-    g_958A = FUN_08283("ARMYLIST", 6, g_998E);
-    g_9588 = FUN_08283("ARMYLIST", 7, g_998E);
-    g_9586 = FUN_08283("ARMYLIST", 8, g_998E);
+    hero_items_picture_buf = FUN_07D1E(screen_space, 30);
+    g_958C = FUN_08283("ARMYLIST", 5, screen_space);
+    g_958A = FUN_08283("ARMYLIST", 6, screen_space);
+    g_9588 = FUN_08283("ARMYLIST", 7, screen_space);
+    g_9586 = FUN_08283("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
         hero = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, g_998E);
+            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
     }
 }
 

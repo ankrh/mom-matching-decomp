@@ -58,7 +58,7 @@ int *item_power_fields;   /* -1000 for a gap */
 int next_item_picture_button;
 int item_screen_done_button;
 int *item_type_buttons;
-int item_picture_work_buf;   /* segment of a block of g_998E that item pictures are drawn in */
+int item_picture_work_buf;   /* segment of a block of screen_space that item pictures are drawn in */
 int chosen_spell_list_entry;   /* 0-27 on the spell list's page; -1 none */
 int item_spell_embedded;
 int new_item_picture;
@@ -84,28 +84,28 @@ void far FUN_8B3D0(void)
     chosen_item_type_pictures = FUN_07B09(0x14);
     known_embeddable_spells = FUN_07B09(0x78);
     FUN_08C3F("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
-    entry = FUN_08266("SPELLSCR", 0xD, g_998E);
+    entry = FUN_08266("SPELLSCR", 0xD, screen_space);
     FUN_1278A();
     FUN_13913(0, 0, entry);
     FUN_1291A();
     FUN_12778();
-    item_done_button_picture = FUN_08266("SPELLSCR", 0x18, g_998E);
+    item_done_button_picture = FUN_08266("SPELLSCR", 0x18, screen_space);
     for (i = 0; i < 0x10; i++) {
         item_name_field_colors[i] = i % 4 + 0xB1;
     }
     for (i = 0; i < 10; i++) {
-        item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0xE, g_998E);
+        item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0xE, screen_space);
     }
     for (i = 0; i < 10; i++) {
-        chosen_item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0x19, g_998E);
+        chosen_item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0x19, screen_space);
     }
-    g_CA42 = FUN_08283("SPELLSCR", 0x23, g_998E);
-    g_CA40 = FUN_08283("SPELLSCR", 0x24, g_998E);
-    charges_label_picture = FUN_08283("SPELLSCR", 0x25, g_998E);
+    g_CA42 = FUN_08283("SPELLSCR", 0x23, screen_space);
+    g_CA40 = FUN_08283("SPELLSCR", 0x24, screen_space);
+    charges_label_picture = FUN_08283("SPELLSCR", 0x25, screen_space);
     for (i = 0; i < 4; i++) {
-        charges_choice_pictures[i] = FUN_08283("SPELLSCR", i + 0x26, g_998E);
+        charges_choice_pictures[i] = FUN_08283("SPELLSCR", i + 0x26, screen_space);
     }
-    item_picture_work_buf = FUN_07E1C(g_998E, 0x1E);
+    item_picture_work_buf = FUN_07E1C(screen_space, 0x1E);
     item_spell_embedded = 0;
     item_type_bit = 1;
 }

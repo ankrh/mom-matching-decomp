@@ -18,8 +18,8 @@
  * FUN_3D00C: draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.
  */
 #include "MOM.H"
-int g_998C;
-int g_998E;
+int work_picture_buf;
+int screen_space;
 int g_9990;
 int transition_zoom_steps;    /* frames of the zoom transition */
 int transition_zoom_y;    /* screen y the zoom transition starts from */
@@ -744,9 +744,9 @@ void far FUN_3BE07(void)
     } else {
         x = 0xD7;
         y = 0x93;
-        FUN_07CC2(g_998E);
-        image = FUN_07E1C(g_998E, 500);
-        FUN_07CF0(g_998E);
+        FUN_07CC2(screen_space);
+        image = FUN_07E1C(screen_space, 500);
+        FUN_07CF0(screen_space);
         FUN_3CCCF(g_9644, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);
@@ -865,7 +865,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_127E3();
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    image = FUN_07D1E(g_998E, 500);
+    image = FUN_07D1E(screen_space, 500);
     strcpy(text_buf, "The ");
     strcat(text_buf, city_size_names[city_list[g_9644].size]);
     strcat(text_buf, " of ");
@@ -992,7 +992,7 @@ void far FUN_3CC78(void)
 {
     int value;
 
-    minimap_picture = FUN_07D1E(g_998E, 0x12f);
+    minimap_picture = FUN_07D1E(screen_space, 0x12f);
     if (city_list[g_9644].producing >= 100) {
         value = city_list[g_9644].producing - 100;
         FUN_6A2D5(value, 1);

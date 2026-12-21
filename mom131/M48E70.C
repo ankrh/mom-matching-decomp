@@ -22,9 +22,9 @@ void far FUN_M48E70(void)
 
     colors[0] = 0x4F;
     colors[1] = 0xA3;
-    music = FUN_08266("music.lbx", 0x70, g_998E);
-    FUN_07CC2(g_998E);
-    sound_a = FUN_08283("soundfx.lbx", 0x73, g_998E);
+    music = FUN_08266("music.lbx", 0x70, screen_space);
+    FUN_07CC2(screen_space);
+    sound_a = FUN_08283("soundfx.lbx", 0x73, screen_space);
     if (background_music == 1) FUN_2467B(music);
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
@@ -53,31 +53,31 @@ void far FUN_M48E70(void)
             }
             if (scene == 4 && frame == 0 && sound_effects == 1) FUN_2467B(sound_a);
             if (scene == 5 && frame == 10) {
-                FUN_07CF0(g_998E);
-                FUN_07CC2(g_998E);
-                sound_a = FUN_08283("soundfx.lbx", 4, g_998E);
-                sound_b = FUN_08283("soundfx.lbx", 0x74, g_998E);
+                FUN_07CF0(screen_space);
+                FUN_07CC2(screen_space);
+                sound_a = FUN_08283("soundfx.lbx", 4, screen_space);
+                sound_b = FUN_08283("soundfx.lbx", 0x74, screen_space);
                 if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 6 && frame == 0 && sound_effects == 1) FUN_2467B(sound_b);
             if (scene == 7 && frame == 2) {
-                FUN_07CF0(g_998E);
-                FUN_07CC2(g_998E);
-                sound_a = FUN_08283("soundfx.lbx", 1, g_998E);
-                sound_c = FUN_08283("soundfx.lbx", 0x1B, g_998E);
+                FUN_07CF0(screen_space);
+                FUN_07CC2(screen_space);
+                sound_a = FUN_08283("soundfx.lbx", 1, screen_space);
+                sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
                 if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 9 && frame == 0) {
-                FUN_07CF0(g_998E);
-                FUN_07CC2(g_998E);
-                sound_a = FUN_08283("soundfx.lbx", 0x76, g_998E);
-                sound_c = FUN_08283("soundfx.lbx", 0x1B, g_998E);
+                FUN_07CF0(screen_space);
+                FUN_07CC2(screen_space);
+                sound_a = FUN_08283("soundfx.lbx", 0x76, screen_space);
+                sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
                 if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 11 && frame == 2) {
-                FUN_07CF0(g_998E);
-                FUN_07CC2(g_998E);
-                sound_a = FUN_08283("soundfx.lbx", 3, g_998E);
+                FUN_07CF0(screen_space);
+                FUN_07CC2(screen_space);
+                sound_a = FUN_08283("soundfx.lbx", 3, screen_space);
                 if (sound_effects == 1) FUN_2467B(sound_a);
             }
             if (scene == 8 && frame == 3 && sound_effects == 1) FUN_2467B(sound_c);

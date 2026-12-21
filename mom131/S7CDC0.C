@@ -26,7 +26,7 @@ void far FUN_7CDC0(void)
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_1278A();
-    i = FUN_08266("HALOFAM", 0, g_998E);
+    i = FUN_08266("HALOFAM", 0, screen_space);
     FUN_13913(0, 0, i);
     FUN_0F818();
     FUN_0F3DE(0, 255);
@@ -37,11 +37,11 @@ void far FUN_7CDC0(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    score_year_picture = FUN_08266("HALOFAM", 0x1D, g_998E);
-    score_spell_picture = FUN_08283("HALOFAM", 0x1E, g_998E);
-    score_fame_picture = FUN_08283("HALOFAM", 0x1F, g_998E);
-    score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, g_998E);
-    score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, g_998E);
+    score_year_picture = FUN_08266("HALOFAM", 0x1D, screen_space);
+    score_spell_picture = FUN_08283("HALOFAM", 0x1E, screen_space);
+    score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);
+    score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, screen_space);
+    score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, screen_space);
     FUN_224B9(FUN_7D1A1, 2);
     if (spell_of_mastery_winner == g_BD8C)
         for (i = 1; i < num_players; i++)
@@ -49,7 +49,7 @@ void far FUN_7CDC0(void)
     count = 0;
     for (i = 0; i < num_players; i++)
         if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) {
-            banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, g_998E);
+            banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             count++;
         }
     FUN_1A147();

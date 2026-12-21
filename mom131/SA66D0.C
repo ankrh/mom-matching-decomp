@@ -16,7 +16,7 @@
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (unit_list) owned by player.
    FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets screen_transition to 3.
    FUN_A8E11: for each wizard i below num_players other than 0 and player, with wizard_records[i] f_128[player] set to 1, lowers its f_152[player] by 25 (to no less than -100), copies it to player's f_152[i], and clears both f_4B0 entries between them.
-   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(g_998E).
+   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(screen_space).
  */
 #include "MOM.H"
 
@@ -176,12 +176,12 @@ int far FUN_A6BD1(int player)
         if (player == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, p) != 0) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(g_998E);
+            FUN_07CC2(screen_space);
             FUN_B1D29(0xBB);
             FUN_B1A03(0xBB);
             FUN_B1D9F(x, y, p);
             FUN_B16B3();
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
         }
         FUN_A44A0(x, y, p, 0xBB);
         FUN_65F71(-3, player, unit_list[x].owner, 8, 0, x);
@@ -222,10 +222,10 @@ int far FUN_A6E16(int player)
     ok = 0;
     if (player == 0) {
         FUN_4A5D0();
-        FUN_07CC2(g_998E);
+        FUN_07CC2(screen_space);
         ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
-    pic = FUN_08283("soundfx", 0x6A, g_998E);
+    pic = FUN_08283("soundfx", 0x6A, screen_space);
     if (ok == 1 && player == 0) {
         FUN_0F31B(1, 4);
         FUN_15BC0("specfx", 0x2D);
@@ -258,7 +258,7 @@ int far FUN_A6E16(int player)
     }
     FUN_2467B(pic);
     FUN_B16CC();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return ok;
 }
 
@@ -334,7 +334,7 @@ int far FUN_A70B8(int player)
         if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(g_998E);
+            FUN_07CC2(screen_space);
             FUN_B1D29(0xF);
             FUN_B1A03(0xF);
             for (i = 0; i < 2; i++) {
@@ -380,7 +380,7 @@ int far FUN_A70B8(int player)
                 FUN_0726C(2);
             }
             FUN_B16B3();
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
         } else {
             if (FUN_EDA5A(x, y, p)) {
                 FUN_C4786(x, y, p);
@@ -509,7 +509,7 @@ int far FUN_A7607(int player)
         }
     }
     FUN_B16B3();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return ok;
 }
 
@@ -526,7 +526,7 @@ int far FUN_A7AA2(int player)
 
     changed = 0;
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     ok = 1;
     if (player == 0) {
         done = 0;
@@ -584,7 +584,7 @@ int far FUN_A7AA2(int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return ok;
 }
 
@@ -610,12 +610,12 @@ int far FUN_A8017(int player)
 
     stop = 0;
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     saveP = g_BD86;
     saveX = g_BD8A;
     saveY = g_BD88;
     if (player == 0) {
-        pic = FUN_08283("soundfx", 0x6A, g_998E);
+        pic = FUN_08283("soundfx", 0x6A, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
@@ -701,7 +701,7 @@ int far FUN_A8017(int player)
     g_BD8A = saveX;
     g_BD88 = saveY;
     g_BD86 = saveP;
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return ok;
 }
 
@@ -715,7 +715,7 @@ int far FUN_A8518(int player)
     int ok;
 
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     if (player == 0) {
         ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
     } else {
@@ -733,7 +733,7 @@ int far FUN_A8518(int player)
         FUN_979A2(city);
     }
     FUN_B16B3();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return ok;
 }
 
@@ -758,8 +758,8 @@ int far FUN_A8690(int player)
     saveX = g_BD8A;
     saveY = g_BD88;
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
-    pic = FUN_08283("soundfx", 0x6A, g_998E);
+    FUN_07CC2(screen_space);
+    pic = FUN_08283("soundfx", 0x6A, screen_space);
     if (player == 0) {
         ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
     } else {
@@ -801,7 +801,7 @@ int far FUN_A8690(int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     g_BD86 = saveP;
     g_BD8A = saveX;
     g_BD88 = saveY;
@@ -831,7 +831,7 @@ int far FUN_A889C(int player)
     names[3] = "Life Ward";
     names[4] = "Death Ward";
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     if (player == 0) {
         done = 0;
         ok = 1;
@@ -967,6 +967,6 @@ void far FUN_A8ECE(int player)
         FUN_4A5D0();
         FUN_45A86();
         FUN_46755();
-        FUN_07CF0(g_998E);
+        FUN_07CF0(screen_space);
     }
 }

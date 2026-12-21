@@ -3,7 +3,7 @@
               attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard g_BD8C's
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
-   FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
+   FUN_76D57: draws the unit info box: for unit g_C582 its work_picture_buf figure centered, its stats,
               owner's hero name or its unit_types type name, and damage bar; with no unit, the
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
@@ -203,17 +203,17 @@ void far FUN_76D57(void)
         FUN_D7E43(battle_units[g_C582].figure_pictures_idx, 2, battle_units[g_C582].owner, battle_units[g_C582].enchantment_outline, 0);
         FUN_7B90E(battle_units[g_C582].picture_effect);
         if (unit_types[unit_list[battle_units[g_C582].unit_idx].unit_type].abilities & 0x40) {
-            FUN_15FEC(g_998C, 1);
+            FUN_15FEC(work_picture_buf, 1);
         }
         type = battle_units[g_C582].unit_idx;
         kind = unit_list[type].unit_type;
         x = 0x54;
         y = 0xAD;
-        FUN_16368(g_998C, &left, &top, &width, &height);
+        FUN_16368(work_picture_buf, &left, &top, &width, &height);
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
-        FUN_15FD4(g_998C);
-        FUN_152D2(x, y, g_998C);
+        FUN_15FD4(work_picture_buf);
+        FUN_152D2(x, y, work_picture_buf);
         FUN_77379();
         colors[0] = 0xE3;
         colors[1] = 0xF3;
@@ -233,14 +233,14 @@ void far FUN_76D57(void)
         FUN_77729(g_C582, 0x76, 0xC3);
     } else {
         FUN_13D2C(vortex_picture, 1);
-        FUN_13BBB(vortex_picture, g_998C);
+        FUN_13BBB(vortex_picture, work_picture_buf);
         FUN_13D2C(vortex_picture, vortex_frame);
         x = 0x52;
         y = 0xAA;
-        FUN_16368(g_998C, &left, &top, &width, &height);
+        FUN_16368(work_picture_buf, &left, &top, &width, &height);
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
-        FUN_1530B(x, y, g_998C);
+        FUN_1530B(x, y, work_picture_buf);
         colors[0] = 0xE3;
         colors[1] = 0xF3;
         FUN_0C6BD(0, colors);

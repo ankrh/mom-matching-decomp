@@ -308,10 +308,10 @@ int far FUN_83F12(int unit, int *slot)
 
     FUN_138DC(g_946E);
     FUN_0F4C8();
-    FUN_07CC2(g_998E);
-    work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+    FUN_07CC2(screen_space);
+    work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+        realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
@@ -352,26 +352,26 @@ int far FUN_83F12(int unit, int *slot)
                 help_regions[i + 9].help_entry = -1;
         }
         if (input == next && num_spell_book_pages - 2 > cur_spell_book_page) {
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
             FUN_0722B();
             FUN_92548(1, 1, unit);
             cur_spell_book_page += 2;
-            FUN_07CC2(g_998E);
-            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            FUN_07CC2(screen_space);
+            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
                 FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         if (input == prev && cur_spell_book_page > 1) {
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
             FUN_0722B();
             FUN_92548(0, 1, unit);
             cur_spell_book_page -= 2;
-            FUN_07CC2(g_998E);
-            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            FUN_07CC2(screen_space);
+            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
+                realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
                 FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
@@ -430,7 +430,7 @@ int far FUN_83F12(int unit, int *slot)
     FUN_22515();
     FUN_1A147();
     FUN_07AB6();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_1E9D3();
     *slot = idx;
     FUN_F2840();

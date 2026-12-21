@@ -1,6 +1,6 @@
 /* * FUN_C60E0: clears the word new_building_percent.
    * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags f_43[],
-   *            loads city_view_buf/city_view_areas/city_view_grid from g_998E, seeds the random generator by map cell, sets
+   *            loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random generator by map cell, sets
    *            city_has_fortress/city_has_summoning_circle from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
    *            the animation counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
    * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied
@@ -77,10 +77,10 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     if (extra < 3) extra = 0;
     if (extra > 0x22 && extra < 0x64) extra = 0;
     seed = FUN_0FF59();
-    FUN_07CC2(g_998E);
-    city_view_buf = FUN_07E1C(g_998E, 0x4E2);
-    city_view_areas = (struct City_View_Area far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
-    city_view_grid = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
+    FUN_07CC2(screen_space);
+    city_view_buf = FUN_07E1C(screen_space, 0x4E2);
+    city_view_areas = (struct City_View_Area far *)FUN_07F20(FUN_07E1C(screen_space, 0xB0));
+    city_view_grid = (int (far *)[23])FUN_07F20(FUN_07E1C(screen_space, 0x2C));
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
@@ -112,7 +112,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     FUN_0BB1E(x, y, x, y + 0x5F, 0);
     FUN_0BB1E(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
     if (new_building_percent < 100) new_building_percent += 10;
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 void far FUN_C6462(int x0, int y0)
 {
@@ -411,7 +411,7 @@ void far FUN_C6462(int x0, int y0)
     FUN_13D2C(city_ground_picture, city_ground_frame);
     FUN_13BBB(city_ground_picture, city_view_buf);
     ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
-    FUN_13BBB(g_CA80, g_998C);
+    FUN_13BBB(g_CA80, work_picture_buf);
     FUN_C73C3(city_view_buf);
     FUN_152D2(x0 + 1, y0 + 0x11, city_view_buf);
 }
@@ -789,88 +789,88 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (city_list[player].buildings[v] == 2) {
                     pic = sold_building_pictures[building_data[v].shape];
                     FUN_13D2C(pic, city_view_frame);
-                    FUN_15FD4(g_998C);
-                    FUN_13BBB(pic, g_998C);
+                    FUN_15FD4(work_picture_buf);
+                    FUN_13BBB(pic, work_picture_buf);
                 } else {
                     FUN_13D2C(building_pictures[v], city_view_frame);
-                    FUN_13BBB(building_pictures[v], g_998C);
-                    if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                    FUN_15FD4(g_998C);
+                    FUN_13BBB(building_pictures[v], work_picture_buf);
+                    if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                    FUN_15FD4(work_picture_buf);
                 }
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
                     FUN_13D2C(evil_presence_picture, city_view_frame);
-                    FUN_13BBB(evil_presence_picture, g_998C);
-                    if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                    FUN_15FD4(g_998C);
-                    FUN_152D2(sx, sy - 0x20, g_998C);
+                    FUN_13BBB(evil_presence_picture, work_picture_buf);
+                    if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                    FUN_15FD4(work_picture_buf);
+                    FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 }
             }
             if (v == 0x69 && extra != 0x69) {
                 FUN_13D2C(dark_rituals_picture, city_view_frame);
-                FUN_13BBB(dark_rituals_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(dark_rituals_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x69, 1);
             }
             if (v == 0x64 && extra != 0x64) {
                 FUN_13D2C(city_rock_pictures[0], city_view_frame);
-                FUN_13BBB(city_rock_pictures[0], g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(city_rock_pictures[0], work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x64, 1);
             }
             if (v == 0x65 && extra != 0x65) {
                 FUN_13D2C(earth_gate_picture, city_view_frame);
-                FUN_13BBB(earth_gate_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(earth_gate_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x65, 0);
             }
             if (v == 0x66 && extra != 0x66) {
                 FUN_13D2C(stream_of_life_picture, city_view_frame);
-                FUN_13BBB(stream_of_life_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(stream_of_life_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x66, 0);
             }
             if (v == 0x67 && extra != 0x67) {
                 FUN_13D2C(astral_gate_picture, city_view_frame);
-                FUN_13BBB(astral_gate_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(astral_gate_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x67, 0);
             }
             if (v == 0x68 && extra != 0x68) {
                 FUN_13D2C(fortress_picture, city_view_frame);
-                FUN_13BBB(fortress_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x2F, g_998C);
+                FUN_13BBB(fortress_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x2F, work_picture_buf);
                 FUN_CA247(sx, sy, 0x68, 4);
             }
             if (v == 0x6A && extra != 0x6A) {
                 FUN_13D2C(altar_of_battle_picture, city_view_frame);
-                FUN_13BBB(altar_of_battle_picture, g_998C);
-                if (v == new_building) FUN_17775(g_998C, new_building_percent);
-                FUN_15FD4(g_998C);
-                FUN_152D2(sx, sy - 0x20, g_998C);
+                FUN_13BBB(altar_of_battle_picture, work_picture_buf);
+                if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+                FUN_15FD4(work_picture_buf);
+                FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 FUN_CA247(sx, sy, 0x6A, 1);
             }
         }
     }
     if (city_list[player].buildings[0x42 - 0x1F] == 1) {
         FUN_13D2C(city_walls_picture, 0);
-        FUN_13BBB(city_walls_picture, g_998C);
-        if (v == new_building) FUN_17775(g_998C, new_building_percent);
-        FUN_15FD4(g_998C);
-        FUN_152D2(x, y + 0x52, g_998C);
+        FUN_13BBB(city_walls_picture, work_picture_buf);
+        if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
+        FUN_15FD4(work_picture_buf);
+        FUN_152D2(x, y + 0x52, work_picture_buf);
         city_view_areas[num_city_view_areas].building = 0x23;
         city_view_areas[num_city_view_areas].x1 = x;
         city_view_areas[num_city_view_areas].y1 = y + 0x52;

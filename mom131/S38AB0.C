@@ -117,7 +117,7 @@ int g_9390;
 char far *g_9392;
 char far *g_9396;
 int combat_tile_pictures[55]; /* by combat_map tile, 0 .. 0x2F loaded */
-int g_9408[6];
+int notice_realm_pictures[6];
 int button_click_sound;
 char g_9416[4];
 int g_941A;

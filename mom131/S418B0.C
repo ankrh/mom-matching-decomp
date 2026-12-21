@@ -1,7 +1,7 @@
 /*
    FUN_418B0 runs the city g_9644 build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    FUN_41D4C allocates six buffers and stores their addresses in globals.
-   FUN_41D9F allocates build_item_picture_buf from g_998E (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
+   FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
@@ -21,7 +21,7 @@ int city_garrison_full;  /* 1 when the city already holds 9 units */
 int num_unit_choices;  /* units come first in build_choices */
 int num_supported_choices;  /* choices from here on are refused for lack of population */
 int num_build_choices;
-int build_item_picture_buf;  /* segment of a 30-paragraph block of g_998E that item pictures are drawn in */
+int build_item_picture_buf;  /* segment of a 30-paragraph block of screen_space that item pictures are drawn in */
 int g_C004;
 int build_ok_control;
 int build_cancel_control;
@@ -201,7 +201,7 @@ void far FUN_41D9F(void)
 {
     int n;
 
-    build_item_picture_buf = FUN_07D1E(g_998E, 30);
+    build_item_picture_buf = FUN_07D1E(screen_space, 30);
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         n = ((int *)build_choices)[build_choice_idx] - 100;
         FUN_6A2D5(n, 1);

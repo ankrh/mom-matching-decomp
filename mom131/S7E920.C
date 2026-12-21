@@ -1,5 +1,5 @@
 /*
- * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from g_998E.
+ * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from screen_space.
  * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
@@ -16,15 +16,15 @@ void far FUN_7E920(void)
 {
     int i;
 
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0xF9));
-    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 0xF9));
+    combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C8A2 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 4));
-    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
-    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
-    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
+    g_C8A2 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 4));
+    holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
+    leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
 }
 
 int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)

@@ -625,9 +625,9 @@ void far FUN_64C83(void)
     unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = FUN_07AD2(22);
     right_relation_images = FUN_07B09(22);
-    diplomacy_background = FUN_08266("DIPLOMAC", 0, g_998E);
-    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
-    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
+    diplomacy_background = FUN_08266("DIPLOMAC", 0, screen_space);
+    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
     FUN_1278A();
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
@@ -660,11 +660,11 @@ void far FUN_64E3C(void)
     ally_list = FUN_07B09(20);
     left_relation_images = FUN_07B09(22);
     right_relation_images = FUN_07B09(22);
-    g_979A = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, g_998E);
-    g_9918 = FUN_08283("BACKGRND", 18, g_998E);
-    portrait_appear_image = FUN_08283("DIPLOMAC", mood, g_998E);
-    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, g_998E);
-    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, g_998E);
+    g_979A = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
+    g_9918 = FUN_08283("BACKGRND", 18, screen_space);
+    portrait_appear_image = FUN_08283("DIPLOMAC", mood, screen_space);
+    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
 }
 
 void far FUN_64FAD(void)
@@ -680,8 +680,8 @@ void far FUN_65006(void)
     int mood, image;
     register int i;
     mood = wizard_records[diplomacy_wizard].portrait + 38;
-    image = FUN_08266("DIPLOMAC", mood, g_998E);
-    g_9918 = FUN_08283("BACKGRND", 18, g_998E);
+    image = FUN_08266("DIPLOMAC", mood, screen_space);
+    g_9918 = FUN_08283("BACKGRND", 18, screen_space);
     FUN_07246();
     FUN_0726C(6);
     for (i = 0; i < 5; i++) {

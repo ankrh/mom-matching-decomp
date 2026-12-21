@@ -40,7 +40,7 @@ int far FUN_61010(void)
         music = FUN_08266("MUSIC", song, g_9390);
         FUN_2467B(music);
     }
-    pic = FUN_08266("EVENTS", event_type - 1, g_998E);
+    pic = FUN_08266("EVENTS", event_type - 1, screen_space);
     FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
     FUN_24A57();
     FUN_0F3DE(0, 0xFF);

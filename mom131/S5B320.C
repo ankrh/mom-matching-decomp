@@ -2,7 +2,7 @@
  * FUN_5B320: founds an outpost (new city_list record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
- * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
+ * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(screen_space, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
  * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
@@ -252,7 +252,7 @@ void far FUN_5BC07(void)
     g_BF9E = FUN_07B09(52);
     g_BF9C = FUN_07B09(52);
     g_BFA0 = FUN_07B09(52);
-    r = FUN_07D1E(g_998E, 1);
+    r = FUN_07D1E(screen_space, 1);
 }
 
 void far FUN_5BC64(int n, int *x1, int *y1, int *x2, int *y2)

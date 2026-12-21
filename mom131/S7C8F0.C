@@ -19,7 +19,7 @@ void far FUN_7C8F0(void)
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_1278A();
-    picture = FUN_08266("HALOFAM", 0, g_998E);
+    picture = FUN_08266("HALOFAM", 0, screen_space);
     FUN_13913(0, 0, picture);
     FUN_0F818();
     FUN_1291A();

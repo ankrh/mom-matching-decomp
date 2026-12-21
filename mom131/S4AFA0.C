@@ -203,11 +203,11 @@ void far FUN_4B56E(void)
     text_buf = FUN_07B09(80);
     g_BF9E = FUN_07B09(52);
     g_BF9C = FUN_07B09(52);
-    minimap_picture = FUN_07D1E(g_998E, 0x99);
-    g_9514 = FUN_08283("RELOAD", 0x15, g_998E);
-    g_950E = FUN_08283("RELOAD", 0x16, g_998E);
-    g_9512 = FUN_08283("ARMYLIST", 1, g_998E);
-    g_9510 = FUN_08283("ARMYLIST", 2, g_998E);
+    minimap_picture = FUN_07D1E(screen_space, 0x99);
+    g_9514 = FUN_08283("RELOAD", 0x15, screen_space);
+    g_950E = FUN_08283("RELOAD", 0x16, screen_space);
+    g_9512 = FUN_08283("ARMYLIST", 1, screen_space);
+    g_9510 = FUN_08283("ARMYLIST", 2, screen_space);
 }
 
 void far FUN_4B622(void)

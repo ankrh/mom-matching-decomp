@@ -2646,7 +2646,7 @@ extern int g_I4768, g_I4766, g_I4764, g_I4762, g_I4760, g_I475E, g_I475C, g_I475
 extern char g_I4756[];
 extern int g_I4754, g_I4752, g_I4750, g_I474E, g_I474C, g_I474A, g_I4748;
 extern char g_I4726[];
-extern int g_I4724, g_I4722, g_I4720, g_I471E, g_I471C, g_I471A, g_I4718;
+extern int g_I4724, itemmake_config_midi_irq, itemmake_config_midi_driver, itemmake_config_midi_io, itemmake_config_digi_irq, itemmake_config_digi_driver, itemmake_config_digi_io;
 /* S3A900.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
 extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
@@ -2671,9 +2671,9 @@ extern char g_I4524[];
 extern struct Wizard_Record wizard_records[];
 /* I060B0.C */
 extern char g_I26DA[];
-extern int g_I26D8;
+extern int itemmake_screen_transition;
 extern char g_I23E2[];
-extern int g_I23E0, g_I23DE, g_I23DC;
+extern int itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps;
 /* S3A900.C */
 extern struct Player_Hero far *player_heroes;
 extern struct Overland_Unit far *unit_list;
@@ -2735,7 +2735,7 @@ extern int g_9990;
 /* I060B0.C */
 extern char g_I23DA[];
 /* S3A900.C */
-extern int g_998E, g_998C;
+extern int screen_space, work_picture_buf;
 /* M05A00.C */
 extern char g_M5E6A[];
 /* S38AB0.C */
@@ -2777,24 +2777,24 @@ extern char g_9416[];
 extern int button_click_sound;
 /* I060B0.C */
 extern char g_I236C[];
-extern int g_I236A;
+extern int show_frame_time;
 extern char g_I1F8A[];
-extern int g_I1F88;
+extern int spell_list_picture;
 extern char g_I1F86[];
-extern int g_I1F84, g_I1F82;
+extern int spell_list_prev_picture, spell_list_next_picture;
 extern char g_I1F36[];
-extern int g_I1F34;
+extern int warning_sound;
 extern char g_I1F30[];
-extern int g_I1F2E;
+extern int itemmake_button_click_sound;
 /* S38AB0.C */
-extern int g_9408[];
+extern int notice_realm_pictures[];
 /* I060B0.C */
-extern int g_I1D56[];
+extern int itemmake_item_pictures[];
 extern struct Spelldat_Record far *spelldat_records;
-extern char far *g_I1D4E, g_I1D46[];
-extern int g_I1D44, g_I1D42;
+extern char far *itemmake_premade_items_used, g_I1D46[];
+extern int itemmake_item_glow_delay, itemmake_item_glow_step;
 extern struct Item_Data far *item_data;
-extern int g_I1D3C, g_I1D3A, item_cost, column_lengths[], chosen_powers[], num_chosen_powers, done_button_picture, item_picture, spell_embedded;
+extern int cur_item, first_spell_entry, item_cost, column_lengths[], chosen_powers[], num_chosen_powers, done_button_picture, item_picture, spell_embedded;
 extern int third_column_scroll, chosen_spell_entry, item_picture_buf, type_buttons[], done_button, scroll_down_button, scroll_up_button, next_picture_button, up_arrow_picture;
 extern int down_arrow_picture, power_fields[], name_field, prev_picture_button, left_arrow_picture, right_arrow_picture, num_embeddable_spells;
 extern char item_name[];

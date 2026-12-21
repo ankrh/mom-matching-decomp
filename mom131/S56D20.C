@@ -253,11 +253,11 @@ void far FUN_576CB(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(20);
     mirror_book_pictures = FUN_07B09(40);
-    g_958E[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, g_998E);
+    g_958E[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
-        g_954A[i] = FUN_08283("MAGIC", i + 0x21, g_998E);
+        g_954A[i] = FUN_08283("MAGIC", i + 0x21, screen_space);
     for (i = 0; i < 15; i++)
-        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3C, g_998E);
+        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3C, screen_space);
     mirror_num_books = 0;
     for (realm = 0; realm < 5; realm++) {
         base = realm * 3;

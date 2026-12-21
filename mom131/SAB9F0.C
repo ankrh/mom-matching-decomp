@@ -484,11 +484,11 @@ int far FUN_ACA3D(register int a)
         kind = FUN_AC84E(x, y, z);
         if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, z) != 0)) {
             FUN_4A5D0();
-            FUN_07CC2(g_998E);
-            hdl = FUN_08283("soundfx", 0x6A, g_998E);
+            FUN_07CC2(screen_space);
+            hdl = FUN_08283("soundfx", 0x6A, screen_space);
             FUN_B1D29(0x84);
-            spell_animation = FUN_07E1C(g_998E, 0x1E);
-            h = FUN_07E1C(g_998E, 0x1E);
+            spell_animation = FUN_07E1C(screen_space, 0x1E);
+            h = FUN_07E1C(screen_space, 0x1E);
             FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
             g_BD86 = z;
             sx = x;
@@ -600,7 +600,7 @@ int far FUN_ACA3D(register int a)
             FUN_2467B(hdl);
         }
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     g_BD8A = save8A;
     g_BD88 = save88;
     g_BD86 = save86;
@@ -763,12 +763,12 @@ void far FUN_AD52E(int arg)
         if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(g_998E);
+            FUN_07CC2(screen_space);
             FUN_B1A03(0x2B);
             FUN_B1D29(0x2B);
             FUN_B1D9F(x, y, z);
             FUN_B16B3();
-            FUN_07CF0(g_998E);
+            FUN_07CF0(screen_space);
         }
         FUN_97B30(spell_data[43].f_20.w, a, x, y, z, -1);
     }
@@ -807,7 +807,7 @@ int far FUN_AD83C(register int a)
     register int r;
 
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     if (a == 0) {
         r = 1;
         ok = 0;
@@ -843,7 +843,7 @@ int far FUN_AD83C(register int a)
         unit_list[u].experience = 0;
         unit_list[u].level = 0;
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return r;
 }
 
@@ -858,7 +858,7 @@ int far FUN_ADA97(register int a)
     int ok;
 
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     if (a == 0) {
         ok = 0;
         r = 1;
@@ -887,7 +887,7 @@ int far FUN_ADA97(register int a)
                 && wizard_records[0].enchantments[22] > 0))
             FUN_B73AF(u, 3, a);
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return r;
 }
 
@@ -902,7 +902,7 @@ int far FUN_ADCA5(int arg)
     register int r;
 
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     if (a == 0) {
         do
             r = FUN_50200(5, &u, &x, &y, &z, &sx, "Spell of Return");
@@ -921,7 +921,7 @@ int far FUN_ADCA5(int arg)
         wizard_records[a].capital_race = city_list[u].race;
         FUN_B73AF(u, 0xD6, a);
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     return r;
 }
 

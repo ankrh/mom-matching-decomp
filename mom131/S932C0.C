@@ -36,10 +36,10 @@ void far FUN_932C0(register int mode)
     delays[3] = 0x5A;
     FUN_22515();
     FUN_15BC0("book", 1);
-    FUN_07CC2(g_998E);
-    color = FUN_07E1C(g_998E, 0x708);
-    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, g_998E);
-    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, g_998E);
+    FUN_07CC2(screen_space);
+    color = FUN_07E1C(screen_space, 0x708);
+    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
+    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
     for (i = 0; i < 4; i++) {
         FUN_1278A();
         FUN_1295D();
@@ -128,7 +128,7 @@ void far FUN_932C0(register int mode)
         FUN_06DC3();
     }
     FUN_224B9(FUN_93854, 2);
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 
 void far FUN_93854(void)
@@ -137,10 +137,10 @@ void far FUN_93854(void)
 
     anim_frame = (anim_frame + 1) % 8;
     FUN_0F4D3(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
-    FUN_07CC2(g_998E);
-    color = FUN_07E1C(g_998E, 0x708);
-    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, g_998E);
-    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, g_998E);
+    FUN_07CC2(screen_space);
+    color = FUN_07E1C(screen_space, 0x708);
+    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
+    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
     FUN_1295D();
     if (spell_book_mode > 1) {
         if (cur_spell_book_page != 0)
@@ -157,7 +157,7 @@ void far FUN_93854(void)
         FUN_0C62F(1);
         FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 
 void far FUN_939B3(void)
@@ -179,17 +179,17 @@ void far FUN_93A35(void)
 {
     signed char value;
     value = wizard_records[0].primary_realm;
-    wizard_picture = FUN_08266("Wizlab", wizard_records[0].portrait, g_998E);
+    wizard_picture = FUN_08266("Wizlab", wizard_records[0].portrait, screen_space);
     FUN_138DC(wizard_picture);
-    g_C96E = FUN_08266("Wizlab", 19, g_998E);
+    g_C96E = FUN_08266("Wizlab", 19, screen_space);
     FUN_1278A();
     FUN_13913(0, 0, g_C96E);
     FUN_1291A();
     FUN_12778();
-    g_C96E = FUN_08266("Wizlab", 20, g_998E);
-    familiar_picture = FUN_08283("Wizlab", value + 14, g_998E);
-    g_C96C = FUN_08283("Wizlab", 21, g_998E);
-    wizard_picture = FUN_08283("Wizlab", wizard_records[0].portrait, g_998E);
+    g_C96E = FUN_08266("Wizlab", 20, screen_space);
+    familiar_picture = FUN_08283("Wizlab", value + 14, screen_space);
+    g_C96C = FUN_08283("Wizlab", 21, screen_space);
+    wizard_picture = FUN_08283("Wizlab", wizard_records[0].portrait, screen_space);
 }
 
 int far FUN_93B00(int spell, int mode)
@@ -244,7 +244,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_0F31B(10, 11);
         FUN_0F31B(0, 0);
         FUN_90E8B(2, 4);
-        spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
+        spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
         FUN_1278A();
         FUN_13913(0, 0, spell_book_screen_picture);
         FUN_1291A();
@@ -288,14 +288,14 @@ int far FUN_93B00(int spell, int mode)
                 }
             }
         }
-        FUN_07DE7(g_998E);
+        FUN_07DE7(screen_space);
         for (i = 0; i < 16; i++)
-            spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 12));
+            spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 12));
         FUN_944E5(cur_spell_book_page);
-        FUN_07CC2(g_998E);
-        work_picture_buf2 = FUN_07E1C(g_998E, 0x708);
-        work_picture_buf1 = FUN_07E1C(g_998E, 0x145);
-        spell_animation = FUN_08283("SPECFX", 0x31, g_998E);
+        FUN_07CC2(screen_space);
+        work_picture_buf2 = FUN_07E1C(screen_space, 0x708);
+        work_picture_buf1 = FUN_07E1C(screen_space, 0x145);
+        spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
         FUN_08211(text, 0, spell_descriptions[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, work_picture_buf1);
         cost = FUN_9807C(0, cur_spell, 0);
@@ -326,7 +326,7 @@ int far FUN_93B00(int spell, int mode)
             if (anim_frame == 0)
                 screen_transition = 0;
         }
-        FUN_07CF0(g_998E);
+        FUN_07CF0(screen_space);
         FUN_22515();
         if (mode == 1) {
             count = 0;
@@ -369,9 +369,9 @@ int far FUN_93B00(int spell, int mode)
         FUN_181FC(1, &standard_mouse_regions[0]);
         FUN_06DC3();
     } else {
-        FUN_07DE7(g_998E);
+        FUN_07DE7(screen_space);
         FUN_4A5D0();
-        pic = FUN_08283("Spellscr", 0x3C, g_998E);
+        pic = FUN_08283("Spellscr", 0x3C, screen_space);
         FUN_224B9(FUN_93A17, 2);
         FUN_1278A();
         FUN_44927();
@@ -475,15 +475,15 @@ void far FUN_946DC(void)
     FUN_90E8B(2, 4);
     cur_spell_book_page = g_9448;
     spell_book_mode = 2;
-    spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
+    spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
     FUN_1278A();
     FUN_13913(0, 0, spell_book_screen_picture);
     FUN_1291A();
     FUN_12778();
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
-    FUN_07DE7(g_998E);
+    FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 9));
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();
@@ -681,16 +681,16 @@ int far FUN_95103(void)
             done++;
     if (done == 0)
         return 0;
-    spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
+    spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
     FUN_1278A();
     FUN_13913(0, 0, spell_book_screen_picture);
     FUN_1291A();
     FUN_90E8B(2, 4);
     FUN_181FC(1, &standard_mouse_regions[0]);
     spell_book_mode = 0;
-    FUN_07DE7(g_998E);
+    FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)
-        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+        spell_descriptions[i] = (char far *)FUN_07F20(FUN_07E1C(screen_space, 9));
     cur_spell_book_page = g_9448;
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);

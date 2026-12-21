@@ -27,9 +27,9 @@ void far FUN_A09B0(void)
 void far FUN_A09F7(void)
 {
     FUN_4A5D0();
-    report_scroll_pic = FUN_08283("Scroll", 5, g_998E);
-    scroll_up_arrow_pic = FUN_08283("Scroll", 0, g_998E);
-    scroll_down_arrow_pic = FUN_08283("Scroll", 1, g_998E);
+    report_scroll_pic = FUN_08283("Scroll", 5, screen_space);
+    scroll_up_arrow_pic = FUN_08283("Scroll", 0, screen_space);
+    scroll_down_arrow_pic = FUN_08283("Scroll", 1, screen_space);
 }
 
 int far FUN_A0A45(int show_empty)
@@ -160,7 +160,7 @@ int far FUN_A0A45(int show_empty)
         }
         if (!done) { FUN_1278A(); FUN_A09B0(); FUN_06DC3(); }
     }
-    FUN_22515(); FUN_07CF0(g_998E); FUN_B16B3(); FUN_127E3();
+    FUN_22515(); FUN_07CF0(screen_space); FUN_B16B3(); FUN_127E3();
 }
 
 /* FUN_0D400 and FUN_0C8E7 are void but leave the end x in AX, which this routine uses */

@@ -310,7 +310,7 @@ void far FUN_06DC3(void)
         FUN_0F818();
         break;
     case 4:
-        FUN_10731(transition_zoom_x, transition_zoom_y, transition_zoom_steps, g_998E + 0x190);
+        FUN_10731(transition_zoom_x, transition_zoom_y, transition_zoom_steps, screen_space + 0x190);
         break;
     default:
         FUN_0F818();

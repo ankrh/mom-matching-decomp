@@ -12,7 +12,7 @@
  * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in text_buf, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or scene_frame passes 30, then restores the screen.
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, magic_nodes entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or scene_frame passes 90, then restores the screen.
- * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a g_998E buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
+ * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
  * FUN_6E90E: draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
  */
@@ -179,7 +179,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_0F19E(3, -1);
     FUN_0F818();
     FUN_1278A();
-    i = FUN_08266("WIZLAB", 0x13, g_998E);
+    i = FUN_08266("WIZLAB", 0x13, screen_space);
     FUN_13913(0, 0, i);
     FUN_1291A();
     FUN_129A0();
@@ -211,10 +211,10 @@ int far FUN_6E3DC(int winner, int loser)
         }
         strcat(text_buf, ".");
     }
-    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[winner].portrait, g_998E);
-    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[loser].portrait, g_998E);
-    conquest_front_picture = FUN_08283("CONQUEST", 0xE, g_998E);
-    conquest_back_picture = FUN_08283("CONQUEST", 0xF, g_998E);
+    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[winner].portrait, screen_space);
+    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[loser].portrait, screen_space);
+    conquest_front_picture = FUN_08283("CONQUEST", 0xE, screen_space);
+    conquest_back_picture = FUN_08283("CONQUEST", 0xF, screen_space);
     FUN_15BC0("CONQUEST", 0x11);
     if (background_music == 1) {
         i = 0x6D;
@@ -348,11 +348,11 @@ int far FUN_6E9EA(void)
     y = 0x3C - (scene_frame - 1) * 10;
     FUN_13A01(x + 0x64, y + 0x78, conquest_front_picture);
     FUN_1291A();
-    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[conquest_defeated].portrait, g_998E);
-    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, g_998E);
-    conquest_defeated_animation = FUN_08283("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, g_998E);
-    conquest_effect_animation = FUN_08283("CONQUEST", 0x10, g_998E);
-    conquest_front_picture = FUN_08283("CONQUEST", 0x20, g_998E);
+    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
+    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
+    conquest_defeated_animation = FUN_08283("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, screen_space);
+    conquest_effect_animation = FUN_08283("CONQUEST", 0x10, screen_space);
+    conquest_front_picture = FUN_08283("CONQUEST", 0x20, screen_space);
     if (sound_effects == 1) {
         switch (wizard_records[conquest_defeated].portrait) {
         case 2:
@@ -365,7 +365,7 @@ int far FUN_6E9EA(void)
             sound = 0x23;
             break;
         }
-        conquest_sound = FUN_08283("SOUNDFX", sound, g_998E);
+        conquest_sound = FUN_08283("SOUNDFX", sound, screen_space);
     }
 }
 
@@ -485,7 +485,7 @@ void far FUN_6EE2F(int player)
     FUN_0F19E(5, -1);
     FUN_0F818();
     FUN_1278A();
-    pic = FUN_08266("WIN", 0, g_998E);
+    pic = FUN_08266("WIN", 0, screen_space);
     FUN_13913(0, 0, pic);
     switch (wizard_records[player].portrait) {
     case 1:
@@ -509,11 +509,11 @@ void far FUN_6EE2F(int player)
         n = 0x11;
         break;
     }
-    pic = FUN_08266("WIN", n, g_998E);
+    pic = FUN_08266("WIN", n, screen_space);
     FUN_13913(0x16, 0x8F, pic);
     FUN_1291A();
     FUN_129A0();
-    ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, g_998E);
+    ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, screen_space);
     win_overlay_picture = FUN_08266("WIN", 1, world_data_space);
     FUN_15BC0("WIN", 2);
     if (background_music == 1) {
@@ -611,8 +611,8 @@ void far FUN_6F208(int player)
     FUN_0F818();
     FUN_1278A();
     defeat_frame_idx = 0;
-    ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, g_998E);
-    defeat_scaled_picture = FUN_07E1C(g_998E, 0x190);
+    ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);
+    defeat_scaled_picture = FUN_07E1C(screen_space, 0x190);
     FUN_15BC0("LOSE", 0);
     if (background_music == 1) {
         h = FUN_08266("MUSIC", 0x6E, g_9390);
@@ -732,8 +732,8 @@ void far FUN_6F66A(int player)
     text_buf = FUN_07AD2(100);
     strcpy(text_buf, wizard_records[player].name);
     strcat(text_buf, " begins casting the Spell Of Return.");
-    conquest_defeated_animation = FUN_08266("VORTEX", 0, g_998E);
-    conquest_front_picture = FUN_08283("CMBTFX", 0x1B, g_998E);
+    conquest_defeated_animation = FUN_08266("VORTEX", 0, screen_space);
+    conquest_front_picture = FUN_08283("CMBTFX", 0x1B, screen_space);
     FUN_224B9(FUN_6F78B, 6);
     scene_frame = 0;
     done = 0;

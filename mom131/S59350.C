@@ -182,7 +182,7 @@ void far FUN_599B1(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    historian_background = FUN_08266("RELOAD", 0, g_998E);
+    historian_background = FUN_08266("RELOAD", 0, screen_space);
     FUN_1278A();
     FUN_138DC(historian_background);
     FUN_0F3BB(0, 255);
@@ -319,7 +319,7 @@ void far FUN_5A0F5(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    astrologer_background = FUN_08266("RELOAD", 1, g_998E);
+    astrologer_background = FUN_08266("RELOAD", 1, screen_space);
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
@@ -556,11 +556,11 @@ void far FUN_5A906(int plane)
     colors[4] = banner_colors[6][4];
     colors[5] = neutral_banner_color;
     FUN_1278A();
-    pic = FUN_08266("RELOAD", 2, g_998E);
+    pic = FUN_08266("RELOAD", 2, screen_space);
     FUN_13913(0, 0, pic);
-    cartographer_map_picture = FUN_07D1E(g_998E, 0x9c4);
+    cartographer_map_picture = FUN_07D1E(screen_space, 0x9c4);
     for (i = 0; i < 6; i++)
-        pics[i] = FUN_08283("RELOAD", i + 3, g_998E);
+        pics[i] = FUN_08283("RELOAD", i + 3, screen_space);
     FUN_D3A4A(plane, cartographer_map_picture);
     FUN_152D2(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     FUN_0DE88(1, 1, 0, 0);

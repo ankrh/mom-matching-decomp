@@ -26,10 +26,10 @@ void far FUN_A1BD0(void)
     FUN_44927();
     FUN_1291A();
     FUN_12778();
-    hire_background = FUN_08283("HIRE", 2, g_998E);
-    merchant_button = FUN_08283("HIRE", 1, g_998E);
-    item_picture_work_buf = FUN_07E1C(g_998E, 1200);
-    work_picture_buf2 = FUN_07E1C(g_998E, 30);
+    hire_background = FUN_08283("HIRE", 2, screen_space);
+    merchant_button = FUN_08283("HIRE", 1, screen_space);
+    item_picture_work_buf = FUN_07E1C(screen_space, 1200);
+    work_picture_buf2 = FUN_07E1C(screen_space, 30);
 }
 
 void far FUN_A1C40(void)
@@ -94,7 +94,7 @@ void far FUN_A1D62(void)
             FUN_06DC3();
         }
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_1E9D3();
     FUN_22515();
 }
@@ -103,13 +103,13 @@ void far FUN_A1EB4(int n)
 {
     register int i = n;
     FUN_181FC(1, &standard_mouse_regions[0]);
-    FUN_07DE7(g_998E);
+    FUN_07DE7(screen_space);
     FUN_07AC1();
     FUN_6A2A4();
-    minimap_picture = FUN_07E1C(g_998E, 0x12F);
-    hire_background = FUN_08283("HIRE", 0, g_998E);
-    item_picture_work_buf = FUN_07E1C(g_998E, 30);
-    g_C9E4 = FUN_08283("HIRE", 4, g_998E);
+    minimap_picture = FUN_07E1C(screen_space, 0x12F);
+    hire_background = FUN_08283("HIRE", 0, screen_space);
+    item_picture_work_buf = FUN_07E1C(screen_space, 30);
+    g_C9E4 = FUN_08283("HIRE", 4, screen_space);
     hero_name = FUN_07B09(13);
     if (i > 34)
         FUN_6A2D5(i, 1);
@@ -358,8 +358,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_3A631();
     FUN_B16B3();
     FUN_22515();
-    FUN_07CF0(g_998E);
-    ((void (far *)(int))FUN_07AB6)(g_998E);
+    FUN_07CF0(screen_space);
+    ((void (far *)(int))FUN_07AB6)(screen_space);
     FUN_4AB94();
     FUN_1A147();
     return result;

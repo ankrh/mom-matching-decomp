@@ -1,10 +1,10 @@
 /*
    FUN_7B750: counts the units still in play on the g_C586 and g_C584 sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of g_998C.
-   FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of g_998C.
-   FUN_7B90E: calls FUN_15FD4 on g_998C, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
+   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of work_picture_buf.
+   FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of work_picture_buf.
+   FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
-   FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(g_998C, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
+   FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(work_picture_buf, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
    FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
@@ -71,40 +71,40 @@ void far FUN_7B8A0(int player)
 
     k = wizard_records[player].banner;
     for (i = 0; i < 5; i++) {
-        FUN_173E7(g_998C, i + 0xD6, banner_colors[k][i]);
+        FUN_173E7(work_picture_buf, i + 0xD6, banner_colors[k][i]);
     }
 }
 
 void far FUN_7B8ED(int side)
 {
     if (g_C58A == side) {
-        FUN_173E7(g_998C, 1, 0xC6);
+        FUN_173E7(work_picture_buf, 1, 0xC6);
     }
 }
 
 void far FUN_7B90E(int mode)
 {
-    FUN_15FD4(g_998C);
+    FUN_15FD4(work_picture_buf);
     switch (mode) {
     case 1:
-        FUN_15708(g_998C, 0xE8, 0xE8);
-        FUN_177E5(g_998C, 1);
+        FUN_15708(work_picture_buf, 0xE8, 0xE8);
+        FUN_177E5(work_picture_buf, 1);
         break;
     case 2:
-        FUN_15708(g_998C, 0xE8, 0xE8);
-        FUN_17867(g_998C, 0x68);
+        FUN_15708(work_picture_buf, 0xE8, 0xE8);
+        FUN_17867(work_picture_buf, 0x68);
         break;
     case 3:
-        FUN_15708(g_998C, 0xE8, 0xE8);
-        FUN_17867(g_998C, 0x28);
+        FUN_15708(work_picture_buf, 0xE8, 0xE8);
+        FUN_17867(work_picture_buf, 0x28);
         break;
     case 4:
-        FUN_15708(g_998C, 0xE8, 0xE8);
-        FUN_1387D(g_998C, 0xE9);
+        FUN_15708(work_picture_buf, 0xE8, 0xE8);
+        FUN_1387D(work_picture_buf, 0xE9);
         break;
     case 5:
-        FUN_15708(g_998C, 1, 0xE4);
-        FUN_15708(g_998C, 0xE8, 0xE8);
+        FUN_15708(work_picture_buf, 1, 0xE4);
+        FUN_15708(work_picture_buf, 0xE8, 0xE8);
         break;
     }
 }
@@ -195,8 +195,8 @@ void far FUN_7B9EA(int unit)
 void far FUN_7BD5E(int row)
 {
     if (row != -1) {
-        FUN_160C6(g_998C, 0xFF);
-        FUN_161A8(g_998C, 0xFF, realm_glow_colors[row][glow_step]);
+        FUN_160C6(work_picture_buf, 0xFF);
+        FUN_161A8(work_picture_buf, 0xFF, realm_glow_colors[row][glow_step]);
     }
 }
 

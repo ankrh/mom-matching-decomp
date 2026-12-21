@@ -475,7 +475,7 @@ int far FUN_A3D26(int p1, int p2)
             strcat(message_buffer, " spell in the ruins.");
             break;
         }
-        msg = FUN_08283("Spellscr", 0x3C, g_998E);
+        msg = FUN_08283("Spellscr", 0x3C, screen_space);
         FUN_D0CC4(0, 0x28, 2, message_buffer, 0, msg, 0, 9, 0, 0, 0, 1, 0);
     }
 }

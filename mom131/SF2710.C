@@ -5,7 +5,7 @@
  *            counters wall_frame_toggle-defender_melee_frame, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in wall_rise_kind, fills g_C550[0-17] from FUN_07E1C and loads the kind's
  *            WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
- * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the g_998E heap and the near
+ * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space heap and the near
  *            buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
  * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
@@ -118,32 +118,32 @@ void far FUN_F2A2D(int kind)
     int i;
 
     wall_rise_kind = kind;
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     for (i = 0; i < 0x12; i++)
-        g_C550[i] = FUN_07E1C(g_998E, 0x37);
+        g_C550[i] = FUN_07E1C(screen_space, 0x37);
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", city_walls_style * 12 + i, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", city_walls_style * 12 + i, screen_space);
         break;
     case 1:
         for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x24, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x24, screen_space);
         break;
     case 2:
         for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x32, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x32, screen_space);
         break;
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 
 void far FUN_F2B08(void)
 {
-    combat_map = (struct Combat_Map far *)FUN_07F20(FUN_07D1E(g_998E, 0x15C));
-    combat_draw_entries = (struct Combat_Draw_Entry far *)FUN_07F20(FUN_07E1C(g_998E, 0x1E2));
-    combat_missiles = (struct Combat_Missile far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
-    vortexes = (struct Combat_Vortex far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+    combat_map = (struct Combat_Map far *)FUN_07F20(FUN_07D1E(screen_space, 0x15C));
+    combat_draw_entries = (struct Combat_Draw_Entry far *)FUN_07F20(FUN_07E1C(screen_space, 0x1E2));
+    combat_missiles = (struct Combat_Missile far *)FUN_07F20(FUN_07E1C(screen_space, 0xA));
+    vortexes = (struct Combat_Vortex far *)FUN_07F20(FUN_07E1C(screen_space, 9));
     combat_move_costs = FUN_07AD2(0x1F8);
     combat_path_costs = FUN_07B09(0x1F8);
     combat_path_from_cells = FUN_07B09(0x3F0);

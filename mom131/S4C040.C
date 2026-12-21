@@ -537,19 +537,19 @@ void far FUN_4D351(void)
     army_hero_units = FUN_07B09(12);
     army_row_controls = FUN_07B09(12);
     FUN_1278A();
-    g_9578[0] = FUN_08266("ARMYLIST", 0, g_998E);
+    g_9578[0] = FUN_08266("ARMYLIST", 0, screen_space);
     FUN_13913(0, 0, g_9578[0]);
     FUN_1291A();
-    g_9576 = FUN_08266("ARMYLIST", 1, g_998E);
-    g_9574 = FUN_08283("ARMYLIST", 2, g_998E);
-    g_9572 = FUN_08283("ARMYLIST", 3, g_998E);
-    g_9570 = FUN_08283("ARMYLIST", 4, g_998E);
+    g_9576 = FUN_08266("ARMYLIST", 1, screen_space);
+    g_9574 = FUN_08283("ARMYLIST", 2, screen_space);
+    g_9572 = FUN_08283("ARMYLIST", 3, screen_space);
+    g_9570 = FUN_08283("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
         unit = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (unit > -1 && unit_list[unit].owner != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, g_998E);
+            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
-    minimap_picture = FUN_07E1C(g_998E, 0x99);
+    minimap_picture = FUN_07E1C(screen_space, 0x99);
 }
 
 void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)

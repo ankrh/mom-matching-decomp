@@ -53,7 +53,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_bottom = group_list_rows_top + group_list_count * 19;
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
-    saved = FUN_07D1E(g_998E, 1);
+    saved = FUN_07D1E(screen_space, 1);
     FUN_1278A();
     FUN_5EF82();
     FUN_D1167(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);

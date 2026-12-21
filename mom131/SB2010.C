@@ -61,8 +61,8 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     register int i;
 
     count = 0;
-    pic1 = FUN_08283("SpEcFx", 0x33, g_998E);
-    pic2 = FUN_08283("SpEcFx", 0x34, g_998E);
+    pic1 = FUN_08283("SpEcFx", 0x33, screen_space);
+    pic2 = FUN_08283("SpEcFx", 0x34, screen_space);
     spells[0] = 0x63;
     spells[1] = 0x2c;
     spells[2] = 0xb3;
@@ -557,7 +557,7 @@ int far FUN_B29D4(int p)
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         ai_refresh_needed = 1;
                         FUN_4A5D0();
-                        FUN_07CC2(g_998E);
+                        FUN_07CC2(screen_space);
                         FUN_B7148(v1, id, p);
                     }
                     fp = city_list[v1].city_spells;
@@ -704,7 +704,7 @@ int far FUN_B29D4(int p)
                     flag = 0;
                     ok = 1;
                     FUN_4A5D0();
-                    FUN_07CC2(g_998E);
+                    FUN_07CC2(screen_space);
                     while (flag == 0 && ok == 1) {
                         ok = FUN_50200(4, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
@@ -730,7 +730,7 @@ int far FUN_B29D4(int p)
                                     ai_refresh_needed = 1;
                                     flag = 1;
                                     FUN_4A5D0();
-                                    FUN_07CC2(g_998E);
+                                    FUN_07CC2(screen_space);
                                 }
                             }
                         }
@@ -743,7 +743,7 @@ int far FUN_B29D4(int p)
                                 flag = 1;
                                 ai_refresh_needed = 1;
                                 FUN_4A5D0();
-                                FUN_07CC2(g_998E);
+                                FUN_07CC2(screen_space);
                             }
                         }
                     }
@@ -753,7 +753,7 @@ int far FUN_B29D4(int p)
                         FUN_B1A03(id);
                         FUN_B1D9F(v1, v2, v3);
                         FUN_B16B3();
-                        FUN_07CF0(g_998E);
+                        FUN_07CF0(screen_space);
                     }
                     if (wizard_records[p].runemaster > 0)
                         wizard_records[p].casting_cost *= 2;

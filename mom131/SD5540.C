@@ -9,8 +9,8 @@ void far FUN_D5540(int size)
     figurex_emm_handle = FUN_0AA8A(0x1C, "FIGUREX", 1);
     tilexxx_emm_handle = FUN_0AA8A(3, "TILEXXX", 1);
     world_data_space_size = 0xDBF;
-    g_998E = FUN_07B8F(size + 0x203);
-    g_998C = FUN_07B8F(0x96);
+    screen_space = FUN_07B8F(size + 0x203);
+    work_picture_buf = FUN_07B8F(0x96);
     picture_space = FUN_07B8F(0x27B);
     seg = FUN_07B8F(world_data_space_size);
     world_data_space = seg;

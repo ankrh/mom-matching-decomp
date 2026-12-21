@@ -89,33 +89,33 @@ void far FUN_B6960(int a, int b)
         pic = unit_types[a].race;
     }
     pic = pic + 46;
-    FUN_07CC2(g_998E);
-    summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, g_998E);
-    handle = FUN_08283(spellscr_capitalized_lbx, pic, g_998E);
+    FUN_07CC2(screen_space);
+    summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, screen_space);
+    handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
     FUN_138DC(handle);
     FUN_1278A();
     FUN_44927();
     FUN_13913(30, 42, summon_background_picture);
     FUN_1291A();
-    FUN_07CF0(g_998E);
-    FUN_07CC2(g_998E);
-    summon_back_picture = FUN_08283(spellscr_capitalized_lbx, 10, g_998E);
-    summon_front_picture = FUN_08283(spellscr_capitalized_lbx, 11, g_998E);
+    FUN_07CF0(screen_space);
+    FUN_07CC2(screen_space);
+    summon_back_picture = FUN_08283(spellscr_capitalized_lbx, 10, screen_space);
+    summon_front_picture = FUN_08283(spellscr_capitalized_lbx, 11, screen_space);
     if (a > 0) {
-        summoned_picture = FUN_08283(monster_lbx, a - spell_data[201].f_20.w, g_998E);
+        summoned_picture = FUN_08283(monster_lbx, a - spell_data[201].f_20.w, screen_space);
     } else {
         if (a == -1) {
-            summoned_picture = FUN_08283(monster_lbx, 46, g_998E);
+            summoned_picture = FUN_08283(monster_lbx, 46, screen_space);
         }
         if (a == -2 || a == -20) {
-            summoned_picture = FUN_08283(monster_lbx, 45, g_998E);
+            summoned_picture = FUN_08283(monster_lbx, 45, screen_space);
         }
         if (a == -3 || a == -30) {
-            summoned_picture = FUN_08283(monster_lbx, 44, g_998E);
+            summoned_picture = FUN_08283(monster_lbx, 44, screen_space);
         }
     }
-    casting_wizard_picture = FUN_08283(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, g_998E);
-    handle = FUN_08283(spellscr_capitalized_lbx, pic, g_998E);
+    casting_wizard_picture = FUN_08283(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
+    handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
     FUN_138DC(handle);
     FUN_0F818();
 }
@@ -196,7 +196,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_22515();
     FUN_B16CC();
     FUN_24A57();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_45064();
     FUN_181FC(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
@@ -206,7 +206,7 @@ void far FUN_B6DD9(int a, int b)
     char name[26];
 
     FUN_127E3();
-    g_946C = FUN_08266(spellscr_lower_lbx, 73, g_998E);
+    g_946C = FUN_08266(spellscr_lower_lbx, 73, screen_space);
     FUN_1278A();
     FUN_13913(53, 38, g_946C);
     FUN_0C62F(17);
@@ -309,7 +309,7 @@ int far FUN_B7148(int a, int b, int c)
         break;
     }
     FUN_B6DD9(b, c);
-    FUN_07DE7(g_998E);
+    FUN_07DE7(screen_space);
     FUN_224B9(FUN_B6F75, 2);
     showing_prompt = 0;
     FUN_1278A();
@@ -371,7 +371,7 @@ void far FUN_B73AF(int a, int b, int c)
 
     g_CA50 = a;
     if (b != 0x1a) {
-        FUN_07DE7(g_998E);
+        FUN_07DE7(screen_space);
         FUN_B1D29(b);
     }
     g_CA52 = 0;
@@ -403,7 +403,7 @@ void far FUN_B73AF(int a, int b, int c)
         FUN_0726C(2);
     }
     FUN_07AB6();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_1E9D3();
     FUN_24A57();
     FUN_45064();
@@ -418,8 +418,8 @@ void far FUN_B753F(int a, int b)
     register int unit;
 
     unit = a;
-    casting_wizard_mood_picture = FUN_08283(moodwiz_lbx, wizard_records[b].portrait, g_998E);
-    g_9918 = FUN_08283(backgrnd_lbx, 18, g_998E);
+    casting_wizard_mood_picture = FUN_08283(moodwiz_lbx, wizard_records[b].portrait, screen_space);
+    g_9918 = FUN_08283(backgrnd_lbx, 18, screen_space);
     if (unit == 199) {
         pic = 23;
     } else if (unit == 75) {
@@ -429,22 +429,22 @@ void far FUN_B753F(int a, int b)
     } else {
         pic = spell_data[unit].f_20.w;
     }
-    work_picture_buf1 = FUN_07E1C(g_998E, 0x302);
-    work_picture_buf2 = FUN_07E1C(g_998E, 0x302);
+    work_picture_buf1 = FUN_07E1C(screen_space, 0x302);
+    work_picture_buf2 = FUN_07E1C(screen_space, 0x302);
     if (g_CA12 == 20 || spell_animations == 0) {
-        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, g_998E);
+        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
+        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
         FUN_13D92(g_CA28);
     } else if (g_CA12 == 30) {
-        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, g_998E);
+        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
+        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
         FUN_13D92(g_CA28);
     } else if (g_CA12 < 10) {
-        background_picture = FUN_08283(diplomac_lbx, 1, g_998E);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, g_998E);
+        background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
+        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
     } else if (g_CA12 < 20) {
-        background_picture = FUN_08283(diplomac_lbx, 1, g_998E);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, g_998E);
+        background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
+        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
         FUN_13D92(g_CA28);
     }
 }
@@ -537,9 +537,9 @@ void far FUN_B79D0(int a, int b)
     g_CA12 = 0;
     g_CA50 = a;
     cur_spell = b;
-    FUN_07DE7(g_998E);
+    FUN_07DE7(screen_space);
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
+    FUN_07CC2(screen_space);
     FUN_B753F(b, a);
     FUN_1E9D3();
     done_key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
@@ -554,16 +554,16 @@ void far FUN_B79D0(int a, int b)
             continue;
         }
         if (g_CA12 == 10) {
-            FUN_07CF0(g_998E);
-            FUN_07CC2(g_998E);
+            FUN_07CF0(screen_space);
+            FUN_07CC2(screen_space);
             FUN_B753F(b, a);
         } else if (g_CA12 == 20) {
-            FUN_07CF0(g_998E);
-            FUN_07CC2(g_998E);
+            FUN_07CF0(screen_space);
+            FUN_07CC2(screen_space);
             FUN_B753F(b, a);
         } else if (g_CA12 == 30) {
-            FUN_07CF0(g_998E);
-            FUN_07CC2(g_998E);
+            FUN_07CF0(screen_space);
+            FUN_07CC2(screen_space);
             FUN_B753F(b, a);
         }
         if (g_CA12 == 34) {
@@ -573,7 +573,7 @@ void far FUN_B79D0(int a, int b)
         FUN_B76DE();
         FUN_06DC3();
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_24A57();
     FUN_45064();
     FUN_B16CC();
@@ -592,15 +592,15 @@ void far FUN_B7BA5(int a)
     y = 20;
     FUN_4A5D0();
     if (a != 0x3a) {
-        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0, g_998E);
+        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0, screen_space);
     } else {
-        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0x48, g_998E);
+        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0x48, screen_space);
     }
-    cancel_button = FUN_08283(spellscr_capitalized_lbx, 0x47, g_998E);
-    g_95C0 = FUN_08283(magic_caps_lbx, 6, g_998E);
-    g_95C2 = FUN_08283(magic_caps_lbx, 0x33, g_998E);
+    cancel_button = FUN_08283(spellscr_capitalized_lbx, 0x47, screen_space);
+    g_95C0 = FUN_08283(magic_caps_lbx, 6, screen_space);
+    g_95C2 = FUN_08283(magic_caps_lbx, 0x33, screen_space);
     for (n = 1; n < num_players; n++) {
-        g_958E[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, g_998E);
+        g_958E[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
     }
     FUN_1278A();
     FUN_44927();
@@ -812,7 +812,7 @@ int far FUN_B8101(int a)
         g_CA50 = target;
         px = x + (target - 1) % 2 * 0x4d + 0xa;
         py = y + (target - 1) / 2 * 0x3d + 0x15;
-        FUN_07DE7(g_998E);
+        FUN_07DE7(screen_space);
         FUN_B1A03(a);
         FUN_B1D29(a);
         if (spell_sound != -1) {

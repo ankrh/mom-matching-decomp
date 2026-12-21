@@ -91,7 +91,7 @@ void far FUN_3D460(void)
             i++;
         }
     }
-    g_949E = FUN_08266("RELOAD", 0x1A, g_998E);
+    g_949E = FUN_08266("RELOAD", 0x1A, screen_space);
     FUN_3FDA8();
     FUN_95BA0(g_9644);
     g_9752 = -1;
@@ -1364,8 +1364,8 @@ void far FUN_4065A(int page)
     for (i = 0; i < 0xF; i++) {
         breakdown_labels[i] = FUN_07B09(50);
     }
-    breakdown_top_picture = FUN_08266("HELP", 0, g_998E);
-    breakdown_bottom_picture = FUN_08283("HELP", 1, g_998E);
+    breakdown_top_picture = FUN_08266("HELP", 0, screen_space);
+    breakdown_bottom_picture = FUN_08283("HELP", 1, screen_space);
     FUN_1E9D3();
     FUN_1A147();
     FUN_22515();

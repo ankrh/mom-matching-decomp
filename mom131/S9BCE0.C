@@ -502,30 +502,30 @@ void far FUN_9D71C(void)
 
     flag = 0;
     if (combat_report_heading == 4) {
-        report_scroll_pic = FUN_08283("scroll", 11, g_998E);
+        report_scroll_pic = FUN_08283("scroll", 11, screen_space);
     } else if (combat_target_type == 1) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (g_C586 == 0) {
-                report_scroll_pic = FUN_08283("scroll", 9, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 9, screen_space);
                 flag = 1;
             } else {
-                report_scroll_pic = FUN_08283("scroll", 10, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 10, screen_space);
             }
         } else {
             if (g_C586 == 0) {
-                report_scroll_pic = FUN_08283("scroll", 10, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 10, screen_space);
             } else {
-                report_scroll_pic = FUN_08283("scroll", 9, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 9, screen_space);
             }
         }
     } else {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
-            report_scroll_pic = FUN_08283("scroll", 10, g_998E);
+            report_scroll_pic = FUN_08283("scroll", 10, screen_space);
         } else {
-            report_scroll_pic = FUN_08283("scroll", 11, g_998E);
+            report_scroll_pic = FUN_08283("scroll", 11, screen_space);
         }
     }
-    g_9470 = FUN_08283("help", 1, g_998E);
+    g_9470 = FUN_08283("help", 1, screen_space);
     FUN_1278A();
     report_view_height = FUN_9D9FC();
     report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
@@ -571,7 +571,7 @@ void far FUN_9D71C(void)
         }
     }
     FUN_22515();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 int far FUN_9D9FC(void)
 {

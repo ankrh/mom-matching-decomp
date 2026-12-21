@@ -212,15 +212,15 @@ void far FUN_M30516(void)
     register int i;
     register int done;
 
-    screen_background = FUN_08266("LOAD.LBX", 0, g_998E);
-    g_M8E8E = FUN_08283("LOAD.LBX", 2, g_998E);
-    g_M8E90 = FUN_08283("LOAD.LBX", 1, g_998E);
-    load_button_disabled = FUN_08283("LOAD.LBX", 5, g_998E);
-    g_M8EAE = FUN_08283("LOAD.LBX", 7, g_998E);
-    g_M8EAC = FUN_08283("LOAD.LBX", 8, g_998E);
-    g_M8EA2 = FUN_08283("LOAD.LBX", 9, g_998E);
-    g_M8EA0 = FUN_08283("LOAD.LBX", 12, g_998E);
-    g_M8E96 = FUN_08283("LOAD.LBX", 10, g_998E);
+    screen_background = FUN_08266("LOAD.LBX", 0, screen_space);
+    g_M8E8E = FUN_08283("LOAD.LBX", 2, screen_space);
+    g_M8E90 = FUN_08283("LOAD.LBX", 1, screen_space);
+    load_button_disabled = FUN_08283("LOAD.LBX", 5, screen_space);
+    g_M8EAE = FUN_08283("LOAD.LBX", 7, screen_space);
+    g_M8EAC = FUN_08283("LOAD.LBX", 8, screen_space);
+    g_M8EA2 = FUN_08283("LOAD.LBX", 9, screen_space);
+    g_M8EA0 = FUN_08283("LOAD.LBX", 12, screen_space);
+    g_M8E96 = FUN_08283("LOAD.LBX", 10, screen_space);
     g_M64AE = 0;
     done = 0;
     faded = 0;
@@ -373,14 +373,14 @@ int far FUN_M30B4E(void)
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_0F19E(0, -1);
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 1, g_998E);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 2, g_998E);
-    g_M8E8E = FUN_08283("NEWGAME.LBX", 3, g_998E);
-    g_M8E4A = FUN_08283("NEWGAME.LBX", 4, g_998E);
-    g_M8E4C = FUN_08283("NEWGAME.LBX", 5, g_998E);
-    g_M8E4E = FUN_08283("NEWGAME.LBX", 6, g_998E);
-    g_M8E50 = FUN_08283("NEWGAME.LBX", 7, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 1, screen_space);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 2, screen_space);
+    g_M8E8E = FUN_08283("NEWGAME.LBX", 3, screen_space);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 4, screen_space);
+    g_M8E4C = FUN_08283("NEWGAME.LBX", 5, screen_space);
+    g_M8E4E = FUN_08283("NEWGAME.LBX", 6, screen_space);
+    g_M8E50 = FUN_08283("NEWGAME.LBX", 7, screen_space);
     if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2) {
         FUN_A07DE();
     } else {
@@ -567,15 +567,15 @@ int far FUN_M31510(void)
         count = 7;
     else
         count = 8;
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
-        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
+        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, screen_space);
     if (count == 0)
-        g_M8E68 = FUN_08283("NEWGAME.LBX", 8, g_998E);
+        g_M8E68 = FUN_08283("NEWGAME.LBX", 8, screen_space);
     else
-        g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
+        g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
     for (i = 0; i < 15; i++)
-        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
@@ -723,10 +723,10 @@ int far FUN_M31D36(void)
     register int done;
     register int faded;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
-        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, g_998E);
+        (&g_M8E4A)[i] = FUN_08283("NEWGAME.LBX", i + 9, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
@@ -774,8 +774,8 @@ int far FUN_M31F20(void)
     int result;
     char name[16];
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x28, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x28, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_224B9(FUN_M3202F, 1);
@@ -828,11 +828,11 @@ int far FUN_M32148(void)
     register int i;
     register int done;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2E, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2E, screen_space);
     for (i = 0; i < 15; i++)
-        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    g_M8DD6 = FUN_08283("NEWGAME.LBX", 0x35, g_998E);
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
+    g_M8DD6 = FUN_08283("NEWGAME.LBX", 0x35, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
@@ -944,13 +944,13 @@ int far FUN_M32550(void)
     int esc;
     register int i, j;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x36, g_998E);
-    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x37, g_998E);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x36, screen_space);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x37, screen_space);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     for (i = 0; i < 15; i++)
-        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
@@ -1217,14 +1217,14 @@ int far FUN_M32FED(void)
     int esc;
     register int i, j;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0x29, g_998E);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, g_998E);
-    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0x29, screen_space);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
+    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
-        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
-    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_1A104();
@@ -1688,19 +1688,19 @@ int far FUN_M343CF(void)
     char text[150];
     register int i, k;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, g_998E);
-    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2F, g_998E);
-    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x30, g_998E);
-    g_M8E4C = FUN_08283("NEWGAME.LBX", 0x31, g_998E);
-    g_M8E4E = FUN_08283("NEWGAME.LBX", 0x32, g_998E);
-    g_M8E50 = FUN_08283("NEWGAME.LBX", 0x33, g_998E);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, g_998E);
-    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
+    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2F, screen_space);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x30, screen_space);
+    g_M8E4C = FUN_08283("NEWGAME.LBX", 0x31, screen_space);
+    g_M8E4E = FUN_08283("NEWGAME.LBX", 0x32, screen_space);
+    g_M8E50 = FUN_08283("NEWGAME.LBX", 0x33, screen_space);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
+    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
-        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
-    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
     g_M8E94 = 0;
     g_M8D50 = 0;
     FUN_224B9(FUN_M34E2B, 1);

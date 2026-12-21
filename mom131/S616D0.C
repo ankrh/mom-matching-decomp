@@ -24,8 +24,8 @@ void far FUN_616D0(int p1, int p2, int p3)
     item_popup_y = p3;
     FUN_224B9(FUN_6179D, 1);
     FUN_129A0();
-    item_popup_picture = FUN_07E1C(g_998E, 0x4B0);
-    hero_items_picture_buf = FUN_07E1C(g_998E, 0x32);
+    item_popup_picture = FUN_07E1C(screen_space, 0x4B0);
+    hero_items_picture_buf = FUN_07E1C(screen_space, 0x32);
     FUN_D209B();
     done = 0;
     while (!done) {
@@ -109,8 +109,8 @@ void far FUN_619C5(void)
     FUN_1291A();
     FUN_138DC(g_958C);
     FUN_0F280();
-    item_popup_picture = FUN_07D1E(g_998E, 0x4B0);
-    hero_items_picture_buf = FUN_07E1C(g_998E, 0x3C);
+    item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
+    hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);
     FUN_224B9(FUN_61A99, 1);
     FUN_181FC(1, &standard_mouse_regions[0]);
     done = 0;
@@ -143,9 +143,9 @@ void far FUN_61AD4(int p1, int p2)
 {
     unsigned long flags;
     int category;
-    FUN_13BBB(((int *)0x913E)[item_list[p1].picture], g_998C);
+    FUN_13BBB(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
     FUN_13176(19, 19, p2);
-    FUN_15438(2, 2, p2, g_998C);
+    FUN_15438(2, 2, p2, work_picture_buf);
     flags = item_list[p1].powers;
     category = -1;
     if (flags != 0) {

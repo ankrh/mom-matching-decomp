@@ -20,9 +20,9 @@ int far FUN_78920(int p1)
     FUN_1E9D3(); FUN_22515(); FUN_224B9(FUN_78C3C, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
     FUN_8EAB9(p1, battle_unit);
-    level_up_top_pic = FUN_08266("RELOAD", 23, g_998E);
-    level_up_bottom_pic = FUN_08283("RELOAD", 24, g_998E);
-    hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, g_998E);
+    level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
+    level_up_bottom_pic = FUN_08283("RELOAD", 24, screen_space);
+    hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, screen_space);
     if (event_music == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);

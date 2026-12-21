@@ -23,7 +23,7 @@
  *   from one tile to another.
  * FUN_D7E27: clears num_combat_draw_entries and sets each of the 256 bytes of combat_draw_order to its own index.
  * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
- *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into g_998C, then FUN_7B8A0/FUN_7BD5E.
+ *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then FUN_7B8A0/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures.
@@ -37,7 +37,7 @@
  *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
- *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, g_998C from g_C550[f_0E], restoring g_998C.
+ *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from g_C550[f_0E], restoring work_picture_buf.
  * FUN_D887C: does nothing (an empty routine).
  */
 #include "MOM.H"
@@ -984,7 +984,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     handle = FUN_07D1E(emm_page_frame + offset, 2);
     pictures = FUN_07F20(handle);
     FUN_13D2C(pictures[frame], c);
-    FUN_13BBB(pictures[frame], g_998C);
+    FUN_13BBB(pictures[frame], work_picture_buf);
     FUN_7B8A0(a);
     FUN_7BD5E(b);
 }
@@ -1246,7 +1246,7 @@ void far FUN_D85F5(void)
     register int i;
     register int dir;
 
-    saved = g_998C;
+    saved = work_picture_buf;
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].status != 0) {
             continue;
@@ -1304,14 +1304,14 @@ void far FUN_D85F5(void)
         handle = FUN_07D1E(emm_page_frame + offset, 2);
         pictures = FUN_07F20(handle);
         FUN_13D2C(pictures[dir], color);
-        g_998C = g_C550[battle_units[i].figure_pictures_idx];
-        FUN_13BBB(pictures[dir], g_998C);
+        work_picture_buf = g_C550[battle_units[i].figure_pictures_idx];
+        FUN_13BBB(pictures[dir], work_picture_buf);
         FUN_7B8A0(a);
         FUN_7BD5E(b);
         FUN_7B90E(c);
         FUN_7B8ED(i);
     }
-    g_998C = saved;
+    work_picture_buf = saved;
 }
 void far FUN_D887C(void)
 {

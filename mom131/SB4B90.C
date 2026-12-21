@@ -2,14 +2,14 @@
    FUN_B4B90: builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
    the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
-   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets work_picture_buf2 from FUN_07E1C, loads entries
+   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(screen_space), sets work_picture_buf2 from FUN_07E1C, loads entries
    5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
    FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
    spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
    draws the bar and the markers at animation_frame and additional_power_slider.
    FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3)
    and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
-   FUN_B518E: loads the same g_998E/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
+   FUN_B518E: loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
    from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with realm_bar_segment_pictures[i], then
    calls FUN_0F4C8.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
@@ -113,12 +113,12 @@ int far FUN_B4B90(int count, int *list)
 void far FUN_B4CDD(void)
 {
     FUN_4A5D0();
-    FUN_07CC2(g_998E);
-    work_picture_buf2 = FUN_07E1C(g_998E, 0x28);
-    background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
-    g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
-    g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
-    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, g_998E);
+    FUN_07CC2(screen_space);
+    work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
+    background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
+    g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
+    g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
+    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
     FUN_0F4C8();
 }
 
@@ -214,15 +214,15 @@ void far FUN_B518E(void)
 {
     int i;
 
-    FUN_07CC2(g_998E);
-    work_picture_buf2 = FUN_07E1C(g_998E, 0x28);
-    background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
-    g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
-    g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
-    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, g_998E);
-    work_picture_buf1 = FUN_07E1C(g_998E, 0x442);
+    FUN_07CC2(screen_space);
+    work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
+    background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
+    g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
+    g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
+    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
+    work_picture_buf1 = FUN_07E1C(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = FUN_07E1C(g_998E, 4);
+        realm_bar_pictures[i] = FUN_07E1C(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     FUN_0F4C8();
@@ -335,7 +335,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     }
     FUN_1E9D3();
     FUN_22515();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_F2840();
     return g_CA12;
 }
@@ -352,8 +352,8 @@ void far FUN_B57C8(int arg)
     FUN_07AAB();
     active_enchantment_spells = FUN_07B09(0x120);
     active_enchantment_owners = FUN_07B09(0x90);
-    FUN_07CC2(g_998E);
-    g_CA30 = FUN_08283(spellscr_lbx, 1, g_998E);
+    FUN_07CC2(screen_space);
+    g_CA30 = FUN_08283(spellscr_lbx, 1, screen_space);
     x = 0x32;
     y = (5 - num_players) * 0x17;
     FUN_1278A();
@@ -369,19 +369,19 @@ void far FUN_B57C8(int arg)
     }
     FUN_1291A();
     FUN_12778();
-    FUN_07CF0(g_998E);
-    FUN_07CC2(g_998E);
-    selection_highlight = FUN_08283(spellscr_lbx, 7, g_998E);
+    FUN_07CF0(screen_space);
+    FUN_07CC2(screen_space);
+    selection_highlight = FUN_08283(spellscr_lbx, 7, screen_space);
     FUN_B1A03(arg);
     for (i = 1; i < num_players; i++) {
-        g_958E[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, g_998E);
+        g_958E[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
     }
-    g_95C0 = FUN_08283(magic_lbx, 6, g_998E);
-    g_95C2 = FUN_08283(magic_lbx, 0x33, g_998E);
-    work_picture_buf1 = FUN_07E1C(g_998E, 0x64);
-    work_picture_buf2 = FUN_07E1C(g_998E, 0x64);
-    g_CB14 = FUN_08283(resource_lbx, 0x20, g_998E);
-    g_CB12 = FUN_08283(resource_lbx, 0x21, g_998E);
+    g_95C0 = FUN_08283(magic_lbx, 6, screen_space);
+    g_95C2 = FUN_08283(magic_lbx, 0x33, screen_space);
+    work_picture_buf1 = FUN_07E1C(screen_space, 0x64);
+    work_picture_buf2 = FUN_07E1C(screen_space, 0x64);
+    g_CB14 = FUN_08283(resource_lbx, 0x20, screen_space);
+    g_CB12 = FUN_08283(resource_lbx, 0x21, screen_space);
     for (j = 0; j < num_players; j++) {
         num_wizard_enchantments[j] = 0;
     }
@@ -569,7 +569,7 @@ int far FUN_B5DC0(int spell, int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
     FUN_07AB6();
 }
 void far FUN_B6276(int pos, int player, int other, int row)

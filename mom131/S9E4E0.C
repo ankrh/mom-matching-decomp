@@ -570,7 +570,7 @@ void far FUN_9F3E7(int count, int *units)
             FUN_40478(attacker, gold_looted);
         }
     }
-    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(screen_space, 0x3F));
     if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;
@@ -713,10 +713,10 @@ int far FUN_9FACE(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    confirm_box_picture = FUN_08266("RESOURCE", 0, g_998E);
-    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, g_998E);
-    confirm_yes_button = FUN_08283("compix", 0x51, g_998E);
-    confirm_no_button = FUN_08283("compix", 0x52, g_998E);
+    confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
+    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
+    confirm_yes_button = FUN_08283("compix", 0x51, screen_space);
+    confirm_no_button = FUN_08283("compix", 0x52, screen_space);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);

@@ -17,7 +17,7 @@
  * FUN_D04A1: counts the items of a list (into list_box_num_items) and centres on screen a list box sized
  *            to its widest item or title and the given rows, setting list_box_left..list_box_bottom.
  * FUN_D05B4: after FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given
- *            style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of g_9408.
+ *            style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.
  * FUN_D0744: like FUN_D0CC4 with the box centred on the given x (less half the text width) and
  *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
  * FUN_D0967: draws the g_CB4E string in a style notice_style box with up to two icons
@@ -37,8 +37,8 @@
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            g_6FE2-of-steps growth from that point, scaling the picture to match.
  * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter g_6FE2 to 1.
- * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and g_998E, in two 0x8000-byte halves.
- * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from g_998E to the FUN_EBE80 segment.
+ * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
+ * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from screen_space to the FUN_EBE80 segment.
  */
 #include "MOM.H"
 int zoom_hatch; /* nonzero: hatch the frame between zoom_start_left..zoom_start_bottom and each zoom step */
@@ -139,10 +139,10 @@ int far FUN_CF300(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    confirm_box_picture = FUN_08266("RESOURCE", 0, g_998E);
-    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, g_998E);
-    confirm_yes_button = FUN_08283("RESOURCE", 3, g_998E);
-    confirm_no_button = FUN_08283("RESOURCE", 4, g_998E);
+    confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
+    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
+    confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
+    confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);
@@ -215,10 +215,10 @@ void far FUN_CF64A(char *msg)
     int done;
 
     FUN_D20A6();
-    g_CB08 = FUN_08266("RESOURCE", 0x26, g_998E);
-    g_CB06 = FUN_08283("RESOURCE", 0x27, g_998E);
-    g_CB04 = FUN_08283("RESOURCE", 0x31, g_998E);
-    warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, g_998E);
+    g_CB08 = FUN_08266("RESOURCE", 0x26, screen_space);
+    g_CB06 = FUN_08283("RESOURCE", 0x27, screen_space);
+    g_CB04 = FUN_08283("RESOURCE", 0x31, screen_space);
+    warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, screen_space);
     FUN_224E9();
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
@@ -279,22 +279,22 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     FUN_127E3();
     FUN_1291A();
     FUN_D20A6();
-    g_CB4A = FUN_08266("RESOURCE", 5, g_998E);
-    g_CB48 = FUN_08283("RESOURCE", 6, g_998E);
-    g_CB46 = FUN_08283("RESOURCE", 7, g_998E);
-    g_CB44 = FUN_08283("RESOURCE", 9, g_998E);
-    g_CB42 = FUN_08283("RESOURCE", 8, g_998E);
-    g_CB40 = FUN_08283("RESOURCE", 10, g_998E);
-    g_CB3E = FUN_08283("RESOURCE", 11, g_998E);
-    g_CB14 = FUN_08283("RESOURCE", 0x20, g_998E);
-    g_CB12 = FUN_08283("RESOURCE", 0x21, g_998E);
-    g_CB10 = FUN_08283("RESOURCE", 0x22, g_998E);
-    g_CB0E = FUN_08283("RESOURCE", 0x23, g_998E);
-    g_CB0C = FUN_08283("RESOURCE", 0x24, g_998E);
-    g_CB0A = FUN_08283("RESOURCE", 0x25, g_998E);
+    g_CB4A = FUN_08266("RESOURCE", 5, screen_space);
+    g_CB48 = FUN_08283("RESOURCE", 6, screen_space);
+    g_CB46 = FUN_08283("RESOURCE", 7, screen_space);
+    g_CB44 = FUN_08283("RESOURCE", 9, screen_space);
+    g_CB42 = FUN_08283("RESOURCE", 8, screen_space);
+    g_CB40 = FUN_08283("RESOURCE", 10, screen_space);
+    g_CB3E = FUN_08283("RESOURCE", 11, screen_space);
+    g_CB14 = FUN_08283("RESOURCE", 0x20, screen_space);
+    g_CB12 = FUN_08283("RESOURCE", 0x21, screen_space);
+    g_CB10 = FUN_08283("RESOURCE", 0x22, screen_space);
+    g_CB0E = FUN_08283("RESOURCE", 0x23, screen_space);
+    g_CB0C = FUN_08283("RESOURCE", 0x24, screen_space);
+    g_CB0A = FUN_08283("RESOURCE", 0x25, screen_space);
     for (i = 0; i < 5; i++) {
-        g_CB2A[i] = FUN_08283("RESOURCE", i + 12, g_998E);
-        g_CB16[i] = FUN_08283("RESOURCE", 0x16, g_998E);
+        g_CB2A[i] = FUN_08283("RESOURCE", i + 12, screen_space);
+        g_CB16[i] = FUN_08283("RESOURCE", 0x16, screen_space);
     }
     for (i = 5; i < 10; i++) {
         g_CB2A[i] = g_CB2A[i - 5];
@@ -483,31 +483,31 @@ void far FUN_D05B4(int style, unsigned need)
     int i;
 
     FUN_D20A6();
-    FUN_07A7D(g_998E, 10, g_998E + 0x5DC < need ? 1 : 0x5DC);
+    FUN_07A7D(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
-        notice_box_pictures[0] = FUN_08283("RESOURCE", 0x2E, g_998E);
-        notice_side_pictures[0] = FUN_08283("RESOURCE", 0x2F, g_998E);
-        notice_alt_side_pictures[0] = FUN_08283("RESOURCE", 0x30, g_998E);
+        notice_box_pictures[0] = FUN_08283("RESOURCE", 0x2E, screen_space);
+        notice_side_pictures[0] = FUN_08283("RESOURCE", 0x2F, screen_space);
+        notice_alt_side_pictures[0] = FUN_08283("RESOURCE", 0x30, screen_space);
         break;
     case 1:
-        notice_box_pictures[1] = FUN_08283("RESOURCE", 0x2B, g_998E);
-        notice_side_pictures[1] = FUN_08283("RESOURCE", 0x2C, g_998E);
-        notice_alt_side_pictures[1] = FUN_08283("RESOURCE", 0x2D, g_998E);
+        notice_box_pictures[1] = FUN_08283("RESOURCE", 0x2B, screen_space);
+        notice_side_pictures[1] = FUN_08283("RESOURCE", 0x2C, screen_space);
+        notice_alt_side_pictures[1] = FUN_08283("RESOURCE", 0x2D, screen_space);
         break;
     case 2:
-        notice_box_pictures[2] = FUN_08283("RESOURCE", 0x28, g_998E);
-        notice_side_pictures[2] = FUN_08283("RESOURCE", 0x29, g_998E);
-        notice_alt_side_pictures[2] = FUN_08283("RESOURCE", 0x2A, g_998E);
+        notice_box_pictures[2] = FUN_08283("RESOURCE", 0x28, screen_space);
+        notice_side_pictures[2] = FUN_08283("RESOURCE", 0x29, screen_space);
+        notice_alt_side_pictures[2] = FUN_08283("RESOURCE", 0x2A, screen_space);
         break;
     case 3:
-        notice_box_pictures[3] = FUN_08283("RESOURCE", 0x38, g_998E);
-        notice_side_pictures[3] = FUN_08283("RESOURCE", 0x39, g_998E);
-        notice_alt_side_pictures[3] = FUN_08283("RESOURCE", 0x3A, g_998E);
+        notice_box_pictures[3] = FUN_08283("RESOURCE", 0x38, screen_space);
+        notice_side_pictures[3] = FUN_08283("RESOURCE", 0x39, screen_space);
+        notice_alt_side_pictures[3] = FUN_08283("RESOURCE", 0x3A, screen_space);
         break;
     }
     for (i = 0; i < 5; i++)
-        g_9408[i] = FUN_08283("RESOURCE", i + 0x33, g_998E);
+        notice_realm_pictures[i] = FUN_08283("RESOURCE", i + 0x33, screen_space);
 }
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -612,7 +612,7 @@ void far FUN_D0967(void)
     FUN_0B250(0, 0, width + g_CB52 + off + 12, 0xC7);
     FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
     if (notice_style == 2)
-        FUN_13913(g_CB52 - 23, g_CB50 - 19, g_9408[g_CB4C]);
+        FUN_13913(g_CB52 - 23, g_CB50 - 19, notice_realm_pictures[g_CB4C]);
     FUN_0B2A7();
     FUN_0B9E0(g_CB52 + width + off + 12, g_CB50, g_CB52 + width + off + 0x3E, g_CB50 + 0x37, 0);
     if (notice_alt_side == 0)
@@ -620,12 +620,12 @@ void far FUN_D0967(void)
     else
         FUN_13913(g_CB52 + width + off + 12, g_CB50, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
-        FUN_13BBB(notice_picture1, g_998C);
-        FUN_152D2(g_CB52 + width + notice_picture1_x + off + 16, g_CB50 + notice_picture1_y, g_998C);
+        FUN_13BBB(notice_picture1, work_picture_buf);
+        FUN_152D2(g_CB52 + width + notice_picture1_x + off + 16, g_CB50 + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
-        FUN_13BBB(notice_picture2, g_998C);
-        FUN_152D2(g_CB52 + width + notice_picture2_x + off + 16, g_CB50 + notice_picture2_y, g_998C);
+        FUN_13BBB(notice_picture2, work_picture_buf);
+        FUN_152D2(g_CB52 + width + notice_picture2_x + off + 16, g_CB50 + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
         FUN_0C6BD(4, g_6F78);
@@ -752,7 +752,7 @@ void far FUN_D0EFB(void)
     FUN_1278A();
     FUN_0B250(0, 0, x, 0xC7);
     FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
-    FUN_13913(g_CB52 + g_6FC4[g_CB4C] - 1, g_CB50 + g_6FCE[g_CB4C], g_9408[g_CB4C]);
+    FUN_13913(g_CB52 + g_6FC4[g_CB4C] - 1, g_CB50 + g_6FCE[g_CB4C], notice_realm_pictures[g_CB4C]);
     FUN_0B2A7();
     FUN_0B9E0(x + 2, g_CB50, x + 0x2F, g_CB50 + 0x37, 0);
     if (notice_alt_side == 0)
@@ -760,12 +760,12 @@ void far FUN_D0EFB(void)
     else
         FUN_13913(x + 1, g_CB50, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
-        FUN_13BBB(notice_picture1, g_998C);
-        FUN_152D2(x + notice_picture1_x + 7, g_CB50 + notice_picture1_y, g_998C);
+        FUN_13BBB(notice_picture1, work_picture_buf);
+        FUN_152D2(x + notice_picture1_x + 7, g_CB50 + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
-        FUN_13BBB(notice_picture2, g_998C);
-        FUN_152D2(notice_picture2_x + x + 7, g_CB50 + notice_picture2_y, g_998C);
+        FUN_13BBB(notice_picture2, work_picture_buf);
+        FUN_152D2(notice_picture2_x + x + 7, g_CB50 + notice_picture2_y, work_picture_buf);
     }
     FUN_0C6BD(4, g_6F9C[notice_style]);
     FUN_0DE88(4, 15, 15);
@@ -824,8 +824,8 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         FUN_102E1(&sy1, &sy2);
     FUN_096E5(vga_file_handle, 0);
     screenSeg = emm_page_frame;
-    FUN_07CC2(g_998E);
-    pic = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0xC35);
+    FUN_07CC2(screen_space);
+    pic = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0xC35);
     size = (y2 - y1) * (x2 - x1) + 32;
     w = x2 - x1 + 1;
     h = y2 - y1 + 1;
@@ -875,7 +875,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
                       size);
         FUN_0726C(1);
     }
-    FUN_07CF0(g_998E);
+    FUN_07CF0(screen_space);
 }
 int far FUN_D1503(void)
 {
@@ -1066,10 +1066,10 @@ void far FUN_D20A6(void)
 
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);
+        (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)(seg + 0x800) + (void near *)0,
-        (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
+        (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
 }
 
 void far FUN_D20F0(void)
@@ -1078,9 +1078,9 @@ void far FUN_D20F0(void)
 
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)g_998E + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
+        (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))FUN_10336)(
-        (void _seg *)(g_998E + 0x800) + (void near *)0,
+        (void _seg *)(screen_space + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }
 

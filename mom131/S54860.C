@@ -618,28 +618,28 @@ void far FUN_561EE(void)
         active_enchantment_spells[i] = 0;
         active_enchantment_owners[i] = -1;
     }
-    g_95CE = FUN_08266("MAGIC", 0, g_998E);
-    g_95B2 = FUN_08283("MAGIC", 13, g_998E);
-    g_95B0 = FUN_08283("MAGIC", 14, g_998E);
+    g_95CE = FUN_08266("MAGIC", 0, screen_space);
+    g_95B2 = FUN_08283("MAGIC", 13, screen_space);
+    g_95B0 = FUN_08283("MAGIC", 14, screen_space);
     for (i = 0; i < num_opponent_wizards; i++) {
         g_958E[i] = 0;
         if (opponent_wizards[i] > -1)
             g_958E[i] = FUN_08283("LILWIZ",
-                wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, g_998E);
+                wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, screen_space);
     }
-    g_95C0 = FUN_08283("MAGIC", 6, g_998E);
-    g_95C2 = FUN_08283("MAGIC", 0x33, g_998E);
-    g_95BE = FUN_08283("MAGIC", 7, g_998E);
-    g_95BC = FUN_08283("MAGIC", 8, g_998E);
-    g_95BA = FUN_08283("MAGIC", 9, g_998E);
-    g_95B8 = FUN_08283("MAGIC", 10, g_998E);
-    g_95B6 = FUN_08283("MAGIC", 11, g_998E);
-    g_95B4 = FUN_08283("MAGIC", 12, g_998E);
-    g_95AE = FUN_08283("MAGIC", 15, g_998E);
-    g_95AC = FUN_08283("MAGIC", 16, g_998E);
-    g_95AA = FUN_08283("MAGIC", 17, g_998E);
+    g_95C0 = FUN_08283("MAGIC", 6, screen_space);
+    g_95C2 = FUN_08283("MAGIC", 0x33, screen_space);
+    g_95BE = FUN_08283("MAGIC", 7, screen_space);
+    g_95BC = FUN_08283("MAGIC", 8, screen_space);
+    g_95BA = FUN_08283("MAGIC", 9, screen_space);
+    g_95B8 = FUN_08283("MAGIC", 10, screen_space);
+    g_95B6 = FUN_08283("MAGIC", 11, screen_space);
+    g_95B4 = FUN_08283("MAGIC", 12, screen_space);
+    g_95AE = FUN_08283("MAGIC", 15, screen_space);
+    g_95AC = FUN_08283("MAGIC", 16, screen_space);
+    g_95AA = FUN_08283("MAGIC", 17, screen_space);
     for (i = 0; i < 15; i++)
-        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3c, g_998E);
+        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3c, screen_space);
 }
 
 void far FUN_56437(int x, int y)
@@ -656,15 +656,15 @@ void far FUN_56437(int x, int y)
     FUN_1A147();
     FUN_224B9(FUN_56668, 1);
     FUN_7B41E();
-    alchemy_picture_buf = FUN_07D1E(g_998E, 0x28);
-    g_9496 = FUN_08283("MAGIC", 0x34, g_998E);
-    g_948C = FUN_08283("MAGIC", 0x35, g_998E);
-    g_948E = FUN_08283("MAGIC", 0x36, g_998E);
-    g_948A = FUN_08283("MAGIC", 0x38, g_998E);
-    g_9488 = FUN_08283("MAGIC", 0x37, g_998E);
-    g_9486 = FUN_08283("MAGIC", 0x39, g_998E);
-    g_9494 = FUN_08283("MAGIC", 0x3a, g_998E);
-    g_9484 = FUN_08283("MAGIC", 0x3b, g_998E);
+    alchemy_picture_buf = FUN_07D1E(screen_space, 0x28);
+    g_9496 = FUN_08283("MAGIC", 0x34, screen_space);
+    g_948C = FUN_08283("MAGIC", 0x35, screen_space);
+    g_948E = FUN_08283("MAGIC", 0x36, screen_space);
+    g_948A = FUN_08283("MAGIC", 0x38, screen_space);
+    g_9488 = FUN_08283("MAGIC", 0x37, screen_space);
+    g_9486 = FUN_08283("MAGIC", 0x39, screen_space);
+    g_9494 = FUN_08283("MAGIC", 0x3a, screen_space);
+    g_9484 = FUN_08283("MAGIC", 0x3b, screen_space);
     alchemy_ratio = 2;
     if (wizard_records[g_BD8C].alchemy == 1) alchemy_ratio = 1;
     FUN_1E9D3();

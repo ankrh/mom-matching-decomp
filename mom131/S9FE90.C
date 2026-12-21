@@ -46,14 +46,14 @@ void far FUN_9FE90(void)
     int i;
     int j;
 
-    load_screen_background = FUN_08266("LOAD.LBX", 11, g_998E);
-    ok_button = FUN_08283("LOAD.LBX", 4, g_998E);
+    load_screen_background = FUN_08266("LOAD.LBX", 11, screen_space);
+    ok_button = FUN_08283("LOAD.LBX", 4, screen_space);
     for (i = 0; i < 3; i++)
-        option_on_marks[i] = FUN_08283("LOAD.LBX", i + 13, g_998E);
+        option_on_marks[i] = FUN_08283("LOAD.LBX", i + 13, screen_space);
     for (i = 0; i < 3; i++)
-        option_off_marks[i] = FUN_08283("LOAD.LBX", i + 16, g_998E);
+        option_off_marks[i] = FUN_08283("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++)
-        g_C986[i] = FUN_08283("LOAD.LBX", i + 19, g_998E);
+        g_C986[i] = FUN_08283("LOAD.LBX", i + 19, screen_space);
     if (FUN_074B0("MAGIC.SET", buf) == 0) {
         FUN_A07DE();
     } else {
