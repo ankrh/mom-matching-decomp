@@ -2932,7 +2932,7 @@ extern int *hero_item_slot_fields[], *hero_portrait_fields, num_pending_items, p
 /* S59350.C */
 extern int historian_background, astrologer_background, astrologer_screen_x, astrologer_screen_y, cartographer_map_x, cartographer_map_y, cartographer_map_picture, cartographer_plane;
 /* S5B320.C */
-extern int g_C2AC[], g_C2AA, g_C2A8, g_C2A6;
+extern int outpost_units[], num_outpost_units, outpost_just_founded, g_C2A6;
 /* S5EC80.C */
 extern char g_C2D6[];
 extern int group_list_left, group_list_top, group_list_rows_left, group_list_rows_top, group_list_unit, *group_list_units, *group_list_row_controls, group_list_count;

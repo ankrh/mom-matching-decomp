@@ -11,9 +11,9 @@
  */
 #include "MOM.H"
 int g_C2A6;
-int g_C2A8;
-int g_C2AA;
-int g_C2AC[10];
+int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
+int num_outpost_units;
+int outpost_units[10]; /* unit_list indices */
 int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
 {
     int result, music;
@@ -89,9 +89,9 @@ void far FUN_5B593(int p1, int p2, int p3)
     FUN_1291A();
     x = 30;
     y = 50;
-    g_C2A8 = p1;
-    g_C2AA = 0;
-    FUN_4533A(g_9644, &g_C2AA, g_C2AC);
+    outpost_just_founded = p1;
+    num_outpost_units = 0;
+    FUN_4533A(g_9644, &num_outpost_units, outpost_units);
     FUN_5BC07();
     FUN_3FDA8();
     FUN_22515();
@@ -105,8 +105,8 @@ void far FUN_5B593(int p1, int p2, int p3)
         FUN_07246();
         FUN_1E9D3();
         for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
-        if (g_C2A8 == 0) {
-            for (i = 0; i < g_C2AA; i++) {
+        if (outpost_just_founded == 0) {
+            for (i = 0; i < num_outpost_units; i++) {
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
                 group_unit_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
             }
@@ -155,7 +155,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             if (g_BF98 >= g_BF9A) g_BF98 = 0;
             redraw = 1;
         }
-        for (i = 0; i < g_C2AA; i++) {
+        for (i = 0; i < num_outpost_units; i++) {
             if (group_unit_controls[i] == input) {
                 FUN_071FF();
                 if (city_list[g_9644].owner == g_BD8C) {
@@ -167,12 +167,12 @@ void far FUN_5B593(int p1, int p2, int p3)
                 break;
             }
         }
-        for (i = 0; i < g_C2AA; i++) {
+        for (i = 0; i < num_outpost_units; i++) {
             if (-group_unit_controls[i] == input) {
                 FUN_071FF();
                 FUN_1A147();
                 FUN_5BC64(i, &x1, &y1, &x2, &y2);
-                FUN_49323(g_C2AC[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                FUN_49323(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
                 FUN_22515();
                 FUN_224B9(FUN_5B9BC, 1);
@@ -210,11 +210,11 @@ void far FUN_5B9BC(void)
     FUN_13913(x, y, g_953E);
     FUN_CA3D8(g_9644, x + 185, y + 30);
     FUN_0B2A7();
-    if (g_C2AA > 0) help_regions[1].help_entry = -1;
+    if (num_outpost_units > 0) help_regions[1].help_entry = -1;
     else help_regions[1].help_entry = 0x1f6;
-    for (i = 0; i < g_C2AA; i++) {
+    for (i = 0; i < num_outpost_units; i++) {
         FUN_5BC64(i, &x1, &y1, &x2, &y2);
-        FUN_49959(x1, y1, g_C2AC[i], 1);
+        FUN_49959(x1, y1, outpost_units[i], 1);
     }
     race = race_types[city_list[g_9644].race].house_type;
     count = FUN_BFEC5(g_9644);
@@ -227,7 +227,7 @@ void far FUN_5B9BC(void)
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(26);
     FUN_0C62F(1);
-    if (g_C2A8 == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
+    if (outpost_just_founded == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(text_buf, "Outpost Of ");
         FUN_08211(text_part_buf, 0, &city_list[g_9644]);
