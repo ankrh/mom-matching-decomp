@@ -5,6 +5,7 @@
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a g_9CBC record's name (special >= 300) or the special and its bonus.
  * FUN_7090B finds a g_9CC0 site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its g_019C unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
+ * FUN_70B11 finds a g_9CCC magic node at x, y, plane, copies its realm name and its warped/guardian state, or its g_9CC0 site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -447,15 +448,55 @@ int far FUN_7090B(int x, int y, int plane)
 
 int far FUN_70B11(int x, int y, int plane)
 {
-    "Sorcery Node";
-    "Nature Node";
-    "Chaos Node";
-    "Warped";
-    "Guardian Spirit";
-    "Magic Spirit";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int result;
+    int found;
+    register int j;
+    register int i;
+
+    result = 0;
+    for (i = 0; i < 30 && result == 0; i++) {
+        if (g_9CCC[i].f_02 == plane && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y) {
+            switch (g_9CCC[i].f_2D) {
+            case 0:
+                FUN_06637(g_C5DA, "Sorcery Node");
+                break;
+            case 1:
+                FUN_06637(g_C5DA, "Nature Node");
+                break;
+            case 2:
+                FUN_06637(g_C5DA, "Chaos Node");
+                break;
+            }
+            FUN_06637(g_C5D8, "");
+            FUN_06637(g_C5D6, "");
+            if (g_9CCC[i].f_03 != -1) {
+                if (g_9CCC[i].f_2E & 1)
+                    FUN_06637(g_C5D8, "Warped");
+                else if (g_9CCC[i].f_2E & 2)
+                    FUN_06637(g_C5D8, "Guardian Spirit");
+                else
+                    FUN_06637(g_C5D8, "Magic Spirit");
+            } else {
+                found = 0;
+                for (j = 0; j < 0x66 && found == 0; j++) {
+                    if (g_9CC0[j].f_02 == plane && g_9CC0[j].f_03 == 1 &&
+                        g_9CC0[j].f_00 == x && g_9CC0[j].f_01 == y) {
+                        found = 1;
+                        FUN_06637(g_C5D6, "");
+                        if (FUN_103A4(1, &g_9CC0[j].f_0F)) {
+                            FUN_06637(g_C5D8, g_019C[g_9CC0[j].f_05].f_00);
+                            if (FUN_103A4(2, &g_9CC0[j].f_0F) && (g_9CC0[j].f_08 & 0xF) > 0)
+                                FUN_06637(g_C5D6, g_019C[g_9CC0[j].f_07].f_00);
+                        } else {
+                            FUN_06637(g_C5D8, "Unexplored");
+                        }
+                    }
+                }
+            }
+            result = i + 200;
+        }
+    }
+    return result;
 }
 
 int far FUN_70DAA(int x, int y, int plane)
