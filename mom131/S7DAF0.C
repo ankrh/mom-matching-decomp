@@ -6,7 +6,7 @@
  * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the item_list entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
-char g_C7FC[154];
+char message_buffer[154];
 void far FUN_7DAF0(int p1, int p2, int * p3)
 {
     register int a = p1;
@@ -15,8 +15,8 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
         if (a == 0) {
             FUN_4A5D0();
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x43, 1, 150);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x43, 1, 150);
+            FUN_CF636(message_buffer);
             FUN_B16CC();
             FUN_58D6D(b, p3);
             g_9990 = 5;

@@ -9,11 +9,11 @@
  *            0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the
  *            smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.
  * FUN_B1427: checks a spell against its preconditions; when one fails, loads message 12-17
- *            into g_C7FC with FUN_08C3F, shows it and replaces *result with its answer
+ *            into message_buffer with FUN_08C3F, shows it and replaces *result with its answer
  *            (with 0 for spell 0x7C).
  * FUN_B16B3: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
  * FUN_B16CC: calls FUN_1278A, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
- * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in g_C7FC a message from
+ * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
  *            target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
  * FUN_B1904: loads into spell_music with FUN_08266 picture `base` of "MUSIC", offset by spell
@@ -152,11 +152,11 @@ void far FUN_B0748(void)
                     spell = spell_book_pages[cur_spell_book_page].spells[i];
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;
-                        strcpy(g_C7FC, "Do you wish to abort your ");
+                        strcpy(message_buffer, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
-                        strcat(g_C7FC, buf);
-                        strcat(g_C7FC, " spell?");
-                        answer = FUN_CF300(g_C7FC);
+                        strcat(message_buffer, buf);
+                        strcat(message_buffer, " spell?");
+                        answer = FUN_CF300(message_buffer);
                         if (answer == 1) {
                             wizard_records[0].casting_cost_left = 0;
                             wizard_records[0].casting_cost = 0;
@@ -175,11 +175,11 @@ void far FUN_B0748(void)
                     slot = i;
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;
-                        strcpy(g_C7FC, "Do you wish to abort your ");
+                        strcpy(message_buffer, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
-                        strcat(g_C7FC, buf);
-                        strcat(g_C7FC, " spell?");
-                        answer = FUN_CF300(g_C7FC);
+                        strcat(message_buffer, buf);
+                        strcat(message_buffer, " spell?");
+                        answer = FUN_CF300(message_buffer);
                         if (answer == 1) {
                             wizard_records[0].casting_cost_left = 0;
                             wizard_records[0].casting_cost = 0;
@@ -193,11 +193,11 @@ void far FUN_B0748(void)
             }
             if (spell > -1) {
                 if (wizard_records[0].casting_spell > 0) {
-                    strcpy(g_C7FC, "Do you wish to abort your ");
+                    strcpy(message_buffer, "Do you wish to abort your ");
                     FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
-                    strcat(g_C7FC, buf);
-                    strcat(g_C7FC, " spell?");
-                    answer = FUN_CF300(g_C7FC);
+                    strcat(message_buffer, buf);
+                    strcat(message_buffer, " spell?");
+                    answer = FUN_CF300(message_buffer);
                     if (answer == 1) {
                         wizard_records[0].casting_cost_left = wizard_records[0].casting_cost_left - wizard_records[0].casting_cost;
                         wizard_records[0].casting_cost = 0;
@@ -345,15 +345,15 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 1) {
-            FUN_08C3F("message", 0, g_C7FC, 12, 1, 150);
-            value = FUN_CF300(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 12, 1, 150);
+            value = FUN_CF300(message_buffer);
         }
     }
     if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
         found = FUN_97575(0);
         if (found == -1) {
-            FUN_08C3F("message", 0, g_C7FC, 13, 1, 150);
-            value = FUN_CF300(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 13, 1, 150);
+            value = FUN_CF300(message_buffer);
         }
     }
     if (spell == 0x3D || spell == 0xD2 || spell == 0x4C) {
@@ -366,8 +366,8 @@ void far FUN_B1427(int spell, int *result)
             }
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, g_C7FC, 14, 1, 150);
-            value = FUN_CF300(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 14, 1, 150);
+            value = FUN_CF300(message_buffer);
         }
     }
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
@@ -377,20 +377,20 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, g_C7FC, 15, 1, 150);
-            value = FUN_CF300(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 15, 1, 150);
+            value = FUN_CF300(message_buffer);
         }
     }
     if (spell_data[spell].type == 9) {
         p = (unsigned char far *)wizard_records[0].enchantments;
         if (p[spell_data[spell].f_20.w] > 0) {
-            FUN_08C3F("message", 0, g_C7FC, 16, 1, 150);
-            value = FUN_CF300(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 16, 1, 150);
+            value = FUN_CF300(message_buffer);
         }
     }
     if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {
-        FUN_08C3F("message", 0, g_C7FC, 17, 1, 150);
-        FUN_CF636(g_C7FC);
+        FUN_08C3F("message", 0, message_buffer, 17, 1, 150);
+        FUN_CF636(message_buffer);
         value = 0;
     }
     *result = value;
@@ -433,33 +433,33 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     if (background_music == 1)
         FUN_2467B(spell_music);
     if (target == 0) {
-        strcpy(g_C7FC, "Your ");
+        strcpy(message_buffer, "Your ");
     } else {
-        strcpy(g_C7FC, wizard_records[target].name);
+        strcpy(message_buffer, wizard_records[target].name);
         len = strlen(wizard_records[target].name);
         if (wizard_records[target].name[len - 1] == 's')
-            strcat(g_C7FC, "' ");
+            strcat(message_buffer, "' ");
         else
-            strcat(g_C7FC, "'s ");
+            strcat(message_buffer, "'s ");
     }
-    strcat(g_C7FC, name);
-    strcat(g_C7FC, " spell has caused ");
+    strcat(message_buffer, name);
+    strcat(message_buffer, " spell has caused ");
     if (caster == 0) {
-        strcat(g_C7FC, "your ");
+        strcat(message_buffer, "your ");
     } else {
-        strcat(g_C7FC, wizard_records[caster].name);
+        strcat(message_buffer, wizard_records[caster].name);
         len = strlen(wizard_records[caster].name);
         if (wizard_records[caster].name[len - 1] == 's')
-            strcat(g_C7FC, "' ");
+            strcat(message_buffer, "' ");
         else
-            strcat(g_C7FC, "'s ");
+            strcat(message_buffer, "'s ");
     }
     FUN_08211(buf, 0, &spell_data[spell]);
-    strcat(g_C7FC, buf);
-    strcat(g_C7FC, " spell to fizzle.");
+    strcat(message_buffer, buf);
+    strcat(message_buffer, " spell to fizzle.");
     FUN_127E3();
     FUN_06DC3();
-    FUN_D0CC4(0xA0, 0x50, 1, g_C7FC, 0, pic, -1, 7, 0, 0, 0, 1, 0);
+    FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     FUN_4A5D0();
     FUN_1278A();
     FUN_44927();

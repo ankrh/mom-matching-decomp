@@ -161,11 +161,11 @@ void far FUN_BC4F0(int unit)
                         city_list[unit].producing = -4;
                     }
                 } else if (city_list[unit].owner == 0) {
-                    FUN_08C3F(unit_limit_message_lbx, 0, g_C7FC, 0x42, 1, 0x96);
+                    FUN_08C3F(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
                     FUN_08211(name, 0, &city_list[unit]);
-                    strcat(g_C7FC, name);
-                    strcat(g_C7FC, must_disband_units_text);
-                    FUN_CF636(g_C7FC);
+                    strcat(message_buffer, name);
+                    strcat(message_buffer, must_disband_units_text);
+                    FUN_CF636(message_buffer);
                     if (city_list[unit].owner == 0 && g_9D22 == 0) {
                         city_list[unit].producing = 1;
                     } else {

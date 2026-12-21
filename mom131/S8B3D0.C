@@ -416,7 +416,7 @@ void far FUN_8C1E5(void)
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
     ((void (far *)(int, int, int, int))FUN_0DE88)(1, 0xF, 4, 4);
     FUN_0C701(0x11);
-    item_name_field = FUN_1D008(0x1E, 0xD, 0x76, g_C7FC, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
+    item_name_field = FUN_1D008(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == item_type_bit) {
             item_type_buttons[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", chosen_item_type_pictures[i], "", -1);
@@ -498,7 +498,7 @@ int far FUN_8C445(int player, int full)
     }
     new_item_cost = FUN_8C045(0x89);
     /* called with three arguments; MOM.H's prototype, which FUN_8BD00 uses, has two */
-    ((void (far *)(char *, char *, int))strcpy)(g_C7FC, FUN_8BD00(0x89), 0);
+    ((void (far *)(char *, char *, int))strcpy)(message_buffer, FUN_8BD00(0x89), 0);
     FUN_8CB9C(0x89);
     FUN_8C1E5();
 again:
@@ -634,7 +634,7 @@ again:
         FUN_8C1E5();
         FUN_8CB9C(0x89);
         if (named == 0) {
-            ((void (far *)(char *, char *, int))strcpy)(g_C7FC, FUN_8BD00(0x89), 0);
+            ((void (far *)(char *, char *, int))strcpy)(message_buffer, FUN_8BD00(0x89), 0);
         }
         if (done == 0) {
             FUN_1278A();
@@ -668,7 +668,7 @@ void far FUN_8CB9C(register int n)
     f2C = item_list[n].charges;
     FUN_10272(&item_list[n], 0x32);
     /* called with the record first; MOM.H's prototype, which FUN_8BD00 uses, takes it last */
-    ((void (far *)(struct Item_Record far *, char *, int))FUN_08211)(&item_list[n], g_C7FC, 0);
+    ((void (far *)(struct Item_Record far *, char *, int))FUN_08211)(&item_list[n], message_buffer, 0);
     item_list[n].spell = f2B;
     item_list[n].charges = f2C;
     i = item_type_bit;
@@ -809,8 +809,8 @@ void far FUN_8D0D2(void)
     FUN_0C6BD(4, colors);
     /* called with two arguments; MOM.H's prototype, which another file uses, has four */
     ((void (far *)(int, int))FUN_0C5D5)(4, 0xF);
-    FUN_08C3F("message", 0, g_C7FC, 2, 1, 0x96);
-    FUN_0CA11(0xA0, 2, g_C7FC);
+    FUN_08C3F("message", 0, message_buffer, 2, 1, 0x96);
+    FUN_0CA11(0xA0, 2, message_buffer);
     for (i = 1; i < 5; i++) {
         colors[i] = 0x27;
     }
@@ -874,7 +874,7 @@ char far FUN_8D364(void)
     register int i;
     register int done;
 
-    strcpy(saved, g_C7FC);
+    strcpy(saved, message_buffer);
     left = 0x1C;
     top = 0xC;
     FUN_138DC(g_946E);
@@ -950,7 +950,7 @@ char far FUN_8D364(void)
             FUN_06DC3();
         }
     }
-    strcpy(g_C7FC, saved);
+    strcpy(message_buffer, saved);
     return result;
 }
 
@@ -1041,7 +1041,7 @@ void far FUN_8D76F(int mode, int budget)
             if (pick >= 0) {
                 chosen_item_powers[count] = pick;
                 new_item_cost = FUN_8C045(0x88);
-                strcpy(g_C7FC, FUN_8BD00(0x88));
+                strcpy(message_buffer, FUN_8BD00(0x88));
                 FUN_8CB9C(0x88);
                 count++;
             }

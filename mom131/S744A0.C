@@ -31,7 +31,7 @@
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
-   FUN_7651F(count, ids): builds in g_C7FC a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
+   FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
    FUN_744A0(): for each of 30 combat_wide_enchantments entries that is 1 (entries 20 and 21: > 0), appends the pair
@@ -792,25 +792,25 @@ void far FUN_7651F(int count, int *ids)
                 n++;
             }
         }
-        strcpy(g_C7FC, "While fleeing you lost: ");
+        strcpy(message_buffer, "While fleeing you lost: ");
         found = 0;
         for (i = 0; i < n; i++) {
-            FUN_62B5C(&found, n, g_C7FC);
+            FUN_62B5C(&found, n, message_buffer);
             itoa(list[i][1], buf, 10);
-            strcat(g_C7FC, buf);
-            strcat(g_C7FC, " ");
-            strcat(g_C7FC, unit_types[list[i][0]].name);
+            strcat(message_buffer, buf);
+            strcat(message_buffer, " ");
+            strcat(message_buffer, unit_types[list[i][0]].name);
             if (list[i][1] == 1) {
                 if (list[i][0] == 8 || list[i][0] == 0x1B)
                     continue;
-                len = strlen(g_C7FC) - 1;
-                if (g_C7FC[len] == 's')
-                    g_C7FC[len] = 0;
+                len = strlen(message_buffer) - 1;
+                if (message_buffer[len] == 's')
+                    message_buffer[len] = 0;
             }
         }
-        strcat(g_C7FC, ".");
+        strcat(message_buffer, ".");
     } else
-        strcpy(g_C7FC, "");
+        strcpy(message_buffer, "");
 }
 
 

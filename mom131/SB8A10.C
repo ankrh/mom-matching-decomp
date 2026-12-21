@@ -1,9 +1,9 @@
 /*
    FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E,
-   draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into g_C7FC and sets work_picture_buf1 = FUN_07E1C(g_998E, 900).
+   draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into message_buffer and sets work_picture_buf1 = FUN_07E1C(g_998E, 900).
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
-   FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
+   FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws message_buffer
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
@@ -32,8 +32,8 @@ void far FUN_B8A10(int p1)
     FUN_1278A();
     FUN_13913(0, 0, background_picture);
     FUN_1291A();
-    strcpy(g_C7FC, wizard_records[spell_of_mastery_winner].name);
-    strcat(g_C7FC, " has cast the");
+    strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
+    strcat(message_buffer, " has cast the");
     g_CA5A = FUN_08266("spellose", 0x1D, g_998E);
     losing_wizard_animation = FUN_08283("spellose", p1, g_998E);
     wizard_picture = FUN_08283("spellose", p1 + 0xE, g_998E);
@@ -63,7 +63,7 @@ void far FUN_B8AF2(void)
     FUN_0C6BD(5, colors);
     FUN_0C62F(0);
     FUN_0C5D5(5, 0xF, 0, 0);
-    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, g_C7FC, 2);
+    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, message_buffer, 2);
     FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
         FUN_13913(0x3D, 0x44, wizard_picture);
@@ -151,7 +151,7 @@ void far FUN_B90A3(void)
         FUN_15C35();
     FUN_0C62F(0);
     FUN_0C5D5(5, 5, 0, 0);
-    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 0xA0, g_C7FC, 2);
+    ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 0xA0, message_buffer, 2);
     FUN_0CA11(0xA0, 0xB4, "Spell of Mastery");
     g_C480++;
 }
@@ -162,8 +162,8 @@ void far FUN_B9123(int p1)
 
     FUN_22515();
     FUN_24A57();
-    strcpy(g_C7FC, wizard_records[p1].name);
-    strcat(g_C7FC, " has started casting the");
+    strcpy(message_buffer, wizard_records[p1].name);
+    strcat(message_buffer, " has started casting the");
     spell_music = FUN_08266("music", 0xC, g_9390);
     FUN_15BC0("spellscr", 0x43);
     g_CA2C = 0x43;
@@ -356,7 +356,7 @@ void far FUN_B97C9(void)
     FUN_0C62F(0x10);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(0xBE);
-    FUN_0E3D1(x + 7, y + 0x72, 0xA5, g_C7FC, 2);
+    FUN_0E3D1(x + 7, y + 0x72, 0xA5, message_buffer, 2);
 }
 
 void far FUN_B990D(int p1)

@@ -43,17 +43,17 @@ void far FUN_A1C40(void)
     FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
     FUN_1295D();
     FUN_13913(x, y, hire_background);
-    strcpy(g_C7FC, "A merchant arrives and offers a magic ");
+    strcpy(message_buffer, "A merchant arrives and offers a magic ");
     FUN_08211(buf, 0, &item_list[merchant_item]);
-    strcat(g_C7FC, buf);
-    strcat(g_C7FC, " for sale.  The price is only ");
+    strcat(message_buffer, buf);
+    strcat(message_buffer, " for sale.  The price is only ");
     itoa(hire_price, buf, 10);
-    strcat(g_C7FC, buf);
-    strcat(g_C7FC, " gold pieces.");
+    strcat(message_buffer, buf);
+    strcat(message_buffer, " gold pieces.");
     FUN_0C701(0xA3);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C62F(0xFD);
-    FUN_0E3D1(x + 0x39, y + 9, 0xB6, g_C7FC, 0);
+    FUN_0E3D1(x + 0x39, y + 9, 0xB6, message_buffer, 0);
     FUN_152D2(x + 0x0E, y + 0x41, item_picture_work_buf);
 }
 
@@ -129,18 +129,18 @@ void far FUN_A1F6E(void)
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
     if (hero_offer_type == 0) {
-        strcpy(g_C7FC, "Hero for Hire: ");
+        strcpy(message_buffer, "Hero for Hire: ");
         itoa(hire_price, buf, 10);
-        strcat(g_C7FC, buf);
-        strcat(g_C7FC, " gold");
+        strcat(message_buffer, buf);
+        strcat(message_buffer, " gold");
     } else if (hero_offer_type == 1) {
-        strcpy(g_C7FC, "Hero Summoned");
+        strcpy(message_buffer, "Hero Summoned");
     } else if (hero_offer_type == 3) {
-        strcpy(g_C7FC, "Champion Summoned");
+        strcpy(message_buffer, "Champion Summoned");
     } else {
-        strcpy(g_C7FC, "A prisoner asks to join your army");
+        strcpy(message_buffer, "A prisoner asks to join your army");
     }
-    FUN_0CA11(x + 0x67, y - 0x0B, g_C7FC);
+    FUN_0CA11(x + 0x67, y - 0x0B, message_buffer);
     if (merchant_item == 1) {
         FUN_0DE88(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, g_953C);
@@ -280,16 +280,16 @@ void far FUN_A26A2(void)
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);
     if (num_mercenaries == 1) {
-        strcpy(g_C7FC, "Mercenary for Hire: ");
+        strcpy(message_buffer, "Mercenary for Hire: ");
     } else {
         itoa(num_mercenaries, buf, 10);
-        strcpy(g_C7FC, buf);
-        strcat(g_C7FC, " Mercenaries for Hire: ");
+        strcpy(message_buffer, buf);
+        strcat(message_buffer, " Mercenaries for Hire: ");
     }
     itoa(hire_price, buf, 10);
-    strcat(g_C7FC, buf);
-    strcat(g_C7FC, " gold");
-    FUN_0CA11(x + 0x67, y - 11, g_C7FC);
+    strcat(message_buffer, buf);
+    strcat(message_buffer, " gold");
+    FUN_0CA11(x + 0x67, y - 11, message_buffer);
 }
 
 int far FUN_A27A1(int p1, int p2, int p3, int p4)

@@ -22,7 +22,7 @@
    points wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and clears enchantment_list_scroll.
    FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a g_958E/g_95C0/
    g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
-   enchantment_list_scroll[i-1], then a g_C7FC caption picked by showing_prompt, g_CA50 and cur_spell == 0x4C.
+   enchantment_list_scroll[i-1], then a message_buffer caption picked by showing_prompt, g_CA50 and cur_spell == 0x4C.
    FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows a
    no_global_spells_text message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
    buttons via enchantment_list_scroll) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
@@ -448,17 +448,17 @@ void far FUN_B5AE5(void)
     }
     FUN_0C6BD(4, colors);
     if (showing_prompt == 1) {
-        strcpy(g_C7FC, select_spell_to_text);
-        strcat(g_C7FC, cur_spell != 0x4C ? disjunct_text : bind_text);
+        strcpy(message_buffer, select_spell_to_text);
+        strcat(message_buffer, cur_spell != 0x4C ? disjunct_text : bind_text);
     } else if (g_CA50 == 1) {
-        strcpy(g_C7FC, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
+        strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
         if (g_CA52 == 1) {
             FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
-        strcpy(g_C7FC, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
+        strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
     }
-    FUN_0CA11(x + 0x69, y + 3, g_C7FC);
+    FUN_0CA11(x + 0x69, y + 3, message_buffer);
 }
 
 int far FUN_B5DC0(int spell, int player)
@@ -483,9 +483,9 @@ int far FUN_B5DC0(int spell, int player)
     cur_spell = spell;
     FUN_B57C8(spell);
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
-        strcpy(g_C7FC, no_global_spells_text);
-        strcat(g_C7FC, spell != 0x4C ? disjunct_text : bind_text);
-        FUN_CF636(g_C7FC);
+        strcpy(message_buffer, no_global_spells_text);
+        strcat(message_buffer, spell != 0x4C ? disjunct_text : bind_text);
+        FUN_CF636(message_buffer);
         picked = -1;
         row = -1;
     } else {

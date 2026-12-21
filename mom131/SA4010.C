@@ -332,8 +332,8 @@ int far FUN_A4EEE(int p)
     retry:
         if (again == 1) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x1D, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x1D, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         again = 1;
         r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
@@ -379,14 +379,14 @@ int far FUN_A5052(int p)
             r = FUN_50200(7, &node, &d, &c, &b, &a, "Warp Node");
             if (r == 1) {
                 if (magic_nodes[node].f_2E & 1) {
-                    FUN_08C3F("message", 0, g_C7FC, 0x1E, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x1E, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else if (magic_nodes[node].owner == -1) {
-                    FUN_08C3F("message", 0, g_C7FC, 0x1F, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x1F, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else if (magic_nodes[node].owner == 0) {
-                    FUN_08C3F("message", 0, g_C7FC, 0x20, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x20, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else {
                     done = 1;
                 }
@@ -538,8 +538,8 @@ int far FUN_A57CE(int p)
             if (r == 1) {
                 if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
                     wizard_fortresses->plane == city_list[c].plane) {
-                    FUN_08C3F("message", 0, g_C7FC, 0x21, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x21, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else {
                     done = 1;
                 }
@@ -689,8 +689,8 @@ void far FUN_A6061(int p)
     FUN_24A57();
     spell_music = FUN_08266("music", 0x1B, g_9390);
     if (background_music == 1) FUN_2467B(spell_music);
-    strcpy(g_C7FC, "Nature's Wrath strikes ");
-    strcat(g_C7FC, p == 0 ? "you" : wizard_records[p].name);
+    strcpy(message_buffer, "Nature's Wrath strikes ");
+    strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     spell_animation = FUN_08283("Specfx", 0x17, g_998E);
@@ -704,7 +704,7 @@ void far FUN_A6061(int p)
     FUN_13913(0x44, 0x29, spell_animation);
     FUN_0C62F(0);
     FUN_0C5D5(5, 0, 0, 0);
-    FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
+    FUN_0E3D1(0x2D, 0xA6, 0x98, message_buffer, 2);
     FUN_1291A();
     FUN_06DC3();
     FUN_1E9D3();
@@ -720,7 +720,7 @@ void far FUN_A6061(int p)
             FUN_13913(0x44, 0x29, spell_animation);
             FUN_0C62F(0);
             FUN_0C5D5(5, 0, 0, 0);
-            FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
+            FUN_0E3D1(0x2D, 0xA6, 0x98, message_buffer, 2);
         }
         FUN_06DC3();
     }

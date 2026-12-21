@@ -375,10 +375,10 @@ int far FUN_93B00(int spell, int mode)
         FUN_224B9(FUN_93A17, 2);
         FUN_1278A();
         FUN_44927();
-        strcpy(g_C7FC, "You have mastered the spell of ");
+        strcpy(message_buffer, "You have mastered the spell of ");
         FUN_08211(name, 0, &spell_data[spell]);
-        strcat(g_C7FC, name);
-        FUN_D0CC4(0, 0x28, 2, g_C7FC, 0, pic, 0, 9, 0, 0, 0, 1, 0);
+        strcat(message_buffer, name);
+        FUN_D0CC4(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
         FUN_22515();
     }
 }

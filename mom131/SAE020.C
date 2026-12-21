@@ -11,7 +11,7 @@
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
  *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.
- * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
+ * FUN_AE73A: builds in message_buffer a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
@@ -268,70 +268,70 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
 
     if (player != 5) {
         if (player == 0) {
-            strcpy(g_C7FC, "Your ");
+            strcpy(message_buffer, "Your ");
         } else {
-            strcpy(g_C7FC, wizard_records[player].name);
+            strcpy(message_buffer, wizard_records[player].name);
             n = strlen(wizard_records[player].name);
             if (wizard_records[player].name[n - 1] == 's') {
-                strcat(g_C7FC, "' ");
+                strcat(message_buffer, "' ");
             } else {
-                strcat(g_C7FC, "'s ");
+                strcat(message_buffer, "'s ");
             }
         }
-        strcat(g_C7FC, what);
-        strcat(g_C7FC, " spell has caused ");
+        strcat(message_buffer, what);
+        strcat(message_buffer, " spell has caused ");
     } else {
-        strcpy(g_C7FC, "The power of the ");
+        strcpy(message_buffer, "The power of the ");
         switch (combat_map->structure) {
         case 9:
-            strcat(g_C7FC, "Sorcery");
+            strcat(message_buffer, "Sorcery");
             break;
         case 10:
-            strcat(g_C7FC, "Chaos");
+            strcat(message_buffer, "Chaos");
             break;
         case 11:
-            strcat(g_C7FC, "Nature");
+            strcat(message_buffer, "Nature");
             break;
         }
-        strcat(g_C7FC, " Node has caused ");
+        strcat(message_buffer, " Node has caused ");
     }
     if (unit == 20) {
-        strcat(g_C7FC, "your ");
+        strcat(message_buffer, "your ");
     } else if (unit < 20) {
         kind = unit_list[battle_units[unit].unit_idx].hero_idx;
         if (kind > -1) {
             strcpy(name, wizard_records[battle_units[unit].owner].heroes[kind].name);
-            strcat(g_C7FC, name);
+            strcat(message_buffer, name);
             n = strlen(name);
             if (name[n - 1] == 's') {
-                strcat(g_C7FC, "' ");
+                strcat(message_buffer, "' ");
             } else {
-                strcat(g_C7FC, "'s ");
+                strcat(message_buffer, "'s ");
             }
         } else {
-            strcat(g_C7FC, "the ");
-            strcat(g_C7FC, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
+            strcat(message_buffer, "the ");
+            strcat(message_buffer, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
             n = strlen(unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
             if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name[n - 1] == 's') {
-                strcat(g_C7FC, "' ");
+                strcat(message_buffer, "' ");
             } else {
-                strcat(g_C7FC, "'s ");
+                strcat(message_buffer, "'s ");
             }
         }
     } else {
-        strcat(g_C7FC, &wizard_records[unit - 20].name[0]);
+        strcat(message_buffer, &wizard_records[unit - 20].name[0]);
         n = strlen(&wizard_records[unit - 20].name[0]);
         if (wizard_records[unit - 20].name[n - 1] == 's') {
-            strcat(g_C7FC, "' ");
+            strcat(message_buffer, "' ");
         } else {
-            strcat(g_C7FC, "'s ");
+            strcat(message_buffer, "'s ");
         }
     }
     FUN_08211(name, 0, &spell_data[item]);
-    strcat(g_C7FC, name);
-    strcat(g_C7FC, " spell to fizzle.");
+    strcat(message_buffer, name);
+    strcat(message_buffer, " spell to fizzle.");
     if (g_C432 == 0) {
-        FUN_CF622(g_C7FC);
+        FUN_CF622(message_buffer);
     } else {
         FUN_07215();
         for (i = 0; i < 30; i++) {

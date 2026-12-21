@@ -86,10 +86,10 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
         (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
         if (attacker == g_BD8C) {
-            strcpy(g_C7FC, "You have a treaty with ");
-            strcat(g_C7FC, wizard_records[defender].name);
-            strcat(g_C7FC, ".  Do you still wish to attack?");
-            if (FUN_CF300(g_C7FC) == 0) {
+            strcpy(message_buffer, "You have a treaty with ");
+            strcat(message_buffer, wizard_records[defender].name);
+            strcat(message_buffer, ".  Do you still wish to attack?");
+            if (FUN_CF300(message_buffer) == 0) {
                 combat_target_idx = -1;
                 combat_target_type = -1;
                 return 0;

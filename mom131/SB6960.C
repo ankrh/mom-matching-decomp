@@ -142,16 +142,16 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        strcpy(g_C7FC, unit_types[spell_data[wizard_records[g_CA50].casting_spell].f_20.w].name);
-        strcat(g_C7FC, summoned_text);
+        strcpy(message_buffer, unit_types[spell_data[wizard_records[g_CA50].casting_spell].f_20.w].name);
+        strcat(message_buffer, summoned_text);
     } else if (g_CA2C == -1) {
-        strcpy(g_C7FC, item_enchanted_text);
+        strcpy(message_buffer, item_enchanted_text);
     } else if (g_CA2C > -10) {
-        strcpy(g_C7FC, hero_summoned_text);
+        strcpy(message_buffer, hero_summoned_text);
     } else {
-        strcpy(g_C7FC, champion_summoned_text);
+        strcpy(message_buffer, champion_summoned_text);
     }
-    FUN_0CA11(x + 90, y + 117, g_C7FC);
+    FUN_0CA11(x + 90, y + 117, message_buffer);
 }
 
 void far FUN_B6C92(int a, int b, int c)
@@ -211,23 +211,23 @@ void far FUN_B6DD9(int a, int b)
     FUN_13913(53, 38, g_946C);
     FUN_0C62F(17);
     FUN_0C54E(5, 5, 0, 0);
-    strcpy(g_C7FC, g_0156[city_list[g_CA50].size]);
-    strcat(g_C7FC, of_text);
+    strcpy(message_buffer, g_0156[city_list[g_CA50].size]);
+    strcat(message_buffer, of_text);
     FUN_08211(name, 0, &city_list[g_CA50]);
-    strcat(g_C7FC, name);
-    FUN_0CA11(160, 44, g_C7FC);
+    strcat(message_buffer, name);
+    FUN_0CA11(160, 44, message_buffer);
     FUN_0C62F(17);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(24);
     if (b == 0) {
-        strcpy(g_C7FC, you_cast_text);
+        strcpy(message_buffer, you_cast_text);
     } else {
-        strcpy(g_C7FC, wizard_records[b].name);
-        strcat(g_C7FC, casts_text);
+        strcpy(message_buffer, wizard_records[b].name);
+        strcat(message_buffer, casts_text);
     }
     FUN_08211(name, 0, &spell_data[a]);
-    strcat(g_C7FC, name);
-    FUN_0CA11(160, 164, g_C7FC);
+    strcat(message_buffer, name);
+    FUN_0CA11(160, 164, message_buffer);
     FUN_1291A();
     FUN_07AAB();
     g_BF90 = FUN_07AD2(144);
@@ -465,12 +465,12 @@ void far FUN_B76DE(void)
     if (spell_animations == 1) {
         if (g_CA12 < 34) {
             if (g_CA50 == 0) {
-                strcpy(g_C7FC, completed_casting_text);
+                strcpy(message_buffer, completed_casting_text);
             } else {
-                strcpy(g_C7FC, wizard_records[g_CA50].name);
-                strcat(g_C7FC, has_cast_text);
+                strcpy(message_buffer, wizard_records[g_CA50].name);
+                strcat(message_buffer, has_cast_text);
             }
-            FUN_0CA11(x + 62, y + 133, g_C7FC);
+            FUN_0CA11(x + 62, y + 133, message_buffer);
         }
         if (g_CA12 < 14) {
             FUN_13D92(casting_wizard_mood_picture);
@@ -500,12 +500,12 @@ void far FUN_B76DE(void)
         }
     } else {
         if (g_CA50 == 0) {
-            strcpy(g_C7FC, completed_casting_text);
+            strcpy(message_buffer, completed_casting_text);
         } else {
-            strcpy(g_C7FC, wizard_records[g_CA50].name);
-            strcat(g_C7FC, has_cast_text);
+            strcpy(message_buffer, wizard_records[g_CA50].name);
+            strcat(message_buffer, has_cast_text);
         }
-        FUN_0CA11(x + 62, y + 133, g_C7FC);
+        FUN_0CA11(x + 62, y + 133, message_buffer);
         FUN_13913(x, y, g_9918);
         FUN_13913(x + 10, y + 8, spell_animation);
         FUN_0C88F(x + 62, y + 153, &spell_data[cur_spell]);
@@ -670,35 +670,35 @@ void far FUN_B7D85(void)
     FUN_0C54E(4, 0xf, 0, 0);
     FUN_0C63A(1);
     if (showing_prompt == 1) {
-        strcpy(g_C7FC, choose_target_text);
+        strcpy(message_buffer, choose_target_text);
         FUN_08211(text, 0, &spell_data[cur_spell]);
-        strcat(g_C7FC, text);
-        strcat(g_C7FC, spell_text);
+        strcat(message_buffer, text);
+        strcat(message_buffer, spell_text);
     } else {
-        strcpy(g_C7FC, wizard_records[g_CA50].name);
+        strcpy(message_buffer, wizard_records[g_CA50].name);
         switch (spell_data[cur_spell].f_20.w) {
         case 0:
-            strcat(g_C7FC, spell_blasted_text);
+            strcat(message_buffer, spell_blasted_text);
             break;
         case 1:
-            strcat(g_C7FC, loses_text);
+            strcat(message_buffer, loses_text);
             itoa(g_CA12, num, 10);
-            strcat(g_C7FC, num);
-            strcat(g_C7FC, casting_ability_points_text);
+            strcat(message_buffer, num);
+            strcat(message_buffer, casting_ability_points_text);
             break;
         case 2:
-            strcat(g_C7FC, loses_text);
+            strcat(message_buffer, loses_text);
             itoa(g_CA12, num, 10);
-            strcat(g_C7FC, num);
-            strcat(g_C7FC, " points of mana");
+            strcat(message_buffer, num);
+            strcat(message_buffer, " points of mana");
             break;
         case 3:
-            strcat(g_C7FC, g_C7FC[strlen(g_C7FC) - 1] == 's' ? "' " : "'s ");
-            strcat(g_C7FC, " relations have been subverted");
+            strcat(message_buffer, message_buffer[strlen(message_buffer) - 1] == 's' ? "' " : "'s ");
+            strcat(message_buffer, " relations have been subverted");
             break;
         }
     }
-    FUN_0E3D1(x + 5, y - 1, 0x90, g_C7FC, 2);
+    FUN_0E3D1(x + 5, y - 1, 0x90, message_buffer, 2);
 }
 
 int far FUN_B8101(int a)
@@ -760,8 +760,8 @@ int far FUN_B8101(int a)
                 if (a == 0x3a) {
                     cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
                     if (cost > wizard_records[0].mana) {
-                        FUN_08C3F("message", 0, g_C7FC, 0x44, 1, 0x96);
-                        FUN_CF622(g_C7FC);
+                        FUN_08C3F("message", 0, message_buffer, 0x44, 1, 0x96);
+                        FUN_CF622(message_buffer);
                     } else {
                         leave_screen = 1;
                     }

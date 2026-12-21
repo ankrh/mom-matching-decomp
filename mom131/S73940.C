@@ -312,16 +312,16 @@ void far FUN_7433F(void)
     for (i = 0; i < 5; i++)
         if (path_x[0xB4 + i])
             count++;
-    strcpy(g_C7FC, "A ");
+    strcpy(message_buffer, "A ");
     current = 0;
     for (i = 0; i < 5; i++) {
         if (path_x[0xB4 + i]) {
-            FUN_62B5C(&current, count, g_C7FC);
-            strcat(g_C7FC, g_1EE4[9 + i]);
+            FUN_62B5C(&current, count, message_buffer);
+            strcat(message_buffer, g_1EE4[9 + i]);
         }
     }
-    strcat(g_C7FC, " prevents your troops from entering the city.");
-    FUN_CF636(g_C7FC);
+    strcat(message_buffer, " prevents your troops from entering the city.");
+    FUN_CF636(message_buffer);
 }
 
 void far FUN_743C3(int p1, int p2, int p3, int p4)

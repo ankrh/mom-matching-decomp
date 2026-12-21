@@ -2,7 +2,7 @@
    FUN_9BCE0: settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5
    units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city,
    removes the dead (their heroes go to the count/list arrays or FUN_7DB64), recomputes survivors'
-   f_11, adds experience to f_0E, then shows FUN_9D71C and the g_C7FC report texts.
+   f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
@@ -421,24 +421,24 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     if (g_C586 == 0 || g_C584 == 0) {
         if (raised > 0) {
             itoa(raised, num, 10);
-            strcpy(g_C7FC, num);
-            strcat(g_C7FC, raised > 1 ? " units have" : " unit has");
-            strcat(g_C7FC, " been transformed into zombies.");
+            strcpy(message_buffer, num);
+            strcat(message_buffer, raised > 1 ? " units have" : " unit has");
+            strcat(message_buffer, " been transformed into zombies.");
             FUN_B990D(0xAE);
         }
         if (joined > 0) {
             itoa(joined, num, 10);
-            strcpy(g_C7FC, num);
-            strcat(g_C7FC, joined > 1 ? " units rise from the dead to serve " : " unit rises from the dead to serve ");
+            strcpy(message_buffer, num);
+            strcat(message_buffer, joined > 1 ? " units rise from the dead to serve " : " unit rises from the dead to serve ");
             if (player == 0) {
-                strcat(g_C7FC, "you.");
+                strcat(message_buffer, "you.");
             } else if (player != 5) {
-                strcat(g_C7FC, wizard_records[player].name);
-                strcat(g_C7FC, ".");
+                strcat(message_buffer, wizard_records[player].name);
+                strcat(message_buffer, ".");
             } else if (joined > 1) {
-                strcat(g_C7FC, " their creator.");
+                strcat(message_buffer, " their creator.");
             } else {
-                strcat(g_C7FC, " its creator.");
+                strcat(message_buffer, " its creator.");
             }
             FUN_B990D(FUN_9D535(player));
         }
@@ -606,11 +606,11 @@ int far FUN_9D9FC(void)
     case 3:
         FUN_08C3F("message", 0, buf, 7, 1, 150);
         FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
-        if (g_C7FC[0] != 0) {
+        if (message_buffer[0] != 0) {
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
-            FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, g_C7FC, 0);
-            y += FUN_0ECA8(0xAF, g_C7FC, 0) + 2;
+            FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, message_buffer, 0);
+            y += FUN_0ECA8(0xAF, message_buffer, 0) + 2;
         }
         break;
     case 4:
@@ -622,9 +622,9 @@ int far FUN_9D9FC(void)
         FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 12:
-        FUN_08211(g_C7FC, 0, &city_list[combat_target_idx]);
-        strcat(g_C7FC, " has been conquered");
-        FUN_0CA11(0xA0, report_scroll_y + 0x19, g_C7FC);
+        FUN_08211(message_buffer, 0, &city_list[combat_target_idx]);
+        strcat(message_buffer, " has been conquered");
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, message_buffer);
         break;
     case 6:
         FUN_08C3F("message", 0, buf, 5, 1, 150);

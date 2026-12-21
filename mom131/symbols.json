@@ -3500,7 +3500,7 @@
   "score_year_picture": {"WIZARDS.EXE": "ds:0xC7F6"},
   "score_spell_picture": {"WIZARDS.EXE": "ds:0xC7F8"},
   "score_townsfolk_picture": {"WIZARDS.EXE": "ds:0xC7FA"},
-  "g_C7FC": {"WIZARDS.EXE": "ds:0xC7FC"},
+  "message_buffer": {"WIZARDS.EXE": "ds:0xC7FC"},
   "leadership_bonus": {"WIZARDS.EXE": "ds:0xC896"},
   "resistance_to_all_bonus": {"WIZARDS.EXE": "ds:0xC89A"},
   "holy_bonus": {"WIZARDS.EXE": "ds:0xC89E"},

@@ -64,8 +64,8 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                             && city_list[src].plane == wizard_fortresses[i].plane) {
                             city_list[src].population = city_list[src].population + 1;
                             if (i == 0) {
-                                FUN_08C3F("message", 0, g_C7FC, 0xB, 1, 0x96);
-                                FUN_CF636(g_C7FC);
+                                FUN_08C3F("message", 0, message_buffer, 0xB, 1, 0x96);
+                                FUN_CF636(message_buffer);
                             }
                             return 0;
                         }

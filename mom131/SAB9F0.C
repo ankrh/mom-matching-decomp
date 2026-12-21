@@ -1,6 +1,6 @@
 /*
    FUN_AB9F0: gets a slot (FUN_97575) and hero_stats[a] entry (FUN_98369) for a, failing with a
-   g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
+   message_buffer message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110)
@@ -22,7 +22,7 @@
    (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
-   g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
+   message_buffer message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
    that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
    FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
@@ -30,15 +30,15 @@
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
    FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a city_list entry of side a on that plane; then FUN_C4655.
-   FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
+   FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
-   FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
+   FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
    f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
-   FUN_ADA97: picks a city_list entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
+   FUN_ADA97: picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
    which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.
    FUN_ADCA5: picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
@@ -57,8 +57,8 @@ int far FUN_AB9F0(register int a, int b)
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x2F, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x2F, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         return 0;
     }
@@ -66,8 +66,8 @@ int far FUN_AB9F0(register int a, int b)
     if (j == -1 || (g_BD92 >= 950 && a != 0) || g_BD92 >= 980) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x30, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x30, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         return 0;
     }
@@ -113,8 +113,8 @@ int far FUN_ABC11(register int a)
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x31, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x31, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         return 0;
     }
@@ -125,16 +125,16 @@ int far FUN_ABC11(register int a)
     if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x32, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         return 0;
     }
     if (j == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, g_C7FC, 0x33, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x33, 1, 0x96);
+            FUN_CF636(message_buffer);
         }
         return 0;
     }
@@ -325,8 +325,8 @@ int far FUN_AC5A0(register int a)
     count = 0;
     if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
         FUN_B16B3();
-        FUN_08C3F("message", 0, g_C7FC, 0x32, 1, 0x96);
-        FUN_CF636(g_C7FC);
+        FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
+        FUN_CF636(message_buffer);
         return 0;
     }
     for (i = 0; i < 34; i++) {
@@ -338,12 +338,12 @@ int far FUN_AC5A0(register int a)
     slot = FUN_97575(a);
     if (a == 0) {
         if (count == 0) {
-            FUN_08C3F("message", 0, g_C7FC, 0x34, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x34, 1, 0x96);
+            FUN_CF636(message_buffer);
             return 0;
         } else if (slot == -1) {
-            FUN_08C3F("message", 0, g_C7FC, 0x35, 1, 0x96);
-            FUN_CF636(g_C7FC);
+            FUN_08C3F("message", 0, message_buffer, 0x35, 1, 0x96);
+            FUN_CF636(message_buffer);
             return 0;
         } else {
             FUN_4A5D0();
@@ -465,8 +465,8 @@ int far FUN_ACA3D(register int a)
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[20] > 0) {
             if (a == 0) {
-                FUN_08C3F("message", 0, g_C7FC, 0x36, 1, 0x96);
-                FUN_CF636(g_C7FC);
+                FUN_08C3F("message", 0, message_buffer, 0x36, 1, 0x96);
+                FUN_CF636(message_buffer);
             }
             return 0;
         }
@@ -563,16 +563,16 @@ int far FUN_ACA3D(register int a)
             if (a == 0) {
                 switch (kind) {
                 case 1:
-                    FUN_08C3F("message", 0, g_C7FC, 0x37, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x37, 1, 0x96);
+                    FUN_CF636(message_buffer);
                     break;
                 case 2:
-                    FUN_08C3F("message", 0, g_C7FC, 0x38, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x38, 1, 0x96);
+                    FUN_CF636(message_buffer);
                     break;
                 case 3:
-                    FUN_08C3F("message", 0, g_C7FC, 0x39, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x39, 1, 0x96);
+                    FUN_CF636(message_buffer);
                     break;
                 }
             }
@@ -741,19 +741,19 @@ void far FUN_AD52E(int arg)
             ok = 1;
             if (FUN_ED6A5(x, y, z) == 0) {
                 ok = 0;
-                FUN_08C3F("message", 0, g_C7FC, 0x3A, 1, 0x96);
-                FUN_CF636(g_C7FC);
+                FUN_08C3F("message", 0, message_buffer, 0x3A, 1, 0x96);
+                FUN_CF636(message_buffer);
             }
             FUN_96E87(x, y, z, &n, list);
             if (n > 0) {
                 if (unit_list[list[0]].owner != a) {
                     ok = 0;
-                    FUN_08C3F("message", 0, g_C7FC, 0x3B, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x3B, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else if (n == 9) {
                     ok = 0;
-                    FUN_08C3F("message", 0, g_C7FC, 0x3C, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x3C, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 }
             }
         }
@@ -817,16 +817,16 @@ int far FUN_AD83C(register int a)
                 continue;
             if (unit_list[u].unit_type < 0x23) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, g_C7FC, 0x3E, 1, 0x96);
-                FUN_CF636(g_C7FC);
+                FUN_08C3F("message", 0, message_buffer, 0x3E, 1, 0x96);
+                FUN_CF636(message_buffer);
             } else if (unit_types[unit_list[u].unit_type].abilities & 1) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, g_C7FC, 0x3F, 1, 0x96);
-                FUN_CF636(g_C7FC);
+                FUN_08C3F("message", 0, message_buffer, 0x3F, 1, 0x96);
+                FUN_CF636(message_buffer);
             } else if (unit_list[u].mutations & 0x3C) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, g_C7FC, 0x40, 1, 0x96);
-                FUN_CF636(g_C7FC);
+                FUN_08C3F("message", 0, message_buffer, 0x40, 1, 0x96);
+                FUN_CF636(message_buffer);
             } else
                 ok = 1;
         }
@@ -866,8 +866,8 @@ int far FUN_ADA97(register int a)
             r = FUN_50200(5, &u, &x, &y, &z, &sx, "Wall of Stone");
             if (r == 1) {
                 if (city_list[u].buildings[0x42 - 0x1F] > 0) {
-                    FUN_08C3F("message", 0, g_C7FC, 0x41, 1, 0x96);
-                    FUN_CF636(g_C7FC);
+                    FUN_08C3F("message", 0, message_buffer, 0x41, 1, 0x96);
+                    FUN_CF636(message_buffer);
                 } else
                     ok = 1;
             }

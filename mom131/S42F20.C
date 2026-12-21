@@ -327,10 +327,10 @@ void far FUN_42F20(void)
             if (wizard_records[g_BD8C].casting_spell == 0xD6) {
                 i = wizard_records[g_BD8C].casting_cost_left / wizard_records[g_BD8C].skill;
                 itoa(i, buf, 10);
-                strcpy(g_C7FC, "You may not throw any spells while you are banished.  There are at least ");
-                strcat(g_C7FC, buf);
-                strcat(g_C7FC, " turns remaining until you may return.");
-                FUN_CF636(g_C7FC);
+                strcpy(message_buffer, "You may not throw any spells while you are banished.  There are at least ");
+                strcat(message_buffer, buf);
+                strcat(message_buffer, " turns remaining until you may return.");
+                FUN_CF636(message_buffer);
                 FUN_224B9(FUN_44927, 1);
             } else {
                 FUN_4D9D7();

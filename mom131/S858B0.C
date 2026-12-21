@@ -1,6 +1,6 @@
 /*
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
-   FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
+   FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
@@ -11,8 +11,8 @@
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
    FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
-   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures g_C7FC with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws g_C7FC inside it (FUN_0E3D1).
-   FUN_88174: builds a caption in g_C7FC from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
+   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws message_buffer inside it (FUN_0E3D1).
+   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
    FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
    FUN_88470: counts combat units with f_34 0 on sides g_C586 and g_C584 into two tallies (a g_C586 unit with f_56 2, or a g_C584 unit with f_56 other than 2, counts for g_C586; the rest for g_C584), and returns g_C584 if g_C584's tally is 0, else g_C586 if g_C586's is 0, else -1.
  */
@@ -114,7 +114,7 @@ void far FUN_85B59(void)
     FUN_0C701(0xE3);
     FUN_0C54E(0, 0, 0, 0);
     FUN_0C662(1);
-    FUN_0E3D1(0xF1, 0xA8, 0x4B, g_C7FC, 0);
+    FUN_0E3D1(0xF1, 0xA8, 0x4B, message_buffer, 0);
     FUN_858B0();
 }
 
@@ -192,10 +192,10 @@ int far FUN_85BF7(int spell, int *px, int *py)
     click = FUN_1DB79(0x107, 0xBA, "", g_C422, "\x1b", -1);
     done = 0;
     while (done == 0) {
-        strcpy(g_C7FC, "Select a target for a ");
+        strcpy(message_buffer, "Select a target for a ");
         FUN_08211(name, 0, &spell_data[spell]);
-        strcat(g_C7FC, name);
-        strcat(g_C7FC, " spell.");
+        strcat(message_buffer, name);
+        strcat(message_buffer, " spell.");
         FUN_07246();
         input = FUN_1FC38();
         if (input == click) {
@@ -224,32 +224,32 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             done = 1;
                         if (spell == 0x49 && battle_units[unit].race < 15) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
+                            FUN_08C3F("message", 0, message_buffer, 0x45, 1, 0x96);
                             FUN_08211(name, 0, &spell_data[spell]);
-                            strcat(g_C7FC, name);
-                            FUN_CF622(g_C7FC);
+                            strcat(message_buffer, name);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell == 0x40 && battle_units[unit].race < 15) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
+                            FUN_08C3F("message", 0, message_buffer, 0x45, 1, 0x96);
                             FUN_08211(name, 0, &spell_data[spell]);
-                            strcat(g_C7FC, name);
-                            FUN_CF622(g_C7FC);
+                            strcat(message_buffer, name);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell == 0x7A && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x46, 1, 0x96);
-                            FUN_CF622(g_C7FC);
+                            FUN_08C3F("message", 0, message_buffer, 0x46, 1, 0x96);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell == 5 && (battle_units[unit].abilities & 0x800)) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x47, 1, 0x96);
-                            FUN_CF622(g_C7FC);
+                            FUN_08C3F("message", 0, message_buffer, 0x47, 1, 0x96);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell == 0x51 && battle_units[unit].ranged_attack_type / 10 != 2) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x48, 1, 0x96);
-                            FUN_CF622(g_C7FC);
+                            FUN_08C3F("message", 0, message_buffer, 0x48, 1, 0x96);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
@@ -257,23 +257,23 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
                                     FUN_08211(name, 0, &spell_data[spell]);
-                                    strcpy(g_C7FC, "That unit already has ");
-                                    strcat(g_C7FC, name);
-                                    strcat(g_C7FC, " cast on it");
-                                    FUN_CF622(g_C7FC);
+                                    strcpy(message_buffer, "That unit already has ");
+                                    strcat(message_buffer, name);
+                                    strcat(message_buffer, " cast on it");
+                                    FUN_CF622(message_buffer);
                                 }
                             } else if (battle_units[unit].combat_spells & spell_data[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &spell_data[spell]);
-                                strcpy(g_C7FC, "That unit already has ");
-                                strcat(g_C7FC, name);
-                                strcat(g_C7FC, " cast on it");
-                                FUN_CF622(g_C7FC);
+                                strcpy(message_buffer, "That unit already has ");
+                                strcat(message_buffer, name);
+                                strcat(message_buffer, " cast on it");
+                                FUN_CF622(message_buffer);
                             } else {
                                 if (spell_data[spell].realm == 1 && (battle_units[unit].immunities & 8)) {
                                     done = 0;
-                                    FUN_08C3F("message", 0, g_C7FC, 0x49, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message", 0, message_buffer, 0x49, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell_data[spell].realm == 4 && (battle_units[unit].immunities & 0x40)) {
                                     done = 0;
@@ -291,71 +291,71 @@ int far FUN_85BF7(int spell, int *px, int *py)
                         if (spell == 0x7D && (battle_units[unit].race == 0x14
                             || (unit_list[battle_units[unit].unit_idx].mutations & 0x20))) {
                             done = 0;
-                            FUN_08C3F("message", 0, g_C7FC, 0x4A, 1, 0x96);
-                            FUN_CF622(g_C7FC);
+                            FUN_08C3F("message", 0, message_buffer, 0x4A, 1, 0x96);
+                            FUN_CF622(message_buffer);
                         }
                         if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
                             if (spell == 0x46) {
                                 if (battle_units[unit].combat_spells & 0x800) {
                                     done = 0;
                                     FUN_08211(name, 0, &spell_data[spell]);
-                                    strcpy(g_C7FC, "That unit already has ");
-                                    strcat(g_C7FC, name);
-                                    strcat(g_C7FC, " cast on it");
-                                    FUN_CF622(g_C7FC);
+                                    strcpy(message_buffer, "That unit already has ");
+                                    strcat(message_buffer, name);
+                                    strcat(message_buffer, " cast on it");
+                                    FUN_CF622(message_buffer);
                                 }
                             } else if (mask & spell_data[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &spell_data[spell]);
-                                strcpy(g_C7FC, "That unit already has ");
-                                strcat(g_C7FC, name);
-                                strcat(g_C7FC, " cast on it");
-                                FUN_CF622(g_C7FC);
+                                strcpy(message_buffer, "That unit already has ");
+                                strcat(message_buffer, name);
+                                strcat(message_buffer, " cast on it");
+                                FUN_CF622(message_buffer);
                             } else {
                                 if (spell == 0x63 && (battle_units[unit].spell_abilities & 8)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0xA4 && (battle_units[unit].spell_abilities & 0x20)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x83 && (battle_units[unit].immunities & 8)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x45 && (battle_units[unit].immunities & 0x20)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x8A && (battle_units[unit].abilities & 4)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x3E && (battle_units[unit].abilities & 0x40)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0xB5 && (battle_units[unit].abilities & 0x800)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x3F && (battle_units[unit].abilities & 0x1000)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                                 if (spell == 0x1F && (battle_units[unit].abilities & 0x2000)) {
                                     done = 0;
-                                    FUN_08C3F("message.lbx", 0, g_C7FC, 0x5A, 1, 0x96);
-                                    FUN_CF622(g_C7FC);
+                                    FUN_08C3F("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
+                                    FUN_CF622(message_buffer);
                                 }
                             }
                         }
@@ -372,8 +372,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             if (battle_units[j].status == 0 && battle_units[j].x == *px
                                 && battle_units[j].y == *py) {
                                 done = 0;
-                                FUN_08C3F("message", 0, g_C7FC, 0x58, 1, 0x96);
-                                FUN_CF622(g_C7FC);
+                                FUN_08C3F("message", 0, message_buffer, 0x58, 1, 0x96);
+                                FUN_CF622(message_buffer);
                             }
                         }
                     }
@@ -384,8 +384,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             if (battle_units[j].status == 0 && battle_units[j].x == *px
                                 && battle_units[j].y == *py) {
                                 done = 0;
-                                FUN_08C3F("message", 0, g_C7FC, 0x58, 1, 0x96);
-                                FUN_CF622(g_C7FC);
+                                FUN_08C3F("message", 0, message_buffer, 0x58, 1, 0x96);
+                                FUN_CF622(message_buffer);
                             }
                         }
                     }
@@ -393,10 +393,10 @@ int far FUN_85BF7(int spell, int *px, int *py)
             }
         }
         if (done == 0) {
-            strcpy(g_C7FC, "Select a target for a ");
+            strcpy(message_buffer, "Select a target for a ");
             FUN_08211(name, 0, &spell_data[spell]);
-            strcat(g_C7FC, name);
-            strcat(g_C7FC, " spell.");
+            strcat(message_buffer, name);
+            strcat(message_buffer, " spell.");
             FUN_85B59();
             FUN_06DC3();
             FUN_0726C(2);
@@ -961,8 +961,8 @@ void far FUN_88041(void)
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0C701(0xB6);
     FUN_0C62F(2);
-    width = FUN_0ED06(0x96, g_C7FC, 2);
-    height = FUN_0ECA8(0x96, g_C7FC, 2);
+    width = FUN_0ED06(0x96, message_buffer, 2);
+    height = FUN_0ECA8(0x96, message_buffer, 2);
     x1 = 0xA0 - width / 2 - 5;
     x2 = width / 2 + 0xA8;
     y1 = 5;
@@ -972,7 +972,7 @@ void far FUN_88041(void)
     FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
     FUN_0BB1E(x2, y1, x2, y2, 0xED);
     FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
-    FUN_0E3D1(x1 + 6, 8, 0x96, g_C7FC, 2);
+    FUN_0E3D1(x1 + 6, 8, 0x96, message_buffer, 2);
 }
 
 void far FUN_88174(int unit, int spell)
@@ -986,28 +986,28 @@ void far FUN_88174(int unit, int spell)
     char name[20];
 
     if (unit >= 20) {
-        strcpy(g_C7FC, &wizard_records[unit - 20].name[0]);
-        strcat(g_C7FC, " has cast ");
+        strcpy(message_buffer, &wizard_records[unit - 20].name[0]);
+        strcat(message_buffer, " has cast ");
     } else if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
-        strcpy(g_C7FC,
+        strcpy(message_buffer,
                   wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].name);
-        strcat(g_C7FC, " has cast ");
+        strcat(message_buffer, " has cast ");
     } else {
-        strcpy(g_C7FC, "The ");
-        strcat(g_C7FC, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
+        strcpy(message_buffer, "The ");
+        strcat(message_buffer, unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name);
         if (battle_units[unit].max_figures > 1)
-            strcat(g_C7FC, " have cast ");
+            strcat(message_buffer, " have cast ");
         else
-            strcat(g_C7FC, " has cast ");
+            strcat(message_buffer, " has cast ");
     }
-    strcat(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &spell_data[spell]), name) : "summon demon");
+    strcat(message_buffer, spell != 0 ? (FUN_08211(name, 0, &spell_data[spell]), name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     FUN_0C6BD(0, colors);
     FUN_0C54E(1, 0xF, 0, 0);
     FUN_0C701(0xB6);
     FUN_0C62F(2);
-    width = FUN_0E26A(g_C7FC);
+    width = FUN_0E26A(message_buffer);
     x1 = 0xA0 - width / 2 - 5;
     x2 = width / 2 + 0xA5;
     y1 = 5;
@@ -1017,7 +1017,7 @@ void far FUN_88174(int unit, int spell)
     FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
     FUN_0BB1E(x2, y1, x2, y2, 0xED);
     FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
-    FUN_0CA11(0xA0, 8, g_C7FC);
+    FUN_0CA11(0xA0, 8, message_buffer);
 }
 
 int far FUN_883E4(void)

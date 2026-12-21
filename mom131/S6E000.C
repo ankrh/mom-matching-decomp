@@ -709,10 +709,10 @@ int far FUN_6F48A(int player, int winner)
     FUN_127E3();
     if (player == g_BD8C) {
         itoa(turns, num, 10);
-        strcpy(g_C7FC, "There are at least ");
-        strcat(g_C7FC, num);
-        strcat(g_C7FC, " turns remaining until you may return. Do you wish to resign?");
-        r = FUN_CF300(g_C7FC);
+        strcpy(message_buffer, "There are at least ");
+        strcat(message_buffer, num);
+        strcat(message_buffer, " turns remaining until you may return. Do you wish to resign?");
+        r = FUN_CF300(message_buffer);
     } else if (player != 5) {
         FUN_1291A();
         FUN_6F66A(player);

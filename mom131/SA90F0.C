@@ -85,12 +85,12 @@ void far FUN_A90F0(int c, int d)
                     pic = FUN_08283(specfx_caps_lbx, 0x34, g_998E);
                     if (count < 5) {
                         if (count < 4) {
-                            FUN_08211(g_C7FC, 0, &spell_data[spell]);
-                            strcat(g_C7FC, has_been_dispelled_text);
+                            FUN_08211(message_buffer, 0, &spell_data[spell]);
+                            strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, g_C7FC, 0x2D, 1, 150);
+                            FUN_08C3F(message_lbx, 0, message_buffer, 0x2D, 1, 150);
                         }
-                        FUN_D0CC4(160, count * 25 + 40, 3, g_C7FC, 0, pic, 0, 8, 0, 0, 0, 1,
+                        FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1,
                                   0);
                         count++;
                     }
@@ -142,12 +142,12 @@ void far FUN_A90F0(int c, int d)
                 }
                 if (count < 5) {
                     if (count < 4) {
-                        FUN_08211(g_C7FC, 0, &spell_data[spell]);
-                        strcat(g_C7FC, has_been_dispelled_text);
+                        FUN_08211(message_buffer, 0, &spell_data[spell]);
+                        strcat(message_buffer, has_been_dispelled_text);
                     } else {
-                        FUN_08C3F(message_lbx, 0, g_C7FC, 0x2E, 1, 150);
+                        FUN_08C3F(message_lbx, 0, message_buffer, 0x2E, 1, 150);
                     }
-                    FUN_D0CC4(160, count * 25 + 40, 3, g_C7FC, 0, pic, 0, 8, 0, 0, 0, 1, 0);
+                    FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
                     count++;
                 }
                 FUN_07CF0(g_998E);
@@ -269,12 +269,12 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 FUN_07CC2(g_998E);
                                 pic = FUN_08283(specfx_lbx, 0x33, g_998E);
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &spell_data[enchantment_spells[j]]);
-                                    strcat(g_C7FC, has_been_dispelled_text);
+                                    FUN_08211(message_buffer, 0, &spell_data[enchantment_spells[j]]);
+                                    strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    FUN_08C3F(message_lbx, 0, g_C7FC, 0x13, 1, 150);
+                                    FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, g_C7FC, 0,
+                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
                                 FUN_07CF0(g_998E);
@@ -306,12 +306,12 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             }
                             if (*count < 5) {
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &spell_data[enchantment_spells[j]]);
-                                    strcat(g_C7FC, has_been_dispelled_text);
+                                    FUN_08211(message_buffer, 0, &spell_data[enchantment_spells[j]]);
+                                    strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    FUN_08C3F(message_lbx, 0, g_C7FC, 0x13, 1, 150);
+                                    FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
-                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, g_C7FC, 0,
+                                FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
                                 *count = *count + 1;
                             }
@@ -329,12 +329,12 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(g_C7FC, 0, &spell_data[70]);
-                            strcat(g_C7FC, has_been_dispelled_text);
+                            FUN_08211(message_buffer, 0, &spell_data[70]);
+                            strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, g_C7FC, 0x13, 1, 150);
+                            FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, g_C7FC, 0, pic, 0,
+                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
@@ -355,12 +355,12 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(g_C7FC, 0, &spell_data[46]);
-                            strcat(g_C7FC, has_been_dispelled_text);
+                            FUN_08211(message_buffer, 0, &spell_data[46]);
+                            strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, g_C7FC, 0x13, 1, 150);
+                            FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
-                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, g_C7FC, 0, pic, 0,
+                        FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
                         *count = *count + 1;
                     }
@@ -384,13 +384,13 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {
-                                FUN_08211(g_C7FC, 0, &spell_data[combat_spell_spells[j]]);
-                                strcat(g_C7FC, has_been_dispelled_text);
+                                FUN_08211(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
+                                strcat(message_buffer, has_been_dispelled_text);
                             } else {
-                                FUN_08C3F(message_lbx, 0, g_C7FC, 0x13, 1, 150);
+                                FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
                             }
                             chance = *count * 10 + 160;
-                            FUN_D0CC4(chance, *count * 25 + 20, 3, g_C7FC, 0, pic, 0, 8, 0, 0,
+                            FUN_D0CC4(chance, *count * 25 + 20, 3, message_buffer, 0, pic, 0, 8, 0, 0,
                                       0, 1, 0);
                             *count = *count + 1;
                         }

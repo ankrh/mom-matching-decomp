@@ -340,14 +340,14 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         city_list[g_9644].producing = w;
         xoff = 4;
         FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");
-        itoa(cost, g_C7FC, 10);
+        itoa(cost, message_buffer, 10);
         if (kind == 1) {
-            strcat(g_C7FC, "(");
+            strcat(message_buffer, "(");
             itoa(unit_types[type].cost, buf, 10);
-            strcat(g_C7FC, buf);
-            strcat(g_C7FC, ")");
+            strcat(message_buffer, buf);
+            strcat(message_buffer, ")");
         }
-        FUN_0CC63(xoff + unit_view_x + 0x49, unit_view_y + 0x22, g_C7FC);
+        FUN_0CC63(xoff + unit_view_x + 0x49, unit_view_y + 0x22, message_buffer);
     }
     switch (kind) {
     case 1:
@@ -488,11 +488,11 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0C662(1);
-        FUN_08211(g_C7FC, 0, &building_data[u2]);
-        if (FUN_0E26A(g_C7FC) > 100)
-            FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, g_C7FC, 0);
+        FUN_08211(message_buffer, 0, &building_data[u2]);
+        if (FUN_0E26A(message_buffer) > 100)
+            FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
-            FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, g_C7FC);
+            FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
         colors[0] = 0xc5;
         colors[1] = 0xff;
@@ -524,19 +524,19 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C5D5(2, 0xf, 0, 0);
         FUN_0C662(1);
         FUN_0C63A(1);
-        strcpy(g_C7FC, "");
+        strcpy(message_buffer, "");
         k = 0;
         for (i = 0; i < count; i++) {
-            FUN_62B5C(&k, count, g_C7FC);
+            FUN_62B5C(&k, count, message_buffer);
             if (list[i] < 100) {
                 FUN_08211(buf, 0, &building_data[list[i]]);
-                strcat(g_C7FC, buf);
+                strcat(message_buffer, buf);
             } else
-                strcat(g_C7FC, unit_types[list[i] - 100].name);
+                strcat(message_buffer, unit_types[list[i] - 100].name);
         }
         if (count > 0)
-            strcat(g_C7FC, ".");
-        FUN_0E3D1(ax, ay, 100, g_C7FC, 0);
+            strcat(message_buffer, ".");
+        FUN_0E3D1(ax, ay, 100, message_buffer, 0);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;

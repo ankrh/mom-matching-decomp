@@ -2998,7 +2998,7 @@ extern int unit_figures_picture, damage_bar_picture, movement_icons[];
 /* S7CDC0.C */
 extern int score_townsfolk_picture, score_spell_picture, score_year_picture, banished_wizard_portraits[], score_fame_picture, score_spell_of_mastery_picture, final_score;
 /* S7DAF0.C */
-extern char g_C7FC[];
+extern char message_buffer[];
 /* S7E920.C */
 extern int far *g_C8A2, far *holy_bonus, far *resistance_to_all_bonus, far *leadership_bonus;
 /* S858B0.C */

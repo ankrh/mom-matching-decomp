@@ -77,24 +77,24 @@ void far FUN_46209(void)
                 g_BD86 = city_list[g_9644].plane;
                 if (production_reports[i].producing < 0) {
                     if (city_list[g_9644].producing != -4) {
-                        strcpy(g_C7FC, "The ");
-                        strcat(g_C7FC, g_0156[city_list[g_9644].size]);
-                        strcat(g_C7FC, " of ");
+                        strcpy(message_buffer, "The ");
+                        strcat(message_buffer, g_0156[city_list[g_9644].size]);
+                        strcat(message_buffer, " of ");
                         FUN_08211(near_buffer, 0, &city_list[g_9644]);
-                        strcat(g_C7FC, near_buffer);
-                        strcat(g_C7FC, " can no longer produce ");
+                        strcat(message_buffer, near_buffer);
+                        strcat(message_buffer, " can no longer produce ");
                         k = city_list[g_9644].producing;
                         if (k >= 100) {
                             k -= 100;
-                            strcat(g_C7FC, unit_types[k].name);
+                            strcat(message_buffer, unit_types[k].name);
                         } else {
                             FUN_08211(name, 0, &building_data[k]);
-                            strcat(g_C7FC, FUN_62B9B((int)name));
-                            strcat(g_C7FC, " ");
-                            strcat(g_C7FC, name);
+                            strcat(message_buffer, FUN_62B9B((int)name));
+                            strcat(message_buffer, " ");
+                            strcat(message_buffer, name);
                         }
-                        strcat(g_C7FC, ".");
-                        FUN_CF636(g_C7FC);
+                        strcat(message_buffer, ".");
+                        FUN_CF636(message_buffer);
                     }
                     city_list[g_9644].producing = 2;
                 } else {
