@@ -61,7 +61,8 @@ TLINK rewrites a far call into its own segment as `nop; push cs; call near`; a c
 there is compared with the target of that near call.
 
 match.json keys: exe (WIZARDS.EXE), target (file offset of the routine's entry, "0x..."), routine
-(the candidate's public name, e.g. _FUN_0FFA8), src (directory of .C and .H files, 8.3 names), build
+(the candidate's public name, e.g. _FUN_0FFA8), file (in a whole version, the source file that
+defines it; without it, every object defining it), src (directory of .C and .H files, 8.3 names), build
 (output directory), bcc (BCC options, e.g. "-mm -O"), symbols (optional JSON file: {"0xFFA8":
 "FUN_0FFA8", "ds:0x7846": "g_7846"}, code by file offset and data by DS offset; a C name's leading
 underscore is not part of it), borland (the BORLANDC directory) and dosbox (dosbox-x.exe), which
@@ -1299,7 +1300,9 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             return 2
         objs = {os.path.basename(p).upper(): Obj(p) for p in built[0]}
     mine = {os.path.splitext(f)[0].upper() + '.OBJ' for f in man.files(exe.name)}
-    if target is not None:                              # the task's file, which may be new
+    if cfg.get('file'):                                 # the task's file, which may be new
+        mine.add(os.path.splitext(cfg['file'])[0].upper() + '.OBJ')
+    elif target is not None:                            # (match.json naming no file)
         mine |= {f for f, o in objs.items() if o.routine(routine)}
     objs = {f: o for f, o in objs.items() if f in mine}  # the files that build into exe
     bases = file_bases(exe, man.files(exe.name), routines, spans)

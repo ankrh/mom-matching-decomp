@@ -329,7 +329,7 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT
     text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
     new = {} if text else {sf: lay_out_file(sf, '/*\n */\n#include "MOM.H"\n', VERSION, exe_path)[0]}
     task_dir(run_dir, exe_path, new)
-    json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'src': 'src',
+    json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'file': sf, 'src': 'src',
                'build': 'build', 'spans': 'spans.json', **toolchain()},
               open(os.path.join(run_dir, 'match.json'), 'w'), indent=1)
     names = load_symbols(os.path.join(run_dir, 'src', 'symbols.json'), EXE)
@@ -391,7 +391,9 @@ def judge(run_dir, at, base, asm_ok, span):
     """Check the run with the pristine harness: (verdict, bindings, detail). It may edit only its
     segment's file and MOM.H, and assembly in the lines it adds is held for review
     ('asm_review') unless asm_ok, the inventory finding signs of it in the routine. A routine
-    defined in the segment file must lie in span, the segment's [start, end). Then match_dos.py's
+    defined in the segment file must lie in span, the segment's [start, end), or be one that
+    matches.json lists in the file (where no segment table gives the end, a file's last routine
+    may lie past the next frame). Then match_dos.py's
     check of the whole version decides, as it did for the agent."""
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
@@ -401,9 +403,10 @@ def judge(run_dir, at, base, asm_ok, span):
     bad = edits_check(run_dir, vdir, (sf, 'MOM.H'))
     if bad:
         return bad[0], {}, bad[1]
+    listed = set(manifest().names(EXE, sf)) if sf in manifest().files(EXE) else set()
     for ln in read_lf(os.path.join(vdir, 'src', sf)).splitlines():
         d = DEFN.match(ln)
-        if d and not span[0] <= at_of(d.group(1)) < span[1]:
+        if d and d.group(1) not in listed and not span[0] <= at_of(d.group(1)) < span[1]:
             return 'foreign_def', {}, f'defines {d.group(1)}, which is not in this segment'
     added = []                                  # the code lines it adds, comments blanked
     for f in (sf, 'MOM.H'):
@@ -657,7 +660,7 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     final = [k for k in order if k in result]
     if source:                                  # routine definitions in address order
         slots = [i for i, k in enumerate(final) if k[0].startswith('fn ')]
-        for i, k in zip(slots, sorted((final[i] for i in slots), key=lambda k: int(k[0][7:], 16))):
+        for i, k in zip(slots, sorted((final[i] for i in slots), key=lambda k: at_of(k[0][3:]))):
             final[i] = k
     return '\n'.join(result[k] for k in final), conflicts
 
