@@ -4,7 +4,8 @@
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
-   * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60. */
+   * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
+   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -497,13 +498,180 @@ void far FUN_M47C2B(void)
 
 void far FUN_M47CED(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int j;
+    int extra;
+    int b;
+    int c;
+    long flags;
+    register int a;
+
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 35; j++) {
+            g_9232[i][j].f_00 = 0;
+            a = 0;
+            b = 0;
+            c = 0;
+            switch (g_M35D0[j].f_02) {
+            case 0: a = g_M35D0[j].f_00; break;
+            case 1: b = g_M35D0[j].f_00; break;
+            case 2: c = g_M35D0[j].f_00; break;
+            }
+            flags = g_M35D0[j].f_04;
+            extra = g_M35D0[j].f_08;
+            if (c > 0) {
+                a = c;
+                b = c;
+            }
+            while (a > 0 || b > 0) {
+                switch (FUN_0FFA8(14)) {
+                case 1:
+                    if (!(flags & 2) && a > 0) {
+                        if (flags & 1) {
+                            flags = flags ^1;
+                            flags = flags |2;
+                        } else
+                            flags = flags |1;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 2:
+                    if (!(flags & 0x10) && a > 0) {
+                        if (flags & 8) {
+                            flags = flags ^8;
+                            flags = flags |0x10;
+                        } else
+                            flags = flags |8;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 3:
+                    if (!(flags & 0x400) && a > 0) {
+                        if (flags & 0x200) {
+                            flags = flags ^0x200;
+                            flags = flags |0x400;
+                        } else
+                            flags = flags |0x200;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 4:
+                    if (!(flags & 0x80) && a > 0) {
+                        if (flags & 0x40) {
+                            flags = flags ^0x40;
+                            flags = flags |0x80;
+                        } else
+                            flags = flags |0x40;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 5:
+                    if (!(flags & 0x10000L) && a > 0) {
+                        if (flags & 0x8000L) {
+                            flags = flags ^0x8000L;
+                            flags = flags |0x10000L;
+                        } else
+                            flags = flags |0x8000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 6:
+                    if (!(flags & 0x2000) && a > 0) {
+                        if (flags & 0x1000) {
+                            flags = flags ^0x1000;
+                            flags = flags |0x2000;
+                        } else
+                            flags = flags |0x1000;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 7:
+                    if (!(flags & 0x80000L) && b > 0 && j != 31) {
+                        if ((flags & 0x40000L) && g_M020C[j].f_04 >= 31 && g_M020C[j].f_04 <= 38) {
+                            flags = flags ^0x40000L;
+                            flags = flags |0x80000L;
+                        } else
+                            flags = flags |0x40000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 8:
+                    if (!(flags & 0x2000000L) && b > 0) {
+                        if (flags & 0x1000000L) {
+                            flags = flags ^0x1000000L;
+                            flags = flags |0x2000000L;
+                        } else
+                            flags = flags |0x1000000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 9:
+                    if (b > 0) {
+                        extra++;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 10:
+                    if (!(flags & 0x20000000L) && j != 34) {
+                        flags = flags |0x20000000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 11:
+                    if (!(flags & 0x10000000L) && !(g_M020C[j].f_1A & 0x20)) {
+                        flags = flags |0x10000000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 12:
+                    if (!(flags & 0x8000000L)) {
+                        flags = flags |0x8000000L;
+                        a--;
+                        b--;
+                    }
+                case 13:
+                    if (!(flags & 0x4000000L) && a > 0) {
+                        if (flags & 0x80000000L) {
+                            flags = flags ^0x80000000L;
+                            flags = flags |0x4000000L;
+                        } else
+                            flags = flags |0x80000000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                case 14:
+                    if (!(flags & 0x400000L) && b > 0) {
+                        if (flags & 0x200000L) {
+                            flags = flags ^0x200000L;
+                            flags = flags |0x400000L;
+                        } else
+                            flags = flags |0x200000L;
+                        a--;
+                        b--;
+                    }
+                    break;
+                }
+            }
+            g_9232[i][j].f_02 = flags;
+            g_9232[i][j].f_06 = extra;
+            g_9232[i][j].f_07[0] = g_M35D0[j].f_0A;
+            g_9232[i][j].f_07[1] = g_M35D0[j].f_0C;
+            g_9232[i][j].f_07[2] = g_M35D0[j].f_0E;
+            g_9232[i][j].f_07[3] = g_M35D0[j].f_10;
+        }
+    }
 }
 
 void far FUN_BC4B9(void)
