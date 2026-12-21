@@ -1780,6 +1780,7 @@
     {"file": "SE51D0.C", "routine": "_FUN_EA3CA", "target": "0xEA3CA"},
     {"file": "SE51D0.C", "routine": "_FUN_EA419", "target": "0xEA419"},
     {"file": "SE51D0.C", "routine": "_FUN_EAB55", "target": "0xEAB55"},
+    {"file": "SE51D0.C", "routine": "_FUN_EAD51", "target": "0xEAD51"},
     {"file": "SEB900.C", "routine": "_FUN_EB900", "target": "0xEB900"},
     {"file": "SEB900.C", "routine": "_FUN_EBE7B", "target": "0xEBE7B"},
     {"file": "SEB900.C", "routine": "_FUN_EBE80", "target": "0xEBE80"},

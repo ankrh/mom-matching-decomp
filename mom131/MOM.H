@@ -1134,6 +1134,7 @@ int far FUN_EA38C(int, int, int);
 int far FUN_EA3CA(int, int, int);
 int far FUN_EA419(int, int, int, int, int);
 int far FUN_EAB55(int, int, int);
+void far FUN_EAD51(int, int, int);
 int far FUN_E9831(int, int);
 int far FUN_109FD(int, int, int, int);
 int far FUN_EA600(int, int, int *, int *, int);

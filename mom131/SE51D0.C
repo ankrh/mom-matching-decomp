@@ -22,6 +22,7 @@
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
+ * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
 #include "MOM.H"
 void far FUN_E51D0(int p1)
@@ -1479,18 +1480,159 @@ int far FUN_EABBF(int a, int b, int c, int d)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_EAD51(void)
+void far FUN_EAD51(int n, int j, register int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int i;
+    int count;
+    int x;
+    int y;
+    int k;
+    int best;
+    int cx;
+    int cy;
+    int found;
+    int sx;
+    int sy;
+    int bx;
+    int by;
+    unsigned a;
+    unsigned c;
+    int type;
+    int d;
+
+    FUN_CD58D();
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == n && g_019C[g_9EC2[i].f_05].f_16 == 0 &&
+            g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == j)
+            g_9EC2[i].f_0B = 0;
+    }
+    g_8890[p].f_78[n * 180 + j] = 0;
+    a = 0;
+    c = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == n) {
+            p = g_9CBC[i].f_11;
+            if (g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F] == j) {
+                a += g_9CBC[i].f_0F;
+                c += g_9CBC[i].f_10;
+                g_8890[p].f_78[n * 180 + j] = g_8890[p].f_78[n * 180 + j] + 1;
+            }
+        }
+    }
+    count = g_8890[p].f_78[n * 180 + j];
+    if (count > 0) {
+        g_8890[p].f_00[n * 180 + j] = a / count;
+        g_8890[p].f_3C[n * 180 + j] = c / count;
+    }
+    for (i = 0; i < g_BD92; i++) {
+        type = g_9EC2[i].f_05;
+        if (!(g_019C[type].f_1E & 0x20)) {
+            p = g_9EC2[i].f_02;
+            if (g_9CD0[p][g_9EC2[i].f_01][g_9EC2[i].f_00] == j) {
+                if (g_9EC2[i].f_03 == n)
+                    a += g_019C[type].f_0A;
+                else
+                    c += g_019C[type].f_0A;
+            }
+        }
+    }
+    if (g_8890[p].f_78[n * 180 + j] > 0) {
+        if (a > c * 10)
+            g_8890[p].f_78[n * 180 + j] = 1;
+        else
+            g_8890[p].f_78[n * 180 + j] = 2;
+    } else {
+        g_8890[p].f_78[n * 180 + j] = 3;
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 != n && g_9CBC[i].f_12 != 5 &&
+            g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F] == j &&
+            g_9ECA[n].f_158[g_9CBC[i].f_12] == 2 &&
+            g_8890[p].f_78[n * 180 + j] == 3)
+            g_8890[p].f_78[n * 180 + j] = 4;
+    }
+    g_8890[0].f_78[n * 180] = 4;
+    g_8890[1].f_78[n * 180] = 4;
+    if (g_8890[p].f_78[n * 180 + j] == 2 || g_8890[p].f_78[n * 180 + j] == 1 ||
+        g_8890[p].f_78[n * 180 + j] == 4) {
+        x = g_8890[p].f_00[n * 180 + j];
+        y = g_8890[p].f_3C[n * 180 + j];
+        best = 1000;
+        for (k = g_9EA0[p][j]; k != -1; k = g_9EA8[p][k]) {
+            d = FUN_10A48(g_9EB8[p][k], g_9EB0[p][k], x, y, 60) + FUN_0FFA8(5);
+            if (d < best) {
+                sx = g_9EB8[p][k];
+                sy = g_9EB0[p][k];
+                found = g_9C94[p][sy * 60 + sx];
+                if (found == 0) {
+                    best = d;
+                    bx = g_9EB8[p][k];
+                    by = g_9EB0[p][k];
+                }
+            }
+        }
+        if (best < 1000) {
+            g_8890[p].f_00[n * 180 + j] = bx;
+            g_8890[p].f_3C[n * 180 + j] = by;
+        } else {
+            g_8890[p].f_00[n * 180 + j] = 0;
+            g_8890[p].f_3C[n * 180 + j] = 0;
+            g_8890[p].f_78[n * 180 + j] = 4;
+        }
+    }
+    if (g_8890[p].f_78[n * 180 + j] == 3) {
+        x = g_8890[p].f_00[n * 180 + j];
+        y = g_8890[p].f_3C[n * 180 + j];
+        best = 1000;
+        for (k = g_9D2A[p][j]; k != -1; k = g_9D32[p][k]) {
+            sx = g_9D42[p][k];
+            sy = g_9D3A[p][k];
+            if (g_9C94[p][sy * 60 + sx] == 0) {
+                d = FUN_10A48(sx, sy, x, y, 60) + FUN_0FFA8(20);
+                if (d < best) {
+                    best = d;
+                    bx = g_9D42[p][k];
+                    by = g_9D3A[p][k];
+                }
+            }
+        }
+        if (best < 1000) {
+            g_8890[p].f_00[n * 180 + j] = bx;
+            g_8890[p].f_3C[n * 180 + j] = by;
+        } else {
+            g_8890[p].f_00[n * 180 + j] = 0;
+            g_8890[p].f_3C[n * 180 + j] = 0;
+            g_8890[p].f_78[n * 180 + j] = 4;
+        }
+    }
+    if (g_8890[p].f_78[n * 180 + j] == 1) {
+        cx = 0;
+        cy = 0;
+        sx = 0;
+        for (k = g_9D2A[p][(&g_8FB0)[p][n]]; k != -1; k = g_9D32[p][k]) {
+            cx += g_9D42[p][k];
+            cy += g_9D3A[p][k];
+            sx++;
+        }
+        cx /= sx;
+        cy /= sx;
+        best = 1000;
+        for (k = g_9D2A[p][j]; k != -1; k = g_9D32[p][k]) {
+            d = FUN_10A48(g_9D42[p][k], g_9D3A[p][k], cx, cy, 60) + FUN_0FFA8(5);
+            if (d < best) {
+                sx = g_9D42[p][k];
+                sy = g_9D3A[p][k];
+                if (g_9C94[p][sy * 60 + sx] == 0) {
+                    best = d;
+                    bx = sx;
+                    by = sy;
+                }
+            }
+        }
+        if (best < 1000) {
+            g_8890[p].f_00[n * 180 + j] = bx;
+            g_8890[p].f_3C[n * 180 + j] = by;
+        }
+    }
 }
 
