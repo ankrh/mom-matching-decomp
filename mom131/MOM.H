@@ -195,10 +195,20 @@ struct s_3C74 {
     unsigned char f_03;
     int f_04;
 };
-struct s_3C68 { char *f_00; unsigned char f_02; char pad3[3]; };
-struct s_3C9E { char *f_00; long f_02; char pad6[4]; };
+struct s_3C68 { char *f_00; unsigned char f_02; unsigned char f_03; int f_04; };
+struct s_3C9E { char *f_00; long f_02; unsigned char f_06; char pad7; int f_08; };
 extern struct s_3C68 g_3C68[];
 extern struct s_3C9E g_3C9E[];
+extern struct s_3C9E g_3DDE[];
+extern struct s_3C9E g_3E74[];
+extern char *g_3F46[];
+extern char g_40B4[];
+extern char g_4128[];
+extern char g_41C6[];
+extern char g_422C[];
+extern char g_44CB[];
+extern int g_9792;
+extern int g_913E[];
 void far FUN_6A390(int, char **, int *);
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
 struct s_5DDD5 {
@@ -274,7 +284,7 @@ struct s_922A {
     signed char f_0D;
     int f_0E;
     signed char f_10;
-    char pad11;
+    signed char f_11;
     signed char f_12;
     signed char f_13;
     signed char f_14;
@@ -791,6 +801,10 @@ extern char g_4612[];
 extern char g_461B[];
 extern char g_4633[];
 extern char g_463F[];
+extern char g_4556[], g_4559[], g_455E[], g_4569[], g_456B[], g_4575[], g_4581[], g_458C[];
+extern char g_4599[], g_459F[], g_45AC[], g_45B3[], g_45B7[], g_45C4[], g_45CC[], g_45D4[];
+extern char g_45DA[], g_45DD[], g_45E4[], g_45E8[], g_45ED[], g_45F3[], g_45FA[], g_45FD[];
+extern char g_4627[], g_4648[], g_4656[];
 extern int g_97F8[];
 extern char g_5892[];
 extern char g_7394[];
