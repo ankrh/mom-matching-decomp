@@ -1,7 +1,8 @@
 /* * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
    FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
-   * FUN_M38C0F checks whether a record shares a pair of values with an earlier record. */
+   * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
+   FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -150,11 +151,48 @@ void far FUN_M37BEB(int plane)
     }
 }
 
-void far FUN_M38026(void)
+void far FUN_M38026(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int row;
+    int k;
+    int n;
+    register int col;
+
+    for (row = 0; row < 40; row++) {
+        for (col = 0; col < 60; col++) {
+            if (g_9CDC[plane][row][col] != 0) {
+                if (g_9CDC[plane][row][col] > 3) {
+                    if (g_9CDC[plane][row][col] == 4 || g_9CDC[plane][row][col] == 5) {
+                        g_9CDC[plane][row][col] = 0xAB;
+                    } else {
+                        g_9CDC[plane][row][col] = 0xA4;
+                    }
+                } else if (g_9CDC[plane][row][col] > 1) {
+                    g_9CDC[plane][row][col] = 0xA3;
+                } else if (FUN_0FFA8(4) == 1) {
+                    g_9CDC[plane][row][col] = 0xA3;
+                } else {
+                    g_9CDC[plane][row][col] = 0xA2;
+                }
+            }
+        }
+    }
+    for (col = 0; col < 60; col++) {
+        g_9CDC[plane][0][col] = 0xA7;
+        g_9CDC[plane][39][col] = 0xA7;
+        if (FUN_0FFA8(4) == 1) {
+            n = FUN_0FFA8(4);
+            for (k = 0; k < n && col + k < 60; k++) {
+                g_9CDC[plane][1][col + k] = 0xA7;
+            }
+        }
+        if (FUN_0FFA8(4) == 1) {
+            n = FUN_0FFA8(4);
+            for (k = 0; k < n && col + k < 60; k++) {
+                g_9CDC[plane][38][col + k] = 0xA7;
+            }
+        }
+    }
 }
 
 void far FUN_M382B9(void)
