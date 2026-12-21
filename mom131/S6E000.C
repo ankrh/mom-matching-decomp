@@ -6,6 +6,7 @@
  * FUN_6ED16: unless g_C5C2 is 5 (then returns 0), draws g_C5D4, calls FUN_15C35, and draws g_C5D2 and g_C5D0.
  * FUN_6E9EA: unless g_C5C2 is 5 (then returns 0), draws g_C5CE, g_C5D2 and g_C5D0 like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards g_C5C4 and g_C5C2 and, if g_BD9E is 1, the SOUNDFX sound 0x22 or 0x23 picked by g_C5C4's wizard.
  * FUN_6EBC1(mode): unless g_C5C2 is 5 (then returns 0), with mode 1 draws g_C5D4 at (0x45, 0x4B) and g_C5CC at (0xB1, 0x3E); otherwise draws g_C5CC, sets its frame to its FUN_13DA9 count - 1, and draws g_C5CA at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(g_C5CA, 0) for counts 1-3); then draws g_C5D2 and g_C5D0 via FUN_13A01.
+ * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in g_BFBC, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
@@ -19,24 +20,131 @@ void far FUN_6E000(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6E3DC(void)
+int far FUN_6E3DC(int winner, int loser)
 {
-    " ";
-    "WIZLAB";
-    "banishes";
-    "defeats";
-    "Raiders";
-    "destroy";
-    "fortress";
-    ".";
-    "CONQUEST";
-    "MUSIC";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done;
+    int b;
+    int a;
+    int h;
+    int count;
+    char buf[4];
+    register int i;
+
+    FUN_06637(buf, " ");
+    if (loser != 5 && winner == 5) {
+        return 0;
+    }
+    if (loser == g_BD8C) {
+        FUN_10468(winner, g_9ECA[g_BD8C].pad354);
+    }
+    g_C5C4 = winner;
+    g_C5C2 = loser;
+    FUN_24A57();
+    FUN_181FC(1, 0xFA);
+    FUN_1E9D3();
+    FUN_06E38();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    count = 0;
+    for (i = 0; i < g_BD94 && count < 2; i++) {
+        if (g_9CBC[i].f_12 == g_C5C4) {
+            count++;
+        }
+    }
+    FUN_0F19E(3, -1);
+    FUN_0F818();
+    FUN_1278A();
+    i = FUN_08266("WIZLAB", 0x13, g_998E);
+    FUN_13913(0, 0, i);
+    FUN_1291A();
+    FUN_129A0();
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    if (g_C5C2 != 5) {
+        FUN_06637(g_BFBC, g_9ECA[loser].f_01);
+        FUN_065FE(g_BFBC, buf);
+        if (count > 1) {
+            FUN_065FE(g_BFBC, "banishes");
+        } else {
+            FUN_065FE(g_BFBC, "defeats");
+        }
+        FUN_065FE(g_BFBC, buf);
+        FUN_065FE(g_BFBC, g_9ECA[winner].f_01);
+    } else {
+        FUN_06637(g_BFBC, "Raiders");
+        FUN_065FE(g_BFBC, buf);
+        FUN_065FE(g_BFBC, "destroy");
+        FUN_065FE(g_BFBC, buf);
+        FUN_06637(g_BFBA, g_9ECA[winner].f_01);
+        if (count > 1) {
+            FUN_40624(g_BFBA);
+            FUN_065FE(g_BFBC, g_BFBA);
+            FUN_065FE(g_BFBC, buf);
+            FUN_065FE(g_BFBC, "fortress");
+        } else {
+            FUN_065FE(g_BFBC, g_BFBA);
+        }
+        FUN_065FE(g_BFBC, ".");
+    }
+    g_C5D4 = FUN_08266("WIZLAB", g_9ECA[winner].f_00, g_998E);
+    g_C5D2 = FUN_08283("CONQUEST", g_9ECA[loser].f_00, g_998E);
+    g_C5D0 = FUN_08283("CONQUEST", 0xE, g_998E);
+    g_C5CE = FUN_08283("CONQUEST", 0xF, g_998E);
+    FUN_15BC0("CONQUEST", 0x11);
+    if (g_BDA0 == 1) {
+        i = 0x6D;
+        if (winner == g_BD8C) {
+            i = 0x6E;
+        }
+        h = FUN_08266("MUSIC", i, g_9390);
+        FUN_2467B(h);
+    }
+    FUN_224B9(0x2A, 0x2E8, 6);
+    g_C5C8 = 0;
+    done = 0;
+    for (i = 0; i < 3; i++) {
+        FUN_07246();
+        FUN_6E80F();
+        g_C5C8 = 0;
+        FUN_06DC3();
+        FUN_0726C(5);
+    }
+    g_C5C8 = 0;
+    FUN_1FC82(3);
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+        b = FUN_1FC38();
+        if (b == a) {
+            done = -1;
+        }
+        if (g_C5C8 > 30) {
+            done = -1;
+        }
+        if (done == 0) {
+            FUN_6E80F();
+            FUN_06DC3();
+            FUN_0726C(5);
+        }
+    }
+    FUN_24A57();
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_0F4C8();
+    FUN_0F3DE(0, 0xFF);
+    FUN_0F3BB(0, 0xDF);
+    FUN_0F29D();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_181FC(1, 0xEE);
+    FUN_45064();
 }
 
 void far FUN_6E80F(void)
