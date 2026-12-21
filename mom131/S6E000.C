@@ -10,6 +10,7 @@
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, g_9CCC entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads g_9CBC, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into g_C5BE, a g_998E buffer into g_C5BA, FUN_15BC0("LOSE", 0) and (if g_BDA0 is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or g_C5C8 passes 45, then restores the screen.
+ * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears g_9CC8 f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
@@ -587,15 +588,53 @@ void far FUN_6F3F4(void)
     g_C5BC++;
 }
 
-int far FUN_6F48A(int p1, int p2)
+int far FUN_6F48A(int player, int winner)
 {
-    "There are at least ";
-    " turns remaining until you may return. Do you wish to resign?";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int r;
+    int turns;
+    char buf[4];
+    char num[50];
+
+    FUN_06637(buf, " ");
+    g_9ECA[player].f_52 = 0xD6;
+    g_9ECA[player].f_4E = FUN_9807C(player, 0xD6, 0);
+    g_9ECA[player].f_50 = FUN_9807C(player, 0xD6, 0);
+    turns = g_9ECA[player].f_4E / g_9ECA[player].f_56;
+    if (player != g_BD8C) {
+        if (FUN_9801A(player) + FUN_BDED6(player) < 40 || g_9ECA[player].f_25C < 1) {
+            return 99;
+        }
+    }
+    g_9CC8[player].f_03 = 0;
+    g_9ECA[winner].f_24 += 5;
+    g_9ECA[player].f_25C = g_9ECA[player].f_25C / 2;
+    FUN_404EC(winner, g_9ECA[player].f_25C);
+    FUN_6E3DC(player, winner);
+    for (i = 0; i < g_BD9C; i++) {
+        if (i != player && i != winner) {
+            FUN_65F71(-20, winner, i, 7, 0, 0);
+        }
+    }
+    r = 0;
+    FUN_4A5D0();
+    FUN_B16B3();
+    FUN_127E3();
+    if (player == g_BD8C) {
+        FUN_05CD0(turns, num, 10);
+        FUN_06637(g_C7FC, "There are at least ");
+        FUN_065FE(g_C7FC, num);
+        FUN_065FE(g_C7FC, " turns remaining until you may return. Do you wish to resign?");
+        r = FUN_CF300(g_C7FC);
+    } else if (player != 5) {
+        FUN_1291A();
+        FUN_6F66A(player);
+        FUN_A3D26(winner, player);
+    }
+    return r;
 }
 
-void far FUN_6F66A(void)
+void far FUN_6F66A(int player)
 {
     " begins casting the Spell Of Return.";
     "VORTEX";
