@@ -2447,7 +2447,7 @@
   "g_78A0": {"WIZARDS.EXE": "ds:0x78A0", "MAGIC.EXE": "ds:0x4372", "ITEMMAKE.EXE": "ds:0xCA0"},
   "picture_plane_masks": {"WIZARDS.EXE": "ds:0x78A4", "MAGIC.EXE": "ds:0x4376", "ITEMMAKE.EXE": "ds:0xCA4"},
   "g_78A8": {"WIZARDS.EXE": "ds:0x78A8", "MAGIC.EXE": "ds:0x437A", "ITEMMAKE.EXE": "ds:0xCA8"},
-  "g_78AE": {"WIZARDS.EXE": "ds:0x78AE", "MAGIC.EXE": "ds:0x4380", "ITEMMAKE.EXE": "ds:0xCAE"},
+  "bitmap_plane_masks": {"WIZARDS.EXE": "ds:0x78AE", "MAGIC.EXE": "ds:0x4380", "ITEMMAKE.EXE": "ds:0xCAE"},
   "g_78B4": {"WIZARDS.EXE": "ds:0x78B4", "MAGIC.EXE": "ds:0x4386", "ITEMMAKE.EXE": "ds:0xCB4"},
   "cursor_shape": {"WIZARDS.EXE": "ds:0x78B8", "MAGIC.EXE": "ds:0x438A", "ITEMMAKE.EXE": "ds:0xCB8"},
   "prev_cursor_shape": {"WIZARDS.EXE": "ds:0x78BA", "MAGIC.EXE": "ds:0x438C", "ITEMMAKE.EXE": "ds:0xCBA"},

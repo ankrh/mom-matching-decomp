@@ -41,9 +41,9 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _palette_seg:WORD                    ; segment of the shadow palette (S0F7E0.ASM)
         EXTRN   _grey_remap_seg:WORD                    ; segment of a scratch colour table
-        PUBLIC  _g_78AE
+        PUBLIC  _bitmap_plane_masks
         db      0, 0                            ; two bytes before the table, unused here
-_g_78AE db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
+_bitmap_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
@@ -540,7 +540,7 @@ _FUN_171E3 PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, offset DGROUP:_g_78AE
+        mov     si, offset DGROUP:_bitmap_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
