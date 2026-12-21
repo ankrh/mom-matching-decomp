@@ -40,6 +40,7 @@
    FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
    FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99).
    FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
+   FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (g_M8D50) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7. */
 #include "MOM.H"
 int far FUN_M303A0(void)
@@ -1094,14 +1095,6 @@ void far FUN_M32DAA(void)
     FUN_0E3D1(12, y, 0x8A, text, 0);
 }
 
-char g_M2F48[0x3C] = {
-    0x4c, 0x69, 0x66, 0x65, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x68, 0x61, 0x6f,
-    0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x00, 0x00, 0x00, 0x00,
-    0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x08, 0x00,
-    0x09, 0x00, 0x0f, 0x00
-};
-
 void far FUN_M32EF4(int p)
 {
     int a, b, *values, count1, count2, first, second;
@@ -1143,30 +1136,198 @@ void far FUN_M32EF4(int p)
 
 int far FUN_M32FED(void)
 {
-    "You need to make all your picks before you can continue";
-    "You may not select more than 6 special abilities";
-    "To select ";
-    " you need:   ";
-    " picks in ";
-    " Magic";
-    " pick";
-    "s in any ";
-    " Realms of Magic";
-    "Realm of Magic";
-    ", ";
-    " pick in ";
-    "You can not select both Life and Death magic";
-    "You have already made all your picks";
-    "You don't have enough picks left to make this selection. You need 2 picks";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char text[150];
+    char names[5][10] = { "Life", "Death", "Chaos", "Nature", "Sorcery" };
+    int faded;
+    int done;
+    int input;
+    int picked;
+    int *req;
+    int count;
+    signed char *abilities;
+    char num[6];
+    int realms[5] = { 1, 2, 8, 9, 15 };
+    int esc;
+    register int i, j;
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0x29, g_998E);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, g_998E);
+    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
+    for (i = 0; i < 15; i++)
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    FUN_1A104();
+    abilities = &g_9ECA[0].f_64;
+    done = 0;
+    faded = 0;
+    g_M8E48 = 0;
+    g_M8E94 = 11;
+    g_M8EAA = 0;
+    g_M8E92 = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, g_M303E + 11, -1);
+    g_M8DE0 = 0;
+    g_M8DDE = 0;
+    g_M8DDC = 0;
+    g_M8DDA = 0;
+    g_M8DD8 = 0;
+    g_M8D50 = 0;
+    g_M8E98 = 0;
+    req = g_M2CEC[0];
+    for (i = 0; i < 18; i++)
+        abilities[i] = 0;
+    g_M8E0C[0] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x2F, 0, 0x60, 0, 0x5F, 0x60, 0x16, &g_M8DE0, g_M303E + 11, -1);
+    g_M8E0C[1] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x49, 0, 0x60, 0, 0x5F, 0x60, 0x16, &g_M8DDE, g_M303E + 11, -1);
+    g_M8E0C[2] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x63, 0, 0x60, 0, 0x5F, 0x60, 0x16, &g_M8DDC, g_M303E + 11, -1);
+    g_M8E0C[3] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x7D, 0, 0x60, 0, 0x5F, 0x60, 0x16, &g_M8DDA, g_M303E + 11, -1);
+    g_M8E0C[4] = ((t_1E2E5)FUN_1E2E5)(0xBE, 0x97, 0, 0x60, 0, 0x5F, 0x60, 0x16, &g_M8DD8, g_M303E + 11, -1);
+    for (i = 0; i < 6; i++) {
+        g_M8E6A[i] = FUN_1DCC9(0xA4, i * 7 + 5, 0xCA, i * 7 + 10, g_M303E + 11, -1);
+        g_M8E6A[i + 6] = FUN_1DCC9(0xCB, i * 7 + 5, 0xFC, i * 7 + 10, g_M303E + 11, -1);
+        g_M8E6A[i + 12] = FUN_1DCC9(0xFD, i * 7 + 5, 0x13F, i * 7 + 10, g_M303E + 11, -1);
+    }
+    esc = FUN_1DF57("\x1b");
+    g_9ECA[0].f_5A[0] = 0;
+    g_9ECA[0].f_5A[1] = 0;
+    g_9ECA[0].f_5A[2] = 0;
+    g_9ECA[0].f_5A[3] = 0;
+    g_9ECA[0].f_5A[4] = 0;
+    FUN_224B9(FUN_M33830, 1);
+    FUN_M35E33();
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        if (input == esc)
+            return 3;
+        if (input == g_M8E92 && g_M8EAA != 0)
+            done = 1;
+        picked = 0;
+        for (i = 0; i < 18; i++)
+            if (abilities[i] == 1)
+                picked++;
+        if ((input == g_M8E0C[0] && g_9ECA[0].f_5A[4] != 0)
+            || (input == g_M8E0C[1] && g_9ECA[0].f_5A[3] != 0))
+            g_M8D50 = 4;
+        if (g_M8D50 > 0) {
+            switch (g_M8D50) {
+            case 1:
+                strcpy(text, "You need to make all your picks before you can continue");
+                break;
+            case 2:
+                strcpy(text, "You may not select more than 6 special abilities");
+                break;
+            case 3:
+                strcpy(text, "To select ");
+                strcat(text, g_M1F96[g_M8D4E]);
+                strcat(text, " you need:   ");
+                if (g_M2CEC[g_M8D4E][1] == 1 && g_M2CEC[g_M8D4E][0] == 0) {
+                    for (i = 0; i < 5; i++) {
+                        if (req[g_M8D4E * 7 + i + 2] > 0) {
+                            itoa(req[g_M8D4E * 7 + i + 2], num, 10);
+                            strcat(text, num);
+                            strcat(text, " picks in ");
+                            strcat(text, names[i]);
+                            strcat(text, " Magic");
+                        }
+                    }
+                } else if (g_M2CEC[g_M8D4E][0] > 0) {
+                    itoa(req[g_M8D4E * 7], num, 10);
+                    strcat(text, num);
+                    strcat(text, " pick");
+                    if (req[g_M8D4E * 7] > 1)
+                        strcat(text, "s in any ");
+                    else
+                        strcat(text, "s in any " + 1);
+                    if (req[g_M8D4E * 7 + 1] > 1) {
+                        itoa(req[g_M8D4E * 7 + 1], num, 10);
+                        strcat(text, num);
+                        strcat(text, " Realms of Magic");
+                    } else
+                        strcat(text, "Realm of Magic");
+                } else {
+                    count = 0;
+                    for (j = 0; j < 5; j++) {
+                        if (req[g_M8D4E * 7 + j + 2] > 0) {
+                            if (count > 0)
+                                strcat(text, ", ");
+                            itoa(req[g_M8D4E * 7 + j + 2], num, 10);
+                            strcat(text, num);
+                            strcat(text, " pick in ");
+                            strcat(text, names[j]);
+                            strcat(text, " Magic");
+                            count++;
+                        }
+                    }
+                }
+                break;
+            case 4:
+                strcpy(text, "You can not select both Life and Death magic");
+                break;
+            case 5:
+                strcpy(text, "You have already made all your picks");
+                break;
+            case 6:
+                strcpy(text, "You don't have enough picks left to make this selection. You need 2 picks");
+                break;
+            default:
+                break;
+            }
+            FUN_22515();
+            FUN_1A147();
+            FUN_CF636(text);
+            FUN_224B9(FUN_M33830, 1);
+            FUN_1A130(g_BB7A, 25);
+            g_M8D50 = 0;
+        }
+        for (i = 0; i < 18; i++) {
+            if (g_M8E6A[i] == input) {
+                if (abilities[g_M2DE8[i]] == 1) {
+                    abilities[g_M2DE8[i]] = 0;
+                } else if (g_M8E94 > 0) {
+                    if (picked > 5) {
+                        g_M8D50 = 2;
+                    } else {
+                        done = 0;
+                        for (j = 0; j < 5; j++) {
+                            if (realms[j] == i) {
+                                if (g_M8E94 < 2)
+                                    g_M8D50 = 6;
+                                else
+                                    abilities[g_M2DE8[i]] = 1;
+                                done = 1;
+                            }
+                        }
+                        if (done == 0 && i == 7) {
+                            if (g_M8E94 < 3)
+                                g_M8D50 = 6;
+                            else
+                                abilities[9] = 1;
+                            done = 1;
+                        }
+                        if (done == 0)
+                            abilities[g_M2DE8[i]] = 1;
+                        done = 0;
+                    }
+                } else
+                    g_M8D50 = 5;
+            }
+        }
+        if (done == 0) {
+            FUN_M33830();
+            FUN_0F818();
+            FUN_225C1();
+            if (faded == 0) {
+                faded = 1;
+                FUN_127E3();
+            }
+            FUN_0726C(2);
+        }
+    }
+    FUN_22515();
+    FUN_1A147();
+    return 5;
 }
 
 void far FUN_M33830(void)
