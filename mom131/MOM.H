@@ -1307,6 +1307,7 @@ int far FUN_F05E0(int, int, int, int *, int *);
 int far FUN_F086F(int, int, int *);
 int far FUN_F0909(int, int, int, int);
 int far FUN_EE92F(int, int, int);
+int far FUN_EEAD2(int, int, int, int);
 int far FUN_EE4C8(int, int, int, int, int);
 extern int g_BD98;
 extern int g_BD9A;
