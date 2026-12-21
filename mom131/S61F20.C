@@ -1,17 +1,17 @@
-/* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
-   FUN_623EE builds the "You have found ..." text for a g_9CC0 record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
+/* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
+   FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
-   FUN_62084 enters a g_9CC0 record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
+   FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
    FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances g_CB00's 8-frame animation when g_CAFE is 1.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
-   FUN_62BF2 gathers a g_9CC0 record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
-   FUN_6334B grants a player up to count rewards from a g_9CC0 record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
+   FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
+   FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    FUN_62B5C increments a count and appends a list separator when needed.
-   FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
-   FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
+   FUN_62B1B adds a lair_sites record's f_0A and f_0C amounts to the supplied player.
+   FUN_61F20 finds the first active lair_sites record matching three supplied values, or returns -1.
    FUN_61F97 deactivates a record and, if its type is zero, the first active record at its coordinates.
-   Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
+   Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
 char *g_C2FC;
@@ -28,8 +28,8 @@ int far FUN_61F20(int p1, int p2, int p3)
     register int result = -1;
     register int i;
     for (i = 0; i < 102 && result == -1; i++) {
-        if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 &&
-            g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1)
+        if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 &&
+            lair_sites[i].y == p2 && lair_sites[i].x == p1)
             result = i;
     }
     return result;
@@ -40,13 +40,13 @@ void far FUN_61F97(int p1)
     register int idx = p1;
     register int found;
     register int i;
-    g_9CC0[idx].f_03 = 0;
-    if (g_9CC0[idx].f_04 == 0) {
+    lair_sites[idx].active = 0;
+    if (lair_sites[idx].type == 0) {
         found = -1;
         for (i = 0; i < 102 && found == -1; i++) {
-            if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_01 == g_9CC0[idx].f_01 &&
-                g_9CC0[i].f_00 == g_9CC0[idx].f_00) {
-                g_9CC0[i].f_03 = 0;
+            if (lair_sites[i].active == 1 && lair_sites[i].y == lair_sites[idx].y &&
+                lair_sites[i].x == lair_sites[idx].x) {
+                lair_sites[i].active = 0;
                 found = 0;
             }
         }
@@ -87,21 +87,21 @@ int far FUN_62084(int p1, int p2)
             FUN_2467B(h);
         }
         result = FUN_623EE(idx);
-        FUN_103D1(1, &g_9CC0[idx].f_0F);
+        FUN_103D1(1, &lair_sites[idx].flags);
         FUN_45064();
         if (result == 0)
             return 99;
     }
     delay = 100;
     g_6F9A = 0;
-    g_C480 = g_9CC0[g_9286].f_00;
-    g_C47E = g_9CC0[g_9286].f_01;
-    g_C47C = g_9CC0[g_9286].f_02;
-    if (result == 1 && (g_9CC0[idx].f_06 & 15) > 0) {
+    g_C480 = lair_sites[g_9286].x;
+    g_C47E = lair_sites[g_9286].y;
+    g_C47C = lair_sites[g_9286].plane;
+    if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
         g_6F9A = 0;
         result = FUN_736A0(idx, player);
         if (player == g_BD8C)
-            FUN_103D1(2, &g_9CC0[idx].f_0F);
+            FUN_103D1(2, &lair_sites[idx].flags);
     }
     if (result == 1 && player == g_BD8C) {
         delay = 60;
@@ -131,7 +131,7 @@ int far FUN_62084(int p1, int p2)
             }
             FUN_4D9ED();
         }
-        if (g_9CC0[idx].f_10 > 0 && player == g_BD8C) {
+        if (lair_sites[idx].num_items > 0 && player == g_BD8C) {
             save = g_9990;
             FUN_1E9D3();
             FUN_4A5D0();
@@ -143,10 +143,10 @@ int far FUN_62084(int p1, int p2)
             FUN_06DC3();
             FUN_127E3();
             g_C306 = 1;
-            g_C304 = g_9CC0[idx].f_00;
-            g_C302 = g_9CC0[idx].f_01;
-            g_C300 = g_9CC0[idx].f_02;
-            FUN_58D6D(g_9CC0[idx].f_10, items);
+            g_C304 = lair_sites[idx].x;
+            g_C302 = lair_sites[idx].y;
+            g_C300 = lair_sites[idx].plane;
+            FUN_58D6D(lair_sites[idx].num_items, items);
             g_C306 = 0;
             g_9990 = save;
         }
@@ -173,7 +173,7 @@ int far FUN_623EE(int p1)
     int result;
 
     FUN_181FC(1, &standard_mouse_regions[0]);
-    kind = g_9CC0[idx].f_04;
+    kind = lair_sites[idx].type;
     g_C2FC = FUN_07AD2(500);
     buf = FUN_07B09(100);
     strcpy(g_C2FC, "You have found ");
@@ -182,14 +182,14 @@ int far FUN_623EE(int p1)
     strcat(g_C2FC, g_4AB4[kind]);
     strcat(g_C2FC, ".");
     guarded = 0;
-    if ((g_9CC0[idx].f_06 & 15) > 0) {
+    if ((lair_sites[idx].guard1_count & 15) > 0) {
         guarded = 1;
         strcat(g_C2FC, "  Scouts have spotted ");
-        if (unit_types[g_9CC0[idx].f_05].figures == 1) {
-            strcat(g_C2FC, FUN_62B9B((int)unit_types[g_9CC0[idx].f_05].name));
+        if (unit_types[lair_sites[idx].guard1_unit_type].figures == 1) {
+            strcat(g_C2FC, FUN_62B9B((int)unit_types[lair_sites[idx].guard1_unit_type].name));
             strcat(g_C2FC, " ");
         }
-        strcat(g_C2FC, unit_types[g_9CC0[idx].f_05].name);
+        strcat(g_C2FC, unit_types[lair_sites[idx].guard1_unit_type].name);
         strcat(g_C2FC, " within the ");
         strcat(g_C2FC, g_4AB4[kind]);
         strcat(g_C2FC, ".  Do you wish to enter?");
@@ -229,15 +229,15 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     if (total < 1)
         strcat(g_C2FC, "absolutely nothing");
     found = 0;
-    if (g_9CC0[idx].f_0A > 1) {
+    if (lair_sites[idx].gold > 1) {
         FUN_62B5C(&found, total, g_C2FC);
-        itoa(g_9CC0[idx].f_0A, buf, 10);
+        itoa(lair_sites[idx].gold, buf, 10);
         strcat(g_C2FC, buf);
         strcat(g_C2FC, " gold");
     }
-    if (g_9CC0[idx].f_0C > 1) {
+    if (lair_sites[idx].mana > 1) {
         FUN_62B5C(&found, total, g_C2FC);
-        itoa(g_9CC0[idx].f_0C, buf, 10);
+        itoa(lair_sites[idx].mana, buf, 10);
         strcat(g_C2FC, buf);
         strcat(g_C2FC, " mana crystals");
     }
@@ -278,7 +278,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
             }
         }
     }
-    n = g_9CC0[idx].f_10;
+    n = lair_sites[idx].num_items;
     if (n > 0) {
         cnt[0] = -1;
         cnt[1] = -1;
@@ -329,8 +329,8 @@ void far FUN_62B1B(int p1, int p2)
 {
     register int idx = p1;
     register int player = p2;
-    FUN_40478(player, g_9CC0[idx].f_0A);
-    FUN_404EC(player, g_9CC0[idx].f_0C);
+    FUN_40478(player, lair_sites[idx].gold);
+    FUN_404EC(player, lair_sites[idx].mana);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)
@@ -374,13 +374,13 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     int count;
     int list[9];
 
-    gold = g_9CC0[idx].f_0A;
-    mana = g_9CC0[idx].f_0C;
-    kind = g_9CC0[idx].f_0E;
-    prisoner = FUN_103A4(0, &g_9CC0[idx].f_0F);
-    n = g_9CC0[idx].f_10;
+    gold = lair_sites[idx].gold;
+    mana = lair_sites[idx].mana;
+    kind = lair_sites[idx].spell_or_special;
+    prisoner = FUN_103A4(0, &lair_sites[idx].flags);
+    n = lair_sites[idx].num_items;
     for (i = 0; i < n; i++)
-        items[i] = FUN_8D987((&g_9CC0[idx].f_12)[i], wizard_records[player].spell_books, 0);
+        items[i] = FUN_8D987((&lair_sites[idx].item_value_1)[i], wizard_records[player].spell_books, 0);
     *p8 = 0;
     *p4 = -1;
     if (kind > 0) {
@@ -395,24 +395,24 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
         case 5:
             FUN_6334B(player, idx, 1, p8, p9);
             if (*p8 < 1) {
-                if (g_9CC0[idx].f_10 < 3) {
-                    g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
-                    n = g_9CC0[idx].f_10;
+                if (lair_sites[idx].num_items < 3) {
+                    lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
+                    n = lair_sites[idx].num_items;
                     items[n - 1] = FUN_8D987(0, wizard_records[player].spell_books, 1200);
                 } else {
-                    g_9CC0[idx].f_0C += 1000;
+                    lair_sites[idx].mana += 1000;
                 }
             }
             break;
         case 6:
             FUN_6334B(player, idx, 2, p8, p9);
             if (*p8 < 1) {
-                if (g_9CC0[idx].f_10 < 3) {
-                    g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
-                    n = g_9CC0[idx].f_10;
+                if (lair_sites[idx].num_items < 3) {
+                    lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
+                    n = lair_sites[idx].num_items;
                     items[n - 1] = FUN_8D987(0, wizard_records[player].spell_books, 1200);
                 } else {
-                    g_9CC0[idx].f_0C += 1000;
+                    lair_sites[idx].mana += 1000;
                 }
             }
             break;
@@ -638,7 +638,7 @@ void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)
 int far FUN_635C8(int idx)
 {
     int r;
-    switch (g_9CC0[idx].f_04) {
+    switch (lair_sites[idx].type) {
     case 1: r = 2; break;
     case 2: r = 0; break;
     case 3: r = 1; break;

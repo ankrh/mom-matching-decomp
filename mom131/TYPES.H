@@ -315,18 +315,30 @@ struct s_9CA4 {
     char pad960[0x12C0 - 0x960];
     int f_12C0[2400];
 };
-struct s_9CC0 {
-    char f_00, f_01, f_02, f_03;
-    signed char f_04;
-    unsigned char f_05, f_06, f_07, f_08;
+struct Lair_Site {
+    char x;
+    char y;
+    char plane;                          /* 0 Arcanus, 1 Myrror */
+    char active;                          /* 1 standing, 0 cleared */
+    signed char type;                   /* 0 tower, 1-3 chaos/nature/sorcery node, 4 mysterious cave,
+                                           5 dungeon, 6 ancient temple, 7 abandoned keep,
+                                           8 monster lair, 9 ruins, 10 fallen temple */
+    unsigned char guard1_unit_type;
+    unsigned char guard1_count;                 /* low 4 bits left, high 4 bits at the start */
+    unsigned char guard2_unit_type;
+    unsigned char guard2_count;                 /* low 4 bits left, high 4 bits at the start */
     char pad9;
-    int f_0A;
-    int f_0C;
-    char f_0E, f_0F, f_10;
+    int gold;
+    int mana;
+    char spell_or_special;                          /* 0 none, 1-4 a spell of that rarity, 5 one spell book
+                                           or retort, 6 two */
+    char flags;                          /* bit 0 prisoner, bits 1-2 first and second guards
+                                           scouted */
+    char num_items;
     char pad11;
-    int f_12;
-    int f_14;
-    int f_16;
+    int item_value_1;                           /* the item values are indexed from here */
+    int item_value_2;
+    int item_value_3;
 };
 struct Tower_Site {
     signed char x, y;

@@ -8,7 +8,7 @@
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
    FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane g_C296, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane g_C296, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
-   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and g_9CC0 sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
+   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
@@ -599,10 +599,10 @@ void far FUN_5A906(int plane)
         }
     }
     for (i = 0; i < 0x66; i++) {
-        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1
-            && g_9CB0[g_9CC0[i].f_02][g_9CC0[i].f_01][g_9CC0[i].f_00] != 0) {
-            x = g_C29C + g_9CC0[i].f_00 * 4 + 2;
-            y = g_C29A + g_9CC0[i].f_01 * 4 + 1;
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1
+            && g_9CB0[lair_sites[i].plane][lair_sites[i].y][lair_sites[i].x] != 0) {
+            x = g_C29C + lair_sites[i].x * 4 + 2;
+            y = g_C29A + lair_sites[i].y * 4 + 1;
             FUN_0BAE4(x, y, 7);
         }
     }

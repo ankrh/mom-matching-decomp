@@ -2901,7 +2901,7 @@
   "g_9CB4": {"WIZARDS.EXE": "ds:0x9CB4", "MAGIC.EXE": "ds:0x89CA"},
   "g_9CB8": {"WIZARDS.EXE": "ds:0x9CB8", "MAGIC.EXE": "ds:0x89CE"},
   "city_list": {"WIZARDS.EXE": "ds:0x9CBC", "MAGIC.EXE": "ds:0x89D2"},
-  "g_9CC0": {"WIZARDS.EXE": "ds:0x9CC0", "MAGIC.EXE": "ds:0x89D6"},
+  "lair_sites": {"WIZARDS.EXE": "ds:0x9CC0", "MAGIC.EXE": "ds:0x89D6"},
   "tower_sites": {"WIZARDS.EXE": "ds:0x9CC4", "MAGIC.EXE": "ds:0x89DA"},
   "wizard_fortresses": {"WIZARDS.EXE": "ds:0x9CC8", "MAGIC.EXE": "ds:0x89DE"},
   "magic_nodes": {"WIZARDS.EXE": "ds:0x9CCC", "MAGIC.EXE": "ds:0x89E2"},

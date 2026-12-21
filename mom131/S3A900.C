@@ -60,7 +60,7 @@ char (far *g_9CB0)[40][60];
 char (far *g_9CB4)[40][60];
 unsigned char (far *g_9CB8)[40][60];
 struct City_Data far *city_list;
-struct s_9CC0 far *g_9CC0;
+struct Lair_Site far *lair_sites;
 struct Tower_Site far *tower_sites;
 struct Fortress_Site far *wizard_fortresses;
 struct Magic_Node far *magic_nodes;

@@ -32,7 +32,7 @@
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of g_9CDC the nonzero g_9CD0 region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
-   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
+   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
@@ -41,7 +41,7 @@
    * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
    FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
-   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
+   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
@@ -50,7 +50,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 int g_M8EB0[200];
@@ -153,8 +153,8 @@ void far FUN_M36769(void)
 {
     int i;
     for (i = 0; i < 102; i++) {
-        g_9CC0[i].f_06 = g_9CC0[i].f_06 + (g_9CC0[i].f_06 << 4);
-        g_9CC0[i].f_08 = g_9CC0[i].f_08 + (g_9CC0[i].f_08 << 4);
+        lair_sites[i].guard1_count = lair_sites[i].guard1_count + (lair_sites[i].guard1_count << 4);
+        lair_sites[i].guard2_count = lair_sites[i].guard2_count + (lair_sites[i].guard2_count << 4);
     }
 }
 
@@ -307,8 +307,8 @@ again:
             if (FUN_109FD(x, y, tower_sites[k].x, tower_sites[k].y) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 102; k++)
-            if (g_9CC0[k].f_02 == plane &&
-                FUN_10A48(x, y, g_9CC0[k].f_00, g_9CC0[k].f_01, 60) < dist2 / 2)
+            if (lair_sites[k].plane == plane &&
+                FUN_10A48(x, y, lair_sites[k].x, lair_sites[k].y, 60) < dist2 / 2)
                 bad = 1;
         if (tries < 1000 && bad == 1)
             goto retry;
@@ -1002,8 +1002,8 @@ void far FUN_M39336(void)
     for (i = 0; i < 6; i++)
         FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, FUN_0FFA8(11) * 50 + 650);
     for (i = 6; i < 12; i++) {
-        FUN_10336(&g_9CC0[i], &g_9CC0[i - 6], 24);
-        g_9CC0[i].f_02 = 1;
+        FUN_10336(&lair_sites[i], &lair_sites[i - 6], 24);
+        lair_sites[i].plane = 1;
     }
     for (i = 0; i < 30; i++) {
         level = (magic_nodes[i].power - 1) * g_BD98 / 2 / 6 + 1;
@@ -1022,7 +1022,7 @@ void far FUN_M39336(void)
         if (FUN_D3F24(x, y, plane) == 1)
             goto retry1;
         for (j = 0; j < i + 42; j++)
-            if (FUN_10A48(x, y, g_9CC0[j].f_00, g_9CC0[j].f_01, 60) < 2)
+            if (FUN_10A48(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry1;
         if (plane == 0)
             level = FUN_0FFA8(29) * 50 + 50;
@@ -1038,7 +1038,7 @@ void far FUN_M39336(void)
         if (FUN_D3F24(x, y, plane) == 1)
             goto retry2;
         for (j = 0; j < n + i + 42; j++)
-            if (FUN_10A48(x, y, g_9CC0[j].f_00, g_9CC0[j].f_01, 60) < 2)
+            if (FUN_10A48(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
                 goto retry2;
         if (plane == 0)
             level = FUN_0FFA8(10) * 10;
@@ -1047,7 +1047,7 @@ void far FUN_M39336(void)
         FUN_M396D7(i + n + 42, plane, x, y, level, 4, level);
     }
     for (i = n + 74; i < n + 77; i++)
-        g_9CC0[i].f_03 = 0;
+        lair_sites[i].active = 0;
 }
 
 void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int budget)
@@ -1062,36 +1062,36 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     int left;
 
     budget =(long)budget * (g_BD96 + 1) / 4;
-    g_9CC0[idx].f_00 = x;
-    g_9CC0[idx].f_01 = y;
-    g_9CC0[idx].f_02 = plane;
-    g_9CC0[idx].f_03 = 1;
+    lair_sites[idx].x = x;
+    lair_sites[idx].y = y;
+    lair_sites[idx].plane = plane;
+    lair_sites[idx].active = 1;
     switch (kind) {
     case 0:
-        g_9CC0[idx].f_04 = 0;
+        lair_sites[idx].type = 0;
         break;
     case 3:
-        g_9CC0[idx].f_04 = 1;
+        lair_sites[idx].type = 1;
         break;
     case 2:
-        g_9CC0[idx].f_04 = 2;
+        lair_sites[idx].type = 2;
         break;
     case 1:
-        g_9CC0[idx].f_04 = 3;
+        lair_sites[idx].type = 3;
         break;
     case 4:
-        g_9CC0[idx].f_04 = FUN_0FFA8(7) + 3;
+        lair_sites[idx].type = FUN_0FFA8(7) + 3;
         break;
     }
-    g_9CC0[idx].f_0A = 0;
-    g_9CC0[idx].f_0C = 0;
-    g_9CC0[idx].f_0E = 0;
-    g_9CC0[idx].f_10 = 0;
-    g_9CC0[idx].f_0F = 0;
-    g_9CC0[idx].f_05 = 0;
-    g_9CC0[idx].f_07 = 0;
-    g_9CC0[idx].f_06 = 0;
-    g_9CC0[idx].f_08 = 0;
+    lair_sites[idx].gold = 0;
+    lair_sites[idx].mana = 0;
+    lair_sites[idx].spell_or_special = 0;
+    lair_sites[idx].num_items = 0;
+    lair_sites[idx].flags = 0;
+    lair_sites[idx].guard1_unit_type = 0;
+    lair_sites[idx].guard2_unit_type = 0;
+    lair_sites[idx].guard1_count = 0;
+    lair_sites[idx].guard2_count = 0;
     if (kind == 1) {
         type = 0x11;
     } else if (kind == 3) {
@@ -1119,7 +1119,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             type = 0x11;
             break;
         }
-    } else if (g_9CC0[idx].f_04 == 6 || g_9CC0[idx].f_04 == 9 || g_9CC0[idx].f_04 == 10) {
+    } else if (lair_sites[idx].type == 6 || lair_sites[idx].type == 9 || lair_sites[idx].type == 10) {
         switch (FUN_0FFA8(4) - 1) {
         case 0:
         t14b:
@@ -1162,24 +1162,24 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         tries++;
     } while (best == -1 && tries < 200);
     if (tries < 200) {
-        g_9CC0[idx].f_05 = best;
-        g_9CC0[idx].f_06 = budget / magic_exe_unit_types[g_9CC0[idx].f_05].cost;
-        if (g_9CC0[idx].f_06 > 1 && FUN_0FFA8(2) == 1)
-            g_9CC0[idx].f_06 = g_9CC0[idx].f_06 - 1;
-        if (g_9CC0[idx].f_06 > 8)
-            g_9CC0[idx].f_06 = 8;
-        budget -= magic_exe_unit_types[g_9CC0[idx].f_05].cost * g_9CC0[idx].f_06;
+        lair_sites[idx].guard1_unit_type = best;
+        lair_sites[idx].guard1_count = budget / magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost;
+        if (lair_sites[idx].guard1_count > 1 && FUN_0FFA8(2) == 1)
+            lair_sites[idx].guard1_count = lair_sites[idx].guard1_count - 1;
+        if (lair_sites[idx].guard1_count > 8)
+            lair_sites[idx].guard1_count = 8;
+        budget -= magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost * lair_sites[idx].guard1_count;
     }
     tries = 0;
-    if (g_9CC0[idx].f_06 != 9 && g_9CC0[idx].f_06 != 0) {
+    if (lair_sites[idx].guard1_count != 9 && lair_sites[idx].guard1_count != 0) {
         do {
-            limit = budget / FUN_0FFA8(10 - g_9CC0[idx].f_06);
+            limit = budget / FUN_0FFA8(10 - lair_sites[idx].guard1_count);
             bestval = 0;
             best = -1;
             for (i = 150; i < 198; i++) {
                 if (magic_exe_unit_types[i].race == type && magic_exe_unit_types[i].transport_capacity == 0
                     && magic_exe_unit_types[i].cost > bestval && magic_exe_unit_types[i].cost < limit
-                    && g_9CC0[idx].f_05 != i) {
+                    && lair_sites[idx].guard1_unit_type != i) {
                     bestval = magic_exe_unit_types[i].cost;
                     best = i;
                 }
@@ -1187,18 +1187,18 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             tries++;
         } while (best == -1 && tries < 200);
         if (tries < 200) {
-            g_9CC0[idx].f_07 = best;
-            g_9CC0[idx].f_08 = budget / magic_exe_unit_types[g_9CC0[idx].f_07].cost;
-            if (g_9CC0[idx].f_06 + g_9CC0[idx].f_08 > 9)
-                g_9CC0[idx].f_08 = 9 - g_9CC0[idx].f_06;
+            lair_sites[idx].guard2_unit_type = best;
+            lair_sites[idx].guard2_count = budget / magic_exe_unit_types[lair_sites[idx].guard2_unit_type].cost;
+            if (lair_sites[idx].guard1_count + lair_sites[idx].guard2_count > 9)
+                lair_sites[idx].guard2_count = 9 - lair_sites[idx].guard1_count;
         }
     }
-    if (g_9CC0[idx].f_05 == 0)
-        g_9CC0[idx].f_06 = 0;
-    if (g_9CC0[idx].f_07 == 0)
-        g_9CC0[idx].f_08 = 0;
-    left = magic_exe_unit_types[g_9CC0[idx].f_05].cost * g_9CC0[idx].f_06
-         + magic_exe_unit_types[g_9CC0[idx].f_07].cost * g_9CC0[idx].f_08 / 2;
+    if (lair_sites[idx].guard1_unit_type == 0)
+        lair_sites[idx].guard1_count = 0;
+    if (lair_sites[idx].guard2_unit_type == 0)
+        lair_sites[idx].guard2_count = 0;
+    left = magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost * lair_sites[idx].guard1_count
+         + magic_exe_unit_types[lair_sites[idx].guard2_unit_type].cost * lair_sites[idx].guard2_count / 2;
     if (g_BD96 != 4)
         left = ((long)left << 2) / (g_BD96 + 1);
     if (plane == 0)
@@ -1210,7 +1210,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     if (kind == 0) {
         roll = FUN_0FFA8(4);
         left -= roll * roll * 50 - 100;
-        g_9CC0[idx].f_0E = roll;
+        lair_sites[idx].spell_or_special = roll;
     }
     while (left >= 50) {
         switch (FUN_0FFA8(15) - 1) {
@@ -1221,7 +1221,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
                 roll = left;
             roll = roll / 10 * 10;
             left -= 200;
-            g_9CC0[idx].f_0A += roll;
+            lair_sites[idx].gold += roll;
             break;
         case 2:
         case 3:
@@ -1230,26 +1230,26 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
                 roll = left;
             roll = roll / 10 * 10;
             left -= 200;
-            g_9CC0[idx].f_0C += roll;
+            lair_sites[idx].mana += roll;
             break;
         case 4:
         case 5:
         case 6:
         case 7:
         case 8:
-            if (g_9CC0[idx].f_10 < 3 && left >= 300) {
+            if (lair_sites[idx].num_items < 3 && left >= 300) {
                 roll = FUN_0FFA8(27) * 100 + 300;
                 if (roll > left)
                     roll = left;
                 roll = roll / 10 * 10;
                 left -= roll;
-                (&g_9CC0[idx].f_12)[g_9CC0[idx].f_10] = roll;
-                g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
+                (&lair_sites[idx].item_value_1)[lair_sites[idx].num_items] = roll;
+                lair_sites[idx].num_items = lair_sites[idx].num_items + 1;
             }
             break;
         case 9:
-            if (left >= 400 && g_9CC0[idx].f_0F == 0) {
-                g_9CC0[idx].f_0F = 1;
+            if (left >= 400 && lair_sites[idx].flags == 0) {
+                lair_sites[idx].flags = 1;
                 left -= 1000;
             }
             break;
@@ -1257,34 +1257,34 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         case 11:
         case 12:
             roll = FUN_0FFA8(4);
-            if (roll * roll * 50 <= left && g_9CC0[idx].f_0E < 4) {
+            if (roll * roll * 50 <= left && lair_sites[idx].spell_or_special < 4) {
                 left -= roll * roll * 50;
-                g_9CC0[idx].f_0E = g_9CC0[idx].f_0E + roll;
-                if (g_9CC0[idx].f_0E > 4)
-                    g_9CC0[idx].f_0E = 4;
+                lair_sites[idx].spell_or_special = lair_sites[idx].spell_or_special + roll;
+                if (lair_sites[idx].spell_or_special > 4)
+                    lair_sites[idx].spell_or_special = 4;
             }
             break;
         case 13:
         case 14:
             roll = FUN_0FFA8(4);
             if (roll == 1 && left >= 3000) {
-                g_9CC0[idx].f_0E = 6;
+                lair_sites[idx].spell_or_special = 6;
                 left -= 3000;
             } else if (left >= 2000) {
-                g_9CC0[idx].f_0E = 6;
+                lair_sites[idx].spell_or_special = 6;
                 left -= 3000;
             } else if (left >= 1000) {
-                g_9CC0[idx].f_0E = 5;
+                lair_sites[idx].spell_or_special = 5;
                 left -= 3000;
             }
             break;
         }
     }
-    if (g_9CC0[idx].f_0E > 4) {
-        g_9CC0[idx].f_0A = 0;
-        g_9CC0[idx].f_0C = 0;
-        g_9CC0[idx].f_10 = 0;
-        g_9CC0[idx].f_0F = 0;
+    if (lair_sites[idx].spell_or_special > 4) {
+        lair_sites[idx].gold = 0;
+        lair_sites[idx].mana = 0;
+        lair_sites[idx].num_items = 0;
+        lair_sites[idx].flags = 0;
     }
 }
 
@@ -2198,8 +2198,8 @@ int far FUN_M3D872(int plane)
             if (FUN_109FD(x, y, tower_sites[i].x, tower_sites[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 102; i++)
-            if (g_9CC0[i].f_02 == plane &&
-                FUN_109FD(x, y, g_9CC0[i].f_00, g_9CC0[i].f_01) < 4)
+            if (lair_sites[i].plane == plane &&
+                FUN_109FD(x, y, lair_sites[i].x, lair_sites[i].y) < 4)
                 bad = 1;
         if (tries < 1000 && bad == 1)
             goto retry;
@@ -2522,7 +2522,7 @@ void far FUN_M3EEC3(int plane)
             near_unit = 0;
             near_city = 0;
             for (k = 0; k < 0x66; k++)
-                if (g_9CC0[k].f_02 == plane && g_9CC0[k].f_00 == x && g_9CC0[k].f_01 == y)
+                if (lair_sites[k].plane == plane && lair_sites[k].x == x && lair_sites[k].y == y)
                     near_city = 1;
             for (k = 0; k < 6; k++)
                 if (tower_sites[k].x == x && tower_sites[k].y == y)

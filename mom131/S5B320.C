@@ -334,7 +334,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
     for (i = 0; i < 30; i++)
         if (magic_nodes[i].plane == p3 && magic_nodes[i].y == p2 && magic_nodes[i].x == p1) return 4;
     for (i = 0; i < 102; i++)
-        if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 && g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1) return 2;
+        if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 && lair_sites[i].y == p2 && lair_sites[i].x == p1) return 2;
     for (i = 0; i < g_BD94; i++) {
         if (city_list[i].plane == p3) {
             distance = FUN_10A48(p1, p2, city_list[i].x, city_list[i].y, 60);

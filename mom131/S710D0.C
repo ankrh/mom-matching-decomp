@@ -8,7 +8,7 @@
    cities (city_list) within range, marks each pair of players as having met (wizard_records f_128), calls
    FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
-   too-large own stacks, g_9CC0 sites or other players' cities stand, and as 2 where an own
+   too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own
    stack may join.
    FUN_72A63: copies the units of a list for which none of FUN_51BBC, FUN_51C9B, FUN_51E11 and
    FUN_51DB8 is 1 into out and returns their count, or 0 at once if FUN_51C3C or FUN_51DAF is 1.
@@ -591,11 +591,11 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
         }
     }
     for (i = 0; i < 0x66; i++) {
-        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1) {
-            if (g_9CC0[i].f_01 == y && g_9CC0[i].f_00 == x)
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1) {
+            if (lair_sites[i].y == y && lair_sites[i].x == x)
                 ;
             else
-                map[g_9CC0[i].f_01][g_9CC0[i].f_00] = -1;
+                map[lair_sites[i].y][lair_sites[i].x] = -1;
         }
     }
     for (i = 0; i < g_BD94; i++) {

@@ -4,8 +4,8 @@
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
- * FUN_7090B finds a g_9CC0 site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
- * FUN_70B11 finds a magic_nodes magic node at x, y, plane, copies its realm name and its warped/guardian state, or its g_9CC0 site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
+ * FUN_7090B finds a lair_sites site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
+ * FUN_70B11 finds a magic_nodes magic node at x, y, plane, copies its realm name and its warped/guardian state, or its lair_sites site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -405,10 +405,10 @@ int far FUN_7090B(int x, int y, int plane)
 
     result = 0;
     for (i = 0; i < 0x66 && result == 0; i++) {
-        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1 &&
-            (g_9CC0[i].f_04 == 0 || g_9CC0[i].f_04 > 3) &&
-            g_9CC0[i].f_00 == x && g_9CC0[i].f_01 == y) {
-            switch (g_9CC0[i].f_04) {
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
+            (lair_sites[i].type == 0 || lair_sites[i].type > 3) &&
+            lair_sites[i].x == x && lair_sites[i].y == y) {
+            switch (lair_sites[i].type) {
             case 0:
                 strcpy(g_C5DA, "Tower");
                 break;
@@ -435,14 +435,14 @@ int far FUN_7090B(int x, int y, int plane)
                 break;
             }
             strcpy(g_C5D6, "");
-            if (FUN_103A4(1, &g_9CC0[i].f_0F)) {
-                strcpy(g_C5D8, unit_types[g_9CC0[i].f_05].name);
-                if (FUN_103A4(2, &g_9CC0[i].f_0F) && (g_9CC0[i].f_08 & 0xF) > 0)
-                    strcpy(g_C5D6, unit_types[g_9CC0[i].f_07].name);
+            if (FUN_103A4(1, &lair_sites[i].flags)) {
+                strcpy(g_C5D8, unit_types[lair_sites[i].guard1_unit_type].name);
+                if (FUN_103A4(2, &lair_sites[i].flags) && (lair_sites[i].guard2_count & 0xF) > 0)
+                    strcpy(g_C5D6, unit_types[lair_sites[i].guard2_unit_type].name);
             } else {
                 strcpy(g_C5D8, "Unexplored");
             }
-            result = g_9CC0[i].f_04 + 100;
+            result = lair_sites[i].type + 100;
         }
     }
     return result;
@@ -481,14 +481,14 @@ int far FUN_70B11(int x, int y, int plane)
             } else {
                 found = 0;
                 for (j = 0; j < 0x66 && found == 0; j++) {
-                    if (g_9CC0[j].f_02 == plane && g_9CC0[j].f_03 == 1 &&
-                        g_9CC0[j].f_00 == x && g_9CC0[j].f_01 == y) {
+                    if (lair_sites[j].plane == plane && lair_sites[j].active == 1 &&
+                        lair_sites[j].x == x && lair_sites[j].y == y) {
                         found = 1;
                         strcpy(g_C5D6, "");
-                        if (FUN_103A4(1, &g_9CC0[j].f_0F)) {
-                            strcpy(g_C5D8, unit_types[g_9CC0[j].f_05].name);
-                            if (FUN_103A4(2, &g_9CC0[j].f_0F) && (g_9CC0[j].f_08 & 0xF) > 0)
-                                strcpy(g_C5D6, unit_types[g_9CC0[j].f_07].name);
+                        if (FUN_103A4(1, &lair_sites[j].flags)) {
+                            strcpy(g_C5D8, unit_types[lair_sites[j].guard1_unit_type].name);
+                            if (FUN_103A4(2, &lair_sites[j].flags) && (lair_sites[j].guard2_count & 0xF) > 0)
+                                strcpy(g_C5D6, unit_types[lair_sites[j].guard2_unit_type].name);
                         } else {
                             strcpy(g_C5D8, "Unexplored");
                         }

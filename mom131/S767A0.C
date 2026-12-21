@@ -117,7 +117,7 @@ void far FUN_767A0(void)
             }
             break;
         case 5:
-            strcpy(g_BFBC, g_4AB4[g_9CC0[g_9286].f_04]);
+            strcpy(g_BFBC, g_4AB4[lair_sites[g_9286].type]);
             pos = 0;
             found = 0;
             for (i = 0; i < strlen(g_BFBC); pos++, i++) {

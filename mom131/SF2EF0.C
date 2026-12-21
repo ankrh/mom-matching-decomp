@@ -1,6 +1,6 @@
 /*
  * FUN_F2EF0: for each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
- * FUN_F3092: selects an eligible g_9CC0 location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
+ * FUN_F3092: selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
@@ -55,7 +55,7 @@ int far FUN_F3092(void)
     register int i;
     count = 0;
     for (i = 0; i < 102; i++)
-        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_05 != 0 && unit_types[g_9CC0[i].f_05].race != 19) count++;
+        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) count++;
     if (count == 0) return 0;
     g_B6FA += FUN_0FFA8(g_BD96 + 1);
     if (50 - g_BD96 * 5 > g_B6FA) return 0;
@@ -66,27 +66,27 @@ int far FUN_F3092(void)
     do {
         while (chosen == -1 && attempts < 1000) {
             candidate = FUN_0FFA8(102) - 1;
-            if (g_9CC0[candidate].f_03 == 1 && g_9CC0[candidate].f_05 != 0 && unit_types[g_9CC0[candidate].f_05].race != 19) {
+            if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
                 for (i = 0; i < g_BD94 && chosen == -1; i++) {
-                    if (city_list[i].owner != 5 && city_list[i].plane == g_9CC0[candidate].f_02 &&
-                        g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == g_9CD0[g_9CC0[candidate].f_02][g_9CC0[candidate].f_01][g_9CC0[candidate].f_00]) chosen = candidate;
+                    if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
+                        g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == g_9CD0[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) chosen = candidate;
                 }
             }
             attempts++;
         }
-    } while (FUN_0FFA8(3) > 1 && wizard_fortresses[0].plane != g_9CC0[chosen].f_02);
+    } while (FUN_0FFA8(3) > 1 && wizard_fortresses[0].plane != lair_sites[chosen].plane);
     if (attempts >= 1000) return 0;
-    x = g_9CC0[chosen].f_00;
-    y = g_9CC0[chosen].f_01;
-    plane = g_9CC0[chosen].f_02;
+    x = lair_sites[chosen].x;
+    y = lair_sites[chosen].y;
+    plane = lair_sites[chosen].plane;
     region = g_9CD0[plane][y][x];
     nearby = 0;
     if (g_9CD0[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != region)
         for (i = 1; i < g_BD9C; i++)
             if (g_9CD0[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
     kind = -1;
-    if (g_9CC0[chosen].f_06 > 0) {
-        kind = unit_types[g_9CC0[chosen].f_05].race;
+    if (lair_sites[chosen].guard1_count > 0) {
+        kind = unit_types[lair_sites[chosen].guard1_unit_type].race;
         if (kind < 15) kind = 20;
     }
     if (kind == -1) return 0;

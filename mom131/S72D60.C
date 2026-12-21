@@ -78,9 +78,9 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     case 5:
         wizard_records[5].banner = 5;
         FUN_734F2(g_9286);
-        g_C480 = g_9CC0[g_9286].f_00;
-        g_C47E = g_9CC0[g_9286].f_01;
-        g_C47C = g_9CC0[g_9286].f_02;
+        g_C480 = lair_sites[g_9286].x;
+        g_C47E = lair_sites[g_9286].y;
+        g_C47C = lair_sites[g_9286].plane;
         break;
     }
     if (attacker < 5 && defender < 5 && (g_9284 == 1 || g_9284 == 0) &&
@@ -200,19 +200,19 @@ void far FUN_734F2(int unit)
 {
     int count, limit;
     int i;
-    limit = g_9CC0[unit].f_06 & 15;
+    limit = lair_sites[unit].guard1_count & 15;
     count = 0;
     for (i = 0; i < limit && count < 9; i++) {
-        if (FUN_97B30(g_9CC0[unit].f_05, 5, g_9CC0[unit].f_00, g_9CC0[unit].f_01, g_9CC0[unit].f_02, 2000) == 1) {
-            if (g_9CC0[unit].f_05 < 154)
+        if (FUN_97B30(lair_sites[unit].guard1_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
+            if (lair_sites[unit].guard1_unit_type < 154)
                 unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
             count++;
         }
     }
-    limit = g_9CC0[unit].f_08 & 15;
+    limit = lair_sites[unit].guard2_count & 15;
     for (i = 0; i < limit && count < 9; i++) {
-        if (FUN_97B30(g_9CC0[unit].f_07, 5, g_9CC0[unit].f_00, g_9CC0[unit].f_01, g_9CC0[unit].f_02, 2000) == 1) {
-            if (g_9CC0[unit].f_07 < 154)
+        if (FUN_97B30(lair_sites[unit].guard2_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
+            if (lair_sites[unit].guard2_unit_type < 154)
                 unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
             count++;
         }
@@ -225,7 +225,7 @@ int far FUN_736A0(register int lair, register int player)
     int count;
     int units[9];
 
-    FUN_453FB(g_9CC0[lair].f_00, g_9CC0[lair].f_01, g_9CC0[lair].f_02,
+    FUN_453FB(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
         player, &count, units);
     result = FUN_72D60(player, 5, count, units);
     return result;

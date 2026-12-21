@@ -2693,7 +2693,7 @@ extern unsigned char (far *g_9CD0)[40][60];
 extern struct Magic_Node far *magic_nodes;
 extern struct Fortress_Site far *wizard_fortresses;
 extern struct Tower_Site far *tower_sites;
-extern struct s_9CC0 far *g_9CC0;
+extern struct Lair_Site far *lair_sites;
 extern struct City_Data far *city_list;
 extern unsigned char (far *g_9CB8)[40][60];
 extern char (far *g_9CB4)[40][60], (far *g_9CB0)[40][60], (far *g_9CAC)[6][40][60];

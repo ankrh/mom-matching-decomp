@@ -14,7 +14,7 @@
    g_C926, g_C976 and g_C97C, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of wizard_records[f_12].f_356.
-   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
+   FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or FUN_451E0 giving g_9286;
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
 #include "MOM.H"
@@ -64,11 +64,11 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     joined = 0;
     swap = 0;
     if (g_9284 == 5) {
-        g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_06 & 0xF0;
-        if ((g_9CC0[g_9286].f_08 & 0xF) == 0) {
+        lair_sites[g_9286].guard1_count = lair_sites[g_9286].guard1_count & 0xF0;
+        if ((lair_sites[g_9286].guard2_count & 0xF) == 0) {
             swap = 1;
         }
-        g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 & 0xF0;
+        lair_sites[g_9286].guard2_count = lair_sites[g_9286].guard2_count & 0xF0;
     }
     alive = 0;
     for (i = 0; i < g_C588; i++) {
@@ -297,15 +297,15 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     for (i = 0; i < g_C588; i++) {
         if (g_9284 == 5 && player == 5 && battle_units[i].owner == 5 && battle_units[i].status == 0) {
-            if ((int)unit_list[battle_units[i].unit_idx].unit_type == g_9CC0[g_9286].f_05) {
-                g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_06 + 1;
+            if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[g_9286].guard1_unit_type) {
+                lair_sites[g_9286].guard1_count = lair_sites[g_9286].guard1_count + 1;
                 battle_units[i].status = 4;
-            } else if ((int)unit_list[battle_units[i].unit_idx].unit_type == g_9CC0[g_9286].f_07) {
-                g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 1;
+            } else if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[g_9286].guard2_unit_type) {
+                lair_sites[g_9286].guard2_count = lair_sites[g_9286].guard2_count + 1;
                 battle_units[i].status = 4;
             } else if (swap == 1) {
-                g_9CC0[g_9286].f_07 = unit_list[battle_units[i].unit_idx].unit_type;
-                g_9CC0[g_9286].f_08 = g_9CC0[g_9286].f_08 + 0x11;
+                lair_sites[g_9286].guard2_unit_type = unit_list[battle_units[i].unit_idx].unit_type;
+                lair_sites[g_9286].guard2_count = lair_sites[g_9286].guard2_count + 0x11;
                 battle_units[i].status = 4;
                 swap = 0;
             } else {
@@ -376,13 +376,13 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         FUN_65F71(-loss, g_C586, g_C584, 8, 0, 0);
     }
     if (g_9284 == 5 && player == 5) {
-        if ((g_9CC0[g_9286].f_06 & 0xF) == 0 && (g_9CC0[g_9286].f_08 & 0xF) > 0) {
-            g_9CC0[g_9286].f_06 = g_9CC0[g_9286].f_08;
-            g_9CC0[g_9286].f_05 = g_9CC0[g_9286].f_07;
-            g_9CC0[g_9286].f_08 = 0;
-            g_9CC0[g_9286].f_07 = 0x9C;
+        if ((lair_sites[g_9286].guard1_count & 0xF) == 0 && (lair_sites[g_9286].guard2_count & 0xF) > 0) {
+            lair_sites[g_9286].guard1_count = lair_sites[g_9286].guard2_count;
+            lair_sites[g_9286].guard1_unit_type = lair_sites[g_9286].guard2_unit_type;
+            lair_sites[g_9286].guard2_count = 0;
+            lair_sites[g_9286].guard2_unit_type = 0x9C;
         }
-        if (joined > 0 && g_9CC0[g_9286].f_05 >= 0x9A && g_9CC0[g_9286].f_07 >= 0x9A) {
+        if (joined > 0 && lair_sites[g_9286].guard1_unit_type >= 0x9A && lair_sites[g_9286].guard2_unit_type >= 0x9A) {
             joined = 0;
         }
     }
@@ -748,7 +748,7 @@ int far FUN_9E087(void)
 
     slot = -1;
     for (i = 0; i < 0x66 && slot == -1; i++) {
-        if (g_9CC0[i].f_03 == 0) {
+        if (lair_sites[i].active == 0) {
             slot = i;
         }
     }
@@ -797,23 +797,23 @@ int far FUN_9E087(void)
                 }
             }
         }
-        g_9CC0[slot].f_05 = race1;
-        g_9CC0[slot].f_07 = race2;
-        g_9CC0[slot].f_06 = count1 * 0x11;
-        g_9CC0[slot].f_08 = count2 * 0x11;
-        g_9CC0[slot].f_00 = g_C480;
-        g_9CC0[slot].f_01 = g_C47E;
-        g_9CC0[slot].f_02 = g_C47C;
-        g_9CC0[slot].f_03 = 1;
-        g_9CC0[slot].f_04 = 9;
-        g_9CC0[slot].f_0A = g_C976;
-        g_9CC0[slot].f_0C = 0;
-        g_9CC0[slot].f_0E = 0;
-        g_9CC0[slot].f_0F = 0;
-        g_9CC0[slot].f_10 = 0;
-        g_9CC0[slot].f_12 = 0;
-        g_9CC0[slot].f_14 = 0;
-        g_9CC0[slot].f_16 = 0;
+        lair_sites[slot].guard1_unit_type = race1;
+        lair_sites[slot].guard2_unit_type = race2;
+        lair_sites[slot].guard1_count = count1 * 0x11;
+        lair_sites[slot].guard2_count = count2 * 0x11;
+        lair_sites[slot].x = g_C480;
+        lair_sites[slot].y = g_C47E;
+        lair_sites[slot].plane = g_C47C;
+        lair_sites[slot].active = 1;
+        lair_sites[slot].type = 9;
+        lair_sites[slot].gold = g_C976;
+        lair_sites[slot].mana = 0;
+        lair_sites[slot].spell_or_special = 0;
+        lair_sites[slot].flags = 0;
+        lair_sites[slot].num_items = 0;
+        lair_sites[slot].item_value_1 = 0;
+        lair_sites[slot].item_value_2 = 0;
+        lair_sites[slot].item_value_3 = 0;
     }
     return 0x29C;
 }

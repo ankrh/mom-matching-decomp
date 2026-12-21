@@ -127,12 +127,12 @@ void far FUN_CAE63(int p1)
         if (area < 60) g_90FE[plane][area] += g_9106[i].f_04 / 10;
     }
     for (i = 0; i < 102; i++) {
-        if (g_9CC0[i].f_03 == 1) {
-            plane = g_9CC0[i].f_02;
-            area = g_9CD0[plane][g_9CC0[i].f_01][g_9CC0[i].f_00];
+        if (lair_sites[i].active == 1) {
+            plane = lair_sites[i].plane;
+            area = g_9CD0[plane][lair_sites[i].y][lair_sites[i].x];
             if (area < 60) {
-                g_90FE[plane][area] += (g_9CC0[i].f_06 & 15) * (unit_types[g_9CC0[i].f_05].cost / 10);
-                g_90FE[plane][area] += (g_9CC0[i].f_08 & 15) * (unit_types[g_9CC0[i].f_07].cost / 10);
+                g_90FE[plane][area] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
+                g_90FE[plane][area] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
             }
         }
     }
