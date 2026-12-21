@@ -10,6 +10,7 @@
  * FUN_543D4: handles list navigation and determines the number of entries to display.
  * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
  * FUN_544FB: maps unit type values to an output category.
+ * FUN_5458B: initializes unit information state and loads a portrait when the unit has one.
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
 #include "MOM.H"
@@ -448,9 +449,23 @@ void far FUN_544FB(int value, int *out)
       }
 }
 
-void far FUN_5458B(void)
+void far FUN_5458B(int unit, int count)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int i = unit;
+    g_C18C = 0;
+    g_C18E = 0;
+    g_C190 = count;
+    g_C178 = 0;
+    if (g_9EC2[i].f_06 != -1) {
+        g_C178 = 1;
+        g_C18C = 4;
+        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[i].f_05].f_0E, g_998E);
+    }
+    if (g_C178 == 1 && g_C190 > 4)
+        g_C18E = 1;
+    if (g_C190 > 8)
+        g_C18E = 1;
+    g_C17A = 0;
 }
 
 void far FUN_54626(int count)
