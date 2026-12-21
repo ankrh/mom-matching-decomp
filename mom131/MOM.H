@@ -1960,6 +1960,7 @@ int far FUN_1BDB9(void);
 void far FUN_13D92(int);
 int far FUN_M499B0(void);
 void far FUN_M48411(int);
+int far FUN_M48853(int);
 extern int g_M206C;
 extern int g_M52B6;
 extern int g_M52B8;

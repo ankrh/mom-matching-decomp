@@ -2,6 +2,7 @@
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
+   * FUN_M46287: for each player sets f_24 to 10 if f_71 is 1 (else 0), calls FUN_M48853 until f_56 reaches twice the f_5A sum (plus 5 with f_6E), counting the calls in f_25E, then resets f_25A..f_262, f_2A..f_2C, f_264[5][12], f_4E, f_52, f_482 flags, f_28, f_58 and sets f_120[0..3] and each f_76[j].f_00 to -1.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
@@ -244,10 +245,64 @@ void far FUN_M461ED(void)
 
 void far FUN_M46287(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    int i;
+    int n;
+    int j;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_71 == 1)
+            g_9ECA[i].f_24 = 10;
+        else
+            g_9ECA[i].f_24 = 0;
+        n = g_9ECA[i].f_5A[0] + g_9ECA[i].f_5A[1] + g_9ECA[i].f_5A[2] +
+            g_9ECA[i].f_5A[3] + g_9ECA[i].f_5A[4];
+        if (g_9ECA[i].f_6E != 0) n += 5;
+        n += n;
+        g_9ECA[i].f_56 = 0;
+        g_9ECA[i].f_25E = 0;
+        while (g_9ECA[i].f_56 < n) {
+            g_9ECA[i].f_25E++;
+            g_9ECA[i].f_56 = FUN_M48853(i);
+        }
+        g_9ECA[i].f_262 = 0;
+        g_9ECA[i].f_25C = 0;
+        g_9ECA[i].f_25A = 0;
+        g_9ECA[i].f_2C = 0x21;
+        g_9ECA[i].f_2B = 0x21;
+        g_9ECA[i].f_2A = 0x22;
+        g_9ECA[i].f_264[5][12] = 3;
+        g_9ECA[i].f_52 = 0;
+        g_9ECA[i].f_4E = 0;
+        g_9ECA[i].f_482[0] = 0;
+        g_9ECA[i].f_482[1] = 0;
+        g_9ECA[i].f_482[2] = 0;
+        g_9ECA[i].f_482[3] = 0;
+        g_9ECA[i].f_482[4] = 0;
+        g_9ECA[i].f_482[5] = 0;
+        g_9ECA[i].f_482[6] = 0;
+        g_9ECA[i].f_482[7] = 0;
+        g_9ECA[i].f_482[8] = 0;
+        g_9ECA[i].f_482[9] = 0;
+        g_9ECA[i].f_482[10] = 0;
+        g_9ECA[i].f_482[11] = 0;
+        g_9ECA[i].f_482[12] = 0;
+        g_9ECA[i].f_482[13] = 0;
+        g_9ECA[i].f_482[14] = 0;
+        g_9ECA[i].f_482[15] = 0;
+        g_9ECA[i].f_482[16] = 0;
+        g_9ECA[i].f_482[17] = 0;
+        g_9ECA[i].f_482[18] = 0;
+        g_9ECA[i].f_482[19] = 0;
+        g_9ECA[i].f_28 = 0;
+        g_9ECA[i].f_482[22] = 0;
+        g_9ECA[i].f_58 = 2;
+        g_9ECA[i].f_120[0] = -1;
+        g_9ECA[i].f_120[1] = -1;
+        g_9ECA[i].f_120[2] = -1;
+        g_9ECA[i].f_120[3] = -1;
+        for (j = 0; j < 6; j++)
+            g_9ECA[i].f_76[j].f_00 = -1;
+    }
 }
 
 void far FUN_M465BE(void)
@@ -771,7 +826,7 @@ void far FUN_M48411(int player)
     }
 }
 
-void far FUN_M48853(void)
+int far FUN_M48853(int p1)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
