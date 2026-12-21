@@ -4,6 +4,8 @@
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
  *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
  * FUN_56155 builds the list of active enchantment spells and their owners.
+ * FUN_56668 draws an animated gold/power panel: steps the frame counter g_C220, picks the reserve
+ *   (f_356 or f_25C by g_347E), prints the amount scaled by g_C222 (capped at 999) as GP and PP.
  */
 #include "MOM.H"
 void far FUN_54860(void)
@@ -398,12 +400,60 @@ void far FUN_56437(void)
 
 void far FUN_56668(void)
 {
-    "GP";
-    "PP";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char buffer[6];
+    long scale;
+
+    buffer[0] = 0xc0;
+    buffer[1] = 0xb3;
+    FUN_1278A();
+    if (g_347E == 1)
+        g_C220 = (g_C220 + 1) % 8;
+    else
+        g_C220 = (g_C220 + 7) % 8;
+    FUN_13913(g_C228 - 5, g_C226, g_9496);
+    FUN_0C6BD(1, buffer);
+    FUN_0C62F(0);
+    FUN_0C54E(3, 15, 0, 0);
+    if (g_347E == 1) {
+        if (g_9ECA[0].f_356 <= 1) {
+            FUN_0C54E(4, 2, 0, 0);
+            g_C222 = 3;
+        }
+    } else {
+        FUN_13913(g_C228 + 7, g_C226 + 10, g_9484);
+        if (g_9ECA[0].f_25C <= 1) {
+            FUN_0C54E(4, 2, 0, 0);
+            g_C222 = 3;
+        }
+    }
+    FUN_0DE88(1, 15, 0, 0);
+    if (g_347E == 1) {
+        scale = 50;
+        if ((int)(g_9ECA[0].f_356 * 50L / scale) > 999)
+            scale = (int)(g_9ECA[0].f_356 * 50L / 999);
+        g_C224 = (int)((g_C222 - 3L) * g_9ECA[0].f_356 / scale);
+        if (g_C224 > 999) g_C224 = 999;
+        FUN_0CA4C(g_C228 + 0x1c, g_C226 + 0x1a, g_C224);
+        FUN_0C9DC(g_C228 + 0x28, g_C226 + 0x1a, "GP");
+        FUN_0CA4C(g_C228 + 0x82, g_C226 + 0x1a, g_C224 / g_C208);
+    } else {
+        scale = 50;
+        if ((int)(g_9ECA[0].f_25C * 50L / scale) > 999)
+            scale = (int)(g_9ECA[0].f_25C * 50L / 999);
+        g_C224 = (int)((g_C222 - 3L) * g_9ECA[0].f_25C / scale);
+        if (g_C224 > 999) g_C224 = 999;
+        FUN_0CA4C(g_C228 + 0x1c, g_C226 + 0x1a, g_C224 / g_C208);
+        FUN_0C9DC(g_C228 + 0x28, g_C226 + 0x1a, "GP");
+        FUN_0CA4C(g_C228 + 0x82, g_C226 + 0x1a, g_C224);
+    }
+    FUN_0C9DC(g_C228 + 0x8e, g_C226 + 0x1a, "PP");
+    FUN_13BBB(g_9486, g_C22A);
+    if (g_347E == 0) FUN_173A5(g_C22A);
+    FUN_0B250(g_C228 + 0x32, 0, g_C228 + g_C222 + 0x32, 199);
+    FUN_1530B(g_C228 + g_C220 + 0x32, g_C226 + 0x19, g_C22A);
+    FUN_1530B(g_C228 + g_C220 + 2, g_C226 + 0x19, g_C22A);
+    FUN_0B2A7();
+    FUN_13913(g_C228 + g_C222 + 0x2f, g_C226 + 0x19, g_9494);
 }
 
 void far FUN_569CB(void)
