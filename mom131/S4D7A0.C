@@ -8,6 +8,7 @@
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
+ * FUN_4E310 sets each g_9EC2 entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
  */
 #include "MOM.H"
@@ -165,7 +166,16 @@ void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
 
 void far FUN_4E310(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    int value;
+    for (i = 0; i < g_BD92; i++) {
+        value = g_019C[g_9EC2[i].f_05].f_02 + g_019C[g_9EC2[i].f_05].f_03;
+        if (value == 0) value = 1;
+        if (g_019C[g_9EC2[i].f_05].f_14 > 0) value += 50;
+        if (g_9EC2[i].f_03 == -1) value = -1;
+        if (g_9EC2[i].f_03 != g_BD8C && FUN_51E69(i) == 1) value = -1;
+        g_9EC2[i].f_12 = value;
+    }
 }
 
 void far FUN_4E3F2(void)
