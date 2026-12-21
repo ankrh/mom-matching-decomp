@@ -26,6 +26,7 @@
    * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
    FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
+   FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of g_9CDC the nonzero g_9CD0 region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
@@ -1037,11 +1038,54 @@ int far FUN_M3A177(int kind, int limit)
 
 void far FUN_M3A1F7(void)
 {
-    "TERRTYPE";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int plane;
+    int mask;
+    int dx;
+    int dy;
+    int *tbl;
+    register int col, row;
+
+    tbl = (int *)FUN_07AD2(0xA00);
+    FUN_08C3F("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0x134) {
+                    for (dy = -1; dy < 2; dy++) {
+                        for (dx = -1; dx < 2; dx++) {
+                            if (g_9CD0[plane][row + dy][dx + col] != 0) {
+                                g_9CD0[plane][row][col] = g_9CD0[plane][row + dy][dx + col];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0xA5 || g_9CDC[plane][row][col] == 0xAE
+                    || g_9CDC[plane][row][col] == 0xAF || g_9CDC[plane][row][col] == 0xB0
+                    || g_9CDC[plane][row][col] == 0x134) {
+                    mask = 0;
+                    if (FUN_M401BF(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0) mask++;
+                    if (FUN_M401BF(col, row - 1, plane) == 0 && row - 1 >= 0) mask += 2;
+                    if (FUN_M401BF(col + 1, row - 1, plane) == 0 && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                    if (FUN_M401BF(col + 1, row, plane) == 0 && col + 1 < 60) mask += 8;
+                    if (FUN_M401BF(col + 1, row + 1, plane) == 0 && col + 1 < 60 && row + 1 < 40) mask += 16;
+                    if (FUN_M401BF(col, row + 1, plane) == 0 && row + 1 < 40) mask += 32;
+                    if (FUN_M401BF(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < 40) mask += 64;
+                    if (FUN_M401BF(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
+                    if (mask > 0) {
+                        g_9CDC[plane][row][col] = tbl[mask] + 0x122;
+                    } else {
+                        g_9CDC[plane][row][col] = 0xA5;
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M3A56F(void)
