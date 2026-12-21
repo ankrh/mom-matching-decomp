@@ -6,6 +6,7 @@
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
+ * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -208,7 +209,11 @@ void far FUN_CD376(void)
 
 void far FUN_CD52A(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < g_BD92; i++)
+        if (g_9EC2[i].f_03 != 0 && (g_9EC2[i].f_17 & 0xC0) &&
+            g_019C[g_9EC2[i].f_05].f_08 < 7)
+            FUN_96984(i, 0);
 }
 
 void far FUN_CD58D(void)
