@@ -3114,7 +3114,7 @@ void far FUN_0F3BB(int, int);
 void far FUN_0F878(int);
 void far FUN_0F95C(int, int, int, int);
 void far FUN_0F31B(int, int);
-void far FUN_4E9B0(int, int, int);
+int far FUN_4E9B0(int, int, int);
 int far FUN_4614F(int, int, int, int);
 void far FUN_4D9D7(void);
 int far FUN_4D9C7(int);

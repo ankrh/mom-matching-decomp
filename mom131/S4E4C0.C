@@ -4,6 +4,7 @@
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
  * FUN_4E759: for each g_9CBC record on plane p7 whose square is explored in g_9CB0 and lies in the p3 x p4 view at (p5, p6), draws picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from g_7011 by g_9ECA[type].f_16.
+ * FUN_4E9B0: explores g_9CB0 square (x, y) on a plane: on row 0 just sets it to 15 and returns 0; otherwise sets it to 15, ORs its 8 neighbours (x wrapping at 60, rows clamped) with edge masks 8, 9, 1, 12, 3, 4, 6, 2, then runs FUN_4EE31 around it and FUN_4EC8E over the surrounding 2x2 blocks.
  * FUN_4EC8E: if the g_9CB0 squares (x, y), (x + 1, y), (x, y + 1) and (x + 1, y + 1) on a plane all hold one of the values 5, 7, 10, 11, 13, 14, ORs them with 8, 1, 4 and 2 respectively.
  * FUN_4EE31: over the 5x5 g_9CB0 squares around (x, y) on a plane (x wrapping at 60, rows clamped to 1..39), applies 38 {tile, neighbour tile, or-mask, neighbour or-mask, direction} rules: where a square's value and its east/south/west neighbour's match a rule, ORs each with its mask.
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
@@ -158,11 +159,69 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     }
 }
 
-void far FUN_4E9B0(int p1, int p2, int p3)
+int far FUN_4E9B0(int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int xp1, xm1, yp1, ym1, xp2, xm2, yp2, ym2, i;
+    char (far *map)[60];
+
+    map = g_9CB0[plane];
+    if (y == 0) {
+        map[y][x] = 15;
+        return 0;
+    }
+    if (y == 0) {
+        ym1 = 0;
+        ym2 = 0;
+    } else {
+        ym1 = y - 1;
+        ym2 = y - 2;
+        if (ym2 < 0)
+            ym2 = 0;
+    }
+    if (y == 39) {
+        yp1 = 39;
+        yp2 = 38;
+    } else {
+        yp1 = y + 1;
+        yp2 = y + 2;
+        if (yp2 >= 40)
+            yp2 = 39;
+    }
+    if (x == 0) {
+        xm1 = 59;
+        xm2 = 58;
+    } else {
+        xm1 = x - 1;
+        xm2 = x - 2;
+        if (xm2 < 0)
+            xm2 = 59;
+    }
+    if (x == 59) {
+        xp1 = 0;
+        xp2 = 1;
+    } else {
+        xp1 = x + 1;
+        xp2 = x + 2;
+    }
+    map[ym1][xm1] = map[ym1][xm1] | 8;
+    map[ym1][x] = map[ym1][x] | 9;
+    map[ym1][xp1] = map[ym1][xp1] | 1;
+    map[y][xm1] = map[y][xm1] | 12;
+    map[y][x] = 15;
+    map[y][xp1] = map[y][xp1] | 3;
+    map[yp1][xm1] = map[yp1][xm1] | 4;
+    map[yp1][x] = map[yp1][x] | 6;
+    map[yp1][xp1] = map[yp1][xp1] | 2;
+    FUN_4EE31(x, y, plane);
+    for (i = xm2; i < xp2; i++)
+        FUN_4EC8E(i, ym2, plane);
+    FUN_4EC8E(xp1, ym1, plane);
+    FUN_4EC8E(xp1, y, plane);
+    for (i = xm2; i < xp2; i++)
+        FUN_4EC8E(i, yp1, plane);
+    FUN_4EC8E(xm2, ym1, plane);
+    FUN_4EC8E(xm2, y, plane);
+    FUN_4EE31(x, y, plane);
 }
 
 void far FUN_4EC8E(int x, int y, int plane)
