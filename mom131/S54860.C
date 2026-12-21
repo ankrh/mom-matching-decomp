@@ -132,15 +132,15 @@ void far FUN_54860(void)
         }
         if (input == mana_lock_control) {
             FUN_071FF();
-            g_947E = !g_947E;
+            mana_locked = !mana_locked;
         }
         if (input == skill_lock_control) {
             FUN_071FF();
-            g_9482 = !g_9482;
+            skill_locked = !skill_locked;
         }
         if (input == research_lock_control) {
             FUN_071FF();
-            g_9480 = !g_9480;
+            research_locked = !research_locked;
         }
         if (input == magic_ok_control || input == hk_esc) {
             FUN_071FF();
@@ -288,18 +288,18 @@ void far FUN_54EF3(void)
     FUN_13913(0x123, 0xb5, g_95B0);
     FUN_13D2C(g_95B2, 0);
     FUN_13913(0xe8, 0xb5, g_95B2);
-    if (prev_skill_slider != skill_slider && g_9482) skill_slider = prev_skill_slider;
-    if (prev_research_slider != research_slider && g_9480) research_slider = prev_research_slider;
-    if (prev_mana_slider != mana_slider && g_947E) mana_slider = prev_mana_slider;
+    if (prev_skill_slider != skill_slider && skill_locked) skill_slider = prev_skill_slider;
+    if (prev_research_slider != research_slider && research_locked) research_slider = prev_research_slider;
+    if (prev_mana_slider != mana_slider && mana_locked) mana_slider = prev_mana_slider;
     if (prev_skill_slider != skill_slider) {
         delta = prev_skill_slider - skill_slider;
-        if (g_9480 + g_947E == 2) skill_slider = prev_skill_slider;
-        else if (g_9480 && !g_947E) {
+        if (research_locked + mana_locked == 2) skill_slider = prev_skill_slider;
+        else if (research_locked && !mana_locked) {
             if (mana_slider + delta < 0) {
                 skill_slider = prev_skill_slider + mana_slider;
                 mana_slider = 0;
             } else mana_slider += delta;
-        } else if (g_947E && !g_9480) {
+        } else if (mana_locked && !research_locked) {
             if (research_slider + delta < 0) {
                 skill_slider = prev_skill_slider + research_slider;
                 research_slider = 0;
@@ -319,13 +319,13 @@ void far FUN_54EF3(void)
         }
     } else if (prev_research_slider != research_slider) {
         delta = prev_research_slider - research_slider;
-        if (g_9482 + g_947E == 2) research_slider = prev_research_slider;
-        else if (g_9482 && !g_947E) {
+        if (skill_locked + mana_locked == 2) research_slider = prev_research_slider;
+        else if (skill_locked && !mana_locked) {
             if (mana_slider + delta < 0) {
                 research_slider = prev_research_slider + mana_slider;
                 mana_slider = 0;
             } else mana_slider += delta;
-        } else if (g_947E && !g_9482) {
+        } else if (mana_locked && !skill_locked) {
             if (skill_slider + delta < 0) {
                 research_slider = prev_research_slider + skill_slider;
                 skill_slider = 0;
@@ -345,13 +345,13 @@ void far FUN_54EF3(void)
         }
     } else if (prev_mana_slider != mana_slider) {
         delta = prev_mana_slider - mana_slider;
-        if (g_9480 + g_9482 == 2) mana_slider = prev_mana_slider;
-        else if (g_9480 && !g_9482) {
+        if (research_locked + skill_locked == 2) mana_slider = prev_mana_slider;
+        else if (research_locked && !skill_locked) {
             if (skill_slider + delta < 0) {
                 mana_slider = prev_mana_slider + skill_slider;
                 skill_slider = 0;
             } else skill_slider += delta;
-        } else if (g_9482 && !g_9480) {
+        } else if (skill_locked && !research_locked) {
             if (research_slider + delta < 0) {
                 mana_slider = prev_mana_slider + research_slider;
                 research_slider = 0;
@@ -379,17 +379,17 @@ void far FUN_54EF3(void)
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - mana_slider);
     FUN_13A01(0x1d, 0x53, g_95BE);
     FUN_0B250(0, 0x98 - mana_slider, 0x13f, 0xa6);
-    if (g_947E) FUN_13913(0x1b, 0x51, g_95AE);
+    if (mana_locked) FUN_13913(0x1b, 0x51, g_95AE);
     FUN_13A01(0x20, 0x66, g_95BC);
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - research_slider);
     FUN_13A01(0x4b, 0x55, g_95BA);
     FUN_0B250(0, 0x98 - research_slider, 0x13f, 0xa6);
-    if (g_9480) FUN_13913(0x4a, 0x51, g_95AC);
+    if (research_locked) FUN_13913(0x4a, 0x51, g_95AC);
     FUN_13A01(0x4f, 0x66, g_95B8);
     FUN_0B250(0, 0x4f, 0x13f, 0x98 - skill_slider);
     FUN_13A01(0x7a, 0x53, g_95B6);
     FUN_0B250(0, 0x98 - skill_slider, 0x13f, 0xa6);
-    if (g_9482) FUN_13913(0x79, 0x51, g_95AA);
+    if (skill_locked) FUN_13913(0x79, 0x51, g_95AA);
     FUN_13A01(0x7e, 0x66, g_95B4);
     FUN_0B2A7();
     wizard_records[0].mana_percent = mana_slider * 2;
@@ -657,14 +657,14 @@ void far FUN_56437(int x, int y)
     FUN_224B9(FUN_56668, 1);
     FUN_7B41E();
     alchemy_picture_buf = FUN_07D1E(screen_space, 0x28);
-    g_9496 = FUN_08283("MAGIC", 0x34, screen_space);
-    g_948C = FUN_08283("MAGIC", 0x35, screen_space);
-    g_948E = FUN_08283("MAGIC", 0x36, screen_space);
-    g_948A = FUN_08283("MAGIC", 0x38, screen_space);
-    g_9488 = FUN_08283("MAGIC", 0x37, screen_space);
-    g_9486 = FUN_08283("MAGIC", 0x39, screen_space);
-    g_9494 = FUN_08283("MAGIC", 0x3a, screen_space);
-    g_9484 = FUN_08283("MAGIC", 0x3b, screen_space);
+    alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
+    alchemy_cancel_button_picture = FUN_08283("MAGIC", 0x35, screen_space);
+    alchemy_ok_button_picture = FUN_08283("MAGIC", 0x36, screen_space);
+    alchemy_to_mana_button_picture = FUN_08283("MAGIC", 0x38, screen_space);
+    alchemy_to_gold_button_picture = FUN_08283("MAGIC", 0x37, screen_space);
+    alchemy_bar_picture = FUN_08283("MAGIC", 0x39, screen_space);
+    alchemy_slider_picture = FUN_08283("MAGIC", 0x3a, screen_space);
+    alchemy_mana_to_gold_picture = FUN_08283("MAGIC", 0x3b, screen_space);
     alchemy_ratio = 2;
     if (wizard_records[g_BD8C].alchemy == 1) alchemy_ratio = 1;
     FUN_1E9D3();
@@ -723,7 +723,7 @@ void far FUN_56668(void)
         alchemy_frame = (alchemy_frame + 1) % 8;
     else
         alchemy_frame = (alchemy_frame + 7) % 8;
-    FUN_13913(alchemy_x - 5, alchemy_y, g_9496);
+    FUN_13913(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
     FUN_0C6BD(1, buffer);
     FUN_0C62F(0);
     FUN_0C54E(3, 15, 0, 0);
@@ -733,7 +733,7 @@ void far FUN_56668(void)
             alchemy_slider = 3;
         }
     } else {
-        FUN_13913(alchemy_x + 7, alchemy_y + 10, g_9484);
+        FUN_13913(alchemy_x + 7, alchemy_y + 10, alchemy_mana_to_gold_picture);
         if (wizard_records[0].mana <= 1) {
             FUN_0C54E(4, 2, 0, 0);
             alchemy_slider = 3;
@@ -760,24 +760,24 @@ void far FUN_56668(void)
         FUN_0CA4C(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount);
     }
     FUN_0C9DC(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
-    FUN_13BBB(g_9486, alchemy_picture_buf);
+    FUN_13BBB(alchemy_bar_picture, alchemy_picture_buf);
     if (alchemy_gold_to_mana == 0) FUN_173A5(alchemy_picture_buf);
     FUN_0B250(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
     FUN_1530B(alchemy_x + alchemy_frame + 0x32, alchemy_y + 0x19, alchemy_picture_buf);
     FUN_1530B(alchemy_x + alchemy_frame + 2, alchemy_y + 0x19, alchemy_picture_buf);
     FUN_0B2A7();
-    FUN_13913(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, g_9494);
+    FUN_13913(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, alchemy_slider_picture);
 }
 
 void far FUN_569CB(void)
 {
     FUN_1E2E5(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
-    alchemy_cancel_control = FUN_1DB79(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, g_948C, "MAGIC" + 4, -1);
-    alchemy_ok_control = FUN_1DB79(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, g_948E, "O", -1);
+    alchemy_cancel_control = FUN_1DB79(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, alchemy_cancel_button_picture, "MAGIC" + 4, -1);
+    alchemy_ok_control = FUN_1DB79(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, alchemy_ok_button_picture, "O", -1);
     if (alchemy_gold_to_mana == 1)
-        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, g_948A, " ", -1);
+        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_mana_button_picture, " ", -1);
     else
-        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, g_9488, " ", -1);
+        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_gold_button_picture, " ", -1);
     alchemy_panel_control = FUN_1DCC9(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
     alchemy_screen_control = FUN_1DCC9(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }

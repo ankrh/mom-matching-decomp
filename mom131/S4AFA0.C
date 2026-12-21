@@ -37,7 +37,7 @@ void far FUN_4AFA0(void)
     int input;
 
     FUN_4B56E();
-    FUN_138DC(g_9514);
+    FUN_138DC(cities_screen_background_picture);
     FUN_0F818();
     FUN_0F3DE(0, 0xF3);
     FUN_0F3BB(0, 0xFF);
@@ -64,7 +64,7 @@ void far FUN_4AFA0(void)
         FUN_1E9D3();
         FUN_4BE79();
         FUN_0DE88(0, 0, 6, 0xF);
-        ok = FUN_1DB79(0xEF, 0xB6, "", g_950E, "O", -1);
+        ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
         esc = FUN_1DF57("\033");
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
@@ -76,8 +76,8 @@ void far FUN_4AFA0(void)
             help_regions[0].help_entry = 0xF4;
             help_regions[2].help_entry = 0xF4;
             up_key = FUN_1DF57("U");
-            up_l = FUN_1DB79(0xB, 0x1A, "", g_9512, "", -1);
-            up_r = FUN_1DB79(0x12B, 0x1A, "", g_9512, "", -1);
+            up_l = FUN_1DB79(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_r = FUN_1DB79(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = -1;
@@ -89,8 +89,8 @@ void far FUN_4AFA0(void)
             help_regions[1].help_entry = 0xF5;
             help_regions[3].help_entry = 0xF5;
             dn_key = FUN_1DF57("D");
-            dn_l = FUN_1DB79(0xB, 0x8B, "", g_9510, "", -1);
-            dn_r = FUN_1DB79(0x12B, 0x8B, "", g_9510, "", -1);
+            dn_l = FUN_1DB79(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            dn_r = FUN_1DB79(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
         sel = FUN_1BDB9();
@@ -204,10 +204,10 @@ void far FUN_4B56E(void)
     g_BF9E = FUN_07B09(52);
     g_BF9C = FUN_07B09(52);
     minimap_picture = FUN_07D1E(screen_space, 0x99);
-    g_9514 = FUN_08283("RELOAD", 0x15, screen_space);
-    g_950E = FUN_08283("RELOAD", 0x16, screen_space);
-    g_9512 = FUN_08283("ARMYLIST", 1, screen_space);
-    g_9510 = FUN_08283("ARMYLIST", 2, screen_space);
+    cities_screen_background_picture = FUN_08283("RELOAD", 0x15, screen_space);
+    cities_screen_ok_button_picture = FUN_08283("RELOAD", 0x16, screen_space);
+    cities_screen_up_arrow_picture = FUN_08283("ARMYLIST", 1, screen_space);
+    cities_screen_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
 }
 
 void far FUN_4B622(void)
@@ -224,28 +224,28 @@ void far FUN_4B622(void)
 
     FUN_4BEE6();
     FUN_1278A();
-    FUN_13913(0, 0, g_9514);
+    FUN_13913(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
-        FUN_13D2C(g_9512, 1);
-        FUN_13913(0xB, 0x1A, g_9512);
-        FUN_13D2C(g_9512, 1);
-        FUN_13913(0x12B, 0x1A, g_9512);
+        FUN_13D2C(cities_screen_up_arrow_picture, 1);
+        FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
+        FUN_13D2C(cities_screen_up_arrow_picture, 1);
+        FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
-        FUN_13D2C(g_9512, 0);
-        FUN_13913(0xB, 0x1A, g_9512);
-        FUN_13D2C(g_9512, 0);
-        FUN_13913(0x12B, 0x1A, g_9512);
+        FUN_13D2C(cities_screen_up_arrow_picture, 0);
+        FUN_13913(0xB, 0x1A, cities_screen_up_arrow_picture);
+        FUN_13D2C(cities_screen_up_arrow_picture, 0);
+        FUN_13913(0x12B, 0x1A, cities_screen_up_arrow_picture);
     }
     if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities)) {
-        FUN_13D2C(g_9510, 1);
-        FUN_13913(0xB, 0x8B, g_9510);
-        FUN_13D2C(g_9510, 1);
-        FUN_13913(0x12B, 0x8B, g_9510);
+        FUN_13D2C(cities_screen_down_arrow_picture, 1);
+        FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
+        FUN_13D2C(cities_screen_down_arrow_picture, 1);
+        FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
-        FUN_13D2C(g_9510, 0);
-        FUN_13913(0xB, 0x8B, g_9510);
-        FUN_13D2C(g_9510, 0);
-        FUN_13913(0x12B, 0x8B, g_9510);
+        FUN_13D2C(cities_screen_down_arrow_picture, 0);
+        FUN_13913(0xB, 0x8B, cities_screen_down_arrow_picture);
+        FUN_13D2C(cities_screen_down_arrow_picture, 0);
+        FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
     }
     strcpy(text_buf, "The Cities Of ");
     strcat(text_buf, wizard_records[g_BD8C].name);

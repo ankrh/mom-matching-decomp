@@ -138,50 +138,50 @@ int spell_book_page_picture;
 int realm_bar_segment_pictures[6]; /* by realm; [8] .. [11], past its end, the page arrows */
 int spell_book_screen_picture;
 char g_9462[6];
-int g_9468;
-int g_946A;
-int g_946C;
-int g_946E;
-int g_9470;
+int spell_book_right_arrow_picture; /* realm_bar_segment_pictures[10] */
+int spell_book_left_arrow_picture; /* realm_bar_segment_pictures[11] */
+int city_spell_view_picture;
+int spell_book_picture; /* the two-page book of the casting and item-making spell lists */
+int report_scroll_bottom_picture;
 char g_9472[12];
-int g_947E;
-int g_9480;
-int g_9482;
-int g_9484;
-int g_9486;
-int g_9488;
-int g_948A;
-int g_948C;
-int g_948E;
+int mana_locked; /* 1 when the player has locked the mana slider */
+int research_locked; /* 1 when the player has locked the research slider */
+int skill_locked; /* 1 when the player has locked the skill slider */
+int alchemy_mana_to_gold_picture;
+int alchemy_bar_picture;
+int alchemy_to_gold_button_picture;
+int alchemy_to_mana_button_picture;
+int alchemy_cancel_button_picture;
+int alchemy_ok_button_picture;
 char g_9490[4];
-int g_9494;
-int g_9496;
-int g_9498;
-int g_949A;
-int g_949C;
-int g_949E;
-int g_94A0[5];
-int g_94AA;
-int g_94AC;
-int g_94AE[14];
-int g_94CA[14];
-int g_94E6[5];
-int g_94F0;
-int g_94F2[14];
-int g_950E;
-int g_9510;
-int g_9512;
-int g_9514;
-int g_9516;
-int g_9518;
-int g_951A;
-int g_951C;
-int g_951E;
+int alchemy_slider_picture;
+int alchemy_panel_picture;
+int blank_button_picture; /* blank button the label is printed on */
+int build_unit_row_picture;
+int build_building_row_picture;
+int city_view_background_picture;
+int resource_ten_pictures[5]; /* each worth 10, by resource: 0 food, 1 production, 2 gold, 3 power, 4 research; [5], past its end, is gold_deficit_ten_picture */
+int gold_deficit_ten_picture;
+int food_deficit_ten_picture;
+int rebel_pictures[14]; /* by race */
+int farmer_pictures[14]; /* by race */
+int resource_one_pictures[5]; /* each worth 1, by resource as resource_ten_pictures */
+int food_deficit_one_picture;
+int worker_pictures[14]; /* by race */
+int cities_screen_ok_button_picture;
+int cities_screen_down_arrow_picture;
+int cities_screen_up_arrow_picture;
+int cities_screen_background_picture;
+int next_turn_pressed_picture;
+int surveyor_panel_picture;
+int ok_cancel_panel_picture;
+int road_building_panel_picture;
+int panel_ok_button_picture;
 char g_9520[2];
-int g_9522;
-int g_9524;
-int g_9526;
-int g_9528;
+int bottom_panel_backdrop_picture;
+int cancel_panel_picture;
+int panel_cancel_button_picture;
+int casting_panel_picture;
 char g_952A[2];
 int g_952C;
 int g_952E;
@@ -463,17 +463,17 @@ void far FUN_38F1B(void)
     g_9988 = LBX_LOAD("MAIN", 38);
     for (i = 0; i < 9; i++)
         g_9924[i] = LBX_LOAD("MAIN", i + 24);
-    g_9516 = LBX_LOAD("MAIN", 58);
+    next_turn_pressed_picture = LBX_LOAD("MAIN", 58);
     g_952E = LBX_LOAD("MAIN", 34);
     g_952C = LBX_LOAD("MAIN", 35);
-    g_9528 = LBX_LOAD("MAIN", 40);
-    g_9526 = LBX_LOAD("MAIN", 41);
-    g_9524 = LBX_LOAD("MAIN", 47);
-    g_9522 = LBX_LOAD("MAIN", 44);
-    g_951C = LBX_LOAD("MAIN", 45);
-    g_951E = LBX_LOAD("MAIN", 46);
-    g_951A = LBX_LOAD("MAIN", 48);
-    g_9518 = LBX_LOAD("MAIN", 57);
+    casting_panel_picture = LBX_LOAD("MAIN", 40);
+    panel_cancel_button_picture = LBX_LOAD("MAIN", 41);
+    cancel_panel_picture = LBX_LOAD("MAIN", 47);
+    bottom_panel_backdrop_picture = LBX_LOAD("MAIN", 44);
+    road_building_panel_picture = LBX_LOAD("MAIN", 45);
+    panel_ok_button_picture = LBX_LOAD("MAIN", 46);
+    ok_cancel_panel_picture = LBX_LOAD("MAIN", 48);
+    surveyor_panel_picture = LBX_LOAD("MAIN", 57);
     g_956E = LBX_LOAD("BACKGRND", 4);
     g_95F2 = LBX_LOAD("MAIN", 50);
     for (i = 0; i < 6; i++)
@@ -494,19 +494,19 @@ void far FUN_392B5(void)
     g_993E = FUN_08283("BACKGRND", 14, picture_space);
     g_975C = FUN_08283("BACKGRND", 15, picture_space);
     g_975A = FUN_08283("BACKGRND", 16, picture_space);
-    g_9498 = FUN_08283("BACKGRND", 24, picture_space);
+    blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
     for (i = 0; i < 14; i++)
-        g_94F2[i] = FUN_08283("BACKGRND", i + 45, picture_space);
+        worker_pictures[i] = FUN_08283("BACKGRND", i + 45, picture_space);
     for (i = 0; i < 14; i++)
-        g_94CA[i] = FUN_08283("BACKGRND", i + 59, picture_space);
+        farmer_pictures[i] = FUN_08283("BACKGRND", i + 59, picture_space);
     for (i = 0; i < 14; i++)
-        g_94AE[i] = FUN_08283("BACKGRND", i + 74, picture_space);
+        rebel_pictures[i] = FUN_08283("BACKGRND", i + 74, picture_space);
     for (i = 0; i < 5; i++)
-        g_94E6[i] = FUN_08283("BACKGRND", i + 40, picture_space);
-    g_94F0 = FUN_08283("BACKGRND", 94, picture_space);
+        resource_one_pictures[i] = FUN_08283("BACKGRND", i + 40, picture_space);
+    food_deficit_one_picture = FUN_08283("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        g_94A0[i] = FUN_08283("BACKGRND", i + 88, picture_space);
-    g_94AC = FUN_08283("BACKGRND", 95, picture_space);
+        resource_ten_pictures[i] = FUN_08283("BACKGRND", i + 88, picture_space);
+    food_deficit_ten_picture = FUN_08283("BACKGRND", 95, picture_space);
     g_953E = FUN_08283("BACKGRND", 32, picture_space);
     g_953C = FUN_08283("BACKGRND", 33, picture_space);
     for (i = 0; i < 3; i++)
@@ -753,20 +753,20 @@ void far FUN_3A120(void)
     g_9756 = FUN_08283("UNITVIEW", 28, picture_space);
     g_9754 = FUN_08283("UNITVIEW", 29, picture_space);
     g_9548 = FUN_08283("UNITVIEW", 30, picture_space);
-    g_9498 = FUN_08283("BACKGRND", 24, picture_space);
+    blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
     g_97A2 = FUN_08283("BACKGRND", 73, picture_space);
     g_97A0 = FUN_08283("BACKGRND", 42, picture_space);
-    g_949C = FUN_08283("UNITVIEW", 31, picture_space);
-    g_949A = FUN_08283("UNITVIEW", 32, picture_space);
+    build_building_row_picture = FUN_08283("UNITVIEW", 31, picture_space);
+    build_unit_row_picture = FUN_08283("UNITVIEW", 32, picture_space);
     g_979E = FUN_08283("UNITVIEW", 33, picture_space);
     g_979C = FUN_08283("UNITVIEW", 34, picture_space);
     unit_land_backdrop = FUN_08283("CITYSCAP", 103, picture_space);
     for (i = 0; i < 5; i++)
-        g_94E6[i] = FUN_08283("BACKGRND", i + 40, picture_space);
-    g_94F0 = FUN_08283("BACKGRND", 94, picture_space);
+        resource_one_pictures[i] = FUN_08283("BACKGRND", i + 40, picture_space);
+    food_deficit_one_picture = FUN_08283("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        g_94A0[i] = FUN_08283("BACKGRND", i + 88, picture_space);
-    g_94AC = FUN_08283("BACKGRND", 95, picture_space);
+        resource_ten_pictures[i] = FUN_08283("BACKGRND", i + 88, picture_space);
+    food_deficit_ten_picture = FUN_08283("BACKGRND", 95, picture_space);
 }
 
 void far FUN_3A3D2(void)
@@ -798,9 +798,9 @@ void far FUN_3A3D2(void)
 void far FUN_3A5A6(void)
 {
     register int i;
-    g_946E = FUN_08283("special2", 34, picture_space);
-    g_946A = FUN_08283("special2", 35, picture_space);
-    g_9468 = FUN_08283("special2", 36, picture_space);
+    spell_book_picture = FUN_08283("special2", 34, picture_space);
+    spell_book_left_arrow_picture = FUN_08283("special2", 35, picture_space);
+    spell_book_right_arrow_picture = FUN_08283("special2", 36, picture_space);
     for (i = 0; i <= 5; i++)
         realm_bar_segment_pictures[i] = FUN_08283("special2", i + 37, picture_space);
     spell_book_page_picture = FUN_08283("special2", 43, picture_space);

@@ -111,7 +111,7 @@ void far FUN_4AB36(void)
         FUN_13913(0xf0, 0xad, g_952C);
         FUN_4D9E2();
         if (g_9990 == -1)
-            FUN_13913(0xf6, 0xb2, g_9516);
+            FUN_13913(0xf6, 0xb2, next_turn_pressed_picture);
         else
             FUN_49897();
     }

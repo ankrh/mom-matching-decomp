@@ -365,7 +365,7 @@ void far FUN_50AB2(void)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (g_BD8A == g_974C && g_BD88 == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
-    spell_target_cancel_control = FUN_1DB79(263, 181, "", g_9526, "C", -1);
+    spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
 void far FUN_50B84(void)
@@ -381,8 +381,8 @@ void far FUN_50B84(void)
     FUN_493B0();
     FUN_512D5();
     FUN_50F0A();
-    FUN_13D2C(g_9526, 0);
-    FUN_13913(263, 181, g_9526);
+    FUN_13D2C(panel_cancel_button_picture, 0);
+    FUN_13913(263, 181, panel_cancel_button_picture);
 }
 
 int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
@@ -614,13 +614,13 @@ void far FUN_512D5(void)
     char font[4];
     register int count;
 
-    FUN_13913(242, 173, g_9522);
+    FUN_13913(242, 173, bottom_panel_backdrop_picture);
     base = 124;
     count = 4;
     for (i = 0; i < count; i++)
         colors[i] = base + i;
-    FUN_13913(240, 76, g_9528);
-    FUN_13913(240, 173, g_9524);
+    FUN_13913(240, 76, casting_panel_picture);
+    FUN_13913(240, 173, cancel_panel_picture);
     font[0] = 8;
     font[1] = 0xa1;
     font[2] = 0xa1;

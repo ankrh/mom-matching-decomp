@@ -28,7 +28,7 @@
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  * FUN_3FDDD: draws g_BF92 names city_spell_names[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
- * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
+ * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
  * FUN_403C7: for each of the city_count records of city_list, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[building_data[j].f_18] to 1 first when that is not -1.
@@ -37,7 +37,7 @@
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends "'" to name via strcat if its last character (length from strlen) is 's' or 'S', else "'s" (likely a possessive suffix).
  * FUN_4065A: runs the FUN_40A89 screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in num_breakdown_rows; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
- * FUN_40A89: draws a box at (0x32, y) sized for num_breakdown_rows rows (at most 0x11) from breakdown_top_picture/breakdown_bottom_picture, then per page breakdown_page (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero breakdown_amounts[i] (i < 15) followed by its breakdown_labels[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists building_data names from breakdown_amounts[breakdown_first_row..] instead.
+ * FUN_40A89: draws a box at (0x32, y) sized for num_breakdown_rows rows (at most 0x11) from breakdown_top_picture/breakdown_bottom_picture, then per page breakdown_page (0..6) a title and, 8 apart, a FUN_41577 value column (resource_ten_pictures/resource_one_pictures row icons) for each nonzero breakdown_amounts[i] (i < 15) followed by its breakdown_labels[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists building_data names from breakdown_amounts[breakdown_first_row..] instead.
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 #include "MOM.H"
@@ -91,7 +91,7 @@ void far FUN_3D460(void)
             i++;
         }
     }
-    g_949E = FUN_08266("RELOAD", 0x1A, screen_space);
+    city_view_background_picture = FUN_08266("RELOAD", 0x1A, screen_space);
     FUN_3FDA8();
     FUN_95BA0(g_9644);
     g_9752 = -1;
@@ -230,7 +230,7 @@ void far FUN_3D97D(void)
     }
     FUN_0B2A7();
     FUN_1278A();
-    FUN_13913(city_view_x - 1, city_view_y, g_949E);
+    FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C662(1);
     FUN_0C62F(0);
@@ -779,16 +779,16 @@ void far FUN_3F079(int a, int x, int y)
                 v = city_list[a].population;
             }
             pos = x;
-            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             if (v > 0) {
                 pos = pos + 6;
             }
             g_BF70[0] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, "", -1);
             k = pos;
             if (city_list[a].food >= city_list[a].population) {
-                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94A0[i], g_94E6[i]);
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94AC, g_94F0);
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, food_deficit_ten_picture, food_deficit_one_picture);
             }
             g_BF70[1] = FUN_1DCC9(k, y + i * 8, 0x84, y + i * 8 + 7, "", -1);
             break;
@@ -799,7 +799,7 @@ void far FUN_3F079(int a, int x, int y)
             } else {
                 v = city_list[a].gold;
             }
-            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             if (v > 0) {
                 pos = pos + 5;
             }
@@ -807,15 +807,15 @@ void far FUN_3F079(int a, int x, int y)
             v = abs(city_list[a].gold - city_list[a].maintenance);
             k = pos;
             if (city_list[a].gold >= city_list[a].maintenance) {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94AA, g_97A2);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, g_97A2);
             }
             g_BF70[4] = FUN_1DCC9(k, y + i * 8, 0x84, y + i * 8 + 7, "", -1);
             break;
         default:
             pos = x;
-            FUN_3FA07(&pos, y + i * 8, vals[i], vals[i], g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], vals[i], resource_ten_pictures[i], resource_one_pictures[i]);
             switch (i) {
             case 1:
                 k = 2;
@@ -863,14 +863,14 @@ void far FUN_3F5E1(int a, int x, int y)
                 v = city_list[a].population;
             }
             pos = x;
-            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             if (v > 0) {
                 pos = pos + 6;
             }
             if (city_list[a].food >= city_list[a].population) {
-                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94A0[i], g_94E6[i]);
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], d1, g_94AC, g_94F0);
+                FUN_3FA07(&pos, y + i * 8, vals[i], d1, food_deficit_ten_picture, food_deficit_one_picture);
             }
             break;
         case 2:
@@ -880,20 +880,20 @@ void far FUN_3F5E1(int a, int x, int y)
             } else {
                 v = city_list[a].gold;
             }
-            FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             if (v > 0) {
                 pos = pos + 5;
             }
             v = abs(city_list[a].gold - city_list[a].maintenance);
             if (city_list[a].gold >= city_list[a].maintenance) {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94AA, g_97A2);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, g_97A2);
             }
             break;
         default:
             pos = x;
-            FUN_3FA07(&pos, y + i * 8, vals[i], vals[i], g_94A0[i], g_94E6[i]);
+            FUN_3FA07(&pos, y + i * 8, vals[i], vals[i], resource_ten_pictures[i], resource_one_pictures[i]);
             break;
         }
     }
@@ -1149,19 +1149,19 @@ void far FUN_3FFED(int a, int x, int y)
             dx += 4;
             gap = 1;
         }
-        FUN_13913(x + dx, y, g_94CA[city_list[a].race]);
+        FUN_13913(x + dx, y, farmer_pictures[city_list[a].race]);
         dx += step;
     }
     if (gap == 0) {
         dx += 4;
     }
     for (i = 0; city_list[a].population - n - v2 > i; i++) {
-        FUN_13913(x + dx, y, g_94F2[city_list[a].race]);
+        FUN_13913(x + dx, y, worker_pictures[city_list[a].race]);
         dx += step;
     }
     dx += 4;
     for (i = 0; i < v2; i++) {
-        FUN_13913(x + dx, y - 2, g_94AE[city_list[a].race]);
+        FUN_13913(x + dx, y - 2, rebel_pictures[city_list[a].race]);
         dx += step;
     }
 }
@@ -1530,9 +1530,9 @@ void far FUN_40A89(void)
                 px = x + 0x14;
                 n = abs(breakdown_amounts[i]);
                 if (breakdown_amounts[i] < 0) {
-                    cur = FUN_41577(px, row - 1, n, g_94F0, g_94AC);
+                    cur = FUN_41577(px, row - 1, n, food_deficit_one_picture, food_deficit_ten_picture);
                 } else {
-                    cur = FUN_41577(px, row - 1, n, g_94E6[0], g_94A0[0]);
+                    cur = FUN_41577(px, row - 1, n, resource_one_pictures[0], resource_ten_pictures[0]);
                 }
                 if (cur > max) {
                     max = cur;
@@ -1573,7 +1573,7 @@ void far FUN_40A89(void)
             if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
                 n = abs(breakdown_amounts[i]);
-                cur = FUN_41577(px, row - 1, n, g_94E6[1], g_94A0[1]);
+                cur = FUN_41577(px, row - 1, n, resource_one_pictures[1], resource_ten_pictures[1]);
                 if (cur > max) {
                     max = cur;
                 }
@@ -1617,7 +1617,7 @@ void far FUN_40A89(void)
         for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             px = x + 0x14;
             v = abs(building_data[breakdown_amounts[breakdown_first_row + i]].maintenance);
-            cur = FUN_41577(px, row - 1, v, g_94E6[2], g_94A0[2]);
+            cur = FUN_41577(px, row - 1, v, resource_one_pictures[2], resource_ten_pictures[2]);
             if (cur > max) {
                 max = cur;
             }
@@ -1646,7 +1646,7 @@ void far FUN_40A89(void)
             if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
                 n = abs(breakdown_amounts[i]);
-                cur = FUN_41577(px, row - 1, n, g_94E6[2], g_94A0[2]);
+                cur = FUN_41577(px, row - 1, n, resource_one_pictures[2], resource_ten_pictures[2]);
                 if (cur > max) {
                     max = cur;
                 }
@@ -1690,7 +1690,7 @@ void far FUN_40A89(void)
                     FUN_0CC63(px - 4, row, "-");
                 }
                 n = abs(breakdown_amounts[i]);
-                cur = FUN_41577(px, row - 1, n, g_94E6[3], g_94A0[3]);
+                cur = FUN_41577(px, row - 1, n, resource_one_pictures[3], resource_ten_pictures[3]);
                 if (cur > max) {
                     max = cur;
                 }
@@ -1739,7 +1739,7 @@ void far FUN_40A89(void)
             if (breakdown_amounts[i] != 0) {
                 px = x + 0x14;
                 n = abs(breakdown_amounts[i]);
-                cur = FUN_41577(px, row - 1, n, g_94E6[4], g_94A0[4]);
+                cur = FUN_41577(px, row - 1, n, resource_one_pictures[4], resource_ten_pictures[4]);
                 if (cur > max) {
                     max = cur;
                 }

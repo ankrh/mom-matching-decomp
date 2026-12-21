@@ -145,10 +145,10 @@ void far FUN_A1F6E(void)
         FUN_0DE88(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, g_953C);
         FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
-        FUN_13D92(g_9498);
-        FUN_13913(x + 0xDD, y + 0x8F, g_9498);
-        FUN_13D92(g_9498);
-        FUN_13913(x + 0xDD, y + 0xA2, g_9498);
+        FUN_13D92(blank_button_picture);
+        FUN_13913(x + 0xDD, y + 0x8F, blank_button_picture);
+        FUN_13D92(blank_button_picture);
+        FUN_13913(x + 0xDD, y + 0xA2, blank_button_picture);
         if (hero_offer_type == 0)
             FUN_0CA11(x + 0xF6, y + 0x90, "Hire");
         else
@@ -204,10 +204,10 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
     if (hero_offer_type == 0)
-        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "H", -1);
+        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
     else
-        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", g_9498, "A", -1);
-    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
+        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
+    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     FUN_0DE88(0, 0, 2, 0);
     FUN_1278A();
@@ -320,8 +320,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_224B9(FUN_A26A2, 2);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
-    hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "HIRE" + 4, -1);
-    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
+    hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
+    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_0DE88(0, 0, 2, 0);
     screen_transition = 3;
     FUN_1278A();

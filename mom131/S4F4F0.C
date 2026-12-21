@@ -150,8 +150,8 @@ void far FUN_4F897(void)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (g_BD8A == g_974C && g_BD88 == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
-    map_cancel_control = FUN_1DB79(280, 181, "", g_9526, "C", -1);
-    road_ok_control = FUN_1DB79(246, 181, "", g_951E, "O", -1);
+    map_cancel_control = FUN_1DB79(280, 181, "", panel_cancel_button_picture, "C", -1);
+    road_ok_control = FUN_1DB79(246, 181, "", panel_ok_button_picture, "O", -1);
 }
 
 void far FUN_4F98D(void)
@@ -171,9 +171,9 @@ void far FUN_4F98D(void)
 void far FUN_4FA0E(void)
 {
     char colors[3];
-    FUN_13913(242, 173, g_9522);
-    FUN_13913(240, 76, g_951C);
-    FUN_13913(240, 173, g_951A);
+    FUN_13913(242, 173, bottom_panel_backdrop_picture);
+    FUN_13913(240, 76, road_building_panel_picture);
+    FUN_13913(240, 173, ok_cancel_panel_picture);
     FUN_0C54E(1, 0, 0, 0);
     FUN_0C62F(166);
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;

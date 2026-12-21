@@ -34,7 +34,7 @@ void far FUN_B06C0(void)
     FUN_D24E0();
     FUN_44927();
     FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
-    FUN_13913(16, 10, g_946E);
+    FUN_13913(16, 10, spell_book_picture);
     FUN_1291A();
     FUN_12778();
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
@@ -67,7 +67,7 @@ void far FUN_B0748(void)
 
     cast = 0;
     FUN_4AB89();
-    FUN_138DC(g_946E);
+    FUN_138DC(spell_book_picture);
     FUN_0F3BB(0, 0xDF);
     FUN_0F3DE(0xE0, 0xFF);
     FUN_0F280();

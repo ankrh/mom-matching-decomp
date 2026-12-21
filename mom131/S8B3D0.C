@@ -798,7 +798,7 @@ void far FUN_8D0D2(void)
     FUN_8B5BD();
     FUN_13D92(item_done_button_picture);
     FUN_13913(0x119, 0xB4, item_done_button_picture);
-    FUN_13913(left, top, g_946E);
+    FUN_13913(left, top, spell_book_picture);
     colors[0] = 0x13;
     colors[1] = 0xB1;
     colors[2] = 0xB2;
@@ -818,10 +818,10 @@ void far FUN_8D0D2(void)
         colors_sel[i] = 0xA6;
     }
     if (first_shown_spell_entry > 0) {
-        FUN_13913(left + 0xD, top + 4, g_946A);
+        FUN_13913(left + 0xD, top + 4, spell_book_left_arrow_picture);
     }
     if (first_shown_spell_entry + 0x1C < g_C926) {
-        FUN_13913(left + 0x102, top + 4, g_9468);
+        FUN_13913(left + 0x102, top + 4, spell_book_right_arrow_picture);
     }
     for (i = 0; i < 0x1C && i + first_shown_spell_entry < g_C926; i++) {
         if (chosen_spell_list_entry == i) {
@@ -877,7 +877,7 @@ char far FUN_8D364(void)
     strcpy(saved, message_buffer);
     left = 0x1C;
     top = 0xC;
-    FUN_138DC(g_946E);
+    FUN_138DC(spell_book_picture);
     FUN_0F280();
     chosen_spell_list_entry = -1;
     FUN_1E9D3();

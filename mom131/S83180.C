@@ -1,4 +1,4 @@
-/* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, g_946E), then FUN_1291A.
+/* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, spell_book_picture), then FUN_1291A.
    FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
@@ -26,7 +26,7 @@ void far FUN_83180(void)
     FUN_F2840();
     FUN_1278A();
     FUN_767A0();
-    FUN_13913(16, 10, g_946E);
+    FUN_13913(16, 10, spell_book_picture);
     FUN_1291A();
 }
 
@@ -306,7 +306,7 @@ int far FUN_83F12(int unit, int *slot)
 {
     int i, x, done, input, y, ok, result, idx, next, prev, cost, right[6], left[6];
 
-    FUN_138DC(g_946E);
+    FUN_138DC(spell_book_picture);
     FUN_0F4C8();
     FUN_07CC2(screen_space);
     work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);

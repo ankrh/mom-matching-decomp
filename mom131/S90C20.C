@@ -15,7 +15,7 @@
  *            segments, the unit's name and its value; blanks the unused rows.
  * FUN_91CB6: like FUN_917E0 for column p: a bar of f_1A (p < 19) or FUN_9807C value against
  *            casting_limit (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
- * FUN_921A7: draws at (x, y) the g_946E picture, realm_bar_segment_pictures[11]/[10] if more records lie before or
+ * FUN_921A7: draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or
  *            after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.
  * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
@@ -561,7 +561,7 @@ void far FUN_921A7(int px, int y)
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
-    FUN_13913(x, y, g_946E);
+    FUN_13913(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
             FUN_13913(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
@@ -593,7 +593,7 @@ void far FUN_923B5(int px, int y, int p)
     char marks[5];
 
     x = px;
-    FUN_13913(x, y, g_946E);
+    FUN_13913(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
             FUN_13913(x + 0xD, y + 4, realm_bar_segment_pictures[11]);

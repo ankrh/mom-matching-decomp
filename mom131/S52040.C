@@ -137,11 +137,11 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         unit_view_ok_control = -1000;
         if (mode != 2)
             unit_view_ok_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0xa2,
-                               "Ok", g_9498, "O", -1);
+                               "Ok", blank_button_picture, "O", -1);
         unit_dismiss_control = -1000;
         if (mode == 1)
             unit_dismiss_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0x8f,
-                               "Dismiss", g_9498, "D", -1);
+                               "Dismiss", blank_button_picture, "D", -1);
         unit_view_panel_control = FUN_1DCC9(unit_view_x, unit_view_y, unit_view_x + 0xd9,
                            unit_view_y + 0xb8, "", -1);
         unit_view_button_panel_control = -1000;
@@ -276,10 +276,10 @@ void far FUN_529D6()
         FUN_D1503();
     FUN_52AB9(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
     if (unit_view_mode != 2) {
-        FUN_13D2C(g_9498, 0);
-        FUN_13913(unit_view_x + 0xde, unit_view_y + 0xa2, g_9498);
-        FUN_13D2C(g_9498, 0);
-        FUN_13913(unit_view_x + 0xde, unit_view_y + 0x8f, g_9498);
+        FUN_13D2C(blank_button_picture, 0);
+        FUN_13913(unit_view_x + 0xde, unit_view_y + 0xa2, blank_button_picture);
+        FUN_13D2C(blank_button_picture, 0);
+        FUN_13913(unit_view_x + 0xde, unit_view_y + 0x8f, blank_button_picture);
     }
     if (abilities_scroll == 1) {
         FUN_13D2C(g_97B6, 0);
@@ -573,9 +573,9 @@ void far FUN_538A9(int x, int y, int unit)
     total = base + extra + bonus;
     ypos = y;
     xpos = x;
-    FUN_3FA07(&xpos, ypos, total, base, g_94A0[2], g_94E6[2]);
-    FUN_3FA07(&xpos, ypos, total, extra, g_94A0[3], g_94E6[3]);
-    FUN_3FA07(&xpos, ypos, total, bonus, g_94A0[0], g_94E6[0]);
+    FUN_3FA07(&xpos, ypos, total, base, resource_ten_pictures[2], resource_one_pictures[2]);
+    FUN_3FA07(&xpos, ypos, total, extra, resource_ten_pictures[3], resource_one_pictures[3]);
+    FUN_3FA07(&xpos, ypos, total, bonus, resource_ten_pictures[0], resource_one_pictures[0]);
 }
 
 int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int bonus)

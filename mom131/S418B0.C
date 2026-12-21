@@ -243,9 +243,9 @@ void far FUN_41DEC(void)
     }
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
-    build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", g_9498, "C", -1);
+    build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
     build_ok_control = -1000;
-    build_ok_control = FUN_1DB79(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", g_9498, "O", -1);
+    build_ok_control = FUN_1DB79(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
 }
 
 void far FUN_41F9F(void)
@@ -312,12 +312,12 @@ void far FUN_41FAE(void)
         if (((int *)build_choices)[i] < 100) {
             x = building_column_x;
             y = building_column_y + k * build_row_spacing;
-            FUN_13913(x, y, g_949C);
+            FUN_13913(x, y, build_building_row_picture);
             k++;
         } else {
             x = unit_column_x;
             y = unit_column_y + m * build_row_spacing;
-            FUN_13913(x, y, g_949A);
+            FUN_13913(x, y, build_unit_row_picture);
             m++;
         }
         if (i < num_supported_choices) {

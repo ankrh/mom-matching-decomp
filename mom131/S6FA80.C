@@ -103,7 +103,7 @@ void far FUN_6FCAF(void)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (g_BD8A == g_974C && g_BD88 == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
-    map_cancel_control = FUN_1DB79(263, 181, "", g_9526, "C", -1);
+    map_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
 void far FUN_6FD69(void)
@@ -115,9 +115,9 @@ void far FUN_6FD69(void)
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
     FUN_493B0();
-    FUN_13913(242, 173, g_9522);
-    FUN_13913(240, 76, g_9518);
-    FUN_13913(240, 173, g_9524);
+    FUN_13913(242, 173, bottom_panel_backdrop_picture);
+    FUN_13913(240, 76, surveyor_panel_picture);
+    FUN_13913(240, 173, cancel_panel_picture);
     FUN_6FE21();
     FUN_D24E0();
 }
