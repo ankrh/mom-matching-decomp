@@ -1,4 +1,5 @@
 /*
+ * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
@@ -67,23 +68,124 @@ void far FUN_3BAEF(void)
 
 void far FUN_3BE07(void)
 {
-    " of ";
-    " (Plague)";
-    " (Pop. Boom)";
-    "Population: ";
-    ",";
-    "00";
-    " (";
-    "+";
-    "Turns";
-    "Turn";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0);
+    int type, image, x1, y1, x2, y2, x, y;
+    char colors[6];
+    register int n;
+    register int k;
+
+    FUN_06637(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    FUN_065FE(g_BFBC, " of ");
+    FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_0C54E(5, 5, 0, 0);
+    FUN_0C701(0x1A);
+    FUN_0C62F(0);
+    FUN_0CA11(0x69, 3, g_BFBC);
+    colors[0] = 0xBE;
+    colors[1] = 0xB3;
+    FUN_0C6BD(0, colors);
+    FUN_0C62F(0x13);
+    FUN_0C54E(1, 0xF, 0, 0);
+    FUN_06637(g_BFBC, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
+    if (g_9998->f_24 == 2 && g_9998->f_28 == g_9644) {
+        g_BC06 = 0x300;
+        FUN_065FE(g_BFBC, " (Plague)");
+    }
+    if (g_9998->f_44 == 2 && g_9998->f_46 == g_9644) {
+        g_BC06 = 0x301;
+        FUN_065FE(g_BFBC, " (Pop. Boom)");
+    }
+    FUN_0CC63(6, 0x13, g_BFBC);
+    n = g_9CBC[g_9644].f_14 * 1000 + g_9CBC[g_9644].f_18 * 10;
+    FUN_06637(g_BFBC, "Population: ");
+    if (n > 999) {
+        FUN_05CD0(n / 1000, g_BFBA, 10);
+        FUN_065FE(g_BFBC, g_BFBA);
+        FUN_065FE(g_BFBC, ",");
+        n = n - n / 1000 * 1000;
+        FUN_05CD0(n, g_BFBA, 10);
+        if (n < 10)
+            FUN_065FE(g_BFBC, "00");
+        else if (n < 100)
+            FUN_065FE(g_BFBC, "0");
+    } else {
+        FUN_05CD0(n, g_BFBA, 10);
+    }
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, " (");
+    FUN_0AD61();
+    n = FUN_C0EF0(g_9644) * 10;
+    FUN_05CD0(n, g_BFBA, 10);
+    if (n > -1)
+        FUN_065FE(g_BFBC, "+");
+    FUN_065FE(g_BFBC, g_BFBA);
+    FUN_065FE(g_BFBC, ")");
+    FUN_0C662(1);
+    FUN_0C9DC(0xD0, 0x13, g_BFBC);
+    FUN_3FFED(g_9644, 4, 0x1B);
+    FUN_3F5E1(g_9644, 6, 0x34);
+    FUN_3FDDD(0x8B, 0x33);
+    FUN_3CB90(g_BFA4, g_BFA2);
+    colors[0] = 0xBE;
+    colors[1] = 0xB3;
+    FUN_0C6BD(0, colors);
+    FUN_0C62F(0x13);
+    FUN_0C54E(1, 0xF, 0, 0);
+    if (g_BFB2 > 0 && g_9CBC[g_9644].f_1C != 2 && g_9CBC[g_9644].f_1C != 1) {
+        FUN_0CA4C(0x11E, 0x8C, g_BFB2);
+        if (g_BFB2 > 1)
+            FUN_06637(g_BFBC, "Turns");
+        else
+            FUN_06637(g_BFBC, "Turn");
+        FUN_0CC63(0x123, 0x8C, g_BFBC);
+    }
+    type = g_9CBC[g_9644].f_1C;
+    if (type >= 100) {
+        k = type - 100;
+        if (g_019C[k].f_14 > 0) {
+            FUN_13913(0xDB, 0x9D, g_979C);
+        } else {
+            FUN_13D2C(g_92B6, 0);
+            FUN_13913(0xDA, 0x90, g_92B6);
+        }
+        FUN_6A454(0xE0, 0x88, k, 0);
+    } else {
+        x = 0xD7;
+        y = 0x93;
+        FUN_07CC2(g_998E);
+        image = FUN_07E1C(g_998E, 500);
+        FUN_07CF0(g_998E);
+        FUN_3CCCF(g_9644, type, &x1, &y1, &x2, &y2, image);
+        x = x + ((0x2C - x2) / 2 - x1);
+        y = y + ((0x1F - y2) / 2 - y1);
+        FUN_15FD4(image);
+        FUN_152D2(x, y, image);
+    }
+    FUN_0C57B(1, 0, 0, 0);
+    FUN_0C63A(0);
+    FUN_0C701(0x1A);
+    FUN_0C662(1);
+    k = FUN_0ED06(0x2C, g_BFAE, 0);
+    if (k > 42 || k <= 0) {
+        FUN_0C57B(0, 0, 0, 0);
+        FUN_0C63A(0);
+        FUN_0C662(1);
+    }
+    if (FUN_0ECA8(0x2C, g_BFAE) > 6) {
+        FUN_0C57B(0, 0, 0, 0);
+        FUN_0C63A(0);
+        FUN_0C662(1);
+    }
+    FUN_0C701(0x1A);
+    FUN_0C62F(4);
+    k = FUN_0ECA8(0x2C, g_BFAE);
+    if (k <= 0) {
+        FUN_0CC63(0xD8, 0xB3, g_BFAE);
+    } else {
+        k = 0xB3 - (k - 6);
+        FUN_0E3D1(0xD8, k, 0x2C, g_BFAE, 2);
+    }
+    FUN_0C62F(0);
 }
 
 void far FUN_3C421(void)
@@ -305,7 +407,7 @@ void far FUN_3CC78(void)
     }
 }
 
-void far FUN_3CCCF(void)
+void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p7)
 {
     __emit__(PAD256);
     __emit__(PAD256);

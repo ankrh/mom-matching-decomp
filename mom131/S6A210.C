@@ -73,7 +73,7 @@ void far FUN_6A390(int unit, char **names, int *count)
     *count = n;
 }
 
-void far FUN_6A454(void)
+void far FUN_6A454(int p1, int p2, int p3, int p4)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
