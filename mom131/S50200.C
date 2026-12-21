@@ -1,4 +1,5 @@
 /* FUN_50AB2 resets interface handles and creates controls for the current view.
+   FUN_50B84 draws the current view and its interface.
    FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
    FUN_50CC9 allocates a heap block and two buffers.
    FUN_50CFA builds a spell target selection prompt.
@@ -42,7 +43,19 @@ void far FUN_50AB2(void)
 
 void far FUN_50B84(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_13913(0, 0, g_9922);
+    FUN_4DB9D(251, 21, 58, 30);
+    FUN_4AB9F();
+    FUN_447D4();
+    FUN_493B0();
+    FUN_512D5();
+    FUN_50F0A();
+    FUN_13D2C(g_9526, 0);
+    FUN_13913(263, 181, g_9526);
 }
 
 int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
