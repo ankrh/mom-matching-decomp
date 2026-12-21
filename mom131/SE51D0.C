@@ -1,4 +1,5 @@
 /*
+ * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
@@ -27,16 +28,143 @@ void far FUN_E53DD(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_E54D2(void)
+void far FUN_E54D2(int a, int b, int c)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n, count, t, i, x, y, x2, y2;
+    char n1, n2;
+    int best, d, tx, ty, sx, sy, bestVal, kind, v, found, flag, own, flag2;
+    char list1[100], val1[100], list2[30], val2[30];
+    register int j, bestIdx;
+
+    if ((g_8890[b].f_3C + a * 180)[c + 60] >= 5 || (g_8890[b].f_3C + a * 180)[c + 60] == 1)
+        flag = 1;
+    else
+        flag = 0;
+    own = a;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_0F == g_9CC8[a].f_00 && g_9CBC[i].f_10 == g_9CC8[a].f_01 &&
+            g_9CBC[i].f_11 == g_9CC8[a].f_02)
+            own = i;
+    }
+    n1 = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == a && g_9CBC[i].f_11 == b) {
+            x = g_9CBC[i].f_0F;
+            y = g_9CBC[i].f_10;
+            flag2 = 0;
+            if (g_9CBC[i].f_0E == 4 || g_9CBC[i].f_0E == 13 || g_9CBC[i].f_0E == 3)
+                flag2 = 1;
+            if (g_9CD0[b][y][x] == c) {
+                found = 0;
+                if (i == own)
+                    val1[n1] = 9;
+                else if (flag == 0 && flag2 == 0)
+                    val1[n1] = g_9CBC[i].f_14 / 3 + 2;
+                else
+                    val1[n1] = g_9CBC[i].f_14 / 4 + 2;
+                if (val1[n1] > 9)
+                    val1[n1] = 9;
+                for (j = 0; j < g_9D4A && found == 0; j++) {
+                    if (g_9E9C[j] == x && g_9E98[j] == y) {
+                        val1[n1] -= g_9E8C[j];
+                        list1[n1] = i;
+                        if (val1[n1] > 0)
+                            n1 = n1 + 1;
+                        found = 1;
+                    }
+                }
+                if (found == 0) {
+                    list1[n1] = i;
+                    n1 = n1 + 1;
+                }
+            }
+        }
+    }
+    n2 = 0;
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 == b) {
+            x2 = g_9CCC[i].f_00;
+            y2 = g_9CCC[i].f_01;
+            if (g_9C94[b][y2 * 60 + x2] == 0x8000) {
+                x2 = g_9CCC[i].f_00;
+                y2 = g_9CCC[i].f_01;
+                if (g_9CD0[b][y2][x2] == c) {
+                    found = 0;
+                    for (j = 0; j < g_9D4A && found == 0; j++) {
+                        if (g_9E9C[j] == x2 && g_9E98[j] == y2) {
+                            if (flag == 1)
+                                val2[n2] = 8 - g_9E8C[j];
+                            else
+                                val2[n2] = 4 - g_9E8C[j];
+                            list2[n2] = i;
+                            if (val2[n2] > 0)
+                                n2 = n2 + 1;
+                            found = 1;
+                        }
+                    }
+                    if (found == 0) {
+                        val2[n2] = 8;
+                        list2[n2] = i;
+                        n2 = n2 + 1;
+                    }
+                }
+            }
+        }
+    }
+    for (j = 0; j < g_9D4A; j++) {
+        if (g_9E90[j] == 0 || g_9E90[j] == 1) {
+            if (g_9E9C[j] == g_D3F0[c] && g_9E98[j] == g_D3EE[c])
+                continue;
+            count = g_9E8C[j];
+            sx = g_9E9C[j];
+            sy = g_9E98[j];
+            count = g_9E8C[j];
+            best = 1000;
+            for (i = 0; i < n1; i++) {
+                if (val1[i] > 0) {
+                    d = FUN_10A48(sx, sy, g_9CBC[list1[i]].f_0F, g_9CBC[list1[i]].f_10, 60) - val1[i];
+                    if (d < best) {
+                        best = d;
+                        tx = g_9CBC[list1[i]].f_0F;
+                        ty = g_9CBC[list1[i]].f_10;
+                        bestVal = val1[i];
+                        kind = 0;
+                        bestIdx = i;
+                    }
+                }
+            }
+            if (best == 1000) {
+                for (i = 0; i < n2; i++) {
+                    if (val2[i] > 0) {
+                        d = FUN_10A48(sx, sy, g_9CCC[list2[i]].f_00, g_9CCC[list2[i]].f_01, 60) - val2[i];
+                        if (d < best) {
+                            best = d;
+                            tx = g_9CCC[list2[i]].f_00;
+                            ty = g_9CCC[list2[i]].f_01;
+                            bestVal = val2[i];
+                            kind = 1;
+                            bestIdx = i;
+                        }
+                    }
+                }
+            }
+            if (best < 1000) {
+                for (n = 0; n < count && n < bestVal; n++) {
+                    v = g_9D4C[j][n];
+                    if (v != -1) {
+                        t = g_9EC2[v].f_05;
+                        if (g_019C[t].f_16 == 0 && (g_019C[t].f_1E & 0x420) == 0) {
+                            FUN_EA19B(v, tx, ty, j, n);
+                            if (kind == 0)
+                                val1[bestIdx] = val1[bestIdx] - 1;
+                            else
+                                val2[bestIdx] = val2[bestIdx] - 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_E5C84(void)
