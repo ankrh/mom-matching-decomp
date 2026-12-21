@@ -20,18 +20,18 @@
  * FUN_0F435: copies 0x300 bytes from segment palette_seg to segment saved_palette_seg.
  * FUN_0F454: copies 0x300 bytes from segment saved_palette_seg to palette_seg and updates all palette entries.
  * FUN_0F480: copies palette entries from a data buffer and marks the copied range for update.
- * FUN_0F4C8: sets g_7844 to -1.
- * FUN_0F4D3: sets DAC color to a point g_E85E along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
- * FUN_0F69F: moves g_E85E between two bounds, reversing direction at each bound.
+ * FUN_0F4C8: sets color_cycle_dir to -1.
+ * FUN_0F4D3: sets DAC color to a point color_cycle_pos along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
+ * FUN_0F69F: moves color_cycle_pos between two bounds, reversing direction at each bound.
  * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
  */
 #include "MOM.H"
 
 #include "HARDWARE.H"
 
-int g_E85C;
-int g_E85E;
-int g_7844 = -1;
+int color_cycle_step; /* colour units (0-63) moved per call */
+int color_cycle_pos; /* colour value (0-63) of the component that changes most */
+int color_cycle_dir = -1; /* -1 restart at first colour, 0 toward second end, 1 back toward first */
 
 /*
  * FUN_0F19E: palette. Loads palette p, entry p + 2 of the LBX file named in font_file_name, into the block
@@ -255,24 +255,24 @@ void far FUN_0F480(register int first, register int count, void *source)
 
 /*
  * FUN_0F4C8: game logic. Restarts colour cycling: the next FUN_0F4D3 starts from the first colour
- * of its gradient (g_7844 = -1). No arguments. Returns nothing. Changes nothing but g_7844.
+ * of its gradient (color_cycle_dir = -1). No arguments. Returns nothing. Changes nothing but color_cycle_dir.
  */
 void far FUN_0F4C8(void)
 {
-    g_7844 = -1;
+    color_cycle_dir = -1;
 }
 
 /*
  * FUN_0F4D3: video, palette. Cycles one DAC entry along a colour gradient: sets DAC entry color,
- * straight through the BIOS rather than the shadow palette, to the colour at position g_E85E on
- * the line from (r1, g1, b1) to (r2, g2, b2), then moves g_E85E on by step (FUN_0F69F), back and
+ * straight through the BIOS rather than the shadow palette, to the colour at position color_cycle_pos on
+ * the line from (r1, g1, b1) to (r2, g2, b2), then moves color_cycle_pos on by step (FUN_0F69F), back and
  * forth between the ends. Position is measured along the component that changes most; while
- * g_7844 is -1 it starts at the first colour.
+ * color_cycle_dir is -1 it starts at the first colour.
  * Arguments on the stack: color at [bp+6] (DAC entry, 0-255), r1, g1, b1 at [bp+8], [bp+0Ah],
  * [bp+0Ch], r2, g2, b2 at [bp+0Eh], [bp+10h], [bp+12h] (0-63 each), step at [bp+14h]. Locals:
  * dr and dg in SI and DI, db, mode (0, 1, 2: red, green or blue changes most) and red, green,
- * blue, the colour to set. Returns nothing. Changes AX, BX, CX, DX, ES (C convention), g_E85C,
- * g_E85E and g_7844.
+ * blue, the colour to set. Returns nothing. Changes AX, BX, CX, DX, ES (C convention), color_cycle_step,
+ * color_cycle_pos and color_cycle_dir.
  */
 void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, int step)
 {
@@ -290,33 +290,33 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
     if (dr < 0) dr = -dr;
     if (dg < 0) dg = -dg;
     if (db < 0) db = -db;
-    g_E85C = step;
+    color_cycle_step = step;
     mode = 2;
     if (dr >= dg && dr >= db) mode = 0;
     else if (dg >= dr && dg >= db) mode = 1;
-    if (g_7844 == -1) {
-        g_7844 = 0;
+    if (color_cycle_dir == -1) {
+        color_cycle_dir = 0;
         switch (mode) {
-        case 0: g_E85E = r1; break;
-        case 1: g_E85E = g1; break;
-        case 2: g_E85E = b1; break;
+        case 0: color_cycle_pos = r1; break;
+        case 1: color_cycle_pos = g1; break;
+        case 2: color_cycle_pos = b1; break;
         }
     }
     switch (mode) {
     case 0:
-        red = g_E85E;
-        green = (g2 - g1) * (g_E85E - r1) / (r2 - r1) + g1;
-        blue = (b2 - b1) * (g_E85E - r1) / (r2 - r1) + b1;
+        red = color_cycle_pos;
+        green = (g2 - g1) * (color_cycle_pos - r1) / (r2 - r1) + g1;
+        blue = (b2 - b1) * (color_cycle_pos - r1) / (r2 - r1) + b1;
         break;
     case 1:
-        green = g_E85E;
-        red = (r2 - r1) * (g_E85E - g1) / (g2 - g1) + r1;
-        blue = (b2 - b1) * (g_E85E - g1) / (g2 - g1) + b1;
+        green = color_cycle_pos;
+        red = (r2 - r1) * (color_cycle_pos - g1) / (g2 - g1) + r1;
+        blue = (b2 - b1) * (color_cycle_pos - g1) / (g2 - g1) + b1;
         break;
     case 2:
-        blue = g_E85E;
-        green = (g2 - g1) * (g_E85E - b1) / (b2 - b1) + g1;
-        red = (r2 - r1) * (g_E85E - b1) / (b2 - b1) + r1;
+        blue = color_cycle_pos;
+        green = (g2 - g1) * (color_cycle_pos - b1) / (b2 - b1) + g1;
+        red = (r2 - r1) * (color_cycle_pos - b1) / (b2 - b1) + r1;
         break;
     }
     switch (mode) {
@@ -338,40 +338,40 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
 }
 
 /*
- * FUN_0F69F: game logic. Moves the cycling position g_E85E by g_E85C from bound *a toward bound
- * *b while g_7844 is 0, and back toward *a while it is 1, turning round just inside either bound.
+ * FUN_0F69F: game logic. Moves the cycling position color_cycle_pos by color_cycle_step from bound *a toward bound
+ * *b while color_cycle_dir is 0, and back toward *a while it is 1, turning round just inside either bound.
  * Arguments on the stack: a at [bp+6] (kept in SI), b at [bp+8] (kept in DI), near pointers to
  * the gradient's two ends of one component. Returns nothing. Changes AX, BX, CX, DX, ES
- * (C convention), g_E85E and g_7844.
+ * (C convention), color_cycle_pos and color_cycle_dir.
  */
 void far FUN_0F69F(register int *a, register int *b)
 {
-    if (g_7844 == 0) {
+    if (color_cycle_dir == 0) {
         if (*b > *a) {
-            g_E85E += g_E85C;
-            if (*b < g_E85E) {
-                g_E85E = *b - 1;
-                g_7844 = 1;
+            color_cycle_pos += color_cycle_step;
+            if (*b < color_cycle_pos) {
+                color_cycle_pos = *b - 1;
+                color_cycle_dir = 1;
             }
         } else {
-            g_E85E -= g_E85C;
-            if (*a > g_E85E) {
-                g_E85E = *a + 1;
-                g_7844 = 1;
+            color_cycle_pos -= color_cycle_step;
+            if (*a > color_cycle_pos) {
+                color_cycle_pos = *a + 1;
+                color_cycle_dir = 1;
             }
         }
     } else {
         if (*b > *a) {
-            g_E85E -= g_E85C;
-            if (*a > g_E85E) {
-                g_E85E = *a + 1;
-                g_7844 = 0;
+            color_cycle_pos -= color_cycle_step;
+            if (*a > color_cycle_pos) {
+                color_cycle_pos = *a + 1;
+                color_cycle_dir = 0;
             }
         } else {
-            g_E85E += g_E85C;
-            if (*b < g_E85E) {
-                g_E85E = *b - 1;
-                g_7844 = 0;
+            color_cycle_pos += color_cycle_step;
+            if (*b < color_cycle_pos) {
+                color_cycle_pos = *b - 1;
+                color_cycle_dir = 0;
             }
         }
     }
