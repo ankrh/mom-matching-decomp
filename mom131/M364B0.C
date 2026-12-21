@@ -1,4 +1,5 @@
-/* * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
+/* * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
+   * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
    * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
    * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
@@ -1496,9 +1497,12 @@ int far FUN_M3FF18(int x, int y)
     return 0;
 }
 
-void far FUN_M3FF5B(void)
+int far FUN_M3FF5B(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8)
+        return 1;
+    return 0;
 }
 
 void far FUN_M3FFA6(void)
