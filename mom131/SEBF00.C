@@ -196,7 +196,7 @@ void far FUN_EC67E(void)
     if (g_BD96 == 0) random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
-    g_6F76 = -1;
+    path_cache_idx = -1;
     FUN_CD798();
     FUN_CD965();
     for (i = 0; i < num_players; i++) g_8FAA[i] = 0;

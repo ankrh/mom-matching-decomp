@@ -74,7 +74,7 @@ void far FUN_6F78B(void);
 #define PAD256 PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, \
     PAD16, PAD16, PAD16, PAD16, PAD16
 
-extern int g_6F76;
+extern int path_cache_idx;
 void far FUN_687F0(void);
 int far FUN_6885B(void);
 int far FUN_68A41(int, int);
@@ -3061,7 +3061,7 @@ extern int (*terrain_type_tables)[256];
 /* SC60E0.C */
 extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, g_CA80, g_CA7E, (far *city_view_grid)[23], new_building;
 /* SCE470.C */
-extern int g_CA8C, g_CA8A;
+extern int path_cache_misses, path_cache_hits;
 /* M40790.C */
 extern int g_M9116;
 /* SCF300.C */

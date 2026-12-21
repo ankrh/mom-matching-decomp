@@ -6,12 +6,12 @@
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
  * FUN_CEC7F: after FUN_0AD61, builds the path_map movement map of plane p7: with p6, fills it with 2 and clears tiles whose square_flags bits 0x18 are both set; with p5, copies square_movement_costs layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
  * FUN_CF036: marks the selected path_cache record with -1 when its index is between 1 and 139.
- * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
+ * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into path_cache_idx and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
  */
 #include "MOM.H"
-int g_CA8A;
-int g_CA8C;
-int g_6F76 = -1;
+int path_cache_hits;
+int path_cache_misses;
+int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
 int far FUN_CE470(void)
 {
     return 2;
@@ -37,7 +37,7 @@ int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     FUN_0AD61();
     p15 = 1;
     p16 = 8;
-    g_6F76 = -1;
+    path_cache_idx = -1;
     if (p19 == 0) {
         p15 = 0;
     } else {
@@ -47,16 +47,16 @@ int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 path_cache[i].dest_x == p9 &&
                 path_cache[i].dest_y == p10 &&
                 path_cache[i].plane == p11)
-                g_6F76 = i;
+                path_cache_idx = i;
         }
-        if (g_6F76 != -1) {
-            FUN_10336(p12, path_cache[g_6F76].step_x, path_cache[g_6F76].num_steps);
-            FUN_10336(p13, path_cache[g_6F76].step_y, path_cache[g_6F76].num_steps);
-            FUN_10336(p14, path_cache[g_6F76].step_move_cost, path_cache[g_6F76].num_steps);
-            g_CA8A++;
-            return path_cache[g_6F76].num_steps;
+        if (path_cache_idx != -1) {
+            FUN_10336(p12, path_cache[path_cache_idx].step_x, path_cache[path_cache_idx].num_steps);
+            FUN_10336(p13, path_cache[path_cache_idx].step_y, path_cache[path_cache_idx].num_steps);
+            FUN_10336(p14, path_cache[path_cache_idx].step_move_cost, path_cache[path_cache_idx].num_steps);
+            path_cache_hits++;
+            return path_cache[path_cache_idx].num_steps;
         } else {
-            g_CA8C++;
+            path_cache_misses++;
         }
     }
 retry:
@@ -276,11 +276,11 @@ int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * 
     }
     if (first == -1 || last == -1 || last <= first)
         return 0;
-    for (i = 0; i < 140 && g_6F76 == -1; i++) {
+    for (i = 0; i < 140 && path_cache_idx == -1; i++) {
         if (path_cache[i].start_x == -1)
-            g_6F76 = i;
+            path_cache_idx = i;
     }
-    if (g_6F76 == -1)
+    if (path_cache_idx == -1)
         return 0;
     found = 0;
     for (i = 0; i < 140 && found == 0; i++) {
@@ -292,14 +292,14 @@ int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * 
     }
     if (found == 1)
         return 0;
-    path_cache[g_6F76].start_x = p2;
-    path_cache[g_6F76].start_y = p3;
-    path_cache[g_6F76].dest_x = p4;
-    path_cache[g_6F76].dest_y = p5;
-    path_cache[g_6F76].plane = p6;
-    path_cache[g_6F76].num_steps = last - first;
-    FUN_10336(path_cache[g_6F76].step_x, &p7[first + 1], path_cache[g_6F76].num_steps);
-    FUN_10336(path_cache[g_6F76].step_y, &p8[first + 1], path_cache[g_6F76].num_steps);
-    FUN_10336(path_cache[g_6F76].step_move_cost, &p9[first + 1], path_cache[g_6F76].num_steps);
+    path_cache[path_cache_idx].start_x = p2;
+    path_cache[path_cache_idx].start_y = p3;
+    path_cache[path_cache_idx].dest_x = p4;
+    path_cache[path_cache_idx].dest_y = p5;
+    path_cache[path_cache_idx].plane = p6;
+    path_cache[path_cache_idx].num_steps = last - first;
+    FUN_10336(path_cache[path_cache_idx].step_x, &p7[first + 1], path_cache[path_cache_idx].num_steps);
+    FUN_10336(path_cache[path_cache_idx].step_y, &p8[first + 1], path_cache[path_cache_idx].num_steps);
+    FUN_10336(path_cache[path_cache_idx].step_move_cost, &p9[first + 1], path_cache[path_cache_idx].num_steps);
 }
 
