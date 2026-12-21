@@ -10,15 +10,15 @@
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
 #include "MOM.H"
-char *g_C9DE;
-int g_C9E0;
-int g_C9E2;
+char *hero_name;
+int merchant_item; /* item_list index of the merchant's item; on the hero-for-hire screen, 1 once the hero is hired */
+int hero_offer_type; /* 0 hired for gold, 1 summoned hero, 2 prisoner, 3 summoned champion */
 int g_C9E4;
-int g_C9E6;
-int g_C9E8;
-int g_C9EA;
-int g_C9EC;
-int g_C9EE;
+int merchant_button;
+int hire_background;
+int num_mercenaries;
+int mercenary_unit_type;
+int hire_price; /* in gold */
 void far FUN_A1BD0(void)
 {
     FUN_4A5D0();
@@ -26,8 +26,8 @@ void far FUN_A1BD0(void)
     FUN_44927();
     FUN_1291A();
     FUN_12778();
-    g_C9E8 = FUN_08283("HIRE", 2, g_998E);
-    g_C9E6 = FUN_08283("HIRE", 1, g_998E);
+    hire_background = FUN_08283("HIRE", 2, g_998E);
+    merchant_button = FUN_08283("HIRE", 1, g_998E);
     g_C8DC = FUN_07E1C(g_998E, 1200);
     g_CA36 = FUN_07E1C(g_998E, 30);
 }
@@ -40,14 +40,14 @@ void far FUN_A1C40(void)
     x = 5;
     y = 15;
     FUN_61E5C();
-    FUN_617FC(g_C9E0, g_C8DC, g_CA36);
+    FUN_617FC(merchant_item, g_C8DC, g_CA36);
     FUN_1295D();
-    FUN_13913(x, y, g_C9E8);
+    FUN_13913(x, y, hire_background);
     strcpy(g_C7FC, "A merchant arrives and offers a magic ");
-    FUN_08211(buf, 0, &item_list[g_C9E0]);
+    FUN_08211(buf, 0, &item_list[merchant_item]);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " for sale.  The price is only ");
-    itoa(g_C9EE, buf, 10);
+    itoa(hire_price, buf, 10);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " gold pieces.");
     FUN_0C701(0xA3);
@@ -67,24 +67,24 @@ void far FUN_A1D62(void)
     x = 5;
     y = 15;
     FUN_1E9D3();
-    g_C9EE = item_list[g_C9E0].cost;
-    if (wizard_records[0].charismatic > 0) g_C9EE /= 2;
+    hire_price = item_list[merchant_item].cost;
+    if (wizard_records[0].charismatic > 0) hire_price /= 2;
     FUN_0DE88(4, 4, 0, 0);
-    buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", g_C9E6, "HIRE" + 4, -1);
-    reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", g_C9E6, (char *)-1, -1);
+    buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
+    reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     FUN_224B9(FUN_A1C40, 2);
     done = 0;
     FUN_1FC82(2);
     while (!done) {
         input = FUN_1FC38();
         if (input == reject) {
-            FUN_7DB64(g_C9E0);
+            FUN_7DB64(merchant_item);
             done = 1;
         }
         if (input == buy) {
-            wizard_records[0].gold -= g_C9EE;
+            wizard_records[0].gold -= hire_price;
             FUN_B16CC();
-            FUN_58D6D(1, &g_C9E0);
+            FUN_58D6D(1, &merchant_item);
             g_9990 = 5;
             done = 1;
         }
@@ -107,14 +107,14 @@ void far FUN_A1EB4(int n)
     FUN_07AC1();
     FUN_6A2A4();
     g_C086 = FUN_07E1C(g_998E, 0x12F);
-    g_C9E8 = FUN_08283("HIRE", 0, g_998E);
+    hire_background = FUN_08283("HIRE", 0, g_998E);
     g_C8DC = FUN_07E1C(g_998E, 30);
     g_C9E4 = FUN_08283("HIRE", 4, g_998E);
-    g_C9DE = FUN_07B09(13);
+    hero_name = FUN_07B09(13);
     if (i > 34)
         FUN_6A2D5(i, 1);
     else
-        FUN_08C3F("NAMES", 0, g_C9DE, i, 1, 13);
+        FUN_08C3F("NAMES", 0, hero_name, i, 1, 13);
 }
 
 void far FUN_A1F6E(void)
@@ -125,23 +125,23 @@ void far FUN_A1F6E(void)
     y = 0x11;
     FUN_1295D();
     FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, g_C8DC);
-    FUN_13913(x - 0x19, 0, g_C9E8);
+    FUN_13913(x - 0x19, 0, hire_background);
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
-    if (g_C9E2 == 0) {
+    if (hero_offer_type == 0) {
         strcpy(g_C7FC, "Hero for Hire: ");
-        itoa(g_C9EE, buf, 10);
+        itoa(hire_price, buf, 10);
         strcat(g_C7FC, buf);
         strcat(g_C7FC, " gold");
-    } else if (g_C9E2 == 1) {
+    } else if (hero_offer_type == 1) {
         strcpy(g_C7FC, "Hero Summoned");
-    } else if (g_C9E2 == 3) {
+    } else if (hero_offer_type == 3) {
         strcpy(g_C7FC, "Champion Summoned");
     } else {
         strcpy(g_C7FC, "A prisoner asks to join your army");
     }
     FUN_0CA11(x + 0x67, y - 0x0B, g_C7FC);
-    if (g_C9E0 == 1) {
+    if (merchant_item == 1) {
         FUN_0DE88(4, 4, 4, 4);
         FUN_13913(x + 0x1D, y + 0x37, g_953C);
         FUN_0CA11(x + 0x68, y + 0x3D, "Name Your Hero");
@@ -149,7 +149,7 @@ void far FUN_A1F6E(void)
         FUN_13913(x + 0xDD, y + 0x8F, g_9498);
         FUN_13D92(g_9498);
         FUN_13913(x + 0xDD, y + 0xA2, g_9498);
-        if (g_C9E2 == 0)
+        if (hero_offer_type == 0)
             FUN_0CA11(x + 0xF6, y + 0x90, "Hire");
         else
             FUN_0CA11(x + 0xF6, y + 0x90, "Accept");
@@ -165,8 +165,8 @@ int far FUN_A2144(int p1, int p2, int p3)
     for (i = 0; i < 20; i++)
         buf[i] = i % 10 + 0xB0;
     result = 0;
-    g_C9E0 = 0;
-    g_C9E2 = p3;
+    merchant_item = 0;
+    hero_offer_type = p3;
     FUN_4AB89();
     FUN_4A5D0();
     FUN_1278A();
@@ -181,14 +181,14 @@ int far FUN_A2144(int p1, int p2, int p3)
     g_9C8E = 0;
     x = 0x19;
     y = 0x11;
-    strcpy(wizard_records[0].heroes[p1].name, g_C9DE);
+    strcpy(wizard_records[0].heroes[p1].name, hero_name);
     ok = FUN_AC2B6(0, unit, p1, 0);
     if (ok == 0) {
         FUN_3A631();
         return 0;
     }
-    g_C9EE = unit_types[unit].cost + unit_list[g_BD92 - 1].level * unit_types[unit].cost / 4;
-    if (wizard_records[0].gold < g_C9EE && p3 == 0) {
+    hire_price = unit_types[unit].cost + unit_list[g_BD92 - 1].level * unit_types[unit].cost / 4;
+    if (wizard_records[0].gold < hire_price && p3 == 0) {
         if (unit_list[g_BD92 - 1].level < 4) {
             unit_list[g_BD92 - 1].level = unit_list[g_BD92 - 1].level + 1;
             unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
@@ -197,13 +197,13 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_3A631();
         return 0;
     }
-    if (wizard_records[0].charismatic > 0) g_C9EE /= 2;
+    if (wizard_records[0].charismatic > 0) hire_price /= 2;
     FUN_8EAB9(g_BD92 - 1, battle_unit);
     FUN_5C1E0(g_BD92 - 1, unit_abilities, &num_abilities);
     FUN_5458B(g_BD92 - 1, num_abilities);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
-    if (g_C9E2 == 0)
+    if (hero_offer_type == 0)
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "H", -1);
     else
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", g_9498, "A", -1);
@@ -235,10 +235,10 @@ int far FUN_A2144(int p1, int p2, int p3)
         }
         if (input == accept) {
             FUN_071FF();
-            g_C9E0 = 1;
+            merchant_item = 1;
             hero_stats[0][unit].level = -20;
-            if (g_C9E2 == 0) wizard_records[0].gold -= g_C9EE;
-            if (g_C9E2 % 2 == 1) {
+            if (hero_offer_type == 0) wizard_records[0].gold -= hire_price;
+            if (hero_offer_type % 2 == 1) {
                 unit_list[g_BD92 - 1].x = wizard_records[0].summoning_circle_x;
                 unit_list[g_BD92 - 1].y = wizard_records[0].summoning_circle_y;
                 unit_list[g_BD92 - 1].plane = wizard_records[0].summoning_circle_plane;
@@ -276,17 +276,17 @@ void far FUN_A26A2(void)
     register int x = 25, y = 17;
     FUN_1295D();
     FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, g_C8DC);
-    FUN_13913(x - 25, 0, g_C9E8);
+    FUN_13913(x - 25, 0, hire_background);
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);
-    if (g_C9EA == 1) {
+    if (num_mercenaries == 1) {
         strcpy(g_C7FC, "Mercenary for Hire: ");
     } else {
-        itoa(g_C9EA, buf, 10);
+        itoa(num_mercenaries, buf, 10);
         strcpy(g_C7FC, buf);
         strcat(g_C7FC, " Mercenaries for Hire: ");
     }
-    itoa(g_C9EE, buf, 10);
+    itoa(hire_price, buf, 10);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " gold");
     FUN_0CA11(x + 0x67, y - 11, g_C7FC);
@@ -306,11 +306,11 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_1291A();
     FUN_12778();
     FUN_3A64E();
-    g_C9EC = unit;
-    g_C9EA = p2;
-    g_C9EE = p4;
+    mercenary_unit_type = unit;
+    num_mercenaries = p2;
+    hire_price = p4;
     FUN_1D9DE(1, 1);
-    FUN_97B30(g_C9EC, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
+    FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[g_BD92 - 1].level = p3;
     unit_list[g_BD92 - 1].experience = g_1D74[p3];
     FUN_A1EB4(unit);

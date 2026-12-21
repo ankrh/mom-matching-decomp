@@ -805,8 +805,8 @@ void far FUN_BE267(void)
                 chance = 10;
             }
             if (FUN_0FFA8(100) <= chance) {
-                g_C9E0 = FUN_8D987(0, weights, 0);
-                price = item_list[g_C9E0].cost * 3;
+                merchant_item = FUN_8D987(0, weights, 0);
+                price = item_list[merchant_item].cost * 3;
                 if (wizard_records[0].gold >= price) {
                     if (wizard_records[0].charismatic > 0) {
                         price /= 2;
@@ -815,7 +815,7 @@ void far FUN_BE267(void)
                     FUN_A1D62();
                     FUN_181FC(1, &standard_mouse_regions[2]);
                 } else {
-                    FUN_7DB64(g_C9E0);
+                    FUN_7DB64(merchant_item);
                 }
             }
         }
