@@ -1,4 +1,5 @@
-/* * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
+/* FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
+   * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
    * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
    * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
    * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
@@ -879,9 +880,21 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     }
 }
 
-void far FUN_M3A177(void)
+int far FUN_M3A177(int kind, int limit)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int candidate;
+    register int i, threshold;
+    threshold = limit;
+    for (i = 0; i < 500; i++) {
+        candidate = FUN_0FFA8(197);
+        if (g_M020C[candidate].f_0D == kind &&
+            g_M020C[candidate].f_0C <= threshold &&
+            g_M020C[candidate].f_02 != 0)
+            return candidate;
+        if (i > 50 && i % 10 == 0 && threshold > 0)
+            threshold--;
+    }
+    return 0;
 }
 
 void far FUN_M3A1F7(void)
