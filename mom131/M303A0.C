@@ -22,7 +22,8 @@
    FUN_071FA does nothing.
    FUN_071F5 does nothing.
    FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
-   clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc). */
+   clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc).
+   FUN_06DC3 calls FUN_225C1. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -848,6 +849,6 @@ void far FUN_071F5(void)
 
 void far FUN_06DC3(void)
 {
-    __emit__(0, 0, 0, 0, 0);
+    FUN_225C1();
 }
 
