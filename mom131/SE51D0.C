@@ -1,5 +1,6 @@
 /*
  * FUN_E51D0: runs player p's AI turn: sets g_7116 if the player has g_9ECA f_49E or f_158 3+ and no f_4B0, sets g_D48E to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points g_D3F0/g_D3EE/g_D3EC at the player's g_8890 region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
+ * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
@@ -608,10 +609,28 @@ void far FUN_E6E11(int a, int b, int c)
     }
 }
 
-void far FUN_E6EF1(int p1, int p2)
+void far FUN_E6EF1(int p, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j, unit, count, x, y;
+    int i;
+    if ((&g_8FB0)[plane][p] != 0) {
+        for (i = 0; i < g_9D4A; i++) {
+            if (g_9E90[i] == 1 || g_9E90[i] == 0) {
+                count = g_9E8C[i];
+                x = g_9E9C[i];
+                y = g_9E98[i];
+                if (g_9CD0[plane][y][x] != (&g_8FB0)[plane][p]) {
+                    for (j = 0; j < count; j++) {
+                        unit = g_9D4C[i][j];
+                        if ((FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1) &&
+                            !(g_019C[g_9EC2[unit].f_05].f_1E & 0x400))
+                            FUN_EA19B(unit, g_8890[plane].f_00[p * 180 + (&g_8FB0)[plane][p]],
+                                g_8890[plane].f_3C[p * 180 + (&g_8FB0)[plane][p]], i, j);
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner)
