@@ -1,4 +1,5 @@
 /*
+ * FUN_3A900: runs the city screen of city g_9644: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
  * FUN_3BAEF: fills the city screen's help entries in g_BB7A from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
@@ -17,44 +18,385 @@
 #include "MOM.H"
 void far FUN_3A900(void)
 {
-    "X";
-    "population";
-    "production";
-    "city";
-    "walls";
-    "Do you wish to spend \002";
-    " Gold";
-    "\001 by purchasing ";
-    "?";
-    "Do you wish to turn off the \002";
-    "\001 spell?";
-    "You can only sell back one building each turn.";
-    "Selling back your \002";
-    "\001 will cease production of your \002";
-    "\001.";
-    "Do you wish to sell back the \002";
-    "\001 for ";
-    " gold?";
-    "You cannot sell back the ";
-    " because it is required by the ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done, redraw, i, k, x, y, esc, cost, bld, x1, y1, x2, y2, minpop, used, empty;
+    register int row;
+    register int input;
+
+    FUN_7B31F();
+    if (g_9C8E != 0 && g_9C8E != 3)
+        g_9C8E = 0;
+    g_C068 = 0;
+    FUN_22515();
+    FUN_224B9(0x25, 0x1B0, 1);
+    FUN_3CBF2();
+    g_BF8C = 0;
+    g_BF8A = 0;
+    FUN_4E57D(&g_BF8C, &g_BF8A, g_9CBC[g_9644].f_0F, g_9CBC[g_9644].f_10, g_BD86);
+    g_BFA4 = 0xD7;
+    g_BFA2 = 0x66;
+    empty = 0;
+    if (g_999C == 0)
+        empty = 1;
+    x = g_9CBC[g_9644].f_0F;
+    y = g_9CBC[g_9644].f_10;
+    FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, g_BD86, x, y);
+    FUN_4D9D7();
+    FUN_4DCE7(g_BF8C, g_BF8A, g_BD86);
+    FUN_D24E0();
+    FUN_3CB30(g_9644);
+    FUN_3FDA8();
+    minpop = FUN_C1A99(g_9644);
+    if (g_9CBC[g_9644].f_15 < minpop)
+        g_9CBC[g_9644].f_15 = minpop;
+    used = FUN_C22BC(g_9644);
+    if (g_9CBC[g_9644].f_15 > g_9CBC[g_9644].f_14 - used)
+        g_9CBC[g_9644].f_15 = g_9CBC[g_9644].f_14 - used;
+    if (g_9CBC[g_9644].f_1C == 0)
+        g_9CBC[g_9644].f_1C = 2;
+    FUN_95BA0(g_9644);
+    g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+    g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+    if (g_9CBC[g_9644].f_1C >= 100) {
+        k = g_9CBC[g_9644].f_1C - 100;
+        FUN_06637(g_BFAE, g_019C[k].f_00);
+    } else {
+        FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+    }
+    g_92B4 = 0;
+    FUN_3CF93();
+    g_9752 = -1;
+    FUN_3CC78();
+    FUN_95BA0(g_9644);
+    g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+    g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+    FUN_0F4C8();
+    FUN_1FC82(2);
+    redraw = 0;
+    done = 0;
+    g_9752 = -1;
+    while (done == 0) {
+        FUN_07246();
+        FUN_3C421();
+        esc = FUN_1DF57("X");
+        input = FUN_1FC38();
+        g_9752 = FUN_1BDB9();
+        for (i = 0; i < 7; i++) {
+            if (g_BF70[i] == input) {
+                FUN_4065A(i);
+                redraw = 1;
+                FUN_3CBF2();
+                FUN_1A147();
+                FUN_7B31F();
+                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_3CF93();
+                if (g_9CBC[g_9644].f_1C >= 100) {
+                    k = g_9CBC[g_9644].f_1C - 100;
+                    FUN_06637(g_BFAE, g_019C[k].f_00);
+                } else {
+                    FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+                }
+                FUN_3CC78();
+                FUN_3FDA8();
+                g_9752 = -1;
+                redraw = 1;
+                FUN_1E9D3();
+                g_92B4 = 0;
+                FUN_1FC82(2);
+                break;
+            }
+        }
+        if (input == esc) {
+            FUN_0FF07();
+            row = 5;
+            row++;
+            FUN_0D0F5(0, row, g_9CBC[g_9644].f_14, "population");
+            row++;
+            FUN_0D0F5(0, row, g_9CBC[g_9644].f_5D, "production");
+            row++;
+            for (i = 0; i < 20; i++)
+                FUN_0D1F0(i, row, g_9CBC[g_9644].f_1F[i]);
+            row++;
+            for (i = 20; i < 36; i++)
+                FUN_0D1F0(i - 20, row, g_9CBC[g_9644].f_1F[i]);
+            row++;
+            FUN_0D1F0(0, row, g_9CBC[g_9644].f_0F);
+            FUN_0D1F0(5, row, g_9CBC[g_9644].f_10);
+            FUN_0D1F0(10, row, g_9CBC[g_9644].f_11);
+            row++;
+            FUN_0D0F5(0, row, g_9644, "city");
+            row++;
+            FUN_0D0F5(0, row, g_9CBC[g_9644].f_1F[0x23], "walls");
+            for (k = 0; k < 5; k++)
+                for (i = 0; i < 5; i++)
+                    FUN_0D1F0(i, k, g_964C[k][i]);
+            FUN_04B32();
+            FUN_D24E0();
+        }
+        if (input == g_BF86) {
+            FUN_071FF();
+            g_BF98 -= 6;
+            if (g_BF98 < 0)
+                g_BF98 = g_BF9A / 6 * 6;
+            if (g_BF98 >= g_BF9A)
+                g_BF98 = g_BF9A - 6;
+            redraw = 1;
+        }
+        if (input == g_BF84) {
+            FUN_071FF();
+            g_BF98 += 6;
+            if (g_BF98 >= g_BF9A)
+                g_BF98 = 0;
+            redraw = 1;
+        }
+        if (input == g_BFAA) {
+            FUN_071FF();
+            g_BFB6 = 2;
+            FUN_418B0();
+            FUN_3CBF2();
+            FUN_1A147();
+            FUN_7B31F();
+            FUN_224B9(0x25, 0x1B0, 1);
+            FUN_95BA0(g_9644);
+            g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+            g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+            FUN_3CF93();
+            if (g_9CBC[g_9644].f_1C >= 100) {
+                k = g_9CBC[g_9644].f_1C - 100;
+                FUN_06637(g_BFAE, g_019C[k].f_00);
+            } else {
+                FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+            }
+            FUN_3CC78();
+            g_BFB6 = 2;
+            redraw = 1;
+        }
+        if (input == g_BFA8 || input == g_BFA6) {
+            g_999C = 0;
+            FUN_071FF();
+            g_974C = g_BD8A;
+            g_974A = g_BD88;
+            FUN_22515();
+            FUN_1A147();
+            if (empty == 1) {
+                g_999C = 0;
+            } else {
+            }
+            done = 1;
+            g_9990 = 5;
+        }
+        if (input == g_BFAC) {
+            FUN_071FF();
+            cost = g_9ECA[g_BD8C].f_356;
+            if (g_BFB2 > 1 && FUN_3F007(g_9644) <= cost) {
+                FUN_1A147();
+                FUN_181FC(1, 0xEE);
+                FUN_06637(g_BFBC, "Do you wish to spend \002");
+                FUN_05CD0(FUN_3F007(g_9644), g_BFBA, 10);
+                FUN_065FE(g_BFBC, g_BFBA);
+                FUN_065FE(g_BFBC, " Gold");
+                FUN_065FE(g_BFBC, "\001 by purchasing ");
+                FUN_065FE(g_BFBC, FUN_62B9B((int)g_BFAE));
+                FUN_065FE(g_BFBC, " ");
+                FUN_065FE(g_BFBC, g_BFAE);
+                FUN_065FE(g_BFBC, "?");
+                if (FUN_CF300(g_BFBC) == 1)
+                    FUN_3EFB1(g_BD8C, g_9644);
+                FUN_22515();
+                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_95BA0(g_9644);
+                g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+                g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+                FUN_3CF93();
+            } else {
+            }
+            FUN_22515();
+            FUN_224B9(0x25, 0x1B0, 1);
+            redraw = 1;
+            FUN_D24E0();
+            FUN_1A147();
+            FUN_7B31F();
+        }
+        for (i = 0; i < g_BF92; i++) {
+            if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
+                FUN_071FF();
+                FUN_1A147();
+                FUN_06637(g_BFBC, "Do you wish to turn off the \002");
+                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                FUN_065FE(g_BFBC, "\001 spell?");
+                if (FUN_CF300(g_BFBC) == 1) {
+                    FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
+                    FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
+                    g_BF96 = 0;
+                    if (g_BF9A > 6)
+                        g_BF96 = 1;
+                    else
+                        g_BF98 = 0;
+                    FUN_95BA0(g_9644);
+                    g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+                    g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+                }
+                FUN_22515();
+                FUN_224B9(0x25, 0x1B0, 1);
+                redraw = 1;
+                FUN_D24E0();
+                FUN_1A147();
+                FUN_7B31F();
+                break;
+            }
+        }
+        for (i = 0; i < g_BF8E; i++) {
+            if (((int *)g_BF90)[i] == input) {
+                FUN_071FF();
+                bld = g_92B0[i].f_00;
+                if (bld <= 0x24) {
+                    if (g_9CBC[g_9644].f_16 == 1) {
+                        FUN_CF636("You can only sell back one building each turn.");
+                    } else if (FUN_3EB4F(bld, g_9644, &k) == 1) {
+                        FUN_1A147();
+                        k = 0;
+                        if (FUN_3EC1F(g_9644, bld) == 0) {
+                            FUN_06637(g_BFBC, "Selling back your \002");
+                            FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                            FUN_065FE(g_BFBC, g_BFBA);
+                            FUN_065FE(g_BFBC, "\001 will cease production of your \002");
+                            if (g_9CBC[g_9644].f_1C >= 100) {
+                                FUN_065FE(g_BFBC, g_019C[g_9CBC[g_9644].f_1C - 100].f_00);
+                            } else {
+                                FUN_08211(g_BFBA, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+                                FUN_065FE(g_BFBC, g_BFBA);
+                            }
+                            FUN_065FE(g_BFBC, "\001.");
+                            FUN_CF636(g_BFBC);
+                            k = 1;
+                        }
+                        FUN_1A147();
+                        cost = ((int far (*)(int, int))FUN_3EF23)(bld, g_9644);
+                        FUN_06637(g_BFBC, "Do you wish to sell back the \002");
+                        FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                        FUN_065FE(g_BFBC, g_BFBA);
+                        FUN_065FE(g_BFBC, "\001 for ");
+                        FUN_05CD0(cost, g_BFBA, 10);
+                        FUN_065FE(g_BFBC, g_BFBA);
+                        FUN_065FE(g_BFBC, " gold?");
+                        if (FUN_CF300(g_BFBC) == 1) {
+                            FUN_3EB10(bld, g_9644, cost);
+                            if (k == 1)
+                                g_9CBC[g_9644].f_1C = 2;
+                            FUN_3CB30(g_9644);
+                            FUN_95BA0(g_9644);
+                            g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+                            g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+                            FUN_3CF93();
+                            if (g_9CBC[g_9644].f_1C >= 100) {
+                                k = g_9CBC[g_9644].f_1C - 100;
+                                FUN_06637(g_BFAE, g_019C[k].f_00);
+                            } else {
+                                FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+                            }
+                            g_9CBC[g_9644].f_16 = 1;
+                        }
+                    } else {
+                        FUN_1A147();
+                        if (k > -1) {
+                            FUN_06637(g_BFBC, "You cannot sell back the ");
+                            FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                            FUN_065FE(g_BFBC, g_BFBA);
+                            FUN_065FE(g_BFBC, " because it is required by the ");
+                            FUN_08211(g_BFBA, 0, &g_938C[k]);
+                            FUN_065FE(g_BFBC, g_BFBA);
+                            FUN_065FE(g_BFBC, ".");
+                            FUN_127E3();
+                            FUN_1E9D3();
+                            FUN_CF636(g_BFBC);
+                        }
+                    }
+                }
+                FUN_22515();
+                FUN_224B9(0x25, 0x1B0, 1);
+                redraw = 1;
+                FUN_D24E0();
+                FUN_1A147();
+                FUN_7B31F();
+                break;
+            }
+        }
+        for (i = 0; i < g_999C; i++) {
+            if (g_C052[i] == input) {
+                FUN_071FF();
+                g_974C = g_BD8A;
+                g_974A = g_BD88;
+                done = 1;
+                g_9990 = 5;
+                if (g_9444 == 1)
+                    g_9444 = 0;
+                break;
+            }
+        }
+        for (i = 0; i < g_999C; i++) {
+            if (-g_C052[i] == input) {
+                FUN_40375(i, &x1, &y1, &x2, &y2);
+                FUN_49323(((struct s_999E *)&g_999E)[i].f_00, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_3CBF2();
+                FUN_3CB30(g_9644);
+                if (g_9CBC[g_9644].f_1C >= 100) {
+                    k = g_9CBC[g_9644].f_1C - 100;
+                    FUN_06637(g_BFAE, g_019C[k].f_00);
+                } else {
+                    FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
+                }
+                redraw = 1;
+                FUN_3CC78();
+                x = g_9CBC[g_9644].f_0F;
+                y = g_9CBC[g_9644].f_10;
+                FUN_485E9(g_BD8C, &g_BF8C, &g_BF8A, g_BD86, x, y);
+                FUN_3FDA8();
+                FUN_D24E0();
+                FUN_1A147();
+                FUN_7B31F();
+                break;
+            }
+        }
+        for (i = 0; i < g_9CBC[g_9644].f_14 - FUN_C22BC(g_9644); i++) {
+            if (((int *)g_BF7E)[i] == input) {
+                FUN_071FF();
+                minpop = FUN_C1A99(g_9644);
+                used = FUN_C22BC(g_9644);
+                if (minpop == 0) {
+                    if (g_9CBC[g_9644].f_15 == 0)
+                        g_9CBC[g_9644].f_15 = i + 1;
+                    else if (i == 0)
+                        g_9CBC[g_9644].f_15 = 0;
+                    else
+                        g_9CBC[g_9644].f_15 = i + 1;
+                } else {
+                    if (i < minpop)
+                        g_9CBC[g_9644].f_15 = minpop;
+                    else
+                        g_9CBC[g_9644].f_15 = i + 1;
+                }
+                FUN_95BA0(g_9644);
+                g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
+                g_BFB2 = FUN_42C28(g_BFB0, g_9644);
+                FUN_95BA0(g_9644);
+                FUN_3CF93();
+                break;
+            }
+        }
+        if (done == 0 && redraw == 0) {
+            FUN_3BAEF();
+            FUN_CDC44();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+        redraw = 0;
+    }
+    g_BFB4 = -1;
+    FUN_22515();
+    FUN_1A147();
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_4D9ED();
 }
 
 void far FUN_3BAEF(void)
