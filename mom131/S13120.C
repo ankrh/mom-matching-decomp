@@ -22,6 +22,7 @@
    FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
    FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
      drawing it in up to three vertical strips with FUN_17E33 or FUN_17FAF; returns 0 if off-clip.
+   FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
    FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
@@ -1004,10 +1005,29 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     }
 }
 
-void far FUN_14F38(void)
+void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int a, b, c, d, dy, dx, width, angle, flag, turn, ox, oy;
+    register int height;
+    width = FUN_07A3D(p5, 0);
+    height = FUN_07A3D(p5, 2);
+    flag = FUN_07A3D(p5, 8);
+    dx = p3 - p1;
+    dy = p4 - p2;
+    angle = FUN_17BF5(dx, dy);
+    turn = 90 - angle;
+    if (turn < 0) turn += 360;
+    ox = FUN_17CFB(turn, height) / 2;
+    oy = FUN_17D89(turn, height) / 2;
+    p1 += ox;
+    p2 -= oy;
+    p3 += ox;
+    p4 -= oy;
+    a = p3 - FUN_17D89(angle, height * 12) / 10;
+    b = p4 + FUN_17CFB(angle, height);
+    c = p1 - FUN_17D89(angle, height * 12) / 10;
+    d = p2 + FUN_17CFB(angle, height);
+    FUN_13E7D(p1, p2, p3, p4, a, b, c, d, p5, height, width);
 }
 
 void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9, int *p10, int *p11)

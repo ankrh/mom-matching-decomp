@@ -35,6 +35,7 @@ extern char g_E860[];
 extern int g_E870, g_E7DE;
 void far FUN_15DA3(long, long, int);
 int far FUN_13E7D(int, int, int, int, int, int, int, int, int, unsigned, unsigned);
+void far FUN_14F38(int, int, int, int, int);
 void far FUN_17E33(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
                    int, int, int, int, int, int, int);
 void far FUN_17FAF(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
