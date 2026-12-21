@@ -5,6 +5,7 @@
  * FUN_A1EB4 loads hire screen resources and a hero's name.
  * FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel.
  * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
+ * FUN_A26A2 draws the mercenaries-for-hire offer and its price in gold.
  * FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
@@ -262,9 +263,24 @@ int far FUN_A2144(int p1, int p2, int p3)
 
 void far FUN_A26A2(void)
 {
-    "Mercenary for Hire: ";
-    " Mercenaries for Hire: ";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char buf[10];
+    register int x = 25, y = 17;
+    FUN_1295D();
+    FUN_52AB9(x, y, 1, g_BD92 - 1, g_C192, g_C190, g_C8DC);
+    FUN_13913(x - 25, 0, g_C9E8);
+    FUN_0C701(0xa3);
+    FUN_0DE88(4, 4, 0, 0);
+    if (g_C9EA == 1) {
+        FUN_06637(g_C7FC, "Mercenary for Hire: ");
+    } else {
+        FUN_05CD0(g_C9EA, buf, 10);
+        FUN_06637(g_C7FC, buf);
+        FUN_065FE(g_C7FC, " Mercenaries for Hire: ");
+    }
+    FUN_05CD0(g_C9EE, buf, 10);
+    FUN_065FE(g_C7FC, buf);
+    FUN_065FE(g_C7FC, " gold");
+    FUN_0CA11(x + 0x67, y - 11, g_C7FC);
 }
 
 int far FUN_A27A1(int p1, int p2, int p3, int p4)
