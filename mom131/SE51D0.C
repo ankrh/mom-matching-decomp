@@ -9,6 +9,7 @@
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
+ * FUN_E9DF8: for each g_9D4C stack's units whose type has g_019C f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
@@ -793,12 +794,82 @@ void far FUN_E9BF0(void)
     __emit__(0, 0, 0);
 }
 
-void far FUN_E9DF8(void)
+void far FUN_E9DF8(int land)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int x;
+    int y;
+    int want;
+    int best;
+    int area;
+    int dist;
+    int bestIdx;
+    int best2;
+    int count;
+    int j;
+    int v;
+    int plane;
+    int p1;
+    int p2;
+    register int k;
+
+    p1 = 0xD4EA;
+    p2 = 0xD526;
+    for (i = 0; i < g_9D4A; i++) {
+        count = g_9E8C[i];
+        for (j = 0; j < count; j++) {
+            v = g_9D4C[i][j];
+            if (v == -1)
+                continue;
+            if (g_019C[g_9EC2[v].f_05].f_16 <= 0)
+                continue;
+            x = g_9EC2[v].f_00;
+            y = g_9EC2[v].f_01;
+            plane = g_9EC2[v].f_02;
+            want = land;
+            bestIdx = -1;
+            best = 1000;
+            for (k = 0; k < g_BD94; k++) {
+                if (g_9CBC[k].f_11 != plane)
+                    continue;
+                if ((g_9108[i].f_03 & 8)
+                    || g_9CD0[plane][g_9CBC[k].f_10][g_9CBC[k].f_0F] == want) {
+                    dist = FUN_10A48(x, y, g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
+                    if (dist < best) {
+                        best = dist;
+                        bestIdx = k;
+                    }
+                }
+            }
+            if (bestIdx == -1)
+                continue;
+            if (best > 1) {
+                FUN_EA19B(v, g_9CBC[bestIdx].f_0F, g_9CBC[bestIdx].f_10, i, j);
+                continue;
+            }
+            best2 = -1;
+            best = 1000;
+            area = g_9CD0[plane][g_9CBC[bestIdx].f_10][g_9CBC[bestIdx].f_0F];
+            for (k = 0; k < g_BD94; k++) {
+                if (k == bestIdx)
+                    continue;
+                if (g_9CBC[k].f_11 != plane)
+                    continue;
+                if (FUN_103A4(k, g_9CBC[bestIdx].f_65))
+                    continue;
+                if (g_9CD0[plane][g_9CBC[k].f_10][g_9CBC[k].f_0F] == area) {
+                    dist = FUN_10A48(g_9CBC[bestIdx].f_0F, g_9CBC[bestIdx].f_10,
+                                     g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
+                    if (dist < best) {
+                        best = dist;
+                        best2 = k;
+                    }
+                }
+            }
+            if (best2 != -1)
+                FUN_EA297(v, g_9CBC[best2].f_0F, g_9CBC[best2].f_10, i, j);
+        }
+    }
 }
 
 int far FUN_EA19B(int a, int b, int c, int d, int e)
