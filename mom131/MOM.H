@@ -999,6 +999,7 @@ extern struct s_9CA4 far *g_9CA4;
 extern char (far *g_9CAC)[6][40][60];
 extern char (far *g_9CB0)[40][60];
 int far FUN_6DFB1(int, int, int);
+int far FUN_6DDF3(int, int, int, int);
 extern char (far *g_9CB4)[40][60];
 extern unsigned char (far *g_9CB8)[40][60];
 extern struct s_9CBC far *g_9CBC;
