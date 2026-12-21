@@ -23,6 +23,7 @@
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
  *   returns the file handle g_7390.
+ *   Matched: same open/header code as FUN_08361 without the cache check or the load itself.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no g_7394 path buffer, so this file omits it.
@@ -394,10 +395,62 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
     FUN_07795();
 }
 
-int far FUN_08F6E(char * p1, int p2, long * p3, long * p4, int p5)
+int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int hdr;
+    int offs;
+    long end;
+    long pos;
+    char file[20];
+
+    if (entry < 0) {
+        FUN_0919A(name, 1, entry);
+    }
+    if (g_738E == 0) {
+        g_738E = 1;
+        g_E5D4 = FUN_07C2E(32);
+    }
+    FUN_09359(name);
+    if (flag == 0 || g_7392 == 2) {
+        hdr = 0;
+    } else {
+        hdr = 1;
+    }
+    if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
+        g_E5D2 = hdr;
+        if (g_7390 != -1) {
+            FUN_08156(g_7390);
+        }
+        strcpy(g_E5D6, name);
+        strcpy(file, name);
+        strcat(file, g_73C6);
+        g_7390 = FUN_08136(file);
+        if (g_7390 == 0) {
+            FUN_0919A(name, 1, entry);
+        }
+        if (g_E5D2) {
+            pos = 0x200;
+        } else {
+            pos = 0;
+        }
+        if (!FUN_0816A(pos, g_7390)) {
+            FUN_0919A(name, 2, entry);
+        } else {
+            FUN_081BC(g_E5D4, 0x200, g_7390);
+        }
+        if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+            FUN_0919A(name, 7, entry);
+        }
+        g_E5D0 = FUN_07A3D(g_E5D4, 0);
+    }
+    if (entry >= g_E5D0) {
+        FUN_0919A(name, 8, entry);
+    }
+    offs = entry * 4 + 8;
+    *start = FUN_07A4F(g_E5D4, offs);
+    end = FUN_07A4F(g_E5D4, offs + 4);
+    *size = end - *start;
+    return g_7390;
 }
 
 void far FUN_0919A(char *name, int code, int entry, int extra)
