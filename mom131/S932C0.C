@@ -4,6 +4,7 @@
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_93B00: announces a newly learned spell: with g_BDBC set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
+ * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side g_C922 picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of g_C8FC), the page edge, and SPECFX frame g_C8FC - 16 for frames 16-28.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in g_BB7A, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
  * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
@@ -352,9 +353,45 @@ int far FUN_93B00(int spell, int mode)
 
 void far FUN_94275(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int xs[6] = { 0x35, 0x2D, 0x25, 0x10, 6, 6 };
+    int ys[6] = { 0x40, 0x47, 0x4F, 0x65, 0x6F, 0x6F };
+
+    FUN_1295D();
+    if (g_C922 == 1) {
+        FUN_94AA1(g_C924, g_CA36, 1);
+        FUN_1530B(0x19, -20, g_CA36);
+    } else {
+        FUN_94AA1(g_C924 + 1, g_CA36, 0);
+        FUN_1530B(0xAD, -20, g_CA36);
+    }
+    if (g_C922 == 0)
+        FUN_94AA1(g_C924, g_CA36, 1);
+    else
+        FUN_94AA1(g_C924 + 1, g_CA36, 0);
+    if (g_C8FC < 22) {
+        FUN_15896(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
+    } else if (g_C8FC < 28) {
+        FUN_15896(0, g_C926 * 37 + 0x30, xs[g_C8FC - 22], g_C926 * 37 + 0x52, g_CA36);
+        FUN_15896(ys[g_C8FC - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
+        FUN_15896(xs[g_C8FC - 22], 0, ys[g_C8FC - 22], 0x25, g_CA34);
+    }
+    if (g_C922 == 0) {
+        FUN_1530B(0x19, -20, g_CA36);
+        if (g_C8FC < 27)
+            FUN_152D2(0x19, g_C926 * 37 + 0x1C, g_CA34);
+        if (g_C8FC > 15 && g_C8FC < 29) {
+            FUN_13D2C(g_9130, g_C8FC - 16);
+            FUN_13913(0x14, g_C926 * 37 + 0x15, g_9130);
+        }
+    } else {
+        FUN_1530B(0xAD, -20, g_CA36);
+        if (g_C8FC < 27)
+            FUN_152D2(0xAD, g_C926 * 37 + 0x1C, g_CA34);
+        if (g_C8FC > 15 && g_C8FC < 29) {
+            FUN_13D2C(g_9130, g_C8FC - 16);
+            FUN_13913(0xA8, g_C926 * 37 + 0x18, g_9130);
+        }
+    }
 }
 
 void far FUN_944E5(int start)
