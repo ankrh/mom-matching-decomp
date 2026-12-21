@@ -1,5 +1,6 @@
 /*
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
+ * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  */
 #include "MOM.H"
@@ -73,10 +74,76 @@ void far FUN_A33CE(int p1, int p2, int p3)
 
 void far FUN_A34FB(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int i;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (i == p1) {
+            continue;
+        }
+        if (p2 == 0xD5) {
+            FUN_65F71(-50 / p3, p1, i, 10, 0, p2);
+        }
+        if (p2 == 0xC5) {
+            FUN_65F71(-12 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0xC6 && (g_9ECA[i].f_5A[3] > 0 || g_9ECA[i].f_5A[0] > 0)) {
+            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0xBC) {
+            FUN_65F71(-14 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x3B) {
+            FUN_65F71(10 / p3, p1, i, 0, 0, p2);
+        }
+        if (p2 == 0x39) {
+            FUN_65F71(-4 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x4F) {
+            FUN_65F71(-25 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x50) {
+            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x22) {
+            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x28 && (g_9ECA[i].f_5A[2] > 0 || g_9ECA[i].f_5A[4] > 0)) {
+            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x26) {
+            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x74 && g_9ECA[i].f_5A[2] == 0) {
+            FUN_65F71(-10 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x75) {
+            FUN_65F71(-8 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x72) {
+            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x71) {
+            FUN_65F71(-15 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x78) {
+            FUN_65F71(-25 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x9D && g_9ECA[i].f_5A[2] > 0) {
+            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x9C && g_9ECA[i].f_5A[4] > 0) {
+            FUN_65F71(-20 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x9E) {
+            FUN_65F71(-10 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x7F) {
+            FUN_65F71(0 / p3, p1, i, 12, 0, p2);
+        }
+        if (p2 == 0x9A) {
+            FUN_65F71(-5 / p3, p1, i, 12, 0, p2);
+        }
+    }
 }
 
 void far FUN_A3846(void)
