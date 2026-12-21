@@ -15,7 +15,8 @@
    FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
    FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
    * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
-   FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash. */
+   FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
+   * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -907,9 +908,12 @@ void far FUN_M3F6CC(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M3F9DF(void)
+int far FUN_M3F9DF(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile >= 0x62 && tile <= 0xA1)
+        return 1;
+    return 0;
 }
 
 void far FUN_M3FA23(int p1)
