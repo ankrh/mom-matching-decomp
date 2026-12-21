@@ -3,7 +3,8 @@
    *   available menu item, the selected item's button frames, and the copyright line.
    FUN_M31442 computes a value and fills six arrays with random values from 0 to 2.
    FUN_M32EF4 draws icons for the positive entries in a selected record.
-   FUN_06E38 runs four updates with values from 25 through 100 in steps of 25. */
+   FUN_06E38 runs four updates with values from 25 through 100 in steps of 25.
+   FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -360,7 +361,13 @@ void far FUN_06E38(void)
 
 void far FUN_06E70(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    register int i;
+    for (i = 75; i >= 0; i -= 25) {
+        FUN_07246();
+        FUN_0F3BB(0, 255);
+        FUN_0F878(i);
+        FUN_0726C(1);
+    }
 }
 
 void far FUN_M35D28(void)
