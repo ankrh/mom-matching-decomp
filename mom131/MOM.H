@@ -2928,6 +2928,7 @@ extern int g_784A[];
 void far FUN_103D1(int, char far *);
 void far FUN_6DA0F(int, int, int);
 void far FUN_103FE(int, char far *);
+void far FUN_6DA44(int, int, int);
 void far FUN_10492(unsigned, unsigned char *);
 int far FUN_EC8B1(int, int, int);
 int far FUN_EC9EA(int, int, int, int);
