@@ -6,6 +6,7 @@
    reverse of that. */
 
 extern int g_M38D8, g_M38DA, g_M38DC, g_M948C;
+extern int far *g_M5BAC;
 struct s_M38DE { char *f_0; char *f_2; };
 extern struct s_M38DE g_M38DE[];
 extern int g_M87A4;
