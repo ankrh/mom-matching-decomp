@@ -251,34 +251,34 @@ void far FUN_0C7E6(void)
     FUN_07A68(g_E820, 0x24, g_E810[2]);
     FUN_07A68(g_E820, 0x34, g_E810[3]);
 }
-int far FUN_0C863(int x, int y, struct s_938C far *unit)
+int far FUN_0C863(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
     FUN_0CC63(x, y, g_D49A);
 }
-void far FUN_0C88F(int x, int y, struct s_938C far *unit)
+void far FUN_0C88F(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CA11(x, y, g_D49A);
 }
-int far FUN_0C8BB(int x, int y, struct s_938C far *unit)
+int far FUN_0C8BB(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     /* no return statement: callers take FUN_0C9DC's AX (the end x) as the result */
     FUN_0C9DC(x, y, g_D49A);
 }
-void far FUN_0C8E7(int x, int y, struct s_938C far *unit)
+void far FUN_0C8E7(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0D400(x, y, g_D49A);
 }
-void far FUN_0C913(int x, int y, struct s_938C far *unit)
+void far FUN_0C913(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CB97(x, y, g_D49A);
 }
-void far FUN_0C93F(int x, int y, struct s_938C far *unit)
+void far FUN_0C93F(int x, int y, void far *unit)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0CB62(x, y, g_D49A);
@@ -599,7 +599,7 @@ int far FUN_0D192(int x, int y, char *text)
     }
     FUN_0D2B8(x, y, text);
 }
-int far FUN_0D1B6(int x, int y, struct s_938C far *unit)
+int far FUN_0D1B6(int x, int y, void far *unit)
 {
     if (FUN_1130D() == 1) {
         return 0;
@@ -1039,17 +1039,17 @@ void far FUN_0DD40(int x, int y, char *text, int width, int colour)
     }
     FUN_0D915(x, y, text, width, colour);
 }
-void far FUN_0DD64(int x, int y, struct s_938C far *unit, int colour)
+void far FUN_0DD64(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0D8F9(x, y, g_D49A, colour);
 }
-void far FUN_0DD92(int x, int y, struct s_938C far *unit, int colour)
+void far FUN_0DD92(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0DCCC(x, y, g_D49A, colour);
 }
-void far FUN_0DDC0(int x, int y, struct s_938C far *unit, int colour)
+void far FUN_0DDC0(int x, int y, void far *unit, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0DD03(x, y, g_D49A, colour);

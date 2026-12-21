@@ -532,7 +532,7 @@ int far FUN_5A6F0(void)
             FUN_0C6BD(0, palette);
             FUN_0C62F(1);
             FUN_0C5D5(0, 15, 0, 0);
-            FUN_0C88F(sx + 2, sy - 6, (struct s_938C far *)&g_9CBC[i]);
+            FUN_0C88F(sx + 2, sy - 6, &g_9CBC[i]);
             break;
         }
     }

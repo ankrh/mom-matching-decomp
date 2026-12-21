@@ -496,7 +496,7 @@ void far FUN_B76DE(void)
         } else {
             FUN_13913(x, y, g_9918);
             FUN_13913(x + 10, y + 8, g_9130);
-            FUN_0C88F(x + 62, y + 133, (struct s_938C far *)&g_912C[g_CA16]);
+            FUN_0C88F(x + 62, y + 133, &g_912C[g_CA16]);
         }
     } else {
         if (g_CA50 == 0) {
@@ -508,7 +508,7 @@ void far FUN_B76DE(void)
         FUN_0CA11(x + 62, y + 133, g_C7FC);
         FUN_13913(x, y, g_9918);
         FUN_13913(x + 10, y + 8, g_9130);
-        FUN_0C88F(x + 62, y + 153, (struct s_938C far *)&g_912C[g_CA16]);
+        FUN_0C88F(x + 62, y + 153, &g_912C[g_CA16]);
     }
 }
 
@@ -661,7 +661,7 @@ void far FUN_B7D85(void)
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
                 FUN_0C701(0xf9);
-                FUN_0C88F(px + 0x15, py + 0x31, (struct s_938C far *)&g_912C[g_9ECA[i + 1].f_52]);
+                FUN_0C88F(px + 0x15, py + 0x31, &g_912C[g_9ECA[i + 1].f_52]);
             }
         }
     }

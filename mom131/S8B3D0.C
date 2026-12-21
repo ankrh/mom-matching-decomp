@@ -149,7 +149,7 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C57B(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, (struct s_938C far *)&g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &g_912C[g_9136[0x89].f_2B]);
                     k = FUN_0CC63(k, y, " x");
                     FUN_0C96B(k, y, g_9136[0x89].f_2C);
                 } else if (row != 2) {
@@ -164,7 +164,7 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C54E(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, (struct s_938C far *)&g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &g_912C[g_9136[0x89].f_2B]);
                     k = FUN_0CC63(k, y, " x");
                     FUN_0C96B(k, y, g_9136[0x89].f_2C);
                 } else if (row != 2) {
@@ -834,7 +834,7 @@ void far FUN_8D0D2(void)
         /* called with two arguments; MOM.H's prototype, which FUN_8B5BD uses, has four */
         ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
         FUN_0C863(left + i / 14 * 0x82 + 0x1E, top + i % 14 * 10 + 7,
-                  (struct s_938C far *)&g_912C[(unsigned char)g_C8C0[i + g_C8CC]]);
+                  &g_912C[(unsigned char)g_C8C0[i + g_C8CC]]);
     }
     if (g_C8DE < 0) {
         return;

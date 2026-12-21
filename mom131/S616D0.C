@@ -76,7 +76,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     FUN_0C701(0x2E);
     FUN_0C662(1);
     FUN_0C62F(0x2F);
-    FUN_0DD64(0x1F, 0xC, (struct s_938C far *)&g_9136[p1], p2);
+    FUN_0DD64(0x1F, 0xC, &g_9136[p1], p2);
     FUN_5E5CF(p1, names, values, &count);
     FUN_13BBB(g_976A, p3);
     colors[0] = 0x2E;

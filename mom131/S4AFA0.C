@@ -308,7 +308,7 @@ void far FUN_4B622(void)
             FUN_0B89D(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
             FUN_0B89D(0x113, y + 1, 0x121, y + 9, 0xF, 1);
         }
-        FUN_0C863(0x1F, i * 14 + 0x1B, (struct s_938C far *)&g_9CBC[city]);
+        FUN_0C863(0x1F, i * 14 + 0x1B, &g_9CBC[city]);
         FUN_0CC63(0x57, i * 14 + 0x1B, g_1D9C[g_9CBC[city].f_0E - 1].f_02);
         FUN_0CA4C(0x94, i * 14 + 0x1B, g_9CBC[city].f_14);
         FUN_0CA4C(0xA8, i * 14 + 0x1B, g_9CBC[city].f_60 - g_9CBC[city].f_61);

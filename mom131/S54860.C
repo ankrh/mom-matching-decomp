@@ -438,14 +438,14 @@ void far FUN_54EF3(void)
     FUN_0CC63(5, 0xc1, "Power Base:");
     FUN_0CA4C(0x5a, 0xc1, g_9ECA[0].f_26);
     FUN_0CC63(0x64, 0xb1, "Casting:");
-    FUN_0C863(0x9c, 0xb1, (struct s_938C far *)&g_912C[g_9ECA[g_BD8C].f_52]);
+    FUN_0C863(0x9c, 0xb1, &g_912C[g_9ECA[g_BD8C].f_52]);
     FUN_0CC63(0x64, 0xb9, "Researching:");
-    FUN_0C863(0x9c, 0xb9, (struct s_938C far *)&g_912C[g_9ECA[g_BD8C].f_262]);
+    FUN_0C863(0x9c, 0xb9, &g_912C[g_9ECA[g_BD8C].f_262]);
     FUN_0CC63(0x64, 0xc1, "Summon To:");
     if (g_C20A == -1)
         FUN_0CC63(0x9c, 0xc1, "None");
     else
-        FUN_0C863(0x9c, 0xc1, (struct s_938C far *)&g_9CBC[g_C20A]);
+        FUN_0C863(0x9c, 0xc1, &g_9CBC[g_C20A]);
     FUN_0C62F(0);
     for (i = 0; i < 4; i++)
         FUN_13913(i * 0x4d + 0x18, 4, g_95C0);
@@ -493,7 +493,7 @@ void far FUN_54EF3(void)
                 FUN_0C701(0xb6);
                 FUN_0C62F(1);
                 FUN_0C88F(i * 0x4d + 0x2d, 4,
-                    (struct s_938C far *)&g_912C[g_9ECA[g_C20C[i]].f_52]);
+                    &g_912C[g_9ECA[g_C20C[i]].f_52]);
             }
             goto next_column;
         }
@@ -515,7 +515,7 @@ next_column:
             FUN_0C54E(2, 15, 0, 0);
             FUN_0C62F(0x13);
             FUN_0C701(0xb9);
-            FUN_0C863(0xab, i * 10 + 0x50, (struct s_938C far *)&g_912C[g_C23C[i + g_C236]]);
+            FUN_0C863(0xab, i * 10 + 0x50, &g_912C[g_C23C[i + g_C236]]);
             g_BB7A[i + 16].f_00 = g_C23C[i + g_C236];
         }
     } else {
@@ -533,7 +533,7 @@ next_column:
                 FUN_0C62F(0x13);
                 FUN_0C701(0xb9);
                 FUN_0C863(i % 2 * 0x45 + 0xab, i / 2 * 9 + 0x51,
-                    (struct s_938C far *)&g_912C[g_C23C[i + g_C236]]);
+                    &g_912C[g_C23C[i + g_C236]]);
                 g_BB7A[i + 25].f_00 = g_C23C[i + g_C236];
             }
         }
