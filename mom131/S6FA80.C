@@ -1,4 +1,5 @@
 /*
+ * FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane.
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
@@ -11,10 +12,81 @@
 #include "MOM.H"
 void far FUN_6FA80(void)
 {
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int ctl2;
+    int dx;
+    int dy;
+    int saved_plane;
+    int cancel;
+    register int ctl;
+    register int done;
+
+    FUN_4D9D7();
+    FUN_0C62F(0);
+    FUN_22515();
+    FUN_224B9(0x2f, 0x2f0, 1);
+    saved_plane = g_BD86;
+    g_C086 = FUN_07D1E(g_998E, 0x99);
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    g_C5DA = FUN_07B09(100);
+    g_C5D8 = FUN_07B09(50);
+    g_C5D6 = FUN_07B09(50);
+    FUN_4E310();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_D24E0();
+    FUN_4A5FE();
+    FUN_1FC82(1);
+    FUN_1A147();
+    FUN_7B5E4();
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_6FCAF();
+        cancel = FUN_1DF57("\033");
+        ctl = FUN_1FC38();
+        ctl2 = FUN_1BDB9();
+        if (ctl == g_C130 || ctl == cancel) {
+            FUN_071FF();
+            g_9990 = 5;
+            done = -1;
+        }
+        if (ctl == g_C072) {
+            FUN_071FF();
+            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+            FUN_D24E0();
+            FUN_4A5FE();
+            FUN_22515();
+            FUN_224B9(0x2f, 0x2f0, 1);
+        }
+        if (ctl == g_973E) {
+            FUN_071FF();
+            FUN_4E61C(&dx, &dy, (g_BD8A + 6) % 60, g_BD88 + 5, 0x3a, 0x1e);
+            g_974C = g_9744 + dx;
+            g_974A = g_9742 + dy;
+            g_BD8A = g_974C;
+            g_BD88 = g_974A;
+            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, g_BD86);
+            FUN_4A5FE();
+            FUN_44F1A();
+            FUN_D24E0();
+        }
+        if (-g_9740 == ctl) {
+            g_974C += g_9750 - 6;
+            g_974A += g_974E - 5;
+            FUN_4D970();
+        }
+        if (done == 0) {
+            FUN_6FD69();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    FUN_0B2A7();
+    g_BD86 = saved_plane;
 }
 
 void far FUN_6FCAF(void)
