@@ -1,6 +1,7 @@
 /*
    FUN_9FE90: runs the settings screen: loads its LOAD.LBX images and MAGIC.SET (or defaults), toggles options on click until Esc or OK (OK saves MAGIC.SET).
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
+   FUN_A06B7: loads or initializes settings, validates options and clears player names when needed.
    FUN_A07DE: initializes settings and clears player names and associated arrays.
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into g_BB7A and registers them.
  */
@@ -191,8 +192,33 @@ void far FUN_A0248(void)
 
 void far FUN_A06B7(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0);
+    char buf[30];
+    int fh;
+    int i;
+
+    if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2L) {
+        FUN_A07DE();
+        fh = FUN_05808("MAGIC.SET", "wb");
+        FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
+    } else {
+        fh = FUN_05808("MAGIC.SET", "rb");
+        FUN_058FE(&g_BD9E, 0x1D2, 1, fh);
+    }
+    FUN_0554B(fh);
+    if (g_BE7E > 1) g_BE7E = 1;
+    if (g_BE7E < 0) g_BE7E = 1;
+    if (g_BDAC > 1) g_BDAC = 1;
+    if (g_BDAC < 0) g_BDAC = 1;
+    if (g_BF48[0] == 0) {
+        for (i = 0; i < 10; i++) {
+            g_BF48[i] = 0;
+            g_BF5C[i] = 0;
+            FUN_06637(g_BE80[i], "");
+        }
+        fh = FUN_05808("MAGIC.SET", "wb");
+        FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
+        FUN_0554B(fh);
+    }
 }
 
 void far FUN_A07DE(void)

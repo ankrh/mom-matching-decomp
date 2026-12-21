@@ -1453,6 +1453,7 @@
     {"file": "S9E4E0.C", "routine": "_FUN_9FCBF", "target": "0x9FCBF"},
     {"file": "S9FE90.C", "routine": "_FUN_9FE90", "target": "0x9FE90"},
     {"file": "S9FE90.C", "routine": "_FUN_A0248", "target": "0xA0248"},
+    {"file": "S9FE90.C", "routine": "_FUN_A06B7", "target": "0xA06B7"},
     {"file": "S9FE90.C", "routine": "_FUN_A07DE", "target": "0xA07DE"},
     {"file": "S9FE90.C", "routine": "_FUN_A08C3", "target": "0xA08C3"},
     {"file": "SA09B0.C", "routine": "_FUN_A09B0", "target": "0xA09B0"},
