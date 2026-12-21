@@ -4,6 +4,7 @@
  * FUN_46204 does nothing.
  * FUN_46209 refreshes state, then for each pending g_9AF2 entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
  * FUN_46509 resets movement and status fields for units outside the current player.
+ * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
  */
 #include "MOM.H"
@@ -143,8 +144,21 @@ void far FUN_46509(void)
 
 void far FUN_4663C(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0);
+    register int i;
+    for (i = 0; i < g_BD92; i++) {
+        g_9EC2[i].f_07 = 0;
+        if (g_9EC2[i].f_0B == 1 || g_9EC2[i].f_0B == 2 || g_9EC2[i].f_0B == 6)
+            g_9EC2[i].f_07 = 1;
+        if (g_9EC2[i].f_0B == 5 || g_9EC2[i].f_0B == 4)
+            g_9EC2[i].f_0B = 0;
+        g_9EC2[i].f_04 = FUN_98494(i);
+        g_9EC2[i].f_08 = g_9EC2[i].f_04;
+        if (g_9EC2[i].f_17 & 0xC0) {
+            g_9EC2[i].f_08 = 0;
+            g_9EC2[i].f_07 = 1;
+        }
+    }
+    FUN_46755();
 }
 
 void far FUN_46755(void)
