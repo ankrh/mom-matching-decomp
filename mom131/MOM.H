@@ -3601,6 +3601,7 @@ void far FUN_443D1(void);
 void far FUN_446DA(void);
 void far FUN_448C7(void);
 void far FUN_0F280(void);
+void far FUN_0F733(int, int, int, int, int, int, int, int);
 void far FUN_0F818(void);
 void far FUN_11C93(void);
 void far FUN_06E70(void);

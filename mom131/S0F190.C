@@ -13,6 +13,7 @@
  * FUN_0F4C8: sets g_7844 to -1.
  * FUN_0F4D3: sets DAC color to a point g_E85E along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
  * FUN_0F69F: moves g_E85E between two bounds, reversing direction at each bound.
+ * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
  */
 #include "MOM.H"
 void far FUN_0F19E(int p, int first, int last)
@@ -270,8 +271,22 @@ void far FUN_0F69F(register int *a, register int *b)
     }
 }
 
-void far FUN_0F733(void)
+void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int data_seg, red, green, blue, pos;
+    register int i;
+    /* Assembly: DS copy (ASSEMBLY.md). */
+    asm mov ax, ds
+    asm mov data_seg, ax
+    for (i = 0; i < count; i++) {
+        red = (r2 - r1) * i / (count - 1) + r1;
+        green = (g2 - g1) * i / (count - 1) + g1;
+        blue = (b2 - b1) * i / (count - 1) + b1;
+        pos = (first + i) * 3;
+        FUN_07A68(g_E7E8, pos, red);
+        FUN_07A68(g_E7E8, pos + 1, green);
+        FUN_07A68(g_E7E8, pos + 2, blue);
+    }
+    FUN_0F3BB(first, first + count - 1);
 }
 
