@@ -43,6 +43,7 @@
    FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (g_M8D50) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7.
+   FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's g_M8A42 spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from g_M2C6A and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (g_M8D50); returns 6 when done.
    FUN_M34B4A sets up the spell-pick grid for realm g_M8E9C: clears 30 help entries, then for each of the g_M2C2C/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in g_M8E0C and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
    FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting g_M8D50 when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
@@ -1605,22 +1606,218 @@ void far FUN_M33830(void)
     FUN_M32DAA();
 }
 
-char g_M2FB2[0x0A] = {
-    0x03, 0x00, 0x04, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00
-};
-
 int far FUN_M343CF(void)
 {
-    "hlpentry.lbx";
-    "You have no picks left in this area, to deselect click on a selected item";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int faded;
+    int done;
+    int input;
+    int j;
+    int r;
+    int block;
+    int n;
+    int idx;
+    int realm;
+    int spell;
+    int *list;
+    int found;
+    int *src;
+    int order[5] = { 3, 4, 2, 0, 1 };
+    char text[150];
+    register int i, k;
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x2F, g_998E);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 0x30, g_998E);
+    g_M8E4C = FUN_08283("NEWGAME.LBX", 0x31, g_998E);
+    g_M8E4E = FUN_08283("NEWGAME.LBX", 0x32, g_998E);
+    g_M8E50 = FUN_08283("NEWGAME.LBX", 0x33, g_998E);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, g_998E);
+    g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
+    for (i = 0; i < 15; i++)
+        g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
+    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
+    g_M8E94 = 0;
+    g_M8D50 = 0;
+    FUN_224B9(FUN_M34E2B, 1);
+    for (i = 0; i < 13; i++) {
+        g_M8A42[0].f_34[i] = 0;
+        g_M8A42[0].f_00[i] = 0;
+        g_M8A42[0].f_1A[i] = 0;
+        g_M8A42[0].f_4E[i] = 0;
+        g_M8A42[0].f_68[i] = 0;
+    }
+    FUN_08C3F("hlpentry.lbx", 36, (char *)g_BB7A, 0, 30, 10);
+    for (r = 0; r < 5; r++) {
+        done = 1;
+        g_M8E9C = order[r];
+        g_M8EAA = 0;
+        FUN_1E9D3();
+        g_M52C0 = FUN_1DF57("\x1b");
+        g_M8E92 = FUN_1DCC9(0xFB, 0xB5, 0x11A, 0xC4, g_M303E + 11, -1);
+        for (i = 0; i < 30; i++)
+            g_M8E0C[i] = -1000;
+        if (g_9ECA[0].f_5A[g_M8E9C] > 1) {
+            FUN_M34B4A();
+            done = 0;
+            faded = 0;
+            if (g_M8E9C == 2) {
+                list = g_M8A42[0].f_34;
+                src = g_M2C6A.f_34;
+                realm = 2;
+            }
+            if (g_M8E9C == 1) {
+                list = g_M8A42[0].f_1A;
+                src = g_M2C6A.f_1A;
+                realm = 1;
+            }
+            if (g_M8E9C == 0) {
+                list = g_M8A42[0].f_00;
+                src = g_M2C6A.f_00;
+                realm = 0;
+            }
+            if (g_M8E9C == 3) {
+                list = g_M8A42[0].f_4E;
+                src = g_M2C6A.f_4E;
+                realm = 3;
+            }
+            if (g_M8E9C == 4) {
+                list = g_M8A42[0].f_68;
+                src = g_M2C6A.f_68;
+                realm = 4;
+            }
+            n = g_9ECA[0].f_5A[g_M8E9C] - 1;
+            idx = n - 1;
+            for (i = 0; i < g_M2C2C[idx + 1]; i++)
+                list[i] = src[i];
+            for (i = 0; i < g_M2C40[idx + 1]; i++)
+                list[i + 10] = src[i + 10];
+            for (i = 0; i < g_M2C54[idx + 1]; i++)
+                list[i + 12] = src[i + 12];
+        }
+        while (done == 0) {
+            FUN_07246();
+            input = FUN_1FC38();
+            if (input == g_M52C0)
+                return 4;
+            if (input == g_M8E92 && g_M8EAA != 0)
+                done = 1;
+            if (n > 0 && faded != 0 && input != 0) {
+                block = 0;
+                idx = n - 1;
+                if (g_M2C2C[idx + 1] > 0 && g_M2C2C[idx + 1] < 10) {
+                    for (i = 0; i < 2; i++) {
+                        for (j = 0; j < 5; j++) {
+                            spell = realm * 40 + j + i * 5 + 1;
+                            if (g_M8E0C[j + i * 5] == input) {
+                                found = 0;
+                                for (k = 0; k < g_M2C2C[idx + 1]; k++) {
+                                    if (list[k] == spell && found == 0) {
+                                        list[k] = 0;
+                                        found = 1;
+                                    }
+                                }
+                                if (found == 0) {
+                                    for (k = 0; k < g_M2C2C[idx + 1]; k++) {
+                                        if ((list[k] == 0 && found == 0) || g_M2C2C[idx + 1] == 1) {
+                                            list[k] = spell;
+                                            found = 1;
+                                        }
+                                    }
+                                }
+                                if (found == 0)
+                                    g_M8D50 = 2;
+                            }
+                        }
+                    }
+                    block++;
+                }
+                if (g_M2C40[idx + 1] > 0) {
+                    for (i = 0; i < 2; i++) {
+                        for (j = 0; j < 5; j++) {
+                            spell = realm * 40 + j + i * 5 + 11;
+                            if (g_M8E0C[j + i * 5 + block * 10] == input) {
+                                found = 0;
+                                for (k = 0; k < g_M2C40[idx + 1]; k++) {
+                                    if (list[k + 10] == spell && found == 0) {
+                                        list[k + 10] = 0;
+                                        found = 1;
+                                    }
+                                }
+                                if (found == 0) {
+                                    for (k = 0; k < g_M2C40[idx + 1]; k++) {
+                                        if ((list[k + 10] == 0 && found == 0) || g_M2C40[idx + 1] == 1) {
+                                            list[k + 10] = spell;
+                                            found = 1;
+                                        }
+                                    }
+                                }
+                                if (found == 0)
+                                    g_M8D50 = 2;
+                            }
+                        }
+                    }
+                    block++;
+                }
+                if (g_M2C54[idx + 1] > 0) {
+                    for (i = 0; i < 2; i++) {
+                        for (j = 0; j < 5; j++) {
+                            spell = realm * 40 + j + i * 5 + 21;
+                            if (g_M8E0C[j + i * 5 + block * 10] == input) {
+                                found = 0;
+                                for (k = 0; k < g_M2C54[idx + 1]; k++) {
+                                    if (list[k + 12] == spell && found == 0) {
+                                        list[k + 12] = 0;
+                                        found = 1;
+                                    }
+                                }
+                                if (found == 0) {
+                                    for (k = 0; k < g_M2C54[idx + 1]; k++) {
+                                        if ((list[k + 12] == 0 && found == 0) || g_M2C54[idx + 1] == 1) {
+                                            list[k + 12] = spell;
+                                            found = 1;
+                                        }
+                                    }
+                                }
+                                if (found == 0)
+                                    g_M8D50 = 2;
+                            }
+                        }
+                    }
+                    block++;
+                }
+            }
+            if (g_M8D50 > 0) {
+                switch (g_M8D50) {
+                case 1:
+                    strcpy(text, "You need to make all your picks before you can continue");
+                    break;
+                case 2:
+                    strcpy(text, "You have no picks left in this area, to deselect click on a selected item");
+                    break;
+                default:
+                    break;
+                }
+                FUN_22515();
+                FUN_CF636(text);
+                FUN_224B9(FUN_M34E2B, 1);
+                g_M8D50 = 0;
+            }
+            if (done == 0) {
+                FUN_M34E2B();
+                FUN_0F818();
+                FUN_225C1();
+                if (faded == 0) {
+                    faded = 1;
+                    FUN_127E3();
+                }
+                FUN_0726C(2);
+            }
+        }
+    }
+    FUN_22515();
+    return 6;
 }
 
 void far FUN_M34B4A(void)
