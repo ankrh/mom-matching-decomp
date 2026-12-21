@@ -972,6 +972,7 @@
     {"file": "S65490.C", "routine": "_FUN_67051", "target": "0x67051"},
     {"file": "S65490.C", "routine": "_FUN_674E3", "target": "0x674E3"},
     {"file": "S67690.C", "routine": "_FUN_67A20", "target": "0x67A20"},
+    {"file": "S67690.C", "routine": "_FUN_67DB6", "target": "0x67DB6"},
     {"file": "S67690.C", "routine": "_FUN_6823F", "target": "0x6823F"},
     {"file": "S67690.C", "routine": "_FUN_682D9", "target": "0x682D9"},
     {"file": "S687F0.C", "routine": "_FUN_687F0", "target": "0x687F0"},

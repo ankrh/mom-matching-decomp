@@ -1,5 +1,6 @@
 /*
  * FUN_67A20: unless g_9ECA[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (g_9CC8 f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
+ * FUN_67DB6: shows the diplomacy message g_C3EC for player g_C3FE with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.
  * FUN_6823F: prepares the display and draws g_C3E4 at (38, 140), adjusting text spacing if its height exceeds 39.
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
  */
@@ -84,21 +85,116 @@ int far FUN_67A20(void)
 
 int far FUN_67DB6(void)
 {
-    "[ ";
-    "Accept";
-    "Reject";
-    "Agree";
-    "Forget It";
-    "In exchange you will receive:";
-    "What if we were to also offer ";
-    "Perhaps you would reconsider if we also provided ";
-    " as an incentive";
-    "?";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int sel;
+    int def;
+    int unused;
+    int cancel;
+    int roll;
+    char buf[80];
+    int i;
+    int height;
+
+    FUN_682D9(g_C3EC, g_C3FE);
+    cancel = -1000;
+    for (i = 0; i < 7; i++)
+        FUN_06637(g_C3F0[i], "[ ");
+    switch (g_C3EC) {
+    case 45:
+    case 46:
+    case 49:
+        FUN_065FE(g_C3F0[0], "Accept");
+        FUN_065FE(g_C3F0[1], "Reject");
+        g_C3F0[2][0] = 0;
+        def = 1;
+        break;
+    case 47:
+        FUN_065FE(g_C3F0[0], "Agree");
+        FUN_065FE(g_C3F0[1], "Forget It");
+        g_C3F0[2][0] = 0;
+        def = 1;
+        break;
+    case 48:
+        i = 0;
+        for (i = 0; i < g_9ECA[0].f_218[g_C3FE] && i < 4; i++) {
+            FUN_08211(buf, 0, g_912C + g_9ECA[0].f_1D0[g_C3FE][i]);
+            FUN_065FE(g_C3F0[i], buf);
+        }
+        cancel = i;
+        FUN_065FE(g_C3F0[cancel], "Forget It");
+        g_C3F0[cancel + 1][0] = 0;
+        def = cancel;
+        FUN_682D9(g_C3EC, g_C3FE);
+        break;
+    }
+    FUN_224B9(47, 688, 3);
+    FUN_1FC82(1);
+    sel = def;
+    FUN_0C54E(4, 4);
+    FUN_0C62F(0);
+    FUN_0C701(187);
+    FUN_0C63A(1);
+    height = FUN_0ECA8(245, g_C3E4);
+    if (height > 39) {
+        FUN_0C63A(0);
+        height = FUN_0ECA8(245, g_C3E4);
+    }
+    if (g_C3EC == 2 || g_C3EC == 48) {
+        FUN_1E9D3();
+        unused = FUN_1DCC9(0, 0, 319, 199, "", -1);
+        while (!FUN_1FC38()) {
+            FUN_07246();
+            FUN_6823F();
+            FUN_06DC3();
+            FUN_0726C(3);
+        }
+        sel = 1;
+        if (g_C3EC == 48) {
+            FUN_06637(g_C3E4, "In exchange you will receive:");
+            FUN_0DE88(1, 4, 3);
+            FUN_0C701(187);
+            sel = FUN_1F4B7(38, 147, 245, "", g_C3F0[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+        }
+    } else {
+        FUN_0DE88(1, 4, 3);
+        FUN_0C701(187);
+        sel = FUN_1F4B7(38, height + 133, 245, "", g_C3F0[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+        if (sel == 1 || sel == -1) {
+            if (g_9ECA[0].f_1BE[g_C3FE] != 0 || g_9ECA[0].f_21E[g_C3FE] != 0) {
+                roll = FUN_0FFA8(2);
+                if (roll == 1)
+                    FUN_06637(g_C3E4, "What if we were to also offer ");
+                else
+                    FUN_06637(g_C3E4, "Perhaps you would reconsider if we also provided ");
+                FUN_639F9(g_9ECA[0].f_1BE[g_C3FE], g_9ECA[0].f_21E[g_C3FE]);
+                if (roll == 1)
+                    FUN_065FE(g_C3E4, " as an incentive");
+                FUN_065FE(g_C3E4, "?");
+                FUN_0C54E(4, 4);
+                FUN_0C62F(0);
+                FUN_0C701(187);
+                FUN_0C63A(1);
+                height = FUN_0ECA8(245, g_C3E4);
+                if (height > 39) {
+                    FUN_0C63A(0);
+                    height = FUN_0ECA8(245, g_C3E4);
+                }
+                FUN_0DE88(1, 4, 3);
+                FUN_0C701(187);
+                if (g_C3EC == 47)
+                    sel = 0;
+                else
+                    sel = 1;
+                sel = FUN_1F4B7(38, height + 133, 245, "", g_C3F0[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+            }
+        }
+    }
+    if (sel == -1)
+        sel = def;
+    if (sel == cancel)
+        sel = -1;
+    FUN_224B9(37, 672, 3);
+    FUN_1FC82(1);
+    return sel;
 }
 
 void far FUN_6823F(void)
