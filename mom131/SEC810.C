@@ -29,6 +29,7 @@
  * FUN_ED9BC: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA7, 0xB5, 0xB6 or greater than 0x25A.
  * FUN_EDA0F: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
  * FUN_EDA5A: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
+ * FUN_EDAB1: checks whether the tile's g_9CDC value modulo 0x2FA is 0xAA or 0xB3.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -475,7 +476,10 @@ int far FUN_EDA5A(int p1, int p2, int p3)
 
 int far FUN_EDAB1(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16);
+    register unsigned tile;
+    tile = g_9CDC[p3][p2][p1] % 0x2FA;
+    if (tile == 0xAA || tile == 0xB3) return 1;
+    return 0;
 }
 
 int far FUN_EDAF6(int p1, int p2, int p3)
