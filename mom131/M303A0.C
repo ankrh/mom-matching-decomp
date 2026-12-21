@@ -19,7 +19,8 @@
    FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
    per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
    FUN_62B5C increments a count and appends a list separator when needed.
-   FUN_071FA does nothing. */
+   FUN_071FA does nothing.
+   FUN_071F5 does nothing. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
