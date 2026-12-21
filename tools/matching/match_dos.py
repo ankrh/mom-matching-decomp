@@ -375,9 +375,14 @@ class Exe:
         return after + disp if base is None else base + ((after - base + disp) & 0xFFFF)
 
     def segment_base(self, at):
-        """File offset of offset 0 of the code segment holding `at` (segments()), or None."""
+        """File offset of offset 0 of the code segment holding `at` (segments()), or of the
+        segment whose frame `at` lies at or past before its body starts; else None."""
         k = bisect.bisect_right(self._starts, at) - 1
-        return self.segs[k][1] if k >= 0 and at < self.segs[k][3] else None
+        if k >= 0 and at < self.segs[k][3]:
+            return self.segs[k][1]
+        if k + 1 < len(self.segs) and self.segs[k + 1][1] <= at:
+            return self.segs[k + 1][1]
+        return None
 
     def stub_target(self, t):
         """The overlaid routine that a resident far call or pointer to file offset t reaches,
@@ -395,7 +400,8 @@ class Exe:
         """The routine that `word`, an offset into the segment of code at `at`, names: in an
         overlay TLINK makes it the offset of the routine's thunk in the overlay's stub."""
         if self.resident(at):
-            return self.segment_base(at) + word
+            base = self.segment_base(at)
+            return None if base is None else base + word
         ov = self.ov
         for k in range(ov.segnum):
             if ov.is_overlaid(k) and ov.body(k)[0] <= at < sum(ov.body(k)):
