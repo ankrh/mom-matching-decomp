@@ -985,6 +985,7 @@
     {"file": "S63790.C", "routine": "_FUN_64FAD", "target": "0x64FAD"},
     {"file": "S63790.C", "routine": "_FUN_65006", "target": "0x65006"},
     {"file": "S63790.C", "routine": "_FUN_650AD", "target": "0x650AD"},
+    {"file": "S63790.C", "routine": "_FUN_650B2", "target": "0x650B2"},
     {"file": "S65490.C", "routine": "_FUN_65490", "target": "0x65490"},
     {"file": "S65490.C", "routine": "_FUN_6551B", "target": "0x6551B"},
     {"file": "S65490.C", "routine": "_FUN_6593A", "target": "0x6593A"},
