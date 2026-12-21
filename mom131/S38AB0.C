@@ -1,4 +1,5 @@
 /*
+ * FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables.
  * FUN_38BA0 scales each table entry's word into its byte field, using a divisor based on its index.
  * FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals.
  * FUN_38F16 does nothing.
@@ -36,22 +37,38 @@
 #include "MOM.H"
 void far FUN_38AB0(void)
 {
-    "MAIN.LBX";
-    "BACKGRND.LBX";
-    "UNITS1.LBX";
-    "UNITS2.LBX";
-    "UNITVIEW.LBX";
-    "SPECIAL.LBX";
-    "SPECIAL2.LBX";
-    "ITEMS.LBX";
-    "CHRIVER.LBX";
-    "ITEMISC.LBX";
-    "CITYSCAP.LBX";
-    "MAPBACK.LBX";
-    "CMBMAGIC.LBX";
-    "CMBTCITY.LBX";
-    "CITYWALL.LBX";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_A06B7();
+    FUN_0991C("MAIN.LBX");
+    FUN_0991C("BACKGRND.LBX");
+    FUN_0991C("UNITS1.LBX");
+    FUN_0991C("UNITS2.LBX");
+    FUN_0991C("UNITVIEW.LBX");
+    FUN_0991C("SPECIAL.LBX");
+    FUN_0991C("SPECIAL2.LBX");
+    FUN_0991C("ITEMS.LBX");
+    FUN_0991C("CHRIVER.LBX");
+    FUN_0991C("ITEMISC.LBX");
+    FUN_0991C("CITYSCAP.LBX");
+    FUN_0991C("MAPBACK.LBX");
+    FUN_0991C("CMBMAGIC.LBX");
+    FUN_0991C("CMBTCITY.LBX");
+    FUN_0991C("CITYWALL.LBX");
+    FUN_38BEE();
+    FUN_38F16();
+    FUN_38F1B();
+    FUN_395A4();
+    FUN_395AE();
+    FUN_3959F();
+    FUN_395B3();
+    FUN_3964E();
+    FUN_395B8();
+    FUN_395E5();
+    FUN_395EA();
+    FUN_395EF();
+    FUN_3961C();
+    FUN_39649();
+    FUN_395BD();
+    FUN_38BA0();
 }
 
 void far FUN_38BA0(void)
