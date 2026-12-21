@@ -36,9 +36,9 @@
    plus its item_list items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
-   f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
+   f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
-   via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
+   via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
    field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record
@@ -509,65 +509,65 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     if (city_list[combat_target_idx].population == 0) {
-        g_C974 = 1;
+        city_razed = 1;
     } else {
-        g_C974 = 0;
+        city_razed = 0;
         if (attacker == 0) {
             if (raze_city == 1) {
                 i = FUN_9FACE("Do you wish to completely destroy this city?");
                 if (i == 0) {
-                    g_C974 = 1;
+                    city_razed = 1;
                 }
             }
         } else if (attacker < num_players) {
-            g_C974 = FUN_9F89B(attacker, combat_target_idx);
+            city_razed = FUN_9F89B(attacker, combat_target_idx);
         }
     }
-    if (g_C974 == 0) {
-        g_C976 = city_list[combat_target_idx].size - 2;
-        if (g_C976 < 0) {
-            g_C976 = 0;
+    if (city_razed == 0) {
+        gold_looted = city_list[combat_target_idx].size - 2;
+        if (gold_looted < 0) {
+            gold_looted = 0;
         }
-        wizard_records[attacker].fame = wizard_records[attacker].fame + g_C976;
+        wizard_records[attacker].fame = wizard_records[attacker].fame + gold_looted;
         if (attacker == 0) {
-            g_C926 += g_C976;
+            g_C926 += gold_looted;
         }
-        g_C976 = 0;
-        g_C976 = FUN_9DF98(combat_target_idx);
+        gold_looted = 0;
+        gold_looted = FUN_9DF98(combat_target_idx);
         if (attacker < num_players) {
-            FUN_40478(attacker, g_C976);
+            FUN_40478(attacker, gold_looted);
         }
         if (defender < num_players) {
-            wizard_records[defender].gold -= g_C976;
+            wizard_records[defender].gold -= gold_looted;
             if (wizard_records[defender].gold < 0) {
                 wizard_records[defender].gold = 0;
             }
         }
     } else {
-        g_C976 = city_list[combat_target_idx].size;
+        gold_looted = city_list[combat_target_idx].size;
         if (attacker == 0) {
-            g_C926 -= g_C976;
+            g_C926 -= gold_looted;
         }
         if (attacker < num_players) {
-            wizard_records[attacker].fame -= g_C976;
+            wizard_records[attacker].fame -= gold_looted;
             if (wizard_records[attacker].fame < 0) {
                 wizard_records[attacker].fame = 0;
             }
         }
-        g_C976 = FUN_9DF98(combat_target_idx);
+        gold_looted = FUN_9DF98(combat_target_idx);
         if (defender < num_players) {
-            wizard_records[defender].gold -= g_C976;
+            wizard_records[defender].gold -= gold_looted;
             if (wizard_records[defender].gold < 0) {
                 wizard_records[defender].gold = 0;
             }
         }
         for (i = 3; i < 0x24; i++) {
             if (city_list[combat_target_idx].buildings[i] > -1) {
-                g_C976 += building_data[i].cost / 10;
+                gold_looted += building_data[i].cost / 10;
             }
         }
         if (attacker < num_players) {
-            FUN_40478(attacker, g_C976);
+            FUN_40478(attacker, gold_looted);
         }
     }
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
@@ -583,15 +583,15 @@ void far FUN_9F3E7(int count, int *units)
             FUN_96984(units[i], 0);
         }
     }
-    g_C97C = 0;
+    population_killed = 0;
     if (attacker == 0) {
-        g_C97E = 1;
+        combat_report_heading = 1;
     }
     if (defender == 0) {
-        g_C97E = 12;
+        combat_report_heading = 12;
     }
-    g_C97C = 0;
-    g_C978 = 0;
+    population_killed = 0;
+    num_destroyed_buildings = 0;
     if (attacker == 0 || defender == 0) {
         FUN_9D71C();
     }

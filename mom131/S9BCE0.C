@@ -7,24 +7,24 @@
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
-   FUN_9D71C: loads the g_C9D0 picture chosen by g_C97E, combat_target_type and g_C586, shows the panel for
+   FUN_9D71C: loads the g_C9D0 picture chosen by combat_report_heading, combat_target_type and g_C586, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
-   pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to g_C976.
-   FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
-   g_C926, g_C976 and g_C97C, and a two-column list of building_data names) and returns its bottom y.
+   pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
+   FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by g_C582, values from
+   g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of wizard_records[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or FUN_451E0 giving combat_target_idx;
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
 #include "MOM.H"
-int g_C972;
-int g_C974;
-int g_C976;
-int g_C978;
-int *g_C97A;
-int g_C97C;
-int g_C97E;
+int combat_winner; /* the winning player, -1 while the combat goes on */
+int city_razed; /* 1 if the city is razed */
+int gold_looted;
+int num_destroyed_buildings;
+int *destroyed_building_list; /* building indices, 0 where none */
+int population_killed; /* in thousands */
+int combat_report_heading; /* which heading the combat report shows: 1-7, 12 city conquered */
 
 void far FUN_9BCE0(int player, int count, int list, int heading)
 {
@@ -47,10 +47,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     register int j;
 
     fame = 0;
-    g_C97E = heading;
-    g_C97C = 0;
-    g_C978 = 0;
-    g_C976 = 0;
+    combat_report_heading = heading;
+    population_killed = 0;
+    num_destroyed_buildings = 0;
+    gold_looted = 0;
     if (player < 0 || player > 5) {
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner == player) {
@@ -159,8 +159,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
     }
     if (combat_target_type == 1) {
-        g_C97C = 0;
-        g_C978 = 0;
+        population_killed = 0;
+        num_destroyed_buildings = 0;
         if (player == g_C586) {
             if (g_C584 != 5) {
                 wizard_records[g_C584].fame -= city_list[combat_target_idx].size;
@@ -172,58 +172,58 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 g_C926 -= city_list[combat_target_idx].size;
             }
             if (city_list[combat_target_idx].population == 0) {
-                g_C974 = 1;
+                city_razed = 1;
             } else if (player == 0) {
                 if (raze_city == 1) {
                     i = FUN_9FACE("Do you wish to completely destroy this city?");
                     if (i == 0) {
-                        g_C974 = 1;
+                        city_razed = 1;
                     }
                 }
             } else if (player < num_players) {
-                g_C974 = FUN_9F89B(player, combat_target_idx);
+                city_razed = FUN_9F89B(player, combat_target_idx);
             }
-            if (g_C974 == 0) {
-                g_C976 = city_list[combat_target_idx].size - 2;
-                if (g_C976 < 0) {
-                    g_C976 = 0;
+            if (city_razed == 0) {
+                gold_looted = city_list[combat_target_idx].size - 2;
+                if (gold_looted < 0) {
+                    gold_looted = 0;
                 }
-                wizard_records[player].fame = wizard_records[player].fame + g_C976;
+                wizard_records[player].fame = wizard_records[player].fame + gold_looted;
                 if (player == 0) {
-                    g_C926 += g_C976;
+                    g_C926 += gold_looted;
                 }
-                g_C976 = 0;
-                g_C976 = FUN_9DF98(combat_target_idx);
+                gold_looted = 0;
+                gold_looted = FUN_9DF98(combat_target_idx);
                 if (player < num_players) {
-                    FUN_40478(player, g_C976);
+                    FUN_40478(player, gold_looted);
                 }
                 if (city_list[combat_target_idx].owner < num_players) {
-                    wizard_records[g_C584].gold -= g_C976;
+                    wizard_records[g_C584].gold -= gold_looted;
                 }
             } else {
-                g_C976 = city_list[combat_target_idx].size;
+                gold_looted = city_list[combat_target_idx].size;
                 if (player == 0) {
-                    g_C926 -= g_C976;
+                    g_C926 -= gold_looted;
                 }
-                wizard_records[player].fame -= g_C976;
+                wizard_records[player].fame -= gold_looted;
                 if (wizard_records[player].fame < 0) {
                     wizard_records[player].fame = 0;
                 }
-                g_C976 = FUN_9DF98(combat_target_idx);
+                gold_looted = FUN_9DF98(combat_target_idx);
                 if (city_list[combat_target_idx].owner < num_players) {
-                    wizard_records[g_C584].gold -= g_C976;
+                    wizard_records[g_C584].gold -= gold_looted;
                 }
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[combat_target_idx].buildings[i] > -1) {
-                        g_C976 += building_data[i].cost / 10;
+                        gold_looted += building_data[i].cost / 10;
                     }
                 }
                 if (player < num_players) {
-                    FUN_40478(player, g_C976);
+                    FUN_40478(player, gold_looted);
                 }
             }
         } else {
-            g_C976 = 0;
+            gold_looted = 0;
         }
         if (city_list[combat_target_idx].population != 0) {
             chance = g_C418 * 2;
@@ -285,14 +285,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     }
                 }
             }
-            g_C978 = 0;
+            num_destroyed_buildings = 0;
             for (i = 0; i < 0x24; i++) {
                 if (picks[i] > 0) {
-                    g_C978++;
+                    num_destroyed_buildings++;
                 }
             }
-            g_C97C = j;
-            g_C97A = picks;
+            population_killed = j;
+            destroyed_building_list = picks;
         }
     }
     for (i = 0; i < g_C588; i++) {
@@ -501,10 +501,10 @@ void far FUN_9D71C(void)
     register int input;
 
     flag = 0;
-    if (g_C97E == 4) {
+    if (combat_report_heading == 4) {
         g_C9D0 = FUN_08283("scroll", 11, g_998E);
     } else if (combat_target_type == 1) {
-        if (g_C97E == 1 || g_C97E == 5 || g_C97E == 6) {
+        if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (g_C586 == 0) {
                 g_C9D0 = FUN_08283("scroll", 9, g_998E);
                 flag = 1;
@@ -519,7 +519,7 @@ void far FUN_9D71C(void)
             }
         }
     } else {
-        if (g_C97E == 1 || g_C97E == 5 || g_C97E == 6) {
+        if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             g_C9D0 = FUN_08283("scroll", 10, g_998E);
         } else {
             g_C9D0 = FUN_08283("scroll", 11, g_998E);
@@ -546,18 +546,18 @@ void far FUN_9D71C(void)
         if (input == skip) {
             done = 1;
         }
-        if ((input == key1 || input == key2) && g_C974 == 0 && flag == 1) {
+        if ((input == key1 || input == key2) && city_razed == 0 && flag == 1) {
             result = FUN_9FACE("Do you wish to completely destroy this city?");
             if (result == 0) {
-                g_C974 = 1;
+                city_razed = 1;
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;
                 g_C926 -= city_list[combat_target_idx].size + 1;
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[combat_target_idx].buildings[i] > -1) {
-                        g_C976 += building_data[i].cost / 10;
+                        gold_looted += building_data[i].cost / 10;
                     }
                 }
-                FUN_40478(0, g_C976);
+                FUN_40478(0, gold_looted);
                 g_C9D6 = FUN_9D9FC();
                 g_C9DC = (0xC7 - (g_C9D6 + 0x16)) / 2;
             }
@@ -594,7 +594,7 @@ int far FUN_9D9FC(void)
     color4[0] = 0xF5;
     y = 0x5C;
     FUN_0C6BD(4, color4);
-    switch (g_C97E) {
+    switch (combat_report_heading) {
     case 1:
         FUN_08C3F("message", 0, buf, 5, 1, 150);
         FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
@@ -664,42 +664,42 @@ int far FUN_9D9FC(void)
         FUN_0CA11(0xA0, y + g_C9DC, buf);
         y += 9;
     }
-    if (g_C976 > 0) {
+    if (gold_looted > 0) {
         FUN_0C6BD(1, color1);
         FUN_0C662(2);
-        itoa(g_C976, num, 10);
+        itoa(gold_looted, num, 10);
         strcpy(buf, num);
         strcat(buf, " gold pieces were looted.");
         FUN_0CA11(0xA0, y + g_C9DC, buf);
         y += 9;
     }
-    if (g_C974 == 1) {
+    if (city_razed == 1) {
         FUN_0C6BD(1, color1);
         FUN_0C662(2);
         FUN_0CA11(0xA0, y + g_C9DC, "The city has been completly destroyed.");
         y += 7;
         y += 2;
     } else {
-        if (g_C97C > 0) {
+        if (population_killed > 0) {
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
-            itoa(g_C97C, num, 10);
+            itoa(population_killed, num, 10);
             strcpy(buf, num);
             strcat(buf, " thousand inhabitants killed.");
             FUN_0CA11(0xA0, y + g_C9DC, buf);
             y += 7;
             y += 2;
         }
-        if (g_C978 > 0) {
+        if (num_destroyed_buildings > 0) {
             FUN_0C6BD(4, color4);
             FUN_0CA11(0xA0, y + g_C9DC, "Destroyed Buildings");
             y += 11;
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
             g_C9D8 = y;
-            for (i = 0; i < g_C978; i++) {
-                if (g_C97A[i] > 0) {
-                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + g_C9DC, &building_data[g_C97A[i]]);
+            for (i = 0; i < num_destroyed_buildings; i++) {
+                if (destroyed_building_list[i] > 0) {
+                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + g_C9DC, &building_data[destroyed_building_list[i]]);
                 }
                 if (i % 2 == 1) {
                     y += 7;
@@ -806,7 +806,7 @@ int far FUN_9E087(void)
         lair_sites[slot].plane = g_C47C;
         lair_sites[slot].active = 1;
         lair_sites[slot].type = 9;
-        lair_sites[slot].gold = g_C976;
+        lair_sites[slot].gold = gold_looted;
         lair_sites[slot].mana = 0;
         lair_sites[slot].spell_or_special = 0;
         lair_sites[slot].flags = 0;

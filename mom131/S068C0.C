@@ -1,6 +1,6 @@
 /*
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and g_C974 and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
+   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
@@ -244,7 +244,7 @@ void far FUN_06CCF(void)
             old = background_music;
             FUN_EBF00();
             spell_of_mastery_winner = -1;
-            g_C974 = 0;
+            city_razed = 0;
             if (old != background_music) {
                 if (background_music == 1)
                     FUN_45064();
@@ -345,7 +345,7 @@ void far FUN_06E70(void)
 void far FUN_06EA7(void)
 {
     int i;
-    g_C974 = 0;
+    city_razed = 0;
     g_BD8C = 0;
     g_9C8E = 0;
     FUN_C2D99();

@@ -344,7 +344,7 @@ void far FUN_8972C(int player)
         } else
             ai_wall_flags = 0;
     }
-    g_C972 = -1;
+    combat_winner = -1;
     FUN_886A0(player);
     if (own >= other) {
         count = 0;
@@ -373,7 +373,7 @@ void far FUN_8972C(int player)
             else
                 FUN_889E4(i, x, y);
         }
-        if (g_C972 != -1)
+        if (combat_winner != -1)
             break;
     }
     if (ai_idle_turns != -1)
@@ -386,7 +386,7 @@ void far FUN_8972C(int player)
             FUN_89AED(i, 0);
             FUN_889E4(i, x, y);
         }
-        if (g_C972 != -1)
+        if (combat_winner != -1)
             break;
     }
 }
@@ -470,7 +470,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     best = -100;
     target = -1;
     done = 0;
-    if (g_C972 != -1)
+    if (combat_winner != -1)
         return -1;
     if ((battle_units[unit].immunities & 0x1800) && g_C588 < 36 && g_BD92 < 1000) {
         val = 0;

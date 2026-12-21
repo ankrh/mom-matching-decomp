@@ -19,7 +19,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     register int defender;
 
     flag = 0;
-    g_C974 = 0;
+    city_razed = 0;
     g_999C = 0;
     attacker = p1;
     defender = p2;
@@ -143,7 +143,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                 } else {
                     if (attacker < 6 && defender < 6)
                         FUN_6652C(attacker, defender);
-                    if (g_C974 == 0) {
+                    if (city_razed == 0) {
                         FUN_3E4F9(combat_target_idx, attacker);
                         if (attacker != g_BD8C)
                             city_list[combat_target_idx].producing = -4;
@@ -161,7 +161,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         if (combat_target_type == 1) {
             if (city_list[combat_target_idx].owner != defender) {
                 if (city_list[combat_target_idx].size != 0) {
-                    if (g_C974 == 0)
+                    if (city_razed == 0)
                         FUN_3E4F9(combat_target_idx, defender);
                 } else
                     flag = 1;
@@ -177,12 +177,12 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     if (flag == 1) {
         FUN_3E4F9(combat_target_idx, attacker);
         FUN_3E82A(combat_target_idx);
-        g_C974 = 0;
+        city_razed = 0;
     }
-    if (g_C974 == 1) {
+    if (city_razed == 1) {
         FUN_3E4F9(combat_target_idx, attacker);
         FUN_3E82A(combat_target_idx);
-        g_C974 = 0;
+        city_razed = 0;
     }
     combat_target_idx = -1;
     combat_target_type = -1;

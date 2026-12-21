@@ -3024,7 +3024,7 @@ extern int g_C96E, g_C96C, g_C96A, g_C968;
 extern char far *g_C928[];
 extern int g_C926, g_C924, g_C922;
 /* S9BCE0.C */
-extern int g_C97E, g_C97C, *g_C97A, g_C978, g_C976, g_C974, g_C972;
+extern int combat_report_heading, population_killed, *destroyed_building_list, num_destroyed_buildings, gold_looted, city_razed, combat_winner;
 /* S9FE90.C */
 extern int load_screen_background, quit_game_button, load_game_button, ok_button, saved_game_box, settings_button, num_saved_game_slots, save_slot_highlight, load_game_button_disabled, load_screen_fade_in, load_game_control;
 extern int selected_save_slot, selected_saved_game, ok_control, quit_game_control, save_game_control, saved_game_slots[], save_game_button_disabled, *settings_options, option_on_marks[], option_off_marks[];
