@@ -5,6 +5,7 @@
  * FUN_A1EB4 loads hire screen resources and a hero's name.
  * FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel.
  * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
+ * FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired.
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
 #include "MOM.H"
@@ -268,9 +269,75 @@ void far FUN_A26A2(void)
 
 int far FUN_A27A1(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int input, reject, hire, x, y, result;
+    register int done, unit = p1;
+    x = 0x19;
+    y = 0x11;
+    FUN_4AB89();
+    FUN_4A5D0();
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_44927();
+    FUN_1291A();
+    FUN_12778();
+    FUN_3A64E();
+    g_C9EC = unit;
+    g_C9EA = p2;
+    g_C9EE = p4;
+    FUN_1D9DE(1, 1);
+    FUN_97B30(g_C9EC, 0, g_9CC8->f_00, g_9CC8->f_01, g_9CC8->f_02, -1);
+    g_9EC2[g_BD92 - 1].f_0C = p3;
+    g_9EC2[g_BD92 - 1].f_0E = g_1D74[p3];
+    FUN_A1EB4(unit);
+    FUN_8EAB9(g_BD92 - 1, g_9226);
+    FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
+    FUN_5458B(g_BD92 - 1, g_C190);
+    FUN_224B9(0x3e, 0x3f8, 2);
+    FUN_1E9D3();
+    FUN_0DE88(4, 4, 0, 0);
+    hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "HIRE" + 4, -1);
+    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
+    FUN_0DE88(0, 0, 2, 0);
+    g_9C8E = 3;
+    FUN_1278A();
+    FUN_A26A2();
+    FUN_1FCFF();
+    FUN_06DC3();
+    g_9C8E = 0;
+    done = 0;
+    FUN_1FC82(2);
+    FUN_08C3F("hlpentry", 0x17, (char *)g_BB7A, 0, 0x17, 10);
+    FUN_1A130(g_BB7A, 0x17);
+    while (!done) {
+        FUN_541D9(g_C192, g_C190, 0);
+        input = FUN_1FC38();
+        if (input == reject) {
+            done = 1;
+            FUN_0722B();
+            g_BD92 = g_BD92 - 1;
+            result = 0;
+        }
+        if (input == hire) {
+            FUN_071FF();
+            done = 1;
+            g_BD92 = g_BD92 - 1;
+            result = 1;
+        }
+        if (!done) {
+            FUN_1278A();
+            FUN_A26A2();
+            FUN_06DC3();
+        }
+    }
+    FUN_1E9D3();
+    FUN_3A631();
+    FUN_B16B3();
+    FUN_22515();
+    FUN_07CF0(g_998E);
+    ((void (far *)(int))FUN_07AB6)(g_998E);
+    FUN_4AB94();
+    FUN_1A147();
+    return result;
 }
 
 int far FUN_A2A35(int p1, int p2, int p3)
