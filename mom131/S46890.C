@@ -8,6 +8,7 @@
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
+ * FUN_481ED marks units in state 8 as 0x6F (or clears them, by g_019C f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
  * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
  */
 #include "MOM.H"
@@ -436,9 +437,62 @@ void far FUN_47FF7(int p1, int * p2)
 
 void far FUN_481ED(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    int plane;
+    int count;
+    int sum;
+    int owner;
+    int list[9];
+    register int i;
+    register int j;
+
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == -1)
+            continue;
+        j = 0;
+        if (g_912A > 0 && g_9EC2[i].f_03 + 1 != g_912A)
+            j = 1;
+        if (j == 0 && g_9EC2[i].f_0B == 8) {
+            if (g_019C[g_9EC2[i].f_05].f_1E & 0x4000)
+                g_9EC2[i].f_0B = 0x6F;
+            else
+                g_9EC2[i].f_0B = 0;
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == -1)
+            continue;
+        if (g_9EC2[i].f_0B != 0x6F)
+            continue;
+        x = g_9EC2[i].f_00;
+        y = g_9EC2[i].f_01;
+        plane = g_9EC2[i].f_02;
+        owner = g_9EC2[i].f_03;
+        FUN_453FB(x, y, plane, owner, &count, list);
+        sum = 0;
+        for (j = 0; j < count; j++) {
+            if (g_9EC2[list[j]].f_0B == 0x6F) {
+                sum += g_9EC2[list[j]].f_09;
+                g_9EC2[list[j]].f_09 = g_9EC2[list[j]].f_09 + 1;
+                g_9EC2[list[j]].f_0B = 8;
+            }
+        }
+        if (sum < 4)
+            continue;
+        FUN_EC810(g_9EC2[list[0]].f_00, g_9EC2[list[0]].f_01, g_9EC2[list[0]].f_02);
+        for (j = 0; j < count; j++) {
+            if (g_9EC2[list[j]].f_0B == 8) {
+                g_9EC2[list[j]].f_09 = 0;
+                g_9EC2[list[j]].f_0B = 0;
+                g_9EC2[list[j]].f_07 = 1;
+            }
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 != -1 && g_9EC2[i].f_0B == 0x6F)
+            g_9EC2[i].f_0B = 8;
+    }
 }
 
 int far FUN_484DF(void)
