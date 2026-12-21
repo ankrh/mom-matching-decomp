@@ -10,10 +10,10 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        PUBLIC  _g_71E0, _g_71E2, _g_71E4
-_g_71E0 dw      0                               ; tick count at the mark, low word
-_g_71E2 dw      0                               ; tick count at the mark, high word
-_g_71E4 dw      1                               ; FUN_072A2 waits only while this is nonzero
+        PUBLIC  _timer_mark_lo, _timer_mark_hi, _pauses_enabled
+_timer_mark_lo dw      0                               ; tick count at the mark, low word
+_timer_mark_hi dw      0                               ; tick count at the mark, high word
+_pauses_enabled dw      1                               ; FUN_072A2 waits only while this is nonzero
 _DATA   ENDS
 
 S07240_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -23,7 +23,7 @@ S07240_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; void far FUN_07246(void)
 ;
 ; Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second)
-; into g_71E0 (low word) and g_71E2 (high word). The routines below measure from it.
+; into timer_mark_lo (low word) and timer_mark_hi (high word). The routines below measure from it.
 ;
 ; Takes no arguments, returns nothing. Changes AX; saves ES.
 _FUN_07246 PROC FAR
@@ -35,9 +35,9 @@ _FUN_07246 PROC FAR
 
         ; Store the 32-bit tick count as the mark
         mov     ax, word ptr es:[BIOS_TICKS_LO]
-        mov     word ptr _g_71E0, ax
+        mov     word ptr _timer_mark_lo, ax
         mov     ax, word ptr es:[BIOS_TICKS_HI]
-        mov     word ptr _g_71E2, ax
+        mov     word ptr _timer_mark_hi, ax
 
         pop     es
         ret
@@ -56,7 +56,7 @@ _FUN_0725C PROC FAR
         mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
         mov     ax, word ptr es:[BIOS_TICKS_LO]
-        sub     ax, word ptr _g_71E0
+        sub     ax, word ptr _timer_mark_lo
 
         pop     es
         ret
@@ -101,7 +101,7 @@ L07281:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
         mov     ax, word ptr es:[BIOS_TICKS_LO]
-        sub     ax, word ptr _g_71E0
+        sub     ax, word ptr _timer_mark_lo
 
         ; Give up if the count is below the mark or 4 or more ticks past it
         js      L07279
@@ -127,13 +127,13 @@ pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 ; int far FUN_072A2(int pause_ticks)
 ;
 ; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (FUN_07246), or
-; until the player presses a key, holds a mouse button or clicks. Does nothing while g_71E4 is
+; until the player presses a key, holds a mouse button or clicks. Does nothing while pauses_enabled is
 ; 0. Uses the 32-bit tick count, and gives up if it has fallen below the mark (midnight) or the
 ; mark lies 400 ticks (about 22 seconds) or more back.
 ;
 ; Returns AX: the nonzero result of the input routine that ended the pause; else the ticks since
 ; the mark less pause_ticks once they have passed, or the ticks since the mark when it gave up;
-; AX as on entry when g_71E4 is 0. Changes AX, BX, CX and DX, and what the input routines
+; AX as on entry when pauses_enabled is 0. Changes AX, BX, CX and DX, and what the input routines
 ; change; saves ES.
 _FUN_072A2 PROC FAR
         push    bp
@@ -141,7 +141,7 @@ _FUN_072A2 PROC FAR
         push    es
 
         ; Pauses switched off: return at once
-        cmp     word ptr _g_71E4, 0
+        cmp     word ptr _pauses_enabled, 0
         jne     L072B0
 L072AD:
         pop     es
@@ -177,8 +177,8 @@ L072D4:
         mov     es, bx
         mov     ax, word ptr es:[BIOS_TICKS_LO]
         mov     dx, word ptr es:[BIOS_TICKS_HI]
-        sub     ax, word ptr _g_71E0
-        sbb     dx, word ptr _g_71E2
+        sub     ax, word ptr _timer_mark_lo
+        sbb     dx, word ptr _timer_mark_hi
 
         ; Give up if the count is below the mark or 400 (190h) or more ticks past it
         js      L072AD

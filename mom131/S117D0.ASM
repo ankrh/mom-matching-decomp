@@ -353,7 +353,7 @@ _FUN_11964 ENDP
 ;
 ; FUN_11964's dissolve, with a pause of about 3 timer ticks (FUN_07246, FUN_0726C) between its
 ; four passes, so that it shows in four visible steps. The timer routines run with DS still at
-; the back page, so the mark goes to video memory at DS:g_71E0 rather than to DGROUP, in the
+; the back page, so the mark goes to video memory at DS:timer_mark_lo rather than to DGROUP, in the
 ; plane last selected for both reading and writing; both use the same place, so the pause works.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
