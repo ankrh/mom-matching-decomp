@@ -81,7 +81,7 @@ int far FUN_62084(int p1, int p2)
     FUN_1E9D3();
     g_6F9A = 0;
     result = 1;
-    if (player == g_BD8C) {
+    if (player == human_player) {
         if (event_music == 1) {
             h = FUN_08266("MUSIC", 0x69, g_9390);
             FUN_2467B(h);
@@ -100,10 +100,10 @@ int far FUN_62084(int p1, int p2)
     if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
         g_6F9A = 0;
         result = FUN_736A0(idx, player);
-        if (player == g_BD8C)
+        if (player == human_player)
             FUN_103D1(2, &lair_sites[idx].flags);
     }
-    if (result == 1 && player == g_BD8C) {
+    if (result == 1 && player == human_player) {
         delay = 60;
         FUN_1E9D3();
         FUN_4A5D0();
@@ -118,11 +118,11 @@ int far FUN_62084(int p1, int p2)
     if (result == 1) {
         count = 0;
         FUN_62BF2(player, idx, items, &spell, &slot, &prisoner, &total, &count, ids);
-        if (player == g_BD8C)
+        if (player == human_player)
             FUN_62617(idx, delay, items, spell, prisoner, total, count, ids);
         FUN_62B1B(idx, player);
         g_6F9A = 0;
-        if (prisoner != -1 && player == g_BD8C) {
+        if (prisoner != -1 && player == human_player) {
             FUN_4D9D7();
             if (FUN_A2144(prisoner, slot, 2) == 1) {
                 unit_list[unit_count - 1].x = g_C480;
@@ -131,7 +131,7 @@ int far FUN_62084(int p1, int p2)
             }
             FUN_4D9ED();
         }
-        if (lair_sites[idx].num_items > 0 && player == g_BD8C) {
+        if (lair_sites[idx].num_items > 0 && player == human_player) {
             save = g_9990;
             FUN_1E9D3();
             FUN_4A5D0();
@@ -157,7 +157,7 @@ int far FUN_62084(int p1, int p2)
     g_6F96 = 0;
     g_6F98 = 0;
     g_6F9A = 0;
-    if (player == g_BD8C)
+    if (player == human_player)
         FUN_9545B(0);
     return result;
 }

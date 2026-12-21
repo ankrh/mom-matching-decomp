@@ -1,12 +1,12 @@
 /*
    FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and g_9990 to 5.
-   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player human_player's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
    FUN_5A0F5: opens the wizard status screen, redraws it until Escape is pressed, and restores the display.
-   FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
-   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (map_plane/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
+   FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player human_player has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
+   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (map_plane/map_view_x/map_view_y) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane cartographer_plane, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
    FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
@@ -122,7 +122,7 @@ void far FUN_596A8(void)
 
     strcpy(gold, " gold,");
     strcpy(unrest, "% unrest");
-    rate = wizard_records[g_BD8C].tax_rate;
+    rate = wizard_records[human_player].tax_rate;
     strcpy(buf[0], "0");
     strcat(buf[0], gold);
     strcat(buf[0], "\x1d;");
@@ -171,7 +171,7 @@ void far FUN_596A8(void)
     choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
     FUN_1A147();
     if (choice != -1)
-        wizard_records[g_BD8C].tax_rate = choice;
+        wizard_records[human_player].tax_rate = choice;
     FUN_BC4A0();
 }
 
@@ -265,15 +265,15 @@ void far FUN_59AA4(void)
         turn++;
     }
     for(i=1;i<num_players;i++)
-        if(wizard_fortresses[i].active==1 && wizard_records[g_BD8C].contacted[i]==1)
+        if(wizard_fortresses[i].active==1 && wizard_records[human_player].contacted[i]==1)
             FUN_5A027(i,limit,start);
-    FUN_5A027(g_BD8C,limit,start);
+    FUN_5A027(human_player,limit,start);
     palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];
     palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
     palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
     FUN_0C6BD(3,palette); FUN_0C54E(3,15,0,0); FUN_0C62F(0xfe);
     FUN_0CC63(10,23,wizard_records[0].name);
-    for(i=1;i<num_players;i++) if(wizard_records[g_BD8C].contacted[i]==1) {
+    for(i=1;i<num_players;i++) if(wizard_records[human_player].contacted[i]==1) {
         palette[0]=colors[wizard_records[i].banner]; palette[1]=colors[wizard_records[i].banner];
         palette[2]=colors[wizard_records[i].banner]; palette[3]=colors[wizard_records[i].banner];
         palette[4]=colors[wizard_records[i].banner]; palette[5]=colors[wizard_records[i].banner];
@@ -403,7 +403,7 @@ void far FUN_5A213(void)
     FUN_0C62F(0xfe);
     row = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_records[human_player].contacted[i] == 1) {
             x = 0x23;
             vals[0] = wizard_records[i].astrologer_army_strength;
             vals[1] = wizard_records[i].astrologer_magic_power;
@@ -462,14 +462,14 @@ void far FUN_5A539(void)
         if (input == map) {
             done = 1;
             map_plane = cartographer_plane;
-            g_BD8A = x;
-            g_BD88 = y;
+            map_view_x = x;
+            map_view_y = y;
             num_cur_group_units = 0;
-            FUN_4E4C0(&g_BD8A, &g_BD88, x, y, map_plane);
+            FUN_4E4C0(&map_view_x, &map_view_y, x, y, map_plane);
             FUN_4D9D7();
             FUN_4E310();
             FUN_4E3F2();
-            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+            FUN_4DCE7(map_view_x, map_view_y, map_plane);
             FUN_D24E0();
         }
         if (!done) {
@@ -569,7 +569,7 @@ void far FUN_5A906(int plane)
     FUN_0C662(1);
     n = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_records[human_player].contacted[i] == 1) {
             FUN_13913(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
             FUN_0CC63(0x10d, n * 9 + 0x52, wizard_records[i].name);
             n++;
@@ -619,7 +619,7 @@ void far FUN_5A906(int plane)
             x = cartographer_map_x + unit_list[i].x * 4 + 2;
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
             if (unit_list[i].owner != -1) {
-                if (unit_list[i].owner == g_BD8C)
+                if (unit_list[i].owner == human_player)
                     FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 else {
                     if (unit_list[i].owner == 5)

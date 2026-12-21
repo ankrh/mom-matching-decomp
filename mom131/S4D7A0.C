@@ -1,6 +1,6 @@
 /*
  * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting g_9748/g_9746, refreshes the unit grid when it moved, then redraws the map view.
- * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets g_BD8A.
+ * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets map_view_x.
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
  * FUN_4D9D7 sets group_blink_frame to -1.
  * FUN_4D9E2 sets group_blink_frame to -2.
@@ -88,9 +88,9 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
         FUN_4E310();
         FUN_4E3F2();
         FUN_4DCE7(x, y, plane);
-        if (player == g_BD8C) {
-            g_BD8A = x;
-            g_BD88 = y;
+        if (player == human_player) {
+            map_view_x = x;
+            map_view_y = y;
         }
     }
     FUN_4E61C(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
@@ -114,8 +114,8 @@ void far FUN_4D970(void)
         g_974C = g_974C + 60;
     if (g_974A < 0)
         g_974A = 0;
-    if (g_BD8A == 0 && g_974C > 49)
-        g_BD8A = 60;
+    if (map_view_x == 0 && g_974C > 49)
+        map_view_x = 60;
 }
 
 int far FUN_4D9C7(int p1)
@@ -338,7 +338,7 @@ void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
     if (mapy + height >= 39) mapy = 40 - (height + 1);
     FUN_D24F1();
     FUN_D24E0();
-    if (mapy - g_BD88 < 0) {
+    if (mapy - map_view_y < 0) {
         mapy++;
         y += 18;
     }
@@ -355,7 +355,7 @@ void far FUN_4E310(void)
         if (value == 0) value = 1;
         if (unit_types[unit_list[i].unit_type].transport_capacity > 0) value += 50;
         if (unit_list[i].owner == -1) value = -1;
-        if (unit_list[i].owner != g_BD8C && FUN_51E69(i) == 1) value = -1;
+        if (unit_list[i].owner != human_player && FUN_51E69(i) == 1) value = -1;
         unit_list[i].draw_priority = value;
     }
 }

@@ -143,7 +143,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     FUN_0F3BB(0, 0xF3);
     FUN_0F29D();
-    FUN_6D18C(g_C586 == g_BD8C ? 0 : g_C588 - n32);
+    FUN_6D18C(g_C586 == human_player ? 0 : g_C588 - n32);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -155,7 +155,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     g_C432 = 0;
     FUN_6C5C7();
     g_C406 = 0;
-    FUN_6D18C(g_C586 == g_BD8C ? 0 : g_C588 - n32);
+    FUN_6D18C(g_C586 == human_player ? 0 : g_C588 - n32);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -170,8 +170,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     winner = FUN_7B750();
     if (winner != -1) done = -1;
     g_C51E = 0;
-    if (g_C586 == g_BD8C) {
-        FUN_7A80A(g_BD8C);
+    if (g_C586 == human_player) {
+        FUN_7A80A(human_player);
     } else {
         FUN_6D18C(g_C588 - n32);
     }
@@ -257,7 +257,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         battle_units[g_C582].owner = g_C586;
                     }
                 }
-                FUN_7A80A(g_BD8C);
+                FUN_7A80A(human_player);
                 FUN_6D3EE();
                 key = -1;
                 redraw = 1;
@@ -270,7 +270,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (battle_units[g_C582].confusion == 1 && battle_units[g_C582].moves > 0) {
                 FUN_7AAD8(g_C582);
-                FUN_7A80A(g_BD8C);
+                FUN_7A80A(human_player);
                 FUN_6D3EE();
                 key = -1;
                 redraw = 1;
@@ -338,7 +338,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 row = FUN_DBA05(x + 4, y + 4);
                 unit = g_C524[row][col];
                 if (unit >= 0 && battle_units[unit].status == 0) {
-                    if (battle_units[unit].owner == g_BD8C) {
+                    if (battle_units[unit].owner == human_player) {
                         if (g_C582 == unit) {
                             FUN_071FF();
                             FUN_1A147();
@@ -397,7 +397,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         || FUN_7458C(g_C582) == 1 || battle_units[g_C582].charges > 0)) {
                     FUN_7AFEE(g_C582);
                 } else if (g_C438 == 1) {
-                    sel = ((int (far *)(int, int, int, int))FUN_831CB)(g_BD8C + 20, g_C480,
+                    sel = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 20, g_C480,
                         g_C47E, g_C47C);
                     switch (sel) {
                     case 0:
@@ -431,7 +431,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 g_C406 = 0;
                 FUN_071FF();
                 battle_units[g_C582].action = 5;
-                FUN_7A80A(g_BD8C);
+                FUN_7A80A(human_player);
                 FUN_6D3EE();
                 g_C79C = 1;
             }
@@ -454,7 +454,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_071FF();
                 battle_units[g_C582].action = 4;
                 battle_units[g_C582].moves = 0;
-                FUN_7A80A(g_BD8C);
+                FUN_7A80A(human_player);
                 FUN_6D3EE();
                 if (g_C51E == 1) redraw = 1;
                 g_C79C = 1;
@@ -492,7 +492,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (done == 0 && g_C51E == 1 && g_C406 == 0) {
                 g_C51E = 0;
                 FUN_74699();
-                FUN_7A80A(g_BD8C);
+                FUN_7A80A(human_player);
                 FUN_6D3EE();
                 key = -1;
                 redraw = 1;
@@ -524,7 +524,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_129A0();
     if (opponent_fled == 1) {
         outcome = 5;
-    } else if (winner == g_BD8C) {
+    } else if (winner == human_player) {
         outcome = 1;
     } else if (fled == 1) {
         outcome = 3;

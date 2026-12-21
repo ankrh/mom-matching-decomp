@@ -196,7 +196,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
                     done = -1;
-                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+                    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 } else {
                     FUN_22515();
                     FUN_224B9(FUN_529D6, 1);
@@ -232,15 +232,15 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 strcat(text_buf, "\x01?");
             } else {
                 strcpy(text_buf, "Do you wish to dismiss \x02");
-                strcat(text_buf, wizard_records[g_BD8C].heroes[unit_list[unit_view_unit].hero_idx].name);
+                strcat(text_buf, wizard_records[human_player].heroes[unit_list[unit_view_unit].hero_idx].name);
                 strcat(text_buf, "\x01?");
             }
             FUN_1A147();
             if (FUN_CF300(text_buf) == 1) {
                 done = 1;
                 FUN_45A73(unit_view_unit);
-                FUN_485E0(g_BD8C);
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane,
+                FUN_485E0(human_player);
+                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 FUN_4E310();
                 FUN_4E3F2();

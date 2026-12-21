@@ -85,7 +85,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     }
     if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
         (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
-        if (attacker == g_BD8C) {
+        if (attacker == human_player) {
             strcpy(message_buffer, "You have a treaty with ");
             strcat(message_buffer, wizard_records[defender].name);
             strcat(message_buffer, ".  Do you still wish to attack?");
@@ -109,7 +109,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         result = 1;
         l8 = 0;
         FUN_9F3E7(count, units);
-    } else if ((attacker == g_BD8C || defender == g_BD8C) && strategic_combat_only == 0) {
+    } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
         FUN_24A57();
         result = FUN_6B110(attacker, defender, units, count, g_C480, g_C47E, g_C47C, (int)&l8,
             (int)buf);
@@ -145,7 +145,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                         FUN_6652C(attacker, defender);
                     if (city_razed == 0) {
                         FUN_3E4F9(combat_target_idx, attacker);
-                        if (attacker != g_BD8C)
+                        if (attacker != human_player)
                             city_list[combat_target_idx].producing = -4;
                     }
                 }
@@ -188,8 +188,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     combat_target_type = -1;
     FUN_D887C();
     FUN_4A5D0();
-    if (attacker == g_BD8C || defender == g_BD8C) {
-        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    if (attacker == human_player || defender == human_player) {
+        FUN_4DCE7(map_view_x, map_view_y, map_plane);
         FUN_B16B3();
         FUN_127E3();
     }
@@ -245,8 +245,8 @@ int far FUN_73718(int attacker, int unit, int plane)
     attack_from_x = x;
     attack_from_y = y;
     combat_target_type = 0;
-    FUN_453FB(x, y, z, g_BD8C, &count, units);
-    FUN_72D60(g_BD8C, defender, count, units);
+    FUN_453FB(x, y, z, human_player, &count, units);
+    FUN_72D60(human_player, defender, count, units);
 }
 
 void far FUN_737AA(int i, int player)
@@ -262,22 +262,22 @@ void far FUN_737AA(int i, int player)
 void far FUN_73838(void)
 {
     int oldx, oldy, x, y;
-    oldx = g_BD8A;
-    oldy = g_BD88;
+    oldx = map_view_x;
+    oldy = map_view_y;
     FUN_489B8(&x, &y, g_C480, g_C47E, g_C47C);
-    g_BD8A = x;
-    g_BD88 = y;
+    map_view_x = x;
+    map_view_y = y;
     FUN_4E310();
     FUN_4DCE7(x, y, g_C47C);
     FUN_D24E0();
     FUN_4A5FE();
-    FUN_4948F(&x, &y, g_C47C, x, y, g_BD8C);
+    FUN_4948F(&x, &y, g_C47C, x, y, human_player);
     FUN_06DC3();
     FUN_127E3();
     FUN_D24E0();
     FUN_07246();
     FUN_0726C(6);
-    g_BD8A = oldx;
-    g_BD88 = oldy;
+    map_view_x = oldx;
+    map_view_y = oldy;
 }
 

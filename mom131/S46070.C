@@ -2,7 +2,7 @@
  * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
  * FUN_46204 does nothing.
- * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
+ * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
@@ -60,7 +60,7 @@ void far FUN_46209(void)
     FUN_46070();
     FUN_459C4();
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_D24E0();
     FUN_957C0();
     FUN_3A631();
@@ -69,7 +69,7 @@ void far FUN_46209(void)
     if (end_of_turn_summary == 1)
         FUN_A0A45(0);
     if (num_production_reports > 0) {
-        FUN_485E0(g_BD8C);
+        FUN_485E0(human_player);
         for (i = 0; i < num_production_reports; i++) {
             if (production_reports[i].city != -1) {
                 g_9644 = production_reports[i].city;
@@ -99,7 +99,7 @@ void far FUN_46209(void)
                     city_list[g_9644].producing = 2;
                 } else {
                     completed_building = production_reports[i].producing;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x, city_list[g_9644].y, map_plane);
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x, city_list[g_9644].y, map_plane);
                     FUN_3C6F1(5, 0x65, g_9644, completed_building);
                 }
                 g_9990 = 0;
@@ -113,12 +113,12 @@ void far FUN_46209(void)
     g_9990 = 5;
     num_production_reports = 0;
     FUN_4663C();
-    FUN_485E0(g_BD8C);
+    FUN_485E0(human_player);
     FUN_45798();
-    if (wizard_records[g_BD8C].casting_cost_left <= 0 && wizard_records[g_BD8C].casting_spell > 0)
-        FUN_B29D4(g_BD8C);
+    if (wizard_records[human_player].casting_cost_left <= 0 && wizard_records[human_player].casting_spell > 0)
+        FUN_B29D4(human_player);
     all_units_moved = 0;
-    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
     FUN_4D9ED();
 }
 
@@ -126,7 +126,7 @@ void far FUN_46509(void)
 {
     int i;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != g_BD8C) {
+        if (unit_list[i].owner != human_player) {
             unit_list[i].finished = 0;
             if (unit_list[i].order == 1 || unit_list[i].order == 2 || unit_list[i].order == 6)
                 unit_list[i].finished = 1;

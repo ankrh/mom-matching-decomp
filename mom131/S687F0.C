@@ -1,5 +1,5 @@
 /*
- * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (g_BD8C) sets f_188[i] to 1 and clears f_158 both ways.
+ * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (human_player) sets f_188[i] to 1 and clears f_158 both ways.
  * FUN_6885B: unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
  * FUN_68EE4: when wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
@@ -15,10 +15,10 @@ void far FUN_687F0(void)
     int i;
 
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[g_BD8C].greeting_state[i] == 0 && wizard_records[g_BD8C].contacted[i] == 1) {
-            wizard_records[g_BD8C].greeting_state[i] = 1;
-            wizard_records[g_BD8C].treaty[i] = 0;
-            wizard_records[i].treaty[g_BD8C] = 0;
+        if (wizard_records[human_player].greeting_state[i] == 0 && wizard_records[human_player].contacted[i] == 1) {
+            wizard_records[human_player].greeting_state[i] = 1;
+            wizard_records[human_player].treaty[i] = 0;
+            wizard_records[i].treaty[human_player] = 0;
         }
     }
 }
@@ -29,7 +29,7 @@ int far FUN_6885B(void)
     register int i;
     register int chance;
 
-    if (wizard_records[g_BD8C].casting_spell == 214) return 0;
+    if (wizard_records[human_player].casting_spell == 214) return 0;
     FUN_65C47();
     for (i = 1; i < num_players; i++) {
         if (wizard_fortresses[i].active == 0) {
@@ -90,7 +90,7 @@ int far FUN_68A41(int a, int b)
                 if (i != j) wizard_records[i].treaty[j] = 2;
         return 0;
     }
-    if (a == g_BD8C && game_turn < 100) return 0;
+    if (a == human_player && game_turn < 100) return 0;
     if (wizard_records[a].treaty[b] >= 3) return 0;
     if (!(wizard_records[a].treaty[b] < 3 && wizard_records[a].contacted[b] == 1 && wizard_fortresses[a].active != 0)) return 0;
     if (wizard_records[b].personality == 3 && FUN_0FFA8(300) <= game_difficulty && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
@@ -187,7 +187,7 @@ void far FUN_6903C(register int player)
 int far FUN_690DF(void)
 {
     int i;
-    if (wizard_records[g_BD8C].casting_spell == 214) return 0;
+    if (wizard_records[human_player].casting_spell == 214) return 0;
     for (i = 1; i < num_players; i++) {
         if (wizard_records[0].diplomacy_message[i]) {
             diplomacy_wizard = i;

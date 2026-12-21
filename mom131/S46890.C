@@ -1,7 +1,7 @@
 /*
  * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
  * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if FUN_4A356 then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
- * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
+ * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for human_player.
  * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets special_action and runs four checks on the collected unit list.
@@ -14,7 +14,7 @@
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
- * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
+ * FUN_484DF checks whether any entry for human_player has a type other than 1, 3 or 8.
  */
 #include "MOM.H"
 int far FUN_46890(int index)
@@ -166,7 +166,7 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
             }
         }
     }
-    if (player == g_BD8C) {
+    if (player == human_player) {
         FUN_485E0(player);
         FUN_4E310();
         FUN_4E3F2();
@@ -655,7 +655,7 @@ int far FUN_47FF7(int count, int *list)
         if (roll <= 25) {
             ok = 1;
             magic_nodes[node].f_2E = magic_nodes[node].f_2E ^ 2;
-        } else if (owner == g_BD8C)
+        } else if (owner == human_player)
             FUN_CF636("The Guardian Spirit occupying this node kills your spirit.");
     } else
         ok = 1;
@@ -733,7 +733,7 @@ int far FUN_484DF(void)
     register int count;
     count = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == g_BD8C && unit_list[i].order != 1 &&
+        if (unit_list[i].owner == human_player && unit_list[i].order != 1 &&
             unit_list[i].order != 3 && unit_list[i].order != 8)
             count++;
     }

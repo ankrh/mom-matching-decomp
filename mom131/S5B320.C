@@ -2,7 +2,7 @@
  * FUN_5B320: founds an outpost (new city_list record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
- * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(screen_space, 1).
+ * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls FUN_07D1E(screen_space, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
  * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
@@ -31,7 +31,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             city_list[city].plane = plane;
             city_list[city].owner = owner;
             city_list[city].race = race;
-            if (owner == g_BD8C) {
+            if (owner == human_player) {
                 FUN_24A57();
                 if (event_music == 1) {
                     music = FUN_08266("MUSIC", 0x6b, g_9390);
@@ -46,7 +46,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             }
             for (i = 0; i < num_players; i++) {
                 if (wizard_records[i].enchantments[23] > 0) {
-                    if (i == g_BD8C)
+                    if (i == human_player)
                         FUN_45B1F(x, y, plane, 1);
                     else
                         FUN_103D1(i, &city_list[city].known_to_wizards);
@@ -64,7 +64,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             FUN_C56FA();
             result = 1;
         } else {
-            if (owner == g_BD8C)
+            if (owner == human_player)
                 FUN_CF636("No more outposts may be built.");
             result = 0;
         }
@@ -118,21 +118,21 @@ void far FUN_5B593(int p1, int p2, int p3)
             FUN_071FF();
             done = -1;
         }
-        for (i = 0; i < g_BF92; i++) {
-            if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
+        for (i = 0; i < num_shown_city_spells; i++) {
+            if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
                 FUN_071FF();
                 FUN_1A147();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, city_spell_names[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
-                    FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
-                    FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
-                    g_BF96 = 0;
-                    if (g_BF9A > 6)
-                        g_BF96 = 1;
+                    FUN_3EA00(g_9644, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    FUN_3FC9A(g_9644, city_spell_list, city_spell_owners, &num_city_spells);
+                    city_spells_scroll = 0;
+                    if (num_city_spells > 6)
+                        city_spells_scroll = 1;
                     else
-                        g_BF98 = 0;
+                        first_shown_city_spell = 0;
                 }
                 FUN_22515();
                 FUN_224B9(FUN_5B9BC, 1);
@@ -143,25 +143,25 @@ void far FUN_5B593(int p1, int p2, int p3)
                 break;
             }
         }
-        if (input == g_BF86) {
+        if (input == city_spells_up_control) {
             FUN_071FF();
-            g_BF98 -= 6;
-            if (g_BF98 < 0) g_BF98 = g_BF9A / 6 * 6;
+            first_shown_city_spell -= 6;
+            if (first_shown_city_spell < 0) first_shown_city_spell = num_city_spells / 6 * 6;
             redraw = 1;
         }
-        if (input == g_BF84) {
+        if (input == city_spells_down_control) {
             FUN_071FF();
-            g_BF98 += 6;
-            if (g_BF98 >= g_BF9A) g_BF98 = 0;
+            first_shown_city_spell += 6;
+            if (first_shown_city_spell >= num_city_spells) first_shown_city_spell = 0;
             redraw = 1;
         }
         for (i = 0; i < num_outpost_units; i++) {
             if (group_unit_controls[i] == input) {
                 FUN_071FF();
-                if (city_list[g_9644].owner == g_BD8C) {
+                if (city_list[g_9644].owner == human_player) {
                     map_focus_x = city_list[g_9644].x;
                     map_focus_y = city_list[g_9644].y;
-                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, map_focus_x, map_focus_y);
+                    FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, map_focus_x, map_focus_y);
                 }
                 done = -1;
                 break;
@@ -249,9 +249,9 @@ void far FUN_5BC07(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    g_BF9E = FUN_07B09(52);
-    g_BF9C = FUN_07B09(52);
-    g_BFA0 = FUN_07B09(52);
+    city_spell_list = FUN_07B09(52);
+    city_spell_owners = FUN_07B09(52);
+    city_spell_controls = FUN_07B09(52);
     r = FUN_07D1E(screen_space, 1);
 }
 
@@ -348,7 +348,7 @@ void far FUN_5C048(int p1)
 {
     int i;
     for (i = 0; i < city_count; i++) {
-        if (p1 == g_BD8C)
+        if (p1 == human_player)
             FUN_45B1F(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
         else
             FUN_103D1(p1, &city_list[i].known_to_wizards);

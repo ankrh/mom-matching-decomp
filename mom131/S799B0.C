@@ -2,7 +2,7 @@
    FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
    FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
    columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
-   FUN_79F7B: for two players (g_C43E, g_BD8C), fills combat_effects entries for each of four
+   FUN_79F7B: for two players (g_C43E, human_player), fills combat_effects entries for each of four
    per-player counts that is positive, then sets num_enchantment_rows to the larger player's entry count.
    FUN_7A10C: clears combat_effects's 14 entries, fills them from game state, pads to even, count in num_common_effects.
    FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
@@ -22,7 +22,7 @@
    FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
-   FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
+   FUN_831CB for human_player + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
 int movement_icons[3];     /* walking, flying, swimming or sailing */
@@ -262,7 +262,7 @@ void far FUN_79F7B(void)
                 slot += 2;
             }
         }
-        player = g_BD8C;
+        player = human_player;
         slot = num_common_effects + 1;
         if (pass == 0) {
             first = num_combat_effects;
@@ -382,7 +382,7 @@ int far FUN_7A36B(void)
                 n++;
             }
         }
-        player = g_BD8C;
+        player = human_player;
     }
     switch (combat_map->structure) {
     case 9:
@@ -785,7 +785,7 @@ void far FUN_7AFEE(int unit)
         choice = FUN_CF89D(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:
-            result = ((int (far *)(int, int, int, int))FUN_831CB)(g_BD8C + 0x14, g_C480, g_C47E, g_C47C);
+            result = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 0x14, g_C480, g_C47E, g_C47C);
             switch (result) {
             case 2:
                 g_C438 = 0;

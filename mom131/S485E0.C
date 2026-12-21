@@ -28,7 +28,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     FUN_486FD();
     path_shown = 0;
     chosen = -1;
-    if (p1 == g_BD8C) {
+    if (p1 == human_player) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].order == 3) chosen = unit;
@@ -312,7 +312,7 @@ int far FUN_49009(int p1, int p2, int p3)
     city1 = FUN_4A496(p1, p2, p3);
     if (city1 == -1)
         return 0;
-    FUN_453FB(p1, p2, p3, g_BD8C, &cnt, buf);
+    FUN_453FB(p1, p2, p3, human_player, &cnt, buf);
     if (cnt >= 9)
         return 0;
     count = 0;
@@ -347,7 +347,7 @@ int far FUN_49009(int p1, int p2, int p3)
             FUN_45B1F(p1, p2, p3, va);
             map_focus_x = city_list[city1].x;
             map_focus_y = city_list[city1].y;
-            FUN_46F75(v8, &g_BD8A, &g_BD88, &p3);
+            FUN_46F75(v8, &map_view_x, &map_view_y, &p3);
             result = 1;
             FUN_6DA79();
         }

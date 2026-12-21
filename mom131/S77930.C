@@ -19,8 +19,8 @@ int far FUN_77930(int owner)
     int x, y, plane;
     int i;
 
-    x = g_BD8A;
-    y = g_BD88;
+    x = map_view_x;
+    y = map_view_y;
     plane = map_plane;
     if (time_stop_player > 0 && owner + 1 != time_stop_player)
         return 0;
@@ -37,10 +37,10 @@ int far FUN_77930(int owner)
             }
         }
     }
-    g_BD8A = x;
-    g_BD88 = y;
-    g_974C = g_BD8A;
-    g_974A = g_BD88;
+    map_view_x = x;
+    map_view_y = y;
+    g_974C = map_view_x;
+    g_974A = map_view_y;
     map_plane = plane;
 }
 
@@ -140,10 +140,10 @@ int far FUN_77CDA(int unit)
     owner = unit_list[unit].owner;
     ux = unit_list[unit].x;
     uy = unit_list[unit].y;
-    x = g_BD8A;
-    y = g_BD88;
-    g_BD8A = x;
-    g_BD88 = y;
+    x = map_view_x;
+    y = map_view_y;
+    map_view_x = x;
+    map_view_y = y;
     result = FUN_46C43(owner, unit, a, b, &x, &y, plane);
 }
 

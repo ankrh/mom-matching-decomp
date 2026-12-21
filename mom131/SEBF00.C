@@ -60,7 +60,7 @@ void far FUN_EBF00(void)
     settings_control = FUN_1DCC9(0xac, y, 0xe5, y + 0xd, "", -1);
     FUN_0DE88(3, 1, 3);
     for (i = 0; i < 8; i++)
-        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, g_BDDE[i], 0x13, 0, save_slot_highlight, -1);
+        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
     FUN_224B9(FUN_EC474, 1);
@@ -178,7 +178,7 @@ void far FUN_EC64B(void)
 void far FUN_EC67E(void)
 {
     int i;
-    g_BD8C = 0;
+    human_player = 0;
     screen_transition = 0;
     FUN_C2D99();
     FUN_38820();

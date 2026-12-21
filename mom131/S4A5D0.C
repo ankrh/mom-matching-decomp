@@ -2,7 +2,7 @@
  * FUN_4A5D0: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
  * FUN_4A5E7: sets minimap_picture to the result of FUN_07D1E(screen_space, 0x12f).
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
- *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane map_plane with minimap_picture.
+ *   for (map_view_x + 6) % 60, map_view_y + 5, and draws it with FUN_D37D3 on plane map_plane with minimap_picture.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
  * FUN_4AB36: sets a help region and draws graphics when all_units_moved is 1.
  * FUN_4AB89: sets shortage_flash to -1.
@@ -37,7 +37,7 @@ void far FUN_4A5FE(void)
     x = 58;
     y = 30;
     FUN_4DB8C(x, y);
-    FUN_4E61C(&a, &b, (g_BD8A + 6) % 60, g_BD88 + 5, x, y);
+    FUN_4E61C(&a, &b, (map_view_x + 6) % 60, map_view_y + 5, x, y);
     FUN_D37D3(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
 }
 
@@ -59,7 +59,7 @@ void far FUN_4A662(void)
     help_regions[16].help_entry = 0xea;
     help_regions[24].help_entry = 0xeb;
     FUN_13913(0xf0, 0x4c, g_952E);
-    FUN_96496(g_BD8C, &gold, &food, &mana);
+    FUN_96496(human_player, &gold, &food, &mana);
     colors[0] = 0xc6;
     colors[1] = 0xc6;
     colors[2] = 0xc6;
@@ -211,7 +211,7 @@ void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
     for (i = 0; i < count; i++) {
         x = xs[i];
         y = ys[i];
-        if (FUN_50C2C(g_BD8A, g_BD88, &x, &y) == 1)
+        if (FUN_50C2C(map_view_x, map_view_y, &x, &y) == 1)
             FUN_13913(x + 8, y + 6, g_95F2);
     }
 }

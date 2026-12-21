@@ -49,7 +49,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     register int id, ok;
 
     screen_transition = 0;
-    spell_target_spell = wizard_records[g_BD8C].casting_spell;
+    spell_target_spell = wizard_records[human_player].casting_spell;
     casting_cycle_down = 0;
     casting_cycle_up = 0;
     spell_target_kind = kind;
@@ -67,7 +67,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_50CC9();
     FUN_50CFA(spell_target_kind, spell);
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_50F0A();
     FUN_D24E0();
     FUN_4A5FE();
@@ -91,7 +91,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (input == plane_control) {
             FUN_071FF();
-            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+            FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
@@ -101,7 +101,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         if (input == g_9740) {
             ok = 0;
             if (spell_target_kind == 7) {
-                id = FUN_457A2((g_BD8A + g_9750) % 60, (g_BD88 + g_974E) % 40, map_plane);
+                id = FUN_457A2((map_view_x + g_9750) % 60, (map_view_y + g_974E) % 40, map_plane);
                 if (id != -1)
                     id += 1100;
             } else {
@@ -114,7 +114,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     done = FUN_50E5B(g_9750, g_974E);
                 } else {
                     if (id < 1000) {
-                        if (unit_list[id].owner == g_BD8C) {
+                        if (unit_list[id].owner == human_player) {
                             if (spell_target_kind == 0 || spell_target_kind == 1 || spell_target_kind == 4)
                                 ok = 1;
                         } else {
@@ -125,16 +125,16 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         id = id - 1000;
                         switch (spell_target_kind) {
                         case 5:
-                            if (city_list[id].owner == g_BD8C)
+                            if (city_list[id].owner == human_player)
                                 ok = 1;
                             break;
                         case 6:
-                            if (city_list[id].owner != g_BD8C)
+                            if (city_list[id].owner != human_player)
                                 ok = 1;
                             break;
                         case 0:
                         case 1:
-                            if (city_list[id].owner == g_BD8C) {
+                            if (city_list[id].owner == human_player) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
@@ -144,7 +144,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             break;
                         case 2:
                         case 3:
-                            if (city_list[id].owner != g_BD8C) {
+                            if (city_list[id].owner != human_player) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
@@ -238,11 +238,11 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (abs(input) == g_973E) {
             FUN_071FF();
-            FUN_4E61C(&sx, &sy, (g_BD8A + 6) % 60, g_BD88 + 5, 58, 30);
+            FUN_4E61C(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             g_974C = g_9744 + sx;
             g_974A = g_9742 + sy;
             FUN_4D970();
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
+            FUN_4E4C0(&map_view_x, &map_view_y, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_50F0A();
             FUN_D24E0();
@@ -254,7 +254,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 FUN_071FF();
                 id = abs(id);
                 if (id < 1000) {
-                    if (unit_list[id].owner == g_BD8C) {
+                    if (unit_list[id].owner == human_player) {
                         if (spell_target_kind == 0 || spell_target_kind == 1) {
                             sx = g_9750 * 20;
                             sy = g_974E * 18 + 20;
@@ -292,21 +292,21 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     id = id - 1000;
                     switch (spell_target_kind) {
                     case 5:
-                        if (city_list[id].owner == g_BD8C)
+                        if (city_list[id].owner == human_player)
                             ok = 1;
                         break;
                     case 6:
-                        if (city_list[id].owner != g_BD8C)
+                        if (city_list[id].owner != human_player)
                             ok = 1;
                         break;
                     case 0:
                     case 1:
-                        if (city_list[id].owner == g_BD8C)
+                        if (city_list[id].owner == human_player)
                             ok = 1;
                         break;
                     case 2:
                     case 3:
-                        if (city_list[id].owner != g_BD8C)
+                        if (city_list[id].owner != human_player)
                             ok = 1;
                         break;
                     }
@@ -361,9 +361,9 @@ void far FUN_50AB2(void)
     g_C048 = -1000;
     g_C046 = -1000;
     FUN_446DA();
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
@@ -373,7 +373,7 @@ void far FUN_50B84(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, g_974C, g_974A, human_player);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_4AB9F();
@@ -497,9 +497,9 @@ int far FUN_50E5B(int x, int y)
     if (spell_target_col == 11) spell_target_col--;
     if (spell_target_row == 0) spell_target_row++;
     if (spell_target_row == 9) spell_target_row--;
-    spell_target = g_BD8A + x;
+    spell_target = map_view_x + x;
     if (spell_target >= 60) spell_target = spell_target - 60;
-    spell_target_y = g_BD88 + y;
+    spell_target_y = map_view_y + y;
     spell_target_plane = map_plane;
     if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != 10) {
         spell_target = -1;
@@ -517,7 +517,7 @@ void far FUN_50F0A(void)
     register int i, id;
 
     if (spell_target_kind == 7)
-        FUN_4E10C(g_BD8A, g_BD88, map_plane);
+        FUN_4E10C(map_view_x, map_view_y, map_plane);
     spell_target_mouse_regions[0].cursor = 1;
     spell_target_mouse_regions[0].hotspot = 0;
     spell_target_mouse_regions[0].x1 = 0;
@@ -539,9 +539,9 @@ void far FUN_50F0A(void)
             spell_target_mouse_regions[i].y2 = y2;
             if (spell_target_kind == 4) {
                 spell_target_mouse_regions[i].cursor = spell_target_cursor;
-                mx = g_BD8A + col;
+                mx = map_view_x + col;
                 if (mx >= 60) mx = mx - 60;
-                my = g_BD88 + row;
+                my = map_view_y + row;
                 if (square_explored[map_plane][my][mx] == 0 && spell_target_spell != 10)
                     spell_target_mouse_regions[i].cursor = 3;
             } else {
@@ -553,14 +553,14 @@ void far FUN_50F0A(void)
                         switch (spell_target_kind) {
                         case 0:
                         case 1:
-                            if (unit_list[id].owner == g_BD8C)
+                            if (unit_list[id].owner == human_player)
                                 spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             else
                                 spell_target_mouse_regions[i].cursor = 3;
                             break;
                         case 2:
                         case 3:
-                            if (unit_list[id].owner != g_BD8C)
+                            if (unit_list[id].owner != human_player)
                                 spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             else
                                 spell_target_mouse_regions[i].cursor = 3;
@@ -570,16 +570,16 @@ void far FUN_50F0A(void)
                         id = id - 1000;
                         switch (spell_target_kind) {
                         case 5:
-                            if (city_list[id].owner == g_BD8C)
+                            if (city_list[id].owner == human_player)
                                 spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             break;
                         case 6:
-                            if (city_list[id].owner != g_BD8C)
+                            if (city_list[id].owner != human_player)
                                 spell_target_mouse_regions[i].cursor = spell_target_cursor;
                             break;
                         case 0:
                         case 1:
-                            if (city_list[id].owner == g_BD8C) {
+                            if (city_list[id].owner == human_player) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = spell_target_cursor;
@@ -587,7 +587,7 @@ void far FUN_50F0A(void)
                             break;
                         case 2:
                         case 3:
-                            if (city_list[id].owner != g_BD8C) {
+                            if (city_list[id].owner != human_player) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = spell_target_cursor;
@@ -603,7 +603,7 @@ void far FUN_50F0A(void)
     }
     FUN_181FC(i, spell_target_mouse_regions);
     if (spell_target_kind == 7)
-        FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+        FUN_4DCE7(map_view_x, map_view_y, map_plane);
     spell_target_cursor_frame = (spell_target_cursor_frame + 1) % 5;
 }
 

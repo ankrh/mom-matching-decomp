@@ -1,5 +1,5 @@
 /*
- * FUN_61010: shows event event_type (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
+ * FUN_61010: shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
  * FUN_6118C: loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into event_message_record and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into event_message_text.
  * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
@@ -14,13 +14,13 @@ int far FUN_61010(void)
     int music;
     int song;
 
-    if (event_player != 99 && event_player != g_BD8C && wizard_records[g_BD8C].contacted[event_player] != 1)
+    if (event_player != 99 && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
         return 0;
     FUN_24A57();
     FUN_4A5D0();
     FUN_4D9D7();
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     FUN_127E3();
     event_message_text = FUN_07AD2(500);

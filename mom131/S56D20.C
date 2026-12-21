@@ -35,7 +35,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_7B352();
     mirror_left = 0x4B;
     mirror_top = 2;
-    if (mirror_wizard != g_BD8C) {
+    if (mirror_wizard != human_player) {
         FUN_1278A();
         FUN_56E4C();
         FUN_D1167(mirror_left, mirror_top, mirror_left + 0xB3, mirror_top + 0xC3, x1, y1, x2, y2, 1);
@@ -101,7 +101,7 @@ void far FUN_56E4C(void)
     helps[15] = 0x2BA;
     helps[16] = 0x2C0;
     helps[17] = 0x2B9;
-    if (mirror_wizard != g_BD8C)
+    if (mirror_wizard != human_player)
         FUN_D1503();
     FUN_1278A();
     FUN_13913(mirror_left, mirror_top, g_956E);
@@ -117,8 +117,8 @@ void far FUN_56E4C(void)
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     help_regions[17].help_entry = -1;
-    if (mirror_wizard != g_BD8C) {
-        relation = (wizard_records[mirror_wizard].relations[g_BD8C] + 100) / 20;
+    if (mirror_wizard != human_player) {
+        relation = (wizard_records[mirror_wizard].relations[human_player] + 100) / 20;
         FUN_0C54E(1, 15, 0, 0);
         strcpy(text_buf, "Relations:");
         strcat(text_buf, space);
@@ -131,12 +131,12 @@ void far FUN_56E4C(void)
         help_regions[14].y2 = mirror_top + 0x20;
         strcpy(text_buf, "Treaties:");
         strcat(text_buf, space);
-        strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[g_BD8C] + 11]);
+        strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] + 11]);
         FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x21, text_buf);
         help_regions[15].help_entry = -1;
-        if (wizard_records[mirror_wizard].treaty[g_BD8C] == 1)
+        if (wizard_records[mirror_wizard].treaty[human_player] == 1)
             help_regions[15].help_entry = 0x319;
-        if (wizard_records[mirror_wizard].treaty[g_BD8C] == 2)
+        if (wizard_records[mirror_wizard].treaty[human_player] == 2)
             help_regions[15].help_entry = 0x31A;
         help_regions[15].x1 = mirror_left + 0x3B;
         help_regions[15].y1 = mirror_top + 0x21;

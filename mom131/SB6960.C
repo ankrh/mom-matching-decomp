@@ -7,14 +7,14 @@
    it for 130 or 40 frames (by spell_animations) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
    city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.
-   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose g_BF90
+   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose city_view_area_controls
    value is g_CA2C: a city_size_names text (f_00 >= 100), or building_data[f_00], with destroyed_text first if
    city_list[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's map
    position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
    FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
-   area per city_view_areas entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
+   area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = FUN_1BDB9() for up to 250
    frames or until a key.
    FUN_B753F: loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx 18,
    two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 + 15 (23/24/41 for 199/75/209)
@@ -230,7 +230,7 @@ void far FUN_B6DD9(int a, int b)
     FUN_0CA11(160, 164, message_buffer);
     FUN_1291A();
     FUN_07AAB();
-    g_BF90 = FUN_07AD2(144);
+    city_view_area_controls = FUN_07AD2(144);
 }
 
 void far FUN_B6F75(void)
@@ -243,8 +243,8 @@ void far FUN_B6F75(void)
     y = 38;
     FUN_1295D();
     FUN_C60EB(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
-    for (i = 0; i < g_BF8E; i++) {
-        if (((int *)g_BF90)[i] == g_CA2C) {
+    for (i = 0; i < num_city_view_area_controls; i++) {
+        if (((int *)city_view_area_controls)[i] == g_CA2C) {
             FUN_0C5D5(1, 0, 0, 0);
             FUN_0C701(8);
             if (city_view_areas[i].building >= 100) {
@@ -324,7 +324,7 @@ int far FUN_B7148(int a, int b, int c)
     } else {
         x = city_list[a].x;
         y = city_list[a].y;
-        FUN_50C2C(g_BD8A, g_BD88, &x, &y);
+        FUN_50C2C(map_view_x, map_view_y, &x, &y);
         FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
         FUN_1278A();
         FUN_129E3();
@@ -384,14 +384,14 @@ void far FUN_B73AF(int a, int b, int c)
     }
     FUN_224B9(FUN_B6F75, 2);
     FUN_1E9D3();
-    g_BF8E = 0;
+    num_city_view_area_controls = 0;
     for (i = 0; i < num_city_view_areas; i++) {
         x1 = city_view_areas[i].x1;
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
         y2 = city_view_areas[i].y2;
-        ((int *)g_BF90)[g_BF8E] = FUN_1DCC9(x1, y1, x2, y2, no_hotkey, -1);
-        g_BF8E++;
+        ((int *)city_view_area_controls)[num_city_view_area_controls] = FUN_1DCC9(x1, y1, x2, y2, no_hotkey, -1);
+        num_city_view_area_controls++;
     }
     key = FUN_1DCC9(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
@@ -649,7 +649,7 @@ void far FUN_B7D85(void)
         py = y + i / 2 * 0x3d + 0x1b;
         if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
             if (cur_spell != 0x3a) {
-                rel = (wizard_records[i + 1].relations[g_BD8C] + 100) / 20;
+                rel = (wizard_records[i + 1].relations[human_player] + 100) / 20;
                 FUN_0CA11(px + 0x15, py + 0x31, relation_treaty_names[rel]);
             } else {
                 if (opponent_wizards[i] == g_CA2C) {

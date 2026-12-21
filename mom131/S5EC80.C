@@ -40,7 +40,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
             (unit_list[i].plane == unit_list[group_list_unit].plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == unit_list[group_list_unit].x &&
             unit_list[i].y == unit_list[group_list_unit].y) {
-            if (group_list_owner != g_BD8C && FUN_51E69(i) == 1)
+            if (group_list_owner != human_player && FUN_51E69(i) == 1)
                 continue;
             group_list_units[group_list_count] = i;
             group_list_count++;
@@ -137,7 +137,7 @@ void far FUN_5EF82(void)
     for (i = 0; i < group_list_count; i++) {
         kind = unit_list[group_list_units[i]].unit_type;
         FUN_498CB(x, y, group_list_units[i],
-                  unit_list[group_list_units[i]].owner == g_BD8C ? 1 : 3);
+                  unit_list[group_list_units[i]].owner == human_player ? 1 : 3);
         a = unit_list[group_list_units[i]].hero_idx;
         if (a != -1)
             strcpy(text_buf, wizard_records[(int)unit_list[group_list_units[i]].owner].heroes[a].name);

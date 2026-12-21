@@ -23,7 +23,7 @@
  * FUN_B1D29: when sound_effects is 1, loads into spell_sound with FUN_08283 spell `spell`'s f_1E picture
  *            (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
  * FUN_B1D9F: plays the spell_animation animation at map square x,y,z (at least 12 frames, from the
- *            fourth frame on) over spell_sound, with g_BD8A/g_BD88/map_plane set there and restored.
+ *            fourth frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.
  */
 #include "MOM.H"
 
@@ -580,12 +580,12 @@ void far FUN_B1D9F(int x, int y, int z)
     frames = FUN_13DBE(spell_animation);
     if (frames < 12)
         frames = 12;
-    save_8a = g_BD8A;
-    save_88 = g_BD88;
+    save_8a = map_view_x;
+    save_88 = map_view_y;
     save_86 = map_plane;
-    FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
+    FUN_489B8(&map_view_x, &map_view_y, x, y, z);
     map_plane = z;
-    FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
+    FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
     if (spell_sound != -1)
         FUN_2467B(spell_sound);
     for (i = 0; i < frames + 3; i++) {
@@ -599,8 +599,8 @@ void far FUN_B1D9F(int x, int y, int z)
     FUN_07246();
     FUN_0726C(5);
     FUN_2467B(pic);
-    g_BD8A = save_8a;
-    g_BD88 = save_88;
+    map_view_x = save_8a;
+    map_view_y = save_88;
     map_plane = save_86;
 }
 

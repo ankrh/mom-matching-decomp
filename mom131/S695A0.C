@@ -12,7 +12,7 @@ int far FUN_695A0(int a, int player)
     int result, score, roll, other, amount, factor, found, threshold, bonus, adjustment;
     register int i, p = player;
 
-    if ((wizard_records[g_BD8C].contacted[p] == 0 || wizard_records[p].contacted[g_BD8C] == 0) &&
+    if ((wizard_records[human_player].contacted[p] == 0 || wizard_records[p].contacted[human_player] == 0) &&
         (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[p] >= 3 || FUN_69FAF(p) == 1)) {
         wizard_records[0].diplomacy_message[p] = 0;
         return 0;
@@ -32,7 +32,7 @@ int far FUN_695A0(int a, int player)
     if (result == 0) {
         other = 0;
         for (i = 1; i < num_players; i++)
-            if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[g_BD8C].contacted[i] != 1) other = i;
+            if (i != p && wizard_records[p].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) other = i;
         if (other != 0 && FUN_0FFA8(10) == 1 && wizard_records[a].f_194[p] == 0) {
             FUN_66A49(p, 0, 0);
             amount = 0;
@@ -102,7 +102,7 @@ int far FUN_69AFD(int player)
     int bonus = 0;
     int roll;
 
-    if (wizard_records[g_BD8C].contacted[player] != 1 || wizard_records[0].diplomacy_reaction[player] == 0) {
+    if (wizard_records[human_player].contacted[player] != 1 || wizard_records[0].diplomacy_reaction[player] == 0) {
         wizard_records[0].diplomacy_message[player] = 0;
         return 0;
     }

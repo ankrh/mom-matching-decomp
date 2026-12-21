@@ -184,7 +184,7 @@ void far FUN_63B23(void)
             active[1] = 0;
             active[3] = 0;
         }
-        FUN_66A49(g_BD8C, diplomacy_wizard, 0);
+        FUN_66A49(human_player, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && num_tradable_spells == 0) active[2] = 0;
         if (FUN_65BFA() < -100) {
             FUN_6423A(71, 3);
@@ -478,7 +478,7 @@ void far FUN_646A2(void)
         break;
     case 2:
         choice = 0;
-        if (!FUN_650B2(g_BD8C, diplomacy_wizard, &theirs, &mine)) break;
+        if (!FUN_650B2(human_player, diplomacy_wizard, &theirs, &mine)) break;
         if (mine > theirs) {
             if (theirs > 0) pct = -(int)(mine * 100 / theirs) - 50;
             else pct = -100;
@@ -516,7 +516,7 @@ void far FUN_646A2(void)
                 }
                 if (amount != 0) {
                     wizard_records[0].peace_turns[diplomacy_wizard] = FUN_0FFA8(15) + 5;
-                    FUN_40478(g_BD8C, amount);
+                    FUN_40478(human_player, amount);
                     msg = 69;
                     reply_gold = amount;
                 }

@@ -78,7 +78,7 @@ fail:
     case 2:
         tx = unit_list[unit].road_from_x;
         ty = unit_list[unit].road_from_y;
-        if (player == g_BD8C)
+        if (player == human_player)
             n = FUN_10C2A(tx, ty, x, y, path_x, path_y, 60);
         else
             n = FUN_C5E36(tx, ty, x, y, plane, path_x, path_y);
@@ -155,7 +155,7 @@ fail:
         cost = 0;
         keep = 0;
     }
-    if (spell_ward_blocked == 1 && player == g_BD8C)
+    if (spell_ward_blocked == 1 && player == human_player)
         FUN_7433F();
     if (flag == 1 || forced == 1) {
         lead = unit;
@@ -201,7 +201,7 @@ fail:
             unit_list[unit].finished = 1;
             unit_list[unit].moves = 0;
         }
-        if (unit_list[unit].order == 3 && flag == 1 && unit_list[unit].owner == g_BD8C) {
+        if (unit_list[unit].order == 3 && flag == 1 && unit_list[unit].owner == human_player) {
             unit_list[unit].order = 0;
             unit_list[unit].dest_x = 0;
             unit_list[unit].dest_y = 0;
@@ -229,7 +229,7 @@ fail:
     }
     FUN_72B0D(count, units);
     FUN_4D9ED();
-    if (player == g_BD8C)
+    if (player == human_player)
         FUN_6DA79();
     return 1;
 }
@@ -262,9 +262,9 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
 
     unit = units[0];
     visible = 0;
-    if (player == g_BD8C)
+    if (player == human_player)
         visible = 1;
-    if (player != g_BD8C && enemy_moves == 1) {
+    if (player != human_player && enemy_moves == 1) {
         for (i = 0; i < n && visible == 0; i++) {
             if (FUN_6D9A2(path_x[i], path_y[i], plane) == 1)
                 visible = 1;
@@ -281,8 +281,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     }
     if (visible == 1) {
         FUN_489B8(px, py, unit_list[unit].x, unit_list[unit].y, plane);
-        g_BD8A = *px;
-        g_BD88 = *py;
+        map_view_x = *px;
+        map_view_y = *py;
         FUN_4E310();
         FUN_4DCE7(*px, *py, plane);
         FUN_D24E0();
@@ -399,15 +399,15 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         if (visible == 1) {
             if (FUN_48ACF(px, py, cx, cy, 12, 10) == 1) {
                 FUN_D24E0();
-                if (player != g_BD8C) {
-                    g_BD8A = *px;
-                    g_BD88 = *py;
+                if (player != human_player) {
+                    map_view_x = *px;
+                    map_view_y = *py;
                 }
                 FUN_4DCE7(*px, *py, plane);
                 sx = lx;
                 sy = ly;
                 FUN_50C2C(*px, *py, &sx, &sy);
-                if (player == g_BD8C)
+                if (player == human_player)
                     FUN_45B1F(cx, cy, plane, moves);
             } else {
                 sx = lx;
@@ -425,7 +425,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 FUN_1278A();
                 sx = sx + dx;
                 sy = sy + dy;
-                if (j == 1 && player == g_BD8C) {
+                if (j == 1 && player == human_player) {
                     FUN_D24E0();
                     FUN_45B1F(cx, cy, plane, moves);
                     FUN_4A5FE();
@@ -472,7 +472,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
             continue;
         dist = FUN_10A48(x, y, unit_list[i].x, unit_list[i].y, 60);
         if (dist <= lim) {
-            if (a != g_BD8C && unit_list[i].owner != g_BD8C) {
+            if (a != human_player && unit_list[i].owner != human_player) {
                 wizard_records[a].contacted[unit_list[i].owner] = 1;
                 wizard_records[unit_list[i].owner].contacted[a] = 1;
             }
@@ -490,7 +490,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
         if (dist > lim && dist > 3)
             continue;
         FUN_103D1(a, &city_list[i].known_to_wizards);
-        if (a != g_BD8C && city_list[i].owner != g_BD8C) {
+        if (a != human_player && city_list[i].owner != human_player) {
             wizard_records[a].contacted[city_list[i].owner] = 1;
             wizard_records[city_list[i].owner].contacted[a] = 1;
         }

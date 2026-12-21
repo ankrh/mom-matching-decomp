@@ -4,7 +4,7 @@
  * FUN_44F2E: returns without doing anything.
  * FUN_44F33: resets g_C044 to zero.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
- * FUN_44F71: at turn index min(game_turn - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
+ * FUN_44F71: at turn index min(game_turn - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player human_player's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
  * FUN_45064: calls FUN_24A57; when background_music is 1, also stores FUN_44F71's track in background_music_track and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
  * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
@@ -79,9 +79,9 @@ int far FUN_44F71(void)
     }
     if (min == 0xFF)
         min = 0;
-    if ((unsigned char)wizard_records[g_BD8C].historian[turn] + max / 10 >= max)
+    if ((unsigned char)wizard_records[human_player].historian[turn] + max / 10 >= max)
         result = 99;
-    if (min > 0 && (unsigned char)wizard_records[g_BD8C].historian[turn] - min / 10 <= min)
+    if (min > 0 && (unsigned char)wizard_records[human_player].historian[turn] - min / 10 <= min)
         result = 101;
     return result;
 }
@@ -103,23 +103,23 @@ void far FUN_45064(void)
 
 void far FUN_450AA(int i)
 {
-    FUN_485E0(g_BD8C);
-    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
+    FUN_485E0(human_player);
+    FUN_485E9(human_player, &map_view_x, &map_view_y, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
     FUN_4E310();
     FUN_4E3F2();
     all_units_moved = 0;
     FUN_4D9ED();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
 }
 
 void far FUN_45130(void)
 {
-    FUN_485E0(g_BD8C);
-    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, wizard_records[g_BD8C].summoning_circle_plane, wizard_records[g_BD8C].summoning_circle_x, wizard_records[g_BD8C].summoning_circle_y);
+    FUN_485E0(human_player);
+    FUN_485E9(human_player, &map_view_x, &map_view_y, wizard_records[human_player].summoning_circle_plane, wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);
     FUN_4E310();
     FUN_4E3F2();
     all_units_moved = 0;
     FUN_4D9ED();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
 }
 

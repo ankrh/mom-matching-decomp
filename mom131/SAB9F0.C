@@ -22,7 +22,7 @@
    (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
-   message_buffer message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
+   message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
    that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
    FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
@@ -424,17 +424,17 @@ void far FUN_AC91B(register int a, int b, int c)
 
     x = a;
     y = b;
-    FUN_50C2C(g_BD8A, g_BD88, &x, &y);
+    FUN_50C2C(map_view_x, map_view_y, &x, &y);
     FUN_96E87(a, b, c, &n, list);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_1278A();
     FUN_44927();
     FUN_11317(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_12778();
 }
 
@@ -458,8 +458,8 @@ int far FUN_ACA3D(register int a)
     int list[9];
     register int i;
 
-    save8A = g_BD8A;
-    save88 = g_BD88;
+    save8A = map_view_x;
+    save88 = map_view_y;
     save86 = map_plane;
     n = 0;
     for (i = 0; i < num_players; i++) {
@@ -489,11 +489,11 @@ int far FUN_ACA3D(register int a)
             FUN_B1D29(0x84);
             spell_animation = FUN_07E1C(screen_space, 0x1E);
             h = FUN_07E1C(screen_space, 0x1E);
-            FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
+            FUN_489B8(&map_view_x, &map_view_y, x, y, z);
             map_plane = z;
             sx = x;
             sy = y;
-            FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
+            FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
             FUN_AC91B(x, y, z);
@@ -518,7 +518,7 @@ int far FUN_ACA3D(register int a)
                 FUN_7216E(a, x, y, map_plane, t);
                 FUN_4E9B0(x, y, map_plane);
                 FUN_6DA79();
-                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+                FUN_4DCE7(map_view_x, map_view_y, map_plane);
             } else if (FUN_6D9A2(x, y, other) != 0)
                 map_plane = (map_plane + 1) % 2;
         } else if (a == 0) {
@@ -526,7 +526,7 @@ int far FUN_ACA3D(register int a)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0 || FUN_6D9A2(x, y, other) != 0) {
                 map_plane = (map_plane + 1) % 2;
-                FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+                FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 FUN_4E9B0(x, y, map_plane);
                 screen_transition = 3;
                 FUN_1278A();
@@ -581,9 +581,9 @@ int far FUN_ACA3D(register int a)
             FUN_2467B(hdl);
             sx = x;
             sy = y;
-            FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
+            FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
             map_plane = unit_list[list[0]].plane;
-            FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+            FUN_4DCE7(map_view_x, map_view_y, map_plane);
             FUN_AC91B(x, y, map_plane);
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
@@ -601,8 +601,8 @@ int far FUN_ACA3D(register int a)
         }
     }
     FUN_07CF0(screen_space);
-    g_BD8A = save8A;
-    g_BD88 = save88;
+    map_view_x = save8A;
+    map_view_y = save88;
     map_plane = save86;
     return r;
 }

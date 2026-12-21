@@ -147,7 +147,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
         r1C = 0;
         for (j = 0; j < p12; j++) {
             unit = p11[j];
-            if (unit_list[unit].order == 3 && p1 == g_BD8C) {
+            if (unit_list[unit].order == 3 && p1 == human_player) {
                 if (r4 == 1) {
                     r4 = 0;
                     r1C = 1;

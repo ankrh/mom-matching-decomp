@@ -16,7 +16,7 @@
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
    FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
-   "", pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is g_BD8C, else 8).
+   "", pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is human_player, else 8).
    FUN_75B58(idx): by battle unit idx's f_16: 2 if bit 8, else 5 if 4, else 1 if 0x20 or 0x40, else 4 if 2; else 1.
    FUN_75BE4(player, unit, x, y): if g_C588 < 36, adds battle unit g_C588 with FUN_75C69 and increments g_C588;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
@@ -30,7 +30,7 @@
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
-   FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
+   FUN_76505(): zeroes g_C432, calls FUN_7A80A(human_player), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
@@ -171,7 +171,7 @@ int far FUN_74727(int player_idx)
                     unit_list[battle_units[i].unit_idx].order = 0;
                     unit_list[battle_units[i].unit_idx].road_turns_left = -1;
                 }
-                if (game_difficulty > 1 || other != g_BD8C) {
+                if (game_difficulty > 1 || other != human_player) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                         if (FUN_0FFA8(2) == 1)
                             battle_units[i].status = 0;
@@ -254,7 +254,7 @@ int far FUN_74727(int player_idx)
     }
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].status == 2) {
-            if (other != g_BD8C) {
+            if (other != human_player) {
                 unit_list[battle_units[i].unit_idx].order = 0;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
@@ -262,7 +262,7 @@ int far FUN_74727(int player_idx)
                 unit_list[battle_units[i].unit_idx].order = 0;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
-            if (game_difficulty > 1 || other != g_BD8C) {
+            if (game_difficulty > 1 || other != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                     if (FUN_0FFA8(2) == 1)
                         battle_units[i].status = 4;
@@ -491,7 +491,7 @@ void far FUN_755BB(void)
             target = g_C524[ty][tx];
             g_C58A = target;
             if (g_C406 == 1 && g_C432 == 0) {
-            } else if (battle_units[target].owner == g_BD8C) {
+            } else if (battle_units[target].owner == human_player) {
             } else {
                 dist_x = abs(battle_units[target].x - battle_units[g_C582].x);
                 dist_y = abs(battle_units[target].y - battle_units[g_C582].y);
@@ -550,14 +550,14 @@ void far FUN_75A81(void)
 {
     int i, x;
 
-    if (g_C586 == g_BD8C)
+    if (g_C586 == human_player)
         x = 0xF7;
     else
         x = 8;
     for (i = 0; i + g_C43C < g_C482 && i < 4; i++)
         g_C45E[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C4C2[i + g_C43C][0], "",
                               g_C4C2[i + g_C43C][1]);
-    if (g_C584 == g_BD8C)
+    if (g_C584 == human_player)
         x = 0xF7;
     else
         x = 8;
@@ -632,19 +632,19 @@ int far FUN_75D93(int count, int *units)
         }
         battle_units[g_C588].figure_pictures_idx = FUN_F2D72(unit_list[units[i]].unit_type, i);
         battle_units[g_C588].owner = g_C586;
-        if (battle_units[g_C588].owner != g_BD8C) {
+        if (battle_units[g_C588].owner != human_player) {
             unit_list[battle_units[g_C588].unit_idx].order = 0;
             unit_list[battle_units[g_C588].unit_idx].road_turns_left = -1;
         }
         g_C588++;
     }
-    if (g_C586 != g_BD8C)
+    if (g_C586 != human_player)
         g_C43E = g_C586;
     n = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E && unit_list[i].plane == g_C47C
             && unit_list[i].owner == g_C584) {
-            if (unit_list[i].owner != g_BD8C)
+            if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
             FUN_8EAB9(i, &battle_units[g_C588]);
             if (unit_list[battle_units[g_C588].unit_idx].unit_type == spell_data[43].f_20.w) {
@@ -661,11 +661,11 @@ int far FUN_75D93(int count, int *units)
         g_C584 = 6;
     if (g_C586 == -1)
         g_C586 = 6;
-    if (g_C584 != g_BD8C)
+    if (g_C584 != human_player)
         g_C43E = g_C584;
     if (g_C43E == -1)
         g_C43E = 6;
-    if (g_C586 == g_BD8C) {
+    if (g_C586 == human_player) {
         g_C436 = g_C586;
         g_C434 = g_C584;
     } else {
@@ -763,7 +763,7 @@ int far FUN_764C5(int arg)
 void far FUN_76505(void)
 {
     g_C432 = 0;
-    FUN_7A80A(g_BD8C);
+    FUN_7A80A(human_player);
     FUN_6D3EE();
 }
 void far FUN_7651F(int count, int *ids)

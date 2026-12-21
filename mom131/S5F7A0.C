@@ -229,7 +229,7 @@ void far FUN_600E7(void)
             event_type = 1;
             event_city = random_events->meteor_city;
             event_player = player;
-            if (player == g_BD8C) event_message_variant = 0;
+            if (player == human_player) event_message_variant = 0;
             else event_message_variant = 4;
             random_events->meteor_status = 0;
             FUN_4533A(event_city, &before, units);
@@ -248,7 +248,7 @@ void far FUN_600E7(void)
         event_city = 0;
         event_player = random_events->gift_player;
         random_events->gift_status = 0;
-        if (random_events->gift_player == g_BD8C) event_message_variant = 0;
+        if (random_events->gift_player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         FUN_61010();
         if (event_message_variant == 0) {
@@ -286,7 +286,7 @@ void far FUN_600E7(void)
         event_value = random_events->marriage_city;
         event_type = 4;
         event_player = random_events->marriage_player;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         p = random_events->marriage_city;
         FUN_45534(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
@@ -298,7 +298,7 @@ void far FUN_600E7(void)
         city_list[p].producing = 1;
         city_list[p].production_accumulated = 0;
         city_list[p].sold_building = 0;
-        if (player == g_BD8C)
+        if (player == human_player)
             FUN_45B1F(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
         FUN_BFDD7();
         FUN_95BA0(p);
@@ -314,7 +314,7 @@ void far FUN_600E7(void)
         event_value = 0;
         event_city = random_events->earthquake_city;
         random_events->earthquake_status = 0;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         FUN_4533A(event_city, &before, units);
         old_size = city_list[event_city].population;
@@ -334,7 +334,7 @@ void far FUN_600E7(void)
         event_player = random_events->pirates_player;
         event_value = random_events->pirates_gold;
         random_events->pirates_status = 0;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         FUN_61010();
         wizard_records[player].gold = wizard_records[player].gold - random_events->pirates_gold;
@@ -345,7 +345,7 @@ void far FUN_600E7(void)
         event_type = 7;
         event_city = random_events->plague_city;
         event_player = random_events->plague_player;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         if (FUN_0FFA8(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
@@ -362,7 +362,7 @@ void far FUN_600E7(void)
                 random_events->plague_status = 0;
                 city_list[random_events->plague_city].population = 2;
             }
-            if (player == g_BD8C && random_events->plague_status == 0) {
+            if (player == human_player && random_events->plague_status == 0) {
                 event_message_variant = 1;
                 FUN_61010();
             }
@@ -374,7 +374,7 @@ void far FUN_600E7(void)
         event_player = random_events->rebellion_player;
         event_type = 8;
         random_events->rebellion_status = 0;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         FUN_4533A(event_city, &count, units);
         for (i = 0; i < count; i++) {
@@ -390,7 +390,7 @@ void far FUN_600E7(void)
         event_type = 9;
         event_player = random_events->donation_player;
         event_value = random_events->donation_gold;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         random_events->donation_status = 0;
         wizard_records[player].gold += event_value;
@@ -405,7 +405,7 @@ void far FUN_600E7(void)
         event_city = random_events->depletion_city;
         FUN_C56AE(q1, q2, q3);
         event_value = q4;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         random_events->depletion_status = 0;
         FUN_61010();
@@ -419,7 +419,7 @@ void far FUN_600E7(void)
         event_city = i;
         FUN_C565F(q1, q2, q3, q4);
         event_value = q4;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         random_events->new_mine_status = 0;
         FUN_61010();
@@ -429,7 +429,7 @@ void far FUN_600E7(void)
         event_type = 12;
         event_player = random_events->population_boom_player;
         event_city = random_events->population_boom_city;
-        if (player == g_BD8C) event_message_variant = 0;
+        if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
         if (random_events->population_boom_status == 1) {
             FUN_61010();
@@ -438,7 +438,7 @@ void far FUN_600E7(void)
         } else {
             if (FUN_0FFA8(20) == 1 && random_events->population_boom_duration > 3) {
                 random_events->population_boom_status = 0;
-                if (player == g_BD8C) {
+                if (player == human_player) {
                     event_message_variant = 1;
                     FUN_61010();
                 }

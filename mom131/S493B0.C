@@ -25,13 +25,13 @@ unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,",
 void far FUN_493B0(void)
 {
     FUN_0C62F(0);
-    if (wizard_records[g_BD8C].gold > 9999 || wizard_records[g_BD8C].mana > 9999)
+    if (wizard_records[human_player].gold > 9999 || wizard_records[human_player].mana > 9999)
         FUN_0C54E(0, 0, 0, 0);
     else
         FUN_0C54E(1, 0, 0, 0);
     FUN_0C701(8);
-    FUN_0CA4C(0x109, 0x44, wizard_records[g_BD8C].gold);
-    FUN_0CA4C(0x12f, 0x44, wizard_records[g_BD8C].mana);
+    FUN_0CA4C(0x109, 0x44, wizard_records[human_player].gold);
+    FUN_0CA4C(0x12f, 0x44, wizard_records[human_player].mana);
     FUN_0C54E(0, 0, 0, 0);
     FUN_0CC63(0x10c, 0x44, "GP");
     FUN_0CC63(0x132, 0x44, "MP");
@@ -219,14 +219,14 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             FUN_1387D(g_9648, 0xe9);
             FUN_15FEC(g_9648, 1);
         }
-        if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == g_BD8C)
+        if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == human_player)
             FUN_177E5(g_9648, 1);
         FUN_49568(p3);
     } else {
     }
     FUN_15FD4(g_9648);
     FUN_152D2(p1 + 1, p2 + 1, g_9648);
-    if (player == g_BD8C && (p4 == 1 || p4 == 0)) {
+    if (player == human_player && (p4 == 1 || p4 == 0)) {
         colors[0] = 10;
         colors[1] = 15;
         FUN_0C6BD(0, colors);

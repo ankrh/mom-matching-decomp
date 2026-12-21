@@ -3,7 +3,7 @@
  * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city city_list[cities_screen_shown_cities[cities_screen_cur_row]].
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
- * FUN_4BDE0: collects indices of cities belonging to g_BD8C and initializes their f_1C when zero.
+ * FUN_4BDE0: collects indices of cities belonging to human_player and initializes their f_1C when zero.
  * FUN_4BE46: updates the count and copies entries from cities_screen_cities into cities_screen_shown_cities starting at first_shown_row.
  * FUN_4BE79: creates a click area for each displayed city row and stores its handle in cities_screen_row_controls.
  * FUN_4BEE6: sets num_shown_rows to first_shown_row plus 9, capped at 9 and cities_screen_num_cities.
@@ -127,12 +127,12 @@ void far FUN_4AFA0(void)
                 g_9644 = cities_screen_shown_cities[i];
                 if (city_list[g_9644].size == 0) {
                     map_plane = city_list[g_9644].plane;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x,
                               city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 5;
                 } else {
                     map_plane = city_list[g_9644].plane;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
+                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[g_9644].x,
                               city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 0;
                 }
@@ -156,7 +156,7 @@ void far FUN_4AFA0(void)
                     redraw = 1;
                 } else {
                     g_9990 = 8;
-                    g_BFB6 = 1;
+                    build_screen_caller = 1;
                     done = 1;
                 }
                 break;
@@ -201,8 +201,8 @@ void far FUN_4B56E(void)
     cities_screen_cities = FUN_07AD2(200);
     cities_screen_shown_cities = FUN_07B09(18);
     text_buf = FUN_07B09(80);
-    g_BF9E = FUN_07B09(52);
-    g_BF9C = FUN_07B09(52);
+    city_spell_list = FUN_07B09(52);
+    city_spell_owners = FUN_07B09(52);
     minimap_picture = FUN_07D1E(screen_space, 0x99);
     cities_screen_background_picture = FUN_08283("RELOAD", 0x15, screen_space);
     cities_screen_ok_button_picture = FUN_08283("RELOAD", 0x16, screen_space);
@@ -248,7 +248,7 @@ void far FUN_4B622(void)
         FUN_13913(0x12B, 0x8B, cities_screen_down_arrow_picture);
     }
     strcpy(text_buf, "The Cities Of ");
-    strcat(text_buf, wizard_records[g_BD8C].name);
+    strcat(text_buf, wizard_records[human_player].name);
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     FUN_0C6BD(4, colors);
@@ -284,10 +284,10 @@ void far FUN_4B622(void)
     FUN_0CC63(0xB0, 0x11, "Prd");
     FUN_0CC63(0xC5, 0x11, "Producing");
     FUN_0CC63(0x110, 0x11, "Time");
-    itoa(wizard_records[g_BD8C].gold, text_buf, 10);
+    itoa(wizard_records[human_player].gold, text_buf, 10);
     strcat(text_buf, "GP");
     FUN_0CA11(0xF2, 0xAC, text_buf);
-    itoa(wizard_records[g_BD8C].mana, text_buf, 10);
+    itoa(wizard_records[human_player].mana, text_buf, 10);
     strcat(text_buf, "MP");
     FUN_0CA11(0x114, 0xAC, text_buf);
     FUN_0C662(1);
@@ -336,11 +336,11 @@ void far FUN_4B622(void)
         FUN_08211(text_buf, 0, &city_list[city]);
         FUN_10038(text_buf);
         FUN_0CC63(0x63, 0x9E, text_buf);
-        FUN_3FC9A(city, g_BF9E, g_BF9C, &g_BF9A);
-        n = g_BF9A;
+        FUN_3FC9A(city, city_spell_list, city_spell_owners, &num_city_spells);
+        n = num_city_spells;
         if (n > 8)
             n = 8;
-        FUN_3E8CB(0x64, 0xA8, g_BF9E, g_BF9C, n);
+        FUN_3E8CB(0x64, 0xA8, city_spell_list, city_spell_owners, n);
         FUN_4B4E3();
     }
 }
@@ -351,7 +351,7 @@ void far FUN_4BDE0(void)
 
     cities_screen_num_cities = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == g_BD8C) {
+        if (city_list[i].owner == human_player) {
             cities_screen_cities[cities_screen_num_cities] = i;
             cities_screen_num_cities++;
             if (city_list[i].producing == 0)

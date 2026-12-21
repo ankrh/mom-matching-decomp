@@ -81,7 +81,7 @@ void far FUN_54860(void)
             opponent_wizards[num_opponent_wizards] = -1;
             help_regions[num_opponent_wizards].help_entry = 0x106;
         }
-        if (wizard_fortresses[i].active == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1) {
             opponent_wizards[num_opponent_wizards] = i;
             help_regions[num_opponent_wizards].help_entry = -1;
             help_regions[num_opponent_wizards + 10].help_entry = 0x10f;
@@ -102,7 +102,7 @@ void far FUN_54860(void)
     FUN_56155();
     show_more = 0;
     if (num_active_enchantments > 18) show_more = 1;
-    summoning_circle_city = FUN_452A0(g_BD8C);
+    summoning_circle_city = FUN_452A0(human_player);
     FUN_1FC82(1);
     quit = 0;
     hk_ok = FUN_1D577("RVL");
@@ -147,7 +147,7 @@ void far FUN_54860(void)
             quit = -1;
         }
         for (i = 0; i < num_enchantment_controls; i++) {
-            if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == g_BD8C) {
+            if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == human_player) {
                 FUN_071FF();
                 strcpy(text_buf, "Do you wish to cancel your \002");
                 FUN_08211(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
@@ -219,7 +219,7 @@ void far FUN_54860(void)
         }
         for (i = 0; i < num_opponent_wizards; i++) {
             if (opponent_controls[i] == input && opponent_wizards[i] > 0) {
-                if (wizard_records[g_BD8C].casting_spell == 0xd6) {
+                if (wizard_records[human_player].casting_spell == 0xd6) {
                     FUN_CF622("You may not contact other wizards while you are banished.");
                 } else {
                     FUN_071FF();
@@ -276,7 +276,7 @@ void far FUN_54EF3(void)
         help_regions[j + 10].help_entry = -1;
         if (wizard_fortresses[i].active == 1)
             help_regions[j].help_entry = 0x106;
-        if (wizard_fortresses[i].active == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
+        if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1) {
             help_regions[j].help_entry = -1;
             help_regions[j + 10].help_entry = 0x10f;
         }
@@ -402,7 +402,7 @@ void far FUN_54EF3(void)
     itoa(a, text_buf, 10);
     strcat(text_buf, " MP");
     FUN_0C9DC(0x36, 0xa0, text_buf);
-    if (wizard_records[g_BD8C].researching_spell == 0)
+    if (wizard_records[human_player].researching_spell == 0)
         FUN_0CC63(0x43, 0xa0, "No Spell");
     else {
         itoa(c, text_buf, 10);
@@ -417,9 +417,9 @@ void far FUN_54EF3(void)
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xb1, "Casting Skill:");
-    itoa(FUN_9801A(g_BD8C) + FUN_BDED6(g_BD8C), text_buf, 10);
+    itoa(FUN_9801A(human_player) + FUN_BDED6(human_player), text_buf, 10);
     strcat(text_buf, "(");
-    itoa(FUN_9801A(g_BD8C), text_part_buf, 10);
+    itoa(FUN_9801A(human_player), text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
     FUN_0C9DC(0x5a, 0xb1, text_buf);
@@ -438,9 +438,9 @@ void far FUN_54EF3(void)
     FUN_0CC63(5, 0xc1, "Power Base:");
     FUN_0CA4C(0x5a, 0xc1, wizard_records[0].power);
     FUN_0CC63(0x64, 0xb1, "Casting:");
-    FUN_0C863(0x9c, 0xb1, &spell_data[wizard_records[g_BD8C].casting_spell]);
+    FUN_0C863(0x9c, 0xb1, &spell_data[wizard_records[human_player].casting_spell]);
     FUN_0CC63(0x64, 0xb9, "Researching:");
-    FUN_0C863(0x9c, 0xb9, &spell_data[wizard_records[g_BD8C].researching_spell]);
+    FUN_0C863(0x9c, 0xb9, &spell_data[wizard_records[human_player].researching_spell]);
     FUN_0CC63(0x64, 0xc1, "Summon To:");
     if (summoning_circle_city == -1)
         FUN_0CC63(0x9c, 0xc1, "None");
@@ -463,13 +463,13 @@ void far FUN_54EF3(void)
             break;
         default:
             FUN_13913(i * 0x4d + 0x18, 4, g_958E[i]);
-            e = (wizard_records[opponent_wizards[i]].relations[g_BD8C] + 100) / 20;
+            e = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
             FUN_0CA11(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
-            k = wizard_records[opponent_wizards[i]].treaty[g_BD8C];
+            k = wizard_records[opponent_wizards[i]].treaty[human_player];
             if (k > 0) {
                 if (k > 2) k = 3;
                 k--;
-                FUN_13913(x, y, treaty_pictures[wizard_records[g_BD8C].banner * 3 + k]);
+                FUN_13913(x, y, treaty_pictures[wizard_records[human_player].banner * 3 + k]);
                 help_regions[i + 43].help_entry = 0x2f4;
                 y += 12;
             }
@@ -485,7 +485,7 @@ void far FUN_54EF3(void)
                     }
                 }
             }
-            if (wizard_records[g_BD8C].enchantments[22]) {
+            if (wizard_records[human_player].enchantments[22]) {
                 buffer[0] = 0xb6;
                 buffer[1] = 0xb1;
                 FUN_0C6BD(0, buffer);
@@ -666,7 +666,7 @@ void far FUN_56437(int x, int y)
     alchemy_slider_picture = FUN_08283("MAGIC", 0x3a, screen_space);
     alchemy_mana_to_gold_picture = FUN_08283("MAGIC", 0x3b, screen_space);
     alchemy_ratio = 2;
-    if (wizard_records[g_BD8C].alchemy == 1) alchemy_ratio = 1;
+    if (wizard_records[human_player].alchemy == 1) alchemy_ratio = 1;
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
@@ -689,9 +689,9 @@ void far FUN_56437(int x, int y)
             done = 1;
             if (alchemy_gold_to_mana == 1) {
                 wizard_records[0].gold = wizard_records[0].gold - alchemy_amount;
-                FUN_404EC(g_BD8C, alchemy_amount / alchemy_ratio);
+                FUN_404EC(human_player, alchemy_amount / alchemy_ratio);
             } else {
-                FUN_40478(g_BD8C, alchemy_amount / alchemy_ratio);
+                FUN_40478(human_player, alchemy_amount / alchemy_ratio);
                 wizard_records[0].mana = wizard_records[0].mana - alchemy_amount;
             }
         }

@@ -86,7 +86,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     if (p4 == 0) {
         type = unit;
         count = unit_types[type].figures;
-        color = wizard_records[g_BD8C].banner;
+        color = wizard_records[human_player].banner;
     } else {
         type = unit_list[unit].unit_type;
         count = battle_unit->figures;

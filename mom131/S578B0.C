@@ -93,7 +93,7 @@ void far FUN_578B0(void)
                 FUN_0722B();
                 FUN_1A147();
                 FUN_58DD2(i, &x1, &y1, &x2, &y2);
-                j = wizard_records[g_BD8C].heroes[i].unit_idx;
+                j = wizard_records[human_player].heroes[i].unit_idx;
                 FUN_49323(j, x1, y1, x2, y2);
                 if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[1]);
                 FUN_224B9(FUN_57E27, 1);
@@ -104,7 +104,7 @@ void far FUN_578B0(void)
         }
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 3; j++) {
-                if (-hero_item_slot_fields[i][j] == input && wizard_records[g_BD8C].heroes[i].items[j] > -1) {
+                if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
                     FUN_1A147();
                     FUN_0722B();
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
@@ -122,7 +122,7 @@ void far FUN_578B0(void)
             }
         }
         for (i = 0; i < 4; i++) {
-            if (-vault_item_fields[i] == input && wizard_records[g_BD8C].vault_items[i] > -1) {
+            if (-vault_item_fields[i] == input && wizard_records[human_player].vault_items[i] > -1) {
                 FUN_0722B();
                 FUN_1A147();
                 if (held_item != -1) FUN_181FC(1, &standard_mouse_regions[0]);
@@ -199,7 +199,7 @@ void far FUN_57E31(void)
     FUN_1295D();
     FUN_13913(hero_items_x, hero_items_y, g_958C);
     for (i = 0; i < 6; i++) {
-        hero = &wizard_records[g_BD8C].heroes[i];
+        hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
             kind = unit_list[hero->unit_idx].unit_type;
             FUN_58DD2(i, &x1, &y1, &x2, &y2);
@@ -235,14 +235,14 @@ void far FUN_57E31(void)
         }
     }
     for (i = 0; i < 4; i++) {
-        if (wizard_records[g_BD8C].vault_items[i] > -1) {
+        if (wizard_records[human_player].vault_items[i] > -1) {
             x = hero_items_x + i * 21 + 52;
             y = hero_items_y + 170;
-            FUN_61AD4(wizard_records[g_BD8C].vault_items[i], hero_items_picture_buf);
+            FUN_61AD4(wizard_records[human_player].vault_items[i], hero_items_picture_buf);
             FUN_152D2(x, y, hero_items_picture_buf);
         }
     }
-    if (wizard_records[g_BD8C].gold > 19999 || wizard_records[g_BD8C].mana > 19999)
+    if (wizard_records[human_player].gold > 19999 || wizard_records[human_player].mana > 19999)
         FUN_0C54E(0, 0, 0, 0);
     else FUN_0C54E(1, 0, 0, 0);
     FUN_0C62F(0);
@@ -280,7 +280,7 @@ void far FUN_58266(void)
     g_9588 = FUN_08283("ARMYLIST", 7, screen_space);
     g_9586 = FUN_08283("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
-        hero = wizard_records[g_BD8C].heroes[i].unit_idx;
+        hero = wizard_records[human_player].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1)
             g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
     }
@@ -346,7 +346,7 @@ void far FUN_585CC(void)
     strcat(text_buf, " mana crystals?");
     FUN_181FC(1, &standard_mouse_regions[0]);
     if (FUN_CF300(text_buf) == 1) {
-        FUN_404EC(g_BD8C, amount);
+        FUN_404EC(human_player, amount);
         item_list[held_item].cost = -1;
         held_item_source = -1;
         held_item = -1;
@@ -359,8 +359,8 @@ void far FUN_58724(int slot, int idx)
     int flag;
     int *p;
     int ok;
-    if (slot == 6) p = wizard_records[g_BD8C].vault_items;
-    else p = wizard_records[g_BD8C].heroes[slot].items;
+    if (slot == 6) p = wizard_records[human_player].vault_items;
+    else p = wizard_records[human_player].heroes[slot].items;
     if (held_item == -1) {
         if (p[idx] > -1) {
             ok = 1;
@@ -376,7 +376,7 @@ void far FUN_58724(int slot, int idx)
     } else {
         flag = 0;
         if (p[idx] < 0) {
-            if (wizard_records[g_BD8C].heroes[slot].item_slots[idx] == 3 &&
+            if (wizard_records[human_player].heroes[slot].item_slots[idx] == 3 &&
                 (item_list[held_item].slot == 1 || item_list[held_item].slot == 4))
                 flag = 1;
             if (wizard_records[0].heroes[slot].item_slots[idx] == 2 &&
@@ -407,7 +407,7 @@ void far FUN_58724(int slot, int idx)
         if (ok == 1) {
             if (FUN_5839E(held_item_source, slot) == 1) {
                 flag = 1;
-            } else if (wizard_records[g_BD8C].mana >= 20) {
+            } else if (wizard_records[human_player].mana >= 20) {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_06DC3();
                 strcpy(text_buf, "Do you wish to make this transfer at a cost of \002");
@@ -417,7 +417,7 @@ void far FUN_58724(int slot, int idx)
                 flag = FUN_CF300(text_buf);
                 FUN_181FC(1, &standard_mouse_regions[1]);
                 if (flag == 1)
-                    wizard_records[g_BD8C].mana = wizard_records[g_BD8C].mana - 20;
+                    wizard_records[human_player].mana = wizard_records[human_player].mana - 20;
             } else {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_127E3();
@@ -505,7 +505,7 @@ int far FUN_58E29(int slot, int item)
     int other;
     int units[9];
     int unit, i;
-    unit = wizard_records[g_BD8C].heroes[slot].unit_idx;
+    unit = wizard_records[human_player].heroes[slot].unit_idx;
     if (unit == -1) return 1;
     ok = 0;
     unused = 0;
@@ -519,7 +519,7 @@ int far FUN_58E29(int slot, int item)
     }
     if (flag == 1) {
         for (i = 0; i < 3; i++) {
-            other = wizard_records[g_BD8C].heroes[slot].items[i];
+            other = wizard_records[human_player].heroes[slot].items[i];
             if (other > -1 && other != item) {
                 flags = item_list[other].powers;
                 if ((flags & 0x100) || (flags & 0x20000L))

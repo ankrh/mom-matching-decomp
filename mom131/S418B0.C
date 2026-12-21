@@ -176,9 +176,9 @@ void far FUN_418B0(void)
     FUN_1A147();
     FUN_1E9D3();
     FUN_0B2A7();
-    if (g_BFB6 == 1)
+    if (build_screen_caller == 1)
         g_9990 = 3;
-    if (g_BFB6 == 2)
+    if (build_screen_caller == 2)
         g_9990 = 0;
     screen_transition = 3;
     FUN_0F3DE(0, 0xff);

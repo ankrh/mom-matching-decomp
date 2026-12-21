@@ -2,7 +2,7 @@
    FUN_6D9A2 tests the selected buffer bit and the map square at a coordinate.
    FUN_6DA0F sets the bit for a coordinate in the selected buffer.
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
-   FUN_6DA79 rebuilds both buffers for player g_BD8C from its units' and cities' ranges and marks contacts.
+   FUN_6DA79 rebuilds both buffers for player human_player from its units' and cities' ranges and marks contacts.
    FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
    FUN_6DE9D marks contact between the current player and a visible unit's owner.
    FUN_6DFB1 tests whether the selected map square has a nonzero square_explored value.
@@ -62,7 +62,7 @@ void far FUN_6DA79(void)
     p = 0;
     for (pass = 0; pass < 2; pass++) {
         FUN_6D960(p);
-        if (wizard_records[g_BD8C].enchantments[7] != 0) {
+        if (wizard_records[human_player].enchantments[7] != 0) {
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
                     if (FUN_6DFB1(i, y, p) == 1)
@@ -70,12 +70,12 @@ void far FUN_6DA79(void)
                 }
             }
             for (i = 0; i < num_players; i++) {
-                wizard_records[g_BD8C].contacted[i] = 1;
-                wizard_records[i].contacted[g_BD8C] = 1;
+                wizard_records[human_player].contacted[i] = 1;
+                wizard_records[i].contacted[human_player] = 1;
             }
         } else {
             for (i = 0; i < unit_count; i++) {
-                if (unit_list[i].owner == g_BD8C &&
+                if (unit_list[i].owner == human_player &&
                     (unit_list[i].plane == p || unit_list[i].in_tower == 1)) {
                     range = unit_list[i].scouting;
                     if (FUN_51BBC(i) == 1 || FUN_51C3C(i) == 1 ||
@@ -89,7 +89,7 @@ void far FUN_6DA79(void)
                 }
             }
             for (i = 0; i < city_count; i++) {
-                if (city_list[i].owner == g_BD8C &&
+                if (city_list[i].owner == human_player &&
                     (city_list[i].plane == p || city_list[i].plane == 2)) {
                     range = 2;
                     if (city_list[i].buildings[0x42 - 0x1F] != -1)
@@ -102,12 +102,12 @@ void far FUN_6DA79(void)
                 }
             }
             for (i = 0; i < city_count; i++) {
-                if (city_list[i].owner != g_BD8C && city_list[i].owner != 5 &&
+                if (city_list[i].owner != human_player && city_list[i].owner != 5 &&
                     (city_list[i].plane == p || city_list[i].plane == 2) &&
                     FUN_6D9A2(city_list[i].x, city_list[i].y, p) == 1 &&
                     city_list[i].owner < 5) {
-                    wizard_records[g_BD8C].contacted[city_list[i].owner] = 1;
-                    wizard_records[city_list[i].owner].contacted[g_BD8C] = 1;
+                    wizard_records[human_player].contacted[city_list[i].owner] = 1;
+                    wizard_records[city_list[i].owner].contacted[human_player] = 1;
                 }
             }
             for (i = 0; i < unit_count; i++)
@@ -144,13 +144,13 @@ int far FUN_6DDF3(int x, int y, int p, int range)
 
 void far FUN_6DE9D(register int i, register int p)
 {
-    if (unit_list[i].owner != g_BD8C && unit_list[i].owner != -1 &&
+    if (unit_list[i].owner != human_player && unit_list[i].owner != -1 &&
         unit_list[i].owner != 5 &&
         (unit_list[i].plane == p || unit_list[i].in_tower == 1) &&
         (unit_list[i].enchantments & 0x8000L) == 0 &&
         FUN_6D9A2(unit_list[i].x, unit_list[i].y, p) == 1) {
-        wizard_records[g_BD8C].contacted[unit_list[i].owner] = 1;
-        wizard_records[unit_list[i].owner].contacted[g_BD8C] = 1;
+        wizard_records[human_player].contacted[unit_list[i].owner] = 1;
+        wizard_records[unit_list[i].owner].contacted[human_player] = 1;
     }
 }
 

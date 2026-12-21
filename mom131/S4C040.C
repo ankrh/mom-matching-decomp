@@ -65,9 +65,9 @@ void far FUN_4C040(void)
     if (num_cur_group_units == 0)
         first = 1;
     FUN_4D060();
-    army_gold_upkeep = FUN_9632E(g_BD8C);
-    army_mana_upkeep = FUN_966A2(g_BD8C);
-    army_food_upkeep = FUN_96380(g_BD8C);
+    army_gold_upkeep = FUN_9632E(human_player);
+    army_mana_upkeep = FUN_966A2(human_player);
+    army_food_upkeep = FUN_96380(human_player);
     FUN_138DC(g_9576);
     FUN_0F818();
     FUN_0F3DE(0, 0xF3);
@@ -108,11 +108,11 @@ void far FUN_4C040(void)
             FUN_071FF();
             done = 1;
             g_9990 = 5;
-            FUN_485E0(g_BD8C);
+            FUN_485E0(human_player);
             if (first == 1)
                 num_cur_group_units = 0;
             else
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == info) {
             FUN_071FF();
@@ -141,7 +141,7 @@ void far FUN_4C040(void)
                 FUN_071FF();
                 cur_unit = army_list_units[i];
                 map_plane = unit_list[cur_unit].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 map_focus_x = unit_list[cur_unit].x;
@@ -162,9 +162,9 @@ void far FUN_4C040(void)
                 FUN_4D256();
                 FUN_4D060();
                 FUN_1FC82(1);
-                army_gold_upkeep = FUN_9632E(g_BD8C);
-                army_mana_upkeep = FUN_966A2(g_BD8C);
-                army_food_upkeep = FUN_96380(g_BD8C);
+                army_gold_upkeep = FUN_9632E(human_player);
+                army_mana_upkeep = FUN_966A2(human_player);
+                army_food_upkeep = FUN_96380(human_player);
                 FUN_1A147();
                 FUN_7B253();
                 redraw = 1;
@@ -187,9 +187,9 @@ void far FUN_4C040(void)
         for (i = 0; i < num_army_hero_controls; i++) {
             if (army_hero_controls[i] == input) {
                 FUN_071FF();
-                cur_unit = wizard_records[g_BD8C].heroes[i].unit_idx;
+                cur_unit = wizard_records[human_player].heroes[i].unit_idx;
                 map_plane = unit_list[cur_unit].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;
@@ -207,9 +207,9 @@ void far FUN_4C040(void)
                 FUN_4D14B();
                 FUN_4D256();
                 FUN_4D060();
-                army_gold_upkeep = FUN_9632E(g_BD8C);
-                army_mana_upkeep = FUN_966A2(g_BD8C);
-                army_food_upkeep = FUN_96380(g_BD8C);
+                army_gold_upkeep = FUN_9632E(human_player);
+                army_mana_upkeep = FUN_966A2(human_player);
+                army_food_upkeep = FUN_96380(human_player);
                 FUN_1A147();
                 FUN_7B253();
                 FUN_4D327();
@@ -242,7 +242,7 @@ void far FUN_4C732(void)
     FUN_1278A();
     FUN_1295D();
     strcpy(text_buf, "The Armies Of ");
-    strcat(text_buf, wizard_records[g_BD8C].name);
+    strcat(text_buf, wizard_records[human_player].name);
     for (i = 0; i < 5; i++)
         c1[i] = 0xED;
     FUN_0C6BD(4, c1);
@@ -294,7 +294,7 @@ void far FUN_4C732(void)
     unit = army_list_units[army_list_selected];
     FUN_0C62F(0xF0);
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[g_BD8C].heroes[i].unit_idx;
+        slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
             FUN_13913(x1, y1, g_95F4[i]);
@@ -305,7 +305,7 @@ void far FUN_4C732(void)
             FUN_0C54E(0, 0xF, 0, 0);
             FUN_0C63A(0);
             FUN_0C662(1);
-            FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[g_BD8C].heroes[i].name);
+            FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[human_player].heroes[i].name);
             help_regions[i + 6].help_entry = -1;
         } else {
             help_regions[i + 6].help_entry = 0xF3;
@@ -328,7 +328,7 @@ void far FUN_4C732(void)
         type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
-            strcpy(text_buf, wizard_records[g_BD8C].heroes[unit_list[unit].hero_idx].name);
+            strcpy(text_buf, wizard_records[human_player].heroes[unit_list[unit].hero_idx].name);
         } else if (unit_types[type].immunities & 0x8000) {
             race = unit_types[type].race;
             if (race >= 15)
@@ -393,11 +393,11 @@ void far FUN_4CDFE(void)
     }
     num_army_hero_controls = 6;
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[g_BD8C].heroes[i].unit_idx;
+        slot = wizard_records[human_player].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
             army_hero_controls[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
-            army_hero_units[i] = wizard_records[g_BD8C].heroes[i].unit_idx;
+            army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;
         } else {
             army_hero_controls[i] = -1000;
             army_hero_units[i] = -1;
@@ -471,7 +471,7 @@ void far FUN_4D14B(void)
     army_num_units = 0;
     army_num_groups = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == g_BD8C) {
+        if (unit_list[i].owner == human_player) {
             army_num_units++;
             found = -1;
             for (j = 0; j < army_num_groups; j++) {
@@ -501,7 +501,7 @@ void far FUN_4D256(void)
     for (i = 0; i < num_shown_rows; i++) {
         army_row_unit_counts[i] = 0;
         for (j = 0; j < unit_count; j++) {
-            if (unit_list[j].owner == g_BD8C &&
+            if (unit_list[j].owner == human_player &&
                 unit_list[j].x == army_group_x[i + first_shown_row] &&
                 unit_list[j].y == army_group_y[i + first_shown_row] &&
                 unit_list[j].plane == army_group_plane[i + first_shown_row]) {
@@ -545,7 +545,7 @@ void far FUN_4D351(void)
     g_9572 = FUN_08283("ARMYLIST", 3, screen_space);
     g_9570 = FUN_08283("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
-        unit = wizard_records[g_BD8C].heroes[i].unit_idx;
+        unit = wizard_records[human_player].heroes[i].unit_idx;
         if (unit > -1 && unit_list[unit].owner != -1)
             g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }

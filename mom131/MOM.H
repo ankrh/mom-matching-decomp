@@ -2628,18 +2628,18 @@ extern int g_9744, g_9742, g_9740, g_973E, g_973C, g_964C[][12];
 extern char g_964A[];
 /* S3A900.C */
 extern char g_BFB8[];
-extern int g_BFB6, g_BFB4, g_BFB2, g_BFB0;
-extern void *g_BFAE;
-extern int g_BFAC, g_BFAA, g_BFA8, g_BFA6, g_BFA4, g_BFA2;
-extern void *g_BFA0, *g_BF9E, *g_BF9C;
-extern int g_BF9A, g_BF98, g_BF96, g_BF94, g_BF92;
-extern void *g_BF90;
-extern int g_BF8E, g_BF8C, g_BF8A, g_BF88, g_BF86, g_BF84, *g_BF82, g_BF80;
-extern void *g_BF7E;
-extern int g_BF70[], hall_of_fame_races[], hall_of_fame_scores[];
+extern int build_screen_caller, city_screen_new_building, production_turns_left, production_left;
+extern char *producing_name;
+extern int city_buy_control, city_change_control, city_ok_control, city_escape_control, city_unit_grid_left, city_unit_grid_top;
+extern int *city_spell_controls, *city_spell_list, *city_spell_owners;
+extern int num_city_spells, first_shown_city_spell, city_spells_scroll, g_BF94, num_shown_city_spells;
+extern int *city_view_area_controls;
+extern int num_city_view_area_controls, city_map_x, city_map_y, g_BF88, city_spells_up_control, city_spells_down_control, *buildings_sellable, city_buy_disabled;
+extern int *townsfolk_controls;
+extern int city_resource_controls[], hall_of_fame_races[], hall_of_fame_scores[];
 extern char hall_of_fame_names[][20];
 extern int movement_animations;
-extern char g_BDDE[][20];
+extern char saved_game_names[][20];
 extern int save_slot_used[], setup_magic, setup_land_size, setup_opponents, setup_difficulty, input_mode, sound_mode, expanding_help;
 /* I060B0.C */
 extern int itemmake_show_node_owners, itemmake_spell_animations, itemmake_spell_book_ordering, itemmake_enemy_spells, itemmake_enemy_moves, itemmake_auto_unit_information, itemmake_strategic_combat_only, itemmake_end_of_turn_wait, itemmake_random_events_enabled;
@@ -2650,7 +2650,7 @@ extern int itemmake_config_midi_dma, itemmake_config_midi_irq, itemmake_config_m
 /* S3A900.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
 extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
-extern int unit_count, game_turn, cur_unit, g_BD8C, g_BD8A, g_BD88, map_plane, map_focus_x, map_focus_y, g_BD80;
+extern int unit_count, game_turn, cur_unit, human_player, map_view_x, map_view_y, map_plane, map_focus_x, map_focus_y, g_BD80;
 extern char g_BD7C[];
 extern int config_file_midi_dma, config_file_midi_irq, config_file_midi_driver, config_file_midi_io, config_file_digi_irq, config_file_digi_driver, config_file_digi_io;
 extern char g_BC26[];

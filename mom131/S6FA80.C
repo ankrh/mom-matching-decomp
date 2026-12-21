@@ -37,7 +37,7 @@ void far FUN_6FA80(void)
     surveyor_guard1_text = FUN_07B09(50);
     surveyor_guard2_name = FUN_07B09(50);
     FUN_4E310();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_D24E0();
     FUN_4A5FE();
     FUN_1FC82(1);
@@ -58,7 +58,7 @@ void far FUN_6FA80(void)
         }
         if (ctl == plane_control) {
             FUN_071FF();
-            FUN_45BD4(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+            FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
@@ -66,12 +66,12 @@ void far FUN_6FA80(void)
         }
         if (ctl == g_973E) {
             FUN_071FF();
-            FUN_4E61C(&dx, &dy, (g_BD8A + 6) % 60, g_BD88 + 5, 0x3a, 0x1e);
+            FUN_4E61C(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
             g_974C = g_9744 + dx;
             g_974A = g_9742 + dy;
-            g_BD8A = g_974C;
-            g_BD88 = g_974A;
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
+            map_view_x = g_974C;
+            map_view_y = g_974A;
+            FUN_4E4C0(&map_view_x, &map_view_y, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -99,9 +99,9 @@ void far FUN_6FCAF(void)
     g_9740 = -1000;
     g_973E = -1000;
     FUN_446DA();
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     map_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
@@ -110,7 +110,7 @@ void far FUN_6FD69(void)
 {
     FUN_0B2A7();
     FUN_1278A();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, g_974C, g_974A, human_player);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
@@ -139,8 +139,8 @@ void far FUN_6FE21(void)
     FUN_0C62F(0x94);
     FUN_0CA11(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
-        x = (x / 20 + g_BD8A) % 60;
-        y = y / 18 + g_BD88 - 1;
+        x = (x / 20 + map_view_x) % 60;
+        y = y / 18 + map_view_y - 1;
         pop = 0;
         prod = 0;
         gold = 0;

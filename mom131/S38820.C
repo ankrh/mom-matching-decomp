@@ -18,18 +18,18 @@ void far FUN_38820(void)
     skill_locked = 0; mana_locked = 0; research_locked = 0;
     wizard_records[0].skill = FUN_9801A(0);
     g_9748 = 0; g_9746 = 0; g_974C = 0; g_974A = 0;
-    g_BD8A = 0; g_BD88 = 0;
-    FUN_485E0(g_BD8C);
+    map_view_x = 0; map_view_y = 0;
+    FUN_485E0(human_player);
     cur_unit = 0;
     map_focus_x = wizard_fortresses->x; map_focus_y = wizard_fortresses->y;
     group_grid_left = 247; group_grid_top = 79;
     map_plane = wizard_fortresses->plane;
     FUN_46755(); FUN_4A5D0();
-    FUN_4E4C0(&g_BD8A, &g_BD88, wizard_fortresses->x, wizard_fortresses->y, map_plane);
+    FUN_4E4C0(&map_view_x, &map_view_y, wizard_fortresses->x, wizard_fortresses->y, map_plane);
     FUN_4E310(); FUN_4E3F2();
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_3A631();
-    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
     FUN_7DAD5(); FUN_BC4A0();
     if (!FUN_1130D()) FUN_0FF48(10039L);
 }

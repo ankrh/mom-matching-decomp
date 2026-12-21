@@ -10,7 +10,7 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_457A2: finds the first magic_nodes record matching coordinates and plane.
-   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for g_BD8C; otherwise moves flagged units to plane p3 and clears their flag.
+   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for human_player; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
@@ -217,7 +217,7 @@ int far FUN_45805(int count, int *units, int plane)
         }
         unit = units[0];
         tower_sites[idx].owner = unit_list[unit].owner;
-        if (unit_list[unit].owner == g_BD8C) {
+        if (unit_list[unit].owner == human_player) {
             FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 0);
             FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 1);
         }
@@ -269,7 +269,7 @@ void far FUN_45A86(void)
             wizard_records[j].contacted[i] = 1;
             wizard_records[i].contacted[j] = 1;
         }
-    wizard_records[g_BD8C].enchantments[7] = 1;
+    wizard_records[human_player].enchantments[7] = 1;
     FUN_6DA79();
     FUN_D24E0();
 }

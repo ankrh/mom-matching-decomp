@@ -41,14 +41,14 @@ void far FUN_7CDC0(void)
     score_spell_picture = FUN_08283("HALOFAM", 0x1E, screen_space);
     score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);
     score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, screen_space);
-    score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[g_BD8C].capital_race + 15, screen_space);
+    score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
     FUN_224B9(FUN_7D1A1, 2);
-    if (spell_of_mastery_winner == g_BD8C)
+    if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
-            if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[g_BD8C].pad354);
+            if (wizard_fortresses[i].active == 1) FUN_10468(i, wizard_records[human_player].pad354);
     count = 0;
     for (i = 0; i < num_players; i++)
-        if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) {
+        if (FUN_10431(i, wizard_records[human_player].pad354) == 1) {
             banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             count++;
         }
@@ -81,8 +81,8 @@ void far FUN_7CDC0(void)
                 hall_of_fame_races[j + 1] = hall_of_fame_races[j];
             }
             hall_of_fame_scores[i] = final_score;
-            hall_of_fame_races[i] = wizard_records[g_BD8C].capital_race;
-            strcpy(hall_of_fame_names[i], wizard_records[g_BD8C].name);
+            hall_of_fame_races[i] = wizard_records[human_player].capital_race;
+            strcpy(hall_of_fame_names[i], wizard_records[human_player].name);
             fp = fopen("MAGIC.SET", "wb");
             fwrite(&sound_effects, 0x1D2, 1, fp);
             fclose(fp);
@@ -120,12 +120,12 @@ void far FUN_7D1A1(void)
     FUN_0C54E(3, 4, 0, 0);
     FUN_0C62F(250);
     FUN_0C701(246);
-    FUN_0CA11(160, 3, wizard_records[g_BD8C].name);
+    FUN_0CA11(160, 3, wizard_records[human_player].name);
     total = 0;
     value = 0;
     for (j = 0; j < 6; j++)
         for (i = 0; i < 40; i++)
-            if (wizard_records[g_BD8C].spell_status[j][i] == 2) value++;
+            if (wizard_records[human_player].spell_status[j][i] == 2) value++;
     total += value;
     FUN_0C54E(2, 4, 0, 0);
     FUN_0C62F(250);
@@ -149,7 +149,7 @@ void far FUN_7D1A1(void)
     }
     value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == g_BD8C) value = value + city_list[i].population;
+        if (city_list[i].owner == human_player) value = value + city_list[i].population;
     itoa(value, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
@@ -173,7 +173,7 @@ void far FUN_7D1A1(void)
     value = 0;
     count = 0;
     for (i = 0; i < num_players; i++)
-        if (FUN_10431(i, wizard_records[g_BD8C].pad354) == 1) count++;
+        if (FUN_10431(i, wizard_records[human_player].pad354) == 1) count++;
     value = count;
     if (value == 0) strcpy(text_buf, "No");
     else {
@@ -196,7 +196,7 @@ void far FUN_7D1A1(void)
         FUN_13913(x, y, banished_wizard_portraits[i]);
         x += 35;
     }
-    value = FUN_9744E(g_BD8C);
+    value = FUN_9744E(human_player);
     itoa(value, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
@@ -216,7 +216,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, ":");
     strcat(text_buf, space);
     value = 0;
-    if (wizard_fortresses[g_BD8C].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == g_BD8C))
+    if (wizard_fortresses[human_player].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == human_player))
         value = 2000 - game_turn * 2;
     if (value >= 0) strcat(text_buf, "+");
     else { }
@@ -232,7 +232,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, "Mastery");
     strcat(text_buf, colon);
     value = 0;
-    if (spell_of_mastery_winner == g_BD8C) value = 250;
+    if (spell_of_mastery_winner == human_player) value = 250;
     itoa(value, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     FUN_13913(base, 161, score_spell_of_mastery_picture);

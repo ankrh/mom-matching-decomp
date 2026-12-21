@@ -96,7 +96,7 @@ void far FUN_6E000(int loser, int winner, int city)
                     }
                 }
             }
-            if (city_list[i].owner != g_BD8C) {
+            if (city_list[i].owner != human_player) {
                 city_list[i].owner = 5;
             }
         }
@@ -131,13 +131,13 @@ void far FUN_6E000(int loser, int winner, int city)
         }
     }
     FUN_A3D26(winner, loser);
-    if (loser == g_BD8C) {
+    if (loser == human_player) {
         FUN_6F208(loser);
         FUN_7CDC0();
         FUN_07241();
         FUN_076FA("MAGIC.EXE", "JENNY", "", "");
     } else if (FUN_6EDAF() == 1) {
-        FUN_6EE2F(g_BD8C);
+        FUN_6EE2F(human_player);
         FUN_7CDC0();
         FUN_07241();
         FUN_076FA("MAGIC.EXE", "JENNY", "", "");
@@ -158,8 +158,8 @@ int far FUN_6E3DC(int winner, int loser)
     if (loser != 5 && winner == 5) {
         return 0;
     }
-    if (loser == g_BD8C) {
-        FUN_10468(winner, wizard_records[g_BD8C].pad354);
+    if (loser == human_player) {
+        FUN_10468(winner, wizard_records[human_player].pad354);
     }
     conquest_defeated = winner;
     conquest_conqueror = loser;
@@ -218,7 +218,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_15BC0("CONQUEST", 0x11);
     if (background_music == 1) {
         i = 0x6D;
-        if (winner == g_BD8C) {
+        if (winner == human_player) {
             i = 0x6E;
         }
         h = FUN_08266("MUSIC", i, g_9390);
@@ -688,7 +688,7 @@ int far FUN_6F48A(int player, int winner)
     wizard_records[player].casting_cost_left = FUN_9807C(player, 0xD6, 0);
     wizard_records[player].casting_cost = FUN_9807C(player, 0xD6, 0);
     turns = wizard_records[player].casting_cost_left / wizard_records[player].skill;
-    if (player != g_BD8C) {
+    if (player != human_player) {
         if (FUN_9801A(player) + FUN_BDED6(player) < 40 || wizard_records[player].mana < 1) {
             return 99;
         }
@@ -707,7 +707,7 @@ int far FUN_6F48A(int player, int winner)
     FUN_4A5D0();
     FUN_B16B3();
     FUN_127E3();
-    if (player == g_BD8C) {
+    if (player == human_player) {
         itoa(turns, num, 10);
         strcpy(message_buffer, "There are at least ");
         strcat(message_buffer, num);

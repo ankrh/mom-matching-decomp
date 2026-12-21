@@ -68,7 +68,7 @@ int far FUN_4F4F0(void)
     minimap_picture = FUN_07D1E(screen_space, 153);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    FUN_4DCE7(g_BD8A, g_BD88, map_plane);
+    FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_D24E0();
     FUN_4A5FE();
     FUN_1A147();
@@ -94,8 +94,8 @@ int far FUN_4F4F0(void)
                 FUN_4FEDE(&count, units);
                 if (count > 0) {
                     FUN_4FF70(count, units, road_dest_x, road_dest_y);
-                    FUN_46C43(g_BD8C, units[0], road_dest_x, road_dest_y, &g_BD8A, &g_BD88, map_plane);
-                    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &map_plane);
+                    FUN_46C43(human_player, units[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
+                    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }
             g_9990 = 5;
@@ -103,19 +103,19 @@ int far FUN_4F4F0(void)
         }
         if (input == g_9740) {
             FUN_071FF();
-            x = (g_BD8A + g_9750) % 60;
-            y = g_BD88 + g_974E;
+            x = (map_view_x + g_9750) % 60;
+            y = map_view_y + g_974E;
             FUN_D24E0();
             FUN_4FD24(x, y);
         }
         if (input == g_973E) {
             FUN_071FF();
-            FUN_4E61C(&x, &y, (g_BD8A + 6) % 60, g_BD88 + 5, 58, 30);
+            FUN_4E61C(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             g_974C = g_9744 + x;
             g_974A = g_9742 + y;
-            g_BD8A = g_974C;
-            g_BD88 = g_974A;
-            FUN_4E4C0(&g_BD8A, &g_BD88, g_974C, g_974A, map_plane);
+            map_view_x = g_974C;
+            map_view_y = g_974A;
+            FUN_4E4C0(&map_view_x, &map_view_y, g_974C, g_974A, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -146,9 +146,9 @@ void far FUN_4F897(void)
     g_C04A = -1000;
     g_C048 = -1000;
     g_C046 = -1000;
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
-    if (g_BD8A == g_974C && g_BD88 == g_974A)
+    if (map_view_x == g_974C && map_view_y == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
     map_cancel_control = FUN_1DB79(280, 181, "", panel_cancel_button_picture, "C", -1);
     road_ok_control = FUN_1DB79(246, 181, "", panel_ok_button_picture, "O", -1);
@@ -159,7 +159,7 @@ void far FUN_4F98D(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
-    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, map_plane, g_974C, g_974A, g_BD8C);
+    FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, g_974C, g_974A, human_player);
     FUN_13913(0, 0, g_9922);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
@@ -214,9 +214,9 @@ void far FUN_4FBBF(void)
     for (i = 0; i < count; i++) colors[i] = base + i;
     xoff = 10;
     yoff = 9;
-    dx = road_start_x - g_BD8A;
+    dx = road_start_x - map_view_x;
     if (dx < -30) dx = dx + 60;
-    dy0 = road_start_y - g_BD88;
+    dy0 = road_start_y - map_view_y;
     x1 = dx * 20;
     y1 = dy0 * 18 + 20;
     x1 += xoff;
@@ -224,11 +224,11 @@ void far FUN_4FBBF(void)
     for (i = 0; i < road_path_length; i++) {
         x = path_x[i];
         dy = path_y[i];
-        x -= g_BD8A;
+        x -= map_view_x;
         if (x < -30) x = x + 60;
         skip = 0;
         if (x == 29) skip = 1;
-        dy -= g_BD88;
+        dy -= map_view_y;
         x2 = x * 20;
         y2 = dy * 18 + 20;
         x2 += xoff;

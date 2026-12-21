@@ -184,7 +184,7 @@ void far main(void)
             FUN_074B0(name, buf);
             if (buf[0] == 0) {
                 save_slot_used[i - 1] = 0;
-                strcpy(g_BDDE[i - 1], empty_name);
+                strcpy(saved_game_names[i - 1], empty_name);
                 fp = fopen("MAGIC.SET", "wb");
                 fwrite(&sound_effects, 0x1d2, 1, fp);
                 fclose(fp);
@@ -346,7 +346,7 @@ void far FUN_06EA7(void)
 {
     int i;
     city_razed = 0;
-    g_BD8C = 0;
+    human_player = 0;
     screen_transition = 0;
     FUN_C2D99();
     FUN_38820();

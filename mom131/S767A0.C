@@ -1,6 +1,6 @@
 /*
    FUN_767A0: redraws the combat status bar: the two sides' g_C4C2/g_C486 pictures, the
-              attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard g_BD8C's
+              attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
    FUN_76D57: draws the unit info box: for unit g_C582 its work_picture_buf figure centered, its stats,
@@ -8,7 +8,7 @@
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
               and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
-   FUN_7724C: prints wizard g_BD8C's f_4C and f_25C with three labels, then FUN_84EAD(g_BD8C)
+   FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then FUN_84EAD(human_player)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
               FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by FUN_75B58's state.
@@ -38,7 +38,7 @@ void far FUN_767A0(void)
     FUN_0B2A7();
     num_combat_effects = FUN_7A36B();
     FUN_77093();
-    if (g_C586 == g_BD8C) {
+    if (g_C586 == human_player) {
         x = 0xF7;
         row = 9;
     } else {
@@ -57,7 +57,7 @@ void far FUN_767A0(void)
         FUN_13913(x + i * 0x11, 0xB3, g_C4C2[i + g_C43C][0]);
         help_regions[row + i].help_entry = g_C4C2[i + g_C43C][1];
     }
-    if (g_C584 == g_BD8C) {
+    if (g_C584 == human_player) {
         x = 0xF7;
         row = 9;
     } else {
@@ -142,12 +142,12 @@ void far FUN_767A0(void)
         }
     }
     for (i = 1; i < 5; i++) {
-        colors[i] = banner_font_colors[wizard_records[g_BD8C].banner * 4 + i - 1];
+        colors[i] = banner_font_colors[wizard_records[human_player].banner * 4 + i - 1];
     }
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0x0F, 0, 0);
     FUN_0C62F(0xF1);
-    FUN_0CA11(0x116, 0xA7, wizard_records[g_BD8C].name);
+    FUN_0CA11(0x116, 0xA7, wizard_records[human_player].name);
     FUN_7724C();
     if (auto_unit_information == 1) {
         FUN_7C326();
@@ -302,11 +302,11 @@ void far FUN_7724C(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
-    FUN_0CA4C(0xEC, 0xAC, wizard_records[g_BD8C].combat_skill_left);
+    FUN_0CA4C(0xEC, 0xAC, wizard_records[human_player].combat_skill_left);
     FUN_0CC63(0xC8, 0xAC, "Skill:");
-    FUN_0CA4C(0xEC, 0xB5, wizard_records[g_BD8C].mana);
+    FUN_0CA4C(0xEC, 0xB5, wizard_records[human_player].mana);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
-    value = FUN_84EAD(g_BD8C);
+    value = FUN_84EAD(human_player);
     itoa(value, num, 10);
     FUN_0CC63(0xC8, 0xBE, "Range:");
     if (value < 10) {
