@@ -12,6 +12,7 @@
    FUN_13913: draws the next picture frame at (p1, p2), advancing its frame and loading its palette if present.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
+   FUN_13BBB: advances a picture's animation and decodes its frames into a destination segment.
    FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
    FUN_13D92: clears the word at offset 4 in a picture header.
    FUN_13DA9: reads the word at offset 4 in a picture header.
@@ -488,8 +489,77 @@ int far FUN_13A01(int p1, int p2, int p3)
 
 void far FUN_13BBB(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int flag, i, value, end, pos, page, handle, bits, pixseg;
+    int header[9];
+    register int frame, start;
+    FUN_10336((void _seg *)0 + (void near *)header, (void _seg *)p1 + (void near *)0, 16);
+    frame = header[2];
+    header[2]++;
+    if (header[2] >= header[3]) FUN_07A7D(p1, 4, header[4]);
+    else FUN_07A7D(p1, 4, header[2]);
+    if (header[7] != 0) FUN_0FE29(p1, frame);
+    FUN_16F96(p1, p2, frame);
+    if (*(char *)&header[5] == 0) {
+        value = FUN_07A29(p1, 16);
+        if (value == 0) start = 0; else start = frame;
+        end = frame;
+        for (i = start; i <= end; i++) {
+            /* Assembly: ES saved around a far access (ASSEMBLY.md). */
+            asm push es
+            asm mov ax, p1
+            asm mov es, ax
+            asm mov bx, 0x11
+            asm mov al, es:[bx]
+            asm xor ah, ah
+            asm mov flag, ax
+            asm inc bx
+            asm mov ax, i
+            asm shl ax, 1
+            asm shl ax, 1
+            asm add bx, ax
+            asm mov ax, es:[bx]
+            asm mov dx, es:[bx+2]
+            asm mov bx, ax
+            asm and bx, 0x0f
+            asm inc bx
+            asm mov bits, bx
+            asm shr dx, 1
+            asm rcr ax, 1
+            asm shr dx, 1
+            asm rcr ax, 1
+            asm shr dx, 1
+            asm rcr ax, 1
+            asm shr dx, 1
+            asm rcr ax, 1
+            asm add ax, p1
+            asm mov pixseg, ax
+            asm pop es
+            FUN_16FDA(bits, pixseg, p2);
+        }
+    } else {
+        pos = header[6] + 16;
+        page = *((char *)&header[5] + 1);
+        handle = *(char *)&header[5];
+        if (pos >= 0x4000) { pos -= 0x4000; page++; }
+        /* Assembly: DS switched (ASSEMBLY.md); EMS interrupt. */
+        asm push ds
+        asm mov bx, page
+        asm xor bh, bh
+        asm mov dx, handle
+        asm xor dh, dh
+        asm mov ax, 0x4400
+        asm int 0x67
+        asm mov bx, pos
+        asm mov ax, g_760C
+        asm mov ds, ax
+        asm mov al, [bx]
+        asm xor ah, ah
+        asm mov value, ax
+        asm pop ds
+        if (value == 0) start = 0; else start = frame;
+        end = frame;
+        for (i = start; i <= end; i++) FUN_17084(p1, i, p2);
+    }
 }
 
 void far FUN_13D2C(register int p1, register unsigned p2)
