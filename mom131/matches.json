@@ -1768,6 +1768,7 @@
     {"file": "SEC810.C", "routine": "_FUN_EDAF6", "target": "0xEDAF6"},
     {"file": "SEC810.C", "routine": "_FUN_EDB27", "target": "0xEDB27"},
     {"file": "SEC810.C", "routine": "_FUN_EDD57", "target": "0xEDD57"},
+    {"file": "SEC810.C", "routine": "_FUN_EDDC7", "target": "0xEDDC7"},
     {"file": "SEDF90.C", "routine": "_FUN_EDF90", "target": "0xEDF90"},
     {"file": "SEDF90.C", "routine": "_FUN_EE083", "target": "0xEE083"},
     {"file": "SEDF90.C", "routine": "_FUN_EE329", "target": "0xEE329"},
