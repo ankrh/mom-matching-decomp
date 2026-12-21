@@ -2,6 +2,7 @@
    control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
    FUN_21202(n, state): redraws control n of g_E8AC by its type f_08 and the given state: picture and
    centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
+   FUN_222C8(n, x, y): for an on-screen point, makes control n of g_E8AC the highlighted one (g_8250), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with g_824E clear, draws n highlighted once between FUN_12778 and FUN_1278A.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
    FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
    FUN_22575: calls FUN_0F818 and FUN_225C1, with additional calls when g_824A is set, using g_825A.
@@ -3362,10 +3363,58 @@ void far FUN_21202(int n, int state)
     }
 }
 
-void far FUN_222C8(int p1, int p2, int p3)
+void far FUN_222C8(int n, int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    if (x >= 0 && x < 0x140 && y >= 0 && y < 0xC8) {
+        if (g_824E != 0) {
+            FUN_1852C();
+            if (n != g_8250) {
+                if (g_8250 == -1) {
+                    FUN_18B89();
+                    g_8250 = n;
+                    FUN_21202(n, 1);
+                    if (g_E8AC[n].f_08 == 4) {
+                        x = FUN_187EA();
+                        y = FUN_187F5();
+                    }
+                    FUN_18906(x, y);
+                    FUN_18D32(x, y);
+                    FUN_18800(x, y);
+                } else if (g_8250 != n) {
+                    FUN_18B89();
+                    if (g_E8AC[g_8250].f_08 != 3 || g_E8AC[n].f_08 == 3) {
+                        if (g_E8AC[g_8250].f_08 == 10) {
+                            if (g_E8AC[n].f_08 == 10 && g_E8AC[n].f_12 != 0) {
+                                FUN_21202(g_8250, 0);
+                            }
+                        } else {
+                            FUN_21202(g_8250, 0);
+                        }
+                    }
+                    g_8250 = n;
+                    FUN_21202(n, 1);
+                    if (g_E8AC[n].f_08 == 4) {
+                        x = FUN_187EA();
+                        y = FUN_187F5();
+                    }
+                    FUN_18906(x, y);
+                    FUN_18D32(x, y);
+                    FUN_18800(x, y);
+                }
+            }
+            FUN_18544();
+        } else {
+            FUN_18B89();
+            FUN_12778();
+            g_8250 = n;
+            FUN_21202(n, 1);
+            g_8250 = -1;
+            FUN_1278A();
+            FUN_18906(x, y);
+            FUN_18D32(x, y);
+            FUN_18800(x, y);
+        }
+    }
 }
 
 void far FUN_224A3(int n)
