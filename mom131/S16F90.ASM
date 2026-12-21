@@ -1,18 +1,51 @@
 ; Segment at file offset 0x16F90, written in assembly (ASSEMBLY.md: TASM segments).
+; Bitmaps: decoding a picture's frames into a bitmap in memory (FUN_16F96, FUN_16FDA, and
+; FUN_17084 with FUN_171B8 for a picture in EMS), drawing a bitmap onto the off-screen page of
+; the unchained 256-colour screen (FUN_171E3, FUN_1729F), and work on bitmaps in memory: copy
+; and mask one onto another, mirror, recolour, clear, scale, dissolve and recolour by
+; brightness; and FUN_17977, a random number generator.
+;
+; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
+; column height bytes top to bottom. Colour 0 is transparent. Frames (the format S12A60.ASM
+; describes) decode into a bitmap column by column: a gap moves down the column, leaving the
+; bitmap's pixels there as they were.
 
-        EXTRN   _FUN_09720:FAR
-        EXTRN   _FUN_0BE8D:FAR
+        INCLUDE HARDWARE.INC
+
+; A bitmap's header, its first paragraph
+BMP_WIDTH       EQU     00h     ; word: width, the number of columns
+BMP_HEIGHT      EQU     02h     ; word: height, the bytes of each column
+BMP_REMAP_FLAG  EQU     08h     ; byte: nonzero if colours PIC_REMAP and up are remaps
+BMP_PIXELS      EQU     10h     ; offset of the first column's top pixel
+
+; A picture's header: the first bytes of the picture, in conventional memory and, for a picture
+; in EMS, at the start of its data there
+PIC_WIDTH       EQU     00h     ; word: width, the number of columns
+PIC_EMM_HANDLE  EQU     0Ah     ; byte (conventional copy): EMS handle holding the picture's data
+PIC_EMM_PAGE    EQU     0Bh     ; byte (conventional copy): logical page where the data starts
+PIC_EMM_OFFSET  EQU     0Ch     ; word (conventional copy): the data's offset in that page
+PIC_FRAME_OFFSETS EQU   12h     ; dwords: each frame's offset from the picture's start; a
+                                ; frame's columns start one byte after it
+
+; Pixel bytes of a frame or bitmap
+PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
+PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
+PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
+                                ; (colour - PIC_REMAP) of the 24 at segment g_E7E4
+
+        EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
+        EXTRN   _FUN_0BE8D:FAR                  ; AX = next value of a 16-bit shift register (S0B9C0.ASM)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD
-        EXTRN   _g_E7E8:WORD
-        EXTRN   _g_E7FA:WORD
+        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette (S0F7E0.ASM)
+        EXTRN   _g_E7FA:WORD                    ; segment of a scratch colour table
         PUBLIC  _g_78AE
-        db      0, 0
-_g_78AE db      1, 2, 4, 8
-        EXTRN   _g_760C:WORD
-        EXTRN   _g_E7E4:WORD
+        db      0, 0                            ; two bytes before the table, unused here
+_g_78AE db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
+        EXTRN   _g_760C:WORD                    ; segment of the EMS page frame
+        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -22,6 +55,24 @@ S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_17494, _FUN_174DF, _FUN_17501, _FUN_175AB, _FUN_17775
         PUBLIC  _FUN_177E5, _FUN_17867, _FUN_178ED, _FUN_17977
 
+; Variables in the code segment (the words between the routines), which the routines use while
+; DS points elsewhere; the names below are those of the variables the hardware routines use
+cs_ems_page     EQU     <word ptr cs:L1707E>    ; FUN_17084: logical page in physical page 0
+cs_ems_handle   EQU     <word ptr cs:L17080>    ; FUN_17084: the picture's EMS handle
+cs_ems_columns  EQU     <word ptr cs:L17082>    ; FUN_17084: columns left to decode
+cs_rows         EQU     <word ptr cs:L171DD>    ; FUN_171E3: rows to draw in each column
+cs_skip         EQU     <word ptr cs:L171E1>    ; FUN_171E3: bitmap bytes skipped between columns
+
+; void far FUN_16F96(unsigned pic, unsigned bitmap, int frame)
+;
+; Game logic (no hardware). Makes bitmap ([bp+8], a segment) ready for frame frame ([bp+0Ah]) of
+; picture pic ([bp+6], the segment of its header): copies the picture's width and height into
+; the bitmap's header, sets word 4 to DE0Ah, word 6 to frame and word 8 to 0 (so the bitmap has
+; no remap flag), and clears its width * height pixels to 0, rounded up to whole words.
+; FUN_13BBB calls it before decoding the frame into the bitmap.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _FUN_16F96 PROC FAR
         push    bp
         mov     bp, sp
@@ -62,9 +113,19 @@ _FUN_16F96 PROC FAR
         pop     bp
         ret
 L16FD8 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; FUN_16FDA: columns left to decode
 _FUN_16F96 ENDP
 
+; void far FUN_16FDA(unsigned frame_off, unsigned frame_seg, unsigned bitmap)
+;
+; Game logic (no hardware). Decodes a frame of a picture in conventional memory, its first
+; column at frame_seg:frame_off ([bp+8]:[bp+6]), into bitmap ([bp+0Ah], a segment), whose
+; header gives the columns (its width) and their length (its height): each run's pixels are
+; copied in, repeat codes expanded, and the gaps leave the bitmap's pixels as they were.
+; FUN_13BBB calls it for the frame, after the frames before it where the picture asks for them.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and L16FD8; saves SI, DI, ES and DS.
+; Expects the direction flag clear.
 _FUN_16FDA PROC FAR
         push    bp
         mov     bp, sp
@@ -159,13 +220,31 @@ L17065:
         jns     L17036
         jmp     short L1701F
 L1707E LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; cs_ems_page
 L17080 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; cs_ems_handle
 L17082 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; cs_ems_columns
 _FUN_16FDA ENDP
 
+; Stack slots of FUN_17084, after its push bp; mov bp, sp
+; (far call: [bp+2] return offset, [bp+4] return segment)
+ems_pic         EQU     <word ptr [bp+6]>       ; segment of the picture's header
+ems_frame       EQU     <word ptr [bp+8]>       ; number of the frame to decode
+ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded into
+
+; void far FUN_17084(unsigned pic, int frame, unsigned bitmap)
+;
+; Decodes frame frame ([bp+8]) of a picture held in EMS, whose header in conventional memory is
+; at segment pic ([bp+6]), into bitmap ([bp+0Ah], a segment), as FUN_16FDA does for a picture in
+; conventional memory. Maps the picture's first four pages into the EMS page frame (FUN_09720)
+; to read the frame's offset, then the four pages from the frame's on, and moves the mapping on
+; by three pages (FUN_171B8) whenever a column starts past the third. FUN_13BBB calls it for
+; pictures whose header has an EMS handle.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_ems_page, cs_ems_handle and
+; cs_ems_columns; saves SI, DI, ES and DS. Expects the direction flag clear. Leaves the frame's
+; pages mapped in the page frame.
 _FUN_17084 PROC FAR
         push    bp
         mov     bp, sp
@@ -173,12 +252,16 @@ _FUN_17084 PROC FAR
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+6]
+
+        ; DS = ES = the header in conventional memory; its width is the columns to decode
+        mov     ax, ems_pic
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[0]
-        mov     word ptr cs:L17082, ax
-        mov     si, 0Ah
+        mov     ax, word ptr ds:[PIC_WIDTH]
+        mov     cs_ems_columns, ax
+
+        ; DX = EMS handle, BX = the picture's first logical page, SI = DI = its offset there
+        mov     si, PIC_EMM_HANDLE
         lodsb
         xor     ah, ah
         mov     dx, ax
@@ -188,17 +271,24 @@ _FUN_17084 PROC FAR
         lodsw
         mov     si, ax
         mov     di, si
+
+        ; EMS: map the picture's first four pages, to read its header
         push    dx
         push    bx
         call    _FUN_09720
         add     sp, 4
+
+        ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr [bp+8]
+        mov     ax, ems_frame
         shl     ax, 1
         shl     ax, 1
         add     si, ax
-        add     si, 12h
+        add     si, PIC_FRAME_OFFSETS
+
+        ; Read the entry from the page frame: AX:DX = the frame's offset, plus one for the
+        ; byte before its columns (inc leaves CF alone, so the adc adds add si's carry instead)
         mov     ax, word ptr _g_760C
         mov     ds, ax
         lodsw
@@ -206,53 +296,71 @@ _FUN_17084 PROC FAR
         lodsw
         inc     dx
         adc     ax, 0
+
+        ; Split the offset into AX = 16K pages from the picture's start, DX = offset in page
         shl     dx, 1
         rcl     ax, 1
         shl     dx, 1
         rcl     ax, 1
         shr     dx, 1
         shr     dx, 1
-        add     al, byte ptr es:[0Bh]
+
+        ; AX = the frame's logical page, DX = its offset there, from the picture's start
+        add     al, byte ptr es:[PIC_EMM_PAGE]
         adc     ah, 0
-        add     dx, word ptr es:[0Ch]
-        cmp     dx, 0C000h
+        add     dx, word ptr es:[PIC_EMM_OFFSET]
+
+        ; An offset past the third page: start the mapping three pages later instead
+        cmp     dx, 3 * EMS_PAGE_SIZE
         jb      L170F9
-        and     dx, 3FFFh
+        and     dx, EMS_PAGE_SIZE - 1
         inc     ax
         inc     ax
         inc     ax
 L170F9:
-        mov     word ptr cs:L1707E, ax
+        mov     cs_ems_page, ax
+
+        ; EMS: map the four pages from the frame's page on; DS:SI = the frame's first column
         mov     si, dx
         mov     bx, ax
-        mov     dx, word ptr es:[0Ah]
+        mov     dx, word ptr es:[PIC_EMM_HANDLE]
         xor     dh, dh
-        mov     word ptr cs:L17080, dx
+        mov     cs_ems_handle, dx
         push    dx
         push    bx
         call    _FUN_09720
         add     sp, 4
+
+        ; ES:DI = the bitmap's first pixel; DS = the page frame again
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr [bp+0Ah]
+        mov     ax, ems_bitmap
         mov     es, ax
-        mov     di, 10h
+        mov     di, BMP_PIXELS
         mov     bx, word ptr _g_760C
         mov     ds, bx
+
+        ; Next column: keep its start in the bitmap; past the third page, move the mapping on
 L1712A:
         push    di
-        cmp     si, 0C000h
+        cmp     si, 3 * EMS_PAGE_SIZE
         jb      L17134
         call    _FUN_171B8
+
+        ; PIC_EMPTY_COLUMN: nothing to decode. Else DX = the bytes of runs that follow; bit
+        ; 15 marks a column with repeat codes
 L17134:
         lodsb
-        cmp     al, 0FFh
+        cmp     al, PIC_EMPTY_COLUMN
         je      L17159
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
         js      L1716C
+
+        ; Plain column. Next run: move DI down past its gap, CX = its count; take the run's
+        ; two bytes and its pixels off DX, and copy the pixels
 L17143:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
@@ -266,10 +374,12 @@ L17143:
         rep movsb
         cmp     dx, 1
         jns     L17143
+
+        ; Column done: DI = the next column's top, a bitmap height further on
 L17159:
         pop     di
-        add     di, word ptr es:[2]
-        dec     word ptr cs:L17082
+        add     di, word ptr es:[BMP_HEIGHT]
+        dec     cs_ems_columns
         jne     L1712A
         pop     ds
         pop     es
@@ -277,6 +387,9 @@ L17159:
         pop     si
         pop     bp
         ret
+
+        ; Column with repeat codes. Next run: move DI down past its gap, CX = its count of
+        ; bytes, taken off DX with the run's two bytes
 L1716C:
         and     dx, 7FFFh
 L17170:
@@ -289,17 +402,21 @@ L17170:
         dec     dx
         dec     dx
         sub     dx, cx
+
+        ; Copy the run's pixels, expanding repeat codes
 L1717F:
         lodsb
-        cmp     al, 0E0h
+        cmp     al, PIC_REPEAT
         jae     L1719F
         stosb
         loop    L1717F
         cmp     dx, 1
         jns     L17170
+
+        ; Column done (as at L17159)
         pop     di
-        add     di, word ptr es:[2]
-        dec     word ptr cs:L17082
+        add     di, word ptr es:[BMP_HEIGHT]
+        dec     cs_ems_columns
         jne     L1712A
         pop     ds
         pop     es
@@ -307,6 +424,9 @@ L1717F:
         pop     si
         pop     bp
         ret
+
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and colour
+        ; bytes both count in the run (CX kept in BX meanwhile)
 L1719F:
         and     al, 1Fh
         inc     al
@@ -323,29 +443,68 @@ L1719F:
         jmp     short L17159
 _FUN_17084 ENDP
 
+; FUN_171B8 (near, no arguments)
+;
+; Moves FUN_17084's EMS mapping on by three pages, for a column that starts past the third page
+; of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle DX, and moves SI, the
+; offset in the page frame (C000h or more), back by three pages. It then adds one more to
+; cs_ems_page, which holds the old page + 4, so a second move in one frame would map a page too
+; far. It takes the handle from DX, not cs_ems_handle: DX holds the handle only until FUN_17084
+; has decoded a column with pixels, which leaves DX 0.
+;
+; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX and BX (FUN_09720
+; saves the rest).
 _FUN_171B8 PROC NEAR
         push    bx
         push    ax
-        mov     bx, word ptr cs:L1707E
+
+        ; EMS: map the four pages from cs_ems_page + 3 on, of handle DX
+        mov     bx, cs_ems_page
         add     bx, 3
-        mov     word ptr cs:L1707E, bx
+        mov     cs_ems_page, bx
         push    dx
         push    bx
         call    _FUN_09720
         add     sp, 4
-        sub     si, 0C000h
-        inc     word ptr cs:L1707E
+
+        ; The same bytes now lie three pages lower in the page frame
+        sub     si, 3 * EMS_PAGE_SIZE
+        inc     cs_ems_page
         pop     ax
         pop     bx
         ret
 L171DD LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; cs_rows; FUN_1735A, FUN_17494: rows per column
 L171DF LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; columns left (FUN_1735A to FUN_17775)
 L171E1 LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; cs_skip
 _FUN_171B8 ENDP
 
+; Stack slots of FUN_171E3, after its push bp; mov bp, sp
+; (far call: [bp+2] return offset, [bp+4] return segment)
+bmp_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
+bmp_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
+bmp_start       EQU     <word ptr [bp+0Ah]>     ; offset in the bitmap of the first pixel drawn
+bmp_seg         EQU     <word ptr [bp+0Ch]>     ; segment of the bitmap
+bmp_columns     EQU     <word ptr [bp+0Eh]>     ; columns to draw
+bmp_rows        EQU     <word ptr [bp+10h]>     ; rows to draw
+bmp_skip        EQU     <word ptr [bp+12h]>     ; bitmap bytes from a column's last row drawn
+                                                ; to the next column's first
+
+; void far FUN_171E3(int x, int y, unsigned start, unsigned bitmap, int columns, int rows,
+;                    int skip)
+;
+; Draws a bitmap (segment bitmap, [bp+0Ch]) at screen column x ([bp+6]), row y ([bp+8]) of the
+; page at segment g_76EC: columns ([bp+0Eh]) columns of rows ([bp+10h]) pixels, from offset start
+; ([bp+0Ah]) in the bitmap, skipping skip ([bp+12h]) bitmap bytes after each column, so that a
+; clipped part of the bitmap can be drawn. Colour 0 is transparent. A bitmap with the remap
+; flag goes to FUN_1729F, which also draws colours PIC_REMAP and up as remaps. FUN_152D2 calls it
+; for a whole bitmap, FUN_1530B clips one and calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
+; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
+; last column's plane.
 _FUN_171E3 PROC FAR
         push    bp
         mov     bp, sp
@@ -353,22 +512,29 @@ _FUN_171E3 PROC FAR
         push    di
         push    es
         push    ds
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Point the sequencer at the map mask; each column writes its plane to SC_DATA
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        mov     ax, word ptr [bp+8]
+
+        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        mov     ax, bmp_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
         add     ax, word ptr _g_76EC
         mov     es, ax
-        mov     ax, word ptr [bp+6]
+
+        ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
+        ; map mask bit in the low nibble
+        mov     ax, bmp_x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
         mov     di, bx
-        and     ax, 3
+        and     ax, VGA_PLANES - 1
         mov     bl, al
         shl     bl, 1
         shl     bl, 1
@@ -379,15 +545,21 @@ _FUN_171E3 PROC FAR
         lodsb
         mov     ah, al
         or      ah, bl
-        mov     cx, word ptr [bp+10h]
-        mov     word ptr cs:L171DD, cx
-        mov     cx, word ptr [bp+12h]
-        mov     word ptr cs:L171E1, cx
-        mov     si, word ptr [bp+0Ah]
-        mov     bx, word ptr [bp+0Eh]
-        mov     cx, word ptr [bp+0Ch]
+
+        ; Keep the rows and the skip in the code segment, since DS is about to change
+        mov     cx, bmp_rows
+        mov     cs_rows, cx
+        mov     cx, bmp_skip
+        mov     cs_skip, cx
+
+        ; DS:SI = the first pixel drawn, BX = columns left to draw
+        mov     si, bmp_start
+        mov     bx, bmp_columns
+        mov     cx, bmp_seg
         mov     ds, cx
-        cmp     byte ptr ds:[8], 0
+
+        ; Remap flag: FUN_1729F draws it
+        cmp     byte ptr ds:[BMP_REMAP_FLAG], 0
         je      L1724E
         call    _FUN_1729F
         pop     ds
@@ -396,27 +568,36 @@ _FUN_171E3 PROC FAR
         pop     si
         pop     bp
         ret
+
+        ; AH = the map mask bit alone
 L1724E:
-        and     ah, 0Fh
+        and     ah, SC_MAP_ALL
+
+        ; Next column: keep its start on the page; enable writes to its plane only
 L17251:
         push    di
-        mov     dx, 3C5h
+        mov     dx, SC_DATA
         mov     al, ah
         out     dx, al
-        mov     cx, word ptr cs:L171DD
+
+        ; Copy the column's pixels down the page, skipping colour 0
+        mov     cx, cs_rows
 L1725D:
         lodsb
         cmp     al, 0
         je      L17281
         stosb
-        add     di, 4Fh
+        add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
         loop    L1725D
-        add     si, word ptr cs:L171E1
+
+        ; Column done: skip the bitmap's clipped rows; next column, in the next plane; after
+        ; plane 3, plane 0 of the next byte
+        add     si, cs_skip
         pop     di
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L17278
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L17278:
         dec     bx
@@ -427,15 +608,19 @@ L17278:
         pop     si
         pop     bp
         ret
+
+        ; Colour 0: leave the page's pixel, down a row
 L17281:
-        add     di, 50h
+        add     di, VGA_ROW_BYTES
         loop    L1725D
-        add     si, word ptr cs:L171E1
+
+        ; Column done (as above)
+        add     si, cs_skip
         pop     di
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L17296
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L17296:
         dec     bx
@@ -448,65 +633,93 @@ L17296:
         ret
 _FUN_171E3 ENDP
 
+; FUN_1729F (near; registers set by FUN_171E3)
+;
+; Draws a bitmap with remap colours, for FUN_171E3: from DS:SI onto the page at ES:DI, BX
+; columns of cs_rows pixels, skipping cs_skip bitmap bytes after each column, AH holding the
+; first column's plane in its high nibble and that plane's map mask bit in its low nibble. As
+; FUN_171E3 does, except that a pixel of colour PIC_REMAP (E8h) or more recolours the pixel
+; already on the page through colour-remap table (colour - E8h), at segment g_E7E4 + 16 * that
+; number; to read that pixel it sets the graphics controller's read map to each column's plane.
+; It starts each column from its own top, jumping back to itself.
+;
+; Returns nothing. Changes AX, BX (to 0), CX, DX, SI, DI and the flags. Leaves the sequencer's
+; index at SC_MAP_MASK, the graphics controller's at GC_READ_MAP, and both registers at the last
+; column's plane.
 _FUN_1729F PROC NEAR
+        ; Next column: keep its start on the page; read from its plane
         push    di
-        mov     dx, 3CEh
-        mov     al, 4
+        mov     dx, GC_INDEX
+        mov     al, GC_READ_MAP
         out     dx, al
-        inc     dx
+        inc     dx                              ; GC_DATA
         mov     al, ah
         shr     al, 1
         shr     al, 1
         shr     al, 1
         shr     al, 1
         out     dx, al
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write to its plane only
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
+        inc     dx                              ; SC_DATA
         mov     al, ah
-        and     al, 0Fh
+        and     al, SC_MAP_ALL
         out     dx, al
-        mov     cx, word ptr cs:L171DD
+
+        ; Copy the column's pixels down the page, skipping colour 0 and remapping E8h-FFh
+        mov     cx, cs_rows
 L172C3:
         lodsb
         cmp     al, 0
         je      L172F7
-        cmp     al, 0E8h
+        cmp     al, PIC_REMAP
         jae     L17306
         stosb
-        add     di, 4Fh
+        add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
         loop    L172C3
-        add     si, word ptr cs:L171E1
+
+        ; Column done: skip the bitmap's clipped rows
+        add     si, cs_skip
         pop     di
         dec     bx
         je      L172F6
+
+        ; Next column, in the next plane (number + 10h in the high nibble, mask bit shifted
+        ; left); after plane 3, plane 0 of the next byte
 L172DB:
         mov     cl, ah
         and     cl, 0F0h
         add     cl, 10h
-        and     ah, 0Fh
+        and     ah, SC_MAP_ALL
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L172F2
         mov     cl, 0
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L172F2:
         or      ah, cl
         jmp     short _FUN_1729F
 L172F6:
         ret
+
+        ; Colour 0: leave the page's pixel, down a row; at the column's end, as above
 L172F7:
-        add     di, 50h
+        add     di, VGA_ROW_BYTES
         loop    L172C3
-        add     si, word ptr cs:L171E1
+        add     si, cs_skip
         pop     di
         dec     bx
         jne     L172DB
         ret
+
+        ; Remap colour: DS = table (AL - E8h), at g_E7E4 + 16 * its number, read from DGROUP;
+        ; replace the page's pixel by its entry in the table
 L17306:
-        sub     al, 0E8h
+        sub     al, PIC_REMAP
         push    si
         push    ds
         mov     si, DGROUP
@@ -519,34 +732,46 @@ L17306:
         shl     si, 1
         add     si, word ptr _g_E7E4
         mov     ds, si
-        mov     al, byte ptr es:[di]
+        mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
         and     si, 0FFh
         lodsb
         pop     ds
         pop     si
         stosb
-        add     di, 4Fh
+        add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L172C3
-        add     si, word ptr cs:L171E1
+
+        ; Column done, and the next column's plane, as at L172DB
+        add     si, cs_skip
         pop     di
         dec     bx
         je      L172F6
         mov     cl, ah
         and     cl, 0F0h
         add     cl, 10h
-        and     ah, 0Fh
+        and     ah, SC_MAP_ALL
         shl     ah, 1
-        cmp     ah, 9
+        cmp     ah, SC_MAP_PLANE3 + 1
         js      L17355
         mov     cl, 0
-        mov     ah, 1
+        mov     ah, SC_MAP_PLANE0
         inc     di
 L17355:
         or      ah, cl
         jmp     near ptr _FUN_1729F
 _FUN_1729F ENDP
 
+; void far FUN_1735A(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src,
+;                    int dst_skip, int src_skip, int columns, int rows)
+;
+; Game logic (no hardware). Copies part of bitmap src ([bp+0Ch], a segment) onto bitmap dst
+; ([bp+8]), colour 0 transparent: columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from
+; offset src_off ([bp+0Ah]) to offset dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and
+; dst_skip ([bp+0Eh]) bytes to the next column of each. FUN_15438 clips and calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
+; DS. Expects the direction flag clear.
 _FUN_1735A PROC FAR
         push    bp
         mov     bp, sp
@@ -589,6 +814,13 @@ L17392:
         ret
 _FUN_1735A ENDP
 
+; void far FUN_173A5(unsigned bitmap)
+;
+; Game logic (no hardware). Mirrors bitmap ([bp+6], a segment) left to right in place, swapping
+; its first and last columns, its second and second last, and so on. FUN_56668 calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _FUN_173A5 PROC FAR
         push    bp
         mov     bp, sp
@@ -631,6 +863,13 @@ L173CE:
         ret
 _FUN_173A5 ENDP
 
+; void far FUN_173E7(unsigned bitmap, int from, int to)
+;
+; Game logic (no hardware). Recolours bitmap ([bp+6], a segment): every pixel of colour from
+; (low byte of [bp+8]) becomes colour to (low byte of [bp+0Ah]).
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _FUN_173E7 PROC FAR
         push    bp
         mov     bp, sp
@@ -667,6 +906,15 @@ L17416:
         ret
 _FUN_173E7 ENDP
 
+; void far FUN_1741E(unsigned bitmap, unsigned char *table)
+;
+; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
+; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
+; entry in the shadow palette (g_E7E8), 0 to 157; FFh for colours it does not use, and for
+; colour 0 always. FUN_159CF calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
+; direction flag clear and DS = DGROUP.
 _FUN_1741E PROC FAR
         push    bp
         mov     bp, sp
@@ -738,6 +986,15 @@ L17488:
         ret
 _FUN_1741E ENDP
 
+; void far FUN_17494(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src,
+;                    int dst_skip, int src_skip, int columns, int rows)
+;
+; Game logic (no hardware). Masks bitmap dst ([bp+8]) by bitmap src ([bp+0Ch]): with the same
+; arguments as FUN_1735A, sets to 0 each pixel of dst where src's pixel is 0 and leaves the
+; others. FUN_155A0 clips and calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
+; DS. Expects the direction flag clear.
 _FUN_17494 PROC FAR
         push    bp
         mov     bp, sp
@@ -780,6 +1037,13 @@ L174CC:
         ret
 _FUN_17494 ENDP
 
+; void far FUN_174DF(unsigned off, unsigned seg, unsigned count)
+;
+; Game logic (no hardware). Sets count ([bp+0Ah]) bytes at seg:off ([bp+8]:[bp+6]) to 0;
+; FUN_1576E clears parts of a bitmap with it.
+;
+; Returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS. Expects the direction
+; flag clear.
 _FUN_174DF PROC FAR
         push    bp
         mov     bp, sp
@@ -800,13 +1064,23 @@ _FUN_174DF PROC FAR
         pop     bp
         ret
 L174FB LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; FUN_17501, FUN_175AB: column step's fraction
 L174FD LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; FUN_17501, FUN_175AB: column step, 1/256ths
 L174FF LABEL BYTE
-        db      0, 0
+        db      0, 0                            ; FUN_17501, FUN_175AB: the old height
 _FUN_174DF ENDP
 
+; void far FUN_17501(unsigned bitmap, int x_percent, int y_percent)
+;
+; Game logic (no hardware). Shrinks bitmap ([bp+6], a segment) in place to x_percent ([bp+8])
+; of its width and y_percent ([bp+0Ah]) of its height, both 1 to 100, and writes the new size
+; to its header: each new column and row takes the old one at its place, stepping through the
+; old in 1/256ths (25600 / percent). The step between old columns multiplies only the old
+; height's low byte (mul ch). FUN_15AE7 calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and L174FB to L174FF; saves SI,
+; DI, ES and DS. Expects the direction flag clear.
 _FUN_17501 PROC FAR
         push    bp
         mov     bp, sp
@@ -878,6 +1152,16 @@ L17574:
         ret
 _FUN_17501 ENDP
 
+; void far FUN_175AB(unsigned bitmap, int x_percent, int y_percent)
+;
+; Game logic (no hardware). Enlarges bitmap ([bp+6], a segment) in place to x_percent ([bp+8])
+; of its width and y_percent ([bp+0Ah]) of its height, both 100 or more, and writes the new size
+; to its header; as FUN_17501 does, but from the last pixel back to the first, so that no old
+; pixel is overwritten before it is read. The bitmap's segment must have room for the new size.
+; FUN_15AE7 calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and L174FB to L174FF; saves SI,
+; DI, ES and DS. Expects the direction flag clear.
 _FUN_175AB PROC FAR
         push    bp
         mov     bp, sp
@@ -959,8 +1243,8 @@ L1765F:
         pop     bp
         ret
 L17673 LABEL BYTE
-        db      0, 0
-L17675 LABEL BYTE
+        db      0, 0                            ; FUN_17775: its shift register's value
+L17675 LABEL BYTE                               ; FUN_17775: 256 thresholds, 1 to 100
         db      2Ah, 44h, 23h, 1, 46h, 19h
         db      4Fh, 3Bh, 3Fh, 41h, 6, 2Eh, 52h, 1Ch
         db      3Eh, 5Ch, 60h, 2Bh, 1Ch, 25h, 5Ch, 5
@@ -996,6 +1280,16 @@ L17675 LABEL BYTE
         db      1Dh, 2Fh
 _FUN_175AB ENDP
 
+; void far FUN_17775(unsigned bitmap, int percent)
+;
+; Game logic (no hardware). Dissolves bitmap ([bp+6], a segment): sets to 0 each pixel whose
+; threshold, from the table at L17675, is above percent (low byte of [bp+8]), keeping about
+; percent of every 100. Each column reads the table from a random place, the high byte of the
+; next value of FUN_0BE8D's shift register (seeded from FUN_17977(1000) at each call), and on
+; through it, wrapping at its end.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and FUN_17977's state;
+; saves SI, DI, ES and DS. Expects the direction flag clear.
 _FUN_17775 PROC FAR
         push    bp
         mov     bp, sp
@@ -1051,6 +1345,16 @@ L177CD:
         ret
 _FUN_17775 ENDP
 
+; void far FUN_177E5(unsigned bitmap, int base)
+;
+; Game logic (no hardware). Recolours bitmap ([bp+6], a segment) by brightness: builds in the
+; first 256 bytes at segment g_E7FA, for each colour, base ([bp+8]) plus its brightness
+; (1.5 * red + 1.5 * green + blue of its shadow palette (g_E7E8) entry) / 16, 0 to 15; then
+; replaces each pixel but colour 0 by its byte there. FUN_49959 and FUN_7B90E call it with
+; base 1.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_177E5 PROC FAR
         push    bp
         mov     bp, sp
@@ -1125,6 +1429,14 @@ L17861:
         ret
 _FUN_177E5 ENDP
 
+; void far FUN_17867(unsigned bitmap, int base)
+;
+; Game logic (no hardware). As FUN_177E5, but each colour's byte is base ([bp+8]) less its
+; brightness / 32 (0 to 7), so that brighter colours take lower entries below base. FUN_7B90E
+; calls it with base 68h and 28h.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_17867 PROC FAR
         push    bp
         mov     bp, sp
@@ -1201,6 +1513,13 @@ L178E7:
         ret
 _FUN_17867 ENDP
 
+; void far FUN_178ED(unsigned bitmap, int base)
+;
+; Game logic (no hardware). The same as FUN_17867, instruction for instruction. No routine in
+; the source calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_178ED PROC FAR
         push    bp
         mov     bp, sp
@@ -1276,11 +1595,20 @@ L1796D:
         pop     bp
         ret
 L17973 LABEL BYTE
-        db      93h, 28h
+        db      93h, 28h                        ; FUN_17977: state, low word
 L17975 LABEL BYTE
-        db      0Ah, 0
+        db      0Ah, 0                          ; FUN_17977: state, high word
 _FUN_178ED ENDP
 
+; int far FUN_17977(int n)
+;
+; Game logic (no hardware). Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1):
+; steps a 32-bit linear feedback shift register (L17975:L17973; new bit 31 = bits 0, 1, 2, 4,
+; 6 and 31 XORed) nine times, restarts it at 30BEh if it reaches 0, and gives its low 10 bits
+; modulo n, so never more than 1023. The word at [bp-2] gathers the new bits but is never read.
+;
+; Returns the number in AX. Changes BX, CX, DX, the flags, L17973 and L17975; saves SI, DI, ES
+; and DS.
 _FUN_17977 PROC FAR
         push    bp
         mov     bp, sp
