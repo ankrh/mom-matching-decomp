@@ -4024,3 +4024,4 @@ int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
 
 
 void far FUN_1373B(int, int, int, int, int, int);
+void far FUN_137D9(int, int, int, int, int, int, int);

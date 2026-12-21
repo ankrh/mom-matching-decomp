@@ -6,6 +6,7 @@
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
    FUN_136B6: initializes a picture header and fills its pixel data with a supplied byte.
    FUN_1373B: adds a byte value to each pixel in a rectangular area of a picture.
+   FUN_137D9: replaces a selected pixel value in a rectangular area of a picture.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
@@ -259,9 +260,56 @@ inner_loop:
     asm pop ds
 }
 
-void far FUN_137D9(void)
+void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int height, width, start, rows, columns, skip;
+    width = FUN_07A3D(p5, 0);
+    height = FUN_07A3D(p5, 2);
+    rows = p4 - p2 + 1;
+    start = p1 * height + 16 - height + rows + p2;
+    skip = height - rows;
+    columns = p3 - p1 + 1;
+    /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push si
+    asm push es
+    asm push di
+    asm mov si, start
+    asm mov bx, p7
+    asm mov ax, skip
+    asm mov bh, al
+    asm mov cx, columns
+    asm mov dx, rows
+    asm mov ax, p6
+    asm mov ah, al
+    asm mov di, p5
+    asm mov es, di
+    asm mov ds, di
+    asm mov di, si
+replace_outer:
+    asm push ax
+    asm mov al, bh
+    asm xor ah, ah
+    asm add si, ax
+    asm add di, ax
+    asm mov dh, dl
+    asm pop ax
+replace_inner:
+    asm lodsb
+    asm inc di
+    asm cmp al, ah
+    asm jne replace_next
+    asm dec di
+    asm mov al, bl
+    asm stosb
+replace_next:
+    asm dec dh
+    asm jne replace_inner
+    asm loop replace_outer
+    asm pop di
+    asm pop es
+    asm pop si
+    asm pop ds
 }
 
 void far FUN_1387D(int p1, int p2)
