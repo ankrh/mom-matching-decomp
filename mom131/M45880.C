@@ -10,7 +10,8 @@
    * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
-   * FUN_M483A0 sets three values according to an entry's f_0F category. */
+   * FUN_M483A0 sets three values according to an entry's f_0F category.
+   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2ADA table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -309,16 +310,203 @@ void far FUN_M46287(void)
 
 void far FUN_M465BE(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int k;
+    int found;
+    int pick;
+    int n;
+    int roll;
+    int total;
+    int amt;
+    int realm;
+    int base;
+    signed char *flags;
+    int used[5];
+    int limit;
+    int cnt;
+    int w[5];
+    int m;
+    int sum;
+    int i;
+    int j;
+
+    for (j = 0; j < 5; j++) used[j] = 0;
+    used[g_9ECA[0].f_16] = 1;
+restart:
+    for (i = 1; i < g_BD9C; i++) {
+    again:
+        found = 0;
+        pick = FUN_0FFA8(14) - 1;
+        for (k = 0; k < i; k++)
+            if (g_9ECA[k].f_00 == pick) found = 1;
+        if (found == 1) goto again;
+        g_9ECA[i].f_00 = pick;
+    }
+    for (i = 1; i < g_BD9C; i++)
+        strcpy(g_9ECA[i].f_01, (char *)g_M2ADA[g_9ECA[i].f_00] - 10);
+    for (i = 1; i < g_BD9C; i++) {
+        g_9ECA[i].f_5A[3] = g_M2ADA[g_9ECA[i].f_00][0];
+        g_9ECA[i].f_5A[4] = g_M2ADA[g_9ECA[i].f_00][3];
+        g_9ECA[i].f_5A[2] = g_M2ADA[g_9ECA[i].f_00][4];
+        g_9ECA[i].f_5A[0] = g_M2ADA[g_9ECA[i].f_00][2];
+        g_9ECA[i].f_5A[1] = g_M2ADA[g_9ECA[i].f_00][1];
+        if (FUN_0FFA8(5) == 1 && g_BD96 > 2) FUN_M48411(i);
+        flags = &g_9ECA[i].f_64;
+        for (j = 0; j < 18; j++) flags[j] = 0;
+        if (g_M2ADA[g_9ECA[i].f_00][5] != -1)
+            flags[g_M2ADA[g_9ECA[i].f_00][5]] = 1;
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        switch (g_BD96) {
+        case 0: n = 0; break;
+        case 1: n = 0; break;
+        case 2: n = FUN_0FFA8(3); break;
+        case 3: n = FUN_0FFA8(3) + FUN_0FFA8(3); break;
+        case 4: n = FUN_0FFA8(5) + FUN_0FFA8(5); break;
+        case 5: n = FUN_0FFA8(8) + FUN_0FFA8(8); break;
+        }
+        flags = &g_9ECA[i].f_64;
+        for (j = 0; j < n; j++) {
+            roll = FUN_0FFA8(6);
+            switch (roll) {
+            case 1:
+                if (g_9ECA[i].f_5A[3] > 1) g_9ECA[i].f_5A[3]--;
+                break;
+            case 2:
+                if (g_9ECA[i].f_5A[4] > 1) g_9ECA[i].f_5A[4]--;
+                break;
+            case 3:
+                if (g_9ECA[i].f_5A[2] > 1) g_9ECA[i].f_5A[2]--;
+                break;
+            case 4:
+                if (g_9ECA[i].f_5A[0] > 1) g_9ECA[i].f_5A[0]--;
+                break;
+            case 5:
+                if (g_9ECA[i].f_5A[1] > 1) g_9ECA[i].f_5A[1]--;
+                break;
+            case 6:
+                flags = &g_9ECA[i].f_64;
+                for (k = 0; k < 18; k++) flags[j] = 0;
+                break;
+            }
+        }
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        flags = &g_9ECA[i].f_64;
+        total = g_9ECA[i].f_5A[3] + g_9ECA[i].f_5A[4] + g_9ECA[i].f_5A[0] +
+                g_9ECA[i].f_5A[2] + g_9ECA[i].f_5A[1];
+        base = total;
+        for (j = 0; j < 18; j++) {
+            if (flags[j] != 0) {
+                if (j == 9) total += 3;
+                else if (j == 1 || j == 5 || j == 6 || j == 13 || j == 8) total += 2;
+                else total++;
+            }
+        }
+        limit = 11;
+        if (g_BD96 == 3) limit = 13;
+        if (g_BD96 == 4) limit = 15;
+        while (total < limit) {
+            roll = FUN_0FFA8(8);
+            amt = FUN_0FFA8(4) + 1;
+            if (amt + total > limit) amt = limit - total;
+            if (amt + base > 12) amt = 12 - base;
+            if (amt <= 0) roll = 6;
+            if (roll == 6) amt = 1;
+            switch (roll) {
+            case 1:
+                if (g_9ECA[i].f_5A[3] < 11 && g_9ECA[i].f_5A[4] == 0)
+                    g_9ECA[i].f_5A[3] += amt;
+                if (g_9ECA[i].f_5A[3] > 11) g_9ECA[i].f_5A[3] = 11;
+                break;
+            case 2:
+                if (g_9ECA[i].f_5A[4] < 11 && g_9ECA[i].f_5A[3] == 0)
+                    g_9ECA[i].f_5A[4] += amt;
+                if (g_9ECA[i].f_5A[4] > 11) g_9ECA[i].f_5A[4] = 11;
+                break;
+            case 3:
+                if (g_9ECA[i].f_5A[0] < 11) g_9ECA[i].f_5A[0] += amt;
+                if (g_9ECA[i].f_5A[0] > 11) g_9ECA[i].f_5A[0] = 11;
+                break;
+            case 4:
+                if (g_9ECA[i].f_5A[1] < 11) g_9ECA[i].f_5A[1] += amt;
+                if (g_9ECA[i].f_5A[1] > 11) g_9ECA[i].f_5A[1] = 11;
+                break;
+            case 5:
+                if (g_9ECA[i].f_5A[2] < 11) g_9ECA[i].f_5A[2] += amt;
+                if (g_9ECA[i].f_5A[2] > 11) g_9ECA[i].f_5A[2] = 11;
+                break;
+            case 6:
+            case 7:
+            case 8:
+                amt = FUN_0FFA8(18) - 1;
+                if (amt >= 2 && amt <= 6) {
+                    for (m = 0; m <= 4; m++) w[m] = g_9ECA[i].f_5A[m];
+                    if (g_9ECA[i].f_66 > 0) w[2] = 0;
+                    if (g_9ECA[i].f_67 > 0) w[0] = 0;
+                    if (g_9ECA[i].f_68 > 0) w[1] = 0;
+                    if (g_9ECA[i].f_6A > 0 || limit - 2 < total) w[3] = 0;
+                    if (g_9ECA[i].f_69 > 0 || limit - 2 < total) w[4] = 0;
+                    sum = 0;
+                    for (m = 0; m <= 4; m++) sum += w[m];
+                    if (sum > 0) {
+                        amt = FUN_06F96(w, 5) + 2;
+                        if (amt == 2) amt = 3;
+                        else if (amt == 3) amt = 4;
+                        else if (amt == 4) amt = 2;
+                        else if (amt == 5) amt = 6;
+                        else if (amt == 6) amt = 5;
+                        flags[amt] = 1;
+                    }
+                } else if (amt == 1 || amt == 8 || amt == 13) {
+                    if (limit - 1 > total) flags[amt] = 1;
+                } else if (amt == 9) {
+                    if (limit - 2 > total) flags[amt] = 1;
+                } else {
+                    flags[amt] = 1;
+                }
+                break;
+            }
+            total = g_9ECA[i].f_5A[3] + g_9ECA[i].f_5A[4] + g_9ECA[i].f_5A[0] +
+                    g_9ECA[i].f_5A[2] + g_9ECA[i].f_5A[1];
+            base = total;
+            for (j = 0; j < 18; j++) {
+                if (flags[j] != 0) {
+                    if (j == 9) total += 3;
+                    else if (j == 1 || j == 5 || j == 6 || j == 13 || j == 8) total += 2;
+                    else total++;
+                }
+            }
+        }
+    }
+    cnt = 0;
+    for (j = 1; j < g_BD9C; j++)
+        if (g_9ECA[j].f_6D != 0) cnt++;
+    if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && g_BD9C > 3) {
+        goto restart;
+        g_M2ADA[7][5] = -1;
+        g_M2ADA[7][4] = 7;
+    }
+    for (i = 1; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_5A[0] > 3 && used[1] == 0) {
+            g_9ECA[i].f_16 = 1;
+            used[1] = 1;
+        } else if (g_9ECA[i].f_5A[2] > 3 && used[3] == 0) {
+            g_9ECA[i].f_16 = 3;
+            used[3] = 1;
+        } else if (g_9ECA[i].f_5A[1] > 3 && used[0] == 0) {
+            g_9ECA[i].f_16 = 0;
+            used[0] = 1;
+        } else if (g_9ECA[i].f_5A[4] > 3 && used[2] == 0) {
+            g_9ECA[i].f_16 = 2;
+            used[2] = 1;
+        } else {
+        pick_realm:
+            realm = FUN_0FFA8(5) - 1;
+            if (used[realm] == 1) goto pick_realm;
+            used[realm] = 1;
+            g_9ECA[i].f_16 = realm;
+        }
+    }
 }
 
 void far FUN_M46FA6(void)
