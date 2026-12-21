@@ -7,6 +7,7 @@
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA33D: sets an entry's status to 11 and f_09 to 10, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
+ * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  */
 #include "MOM.H"
 void far FUN_E51D0(void)
@@ -323,9 +324,13 @@ int far FUN_EA38C(int a, int b, int c)
     g_9D4C[b][c] = -1;
 }
 
-void far FUN_EA3CA(void)
+int far FUN_EA3CA(int a, int b, int c)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (a < 0 || a >= 1000)
+        return 0;
+    g_9EC2[a].f_0B = 8;
+    g_9EC2[a].f_09 = 20;
+    g_9D4C[b][c] = -1;
 }
 
 void far FUN_EA419(void)
