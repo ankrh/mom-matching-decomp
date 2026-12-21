@@ -14,7 +14,8 @@
    FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
    FUN_M303A0 runs the new-game screens as a state loop (0-7, -1 returns 0, 99 finishes), then
    runs the closing updates and FUN_M304CF(8).
-   FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33. */
+   FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33.
+   FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -582,7 +583,8 @@ void far FUN_M35E33(void)
 
 void far FUN_M35E66(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry.lbx", 35, (char *)g_BB7A, 0, 14, 10);
+    FUN_1A130(g_BB7A, 14);
 }
 
 void far FUN_62B5C(int * p1, int p2, char * p3)
