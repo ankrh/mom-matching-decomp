@@ -10,6 +10,7 @@
    FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
+   FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a g_9EC2 unit, an f_03 == 1 g_9CC0 site or a g_9CBC city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from g_9CBC and g_9EC2 strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
    FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each g_9EC2 unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every g_9CBC, occupied g_9CC0 and g_9CCC tile, adding 1 for g_9CBC records not p's.
@@ -391,9 +392,56 @@ int far FUN_F055F(int x, int y, int p)
 
 int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    int grid[3][3];
+    register int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (FUN_EDD57(p1 + j - 1, p2 + i - 1, p3) == 0) {
+                grid[i][j] = 0;
+            } else {
+                grid[i][j] = 1;
+            }
+        }
+    }
+    grid[1][1] = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_02 == p3) {
+            x = g_9EC2[i].f_00;
+            y = g_9EC2[i].f_01;
+            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+                grid[y - p2 + 1][x - p1 + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < 0x66; i++) {
+        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_02 == p3) {
+            x = g_9CC0[i].f_00;
+            y = g_9CC0[i].f_01;
+            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+                grid[y - p2 + 1][x - p1 + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_11 == p3) {
+            x = g_9CBC[i].f_0F;
+            y = g_9CBC[i].f_10;
+            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+                grid[y - p2 + 1][x - p1 + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (grid[i][j] == 1) {
+                *p4 = p1 + j - 1;
+                *p5 = p2 + i - 1;
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 int far FUN_F086F(int p1, int p2, int * p3)
