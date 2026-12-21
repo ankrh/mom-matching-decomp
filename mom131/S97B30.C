@@ -1,8 +1,8 @@
 /*
    FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
-   FUN_9807C: returns player p's cost for a spell: g_912C f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
-   FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (g_912C f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
+   FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
+   FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
    FUN_982E9: returns how many of player p's six 0x1C-byte slots at g_9ECA offset 0x76 hold a word other than -1.
    FUN_9831B: returns how many of player p's 0x22 g_9232 records have a negative f_00 other than -20.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose g_9ECA f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
@@ -114,15 +114,15 @@ int far FUN_9807C(int p, int spell, int flag)
     int cost;
 
     pct = FUN_98189(p, spell);
-    cost = g_912C[spell].f_1A;
-    if (g_912C[spell].f_17 == 0 || g_912C[spell].f_17 == 3) {
+    cost = spell_data[spell].cost;
+    if (spell_data[spell].realm == 0 || spell_data[spell].realm == 3) {
         found = 0;
         for (i = 0; i < g_BD9C; i++) {
             if (g_9ECA[i].f_482[1] > 0) found = 1;
         }
         if (found == 1) cost = cost * 3 / 2;
     }
-    if ((g_912C[spell].f_18 == 0 || g_912C[spell].f_18 == 2 || g_912C[spell].f_18 == 3)
+    if ((spell_data[spell].eligibility == 0 || spell_data[spell].eligibility == 2 || spell_data[spell].eligibility == 3)
         && flag == 0)
         cost = cost * 5;
     cost -= (long)cost * pct / 100;
@@ -135,20 +135,20 @@ int far FUN_98189(int p, int spell)
     int pct;
 
     pct = 0;
-    if (g_912C[spell].f_17 != 5)
-        books = g_9ECA[p].f_5A[g_912C[spell].f_17];
+    if (spell_data[spell].realm != 5)
+        books = g_9ECA[p].f_5A[spell_data[spell].realm];
     else
         books = 0;
     if (books > 7) {
         extra = books - 7;
         pct += extra * 10;
     }
-    if (g_912C[spell].f_17 == 0 && g_9ECA[p].f_67 > 0) pct += 15;
-    if (g_912C[spell].f_17 == 1 && g_9ECA[p].f_68 > 0) pct += 15;
-    if (g_912C[spell].f_17 == 2 && g_9ECA[p].f_66 > 0) pct += 15;
-    if (g_9ECA[p].f_75 > 0 && g_912C[spell].f_15 == 11) pct += 50;
-    if (g_9ECA[p].f_73 > 0 && g_912C[spell].f_15 == 0) pct += 25;
-    if (g_912C[spell].f_17 == 5 && g_9ECA[p].f_72 > 0) pct += 25;
+    if (spell_data[spell].realm == 0 && g_9ECA[p].f_67 > 0) pct += 15;
+    if (spell_data[spell].realm == 1 && g_9ECA[p].f_68 > 0) pct += 15;
+    if (spell_data[spell].realm == 2 && g_9ECA[p].f_66 > 0) pct += 15;
+    if (g_9ECA[p].f_75 > 0 && spell_data[spell].type == 11) pct += 50;
+    if (g_9ECA[p].f_73 > 0 && spell_data[spell].type == 0) pct += 25;
+    if (spell_data[spell].realm == 5 && g_9ECA[p].f_72 > 0) pct += 25;
     return pct;
 }
 

@@ -21,7 +21,7 @@
  * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
  *            g_922E effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
  * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
- *            share a bit with g_912C[m].f_20, else 0.
+ *            share a bit with spell_data[m].f_20, else 0.
  */
 #include "MOM.H"
 
@@ -799,7 +799,7 @@ int far FUN_90B8E(int n, int m)
 
     FUN_8EAB9(n, battle_unit);
     flags = unit_list[n].enchantments | battle_unit->item_enchantments;
-    if (flags & g_912C[m].f_20.l) result = 1;
+    if (flags & spell_data[m].f_20.l) result = 1;
     else result = 0;
     return result;
 }

@@ -15,7 +15,7 @@
  * FUN_66736: unless a or b is above 5 or g_9ECA f_158 of b/a is 3 or more (returns 0), lowers g_9ECA f_1A0 of a/b by a g_9ECA f_158-based penalty (doubled when g_9ECA f_18 of a is 4) and of every other i/b by 5, saves g_9ECA f_158 in g_9ECA f_18E and clears g_9ECA f_158 and f_194 both ways, floors g_9ECA f_182/f_152 at -100, sets g_9ECA f_12E, f_146 and f_13A of the pair to -200 and g_9ECA f_4AA of a and b to 15..24.
  * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
  * FUN_66AB0: offers entry g_C3FE up to four gold amounts (by g_9ECA f_356, those above player g_BD8C's greyed out) via FUN_1F4B7; a paid amount comes off g_9ECA[0].f_356 and raises g_9ECA f_152 of g_C3FE (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises g_9ECA f_152, f_13A and f_1A0 and is stored in g_9ECA f_1B2; ends with FUN_6423A.
- * FUN_67051: groups FUN_66A49's items for entry g_C3FE by each of their own FUN_66A49 lists (g_C320/g_C384/g_C38E), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower g_912C f_1C, lowers relations twice and calls FUN_65F71(5, 0, g_C3FE); else FUN_6423A(0x48, 3); always lowers relations three times more and caps g_9ECA f_146 of g_C3FE at 50.
+ * FUN_67051: groups FUN_66A49's items for entry g_C3FE by each of their own FUN_66A49 lists (g_C320/g_C384/g_C38E), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, g_C3FE); else FUN_6423A(0x48, 3); always lowers relations three times more and caps g_9ECA f_146 of g_C3FE at 50.
  * FUN_674E3: for each g_9CBC record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
@@ -541,7 +541,7 @@ void far FUN_66AB0(void)
         choice = 0;
         for (i = 0; i < g_C3C2 && i < 4; i++) {
             strcpy(g_C3F0[i], "[ ");
-            FUN_08211(buf, 0, g_912C + g_C3B8[i]);
+            FUN_08211(buf, 0, spell_data + g_C3B8[i]);
             strcat(g_C3F0[i], buf);
         }
         strcpy(g_C3F0[i], "[ Forget It");
@@ -619,7 +619,7 @@ void far FUN_67051(void)
             choice = 0;
             for (i = 0; i < g_C398 && i < 5; i++) {
                 strcpy(g_C3F0[i], "[ ");
-                FUN_08211(buf, 0, g_912C + g_C38E[i]);
+                FUN_08211(buf, 0, spell_data + g_C38E[i]);
                 strcat(g_C3F0[i], buf);
             }
             *g_C3F0[i] = 0;
@@ -633,7 +633,7 @@ void far FUN_67051(void)
                 sel = choice;
                 for (i = 0; i < count && i < 4; i++) {
                     strcpy(g_C3F0[i], "[ ");
-                    FUN_08211(buf, 0, g_912C + g_C320[sel][i]);
+                    FUN_08211(buf, 0, spell_data + g_C320[sel][i]);
                     strcat(g_C3F0[i], buf);
                 }
                 strcpy(g_C3F0[i], "[ Forget It");
@@ -648,7 +648,7 @@ void far FUN_67051(void)
                     mine = g_C320[sel][choice];
                     FUN_65CBF(g_BD8C, theirs);
                     FUN_65CBF(g_C3FE, mine);
-                    if (g_912C[theirs].f_1C < g_912C[mine].f_1C) {
+                    if (spell_data[theirs].research_cost < spell_data[mine].research_cost) {
                         FUN_65F28(0, g_C3FE);
                         FUN_65F28(0, g_C3FE);
                         FUN_65F71(5, 0, g_C3FE, 0, 0, 0);

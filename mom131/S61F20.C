@@ -247,7 +247,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     }
     if (spell > -1) {
         FUN_62B5C(&found, total, g_C2FC);
-        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_08211(name, 0, &spell_data[spell]);
         strcat(g_C2FC, FUN_62B9B((int)name));
         strcat(g_C2FC, " ");
         strcat(g_C2FC, name);

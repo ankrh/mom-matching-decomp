@@ -92,7 +92,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         count = battle_unit->figures;
         owner = unit_list[unit].owner;
         color = g_9ECA[owner].f_16;
-        if (g_912C[111].f_20.w == type)
+        if (spell_data[111].f_20.w == type)
             count = 1;
     }
     unused = count - 1;

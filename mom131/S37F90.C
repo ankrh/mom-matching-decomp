@@ -3,7 +3,7 @@
    FUN_38388: loads save game SAVE<n+1>.GAM, reading g_9EC6 only if the file is 123300 bytes.
  */
 #include "MOM.H"
-struct s_912C far *g_912C;
+struct Spell_Data far *spell_data;
 int g_9130;
 int g_9132;
 int g_9134;

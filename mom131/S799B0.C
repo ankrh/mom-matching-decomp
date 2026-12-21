@@ -475,7 +475,7 @@ void far FUN_7A50E(int unit)
     FUN_13176(0x2F, 0x2A, g_C7B2);
     count = battle_units[unit].figures;
     frames = battle_units[unit].max_figures;
-    if (unit_list[battle_units[unit].unit_idx].unit_type == g_912C[111].f_20.w) {
+    if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
         count = 1;
         frames = 1;
     }

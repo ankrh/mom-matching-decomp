@@ -316,7 +316,7 @@ retry:
             }
         }
     }
-    FUN_08211(dst, dst_seg, (struct s_912C _seg *)0 + (struct s_912C near *)(names + pick * 14));
+    FUN_08211(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
 }
 int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)
 {

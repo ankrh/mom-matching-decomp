@@ -29,7 +29,7 @@
    plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
    FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
    the type at g_9ECA f_262; all 0 if the player's f_52 is 0xd6.
-   FUN_972A8: player's percent bonus for g_912C[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
+   FUN_972A8: player's percent bonus for spell_data[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
    g_9ECA flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
    FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
    plus 10 if g_9ECA f_482[18] > 0, plus f_24.
@@ -503,10 +503,10 @@ int far FUN_972A8(int player, int type)
     int bonus;
 
     bonus = 0;
-    kind = g_912C[type].f_17;
+    kind = spell_data[type].realm;
     if (g_9ECA[player].f_6B > 0)
         bonus += 25;
-    if (g_9ECA[player].f_73 > 0 && g_912C[type].f_15 == 0)
+    if (g_9ECA[player].f_73 > 0 && spell_data[type].type == 0)
         bonus += 25;
     switch (kind) {
     case 2:
@@ -599,7 +599,7 @@ int far FUN_9761F(int idx)
     int i;
 
     level = unit_list[idx].level;
-    if (unit_list[idx].unit_type < g_912C[201].f_20.w) {
+    if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[idx].experience >= g_1D74[i])
                 level = i;
@@ -634,7 +634,7 @@ int far FUN_97822(int idx)
     int i;
 
     level = unit_list[idx].level;
-    if (unit_list[idx].unit_type < g_912C[201].f_20.w) {
+    if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[idx].experience >= g_1D74[i])
                 level = i;

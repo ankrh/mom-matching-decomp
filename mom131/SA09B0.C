@@ -277,7 +277,7 @@ void far FUN_A1129(int show_empty)
             else
                 strcpy(g_C7FC, unit_types[g_9BE8[i].f_00].name);
             strcat(g_C7FC, " killed by ");
-            FUN_08211(name, 0, &g_912C[g_9BE8[i].f_03]);
+            FUN_08211(name, 0, &spell_data[g_9BE8[i].f_03]);
             strcat(g_C7FC, name);
             if (g_9BE8[i].f_02 >= 0) {
                 strcat(g_C7FC, "Plague in " + 6);

@@ -70,7 +70,7 @@ void far FUN_A90F0(int c, int d)
         for (i = 0; i < 30; i += 2) {
             if (g_922E[i + k] > 0) {
                 spell = spells[i / 2];
-                chance = FUN_B207C(g_912C[spell].f_1A, other, g_912C[spell].f_17) + d;
+                chance = FUN_B207C(spell_data[spell].cost, other, spell_data[spell].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     if (i == 22) {
@@ -85,7 +85,7 @@ void far FUN_A90F0(int c, int d)
                     pic = FUN_08283(g_6844, 0x34, g_998E);
                     if (count < 5) {
                         if (count < 4) {
-                            FUN_08211(g_C7FC, 0, &g_912C[spell]);
+                            FUN_08211(g_C7FC, 0, &spell_data[spell]);
                             strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x2D, 1, 150);
@@ -104,7 +104,7 @@ void far FUN_A90F0(int c, int d)
         if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_03 == side &&
             g_9CCC[i].f_00 == g_C480 && g_9CCC[i].f_01 == g_C47E &&
             g_9CCC[i].f_02 == g_C47C) {
-            chance = FUN_B207C(g_912C[186].f_1A, -1, g_912C[186].f_17) + d;
+            chance = FUN_B207C(spell_data[186].cost, -1, spell_data[186].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
@@ -114,7 +114,7 @@ void far FUN_A90F0(int c, int d)
 
     for (i = 0; i < g_D152; i++) {
         if (g_D14E[i].f_0A != side) {
-            chance = FUN_B207C(g_912C[105].f_1A, g_D14E[i].f_0A, g_912C[105].f_17) + d;
+            chance = FUN_B207C(spell_data[105].cost, g_D14E[i].f_0A, spell_data[105].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 FUN_101C2(i, g_D14E, 12, g_D152);
@@ -128,7 +128,7 @@ void far FUN_A90F0(int c, int d)
     for (k = 0; k < 26; k++) {
         if (p[k] > 0 && p[k] != side + 1) {
             spell = FUN_B2010(k);
-            chance = FUN_B207C(g_912C[spell].f_1A, p[k] - 1, g_912C[spell].f_17) + d;
+            chance = FUN_B207C(spell_data[spell].cost, p[k] - 1, spell_data[spell].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 p[k] = 0;
@@ -142,7 +142,7 @@ void far FUN_A90F0(int c, int d)
                 }
                 if (count < 5) {
                     if (count < 4) {
-                        FUN_08211(g_C7FC, 0, &g_912C[spell]);
+                        FUN_08211(g_C7FC, 0, &spell_data[spell]);
                         strcat(g_C7FC, g_684B);
                     } else {
                         FUN_08C3F(g_6860, 0, g_C7FC, 0x2E, 1, 150);
@@ -231,7 +231,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     for (i = 0; i < g_D152; i++) {
         if (g_D14E[i].f_00 != x) continue;
         if (g_D14E[i].f_02 != y) continue;
-        chance = FUN_B207C(g_912C[105].f_1A, g_D14E[i].f_0A, g_912C[105].f_17) + d;
+        chance = FUN_B207C(spell_data[105].cost, g_D14E[i].f_0A, spell_data[105].realm) + d;
         chance = 250L * d / chance;
         if (FUN_0FFA8(250) <= chance) {
             FUN_101C2(i, g_D14E, 12, g_D152);
@@ -245,7 +245,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         if (battle_units[u].y != y) continue;
         if (battle_units[u].owner != side) {
             if (unit_list[battle_units[u].unit_idx].enchantments & 0x4000L) {
-                chance = FUN_B207C(150, battle_units[u].owner, g_912C[54].f_17) + d;
+                chance = FUN_B207C(150, battle_units[u].owner, spell_data[54].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ 0x4000L;
@@ -254,8 +254,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[u].unit_idx].enchantments & mask) > 0) {
-                        chance = FUN_B207C(g_912C[g_C8AA[j]].f_1A * 5, battle_units[u].owner,
-                                           g_912C[g_C8AA[j]].f_17) + d;
+                        chance = FUN_B207C(spell_data[g_C8AA[j]].cost * 5, battle_units[u].owner,
+                                           spell_data[g_C8AA[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
                             unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ mask;
@@ -269,7 +269,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 FUN_07CC2(g_998E);
                                 pic = FUN_08283(g_6868, 0x33, g_998E);
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &g_912C[g_C8AA[j]]);
+                                    FUN_08211(g_C7FC, 0, &spell_data[g_C8AA[j]]);
                                     strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -291,8 +291,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     }
                     if (mask == 0x800000L && g_9ECA[side].f_482[19] > 0) continue;
                     if ((long)(battle_units[u].combat_enchantments & mask) > 0) {
-                        chance = FUN_B207C(g_912C[g_C8AA[j]].f_1A, battle_units[u].owner,
-                                           g_912C[g_C8AA[j]].f_17) + d;
+                        chance = FUN_B207C(spell_data[g_C8AA[j]].cost, battle_units[u].owner,
+                                           spell_data[g_C8AA[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
                             FUN_07CC2(g_998E);
@@ -306,7 +306,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             }
                             if (*count < 5) {
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &g_912C[g_C8AA[j]]);
+                                    FUN_08211(g_C7FC, 0, &spell_data[g_C8AA[j]]);
                                     strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -321,7 +321,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 }
             }
             if (battle_units[u].combat_spells & 0x800) {
-                chance = FUN_B207C(g_912C[70].f_1A, battle_units[u].owner, g_912C[70].f_17) + d;
+                chance = FUN_B207C(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     FUN_07CC2(g_998E);
@@ -329,7 +329,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(g_C7FC, 0, &g_912C[70]);
+                            FUN_08211(g_C7FC, 0, &spell_data[70]);
                             strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -342,7 +342,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 }
             }
             if ((battle_units[u].combat_spells & 2) && battle_units[u].confusion == 2) {
-                chance = FUN_B207C(g_912C[46].f_1A, battle_units[u].owner, g_912C[46].f_17) + d;
+                chance = FUN_B207C(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     FUN_07CC2(g_998E);
@@ -355,7 +355,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(g_C7FC, 0, &g_912C[46]);
+                            FUN_08211(g_C7FC, 0, &spell_data[46]);
                             strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -372,8 +372,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 bit = 1 << j;
                 if ((battle_units[u].combat_spells & bit) > 0 && bit != 0x800 &&
                     (bit != 2 || battle_units[u].confusion != 2)) {
-                    chance = FUN_B207C(g_912C[g_C8A8[j]].f_1A, other,
-                                       g_912C[g_C8A8[j]].f_17) + d;
+                    chance = FUN_B207C(spell_data[g_C8A8[j]].cost, other,
+                                       spell_data[g_C8A8[j]].realm) + d;
                     chance = 250L * d / chance;
                     if (FUN_0FFA8(250) <= chance + 500) {
                         if (bit == 0x1000) {
@@ -384,7 +384,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {
-                                FUN_08211(g_C7FC, 0, &g_912C[g_C8A8[j]]);
+                                FUN_08211(g_C7FC, 0, &spell_data[g_C8A8[j]]);
                                 strcat(g_C7FC, g_684B);
                             } else {
                                 FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -606,7 +606,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
     int bl;
     int i;
 
-    if (!(g_912C[spell].f_15 == 10 || g_912C[spell].f_15 == 0x15 || g_912C[spell].f_15 == 0x13 ||
+    if (!(spell_data[spell].type == 10 || spell_data[spell].type == 0x15 || spell_data[spell].type == 0x13 ||
           spell == 0x89 || spell == 0xC3)) {
         if (c == 0) {
             return 0;
@@ -635,7 +635,7 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         if (c == 0) {
             return 0;
         }
-        switch (g_912C[spell].f_17) {
+        switch (spell_data[spell].realm) {
         case 0:
             r = 0;
             g = 0x3F;

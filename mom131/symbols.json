@@ -2568,7 +2568,7 @@
   "g_9126": {"WIZARDS.EXE": "ds:0x9126"},
   "g_9128": {"WIZARDS.EXE": "ds:0x9128"},
   "g_912A": {"WIZARDS.EXE": "ds:0x912A"},
-  "g_912C": {"WIZARDS.EXE": "ds:0x912C", "MAGIC.EXE": "ds:0x662C"},
+  "spell_data": {"WIZARDS.EXE": "ds:0x912C", "MAGIC.EXE": "ds:0x662C"},
   "g_9130": {"WIZARDS.EXE": "ds:0x9130"},
   "g_9132": {"WIZARDS.EXE": "ds:0x9132"},
   "g_9134": {"WIZARDS.EXE": "ds:0x9134"},

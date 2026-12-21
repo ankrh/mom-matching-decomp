@@ -106,24 +106,28 @@ struct s_9108 {
     int f_04;
     char f_06, f_07, f_08, f_09;
 };
-struct s_912C {
+struct Spell_Data {
     char pad0[0x13];
-    char f_13;
+    char ai_group;                /* the AI's grouping of spells (0..90); 0 never chosen */
     char pad14;
-    char f_15;
-    char f_16;
-    char f_17;
-    char f_18;
+    char type;                /* how it acts: 0 summoning, 11 item creation, ... */
+    char section;                /* the spell book's grouping (0..5) */
+    char realm;                /* 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane */
+    char eligibility;                /* where it may be cast: 1 not in combat, 5 neither list */
     char pad19;
-    int f_1A;
-    unsigned f_1C;
-    char f_1E;
+    int cost;                 /* mana */
+    unsigned research_cost;
+    char sound;                /* SOUNDFX.LBX entry; -n: NEWSOUND.LBX entry n */
     char pad1F;
     union {
         long l;
         int w;
         unsigned char b;
-        struct { unsigned char f_20; unsigned char f_21; int f_22; } s;
+        struct {
+            unsigned char f_20;
+            unsigned char immunity_flags;   /* the battle-unit immunities that resist its damage */
+            int attack_flags;             /* bits as for a battle unit's attacks */
+        } s;
     } f_20;
 };
 struct s_9136 {

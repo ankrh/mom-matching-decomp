@@ -150,14 +150,14 @@ void far FUN_54860(void)
             if (g_C230[i] == input && g_C23A[i + g_C236] == g_BD8C) {
                 FUN_071FF();
                 strcpy(g_BFBC, "Do you wish to cancel your \002");
-                FUN_08211(g_BFBA, 0, &g_912C[g_C23C[i + g_C236]]);
+                FUN_08211(g_BFBA, 0, &spell_data[g_C23C[i + g_C236]]);
                 strcat(g_BFBC, g_BFBA);
                 strcat(g_BFBC, "\001 spell.");
                 if (FUN_CF300(g_BFBC) == 1) {
                     spells = g_9ECA[0].f_482;
-                    spells[g_912C[g_C23C[i + g_C236]].f_20.w] = 0;
-                    if (g_912C[g_C23C[i + g_C236]].f_20.w == 7) FUN_6DA79();
-                    if (g_912C[g_C23C[i + g_C236]].f_20.w == 6) g_912A = 0;
+                    spells[spell_data[g_C23C[i + g_C236]].f_20.w] = 0;
+                    if (spell_data[g_C23C[i + g_C236]].f_20.w == 7) FUN_6DA79();
+                    if (spell_data[g_C23C[i + g_C236]].f_20.w == 6) g_912A = 0;
                     g_C236 = 0;
                     FUN_56155();
                     g_C234 = 0;
@@ -438,9 +438,9 @@ void far FUN_54EF3(void)
     FUN_0CC63(5, 0xc1, "Power Base:");
     FUN_0CA4C(0x5a, 0xc1, g_9ECA[0].f_26);
     FUN_0CC63(0x64, 0xb1, "Casting:");
-    FUN_0C863(0x9c, 0xb1, &g_912C[g_9ECA[g_BD8C].f_52]);
+    FUN_0C863(0x9c, 0xb1, &spell_data[g_9ECA[g_BD8C].f_52]);
     FUN_0CC63(0x64, 0xb9, "Researching:");
-    FUN_0C863(0x9c, 0xb9, &g_912C[g_9ECA[g_BD8C].f_262]);
+    FUN_0C863(0x9c, 0xb9, &spell_data[g_9ECA[g_BD8C].f_262]);
     FUN_0CC63(0x64, 0xc1, "Summon To:");
     if (g_C20A == -1)
         FUN_0CC63(0x9c, 0xc1, "None");
@@ -493,7 +493,7 @@ void far FUN_54EF3(void)
                 FUN_0C701(0xb6);
                 FUN_0C62F(1);
                 FUN_0C88F(i * 0x4d + 0x2d, 4,
-                    &g_912C[g_9ECA[g_C20C[i]].f_52]);
+                    &spell_data[g_9ECA[g_C20C[i]].f_52]);
             }
             goto next_column;
         }
@@ -515,7 +515,7 @@ next_column:
             FUN_0C54E(2, 15, 0, 0);
             FUN_0C62F(0x13);
             FUN_0C701(0xb9);
-            FUN_0C863(0xab, i * 10 + 0x50, &g_912C[g_C23C[i + g_C236]]);
+            FUN_0C863(0xab, i * 10 + 0x50, &spell_data[g_C23C[i + g_C236]]);
             g_BB7A[i + 16].f_00 = g_C23C[i + g_C236];
         }
     } else {
@@ -533,7 +533,7 @@ next_column:
                 FUN_0C62F(0x13);
                 FUN_0C701(0xb9);
                 FUN_0C863(i % 2 * 0x45 + 0xab, i / 2 * 9 + 0x51,
-                    &g_912C[g_C23C[i + g_C236]]);
+                    &spell_data[g_C23C[i + g_C236]]);
                 g_BB7A[i + 25].f_00 = g_C23C[i + g_C236];
             }
         }
@@ -592,7 +592,7 @@ void far FUN_56155(void)
         for (i = 0; i < 24; i++) {
             if ((int)spells[i] > 0) {
                 for (j = 0; j < 215; j++) {
-                    if (g_912C[j].f_20.w == i && g_912C[j].f_15 == 9) {
+                    if (spell_data[j].f_20.w == i && spell_data[j].type == 9) {
                         g_C23C[g_C238] = j;
                         break;
                     }

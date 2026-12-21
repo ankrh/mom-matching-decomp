@@ -60,7 +60,7 @@ void far FUN_6C5C7(void)
         battle_units[i].action = 0;
         if ((g_922E[0x10] && battle_units[i].owner == g_C584) ||
             (g_922E[0x11] && battle_units[i].owner == g_C586)) {
-            r = FUN_98FCB(battle_units[i], g_C89A[battle_units[i].owner] + 1, g_912C[168].f_17);
+            r = FUN_98FCB(battle_units[i], g_C89A[battle_units[i].owner] + 1, spell_data[168].realm);
             if (r > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;

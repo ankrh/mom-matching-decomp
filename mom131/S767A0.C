@@ -14,7 +14,7 @@
               FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
-              times (once if its unit_list f_05 equals g_912C[111].f_20.w), then to FUN_D7D7F.
+              times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
    FUN_77729: draws a damage bar for unit `unit` at (x, y) with FUN_0BB1E, its length the
               lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
               color by length.
@@ -387,7 +387,7 @@ void far FUN_774FB(void)
         }
         count = battle_units[unit].figures;
         frames = battle_units[unit].max_figures;
-        if (unit_list[battle_units[unit].unit_idx].unit_type == g_912C[111].f_20.w) {
+        if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
             count = 1;
             frames = 1;
         }

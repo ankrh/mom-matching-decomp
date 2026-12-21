@@ -5,7 +5,7 @@
    FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets g_CA36 from FUN_07E1C, loads entries
    5, 3, 4 and 0x2A of file g_6B6B into g_CA26, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
    FUN_B4D64: draws a panel placed by g_CA50, advances g_CA14 mod 8, sets g_CA12 from g_CA18 and
-   g_912C[g_CA16].f_1A, prints it twice with g_6B76, then sets g_9ECA[0].f_50 and g_9ECA[0].f_4E from it and
+   spell_data[g_CA16].f_1A, prints it twice with g_6B76, then sets g_9ECA[0].f_50 and g_9ECA[0].f_4E from it and
    draws the bar and the markers at g_CA14 and g_CA18.
    FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a g_CA18 slider (from 3)
    and a g_6B88 button, then redraws it until the button is picked, leaving g_CA12 and g_9ECA[0].f_50/f_4E.
@@ -21,12 +21,12 @@
    g_958E[1..] (from g_9ECA[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
    points g_CA06..g_CA0C at the running sums in g_C23C and clears g_CA1A.
    FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
-   g_95C2 picture per row 1..g_BD9C-1, up to 3 g_912C names per row from (&g_CA06)[i-1] past
+   g_95C2 picture per row 1..g_BD9C-1, up to 3 spell_data names per row from (&g_CA06)[i-1] past
    g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
    FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside g_C9FA[0] shows a
    g_6C2B message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
    buttons via g_CA1A) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
-   FUN_B6276: multiplies g_9ECA[player].f_50 by 20, rolls it against the g_912C cost of the
+   FUN_B6276: multiplies g_9ECA[player].f_50 by 20, rolls it against the spell_data cost of the
    entry at pos of row (via FUN_B207C); on success moves that entry's g_9ECA f_482 mark from row
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
    FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
@@ -139,7 +139,7 @@ void far FUN_B4D64(void)
     FUN_1295D();
     FUN_921A7(0x10, 0xA);
     FUN_13913(x - 4, y + 1, g_CA26);
-    g_CA12 = (g_CA18 - 3L) * ((long)g_912C[g_CA16].f_1A << 2) / 100;
+    g_CA12 = (g_CA18 - 3L) * ((long)spell_data[g_CA16].cost << 2) / 100;
     strcpy(text, g_6B74);
     itoa(g_CA12, num, 10);
     strcat(text, num);
@@ -153,7 +153,7 @@ void far FUN_B4D64(void)
     FUN_0C701(6);
     FUN_0CC63(x + 4, y + 8, g_6B76);
     FUN_0C9DC(x + 0x90, y + 8, text);
-    g_CA12 += g_912C[g_CA16].f_1A;
+    g_CA12 += spell_data[g_CA16].cost;
     g_9ECA[0].f_50 = g_CA12;
     g_9ECA[0].f_4E = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
     FUN_13BBB(g_CA40, g_CA36);
@@ -180,7 +180,7 @@ void far FUN_B4FCD(int spell, int slot)
     y = slot % 6 * 0x16 + 0x15;
     FUN_B4CDD();
     g_CA14 = 0;
-    g_CA12 = g_912C[spell].f_1A;
+    g_CA12 = spell_data[spell].cost;
     g_CA18 = 3;
     g_CA16 = spell;
     FUN_1E9D3();
@@ -188,8 +188,8 @@ void far FUN_B4FCD(int spell, int slot)
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
     FUN_224B9(FUN_B4D64, 2);
     g_CA4C = 0;
-    g_CA12 = (g_CA18 - 3L) * ((long)g_912C[g_CA16].f_1A << 2) / 100;
-    g_CA12 += g_912C[g_CA16].f_1A;
+    g_CA12 = (g_CA18 - 3L) * ((long)spell_data[g_CA16].cost << 2) / 100;
+    g_CA12 += spell_data[g_CA16].cost;
     g_9ECA[0].f_50 = g_CA12;
     g_9ECA[0].f_4E = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
     while (g_CA4C == 0) {
@@ -259,7 +259,7 @@ void far FUN_B525C(void)
     FUN_0C701(6);
     FUN_0CC63(x + 4, y + 8, g_6B76);
     FUN_0C9DC(x + 0x90, y + 8, text);
-    g_CA12 += g_912C[g_CA16].f_1A;
+    g_CA12 += spell_data[g_CA16].cost;
     if (g_CA28 > 0x13) {
         g_9ECA[0].f_4E = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
     } else {
@@ -287,12 +287,12 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_1291A();
     if (unit > 0x13) {
         x = FUN_98189(0, g_CA16);
-        g_CA10 = g_912C[g_CA16].f_1A << 2;
+        g_CA10 = spell_data[g_CA16].cost << 2;
         if ((int)(g_9ECA[0].f_4C * (x + 100L) / 100) < g_CA10) {
             g_CA10 = g_9ECA[0].f_4C * (x + 100L) / 100;
         }
-        while (g_CA10 + g_912C[spell].f_1A
-               - (int)((g_CA10 + (long)g_912C[spell].f_1A) * x / 100) > g_9ECA[0].f_4C) {
+        while (g_CA10 + spell_data[spell].cost
+               - (int)((g_CA10 + (long)spell_data[spell].cost) * x / 100) > g_9ECA[0].f_4C) {
             g_CA10--;
         }
         x = FUN_84EAD(0);
@@ -300,9 +300,9 @@ int far FUN_B54BD(int spell, int slot, int unit)
             g_CA10 = (int)(g_9ECA[0].f_25C * 10L / x) - FUN_9807C(0, spell, 1);
         }
     } else {
-        g_CA10 = battle_units[unit].mana - g_912C[g_CA16].f_1A;
-        if (g_912C[g_CA16].f_1A << 2 < g_CA10) {
-            g_CA10 = g_912C[g_CA16].f_1A << 2;
+        g_CA10 = battle_units[unit].mana - spell_data[g_CA16].cost;
+        if (spell_data[g_CA16].cost << 2 < g_CA10) {
+            g_CA10 = spell_data[g_CA16].cost << 2;
         }
     }
     if (slot > 5) {
@@ -313,7 +313,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     y = slot % 6 * 0x16 + 0x15;
     FUN_B518E();
     g_CA14 = 0;
-    g_CA12 = g_912C[spell].f_1A;
+    g_CA12 = spell_data[spell].cost;
     g_CA18 = 3;
     FUN_1E9D3();
     FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
@@ -441,7 +441,7 @@ void far FUN_B5AE5(void)
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
                 FUN_0C701(0xBA);
-                FUN_08211(name, 0, &g_912C[(&g_CA06)[i - 1][j + g_CA1A[i - 1]]]);
+                FUN_08211(name, 0, &spell_data[(&g_CA06)[i - 1][j + g_CA1A[i - 1]]]);
                 FUN_0CC63(x2, y2 + j * 0xD, name);
             }
         }
@@ -593,20 +593,20 @@ void far FUN_B6276(int pos, int player, int other, int row)
     spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
     g_9ECA[player].f_50 *= 0x14;
     flag = 0;
-    n = g_912C[spell].f_1A + g_9ECA[player].f_50;
+    n = spell_data[spell].cost + g_9ECA[player].f_50;
     n = g_9ECA[player].f_50 * 250L / n;
-    n = FUN_B207C(n, row, g_912C[other].f_17);
+    n = FUN_B207C(n, row, spell_data[other].realm);
     if (FUN_0FFA8(0xFA) <= n) {
         flag = 1;
         p = g_9ECA[row].f_482;
-        p[g_912C[spell].f_20.w] = 0;
+        p[spell_data[spell].f_20.w] = 0;
         p = g_9ECA[player].f_482;
-        p[g_912C[spell].f_20.w] = player + 1;
+        p[spell_data[spell].f_20.w] = player + 1;
     }
     g_CA50 = flag;
     x2 = x + 0x49;
     y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
-    FUN_08211(name, 0, &g_912C[spell]);
+    FUN_08211(name, 0, &spell_data[spell]);
     n = strlen(name);
     n = n * 5 / 2;
     x3 = x2 + n - 0x12;
@@ -664,13 +664,13 @@ void far FUN_B6576(int pos, int player, int other, int row)
         g_9ECA[player].f_50 *= 3;
     }
     flag = 0;
-    n = g_912C[spell].f_1A + g_9ECA[player].f_50;
+    n = spell_data[spell].cost + g_9ECA[player].f_50;
     n = g_9ECA[player].f_50 * 250L / n;
-    n = FUN_B207C(n, row, g_912C[other].f_17);
+    n = FUN_B207C(n, row, spell_data[other].realm);
     if (FUN_0FFA8(0xFA) <= n) {
         flag = 1;
         p = g_9ECA[row].f_482;
-        p[g_912C[spell].f_20.w] = 0;
+        p[spell_data[spell].f_20.w] = 0;
     }
     g_CA50 = flag;
     x2 = x + 0x49;

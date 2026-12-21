@@ -302,7 +302,7 @@ int far FUN_93B00(int spell, int mode)
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         FUN_0C6BD(7, colors);
-        FUN_08211(name, 0, &g_912C[g_CA16]);
+        FUN_08211(name, 0, &spell_data[g_CA16]);
         FUN_0D8F9(0, 0, name, g_CA34);
         FUN_0C6BD(6, colors);
         FUN_0D8F9(0, 0xB, "SP Cost :", g_CA34);
@@ -376,7 +376,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_1278A();
         FUN_44927();
         strcpy(g_C7FC, "You have mastered the spell of ");
-        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_08211(name, 0, &spell_data[spell]);
         strcat(g_C7FC, name);
         FUN_D0CC4(0, 0x28, 2, g_C7FC, 0, pic, 0, 9, 0, 0, 0, 1, 0);
         FUN_22515();
@@ -579,7 +579,7 @@ void far FUN_94AA1(int n, int color, int mode)
             else
                 FUN_0C6BD(4, colors);
         }
-        FUN_08211(num, 0, &g_912C[abs(g_C8FA[n].f_10[i])]);
+        FUN_08211(num, 0, &spell_data[abs(g_C8FA[n].f_10[i])]);
         FUN_0D8F9(0, i * 37 + 48, num, color);
         if (g_C8FA[n].f_10[i] == g_9ECA[0].f_262) {
             for (j = 0; j < 16; j++)
@@ -615,12 +615,12 @@ void far FUN_94AA1(int n, int color, int mode)
             else if (abs(g_C8FA[n].f_10[i]) == 0xD5)
                 research = (unsigned)g_9ECA[0].f_22;
             else
-                research = g_912C[abs(g_C8FA[n].f_10[i])].f_1C;
-            if (g_C90C[g_912C[abs(g_C8FA[n].f_10[i])].f_17] == 0)
+                research = spell_data[abs(g_C8FA[n].f_10[i])].research_cost;
+            if (g_C90C[spell_data[abs(g_C8FA[n].f_10[i])].realm] == 0)
                 turns = 999;
             else
-                turns = (research + g_C90C[g_912C[abs(g_C8FA[n].f_10[i])].f_17] - 1)
-                    / g_C90C[g_912C[abs(g_C8FA[n].f_10[i])].f_17];
+                turns = (research + g_C90C[spell_data[abs(g_C8FA[n].f_10[i])].realm] - 1)
+                    / g_C90C[spell_data[abs(g_C8FA[n].f_10[i])].realm];
             strcpy(text, "Research Cost:");
             ltoa(research, num, 10);
             strcat(text, num);
@@ -656,7 +656,7 @@ void far FUN_94AA1(int n, int color, int mode)
         colors[15] = 0x2E;
         FUN_0C6BD(5, colors);
         if (abs(g_C924 - n) == 2 || n == g_C924
-            || g_912C[abs(g_C8FA[n].f_10[0])].f_16 != g_912C[abs(g_C8FA[n - 1].f_10[0])].f_16
+            || spell_data[abs(g_C8FA[n].f_10[0])].section != spell_data[abs(g_C8FA[n - 1].f_10[0])].section
             || n >= g_9448) {
             if (mode == 1)
                 FUN_0DD03(0x42, 0x1E, g_C8FA[n].f_00, color);
@@ -758,7 +758,7 @@ void far FUN_9545B(int mode)
             FUN_06E70();
         }
         FUN_95103();
-        g_9ECA[0].f_25A = g_9ECA[0].f_262 == 0xD5 ? g_9ECA[0].f_22 : g_912C[g_9ECA[0].f_262].f_1C;
+        g_9ECA[0].f_25A = g_9ECA[0].f_262 == 0xD5 ? g_9ECA[0].f_22 : spell_data[g_9ECA[0].f_262].research_cost;
         if (m == 1) {
             FUN_06E38();
             FUN_1278A();

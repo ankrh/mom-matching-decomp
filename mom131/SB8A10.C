@@ -326,7 +326,7 @@ void far FUN_B970E(int p1)
     g_CA60 = FUN_08283("cmbtfx", 0x1E, g_998E);
     g_CA5E = FUN_08283("cmbtfx", 0x1F, g_998E);
     if (i > 10)
-        g_CA5C = FUN_08283("Monster", i - g_912C[201].f_20.w, g_998E);
+        g_CA5C = FUN_08283("Monster", i - spell_data[201].f_20.w, g_998E);
     else if (i == 10)
         g_CA5C = FUN_08283("Monster", 0x2E, g_998E);
     else

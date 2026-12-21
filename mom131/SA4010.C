@@ -15,7 +15,7 @@
    wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
-   g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
+   spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
    unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
@@ -154,7 +154,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         for (j = 0; j < 3; j++) dmg[j] = 0;
         FUN_8EAB9(i, battle_units);
         for (j = 0; j < battle_units->figures; j++) {
-            r = FUN_98FCB(*battle_units, flag, g_912C[e].f_17);
+            r = FUN_98FCB(*battle_units, flag, spell_data[e].realm);
             if (r > 0) dmg[0] += battle_units->hit_points;
         }
         FUN_87389(0, dmg);
@@ -261,32 +261,32 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
 
     ok = 1;
     if ((signed char)g_9CBC[c].f_43[0x59 - 0x43] > 0 &&
-        (g_912C[spell].f_17 == 4 || g_912C[spell].f_17 == 2)) {
+        (spell_data[spell].realm == 4 || spell_data[spell].realm == 2)) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Consecration");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x50 - 0x43] > 0 && g_912C[spell].f_17 == 4) {
+    if ((signed char)g_9CBC[c].f_43[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Death Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4F - 0x43] > 0 && g_912C[spell].f_17 == 3) {
+    if ((signed char)g_9CBC[c].f_43[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Life Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4C - 0x43] > 0 && g_912C[spell].f_17 == 0) {
+    if ((signed char)g_9CBC[c].f_43[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Nature Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4E - 0x43] > 0 && g_912C[spell].f_17 == 2) {
+    if ((signed char)g_9CBC[c].f_43[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Chaos Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4D - 0x43] > 0 && g_912C[spell].f_17 == 1) {
+    if ((signed char)g_9CBC[c].f_43[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
         if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Sorcery Ward");
         ok = 0;
     }
     if ((signed char)g_9CBC[c].f_43[0x5C - 0x43] > 0) {
-        chance = FUN_B207C(g_9ECA[p].f_50, p, g_912C[spell].f_17) +
+        chance = FUN_B207C(g_9ECA[p].f_50, p, spell_data[spell].realm) +
                  (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {

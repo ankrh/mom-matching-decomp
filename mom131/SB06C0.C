@@ -153,7 +153,7 @@ void far FUN_B0748(void)
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
                         strcpy(g_C7FC, "Do you wish to abort your ");
-                        FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
+                        FUN_08211(buf, 0, &spell_data[g_9ECA[0].f_52]);
                         strcat(g_C7FC, buf);
                         strcat(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
@@ -176,7 +176,7 @@ void far FUN_B0748(void)
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
                         strcpy(g_C7FC, "Do you wish to abort your ");
-                        FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
+                        FUN_08211(buf, 0, &spell_data[g_9ECA[0].f_52]);
                         strcat(g_C7FC, buf);
                         strcat(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
@@ -194,7 +194,7 @@ void far FUN_B0748(void)
             if (spell > -1) {
                 if (g_9ECA[0].f_52 > 0) {
                     strcpy(g_C7FC, "Do you wish to abort your ");
-                    FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
+                    FUN_08211(buf, 0, &spell_data[g_9ECA[0].f_52]);
                     strcat(g_C7FC, buf);
                     strcat(g_C7FC, " spell?");
                     answer = FUN_CF300(g_C7FC);
@@ -257,10 +257,10 @@ int far FUN_B0F84(int player, int spell, int arg)
     g_9ECA[player].f_52 = spell;
     cost = g_9ECA[player].f_54 > g_9ECA[player].f_25C ? g_9ECA[player].f_25C
                                                       : g_9ECA[player].f_54;
-    if (g_912C[spell].f_15 >= 0x11 && player == 0) {
+    if (spell_data[spell].type >= 0x11 && player == 0) {
         g_9ECA[player].f_4E = FUN_9807C(0, spell, 0);
         FUN_B4FCD(spell, arg);
-    } else if (g_912C[spell].f_15 == 0x0B) {
+    } else if (spell_data[spell].type == 0x0B) {
         if (spell == 0xCF) {
             if (player == 0) {
                 g_9ECA[player].f_4E = FUN_8C445(0, 0);
@@ -298,9 +298,9 @@ int far FUN_B0F84(int player, int spell, int arg)
             FUN_B9123(player);
             FUN_A34FB(player, 0xD5, 1);
         }
-        g_9ECA[player].f_50 = g_912C[spell].f_1A;
+        g_9ECA[player].f_50 = spell_data[spell].cost;
         g_9ECA[player].f_4E = FUN_9807C(player, spell, 0);
-        if (player != 0 && g_912C[spell].f_15 >= 0x11) {
+        if (player != 0 && spell_data[spell].type >= 0x11) {
             g_9ECA[player].f_4E *= 3;
             g_9ECA[player].f_50 *= 3;
         }
@@ -325,7 +325,7 @@ int far FUN_B0F84(int player, int spell, int arg)
     } else {
         g_9ECA[player].f_50 = 0;
     }
-    if (spell > 0 && g_912C[spell].f_15 < 0x0B && player == 0)
+    if (spell > 0 && spell_data[spell].type < 0x0B && player == 0)
         FUN_B16CC();
     return done;
 }
@@ -370,7 +370,7 @@ void far FUN_B1427(int spell, int *result)
             value = FUN_CF300(g_C7FC);
         }
     }
-    if (g_912C[spell].f_15 == 6 || g_912C[spell].f_15 == 0x11) {
+    if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
         found = 0;
         for (j = 1; j < g_BD9C; j++) {
             if (g_9ECA[0].f_128[j] == 1 && g_9CC8[j].f_03 == 1)
@@ -381,9 +381,9 @@ void far FUN_B1427(int spell, int *result)
             value = FUN_CF300(g_C7FC);
         }
     }
-    if (g_912C[spell].f_15 == 9) {
+    if (spell_data[spell].type == 9) {
         p = (unsigned char far *)g_9ECA[0].f_482;
-        if (p[g_912C[spell].f_20.w] > 0) {
+        if (p[spell_data[spell].f_20.w] > 0) {
             FUN_08C3F("message", 0, g_C7FC, 16, 1, 150);
             value = FUN_CF300(g_C7FC);
         }
@@ -454,7 +454,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
         else
             strcat(g_C7FC, "'s ");
     }
-    FUN_08211(buf, 0, &g_912C[spell]);
+    FUN_08211(buf, 0, &spell_data[spell]);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " spell to fizzle.");
     FUN_127E3();
@@ -471,15 +471,15 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 
 void far FUN_B1904(int spell, int base)
 {
-    if (g_912C[spell].f_17 == 3)
+    if (spell_data[spell].realm == 3)
         g_9134 = FUN_08266("MUSIC", base + 3, g_9390);
-    else if (g_912C[spell].f_17 == 2)
+    else if (spell_data[spell].realm == 2)
         g_9134 = FUN_08266("MUSIC", base + 1, g_9390);
-    else if (g_912C[spell].f_17 == 1)
+    else if (spell_data[spell].realm == 1)
         g_9134 = FUN_08266("MUSIC", base + 5, g_9390);
-    else if (g_912C[spell].f_17 == 4)
+    else if (spell_data[spell].realm == 4)
         g_9134 = FUN_08266("MUSIC", base + 2, g_9390);
-    else if (g_912C[spell].f_17 == 0)
+    else if (spell_data[spell].realm == 0)
         g_9134 = FUN_08266("MUSIC", base + 4, g_9390);
     else
         g_9134 = FUN_08266("MUSIC", base, g_9390);
@@ -539,11 +539,11 @@ int far FUN_B1A03(int spell)
     case 0x19: g_9130 = FUN_08283("specfx", 10, g_998E); break;
     case 0x23: g_9130 = FUN_08283("CMBTFX", 0x18, g_998E); break;
     default:
-        if ((g_912C[spell].f_15 == 0 && spell != 0x2B) || spell == 0x89 || spell == 0xC3) {
+        if ((spell_data[spell].type == 0 && spell != 0x2B) || spell == 0x89 || spell == 0xC3) {
             g_9130 = FUN_08283("cmbtfx", 0x16, g_998E);
             big = 0;
         } else {
-            g_9130 = FUN_08283("specfx", g_912C[spell].f_17, g_998E);
+            g_9130 = FUN_08283("specfx", spell_data[spell].realm, g_998E);
             big = 1;
         }
         break;
@@ -554,10 +554,10 @@ int far FUN_B1A03(int spell)
 void far FUN_B1D29(int spell)
 {
     if (g_BD9E == 1) {
-        if (g_912C[spell].f_1E > -1)
-            g_9132 = FUN_08283("SOUNDFX", g_912C[spell].f_1E, g_998E);
+        if (spell_data[spell].sound > -1)
+            g_9132 = FUN_08283("SOUNDFX", spell_data[spell].sound, g_998E);
         else
-            g_9132 = FUN_08283("NEWSOUND", abs(g_912C[spell].f_1E), g_998E);
+            g_9132 = FUN_08283("NEWSOUND", abs(spell_data[spell].sound), g_998E);
     } else {
         g_9132 = -1;
     }

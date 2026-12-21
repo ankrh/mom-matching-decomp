@@ -9,9 +9,9 @@
  *   and its FUN_8BC18 name, then the name of the highest g_C8E8 entry (" " is the tail of "Cost: ").
  * FUN_8C045: returns a g_9136 record's total: a base from a ten-entry table by the bit position of
  *   g_C8F8, plus each used g_C8E8 slot's g_C8CA word (doubled for entries below 0x21 at position 6),
- *   or 20 times its g_912C f_1A by its f_2C for entry 0x41.
- * FUN_8C142: clears g_C8C0 and fills it with the g_912C numbers (row * 40 + column + 1) of the
- *   g_9ECA f_264 cells that hold 2 and whose g_912C f_18 is neither 1 nor 5, counting them in g_C926.
+ *   or 20 times its spell_data f_1A by its f_2C for entry 0x41.
+ * FUN_8C142: clears g_C8C0 and fills it with the spell_data numbers (row * 40 + column + 1) of the
+ *   g_9ECA f_264 cells that hold 2 and whose spell_data f_18 is neither 1 nor 5, counting them in g_C926.
  * FUN_8C1E5: creates the screen's controls: one from g_C8CE, ten picture buttons (g_C8C2's
  *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
  *   of the three columns into g_C8D4 (-1000 for an empty entry); "" is the tail of "ITEMPOW".
@@ -24,12 +24,12 @@
  * FUN_8CF0D: lists into g_C8C8 the g_C8CA entries allowed for g_C8F8 and costing at most the limit,
  *   entries below 0x21 in columns 0-1 (a -1 between groups, a new column past 16 rows) and the rest,
  *   if the player's g_9ECA f_5A value reaches their requirement, in column 2; counts per column in g_C8F0.
- * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 g_912C names from
+ * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from
  *   g_C8C0 (from g_C8CC on) in two columns of 14 with the g_C8DE entry highlighted, and a marker and
  *   label beside that entry.
  * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
  *   city is picked, then four choice buttons beside it into g_9136[0x89].f_2C; returns the
- *   g_912C number picked, or 0 if done.
+ *   spell_data number picked, or 0 if done.
  * FUN_8D69B: unless n is -1, marks g_913A[n], loads record n of an LBX file (0x38 bytes), doubles
  *   its f_27 and copies it into g_9136[0x88]; then returns FUN_8D70B(0x88).
  * FUN_8D70B: copies g_9136 record n into the first of the 0x84 records whose f_22 is not positive;
@@ -149,7 +149,7 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C57B(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &spell_data[g_9136[0x89].f_2B]);
                     k = FUN_0CC63(k, y, " x");
                     FUN_0C96B(k, y, g_9136[0x89].f_2C);
                 } else if (row != 2) {
@@ -164,7 +164,7 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C54E(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &g_912C[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &spell_data[g_9136[0x89].f_2B]);
                     k = FUN_0CC63(k, y, " x");
                     FUN_0C96B(k, y, g_9136[0x89].f_2C);
                 } else if (row != 2) {
@@ -328,7 +328,7 @@ char *far FUN_8BD00(int n)
         strcat(text, " of ");
         if (best >= 0x21) {
             if (best == 0x41) {
-                FUN_08211(name, 0, &g_912C[g_9136[n].f_2B]);
+                FUN_08211(name, 0, &spell_data[g_9136[n].f_2B]);
                 strcat(text, name);
                 if (strlen(text) < 0x1A) {
                     strcat(text, " x");
@@ -367,7 +367,7 @@ int far FUN_8C045(int n)
     for (i = 0; i < 4; i++) {
         if (g_C8E8[i] > -1) {
             if (g_C8E8[i] == 0x41) {
-                total += g_912C[g_9136[n].f_2B].f_1A * g_9136[n].f_2C * 20;
+                total += spell_data[g_9136[n].f_2B].cost * g_9136[n].f_2C * 20;
             } else if (count == 6 && g_C8E8[i] < 0x21) {
                 total += *(int *)(g_C8CA + g_C8E8[i] * 0x1E + 0x14) * 2;
             } else {
@@ -393,7 +393,7 @@ void far FUN_8C142(void)
         for (col = 0; col < 40; col++) {
             unused = 0;
             entry = i * 40 + col + 1;
-            if (g_9ECA[0].f_264[i][col] == 2 && g_912C[entry].f_18 != 1 && g_912C[entry].f_18 != 5) {
+            if (g_9ECA[0].f_264[i][col] == 2 && spell_data[entry].eligibility != 1 && spell_data[entry].eligibility != 5) {
                 g_C8C0[g_C926] = entry;
                 g_C926++;
             }
@@ -834,7 +834,7 @@ void far FUN_8D0D2(void)
         /* called with two arguments; MOM.H's prototype, which FUN_8B5BD uses, has four */
         ((void (far *)(int, int))FUN_0C54E)(3, 0xF);
         FUN_0C863(left + i / 14 * 0x82 + 0x1E, top + i % 14 * 10 + 7,
-                  &g_912C[(unsigned char)g_C8C0[i + g_C8CC]]);
+                  &spell_data[(unsigned char)g_C8C0[i + g_C8CC]]);
     }
     if (g_C8DE < 0) {
         return;

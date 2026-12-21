@@ -77,12 +77,12 @@ int far FUN_831CB(int unit)
             do {
                 FUN_83180();
                 spell = FUN_83F12(unit, &v8);
-                if (spell <= 0 || g_912C[spell].f_15 < 0x11) {
+                if (spell <= 0 || spell_data[spell].type < 0x11) {
                     g_9C8E = 3;
                     FUN_83180();
                 }
             } while (FUN_846C8(spell) != 0);
-            if (g_912C[spell].f_15 < 0x11 || flag == 1) {
+            if (spell_data[spell].type < 0x11 || flag == 1) {
                 FUN_F2840();
                 FUN_1278A();
                 FUN_767A0();
@@ -103,7 +103,7 @@ int far FUN_831CB(int unit)
     }
 
     if (spell != 0) {
-        if (g_912C[spell].f_15 >= 0x11 && flag == 0) {
+        if (spell_data[spell].type >= 0x11 && flag == 0) {
             if (pl == 0 && g_C432 == 0) {
                 v2 = g_9ECA[0].f_4E;
                 v4 = g_9ECA[0].f_52;
@@ -111,7 +111,7 @@ int far FUN_831CB(int unit)
                 if (unit > 19)
                     g_9ECA[0].f_4E = FUN_9807C(0, spell, 1);
                 else
-                    g_9ECA[0].f_4E = g_912C[spell].f_1A;
+                    g_9ECA[0].f_4E = spell_data[spell].cost;
                 amt = FUN_B54BD(spell, v8, unit);
                 if (unit > 19)
                     v6 = amt - (int)(amt * (long)FUN_98189(pl, spell) / 100);
@@ -126,17 +126,17 @@ int far FUN_831CB(int unit)
             } else {
                 if (unit > 19) {
                     amt = g_9ECA[pl].f_4C;
-                    if (g_912C[spell].f_1A << 2 < amt)
-                        amt = g_912C[spell].f_1A << 2;
+                    if (spell_data[spell].cost << 2 < amt)
+                        amt = spell_data[spell].cost << 2;
                     v12 = FUN_84EAD(pl);
-                    if ((int)(10L * g_9ECA[pl].f_25C / v12) < amt + g_912C[spell].f_1A)
-                        amt = (int)(10L * g_9ECA[pl].f_25C / v12) - g_912C[spell].f_1A;
+                    if ((int)(10L * g_9ECA[pl].f_25C / v12) < amt + spell_data[spell].cost)
+                        amt = (int)(10L * g_9ECA[pl].f_25C / v12) - spell_data[spell].cost;
                 } else {
-                    amt = hits - g_912C[spell].f_1A;
-                    if (g_912C[spell].f_1A << 2 < amt)
-                        amt = g_912C[spell].f_1A << 2;
+                    amt = hits - spell_data[spell].cost;
+                    if (spell_data[spell].cost << 2 < amt)
+                        amt = spell_data[spell].cost << 2;
                 }
-                v14 = g_912C[spell].f_1A;
+                v14 = spell_data[spell].cost;
                 v12 = 0;
                 if (spell == 0xa7 || spell == 0x40)
                     v12 = (FUN_0FFA8(amt / 5 + 1) - 1) * 5;
@@ -154,7 +154,7 @@ int far FUN_831CB(int unit)
             if (unit > 19)
                 amt = FUN_9807C(pl, spell, 1);
             else
-                amt = g_912C[spell].f_1A;
+                amt = spell_data[spell].cost;
             v6 = amt;
         }
 
@@ -167,7 +167,7 @@ int far FUN_831CB(int unit)
                 v16 = g_C586;
             }
             if (g_922E[vc] > 0) {
-                if (FUN_AEA76(g_922E[vc], amt, pl, g_912C[spell].f_17)) {
+                if (FUN_AEA76(g_922E[vc], amt, pl, spell_data[spell].realm)) {
                     FUN_1278A();
                     FUN_767A0();
                     FUN_06DC3();
@@ -214,8 +214,8 @@ int far FUN_831CB(int unit)
             if (pl < g_BD9C && g_9ECA[pl].f_70 > 0)
                 vc = -1;
 
-            if (vc > -1 && spell > -1 && g_912C[spell].f_17 != vc) {
-                if (FUN_AEA76(0x32, amt, pl, g_912C[spell].f_17)) {
+            if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {
+                if (FUN_AEA76(0x32, amt, pl, spell_data[spell].realm)) {
                     FUN_1278A();
                     FUN_767A0();
                     FUN_06DC3();
@@ -249,8 +249,8 @@ int far FUN_831CB(int unit)
     }
 
     if (spell > 0) {
-        if (g_912C[spell].f_15 != 10 && g_912C[spell].f_15 != 0x15 &&
-            g_912C[spell].f_15 != 0x13 && g_912C[spell].f_15 != 2 && spell != 0xc3) {
+        if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
+            spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != 0xc3) {
             if (pl == 0 && g_C432 == 0) {
                 va = FUN_85BF7(spell, &vc, &ve);
             } else {
@@ -393,14 +393,14 @@ int far FUN_83F12(int unit, int *slot)
                         result = -1;
                 }
                 if (unit < 19)
-                    cost = g_912C[abs(result)].f_1A;
+                    cost = spell_data[abs(result)].cost;
                 else
                     cost = FUN_9807C(0, abs(result), 1);
-                if (g_912C[abs(result)].f_15 == 0 && g_C520 == 6 &&
-                    (unit_types[g_912C[abs(result)].f_20.w].movement_flags & 8) == 0 &&
-                    (unit_types[g_912C[abs(result)].f_20.w].abilities & 0x800) == 0)
+                if (spell_data[abs(result)].type == 0 && g_C520 == 6 &&
+                    (unit_types[spell_data[abs(result)].f_20.w].movement_flags & 8) == 0 &&
+                    (unit_types[spell_data[abs(result)].f_20.w].abilities & 0x800) == 0)
                     result = -1;
-                if ((g_912C[abs(result)].f_15 == 2 || abs(result) == 3) &&
+                if ((spell_data[abs(result)].type == 2 || abs(result) == 3) &&
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
@@ -528,19 +528,19 @@ int far FUN_846C8(int spell)
             ret = 1;
         }
     }
-    if ((g_912C[spell].f_15 == 10 || g_912C[spell].f_15 == 0x15) &&
+    if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
         spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
         if (g_C586 == 0)
             found = 0;
         else
             found = 1;
-        if (g_922E[g_912C[spell].f_20.w + found] > 0) {
+        if (g_922E[spell_data[spell].f_20.w + found] > 0) {
             FUN_08C3F("message", 0, g_C7FC, 0x52, 1, 0x96);
             FUN_CF622(g_C7FC);
             ret = 1;
         }
     }
-    if (g_912C[spell].f_15 == 0xf) {
+    if (spell_data[spell].type == 0xf) {
         found = 0;
         for (i = 0; i < g_C588 && found == 0; i++)
             if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
@@ -551,7 +551,7 @@ int far FUN_846C8(int spell)
             ret = 1;
         }
     }
-    if (g_912C[spell].f_15 == 0x10) {
+    if (spell_data[spell].type == 0x10) {
         found = 0;
         for (i = 0; i < g_C588 && found == 0; i++)
             if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
@@ -562,7 +562,7 @@ int far FUN_846C8(int spell)
             ret = 1;
         }
     }
-    if (g_912C[spell].f_15 == 0) {
+    if (spell_data[spell].type == 0) {
         if (g_BD92 == 1000) {
             FUN_08C3F("message", 0, g_C7FC, 0x32, 1, 0x96);
             FUN_CF622(g_C7FC);

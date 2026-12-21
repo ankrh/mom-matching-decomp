@@ -1525,7 +1525,7 @@ int far FUN_0D7F5(void);
 int far FUN_0D80A(void);
 int far FUN_0D81F(void);
 int far FUN_0D834(void);
-void far FUN_0D849(int, struct s_912C far *);
+void far FUN_0D849(int, struct Spell_Data far *);
 int far FUN_0D866(void);
 void far FUN_0D89A(char *);
 int far FUN_0EF1D(void);
@@ -2611,7 +2611,7 @@ extern char g_8FB4[2][8];
 extern char far *g_913A;
 extern struct s_9136 far *g_9136;
 extern int g_9134, g_9132, g_9130;
-extern struct s_912C far *g_912C;
+extern struct Spell_Data far *spell_data;
 /* S38AB0.C */
 extern char g_998A[];
 extern int g_9988, g_9986, g_9984, g_9982, g_9980, g_997E, g_997C, g_997A, g_9978, g_9976, g_9974;

@@ -12,7 +12,7 @@
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
  * FUN_47E7A checks for a qualifying spirit and node, setting g_C04E when the node can be claimed or guarded.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
- * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the g_9CCC node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the g_912C[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
+ * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the g_9CCC node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
  * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
  */
@@ -573,7 +573,7 @@ int far FUN_47E7A(int count, int *list)
             unit = units[i];
             type = unit_list[unit].unit_type;
             if (unit_types[type].abilities & 0x400) {
-                if (unit_list[unit].unit_type == g_912C[129].f_20.w) {
+                if (unit_list[unit].unit_type == spell_data[129].f_20.w) {
                     special = 1;
                     found = 1;
                     break;
@@ -637,7 +637,7 @@ int far FUN_47FF7(int count, int *list)
     for (i = 0; i < count; i++) {
         unit = list[i];
         if (unit_types[unit_list[unit].unit_type].abilities & 0x400) {
-            if (unit_list[unit].unit_type == g_912C[129].f_20.w) {
+            if (unit_list[unit].unit_type == spell_data[129].f_20.w) {
                 chosen = unit;
                 found = 1;
                 break;

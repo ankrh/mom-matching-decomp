@@ -2,9 +2,9 @@
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the battle_units record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
- * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by g_912C f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
+ * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
- * FUN_BC1C9: lists in g_C926 entries the g_912C slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9ECA f_264 known-spell table or the unit type's g_9232 entries.
+ * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the g_9ECA f_264 known-spell table or the unit type's g_9232 entries.
  */
 #include "MOM.H"
 
@@ -944,19 +944,19 @@ void far FUN_BBB4E(void)
     percent = FUN_84EAD(g_C586);
     FUN_BC1C9(g_C586 + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
-        type = g_912C[list[i]].f_15;
+        type = spell_data[list[i]].type;
         if (type == 4 || type == 0x16 || type == 0xC || type == 0xD || type == 0x10
             || list[i] == 0x49) {
-            g_92AE = g_92AE | (1 << g_912C[list[i]].f_17);
+            g_92AE = g_92AE | (1 << spell_data[list[i]].realm);
         }
     }
     percent = FUN_84EAD(g_C584);
     FUN_BC1C9(g_C584 + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
-        type = g_912C[list[i]].f_15;
+        type = spell_data[list[i]].type;
         if (type == 4 || type == 0xC || type == 0x16 || type == 0xD || type == 0x10
             || list[i] == 0x49 || list[i] == 0x5D) {
-            g_92AC = g_92AC | (1 << g_912C[list[i]].f_17);
+            g_92AC = g_92AC | (1 << spell_data[list[i]].realm);
         }
     }
     FUN_BBCCC(g_C586, g_92A2);
@@ -1052,8 +1052,8 @@ void far FUN_BC1C9(int unit, int *list, int percent)
     if (unit < 20 && (battle_units[unit].immunities & 0x6000)) {
         for (col = 0; col < 40; col++) {
             slot = (battle_units[unit].race - 16) * 40 + col + 1;
-            if (g_912C[slot].f_18 != 1) {
-                cost = g_912C[slot].f_1A;
+            if (spell_data[slot].eligibility != 1) {
+                cost = spell_data[slot].cost;
                 if (cost <= limit) {
                     list[g_C926] = slot;
                     g_C926++;
@@ -1064,8 +1064,8 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         for (row = 0; row < 6; row++) {
             for (col = 0; col < 40; col++) {
                 slot = row * 40 + col + 1;
-                if (g_9ECA[player].f_264[row][col] == 2 && g_912C[slot].f_18 != 1) {
-                    cost = unit > 19 ? FUN_9807C(player, slot, 1) : g_912C[slot].f_1A;
+                if (g_9ECA[player].f_264[row][col] == 2 && spell_data[slot].eligibility != 1) {
+                    cost = unit > 19 ? FUN_9807C(player, slot, 1) : spell_data[slot].cost;
                     if (cost <= limit) {
                         list[g_C926] = slot;
                         g_C926++;
@@ -1076,7 +1076,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         if (unit < 19) {
             for (k = 0; k < 4; k++) {
                 slot = g_9232[player][unit_list[battle_units[unit].unit_idx].unit_type].f_07[k];
-                if (slot > 0 && g_912C[slot].f_18 != 1 && g_912C[slot].f_1A <= limit) {
+                if (slot > 0 && spell_data[slot].eligibility != 1 && spell_data[slot].cost <= limit) {
                     list[g_C926] = slot;
                     g_C926++;
                 }

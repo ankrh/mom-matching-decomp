@@ -7,7 +7,7 @@
    other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
    with chance 250*power/(cost+power), listing what wizard 0 dispelled.
    FUN_B28AD returns 1 if map square x,y,plane holds a city, an active g_9CCC entry or a unit.
-   FUN_B48EE maps an index 0..23 to its spell (g_912C index) through a fixed table. */
+   FUN_B48EE maps an index 0..23 to its spell (spell_data index) through a fixed table. */
 #include "MOM.H"
 
 int far FUN_B2010(int p)
@@ -18,7 +18,7 @@ int far FUN_B2010(int p)
     if (p >= 9 && p <= 13)
         r = 0x48;
     for (i = 1; i < 0xd7 && r == 0; i++) {
-        if ((g_912C[i].f_15 == 2 || g_912C[i].f_15 == 3) && g_912C[i].f_20.w == p)
+        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].f_20.w == p)
             r = i;
     }
     return r;
@@ -99,7 +99,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     for (i = 0; i < 0x1e; i++) {
         if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y &&
             g_9CCC[i].f_02 == plane) {
-            tmp = FUN_B207C(g_912C[0xba].f_1A, -1, 2) + power;
+            tmp = FUN_B207C(spell_data[0xba].cost, -1, 2) + power;
             tmp = 250L * power / tmp;
             if (FUN_0FFA8(250) <= tmp)
                 g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
@@ -112,13 +112,13 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
             for (j = 0; j < 0x1a; j++) {
                 if (fp[j] > 0 && fp[j] != p + 1) {
                     id = FUN_B2010(j);
-                    tmp = FUN_B207C(g_912C[id].f_1A, fp[j] - 1, g_912C[id].f_17) + power;
+                    tmp = FUN_B207C(spell_data[id].cost, fp[j] - 1, spell_data[id].realm) + power;
                     tmp = 250L * power / tmp;
                     if (FUN_0FFA8(250) <= tmp) {
                         fp[j] = 0;
                         if (p == 0 && count < 5) {
                             if (count < 4) {
-                                FUN_08211(g_C7FC, 0, g_912C + id);
+                                FUN_08211(g_C7FC, 0, spell_data + id);
                                 strcat(g_C7FC, " has been dispelled.");
                             } else
                                 FUN_08C3F("message", 0, g_C7FC, 0x12, 1, 0x96);
@@ -143,13 +143,13 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                     for (j = 0; j < 0x1f; j++) {
                         mask = 1L << j;
                         if ((unit_list[i].enchantments & mask) > 0) {
-                            tmp = FUN_B207C(g_912C[spells[j]].f_1A * 5, unit_list[i].owner, g_912C[spells[j]].f_17) + power;
+                            tmp = FUN_B207C(spell_data[spells[j]].cost * 5, unit_list[i].owner, spell_data[spells[j]].realm) + power;
                             tmp = 250L * power / tmp;
                             if (FUN_0FFA8(250) <= tmp) {
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
                                 if (p == 0 && count < 5) {
                                     if (count < 4) {
-                                        FUN_08211(g_C7FC, 0, g_912C + spells[j]);
+                                        FUN_08211(g_C7FC, 0, spell_data + spells[j]);
                                         strcat(g_C7FC, " has been dispelled.");
                                     } else
                                         FUN_08C3F("message", 0, g_C7FC, 0x13, 1, 0x96);
@@ -161,7 +161,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                     }
                 }
             } else if (unit_list[i].mutations & 0xc0) {
-                tmp = FUN_B207C(g_912C[0x44].f_1A, unit_list[i].owner, g_912C[0x44].f_17) + power;
+                tmp = FUN_B207C(spell_data[0x44].cost, unit_list[i].owner, spell_data[0x44].realm) + power;
                 tmp = 250L * power / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
@@ -222,11 +222,11 @@ int far FUN_B29D4(int p)
     id = g_9ECA[p].f_52;
     if (id == 0)
         return 0;
-    FUN_08211(buf, 0, g_912C + id);
+    FUN_08211(buf, 0, spell_data + id);
 
     for (i = 0; i < g_BD9C && ok == 1; i++) {
         if (g_9ECA[i].f_482[5] > 0 && i != p) {
-            tmp = FUN_B207C(g_9ECA[p].f_50, p, g_912C[id].f_17) + 500;
+            tmp = FUN_B207C(g_9ECA[p].f_50, p, spell_data[id].realm) + 500;
             tmp = 125000L / tmp;
             if (FUN_0FFA8(250) <= tmp) {
                 FUN_B16E5(p, i, id, "Suppress Magic");
@@ -234,10 +234,10 @@ int far FUN_B29D4(int p)
             }
         }
     }
-    if (g_912C[id].f_17 == 2 && ok == 1) {
+    if (spell_data[id].realm == 2 && ok == 1) {
         for (i = 0; i < g_BD9C && ok == 1; i++) {
             if (g_9ECA[i].f_482[15] > 0 && i != p) {
-                tmp = FUN_B207C(g_9ECA[p].f_50, p, g_912C[id].f_17) + 500;
+                tmp = FUN_B207C(g_9ECA[p].f_50, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Tranquility");
@@ -246,10 +246,10 @@ int far FUN_B29D4(int p)
             }
         }
     }
-    if (g_912C[id].f_17 == 4 && ok == 1) {
+    if (spell_data[id].realm == 4 && ok == 1) {
         for (i = 0; i < g_BD9C && ok == 1; i++) {
             if (g_9ECA[i].f_482[16] > 0 && i != p) {
-                tmp = FUN_B207C(g_9ECA[p].f_50, p, g_912C[id].f_17) + 500;
+                tmp = FUN_B207C(g_9ECA[p].f_50, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Life Force");
@@ -264,20 +264,20 @@ int far FUN_B29D4(int p)
             FUN_B94AC(p);
             g_C9F0 = 1;
         } else {
-            switch (g_912C[id].f_15) {
+            switch (spell_data[id].type) {
             case 0:
                 if (g_BD92 < 0x3d4 && (p == 0 || g_BD92 < 0x3b6)) {
                     if (id == 0x2b) {
                         g_C9F0 = 1;
                         FUN_AD52E(p);
                     } else {
-                        FUN_97B30(g_912C[id].f_20.w, p, g_9ECA[p].f_2E, g_9ECA[p].f_30, g_9ECA[p].f_32, -1);
+                        FUN_97B30(spell_data[id].f_20.w, p, g_9ECA[p].f_2E, g_9ECA[p].f_30, g_9ECA[p].f_32, -1);
                         FUN_979A2(g_BD92 - 1);
                     }
                     flag = (id - 1) % 40;
                     flag = flag / 10;
                     if (id != 0x2b && (p == 0 || (g_BDB8 == 1 && g_9ECA[0].f_128[p] == 1 && g_9ECA[0].f_482[22] > 0))) {
-                        FUN_B6C92(g_912C[id].f_20.w, flag, p);
+                        FUN_B6C92(spell_data[id].f_20.w, flag, p);
                         g_C9F0 = 1;
                     }
                     unit_list[g_BD92 - 1].finished = 0;
@@ -329,7 +329,7 @@ int far FUN_B29D4(int p)
                         flag = 1;
                         ok = FUN_50200(0, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
-                            if (unit_list[v1].enchantments & g_912C[id].f_20.l) {
+                            if (unit_list[v1].enchantments & spell_data[id].f_20.l) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -359,7 +359,7 @@ int far FUN_B29D4(int p)
                                 FUN_08C3F("message", 0, g_C7FC, 0x18, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if ((g_912C[id].f_15 == 0xf || id == 0x5d) && !FUN_986BD(v1)) {
+                            if ((spell_data[id].type == 0xf || id == 0x5d) && !FUN_986BD(v1)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
@@ -452,7 +452,7 @@ int far FUN_B29D4(int p)
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
-                    unit_list[v1].enchantments = unit_list[v1].enchantments | g_912C[id].f_20.l;
+                    unit_list[v1].enchantments = unit_list[v1].enchantments | spell_data[id].f_20.l;
                     if (id == 0x82)
                         unit_list[v1].level = FUN_9761F(v1);
                     if (id == 0xaf)
@@ -477,7 +477,7 @@ int far FUN_B29D4(int p)
                                 }
                             } else {
                                 fp = g_9CBC[v1].f_43;
-                                if (fp[g_912C[id].f_20.w] > 0) {
+                                if (fp[spell_data[id].f_20.w] > 0) {
                                     flag = 0;
                                     FUN_B16B3();
                                     strcpy(g_C7FC, "That city already has ");
@@ -502,7 +502,7 @@ int far FUN_B29D4(int p)
                         g_9ECA[p].f_32 = g_9CBC[v1].f_11;
                     } else {
                         fp = g_9CBC[v1].f_43;
-                        tmp = g_912C[id].f_20.w;
+                        tmp = spell_data[id].f_20.w;
                         fp[tmp] = p + 1;
                     }
                     if (p == 0 || g_9CBC[v1].f_12 == 0 ||
@@ -534,7 +534,7 @@ int far FUN_B29D4(int p)
                         ok = FUN_50200(6, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
                             fp = g_9CBC[v1].f_43;
-                            if (fp[g_912C[id].f_20.w] > 0) {
+                            if (fp[spell_data[id].f_20.w] > 0) {
                                 FUN_B16B3();
                                 strcpy(g_C7FC, "That city already has ");
                                 strcat(g_C7FC, buf);
@@ -561,7 +561,7 @@ int far FUN_B29D4(int p)
                         FUN_B7148(v1, id, p);
                     }
                     fp = g_9CBC[v1].f_43;
-                    tmp = g_912C[id].f_20.w;
+                    tmp = spell_data[id].f_20.w;
                     fp[tmp] = p + 1;
                     if (p == 0 || g_9CBC[v1].f_12 == 0 ||
                         (g_BDB8 == 1 && g_9CB0[g_9CBC[v1].f_11][g_9CBC[v1].f_10][g_9CBC[v1].f_0F] && g_9ECA[0].f_482[22] > 0))
@@ -574,7 +574,7 @@ int far FUN_B29D4(int p)
                 FUN_B79D0(p, id);
                 ok = 1;
                 fp = (unsigned char far *)g_9ECA[p].f_482;
-                tmp = g_912C[id].f_20.w;
+                tmp = spell_data[id].f_20.w;
                 fp[tmp] = p + 1;
                 if (id == 0x50)
                     g_912A = p + 1;
@@ -663,7 +663,7 @@ int far FUN_B29D4(int p)
                     } else {
                         ok = 0;
                         FUN_08C3F("message", 0, g_C7FC, 0x1b, 1, 0x96);
-                        FUN_08211(buf, 0, g_912C + id);
+                        FUN_08211(buf, 0, spell_data + id);
                         strcat(g_C7FC, buf);
                         strcat(g_C7FC, " spell has failed.");
                         FUN_CF636(g_C7FC);
@@ -671,9 +671,9 @@ int far FUN_B29D4(int p)
                 } else {
                     ok = FUN_E36FC(&v1, id, p);
                     if (ok == 1) {
-                        switch (g_912C[id].f_20.w) {
+                        switch (spell_data[id].f_20.w) {
                         case 0:
-                            y = g_912C[g_9ECA[v1].f_52].f_1A - g_9ECA[v1].f_4E;
+                            y = spell_data[g_9ECA[v1].f_52].cost - g_9ECA[v1].f_4E;
                             if (g_9ECA[p].f_25C >= y) {
                                 if (v1 == 0)
                                     FUN_B16E5(0, p, g_9ECA[0].f_52, "Spell Blast");
@@ -773,11 +773,11 @@ int far FUN_B29D4(int p)
                         if (id == 0x3d)
                             g_9ECA[p].f_50 *= 3;
                         tmp = FUN_B48EE(v2);
-                        x = FUN_B207C(g_912C[tmp].f_1A, v1, g_912C[tmp].f_17) + g_9ECA[p].f_50;
+                        x = FUN_B207C(spell_data[tmp].cost, v1, spell_data[tmp].realm) + g_9ECA[p].f_50;
                         x = 250L * g_9ECA[p].f_50 / x;
                         if (FUN_0FFA8(250) <= x) {
                             fp = (unsigned char far *)g_9ECA[v1].f_482;
-                            fp[g_912C[tmp].f_20.w] = 0;
+                            fp[spell_data[tmp].f_20.w] = 0;
                             FUN_B16E5(v1, p, tmp, "Disjunction");
                         }
                     }
@@ -794,7 +794,7 @@ int far FUN_B29D4(int p)
             if (g_9ECA[i].f_482[8] > 0 && i != p)
                 flag = i;
         }
-        if (flag >= 0 && (g_912C[id].f_17 == 2 || g_912C[id].f_17 == 4)) {
+        if (flag >= 0 && (spell_data[id].realm == 2 || spell_data[id].realm == 4)) {
             g_C9F0 = 1;
             FUN_A6061(p);
         }

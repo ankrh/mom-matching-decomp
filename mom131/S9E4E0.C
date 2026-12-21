@@ -10,7 +10,7 @@
    and the flag is 1 (also setting g_922E bytes 1 and 3 from g_9CBC fields 0x58 and 0x49),
    2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
-   flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to g_912C[43].f_20,
+   flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
    clear, returning their count; else 0.
    FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
@@ -19,7 +19,7 @@
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
    FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
-   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (g_912C field 0x1E >= 0)
+   FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
    FUN_9EDAA: if g_9274 field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
@@ -31,7 +31,7 @@
    FUN_9F046: returns 1 if g_9274 f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
    FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
-   g_912C records 90, 30, 60, 45 or 66, else 0.
+   spell_data records 90, 30, 60, 45 or 66, else 0.
    FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
    plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
@@ -225,7 +225,7 @@ int far FUN_9E979(int owner)
             if (battle_units[i].owner == owner) {
                 if ((battle_units[i].abilities & 0x1000)
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
-                    || unit_list[battle_units[i].unit_idx].unit_type == g_912C[43].f_20.w) {
+                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].f_20.w) {
                     return 0;
                 }
             }
@@ -322,10 +322,10 @@ void far FUN_9ED16(int wizard)
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
-        if (g_912C[wizard].f_1E > -1) {
-            g_9132 = FUN_08283("SOUNDFX", g_912C[wizard].f_1E, g_9D20);
+        if (spell_data[wizard].sound > -1) {
+            g_9132 = FUN_08283("SOUNDFX", spell_data[wizard].sound, g_9D20);
         } else {
-            g_9132 = FUN_08283("NEWSOUND", abs(g_912C[wizard].f_1E), g_9D20);
+            g_9132 = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), g_9D20);
         }
         FUN_07CF0(g_9D20);
     } else {
@@ -406,19 +406,19 @@ int far FUN_9F0B2(int unit)
     int type;
 
     type = unit_list[battle_units[unit].unit_idx].unit_type;
-    if (g_912C[90].f_20.w == type) {
+    if (spell_data[90].f_20.w == type) {
         return 1;
     }
-    if (g_912C[30].f_20.w == type) {
+    if (spell_data[30].f_20.w == type) {
         return 1;
     }
-    if (g_912C[60].f_20.w == type) {
+    if (spell_data[60].f_20.w == type) {
         return 1;
     }
-    if (g_912C[45].f_20.w == type) {
+    if (spell_data[45].f_20.w == type) {
         return 1;
     }
-    if (g_912C[66].f_20.w == type) {
+    if (spell_data[66].f_20.w == type) {
         return 1;
     }
     if (type == 0xA9) {

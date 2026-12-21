@@ -131,7 +131,7 @@ void far FUN_M45C46(void)
         g_9ECA[i].f_32 = g_9CC8[i].f_02;
         g_9ECA[i].f_2E = g_9CC8[i].f_00;
         g_9ECA[i].f_30 = g_9CC8[i].f_01;
-        g_9ECA[i].f_22 = g_912C[213].f_1C;
+        g_9ECA[i].f_22 = spell_data[213].research_cost;
         if (g_9ECA[i].f_5A[0] == 11 || g_9ECA[i].f_5A[1] == 11 ||
             g_9ECA[i].f_5A[2] == 11 || g_9ECA[i].f_5A[3] == 11 ||
             g_9ECA[i].f_5A[4] == 11)

@@ -2092,7 +2092,7 @@ void far FUN_M350DF(void)
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 1;
                     FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < g_M2C2C[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2109,7 +2109,7 @@ void far FUN_M350DF(void)
                     } else {
                         FUN_0C6BD(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;
@@ -2137,7 +2137,7 @@ void far FUN_M350DF(void)
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 11;
                     FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < g_M2C40[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2154,7 +2154,7 @@ void far FUN_M350DF(void)
                     } else {
                         FUN_0C6BD(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;
@@ -2182,7 +2182,7 @@ void far FUN_M350DF(void)
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 21;
                     FUN_0C6BD(0, nameColors);
-                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, &spell_data[spell]);
                     found = -1;
                     for (k = 0; k < g_M2C54[n + 1]; k++) {
                         if (list[k] == spell) {
@@ -2199,7 +2199,7 @@ void far FUN_M350DF(void)
                     } else {
                         FUN_0C6BD(0, unknownColors);
                     }
-                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &g_912C[spell]);
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, &spell_data[spell]);
                 }
             }
             row++;

@@ -137,7 +137,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     if (spell == 0) {
         g_C8A6 = 1;
     } else {
-        switch (g_912C[spell].f_15) {
+        switch (spell_data[spell].type) {
         case 4:
         case 12:
         case 13:
@@ -193,7 +193,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     done = 0;
     while (done == 0) {
         strcpy(g_C7FC, "Select a target for a ");
-        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_08211(name, 0, &spell_data[spell]);
         strcat(g_C7FC, name);
         strcat(g_C7FC, " spell.");
         FUN_07246();
@@ -225,14 +225,14 @@ int far FUN_85BF7(int spell, int *px, int *py)
                         if (spell == 0x49 && battle_units[unit].race < 15) {
                             done = 0;
                             FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
-                            FUN_08211(name, 0, &g_912C[spell]);
+                            FUN_08211(name, 0, &spell_data[spell]);
                             strcat(g_C7FC, name);
                             FUN_CF622(g_C7FC);
                         }
                         if (spell == 0x40 && battle_units[unit].race < 15) {
                             done = 0;
                             FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
-                            FUN_08211(name, 0, &g_912C[spell]);
+                            FUN_08211(name, 0, &spell_data[spell]);
                             strcat(g_C7FC, name);
                             FUN_CF622(g_C7FC);
                         }
@@ -251,31 +251,31 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             FUN_08C3F("message", 0, g_C7FC, 0x48, 1, 0x96);
                             FUN_CF622(g_C7FC);
                         }
-                        if (g_912C[spell].f_15 == 13 || g_912C[spell].f_15 == 16
-                            || g_912C[spell].f_15 == 14) {
+                        if (spell_data[spell].type == 13 || spell_data[spell].type == 16
+                            || spell_data[spell].type == 14) {
                             if (spell == 5) {
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
-                                    FUN_08211(name, 0, &g_912C[spell]);
+                                    FUN_08211(name, 0, &spell_data[spell]);
                                     strcpy(g_C7FC, "That unit already has ");
                                     strcat(g_C7FC, name);
                                     strcat(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
-                            } else if (battle_units[unit].combat_spells & g_912C[spell].f_20.l) {
+                            } else if (battle_units[unit].combat_spells & spell_data[spell].f_20.l) {
                                 done = 0;
-                                FUN_08211(name, 0, &g_912C[spell]);
+                                FUN_08211(name, 0, &spell_data[spell]);
                                 strcpy(g_C7FC, "That unit already has ");
                                 strcat(g_C7FC, name);
                                 strcat(g_C7FC, " cast on it");
                                 FUN_CF622(g_C7FC);
                             } else {
-                                if (g_912C[spell].f_17 == 1 && (battle_units[unit].immunities & 8)) {
+                                if (spell_data[spell].realm == 1 && (battle_units[unit].immunities & 8)) {
                                     done = 0;
                                     FUN_08C3F("message", 0, g_C7FC, 0x49, 1, 0x96);
                                     FUN_CF622(g_C7FC);
                                 }
-                                if (g_912C[spell].f_17 == 4 && (battle_units[unit].immunities & 0x40)) {
+                                if (spell_data[spell].realm == 4 && (battle_units[unit].immunities & 0x40)) {
                                     done = 0;
                                     FUN_CF622("That unit is immune to Death spells");
                                 }
@@ -294,19 +294,19 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             FUN_08C3F("message", 0, g_C7FC, 0x4A, 1, 0x96);
                             FUN_CF622(g_C7FC);
                         }
-                        if (g_912C[spell].f_15 == 1 || g_912C[spell].f_15 == 15) {
+                        if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
                             if (spell == 0x46) {
                                 if (battle_units[unit].combat_spells & 0x800) {
                                     done = 0;
-                                    FUN_08211(name, 0, &g_912C[spell]);
+                                    FUN_08211(name, 0, &spell_data[spell]);
                                     strcpy(g_C7FC, "That unit already has ");
                                     strcat(g_C7FC, name);
                                     strcat(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
-                            } else if (mask & g_912C[spell].f_20.l) {
+                            } else if (mask & spell_data[spell].f_20.l) {
                                 done = 0;
-                                FUN_08211(name, 0, &g_912C[spell]);
+                                FUN_08211(name, 0, &spell_data[spell]);
                                 strcpy(g_C7FC, "That unit already has ");
                                 strcat(g_C7FC, name);
                                 strcat(g_C7FC, " cast on it");
@@ -394,7 +394,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         }
         if (done == 0) {
             strcpy(g_C7FC, "Select a target for a ");
-            FUN_08211(name, 0, &g_912C[spell]);
+            FUN_08211(name, 0, &spell_data[spell]);
             strcat(g_C7FC, name);
             strcat(g_C7FC, " spell.");
             FUN_85B59();
@@ -602,17 +602,17 @@ int far FUN_87036(int spell, int unit, int *out, int strength)
     total = 0;
     for (i = 0; i < 3; i++)
         out[i] = 0;
-    if (((mask & 0x40000000L) && (g_912C[spell].f_17 == 2 || g_912C[spell].f_17 == 4))
+    if (((mask & 0x40000000L) && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4))
         || (battle_units[unit].immunities & 0x20))
         return 0;
     shield = battle_units[unit].front_figure_damage;
-    flags = g_912C[spell].f_20.s.f_22;
+    flags = spell_data[spell].f_20.s.attack_flags;
     resist = battle_units[unit].to_block;
     if (flags & 0x4000)
         resist--;
-    attr = g_912C[spell].f_20.s.f_21;
-    count = strength > 0 ? strength : g_912C[spell].f_20.b;
-    defense = FUN_9A587(unit, 0x26, attr, flags, g_912C[spell].f_17);
+    attr = spell_data[spell].f_20.s.immunity_flags;
+    count = strength > 0 ? strength : spell_data[spell].f_20.b;
+    defense = FUN_9A587(unit, 0x26, attr, flags, spell_data[spell].realm);
     if (flags & 0x1000) {
         n = battle_units[unit].figures;
         flags = flags | 0x2000;
@@ -1000,7 +1000,7 @@ void far FUN_88174(int unit, int spell)
         else
             strcat(g_C7FC, " has cast ");
     }
-    strcat(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &g_912C[spell]), name) : "summon demon");
+    strcat(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &spell_data[spell]), name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     FUN_0C6BD(0, colors);

@@ -6,7 +6,7 @@
  * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
  * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
  * FUN_A33CE: applies a spell-specific adjustment through FUN_65F71 for the owner of unit p3.
- * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
+ * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (spell_data f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  * FUN_A3D26: returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.
@@ -79,7 +79,7 @@ int far FUN_A2C70(int p1)
         if (g_9ECA[p1].f_262 == 0xD5) {
             g_9ECA[p1].f_25A = g_9ECA[p1].f_22;
         } else {
-            g_9ECA[p1].f_25A = g_912C[g_9ECA[p1].f_262].f_1C;
+            g_9ECA[p1].f_25A = spell_data[g_9ECA[p1].f_262].research_cost;
         }
     }
     return count;
@@ -182,8 +182,8 @@ int far FUN_A2F89(int p1, int p2)
 
 int far FUN_A312E(int p1, int p2)
 {
-    register int cost = g_912C[p2].f_1C;
-    register int realm = g_912C[p2].f_17;
+    register int cost = spell_data[p2].research_cost;
+    register int realm = spell_data[p2].realm;
     int index = (p2 - 1) % 40;
 
     if (realm != 5 && g_9ECA[p1].f_5A[realm] == 0)
@@ -211,7 +211,7 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
     for (i = 0; i < 10; i++) p4[i] = 0;
     n = 0;
     for (i = 1; i < 214; i++) {
-        realm = g_912C[i].f_17;
+        realm = spell_data[i].realm;
         index = (i - 1) % 40;
         if (realm != 5 && (g_9ECA[p1].f_5A[realm] == 0 || g_9ECA[p2].f_5A[realm] == 0)) {
             i += 39;
@@ -230,7 +230,7 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
             if (val == 0) continue;
             cost = FUN_A312E(p1, val);
             if (cost < p3) continue;
-            realm = g_912C[val].f_17;
+            realm = spell_data[val].realm;
             index = (val - 1) % 40;
             p4[count++] = val;
         }
@@ -350,13 +350,13 @@ void far FUN_A3846(int p1, int p2)
     for (k = 1; k < p2; k++) {
         cur = g_9ECA[p1].f_34[k];
         j = k - 1;
-        v1 = (arr[g_912C[g_9ECA[p1].f_34[j]].f_17] == 0) ? g_912C[g_9ECA[p1].f_34[j]].f_1C : g_912C[g_9ECA[p1].f_34[j]].f_1C / arr[g_912C[g_9ECA[p1].f_34[j]].f_17];
-        v2 = (arr[g_912C[cur].f_17] == 0) ? g_912C[cur].f_1C : g_912C[cur].f_1C / arr[g_912C[cur].f_17];
+        v1 = (arr[spell_data[g_9ECA[p1].f_34[j]].realm] == 0) ? spell_data[g_9ECA[p1].f_34[j]].research_cost : spell_data[g_9ECA[p1].f_34[j]].research_cost / arr[spell_data[g_9ECA[p1].f_34[j]].realm];
+        v2 = (arr[spell_data[cur].realm] == 0) ? spell_data[cur].research_cost : spell_data[cur].research_cost / arr[spell_data[cur].realm];
         while (j > -1 && v1 > v2) {
             g_9ECA[p1].f_34[j + 1] = g_9ECA[p1].f_34[j];
             j--;
             if (j > -1) {
-                v1 = (arr[g_912C[g_9ECA[p1].f_34[j]].f_17] == 0) ? g_912C[g_9ECA[p1].f_34[j]].f_1C : g_912C[g_9ECA[p1].f_34[j]].f_1C / arr[g_912C[g_9ECA[p1].f_34[j]].f_17];
+                v1 = (arr[spell_data[g_9ECA[p1].f_34[j]].realm] == 0) ? spell_data[g_9ECA[p1].f_34[j]].research_cost : spell_data[g_9ECA[p1].f_34[j]].research_cost / arr[spell_data[g_9ECA[p1].f_34[j]].realm];
             }
         }
         g_9ECA[p1].f_34[j + 1] = cur;
@@ -449,28 +449,28 @@ int far FUN_A3D26(int p1, int p2)
             break;
         case 1:
             strcpy(g_C7FC, "You found a ");
-            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_08211(name, 0, &spell_data[found[0]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell in the ruins.");
             break;
         case 2:
             strcpy(g_C7FC, "You found a ");
-            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_08211(name, 0, &spell_data[found[0]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell and a ");
-            FUN_08211(name, 0, &g_912C[found[1]]);
+            FUN_08211(name, 0, &spell_data[found[1]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell in the ruins.");
             break;
         case 3:
             strcpy(g_C7FC, "You found a ");
-            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_08211(name, 0, &spell_data[found[0]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell, a ");
-            FUN_08211(name, 0, &g_912C[found[1]]);
+            FUN_08211(name, 0, &spell_data[found[1]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell and a ");
-            FUN_08211(name, 0, &g_912C[found[2]]);
+            FUN_08211(name, 0, &spell_data[found[2]]);
             strcat(g_C7FC, (char *)name);
             strcat(g_C7FC, " spell in the ruins.");
             break;

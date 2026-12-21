@@ -1,7 +1,7 @@
 /* FUN_DC440: weighs player p's candidate unit types (g_9ECA[p].f_34) by adjusted cost and
    type and picks one by weighted chance into g_9ECA[p].f_262; with none, clears it and returns 0.
    FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
-   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its g_912C f_1A/50
+   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its spell_data f_1A/50
    exceeds f_25C/10 plus FUN_96496's third value, and passes it to FUN_B0F84(p, type, unset local).
    FUN_DCE25: weighs 11 choices for player p (index 1 by FUN_982E9, enemy nodes and FUN_E3CA0; 4 and
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by g_9ECA[p].f_4BA, the
@@ -55,10 +55,10 @@
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
    FUN_E0B51: when kind g_9ECA[0].f_4C4 or g_9ECA[0].f_4C6 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
    for owner's records with f_59 == 0; else returns 0.
-   FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(g_D49A, 0, its g_912C
+   FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(g_D49A, 0, its spell_data
    record) and FUN_0D192(0x14, n, g_D49A), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
    and FUN_1BF7E.
-   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, g_912C record
+   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, spell_data record
    type), strcat(g_D49A, " could not be found for CP." at ds:0x70F8) and FUN_07689(g_D49A).
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
@@ -105,7 +105,7 @@
    in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if g_911A is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out g_910E[0]
    (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_52 is set and
-   g_912C[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
+   spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
    FUN_E37D5: counts the first g_BD94 g_9CBC records by plane (f_11 0 or not), those of owner 0 and
    those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
@@ -164,8 +164,8 @@ int far FUN_DC440(int p)
         if (units[i] == 0xD5)
             cost[i] = g_9ECA[p].f_22;
         else
-            cost[i] = g_912C[units[i]].f_1C;
-        t = FUN_972A8(p, g_912C[units[i]].f_17);
+            cost[i] = spell_data[units[i]].research_cost;
+        t = FUN_972A8(p, spell_data[units[i]].realm);
         cost[i] = cost[i] * 100L / (t + 100L);
     }
     for (i = 0; i <= 90; i++)
@@ -173,10 +173,10 @@ int far FUN_DC440(int p)
     for (i = 0; i < 6; i++)
         for (j = 0; j < 40; j++)
             if (g_9ECA[p].f_264[i][j] == 2)
-                have[g_912C[i * 40 + j + 1].f_13] = 1;
+                have[spell_data[i * 40 + j + 1].ai_group] = 1;
     best = 0;
     for (i = 0; i < n; i++) {
-        type = g_912C[units[i]].f_13;
+        type = spell_data[units[i]].ai_group;
         w[i] = cost[i];
         base = w[i];
         if (have[type] == 1) {
@@ -215,7 +215,7 @@ int far FUN_DC440(int p)
             w[i] /= 5;
         if (units[i] == 0xCB)
             w[i] <<= 1;
-        if (have[g_912C[units[i]].f_13] == 1)
+        if (have[spell_data[units[i]].ai_group] == 1)
             w[i] *= 3;
         if (cost[i] / 20 > v10)
             w[i] *= 2;
@@ -223,7 +223,7 @@ int far FUN_DC440(int p)
             w[i] *= 5;
         if (w[i] < 1 && base > 0)
             w[i] = 1;
-        if (g_912C[units[i]].f_13 == 0)
+        if (spell_data[units[i]].ai_group == 0)
             w[i] = 0;
         if (w[i] > best)
             best = w[i];
@@ -292,7 +292,7 @@ void far FUN_DCD26(int p)
     }
     FUN_96496(p, &a, &b, &c);
     lim = g_9ECA[p].f_25C / 10 + c;
-    if (g_912C[type].f_1A / 50 > lim)
+    if (spell_data[type].cost / 50 > lim)
         type = 0;
     FUN_B0F84(p, type, x);
 }
@@ -567,7 +567,7 @@ void far FUN_DDCC8(int p)
         for (j = 0; j < 40; j++) {
             if (g_9ECA[p].f_264[i][j] == 2) {
                 idx = i * 40 + j + 1;
-                type = g_912C[idx].f_13;
+                type = spell_data[idx].ai_group;
                 if (type != 0x05 && type != 0x18 && type != 0x2F && type != 0x46
                     && type != 0x0C && type != 0x1F && type != 0x37 && type != 0x4D
                     && type != 0x10 && type != 0x23 && type != 0x3B && type != 0x51
@@ -592,70 +592,70 @@ int far FUN_DDDD5(int p)
     for (i = 0; i < 50; i++)
         g_D386[i] = 0;
     if (has[0x06] == 2)
-        g_D386[1] = g_912C[0x06].f_1A / 10;
+        g_D386[1] = spell_data[0x06].cost / 10;
     if (has[0x09] == 2)
-        g_D386[2] = g_912C[0x09].f_1A / 10;
+        g_D386[2] = spell_data[0x09].cost / 10;
     if (has[0x0E] == 2)
-        g_D386[3] = g_912C[0x0E].f_1A / 10;
+        g_D386[3] = spell_data[0x0E].cost / 10;
     if (has[0x14] == 2)
-        g_D386[4] = g_912C[0x14].f_1A / 10;
+        g_D386[4] = spell_data[0x14].cost / 10;
     if (has[0x17] == 2)
-        g_D386[5] = g_912C[0x17].f_1A / 10;
+        g_D386[5] = spell_data[0x17].cost / 10;
     if (has[0x1B] == 2)
-        g_D386[6] = g_912C[0x1B].f_1A / 10;
+        g_D386[6] = spell_data[0x1B].cost / 10;
     if (has[0x20] == 2)
-        g_D386[7] = g_912C[0x20].f_1A / 10;
+        g_D386[7] = spell_data[0x20].cost / 10;
     if (has[0x24] == 2)
-        g_D386[8] = g_912C[0x24].f_1A / 10;
+        g_D386[8] = spell_data[0x24].cost / 10;
     if (has[0x27] == 2)
-        g_D386[9] = g_912C[0x27].f_1A / 10;
+        g_D386[9] = spell_data[0x27].cost / 10;
     if (has[0x2B] == 2 && g_9094 < 10 && g_BD90 / 60 > g_9094)
-        g_D386[10] = g_912C[0x2B].f_1A / 5;
+        g_D386[10] = spell_data[0x2B].cost / 5;
     if (has[0x41] == 2)
-        g_D386[11] = g_912C[0x41].f_1A / 10;
+        g_D386[11] = spell_data[0x41].cost / 10;
     if (has[0x47] == 2)
-        g_D386[12] = g_912C[0x47].f_1A / 10;
+        g_D386[12] = spell_data[0x47].cost / 10;
     if (has[0x4E] == 2)
-        g_D386[13] = g_912C[0x4E].f_1A / 10;
+        g_D386[13] = spell_data[0x4E].cost / 10;
     if (has[0x54] == 2)
-        g_D386[14] = g_912C[0x54].f_1A / 10;
+        g_D386[14] = spell_data[0x54].cost / 10;
     if (has[0x5F] == 2)
-        g_D386[15] = g_912C[0x5F].f_1A / 10;
+        g_D386[15] = spell_data[0x5F].cost / 10;
     if (has[0x61] == 2)
-        g_D386[16] = g_912C[0x61].f_1A / 10;
+        g_D386[16] = spell_data[0x61].cost / 10;
     if (has[0x67] == 2)
-        g_D386[17] = g_912C[0x67].f_1A / 10;
+        g_D386[17] = spell_data[0x67].cost / 10;
     if (has[0x5C] == 2)
-        g_D386[18] = g_912C[0x5C].f_1A / 10;
+        g_D386[18] = spell_data[0x5C].cost / 10;
     if (has[0x64] == 2)
-        g_D386[19] = g_912C[0x64].f_1A / 10;
+        g_D386[19] = spell_data[0x64].cost / 10;
     if (has[0x6A] == 2)
-        g_D386[20] = g_912C[0x6A].f_1A / 10;
+        g_D386[20] = spell_data[0x6A].cost / 10;
     if (has[0x6F] == 2)
-        g_D386[21] = g_912C[0x6F].f_1A / 10;
+        g_D386[21] = spell_data[0x6F].cost / 10;
     if (has[0x76] == 2)
-        g_D386[22] = g_912C[0x76].f_1A / 10;
+        g_D386[22] = spell_data[0x76].cost / 10;
     if (has[0x88] == 2)
-        g_D386[23] = g_912C[0x88].f_1A / 10;
+        g_D386[23] = spell_data[0x88].cost / 10;
     if (has[0x93] == 2)
-        g_D386[24] = g_912C[0x93].f_1A / 10;
+        g_D386[24] = spell_data[0x93].cost / 10;
     if (has[0x9F] == 2)
-        g_D386[25] = g_912C[0x9F].f_1A / 10;
+        g_D386[25] = spell_data[0x9F].cost / 10;
     g_D386[26] = 0;
     if (has[0xA1] == 2)
-        g_D386[27] = g_912C[0xA1].f_1A / 10;
+        g_D386[27] = spell_data[0xA1].cost / 10;
     if (has[0xA6] == 2)
-        g_D386[28] = g_912C[0xA6].f_1A / 10;
+        g_D386[28] = spell_data[0xA6].cost / 10;
     if (has[0xB0] == 2)
-        g_D386[29] = g_912C[0xB0].f_1A / 10;
+        g_D386[29] = spell_data[0xB0].cost / 10;
     if (has[0xB8] == 2)
-        g_D386[31] = g_912C[0xB8].f_1A / 10;
+        g_D386[31] = spell_data[0xB8].cost / 10;
     if (has[0xB4] == 2)
-        g_D386[32] = g_912C[0xB4].f_1A / 10;
+        g_D386[32] = spell_data[0xB4].cost / 10;
     if (has[0xC1] == 2)
-        g_D386[33] = g_912C[0xC1].f_1A / 10;
+        g_D386[33] = spell_data[0xC1].cost / 10;
     if (has[0xC8] == 2)
-        g_D386[34] = g_912C[0xC8].f_1A / 10;
+        g_D386[34] = spell_data[0xC8].cost / 10;
     g_D386[1] *= g_D386[1];
     g_D386[2] *= g_D386[2];
     g_D386[3] *= g_D386[3];
@@ -728,7 +728,7 @@ int far FUN_DDDD5(int p)
             g_D386[42] = 200;
     }
     if (has[0x11] == 2)
-        g_D386[43] = g_912C[0x11].f_1A / 5;
+        g_D386[43] = spell_data[0x11].cost / 5;
     if (FUN_DFC46() == 1) {
         g_D386[23] = g_D386[23] * 2 / 3;
         g_D386[24] = g_D386[24] * 2 / 3;
@@ -999,13 +999,13 @@ int far FUN_DECC8(int p)
     for (i = 0; i < 50; i++)
         g_D386[i] = 0;
     if (has[0x28] == 2)
-        g_D386[1] = g_912C[0x28].f_1A / 10;
+        g_D386[1] = spell_data[0x28].cost / 10;
     if (has[0x9C] == 2)
-        g_D386[2] = g_912C[0x9C].f_1A / 10;
+        g_D386[2] = spell_data[0x9C].cost / 10;
     if (has[0x9D] == 2)
-        g_D386[3] = g_912C[0x9D].f_1A / 10;
+        g_D386[3] = spell_data[0x9D].cost / 10;
     if (has[0xC6] == 2)
-        g_D386[4] = g_912C[0xC6].f_1A / 10;
+        g_D386[4] = spell_data[0xC6].cost / 10;
     if (FUN_DFC46() == 1)
         for (i = 2; i <= 3; i++)
             g_D386[i] = g_D386[i] * 2 / 3;
@@ -1038,45 +1038,45 @@ int far FUN_DEE53(int p)
     for (i = 0; i < 50; i++)
         g_D386[i] = 0;
     if (has[0x26] == 2 && g_9ECA[p].f_482[9] == 0)
-        g_D386[1] = g_912C[0x26].f_1A / 10;
+        g_D386[1] = spell_data[0x26].cost / 10;
     if (has[0x39] == 2 && g_9ECA[p].f_482[4] == 0)
-        g_D386[2] = g_912C[0x39].f_1A / 10;
+        g_D386[2] = spell_data[0x39].cost / 10;
     if (has[0x3B] == 2 && g_9ECA[p].f_482[3] == 0)
-        g_D386[3] = g_912C[0x3B].f_1A / 10;
+        g_D386[3] = spell_data[0x3B].cost / 10;
     if (has[0x4B] == 2)
-        g_D386[4] = g_912C[0x4B].f_1A / 10;
+        g_D386[4] = spell_data[0x4B].cost / 10;
     if (has[0x4F] == 2 && g_9ECA[p].f_482[5] == 0)
-        g_D386[5] = g_912C[0x4F].f_1A / 10;
+        g_D386[5] = spell_data[0x4F].cost / 10;
     if (has[0x4C] == 2)
-        g_D386[6] = g_912C[0x4C].f_1A / 10;
+        g_D386[6] = spell_data[0x4C].cost / 10;
     if (has[0x72] == 2 && g_9ECA[p].f_482[12] == 0)
-        g_D386[7] = g_912C[0x72].f_1A / 10;
+        g_D386[7] = spell_data[0x72].cost / 10;
     if (has[0x74] == 2 && g_9ECA[p].f_482[10] == 0)
-        g_D386[8] = g_912C[0x74].f_1A / 10;
+        g_D386[8] = spell_data[0x74].cost / 10;
     if (has[0x75] == 2 && g_9ECA[p].f_482[11] == 0)
-        g_D386[9] = g_912C[0x75].f_1A / 10;
+        g_D386[9] = spell_data[0x75].cost / 10;
     if (has[0x71] == 2 && g_9ECA[p].f_482[13] == 0)
-        g_D386[10] = g_912C[0x71].f_1A / 10;
+        g_D386[10] = spell_data[0x71].cost / 10;
     if (has[0x78] == 2 && g_9ECA[p].f_482[14] == 0)
-        g_D386[11] = g_912C[0x78].f_1A / 10;
+        g_D386[11] = spell_data[0x78].cost / 10;
     if (has[0x7F] == 2 && g_9ECA[p].f_482[18] == 0)
-        g_D386[12] = g_912C[0x7F].f_1A / 10;
+        g_D386[12] = spell_data[0x7F].cost / 10;
     if (has[0x87] == 2 && g_9ECA[p].f_482[20] == 0 && FUN_E37D5(p))
-        g_D386[13] = g_912C[0x87].f_1A / 20;
+        g_D386[13] = spell_data[0x87].cost / 20;
     if (has[0x9A] == 2 && g_9ECA[p].f_482[19] == 0)
-        g_D386[14] = g_912C[0x9A].f_1A / 10;
+        g_D386[14] = spell_data[0x9A].cost / 10;
     if (has[0xA0] == 2 && g_9ECA[p].f_482[21] == 0)
-        g_D386[15] = g_912C[0xA0].f_1A / 10;
+        g_D386[15] = spell_data[0xA0].cost / 10;
     if (has[0x9E] == 2 && g_9ECA[p].f_482[17] == 0)
-        g_D386[16] = g_912C[0x9E].f_1A / 10;
+        g_D386[16] = spell_data[0x9E].cost / 10;
     if (has[0xC5] == 2 && g_9ECA[p].f_482[0] == 0)
-        g_D386[17] = g_912C[0xC5].f_1A / 10;
+        g_D386[17] = spell_data[0xC5].cost / 10;
     if (has[0xC7] == 2)
-        g_D386[18] = g_912C[0xC7].f_1A / 10;
+        g_D386[18] = spell_data[0xC7].cost / 10;
     if (has[0xBC] == 2 && g_9ECA[p].f_482[2] == 0)
-        g_D386[19] = g_912C[0xBC].f_1A / 10;
+        g_D386[19] = spell_data[0xBC].cost / 10;
     if (has[0xD1] == 2 && g_9ECA[p].f_482[23] == 0)
-        g_D386[20] = g_912C[0xD1].f_1A / 10;
+        g_D386[20] = spell_data[0xD1].cost / 10;
     if (FUN_DFC46() == 1)
         for (i = 12; i <= 16; i++)
             g_D386[i] = g_D386[i] * 2 / 3;
@@ -1132,43 +1132,43 @@ int far FUN_DF35C(int p)
     for (i = 0; i < 50; i++)
         g_D386[i] = 0;
     if (has[0x19] == 2)
-        g_D386[1] = g_912C[0x19].f_1A / 10;
+        g_D386[1] = spell_data[0x19].cost / 10;
     if (has[0x1A] == 2)
-        g_D386[2] = g_912C[0x1A].f_1A / 10;
+        g_D386[2] = spell_data[0x1A].cost / 10;
     if (has[0x3A] == 2)
-        g_D386[3] = g_912C[0x3A].f_1A / 2;
+        g_D386[3] = spell_data[0x3A].cost / 2;
     if (has[0x44] == 2)
-        g_D386[4] = g_912C[0x44].f_1A / 5;
+        g_D386[4] = spell_data[0x44].cost / 5;
     if (has[0x50] == 2 && g_9ECA[p].f_25C >= 3000)
-        g_D386[5] = g_912C[0x50].f_1A / 10;
+        g_D386[5] = spell_data[0x50].cost / 10;
     if (has[0x55] == 2)
-        g_D386[6] = g_912C[0x55].f_1A / 5;
+        g_D386[6] = spell_data[0x55].cost / 5;
     if (has[0x6B] == 2)
-        g_D386[7] = g_912C[0x6B].f_1A / 10;
+        g_D386[7] = spell_data[0x6B].cost / 10;
     if (has[0x62] == 2 && g_9ECA[p].f_482[14] == 0)
-        g_D386[8] = g_912C[0x62].f_1A / 10;
+        g_D386[8] = spell_data[0x62].cost / 10;
     if (has[0x6E] == 2)
-        g_D386[10] = g_912C[0x6E].f_1A / 3;
+        g_D386[10] = spell_data[0x6E].cost / 3;
     if (has[0x77] == 2)
-        g_D386[11] = g_912C[0x77].f_1A / 2;
+        g_D386[11] = spell_data[0x77].cost / 2;
     if (has[0xBD] == 2)
-        g_D386[12] = g_912C[0xBD].f_1A / 5;
+        g_D386[12] = spell_data[0xBD].cost / 5;
     if (has[0xBA] == 2)
-        g_D386[13] = g_912C[0xBA].f_1A / 3;
+        g_D386[13] = spell_data[0xBA].cost / 3;
     if (has[0xBB] == 2)
-        g_D386[14] = g_912C[0xBB].f_1A / 10;
+        g_D386[14] = spell_data[0xBB].cost / 10;
     if (has[0xAB] == 2)
-        g_D386[15] = g_912C[0xAB].f_1A / 5;
+        g_D386[15] = spell_data[0xAB].cost / 5;
     if (has[0xB7] == 2)
-        g_D386[16] = g_912C[0xB7].f_1A / 5;
+        g_D386[16] = spell_data[0xB7].cost / 5;
     if (has[0xB1] == 2)
-        g_D386[17] = g_912C[0xB1].f_1A / 10;
+        g_D386[17] = spell_data[0xB1].cost / 10;
     if (has[0xC4] == 2)
-        g_D386[18] = g_912C[0xC4].f_1A / 2;
+        g_D386[18] = spell_data[0xC4].cost / 2;
     if (has[0xBE] == 2)
-        g_D386[19] = g_912C[0xBE].f_1A / 5;
+        g_D386[19] = spell_data[0xBE].cost / 5;
     if (has[0xBF] == 2)
-        g_D386[20] = g_912C[0xBF].f_1A / 5;
+        g_D386[20] = spell_data[0xBF].cost / 5;
     if (FUN_E12F1(p) == 0) {
         g_D386[16] = 0;
         g_D386[19] = 0;
@@ -1892,7 +1892,7 @@ void far FUN_E0C05(int p)
     row = 0;
     for (i = 0; i < 0xD3; i++) {
         if (has[i] == 2) {
-            FUN_08211(g_D49A, 0, &g_912C[i]);
+            FUN_08211(g_D49A, 0, &spell_data[i]);
             FUN_0D192(0x14, row, g_D49A);
             row++;
         }
@@ -1906,7 +1906,7 @@ int far FUN_E0C7A(int type)
 {
     if (FUN_1130D() == 1)
         return 0;
-    FUN_08211(g_D49A, 0, &g_912C[type]);
+    FUN_08211(g_D49A, 0, &spell_data[type]);
     strcat(g_D49A, " could not be found for CP.");
     FUN_07689(g_D49A);
 }
@@ -2857,7 +2857,7 @@ int far FUN_E36FC(int *out, int type, int p)
         *out = FUN_0FFA8(2) == 1 ? g_910E[0] : g_910E[FUN_0FFA8(g_911A) - 1];
         if (g_9ECA[*out].f_52 == 0)
             return 0;
-        if (g_912C[g_9ECA[*out].f_52].f_1A - g_9ECA[*out].f_4E > g_9ECA[p].f_25C - 50)
+        if (spell_data[g_9ECA[*out].f_52].cost - g_9ECA[*out].f_4E > g_9ECA[p].f_25C - 50)
             return 0;
         return 1;
     } else

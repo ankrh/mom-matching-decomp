@@ -1,7 +1,7 @@
 /*
  * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's g_3C7A entries, and stores how many in *count.
- * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its g_912C charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
+ * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
 struct s_3A50 g_3A50[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
@@ -753,7 +753,7 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
         n++;
     }
     if (g_9136[item].f_2B > 0 && n < 5) {
-        FUN_08211(buf, 0, &g_912C[g_9136[item].f_2B]);
+        FUN_08211(buf, 0, &spell_data[g_9136[item].f_2B]);
         strcpy(names[n], buf);
         strcat(names[n], g_45FA);
         itoa(g_9136[item].f_2C, buf, 10);

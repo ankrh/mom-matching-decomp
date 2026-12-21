@@ -101,7 +101,7 @@ int g_9D1A;
 char g_M6716[58];
 struct s_938C far *g_M6712;
 char g_M6630[226];
-struct s_912C far *g_912C;
+struct Spell_Data far *spell_data;
 struct s_9232 far *g_9232[32];
 char g_M65A4[8];
 struct Battle_Unit far *battle_unit;

@@ -48,7 +48,7 @@
    * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
    *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
    *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
-   * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
+   * FUN_BE765: takes half of spell_data's f_1C for a spell off the player's g_9ECA f_22, marks it 2
    *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
    *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
    * FUN_BE9A3: takes FUN_8E668 times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
@@ -915,7 +915,7 @@ void far FUN_BE657(void)
                 FUN_DC440(i);
             }
             g_9ECA[i].f_25A = g_9ECA[i].f_262 == 0xD5 ?
-                g_9ECA[i].f_22 : g_912C[g_9ECA[i].f_262].f_1C;
+                g_9ECA[i].f_22 : spell_data[g_9ECA[i].f_262].research_cost;
         }
     }
 }
@@ -928,8 +928,8 @@ void far FUN_BE765(int player, int spell, int flag)
     int i;
 
     found = 0;
-    if (g_9ECA[player].f_22 > g_912C[spell].f_1C / 2) {
-        g_9ECA[player].f_22 -= (int)(g_912C[spell].f_1C / 2);
+    if (g_9ECA[player].f_22 > spell_data[spell].research_cost / 2) {
+        g_9ECA[player].f_22 -= (int)(spell_data[spell].research_cost / 2);
     } else {
         g_9ECA[player].f_22 = 0;
     }
@@ -969,7 +969,7 @@ void far FUN_BE765(int player, int spell, int flag)
     } else if (found == 1 && player != 0) {
         FUN_DC440(player);
         g_9ECA[player].f_25A = g_9ECA[player].f_262 == 0xD5 ?
-            g_9ECA[player].f_22 : g_912C[g_9ECA[player].f_262].f_1C;
+            g_9ECA[player].f_22 : spell_data[g_9ECA[player].f_262].research_cost;
     }
 }
 

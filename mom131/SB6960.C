@@ -6,7 +6,7 @@
    FUN_B6C92: plays item b + 13 of the g_6C94 file, sets that screen up for a and c and redraws
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
-   g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with g_912C[a]'s.
+   g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
    value is g_CA2C: a g_0156 text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
    g_9CBC[g_CA50].f_1F[f_00] is 2.
@@ -20,15 +20,15 @@
    two 0x302 buffers, then by g_CA12/g_BDBC the g_6CD5 picture f_20 + 15 (23/24/41 for 199/75/209)
    or g_6CDC 1, and g_6CD5 54 or 55, passed to FUN_13D92 except when g_CA12 < 10.
    FUN_B76DE: unless g_CA4C is 1, draws that unit screen's frame by stage g_CA12 (if g_BDBC), with
-   a caption g_6CE5 or g_9ECA[g_CA50]'s name + g_6D03, and from g_CA12 34 g_912C[g_CA16]'s name.
+   a caption g_6CE5 or g_9ECA[g_CA50]'s name + g_6D03, and from g_CA12 34 spell_data[g_CA16]'s name.
    FUN_B79D0: plays the g_6C94 item for unit type b (40, or its f_20 + 19), loads FUN_B753F's
    pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30)
    or until the key FUN_1DCC9 set up is pressed.
    FUN_B7BA5: draws a four-slot panel (g_6D10 picture 72 if a is 0x3A, else 0), one g_6D1F
    picture per g_9ECA record by f_00 * 5 + f_16, or g_6D19 6/51 by g_9CC8[i + 1].f_03, then FUN_08C3F.
    FUN_B7D85: labels that panel's slots with g_35A4's relation text for g_9ECA[i + 1] (or, when
-   g_CA16 is 0x3A, unit g_912C[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
-   g_912C[g_CA16]'s name, or g_9ECA[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
+   g_CA16 is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption g_6D33 +
+   spell_data[g_CA16]'s name, or g_9ECA[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
    FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
    g_9ECA[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
  */
@@ -102,7 +102,7 @@ void far FUN_B6960(int a, int b)
     g_CA3E = FUN_08283(g_6C4A, 10, g_998E);
     g_CA3A = FUN_08283(g_6C4A, 11, g_998E);
     if (a > 0) {
-        g_CA38 = FUN_08283(g_6C53, a - g_912C[201].f_20.w, g_998E);
+        g_CA38 = FUN_08283(g_6C53, a - spell_data[201].f_20.w, g_998E);
     } else {
         if (a == -1) {
             g_CA38 = FUN_08283(g_6C53, 46, g_998E);
@@ -142,7 +142,7 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        strcpy(g_C7FC, unit_types[g_912C[g_9ECA[g_CA50].f_52].f_20.w].name);
+        strcpy(g_C7FC, unit_types[spell_data[g_9ECA[g_CA50].f_52].f_20.w].name);
         strcat(g_C7FC, g_6C5B);
     } else if (g_CA2C == -1) {
         strcpy(g_C7FC, g_6C65);
@@ -225,7 +225,7 @@ void far FUN_B6DD9(int a, int b)
         strcpy(g_C7FC, g_9ECA[b].f_01);
         strcat(g_C7FC, g_6CB2);
     }
-    FUN_08211(name, 0, &g_912C[a]);
+    FUN_08211(name, 0, &spell_data[a]);
     strcat(g_C7FC, name);
     FUN_0CA11(160, 164, g_C7FC);
     FUN_1291A();
@@ -269,7 +269,7 @@ int far FUN_B7148(int a, int b, int c)
     register int i;
 
     FUN_24A57();
-    if (g_912C[b].f_15 == 3) {
+    if (spell_data[b].type == 3) {
         n = 6;
     } else {
         n = 0;
@@ -427,7 +427,7 @@ void far FUN_B753F(int a, int b)
     } else if (unit == 209) {
         pic = 41;
     } else {
-        pic = g_912C[unit].f_20.w;
+        pic = spell_data[unit].f_20.w;
     }
     g_CA34 = FUN_07E1C(g_998E, 0x302);
     g_CA36 = FUN_07E1C(g_998E, 0x302);
@@ -496,7 +496,7 @@ void far FUN_B76DE(void)
         } else {
             FUN_13913(x, y, g_9918);
             FUN_13913(x + 10, y + 8, g_9130);
-            FUN_0C88F(x + 62, y + 133, &g_912C[g_CA16]);
+            FUN_0C88F(x + 62, y + 133, &spell_data[g_CA16]);
         }
     } else {
         if (g_CA50 == 0) {
@@ -508,7 +508,7 @@ void far FUN_B76DE(void)
         FUN_0CA11(x + 62, y + 133, g_C7FC);
         FUN_13913(x, y, g_9918);
         FUN_13913(x + 10, y + 8, g_9130);
-        FUN_0C88F(x + 62, y + 153, &g_912C[g_CA16]);
+        FUN_0C88F(x + 62, y + 153, &spell_data[g_CA16]);
     }
 }
 
@@ -524,7 +524,7 @@ void far FUN_B79D0(int a, int b)
     } else if (b == 75) {
         pic = 24;
     } else {
-        pic = g_912C[b].f_20.w;
+        pic = spell_data[b].f_20.w;
     }
     if (pic > 21) {
         g_9134 = FUN_08266(g_6C94, 40, g_9390);
@@ -661,7 +661,7 @@ void far FUN_B7D85(void)
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
                 FUN_0C701(0xf9);
-                FUN_0C88F(px + 0x15, py + 0x31, &g_912C[g_9ECA[i + 1].f_52]);
+                FUN_0C88F(px + 0x15, py + 0x31, &spell_data[g_9ECA[i + 1].f_52]);
             }
         }
     }
@@ -671,12 +671,12 @@ void far FUN_B7D85(void)
     FUN_0C63A(1);
     if (g_CA4E == 1) {
         strcpy(g_C7FC, g_6D33);
-        FUN_08211(text, 0, &g_912C[g_CA16]);
+        FUN_08211(text, 0, &spell_data[g_CA16]);
         strcat(g_C7FC, text);
         strcat(g_C7FC, g_6D48);
     } else {
         strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
-        switch (g_912C[g_CA16].f_20.w) {
+        switch (spell_data[g_CA16].f_20.w) {
         case 0:
             strcat(g_C7FC, g_6D4F);
             break;
@@ -820,7 +820,7 @@ int far FUN_B8101(int a)
         }
         FUN_1E9D3();
         done_key = FUN_1DCC9(0, 0, 0x13f, 0xc7, g_6C52, -1);
-        switch (g_912C[a].f_20.w) {
+        switch (spell_data[a].f_20.w) {
         case 0:
             cost = g_9ECA[target].f_50 - g_9ECA[target].f_4E;
             if (cost <= g_9ECA[0].f_25C) {

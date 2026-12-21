@@ -1059,7 +1059,7 @@ int far FUN_0D834(void)
 /*
  * FUN_0D849: game logic. Copies the far string unit into g_D49A at offset.
  */
-void far FUN_0D849(int offset, struct s_912C far *unit)
+void far FUN_0D849(int offset, struct Spell_Data far *unit)
 {
     FUN_08211(g_D49A + offset, 0, unit);
 }
@@ -1315,7 +1315,7 @@ void far FUN_0DDC0(int x, int y, void far *unit, int colour)
  * FUN_0DDEE: game logic. The justified FUN_0DD64: draws the far string into the bitmap colour
  * justified to width pixels (FUN_0DD40).
  */
-void far FUN_0DDEE(int x, int y, struct s_912C far *unit, int width, int colour)
+void far FUN_0DDEE(int x, int y, struct Spell_Data far *unit, int width, int colour)
 {
     FUN_08211(g_D49A, 0, unit);
     FUN_0DD40(x, y, g_D49A, width, colour);

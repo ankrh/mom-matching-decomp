@@ -6,13 +6,13 @@
  * FUN_AE3E9: for FUN_0FFA8(3) + 2 hits, in at most 30 tries each, picks a random unit of another
  *   player that is not hidden or flagged 0x20 and, on a coin flip, strikes it via FUN_87036(3, ...),
  *   FUN_AF5D2 at its tile and FUN_87389, then waits FUN_0FFA8(10) + 3 ticks.
- * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - g_912C[167].f_1A) / 5), 4)
+ * FUN_AE597: clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4)
  *   and stores a positive result in out[1], adding 3 times it to g_9ECA[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
  *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
  * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
- *   the unit's or wizard's possessive name and g_912C[item]'s text, then shows it with FUN_CF622
+ *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
  * FUN_AEAD6: calls FUN_2467B(g_9132) unless it is -1, stores a, b and g_9130 in g_D14C/g_D14A/g_D13A and, with g_708E
@@ -197,7 +197,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
     for (i = 0; i < 3; i++) {
         out[i] = 0;
     }
-    value = value - g_912C[167].f_1A;
+    value = value - spell_data[167].cost;
     value /= 5;
     if (value < 0) {
         value = 0;
@@ -327,7 +327,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             strcat(g_C7FC, "'s ");
         }
     }
-    FUN_08211(name, 0, &g_912C[item]);
+    FUN_08211(name, 0, &spell_data[item]);
     strcat(g_C7FC, name);
     strcat(g_C7FC, " spell to fizzle.");
     if (g_C432 == 0) {

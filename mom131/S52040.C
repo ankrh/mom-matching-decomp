@@ -413,7 +413,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         }
         if (m != 0) {
             w = type;
-            if (g_912C[111].f_20.w == w) {
+            if (spell_data[111].f_20.w == w) {
                 FUN_0CC63(xoff + g_C1E8 + 0x79, g_C1E6 + 0x1b, "Heads");
                 FUN_0CA4C(xoff + g_C1E8 + 0x99, g_C1E6 + 0x1b, battle_unit->figures);
             }

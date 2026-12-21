@@ -34,10 +34,10 @@
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (g_BDBC == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
-   FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of g_912C[FUN_B2010(i)] + f_5C * 100).
+   FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
    FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
    f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
-   animates spell 0xAD there if shown, then sets f_05 to g_912C[173]'s and clears f_0E and f_0C.
+   animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
    FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
    which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, g_9ECA[0].f_482[22] > 0) place.
@@ -770,7 +770,7 @@ void far FUN_AD52E(int arg)
             FUN_B16B3();
             FUN_07CF0(g_998E);
         }
-        FUN_97B30(g_912C[43].f_20.w, a, x, y, z, -1);
+        FUN_97B30(spell_data[43].f_20.w, a, x, y, z, -1);
     }
 }
 
@@ -787,7 +787,7 @@ void far FUN_AD71F(register int a)
         if (p[i] > 0 && p[i] != g_9CBC[a].f_12 + 1) {
             u = FUN_B2010(i);
             t = p[i] - 1;
-            n = FUN_B207C(g_912C[u].f_1A, t, g_912C[u].f_17)
+            n = FUN_B207C(spell_data[u].cost, t, spell_data[u].realm)
                 + (signed char)g_9CBC[a].f_43[0x19] * 100;
             n = (long)(signed char)g_9CBC[a].f_43[0x19] * 25000L / n;
             if (FUN_0FFA8(250) <= n)
@@ -839,7 +839,7 @@ int far FUN_AD83C(register int a)
             FUN_B1D9F(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
             FUN_B16B3();
         }
-        unit_list[u].unit_type = g_912C[173].f_20.b;
+        unit_list[u].unit_type = spell_data[173].f_20.b;
         unit_list[u].experience = 0;
         unit_list[u].level = 0;
     }
