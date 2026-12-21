@@ -59,6 +59,7 @@ void far FUN_2571B(int, int, int);
 void far FUN_0B977(char *);
 void far FUN_6AB74(int, long);
 void far FUN_EE083(int);
+int far FUN_EE13E(int);
 void far FUN_EE329(int);
 void far FUN_1597C(int, int, int);
 void far FUN_1599C(int, int, int, int, int);
