@@ -16,6 +16,7 @@
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
    FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to FUN_04711.
+   FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
 #include "MOM.H"
 void far FUN_07AAB(void)
@@ -206,17 +207,50 @@ void far FUN_07F72(int p1)
 
 void far FUN_07F93(int p1, int p2)
 {
-    "Insufficient memory. You need at least ";
-    "K free. Try removing all TSR's.";
-    "Dynamic allocation too small for Allocate_Space()";
-    " of ";
-    " blocks";
-    "Failed to reload";
-    " Allocate_Next_Block()";
-    ": Short by ";
-    "Allocation space has been corrupted for";
-    " (EMM) ";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int amount = p2;
+    char message[120];
+    char number[20];
+    if (FUN_1130D()) {
+        FUN_06637(message, "Insufficient memory. You need at least ");
+        FUN_05CD0(g_E5CE, number, 10);
+        FUN_065FE(message, number);
+        FUN_065FE(message, "K free. Try removing all TSR's.");
+        FUN_07689(message);
+    }
+    switch (p1) {
+    case 1:
+        FUN_06637(message, "Dynamic allocation too small for Allocate_Space()");
+        FUN_05CD0(amount, number, 10);
+        FUN_065FE(message, " of ");
+        FUN_065FE(message, number);
+        FUN_065FE(message, " blocks");
+        break;
+    case 2:
+        FUN_06637(message, "Failed to reload");
+        FUN_065FE(message, " Allocate_Next_Block()");
+        FUN_065FE(message, ": Short by ");
+        FUN_05CD0(amount, number, 10);
+        FUN_065FE(message, number);
+        FUN_065FE(message, " blocks");
+        break;
+    case 3:
+        FUN_06637(message, "Allocation space has been corrupted for");
+        FUN_05CD0(amount, number, 10);
+        FUN_065FE(message, " Allocate_Next_Block()");
+        FUN_065FE(message, " of ");
+        FUN_065FE(message, number);
+        FUN_065FE(message, " blocks");
+        break;
+    case 4:
+        FUN_06637(message, "Failed to reload");
+        FUN_065FE(message, " (EMM) ");
+        FUN_065FE(message, " Allocate_Next_Block()");
+        FUN_065FE(message, ": Short by ");
+        FUN_05CD0(amount, number, 10);
+        FUN_065FE(message, number);
+        FUN_065FE(message, " blocks");
+        break;
+    }
+    FUN_07689(message);
 }
 
