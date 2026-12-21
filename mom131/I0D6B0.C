@@ -192,13 +192,126 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     return result;
 }
 
-int far FUN_08777(char * p1, int p2, int p3, int p4, unsigned p5, unsigned p6, int p7)
+int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count, int recsize)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int result;
+    int offs;
+    int hdr;
+    unsigned nrec;
+    unsigned paras;
+    int dst;
+    unsigned chunk;
+    unsigned rsize;
+    long pos;
+    long start;
+    long end;
+    long size;
+    char file[20];
+
+    if (entry < 0) {
+        FUN_0919A(name, 1, entry);
+    }
+    if (g_738E == 0) {
+        g_738E = 1;
+        g_E5D4 = FUN_07C2E(32);
+    }
+    FUN_09359(name);
+    result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
+    hdr = 0;
+    if (result == 0) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
+            g_E5D2 = hdr;
+            if (g_7390 != -1) {
+                FUN_08156(g_7390);
+            }
+            strcpy(g_E5D6, name);
+            strcpy(file, name);
+            strcat(file, g_73C6);
+            g_7390 = FUN_08136(file);
+            if (g_7390 == 0) {
+                FUN_0919A(name, 1, entry);
+            }
+            pos = 0;
+            if (!FUN_0816A(pos, g_7390)) {
+                FUN_0919A(name, 2, entry);
+            } else {
+                FUN_081BC(g_E5D4, 0x200, g_7390);
+            }
+            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+                FUN_0919A(name, 7, entry);
+            }
+            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+        }
+        if (entry >= g_E5D0) {
+            FUN_0919A(name, 8, entry);
+        }
+        offs = entry * 4 + 8;
+        start = FUN_07A4F(g_E5D4, offs);
+        end = FUN_07A4F(g_E5D4, offs + 4);
+        size = end - start;
+        if (!FUN_0816A(start, g_7390)) {
+            FUN_0919A(g_E5D6, 2, entry);
+        }
+        FUN_081E9(&nrec, 2, g_7390);
+        FUN_081E9(&rsize, 2, g_7390);
+        if (rsize == 0 || recsize != rsize) {
+            FUN_0919A(g_E5D6, 9, entry);
+        }
+        if (first + count > nrec) {
+            FUN_0919A(g_E5D6, 10, entry);
+        }
+        start += (long)first * rsize + 4;
+        if (!FUN_0816A(start, g_7390)) {
+            FUN_0919A(g_E5D6, 2, entry);
+        }
+        size = (long)count * rsize;
+        paras = size / 16 + 1;
+        switch (mode) {
+        case 0:
+            result = FUN_07C78(paras);
+            if (result == 0) {
+                FUN_0919A(name, 3, entry);
+            }
+            break;
+        case 1:
+            if (!FUN_07A02(seg)) {
+                FUN_0919A(name, 2, entry);
+            }
+            if (FUN_07A3D(seg, 8) - 1 < paras) {
+                FUN_0919A(name, 4, entry, paras - FUN_07A3D(seg, 8) + 1);
+            }
+            result = seg + 1;
+            FUN_07A7D(seg, 10, paras + 1);
+            break;
+        case 2:
+            if (!FUN_07A02(seg)) {
+                FUN_0919A(name, 2, entry);
+            }
+            if (FUN_07EED(seg) < paras) {
+                FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
+            }
+            result = seg + FUN_07A3D(seg, 10);
+            FUN_07A7D(seg, 10, paras + FUN_07A3D(seg, 10));
+            break;
+        }
+        dst = result;
+        chunk = 0x8000;
+        while (size >= 0x8000L) {
+            size -= 0x8000L;
+            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+                FUN_0919A(name, 2, entry);
+            }
+            dst += 0x800;
+        }
+        if (size > 0) {
+            chunk = size;
+            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+                FUN_0919A(name, 2, entry);
+            }
+        }
+    }
+    FUN_07795();
+    return result;
 }
 
 void far FUN_08C3F(char * p1, int p2, char * p3, int p4, int p5, int p6)
