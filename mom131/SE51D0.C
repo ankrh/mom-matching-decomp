@@ -11,6 +11,7 @@
  * FUN_E7F76: for player a, map region b and plane c, groups the player's g_9EC2 units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's g_9CC8 home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E8501: for each g_9108 entry with f_09 3 at (x, y, plane), looks for a g_9CBC site of player a (f_12 not b) within one tile of it holding fewer than 4 g_9EC2 units; if one exists, clears f_0B of every g_9EC2 unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
+ * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has g_019C f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
@@ -1088,11 +1089,52 @@ void far FUN_E875E(int player)
     }
 }
 
-void far FUN_E8AAE(void)
+int far FUN_E8AAE(int player)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    int i, j;
+    int k;
+    int plane;
+    int x;
+    int y;
+    int curPlane;
+    int c;
+
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[i].f_482[20] != 0)
+            return 0;
+    }
+    plane = 1 - g_9CC8[player].f_02;
+    for (j = 0; j < g_910C; j++) {
+        curPlane = g_9108[j].f_02;
+        if (curPlane == plane)
+            continue;
+        x = g_9108[j].f_00;
+        y = g_9108[j].f_01;
+        if (FUN_785E8(x, y, curPlane) != 1)
+            continue;
+        for (k = 0; k < 6; k++) {
+            if (g_9CC4[k].f_00 == x && g_9CC4[k].f_01 == y) {
+                for (i = 0; i < g_BD92; i++) {
+                    if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y)
+                        g_9EC2[i].f_02 = plane;
+                }
+                g_9108[j].f_02 = plane;
+            }
+        }
+        for (c = 0; c < g_BD94; c++) {
+            if (g_9CBC[c].f_12 != player)
+                continue;
+            if (g_9CBC[c].f_43[20] == 0)
+                continue;
+            if (g_9CBC[c].f_0F == x && g_9CBC[c].f_10 == y) {
+                for (i = 0; i < g_BD92; i++) {
+                    if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y)
+                        g_9EC2[i].f_02 = plane;
+                }
+                g_9108[j].f_02 = plane;
+            }
+        }
+    }
 }
 
 void far FUN_E8CD7(void)

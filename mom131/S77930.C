@@ -214,7 +214,7 @@ void far FUN_783B3(int unit)
     __emit__(PAD16, PAD16, PAD16);
 }
 
-void far FUN_785E8(void)
+int far FUN_785E8(int p1, int p2, int p3)
 {
     __emit__(PAD256);
     __emit__(PAD256);
