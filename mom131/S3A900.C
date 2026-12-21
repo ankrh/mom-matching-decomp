@@ -7,6 +7,7 @@
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
  * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
+ * FUN_3CB90: draws each unit in g_999E at its grid position and advances the animation counter when g_BD8E is not -1.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -260,9 +261,19 @@ void far FUN_3CB30(int city)
     }
 }
 
-void far FUN_3CB90(void)
+int far FUN_3CB90(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int unit, x1, y1, x2, y2;
+    register int i;
+
+    if (g_BD8E == -1)
+        return 0;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        FUN_40375(i, &x1, &y1, &x2, &y2);
+        FUN_498CB(x1, y1, unit, 1);
+    }
+    FUN_49897();
 }
 
 void far FUN_3CBF2(void)

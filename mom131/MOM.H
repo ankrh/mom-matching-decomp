@@ -3428,6 +3428,7 @@ extern int g_9992;
 extern int g_9994;
 extern int g_9996;
 extern int g_BD8E;
+int far FUN_3CB90(void);
 extern int g_E876;
 int far FUN_1A2C6(void);
 extern int g_8290;
