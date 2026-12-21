@@ -97,6 +97,11 @@ int far FUN_09476(int handle, long position, int mode)
 
 void far FUN_0948C(int p1)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0);
+    /* Assembly: a DOS call (ASSEMBLY.md). */
+    asm {
+        mov ah, 0x3E
+        mov bx, g_E5E8
+        int 0x21
+    }
 }
 
