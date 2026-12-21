@@ -293,24 +293,24 @@ int far FUN_93B00(int spell, int mode)
             g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 12));
         FUN_944E5(g_C924);
         FUN_07CC2(g_998E);
-        g_CA36 = FUN_07E1C(g_998E, 0x708);
-        g_CA34 = FUN_07E1C(g_998E, 0x145);
+        work_picture_buf2 = FUN_07E1C(g_998E, 0x708);
+        work_picture_buf1 = FUN_07E1C(g_998E, 0x145);
         g_9130 = FUN_08283("SPECFX", 0x31, g_998E);
         FUN_08211(text, 0, g_C928[side * 4 + j - 1]);
-        FUN_13176(0x81, 0x25, g_CA34);
+        FUN_13176(0x81, 0x25, work_picture_buf1);
         cost = FUN_9807C(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         FUN_0C6BD(7, colors);
         FUN_08211(name, 0, &spell_data[cur_spell]);
-        FUN_0D8F9(0, 0, name, g_CA34);
+        FUN_0D8F9(0, 0, name, work_picture_buf1);
         FUN_0C6BD(6, colors);
-        FUN_0D8F9(0, 0xB, "SP Cost :", g_CA34);
+        FUN_0D8F9(0, 0xB, "SP Cost :", work_picture_buf1);
         itoa(cost, num, 10);
-        FUN_0DCCC(0x2A, 0xB, num, g_CA34);
+        FUN_0DCCC(0x2A, 0xB, num, work_picture_buf1);
         FUN_0C63A(0);
         FUN_0C67A(1);
-        FUN_0EF89(0, 0x11, 0x80, text, 0, g_CA34);
+        FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
         FUN_1E9D3();
         anim_frame = 0;
         win = FUN_1DCC9(0, 0, 0x13F, 0xC7, (char *)-1, -1);
@@ -390,35 +390,35 @@ void far FUN_94275(void)
 
     FUN_1295D();
     if (g_C922 == 1) {
-        FUN_94AA1(g_C924, g_CA36, 1);
-        FUN_1530B(0x19, -20, g_CA36);
+        FUN_94AA1(g_C924, work_picture_buf2, 1);
+        FUN_1530B(0x19, -20, work_picture_buf2);
     } else {
-        FUN_94AA1(g_C924 + 1, g_CA36, 0);
-        FUN_1530B(0xAD, -20, g_CA36);
+        FUN_94AA1(g_C924 + 1, work_picture_buf2, 0);
+        FUN_1530B(0xAD, -20, work_picture_buf2);
     }
     if (g_C922 == 0)
-        FUN_94AA1(g_C924, g_CA36, 1);
+        FUN_94AA1(g_C924, work_picture_buf2, 1);
     else
-        FUN_94AA1(g_C924 + 1, g_CA36, 0);
+        FUN_94AA1(g_C924 + 1, work_picture_buf2, 0);
     if (anim_frame < 22) {
-        FUN_15896(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
+        FUN_15896(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
     } else if (anim_frame < 28) {
-        FUN_15896(0, g_C926 * 37 + 0x30, xs[anim_frame - 22], g_C926 * 37 + 0x52, g_CA36);
-        FUN_15896(ys[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, g_CA36);
-        FUN_15896(xs[anim_frame - 22], 0, ys[anim_frame - 22], 0x25, g_CA34);
+        FUN_15896(0, g_C926 * 37 + 0x30, xs[anim_frame - 22], g_C926 * 37 + 0x52, work_picture_buf2);
+        FUN_15896(ys[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
+        FUN_15896(xs[anim_frame - 22], 0, ys[anim_frame - 22], 0x25, work_picture_buf1);
     }
     if (g_C922 == 0) {
-        FUN_1530B(0x19, -20, g_CA36);
+        FUN_1530B(0x19, -20, work_picture_buf2);
         if (anim_frame < 27)
-            FUN_152D2(0x19, g_C926 * 37 + 0x1C, g_CA34);
+            FUN_152D2(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             FUN_13D2C(g_9130, anim_frame - 16);
             FUN_13913(0x14, g_C926 * 37 + 0x15, g_9130);
         }
     } else {
-        FUN_1530B(0xAD, -20, g_CA36);
+        FUN_1530B(0xAD, -20, work_picture_buf2);
         if (anim_frame < 27)
-            FUN_152D2(0xAD, g_C926 * 37 + 0x1C, g_CA34);
+            FUN_152D2(0xAD, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             FUN_13D2C(g_9130, anim_frame - 16);
             FUN_13913(0xA8, g_C926 * 37 + 0x18, g_9130);

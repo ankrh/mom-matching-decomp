@@ -309,7 +309,7 @@ int far FUN_83F12(int unit, int *slot)
     FUN_138DC(g_946E);
     FUN_0F4C8();
     FUN_07CC2(g_998E);
-    g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+    work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
         FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
@@ -357,7 +357,7 @@ int far FUN_83F12(int unit, int *slot)
             FUN_92548(1, 1, unit);
             g_C924 += 2;
             FUN_07CC2(g_998E);
-            g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
                 FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
@@ -369,7 +369,7 @@ int far FUN_83F12(int unit, int *slot)
             FUN_92548(0, 1, unit);
             g_C924 -= 2;
             FUN_07CC2(g_998E);
-            g_CA34 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
+            work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
                 FUN_13BBB(g_9454[i], realm_bar_pictures[i]);

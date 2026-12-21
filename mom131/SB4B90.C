@@ -2,14 +2,14 @@
    FUN_B4B90: builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
    the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
-   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets g_CA36 from FUN_07E1C, loads entries
+   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets work_picture_buf2 from FUN_07E1C, loads entries
    5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
    FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
    spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
    draws the bar and the markers at animation_frame and additional_power_slider.
    FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3)
    and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
-   FUN_B518E: loads the same g_998E/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets g_CA34
+   FUN_B518E: loads the same g_998E/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
    from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with g_9454[i], then
    calls FUN_0F4C8.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
@@ -18,11 +18,11 @@
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
    FUN_B57C8: allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
-   g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts active_enchantment_owners into num_wizard_enchantments,
+   g_958E[1..] (from wizard_records[i]), g_95C0/2, work_picture_buf1/6 and g_CB12/4, then counts active_enchantment_owners into num_wizard_enchantments,
    points wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and clears enchantment_list_scroll.
    FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a g_958E/g_95C0/
    g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
-   enchantment_list_scroll[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and cur_spell == 0x4C.
+   enchantment_list_scroll[i-1], then a g_C7FC caption picked by showing_prompt, g_CA50 and cur_spell == 0x4C.
    FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows a
    no_global_spells_text message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
    buttons via enchantment_list_scroll) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
@@ -31,7 +31,7 @@
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
    FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
    f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
-   g_CA34 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
+   work_picture_buf1 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
 int wizlab_background;
@@ -114,7 +114,7 @@ void far FUN_B4CDD(void)
 {
     FUN_4A5D0();
     FUN_07CC2(g_998E);
-    g_CA36 = FUN_07E1C(g_998E, 0x28);
+    work_picture_buf2 = FUN_07E1C(g_998E, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
     g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
     g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
@@ -156,10 +156,10 @@ void far FUN_B4D64(void)
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
-    FUN_13BBB(g_CA40, g_CA36);
+    FUN_13BBB(g_CA40, work_picture_buf2);
     FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
-    FUN_1530B(x + animation_frame + 8, y + 0x17, g_CA36);
-    FUN_1530B(x + animation_frame - 0x28, y + 0x17, g_CA36);
+    FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
+    FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
 }
@@ -187,18 +187,18 @@ void far FUN_B4FCD(int spell, int slot)
     FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     FUN_224B9(FUN_B4D64, 2);
-    g_CA4C = 0;
+    leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
-    while (g_CA4C == 0) {
+    while (leave_screen == 0) {
         FUN_07246();
         key = FUN_1FC38();
         if (key == done_key) {
-            g_CA4C = 1;
+            leave_screen = 1;
         }
-        if (g_CA4C == 0) {
+        if (leave_screen == 0) {
             FUN_1278A();
             FUN_B4D64();
             FUN_06DC3();
@@ -215,12 +215,12 @@ void far FUN_B518E(void)
     int i;
 
     FUN_07CC2(g_998E);
-    g_CA36 = FUN_07E1C(g_998E, 0x28);
+    work_picture_buf2 = FUN_07E1C(g_998E, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
     g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
     g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
     g_CA30 = FUN_08283(spellscr_lbx, 0x2A, g_998E);
-    g_CA34 = FUN_07E1C(g_998E, 0x442);
+    work_picture_buf1 = FUN_07E1C(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = FUN_07E1C(g_998E, 4);
         FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
@@ -265,10 +265,10 @@ void far FUN_B525C(void)
     } else {
         wizard_records[0].casting_cost_left = g_CA12;
     }
-    FUN_13BBB(g_CA40, g_CA36);
+    FUN_13BBB(g_CA40, work_picture_buf2);
     FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
-    FUN_1530B(x + animation_frame + 8, y + 0x17, g_CA36);
-    FUN_1530B(x + animation_frame - 0x28, y + 0x17, g_CA36);
+    FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
+    FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
 }
@@ -319,14 +319,14 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     FUN_224B9(FUN_B525C, 2);
-    g_CA4C = 0;
-    while (g_CA4C == 0) {
+    leave_screen = 0;
+    while (leave_screen == 0) {
         FUN_07246();
         key = FUN_1FC38();
         if (key == done_key) {
-            g_CA4C = 1;
+            leave_screen = 1;
         }
-        if (g_CA4C == 0) {
+        if (leave_screen == 0) {
             FUN_1278A();
             FUN_B525C();
             FUN_06DC3();
@@ -378,8 +378,8 @@ void far FUN_B57C8(int arg)
     }
     g_95C0 = FUN_08283(magic_lbx, 6, g_998E);
     g_95C2 = FUN_08283(magic_lbx, 0x33, g_998E);
-    g_CA34 = FUN_07E1C(g_998E, 0x64);
-    g_CA36 = FUN_07E1C(g_998E, 0x64);
+    work_picture_buf1 = FUN_07E1C(g_998E, 0x64);
+    work_picture_buf2 = FUN_07E1C(g_998E, 0x64);
     g_CB14 = FUN_08283(resource_lbx, 0x20, g_998E);
     g_CB12 = FUN_08283(resource_lbx, 0x21, g_998E);
     for (j = 0; j < num_players; j++) {
@@ -447,7 +447,7 @@ void far FUN_B5AE5(void)
         }
     }
     FUN_0C6BD(4, colors);
-    if (g_CA4E == 1) {
+    if (showing_prompt == 1) {
         strcpy(g_C7FC, select_spell_to_text);
         strcat(g_C7FC, cur_spell != 0x4C ? disjunct_text : bind_text);
     } else if (g_CA50 == 1) {
@@ -478,7 +478,7 @@ int far FUN_B5DC0(int spell, int player)
 
     x = 0x32;
     y = (5 - num_players) * 0x17;
-    g_CA4E = 1;
+    showing_prompt = 1;
     g_CA52 = 0;
     cur_spell = spell;
     FUN_B57C8(spell);
@@ -508,8 +508,8 @@ int far FUN_B5DC0(int spell, int player)
                 up[i] = -1000;
             }
         }
-        g_CA4C = 0;
-        while (g_CA4C == 0) {
+        leave_screen = 0;
+        while (leave_screen == 0) {
             key = FUN_1FC38();
             g_CA2C = FUN_1BDB9();
             if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
@@ -521,7 +521,7 @@ int far FUN_B5DC0(int spell, int player)
                     picked = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
                     row = i / 3 + 1;
                     pos = i;
-                    g_CA4C = 1;
+                    leave_screen = 1;
                 }
             }
             for (i = 0; i < num_players - 1; i++) {
@@ -552,7 +552,7 @@ int far FUN_B5DC0(int spell, int player)
                     up[i] = -1000;
                 }
             }
-            if (g_CA4C == 0) {
+            if (leave_screen == 0) {
                 FUN_1278A();
                 FUN_B5AE5();
                 FUN_06DC3();
@@ -617,16 +617,16 @@ void far FUN_B6276(int pos, int player, int other, int row)
         FUN_1278A();
         FUN_B5AE5();
         if (i > 0x17) {
-            g_CA4E = 0;
+            showing_prompt = 0;
         }
         if (flag == 1) {
-            FUN_13176(0x7E, 0xC, g_CA36);
+            FUN_13176(0x7E, 0xC, work_picture_buf2);
             if (i > 0x17 && i < 0x24) {
                 g_CA52 = 1;
                 ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
-                FUN_0D8F9(3, 2, name, g_CA36);
-                FUN_15AE7(g_CA36, 100 - (i - 0x17) * 8, 100);
-                FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, g_CA36);
+                FUN_0D8F9(3, 2, name, work_picture_buf2);
+                FUN_15AE7(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
+                FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
             }
         }
         FUN_0B2A7();
@@ -682,14 +682,14 @@ void far FUN_B6576(int pos, int player, int other, int row)
         FUN_1278A();
         FUN_B5AE5();
         if (i > 10) {
-            g_CA4E = 0;
+            showing_prompt = 0;
         }
         if (flag == 1 && i > 10) {
-            FUN_13BBB(selection_highlight, g_CA34);
+            FUN_13BBB(selection_highlight, work_picture_buf1);
             if ((i - 11) * 10 < 100) {
-                FUN_17775(g_CA34, (i - 11) * 10);
+                FUN_17775(work_picture_buf1, (i - 11) * 10);
             }
-            FUN_152D2(x2, y2, g_CA34);
+            FUN_152D2(x2, y2, work_picture_buf1);
         }
         FUN_13913(x2 - 4, y2 - 0xC, g_9130);
         FUN_06DC3();

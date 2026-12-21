@@ -17,7 +17,7 @@
  *            casting_limit (p <= 19) or a FUN_84EAD/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.
  * FUN_921A7: draws at (x, y) the g_946E picture, g_9454[11]/[10] if more records lie before or
  *            after g_C924, then records spell_book_pages[g_C924] and [g_C924 + 1] with FUN_917E0.
- * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in g_CA34.
+ * FUN_923B5: like FUN_921A7 but draws the two records with FUN_91CB6 for column p in work_picture_buf1.
  * FUN_92548: animates in four frames the spell_book_pages record pages turning forward (dir 1) or back,
  *            drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.
  * FUN_92D88: packs the count spell_list units whose f_16 (spell_book_ordering 1) or f_17 is kind (-1: any) into
@@ -600,16 +600,16 @@ void far FUN_923B5(int px, int y, int p)
         if (g_C924 != num_spell_book_pages && num_spell_book_pages - 2 > g_C924)
             FUN_13913(x + 0x102, y + 4, g_9454[10]);
     }
-    FUN_91CB6(spell_book_pages[g_C924], g_CA34, p);
-    FUN_152D2(x + 0x10, y + 0x15, g_CA34);
+    FUN_91CB6(spell_book_pages[g_C924], work_picture_buf1, p);
+    FUN_152D2(x + 0x10, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
     FUN_0CA11(x + 0x46, y + 6, spell_book_pages[g_C924].title);
-    FUN_13BBB(g_9452, g_CA34);
-    FUN_91CB6(spell_book_pages[g_C924 + 1], g_CA34, p);
-    FUN_152D2(x + 0x94, y + 0x15, g_CA34);
+    FUN_13BBB(g_9452, work_picture_buf1);
+    FUN_91CB6(spell_book_pages[g_C924 + 1], work_picture_buf1, p);
+    FUN_152D2(x + 0x94, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;

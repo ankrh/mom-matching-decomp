@@ -29,7 +29,7 @@ void far FUN_A1BD0(void)
     hire_background = FUN_08283("HIRE", 2, g_998E);
     merchant_button = FUN_08283("HIRE", 1, g_998E);
     g_C8DC = FUN_07E1C(g_998E, 1200);
-    g_CA36 = FUN_07E1C(g_998E, 30);
+    work_picture_buf2 = FUN_07E1C(g_998E, 30);
 }
 
 void far FUN_A1C40(void)
@@ -40,7 +40,7 @@ void far FUN_A1C40(void)
     x = 5;
     y = 15;
     FUN_61E5C();
-    FUN_617FC(merchant_item, g_C8DC, g_CA36);
+    FUN_617FC(merchant_item, g_C8DC, work_picture_buf2);
     FUN_1295D();
     FUN_13913(x, y, hire_background);
     strcpy(g_C7FC, "A merchant arrives and offers a magic ");
