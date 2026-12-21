@@ -7,6 +7,7 @@
    FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at g_9108[n]'s x, y, plane, then sets g_9108[n].f_04 to -1.
    FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
    FUN_EE6C5: if FUN_F0909 allows it, gives units at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b while counts c1 and c2 last (else f_0B 1), then sets g_9108[n].f_04 to -1.
+   FUN_EE7ED: if FUN_F0909 allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or FUN_51BBC or FUN_51C9B succeeds (else f_0B to 1), then sets g_9108[n].f_04 to -1.
    FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets g_9108[n].f_04 to -1.
    FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at g_9108[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets g_9108[n].f_04 to -1.
    FUN_EEC69: returns 0 if the first unit at (x, y) on g_9108[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets g_9108[n].f_04 to -1.
@@ -199,10 +200,27 @@ int far FUN_EE6C5(register int n, int a, int b, int c1, int c2)
     g_9108[n].f_04 = -1;
 }
 
-void far FUN_EE7ED(void)
+int far FUN_EE7ED(register int n, int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, p;
+    register int i;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    if (FUN_F0909(n, x, y, p) == 0) return 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            if ((g_9108[n].f_03 & 0x10) || FUN_51BBC(i) || FUN_51C9B(i)) {
+                g_9EC2[i].f_0B = 3;
+                g_9EC2[i].f_09 = a;
+                g_9EC2[i].f_0A = b;
+            } else {
+                g_9EC2[i].f_0B = 1;
+            }
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 int far FUN_EE92F(int n, int p2, int p3)
