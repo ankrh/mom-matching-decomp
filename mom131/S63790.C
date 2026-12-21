@@ -4,6 +4,7 @@
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
  * FUN_64104: prompts for a wizard to declare war on or break a treaty with and returns the selection.
  * FUN_643DB: offers a spell or gold as an additional bargaining condition and applies the accepted payment.
+ * FUN_6462E: draws the diplomacy screen and displays the current message.
  * FUN_64A7C: returns 0 if mode is already g_C3D4; else, when g_BDA0 is 1, plays sound g_C3D8 (mode 0 or 1) or g_C3D6 (mode 2), and stores mode in g_C3D4.
  * FUN_64AC1: updates and draws the image at (107, 13) according to g_C3E0 and the frame count, advancing states 0-2 when the count reaches 24.
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
@@ -172,7 +173,16 @@ int far FUN_643DB(int mode)
 
 void far FUN_6462E(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    FUN_1295D();
+    FUN_64AC1();
+    FUN_64FAD();
+    FUN_13913(95, 1, g_9918);
+    FUN_0C54E(4, 4);
+    FUN_0C62F(0);
+    FUN_0C701(187);
+    FUN_0C63A(1);
+    FUN_0E3D1(38, 140, 245, g_C3E4, 0);
 }
 
 void far FUN_646A2(void)
