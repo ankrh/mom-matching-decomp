@@ -3814,7 +3814,7 @@ extern int g_C128, g_C12A, g_C12E, g_C132, g_C136, g_C138, g_C13A, g_C13C;
 int far FUN_4F4F0(void);
 void far FUN_4F897(void);
 void far FUN_4F98D(void);
-void far FUN_4FD24(int, int);
+int far FUN_4FD24(int, int);
 int far FUN_4FF70(int, int *, int, int);
 void far FUN_7B5B1(void);
 extern int g_C174;

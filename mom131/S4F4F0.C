@@ -2,6 +2,7 @@
    * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
    * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
    * FUN_4FBBF: draws the road path with cycling colors, skipping a segment at the map edge.
+   * FUN_4FD24: computes a road path and its construction time, stopping at blocked terrain or the turn limit.
    * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
    * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
@@ -230,10 +231,47 @@ void far FUN_4FBBF(void)
     FUN_0B2A7();
 }
 
-void far FUN_4FD24(int p1, int p2)
+int far FUN_4FD24(int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16);
+    int status, lowest, copy;
+    register int turns, i;
+    if (g_9CB0[g_BD86][y][x] == 0) return 0;
+    g_C132 = FUN_10C2A(g_C13C, g_C13A, x, y, g_C6E0, g_C668, 60);
+    if (g_C132 > 10) g_C132 = 10;
+    if (g_C132 > 0) {
+        g_C138 = g_C6E0[g_C132 - 1];
+        g_C136 = g_C668[g_C132 - 1];
+    } else {
+        g_C138 = g_C13C;
+        g_C136 = g_C13A;
+    }
+    lowest = FUN_4FE69();
+    copy = lowest;
+    status = 0;
+    g_C134 = 0;
+    turns = FUN_ED393(g_C13C, g_C13A, g_BD86);
+    if (g_C128 > 0) {
+        turns = turns / g_C128;
+        if (turns < 1) turns = 1;
+    }
+    g_C134 = turns;
+    for (i = 0; i < g_C132; i++) {
+        turns = FUN_ED393(g_C6E0[i], g_C668[i], g_BD86);
+        if (turns < 0) {
+            g_C132 = i + 1;
+            status = -1;
+            g_C134 = -1;
+            break;
+        }
+        if (g_C128 > 0) {
+            turns = turns / g_C128;
+            if (turns < 1) turns = 1;
+        }
+        if (g_C134 + turns > 120) {
+            g_C132 = i;
+            break;
+        } else g_C134 += turns;
+    }
 }
 
 int far FUN_4FE69(void)
