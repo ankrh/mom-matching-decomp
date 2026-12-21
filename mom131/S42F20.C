@@ -273,7 +273,7 @@ void far FUN_42F20(void)
             g_9920 = 1 - g_9920;
         }
         if (input == k_2E22 && FUN_1130D() == 0) {
-            g_7004 = 1 - g_7004;
+            debug_landmasses = 1 - debug_landmasses;
         }
         if (input == k_2E3A) {
             FUN_37F90(8);

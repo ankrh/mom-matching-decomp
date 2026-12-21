@@ -375,29 +375,29 @@ void far FUN_38BEE(void)
     int h;
     register int i;
 
-    g_CC22 = (unsigned char (far *)[2])FUN_07F20(LBX_LOAD("TERRAIN.LBX", 1));
+    terrain_picture_table = (unsigned char (far *)[2])FUN_07F20(LBX_LOAD("TERRAIN.LBX", 1));
     scratch_picture = FUN_07B8F(70);
     terrain_minimap_colors = (unsigned char far *)FUN_07F20(LBX_LOAD("TERRAIN.LBX", 2));
-    g_CC28 = FUN_0992F("TERRAIN.LBX", 1);
+    terrain_ems_handle = FUN_0992F("TERRAIN.LBX", 1);
     h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
     racial_unrest[0] = (char far *)FUN_07F20(h);
     for (i = 1; i < 14; i++)
         racial_unrest[i] = racial_unrest[i - 1] + 14;
     for (i = 1; i < 15; i++)
-        g_CC02[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
+        unexplored_edge_pictures[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
     for (i = 0; i < 6; i++)
         unit_banner_pictures[i] = LBX_LOAD("MAPBACK", i + 14);
-    g_CBD8 = LBX_LOAD("MAPBACK", 20);
-    g_CBDA = LBX_LOAD("MAPBACK", 21);
-    g_CBD4 = LBX_LOAD("MAPBACK", 69);
-    g_CBD6 = LBX_LOAD("MAPBACK", 70);
-    g_CBC4 = LBX_LOAD("MAPBACK", 71);
-    g_CBC6 = LBX_LOAD("MAPBACK", 74);
-    g_CBC8 = LBX_LOAD("MAPBACK", 72);
-    g_CBCA = LBX_LOAD("MAPBACK", 73);
-    g_CBCC = LBX_LOAD("MAPBACK", 71);
-    g_CBCE = LBX_LOAD("MAPBACK", 74);
-    g_CBD0 = LBX_LOAD("MAPBACK", 75);
+    walled_city_picture = LBX_LOAD("MAPBACK", 20);
+    unwalled_city_picture = LBX_LOAD("MAPBACK", 21);
+    tower_picture = LBX_LOAD("MAPBACK", 69);
+    owned_tower_picture = LBX_LOAD("MAPBACK", 70);
+    cave_picture = LBX_LOAD("MAPBACK", 71);
+    dungeon_picture = LBX_LOAD("MAPBACK", 74);
+    ancient_temple_picture = LBX_LOAD("MAPBACK", 72);
+    abandoned_keep_picture = LBX_LOAD("MAPBACK", 73);
+    monster_lair_picture = LBX_LOAD("MAPBACK", 71);
+    ancient_ruins_picture = LBX_LOAD("MAPBACK", 74);
+    fallen_temple_picture = LBX_LOAD("MAPBACK", 75);
     for (i = 1; i < 10; i++)
         terrain_special_pictures[i] = LBX_LOAD("MAPBACK", i + 77);
     g_CB6C = LBX_LOAD("MAPBACK", 76);

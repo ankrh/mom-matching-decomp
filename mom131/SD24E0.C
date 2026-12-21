@@ -1,20 +1,20 @@
 /*
- * FUN_D24E0: sets g_6FFE and g_7000 to -1.
- * FUN_D24F1: saves g_6FFE, g_7000 and g_7002 into saved_map_x, saved_map_y and saved_map_redraw_countdown, then sets g_6FFE to -1.
- * FUN_D250E: restores g_6FFE, g_7000 and g_7002 from saved_map_x, saved_map_y and saved_map_redraw_countdown.
- * FUN_D2525: draws the map window's layers: sets redraw_all_squares to 1 if (x0, y0) differs from the last (g_6FFE, g_7000) or until the g_7002 countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then FUN_D2837.
- * FUN_D2837: toggles g_6FFC; every second call advances the counters g_6FF4 (mod 4), g_6FF8 (mod 30000) and g_6FF6 (mod 6).
- * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[square_explored value] at 20 x 18 pixel steps, unless the value is 0 or 15 or redraw_all_squares is not 1 and the square's g_CC22 entry (by square_terrain tile) lacks bit 0x80.
- * FUN_D2954: for each city_list record on the plane whose square is set in square_explored and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into scratch_picture, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
- * FUN_D2BC3: for each of the 6 tower_sites records whose square is set in square_explored on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into scratch_picture, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D24E0: sets last_map_x and last_map_y to -1.
+ * FUN_D24F1: saves last_map_x, last_map_y and map_redraw_countdown into saved_map_x, saved_map_y and saved_map_redraw_countdown, then sets last_map_x to -1.
+ * FUN_D250E: restores last_map_x, last_map_y and map_redraw_countdown from saved_map_x, saved_map_y and saved_map_redraw_countdown.
+ * FUN_D2525: draws the map window's layers: sets redraw_all_squares to 1 if (x0, y0) differs from the last (last_map_x, last_map_y) or until the map_redraw_countdown countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then FUN_D2837.
+ * FUN_D2837: toggles animation_toggle; every second call advances the counters terrain_frame (mod 4), node_aura_frame (mod 30000) and enchanted_road_frame (mod 6).
+ * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture unexplored_edge_pictures[square_explored value] at 20 x 18 pixel steps, unless the value is 0 or 15 or redraw_all_squares is not 1 and the square's terrain_picture_table entry (by square_terrain tile) lacks bit 0x80.
+ * FUN_D2954: for each city_list record on the plane whose square is set in square_explored and lies in the w x h window (x wrapping at 60), recolours picture walled_city_picture or unwalled_city_picture (by f_42) at frame (f_14 - 1) / 4 into scratch_picture, with colours 0xD6-0xDA from 0x33 for kind 5 or from banner_city_colors by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D2BC3: for each of the 6 tower_sites records whose square is set in square_explored on the plane and lies in the w x h window (x wrapping at 60), copies picture tower_picture (kind -1) or owned_tower_picture into scratch_picture, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2D04: for each of the 0x66 lair_sites records on the plane with f_03 == 1 and f_04 > 3 whose square is set in square_explored and lies in the w x h window (x wrapping at 60), draws picture road_sw_picture[f_04] at 20 x 18 pixel steps.
- * FUN_D2E21: for each of the 30 magic_nodes records on the plane with an owner (f_03 != -1), if show_node_owners is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in square_explored and in the w x h window (x wrapping at 60) as picture node_aura_pictures[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in warped_node_buf from warped_node_picture and scratch_picture, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
+ * FUN_D2E21: for each of the 30 magic_nodes records on the plane with an owner (f_03 != -1), if show_node_owners is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in square_explored and in the w x h window (x wrapping at 60) as picture node_aura_pictures[wizard_records[owner].f_16] at frame (node_aura_frame + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in warped_node_buf from warped_node_picture and scratch_picture, jittering the 20 offsets of warped_node_offsets by -1..1 under its own saved random seed warped_node_seed, and draws it there.
  * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, draws at 20 x 18 pixel steps picture corruption_picture if its square_flags byte has bit 0x20; if its square_terrain_specials byte has bit 0x40 and no city_list record stands on the square, picture wild_game_picture and, with bit 0x10, wild_game_overlay_picture; and picture nightshade_picture if bit 0x80.
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, whose square_terrain_specials byte has a nonzero low nibble t and on which no city_list record stands, draws picture terrain_special_pictures[t] at 20 x 18 pixel steps.
- * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: road_n_picture..road_nw_picture if the square lacks bit 0x10, else enchanted_road_n_picture..enchanted_road_nw_picture at frame g_6FF6.
+ * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: road_n_picture..road_nw_picture if the square lacks bit 0x10, else enchanted_road_n_picture..enchanted_road_nw_picture at frame enchanted_road_frame.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
- * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
- * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the palette_seg palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets neutral_minimap_color for kind 5 or banner_minimap_colors[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the palette_seg palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (terrain_picture_table entry, animated by terrain_frame, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
@@ -58,79 +58,79 @@ int road_ne_picture;
 int road_e_picture;
 int road_se_picture;
 int road_s_picture;
-int road_sw_picture[1];      /* also read as the lair pictures, [lair type 4-10] in g_CBC4-g_CBD0 */
+int road_sw_picture[1];      /* also read as the lair pictures, [lair type 4-10] in cave_picture-fallen_temple_picture */
 int road_w_picture;
 int road_nw_picture;
 int g_CBC2;
-int g_CBC4;
-int g_CBC6;
-int g_CBC8;
-int g_CBCA;
-int g_CBCC;
-int g_CBCE;
-int g_CBD0;
+int cave_picture;
+int dungeon_picture;
+int ancient_temple_picture;
+int abandoned_keep_picture;
+int monster_lair_picture;
+int ancient_ruins_picture;
+int fallen_temple_picture;
 char g_CBD2[2];
-int g_CBD4;
-int g_CBD6;
-int g_CBD8;
-int g_CBDA;
+int tower_picture;         /* a tower no wizard has cleared */
+int owned_tower_picture;         /* a cleared tower, recoloured to its owner's banner */
+int walled_city_picture;         /* chosen when the city's City Walls entry is nonzero; frames by population */
+int unwalled_city_picture;
 char g_CBDC[38];
-int g_CC02[16];
-unsigned char (far *g_CC22)[2];
-int g_CC26;
-int g_CC28;
+int unexplored_edge_pictures[16];     /* by square_explored value 1-14; [0] and [15] unused */
+unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, bit 0x80 animated; [1] its picture's index there */
+int terrain_picture_idx;         /* the tile being drawn's picture index in its EMS pages */
+int terrain_ems_handle;
 char g_CC2A[4];
-int g_6FF4 = 0;
-int g_6FF6 = 0;
-int g_6FF8 = 0;
+int terrain_frame = 0;     /* 0-3 */
+int enchanted_road_frame = 0;     /* 0-5 */
+int node_aura_frame = 0;     /* 0-29999; a square's frame is (this + square) % 6 */
 char g_6FFA[2] = {0, 0};
-int g_6FFC = 0;
-int g_6FFE = -1;
-int g_7000 = -1;
-int g_7002 = 2;
-int g_7004 = 0;
+int animation_toggle = 0;     /* 0 or 1; the animation counters advance when it turns 0 */
+int last_map_x = -1;    /* -1 forgets it, so that the next draw redraws every square */
+int last_map_y = -1;
+int map_redraw_countdown = 2;     /* calls left that redraw every square after the window moves */
+int debug_landmasses = 0;     /* 1 prints each square's landmass and x over the map */
 char g_7006[4] = {0, 0, 0, 0};
-unsigned char g_700A[6] = {171, 216, 205, 201, 210, 50};
-unsigned char g_7010 = 50;
-unsigned char g_7011[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};
-signed char g_7034[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-long g_7048 = 0xF9F9B;
+unsigned char banner_minimap_colors[6] = {171, 216, 205, 201, 210, 50};   /* by banner */
+unsigned char neutral_minimap_color = 50;
+unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};     /* by banner: 5 shades, each colour + 1 */
+signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};     /* -1..1 each */
+long warped_node_seed = 0xF9F9B;     /* kept apart from the game's own random seed */
 
 /*
- * FUN_D24E0: game logic. Forgets the map window's last position (g_6FFE, g_7000 = -1), so that
+ * FUN_D24E0: game logic. Forgets the map window's last position (last_map_x, last_map_y = -1), so that
  * the next FUN_D2525 redraws every square.
  * No arguments. Returns nothing.
  */
 void far FUN_D24E0(void)
 {
-    g_6FFE = -1;
-    g_7000 = -1;
+    last_map_x = -1;
+    last_map_y = -1;
 }
 
 /*
- * FUN_D24F1: game logic. Saves the map window's last position and redraw countdown (g_6FFE,
- * g_7000, g_7002) in saved_map_x, saved_map_y and saved_map_redraw_countdown for FUN_D250E, then forgets the last x so that the
+ * FUN_D24F1: game logic. Saves the map window's last position and redraw countdown (last_map_x,
+ * last_map_y, map_redraw_countdown) in saved_map_x, saved_map_y and saved_map_redraw_countdown for FUN_D250E, then forgets the last x so that the
  * next FUN_D2525 redraws every square.
  * No arguments. Returns nothing.
  */
 void far FUN_D24F1(void)
 {
-    saved_map_x = g_6FFE;
-    saved_map_y = g_7000;
-    saved_map_redraw_countdown = g_7002;
-    g_6FFE = -1;
+    saved_map_x = last_map_x;
+    saved_map_y = last_map_y;
+    saved_map_redraw_countdown = map_redraw_countdown;
+    last_map_x = -1;
 }
 
 /*
- * FUN_D250E: game logic. Restores the map window's last position and redraw countdown (g_6FFE,
- * g_7000, g_7002) that FUN_D24F1 saved.
+ * FUN_D250E: game logic. Restores the map window's last position and redraw countdown (last_map_x,
+ * last_map_y, map_redraw_countdown) that FUN_D24F1 saved.
  * No arguments. Returns nothing.
  */
 void far FUN_D250E(void)
 {
-    g_6FFE = saved_map_x;
-    g_7000 = saved_map_y;
-    g_7002 = saved_map_redraw_countdown;
+    last_map_x = saved_map_x;
+    last_map_y = saved_map_y;
+    map_redraw_countdown = saved_map_redraw_countdown;
 }
 
 /*
@@ -142,24 +142,24 @@ void far FUN_D250E(void)
  * advances the animation counters (FUN_D2837).
  * redraw_all_squares tells the terrain layers whether to redraw every square (1) or only animated ones (0):
  * every square in the call that moves the window and in the call after it, by the countdown
- * g_7002.
+ * map_redraw_countdown.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
 void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
 {
-    if (x0 != g_6FFE || y0 != g_7000) {
+    if (x0 != last_map_x || y0 != last_map_y) {
         redraw_all_squares = 1;
-        g_7002 = 1;
+        map_redraw_countdown = 1;
     } else {
-        g_7002--;
-        if (g_7002 < 0)
+        map_redraw_countdown--;
+        if (map_redraw_countdown < 0)
             redraw_all_squares = 0;
         else
             redraw_all_squares = 1;
     }
-    g_6FFE = x0;
-    g_7000 = y0;
+    last_map_x = x0;
+    last_map_y = y0;
     FUN_D266B(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D330B(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D3182(scr_x, scr_y, w, h, x0, y0, plane);
@@ -176,13 +176,13 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 /*
  * FUN_D266B: draws the map window's terrain from the EMS page frame. For each square of a w x h
  * window (x wrapping at 60) at 20 x 18 pixel steps from (scr_x, scr_y): an explored square
- * (square_explored) draws its tile (square_terrain, + 0x2FA on plane 1) by g_CC22[tile], whose first byte is the
- * first of the four EMS logical pages (handle g_CC28) that hold the tile's picture, bit 0x80
- * marking an animated tile, and whose second the picture's index in those 64K (g_CC26, + frame
- * g_6FF4 if animated). It maps the four pages into the page frame (FUN_09720) and draws the
+ * (square_explored) draws its tile (square_terrain, + 0x2FA on plane 1) by terrain_picture_table[tile], whose first byte is the
+ * first of the four EMS logical pages (handle terrain_ems_handle) that hold the tile's picture, bit 0x80
+ * marking an animated tile, and whose second the picture's index in those 64K (terrain_picture_idx, + frame
+ * terrain_frame if animated). It maps the four pages into the page frame (FUN_09720) and draws the
  * picture at segment emm_page_frame + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
  * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
- * With the debug flag g_7004 set it also prints each square's square_landmass value and its x.
+ * With the debug flag debug_landmasses set it also prints each square's square_landmass value and its x.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing. Its inline assembly uses AX and BX.
  */
@@ -215,10 +215,10 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             if (square_explored[plane][y][wx] != 0) {
                 tile = square_terrain[plane][y][wx] + base;
                 flags = 0;
-                flags = g_CC22[tile][0];
-                g_CC26 = g_CC22[tile][1];
+                flags = terrain_picture_table[tile][0];
+                terrain_picture_idx = terrain_picture_table[tile][1];
                 if (flags & 0x80) {
-                    g_CC26 += g_6FF4;
+                    terrain_picture_idx += terrain_frame;
                     flags = flags & 0x7F;
                 } else if (redraw_all_squares == 0)
                     continue;
@@ -226,7 +226,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 /* The picture's segment in the EMS page frame: each tile picture (16-byte header
                    and 20 x 18 pixels) takes 24 paragraphs, so emm_page_frame + index * 24, the multiply
                    done as (index * 3) << 3. */
-                _AX = g_CC26;
+                _AX = terrain_picture_idx;
                 asm {
                     mov bx, ax
                     shl ax, 1
@@ -240,12 +240,12 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 /* Map the tile's four EMS logical pages into the page frame. last stays -1, so
                    this maps them for every square. */
                 if (last != flags)
-                    FUN_09720(flags, g_CC28);
+                    FUN_09720(flags, terrain_ems_handle);
                 FUN_152D2(sx, sy, tseg);
             } else {
                 FUN_0B9E0(sx, sy, sx + 0x13, sy + 0x11, 0);
             }
-            if (g_7004 != 0) {
+            if (debug_landmasses != 0) {
                 FUN_CD58D();
                 ((void (far *)(int, int))FUN_0DE88)(0, 0);
                 FUN_0C96B(sx, sy + 0xC, square_landmass[map_plane][y][wx]);
@@ -257,24 +257,24 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D2837: game logic. Advances the map's animation counters every second call (g_6FFC
- * toggles): the terrain frame g_6FF4 (0-3), the node aura step g_6FF8 (0-29999) and the
- * enchanted road frame g_6FF6 (0-5).
+ * FUN_D2837: game logic. Advances the map's animation counters every second call (animation_toggle
+ * toggles): the terrain frame terrain_frame (0-3), the node aura step node_aura_frame (0-29999) and the
+ * enchanted road frame enchanted_road_frame (0-5).
  * No arguments. Returns nothing.
  */
 void far FUN_D2837(void)
 {
-    g_6FFC = 1 - g_6FFC;
-    if (g_6FFC == 0) {
-        g_6FF4 = (g_6FF4 + 1) % 4;
-        g_6FF8 = (g_6FF8 + 1) % 30000;
-        g_6FF6 = (g_6FF6 + 1) % 6;
+    animation_toggle = 1 - animation_toggle;
+    if (animation_toggle == 0) {
+        terrain_frame = (terrain_frame + 1) % 4;
+        node_aura_frame = (node_aura_frame + 1) % 30000;
+        enchanted_road_frame = (enchanted_road_frame + 1) % 6;
     }
 }
 
 /*
  * FUN_D2877: game logic. Draws the edges of unexplored land over the map window: for each square
- * whose square_explored value t is 1-14 (0 unexplored, 15 fully explored), the edge picture g_CC02[t] at
+ * whose square_explored value t is 1-14 (0 unexplored, 15 fully explored), the edge picture unexplored_edge_pictures[t] at
  * 20 x 18 pixel steps, skipping squares of tiles that do not animate unless redraw_all_squares asks for every
  * square.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
@@ -299,10 +299,10 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             else
                 wx = x;
             tile = square_terrain[plane][y][wx];
-            if (redraw_all_squares == 1 || (g_CC22[tile][0] & 0x80)) {
+            if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & 0x80)) {
                 t = (unsigned char)square_explored[plane][y][wx];
                 if (t != 0 && t != 15)
-                    FUN_13913(sx, sy, g_CC02[t]);
+                    FUN_13913(sx, sy, unexplored_edge_pictures[t]);
             }
             sx += 20;
         }
@@ -312,9 +312,9 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D2954: game logic. Draws the cities (city_list records) on explored squares in or touching the
- * map window: picture g_CBD8 or g_CBDA (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
+ * map window: picture walled_city_picture or unwalled_city_picture (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
  * at most 4, copied to scratch_picture with colours 0xD6-0xDA recoloured to the owner's banner colours
- * (from 0x33 for the neutral owner 5, else g_7011 by wizard_records[owner].f_16), 6 pixels up and left of
+ * (from 0x33 for the neutral owner 5, else banner_city_colors by wizard_records[owner].f_16), 6 pixels up and left of
  * the square. First calls FUN_0B250 with one of two screen rectangles, by g_9990.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
@@ -352,9 +352,9 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             sy = y * 18 + scr_y - 6;
             if (kind == 5) {
                 if (city_list[i].buildings[0x42 - 0x1F])
-                    pic = g_CBD8;
+                    pic = walled_city_picture;
                 else
-                    pic = g_CBDA;
+                    pic = unwalled_city_picture;
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
@@ -364,16 +364,16 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     FUN_173E7(scratch_picture, j + 0xD6, j + 0x33);
             } else {
                 if (city_list[i].buildings[0x42 - 0x1F])
-                    pic = g_CBD8;
+                    pic = walled_city_picture;
                 else
-                    pic = g_CBDA;
+                    pic = unwalled_city_picture;
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
                 FUN_13D2C(pic, frame);
                 FUN_13BBB(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    FUN_173E7(scratch_picture, j + 0xD6, g_7011[wizard_records[kind].banner][j] - 1);
+                    FUN_173E7(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
             }
             FUN_1530B(sx, sy, scratch_picture);
         }
@@ -382,7 +382,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D2BC3: game logic. Draws the wizards' fortresses (the 6 tower_sites records) on explored squares
- * in the map window: picture g_CBD4 for owner -1, else g_CBD6 with colours 0xE0-0xE4 recoloured
+ * in the map window: picture tower_picture for owner -1, else owned_tower_picture with colours 0xE0-0xE4 recoloured
  * to the owner's banner colour (wizard_records[owner].f_16 * 5 + 0xAA), through scratch_picture.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
@@ -411,9 +411,9 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             sx = x * 20 + scr_x;
             sy = y * 18 + scr_y;
             if (kind == -1) {
-                FUN_13BBB(g_CBD4, scratch_picture);
+                FUN_13BBB(tower_picture, scratch_picture);
             } else {
-                FUN_13BBB(g_CBD6, scratch_picture);
+                FUN_13BBB(owned_tower_picture, scratch_picture);
                 for (j = 0; j < 5; j++)
                     FUN_173E7(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
             }
@@ -462,9 +462,9 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 /*
  * FUN_D2E21: game logic. Draws the nodes (the 30 magic_nodes records) that have an owner, while show_node_owners
  * is 1: each of a node's f_04 aura squares (f_05[j], f_19[j]) that is explored and in the map
- * window as the owner's aura picture node_aura_pictures[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6. A
+ * window as the owner's aura picture node_aura_pictures[wizard_records[owner].f_16] at frame (node_aura_frame + j) % 6. A
  * warped node (f_2E bit 0) also gets, on its first square, picture warped_node_picture distorted through
- * warped_node_buf by the 20 offsets of g_7034, which drift by -1..1 under the random seed g_7048 kept
+ * warped_node_buf by the 20 offsets of warped_node_offsets, which drift by -1..1 under the random seed warped_node_seed kept
  * apart from the game's own.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
@@ -505,7 +505,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (y >= 0 && y < h && x >= 0 && x < w) {
                     sx = x * 20 + scr_x;
                     sy = y * 18 + scr_y;
-                    FUN_13D2C(pic, (g_6FF8 + j) % 6);
+                    FUN_13D2C(pic, (node_aura_frame + j) % 6);
                     FUN_13913(sx, sy, pic);
                 }
             }
@@ -526,10 +526,10 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 FUN_13BBB(warped_node_picture, scratch_picture);
                 FUN_13D2C(warped_node_picture, 0);
                 FUN_11317(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
-                if (g_6FF4 >= 0) {
-                    g_7048 = FUN_0FF59();
+                if (terrain_frame >= 0) {
+                    warped_node_seed = FUN_0FF59();
                     for (k = 0; k < 20; k++) {
-                        v = g_7034[k];
+                        v = warped_node_offsets[k];
                         if (FUN_0FFA8(4) == 1)
                             v++;
                         if (FUN_0FFA8(4) == 1)
@@ -538,15 +538,15 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                             v = -1;
                         if (v > 1)
                             v = 1;
-                        g_7034[k] = v;
+                        warped_node_offsets[k] = v;
                     }
                 }
                 saved = FUN_0FF59();
-                FUN_0FF48(g_7048);
+                FUN_0FF48(warped_node_seed);
                 FUN_17775(warped_node_buf, 0x32);
                 FUN_0FF48(saved);
-                FUN_1354E(g_7034, warped_node_buf);
-                FUN_133FD(g_7034, warped_node_buf);
+                FUN_1354E(warped_node_offsets, warped_node_buf);
+                FUN_133FD(warped_node_offsets, warped_node_buf);
                 FUN_155A0(0, 0, warped_node_buf, scratch_picture);
                 FUN_152D2(sx, sy, warped_node_buf);
             }
@@ -659,7 +659,7 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 /*
  * FUN_D3452: game logic. Draws the roads: on each explored square of the map window with a road
  * (square_flags bit 0x08), one picture for each of its 8 neighbours that also has one, road_n_picture-road_nw_picture
- * for a plain road, or enchanted_road_n_picture-enchanted_road_nw_picture at frame g_6FF6 for an enchanted one (bit 0x10).
+ * for a plain road, or enchanted_road_n_picture-enchanted_road_nw_picture at frame enchanted_road_frame for an enchanted one (bit 0x10).
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
@@ -706,35 +706,35 @@ void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                             FUN_13913(sx, sy, road_nw_picture);
                     } else {
                         if (p[1] & 8) {
-                            FUN_13D2C(enchanted_road_n_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_n_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_n_picture);
                         }
                         if (p[2] & 8) {
-                            FUN_13D2C(enchanted_road_ne_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_ne_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_ne_picture);
                         }
                         if (p[62] & 8) {
-                            FUN_13D2C(enchanted_road_e_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_e_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_e_picture);
                         }
                         if (p[122] & 8) {
-                            FUN_13D2C(enchanted_road_se_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_se_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_se_picture);
                         }
                         if (p[121] & 8) {
-                            FUN_13D2C(enchanted_road_s_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_s_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_s_picture);
                         }
                         if (p[120] & 8) {
-                            FUN_13D2C(enchanted_road_sw_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_sw_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_sw_picture);
                         }
                         if (p[60] & 8) {
-                            FUN_13D2C(enchanted_road_w_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_w_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_w_picture);
                         }
                         if (p[0] & 8) {
-                            FUN_13D2C(enchanted_road_nw_picture, g_6FF6);
+                            FUN_13D2C(enchanted_road_nw_picture, enchanted_road_frame);
                             FUN_13913(sx, sy, enchanted_road_nw_picture);
                         }
                     }
@@ -794,8 +794,8 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
  * FUN_D37D3: game logic. Builds a minimap picture of w x h squares, one pixel each, from square
  * (x0, y0) on plane, in the picture at segment pic (FUN_136B6 sets it up filled with colour 1;
  * its pixels, column by column, start a paragraph on): each explored square in the colour
- * terrain_minimap_colors gives its tile, each city on one in its owner's colour (g_7010 for the neutral owner 5,
- * else g_700A by wizard_records[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
+ * terrain_minimap_colors gives its tile, each city on one in its owner's colour (neutral_minimap_color for the neutral owner 5,
+ * else banner_minimap_colors by wizard_records[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
  * Arguments: x0 [bp+6], y0 [bp+8], plane [bp+10], pic [bp+12], w [bp+14], h [bp+16],
  * mark_x [bp+18], mark_y [bp+20], mark [bp+22]. Returns nothing.
  */
@@ -852,9 +852,9 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
         if (sy >= 0 && sy < h && sx >= 0 && sx < w) {
             kind = city_list[k].owner;
             if (kind == 5)
-                buf[sx * h + sy] = g_7010;
+                buf[sx * h + sy] = neutral_minimap_color;
             else
-                buf[sx * h + sy] = g_700A[wizard_records[kind].banner];
+                buf[sx * h + sy] = banner_minimap_colors[wizard_records[kind].banner];
         }
     }
     if (mark != 0) {
@@ -929,16 +929,16 @@ void far FUN_D3A4A(int plane, int pic)
             if (square_explored[plane][y][x] != 0) {
                 tile = square_terrain[plane][y][x];
                 flags = 0;
-                flags = g_CC22[tile][0];
-                g_CC26 = g_CC22[tile][1];
+                flags = terrain_picture_table[tile][0];
+                terrain_picture_idx = terrain_picture_table[tile][1];
                 if (flags & 0x80) {
-                    g_CC26 += g_6FF4;
+                    terrain_picture_idx += terrain_frame;
                     flags = flags & 0x7F;
                 }
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
                 /* The picture's segment in the EMS page frame, emm_page_frame + index * 24, as in
                    FUN_D266B. */
-                _AX = g_CC26;
+                _AX = terrain_picture_idx;
                 asm {
                     mov bx, ax
                     shl ax, 1
@@ -952,7 +952,7 @@ void far FUN_D3A4A(int plane, int pic)
                 /* Map the tile's four EMS logical pages into the page frame (every time: last
                    stays -1). */
                 if (last != flags)
-                    FUN_09720(flags, g_CC28);
+                    FUN_09720(flags, terrain_ems_handle);
                 /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
                 /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
                    (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
