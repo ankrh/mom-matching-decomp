@@ -1468,7 +1468,7 @@ void far FUN_18884(int, int);
 int far FUN_10E66(void);
 void far FUN_07552(void);
 int far FUN_10E7B(void);
-extern int g_7876;
+extern int debug_disabled;
 void far FUN_1127E(int, int);
 void far FUN_112A7(int, int);
 int far FUN_1906C(void);

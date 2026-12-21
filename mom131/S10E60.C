@@ -1,9 +1,9 @@
 /*
- * FUN_10E66: invokes the memory report unless g_7876 is 1.
+ * FUN_10E66: invokes the memory report unless debug_disabled is 1.
  * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
  * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
  * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
- * FUN_11302: sets g_7876 to 1, disabling the memory report and screen capture.
+ * FUN_11302: sets debug_disabled to 1, disabling the memory report and screen capture.
  * FUN_1130D: returns the memory report and screen capture disable flag.
  * FUN_11317: computes absolute inclusive dimensions, sets them up, and passes the rectangle on.
  * FUN_11371: copies a rectangular region from planar video memory into a buffer.
@@ -12,15 +12,15 @@
 
 #include "HARDWARE.H"
 
-int g_7876 = 0;
+int debug_disabled = 0;    /* 1: debug keys and debug output off */
 
 /*
  * FUN_10E66: game logic. Shows the memory report (FUN_07552) unless the debug keys are
- * disabled (g_7876 == 1), when it returns 0.
+ * disabled (debug_disabled == 1), when it returns 0.
  */
 int far FUN_10E66(void)
 {
-    if (g_7876 == 1) return 0;
+    if (debug_disabled == 1) return 0;
     FUN_07552();
 }
 
@@ -29,7 +29,7 @@ int far FUN_10E66(void)
  * file of SCRDMP00.FLI, SCRDMP01.FLI, ...: an Autodesk FLI animation of one 320x200 frame
  * (a FLI_COLOR chunk of 256 colours and a FLI_COPY chunk of the raw pixels) and the ring frame
  * that loops back to it. Does nothing, and returns 0, while the debug keys are disabled
- * (g_7876 == 1).
+ * (debug_disabled == 1).
  * No arguments. Returns nothing useful otherwise. Changes AX, BX, CX, DX, ES (C convention).
  * Reads video memory through FUN_112A7 and the DAC through FUN_1127E; writes the file with the
  * C library's stdio.
@@ -45,7 +45,7 @@ int far FUN_10E7B(void)
     register int file;
     register unsigned i;
 
-    if (g_7876 == 1) return 0;
+    if (debug_disabled == 1) return 0;
     /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
     FUN_12778();
     FUN_1852C();
@@ -212,19 +212,19 @@ copy_planes:
 }
 
 /*
- * FUN_11302: game logic. Disables the debug keys (memory report, screen capture): g_7876 = 1.
+ * FUN_11302: game logic. Disables the debug keys (memory report, screen capture): debug_disabled = 1.
  */
 void far FUN_11302(void)
 {
-    g_7876 = 1;
+    debug_disabled = 1;
 }
 
 /*
- * FUN_1130D: game logic. Returns g_7876, 1 while the debug keys are disabled.
+ * FUN_1130D: game logic. Returns debug_disabled, 1 while the debug keys are disabled.
  */
 int far FUN_1130D(void)
 {
-    return g_7876;
+    return debug_disabled;
 }
 
 /*
