@@ -31,6 +31,7 @@
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
+ * FUN_EA4E5: checks for a unit within a coordinate range on the given plane and region, excluding one owner.
  * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's g_9EC2 tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a g_9108 entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in g_90D4/g_90B6/g_9098.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
@@ -1810,8 +1811,20 @@ int far FUN_EA419(int x, int y, int z, int radius, int excluded)
 
 int far FUN_EA4E5(int a, int b, int c, int d, int e, int f)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0);
+    int left, right, top, bottom;
+    register int i;
+    left = a - d;
+    top = b - d;
+    right = a + d;
+    bottom = b + d;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 >= left && g_9EC2[i].f_00 <= right &&
+            g_9EC2[i].f_01 >= top && g_9EC2[i].f_01 <= bottom &&
+            g_9EC2[i].f_02 == c && g_9EC2[i].f_03 != e &&
+            g_9CD0[c][g_9EC2[i].f_01][g_9EC2[i].f_00] == f)
+            return 1;
+    }
+    return 0;
 }
 
 int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
