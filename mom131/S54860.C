@@ -391,7 +391,7 @@ void far FUN_561EE(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
 }
 
-void far FUN_56437(void)
+void far FUN_56437(int p1, int p2)
 {
     __emit__(PAD256);
     __emit__(PAD256);

@@ -796,7 +796,17 @@ struct s_E5FC {
     int f_0A;
 };
 extern unsigned char g_00AA[][5];
-extern void *g_C282, *g_C276[], *g_C274;
+extern int *g_C282, *g_C276[], *g_C274;
+extern int g_C284, g_C288, g_C28A, g_C290;
+void far FUN_56437(int, int);
+void far FUN_619C5(void);
+void far FUN_7B286(void);
+void far FUN_578B0(void);
+void far FUN_57E27(void);
+void far FUN_58266(void);
+void far FUN_58B3D(void);
+void far FUN_585CC(void);
+void far FUN_58724(int, int);
 extern int g_C25E, g_958C, g_958A, g_9588, g_9586, g_95F4[];
 extern struct s_019C g_019C[];
 extern int g_1D74[];

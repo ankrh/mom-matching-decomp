@@ -1,4 +1,5 @@
 /*
+ * FUN_578B0: runs the hero item screen's input loop (queued items, hero and slot clicks, vault, alchemy, exit).
  * FUN_57E27: draws the hero and item screen via FUN_57E31.
  * FUN_57E31: draws the hero and item list, resources, and selected item.
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
@@ -15,13 +16,149 @@
 #include "MOM.H"
 void far FUN_578B0(void)
 {
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int done, input, mouse, x, y, esc, pic;
+    int x1, y1, x2, y2;
+    int i, j;
+    FUN_58266();
+    g_C28E = 17;
+    g_C28C = 2;
+    g_C294 = -1;
+    g_C292 = -1;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_138DC(g_958C);
+    FUN_0F818();
+    FUN_1291A();
+    FUN_1A147();
+    FUN_224B9(37, 600, 1);
+    FUN_7B286();
+    done = 0;
+    while (done == 0) {
+        if (g_C26C == 1 && g_C294 == -1) {
+            g_C270 = g_C260[g_C26E];
+            g_C26E++;
+            if (g_C26E == g_C272) g_C26C = 0;
+            FUN_57E27();
+            FUN_619C5();
+            g_C294 = g_C270;
+            g_C292 = 6;
+            if (g_C306 == 1) g_C292 = 7;
+            FUN_224B9(37, 600, 1);
+            FUN_58266();
+            continue;
+        }
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_58B3D();
+        esc = FUN_1DF57("\033");
+        input = FUN_1FC38();
+        mouse = FUN_1BDB9();
+        if ((input == g_C288 && g_C294 == -1) || (input == g_C284 && g_C294 == -1) ||
+            (input == esc && g_C294 == -1)) {
+            FUN_071FF();
+            done = 1;
+        }
+        if (input == g_C28A) {
+            FUN_071FF();
+            FUN_56437(g_C28E + 63, g_C28C + 58);
+            FUN_224B9(37, 600, 1);
+            FUN_58266();
+            FUN_1A147();
+            FUN_7B286();
+            g_9C8E = 3;
+        }
+        for (i = 0; i < 6; i++) {
+            if (g_C294 == -1 && -g_C274[i] == input) {
+                FUN_0722B();
+                FUN_1A147();
+                FUN_58DD2(i, &x1, &y1, &x2, &y2);
+                j = g_9ECA[g_BD8C].f_76[i].f_00;
+                FUN_49323(j, x1, y1, x2, y2);
+                if (g_C294 != -1) FUN_181FC(1, 250);
+                FUN_224B9(37, 600, 1);
+                FUN_58266();
+                FUN_1A147();
+                FUN_7B286();
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            for (j = 0; j < 3; j++) {
+                if (-g_C276[i][j] == input && g_9ECA[g_BD8C].f_76[i].f_10[j] > -1) {
+                    FUN_1A147();
+                    FUN_0722B();
+                    x = g_C28E + i % 2 * 136 + j * 29 + 54;
+                    y = g_C28C + i / 2 * 47 + 28;
+                    if (g_C294 != -1) FUN_181FC(1, 238);
+                    pic = FUN_07D1E(g_998E, 1);
+                    FUN_616D0(g_9ECA[0].f_76[i].f_10[j], x + 8, y + 8);
+                    if (g_C294 != -1) FUN_181FC(1, 250);
+                    FUN_224B9(37, 600, 1);
+                    FUN_58266();
+                    FUN_1A147();
+                    FUN_7B286();
+                    break;
+                }
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if (-g_C282[i] == input && g_9ECA[g_BD8C].f_120[i] > -1) {
+                FUN_0722B();
+                FUN_1A147();
+                if (g_C294 != -1) FUN_181FC(1, 238);
+                pic = FUN_07D1E(g_998E, 1);
+                FUN_616D0(g_9ECA[0].f_120[i], g_C28E + i * 21 + 59, g_C28C + 179);
+                if (g_C294 != -1) FUN_181FC(1, 250);
+                FUN_224B9(37, 600, 1);
+                FUN_58266();
+                FUN_1A147();
+                FUN_7B286();
+                break;
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            for (j = 0; j < 3; j++) {
+                if (g_C276[i][j] == input) {
+                    FUN_071FF();
+                    FUN_1A147();
+                    FUN_58724(i, j);
+                    FUN_224B9(37, 600, 1);
+                    FUN_1A147();
+                    FUN_7B286();
+                    break;
+                }
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if (g_C282[i] == input) {
+                FUN_071FF();
+                FUN_1A147();
+                FUN_58724(6, i);
+                FUN_224B9(37, 600, 1);
+                FUN_1A147();
+                FUN_7B286();
+                break;
+            }
+        }
+        if (input == g_C290 && g_C294 > -1) {
+            FUN_22515();
+            FUN_071FF();
+            FUN_1A147();
+            FUN_585CC();
+            FUN_1A147();
+            FUN_7B286();
+            FUN_224B9(37, 600, 1);
+        }
+        if (done == 0) {
+            FUN_57E27();
+            FUN_06DC3();
+            if (g_C294 == -1) FUN_0726C(1);
+        }
+    }
+    FUN_1E9D3();
+    FUN_1A147();
+    FUN_22515();
+    g_9990 = 2;
+    g_9C8E = 3;
 }
 
 void far FUN_57E27(void)
