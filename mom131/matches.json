@@ -1952,6 +1952,7 @@
     {"file": "SEC810.C", "routine": "_FUN_ED1CC", "target": "0xED1CC"},
     {"file": "SEC810.C", "routine": "_FUN_ED20B", "target": "0xED20B"},
     {"file": "SEC810.C", "routine": "_FUN_ED297", "target": "0xED297"},
+    {"file": "SEC810.C", "routine": "_FUN_ED393", "target": "0xED393"},
     {"file": "SEC810.C", "routine": "_FUN_ED4C4", "target": "0xED4C4"},
     {"file": "SEC810.C", "routine": "_FUN_ED5AE", "target": "0xED5AE"},
     {"file": "SEC810.C", "routine": "_FUN_ED62B", "target": "0xED62B"},

@@ -19,6 +19,7 @@
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
  * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
  * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
+ * FUN_ED393: classifies a tile by its g_9CB4 flag and g_9CDC value modulo 0x2FA.
  * FUN_ED4C4: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
  * FUN_ED5AE: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
  * FUN_ED62B: checks that the tile's g_9CB0 value is nonzero and its g_9CDC value matches one of four terrain values.
@@ -358,10 +359,37 @@ int far FUN_ED297(int arg)
     return result;
 }
 
-int far FUN_ED393(int p1, int p2, int p3)
+int far FUN_ED393(register int x, register int y, int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int tile;
+    if (g_9CB4[p][y][x] & 8) return 0;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile >= 0x25A) return 6;
+    if (tile == 1) return 2;
+    if (tile < 0xA2) return -1;
+    if (tile > 0x1D8) return -1;
+    if (tile > 0x1D3) return 5;
+    if (tile > 0x1C3) return -1;
+    if (tile > 0x123) return 4;
+    if (tile > 0x112) return 6;
+    if (tile > 0x102) return 8;
+    if (tile > 0xE8) return 5;
+    if (tile > 0xC4) return -1;
+    if (tile > 0xB8) return 5;
+    switch (tile) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: return 3;
+    case 0xA3: case 0xB7: case 0xB8: return 6;
+    case 0xA4: return 8;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 4;
+    case 0xA6: case 0xB1: case 0xB2: return 8;
+    case 0xA7: case 0xB5: case 0xB6: return 6;
+    case 0xA8: return 4;
+    case 0xA9: return 5;
+    case 0xAA: return 8;
+    case 0xB3: return 8;
+    case 0xAB: return 6;
+    default: return -1;
+    }
 }
 
 int far FUN_ED4C4(int x, int y, int p)
