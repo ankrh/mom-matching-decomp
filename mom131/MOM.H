@@ -2898,7 +2898,7 @@ extern char g_C0BC[];
 extern int army_list_selected;
 /* S4D7A0.C */
 extern char g_C124[];
-extern int g_C122, g_C120, g_C11E, g_C11C;
+extern int minimap_x, minimap_y, minimap_width, minimap_height;
 /* S4E4C0.C */
 extern int g_C126;
 /* S4F4F0.C */

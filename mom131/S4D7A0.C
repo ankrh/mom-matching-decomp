@@ -6,7 +6,7 @@
  * FUN_4D9E2 sets g_9442 to -2.
  * FUN_4D9ED clears g_9442 when g_9444 is zero and num_cur_group_units is positive, then calls FUN_D24E0.
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
- * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
+ * FUN_4DB8C stores its arguments in minimap_width and minimap_height.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
  * FUN_4E10C adds visible magic_nodes entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
@@ -16,10 +16,10 @@
  * FUN_4E426 finds a matching pair in tower_sites unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
-int g_C11C;
-int g_C11E;
-int g_C120;
-int g_C122;
+int minimap_height; /* in map squares */
+int minimap_width; /* in map squares */
+int minimap_y; /* map square of the minimap's top row */
+int minimap_x; /* map square of the minimap's left column */
 char g_C124[2];
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)
 {
@@ -93,8 +93,8 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
             g_BD88 = y;
         }
     }
-    FUN_4E61C(&g_C122, &g_C120, (x + 6) % 60, y + 5, g_C11E, g_C11C);
-    FUN_D37D3(g_C122, g_C120, plane, minimap_picture, g_C11E, g_C11C, 0, 0, 0);
+    FUN_4E61C(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
+    FUN_D37D3(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
         FUN_4DA0B(x, y, plane);
@@ -177,14 +177,14 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         FUN_498CB(x, y, u, 2);
     }
     u = cur_group_units[0].unit;
-    FUN_D37D3(g_C122, g_C120, plane, minimap_picture, g_C11E, g_C11C,
+    FUN_D37D3(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
               unit_list[u].x, unit_list[u].y, 1);
 }
 
 void far FUN_4DB8C(int p1, int p2)
 {
-    g_C11E = p1;
-    g_C11C = p2;
+    minimap_width = p1;
+    minimap_height = p2;
 }
 
 void far FUN_4DB9D(int p1, int p2, int p3, int p4)
