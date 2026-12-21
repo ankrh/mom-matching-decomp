@@ -118,6 +118,11 @@ extern int g_B702;
 int far FUN_F34EA(void);
 /* Records */
 void far FUN_61A99(void);
+void far FUN_459C4(void);
+void far FUN_45798(void);
+void far FUN_957C0(void);
+void far FUN_3A900(void);
+void far FUN_4663C(void);
 int far FUN_51F8A(int);
 unsigned long far FUN_07F43(unsigned, unsigned);
 

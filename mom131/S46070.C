@@ -2,6 +2,7 @@
  * FUN_46070 removes every g_9EC2 record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each g_9ECA[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching g_9EC2 records, with a minimum of 1.
  * FUN_46204 does nothing.
+ * FUN_46209 refreshes state, then for each pending g_9AF2 entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
  */
@@ -50,9 +51,73 @@ void far FUN_46204(void)
 
 void far FUN_46209(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int k;
+    char name[20];
+    int saved;
+    FUN_46070();
+    FUN_459C4();
+    FUN_4E310();
+    FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
+    FUN_D24E0();
+    FUN_957C0();
+    FUN_3A631();
+    FUN_46070();
+    FUN_459C4();
+    if (g_BDAA == 1)
+        FUN_A0A45(0);
+    if (g_9AF0 > 0) {
+        FUN_485E0(g_BD8C);
+        for (i = 0; i < g_9AF0; i++) {
+            if (g_9AF2[i].f_00 != -1) {
+                g_9644 = g_9AF2[i].f_00;
+                saved = g_BD86;
+                g_BD86 = g_9CBC[g_9644].f_11;
+                if (g_9AF2[i].f_02 < 0) {
+                    if (g_9CBC[g_9644].f_1C != -4) {
+                        FUN_06637(g_C7FC, "The ");
+                        FUN_065FE(g_C7FC, g_0156[g_9CBC[g_9644].f_13]);
+                        FUN_065FE(g_C7FC, " of ");
+                        FUN_08211(g_D49A, 0, &g_9CBC[g_9644]);
+                        FUN_065FE(g_C7FC, g_D49A);
+                        FUN_065FE(g_C7FC, " can no longer produce ");
+                        k = g_9CBC[g_9644].f_1C;
+                        if (k >= 100) {
+                            k -= 100;
+                            FUN_065FE(g_C7FC, g_019C[k].f_00);
+                        } else {
+                            FUN_08211(name, 0, &g_938C[k]);
+                            FUN_065FE(g_C7FC, FUN_62B9B((int)name));
+                            FUN_065FE(g_C7FC, " ");
+                            FUN_065FE(g_C7FC, name);
+                        }
+                        FUN_065FE(g_C7FC, ".");
+                        FUN_CF636(g_C7FC);
+                    }
+                    g_9CBC[g_9644].f_1C = 2;
+                } else {
+                    g_C08C = g_9AF2[i].f_02;
+                    FUN_4E4C0(&g_BD8A, &g_BD88, g_9CBC[g_9644].f_0F, g_9CBC[g_9644].f_10, g_BD86);
+                    FUN_3C6F1(5, 0x65, g_9644, g_C08C);
+                }
+                g_9990 = 0;
+                FUN_3A900();
+                FUN_4D9D7();
+                g_BD86 = saved;
+                g_9AF2[i].f_00 = -1;
+            }
+        }
+    }
+    g_9990 = 5;
+    g_9AF0 = 0;
+    FUN_4663C();
+    FUN_485E0(g_BD8C);
+    FUN_45798();
+    if (g_9ECA[g_BD8C].f_4E <= 0 && g_9ECA[g_BD8C].f_52 > 0)
+        FUN_B29D4(g_BD8C);
+    g_9444 = 0;
+    FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
+    FUN_4D9ED();
 }
 
 void far FUN_46509(void)
