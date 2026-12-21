@@ -1,4 +1,5 @@
-/* * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
+/* FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
+   * FUN_M308FC: draws the main menu screen: background, a highlighted or plain entry for each
    *   available menu item, the selected item's button frames, and the copyright line.
    FUN_M31442 computes a value and fills six arrays with random values from 0 to 2.
    FUN_M32EF4 draws icons for the positive entries in a selected record.
@@ -12,7 +13,15 @@ void far FUN_M303A0(void)
 
 void far FUN_M304CF(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int value = p1;
+    FUN_06E38();
+    FUN_24AEF();
+    FUN_24B6C();
+    if (value != 8) {
+        FUN_38388(value);
+        FUN_37F90(8);
+    }
+    FUN_076FA(g_M303E, g_M303E + 12, g_M303E + 12, g_M303E + 11);
 }
 
 void far FUN_M30516(void)

@@ -10,6 +10,7 @@ extern int far *g_M5BAC;
 struct s_M38DE { char *f_0; char *f_2; };
 extern struct s_M38DE g_M38DE[];
 extern int g_M87A4;
+extern char g_M303E[];
 void far FUN_M303A0(void);
 void far FUN_M304CF(int);
 void far FUN_M30516(void);
