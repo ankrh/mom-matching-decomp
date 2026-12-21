@@ -1,6 +1,7 @@
 /* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a g_9CC0 record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
+   FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
    FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances g_CB00's 8-frame animation when g_CAFE is 1.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62BF2 gathers a g_9CC0 record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
@@ -403,13 +404,72 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     *p7 = total;
 }
 
-void far FUN_62F3C(void)
+int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)
 {
-    "Y";
-    "N";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    register int y;
+    register int key;
+    int w;
+    int h;
+    int done;
+    int yes;
+    int no;
+    int esc;
+    int box;
+    int result;
+
+    FUN_0C778();
+    FUN_0C6BD(0, g_6F7D);
+    FUN_127E3();
+    FUN_138DC(p4);
+    FUN_0F818();
+    g_CB4E = p3;
+    g_C2FE = p7;
+    g_CAE0 = p4;
+    g_CADA = p5;
+    g_CAD8 = p6;
+    g_CAFE = p8;
+    FUN_0DE88(4, 4, 15);
+    FUN_0EE3F(0, 0, 0x39, 0x2D);
+    w = FUN_0ECA8(0xA6, g_CB4E);
+    h = w + 0x22;
+    g_CB52 = 0x44;
+    g_CB50 = (200 - h) / 2;
+    y = w;
+    if (y < 70)
+        y = 75;
+    y += g_CB50 + 6;
+    FUN_1E9D3();
+    yes = -1000;
+    no = -1000;
+    box = -1000;
+    if (g_C2FE == 1) {
+        yes = FUN_1DB79(g_CB52 + 100, y + 5, g_4AE5, g_CACE, "Y", -1);
+        no = FUN_1DB79(g_CB52 + 0x11, y + 5, g_4AE5, g_CACC, "N", -1);
+        box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, g_4AE5, -1);
+    }
+    esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    FUN_224B9(0x57, 0x298, 1);
+    result = 1;
+    done = 0;
+    while (done == 0) {
+        key = FUN_02CC8(FUN_1FC38());
+        if (key == -1 || key == no || key == esc) {
+            done = 1;
+            result = 0;
+        }
+        if (key == yes) {
+            done = 1;
+            result = 1;
+        }
+        FUN_63138();
+        FUN_06DC3();
+    }
+    FUN_22515();
+    FUN_1E9D3();
+    FUN_0C7E6();
+    FUN_0B2A7();
+    FUN_0EE34();
+    return result;
 }
 
 void far FUN_63138(void)
