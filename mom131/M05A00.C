@@ -262,10 +262,10 @@ void far FUN_M05E3F(void)
         FUN_1A147();
         g_M64AE = 0;
         switch (choice) {
-        case 0: FUN_24AEF(); FUN_M304CF(8); g_60E0 = -1; break;
+        case 0: FUN_24AEF(); FUN_M304CF(8); settings_screen_state = -1; break;
         case 1: FUN_M30516(); break;
-        case 2: FUN_M303A0(); g_60E0 = -1; break;
-        case 3: done = 1; g_60E0 = -1; break;
+        case 2: FUN_M303A0(); settings_screen_state = -1; break;
+        case 3: done = 1; settings_screen_state = -1; break;
         case 4: FUN_7C8F0(); FUN_M49B83(); break;
         }
     }
@@ -311,7 +311,7 @@ int far FUN_M05FEA(void)
         pending_menu_choice = -1;
         return i;
     }
-    g_60E0 = -1;
+    settings_screen_state = -1;
     first = 0;
     continue_save_exists = 0;
     menu_selection = -1;

@@ -6,32 +6,32 @@
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them.
  */
 #include "MOM.H"
-int g_C980;
+int settings_control;
 char g_C982[4];
 int g_C986[3];
-int g_C98C[3];
-int g_C992[3];
-int *g_C998;
-int g_C99A;
-int g_C99C[8];
-int g_C9AC;
-int g_C9AE;
-int g_C9B0;
-int g_C9B2;
-int g_C9B4;
-int g_C9B6;
-int g_C9B8;
-int g_C9BA;
-int g_C9BC;
-int g_C9BE;
-int g_C9C0;
-int g_C9C2;
-int g_C9C4;
-int g_C9C6;
-int g_C9C8;
-int g_C9CA;
+int option_off_marks[3];
+int option_on_marks[3];
+int *settings_options;
+int save_game_button_disabled;
+int saved_game_slots[8]; /* slot index of each SAVEn.GAM found, -1 after the last */
+int save_game_control;
+int quit_game_control;
+int ok_control;
+int selected_saved_game;
+int selected_save_slot;
+int load_game_control;
+int load_screen_fade_in;
+int load_game_button_disabled;
+int save_slot_highlight;
+int num_saved_game_slots;
+int settings_button;
+int saved_game_box;
+int ok_button;
+int load_game_button;
+int quit_game_button;
+int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
 struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 0x13F, 199};
-int g_60E0 = -1;
+int settings_screen_state = -1; /* -1 none, 2 settings opened from the load screen, 3 back from settings */
 void far FUN_9FE90(void)
 {
     int done;
@@ -46,12 +46,12 @@ void far FUN_9FE90(void)
     int i;
     int j;
 
-    g_C9CA = FUN_08266("LOAD.LBX", 11, g_998E);
-    g_C9C4 = FUN_08283("LOAD.LBX", 4, g_998E);
+    load_screen_background = FUN_08266("LOAD.LBX", 11, g_998E);
+    ok_button = FUN_08283("LOAD.LBX", 4, g_998E);
     for (i = 0; i < 3; i++)
-        g_C992[i] = FUN_08283("LOAD.LBX", i + 13, g_998E);
+        option_on_marks[i] = FUN_08283("LOAD.LBX", i + 13, g_998E);
     for (i = 0; i < 3; i++)
-        g_C98C[i] = FUN_08283("LOAD.LBX", i + 16, g_998E);
+        option_off_marks[i] = FUN_08283("LOAD.LBX", i + 16, g_998E);
     for (i = 0; i < 2; i++)
         g_C986[i] = FUN_08283("LOAD.LBX", i + 19, g_998E);
     if (FUN_074B0("MAGIC.SET", buf) == 0) {
@@ -61,11 +61,11 @@ void far FUN_9FE90(void)
         fread(&sound_effects, 0x1D2, 1, fh);
         fclose(fh);
     }
-    g_C998 = &sound_effects;
+    settings_options = &sound_effects;
     FUN_181FC(1, &load_screen_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
-    g_C9B0 = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);
+    ok_control = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);
     for (i = 0; i < 8; i++) {
         j = i;
         if (j == 7)
@@ -85,7 +85,7 @@ void far FUN_9FE90(void)
     ok = FUN_1DCC9(0xC0, 0x4A, 0x136, 0x53, "", -1);
     done = 0;
     drawn = 0;
-    g_C9B8 = 0;
+    load_screen_fade_in = 0;
     FUN_224B9(FUN_A0248, 1);
     FUN_A08C3();
     while (done == 0) {
@@ -93,7 +93,7 @@ void far FUN_9FE90(void)
         FUN_07246();
         if (key == esc)
             done = 1;
-        if (key == g_C9B0) {
+        if (key == ok_control) {
             fh = fopen("MAGIC.SET", "wb");
             fwrite(&sound_effects, 0x1D2, 1, fh);
             fclose(fh);
@@ -101,10 +101,10 @@ void far FUN_9FE90(void)
         }
         for (i = 0; i < 18; i++) {
             if (fields[i] == key) {
-                if (g_C998[i] == 0)
-                    g_C998[i] = 1;
+                if (settings_options[i] == 0)
+                    settings_options[i] = 1;
                 else
-                    g_C998[i] = 0;
+                    settings_options[i] = 0;
             }
             if (key == fields[14]) {
                 g_944C = 0;
@@ -126,9 +126,9 @@ void far FUN_9FE90(void)
     }
     FUN_22515();
     FUN_1A147();
-    if (g_60E0 == 2)
+    if (settings_screen_state == 2)
         g_9990 = 1;
-    g_60E0 = 3;
+    settings_screen_state = 3;
 }
 
 void far FUN_A0248(void)
@@ -139,56 +139,56 @@ void far FUN_A0248(void)
     int n;
 
     cur = FUN_1A2DA();
-    FUN_13913(0, 0, g_C9CA);
+    FUN_13913(0, 0, load_screen_background);
     FUN_0B9E0(0x109, 0xAF, 0x132, 0xBD, 0);
     ((void (far *)(int, int, int))FUN_0C54E)(2, 2, 0x2D);
     n = 0;
     for (i = 0; i < 3; i++) {
-        if (g_C998[i] == 0)
-            FUN_13913(0x1F, i * 11 + 0x34, g_C98C[n % 3]);
+        if (settings_options[i] == 0)
+            FUN_13913(0x1F, i * 11 + 0x34, option_off_marks[n % 3]);
         else
-            FUN_13913(0x1F, i * 11 + 0x34, g_C992[n % 3]);
+            FUN_13913(0x1F, i * 11 + 0x34, option_on_marks[n % 3]);
         n++;
     }
     for (i = 0; i < 5; i++) {
-        if (g_C998[i + 3] == 0)
-            FUN_13913(0x1F, i * 11 + 0x65, g_C98C[n % 3]);
+        if (settings_options[i + 3] == 0)
+            FUN_13913(0x1F, i * 11 + 0x65, option_off_marks[n % 3]);
         else
-            FUN_13913(0x1F, i * 11 + 0x65, g_C992[n % 3]);
+            FUN_13913(0x1F, i * 11 + 0x65, option_on_marks[n % 3]);
         n++;
     }
-    if (g_C998[8] == 0)
-        FUN_13913(0x1F, 0xA3, g_C98C[n % 3]);
+    if (settings_options[8] == 0)
+        FUN_13913(0x1F, 0xA3, option_off_marks[n % 3]);
     else
-        FUN_13913(0x1F, 0xA3, g_C992[n % 3]);
+        FUN_13913(0x1F, 0xA3, option_on_marks[n % 3]);
     n++;
-    if (g_C998[9] == 0)
-        FUN_13913(0x1F, 0xAE, g_C98C[n % 3]);
+    if (settings_options[9] == 0)
+        FUN_13913(0x1F, 0xAE, option_off_marks[n % 3]);
     else
-        FUN_13913(0x1F, 0xAE, g_C992[n % 3]);
+        FUN_13913(0x1F, 0xAE, option_on_marks[n % 3]);
     n++;
     for (i = 0; i < 2; i++) {
-        if (g_C998[i + 10] == 0)
-            FUN_13913(0xC0, i * 11 + 0x34, g_C98C[n % 3]);
+        if (settings_options[i + 10] == 0)
+            FUN_13913(0xC0, i * 11 + 0x34, option_off_marks[n % 3]);
         else
-            FUN_13913(0xC0, i * 11 + 0x34, g_C992[n % 3]);
+            FUN_13913(0xC0, i * 11 + 0x34, option_on_marks[n % 3]);
         n++;
     }
     for (i = 0; i < 6; i++) {
-        if (g_C998[i + 12] == 0)
-            FUN_13913(0xC0, i * 11 + 0x65, g_C98C[n % 3]);
+        if (settings_options[i + 12] == 0)
+            FUN_13913(0xC0, i * 11 + 0x65, option_off_marks[n % 3]);
         else
-            FUN_13913(0xC0, i * 11 + 0x65, g_C992[n % 3]);
+            FUN_13913(0xC0, i * 11 + 0x65, option_on_marks[n % 3]);
         n++;
     }
     if (movement_animations == 0)
-        FUN_13913(0xC0, 0x4A, g_C98C[0]);
+        FUN_13913(0xC0, 0x4A, option_off_marks[0]);
     else
-        FUN_13913(0xC0, 0x4A, g_C992[0]);
-    if (cur == g_C9B0)
-        FUN_13913(0x10B, 0xB1, g_C9C4);
+        FUN_13913(0xC0, 0x4A, option_on_marks[0]);
+    if (cur == ok_control)
+        FUN_13913(0x10B, 0xB1, ok_button);
     else
-        FUN_13913(0x10A, 0xB0, g_C9C4);
+        FUN_13913(0x10A, 0xB0, ok_button);
     FUN_0CC63(0x2F, 0x36, "Sound Effects");
     FUN_0CC63(0x2F, 0x41, "Background Music");
     FUN_0CC63(0x2F, 0x4C, "Event Music");

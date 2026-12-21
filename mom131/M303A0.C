@@ -224,7 +224,7 @@ void far FUN_M30516(void)
     g_M64AE = 0;
     done = 0;
     faded = 0;
-    if (g_60E0 != 3) {
+    if (settings_screen_state != 3) {
         g_M64AE = 1;
         FUN_06E38();
         FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
@@ -248,16 +248,16 @@ void far FUN_M30516(void)
         strcat(name, num);
         strcat(name, ".GAM");
         if (FUN_074B0(name, buf)) {
-            g_C99C[num_saved_games] = i - 1;
+            saved_game_slots[num_saved_games] = i - 1;
             num_saved_games++;
         } else {
-            g_C99C[num_saved_games] = -1;
+            saved_game_slots[num_saved_games] = -1;
         }
     }
     for (i = 0; i < 8; i++)
         fields[i] = -1000;
     for (i = 0; i < num_saved_games; i++)
-        fields[g_C99C[i]] = FUN_1DCC9(x, g_C99C[i] * 15 + 0x2F, x + 0xDC, g_C99C[i] * 15 + 0x38, g_M303E + 11, -1);
+        fields[saved_game_slots[i]] = FUN_1DCC9(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, g_M303E + 11, -1);
     g_M8E9E = FUN_1DCC9(0xAC, y, 0xE5, y + 13, g_M303E + 11, -1);
     g_M8E98 = -1;
     done = 0;
@@ -269,7 +269,7 @@ void far FUN_M30516(void)
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
                 for (j = 0; j < num_saved_games; j++) {
-                    if (g_C99C[j] == i)
+                    if (saved_game_slots[j] == i)
                         g_M8E98 = i;
                 }
             }
@@ -324,16 +324,16 @@ void far FUN_M308FC(void)
     FUN_0B9E0(0x2A, 0xAA, 0x7B, 0xB8, 0);
     FUN_0B9E0(0xAB, 0xAA, 0x10F, 0xB8, 0);
     for (i = 0; i < num_saved_games; i++) {
-        FUN_13913(x, g_C99C[i] * 15 + 0x2F, g_M8EA2);
-        if (g_C99C[i] == g_M8E98) {
+        FUN_13913(x, saved_game_slots[i] * 15 + 0x2F, g_M8EA2);
+        if (saved_game_slots[i] == g_M8E98) {
             FUN_0C6BD(3, on);
             ((void (far *)(int, int))FUN_0C57B)(3, 15);
-            FUN_13913(x, g_C99C[i] * 15 + 0x2E, g_M8E96);
+            FUN_13913(x, saved_game_slots[i] * 15 + 0x2E, g_M8E96);
         } else {
             FUN_0C6BD(3, off);
             ((void (far *)(int, int))FUN_0C57B)(3, 15);
         }
-        FUN_0CC63(x + 10, g_C99C[i] * 15 + 0x2F, save_game_names[g_C99C[i]]);
+        FUN_0CC63(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
     }
     if (menu_selection == quit_control)
         FUN_13913(0x2C, 0xAC, g_M8E8E);

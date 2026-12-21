@@ -498,7 +498,7 @@ int far FUN_67DB6(void);
 void far FUN_6823F(void);
 void far FUN_682D9(int, int);
 extern struct Mouse_Region load_screen_mouse_region;
-extern int g_60E0;
+extern int settings_screen_state;
 void far FUN_37F90(int);
 void far FUN_38388(int);
 void far FUN_A0248(void);
@@ -3026,11 +3026,11 @@ extern int g_C926, g_C924, g_C922;
 /* S9BCE0.C */
 extern int g_C97E, g_C97C, *g_C97A, g_C978, g_C976, g_C974, g_C972;
 /* S9FE90.C */
-extern int g_C9CA, g_C9C8, g_C9C6, g_C9C4, g_C9C2, g_C9C0, g_C9BE, g_C9BC, g_C9BA, g_C9B8, g_C9B6;
-extern int g_C9B4, g_C9B2, g_C9B0, g_C9AE, g_C9AC, g_C99C[], g_C99A, *g_C998, g_C992[], g_C98C[];
+extern int load_screen_background, quit_game_button, load_game_button, ok_button, saved_game_box, settings_button, num_saved_game_slots, save_slot_highlight, load_game_button_disabled, load_screen_fade_in, load_game_control;
+extern int selected_save_slot, selected_saved_game, ok_control, quit_game_control, save_game_control, saved_game_slots[], save_game_button_disabled, *settings_options, option_on_marks[], option_off_marks[];
 extern int g_C986[];
 extern char g_C982[];
-extern int g_C980;
+extern int settings_control;
 /* SA09B0.C */
 extern int g_C9DC, g_C9DA, g_C9D8, g_C9D6, g_C9D4, g_C9D2, g_C9D0, g_C9CE, g_C9CC;
 /* SA1BD0.C */

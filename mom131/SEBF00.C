@@ -14,54 +14,54 @@ void far FUN_EBF00(void)
     char ffblk[20];
     int i, y;
     load = 0;
-    g_C9B8 = 1;
-    if (g_60E0 != 3) {
+    load_screen_fade_in = 1;
+    if (settings_screen_state != 3) {
         FUN_06E38();
         FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
         FUN_12778();
         FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
         FUN_1278A();
         FUN_0F19E(1, -1);
-    } else if (g_60E0 != 3) g_60E0 = -1;
-    g_C9CA = FUN_08266("LOAD.LBX", 0, g_998E);
-    g_C9C8 = FUN_08283("LOAD.LBX", 2, g_998E);
-    g_C9C6 = FUN_08283("LOAD.LBX", 1, g_998E);
+    } else if (settings_screen_state != 3) settings_screen_state = -1;
+    load_screen_background = FUN_08266("LOAD.LBX", 0, g_998E);
+    quit_game_button = FUN_08283("LOAD.LBX", 2, g_998E);
+    load_game_button = FUN_08283("LOAD.LBX", 1, g_998E);
     g_D496 = FUN_08283("LOAD.LBX", 3, g_998E);
-    g_C9C4 = FUN_08283("LOAD.LBX", 4, g_998E);
-    g_C9BA = FUN_08283("LOAD.LBX", 6, g_998E);
-    g_C99A = FUN_08283("LOAD.LBX", 7, g_998E);
-    g_C9C2 = FUN_08283("LOAD.LBX", 9, g_998E);
-    g_C9BC = FUN_08283("LOAD.LBX", 10, g_998E);
-    g_C9C0 = FUN_08283("LOAD.LBX", 12, g_998E);
-    g_C9BE = 0;
+    ok_button = FUN_08283("LOAD.LBX", 4, g_998E);
+    load_game_button_disabled = FUN_08283("LOAD.LBX", 6, g_998E);
+    save_game_button_disabled = FUN_08283("LOAD.LBX", 7, g_998E);
+    saved_game_box = FUN_08283("LOAD.LBX", 9, g_998E);
+    save_slot_highlight = FUN_08283("LOAD.LBX", 10, g_998E);
+    settings_button = FUN_08283("LOAD.LBX", 12, g_998E);
+    num_saved_game_slots = 0;
     for (i = 1; i < 9; i++) {
         strcpy(name, "SAVE");
         itoa(i, num, 10);
         strcat(name, num);
         strcat(name, ".GAM");
         if (FUN_074B0(name, ffblk) != 0) {
-            g_C99C[g_C9BE] = i - 1;
-            g_C9BE++;
-        } else g_C99C[g_C9BE] = -1;
+            saved_game_slots[num_saved_game_slots] = i - 1;
+            num_saved_game_slots++;
+        } else saved_game_slots[num_saved_game_slots] = -1;
     }
     done = 0;
-    g_C9B2 = -1;
-    g_C9B4 = -1;
+    selected_saved_game = -1;
+    selected_save_slot = -1;
     drawn = 0;
     x = 0x2b;
     y = 0xab;
     FUN_181FC(1, &load_screen_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
-    g_C9AE = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);
-    g_C9B6 = FUN_1DCC9(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
-    g_C9AC = FUN_1DCC9(0x7a, y, 0x9f, y + 0xd, "", -1);
-    g_C9B0 = FUN_1DCC9(0xe7, y, 0x10e, y + 0xd, "", -1);
-    g_C980 = FUN_1DCC9(0xac, y, 0xe5, y + 0xd, "", -1);
+    quit_game_control = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);
+    load_game_control = FUN_1DCC9(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
+    save_game_control = FUN_1DCC9(0x7a, y, 0x9f, y + 0xd, "", -1);
+    ok_control = FUN_1DCC9(0xe7, y, 0x10e, y + 0xd, "", -1);
+    settings_control = FUN_1DCC9(0xac, y, 0xe5, y + 0xd, "", -1);
     FUN_0DE88(3, 1, 3);
     for (i = 0; i < 8; i++)
-        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, g_BDDE[i], 0x13, 0, g_C9BC, -1);
-    g_C9B2 = -1;
+        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, g_BDDE[i], 0x13, 0, save_slot_highlight, -1);
+    selected_saved_game = -1;
     done = 0;
     FUN_224B9(FUN_EC474, 1);
     FUN_EC64B();
@@ -70,46 +70,46 @@ void far FUN_EBF00(void)
         FUN_07246();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
-                g_C9B4 = i;
-                g_C9B2 = -1;
-                for (j = 0; j < g_C9BE; j++)
-                    if (g_C99C[j] == i) g_C9B2 = i;
+                selected_save_slot = i;
+                selected_saved_game = -1;
+                for (j = 0; j < num_saved_game_slots; j++)
+                    if (saved_game_slots[j] == i) selected_saved_game = i;
             }
         }
-        if (input == g_C9AE) {
-            g_60E0 = -1;
+        if (input == quit_game_control) {
+            settings_screen_state = -1;
             FUN_07241();
             FUN_37F90(8);
             FUN_076FA("MAGIC.EXE", "JENNY", "", "");
             done = 1;
         }
-        if (input == g_C9B0 || input == esc) {
-            g_60E0 = -1;
+        if (input == ok_control || input == esc) {
+            settings_screen_state = -1;
             done = 1;
         }
-        if (input == g_C9B6 && g_C9B2 >= 0) {
-            g_60E0 = -1;
+        if (input == load_game_control && selected_saved_game >= 0) {
+            settings_screen_state = -1;
             FUN_1A147();
-            FUN_38388(g_C9B2);
+            FUN_38388(selected_saved_game);
             load = 1;
             done = 1;
         }
-        if (input == g_C9AC && g_C9B4 >= 0) {
-            g_60E0 = -1;
-            FUN_37F90(g_C9B4);
+        if (input == save_game_control && selected_save_slot >= 0) {
+            settings_screen_state = -1;
+            FUN_37F90(selected_save_slot);
             done = 1;
         }
-        if (input == g_C980) {
-            g_60E0 = 2;
+        if (input == settings_control) {
+            settings_screen_state = 2;
             FUN_9FE90();
             done = 1;
         }
         if (done == 0) {
             FUN_EC474();
             FUN_225C1();
-            if (g_C9B8 != 0 && drawn == 0) {
+            if (load_screen_fade_in != 0 && drawn == 0) {
                 FUN_127E3();
-                if (g_60E0 != 3) FUN_06E70();
+                if (settings_screen_state != 3) FUN_06E70();
                 drawn = 1;
             }
             FUN_0726C(1);
@@ -118,7 +118,7 @@ void far FUN_EBF00(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    if (g_60E0 == -1) g_9990 = 5;
+    if (settings_screen_state == -1) g_9990 = 5;
     if (g_9990 == 5) {
         g_9C8E = 2;
         FUN_06E38();
@@ -146,25 +146,25 @@ void far FUN_EC474(void)
     y = 0xab;
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
-    FUN_13913(0, 0, g_C9CA);
+    FUN_13913(0, 0, load_screen_background);
     FUN_0B9E0(0x2a, 0xaa, 0xa0, 0xb8, 0);
     FUN_0B9E0(0xab, 0xaa, 0x10f, 0xb8, 0);
-    for (i = 0; i < g_C9BE; i++)
-        FUN_13913(x, g_C99C[i] * 15 + 0x2f, g_C9C2);
-    if (selected == g_C9AE) FUN_13913(0x2c, 0xac, g_C9C8);
-    else FUN_13913(0x2b, 0xab, g_C9C8);
-    if (selected == g_C980) FUN_13913(0xad, 0xac, g_C9C0);
-    else FUN_13913(0xac, 0xab, g_C9C0);
-    if (g_C9B2 >= 0) {
-        if (selected == g_C9B6) FUN_13913(0x54, 0xac, g_C9C6);
-        else FUN_13913(0x53, 0xab, g_C9C6);
-    } else FUN_13913(0x53, 0xab, g_C9BA);
-    if (g_C9B4 >= 0) {
-        if (selected == g_C9AC) FUN_13913(0x7b, 0xac, g_D496);
+    for (i = 0; i < num_saved_game_slots; i++)
+        FUN_13913(x, saved_game_slots[i] * 15 + 0x2f, saved_game_box);
+    if (selected == quit_game_control) FUN_13913(0x2c, 0xac, quit_game_button);
+    else FUN_13913(0x2b, 0xab, quit_game_button);
+    if (selected == settings_control) FUN_13913(0xad, 0xac, settings_button);
+    else FUN_13913(0xac, 0xab, settings_button);
+    if (selected_saved_game >= 0) {
+        if (selected == load_game_control) FUN_13913(0x54, 0xac, load_game_button);
+        else FUN_13913(0x53, 0xab, load_game_button);
+    } else FUN_13913(0x53, 0xab, load_game_button_disabled);
+    if (selected_save_slot >= 0) {
+        if (selected == save_game_control) FUN_13913(0x7b, 0xac, g_D496);
         else FUN_13913(0x7a, 0xab, g_D496);
-    } else FUN_13913(0x7a, 0xab, g_C99A);
-    if (selected == g_C9B0) FUN_13913(0xe8, 0xac, g_C9C4);
-    else FUN_13913(0xe7, 0xab, g_C9C4);
+    } else FUN_13913(0x7a, 0xab, save_game_button_disabled);
+    if (selected == ok_control) FUN_13913(0xe8, 0xac, ok_button);
+    else FUN_13913(0xe7, 0xab, ok_button);
     FUN_0C6BD(0, colors);
     FUN_0CA11(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }
