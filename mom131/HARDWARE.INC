@@ -24,6 +24,8 @@ INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
 ; BIOS video functions (INT_VIDEO, number in AH)
 VIDEO_SET_MODE  EQU 00h         ; set video mode: AL = mode
+VIDEO_TELETYPE  EQU 0Eh         ; write character AL as a teletype on page BH (colour BL in graphics
+                                ; modes); ASCII_BEL beeps the speaker instead
 VIDEO_PALETTE   EQU 10h         ; palette and DAC services: subfunction in AL
 
 ; BIOS video modes
@@ -54,6 +56,7 @@ DOS_EXIT        EQU 4Ch         ; end the program with return code AL
 DOS_STRING_END  EQU '$'         ; ends the string DOS_PRINT_STRING writes
 ASCII_CR        EQU 0Dh         ; carriage return
 ASCII_LF        EQU 0Ah         ; line feed
+ASCII_BEL       EQU 07h         ; bell: VIDEO_TELETYPE sounds a beep for it
 DOS_DRIVE_A     EQU 'A'         ; letter of drive 0 (0 = A numbering); drive n is DOS_DRIVE_A + n
 DOS_DRIVE_SEP   EQU ':'         ; follows the drive letter in a path
 DOS_PATH_SEP    EQU '\'         ; separates directories in a path
@@ -62,6 +65,7 @@ DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
+VGA_SCREEN_ROWS EQU 200         ; pixel rows of the 320x200 screen
 VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plane (16000)
 VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
                                 ; at VGA_SEGMENT + n * VGA_PAGE_PARAS, at CRTC address n * 4000h
@@ -132,3 +136,4 @@ EMS_VERSION_4   EQU 40h         ; version 4.0 in EMS_GET_VERSION's BCD
 EMS_FRAME_PAGES EQU 4           ; 16K physical pages in the page frame, numbered 0 to 3
 EMS_PAGE_SIZE   EQU 4000h       ; bytes of a logical or physical page (16K)
 GC_BM_CPU       EQU 0FFh        ; bit mask: every bit from the CPU, the BIOS default
+KEYBOARD_READ   EQU 00h         ; wait for a keystroke and take it from the buffer: AH = scan code,
