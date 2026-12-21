@@ -16,6 +16,7 @@
    FUN_13DFC: reads picture dimensions, prepares drawing coordinates, and draws the picture.
    FUN_13E7D: draws a picture mapped onto a four-corner quad, sorting the corners by x and
      drawing it in up to three vertical strips with FUN_17E33 or FUN_17FAF; returns 0 if off-clip.
+   FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
@@ -756,9 +757,30 @@ void far FUN_14F38(void)
 
 void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9, int *p10, int *p11)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int cx;
+    int cy;
+    int t;
+
+    cx = *p4 + p2 / 2;
+    cy = *p5 + p3 / 2;
+    *p6 = *p4 + p2 - 1;
+    *p7 = *p5;
+    *p8 = *p4 + p2 - 1;
+    *p9 = *p5 + p3 - 1;
+    *p10 = *p4;
+    *p11 = *p5 + p3 - 1;
+    t = *p4;
+    *p4 = cx + FUN_17CFB(p1, *p4 - cx) - FUN_17D89(p1, (*p5 - cy) * 12) / 10;
+    *p5 = cy + FUN_17CFB(p1, *p5 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    t = *p6;
+    *p6 = cx + FUN_17CFB(p1, *p6 - cx) - FUN_17D89(p1, (*p7 - cy) * 12) / 10;
+    *p7 = cy + FUN_17CFB(p1, *p7 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    t = *p8;
+    *p8 = cx + FUN_17CFB(p1, *p8 - cx) - FUN_17D89(p1, (*p9 - cy) * 12) / 10;
+    *p9 = cy + FUN_17CFB(p1, *p9 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
+    t = *p10;
+    *p10 = cx + FUN_17CFB(p1, *p10 - cx) - FUN_17D89(p1, (*p11 - cy) * 12) / 10;
+    *p11 = cy + FUN_17CFB(p1, *p11 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
 }
 
 void far FUN_152D2(int p1, int p2, register int p3)
