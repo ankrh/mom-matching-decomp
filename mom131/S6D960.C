@@ -1,4 +1,5 @@
 /* FUN_6D960 clears 300 bytes of the selected buffer.
+   FUN_6D9A2 tests the selected buffer bit and the map square at a coordinate.
    FUN_6DA0F sets the bit for a coordinate in the selected buffer.
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
    FUN_6DFB1 tests whether the selected map square has a nonzero g_9CB0 value.
@@ -18,9 +19,19 @@ void far FUN_6D960(int p1)
     }
 }
 
-int far FUN_6D9A2(int p1, int p2, int p3)
+int far FUN_6D9A2(register int p1, register int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int a, b, index;
+    index = p2 * 60 + p1;
+    if (p3 == 0)
+        a = FUN_103A4(index, g_9396);
+    else
+        a = FUN_103A4(index, g_9392);
+    b = FUN_6DFB1(p1, p2, p3);
+    if (a != 0 && b == 1)
+        return 1;
+    else
+        return 0;
 }
 
 void far FUN_6DA0F(int p1, int p2, int p3)
