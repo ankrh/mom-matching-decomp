@@ -4,6 +4,7 @@
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
+ * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
@@ -201,8 +202,39 @@ int far FUN_A312E(int p1, int p2)
 
 int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int i, cost, count, val, index, pick;
+    unsigned char list[60];
+    register int realm;
+    register int n;
+
+    for (i = 0; i < 10; i++) p4[i] = 0;
+    n = 0;
+    for (i = 1; i < 214; i++) {
+        realm = g_912C[i].f_17;
+        index = (i - 1) % 40;
+        if (realm != 5 && (g_9ECA[p1].f_5A[realm] == 0 || g_9ECA[p2].f_5A[realm] == 0)) {
+            i += 39;
+            continue;
+        }
+        if (g_9ECA[p2].f_264[realm][index] != 2 || g_9ECA[p1].f_264[realm][index] == 2)
+            continue;
+        list[n++] = i;
+    }
+    count = 0;
+    if (n > 0) {
+        for (i = 0; i < 100 && count < 10; i++) {
+            pick = FUN_0FFA8(n) - 1;
+            val = list[pick];
+            list[pick] = 0;
+            if (val == 0) continue;
+            cost = FUN_A312E(p1, val);
+            if (cost < p3) continue;
+            realm = g_912C[val].f_17;
+            index = (val - 1) % 40;
+            p4[count++] = val;
+        }
+    }
+    return count;
 }
 
 void far FUN_A33CE(int p1, int p2, int p3)
