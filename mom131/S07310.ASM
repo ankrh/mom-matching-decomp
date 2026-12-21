@@ -13,9 +13,9 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        PUBLIC  _g_71E6, _g_71E8
-_g_71E6 dw      0                       ; FUN_07317: DOS's critical-error vector, offset
-_g_71E8 dw      0                       ; ... and segment
+        PUBLIC  _saved_critical_error_off, _saved_critical_error_seg
+_saved_critical_error_off dw      0                       ; FUN_07317: DOS's critical-error vector, offset
+_saved_critical_error_seg dw      0                       ; ... and segment
 _DATA   ENDS
 
 S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -42,7 +42,7 @@ disk_drive      EQU     <word ptr [bp+6]>       ; drive to test: 1 = A, 2 = B
 ; Returns AX = -1 (DOS_BAD_DRIVE) if DOS could not read the drive, 0 if it could. Changes BX,
 ; CX, DX and the flags; saves ES, DS, SI and DI.
 ;
-; It does not restore the old critical-error vector: it reloads it from _g_71E6 and _g_71E8
+; It does not restore the old critical-error vector: it reloads it from _saved_critical_error_off and _saved_critical_error_seg
 ; while DS still holds CS, so it reads the words at those offsets in its own code segment, not
 ; the copy in DGROUP, and leaves them as the INT_CRITICAL_ERROR vector.
 _FUN_07317 PROC FAR
@@ -57,8 +57,8 @@ _FUN_07317 PROC FAR
         mov     al, INT_CRITICAL_ERROR
         mov     ah, DOS_GET_VECTOR
         int     INT_DOS                         ; ES:BX = vector
-        mov     word ptr _g_71E6, bx
-        mov     word ptr _g_71E8, es
+        mov     word ptr _saved_critical_error_off, bx
+        mov     word ptr _saved_critical_error_seg, es
 
         ; Point it at L07314, which ignores the error
         mov     ax, cs
@@ -87,8 +87,8 @@ L0734F:
         push    ax
 
         ; Put the critical-error vector back (but DS = CS here: see the header)
-        mov     dx, word ptr _g_71E6
-        mov     ds, word ptr _g_71E8
+        mov     dx, word ptr _saved_critical_error_off
+        mov     ds, word ptr _saved_critical_error_seg
         mov     al, INT_CRITICAL_ERROR
         mov     ah, DOS_SET_VECTOR
         int     INT_DOS
