@@ -3,6 +3,7 @@
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
+ * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
  * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the FUN_51C3C/FUN_51DAF tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the FUN_51C9B/51DB8/51BBC/51E11 tests.
@@ -81,10 +82,68 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6A5E2(void)
+void far FUN_6A5E2(int kind, int n, int *px, int *py)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    switch (kind) {
+    case 1:
+        x = 1; y = 8;
+        break;
+    case 2:
+        if (n == 0) x = -8; else x = 8;
+        y = 9;
+        break;
+    case 3:
+        if (n == 0) { x = 0; y = 4; }
+        else {
+            if (n == 1) x = -7; else x = 8;
+            y = 10;
+        }
+        break;
+    case 4:
+        if (n == 0) { x = 1; y = 3; }
+        else if (n == 1) { x = -9; y = 8; }
+        else if (n == 2) { x = 11; y = 8; }
+        else { x = 1; y = 13; }
+        break;
+    case 5:
+        if (n == 0) { x = 1; y = 3; }
+        else if (n == 1) { x = -9; y = 8; }
+        else if (n == 2) { x = 1; y = 8; }
+        else if (n == 3) { x = 9; y = 8; }
+        else { x = 1; y = 14; }
+        break;
+    case 6:
+        if (n == 0) { x = 1; y = 3; }
+        else if (n == 1) { x = 4; y = 7; }
+        else if (n == 2) { x = -10; y = 8; }
+        else if (n == 3) { x = 10; y = 10; }
+        else if (n == 4) { x = -3; y = 11; }
+        else { x = 1; y = 15; }
+        break;
+    case 7:
+        if (n == 0) { x = 1; y = 3; }
+        else if (n == 1) { x = 6; y = 6; }
+        else if (n == 2) { x = -9; y = 8; }
+        else if (n == 3) { x = 1; y = 8; }
+        else if (n == 4) { x = 10; y = 8; }
+        else if (n == 5) { x = -3; y = 11; }
+        else { x = 1; y = 14; }
+        break;
+    case 8:
+        if (n == 0) { x = 1; y = 3; }
+        else if (n == 1) { x = 6; y = 6; }
+        else if (n == 2) { x = -2; y = 7; }
+        else if (n == 3) { x = -10; y = 8; }
+        else if (n == 4) { x = 10; y = 8; }
+        else if (n == 5) { x = 3; y = 9; }
+        else if (n == 6) { x = -5; y = 11; }
+        else { x = 1; y = 14; }
+        break;
+    }
+    *px = x;
+    *py = y;
 }
 
 int far FUN_6A7C0(int unit, long flag, char *msg)
