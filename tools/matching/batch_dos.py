@@ -12,6 +12,9 @@ match into the version's source.
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
     batch_dos.py integrate RUN_DIR... [--commit] [--asm-ok]
                                            judge and integrate finished runs, run no agent
+    batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit]
+                                           one agent per subject over the matched source
+                                           (uncontort, asm_hw, names_data): see SWEEPS
 
 SEGS is a comma list of segment starts (S80330, M0A2B0 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
@@ -1380,57 +1383,91 @@ def repair(a):
     return 0
 
 # ---------------------------------------------------------------------------------------------
-# UNCONTORT (TASKS.md): one agent per subject, a global or record and the candidate forms
-# (contorted_dos) that concern it. A subjects file is a JSON list of
-# {"name": ..., "match": a regex over a candidate's "KIND FILE:LINE: TEXT"}.
+# Sweeps over the matched source: one agent per subject, its prompt by kind (project.json's
+# prompts), its changes judged by verifying the whole version. A subjects file is a JSON list of
+# {"name": ..., and any of:
+#   "match": a regex over contorted_dos's candidates ("KIND FILE:LINE: TEXT"), listed for it,
+#   "files": the version's files it may change (default every source file, both headers and
+#            symbols.json),
+#   "note": a line of guidance}.
+# names_data: the agent also writes names.txt, `OLD NEW` pairs for rename_dos.py, which the judge
+# and the merge apply after its other changes.
+
+SWEEPS = ('uncontort', 'asm_hw', 'names_data')
+
 
 def subject_rows(subject, version=VERSION):
     """The candidates of a subject in a version directory: ['KIND FILE:LINE: TEXT']."""
+    if not subject.get('match'):
+        return []
     pat = re.compile(subject['match'])
     rows = [f'{k} {f}:{i}: {t}' for k, found in contorted.candidates(version).items()
             for f, i, t in found]
     return [r for r in rows if pat.search(r)]
 
 
-def uncontort_one(a, lock, subject, agent):
+def sweep_one(a, lock, kind, subject, agent):
     stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
     name = re.sub(r'\W+', '_', subject['name'])
-    run_dir = os.path.join(a.runs_dir, 'uncontort', f'{name}-{agent}-{stamp}')
+    run_dir = os.path.join(a.runs_dir, kind, f'{name}-{agent}-{stamp}')
     with lock:                                  # the version's files as of one integration
         task_dir(run_dir, a.exe)
         rows = subject_rows(subject)
     shutil.copy2(SETTINGS, run_dir)
-    kinds = contorted.__doc__.split('Kinds:\n')[1]
-    write_lf(os.path.join(run_dir, 'candidates.txt'),
-             '\n'.join(rows) + '\n\nKinds:\n' + kinds)
-    prompt = open(os.path.join(REPO, PROJECT['prompts']['uncontort']), encoding='utf-8').read().format(
-        subject=subject['name'], tools=tools_sentence(agent))
+    if os.path.exists(os.path.join(REPO, 'GLOSSARY.md')):
+        shutil.copy2(os.path.join(REPO, 'GLOSSARY.md'), run_dir)
+    if kind == 'uncontort':
+        kinds = contorted.__doc__.split('Kinds:\n')[1]
+        write_lf(os.path.join(run_dir, 'candidates.txt'), '\n'.join(rows) + '\n\nKinds:\n' + kinds)
+    files = subject.get('files')
+    prompt = open(os.path.join(REPO, PROJECT['prompts'][kind]), encoding='utf-8').read().format(
+        subject=subject['name'], files=', '.join(f'`src/{f}`' for f in files or []) or 'any',
+        note=subject.get('note', ''), tools=tools_sentence(agent))
     write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
     s = run_agent(agent, prompt, run_dir, a.runs_dir, a.timeout, None)
-    verdict, detail = judge_uncontort(run_dir)
-    left = len(subject_rows(subject, os.path.join(run_dir, 'src')))
+    if s.get('agent_error') and not s['attempts']:
+        verdict, detail = 'agent_error', (s.get('final') or '')[:200]
+    else:
+        verdict, detail = judge_sweep(run_dir, kind, files)
+    left = len(subject_rows(subject, os.path.join(run_dir, 'src'))) if rows else 0
     with lock:
         outcome = verdict
         if verdict == 'pass':
             outcome, detail = integrate_all(run_dir, a.exe, a.commit, agent,
-                                            f'{os.path.basename(VERSION)}: uncontort {subject["name"]}')
-        row = {'subject': subject['name'], 'agent': agent, 'started': stamp, 'run_dir': run_dir,
-               'outcome': outcome, 'detail': detail, 'candidates': len(rows), 'left': left,
-               'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'], 'timed_out': s['timed_out'],
-               'final': s.get('final'), 'agent_error': s.get('agent_error')}
-        with open(os.path.join(a.runs_dir, 'uncontort.jsonl'), 'a', encoding='utf-8') as f:
+                                            f'{os.path.basename(VERSION)}: {kind.replace("_", "-")} '
+                                            f'{subject["name"]}', kind)
+        row = {'kind': kind, 'subject': subject['name'], 'agent': agent, 'started': stamp,
+               'run_dir': run_dir, 'outcome': outcome, 'detail': detail, 'candidates': len(rows),
+               'left': left, 'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'],
+               'timed_out': s['timed_out'], 'final': s.get('final'),
+               'agent_error': s.get('agent_error'), 'limit': s.get('limit')}
+        with open(os.path.join(a.runs_dir, f'{kind}.jsonl'), 'a', encoding='utf-8') as f:
             f.write(json.dumps(row) + '\n')
         cost = s.get('cost_usd')
-        print(f"{subject['name']}: {outcome} {detail}  {len(rows)} -> {left} candidates  "
-              f"${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s", flush=True)
-    return cost or 0
+        print(f"{dt.datetime.now():%H:%M} {subject['name']}: {outcome} {detail}"
+              + (f'  {len(rows)} -> {left} candidates' if rows else '')
+              + f"  ${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s", flush=True)
+    return row
 
 
-def judge_uncontort(run_dir):
-    """A run counts when it adds and removes no file, leaves matches.json alone, adds no assembly
-    or code as bytes, and the pristine harness verifies its whole version."""
+def apply_names(run_dir, version):
+    """rename_dos.py with the run's names.txt on version, which it writes only if the result
+    verifies: (ok, its output). No names.txt, or an empty one, is nothing to do."""
+    path = os.path.join(run_dir, 'names.txt')
+    if not os.path.exists(path) or not open(path, encoding='utf-8').read().split():
+        return True, ''
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'rename_dos.py'), '--from', path,
+                        '--version', version], capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def judge_sweep(run_dir, kind, files=None):
+    """A run counts when it adds and removes no file, changes only its files (default every
+    source file, both headers and symbols.json), adds no assembly or code as bytes to C (an
+    asm_hw run may change its assembly), and the pristine harness verifies its whole version,
+    with a names_data run's names.txt applied."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
-    allowed = tuple(f for f in version_files(base) if f != 'matches.json')
+    allowed = tuple(files) if files else tuple(f for f in version_files(base) if f != 'matches.json')
     vdir = os.path.join(run_dir, '_verify')
     shutil.rmtree(vdir, ignore_errors=True)
     os.makedirs(vdir)
@@ -1440,12 +1477,18 @@ def judge_uncontort(run_dir):
         return bad
     added = []
     for f in allowed:
-        if f.upper().endswith(('.C', '.H', '.ASM')):
+        if f.upper().endswith(('.C', '.H')) and os.path.exists(os.path.join(base, f)):
             old = set(read_lf(os.path.join(base, f)).splitlines())
             added += [ln for ln in read_lf(os.path.join(src, f)).splitlines() if ln not in old]
-    bad = next((m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
+    bad = None if kind == 'asm_hw' else next(
+        (m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
     if bad:
         return 'not_c', f'adds {bad.group(0).strip()}'
+    if kind == 'names_data' and os.path.exists(os.path.join(run_dir, 'names.txt')) and \
+            open(os.path.join(run_dir, 'names.txt'), encoding='utf-8').read().split():
+        ok, out = apply_names(run_dir, os.path.join(vdir, 'src'))      # rename_dos verifies
+        write_lf(os.path.join(vdir, 'names.txt'), out + '\n')
+        return ('pass', '') if ok else ('bad_names', out.splitlines()[-1][:200] if out else '')
     r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify',
                         os.path.join(vdir, 'src')], capture_output=True, text=True)
     write_lf(os.path.join(vdir, 'verdict.txt'), r.stdout + r.stderr)
@@ -1474,14 +1517,16 @@ def merge_symbols(ours, base, theirs):
     return s.text(), conflicts
 
 
-def integrate_all(run_dir, exe_path, commit, agent, message):
+def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
-    still the one the run started from, else merged (merge_elements; symbols.json by name)."""
+    still the one the run started from, else merged (merge_elements; symbols.json by name); then
+    a names_data run's names.txt."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
-    if not changed:
+    names = kind == 'names_data' and os.path.exists(os.path.join(run_dir, 'names.txt'))
+    if not changed and not names:
         return 'no_change', ''
-    saved = {f: read_lf(os.path.join(VERSION, f)) for f in changed}
+    saved = {f: read_lf(os.path.join(VERSION, f)) for f in (version_files(VERSION) if names else changed)}
     tmp = os.path.join(run_dir, '_merge')
     os.makedirs(tmp, exist_ok=True)
     merged, conflicts = {}, 0
@@ -1492,6 +1537,8 @@ def integrate_all(run_dir, exe_path, commit, agent, message):
             continue
         if f == 'symbols.json':
             merged[f], c = merge_symbols(saved[f], was, theirs)
+        elif f.upper().endswith('.INC'):
+            merged[f], c = merge_include(saved[f], was, theirs), 0
         else:
             merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '', strict=True)
         conflicts += c
@@ -1499,31 +1546,65 @@ def integrate_all(run_dir, exe_path, commit, agent, message):
         return 'conflict', f'{conflicts} conflicts'
     for f, text in merged.items():
         write_lf(os.path.join(VERSION, f), text)
+    if names:
+        ok, out = apply_names(run_dir, VERSION)
+        if not ok:
+            restore(saved)
+            return 'bad_names', out.splitlines()[-1][:200] if out else ''
     return settle(run_dir, saved, exe_path, commit, message, trailer=MATCHERS[agent])
 
 
-def uncontort(a):
+def merge_include(ours, base, theirs):
+    """An assembly include file both sides added to (HARDWARE.INC): ours, with each line theirs
+    added after the line before it there, unless it defines (EQU) a name ours already has."""
+    def name(ln):
+        m = re.match(r'\s*(\w+)\s+EQU\b', ln, re.I)
+        return m and m.group(1).upper()
+    out, old = ours.split('\n'), set(base.split('\n'))
+    have = {name(ln) for ln in out} - {None}
+    prev = None
+    for ln in theirs.split('\n'):
+        if ln not in old and ln not in out and name(ln) not in have:
+            at = out.index(prev) + 1 if prev in out else len(out)
+            out.insert(at, ln)
+            have.add(name(ln))
+        prev = ln
+    return '\n'.join(out)
+
+
+def sweep(a):
+    """Run a.kind's agent on each subject, a.jobs at once. A run the service stops for a usage
+    limit is retried once the window resets; no run starts while one waits."""
     subjects = json.load(open(a.subjects, encoding='utf-8'))
     if a.only:
         subjects = [s for s in subjects if s['name'] in a.only.split(',')]
     for s in subjects:
-        print(f"{s['name']}: {len(subject_rows(s))} candidates", flush=True)
-    if a.cmd == 'uncontort-plan':
+        print(f"{s['name']}: {len(subject_rows(s))} candidates" if s.get('match') else s['name'],
+              flush=True)
+    if a.plan:
         return 0
     agents = a.agent.split(',')
     if any(x not in MATCHERS for x in agents):
         sys.exit(f'agents AGENTS.md accepts: {", ".join(MATCHERS)}')
     ensure_python(a.runs_dir)
-    lock = threading.Lock()
-    spent, costs = 0.0, []
+    lock, gate = threading.Lock(), threading.Lock()
+    hold = [0.0]                                # no run starts before this time
     def one(k_s):
-        nonlocal spent
         k, s = k_s
-        if a.max_cost is not None and spent >= a.max_cost:
-            return 0
-        c = uncontort_one(a, lock, s, agents[k % len(agents)])
-        spent += c
-        return c
+        while True:
+            with gate:
+                wait = hold[0] - time.time()
+            if wait > 0:
+                time.sleep(wait)
+                continue
+            row = sweep_one(a, lock, a.kind, s, agents[k % len(agents)])
+            if row['outcome'] != 'agent_error':
+                return row.get('cost_usd') or 0
+            resets = (row.get('limit') or {}).get('resets_at') or time.time() + PAUSE_MIN * 60
+            with gate:
+                hold[0] = max(hold[0], resets + MARGIN_S)
+            print(f'{dt.datetime.now():%H:%M} usage limit: no run starts before '
+                  f'{dt.datetime.fromtimestamp(hold[0]):%H:%M}', flush=True)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         costs = list(ex.map(one, enumerate(subjects)))
     print(f'spent ${sum(costs):.2f}')
@@ -1570,9 +1651,11 @@ def main():
         p.add_argument('--jobs', type=int, default=4)
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
         p.add_argument('--commit', action='store_true', help='commit each repaired file')
-    for name in ('uncontort', 'uncontort-plan'):
+    for name in ('sweep',):
         p = sub.add_parser(name)
-        p.add_argument('subjects', help='a JSON list of {"name", "match"}')
+        p.add_argument('kind', choices=SWEEPS)
+        p.add_argument('subjects', help='a JSON list of subjects (see SWEEPS)')
+        p.add_argument('--plan', action='store_true', help='list the subjects, run nothing')
         p.add_argument('--only', help='comma list of subject names to restrict it to')
         p.add_argument('--exe', help="the executable the merges' checks start from (default: the main one)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
@@ -1613,8 +1696,8 @@ def main():
                      f'and several only with --split')
     if a.cmd in ('repair', 'repair-plan'):
         return repair(a)
-    if a.cmd in ('uncontort', 'uncontort-plan'):
-        return uncontort(a)
+    if a.cmd == 'sweep':
+        return sweep(a)
 
     inv = Inventory(a.exe)
     inv.run()
