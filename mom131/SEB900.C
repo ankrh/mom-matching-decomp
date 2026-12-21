@@ -4,8 +4,8 @@
  */
 #include "MOM.H"
 struct Help_Record *help_record;
-char g_7118[5] = "\271////";
-char g_711D[5] = "\2707777";
+char help_title_colors[5] = "\271////";
+char help_text_colors[5] = "\2707777";
 
 void far FUN_EB900(int entry)
 {
@@ -68,7 +68,7 @@ void far FUN_EB900(int entry)
     y = 2;
     e = entry;
     for (i = 0; i < count; i++) {
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         FUN_08C3F("help", 2, (char *)help_record, e, 1, 0x418);
         if (help_record->text[0] == 0) y += lineH + 4;
         else y += lineH + FUN_0ECA8(0xb4, help_record->text) + 6;
@@ -105,9 +105,9 @@ void far FUN_EB900(int entry)
             if (cur < 0xfa) FUN_15FD4(pic);
             FUN_152D2(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
         }
-        FUN_0C6BD(4, g_7118);
+        FUN_0C6BD(4, help_title_colors);
         FUN_0CC63(textX + x + 0x12, y + textDy, (char *)help_record);
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         y += lineH;
         FUN_0E3D1(x + 0x14, y, 0xb4, help_record->text, 0);
         if (help_record->text[0] == 0) y += 4;

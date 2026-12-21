@@ -1515,13 +1515,13 @@ void far FUN_40A89(void)
     FUN_0B2A7();
     FUN_13A01(x, y + h + 0x18, breakdown_bottom_picture);
     row = y + 0x1A;
-    FUN_0C6BD(4, g_7118);
+    FUN_0C6BD(4, help_title_colors);
     switch (breakdown_page) {
     case 0:
     case 1:
         FUN_0CA11(x + 0x67, row, "Food");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1565,7 +1565,7 @@ void far FUN_40A89(void)
     case 2:
         FUN_0CA11(x + 0x67, row, "Production");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1605,7 +1605,7 @@ void far FUN_40A89(void)
     case 3:
         FUN_0CA11(x + 0x67, row, "Building Maintenance");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         n = num_breakdown_rows;
         if (n > 0x11) {
             FUN_0CC63(0xD9, 0xA7, "More");
@@ -1638,7 +1638,7 @@ void far FUN_40A89(void)
     case 4:
         FUN_0CA11(x + 0x67, row, "Gold");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1678,7 +1678,7 @@ void far FUN_40A89(void)
     case 5:
         FUN_0CA11(x + 0x67, row, "Magical Power");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
@@ -1731,7 +1731,7 @@ void far FUN_40A89(void)
     case 6:
         FUN_0CA11(x + 0x67, row, "Spell Research");
         row += 0xC;
-        FUN_0C6BD(1, g_711D);
+        FUN_0C6BD(1, help_text_colors);
         cur = 0;
         max = 0;
         save = row;
