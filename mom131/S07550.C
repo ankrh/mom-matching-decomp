@@ -4,6 +4,7 @@
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
    FUN_07795: updates the lowest recorded free memory value.
+   FUN_078A9: writes a string and its attribute to text-mode video memory.
  */
 #include "MOM.H"
 int g_71EA = 64000;
@@ -105,8 +106,34 @@ void far FUN_077AD(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_078A9(void)
+void far FUN_078A9(int x, volatile int y, int a, int b, char *text, unsigned segment)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int attr;
+    if (!segment) {
+        /* DS copy */
+        asm mov ax, ds
+        asm mov segment, ax
+    }
+    attr = ((((b << 1) << 1) << 1) << 1) + a;
+    _AX = (((y << 1 << 1) + y) << 1) + 0xb800;
+    /* ES saved around a far access; DS switched for a string loop. */
+    asm mov es, ax
+    asm mov di, x
+    asm shl di, 1
+    asm push ds
+    asm mov si, text
+    asm mov bx, attr
+    asm mov ax, segment
+    asm mov ds, ax
+loop1:
+    asm lodsb
+    asm cmp al, 0
+    asm je done1
+    asm stosb
+    asm mov al, bl
+    asm stosb
+    asm jmp loop1
+done1:
+    asm pop ds
 }
 
