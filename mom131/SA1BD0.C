@@ -2,6 +2,7 @@
  * FUN_A1BD0 initializes resources for the HIRE screen.
  * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
+ * FUN_A1EB4 loads hire screen resources and a hero's name.
  */
 #include "MOM.H"
 void far FUN_A1BD0(void)
@@ -84,10 +85,22 @@ void far FUN_A1D62(void)
     FUN_22515();
 }
 
-void far FUN_A1EB4(void)
+void far FUN_A1EB4(int n)
 {
-    "NAMES";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int i = n;
+    FUN_181FC(1, 0xEE);
+    FUN_07DE7(g_998E);
+    FUN_07AC1();
+    FUN_6A2A4();
+    g_C086 = FUN_07E1C(g_998E, 0x12F);
+    g_C9E8 = FUN_08283("HIRE", 0, g_998E);
+    g_C8DC = FUN_07E1C(g_998E, 30);
+    g_C9E4 = FUN_08283("HIRE", 4, g_998E);
+    g_C9DE = FUN_07B09(13);
+    if (i > 34)
+        FUN_6A2D5(i, 1);
+    else
+        FUN_08C3F("NAMES", 0, g_C9DE, i, 1, 13);
 }
 
 void far FUN_A1F6E(void)
