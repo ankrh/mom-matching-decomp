@@ -1,4 +1,6 @@
 /*
+ * FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input
+ *   (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact.
  * FUN_54EF3 draws the magic screen, including power allocations, spells and wizard relations.
  * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
@@ -10,22 +12,201 @@
 #include "MOM.H"
 void far FUN_54860(void)
 {
-    "RVL";
-    "PWR";
-    "DESTIN";
-    "X";
-    "\033";
-    "Write it up, give me a save game.";
-    "Do you wish to cancel your \002";
-    "\001 spell.";
-    "You may not contact other wizards while you are banished.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int input;
+    int quit;
+    signed char *spells;
+    int redraw;
+    int hk_x;
+    int x1, y1, x2, y2;
+    int hk_esc;
+    int hk_dest;
+    int hk_ok;
+    int hk_alch;
+
+    FUN_1A147();
+    FUN_7B2EC();
+    redraw = 0;
+    for (i = 0; i < 4; i++) {
+        g_BB7A[i].f_00 = 0x106;
+        g_BB7A[i + 10].f_00 = -1;
+    }
+    g_C214 = 0;
+    for (i = 1; i < g_BD9C; i++) {
+        g_C20C[g_C214] = -2;
+        g_BB7A[g_C214].f_00 = 0x107;
+        g_BB7A[g_C214 + 10].f_00 = -1;
+        if (g_9CC8[i].f_03 == 1) {
+            g_C20C[g_C214] = -1;
+            g_BB7A[g_C214].f_00 = 0x106;
+        }
+        if (g_9CC8[i].f_03 == 1 && g_9ECA[g_BD8C].f_128[i] == 1) {
+            g_C20C[g_C214] = i;
+            g_BB7A[g_C214].f_00 = -1;
+            g_BB7A[g_C214 + 10].f_00 = 0x10f;
+        }
+        g_C214++;
+    }
+    FUN_561EE();
+    g_C252 = g_9ECA[0].f_2C / 2;
+    g_C250 = g_9ECA[0].f_2A / 2;
+    g_C24E = 50 - g_C252 - g_C250;
+    g_C246 = g_C252;
+    g_C244 = g_C250;
+    g_C242 = g_C24E;
+    FUN_95E3B();
+    FUN_22515();
+    FUN_224B9(0x25, 0x248, 1);
+    g_C236 = 0;
+    FUN_56155();
+    g_C234 = 0;
+    if (g_C238 > 18) g_C234 = 1;
+    g_C20A = FUN_452A0(g_BD8C);
+    FUN_1FC82(1);
+    quit = 0;
+    hk_ok = FUN_1D577("RVL");
+    hk_alch = FUN_1D577("PWR");
+    hk_dest = FUN_1D577("DESTIN");
+    while (quit == 0) {
+        FUN_07246();
+        FUN_1FB53(hk_dest);
+        FUN_55E9C();
+        hk_x = FUN_1DF57("X");
+        hk_esc = FUN_1DF57("\033");
+        input = FUN_1FC38();
+        if (input == hk_ok) {
+            FUN_45A86();
+            redraw = 1;
+        }
+        if (input == hk_alch) {
+            FUN_98706();
+            redraw = 1;
+        }
+        if (input == hk_dest) {
+            FUN_CF622("Write it up, give me a save game.");
+            FUN_224B9(0x25, 0x248, 1);
+            FUN_1A147();
+            FUN_7B2EC();
+            redraw = 1;
+        }
+        if (input == g_C248) {
+            FUN_071FF();
+            g_947E = !g_947E;
+        }
+        if (input == g_C24C) {
+            FUN_071FF();
+            g_9482 = !g_9482;
+        }
+        if (input == g_C24A) {
+            FUN_071FF();
+            g_9480 = !g_9480;
+        }
+        if (input == g_C240 || input == hk_esc) {
+            FUN_071FF();
+            quit = -1;
+        }
+        for (i = 0; i < g_C22C; i++) {
+            if (g_C230[i] == input && g_C23A[i + g_C236] == g_BD8C) {
+                FUN_071FF();
+                FUN_06637(g_BFBC, "Do you wish to cancel your \002");
+                FUN_08211(g_BFBA, 0, &g_912C[g_C23C[i + g_C236]]);
+                FUN_065FE(g_BFBC, g_BFBA);
+                FUN_065FE(g_BFBC, "\001 spell.");
+                if (FUN_CF300(g_BFBC) == 1) {
+                    spells = g_9ECA[0].f_482;
+                    spells[g_912C[g_C23C[i + g_C236]].f_20.w] = 0;
+                    if (g_912C[g_C23C[i + g_C236]].f_20.w == 7) FUN_6DA79();
+                    if (g_912C[g_C23C[i + g_C236]].f_20.w == 6) g_912A = 0;
+                    g_C236 = 0;
+                    FUN_56155();
+                    g_C234 = 0;
+                    if (g_C238 > 18) g_C234 = 1;
+                }
+                FUN_224B9(0x25, 0x248, 1);
+                FUN_1A147();
+                FUN_7B2EC();
+                redraw = 1;
+                FUN_1E9D3();
+                hk_ok = FUN_1D577("RVL");
+                hk_alch = FUN_1D577("PWR");
+                hk_dest = FUN_1D577("DESTIN");
+                break;
+            }
+        }
+        if (input == g_C23E) {
+            FUN_071FF();
+            FUN_56437(0x50, 0x3c);
+            FUN_224B9(0x25, 0x248, 1);
+            FUN_561EE();
+            FUN_56155();
+            redraw = 1;
+            if (g_C90E + g_9ECA[0].f_25C > g_9ECA[0].f_56)
+                g_C90A = g_9ECA[0].f_56;
+            else if (g_C90E + g_9ECA[0].f_25C > 0)
+                g_C90A = g_C90E + g_9ECA[0].f_25C;
+            else
+                g_C90A = 0;
+            FUN_1A147();
+            FUN_7B2EC();
+            g_9C8E = 3;
+            FUN_1E9D3();
+            hk_ok = FUN_1D577("RVL");
+            hk_alch = FUN_1D577("PWR");
+            hk_dest = FUN_1D577("DESTIN");
+            redraw = 1;
+        }
+        for (i = 0; i < g_C214; i++) {
+            if (-g_C22E[i] == input && g_C20C[i] > 0) {
+                FUN_071FF();
+                x1 = i * 0x4d + 0x1d;
+                y1 = 10;
+                x2 = x1 + 0x1e;
+                y2 = y1 + 0x1e;
+                FUN_56D20(g_C20C[i], x1, y1, x2, y2);
+                FUN_561EE();
+                FUN_56155();
+                FUN_224B9(0x25, 0x248, 1);
+                FUN_1A147();
+                FUN_7B2EC();
+                FUN_1E9D3();
+                hk_ok = FUN_1D577("RVL");
+                hk_alch = FUN_1D577("PWR");
+                hk_dest = FUN_1D577("DESTIN");
+                redraw = 1;
+                break;
+            }
+        }
+        for (i = 0; i < g_C214; i++) {
+            if (g_C22E[i] == input && g_C20C[i] > 0) {
+                if (g_9ECA[g_BD8C].f_52 == 0xd6) {
+                    FUN_CF622("You may not contact other wizards while you are banished.");
+                } else {
+                    FUN_071FF();
+                    g_C3FE = g_C20C[i];
+                    g_9990 = 15;
+                    quit = 2;
+                }
+                break;
+            }
+        }
+        if (FUN_02CC8(input) == g_C232) {
+            FUN_071FF();
+            g_C236 += 18;
+            if (g_C236 >= g_C238) g_C236 = 0;
+            redraw = 1;
+        }
+        if (quit == 0 && redraw == 0) {
+            FUN_54EF3();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+        redraw = 0;
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    g_9990 = 5;
+    if (quit == 2) g_9990 = 15;
 }
 
 void far FUN_54EF3(void)
