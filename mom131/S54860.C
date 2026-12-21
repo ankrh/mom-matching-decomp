@@ -97,7 +97,7 @@ void far FUN_54860(void)
     g_C242 = g_C24E;
     FUN_95E3B();
     FUN_22515();
-    FUN_224B9(0x25, 0x248, 1);
+    FUN_224B9(FUN_54EF3, 1);
     g_C236 = 0;
     FUN_56155();
     g_C234 = 0;
@@ -125,7 +125,7 @@ void far FUN_54860(void)
         }
         if (input == hk_dest) {
             FUN_CF622("Write it up, give me a save game.");
-            FUN_224B9(0x25, 0x248, 1);
+            FUN_224B9(FUN_54EF3, 1);
             FUN_1A147();
             FUN_7B2EC();
             redraw = 1;
@@ -149,10 +149,10 @@ void far FUN_54860(void)
         for (i = 0; i < g_C22C; i++) {
             if (g_C230[i] == input && g_C23A[i + g_C236] == g_BD8C) {
                 FUN_071FF();
-                FUN_06637(g_BFBC, "Do you wish to cancel your \002");
+                strcpy(g_BFBC, "Do you wish to cancel your \002");
                 FUN_08211(g_BFBA, 0, &g_912C[g_C23C[i + g_C236]]);
-                FUN_065FE(g_BFBC, g_BFBA);
-                FUN_065FE(g_BFBC, "\001 spell.");
+                strcat(g_BFBC, g_BFBA);
+                strcat(g_BFBC, "\001 spell.");
                 if (FUN_CF300(g_BFBC) == 1) {
                     spells = g_9ECA[0].f_482;
                     spells[g_912C[g_C23C[i + g_C236]].f_20.w] = 0;
@@ -163,7 +163,7 @@ void far FUN_54860(void)
                     g_C234 = 0;
                     if (g_C238 > 18) g_C234 = 1;
                 }
-                FUN_224B9(0x25, 0x248, 1);
+                FUN_224B9(FUN_54EF3, 1);
                 FUN_1A147();
                 FUN_7B2EC();
                 redraw = 1;
@@ -177,7 +177,7 @@ void far FUN_54860(void)
         if (input == g_C23E) {
             FUN_071FF();
             FUN_56437(0x50, 0x3c);
-            FUN_224B9(0x25, 0x248, 1);
+            FUN_224B9(FUN_54EF3, 1);
             FUN_561EE();
             FUN_56155();
             redraw = 1;
@@ -206,7 +206,7 @@ void far FUN_54860(void)
                 FUN_56D20(g_C20C[i], x1, y1, x2, y2);
                 FUN_561EE();
                 FUN_56155();
-                FUN_224B9(0x25, 0x248, 1);
+                FUN_224B9(FUN_54EF3, 1);
                 FUN_1A147();
                 FUN_7B2EC();
                 FUN_1E9D3();
@@ -230,7 +230,7 @@ void far FUN_54860(void)
                 break;
             }
         }
-        if (FUN_02CC8(input) == g_C232) {
+        if (abs(input) == g_C232) {
             FUN_071FF();
             g_C236 += 18;
             if (g_C236 >= g_C238) g_C236 = 0;
@@ -399,29 +399,29 @@ void far FUN_54EF3(void)
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C62F(0x13);
     FUN_0C701(0xb9);
-    FUN_05CD0(a, g_BFBC, 10);
-    FUN_065FE(g_BFBC, " MP");
+    itoa(a, g_BFBC, 10);
+    strcat(g_BFBC, " MP");
     FUN_0C9DC(0x36, 0xa0, g_BFBC);
     if (g_9ECA[g_BD8C].f_262 == 0)
         FUN_0CC63(0x43, 0xa0, "No Spell");
     else {
-        FUN_05CD0(c, g_BFBC, 10);
-        FUN_065FE(g_BFBC, " RP");
+        itoa(c, g_BFBC, 10);
+        strcat(g_BFBC, " RP");
         FUN_0C9DC(0x65, 0xa0, g_BFBC);
     }
-    FUN_05CD0(b, g_BFBC, 10);
-    FUN_065FE(g_BFBC, " SP");
+    itoa(b, g_BFBC, 10);
+    strcat(g_BFBC, " SP");
     FUN_0C9DC(0x94, 0xa0, g_BFBC);
     FUN_0C54E(1, 3, 0, 0);
     FUN_0C62F(0xf0);
     FUN_0C701(0xe4);
     FUN_0C662(1);
     FUN_0CC63(5, 0xb1, "Casting Skill:");
-    FUN_05CD0(FUN_9801A(g_BD8C) + FUN_BDED6(g_BD8C), g_BFBC, 10);
-    FUN_065FE(g_BFBC, "(");
-    FUN_05CD0(FUN_9801A(g_BD8C), g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, ")");
+    itoa(FUN_9801A(g_BD8C) + FUN_BDED6(g_BD8C), g_BFBC, 10);
+    strcat(g_BFBC, "(");
+    itoa(FUN_9801A(g_BD8C), g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, ")");
     FUN_0C9DC(0x5a, 0xb1, g_BFBC);
     FUN_0CC63(5, 0xb9, "Magic Reserve:");
     if (g_9ECA[0].f_25C > 19999) {
@@ -654,7 +654,7 @@ void far FUN_56437(int x, int y)
     g_C224 = 0;
     g_C222 = 3;
     FUN_1A147();
-    FUN_224B9(0x3e, 0x248, 1);
+    FUN_224B9(FUN_56668, 1);
     FUN_7B41E();
     g_C22A = FUN_07D1E(g_998E, 0x28);
     g_9496 = FUN_08283("MAGIC", 0x34, g_998E);

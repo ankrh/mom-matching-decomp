@@ -1,5 +1,5 @@
 /*
-   FUN_97B30: adds record g_BD92 to g_9EC2 (type, side, x, y, z; type traits from g_019C), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with g_019C f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[FUN_02CC8(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_97B30: adds record g_BD92 to g_9EC2 (type, side, x, y, z; type traits from g_019C), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with g_019C f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's g_9ECA f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at g_9ECA offset 0x25E, plus 10 if p's f_6E is positive.
    FUN_9807C: returns player p's cost for a spell: g_912C f_1A, times 3/2 for realms 0/3 if any player has g_9ECA f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per g_9ECA f_5A count above 7 for the spell's realm (g_912C f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
@@ -80,7 +80,7 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
             FUN_A4DEF(g_BD92);
         g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
     } else if (src < -1) {
-        src = FUN_02CC8(src) - 1;
+        src = abs(src) - 1;
         g_9EC2[g_BD92].f_0E = g_1D74[src];
         g_9EC2[g_BD92].f_0C = FUN_9761F(g_BD92);
     }

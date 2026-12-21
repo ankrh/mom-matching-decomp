@@ -172,27 +172,27 @@ int far FUN_623EE(int p1)
     int anim;
     int result;
 
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     kind = g_9CC0[idx].f_04;
     g_C2FC = FUN_07AD2(500);
     buf = FUN_07B09(100);
-    FUN_06637(g_C2FC, "You have found ");
-    FUN_065FE(g_C2FC, g_4ACA[kind]);
-    FUN_065FE(g_C2FC, " ");
-    FUN_065FE(g_C2FC, g_4AB4[kind]);
-    FUN_065FE(g_C2FC, ".");
+    strcpy(g_C2FC, "You have found ");
+    strcat(g_C2FC, g_4ACA[kind]);
+    strcat(g_C2FC, " ");
+    strcat(g_C2FC, g_4AB4[kind]);
+    strcat(g_C2FC, ".");
     guarded = 0;
     if ((g_9CC0[idx].f_06 & 15) > 0) {
         guarded = 1;
-        FUN_065FE(g_C2FC, "  Scouts have spotted ");
+        strcat(g_C2FC, "  Scouts have spotted ");
         if (g_019C[g_9CC0[idx].f_05].f_15 == 1) {
-            FUN_065FE(g_C2FC, FUN_62B9B((int)g_019C[g_9CC0[idx].f_05].f_00));
-            FUN_065FE(g_C2FC, " ");
+            strcat(g_C2FC, FUN_62B9B((int)g_019C[g_9CC0[idx].f_05].f_00));
+            strcat(g_C2FC, " ");
         }
-        FUN_065FE(g_C2FC, g_019C[g_9CC0[idx].f_05].f_00);
-        FUN_065FE(g_C2FC, " within the ");
-        FUN_065FE(g_C2FC, g_4AB4[kind]);
-        FUN_065FE(g_C2FC, ".  Do you wish to enter?");
+        strcat(g_C2FC, g_019C[g_9CC0[idx].f_05].f_00);
+        strcat(g_C2FC, " within the ");
+        strcat(g_C2FC, g_4AB4[kind]);
+        strcat(g_C2FC, ".  Do you wish to enter?");
     }
     anim = 0;
     if (kind > 0 && kind < 4)
@@ -225,33 +225,33 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     for (i = 0; i < 3; i++)
         names[i] = FUN_07B09(20);
     h = FUN_08266("RELOAD", 20, g_998E);
-    FUN_06637(g_C2FC, "Inside you find ");
+    strcpy(g_C2FC, "Inside you find ");
     if (total < 1)
-        FUN_065FE(g_C2FC, "absolutely nothing");
+        strcat(g_C2FC, "absolutely nothing");
     found = 0;
     if (g_9CC0[idx].f_0A > 1) {
         FUN_62B5C(&found, total, g_C2FC);
-        FUN_05CD0(g_9CC0[idx].f_0A, buf, 10);
-        FUN_065FE(g_C2FC, buf);
-        FUN_065FE(g_C2FC, " gold");
+        itoa(g_9CC0[idx].f_0A, buf, 10);
+        strcat(g_C2FC, buf);
+        strcat(g_C2FC, " gold");
     }
     if (g_9CC0[idx].f_0C > 1) {
         FUN_62B5C(&found, total, g_C2FC);
-        FUN_05CD0(g_9CC0[idx].f_0C, buf, 10);
-        FUN_065FE(g_C2FC, buf);
-        FUN_065FE(g_C2FC, " mana crystals");
+        itoa(g_9CC0[idx].f_0C, buf, 10);
+        strcat(g_C2FC, buf);
+        strcat(g_C2FC, " mana crystals");
     }
     if (prisoner != -1) {
         FUN_62B5C(&found, total, g_C2FC);
-        FUN_065FE(g_C2FC, "a prisoner");
+        strcat(g_C2FC, "a prisoner");
     }
     if (spell > -1) {
         FUN_62B5C(&found, total, g_C2FC);
         FUN_08211(name, 0, &g_912C[spell]);
-        FUN_065FE(g_C2FC, FUN_62B9B((int)name));
-        FUN_065FE(g_C2FC, " ");
-        FUN_065FE(g_C2FC, name);
-        FUN_065FE(g_C2FC, " spell");
+        strcat(g_C2FC, FUN_62B9B((int)name));
+        strcat(g_C2FC, " ");
+        strcat(g_C2FC, name);
+        strcat(g_C2FC, " spell");
     }
     if (count > 0) {
         cnt[0] = 1;
@@ -265,16 +265,16 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         for (i = 0; i < count; i++) {
             FUN_62B5C(&found, total, g_C2FC);
             if (ids[i] < 100) {
-                FUN_05CD0(cnt[i], buf, 10);
-                FUN_065FE(g_C2FC, buf);
-                FUN_065FE(g_C2FC, " ");
-                FUN_065FE(g_C2FC, g_1EDA[ids[i]]);
-                FUN_065FE(g_C2FC, " spell book");
+                itoa(cnt[i], buf, 10);
+                strcat(g_C2FC, buf);
+                strcat(g_C2FC, " ");
+                strcat(g_C2FC, g_1EDA[ids[i]]);
+                strcat(g_C2FC, " spell book");
                 if (cnt[i] > 1)
-                    FUN_065FE(g_C2FC, "s");
+                    strcat(g_C2FC, "s");
             } else {
-                FUN_065FE(g_C2FC, "a retort of ");
-                FUN_065FE(g_C2FC, g_0130[ids[i] - 100]);
+                strcat(g_C2FC, "a retort of ");
+                strcat(g_C2FC, g_0130[ids[i] - 100]);
             }
         }
     }
@@ -285,17 +285,17 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         cnt[2] = -1;
         for (i = 0; i < n; i++) {
             cnt[i] = 1;
-            FUN_06637(names[i], FUN_8BC18(items[i]));
+            strcpy(names[i], FUN_8BC18(items[i]));
         }
-        if (cnt[1] != -1 && FUN_06659(names[0], names[1]) == 0) {
+        if (cnt[1] != -1 && stricmp(names[0], names[1]) == 0) {
             cnt[0]++;
             cnt[1] = -1;
         }
-        if (cnt[2] != -1 && FUN_06659(names[0], names[2]) == 0) {
+        if (cnt[2] != -1 && stricmp(names[0], names[2]) == 0) {
             cnt[0]++;
             cnt[2] = -1;
         }
-        if (cnt[1] != -1 && cnt[2] != -1 && FUN_06659(names[1], names[2]) == 0) {
+        if (cnt[1] != -1 && cnt[2] != -1 && stricmp(names[1], names[2]) == 0) {
             cnt[1]++;
             cnt[2] = -1;
         }
@@ -308,20 +308,20 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
                 continue;
             FUN_62B5C(&found, total, g_C2FC);
             if (cnt[i] > 1) {
-                FUN_05CD0(cnt[i], buf, 10);
-                FUN_065FE(g_C2FC, buf);
-                FUN_065FE(g_C2FC, " ");
-                FUN_065FE(g_C2FC, names[i]);
-                FUN_065FE(g_C2FC, "s");
+                itoa(cnt[i], buf, 10);
+                strcat(g_C2FC, buf);
+                strcat(g_C2FC, " ");
+                strcat(g_C2FC, names[i]);
+                strcat(g_C2FC, "s");
             } else {
-                FUN_06637(buf, names[i]);
-                FUN_065FE(g_C2FC, FUN_62B9B((int)buf));
-                FUN_065FE(g_C2FC, " ");
-                FUN_065FE(g_C2FC, buf);
+                strcpy(buf, names[i]);
+                strcat(g_C2FC, FUN_62B9B((int)buf));
+                strcat(g_C2FC, " ");
+                strcat(g_C2FC, buf);
             }
         }
     }
-    FUN_065FE(g_C2FC, ".");
+    strcat(g_C2FC, ".");
     FUN_D0744(0xBE, p2, 3, g_C2FC, 0, h, 2, 8, 0, 0, 0, 2, 0);
 }
 
@@ -340,10 +340,10 @@ void far FUN_62B5C(int * p1, int p2, char * p3)
     *count = *count + 1;
     if (*count == p2) {
         if (*count > 1)
-            FUN_065FE(text, " and ");
+            strcat(text, " and ");
     } else {
         if (*count > 1)
-            FUN_065FE(text, ", ");
+            strcat(text, ", ");
     }
 }
 
@@ -490,11 +490,11 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
         box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, "", -1);
     }
     esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
-    FUN_224B9(0x57, 0x298, 1);
+    FUN_224B9(FUN_63138, 1);
     result = 1;
     done = 0;
     while (done == 0) {
-        key = FUN_02CC8(FUN_1FC38());
+        key = abs(FUN_1FC38());
         if (key == -1 || key == no || key == esc) {
             done = 1;
             result = 0;

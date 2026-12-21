@@ -9,11 +9,9 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Matching
 
-- **RELINK-W** Relink WIZARDS.EXE from the version's source with Borland C++ 3.1's TLINK, overlays
-  included, and check that it equals the original byte for byte.
 - **MULTI** Make the tools serve the three executables as AGENTS.md lays them out: `matches.json`
   and `symbols.json` per executable, `verify` checking all three, and the inventory, layout and
-  batch driver taking an executable. May start before RELINK-W; MATCH-I waits for both.
+  batch driver taking an executable.
 - **MATCH-I** Match ITEMMAKE.EXE, whose game code `tools/shared_dos.py` finds 93% of in
   WIZARDS.EXE: first the segments it builds from WIZARDS.EXE's files, then its own code (about
   9 KB). Code MAGIC.EXE also holds takes its MAGIC.EXE name (AGENTS.md: Names).

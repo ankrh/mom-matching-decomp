@@ -16,7 +16,7 @@ int far FUN_10902(int *px, int *py, int tx, int ty, int speed)
         return 0;
     dx = tx - *px;
     dy = ty - *py;
-    if (FUN_02CC8(dx) > 0xFF || FUN_02CC8(dy) > 0xFF)
+    if (abs(dx) > 0xFF || abs(dy) > 0xFF)
         angle = FUN_17BF5(dx / 2, dy / 2);
     else
         angle = FUN_17BF5(dx, dy);
@@ -198,9 +198,9 @@ int far FUN_10C2A(int x1, int y1, int x2, int y2, signed char * xs, signed char 
     int step;
     int frac;
 
-    if (FUN_02CC8(width - x2 + x1) < FUN_02CC8(x2 - x1))
+    if (abs(width - x2 + x1) < abs(x2 - x1))
         x2 = x2 - width;
-    if (FUN_02CC8(width - x1 + x2) < FUN_02CC8(x2 - x1))
+    if (abs(width - x1 + x2) < abs(x2 - x1))
         x2 = x2 + width;
     adx = x2 - x1;
     ady = y2 - y1;

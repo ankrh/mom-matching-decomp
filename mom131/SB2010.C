@@ -119,7 +119,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                         if (p == 0 && count < 5) {
                             if (count < 4) {
                                 FUN_08211(g_C7FC, 0, g_912C + id);
-                                FUN_065FE(g_C7FC, " has been dispelled.");
+                                strcat(g_C7FC, " has been dispelled.");
                             } else
                                 FUN_08C3F("message", 0, g_C7FC, 0x12, 1, 0x96);
                             FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic2, 0, 8, 0, 0, 0, 1, 0);
@@ -150,7 +150,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                                 if (p == 0 && count < 5) {
                                     if (count < 4) {
                                         FUN_08211(g_C7FC, 0, g_912C + spells[j]);
-                                        FUN_065FE(g_C7FC, " has been dispelled.");
+                                        strcat(g_C7FC, " has been dispelled.");
                                     } else
                                         FUN_08C3F("message", 0, g_C7FC, 0x13, 1, 0x96);
                                     FUN_D0CC4(0xa0, count * 25 + 40, 2, g_C7FC, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
@@ -333,9 +333,9 @@ int far FUN_B29D4(int p)
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_06637(g_C7FC, "That unit already has ");
-                                FUN_065FE(g_C7FC, buf);
-                                FUN_065FE(g_C7FC, " cast on it");
+                                strcpy(g_C7FC, "That unit already has ");
+                                strcat(g_C7FC, buf);
+                                strcat(g_C7FC, " cast on it");
                                 FUN_CF636(g_C7FC);
                             }
                             if (id == 7 && (g_9EC2[v1].f_18 & 0x1000L)) {
@@ -363,9 +363,9 @@ int far FUN_B29D4(int p)
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_06637(g_C7FC, "Only normal units may have ");
-                                FUN_065FE(g_C7FC, buf);
-                                FUN_065FE(g_C7FC, " cast on them");
+                                strcpy(g_C7FC, "Only normal units may have ");
+                                strcat(g_C7FC, buf);
+                                strcat(g_C7FC, " cast on them");
                                 FUN_CF636(g_C7FC);
                             }
                             if (id == 0x63 && (g_019C[g_9EC2[v1].f_05].f_1C & 8)) {
@@ -435,9 +435,9 @@ int far FUN_B29D4(int p)
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_06637(g_C7FC, "Only normal units and created undead may have ");
-                                FUN_065FE(g_C7FC, buf);
-                                FUN_065FE(g_C7FC, " cast on them");
+                                strcpy(g_C7FC, "Only normal units and created undead may have ");
+                                strcat(g_C7FC, buf);
+                                strcat(g_C7FC, " cast on them");
                                 FUN_CF636(g_C7FC);
                             }
                         }
@@ -480,9 +480,9 @@ int far FUN_B29D4(int p)
                                 if (fp[g_912C[id].f_20.w] > 0) {
                                     flag = 0;
                                     FUN_B16B3();
-                                    FUN_06637(g_C7FC, "That city already has ");
-                                    FUN_065FE(g_C7FC, buf);
-                                    FUN_065FE(g_C7FC, " cast on it");
+                                    strcpy(g_C7FC, "That city already has ");
+                                    strcat(g_C7FC, buf);
+                                    strcat(g_C7FC, " cast on it");
                                     FUN_CF636(g_C7FC);
                                 }
                             }
@@ -536,9 +536,9 @@ int far FUN_B29D4(int p)
                             fp = g_9CBC[v1].f_43;
                             if (fp[g_912C[id].f_20.w] > 0) {
                                 FUN_B16B3();
-                                FUN_06637(g_C7FC, "That city already has ");
-                                FUN_065FE(g_C7FC, buf);
-                                FUN_065FE(g_C7FC, " cast on it");
+                                strcpy(g_C7FC, "That city already has ");
+                                strcat(g_C7FC, buf);
+                                strcat(g_C7FC, " cast on it");
                                 FUN_CF636(g_C7FC);
                             } else if (id == 0xb7 && g_9CBC[v1].f_12 < g_BD9C && g_9ECA[g_9CBC[v1].f_12].f_5A[4] > 0) {
                                 FUN_B16B3();
@@ -664,8 +664,8 @@ int far FUN_B29D4(int p)
                         ok = 0;
                         FUN_08C3F("message", 0, g_C7FC, 0x1b, 1, 0x96);
                         FUN_08211(buf, 0, g_912C + id);
-                        FUN_065FE(g_C7FC, buf);
-                        FUN_065FE(g_C7FC, " spell has failed.");
+                        strcat(g_C7FC, buf);
+                        strcat(g_C7FC, " spell has failed.");
                         FUN_CF636(g_C7FC);
                     }
                 } else {

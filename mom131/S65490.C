@@ -103,7 +103,7 @@ void far FUN_6551B(void)
     }
     for (i = 1; i < g_BD9C; i++) {
         for (j = 0; j < g_BD9C; j++) {
-            if (FUN_0FFA8(105) > FUN_02CC8(g_9ECA[i].f_152[j])) {
+            if (FUN_0FFA8(105) > abs(g_9ECA[i].f_152[j])) {
                 d = FUN_0FFA8(2);
             } else {
                 d = 0;
@@ -304,7 +304,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
 
     if (g_9ECA[a].f_128[b] == 0) return 0;
     if (g_4C44 == 3) {
-        if (a != 0 && v < 0 && b == 0 && FUN_0FFA8(100) <= FUN_02CC8(v) / 10) {
+        if (a != 0 && v < 0 && b == 0 && FUN_0FFA8(100) <= abs(v) / 10) {
             g_9ECA[0].f_15E[0] = 100;
             g_9ECA[0].f_16A[0] = 0x27;
             g_9ECA[0].f_170[0] = e;
@@ -372,7 +372,7 @@ int far FUN_65F71(int v, int a, int b, int c, int d, int e)
             g_9ECA[b].f_13A[a] += orig;
         }
         if (e == 10 && FUN_0FFA8(100) < 11) FUN_6652C(a, b);
-        if (a == 0 && c != 0 && FUN_02CC8(v) > FUN_02CC8(g_9ECA[0].f_15E[b])) {
+        if (a == 0 && c != 0 && abs(v) > abs(g_9ECA[0].f_15E[b])) {
             g_9ECA[0].f_15E[b] = v;
             g_9ECA[0].f_16A[b] = c;
             g_9ECA[0].f_170[b] = e;
@@ -498,16 +498,16 @@ void far FUN_66AB0(void)
         amounts[3] = amt / 25 * 25;
     }
     choice = 0;
-    FUN_06637(g_C3E4, g_4EBA);
+    strcpy(g_C3E4, g_4EBA);
     for (i = 0; i < count; i++) {
-        FUN_05CD0(amounts[i], buf, 10);
-        FUN_06637(g_C3F0[i], "[ ");
-        FUN_065FE(g_C3F0[i], buf);
-        FUN_065FE(g_C3F0[i], " gold");
+        itoa(amounts[i], buf, 10);
+        strcpy(g_C3F0[i], "[ ");
+        strcat(g_C3F0[i], buf);
+        strcat(g_C3F0[i], " gold");
         if (amounts[i] > g_9ECA[g_BD8C].f_356) avail[i] = 0;
     }
-    FUN_06637(g_C3F0[i], "[ Spells");
-    FUN_06637(g_C3F0[i + 1], "[ Forget It");
+    strcpy(g_C3F0[i], "[ Spells");
+    strcpy(g_C3F0[i + 1], "[ Forget It");
     *g_C3F0[i + 2] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(0xBB);
@@ -540,13 +540,13 @@ void far FUN_66AB0(void)
     if (g_C3C2 > 0) {
         choice = 0;
         for (i = 0; i < g_C3C2 && i < 4; i++) {
-            FUN_06637(g_C3F0[i], "[ ");
+            strcpy(g_C3F0[i], "[ ");
             FUN_08211(buf, 0, g_912C + g_C3B8[i]);
-            FUN_065FE(g_C3F0[i], buf);
+            strcat(g_C3F0[i], buf);
         }
-        FUN_06637(g_C3F0[i], "[ Forget It");
+        strcpy(g_C3F0[i], "[ Forget It");
         *g_C3F0[i + 1] = 0;
-        FUN_06637(g_C3E4, g_4EBA);
+        strcpy(g_C3E4, g_4EBA);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(0xBB);
         choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
@@ -612,18 +612,18 @@ void far FUN_67051(void)
                 g_C398 = g_C398 + 1;
             }
         }
-        FUN_224B9(0x2F, 0x2A0, 3);
+        FUN_224B9(FUN_63A7D, 3);
         if (g_C398 > 0) {
             FUN_65F28(0, g_C3FE);
             g_9ECA[0].f_146[g_C3FE] -= FUN_0FFA8(50) + 20;
             choice = 0;
             for (i = 0; i < g_C398 && i < 5; i++) {
-                FUN_06637(g_C3F0[i], "[ ");
+                strcpy(g_C3F0[i], "[ ");
                 FUN_08211(buf, 0, g_912C + g_C38E[i]);
-                FUN_065FE(g_C3F0[i], buf);
+                strcat(g_C3F0[i], buf);
             }
             *g_C3F0[i] = 0;
-            FUN_06637(g_C3E4, g_4EBC);
+            strcpy(g_C3E4, g_4EBC);
             FUN_0DE88(1, 4, 3);
             FUN_0C701(0xBB);
             choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
@@ -632,15 +632,15 @@ void far FUN_67051(void)
                 count = g_C384[choice];
                 sel = choice;
                 for (i = 0; i < count && i < 4; i++) {
-                    FUN_06637(g_C3F0[i], "[ ");
+                    strcpy(g_C3F0[i], "[ ");
                     FUN_08211(buf, 0, g_912C + g_C320[sel][i]);
-                    FUN_065FE(g_C3F0[i], buf);
+                    strcat(g_C3F0[i], buf);
                 }
-                FUN_06637(g_C3F0[i], "[ Forget It");
+                strcpy(g_C3F0[i], "[ Forget It");
                 last = i;
                 *g_C3F0[last + 1] = 0;
                 choice = 0;
-                FUN_06637(g_C3E4, g_4EBE);
+                strcpy(g_C3E4, g_4EBE);
                 FUN_0DE88(1, 4, 3);
                 FUN_0C701(0xBB);
                 choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);

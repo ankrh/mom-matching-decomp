@@ -47,16 +47,16 @@ int far FUN_A0A45(int show_empty)
     FUN_B16B3();
     FUN_127E3();
     for (i = 0; i < g_99C2; i++) {
-        FUN_06637(g_C7FC, "The outpost of ");
-        FUN_065FE(g_C7FC, g_99C3[i]);
-        FUN_065FE(g_C7FC, " has been deserted.");
+        strcpy(g_C7FC, "The outpost of ");
+        strcat(g_C7FC, g_99C3[i]);
+        strcat(g_C7FC, " has been deserted.");
         FUN_CF636(g_C7FC);
     }
     for (i = 0; i < g_9ADB; i++) {
-        FUN_06637(g_C7FC, "The outpost of ");
+        strcpy(g_C7FC, "The outpost of ");
         FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[(unsigned char)g_9ADC[i]]);
-        FUN_065FE(g_C7FC, name);
-        FUN_065FE(g_C7FC, " has grown into a hamlet.");
+        strcat(g_C7FC, name);
+        strcat(g_C7FC, " has grown into a hamlet.");
         FUN_CF636(g_C7FC);
     }
     for (i = 0; i < g_9C38; i++) {
@@ -109,7 +109,7 @@ int far FUN_A0A45(int show_empty)
         else FUN_06DC3();
     }
     FUN_127E3();
-    FUN_224B9(32, 1008, 1);
+    FUN_224B9(FUN_A09B0, 1);
     done = 0;
     if (g_C9DA > 127) {
         up = FUN_1DCC9(28, 9, 288, 25, "U", -1);
@@ -275,14 +275,14 @@ void far FUN_A1129(int show_empty)
             if (g_9BE8[i].f_00 <= 0x22)
                 FUN_08211(g_C7FC, 0, (struct s_912C far *)&g_9EC6[g_9BE8[i].f_00]);
             else
-                FUN_06637(g_C7FC, g_019C[g_9BE8[i].f_00].f_00);
-            FUN_065FE(g_C7FC, " killed by ");
+                strcpy(g_C7FC, g_019C[g_9BE8[i].f_00].f_00);
+            strcat(g_C7FC, " killed by ");
             FUN_08211(name, 0, &g_912C[g_9BE8[i].f_03]);
-            FUN_065FE(g_C7FC, name);
+            strcat(g_C7FC, name);
             if (g_9BE8[i].f_02 >= 0) {
-                FUN_065FE(g_C7FC, "Plague in " + 6);
+                strcat(g_C7FC, "Plague in " + 6);
                 FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[g_9BE8[i].f_02]);
-                FUN_065FE(g_C7FC, name);
+                strcat(g_C7FC, name);
             }
             FUN_0D400(0x46, g_C9D8 + g_C9DC + y, g_C7FC);
             y += 7;

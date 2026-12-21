@@ -301,7 +301,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
             g_9EC2[g_BD92 - 1].f_0C = FUN_9761F(g_BD92 - 1);
         } else {
             FUN_08C3F("NAMES", 0, g_9ECA[a].f_76[c].f_02, a * 35 + b, 1, 13);
-            g_9EC2[g_BD92 - 1].f_0C = FUN_02CC8(g_9232[a][b].f_00) - 1;
+            g_9EC2[g_BD92 - 1].f_0C = abs(g_9232[a][b].f_00) - 1;
             g_9EC2[g_BD92 - 1].f_0E = g_1D74[g_9EC2[g_BD92 - 1].f_0C];
         }
     } else {

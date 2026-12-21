@@ -268,68 +268,68 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
 
     if (player != 5) {
         if (player == 0) {
-            FUN_06637(g_C7FC, "Your ");
+            strcpy(g_C7FC, "Your ");
         } else {
-            FUN_06637(g_C7FC, g_9ECA[player].f_01);
-            n = FUN_06699(g_9ECA[player].f_01);
+            strcpy(g_C7FC, g_9ECA[player].f_01);
+            n = strlen(g_9ECA[player].f_01);
             if (g_9ECA[player].f_01[n - 1] == 's') {
-                FUN_065FE(g_C7FC, "' ");
+                strcat(g_C7FC, "' ");
             } else {
-                FUN_065FE(g_C7FC, "'s ");
+                strcat(g_C7FC, "'s ");
             }
         }
-        FUN_065FE(g_C7FC, what);
-        FUN_065FE(g_C7FC, " spell has caused ");
+        strcat(g_C7FC, what);
+        strcat(g_C7FC, " spell has caused ");
     } else {
-        FUN_06637(g_C7FC, "The power of the ");
+        strcpy(g_C7FC, "The power of the ");
         switch (g_9274->f_14F2) {
         case 9:
-            FUN_065FE(g_C7FC, "Sorcery");
+            strcat(g_C7FC, "Sorcery");
             break;
         case 10:
-            FUN_065FE(g_C7FC, "Chaos");
+            strcat(g_C7FC, "Chaos");
             break;
         case 11:
-            FUN_065FE(g_C7FC, "Nature");
+            strcat(g_C7FC, "Nature");
             break;
         }
-        FUN_065FE(g_C7FC, " Node has caused ");
+        strcat(g_C7FC, " Node has caused ");
     }
     if (unit == 20) {
-        FUN_065FE(g_C7FC, "your ");
+        strcat(g_C7FC, "your ");
     } else if (unit < 20) {
         kind = g_9EC2[g_922A[unit].f_30].f_06;
         if (kind > -1) {
-            FUN_06637(name, g_9ECA[g_922A[unit].f_35].f_76[kind].f_02);
-            FUN_065FE(g_C7FC, name);
-            n = FUN_06699(name);
+            strcpy(name, g_9ECA[g_922A[unit].f_35].f_76[kind].f_02);
+            strcat(g_C7FC, name);
+            n = strlen(name);
             if (name[n - 1] == 's') {
-                FUN_065FE(g_C7FC, "' ");
+                strcat(g_C7FC, "' ");
             } else {
-                FUN_065FE(g_C7FC, "'s ");
+                strcat(g_C7FC, "'s ");
             }
         } else {
-            FUN_065FE(g_C7FC, "the ");
-            FUN_065FE(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
-            n = FUN_06699(g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
+            strcat(g_C7FC, "the ");
+            strcat(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
+            n = strlen(g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
             if (g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00[n - 1] == 's') {
-                FUN_065FE(g_C7FC, "' ");
+                strcat(g_C7FC, "' ");
             } else {
-                FUN_065FE(g_C7FC, "'s ");
+                strcat(g_C7FC, "'s ");
             }
         }
     } else {
-        FUN_065FE(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
-        n = FUN_06699(&g_9ECA[unit - 20].f_01[0]);
+        strcat(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
+        n = strlen(&g_9ECA[unit - 20].f_01[0]);
         if (g_9ECA[unit - 20].f_01[n - 1] == 's') {
-            FUN_065FE(g_C7FC, "' ");
+            strcat(g_C7FC, "' ");
         } else {
-            FUN_065FE(g_C7FC, "'s ");
+            strcat(g_C7FC, "'s ");
         }
     }
     FUN_08211(name, 0, &g_912C[item]);
-    FUN_065FE(g_C7FC, name);
-    FUN_065FE(g_C7FC, " spell to fizzle.");
+    strcat(g_C7FC, name);
+    strcat(g_C7FC, " spell to fizzle.");
     if (g_C432 == 0) {
         FUN_CF622(g_C7FC);
     } else {
@@ -768,8 +768,8 @@ void far FUN_AF74B(int index)
         ty = FUN_DBA05(mx, my);
         if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
             if (g_9274->f_906[ty][tx] != 0xFF) {
-                if (FUN_02CC8(tx - g_D14E[index].f_00) <= 1) {
-                    if (FUN_02CC8(ty - g_D14E[index].f_02) <= 1) {
+                if (abs(tx - g_D14E[index].f_00) <= 1) {
+                    if (abs(ty - g_D14E[index].f_02) <= 1) {
                         g_9282 = 1;
                         g_9280 = tx;
                         g_927E = ty;
@@ -784,7 +784,7 @@ void far FUN_AF74B(int index)
     g_C522[3] = 0;
     g_C522[4] = 0x13F;
     g_C522[5] = 0xC7;
-    FUN_181FC(1, (int)g_C522);
+    FUN_181FC(1, (struct s_00EE *)g_C522);
 }
 
 void far FUN_AF8BF(int index)
@@ -810,8 +810,8 @@ void far FUN_AF8BF(int index)
                 ty = FUN_DBA05(mx + 4, my + 4);
                 if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
                     if (g_9274->f_906[ty][tx] != 0xFF) {
-                        if (FUN_02CC8(tx - g_D14E[index].f_00) <= 1) {
-                            if (FUN_02CC8(ty - g_D14E[index].f_02) <= 1) {
+                        if (abs(tx - g_D14E[index].f_00) <= 1) {
+                            if (abs(ty - g_D14E[index].f_02) <= 1) {
                                 FUN_AFBDC(index, tx, ty);
                                 done = 1;
                             }
@@ -853,7 +853,7 @@ void far FUN_AFA31(void)
             tries = 0;
             while ((nx == x0 && ny == y0) || g_9274->f_906[ny][nx] == 0xFF ||
                    nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
-                   (FUN_02CC8(nx - g_D14E[i].f_04) + FUN_02CC8(ny - g_D14E[i].f_06) <= 1 && tries < 50)) {
+                   (abs(nx - g_D14E[i].f_04) + abs(ny - g_D14E[i].f_06) <= 1 && tries < 50)) {
                 tries++;
                 nx = x0 + FUN_0FFA8(3) - 2;
                 ny = y0 + FUN_0FFA8(3) - 2;
@@ -907,8 +907,8 @@ void far FUN_AFBDC(int index, int x, int y)
             out[2] = 0;
             FUN_87389(i, out);
         }
-        dist_x = FUN_02CC8(g_922A[i].f_44 - x);
-        dist_y = FUN_02CC8(g_922A[i].f_46 - y);
+        dist_x = abs(g_922A[i].f_44 - x);
+        dist_y = abs(g_922A[i].f_46 - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
             FUN_87036(0x5B, i, out, 0);
             FUN_87389(i, out);

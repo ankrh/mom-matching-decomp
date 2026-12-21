@@ -26,13 +26,13 @@ int far FUN_F2710(int kind, int alt)
     if (kind == 0)
         return 0;
     if (kind == 1 || kind == 2 || kind == 6)
-        FUN_06637(name, alt == 0 ? "CMBGRASS" : "CMBGRASC");
+        strcpy(name, alt == 0 ? "CMBGRASS" : "CMBGRASC");
     else if (kind == 3)
-        FUN_06637(name, alt == 0 ? "CMBDESRT" : "CMBDESRC");
+        strcpy(name, alt == 0 ? "CMBDESRT" : "CMBDESRC");
     else if (kind == 4)
-        FUN_06637(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
+        strcpy(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
     else if (kind == 5)
-        FUN_06637(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
+        strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
     handle = FUN_07D1E(g_760C, 1);
     for (i = 0; i < 0x30; i++)
         g_939A[i] = FUN_08283(name, i, g_760C);
@@ -227,12 +227,12 @@ int far FUN_F2D72(int type, int unit)
     off += unit * 0x38;
     handle = FUN_07D1E(g_760C + off, 2);
     pics = FUN_07F20(handle);
-    FUN_05CD0(type / 15 + 1, num, 10);
-    FUN_06637(name, "FIGURE");
+    itoa(type / 15 + 1, num, 10);
+    strcpy(name, "FIGURE");
     if (type / 15 + 1 < 10)
-        FUN_065FE(name, "S");
-    FUN_065FE(name, num);
-    FUN_065FE(name, "");
+        strcat(name, "S");
+    strcat(name, num);
+    strcat(name, "");
     base = type % 15 * 8;
     for (i = 0; i < 8; i++)
         pics[i] = FUN_08283(name, base + i, g_760C + off);

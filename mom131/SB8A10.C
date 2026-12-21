@@ -32,8 +32,8 @@ void far FUN_B8A10(int p1)
     FUN_1278A();
     FUN_13913(0, 0, g_CA26);
     FUN_1291A();
-    FUN_06637(g_C7FC, g_9ECA[g_CA56].f_01);
-    FUN_065FE(g_C7FC, " has cast the");
+    strcpy(g_C7FC, g_9ECA[g_CA56].f_01);
+    strcat(g_C7FC, " has cast the");
     g_CA5A = FUN_08266("spellose", 0x1D, g_998E);
     g_CA58 = FUN_08283("spellose", p1, g_998E);
     g_C968 = FUN_08283("spellose", p1 + 0xE, g_998E);
@@ -112,13 +112,13 @@ void far FUN_B8F98(void)
     if (g_BDA0 == 1)
         FUN_2467B(g_9134);
     FUN_06E38();
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_127E3();
     FUN_B8A10(g_9ECA[0].f_00);
-    FUN_224B9(0x34, 0x450, 2);
+    FUN_224B9(FUN_B8AF2, 2);
     g_CA14 = 0;
     g_9C8E = 3;
     FUN_1278A();
@@ -162,12 +162,12 @@ void far FUN_B9123(int p1)
 
     FUN_22515();
     FUN_24A57();
-    FUN_06637(g_C7FC, g_9ECA[p1].f_01);
-    FUN_065FE(g_C7FC, " has started casting the");
+    strcpy(g_C7FC, g_9ECA[p1].f_01);
+    strcat(g_C7FC, " has started casting the");
     g_9134 = FUN_08266("music", 0xC, g_9390);
     FUN_15BC0("spellscr", 0x43);
     g_CA2C = 0x43;
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_06E38();
     FUN_12778();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
@@ -178,7 +178,7 @@ void far FUN_B9123(int p1)
     FUN_B90A3();
     FUN_225C1();
     FUN_06E70();
-    FUN_224B9(0x3E, 0x450, 2);
+    FUN_224B9(FUN_B90A3, 2);
     if (g_BDA0 == 1)
         FUN_2467B(g_9134);
     FUN_1E9D3();
@@ -201,8 +201,8 @@ void far FUN_B9123(int p1)
     FUN_06E38();
     FUN_0F19E(0, -1);
     FUN_4A5D0();
-    FUN_224B9(0x43, 0x1C8, 2);
-    FUN_181FC(1, p1 ? 0x106 : 0xEE);
+    FUN_224B9(FUN_44927, 2);
+    FUN_181FC(1, p1 ? &g_00EE[2] : &g_00EE[0]);
     FUN_1278A();
     FUN_44927();
     FUN_225C1();
@@ -261,7 +261,7 @@ void far FUN_B94AC(int p1)
     g_C9F6 = p1;
     FUN_24A57();
     g_9134 = FUN_08266("music", 0xC, g_9390);
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_06E38();
     FUN_B931A();
     FUN_1278A();
@@ -367,7 +367,7 @@ void far FUN_B990D(int p1)
 
     FUN_B970E(p1);
     g_CA14 = 0;
-    FUN_224B9(0x25, 0x450, 2);
+    FUN_224B9(FUN_B97C9, 2);
     FUN_1E9D3();
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;

@@ -35,10 +35,10 @@ void far FUN_EBF00(void)
     g_C9C0 = FUN_08283("LOAD.LBX", 12, g_998E);
     g_C9BE = 0;
     for (i = 1; i < 9; i++) {
-        FUN_06637(name, "SAVE");
-        FUN_05CD0(i, num, 10);
-        FUN_065FE(name, num);
-        FUN_065FE(name, ".GAM");
+        strcpy(name, "SAVE");
+        itoa(i, num, 10);
+        strcat(name, num);
+        strcat(name, ".GAM");
         if (FUN_074B0(name, ffblk) != 0) {
             g_C99C[g_C9BE] = i - 1;
             g_C9BE++;
@@ -50,7 +50,7 @@ void far FUN_EBF00(void)
     drawn = 0;
     x = 0x2b;
     y = 0xab;
-    FUN_181FC(1, (int)g_60D4);
+    FUN_181FC(1, (struct s_00EE *)g_60D4);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
     g_C9AE = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);
@@ -63,7 +63,7 @@ void far FUN_EBF00(void)
         fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, g_BDDE[i], 0x13, 0, g_C9BC, -1);
     g_C9B2 = -1;
     done = 0;
-    FUN_224B9(0x20, 0x500, 1);
+    FUN_224B9(FUN_EC474, 1);
     FUN_EC64B();
     while (done == 0) {
         input = FUN_1FC38();

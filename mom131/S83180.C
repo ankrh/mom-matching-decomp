@@ -316,7 +316,7 @@ int far FUN_83F12(int unit, int *slot)
     }
     g_C922 = 1;
     g_C924 = g_944C;
-    FUN_224B9(0x48, 0x380, 2);
+    FUN_224B9(FUN_831AD, 2);
     FUN_08C3F("hlpentry", 0, (char *)g_BB7A, 0, 15, 10);
     FUN_1A130(g_BB7A, 15);
     FUN_0C62F(0);
@@ -341,13 +341,13 @@ int far FUN_83F12(int unit, int *slot)
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924].f_1C > i)
-                g_BB7A[i + 3].f_00 = FUN_02CC8(g_C8FA[g_C924].f_10[i]);
+                g_BB7A[i + 3].f_00 = abs(g_C8FA[g_C924].f_10[i]);
             else
                 g_BB7A[i + 3].f_00 = -1;
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924 + 1].f_1C > i)
-                g_BB7A[i + 9].f_00 = FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]);
+                g_BB7A[i + 9].f_00 = abs(g_C8FA[g_C924 + 1].f_10[i]);
             else
                 g_BB7A[i + 9].f_00 = -1;
         }
@@ -393,14 +393,14 @@ int far FUN_83F12(int unit, int *slot)
                         result = -1;
                 }
                 if (unit < 19)
-                    cost = g_912C[FUN_02CC8(result)].f_1A;
+                    cost = g_912C[abs(result)].f_1A;
                 else
-                    cost = FUN_9807C(0, FUN_02CC8(result), 1);
-                if (g_912C[FUN_02CC8(result)].f_15 == 0 && g_C520 == 6 &&
-                    (g_019C[g_912C[FUN_02CC8(result)].f_20.w].f_18 & 8) == 0 &&
-                    (g_019C[g_912C[FUN_02CC8(result)].f_20.w].f_1E & 0x800) == 0)
+                    cost = FUN_9807C(0, abs(result), 1);
+                if (g_912C[abs(result)].f_15 == 0 && g_C520 == 6 &&
+                    (g_019C[g_912C[abs(result)].f_20.w].f_18 & 8) == 0 &&
+                    (g_019C[g_912C[abs(result)].f_20.w].f_1E & 0x800) == 0)
                     result = -1;
-                if ((g_912C[FUN_02CC8(result)].f_15 == 2 || FUN_02CC8(result) == 3) &&
+                if ((g_912C[abs(result)].f_15 == 2 || abs(result) == 3) &&
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
@@ -617,8 +617,8 @@ int far FUN_84EAD(int pl)
     if (g_9CC8[pl].f_02 != g_C47C) {
         dist = 30;
     } else {
-        dy = FUN_02CC8(g_9CC8[pl].f_01 - g_C47E);
-        d = FUN_02CC8(g_9CC8[pl].f_00 - g_C480);
+        dy = abs(g_9CC8[pl].f_01 - g_C47E);
+        d = abs(g_9CC8[pl].f_00 - g_C480);
         if (d > 30)
             d = 60 - d;
         if (d < dy)
@@ -654,8 +654,8 @@ int far FUN_84F81(int pl, int *px, int *py)
                 if (g_922A[i].f_35 != pl && g_922A[i].f_34 == 0 &&
                     (g_922A[i].f_16 & 8) == 0 && (g_922A[i].f_16 & 0x80) == 0 &&
                     (g_922A[i].f_16 & 0x10) == 0 && (g_922A[i].f_1C & 0x800) == 0) {
-                    dx = FUN_02CC8(x - g_922A[i].f_44);
-                    dy = FUN_02CC8(y - g_922A[i].f_46);
+                    dx = abs(x - g_922A[i].f_44);
+                    dy = abs(y - g_922A[i].f_46);
                     if (dx > dy) {
                         if (dx <= 2)
                             score = score + 3 - dx;
@@ -665,8 +665,8 @@ int far FUN_84F81(int pl, int *px, int *py)
                 if (g_922A[i].f_35 == pl && g_922A[i].f_34 == 0 &&
                     (g_922A[i].f_16 & 8) == 0 && (g_922A[i].f_16 & 0x80) == 0 &&
                     (g_922A[i].f_16 & 0x10) == 0 && (g_922A[i].f_1C & 0x800) == 0) {
-                    dx = FUN_02CC8(x - g_922A[i].f_44);
-                    dy = FUN_02CC8(y - g_922A[i].f_46);
+                    dx = abs(x - g_922A[i].f_44);
+                    dy = abs(y - g_922A[i].f_46);
                     if (dx > dy) {
                         if (dx <= 2)
                             score = score - (3 - dx);

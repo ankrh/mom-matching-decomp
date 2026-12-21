@@ -30,31 +30,31 @@
    *   it centred on x with FUN_0CB97.
    * FUN_0C93F: the clipped FUN_0C8BB: formats a unit's name into g_D49A with FUN_08211 and draws
    *   it ending at x with FUN_0CB62.
-   * FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws it at (x, y) with
+   * FUN_0C96B: formats a number in decimal with itoa (itoa) and draws it at (x, y) with
    *   FUN_0CC63, returning the end x.
-   * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with FUN_05D12 (ltoa) and
+   * FUN_0C9A2: the long version of FUN_0C96B: formats a long in decimal with ltoa (ltoa) and
    *   draws it at (x, y) with FUN_0CC63, returning the end x.
    * FUN_0C9DC: draws a string right-aligned so it ends at x: starts it at x - (FUN_0E26A(text) - 1)
    *   (the string's width less one) with FUN_0CC63, returning the end x.
    * FUN_0CA11: draws a string centred on x: starts it at x - FUN_0E26A(text) / 2 with FUN_0CC63,
    *   returning the end x.
-   * FUN_0CA4C: the right-aligned FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and
+   * FUN_0CA4C: the right-aligned FUN_0C96B: formats a number in decimal with itoa (itoa) and
    *   draws it ending at x with FUN_0C9DC, returning the end x.
    * FUN_0CA82: formats a number in decimal and draws it centred on x, returning the end x.
-   * FUN_0CAB8: the right-aligned FUN_0C9A2: formats a long in decimal with FUN_05D12 (ltoa) and
+   * FUN_0CAB8: the right-aligned FUN_0C9A2: formats a long in decimal with ltoa (ltoa) and
    *   draws it ending at x with FUN_0C9DC, returning the end x.
-   * FUN_0CAF1: the clipped FUN_0C96B: formats a number in decimal with FUN_05CD0 (itoa) and draws
+   * FUN_0CAF1: the clipped FUN_0C96B: formats a number in decimal with itoa (itoa) and draws
    *   it at (x, y) with FUN_0D400 (void, cast to int: it leaves FUN_0D5BA's end x in AX),
    *   returning the end x.
-   * FUN_0CB28: the clipped FUN_0C9A2: formats a long in decimal with FUN_05D12 (ltoa) and draws it
+   * FUN_0CB28: the clipped FUN_0C9A2: formats a long in decimal with ltoa (ltoa) and draws it
    *   at (x, y) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
    * FUN_0CB62: the clipped FUN_0C9DC: draws a string ending at x, starting it at
    *   x - (FUN_0E26A(text) - 1) with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
    * FUN_0CB97: the clipped FUN_0CA11: draws a string centred on x, starting it at
    *   x - FUN_0E26A(text) / 2 with FUN_0D400 (cast to int, as in FUN_0CAF1), returning the end x.
-   * FUN_0CBD2: the clipped FUN_0CA4C: formats a number in decimal with FUN_05CD0 (itoa) and draws
+   * FUN_0CBD2: the clipped FUN_0CA4C: formats a number in decimal with itoa (itoa) and draws
    *   it ending at x with FUN_0CB62, returning the end x.
-   * FUN_0CC08: the clipped FUN_0CAB8: formats a long in decimal with FUN_05D12 (ltoa) and draws it
+   * FUN_0CC08: the clipped FUN_0CAB8: formats a long in decimal with ltoa (ltoa) and draws it
    *   ending at x with FUN_0CB62, returning the end x.
    * FUN_0CC41: clamps a negative width to 0 and passes its arguments on to FUN_0CC7C.
    * FUN_0CC63: draws a string at (x, y) with FUN_0CC7C, width 0; has no return statement, so it
@@ -74,7 +74,7 @@
    * FUN_0D09C: copies the eight words of g_E820 block n (offset 16*n + 0x14) to offsets 0..0xE,
    *   then stores n at offset 0x13 with FUN_07A68.
    * FUN_0D0F5: unless FUN_1130D() is 1 (then returns 0), draws a label and a number in boxes at
-   *   (10x, 10y) with FUN_0D2B8: the text, then the value (FUN_05CD0, decimal) just right of it,
+   *   (10x, 10y) with FUN_0D2B8: the text, then the value (itoa, decimal) just right of it,
    *   with FUN_0DE88 set to (0, 0) meanwhile and then back to (g_E81A, g_E818) as saved; the
    *   text's length it counts goes unused.
    * FUN_0D192: unless FUN_1130D() is 1 (then returns 0), draws a text in a box at (10x, 10y) with
@@ -82,11 +82,11 @@
    * FUN_0D1B6: unless FUN_1130D() is 1 (then returns 0), formats a unit's name into g_D49A with
    *   FUN_08211 and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a number in decimal with
-   *   FUN_05CD0 (itoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
+   *   itoa (itoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D22D: the long version of FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), formats a
-   *   long in decimal with FUN_05D12 (ltoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
+   *   long in decimal with ltoa (ltoa) and draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D26D: the unsigned version of FUN_0D1F0: unless FUN_1130D() is 1 (then returns 0), widens
-   *   an unsigned number to an unsigned long, formats it in decimal with FUN_05CF8 (ultoa) and
+   *   an unsigned number to an unsigned long, formats it in decimal with ultoa (ultoa) and
    *   draws it in a box at (10x, 10y) with FUN_0D2B8.
    * FUN_0D2B8: draws a text in a box at (10x, 10y): saves g_76EC and the clip window, opens it to
    *   the full screen and resets FUN_0DE88's state, then (between FUN_12778 and FUN_1278A, and
@@ -106,7 +106,7 @@
    * FUN_0D834: returns g_E814, copied through a local.
    * FUN_0D849: formats a unit's name with FUN_08211 into g_D49A at the given offset.
    * FUN_0D866: returns FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10), copied through a local.
-   * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with FUN_06637
+   * FUN_0D89A: trims a string in place: shifts it left past its leading spaces with strcpy
    *   and cuts off its trailing spaces.
    * FUN_0D8F9: draws text at (x, y) in a colour: FUN_0D915(x, y, text, 0, colour).
    * FUN_0D915: FUN_0CC7C with a colour: draws the style's shadow copies in colour g_783C with FUN_0DB23,
@@ -283,7 +283,7 @@ int far FUN_0C96B(int x, int y, int value)
     char number[10];
     int end;
 
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     end = FUN_0CC63(x, y, number);
     return end;
 }
@@ -292,7 +292,7 @@ int far FUN_0C9A2(int x, int y, long value)
     char number[10];
     int end;
 
-    FUN_05D12(value, number, 10);
+    ltoa(value, number, 10);
     end = FUN_0CC63(x, y, number);
     return end;
 }
@@ -319,7 +319,7 @@ int far FUN_0CA4C(int x, int y, int value)
     char number[10];
     int end;
 
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     end = FUN_0C9DC(x, y, number);
     return end;
 }
@@ -328,7 +328,7 @@ int far FUN_0CA82(int x, int y, int value)
     char number[10];
     int end;
 
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     end = FUN_0CA11(x, y, number);
     return end;
 }
@@ -337,7 +337,7 @@ int far FUN_0CAB8(int x, int y, long value)
     char number[10];
     int end;
 
-    FUN_05D12(value, number, 10);
+    ltoa(value, number, 10);
     end = FUN_0C9DC(x, y, number);
     return end;
 }
@@ -346,7 +346,7 @@ int far FUN_0CAF1(int x, int y, int value)
     char number[10];
     int end;
 
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
     return end;
@@ -356,7 +356,7 @@ int far FUN_0CB28(int x, int y, long value)
     char number[10];
     int end;
 
-    FUN_05D12(value, number, 10);
+    ltoa(value, number, 10);
     /* FUN_0D400 is void but leaves FUN_0D5BA's end x in AX, which this caller uses */
     end = ((int (far *)(int, int, char *))FUN_0D400)(x, y, number);
     return end;
@@ -386,7 +386,7 @@ int far FUN_0CBD2(int x, int y, int value)
     char number[10];
     int end;
 
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     end = FUN_0CB62(x, y, number);
     return end;
 }
@@ -395,7 +395,7 @@ int far FUN_0CC08(int x, int y, long value)
     char number[10];
     int end;
 
-    FUN_05D12(value, number, 10);
+    ltoa(value, number, 10);
     end = FUN_0CB62(x, y, number);
     return end;
 }
@@ -583,7 +583,7 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
     FUN_0D2B8(x, y, text);
     w = (FUN_0E26A(text) + 2) / 10;
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     FUN_0D2B8(x + w + 1, y, number);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
 }
@@ -609,7 +609,7 @@ int far FUN_0D1F0(int x, int y, int value)
     if (FUN_1130D() == 1) {
         return 0;
     }
-    FUN_05CD0(value, number, 10);
+    itoa(value, number, 10);
     FUN_0D2B8(x, y, number);
 }
 int far FUN_0D22D(int x, int y, long value)
@@ -619,7 +619,7 @@ int far FUN_0D22D(int x, int y, long value)
     if (FUN_1130D() == 1) {
         return 0;
     }
-    FUN_05D12(value, number, 10);
+    ltoa(value, number, 10);
     FUN_0D2B8(x, y, number);
 }
 int far FUN_0D26D(int x, int y, unsigned value)
@@ -631,7 +631,7 @@ int far FUN_0D26D(int x, int y, unsigned value)
         return 0;
     }
     n = value;
-    FUN_05CF8(n, number, 10);
+    ultoa(n, number, 10);
     FUN_0D2B8(x, y, number);
 }
 void far FUN_0D2B8(int x, int y, char *text)
@@ -874,7 +874,7 @@ void far FUN_0D89A(char *s)
 
     for (i = 0; s[i] == ' '; i++)
         ;
-    FUN_06637(s, s + i);
+    strcpy(s, s + i);
     for (j = 0, last = -1; s[j] != 0; j++) {
         if (s[j] == ' ')
             last = j;

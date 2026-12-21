@@ -1,6 +1,6 @@
 /*
-   FUN_068C7: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, 0xEE)) and calling the screen routine g_9990 selects; for 1, after FUN_29225 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_26B8E (now 1) or FUN_24AEF.
+   main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
+   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &g_00EE[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets g_CA56 and g_C974 and, if g_BDA0 changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by g_9C8E, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
@@ -18,8 +18,9 @@
  */
 #include <dos.h>
 #include "MOM.H"
-unsigned char g_00AA[14][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263", {50, 201, 0, 165, 0}, {203, 0, 121, 0, 122}, {0, 123, 0, 13, 0}, {14, 0, 15, 0, 73}, {0, 74, 0, 75, 0}, "i\000j\000k", {0, 0, 0, 1, 0}};
-char g_00F0[4] = {0, 0, 0, 0};
+unsigned char g_00AA[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};
+unsigned char g_00CD = 50;
+int g_00CE[16] = {201, 165, 203, 121, 122, 123, 13, 14, 15, 73, 74, 75, 105, 106, 107, 0};
 struct s_8890 g_8890[2];
 int *g_8F98;
 int *g_8F9A;
@@ -68,11 +69,12 @@ int *g_9124;
 int *g_9126;
 int *g_9128;
 int g_912A;
-char g_00F4[54] = {0, 0, 63, 1, -57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 1, -57, 0, 6, 0, 0, 0, 0, 0, 0, 0, 63, 1, -57, 0, 1, 0, 0, 0, 0, 0, 0, 0, 63, 1, -57, 0, 7, 0, 4, 0, 0, 0, 0, 0, 63, 1, -98, 0};
+struct s_00EE g_00EE[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199},
+    {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}};
 char *g_012A[1] = {(char *)((char *)g_019C + 101)};
 char g_012C[2] = {4, 8};
 char *g_012E[1] = {(char *)((char *)g_1FF2 + 30)};
-char *g_0130[18] = {(char *)((char *)g_206C + 22), g_2089 + 1, g_2089 + 9, g_2089 + 23, g_2089 + 38, g_2089 + 54, g_2089 + 69, g_2089 + 82, g_2089 + 94, g_2089 + 104, g_2089 + 111, g_2089 + 120, g_2089 + 134, g_2089 + 147, g_2089 + 154, g_2089 + 165, g_2089 + 174, g_2089 + 186};
+char *g_0130[18] = {g_2082, g_2089 + 1, g_2089 + 9, g_2089 + 23, g_2089 + 38, g_2089 + 54, g_2089 + 69, g_2089 + 82, g_2089 + 94, g_2089 + 104, g_2089 + 111, g_2089 + 120, g_2089 + 134, g_2089 + 147, g_2089 + 154, g_2089 + 165, g_2089 + 174, g_2089 + 186};
 int g_0154 = 1;
 char *g_0156[13] = {g_2089 + 196, g_2089 + 204, g_2089 + 211, g_2089 + 219, g_2089 + 224, g_2089 + 229, g_2089 + 237, g_2089 + 254, g_2089 + 265, g_2089 + 280, g_2089 + 292, g_2089 + 301, g_2089 + 314};
 char g_0170[44] = {-116, 0, 0, 0, -126, 0, 5, 0, 120, 0, 10, 0, 110, 0, 15, 0, 100, 0, 20, 0, 90, 0, 25, 0, 80, 0, 30, 0, 70, 0, 35, 0, 60, 0, 40, 0, 50, 0, 45, 0, 40, 0, 50, 0};
@@ -91,10 +93,12 @@ int g_1FC8[21] = {0, 10, 20, 30, 40, 50, 0x2846, 0x2851, 0x285C, 0x2866, 0x2874,
 int g_1FF2[4][8] = {{100, 100, 100, 100, 100, 100, 125, 125}, {125, 100, 125, 90, 150, 150, 150, 150}, {150, 100, 150, 75, 200, 200, 200, 200}, {200, 110, 200, 60, 0x190, 0x190, 0x190, 0x190}};
 char g_2032[8] = {-112, 1, -106, 0, -112, 1, 30, 0};
 char g_203A[10][5] = {{0, 0, 0, 5, 0}, {0, 0, 0, 5, 0}, {0, 0, 10, 0, 0}, {0, 0, 10, 0, 0}, {0, 10, 0, 0, 2}, {0, 0, 0, 5, 0}, {0, 0, 0, 5, 0}, {0, 5, 0, 0, 5}, {0, 5, 0, 0, 3}, {0, 0, 0, 0, 10}};
-int g_206C[14] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10, 0x1000, 0x6C41, 0x6863, 0x6D65};
+int g_206C[10] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};
+unsigned _ovrbuffer = 0x1000;
+char g_2082[6] = "Alchem";
 char g_2088[1] = {121};
 char g_2089[2040] = "\000Warlord\000Chaos Mastery\000Nature Mastery\000Sorcery Mastery\000Infernal Power\000Divine Power\000Sage Master\000Channeler\000Myrran\000Archmage\000Mana Focusing\000Node Mastery\000Famous\000Runemaster\000Conjurer\000Charismatic\000Artificer\000Outpost\000Hamlet\000Village\000Town\000City\000Capital\000Summoning Circle\000Earth Gate\000Stream Of Life\000Astral Gate\000Fortress\000Dark Rituals\000Altar of Battle\000Dwarf\000Barbarian\000Sage\000Dervish\000Beastmaster\000Bard\000Orc Warrior\000Healer\000Huntress\000Thief\000Druid\000War Monk\000Warrior Mage\000Magician\000Assassin\000Wind Mage\000Ranger\000Draconian\000Witch\000Golden One\000Ninja\000Rogue\000Amazon\000Warlock\000Unknown\000Illusionist\000Swordsman\000Priestess\000Paladin\000Black Knight\000Elven Archer\000Necromancer\000Chaos Warrior\000Chosen\000Trireme\000Galley\000Catapult\000Warship\000Spearmen\000Swordsmen\000Bowmen\000Cavalry\000Shaman\000Settlers\000Berserkers\000Halberdiers\000Priests\000Magicians\000Engineers\000Centaurs\000Manticores\000Minotaurs\000Nightblades\000Warlocks\000Nightmares\000Doom Drakes\000Air Ship\000Hammerhands\000Steam Cannon\000Golem\000Wolf Riders\000Slingers\000Longbowmen\000Elven Lords\000Pegasai\000Pikemen\000Paladins\000Stag Beetle\000Javelineers\000Dragon Turtle\000Horsebowmen\000Rangers\000Griffins\000Wyvern Riders\000War Trolls\000War Mammoths\000Magic Spirit\000Hell Hounds\000Gargoyles\000Fire Giant\000Fire Elemental\000Chaos Spawn\000Chimera\000Doom Bat\000Efreet\000Hydra\000Great Drake\000Skeletons\000Ghouls\000Night Stalker\000Werewolves\000Demon\000Wraiths\000Shadow Demons\000Death Knights\000Demon Lord\000Zombies\000Unicorns\000Guardian Spirit\000Angel\000Arch Angel\000War Bears\000Sprites\000Cockatrices\000Basilisk\000Giant Spiders\000Stone Giant\000Colossus\000Gorgons\000Earth Elemental\000Behemoth\000Great Wyrm\000Floating Island\000Phantom Beast\000Phantom Warriors\000Storm Giant\000Air Elemental\000Djinn\000Sky Drake\000Nagas\000Beastmen\000Dark Elf\000Dwarven\000Gnoll\000Halfling\000High Elf\000High Men\000Klackon\000Lizardman\000Nomad\000Orc\000Troll\000Arcane\000Nature\000Sorcery\000Chaos\000Death\000Wall of Fire\000Chaos Rift\000Evil Presence\000Cursed Lands\000Pestilence\000Cloud of Shadow\000Famine\000Flying\000Nature Ward\000Sorcery Ward\000Chaos Ward\000Life Ward\000Death Ward\000Nature's Eye\000Stream of Life\000Gaia's Blessing\000Inspirations\000Prosperity\000Heavenly Light\000Consecration\000Wall of Darkness\000Nightshade\000Maniacal\000Ruthless\000Aggressive\000Chaotic\000Lawful\000Peaceful\000Pragmatist\000Militarist\000Theurgist\000Perfectionist\000Expansionist";
-void far FUN_068C7(void)
+void far main(void)
 {
     int ems;
     int fp;
@@ -113,10 +117,10 @@ void far FUN_068C7(void)
     g_7628 = 0x9e;
     if (!FUN_074B0("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
-    fp = FUN_05808("CONFIG.MOM", "rb");
-    FUN_058FE(&g_BD6E, 0x12, 1, fp);
-    FUN_0554B(fp);
-    FUN_28334();
+    fp = fopen("CONFIG.MOM", "rb");
+    fread(&g_BD6E, 0x12, 1, fp);
+    fclose(fp);
+    FUN_A06B7();
     io = g_BD6E;
     irq = g_BD72;
     dma = -1;
@@ -163,17 +167,17 @@ void far FUN_068C7(void)
     g_BDC4 = 1;
     for (i = 1; i < 9; i++) {
         if (g_BDCE[i - 1] != 0) {
-            FUN_05CD0(i, buf, 10);
-            FUN_06637(name, "SAVE");
-            FUN_065FE(name, buf);
-            FUN_065FE(name, ".GAM");
+            itoa(i, buf, 10);
+            strcpy(name, "SAVE");
+            strcat(name, buf);
+            strcat(name, ".GAM");
             FUN_074B0(name, buf);
             if (buf[0] == 0) {
                 g_BDCE[i - 1] = 0;
-                FUN_06637(g_BDDE[i - 1], g_2089);
-                fp = FUN_05808("MAGIC.SET", "wb");
-                FUN_05AD5(&g_BD9E, 0x1d2, 1, fp);
-                FUN_0554B(fp);
+                strcpy(g_BDDE[i - 1], g_2089);
+                fp = fopen("MAGIC.SET", "wb");
+                fwrite(&g_BD9E, 0x1d2, 1, fp);
+                fclose(fp);
             }
         }
     }
@@ -184,9 +188,9 @@ void far FUN_068C7(void)
     FUN_0B091(g_BDC4, g_BDC2, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
     FUN_11302();
     FUN_1A104();
-    FUN_28E00(0x11f8);
-    FUN_267E5(8);
-    FUN_26840();
+    FUN_D5540(0x11f8);
+    FUN_38388(8);
+    FUN_38AB0();
     /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). */
     _AX = 0x5901;
     geninterrupt(0x67);
@@ -194,7 +198,7 @@ void far FUN_068C7(void)
     if (ems != 0) {
         g_E5EC = FUN_09550(ems, "OVERXYZ");
         FUN_095C2(g_E5EC);
-        FUN_2571B(0, 0, ems);
+        _OvrInitEms(0, 0, ems);
     } else
         g_E5EC = 0;
     FUN_0F19E(0, -1);
@@ -221,19 +225,19 @@ void far FUN_06CCF(void)
     done = 0;
     while (done == 0) {
         FUN_1E9D3();
-        FUN_181FC(1, 0xEE);
+        FUN_181FC(1, &g_00EE[0]);
         switch (g_9990) {
         case 0:
-            FUN_26940();
+            FUN_3A900();
             break;
         case 1:
             old = g_BDA0;
-            FUN_29225();
+            FUN_EBF00();
             g_CA56 = -1;
             g_C974 = 0;
             if (old != g_BDA0) {
                 if (g_BDA0 == 1)
-                    FUN_26B8E();
+                    FUN_45064();
                 else
                     FUN_24AEF();
             }
@@ -242,37 +246,37 @@ void far FUN_06CCF(void)
             done = 1;
             break;
         case 5:
-            FUN_26B10();
+            FUN_42F20();
             break;
         case 2:
-            FUN_26E90();
+            FUN_4C040();
             break;
         case 3:
-            FUN_26E40();
+            FUN_4AFA0();
             break;
         case 6:
-            FUN_27160();
+            FUN_54860();
             break;
         case 7:
-            FUN_26FB0();
+            FUN_4F4F0();
             break;
         case 8:
-            FUN_26AB0();
+            FUN_418B0();
             break;
         case 9:
-            FUN_271E0();
+            FUN_578B0();
             break;
         case 10:
-            FUN_26C5F();
+            FUN_46209();
             break;
         case 12:
-            FUN_286BA();
+            FUN_B0748();
             break;
         case 14:
-            FUN_27240(-1);
+            FUN_59350(-1);
             break;
         case 15:
-            FUN_27480();
+            FUN_63790();
             break;
         }
     }
@@ -334,28 +338,28 @@ void far FUN_06EA7(void)
     g_C974 = 0;
     g_BD8C = 0;
     g_9C8E = 0;
-    FUN_28A2C();
-    FUN_26810();
-    FUN_2819C();
-    FUN_289B4();
-    FUN_289FA();
-    FUN_28085();
+    FUN_C2D99();
+    FUN_38820();
+    FUN_98A30();
+    FUN_BFDD7();
+    FUN_C1A08();
+    FUN_95A5C();
     g_999C = 0;
-    FUN_26B8E();
-    FUN_268D1();
-    FUN_28AD0();
-    FUN_26C50();
-    FUN_26C64();
+    FUN_45064();
+    FUN_3A631();
+    FUN_C56FA();
+    FUN_46070();
+    FUN_46509();
     for (i = 1; i < g_BD9C; i++)
         g_9ECA[i].f_48 = 0;
-    FUN_27A80();
+    FUN_788C0();
     if (g_BD96 == 0)
         g_BDAE = 0;
     for (i = 0; i < 100; i++)
         ((struct s_9C90 far *)g_9C90)[i].f_00 = -1;
     g_6F76 = -1;
-    FUN_28BC0();
-    FUN_28BC5();
+    FUN_CD798();
+    FUN_CD965();
     for (i = 0; i < g_BD9C; i++)
         g_8FAA[i] = 0;
     g_912A = 0;

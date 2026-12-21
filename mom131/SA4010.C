@@ -689,8 +689,8 @@ void far FUN_A6061(int p)
     FUN_24A57();
     g_9134 = FUN_08266("music", 0x1B, g_9390);
     if (g_BDA0 == 1) FUN_2467B(g_9134);
-    FUN_06637(g_C7FC, "Nature's Wrath strikes ");
-    FUN_065FE(g_C7FC, p == 0 ? "you" : g_9ECA[p].f_01);
+    strcpy(g_C7FC, "Nature's Wrath strikes ");
+    strcat(g_C7FC, p == 0 ? "you" : g_9ECA[p].f_01);
     FUN_4A5D0();
     g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     g_9130 = FUN_08283("Specfx", 0x17, g_998E);

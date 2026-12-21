@@ -312,15 +312,15 @@ void far FUN_7433F(void)
     for (i = 0; i < 5; i++)
         if (g_C6E0[0xB4 + i])
             count++;
-    FUN_06637(g_C7FC, "A ");
+    strcpy(g_C7FC, "A ");
     current = 0;
     for (i = 0; i < 5; i++) {
         if (g_C6E0[0xB4 + i]) {
             FUN_62B5C(&current, count, g_C7FC);
-            FUN_065FE(g_C7FC, g_1EE4[9 + i]);
+            strcat(g_C7FC, g_1EE4[9 + i]);
         }
     }
-    FUN_065FE(g_C7FC, " prevents your troops from entering the city.");
+    strcat(g_C7FC, " prevents your troops from entering the city.");
     FUN_CF636(g_C7FC);
 }
 
@@ -332,13 +332,13 @@ void far FUN_743C3(int p1, int p2, int p3, int p4)
         whole = value / 2;
     else
         whole = 0;
-    FUN_06637(text, "");
+    strcpy(text, "");
     if (whole > 0) {
-        FUN_05CD0(whole, number, 10);
-        FUN_065FE(text, number);
+        itoa(whole, number, 10);
+        strcat(text, number);
     }
     if (value % 2)
-        FUN_065FE(text, ".5");
+        strcat(text, ".5");
     switch (p4) {
     case 0: FUN_0CC63(p1, p2, text); break;
     case 1: FUN_0C9DC(p1, p2, text); break;

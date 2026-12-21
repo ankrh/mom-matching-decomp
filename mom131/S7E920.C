@@ -1,7 +1,7 @@
 /*
  * FUN_7E920: allocates g_922A, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
  * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into g_922A, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
- * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds FUN_02CC8(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
+ * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
  * FUN_7FFC2: returns 0 for level 0, else value * 40 x1/7, x1/3, x2/3 for levels 1-3 or (level-2) * value * 20 above, then applies flag bits: x2 (0x10) or x5/4 (1), +value*60 each for 4/8/0x20/0x80/0x200, x5 (0x40), x5/4 (0x4000).
  * FUN_800CA: like FUN_7FFC2 for level plus a second level term (value * 60 scaled, or (level2-2) * value * 30), with an extra x5/4 for flag 2, then +300 for kind >= 0x67 and +900 more for kind 0x68.
@@ -483,7 +483,7 @@ void far FUN_7FCBA(int unit, int amount, int flag)
     if (!flag && rest < 0) {
         rest = 0;
     }
-    rest = FUN_02CC8(rest);
+    rest = abs(rest);
     if (g_922A[unit].f_13 <= rest) {
         g_922A[unit].f_32 += rest / g_922A[unit].f_13;
     }

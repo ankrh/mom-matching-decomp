@@ -59,7 +59,7 @@
    record) and FUN_0D192(0x14, n, g_D49A), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
    and FUN_1BF7E.
    FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, g_912C record
-   type), FUN_065FE(g_D49A, " could not be found for CP." at ds:0x70F8) and FUN_07689(g_D49A).
+   type), strcat(g_D49A, " could not be found for CP." at ds:0x70F8) and FUN_07689(g_D49A).
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
    FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
@@ -1907,7 +1907,7 @@ int far FUN_E0C7A(int type)
     if (FUN_1130D() == 1)
         return 0;
     FUN_08211(g_D49A, 0, &g_912C[type]);
-    FUN_065FE(g_D49A, " could not be found for CP.");
+    strcat(g_D49A, " could not be found for CP.");
     FUN_07689(g_D49A);
 }
 

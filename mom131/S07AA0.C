@@ -15,7 +15,7 @@
    FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
-   FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to FUN_04711.
+   FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to farfree.
    FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
 #include "MOM.H"
@@ -67,11 +67,11 @@ void *far FUN_07B09(int p1)
 
 void far FUN_07B45(int p1)
 {
-    FUN_06637(g_D49A, "Near Allocation too large by ");
-    FUN_05CD0(p1, g_D4FE, 10);
-    FUN_065FE(g_D49A, g_D4FE);
+    strcpy(g_D49A, "Near Allocation too large by ");
+    itoa(p1, g_D4FE, 10);
+    strcat(g_D49A, g_D4FE);
     /* the original passes only the suffix here (the code pushes one argument) */
-    ((void far (*)(char *))FUN_065FE)(" bytes");
+    ((void far (*)(char *))strcat)(" bytes");
     FUN_07689(g_D49A);
 }
 
@@ -79,7 +79,7 @@ int far FUN_07B8F(int p1)
 {
     register int size = p1;
     volatile int result;
-    *(void far **)&g_E5CA = FUN_0481B(((unsigned long)(unsigned)size << 4) + 16);
+    *(void far **)&g_E5CA = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
     if (*(void far **)&g_E5CA == 0)
         FUN_07F93(1, size);
     result = g_E5CC + 1;
@@ -94,7 +94,7 @@ int far FUN_07B8F(int p1)
 int far FUN_07C2E(int p1)
 {
     int result;
-    *(void far **)&g_E5CA = FUN_0481B(((unsigned long)(unsigned)p1 << 4) + 16);
+    *(void far **)&g_E5CA = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
     if (*(void far **)&g_E5CA == 0)
         return 0;
     result = g_E5CC + 1;
@@ -105,7 +105,7 @@ int far FUN_07C2E(int p1)
 int far FUN_07C78(unsigned p1)
 {
     int result;
-    *(void far **)&g_E5CA = FUN_0481B(((unsigned long)p1 << 4) + 16);
+    *(void far **)&g_E5CA = farmalloc(((unsigned long)p1 << 4) + 16);
     if (*(void far **)&g_E5CA == 0)
         return 0;
     result = g_E5CC + 1;
@@ -211,7 +211,7 @@ void far FUN_07F72(int p1)
 {
     g_E5CC = p1 - 1;
     g_E5CA = 4;
-    FUN_04711(g_E5CA, g_E5CC);
+    farfree(g_E5CA, g_E5CC);
 }
 
 void far FUN_07F93(int p1, int p2)
@@ -220,44 +220,44 @@ void far FUN_07F93(int p1, int p2)
     char message[120];
     char number[20];
     if (FUN_1130D()) {
-        FUN_06637(message, "Insufficient memory. You need at least ");
-        FUN_05CD0(g_E5CE, number, 10);
-        FUN_065FE(message, number);
-        FUN_065FE(message, "K free. Try removing all TSR's.");
+        strcpy(message, "Insufficient memory. You need at least ");
+        itoa(g_E5CE, number, 10);
+        strcat(message, number);
+        strcat(message, "K free. Try removing all TSR's.");
         FUN_07689(message);
     }
     switch (p1) {
     case 1:
-        FUN_06637(message, "Dynamic allocation too small for Allocate_Space()");
-        FUN_05CD0(amount, number, 10);
-        FUN_065FE(message, " of ");
-        FUN_065FE(message, number);
-        FUN_065FE(message, " blocks");
+        strcpy(message, "Dynamic allocation too small for Allocate_Space()");
+        itoa(amount, number, 10);
+        strcat(message, " of ");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 2:
-        FUN_06637(message, "Failed to reload");
-        FUN_065FE(message, " Allocate_Next_Block()");
-        FUN_065FE(message, ": Short by ");
-        FUN_05CD0(amount, number, 10);
-        FUN_065FE(message, number);
-        FUN_065FE(message, " blocks");
+        strcpy(message, "Failed to reload");
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, ": Short by ");
+        itoa(amount, number, 10);
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 3:
-        FUN_06637(message, "Allocation space has been corrupted for");
-        FUN_05CD0(amount, number, 10);
-        FUN_065FE(message, " Allocate_Next_Block()");
-        FUN_065FE(message, " of ");
-        FUN_065FE(message, number);
-        FUN_065FE(message, " blocks");
+        strcpy(message, "Allocation space has been corrupted for");
+        itoa(amount, number, 10);
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, " of ");
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     case 4:
-        FUN_06637(message, "Failed to reload");
-        FUN_065FE(message, " (EMM) ");
-        FUN_065FE(message, " Allocate_Next_Block()");
-        FUN_065FE(message, ": Short by ");
-        FUN_05CD0(amount, number, 10);
-        FUN_065FE(message, number);
-        FUN_065FE(message, " blocks");
+        strcpy(message, "Failed to reload");
+        strcat(message, " (EMM) ");
+        strcat(message, " Allocate_Next_Block()");
+        strcat(message, ": Short by ");
+        itoa(amount, number, 10);
+        strcat(message, number);
+        strcat(message, " blocks");
         break;
     }
     FUN_07689(message);

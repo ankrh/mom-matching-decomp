@@ -8,7 +8,7 @@
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
    g_9CBC[g_CA50].f_13 with that record's name, and g_9ECA[b]'s name (or g_6CA8) with g_912C[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
-   value is g_CA2C: a g_009A text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
+   value is g_CA2C: a g_0156 text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
    g_9CBC[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
@@ -142,14 +142,14 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        FUN_06637(g_C7FC, g_019C[g_912C[g_9ECA[g_CA50].f_52].f_20.w].f_00);
-        FUN_065FE(g_C7FC, g_6C5B);
+        strcpy(g_C7FC, g_019C[g_912C[g_9ECA[g_CA50].f_52].f_20.w].f_00);
+        strcat(g_C7FC, g_6C5B);
     } else if (g_CA2C == -1) {
-        FUN_06637(g_C7FC, g_6C65);
+        strcpy(g_C7FC, g_6C65);
     } else if (g_CA2C > -10) {
-        FUN_06637(g_C7FC, g_6C74);
+        strcpy(g_C7FC, g_6C74);
     } else {
-        FUN_06637(g_C7FC, g_6C82);
+        strcpy(g_C7FC, g_6C82);
     }
     FUN_0CA11(x + 90, y + 117, g_C7FC);
 }
@@ -171,7 +171,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_4A5D0();
     FUN_B16B3();
     FUN_B6960(a, c);
-    FUN_224B9(37, 1096, 2);
+    FUN_224B9(FUN_B6AFF, 2);
     g_9C8E = 3;
     FUN_1E9D3();
     done_key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
@@ -198,7 +198,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_24A57();
     FUN_07CF0(g_998E);
     FUN_45064();
-    FUN_181FC(1, c == 0 ? 238 : 262);
+    FUN_181FC(1, c == 0 ? &g_00EE[0] : &g_00EE[2]);
 }
 
 void far FUN_B6DD9(int a, int b)
@@ -211,22 +211,22 @@ void far FUN_B6DD9(int a, int b)
     FUN_13913(53, 38, g_946C);
     FUN_0C62F(17);
     FUN_0C54E(5, 5, 0, 0);
-    FUN_06637(g_C7FC, g_0156[g_9CBC[g_CA50].f_13]);
-    FUN_065FE(g_C7FC, g_6CA3);
+    strcpy(g_C7FC, g_0156[g_9CBC[g_CA50].f_13]);
+    strcat(g_C7FC, g_6CA3);
     FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[g_CA50]);
-    FUN_065FE(g_C7FC, name);
+    strcat(g_C7FC, name);
     FUN_0CA11(160, 44, g_C7FC);
     FUN_0C62F(17);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(24);
     if (b == 0) {
-        FUN_06637(g_C7FC, g_6CA8);
+        strcpy(g_C7FC, g_6CA8);
     } else {
-        FUN_06637(g_C7FC, g_9ECA[b].f_01);
-        FUN_065FE(g_C7FC, g_6CB2);
+        strcpy(g_C7FC, g_9ECA[b].f_01);
+        strcat(g_C7FC, g_6CB2);
     }
     FUN_08211(name, 0, &g_912C[a]);
-    FUN_065FE(g_C7FC, name);
+    strcat(g_C7FC, name);
     FUN_0CA11(160, 164, g_C7FC);
     FUN_1291A();
     FUN_07AAB();
@@ -248,7 +248,7 @@ void far FUN_B6F75(void)
             FUN_0C5D5(1, 0, 0, 0);
             FUN_0C701(8);
             if (g_92B0[i].f_00 >= 100) {
-                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_009A[g_92B0[i].f_00]);
+                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_0156[g_92B0[i].f_00 - 94]);
             } else if (g_9CBC[g_CA50].f_1F[g_92B0[i].f_00] == 2) {
                 FUN_0C5D5(1, 2, 0, 0);
                 FUN_0C701(166);
@@ -310,7 +310,7 @@ int far FUN_B7148(int a, int b, int c)
     }
     FUN_B6DD9(b, c);
     FUN_07DE7(g_998E);
-    FUN_224B9(0x34, 0x448, 2);
+    FUN_224B9(FUN_B6F75, 2);
     g_CA4E = 0;
     FUN_1278A();
     FUN_B6F75();
@@ -382,7 +382,7 @@ void far FUN_B73AF(int a, int b, int c)
     if (b != 0x1a && g_9132 > -1) {
         FUN_2467B(g_9132);
     }
-    FUN_224B9(0x34, 0x448, 2);
+    FUN_224B9(FUN_B6F75, 2);
     FUN_1E9D3();
     g_BF8E = 0;
     for (i = 0; i < g_92B4; i++) {
@@ -465,10 +465,10 @@ void far FUN_B76DE(void)
     if (g_BDBC == 1) {
         if (g_CA12 < 34) {
             if (g_CA50 == 0) {
-                FUN_06637(g_C7FC, g_6CE5);
+                strcpy(g_C7FC, g_6CE5);
             } else {
-                FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
-                FUN_065FE(g_C7FC, g_6D03);
+                strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
+                strcat(g_C7FC, g_6D03);
             }
             FUN_0CA11(x + 62, y + 133, g_C7FC);
         }
@@ -500,10 +500,10 @@ void far FUN_B76DE(void)
         }
     } else {
         if (g_CA50 == 0) {
-            FUN_06637(g_C7FC, g_6CE5);
+            strcpy(g_C7FC, g_6CE5);
         } else {
-            FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
-            FUN_065FE(g_C7FC, g_6D03);
+            strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
+            strcat(g_C7FC, g_6D03);
         }
         FUN_0CA11(x + 62, y + 133, g_C7FC);
         FUN_13913(x, y, g_9918);
@@ -543,10 +543,10 @@ void far FUN_B79D0(int a, int b)
     FUN_B753F(b, a);
     FUN_1E9D3();
     done_key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
-    FUN_224B9(0x48, 0x448, 2);
+    FUN_224B9(FUN_B76DE, 2);
     g_CA4C = 0;
     for (g_CA12 = 0; g_CA12 < 120 && g_CA4C == 0; g_CA12++) {
-        key = FUN_02CC8(FUN_1FC38());
+        key = abs(FUN_1FC38());
         if (key == done_key) {
             g_CA4C = 1;
         }
@@ -655,8 +655,8 @@ void far FUN_B7D85(void)
                 if (g_C20C[i] == g_CA2C) {
                     FUN_0C62F(0xfe);
                     FUN_0C6BD(4, colors);
-                    FUN_05CD0(g_9ECA[i + 1].f_50 - g_9ECA[i + 1].f_4E, text, 10);
-                    FUN_065FE(text, g_6D2F);
+                    itoa(g_9ECA[i + 1].f_50 - g_9ECA[i + 1].f_4E, text, 10);
+                    strcat(text, g_6D2F);
                     FUN_0CA11(x + 0x27, y + 0x95, text);
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(0, 3, 0, 0);
@@ -670,31 +670,31 @@ void far FUN_B7D85(void)
     FUN_0C54E(4, 0xf, 0, 0);
     FUN_0C63A(1);
     if (g_CA4E == 1) {
-        FUN_06637(g_C7FC, g_6D33);
+        strcpy(g_C7FC, g_6D33);
         FUN_08211(text, 0, &g_912C[g_CA16]);
-        FUN_065FE(g_C7FC, text);
-        FUN_065FE(g_C7FC, g_6D48);
+        strcat(g_C7FC, text);
+        strcat(g_C7FC, g_6D48);
     } else {
-        FUN_06637(g_C7FC, g_9ECA[g_CA50].f_01);
+        strcpy(g_C7FC, g_9ECA[g_CA50].f_01);
         switch (g_912C[g_CA16].f_20.w) {
         case 0:
-            FUN_065FE(g_C7FC, g_6D4F);
+            strcat(g_C7FC, g_6D4F);
             break;
         case 1:
-            FUN_065FE(g_C7FC, g_6D67);
-            FUN_05CD0(g_CA12, num, 10);
-            FUN_065FE(g_C7FC, num);
-            FUN_065FE(g_C7FC, g_6D6F);
+            strcat(g_C7FC, g_6D67);
+            itoa(g_CA12, num, 10);
+            strcat(g_C7FC, num);
+            strcat(g_C7FC, g_6D6F);
             break;
         case 2:
-            FUN_065FE(g_C7FC, g_6D67);
-            FUN_05CD0(g_CA12, num, 10);
-            FUN_065FE(g_C7FC, num);
-            FUN_065FE(g_C7FC, " points of mana");
+            strcat(g_C7FC, g_6D67);
+            itoa(g_CA12, num, 10);
+            strcat(g_C7FC, num);
+            strcat(g_C7FC, " points of mana");
             break;
         case 3:
-            FUN_065FE(g_C7FC, g_C7FC[FUN_06699(g_C7FC) - 1] == 's' ? "' " : "'s ");
-            FUN_065FE(g_C7FC, " relations have been subverted");
+            strcat(g_C7FC, g_C7FC[strlen(g_C7FC) - 1] == 's' ? "' " : "'s ");
+            strcat(g_C7FC, " relations have been subverted");
             break;
         }
     }
@@ -720,7 +720,7 @@ int far FUN_B8101(int a)
     g_CA16 = a;
     g_CA4E = 1;
     FUN_B7BA5(a);
-    FUN_224B9(0x57, 0x448, 2);
+    FUN_224B9(FUN_B7D85, 2);
     FUN_1E9D3();
     for (i = 0; i < 4; i++) {
         g_C20C[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -775,7 +775,7 @@ int far FUN_B8101(int a)
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
                 FUN_B7BA5(a);
-                FUN_224B9(0x57, 0x448, 2);
+                FUN_224B9(FUN_B7D85, 2);
                 FUN_1E9D3();
                 for (i = 0; i < 4; i++) {
                     g_C20C[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,

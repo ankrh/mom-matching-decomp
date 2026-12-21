@@ -26,7 +26,7 @@
    * FUN_1A130: stores a record pointer in g_E872 and a count in g_8298, and sets flag g_8296 to 1.
    * FUN_1A147: clears g_8296, g_8298 and the record pointer g_E872.
    * FUN_1A15E: finds the first of the g_8298 records at g_E872 whose rectangle holds the point
-   *            (FUN_187EA, FUN_187F5), calls FUN_291F0 with its id and returns 0; else returns 1.
+   *            (FUN_187EA, FUN_187F5), calls FUN_EB900 with its id and returns 0; else returns 1.
    FUN_1A221: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_04 - f_00 + 1,
    or 0 if n is out of range.
    FUN_1A26E: for entry |n| of the far table g_E8AC (g_E8A2 entries), returns f_06 - f_02 + 1,
@@ -115,7 +115,7 @@
    FUN_1FCFF: redraws every entry of g_E8AC by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when g_828A is set and the g_E872 rectangles when g_828C is set, then restores the clip window.
    FUN_224A3: stores its argument in g_8256.
    FUN_224AE: resets g_8256 to -1.
-   FUN_224B9: stores its first two arguments as the long g_E8A8, sets g_824A to 1 and g_825A to the third (2 unless it is 1 to 9).
+   FUN_224B9: stores the far routine pointer fn as the long g_E8A8, sets g_824A to 1 and g_825A to n (2 unless it is 1 to 9).
    FUN_224E9: copies g_E8A8 to g_E8A4.
    FUN_224FC: copies g_E8A4 to g_E8A8 and sets g_824A to 1.
    FUN_1E4F3: maps the pointer position along slider entry n of g_E8AC (horizontal if f_20 is 0,
@@ -277,7 +277,7 @@ int far FUN_1906C(void)
             if (key == 0x0C) {
                 if (g_8288 != 0) {
                     i = g_828E;
-                    FUN_06637((char *)g_E8AC[i].f_16, g_E87A);
+                    strcpy((char *)g_E8AC[i].f_16, g_E87A);
                     if (g_8274 == 0) {
                         FUN_2253B();
                     }
@@ -291,13 +291,13 @@ int far FUN_1906C(void)
                 if (i > 0) {
                     if (g_E8AC[i].f_08 == 11) {
                         if (g_8288 == 0) {
-                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
                             g_8284 = 0;
                             g_8286 = 0;
                             g_8288 = 1;
                             g_828E = i;
                         } else if (g_828E != i) {
-                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
                             g_8284 = 0;
                             g_8286 = 0;
                             g_828E = i;
@@ -310,7 +310,7 @@ int far FUN_1906C(void)
                             g_E87A[j] = 0;
                             g_8284 = 0;
                             g_828E = -1;
-                            FUN_06637((char *)g_E8AC[i].f_16, g_E87A);
+                            strcpy((char *)g_E8AC[i].f_16, g_E87A);
                         }
                     } else if (g_8288 != 0 && g_E8AC[i].f_08 != 11) {
                         for (j = 0; g_E87A[j] != 0 && g_E8AC[g_828E].f_20 > j; j++) {
@@ -319,7 +319,7 @@ int far FUN_1906C(void)
                             j--;
                         }
                         g_E87A[j] = 0;
-                        FUN_06637((char *)g_E8AC[g_828E].f_16, g_E87A);
+                        strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
                         g_8284 = 0;
                         g_8288 = 0;
                         g_828E = -1;
@@ -465,13 +465,13 @@ int far FUN_1906C(void)
             if (field != 0) {
                 if (g_E8AC[field].f_08 == 11) {
                     if (g_8288 == 0) {
-                        FUN_06637(g_E87A, (char *)g_E8AC[field].f_16);
+                        strcpy(g_E87A, (char *)g_E8AC[field].f_16);
                         g_8284 = 0;
                         g_8286 = 0;
                         g_8288 = 1;
                         g_828E = field;
                     } else if (g_828E != field) {
-                        FUN_06637(g_E87A, (char *)g_E8AC[field].f_16);
+                        strcpy(g_E87A, (char *)g_E8AC[field].f_16);
                         g_8284 = 0;
                         g_8286 = 0;
                         g_828E = field;
@@ -484,7 +484,7 @@ int far FUN_1906C(void)
                         g_E87A[j] = 0;
                         g_8284 = 0;
                         g_828E = -1;
-                        FUN_06637((char *)g_E8AC[field].f_16, g_E87A);
+                        strcpy((char *)g_E8AC[field].f_16, g_E87A);
                     }
                 } else if (g_8288 != 0) {
                     for (j = 0; g_E87A[j] != 0 && g_E8AC[g_828E].f_20 > j; j++) {
@@ -493,7 +493,7 @@ int far FUN_1906C(void)
                         j--;
                     }
                     g_E87A[j] = 0;
-                    FUN_06637((char *)g_E8AC[g_828E].f_16, g_E87A);
+                    strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
                     g_8288 = 0;
                     g_828E = -1;
                 }
@@ -607,13 +607,13 @@ int far FUN_1906C(void)
             }
             if (g_E8AC[field].f_08 == 11) {
                 if (g_8288 == 0) {
-                    FUN_06637(g_E87A, (char *)g_E8AC[field].f_16);
+                    strcpy(g_E87A, (char *)g_E8AC[field].f_16);
                     g_8284 = 0;
                     g_8286 = 0;
                     g_8288 = 1;
                     g_828E = field;
                 } else if (g_828E != field) {
-                    FUN_06637(g_E87A, (char *)g_E8AC[field].f_16);
+                    strcpy(g_E87A, (char *)g_E8AC[field].f_16);
                     g_8284 = 0;
                     g_8286 = 0;
                     g_8288 = 1;
@@ -626,7 +626,7 @@ int far FUN_1906C(void)
                     j--;
                 }
                 g_E87A[j] = 0;
-                FUN_06637((char *)g_E8AC[g_828E].f_16, g_E87A);
+                strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
                 g_8288 = 0;
                 g_828E = -1;
             }
@@ -798,7 +798,7 @@ int far FUN_1A15E(void)
         if (((int *)g_E872)[j] != -1 && ((int *)g_E872)[j + 1] <= x
             && ((int *)g_E872)[j + 3] >= x && ((int *)g_E872)[j + 2] <= y
             && ((int *)g_E872)[j + 4] >= y) {
-            FUN_291F0(((int *)g_E872)[j]);
+            FUN_EB900(((int *)g_E872)[j]);
             i = g_8298;
             return 0;
         }
@@ -898,17 +898,17 @@ int far FUN_1A2E4(void)
                 if (i > 0) {
                     if (g_E8AC[i].f_08 == 11) {
                         if (g_8288 == 0) {
-                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
                             g_8284 = 0; g_8286 = 0; g_8288 = 1; g_828E = i;
                         } else if (g_828E != i) {
-                            FUN_06637(g_E87A, (char *)g_E8AC[i].f_16);
+                            strcpy(g_E87A, (char *)g_E8AC[i].f_16);
                             g_8284 = 0; g_8286 = 0; g_828E = i;
                         }
                     } else if (g_8288 != 0 && g_E8AC[i].f_08 != 11) {
                         for (j = 0; g_E87A[j] != 0 && g_E8AC[j].f_20 > j; j++) {}
                         if (g_E87A[j - 1] == '_') j--;
                         g_E87A[j] = 0;
-                        FUN_06637((char *)g_E8AC[g_828E].f_16, g_E87A);
+                        strcpy((char *)g_E8AC[g_828E].f_16, g_E87A);
                         g_8284 = 0; g_8288 = 0; g_828E = -1;
                     }
                 }
@@ -1058,7 +1058,7 @@ int far FUN_1A959(int *field)
             FUN_18544();
         }
         if (g_E8AC[i].f_08 == 8) {
-            FUN_06637(buf, (char *)g_E8AC[i].f_16);
+            strcpy(buf, (char *)g_E8AC[i].f_16);
             g_E8AC[i].f_18++;
             if (g_E8AC[i].f_18 >= g_E8AC[i].f_1A) {
                 g_E8AC[i].f_18 = 0;
@@ -1090,7 +1090,7 @@ int far FUN_1A959(int *field)
     if (scan) {
         for (j = 0; j < g_E8A2; j++) {
             if (g_E8AC[j].f_08 == 8) {
-                FUN_06637(buf, (char *)g_E8AC[j].f_16);
+                strcpy(buf, (char *)g_E8AC[j].f_16);
                 g_E8AC[j].f_18 = 0;
                 g_E8AC[j].f_24 = buf[0];
             }
@@ -1621,7 +1621,7 @@ void far FUN_1C3FF(int n)
     len = 0;
     key = 0;
     FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E, g_E8AC[n].f_14);
-    FUN_06637(buf, (char *)g_E8AC[n].f_16);
+    strcpy(buf, (char *)g_E8AC[n].f_16);
     while (buf[len] != 0) len++;
     while (FUN_0E26A(buf) > width && len > 0) {
         len -= len;
@@ -1629,7 +1629,7 @@ void far FUN_1C3FF(int n)
     }
     g_8282 = len;
     if (g_8282 >= maxlen) g_8282 = maxlen;
-    FUN_06637((char *)g_E8AC[n].f_16, buf);
+    strcpy((char *)g_E8AC[n].f_16, buf);
     h = FUN_0EF1D();
     FUN_1CC21(n, buf);
     done = 0;
@@ -1735,7 +1735,7 @@ void far FUN_1C3FF(int n)
         }
         FUN_1CC21(n, buf);
     }
-    FUN_06637((char *)g_E8AC[n].f_16, buf);
+    strcpy((char *)g_E8AC[n].f_16, buf);
     if (done != 0 && g_824E != 0) {
         while (FUN_182B0() != 0) ;
     }
@@ -1777,7 +1777,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     len = 0;
     key = 0;
     h = FUN_0EF1D();
-    FUN_06637(buf, text);
+    strcpy(buf, text);
     while (buf[len] != 0) len++;
     while (FUN_0E26A(buf) > w && len > 0) {
         len -= len;
@@ -1889,7 +1889,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         }
         FUN_1CC21(n, buf);
     }
-    FUN_06637(text, buf);
+    strcpy(text, buf);
     if (done != 0 && g_824E != 0) {
         while (FUN_182B0() != 0) ;
     }
@@ -1920,7 +1920,7 @@ void far FUN_1CC21(int n, char *text)
     FUN_07246();
     FUN_1278A();
     FUN_100A4(cur, g_E8AC[n].f_22, FUN_0EF1D());
-    FUN_06637(buf, text);
+    strcpy(buf, text);
     FUN_2252B();
     w = g_E8AC[n].f_04 - g_E8AC[n].f_00;
     i = n;
@@ -2064,7 +2064,7 @@ int far FUN_1D577(char *key)
     char buf[30];
     int len;
 
-    FUN_06637(buf, key);
+    strcpy(buf, key);
     for (len = 0; buf[len] != 0 && len < 30; len++) {
     }
     g_E8AC[g_E8A2].f_00 = 500;
@@ -2977,7 +2977,7 @@ void far FUN_1FB6F(int mode)
         FUN_18800(158, 100);
         break;
     case 1:
-        FUN_181FC(1, (int)g_825C);
+        FUN_181FC(1, (struct s_00EE *)g_825C);
         g_824E = FUN_182F6();
         if (g_824E == 0) {
             FUN_1838C();
@@ -3265,7 +3265,7 @@ void far FUN_1FCFF(void)
                             for (j = 0; g_E87A[j] != 0 && g_E8AC[i].f_20 - 1 > j; j++) {
                             }
                             if (g_E8AC[i].f_20 - 1 > j) {
-                                FUN_065FE(g_E87A, "_");
+                                strcat(g_E87A, "_");
                             }
                         }
                     }
@@ -3540,12 +3540,12 @@ void far FUN_224AE(void)
 {
     g_8256 = -1;
 }
-void far FUN_224B9(int p1, int p2, int p3)
+void far FUN_224B9(void (far *fn)(void), int n)
 {
-    g_E8A8 = *(long *)&p1;
+    g_E8A8 = *(long *)&fn;
     g_824A = 1;
-    if (p3 > 0 && p3 < 10) {
-        g_825A = p3;
+    if (n > 0 && n < 10) {
+        g_825A = n;
     } else {
         g_825A = 2;
     }

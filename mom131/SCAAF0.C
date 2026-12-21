@@ -485,8 +485,8 @@ void far FUN_CB7C7(int p)
                 if (g_9EC2[unit].f_02 == g_9CBC[j].f_11) {
                     if (g_9EC2[unit].f_00 == g_9CBC[j].f_0F && g_9EC2[unit].f_01 == g_9CBC[j].f_10)
                         g_9122[j] += value;
-                    else if (FUN_02CC8(g_9EC2[unit].f_00 - g_9CBC[j].f_0F) < 3 &&
-                             FUN_02CC8(g_9EC2[unit].f_01 - g_9CBC[j].f_10) < 3)
+                    else if (abs(g_9EC2[unit].f_00 - g_9CBC[j].f_0F) < 3 &&
+                             abs(g_9EC2[unit].f_01 - g_9CBC[j].f_10) < 3)
                         g_9122[j] += value / 2;
                 }
             }

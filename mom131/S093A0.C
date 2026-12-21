@@ -11,7 +11,7 @@ int g_E5E6;
 int g_E5E8;
 int far FUN_093A1(char * name, char * mode)
 {
-    if (FUN_06659(mode, "r") == 0 || FUN_06659(mode, "rb") == 0) {
+    if (stricmp(mode, "r") == 0 || stricmp(mode, "rb") == 0) {
         /* Assembly: a DOS call (ASSEMBLY.md). */
         asm {
             mov ax, 0x3D00
@@ -19,7 +19,7 @@ int far FUN_093A1(char * name, char * mode)
             int 0x21
             mov g_E5E8, ax
         }
-    } else if (FUN_06659(mode, "w") == 0 || FUN_06659(mode, "wb") == 0) {
+    } else if (stricmp(mode, "w") == 0 || stricmp(mode, "wb") == 0) {
         /* Assembly: a DOS call (ASSEMBLY.md). */
         asm {
             mov ax, 0x3C00

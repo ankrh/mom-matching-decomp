@@ -57,12 +57,12 @@ void far FUN_9FE90(void)
     if (FUN_074B0("MAGIC.SET", buf) == 0) {
         FUN_A07DE();
     } else {
-        fh = FUN_05808("MAGIC.SET", "rb");
-        FUN_058FE(&g_BD9E, 0x1D2, 1, fh);
-        FUN_0554B(fh);
+        fh = fopen("MAGIC.SET", "rb");
+        fread(&g_BD9E, 0x1D2, 1, fh);
+        fclose(fh);
     }
     g_C998 = &g_BD9E;
-    FUN_181FC(1, (int)g_60D4);
+    FUN_181FC(1, (struct s_00EE *)g_60D4);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
     g_C9B0 = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);
@@ -86,7 +86,7 @@ void far FUN_9FE90(void)
     done = 0;
     drawn = 0;
     g_C9B8 = 0;
-    FUN_224B9(0x20, 1000, 1);
+    FUN_224B9(FUN_A0248, 1);
     FUN_A08C3();
     while (done == 0) {
         key = FUN_1FC38();
@@ -94,9 +94,9 @@ void far FUN_9FE90(void)
         if (key == esc)
             done = 1;
         if (key == g_C9B0) {
-            fh = FUN_05808("MAGIC.SET", "wb");
-            FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
-            FUN_0554B(fh);
+            fh = fopen("MAGIC.SET", "wb");
+            fwrite(&g_BD9E, 0x1D2, 1, fh);
+            fclose(fh);
             done = 1;
         }
         for (i = 0; i < 18; i++) {
@@ -224,13 +224,13 @@ void far FUN_A06B7(void)
 
     if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2L) {
         FUN_A07DE();
-        fh = FUN_05808("MAGIC.SET", "wb");
-        FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
+        fh = fopen("MAGIC.SET", "wb");
+        fwrite(&g_BD9E, 0x1D2, 1, fh);
     } else {
-        fh = FUN_05808("MAGIC.SET", "rb");
-        FUN_058FE(&g_BD9E, 0x1D2, 1, fh);
+        fh = fopen("MAGIC.SET", "rb");
+        fread(&g_BD9E, 0x1D2, 1, fh);
     }
-    FUN_0554B(fh);
+    fclose(fh);
     if (g_BE7E > 1) g_BE7E = 1;
     if (g_BE7E < 0) g_BE7E = 1;
     if (g_BDAC > 1) g_BDAC = 1;
@@ -239,11 +239,11 @@ void far FUN_A06B7(void)
         for (i = 0; i < 10; i++) {
             g_BF48[i] = 0;
             g_BF5C[i] = 0;
-            FUN_06637(g_BE80[i], "");
+            strcpy(g_BE80[i], "");
         }
-        fh = FUN_05808("MAGIC.SET", "wb");
-        FUN_05AD5(&g_BD9E, 0x1D2, 1, fh);
-        FUN_0554B(fh);
+        fh = fopen("MAGIC.SET", "wb");
+        fwrite(&g_BD9E, 0x1D2, 1, fh);
+        fclose(fh);
     }
 }
 
@@ -280,7 +280,7 @@ void far FUN_A07DE(void)
     for (i = 0; i < 10; i++) {
         g_BF48[i] = 0;
         g_BF5C[i] = 0;
-        FUN_06637(g_BE80[i], "");
+        strcpy(g_BE80[i], "");
     }
 }
 

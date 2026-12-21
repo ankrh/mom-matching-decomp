@@ -45,7 +45,7 @@ int far FUN_67690(void)
     g_C3E0 = 0;
     FUN_0F818();
     done = 0;
-    FUN_224B9(37, 672, 3);
+    FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
     FUN_1E9D3();
     g_C3EE = 6;
@@ -234,19 +234,19 @@ int far FUN_67DB6(void)
     FUN_682D9(g_C3EC, g_C3FE);
     cancel = -1000;
     for (i = 0; i < 7; i++)
-        FUN_06637(g_C3F0[i], "[ ");
+        strcpy(g_C3F0[i], "[ ");
     switch (g_C3EC) {
     case 45:
     case 46:
     case 49:
-        FUN_065FE(g_C3F0[0], "Accept");
-        FUN_065FE(g_C3F0[1], "Reject");
+        strcat(g_C3F0[0], "Accept");
+        strcat(g_C3F0[1], "Reject");
         g_C3F0[2][0] = 0;
         def = 1;
         break;
     case 47:
-        FUN_065FE(g_C3F0[0], "Agree");
-        FUN_065FE(g_C3F0[1], "Forget It");
+        strcat(g_C3F0[0], "Agree");
+        strcat(g_C3F0[1], "Forget It");
         g_C3F0[2][0] = 0;
         def = 1;
         break;
@@ -254,16 +254,16 @@ int far FUN_67DB6(void)
         i = 0;
         for (i = 0; i < g_9ECA[0].f_218[g_C3FE] && i < 4; i++) {
             FUN_08211(buf, 0, g_912C + g_9ECA[0].f_1D0[g_C3FE][i]);
-            FUN_065FE(g_C3F0[i], buf);
+            strcat(g_C3F0[i], buf);
         }
         cancel = i;
-        FUN_065FE(g_C3F0[cancel], "Forget It");
+        strcat(g_C3F0[cancel], "Forget It");
         g_C3F0[cancel + 1][0] = 0;
         def = cancel;
         FUN_682D9(g_C3EC, g_C3FE);
         break;
     }
-    FUN_224B9(47, 688, 3);
+    FUN_224B9(FUN_6823F, 3);
     FUN_1FC82(1);
     sel = def;
     FUN_0C54E(4, 4);
@@ -286,7 +286,7 @@ int far FUN_67DB6(void)
         }
         sel = 1;
         if (g_C3EC == 48) {
-            FUN_06637(g_C3E4, "In exchange you will receive:");
+            strcpy(g_C3E4, "In exchange you will receive:");
             FUN_0DE88(1, 4, 3);
             FUN_0C701(187);
             sel = FUN_1F4B7(38, 147, 245, "", g_C3F0[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
@@ -299,13 +299,13 @@ int far FUN_67DB6(void)
             if (g_9ECA[0].f_1BE[g_C3FE] != 0 || g_9ECA[0].f_21E[g_C3FE] != 0) {
                 roll = FUN_0FFA8(2);
                 if (roll == 1)
-                    FUN_06637(g_C3E4, "What if we were to also offer ");
+                    strcpy(g_C3E4, "What if we were to also offer ");
                 else
-                    FUN_06637(g_C3E4, "Perhaps you would reconsider if we also provided ");
+                    strcpy(g_C3E4, "Perhaps you would reconsider if we also provided ");
                 FUN_639F9(g_9ECA[0].f_1BE[g_C3FE], g_9ECA[0].f_21E[g_C3FE]);
                 if (roll == 1)
-                    FUN_065FE(g_C3E4, " as an incentive");
-                FUN_065FE(g_C3E4, "?");
+                    strcat(g_C3E4, " as an incentive");
+                strcat(g_C3E4, "?");
                 FUN_0C54E(4, 4);
                 FUN_0C62F(0);
                 FUN_0C701(187);
@@ -329,7 +329,7 @@ int far FUN_67DB6(void)
         sel = def;
     if (sel == cancel)
         sel = -1;
-    FUN_224B9(37, 672, 3);
+    FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
     return sel;
 }
@@ -368,33 +368,33 @@ void far FUN_682D9(int message, int player)
         for (i = 0; i < 200 && g_C3E2[i] != 0; i++) {
             g_C3E4[pos] = g_C3E2[i];
             switch ((unsigned char)g_C3E4[pos]) {
-            case 128: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[0].f_01); pos = FUN_06699(g_C3E4); break;
-            case 129: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[player].f_01); pos = FUN_06699(g_C3E4); break;
-            case 130: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_170[player]].f_01); pos = FUN_06699(g_C3E4); break;
-            case 131: FUN_08211(g_C3E4 + pos, 0, (struct s_912C far *)&g_9CBC[g_9ECA[0].f_17C[player]]); pos = FUN_06699(g_C3E4); break;
-            case 132: FUN_06637(g_C3E4 + pos, g_0156[g_9CBC[g_9ECA[0].f_17C[player]].f_13]); pos = FUN_06699(g_C3E4); break;
-            case 133: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_22A[player]].f_01); pos = FUN_06699(g_C3E4); break;
-            case 135: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_9ECA[0].f_194[player]].f_01); pos = FUN_06699(g_C3E4); break;
-            case 136: g_C3E4[pos] = 0; FUN_05CD0(g_9ECA[0].f_23C[player], buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
-            case 137: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_1C4[player]]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
-            case 138: g_C3E4[pos] = 0; FUN_05CD0(g_9ECA[0].f_23C[player], buf, 10); FUN_065FE(g_C3E4, buf); FUN_065FE(g_C3E4, " gold"); pos = FUN_06699(g_C3E4); break;
-            case 139: g_C3E4[pos] = 0; if (g_9ECA[0].f_18E[player] == 2) FUN_065FE(g_C3E4, "Alliance"); else if (g_9ECA[0].f_18E[player] == 1) FUN_065FE(g_C3E4, "Wizard Pact"); else FUN_065FE(g_C3E4, "treaty"); pos = FUN_06699(g_C3E4); break;
-            case 140: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_170[player]]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
-            case 141: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_019C[g_9ECA[0].f_170[player]].f_00); pos = FUN_06699(g_C3E4); break;
-            case 142: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, FUN_62B9B((int)g_019C[g_9ECA[0].f_170[player]].f_00)); pos = FUN_06699(g_C3E4); break;
-            case 143: g_C3E4[pos] = 0; if (g_9ECA[0].f_158[player] == 2) FUN_065FE(g_C3E4, "Alliance"); else if (g_9ECA[0].f_158[player] == 1) FUN_065FE(g_C3E4, "Wizard Pact"); else FUN_065FE(g_C3E4, "treaty"); pos = FUN_06699(g_C3E4); break;
-            case 144: g_C3E4[pos] = 0; FUN_05CD0(g_BD90 / 12 + 1400, buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
-            case 145: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_C3C8]); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
-            case 146: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_C3C4].f_01); pos = FUN_06699(g_C3E4); break;
-            case 147: g_C3E4[pos] = 0; FUN_065FE(g_C3E4, g_9ECA[g_C3E6].f_01); pos = FUN_06699(g_C3E4); break;
-            case 148: g_C3E4[pos] = 0; FUN_05CD0(g_C3C6, buf, 10); FUN_065FE(g_C3E4, buf); pos = FUN_06699(g_C3E4); break;
+            case 128: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[0].f_01); pos = strlen(g_C3E4); break;
+            case 129: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[player].f_01); pos = strlen(g_C3E4); break;
+            case 130: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_170[player]].f_01); pos = strlen(g_C3E4); break;
+            case 131: FUN_08211(g_C3E4 + pos, 0, (struct s_912C far *)&g_9CBC[g_9ECA[0].f_17C[player]]); pos = strlen(g_C3E4); break;
+            case 132: strcpy(g_C3E4 + pos, g_0156[g_9CBC[g_9ECA[0].f_17C[player]].f_13]); pos = strlen(g_C3E4); break;
+            case 133: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_22A[player]].f_01); pos = strlen(g_C3E4); break;
+            case 135: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_9ECA[0].f_194[player]].f_01); pos = strlen(g_C3E4); break;
+            case 136: g_C3E4[pos] = 0; itoa(g_9ECA[0].f_23C[player], buf, 10); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
+            case 137: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_1C4[player]]); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
+            case 138: g_C3E4[pos] = 0; itoa(g_9ECA[0].f_23C[player], buf, 10); strcat(g_C3E4, buf); strcat(g_C3E4, " gold"); pos = strlen(g_C3E4); break;
+            case 139: g_C3E4[pos] = 0; if (g_9ECA[0].f_18E[player] == 2) strcat(g_C3E4, "Alliance"); else if (g_9ECA[0].f_18E[player] == 1) strcat(g_C3E4, "Wizard Pact"); else strcat(g_C3E4, "treaty"); pos = strlen(g_C3E4); break;
+            case 140: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_170[player]]); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
+            case 141: g_C3E4[pos] = 0; strcat(g_C3E4, g_019C[g_9ECA[0].f_170[player]].f_00); pos = strlen(g_C3E4); break;
+            case 142: g_C3E4[pos] = 0; strcat(g_C3E4, FUN_62B9B((int)g_019C[g_9ECA[0].f_170[player]].f_00)); pos = strlen(g_C3E4); break;
+            case 143: g_C3E4[pos] = 0; if (g_9ECA[0].f_158[player] == 2) strcat(g_C3E4, "Alliance"); else if (g_9ECA[0].f_158[player] == 1) strcat(g_C3E4, "Wizard Pact"); else strcat(g_C3E4, "treaty"); pos = strlen(g_C3E4); break;
+            case 144: g_C3E4[pos] = 0; itoa(g_BD90 / 12 + 1400, buf, 10); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
+            case 145: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_C3C8]); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
+            case 146: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_C3C4].f_01); pos = strlen(g_C3E4); break;
+            case 147: g_C3E4[pos] = 0; strcat(g_C3E4, g_9ECA[g_C3E6].f_01); pos = strlen(g_C3E4); break;
+            case 148: g_C3E4[pos] = 0; itoa(g_C3C6, buf, 10); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
             default: pos++; break;
             }
         }
         g_C3E4[pos] = 0;
-        FUN_06637(g_C3E2, g_C3E4);
+        strcpy(g_C3E2, g_C3E4);
         FUN_64A7C(g_C400);
         g_C3E0 = g_C402;
-    } else FUN_06637(g_C3E4, g_C3E2);
+    } else strcpy(g_C3E4, g_C3E2);
 }
 

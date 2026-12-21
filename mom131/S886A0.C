@@ -696,8 +696,8 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         min_y = 0;
         max_y = 22;
     } else {
-        adx = FUN_02CC8(ux - x);
-        ady = FUN_02CC8(uy - y);
+        adx = abs(ux - x);
+        ady = abs(uy - y);
         if (adx < ady) {
             min_x = 0;
             max_x = 21;

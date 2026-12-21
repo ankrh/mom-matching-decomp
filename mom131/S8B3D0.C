@@ -290,11 +290,11 @@ char *far FUN_8BD00(int n)
     found = 0;
     for (i = 0; i < 4; i++) {
         if (slots[i] > -1 && slots[i] < 6 && count < 6) {
-            FUN_06637(text, "+");
-            FUN_05CD0(slots[i] + 1, number, 10);
-            FUN_065FE(text, number);
-            FUN_065FE(text, " ");
-            FUN_065FE(text, FUN_8BC18(n));
+            strcpy(text, "+");
+            itoa(slots[i] + 1, number, 10);
+            strcat(text, number);
+            strcat(text, " ");
+            strcat(text, FUN_8BC18(n));
             slots[i] = -2;
             found = 1;
             break;
@@ -302,11 +302,11 @@ char *far FUN_8BD00(int n)
     }
     for (i = 0; i < 4; i++) {
         if (slots[i] > 5 && slots[i] < 12 && count > 6) {
-            FUN_06637(text, "+");
-            FUN_05CD0(slots[i] - 5, number, 10);
-            FUN_065FE(text, number);
-            FUN_065FE(text, " ");
-            FUN_065FE(text, FUN_8BC18(n));
+            strcpy(text, "+");
+            itoa(slots[i] - 5, number, 10);
+            strcat(text, number);
+            strcat(text, " ");
+            strcat(text, FUN_8BC18(n));
             slots[i] = -2;
             found = 1;
             break;
@@ -316,7 +316,7 @@ char *far FUN_8BD00(int n)
         if (count == 6) {
         } else {
         }
-        FUN_06637(text, FUN_8BC18(n));
+        strcpy(text, FUN_8BC18(n));
     }
     best = -1;
     for (i = 0; i < 4; i++) {
@@ -325,24 +325,24 @@ char *far FUN_8BD00(int n)
         }
     }
     if (best > -1) {
-        FUN_065FE(text, " of ");
+        strcat(text, " of ");
         if (best >= 0x21) {
             if (best == 0x41) {
                 FUN_08211(name, 0, &g_912C[g_9136[n].f_2B]);
-                FUN_065FE(text, name);
-                if (FUN_06699(text) < 0x1A) {
-                    FUN_065FE(text, " x");
-                    FUN_05CD0(g_9136[n].f_2C, number, 10);
-                    FUN_065FE(text, number);
+                strcat(text, name);
+                if (strlen(text) < 0x1A) {
+                    strcat(text, " x");
+                    itoa(g_9136[n].f_2C, number, 10);
+                    strcat(text, number);
                 }
             } else {
-                FUN_065FE(text, g_C8CA + best * 0x1E);
+                strcat(text, g_C8CA + best * 0x1E);
             }
         } else {
-            FUN_065FE(text, names[(g_C8CA + best * 0x1E)[0x16]]);
+            strcat(text, names[(g_C8CA + best * 0x1E)[0x16]]);
         }
     }
-    if (found == 1 && FUN_06699(text) > 0x1A) {
+    if (found == 1 && strlen(text) > 0x1A) {
         for (i = 0; i < 3; i++) {
             FUN_1014C(0, (int *)text, 1, 0x1E);
         }
@@ -486,7 +486,7 @@ int far FUN_8C445(int player, int full)
     named = 0;
     FUN_8B3D0();
     FUN_8CF0D(player, limit);
-    FUN_224B9(0x25, 0x398, 2);
+    FUN_224B9(FUN_8B5BD, 2);
     g_C8E6 = 0;
     for (k = 0; k < 4; k++) {
         g_C8E8[k] = -2;
@@ -498,7 +498,7 @@ int far FUN_8C445(int player, int full)
     }
     g_C8F6 = FUN_8C045(0x89);
     /* called with three arguments; MOM.H's prototype, which FUN_8BD00 uses, has two */
-    ((void (far *)(char *, char *, int))FUN_06637)(g_C7FC, FUN_8BD00(0x89), 0);
+    ((void (far *)(char *, char *, int))strcpy)(g_C7FC, FUN_8BD00(0x89), 0);
     FUN_8CB9C(0x89);
     FUN_8C1E5();
 again:
@@ -563,7 +563,7 @@ again:
                     g_9136[0x89].f_2B = 0;
                     g_C8E0 = 0;
                 }
-                FUN_224B9(0x25, 0x398, 2);
+                FUN_224B9(FUN_8B5BD, 2);
             } else {
                 g_C8E8[g_C8E6] = g_C8C8[i];
                 g_C8E6++;
@@ -634,7 +634,7 @@ again:
         FUN_8C1E5();
         FUN_8CB9C(0x89);
         if (named == 0) {
-            ((void (far *)(char *, char *, int))FUN_06637)(g_C7FC, FUN_8BD00(0x89), 0);
+            ((void (far *)(char *, char *, int))strcpy)(g_C7FC, FUN_8BD00(0x89), 0);
         }
         if (done == 0) {
             FUN_1278A();
@@ -874,7 +874,7 @@ char far FUN_8D364(void)
     register int i;
     register int done;
 
-    FUN_06637(saved, g_C7FC);
+    strcpy(saved, g_C7FC);
     left = 0x1C;
     top = 0xC;
     FUN_138DC(g_946E);
@@ -882,7 +882,7 @@ char far FUN_8D364(void)
     g_C8DE = -1;
     FUN_1E9D3();
     g_C8CC = 0;
-    FUN_224B9(0x52, 0x398, 2);
+    FUN_224B9(FUN_8D0D2, 2);
     ok = FUN_1DCC9(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
     up = FUN_1DCC9(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
     down = FUN_1DCC9(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
@@ -950,7 +950,7 @@ char far FUN_8D364(void)
             FUN_06DC3();
         }
     }
-    FUN_06637(g_C7FC, saved);
+    strcpy(g_C7FC, saved);
     return result;
 }
 
@@ -1041,7 +1041,7 @@ void far FUN_8D76F(int mode, int budget)
             if (pick >= 0) {
                 g_C8E8[count] = pick;
                 g_C8F6 = FUN_8C045(0x88);
-                FUN_06637(g_C7FC, FUN_8BD00(0x88));
+                strcpy(g_C7FC, FUN_8BD00(0x88));
                 FUN_8CB9C(0x88);
                 count++;
             }

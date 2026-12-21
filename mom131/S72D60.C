@@ -86,9 +86,9 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     if (attacker < 5 && defender < 5 && (g_9284 == 1 || g_9284 == 0) &&
         (g_9ECA[defender].f_158[attacker] == 2 || g_9ECA[defender].f_158[attacker] == 1)) {
         if (attacker == g_BD8C) {
-            FUN_06637(g_C7FC, "You have a treaty with ");
-            FUN_065FE(g_C7FC, g_9ECA[defender].f_01);
-            FUN_065FE(g_C7FC, ".  Do you still wish to attack?");
+            strcpy(g_C7FC, "You have a treaty with ");
+            strcat(g_C7FC, g_9ECA[defender].f_01);
+            strcat(g_C7FC, ".  Do you still wish to attack?");
             if (FUN_CF300(g_C7FC) == 0) {
                 g_9286 = -1;
                 g_9284 = -1;

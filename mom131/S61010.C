@@ -67,81 +67,81 @@ void far FUN_6118C(void)
         switch ((unsigned char)g_C2EE[out]) {
         case 0x80:
             FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9CBC[g_C2E4]);
-            out = FUN_06699(g_C2EE);
+            out = strlen(g_C2EE);
             break;
         case 0x8B:
-            FUN_06637(g_C2EE + out, g_0156[g_9CBC[g_C2E4].f_13]);
-            out = FUN_06699(g_C2EE);
+            strcpy(g_C2EE + out, g_0156[g_9CBC[g_C2E4].f_13]);
+            out = strlen(g_C2EE);
             break;
         case 0x81:
             FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9CBC[g_C2E2]);
-            out = FUN_06699(g_C2EE);
+            out = strlen(g_C2EE);
             break;
         case 0x82:
-            FUN_06637(g_C2EE + out, g_0156[g_9CBC[g_C2E2].f_13]);
-            out = FUN_06699(g_C2EE);
+            strcpy(g_C2EE + out, g_0156[g_9CBC[g_C2E2].f_13]);
+            out = strlen(g_C2EE);
             break;
         case 0x8C:
-            FUN_06637(g_C2EE + out, g_9ECA[g_C2DE].f_01);
-            out = FUN_06699(g_C2EE);
+            strcpy(g_C2EE + out, g_9ECA[g_C2DE].f_01);
+            out = strlen(g_C2EE);
             break;
         case 0x83:
             g_C2EE[out] = 0;
-            FUN_05CD0(g_C2E2, num, 10);
-            FUN_065FE(g_C2EE, num);
-            out = FUN_06699(g_C2EE);
+            itoa(g_C2E2, num, 10);
+            strcat(g_C2EE, num);
+            out = strlen(g_C2EE);
             break;
         case 0x89:
             g_C2EE[out] = 0;
-            FUN_065FE(g_C2EE, g_4A34[g_C2E2]);
-            out = FUN_06699(g_C2EE);
+            strcat(g_C2EE, g_4A34[g_C2E2]);
+            out = strlen(g_C2EE);
             break;
         case 0x8A:
             FUN_08211(g_C2EE + out, 0, (struct s_912C far *)&g_9136[g_C2E2]);
-            out = FUN_06699(g_C2EE);
+            out = strlen(g_C2EE);
             break;
         case 0x8F:
             if (g_C2DA > 0) {
                 g_C2EE[out] = 0;
-                FUN_05CD0(g_C2DA, num, 10);
-                FUN_065FE(g_C2EE, num);
-                out = FUN_06699(g_C2EE);
+                itoa(g_C2DA, num, 10);
+                strcat(g_C2EE, num);
+                out = strlen(g_C2EE);
             } else {
                 g_C2EE[out] = 0;
-                FUN_065FE(g_C2EE, "no");
-                out = FUN_06699(g_C2EE);
+                strcat(g_C2EE, "no");
+                out = strlen(g_C2EE);
             }
             break;
         case 0x90:
             if (g_C2D8 > 0) {
                 g_C2EE[out] = 0;
-                FUN_05CD0(g_C2D8, num, 10);
-                FUN_065FE(g_C2EE, num);
-                FUN_065FE(g_C2EE, " thousand");
-                out = FUN_06699(g_C2EE);
+                itoa(g_C2D8, num, 10);
+                strcat(g_C2EE, num);
+                strcat(g_C2EE, " thousand");
+                out = strlen(g_C2EE);
             } else {
                 g_C2EE[out] = 0;
-                FUN_065FE(g_C2EE, "no");
-                out = FUN_06699(g_C2EE);
+                strcat(g_C2EE, "no");
+                out = strlen(g_C2EE);
             }
             break;
         case 0x91:
             if (g_C2DC > 0) {
                 g_C2EE[out] = 0;
-                FUN_05CD0(g_C2DC, num, 10);
-                FUN_065FE(g_C2EE, num);
-                out = FUN_06699(g_C2EE);
+                itoa(g_C2DC, num, 10);
+                strcat(g_C2EE, num);
+                out = strlen(g_C2EE);
             } else {
                 g_C2EE[out] = 0;
-                FUN_065FE(g_C2EE, "no");
-                out = FUN_06699(g_C2EE);
+                strcat(g_C2EE, "no");
+                out = strlen(g_C2EE);
             }
             break;
         case 0x93:
             if (g_C2DA != 1) {
                 g_C2EE[out] = 0;
-                FUN_065FE(g_C2EE, "s");
-                out = FUN_06699(g_C2EE);
+                strcat(g_C2EE, "s");
+                out = strlen(g_C2EE);
             } else {
                 out++;
             }
@@ -149,8 +149,8 @@ void far FUN_6118C(void)
         case 0x94:
             if (g_C2DC != 1) {
                 g_C2EE[out] = 0;
-                FUN_065FE(g_C2EE, "s");
-                out = FUN_06699(g_C2EE);
+                strcat(g_C2EE, "s");
+                out = strlen(g_C2EE);
             } else {
                 out++;
             }

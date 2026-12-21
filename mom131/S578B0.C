@@ -51,7 +51,7 @@ void far FUN_578B0(void)
     FUN_0F818();
     FUN_1291A();
     FUN_1A147();
-    FUN_224B9(37, 600, 1);
+    FUN_224B9(FUN_57E27, 1);
     FUN_7B286();
     done = 0;
     while (done == 0) {
@@ -64,7 +64,7 @@ void far FUN_578B0(void)
             g_C294 = g_C270;
             g_C292 = 6;
             if (g_C306 == 1) g_C292 = 7;
-            FUN_224B9(37, 600, 1);
+            FUN_224B9(FUN_57E27, 1);
             FUN_58266();
             continue;
         }
@@ -82,7 +82,7 @@ void far FUN_578B0(void)
         if (input == g_C28A) {
             FUN_071FF();
             FUN_56437(g_C28E + 63, g_C28C + 58);
-            FUN_224B9(37, 600, 1);
+            FUN_224B9(FUN_57E27, 1);
             FUN_58266();
             FUN_1A147();
             FUN_7B286();
@@ -95,8 +95,8 @@ void far FUN_578B0(void)
                 FUN_58DD2(i, &x1, &y1, &x2, &y2);
                 j = g_9ECA[g_BD8C].f_76[i].f_00;
                 FUN_49323(j, x1, y1, x2, y2);
-                if (g_C294 != -1) FUN_181FC(1, 250);
-                FUN_224B9(37, 600, 1);
+                if (g_C294 != -1) FUN_181FC(1, &g_00EE[1]);
+                FUN_224B9(FUN_57E27, 1);
                 FUN_58266();
                 FUN_1A147();
                 FUN_7B286();
@@ -109,11 +109,11 @@ void far FUN_578B0(void)
                     FUN_0722B();
                     x = g_C28E + i % 2 * 136 + j * 29 + 54;
                     y = g_C28C + i / 2 * 47 + 28;
-                    if (g_C294 != -1) FUN_181FC(1, 238);
+                    if (g_C294 != -1) FUN_181FC(1, &g_00EE[0]);
                     pic = FUN_07D1E(g_998E, 1);
                     FUN_616D0(g_9ECA[0].f_76[i].f_10[j], x + 8, y + 8);
-                    if (g_C294 != -1) FUN_181FC(1, 250);
-                    FUN_224B9(37, 600, 1);
+                    if (g_C294 != -1) FUN_181FC(1, &g_00EE[1]);
+                    FUN_224B9(FUN_57E27, 1);
                     FUN_58266();
                     FUN_1A147();
                     FUN_7B286();
@@ -125,11 +125,11 @@ void far FUN_578B0(void)
             if (-g_C282[i] == input && g_9ECA[g_BD8C].f_120[i] > -1) {
                 FUN_0722B();
                 FUN_1A147();
-                if (g_C294 != -1) FUN_181FC(1, 238);
+                if (g_C294 != -1) FUN_181FC(1, &g_00EE[0]);
                 pic = FUN_07D1E(g_998E, 1);
                 FUN_616D0(g_9ECA[0].f_120[i], g_C28E + i * 21 + 59, g_C28C + 179);
-                if (g_C294 != -1) FUN_181FC(1, 250);
-                FUN_224B9(37, 600, 1);
+                if (g_C294 != -1) FUN_181FC(1, &g_00EE[1]);
+                FUN_224B9(FUN_57E27, 1);
                 FUN_58266();
                 FUN_1A147();
                 FUN_7B286();
@@ -142,7 +142,7 @@ void far FUN_578B0(void)
                     FUN_071FF();
                     FUN_1A147();
                     FUN_58724(i, j);
-                    FUN_224B9(37, 600, 1);
+                    FUN_224B9(FUN_57E27, 1);
                     FUN_1A147();
                     FUN_7B286();
                     break;
@@ -154,7 +154,7 @@ void far FUN_578B0(void)
                 FUN_071FF();
                 FUN_1A147();
                 FUN_58724(6, i);
-                FUN_224B9(37, 600, 1);
+                FUN_224B9(FUN_57E27, 1);
                 FUN_1A147();
                 FUN_7B286();
                 break;
@@ -167,7 +167,7 @@ void far FUN_578B0(void)
             FUN_585CC();
             FUN_1A147();
             FUN_7B286();
-            FUN_224B9(37, 600, 1);
+            FUN_224B9(FUN_57E27, 1);
         }
         if (done == 0) {
             FUN_57E27();
@@ -194,7 +194,7 @@ void far FUN_57E31(void)
     char colors[6];
     int kind;
     int i, j;
-    FUN_181FC(1, g_C294 > -1 ? 250 : 238);
+    FUN_181FC(1, g_C294 > -1 ? &g_00EE[1] : &g_00EE[0]);
     FUN_1278A();
     FUN_1295D();
     FUN_13913(g_C28E, g_C28C, g_958C);
@@ -326,7 +326,7 @@ void far FUN_585CC(void)
     int saved, x, y;
     int amount;
     FUN_1E9D3();
-    FUN_181FC(1, 238);
+    FUN_181FC(1, &g_00EE[0]);
     saved = g_C294;
     g_C294 = -1;
     FUN_57E27();
@@ -337,21 +337,21 @@ void far FUN_585CC(void)
     FUN_06DC3();
     FUN_127E3();
     amount = g_9136[g_C294].f_22 / 2;
-    FUN_06637(g_BFBC, "Do you want to destroy your \002");
+    strcpy(g_BFBC, "Do you want to destroy your \002");
     FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9136[g_C294]);
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, "\001 and gain ");
-    FUN_05CD0(amount, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, " mana crystals?");
-    FUN_181FC(1, 238);
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, "\001 and gain ");
+    itoa(amount, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, " mana crystals?");
+    FUN_181FC(1, &g_00EE[0]);
     if (FUN_CF300(g_BFBC) == 1) {
         FUN_404EC(g_BD8C, amount);
         g_9136[g_C294].f_22 = -1;
         g_C292 = -1;
         g_C294 = -1;
-        FUN_181FC(1, 238);
-    } else FUN_181FC(1, 250);
+        FUN_181FC(1, &g_00EE[0]);
+    } else FUN_181FC(1, &g_00EE[1]);
 }
 
 void far FUN_58724(int slot, int idx)
@@ -370,7 +370,7 @@ void far FUN_58724(int slot, int idx)
                 g_C292 = slot;
                 g_C294 = p[idx];
                 p[idx] = -1;
-                FUN_181FC(1, 250);
+                FUN_181FC(1, &g_00EE[1]);
             }
         }
     } else {
@@ -408,22 +408,22 @@ void far FUN_58724(int slot, int idx)
             if (FUN_5839E(g_C292, slot) == 1) {
                 flag = 1;
             } else if (g_9ECA[g_BD8C].f_25C >= 20) {
-                FUN_181FC(1, 238);
+                FUN_181FC(1, &g_00EE[0]);
                 FUN_06DC3();
-                FUN_06637(g_BFBC, "Do you wish to make this transfer at a cost of \002");
-                FUN_05CD0(20, g_BFBA, 10);
-                FUN_065FE(g_BFBC, g_BFBA);
-                FUN_065FE(g_BFBC, " mana crystals\001?");
+                strcpy(g_BFBC, "Do you wish to make this transfer at a cost of \002");
+                itoa(20, g_BFBA, 10);
+                strcat(g_BFBC, g_BFBA);
+                strcat(g_BFBC, " mana crystals\001?");
                 flag = FUN_CF300(g_BFBC);
-                FUN_181FC(1, 250);
+                FUN_181FC(1, &g_00EE[1]);
                 if (flag == 1)
                     g_9ECA[g_BD8C].f_25C = g_9ECA[g_BD8C].f_25C - 20;
             } else {
-                FUN_181FC(1, 238);
+                FUN_181FC(1, &g_00EE[0]);
                 FUN_127E3();
                 FUN_06DC3();
                 FUN_CF622("You do not have enough mana crystals to transfer this item.");
-                FUN_181FC(1, 250);
+                FUN_181FC(1, &g_00EE[1]);
                 flag = 0;
             }
         }
@@ -432,10 +432,10 @@ void far FUN_58724(int slot, int idx)
                 g_C292 = -1;
                 p[idx] = g_C294;
                 g_C294 = -1;
-                FUN_181FC(1, 238);
+                FUN_181FC(1, &g_00EE[0]);
             }
         } else if (flag == 1) {
-            FUN_181FC(1, 250);
+            FUN_181FC(1, &g_00EE[1]);
             FUN_102E1(p + idx, &g_C294);
             g_C292 = slot;
         }
@@ -486,7 +486,7 @@ void far FUN_58D6D(int p1, int * p2)
     FUN_578B0();
     g_9C8E = 0;
     g_C270 = -1;
-    FUN_181FC(1, 238);
+    FUN_181FC(1, &g_00EE[0]);
     g_C26C = 0;
 }
 

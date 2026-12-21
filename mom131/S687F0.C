@@ -54,7 +54,7 @@ int far FUN_6885B(void)
             } else {
                 chance = g_9ECA[0].f_15E[i] * 2;
                 if (g_9ECA[0].f_15E[i] < 0) {
-                    if (g_9ECA[0].f_24E[i] > 0 || FUN_0FFA8(75) < FUN_02CC8(chance)) {
+                    if (g_9ECA[0].f_24E[i] > 0 || FUN_0FFA8(75) < abs(chance)) {
                         FUN_69AFD(i);
                     } else {
                         g_9ECA[0].f_16A[i] = 0;

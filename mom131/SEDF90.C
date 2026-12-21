@@ -559,8 +559,8 @@ int far FUN_EF9B6(int x, int y, int p, int region, int *outx, int *outy)
                 if (xx < 0) xx += 60;
                 if (xx >= 60) xx -= 60;
                 if (FUN_EDD57(xx, yy, p) == 1 && g_9CD0[p][yy][xx] == region) {
-                    dx = FUN_02CC8(xx - x);
-                    dy = FUN_02CC8(yy - y);
+                    dx = abs(xx - x);
+                    dy = abs(yy - y);
                     distance = dx > dy ? dx : dy;
                     if (distance < best) {
                         best = distance;
@@ -636,8 +636,8 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
         for (x = 2; x < 58; x++) {
             region = g_9CD0[p][y][x];
             if (used[region] == 0 && g_9C94[p][y * 60 + x] == 0) {
-                dx = FUN_02CC8(x0 - x);
-                dy = FUN_02CC8(y0 - y);
+                dx = abs(x0 - x);
+                dy = abs(y0 - y);
                 dist = (dx > dy) ? dx : dy;
                 if (dist < best) {
                     best = dist;
@@ -844,7 +844,7 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
         if (g_9EC2[i].f_02 == p3) {
             x = g_9EC2[i].f_00;
             y = g_9EC2[i].f_01;
-            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
                 grid[y - p2 + 1][x - p1 + 1] = 0;
             }
         }
@@ -853,7 +853,7 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
         if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_02 == p3) {
             x = g_9CC0[i].f_00;
             y = g_9CC0[i].f_01;
-            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
                 grid[y - p2 + 1][x - p1 + 1] = 0;
             }
         }
@@ -862,7 +862,7 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
         if (g_9CBC[i].f_11 == p3) {
             x = g_9CBC[i].f_0F;
             y = g_9CBC[i].f_10;
-            if (FUN_02CC8(x - p1) < 2 && FUN_02CC8(y - p2) < 2) {
+            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
                 grid[y - p2 + 1][x - p1 + 1] = 0;
             }
         }

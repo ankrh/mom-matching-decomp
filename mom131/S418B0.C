@@ -93,7 +93,7 @@ void far FUN_418B0(void)
     if (g_C190 > 9)
         g_C18E = 1;
     FUN_22515();
-    FUN_224B9(0x34, 0x1c0, 1);
+    FUN_224B9(FUN_41F9F, 1);
     FUN_41D9F();
     g_C004 = 0;
     redraw = 0;
@@ -128,9 +128,9 @@ void far FUN_418B0(void)
                 FUN_1A147();
                 if (i < g_BFFE) {
                     if (g_BFFA == 1 && i < g_BFFC) {
-                        FUN_06637(g_BFBC, "There are already too many units currently in the city.");
+                        strcpy(g_BFBC, "There are already too many units currently in the city.");
                         FUN_CF622(g_BFBC);
-                        FUN_224B9(0x34, 0x1c0, 1);
+                        FUN_224B9(FUN_41F9F, 1);
                         redraw = 1;
                     } else if (g_C02C == i) {
                         g_9CBC[g_9644].f_1C = ((int *)g_BFF8)[g_C02C];
@@ -146,9 +146,9 @@ void far FUN_418B0(void)
                             FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
                     }
                 } else {
-                    FUN_06637(g_BFBC, "There is not enough population to support new construction.");
+                    strcpy(g_BFBC, "There is not enough population to support new construction.");
                     FUN_CF622(g_BFBC);
-                    FUN_224B9(0x34, 0x1c0, 1);
+                    FUN_224B9(FUN_41F9F, 1);
                     redraw = 1;
                 }
                 FUN_7B451();
@@ -246,7 +246,7 @@ void far FUN_41DEC(void)
     "There is not enough population to support new construction.";
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
-    g_C008 = FUN_1DB79(g_C03C + 0x63, g_C03A + 0xb5, "Cancel", g_9498, g_2D79, -1);
+    g_C008 = FUN_1DB79(g_C03C + 0x63, g_C03A + 0xb5, "Cancel", g_9498, "C", -1);
     g_C006 = -1000;
     g_C006 = FUN_1DB79(g_C03C + 0xac, g_C03A + 0xb5, "Ok", g_9498, "O", -1);
 }
@@ -435,8 +435,8 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
                 && g_9CBC[city].f_1F[g_019C[i].f_0E] != 2
                 && g_9CBC[city].f_1F[g_019C[i].f_0F] != -1
                 && g_9CBC[city].f_1F[g_019C[i].f_0F] != 2) {
-                if (FUN_06659(g_019C[i].f_00, "Spearmen") == 0
-                    || FUN_06659(g_019C[i].f_00, "Swordsmen") == 0)
+                if (stricmp(g_019C[i].f_00, "Spearmen") == 0
+                    || stricmp(g_019C[i].f_00, "Swordsmen") == 0)
                     continue;
                 list[n] = i + 100;
                 n = n + 1;

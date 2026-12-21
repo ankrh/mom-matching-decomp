@@ -86,7 +86,7 @@ void far FUN_A90F0(int c, int d)
                     if (count < 5) {
                         if (count < 4) {
                             FUN_08211(g_C7FC, 0, &g_912C[spell]);
-                            FUN_065FE(g_C7FC, g_684B);
+                            strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x2D, 1, 150);
                         }
@@ -143,7 +143,7 @@ void far FUN_A90F0(int c, int d)
                 if (count < 5) {
                     if (count < 4) {
                         FUN_08211(g_C7FC, 0, &g_912C[spell]);
-                        FUN_065FE(g_C7FC, g_684B);
+                        strcat(g_C7FC, g_684B);
                     } else {
                         FUN_08C3F(g_6860, 0, g_C7FC, 0x2E, 1, 150);
                     }
@@ -270,7 +270,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 pic = FUN_08283(g_6868, 0x33, g_998E);
                                 if (*count < 4) {
                                     FUN_08211(g_C7FC, 0, &g_912C[g_C8AA[j]]);
-                                    FUN_065FE(g_C7FC, g_684B);
+                                    strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
                                 }
@@ -307,7 +307,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             if (*count < 5) {
                                 if (*count < 4) {
                                     FUN_08211(g_C7FC, 0, &g_912C[g_C8AA[j]]);
-                                    FUN_065FE(g_C7FC, g_684B);
+                                    strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
                                 }
@@ -330,7 +330,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     if (*count < 5) {
                         if (*count < 4) {
                             FUN_08211(g_C7FC, 0, &g_912C[70]);
-                            FUN_065FE(g_C7FC, g_684B);
+                            strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
                         }
@@ -356,7 +356,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     if (*count < 5) {
                         if (*count < 4) {
                             FUN_08211(g_C7FC, 0, &g_912C[46]);
-                            FUN_065FE(g_C7FC, g_684B);
+                            strcat(g_C7FC, g_684B);
                         } else {
                             FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
                         }
@@ -385,7 +385,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         if (*count < 5) {
                             if (*count < 4) {
                                 FUN_08211(g_C7FC, 0, &g_912C[g_C8A8[j]]);
-                                FUN_065FE(g_C7FC, g_684B);
+                                strcat(g_C7FC, g_684B);
                             } else {
                                 FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
                             }
@@ -701,7 +701,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         if (g_922A[i].f_34 > 0 && g_922A[i].f_35 == side && g_922A[i].f_0B < 15 &&
             g_922A[i].f_34 != 6 && g_9EC2[g_922A[i].f_30].f_02 != 9) {
             units[count] = i;
-            FUN_06637(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
+            strcpy(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
             count++;
         }
     }
@@ -784,7 +784,7 @@ void far FUN_AB474(int side, int c)
             (!(g_922A[i].f_18 & 0x20) || g_922A[i].f_35 == side) &&
             g_9EC2[g_922A[i].f_30].f_06 == -1 && g_9EC2[g_922A[i].f_30].f_02 != 9) {
             units[count] = i;
-            FUN_06637(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
+            strcpy(names[count], g_019C[g_9EC2[g_922A[i].f_30].f_05].f_00);
             count++;
         }
     }

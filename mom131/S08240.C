@@ -21,7 +21,7 @@
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
  *   returns the file handle g_7390.
- * FUN_09187: copies the given string into the buffer g_7394 via FUN_06637.
+ * FUN_09187: copies the given string into the buffer g_7394 via strcpy.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
@@ -107,21 +107,21 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     }
     result = FUN_09FCB((int)name, entry, seg, mode, hdr);
     if (result == 0) {
-        if (g_7390 == -1 || FUN_06659(name, g_E5D6) != 0 || g_E5D2 != hdr) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
             g_E5D2 = hdr;
             if (g_7390 != -1) {
                 FUN_08156(g_7390);
             }
-            FUN_06637(g_E5D6, name);
-            FUN_06637(file, name);
-            FUN_065FE(file, g_73C6);
+            strcpy(g_E5D6, name);
+            strcpy(file, name);
+            strcat(file, g_73C6);
             g_7390 = FUN_08136(file);
             if (g_7390 == 0) {
                 if (g_7394[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                FUN_06637(path, g_7394);
-                FUN_065FE(path, file);
+                strcpy(path, g_7394);
+                strcat(path, file);
                 g_7390 = FUN_08136(path);
                 if (g_7390 == 0) {
                     FUN_0919A(name, 1, entry);
@@ -230,21 +230,21 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
     index = 0;
     if (result == 0) {
-        if (g_7390 == -1 || FUN_06659(name, g_E5D6) != 0 || g_E5D2 != index) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != index) {
             g_E5D2 = index;
             if (g_7390 != -1) {
                 FUN_08156(g_7390);
             }
-            FUN_06637(g_E5D6, name);
-            FUN_06637(base, name);
-            FUN_065FE(base, g_73C6);
+            strcpy(g_E5D6, name);
+            strcpy(base, name);
+            strcat(base, g_73C6);
             g_7390 = FUN_08136(base);
             if (g_7390 == 0) {
                 if (g_7394[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                FUN_06637(path, g_7394);
-                FUN_065FE(path, base);
+                strcpy(path, g_7394);
+                strcat(path, base);
                 g_7390 = FUN_08136(path);
                 if (g_7390 == 0) {
                     FUN_0919A(name, 1, entry);
@@ -361,21 +361,21 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
     result = FUN_0A72C((int)name, entry, (int)buf, first, count, recsize);
     index = 0;
     if (result == 0) {
-        if (g_7390 == -1 || FUN_06659(name, g_E5D6) != 0 || g_E5D2 != index) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != index) {
             g_E5D2 = index;
             if (g_7390 != -1) {
                 FUN_08156(g_7390);
             }
-            FUN_06637(g_E5D6, name);
-            FUN_06637(base, name);
-            FUN_065FE(base, g_73C6);
+            strcpy(g_E5D6, name);
+            strcpy(base, name);
+            strcat(base, g_73C6);
             g_7390 = FUN_08136(base);
             if (g_7390 == 0) {
                 if (g_7394[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                FUN_06637(path, g_7394);
-                FUN_065FE(path, base);
+                strcpy(path, g_7394);
+                strcat(path, base);
                 g_7390 = FUN_08136(path);
                 if (g_7390 == 0) {
                     FUN_0919A(name, 1, entry);
@@ -444,21 +444,21 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     } else {
         index = 1;
     }
-    if (g_7390 == -1 || FUN_06659(name, g_E5D6) != 0 || g_E5D2 != index) {
+    if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != index) {
         g_E5D2 = index;
         if (g_7390 != -1) {
             FUN_08156(g_7390);
         }
-        FUN_06637(g_E5D6, name);
-        FUN_06637(base, name);
-        FUN_065FE(base, g_73C6);
+        strcpy(g_E5D6, name);
+        strcpy(base, name);
+        strcat(base, g_73C6);
         g_7390 = FUN_08136(base);
         if (g_7390 == 0) {
             if (g_7394[0] == 0) {
                 FUN_0919A(name, 1, entry);
             }
-            FUN_06637(path, g_7394);
-            FUN_065FE(path, base);
+            strcpy(path, g_7394);
+            strcat(path, base);
             g_7390 = FUN_08136(path);
             if (g_7390 == 0) {
                 FUN_0919A(name, 1, entry);
@@ -490,73 +490,73 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
 }
 void far FUN_09187(char *s)
 {
-    FUN_06637(g_7394, s);
+    strcpy(g_7394, s);
 }
 void far FUN_0919A(char *name, int code, int entry, int extra)
 {
     char msg[120];
     char num[20];
 
-    FUN_06637(msg, name);
-    FUN_05CD0(entry, num, 10);
-    FUN_065FE(msg, ".LBX [entry ");
-    FUN_065FE(msg, num);
-    FUN_065FE(msg, "] ");
+    strcpy(msg, name);
+    itoa(entry, num, 10);
+    strcat(msg, ".LBX [entry ");
+    strcat(msg, num);
+    strcat(msg, "] ");
     switch (code) {
     case 1:
-        FUN_065FE(msg, " could not be found.");
+        strcat(msg, " could not be found.");
         break;
     case 2:
-        FUN_065FE(msg, " has been corrupted.");
+        strcat(msg, " has been corrupted.");
         break;
     case 3:
-        FUN_06637(msg, "Insufficient memory. You need at least ");
-        FUN_05CD0(g_E5CE, num, 10);
-        FUN_065FE(msg, num);
-        FUN_065FE(msg, "K free. Try removing all TSR's.");
+        strcpy(msg, "Insufficient memory. You need at least ");
+        itoa(g_E5CE, num, 10);
+        strcat(msg, num);
+        strcat(msg, "K free. Try removing all TSR's.");
         break;
     case 4:
-        FUN_065FE(msg, " was not properly allocated or has been corrupted.");
+        strcat(msg, " was not properly allocated or has been corrupted.");
         break;
     case 5:
-        FUN_065FE(msg, " failed to reload. Allocation too small by ");
-        FUN_05CD0(extra, num, 10);
-        FUN_065FE(msg, num);
-        FUN_065FE(msg, " pages");
+        strcat(msg, " failed to reload. Allocation too small by ");
+        itoa(extra, num, 10);
+        strcat(msg, num);
+        strcat(msg, " pages");
         break;
     case 7:
-        FUN_065FE(msg, " is not an LBX file");
+        strcat(msg, " is not an LBX file");
         break;
     case 8:
-        FUN_065FE(msg, " exceeds number of LBX entries");
+        strcat(msg, " exceeds number of LBX entries");
         break;
     case 9:
-        FUN_065FE(msg, " has an incorrect record size");
+        strcat(msg, " has an incorrect record size");
         break;
     case 10:
-        FUN_065FE(msg, " exceeds number of defined records");
+        strcat(msg, " exceeds number of defined records");
         break;
     case 11:
-        FUN_06637(msg, name);
-        FUN_065FE(msg, g_73C6);
-        FUN_065FE(msg, " cannot be reloaded into EMS w/o being first released.");
+        strcpy(msg, name);
+        strcat(msg, g_73C6);
+        strcat(msg, " cannot be reloaded into EMS w/o being first released.");
         break;
     case 12:
-        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
+        strcat(msg, " EMM loading error. Insufficient EMM.");
         break;
     case 13:
-        FUN_065FE(msg, " Only pictures may be loaded into reserved EMM");
+        strcat(msg, " Only pictures may be loaded into reserved EMM");
         break;
     case 14:
-        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
-        FUN_065FE(msg, " (Reserved EMM) ");
+        strcat(msg, " EMM loading error. Insufficient EMM.");
+        strcat(msg, " (Reserved EMM) ");
     case 15:
-        FUN_065FE(msg, " LBX to");
-        FUN_065FE(msg, " EMM loading error. Insufficient EMM.");
-        FUN_065FE(msg, " (Reserved EMM) ");
+        strcat(msg, " LBX to");
+        strcat(msg, " EMM loading error. Insufficient EMM.");
+        strcat(msg, " (Reserved EMM) ");
         break;
     case 16:
-        FUN_065FE(msg, " Vga file animation frames cannot exceed 65536 bytes");
+        strcat(msg, " Vga file animation frames cannot exceed 65536 bytes");
     }
     FUN_07689(msg);
 }

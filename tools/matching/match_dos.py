@@ -340,7 +340,7 @@ FIELD_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2}
 class Exe:
     def __init__(self, path):
         self.path = path
-        self._extents = None
+        self._extents = self._stubs = None
         self.ov = Overlays(path)
         self.d = self.ov.data
         d, hdr = self.d, self.ov.hdr
@@ -382,13 +382,36 @@ class Exe:
                 best = base
         return best
 
+    def stub_target(self, t):
+        """The overlaid routine that a resident far call or pointer to file offset t reaches,
+        if t is a thunk of an overlay stub (TLINK points a resident reference to an overlaid
+        routine there); else t."""
+        if self._stubs is None:
+            ov, self._stubs = self.ov, {}
+            for k in range(ov.segnum):
+                if ov.is_overlaid(k):
+                    for o, _w in ov.thunks(k):
+                        self._stubs[ov.stub_file(k) + o] = ov.resolve(k * 8, o)['target']
+        return self._stubs.get(t, t)
+
+    def own_routine(self, at, word):
+        """The routine that `word`, an offset into the segment of code at `at`, names: in an
+        overlay TLINK makes it the offset of the routine's thunk in the overlay's stub."""
+        if self.resident(at):
+            return self.segment_base(at) + word
+        ov = self.ov
+        for k in range(ov.segnum):
+            if ov.is_overlaid(k) and ov.body(k)[0] <= at < sum(ov.body(k)):
+                return self.stub_target(ov.stub_file(k) + word)
+        return None
+
     def far_target(self, at, field):
         """File offset a far pointer at `field` (off:seg) in code at `at` points to, or None."""
         off, seg = struct.unpack_from('<HH', self.d, field)
         if self.resident(at):
             if field + 2 not in self.relocs:
                 return None
-            return self.ov.hdr + seg * 16 + off
+            return self.stub_target(self.ov.hdr + seg * 16 + off)
         r = self.ov.resolve(seg, off)
         return r.get('target')
 
@@ -506,12 +529,14 @@ def candidate_fields(obj, seg, start, end, code_seg=True):
         tkind, tidx = fx['target']
         name = obj.ref_name(tkind, tidx)
         addend = (fx['disp'] + stored) & 0xFFFF
-        if tkind == 0 and tidx == seg and fx['loc'] == 3:
-            routine = obj.code_name(seg, addend)    # a far call to a routine of this object
+        if tkind == 0 and tidx == seg and fx['loc'] in (1, 3, 5):
+            routine = obj.code_name(seg, addend)    # a routine of this object
             if not routine.startswith('seg:'):
                 name, addend = routine, 0
         if fx['self_rel']:
             kind = 'near'
+        elif tkind == 0 and tidx == seg and fx['loc'] in (1, 5) and name != obj.ref_name(tkind, tidx):
+            kind = 'routine'                        # its offset, as a pointer's
         elif fx['loc'] == 3:
             kind = 'far'
         elif fx['loc'] == 2:
@@ -577,6 +602,12 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
                 val = ('code', t)
         elif f['kind'] == 'near':
             val = ('code', exe.near_target(target, at + 2, struct.unpack_from('<h', exe.d, at)[0]))
+        elif f['kind'] == 'routine':
+            t = exe.own_routine(target, struct.unpack_from('<H', exe.d, at)[0])
+            if t is None:
+                problems.append((o, f'offset of {f["text"]}: the executable\'s names no routine'))
+                continue
+            val = ('code', t)
         elif f['kind'] == 'seg':
             if exe.resident(target) and at not in exe.relocs:
                 problems.append((o, f'segment of {f["text"]}: the executable has no relocation here'))

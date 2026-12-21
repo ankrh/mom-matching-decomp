@@ -70,8 +70,8 @@ void far FUN_799B0(void)
     g_C7B4 = ((char far *)g_9274->f_1558)[0x3B];
     FUN_1E9D3();
     FUN_22515();
-    FUN_224B9(0x25, 0x338, 1);
-    FUN_181FC(1, 0xEE);
+    FUN_224B9(FUN_79C5B, 1);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_127E3();
     FUN_1291A();
     g_BFBC = FUN_07AD2(0x50);
@@ -184,12 +184,12 @@ void far FUN_79C5B(void)
             row = 0xB;
         }
         if (g_C43E < 5) {
-            FUN_06637(g_BFBC, g_9ECA[g_C43E].f_01);
-            FUN_065FE(g_BFBC, g_585B);
+            strcpy(g_BFBC, g_9ECA[g_C43E].f_01);
+            strcat(g_BFBC, g_585B);
             FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, g_BFBC);
         }
-        FUN_06637(g_BFBC, g_9ECA[g_C436].f_01);
-        FUN_065FE(g_BFBC, g_585B);
+        strcpy(g_BFBC, g_9ECA[g_C436].f_01);
+        strcat(g_BFBC, g_585B);
         FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, g_BFBC);
     }
     if (g_C7C4 > 0) {
@@ -235,28 +235,28 @@ void far FUN_79F7B(void)
             if (g_9ECA[player].f_482[17] > 0) {
                 g_C7C8[slot]->f_00 = g_C58C;
                 g_C7C8[slot]->f_02 = 0x26E;
-                FUN_06637(g_C7C8[slot]->f_04, g_5863);
+                strcpy(g_C7C8[slot]->f_04, g_5863);
                 g_C7C6++;
                 slot += 2;
             }
             if (g_9ECA[player].f_482[19] > 0) {
                 g_C7C8[slot]->f_00 = g_C58E;
                 g_C7C8[slot]->f_02 = 0x26F;
-                FUN_06637(g_C7C8[slot]->f_04, g_586B);
+                strcpy(g_C7C8[slot]->f_04, g_586B);
                 g_C7C6++;
                 slot += 2;
             }
             if (g_9ECA[player].f_482[21] > 0) {
                 g_C7C8[slot]->f_00 = g_C592;
                 g_C7C8[slot]->f_02 = 0x270;
-                FUN_06637(g_C7C8[slot]->f_04, g_5875);
+                strcpy(g_C7C8[slot]->f_04, g_5875);
                 g_C7C6++;
                 slot += 2;
             }
             if (g_9ECA[player].f_482[2] > 0) {
                 g_C7C8[slot]->f_00 = g_C59E;
                 g_C7C8[slot]->f_02 = 0x271;
-                FUN_06637(g_C7C8[slot]->f_04, g_5883);
+                strcpy(g_C7C8[slot]->f_04, g_5883);
                 g_C7C6++;
                 slot += 2;
             }
@@ -283,19 +283,19 @@ void far FUN_7A10C(void)
     case 9:
         g_C7C8[n]->f_00 = g_C5A4;
         g_C7C8[n]->f_02 = 0x264;
-        FUN_06637(g_C7C8[n]->f_04, g_5892);
+        strcpy(g_C7C8[n]->f_04, g_5892);
         n++;
         break;
     case 10:
         g_C7C8[n]->f_00 = g_C596;
         g_C7C8[n]->f_02 = 0x265;
-        FUN_06637(g_C7C8[n]->f_04, g_58A7);
+        strcpy(g_C7C8[n]->f_04, g_58A7);
         n++;
         break;
     case 11:
         g_C7C8[n]->f_00 = g_C5A0;
         g_C7C8[n]->f_02 = 0x266;
-        FUN_06637(g_C7C8[n]->f_04, g_58BA);
+        strcpy(g_C7C8[n]->f_04, g_58BA);
         n++;
         break;
     }
@@ -303,19 +303,19 @@ void far FUN_7A10C(void)
     case 0:
         g_C7C8[n]->f_00 = g_C5A6;
         g_C7C8[n]->f_02 = 0x267;
-        FUN_06637(g_C7C8[n]->f_04, g_58CE);
+        strcpy(g_C7C8[n]->f_04, g_58CE);
         n++;
         break;
     case 1:
         g_C7C8[n]->f_00 = g_C5A2;
         g_C7C8[n]->f_02 = 0x269;
-        FUN_06637(g_C7C8[n]->f_04, g_58E0);
+        strcpy(g_C7C8[n]->f_04, g_58E0);
         n++;
         break;
     case 2:
         g_C7C8[n]->f_00 = g_C598;
         g_C7C8[n]->f_02 = 0x268;
-        FUN_06637(g_C7C8[n]->f_04, g_58F1);
+        strcpy(g_C7C8[n]->f_04, g_58F1);
         n++;
         break;
     }
@@ -323,13 +323,13 @@ void far FUN_7A10C(void)
         if (g_C7B5 > 0) {
             g_C7C8[n]->f_00 = g_C59C;
             g_C7C8[n]->f_02 = 0x26A;
-            FUN_06637(g_C7C8[n]->f_04, "Cloud Of Darkness");
+            strcpy(g_C7C8[n]->f_04, "Cloud Of Darkness");
             n++;
         }
         if (g_C7B4 > 0) {
             g_C7C8[n]->f_00 = g_C590;
             g_C7C8[n]->f_02 = 0x26B;
-            FUN_06637(g_C7C8[n]->f_04, "Holy Light");
+            strcpy(g_C7C8[n]->f_04, "Holy Light");
             n++;
         }
     }
@@ -337,7 +337,7 @@ void far FUN_7A10C(void)
         if (g_9ECA[i].f_482[10] > 0) {
             g_C7C8[n]->f_00 = g_C594;
             g_C7C8[n]->f_02 = 0x26C;
-            FUN_06637(g_C7C8[n]->f_04, "Chaos Surge");
+            strcpy(g_C7C8[n]->f_04, "Chaos Surge");
             n++;
             break;
         }
@@ -346,7 +346,7 @@ void far FUN_7A10C(void)
         if (g_9ECA[i].f_482[0] > 0) {
             g_C7C8[n]->f_00 = g_C59A;
             g_C7C8[n]->f_02 = 0x26D;
-            FUN_06637(g_C7C8[n]->f_04, "Eternal Night");
+            strcpy(g_C7C8[n]->f_04, "Eternal Night");
             n++;
             break;
         }

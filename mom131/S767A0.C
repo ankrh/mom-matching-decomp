@@ -85,7 +85,7 @@ void far FUN_767A0(void)
     }
     if (g_9284 == 0) {
         for (i = 1; i < 5; i++) {
-            colors[i] = g_56E7[g_9ECA[g_C43E].f_16 * 4 + i];
+            colors[i] = g_56E8[g_9ECA[g_C43E].f_16 * 4 + i - 1];
         }
         FUN_0C6BD(4, colors);
         FUN_0C54E(4, 0x0F, 0, 0);
@@ -101,7 +101,7 @@ void far FUN_767A0(void)
         switch (g_9284) {
         case 1:
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E7[g_9ECA[g_C43E].f_16 * 4 + i];
+                colors[i] = g_56E8[g_9ECA[g_C43E].f_16 * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
@@ -117,10 +117,10 @@ void far FUN_767A0(void)
             }
             break;
         case 5:
-            FUN_06637(g_BFBC, g_4AB4[g_9CC0[g_9286].f_04]);
+            strcpy(g_BFBC, g_4AB4[g_9CC0[g_9286].f_04]);
             pos = 0;
             found = 0;
-            for (i = 0; i < FUN_06699(g_BFBC); pos++, i++) {
+            for (i = 0; i < strlen(g_BFBC); pos++, i++) {
                 if (g_BFBC[pos] == ' ') {
                     found = 1;
                     break;
@@ -132,7 +132,7 @@ void far FUN_767A0(void)
             }
             g_BFBC[pos] = g_BFBC[pos] - 0x20;
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E7[g_C43E * 4 + i];
+                colors[i] = g_56E8[g_C43E * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
@@ -142,7 +142,7 @@ void far FUN_767A0(void)
         }
     }
     for (i = 1; i < 5; i++) {
-        colors[i] = g_56E7[g_9ECA[g_BD8C].f_16 * 4 + i];
+        colors[i] = g_56E8[g_9ECA[g_BD8C].f_16 * 4 + i - 1];
     }
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0x0F, 0, 0);
@@ -224,9 +224,9 @@ void far FUN_76D57(void)
         owner = g_9EC2[type].f_03;
         hero = g_9EC2[type].f_06;
         if (hero != -1) {
-            FUN_06637(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
+            strcpy(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
         } else {
-            FUN_06637(g_BFBC, g_019C[kind].f_00);
+            strcpy(g_BFBC, g_019C[kind].f_00);
         }
         FUN_0CA11(0x70, 0xA7, g_BFBC);
         FUN_13913(0x75, 0xC2, g_C7B0);
@@ -307,7 +307,7 @@ void far FUN_7724C(void)
     FUN_0CA4C(0xEC, 0xB5, g_9ECA[g_BD8C].f_25C);
     FUN_0CC63(0xC8, 0xB5, "Mana:");
     value = FUN_84EAD(g_BD8C);
-    FUN_05CD0(value, num, 10);
+    itoa(value, num, 10);
     FUN_0CC63(0xC8, 0xBE, "Range:");
     if (value < 10) {
         text[0] = '0';

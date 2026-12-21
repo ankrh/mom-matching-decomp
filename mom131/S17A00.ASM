@@ -6,12 +6,12 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _g_76EC:WORD
 _DATA   ENDS
 
-S17A00_TEXT SEGMENT BYTE PUBLIC 'CODE'
+S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S17A00_TEXT, DS:DGROUP
         PUBLIC  _FUN_17BF5, _FUN_17C4E, _FUN_17CFB, _FUN_17D89, _FUN_17E33
         PUBLIC  _FUN_17FAF
 
-        db      0, 0, 4, 8, 0Dh, 11h, 16h, 1Ah
+        db      0, 4, 8, 0Dh, 11h, 16h, 1Ah
         db      1Fh, 23h, 28h, 2Dh, 31h, 36h, 3Bh, 3Fh
         db      44h, 49h, 4Eh, 53h, 58h, 5Dh, 62h, 67h
         db      6Ch, 71h, 77h, 7Ch, 82h, 88h, 8Dh, 93h

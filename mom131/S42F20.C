@@ -15,7 +15,7 @@
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
  *   g_974C, g_974A and g_BD8C.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
- *   FUN_224B9 on 0x43, 0x1C8, 1 among them), then sets g_C088 to 1.
+ *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
  * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from g_9EC2[g_999E]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
  *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
@@ -146,7 +146,7 @@ void far FUN_42F20(void)
     FUN_4E310();
     FUN_4E3F2();
     FUN_22515();
-    FUN_224B9(0x43, 0x1C8, 1);
+    FUN_224B9(FUN_44927, 1);
     g_C084 = 0xF7;
     g_C082 = 0x4F;
     g_C09A = 0;
@@ -212,47 +212,47 @@ void far FUN_42F20(void)
         input = FUN_1FC38();
         if (input == k_2E3C) {
             FUN_59350(0);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E3E) {
             FUN_59350(1);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E40) {
             FUN_59350(2);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E42) {
             FUN_59350(3);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E44) {
             FUN_59350(4);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E46) {
             FUN_59350(5);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E48) {
             FUN_59350(6);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E4A) {
             FUN_59350(7);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E4C) {
             FUN_59350(8);
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
         if (input == k_2E50 && FUN_1130D() == 0) {
@@ -326,12 +326,12 @@ void far FUN_42F20(void)
             FUN_071FF();
             if (g_9ECA[g_BD8C].f_52 == 0xD6) {
                 i = g_9ECA[g_BD8C].f_4E / g_9ECA[g_BD8C].f_56;
-                FUN_05CD0(i, buf, 10);
-                FUN_06637(g_C7FC, "You may not throw any spells while you are banished.  There are at least ");
-                FUN_065FE(g_C7FC, buf);
-                FUN_065FE(g_C7FC, " turns remaining until you may return.");
+                itoa(i, buf, 10);
+                strcpy(g_C7FC, "You may not throw any spells while you are banished.  There are at least ");
+                strcat(g_C7FC, buf);
+                strcat(g_C7FC, " turns remaining until you may return.");
                 FUN_CF636(g_C7FC);
-                FUN_224B9(0x43, 0x1C8, 1);
+                FUN_224B9(FUN_44927, 1);
             } else {
                 FUN_4D9D7();
                 FUN_4E310();
@@ -382,7 +382,7 @@ void far FUN_42F20(void)
                     FUN_44956();
                     redraw = 1;
                 }
-                FUN_224B9(0x43, 0x1C8, 1);
+                FUN_224B9(FUN_44927, 1);
                 break;
             }
         }
@@ -417,7 +417,7 @@ void far FUN_42F20(void)
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
             FUN_44F1A();
         }
         for (i = 0; i < g_999C; i++) {
@@ -438,7 +438,7 @@ void far FUN_42F20(void)
                 FUN_06DC3();
                 FUN_4AC47(i, &x, &y, &x2, &y2);
                 FUN_49323(((long *)&g_999E)[i], x, y, x + 18, y + 18);
-                FUN_224B9(0x43, 0x1C8, 1);
+                FUN_224B9(FUN_44927, 1);
                 FUN_4A5E7();
                 FUN_44F1A();
                 FUN_4D9ED();
@@ -488,7 +488,7 @@ void far FUN_42F20(void)
                 asked = 0;
                 done = -1;
             }
-            FUN_224B9(0x43, 0x1C8, 1);
+            FUN_224B9(FUN_44927, 1);
         }
         if (input == k_2E2C) {
             FUN_449C0(8);
@@ -591,7 +591,7 @@ void far FUN_42F20(void)
             val = g_964C[g_974E][g_9750];
             if (val != -1) {
                 FUN_0722B();
-                val = FUN_02CC8(val);
+                val = abs(val);
                 if (val < 1000) {
                     if (g_9EC2[val].f_03 == g_BD8C) {
                         g_BD8E = val;
@@ -616,7 +616,7 @@ void far FUN_42F20(void)
                         y = g_974E * 18 + 20;
                         FUN_1A147();
                         FUN_5EC80(val, 0, x, y);
-                        FUN_224B9(0x43, 0x1C8, 1);
+                        FUN_224B9(FUN_44927, 1);
                         FUN_4A5E7();
                         FUN_44F1A();
                         FUN_D24E0();
@@ -638,7 +638,7 @@ void far FUN_42F20(void)
                             x = g_9750 * 20;
                             y = g_974E * 18 + 20;
                             FUN_5B593(0, x, y);
-                            FUN_224B9(0x43, 0x1C8, 1);
+                            FUN_224B9(FUN_44927, 1);
                             FUN_4A5E7();
                             FUN_44F1A();
                             FUN_D24E0();
@@ -658,7 +658,7 @@ void far FUN_42F20(void)
                     } else {
                         FUN_1A147();
                         FUN_3D460();
-                        FUN_224B9(0x43, 0x1C8, 1);
+                        FUN_224B9(FUN_44927, 1);
                         FUN_4A5E7();
                         FUN_44F1A();
                         FUN_D24E0();
@@ -676,7 +676,7 @@ void far FUN_42F20(void)
                 FUN_4D970();
             }
         }
-        if (FUN_02CC8(input) == g_973E) {
+        if (abs(input) == g_973E) {
             FUN_071FF();
             FUN_4E61C(&x, &y, (g_BD8A + 6) % 60, g_BD88 + 5, 0x3A, 0x1E);
             g_974C = g_9744 + x;
@@ -705,7 +705,7 @@ void far FUN_42F20(void)
             if (g_BD90 == 0) {
                 if (g_2E14 == 0) {
                     FUN_3C94E(0);
-                    FUN_224B9(0x43, 0x1C8, 1);
+                    FUN_224B9(FUN_44927, 1);
                     g_2E14 = 1;
                 }
             } else {
@@ -905,7 +905,7 @@ void far FUN_44956(void)
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_44F1A();
     FUN_4A5FE();
-    FUN_224B9(0x43, 0x1C8, 1);
+    FUN_224B9(FUN_44927, 1);
     FUN_D24E0();
     FUN_1A147();
     FUN_7B220();

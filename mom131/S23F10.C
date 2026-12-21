@@ -17,7 +17,7 @@
    FUN_24AEF: returns 0 if g_82AC, g_82A8 or g_82BE is clear; unless g_82A8 is 1 or g_82B2 is -2,
    calls FUN_23308(g_82AE, g_82B2) when FUN_23314 gives 1, then FUN_232D2, and sets g_82B2 to -2
    (its tests of g_82B0 and g_82AA have empty bodies; the original returns no value there).
-   FUN_24B6C: calls FUN_22D28(g_82E0) when g_82AC is set and g_82A8 or g_82AA is nonzero, then
+   FUN_24B6C: calls FUN_22D28("") when g_82AC is set and g_82A8 or g_82AA is nonzero, then
    sets g_82AE and g_82B0 to -1 and clears g_82AC.
    FUN_24BA4: sets g_82BE by mode: 0 calls FUN_24AEF and clears it if g_82A8 is set; 1 calls
    FUN_24AEF and sets it to 1 if g_82A8 is set and g_82AA positive, else 0; 2 sets it to 2, 1 or
@@ -286,9 +286,9 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     size = FUN_232C6(g_82AE);
     handle2 = FUN_07B8F((size >> 4) + 1);
     g_82B6 = (long)FUN_07F20(handle2);
-    FUN_06637(g_E908, "FAT.");
+    strcpy(g_E908, "FAT.");
     FUN_08211(g_E8D2, 0, (struct s_912C far *)g_E8FC->f_04);
-    FUN_065FE(g_E908, g_E8D2);
+    strcat(g_E908, g_E8D2);
     len = FUN_232D8(g_82AE);
     if (len > 2000) {
         len = 2000;
@@ -499,7 +499,7 @@ int far FUN_24AEF(void)
 void far FUN_24B6C(void)
 {
     if ((g_82A8 != 0 || g_82AA != 0) && g_82AC != 0) {
-        FUN_22D28(g_82E0);
+        FUN_22D28("");
     }
     g_82AE = -1;
     g_82B0 = -1;
@@ -548,16 +548,16 @@ int far FUN_24C1B(void)
     int i;
     int j;
 
-    env = FUN_05C71("BLASTER");
+    env = getenv("BLASTER");
     if (env == 0) {
         return 0;
     }
-    FUN_066B3(buf, env, 127);
-    if (FUN_06699(buf) == 0) {
+    strncpy(buf, env, 127);
+    if (strlen(buf) == 0) {
         return 0;
     }
-    FUN_066DF(buf);
-    for (i = 0; i < FUN_06699(buf); i++) {
+    strupr(buf);
+    for (i = 0; i < strlen(buf); i++) {
         if (i == 0 || buf[i] == ' ') {
             i += buf[i] == ' ' ? 1 : 0;
             key = buf[i];
@@ -569,11 +569,11 @@ int far FUN_24C1B(void)
                         ch = buf[pos];
                         pos++;
                         for (digit = 0; digit < g_82C6[j]; digit++) {
-                            if (FUN_038C4(ch) == "0123456789ABCDEF"[digit]) {
+                            if (toupper(ch) == "0123456789ABCDEF"[digit]) {
                                 value = g_82C6[j] * value + digit;
                             }
                         }
-                    } while (FUN_031F3(ch));
+                    } while (isalnum(ch));
                     *g_82CE[j] = value;
                     break;
                 }
@@ -596,70 +596,70 @@ void far FUN_24D5D(int error)
 
     switch (error) {
     case 0:
-        FUN_06637(msg, "You selected an invalid sound driver, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "You selected an invalid sound driver, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 1:
-        FUN_06637(msg, "You selected an invalid sound driver, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "You selected an invalid sound driver, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 2:
-        FUN_06637(msg, "You selected an invalid digi driver, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "You selected an invalid digi driver, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 3:
-        FUN_06637(msg, "Sound driver is not a valid XMIDI driver, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Sound driver is not a valid XMIDI driver, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 4:
-        FUN_06637(msg, "Digi driver is not a valid DSP driver, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Digi driver is not a valid DSP driver, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 5:
-        FUN_06637(msg, "Music ");
-        FUN_06637(msg, "I/O parameters are incorrect, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Music ");
+        strcpy(msg, "I/O parameters are incorrect, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 6:
-        FUN_06637(msg, "Music I/O parameters are incorrect, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Music I/O parameters are incorrect, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 7:
-        FUN_06637(msg, "Digi Driver ");
-        FUN_06637(msg, "I/O parameters are incorrect, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Digi Driver ");
+        strcpy(msg, "I/O parameters are incorrect, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 8:
-        FUN_06637(msg, "Digi Driver ");
-        FUN_06637(msg, "I/O parameters are incorrect, ");
-        FUN_06637(msg, "reconfigure hardware options");
+        strcpy(msg, "Digi Driver ");
+        strcpy(msg, "I/O parameters are incorrect, ");
+        strcpy(msg, "reconfigure hardware options");
         break;
     case 9:
-        FUN_06637(msg, "Not a valid sound file");
+        strcpy(msg, "Not a valid sound file");
         break;
     case 10:
-        FUN_06637(msg, "Couldn't load XMIDI file");
+        strcpy(msg, "Couldn't load XMIDI file");
         break;
     case 11:
-        FUN_06637(msg, "Sequence did not register");
+        strcpy(msg, "Sequence did not register");
         break;
     case 12:
-        FUN_06637(msg, "Timbre not found");
+        strcpy(msg, "Timbre not found");
         break;
     case 13:
-        FUN_06637(msg, "Could not load");
-        FUN_065FE(msg, " sound file");
+        strcpy(msg, "Could not load");
+        strcat(msg, " sound file");
         break;
     case 14:
-        FUN_06637(msg, "Not a valid");
-        FUN_065FE(msg, " sound file");
+        strcpy(msg, "Not a valid");
+        strcat(msg, " sound file");
         break;
     case 15:
-        FUN_06637(msg, "Not a valid");
-        FUN_065FE(msg, " sound file");
+        strcpy(msg, "Not a valid");
+        strcat(msg, " sound file");
         break;
     case 16:
-        FUN_06637(msg, "Could not load sound file");
+        strcpy(msg, "Could not load sound file");
         break;
     }
     FUN_07689(msg);

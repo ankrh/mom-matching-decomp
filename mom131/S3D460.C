@@ -1,8 +1,8 @@
 /*
- * FUN_3D460: runs the screen of city g_9CBC[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via FUN_02CC8) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets g_9C8E to 3.
+ * FUN_3D460: runs the screen of city g_9CBC[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets g_9C8E to 3.
  * FUN_3D97D: sets the g_BB7A help entries for city g_9CBC[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D9C race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
- * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_009A[f_00] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with "Destroyed" beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
+ * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with "Destroyed" beside it when g_9CBC[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets g_9CBC[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves g_9CBC[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's g_9ECA record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive g_9CBC[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
@@ -24,7 +24,7 @@
  * FUN_3F5E1: draws the same five icon rows of g_9CBC[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), g_993A for the first int-at-0x5E / 10 of g_9CBC[a] and g_993C after, the next one half-filled with g_993A per its remainder via FUN_0B250/FUN_13A01.
- * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of g_9CBC[a] is positive, val being that byte - 1 (10 where FUN_06659(g_1EE4[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
+ * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of g_9CBC[a] is positive, val being that byte - 1 (10 where stricmp(g_1EE4[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
  * FUN_3FDA8: calls FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A), clears g_BF98 and sets g_BF96 to whether g_BF9A exceeds 6.
  * FUN_3FDDD: draws g_BF92 names g_1EE4[g_BF9E[g_BF98 + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the g_9ECA f_16 of owner g_BF9C[g_BF98 + i] (all 1 for owner 10), setting g_9ECA[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas g_BF86/g_BF84 (FUN_1DB79 with g_975C/g_975A) when g_BF96, else -1000; clamps g_BF92 = g_BF9A - g_BF98 to 6 (resetting g_BF98 when empty) and stores one FUN_1DCC9 row area per name in g_BFA0[i].
@@ -35,7 +35,7 @@
  * FUN_40478: adds b to g_9ECA[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
  * FUN_404EC: adds b to g_9ECA[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
- * FUN_40624: appends "'" to name via FUN_065FE if its last character (length from FUN_06699) is 's' or 'S', else "'s" (likely a possessive suffix).
+ * FUN_40624: appends "'" to name via strcat if its last character (length from strlen) is 's' or 'S', else "'s" (likely a possessive suffix).
  * FUN_4065A: runs the FUN_40A89 screen for page g_BFE6 (0..6): allocates g_BFBC/g_BFBA/g_BFDC and the 15 g_BFBE labels, loads the g_BFE4/g_BFE2 box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and g_BFDC values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in g_BFDE; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling g_BFE0 between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
  * FUN_40A89: draws a box at (0x32, y) sized for g_BFDE rows (at most 0x11) from g_BFE4/g_BFE2, then per page g_BFE6 (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero g_BFDC[i] (i < 15) followed by its g_BFBE[i] label, with " (Replaced)" appended when the page's matching g_9CBC[g_9644].f_1F entry is 0; page 3 lists g_938C names from g_BFDC[g_BFE0..] instead.
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
@@ -72,9 +72,9 @@ void far FUN_3D460(void)
     FUN_127E3();
     FUN_1291A();
     FUN_06DC3();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_22515();
-    FUN_224B9(0x25, 0x1B8, 1);
+    FUN_224B9(FUN_3D97D, 1);
     g_BFF0 = 0x3C;
     g_BFEE = 0;
     FUN_1A147();
@@ -126,7 +126,7 @@ void far FUN_3D460(void)
                 FUN_0D1F0(i - 0x14, 5, g_9CBC[g_9644].f_1F[i]);
             }
         }
-        if (FUN_02CC8(input) == cancel) {
+        if (abs(input) == cancel) {
             FUN_071FF();
             done = 1;
         }
@@ -146,9 +146,9 @@ void far FUN_3D460(void)
             if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
                 FUN_071FF();
                 FUN_1A147();
-                FUN_06637(g_BFBC, "Do you wish to turn off the \002");
-                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
-                FUN_065FE(g_BFBC, "\001 spell?");
+                strcpy(g_BFBC, "Do you wish to turn off the \002");
+                strcat(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(g_BFBC, "\001 spell?");
                 if (FUN_CF300(g_BFBC) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
                     FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
@@ -160,7 +160,7 @@ void far FUN_3D460(void)
                     }
                 }
                 FUN_22515();
-                FUN_224B9(0x25, 0x1B8, 1);
+                FUN_224B9(FUN_3D97D, 1);
                 redraw = 1;
                 FUN_D24E0();
                 FUN_1A147();
@@ -234,10 +234,10 @@ void far FUN_3D97D(void)
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C662(1);
     FUN_0C62F(0);
-    FUN_06637(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
-    FUN_065FE(g_BFBC, " of ");
+    strcpy(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    strcat(g_BFBC, " of ");
     FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
-    FUN_065FE(g_BFBC, g_BFBA);
+    strcat(g_BFBC, g_BFBA);
     FUN_0CA11(g_BFF0 + 0x6A, g_BFEE + 3, g_BFBC);
     buf[0] = 0xBE;
     buf[1] = 0xB3;
@@ -316,12 +316,12 @@ int far FUN_3DDE0(int a, int b, int c)
             FUN_0C701(8);
             FUN_0C62F(0);
             if (g_92B0[i].f_00 == 0x68) {
-                FUN_06637(buf, g_9ECA[c].f_01);
+                strcpy(buf, g_9ECA[c].f_01);
                 FUN_40624(buf);
                 FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C - 4, buf);
-                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 3, g_009A[g_92B0[i].f_00]);
+                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 3, g_0156[g_92B0[i].f_00 - 94]);
             } else {
-                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, g_009A[g_92B0[i].f_00]);
+                FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, g_0156[g_92B0[i].f_00 - 94]);
             }
         } else if (g_9CBC[g_9644].f_1F[g_92B0[i].f_00] == 2) {
             if (g_92B0[i].f_0A <= lo || g_92B0[i].f_0A > hi) {
@@ -757,18 +757,18 @@ void far FUN_3F079(int a, int x, int y)
     int v;
     int i;
 
-    d1 = FUN_02CC8(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
-    d2 = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    d1 = abs(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
+    d2 = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     vals[0] = g_9CBC[a].f_43[0x64 - 0x43] + 1;
     vals[1] = g_9CBC[a].f_43[0x5D - 0x43];
     vals[3] = g_9CBC[a].f_43[0x62 - 0x43];
     vals[4] = g_9CBC[a].f_43[0x63 - 0x43];
     if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
         vals[2] = g_9CBC[a].f_43[0x61 - 0x43] +
-                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     } else {
         vals[2] = g_9CBC[a].f_43[0x60 - 0x43] +
-                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     }
     for (i = 0; i < 5; i++) {
         switch (i) {
@@ -804,7 +804,7 @@ void far FUN_3F079(int a, int x, int y)
                 pos = pos + 5;
             }
             g_BF70[3] = FUN_1DCC9(x, y + i * 8, pos, y + i * 8 + 7, "", -1);
-            v = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+            v = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
             k = pos;
             if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
@@ -841,18 +841,18 @@ void far FUN_3F5E1(int a, int x, int y)
     int v;
     int i;
 
-    d1 = FUN_02CC8(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
-    d2 = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+    d1 = abs(g_9CBC[a].f_43[0x64 - 0x43] - g_9CBC[a].f_14);
+    d2 = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     vals[0] = g_9CBC[a].f_43[0x64 - 0x43] + 1;
     vals[1] = g_9CBC[a].f_43[0x5D - 0x43];
     vals[3] = g_9CBC[a].f_43[0x62 - 0x43];
     vals[4] = g_9CBC[a].f_43[0x63 - 0x43];
     if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
         vals[2] = g_9CBC[a].f_43[0x61 - 0x43] +
-                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     } else {
         vals[2] = g_9CBC[a].f_43[0x60 - 0x43] +
-                  FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+                  abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
     }
     for (i = 0; i < 5; i++) {
         switch (i) {
@@ -884,7 +884,7 @@ void far FUN_3F5E1(int a, int x, int y)
             if (v > 0) {
                 pos = pos + 5;
             }
-            v = FUN_02CC8(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
+            v = abs(g_9CBC[a].f_43[0x60 - 0x43] - g_9CBC[a].f_43[0x61 - 0x43]);
             if (g_9CBC[a].f_43[0x60 - 0x43] >= g_9CBC[a].f_43[0x61 - 0x43]) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, g_94A0[i], g_94E6[i]);
             } else {
@@ -1023,7 +1023,7 @@ void far FUN_3FC9A(int a, int *idx, int *val, int *count)
     for (i = 0; i < 26; i++) {
         if (p[i] > 0) {
             idx[n] = i;
-            if (!FUN_06659(g_1EE4[i], "Nightshade")) {
+            if (!stricmp(g_1EE4[i], "Nightshade")) {
                 val[n] = 10;
             } else {
                 val[n] = p[i] - 1;
@@ -1339,11 +1339,11 @@ void far FUN_40624(char *name)
 {
     int len;
 
-    len = FUN_06699(name);
+    len = strlen(name);
     if (name[len - 1] == 's' || name[len - 1] == 'S') {
-        FUN_065FE(name, "'");
+        strcat(name, "'");
     } else {
-        FUN_065FE(name, "'s");
+        strcat(name, "'s");
     }
 }
 
@@ -1369,7 +1369,7 @@ void far FUN_4065A(int page)
     FUN_1E9D3();
     FUN_1A147();
     FUN_22515();
-    ((void (far *)(int, int))FUN_224B9)(0xDE, 0x1B8);
+    ((void (far *)(void (far *)(void)))FUN_224B9)(FUN_40A89);
     FUN_127E3();
     FUN_1291A();
     full = 0;
@@ -1381,7 +1381,7 @@ void far FUN_4065A(int page)
         base = 0;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, g_BFBC, base + i, 1, 200);
-            FUN_06637(g_BFBE[i], g_BFBC);
+            strcpy(g_BFBE[i], g_BFBC);
         }
         FUN_C308C(g_9644, g_BFDC);
         for (i = 0; i < 0xF; i++) {
@@ -1394,7 +1394,7 @@ void far FUN_4065A(int page)
         base = 0xF;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, g_BFBC, base + i, 1, 200);
-            FUN_06637(g_BFBE[i], g_BFBC);
+            strcpy(g_BFBE[i], g_BFBC);
         }
         FUN_C38C0(g_9644, g_BFDC);
         for (i = 0; i < 0xF; i++) {
@@ -1407,7 +1407,7 @@ void far FUN_4065A(int page)
         base = 0x1E;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, g_BFBC, base + i, 1, 200);
-            FUN_06637(g_BFBE[i], g_BFBC);
+            strcpy(g_BFBE[i], g_BFBC);
         }
         FUN_C33BD(g_9644, g_BFDC);
         for (i = 0; i < 0xF; i++) {
@@ -1420,7 +1420,7 @@ void far FUN_4065A(int page)
         base = 0x2D;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, g_BFBC, base + i, 1, 200);
-            FUN_06637(g_BFBE[i], g_BFBC);
+            strcpy(g_BFBE[i], g_BFBC);
         }
         FUN_C3E0C(g_9644, g_BFDC);
         for (i = 0; i < 0xF; i++) {
@@ -1433,7 +1433,7 @@ void far FUN_4065A(int page)
         base = 0x3C;
         for (i = 0; i < 0xF; i++) {
             FUN_08C3F("LISTDAT", 0, g_BFBC, base + i, 1, 200);
-            FUN_06637(g_BFBE[i], g_BFBC);
+            strcpy(g_BFBE[i], g_BFBC);
         }
         FUN_C3CF3(g_9644, g_BFDC);
         for (i = 0; i < 0xF; i++) {
@@ -1528,7 +1528,7 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = x + 0x14;
-                n = FUN_02CC8(g_BFDC[i]);
+                n = abs(g_BFDC[i]);
                 if (g_BFDC[i] < 0) {
                     cur = FUN_41577(px, row - 1, n, g_94F0, g_94AC);
                 } else {
@@ -1544,18 +1544,18 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = max;
-                FUN_06637(g_BFBC, g_BFBE[i]);
+                strcpy(g_BFBC, g_BFBE[i]);
                 if (i == 1 && g_9CBC[g_9644].f_1F[0x29 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 2 && g_9CBC[g_9644].f_1F[0x3C - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 3 && g_9CBC[g_9644].f_1F[0x3D - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 4 && g_9CBC[g_9644].f_1F[0x3E - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 FUN_0CC63(px, row, g_BFBC);
                 row += 8;
@@ -1572,7 +1572,7 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = x + 0x14;
-                n = FUN_02CC8(g_BFDC[i]);
+                n = abs(g_BFDC[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[1], g_94A0[1]);
                 if (cur > max) {
                     max = cur;
@@ -1584,18 +1584,18 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = max;
-                FUN_06637(g_BFBC, g_BFBE[i]);
+                strcpy(g_BFBC, g_BFBE[i]);
                 if (i == 3 && g_9CBC[g_9644].f_1F[0x2E - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 4 && g_9CBC[g_9644].f_1F[0x3E - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 5 && g_9CBC[g_9644].f_1F[0x41 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 6 && g_9CBC[g_9644].f_1F[0x40 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 FUN_0CC63(px, row, g_BFBC);
                 row += 8;
@@ -1616,7 +1616,7 @@ void far FUN_40A89(void)
         save = row;
         for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
             px = x + 0x14;
-            v = FUN_02CC8(g_938C[g_BFDC[g_BFE0 + i]].f_20);
+            v = abs(g_938C[g_BFDC[g_BFE0 + i]].f_20);
             cur = FUN_41577(px, row - 1, v, g_94E6[2], g_94A0[2]);
             if (cur > max) {
                 max = cur;
@@ -1627,9 +1627,9 @@ void far FUN_40A89(void)
         for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
             px = max;
             FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_938C[g_BFDC[g_BFE0 + i]]);
-            FUN_06637(g_BFBC, g_BFBA);
+            strcpy(g_BFBC, g_BFBA);
             if (g_9CBC[g_9644].f_1F[g_BFDC[g_BFE0 + i]] == 0) {
-                FUN_065FE(g_BFBC, " (Replaced)");
+                strcat(g_BFBC, " (Replaced)");
             }
             FUN_0CC63(px, row, g_BFBC);
             row += 8;
@@ -1645,7 +1645,7 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = x + 0x14;
-                n = FUN_02CC8(g_BFDC[i]);
+                n = abs(g_BFDC[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[2], g_94A0[2]);
                 if (cur > max) {
                     max = cur;
@@ -1657,18 +1657,18 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = max;
-                FUN_06637(g_BFBC, g_BFBE[i]);
+                strcpy(g_BFBC, g_BFBE[i]);
                 if (i == 5 && g_9CBC[g_9644].f_1F[0x41 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 7 && g_9CBC[g_9644].f_1F[0x39 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 8 && g_9CBC[g_9644].f_1F[0x3A - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 9 && g_9CBC[g_9644].f_1F[0x3B - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 FUN_0CC63(px, row, g_BFBC);
                 row += 8;
@@ -1689,7 +1689,7 @@ void far FUN_40A89(void)
                                g_9CBC[g_9644].f_1F[0x34 - 0x1F] == 1)) {
                     FUN_0CC63(px - 4, row, "-");
                 }
-                n = FUN_02CC8(g_BFDC[i]);
+                n = abs(g_BFDC[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[3], g_94A0[3]);
                 if (cur > max) {
                     max = cur;
@@ -1701,27 +1701,27 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = max;
-                FUN_06637(g_BFBC, g_BFBE[i]);
+                strcpy(g_BFBC, g_BFBE[i]);
                 if (i == 2 && g_9CBC[g_9644].f_1F[0x35 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 3 && g_9CBC[g_9644].f_1F[0x36 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 4 && g_9CBC[g_9644].f_1F[0x37 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 5 && g_9CBC[g_9644].f_1F[0x38 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 6 && g_9CBC[g_9644].f_1F[0x32 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 7 && g_9CBC[g_9644].f_1F[0x34 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 0xC && g_9CBC[g_9644].f_1F[0x41 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 FUN_0CC63(px, row, g_BFBC);
                 row += 8;
@@ -1738,7 +1738,7 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = x + 0x14;
-                n = FUN_02CC8(g_BFDC[i]);
+                n = abs(g_BFDC[i]);
                 cur = FUN_41577(px, row - 1, n, g_94E6[4], g_94A0[4]);
                 if (cur > max) {
                     max = cur;
@@ -1750,18 +1750,18 @@ void far FUN_40A89(void)
         for (i = 0; i < 0xF; i++) {
             if (g_BFDC[i] != 0) {
                 px = max;
-                FUN_06637(g_BFBC, g_BFBE[i]);
+                strcpy(g_BFBC, g_BFBE[i]);
                 if (i == 0 && g_9CBC[g_9644].f_1F[0x2F - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 1 && g_9CBC[g_9644].f_1F[0x30 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 2 && g_9CBC[g_9644].f_1F[0x33 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 if (i == 3 && g_9CBC[g_9644].f_1F[0x34 - 0x1F] == 0) {
-                    FUN_065FE(g_BFBC, " (Replaced)");
+                    strcat(g_BFBC, " (Replaced)");
                 }
                 FUN_0CC63(px, row, g_BFBC);
                 row += 8;

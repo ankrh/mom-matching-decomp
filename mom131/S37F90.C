@@ -15,10 +15,10 @@ void far FUN_37F90(int p1)
     char name[20];
     char number[20];
     register int handle;
-    FUN_05CD0(p1 + 1, number, 10);
-    FUN_06637(name, "SAVE");
-    FUN_065FE(name, number);
-    FUN_065FE(name, ".GAM");
+    itoa(p1 + 1, number, 10);
+    strcpy(name, "SAVE");
+    strcat(name, number);
+    strcat(name, ".GAM");
     handle = FUN_093A1(name, "wb");
     FUN_09447(g_9232[0], 12, 35, handle);
     FUN_09447(g_9232[1], 12, 35, handle);
@@ -58,9 +58,9 @@ void far FUN_37F90(int p1)
     FUN_0948C(handle);
     if (p1 < 8) {
         g_BDCE[p1] = 1;
-        fp = FUN_05808("MAGIC.SET", "wb");
-        FUN_05AD5(&g_BD9E, 0x1d2, 1, fp);
-        FUN_0554B(fp);
+        fp = fopen("MAGIC.SET", "wb");
+        fwrite(&g_BD9E, 0x1d2, 1, fp);
+        fclose(fp);
     }
 }
 
@@ -70,10 +70,10 @@ void far FUN_38388(int p1)
     char number[20];
     register int handle;
     register int bad;
-    FUN_05CD0(p1 + 1, number, 10);
-    FUN_06637(name, "SAVE");
-    FUN_065FE(name, number);
-    FUN_065FE(name, ".GAM");
+    itoa(p1 + 1, number, 10);
+    strcpy(name, "SAVE");
+    strcat(name, number);
+    strcat(name, ".GAM");
     bad = 0;
     if (FUN_07396(name) != 123300L)
         bad = 1;

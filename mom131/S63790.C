@@ -46,7 +46,7 @@ int far FUN_63790(void)
     g_C3E0 = 0;
     FUN_0F818();
     done = 0;
-    FUN_224B9(37, 672, 3);
+    FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
     FUN_1E9D3();
     g_C3EE = 6;
@@ -142,12 +142,12 @@ int far FUN_639F9(int unit, int amount)
     }
     if (unit != 0) {
         FUN_08211(buf, 0, &g_912C[unit]);
-        FUN_065FE(g_C3E4, buf);
-        FUN_065FE(g_C3E4, " spell");
+        strcat(g_C3E4, buf);
+        strcat(g_C3E4, " spell");
     } else {
-        FUN_05CD0(amount, buf, 10);
-        FUN_065FE(g_C3E4, buf);
-        FUN_065FE(g_C3E4, " gold");
+        itoa(amount, buf, 10);
+        strcat(g_C3E4, buf);
+        strcat(g_C3E4, " gold");
     }
 }
 
@@ -191,10 +191,10 @@ void far FUN_63B23(void)
             done = 1;
             continue;
         }
-        FUN_224B9(47, 672, 3);
+        FUN_224B9(FUN_63A7D, 3);
         FUN_1FC82(1);
-        FUN_06637(g_C3E4, g_4CA0);
-        for (i = 0; i < 7; i++) FUN_06637(g_C3F0[i], g_4C48[i]);
+        strcpy(g_C3E4, g_4CA0);
+        for (i = 0; i < 7; i++) strcpy(g_C3F0[i], g_4C48[i]);
         FUN_0DE88(1, 4, 3);
         FUN_0C701(187);
         choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
@@ -218,7 +218,7 @@ void far FUN_63B23(void)
             break;
         }
     }
-    FUN_224B9(37, 672, 3);
+    FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
 }
 
@@ -229,7 +229,7 @@ void far FUN_63CC5(void)
     register int result, i;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    FUN_06637(g_C3E4, g_4CA2);
+    strcpy(g_C3E4, g_4CA2);
     if (g_9ECA[0].f_158[g_C3FE] != 0) active[0] = 0;
     if (g_9ECA[0].f_158[g_C3FE] >= 2) active[1] = 0;
     if (g_9ECA[0].f_158[g_C3FE] < 3) active[2] = 0;
@@ -250,7 +250,7 @@ void far FUN_63CC5(void)
         }
     }
     if (g_C308 == 0) active[4] = 0;
-    for (i = 0; i < 6; i++) FUN_06637(g_C3F0[i], g_4C56[i]);
+    for (i = 0; i < 6; i++) strcpy(g_C3F0[i], g_4C56[i]);
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     FUN_0C63A(2);
@@ -319,13 +319,13 @@ int far FUN_64104(int mode)
     int i;
     count = mode == 0 ? g_4C46 : g_C308;
     for (i = 0; i < count; i++) {
-        FUN_06637(g_C3F0[i], "[ ");
-        if (mode == 0) FUN_065FE(g_C3F0[i], g_9ECA[g_C30C[i]].f_01);
-        else FUN_065FE(g_C3F0[i], g_9ECA[g_C30A[i]].f_01);
+        strcpy(g_C3F0[i], "[ ");
+        if (mode == 0) strcat(g_C3F0[i], g_9ECA[g_C30C[i]].f_01);
+        else strcat(g_C3F0[i], g_9ECA[g_C30A[i]].f_01);
     }
-    FUN_06637(g_C3F0[i], "[ Forget It");
+    strcpy(g_C3F0[i], "[ Forget It");
     g_C3F0[i + 1][0] = 0;
-    FUN_06637(g_C3E4, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
+    strcpy(g_C3E4, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);
     choice = FUN_1F4B7(38, 142, 245, "", g_C3F0[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
@@ -367,7 +367,7 @@ void far FUN_6423A(int msg, int result)
             break;
         }
     } else g_C3EC = m;
-    FUN_224B9(77, 672, 3);
+    FUN_224B9(FUN_6462E, 3);
     FUN_1FC82(1);
     g_C3EA = -1;
     FUN_682D9(g_C3EC, g_C3FE);
@@ -400,24 +400,24 @@ int far FUN_643DB(int mode)
     if (!amount && !available) return 0;
     if ((available && mode == 1) || !amount) {
         FUN_08211(name, 0, &g_912C[unit]);
-        FUN_06637(text, name);
-        FUN_065FE(text, " spell");
+        strcpy(text, name);
+        strcat(text, " spell");
         kind = 0;
     } else {
-        FUN_05CD0(amount, text, 10);
-        FUN_065FE(text, " gold");
+        itoa(amount, text, 10);
+        strcat(text, " gold");
         kind = 1;
     }
     if (FUN_0FFA8(2) == 1) {
-        FUN_06637(g_C3E4, "Perhaps if you were to throw in ");
-        FUN_065FE(g_C3E4, text);
-        FUN_065FE(g_C3E4, " we could deal.");
+        strcpy(g_C3E4, "Perhaps if you were to throw in ");
+        strcat(g_C3E4, text);
+        strcat(g_C3E4, " we could deal.");
     } else {
-        FUN_06637(g_C3E4, "If you also offer me ");
-        FUN_065FE(g_C3E4, text);
-        FUN_065FE(g_C3E4, " I would accept.");
+        strcpy(g_C3E4, "If you also offer me ");
+        strcat(g_C3E4, text);
+        strcat(g_C3E4, " I would accept.");
     }
-    FUN_224B9(77, 672, 3);
+    FUN_224B9(FUN_6462E, 3);
     FUN_1FC82(1);
     choice = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 4);
@@ -460,10 +460,10 @@ void far FUN_646A2(void)
     register int i, msg;
     choice = 0;
     for (i = 0; i < 6; i++) active[i] = 1;
-    FUN_06637(g_C3E4, g_4CA4);
+    strcpy(g_C3E4, g_4CA4);
     if (g_9ECA[0].f_158[g_C3FE] != 1) active[0] = 0;
     if (g_9ECA[0].f_158[g_C3FE] != 2) active[1] = 0;
-    for (i = 0; i < 5; i++) FUN_06637(g_C3F0[i], g_4C64[i]);
+    for (i = 0; i < 5; i++) strcpy(g_C3F0[i], g_4C64[i]);
     *g_C3F0[5] = 0;
     FUN_0DE88(1, 4, 3);
     FUN_0C701(187);

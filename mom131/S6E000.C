@@ -154,7 +154,7 @@ int far FUN_6E3DC(int winner, int loser)
     char buf[4];
     register int i;
 
-    FUN_06637(buf, " ");
+    strcpy(buf, " ");
     if (loser != 5 && winner == 5) {
         return 0;
     }
@@ -164,7 +164,7 @@ int far FUN_6E3DC(int winner, int loser)
     g_C5C4 = winner;
     g_C5C2 = loser;
     FUN_24A57();
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -186,30 +186,30 @@ int far FUN_6E3DC(int winner, int loser)
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     if (g_C5C2 != 5) {
-        FUN_06637(g_BFBC, g_9ECA[loser].f_01);
-        FUN_065FE(g_BFBC, buf);
+        strcpy(g_BFBC, g_9ECA[loser].f_01);
+        strcat(g_BFBC, buf);
         if (count > 1) {
-            FUN_065FE(g_BFBC, "banishes");
+            strcat(g_BFBC, "banishes");
         } else {
-            FUN_065FE(g_BFBC, "defeats");
+            strcat(g_BFBC, "defeats");
         }
-        FUN_065FE(g_BFBC, buf);
-        FUN_065FE(g_BFBC, g_9ECA[winner].f_01);
+        strcat(g_BFBC, buf);
+        strcat(g_BFBC, g_9ECA[winner].f_01);
     } else {
-        FUN_06637(g_BFBC, "Raiders");
-        FUN_065FE(g_BFBC, buf);
-        FUN_065FE(g_BFBC, "destroy");
-        FUN_065FE(g_BFBC, buf);
-        FUN_06637(g_BFBA, g_9ECA[winner].f_01);
+        strcpy(g_BFBC, "Raiders");
+        strcat(g_BFBC, buf);
+        strcat(g_BFBC, "destroy");
+        strcat(g_BFBC, buf);
+        strcpy(g_BFBA, g_9ECA[winner].f_01);
         if (count > 1) {
             FUN_40624(g_BFBA);
-            FUN_065FE(g_BFBC, g_BFBA);
-            FUN_065FE(g_BFBC, buf);
-            FUN_065FE(g_BFBC, "fortress");
+            strcat(g_BFBC, g_BFBA);
+            strcat(g_BFBC, buf);
+            strcat(g_BFBC, "fortress");
         } else {
-            FUN_065FE(g_BFBC, g_BFBA);
+            strcat(g_BFBC, g_BFBA);
         }
-        FUN_065FE(g_BFBC, ".");
+        strcat(g_BFBC, ".");
     }
     g_C5D4 = FUN_08266("WIZLAB", g_9ECA[winner].f_00, g_998E);
     g_C5D2 = FUN_08283("CONQUEST", g_9ECA[loser].f_00, g_998E);
@@ -224,7 +224,7 @@ int far FUN_6E3DC(int winner, int loser)
         h = FUN_08266("MUSIC", i, g_9390);
         FUN_2467B(h);
     }
-    FUN_224B9(0x2A, 0x2E8, 6);
+    FUN_224B9(FUN_6E80F, 6);
     g_C5C8 = 0;
     done = 0;
     for (i = 0; i < 3; i++) {
@@ -267,7 +267,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_45064();
 }
 
@@ -476,7 +476,7 @@ void far FUN_6EE2F(int player)
     FUN_DBB1E();
     g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
     FUN_24A57();
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -521,7 +521,7 @@ void far FUN_6EE2F(int player)
         h = FUN_08266("MUSIC", pic, g_9390);
         FUN_2467B(h);
     }
-    FUN_224B9(0x52, 0x2E8, 4);
+    FUN_224B9(FUN_6F0F9, 4);
     done = 0;
     g_C5C8 = 0;
     FUN_1FC82(3);
@@ -556,7 +556,7 @@ void far FUN_6EE2F(int player)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_45064();
     FUN_DBAA0();
 }
@@ -567,7 +567,7 @@ void far FUN_6F0F9(void)
     char buf[4];
     register int i;
 
-    FUN_06637(buf, " ");
+    strcpy(buf, " ");
     FUN_1278A();
     FUN_0B2A7();
     FUN_1295D();
@@ -581,13 +581,13 @@ void far FUN_6F0F9(void)
     FUN_0C602(5, 5, 0, 0);
     FUN_0C62F(0);
     if (g_C5C8 < 15) {
-        FUN_06637(g_BFBC, "Having conquered both the");
+        strcpy(g_BFBC, "Having conquered both the");
     } else if (g_C5C8 < 30) {
-        FUN_06637(g_BFBC, "world of Arcanus and Myrror,");
+        strcpy(g_BFBC, "world of Arcanus and Myrror,");
     } else if (g_C5C8 < 45) {
-        FUN_06637(g_BFBC, "I and only I, remain the one");
+        strcpy(g_BFBC, "I and only I, remain the one");
     } else if (g_C5C8 < 60) {
-        FUN_06637(g_BFBC, "and true Master of Magic.");
+        strcpy(g_BFBC, "and true Master of Magic.");
     }
     FUN_0CA11(0xA0, 0xB4, g_BFBC);
     g_C5C8++;
@@ -601,7 +601,7 @@ void far FUN_6F208(int player)
     register int done;
 
     FUN_24A57();
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
@@ -618,7 +618,7 @@ void far FUN_6F208(int player)
         h = FUN_08266("MUSIC", 0x6E, g_9390);
         FUN_2467B(h);
     }
-    FUN_224B9(0x5C, 0x2E8, 4);
+    FUN_224B9(FUN_6F3F4, 4);
     done = 0;
     g_C5C8 = 0;
     FUN_1FC82(3);
@@ -653,7 +653,7 @@ void far FUN_6F208(int player)
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_45064();
 }
 
@@ -683,7 +683,7 @@ int far FUN_6F48A(int player, int winner)
     char buf[4];
     char num[50];
 
-    FUN_06637(buf, " ");
+    strcpy(buf, " ");
     g_9ECA[player].f_52 = 0xD6;
     g_9ECA[player].f_4E = FUN_9807C(player, 0xD6, 0);
     g_9ECA[player].f_50 = FUN_9807C(player, 0xD6, 0);
@@ -708,10 +708,10 @@ int far FUN_6F48A(int player, int winner)
     FUN_B16B3();
     FUN_127E3();
     if (player == g_BD8C) {
-        FUN_05CD0(turns, num, 10);
-        FUN_06637(g_C7FC, "There are at least ");
-        FUN_065FE(g_C7FC, num);
-        FUN_065FE(g_C7FC, " turns remaining until you may return. Do you wish to resign?");
+        itoa(turns, num, 10);
+        strcpy(g_C7FC, "There are at least ");
+        strcat(g_C7FC, num);
+        strcat(g_C7FC, " turns remaining until you may return. Do you wish to resign?");
         r = FUN_CF300(g_C7FC);
     } else if (player != 5) {
         FUN_1291A();
@@ -728,13 +728,13 @@ void far FUN_6F66A(int player)
     char buf[4];
     register int done;
 
-    FUN_06637(buf, " ");
+    strcpy(buf, " ");
     g_BFBC = FUN_07AD2(100);
-    FUN_06637(g_BFBC, g_9ECA[player].f_01);
-    FUN_065FE(g_BFBC, " begins casting the Spell Of Return.");
+    strcpy(g_BFBC, g_9ECA[player].f_01);
+    strcat(g_BFBC, " begins casting the Spell Of Return.");
     g_C5CA = FUN_08266("VORTEX", 0, g_998E);
     g_C5D0 = FUN_08283("CMBTFX", 0x1B, g_998E);
-    FUN_224B9(0x6B, 0x2E8, 6);
+    FUN_224B9(FUN_6F78B, 6);
     g_C5C8 = 0;
     done = 0;
     g_C5C8 = 0;

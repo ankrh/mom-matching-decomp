@@ -1,8 +1,8 @@
 {
-  "bcc": "-mm -d -a",
+  "bcc": "-mm -d -a -Y",
   "tasm": "/ml",
   "routines": [
-    {"file": "S068C0.C", "routine": "_FUN_068C7", "target": "0x68C7"},
+    {"file": "S068C0.C", "routine": "_main", "target": "0x68C7"},
     {"file": "S068C0.C", "routine": "_FUN_06CCF", "target": "0x6CCF"},
     {"file": "S068C0.C", "routine": "_FUN_06DC3", "target": "0x6DC3"},
     {"file": "S068C0.C", "routine": "_FUN_06E38", "target": "0x6E38"},
@@ -116,6 +116,7 @@
     {"file": "S09490.ASM", "routine": "_FUN_096E5", "target": "0x96E5"},
     {"file": "S09490.ASM", "routine": "_FUN_09720", "target": "0x9720"},
     {"file": "S09750.C", "routine": "_FUN_0975B", "target": "0x975B"},
+    {"file": "S09750.C", "routine": "_FUN_0990A", "target": "0x990A"},
     {"file": "S09750.C", "routine": "_FUN_0991C", "target": "0x991C"},
     {"file": "S09750.C", "routine": "_FUN_0992F", "target": "0x992F"},
     {"file": "S09750.C", "routine": "_FUN_09B43", "target": "0x9B43"},

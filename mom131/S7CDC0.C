@@ -18,7 +18,7 @@ void far FUN_7CDC0(void)
 
     g_C7E8 = 0;
     FUN_24A57();
-    FUN_181FC(1, 250);
+    FUN_181FC(1, &g_00EE[1]);
     FUN_22515();
     FUN_1E9D3();
     FUN_06E38();
@@ -34,7 +34,7 @@ void far FUN_7CDC0(void)
     FUN_0F29D();
     FUN_1291A();
     FUN_129A0();
-    FUN_181FC(1, 238);
+    FUN_181FC(1, &g_00EE[0]);
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     g_C7F6 = FUN_08266("HALOFAM", 0x1D, g_998E);
@@ -42,7 +42,7 @@ void far FUN_7CDC0(void)
     g_C7EC = FUN_08283("HALOFAM", 0x1F, g_998E);
     g_C7EA = FUN_08283("HALOFAM", 0x20, g_998E);
     g_C7FA = FUN_08283("HALOFAM", g_9ECA[g_BD8C].f_15 + 15, g_998E);
-    FUN_224B9(0x20, 0x358, 2);
+    FUN_224B9(FUN_7D1A1, 2);
     if (g_CA56 == g_BD8C)
         for (i = 1; i < g_BD9C; i++)
             if (g_9CC8[i].f_03 == 1) FUN_10468(i, g_9ECA[g_BD8C].pad354);
@@ -76,16 +76,16 @@ void far FUN_7CDC0(void)
     for (i = 0; i < 10; i++) {
         if (g_BF48[i] < g_C7E8) {
             for (j = 8; j >= i; j--) {
-                FUN_06637(g_BE80[j + 1], g_BE80[j]);
+                strcpy(g_BE80[j + 1], g_BE80[j]);
                 g_BF48[j + 1] = g_BF48[j];
                 g_BF5C[j + 1] = g_BF5C[j];
             }
             g_BF48[i] = g_C7E8;
             g_BF5C[i] = g_9ECA[g_BD8C].f_15;
-            FUN_06637(g_BE80[i], g_9ECA[g_BD8C].f_01);
-            fp = FUN_05808("MAGIC.SET", "wb");
-            FUN_05AD5(&g_BD9E, 0x1D2, 1, fp);
-            FUN_0554B(fp);
+            strcpy(g_BE80[i], g_9ECA[g_BD8C].f_01);
+            fp = fopen("MAGIC.SET", "wb");
+            fwrite(&g_BD9E, 0x1D2, 1, fp);
+            fclose(fp);
             break;
         }
     }
@@ -100,7 +100,7 @@ void far FUN_7CDC0(void)
     FUN_0B9E0(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_0F818();
-    FUN_181FC(1, 238);
+    FUN_181FC(1, &g_00EE[0]);
 }
 
 void far FUN_7D1A1(void)
@@ -109,8 +109,8 @@ void far FUN_7D1A1(void)
     char colors[4], colon[6], space[2];
     register int value, total;
 
-    FUN_06637(colon, ": +");
-    FUN_06637(space, " ");
+    strcpy(colon, ": +");
+    strcpy(space, " ");
     for (i = 0; i < 4; i++) colors[i] = i + 0x75;
     colors[0] = 0xf0;
     base = 47;
@@ -130,12 +130,12 @@ void far FUN_7D1A1(void)
     FUN_0C54E(2, 4, 0, 0);
     FUN_0C62F(250);
     FUN_0C701(246);
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_06637(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Spells");
-    FUN_065FE(g_BFBC, colon);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcpy(g_BFBC, g_BFBA);
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Spells");
+    strcat(g_BFBC, colon);
+    strcat(g_BFBC, g_BFBA);
     FUN_0CC63(base, 15, g_BFBC);
     x = base;
     y = 25;
@@ -150,14 +150,14 @@ void far FUN_7D1A1(void)
     value = 0;
     for (i = 0; i < g_BD94; i++)
         if (g_9CBC[i].f_12 == g_BD8C) value = value + g_9CBC[i].f_14;
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_06637(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Townsfolk");
-    FUN_065FE(g_BFBC, colon);
+    itoa(value, g_BFBA, 10);
+    strcpy(g_BFBC, g_BFBA);
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Townsfolk");
+    strcat(g_BFBC, colon);
     value /= 2;
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_0CC63(base, 37, g_BFBC);
     total += value;
     x = base;
@@ -175,19 +175,19 @@ void far FUN_7D1A1(void)
     for (i = 0; i < g_BD9C; i++)
         if (FUN_10431(i, g_9ECA[g_BD8C].pad354) == 1) count++;
     value = count;
-    if (value == 0) FUN_06637(g_BFBC, "No");
+    if (value == 0) strcpy(g_BFBC, "No");
     else {
-        FUN_05CD0(value, g_BFBA, 10);
-        FUN_06637(g_BFBC, g_BFBA);
+        itoa(value, g_BFBA, 10);
+        strcpy(g_BFBC, g_BFBA);
     }
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Banished");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Wizards");
-    FUN_065FE(g_BFBC, colon);
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Banished");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Wizards");
+    strcat(g_BFBC, colon);
     value = value * 50;
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_0CC63(base, 78, g_BFBC);
     total += value;
     x = base;
@@ -197,44 +197,44 @@ void far FUN_7D1A1(void)
         x += 35;
     }
     value = FUN_9744E(g_BD8C);
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_06637(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Fame");
-    FUN_065FE(g_BFBC, colon);
+    itoa(value, g_BFBA, 10);
+    strcpy(g_BFBC, g_BFBA);
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Fame");
+    strcat(g_BFBC, colon);
     value = value * 2;
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_13913(base, 123, g_C7EC);
     FUN_0CC63(base + 18, 128, g_BFBC);
     total += value;
     value = g_BD90 / 12 + 1400;
-    FUN_06637(g_BFBC, "Year");
-    FUN_065FE(g_BFBC, space);
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, ":");
-    FUN_065FE(g_BFBC, space);
+    strcpy(g_BFBC, "Year");
+    strcat(g_BFBC, space);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, ":");
+    strcat(g_BFBC, space);
     value = 0;
     if (g_9CC8[g_BD8C].f_03 == 1 && (g_CA56 == -1 || g_CA56 == g_BD8C))
         value = 2000 - g_BD90 * 2;
-    if (value >= 0) FUN_065FE(g_BFBC, "+");
+    if (value >= 0) strcat(g_BFBC, "+");
     else { }
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_13913(base, 142, g_C7F6);
     FUN_0CC63(base + 18, 147, g_BFBC);
     total = total + value;
-    FUN_06637(g_BFBC, "Spell");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Of");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Mastery");
-    FUN_065FE(g_BFBC, colon);
+    strcpy(g_BFBC, "Spell");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Of");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Mastery");
+    strcat(g_BFBC, colon);
     value = 0;
     if (g_CA56 == g_BD8C) value = 250;
-    FUN_05CD0(value, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    itoa(value, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_13913(base, 161, g_C7EA);
     FUN_0CC63(base + 18, 166, g_BFBC);
     total += value;
@@ -245,10 +245,10 @@ void far FUN_7D1A1(void)
     case 3: total = total * 2; break;
     case 4: total = total * 3; break;
     }
-    FUN_06637(g_BFBC, "Final Score:");
-    FUN_065FE(g_BFBC, space);
-    FUN_05CD0(total, g_BFBA, 10);
-    FUN_065FE(g_BFBC, g_BFBA);
+    strcpy(g_BFBC, "Final Score:");
+    strcat(g_BFBC, space);
+    itoa(total, g_BFBA, 10);
+    strcat(g_BFBC, g_BFBA);
     FUN_0CC63(base, 180, g_BFBC);
     value = total / 40;
     if (value > 200) value = 200;

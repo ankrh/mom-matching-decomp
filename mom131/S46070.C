@@ -77,23 +77,23 @@ void far FUN_46209(void)
                 g_BD86 = g_9CBC[g_9644].f_11;
                 if (g_9AF2[i].f_02 < 0) {
                     if (g_9CBC[g_9644].f_1C != -4) {
-                        FUN_06637(g_C7FC, "The ");
-                        FUN_065FE(g_C7FC, g_0156[g_9CBC[g_9644].f_13]);
-                        FUN_065FE(g_C7FC, " of ");
+                        strcpy(g_C7FC, "The ");
+                        strcat(g_C7FC, g_0156[g_9CBC[g_9644].f_13]);
+                        strcat(g_C7FC, " of ");
                         FUN_08211(g_D49A, 0, &g_9CBC[g_9644]);
-                        FUN_065FE(g_C7FC, g_D49A);
-                        FUN_065FE(g_C7FC, " can no longer produce ");
+                        strcat(g_C7FC, g_D49A);
+                        strcat(g_C7FC, " can no longer produce ");
                         k = g_9CBC[g_9644].f_1C;
                         if (k >= 100) {
                             k -= 100;
-                            FUN_065FE(g_C7FC, g_019C[k].f_00);
+                            strcat(g_C7FC, g_019C[k].f_00);
                         } else {
                             FUN_08211(name, 0, &g_938C[k]);
-                            FUN_065FE(g_C7FC, FUN_62B9B((int)name));
-                            FUN_065FE(g_C7FC, " ");
-                            FUN_065FE(g_C7FC, name);
+                            strcat(g_C7FC, FUN_62B9B((int)name));
+                            strcat(g_C7FC, " ");
+                            strcat(g_C7FC, name);
                         }
-                        FUN_065FE(g_C7FC, ".");
+                        strcat(g_C7FC, ".");
                         FUN_CF636(g_C7FC);
                     }
                     g_9CBC[g_9644].f_1C = 2;

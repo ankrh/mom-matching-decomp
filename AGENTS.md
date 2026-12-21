@@ -68,7 +68,10 @@ code does. The offsets are WIZARDS.EXE's; what it lacks is named by its offsets 
 else in ITEMMAKE.EXE, with M or I after the prefix (`FUN_M<file offset>`, `g_I<DS offset>`,
 `s_M<DS offset>`, `M<file offset>.C`) (user, 2026-12-20). Each routine and global has its name in
 one place, the version's `symbols.json`, which gives its address in each executable that holds
-it. The names are the project's own (user, 2026-12-18).
+it. The names are the project's own (user, 2026-12-18). Names that Borland C++ 3.1's library
+defines or looks up are the library's, since TLINK binds them by name: `main`, the library
+routines the game calls (`strcpy`, `farmalloc`, `_OvrInitEms` and the like) and `_ovrbuffer`
+(user, 2026-12-21).
 
 Once every routine of the three executables matches (user, 2026-12-20), passes over the whole
 source make it readable, each change still matching: first they give names and the types that

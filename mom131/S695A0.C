@@ -49,7 +49,7 @@ int far FUN_695A0(int a, int player)
             if (g_9ECA[p].f_158[a] == 2) adjustment += 25;
             score = g_9ECA[a].f_1A0[p] + g_9ECA[a].f_152[p] / 2 + bonus + g_1FC8[g_9ECA[p].f_18] + adjustment - 125;
             roll = score + FUN_0FFA8(100) + adjustment - 125;
-            factor = roll < 0 ? FUN_02CC8(roll) + 100 : 20000 / (roll + 200);
+            factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (factor < 50) factor = 50;
             FUN_66A49(0, p, 0);
             if (g_C3C2 > 0) {

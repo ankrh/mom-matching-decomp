@@ -59,7 +59,7 @@ void far FUN_4C040(void)
     g_C0C8 = 0;
     FUN_4D256();
     FUN_22515();
-    FUN_224B9(0x25, 0x210, 1);
+    FUN_224B9(FUN_4C732, 1);
     FUN_1FC82(1);
     first = 0;
     if (g_999C == 0)
@@ -156,7 +156,7 @@ void far FUN_4C040(void)
                 FUN_1A147();
                 FUN_4CFC9(i, &x1, &y1, &x2, &y2);
                 FUN_49323(g_C110[i], x1, y1, x2, y2);
-                FUN_224B9(0x25, 0x210, 1);
+                FUN_224B9(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
@@ -202,7 +202,7 @@ void far FUN_4C040(void)
                 FUN_1A147();
                 FUN_4D5D0(i, &x1, &y1, &x2, &y2);
                 FUN_49323(g_C0D6[i], x1, y1, x2, y2);
-                FUN_224B9(0x25, 0x210, 1);
+                FUN_224B9(FUN_4C732, 1);
                 FUN_4D351();
                 FUN_4D14B();
                 FUN_4D256();
@@ -241,8 +241,8 @@ void far FUN_4C732(void)
     FUN_4D327();
     FUN_1278A();
     FUN_1295D();
-    FUN_06637(g_BFBC, "The Armies Of ");
-    FUN_065FE(g_BFBC, g_9ECA[g_BD8C].f_01);
+    strcpy(g_BFBC, "The Armies Of ");
+    strcat(g_BFBC, g_9ECA[g_BD8C].f_01);
     for (i = 0; i < 5; i++)
         c1[i] = 0xED;
     FUN_0C6BD(4, c1);
@@ -328,17 +328,17 @@ void far FUN_4C732(void)
         type = g_9EC2[unit].f_05;
         n = g_9EC2[unit].f_06;
         if (n != -1) {
-            FUN_06637(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[unit].f_06].f_02);
+            strcpy(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[unit].f_06].f_02);
         } else if (g_019C[type].f_1A & 0x8000) {
             race = g_019C[type].f_0D;
             if (race >= 15)
-                FUN_06637(g_BFBC, g_1EE4[race - 21]);
+                strcpy(g_BFBC, g_1EE4[race - 21]);
             else
-                FUN_06637(g_BFBC, g_1D9C[race - 1].f_02);
-            FUN_065FE(g_BFBC, " ");
-            FUN_065FE(g_BFBC, g_019C[type].f_00);
+                strcpy(g_BFBC, g_1D9C[race - 1].f_02);
+            strcat(g_BFBC, " ");
+            strcat(g_BFBC, g_019C[type].f_00);
         } else {
-            FUN_06637(g_BFBC, g_019C[type].f_00);
+            strcpy(g_BFBC, g_019C[type].f_00);
         }
         FUN_0C62F(0xE7);
         c2[0] = 0xEC;
@@ -559,8 +559,8 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
     register int i, half;
     width = FUN_0ED06(w, s, align);
     if (width < 1) {
-        half = FUN_06699(s) / 2;
-        remaining = FUN_06699(s) - half;
+        half = strlen(s) / 2;
+        remaining = strlen(s) - half;
         for (i = 0; i < half; i++)
             buf[i] = s[i];
         buf[half] = '-';

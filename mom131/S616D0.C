@@ -22,7 +22,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     g_C2F8 = p1;
     g_C2F6 = p2;
     g_C2F4 = p3;
-    FUN_224B9(0x25, 0x290, 1);
+    FUN_224B9(FUN_6179D, 1);
     FUN_129A0();
     g_C2FA = FUN_07E1C(g_998E, 0x4B0);
     g_C25E = FUN_07E1C(g_998E, 0x32);
@@ -111,8 +111,8 @@ void far FUN_619C5(void)
     FUN_0F280();
     g_C2FA = FUN_07D1E(g_998E, 0x4B0);
     g_C25E = FUN_07E1C(g_998E, 0x3C);
-    FUN_224B9(0x34, 0x290, 1);
-    FUN_181FC(1, 0xEE);
+    FUN_224B9(FUN_61A99, 1);
+    FUN_181FC(1, &g_00EE[0]);
     done = 0;
     while (!done) {
         FUN_07246();
@@ -127,7 +127,7 @@ void far FUN_619C5(void)
             FUN_0726C(1);
         }
     }
-    FUN_181FC(1, 0xFA);
+    FUN_181FC(1, &g_00EE[1]);
 }
 
 void far FUN_61A99(void)

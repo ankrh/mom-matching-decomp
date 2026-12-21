@@ -31,58 +31,58 @@ int far FUN_10E7B(void)
     FUN_12778();
     FUN_1852C();
     number = 0;
-    FUN_06637(name, "SCRDMP00.FLI");
+    strcpy(name, "SCRDMP00.FLI");
     while (FUN_074B0(name, buffer)) {
         number++;
         if (number < 10) {
-            FUN_06637(buffer, "0");
-            FUN_05CD0(number, digits, 10);
-            FUN_065FE(buffer, digits);
+            strcpy(buffer, "0");
+            itoa(number, digits, 10);
+            strcat(buffer, digits);
         } else {
-            FUN_05CD0(number, buffer, 10);
+            itoa(number, buffer, 10);
         }
-        FUN_06637(name, "SCRDMP");
-        FUN_065FE(name, buffer);
-        FUN_065FE(name, ".FLI");
+        strcpy(name, "SCRDMP");
+        strcat(name, buffer);
+        strcat(name, ".FLI");
     }
-    file = FUN_05808(name, "wb");
+    file = fopen(name, "wb");
     length = 0xfdb0L;
-    FUN_05AD5(&length, 4, 1, file);
-    word = 0xaf11; FUN_05AD5(&word, 2, 1, file);
-    word = 1; FUN_05AD5(&word, 2, 1, file);
-    word = 320; FUN_05AD5(&word, 2, 1, file);
-    word = 200; FUN_05AD5(&word, 2, 1, file);
-    word = 8; FUN_05AD5(&word, 2, 1, file);
-    word = 0; FUN_05AD5(&word, 2, 1, file);
-    word = 5; FUN_05AD5(&word, 2, 1, file);
+    fwrite(&length, 4, 1, file);
+    word = 0xaf11; fwrite(&word, 2, 1, file);
+    word = 1; fwrite(&word, 2, 1, file);
+    word = 320; fwrite(&word, 2, 1, file);
+    word = 200; fwrite(&word, 2, 1, file);
+    word = 8; fwrite(&word, 2, 1, file);
+    word = 0; fwrite(&word, 2, 1, file);
+    word = 5; fwrite(&word, 2, 1, file);
     word = 0;
-    for (i = 0; i < 55; i++) FUN_05AD5(&word, 2, 1, file);
-    length = 0xfd20L; FUN_05AD5(&length, 4, 1, file);
-    word = 0xf1fa; FUN_05AD5(&word, 2, 1, file);
-    word = 2; FUN_05AD5(&word, 2, 1, file);
-    length = 0; FUN_05AD5(&length, 4, 1, file);
-    FUN_05AD5(&length, 4, 1, file);
-    length = 0x30aL; FUN_05AD5(&length, 4, 1, file);
-    word = 11; FUN_05AD5(&word, 2, 1, file);
-    word = 1; FUN_05AD5(&word, 2, 1, file);
-    word = 0; FUN_05AD5(&word, 2, 1, file);
+    for (i = 0; i < 55; i++) fwrite(&word, 2, 1, file);
+    length = 0xfd20L; fwrite(&length, 4, 1, file);
+    word = 0xf1fa; fwrite(&word, 2, 1, file);
+    word = 2; fwrite(&word, 2, 1, file);
+    length = 0; fwrite(&length, 4, 1, file);
+    fwrite(&length, 4, 1, file);
+    length = 0x30aL; fwrite(&length, 4, 1, file);
+    word = 11; fwrite(&word, 2, 1, file);
+    word = 1; fwrite(&word, 2, 1, file);
+    word = 0; fwrite(&word, 2, 1, file);
     for (i = 0; i < 4; i++) {
         FUN_1127E(i, (int)buffer);
-        FUN_05AD5(buffer, 0xc0, 1, file);
+        fwrite(buffer, 0xc0, 1, file);
     }
-    length = 0xfa06L; FUN_05AD5(&length, 4, 1, file);
-    word = 16; FUN_05AD5(&word, 2, 1, file);
+    length = 0xfa06L; fwrite(&length, 4, 1, file);
+    word = 16; fwrite(&word, 2, 1, file);
     for (i = 0; i < 200; i++) {
         FUN_112A7(i, (int)buffer);
-        FUN_05AD5(buffer, 320, 1, file);
+        fwrite(buffer, 320, 1, file);
     }
-    length = 16; FUN_05AD5(&length, 4, 1, file);
-    word = 0xf1fa; FUN_05AD5(&word, 2, 1, file);
+    length = 16; fwrite(&length, 4, 1, file);
+    word = 0xf1fa; fwrite(&word, 2, 1, file);
     length = 0;
-    word = 0; FUN_05AD5(&word, 2, 1, file);
-    FUN_05AD5(&length, 4, 1, file);
-    FUN_05AD5(&length, 4, 1, file);
-    FUN_0554B(file);
+    word = 0; fwrite(&word, 2, 1, file);
+    fwrite(&length, 4, 1, file);
+    fwrite(&length, 4, 1, file);
+    fclose(file);
     FUN_18544();
     FUN_1278A();
 }

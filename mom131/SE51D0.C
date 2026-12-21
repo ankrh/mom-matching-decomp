@@ -1959,7 +1959,7 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
                     if (g_9108[i].f_03 & 1) {
                         ux = g_9108[i].f_00;
                         uy = g_9108[i].f_01;
-                        if (FUN_02CC8(x - ux) < 2 && FUN_02CC8(y - uy) < 2) {
+                        if (abs(x - ux) < 2 && abs(y - uy) < 2) {
                             found2 = 1;
                             fx = ux;
                             fy = uy;

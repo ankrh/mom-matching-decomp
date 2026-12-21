@@ -1328,7 +1328,7 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
 
 void far FUN_15BC0(char * p1, int p2)
 {
-    FUN_06637(g_E860, p1);
+    strcpy(g_E860, p1);
     g_E870 = p2;
     FUN_15DA3(0L, 0x3facL, 0);
     FUN_095DC(0, g_E7DE, 0L, 16, g_E5F4);

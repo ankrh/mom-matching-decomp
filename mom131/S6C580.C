@@ -283,8 +283,8 @@ void far FUN_6D1AB(int unit, int x, int y)
             tx = g_922A[other].f_44;
             ty = g_922A[other].f_46;
         }
-        dx = FUN_02CC8(tx - g_922A[unit].f_44);
-        dy = FUN_02CC8(ty - g_922A[unit].f_46);
+        dx = abs(tx - g_922A[unit].f_44);
+        dy = abs(ty - g_922A[unit].f_46);
         r = -2;
         if (g_922A[unit].f_07 > 0) {
             if (other == 99) {

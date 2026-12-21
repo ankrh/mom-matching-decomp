@@ -168,7 +168,7 @@ void far FUN_F3877(void)
         city = -1;
         for (j = 0; j < g_BD94 && city == -1; j++) {
             if (g_9CBC[j].f_12 != 5 && g_9CBC[j].f_11 == plane &&
-                FUN_02CC8(x - g_9CBC[j].f_0F) < 2 && FUN_02CC8(y - g_9CBC[j].f_10) < 2) city = j;
+                abs(x - g_9CBC[j].f_0F) < 2 && abs(y - g_9CBC[j].f_10) < 2) city = j;
         }
         if (city > -1 && g_9108[i].f_09 == 3) {
             FUN_96E87(x, y, plane, &n, units);

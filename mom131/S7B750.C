@@ -434,9 +434,9 @@ void far FUN_7C326(void)
     n = g_9EC2[type].f_06;
     kind = g_9EC2[type].f_05;
     if (n != -1) {
-        FUN_06637(g_BFBC, g_9ECA[owner].f_76[n].f_02);
+        strcpy(g_BFBC, g_9ECA[owner].f_76[n].f_02);
     } else {
-        FUN_06637(g_BFBC, g_019C[kind].f_00);
+        strcpy(g_BFBC, g_019C[kind].f_00);
     }
     FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
     n = FUN_7C1EE(g_C58A);

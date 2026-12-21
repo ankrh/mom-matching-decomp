@@ -2,7 +2,7 @@
    FUN_74621(): g_C586 if its g_C896 entry is greater than g_C584's, else g_C584.
    FUN_7464F(idx): unless idx is g_C436, calls FUN_831CB(idx + 20, g_C480, g_C47E, g_C47C); then if
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
-   FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, 0xEE) and FUN_7464F(g_C434) if
+   FUN_74699(): resets g_C58A, g_927C, g_9282, g_C79A, calls FUN_181FC(1, &g_00EE[0]) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (g_C5E0, g_C5DE), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
@@ -107,7 +107,7 @@ void far FUN_74699(void)
     g_C58A = -1;
     g_927C = 0;
     g_9282 = 0;
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     g_C79A = 0;
     if (g_C430 == 0) {
         g_927C = 0;
@@ -470,8 +470,8 @@ void far FUN_755BB(void)
             g_927E = ty;
             g_7080 = (g_7080 + 1) % 3;
             target = g_C524[ty][tx];
-            dist_x = FUN_02CC8(tx - g_922A[g_C582].f_44);
-            dist_y = FUN_02CC8(ty - g_922A[g_C582].f_46);
+            dist_x = abs(tx - g_922A[g_C582].f_44);
+            dist_y = abs(ty - g_922A[g_C582].f_46);
             g_C522[0] = 3;
             if (g_922A[g_C582].f_07 > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
@@ -493,8 +493,8 @@ void far FUN_755BB(void)
             if (g_C406 == 1 && g_C432 == 0) {
             } else if (g_922A[target].f_35 == g_BD8C) {
             } else {
-                dist_x = FUN_02CC8(g_922A[target].f_44 - g_922A[g_C582].f_44);
-                dist_y = FUN_02CC8(g_922A[target].f_46 - g_922A[g_C582].f_46);
+                dist_x = abs(g_922A[target].f_44 - g_922A[g_C582].f_44);
+                dist_y = abs(g_922A[target].f_46 - g_922A[g_C582].f_46);
                 g_C522[0] = 3;
                 if (g_922A[g_C582].f_07 > 0 && FUN_7645F(g_C582, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
@@ -518,7 +518,7 @@ void far FUN_755BB(void)
     g_C522[3] = 0;
     g_C522[4] = 0x13F;
     g_C522[5] = 0xC7;
-    FUN_181FC(1, (int)g_C522);
+    FUN_181FC(1, (struct s_00EE *)g_C522);
 }
 int far FUN_7592D(int attacker_idx, int defender_idx)
 {
@@ -792,25 +792,25 @@ void far FUN_7651F(int count, int *ids)
                 n++;
             }
         }
-        FUN_06637(g_C7FC, "While fleeing you lost: ");
+        strcpy(g_C7FC, "While fleeing you lost: ");
         found = 0;
         for (i = 0; i < n; i++) {
             FUN_62B5C(&found, n, g_C7FC);
-            FUN_05CD0(list[i][1], buf, 10);
-            FUN_065FE(g_C7FC, buf);
-            FUN_065FE(g_C7FC, " ");
-            FUN_065FE(g_C7FC, g_019C[list[i][0]].f_00);
+            itoa(list[i][1], buf, 10);
+            strcat(g_C7FC, buf);
+            strcat(g_C7FC, " ");
+            strcat(g_C7FC, g_019C[list[i][0]].f_00);
             if (list[i][1] == 1) {
                 if (list[i][0] == 8 || list[i][0] == 0x1B)
                     continue;
-                len = FUN_06699(g_C7FC) - 1;
+                len = strlen(g_C7FC) - 1;
                 if (g_C7FC[len] == 's')
                     g_C7FC[len] = 0;
             }
         }
-        FUN_065FE(g_C7FC, ".");
+        strcat(g_C7FC, ".");
     } else
-        FUN_06637(g_C7FC, "");
+        strcpy(g_C7FC, "");
 }
 
 

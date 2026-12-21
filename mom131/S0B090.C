@@ -68,7 +68,7 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
 void far FUN_0B188(char *name)
 {
     int i;
-    FUN_06637(g_E7EA, name);
+    strcpy(g_E7EA, name);
     g_E820 = ((int (far *)(char *, int))FUN_0824A)(name, 0);
     (&g_E820)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
     g_E7FE = FUN_07B8F(0x15c);

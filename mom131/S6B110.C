@@ -114,7 +114,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     n32 = FUN_75D93(p0C, p0A);
     FUN_1E9D3();
     FUN_22515();
-    FUN_224B9(0x20, 0x318, 1);
+    FUN_224B9(FUN_767A0, 1);
     g_C43C = 0;
     g_C43A = 0;
     g_C520 = FUN_9E8C0(p0E, p10, p12, 0);
@@ -184,7 +184,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_7B617();
     g_C79C = 1;
     while (done == 0) {
-        FUN_224B9(0x20, 0x318, 1);
+        FUN_224B9(FUN_767A0, 1);
         FUN_07246();
         FUN_1E9D3();
         if (g_C432 == 1) {
@@ -231,7 +231,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             key = FUN_1FC38();
             if (key == h1A) {
                 FUN_071FF();
-                FUN_181FC(1, 0xEE);
+                FUN_181FC(1, &g_00EE[0]);
                 g_927C = 0;
                 g_9282 = 0;
                 g_C432 = 1 - g_C432;
@@ -302,7 +302,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h1C) {
                 g_C406 = 0;
                 FUN_071FF();
-                FUN_181FC(1, 0xEE);
+                FUN_181FC(1, &g_00EE[0]);
                 if (FUN_CF300("Do you wish to flee?") == 1) {
                     for (i = 0; i < g_C588; i++) {
                         if (g_922A[i].f_35 == g_C436) {
@@ -342,7 +342,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         if (g_C582 == unit) {
                             FUN_071FF();
                             FUN_1A147();
-                            FUN_181FC(1, 0xEE);
+                            FUN_181FC(1, &g_00EE[0]);
                             saved = g_922A[unit].f_07;
                             g_922A[unit].f_07 = FUN_9F12D(unit);
                             savedL = g_9EC2[g_922A[unit].f_30].f_18;
@@ -354,7 +354,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             g_9EC2[g_922A[unit].f_30].f_18 = savedL;
                             FUN_7AF70();
                             FUN_6D3EE();
-                            FUN_224B9(0x20, 0x318, 1);
+                            FUN_224B9(FUN_767A0, 1);
                             FUN_744A0();
                             FUN_F2840();
                             FUN_1A147();
@@ -368,7 +368,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     } else {
                         FUN_071FF();
                         FUN_1A147();
-                        FUN_181FC(1, 0xEE);
+                        FUN_181FC(1, &g_00EE[0]);
                         saved = g_922A[unit].f_07;
                         g_922A[unit].f_07 = FUN_9F12D(unit);
                         savedL = g_9EC2[g_922A[unit].f_30].f_18;
@@ -380,7 +380,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         g_9EC2[g_922A[unit].f_30].f_18 = savedL;
                         FUN_7AF70();
                         FUN_6D3EE();
-                        FUN_224B9(0x20, 0x318, 1);
+                        FUN_224B9(FUN_767A0, 1);
                         FUN_744A0();
                         FUN_F2840();
                         FUN_1A147();
@@ -414,7 +414,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     FUN_7AAAE(1);
                 }
                 redraw = 1;
-                FUN_224B9(0x20, 0x318, 1);
+                FUN_224B9(FUN_767A0, 1);
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
@@ -441,7 +441,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_1A147();
                 FUN_799B0();
                 FUN_7AF70();
-                FUN_224B9(0x20, 0x318, 1);
+                FUN_224B9(FUN_767A0, 1);
                 FUN_6D3EE();
                 FUN_744A0();
                 FUN_F2840();
@@ -478,7 +478,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 g_9EC2[g_922A[g_C582].f_30].f_18 = savedL;
                 FUN_7AF70();
                 FUN_6D3EE();
-                FUN_224B9(0x20, 0x318, 1);
+                FUN_224B9(FUN_767A0, 1);
                 FUN_F2840();
                 FUN_744A0();
                 FUN_1A147();
@@ -519,7 +519,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0F4C8();
     FUN_1E9D3();
     FUN_22515();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_127E3();
     FUN_129A0();
     if (g_924A == 1) {

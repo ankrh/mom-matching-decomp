@@ -20,7 +20,7 @@
    FUN_9ECB2: returns FUN_08283 of the g_019C f_22 & 0xF of a g_922A record's g_9EC2 type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (g_912C field 0x1E >= 0)
-   or "NEWSOUND" (FUN_02CC8 of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
+   or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
    FUN_9EDAA: if g_9274 field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a g_922A record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
@@ -325,7 +325,7 @@ void far FUN_9ED16(int wizard)
         if (g_912C[wizard].f_1E > -1) {
             g_9132 = FUN_08283("SOUNDFX", g_912C[wizard].f_1E, g_9D20);
         } else {
-            g_9132 = FUN_08283("NEWSOUND", FUN_02CC8(g_912C[wizard].f_1E), g_9D20);
+            g_9132 = FUN_08283("NEWSOUND", abs(g_912C[wizard].f_1E), g_9D20);
         }
         FUN_07CF0(g_9D20);
     } else {
@@ -729,10 +729,10 @@ int far FUN_9FACE(char *msg)
     no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "R", -1);
     box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
     background = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
-    FUN_224B9(0x70, 0x3E0, 1);
+    FUN_224B9(FUN_9FCBF, 1);
     done = 0;
     while (done == 0) {
-        key = FUN_02CC8(FUN_1FC38());
+        key = abs(FUN_1FC38());
         if (key == -1 || key == no) {
             done = 1;
             result = 0;

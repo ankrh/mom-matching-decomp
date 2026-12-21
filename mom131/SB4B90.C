@@ -87,11 +87,11 @@ int far FUN_B4B90(int count, int *list)
     buf = FUN_07AD2(0x4D8);
     for (i = 0; i < count; i++) {
         FUN_08211(buf[i], 0, (struct s_912C far *)&g_9EC6[list[i]]);
-        FUN_065FE(buf[i], g_6B4A);
-        FUN_065FE(buf[i], g_019C[list[i]].f_00);
+        strcat(buf[i], g_6B4A);
+        strcat(buf[i], g_019C[list[i]].f_00);
         labels[i] = buf[i];
     }
-    FUN_06637(buf[i], g_6B4F);
+    strcpy(buf[i], g_6B4F);
     labels[i] = buf[i];
     if (count > 6) {
         n = 6;
@@ -106,7 +106,7 @@ int far FUN_B4B90(int count, int *list)
     FUN_1278A();
     FUN_44927();
     FUN_06DC3();
-    FUN_224B9(0x43, 0x1C8, 2);
+    FUN_224B9(FUN_44927, 2);
     return list[pick];
 }
 
@@ -140,9 +140,9 @@ void far FUN_B4D64(void)
     FUN_921A7(0x10, 0xA);
     FUN_13913(x - 4, y + 1, g_CA26);
     g_CA12 = (g_CA18 - 3L) * ((long)g_912C[g_CA16].f_1A << 2) / 100;
-    FUN_06637(text, g_6B74);
-    FUN_05CD0(g_CA12, num, 10);
-    FUN_065FE(text, num);
+    strcpy(text, g_6B74);
+    itoa(g_CA12, num, 10);
+    strcat(text, num);
     FUN_0C62F(0xF6);
     FUN_0C57B(4, 4, 4, 4);
     FUN_0C701(6);
@@ -186,7 +186,7 @@ void far FUN_B4FCD(int spell, int slot)
     FUN_1E9D3();
     FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
-    FUN_224B9(0x2A, 0x440, 2);
+    FUN_224B9(FUN_B4D64, 2);
     g_CA4C = 0;
     g_CA12 = (g_CA18 - 3L) * ((long)g_912C[g_CA16].f_1A << 2) / 100;
     g_CA12 += g_912C[g_CA16].f_1A;
@@ -246,9 +246,9 @@ void far FUN_B525C(void)
     FUN_923B5(0x10, 0xA, g_CA28);
     FUN_13913(x - 4, y + 1, g_CA26);
     g_CA12 = (g_CA18 - 3L) * g_CA10 / 100;
-    FUN_06637(text, g_6B74);
-    FUN_05CD0(g_CA12, num, 10);
-    FUN_065FE(text, num);
+    strcpy(text, g_6B74);
+    itoa(g_CA12, num, 10);
+    strcat(text, num);
     FUN_0C62F(0xF6);
     FUN_0C57B(4, 4, 4, 4);
     FUN_0C701(6);
@@ -318,7 +318,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     FUN_1E9D3();
     FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
     done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
-    FUN_224B9(0x39, 0x440, 2);
+    FUN_224B9(FUN_B525C, 2);
     g_CA4C = 0;
     while (g_CA4C == 0) {
         FUN_07246();
@@ -448,15 +448,15 @@ void far FUN_B5AE5(void)
     }
     FUN_0C6BD(4, colors);
     if (g_CA4E == 1) {
-        FUN_06637(g_C7FC, g_6BA0);
-        FUN_065FE(g_C7FC, g_CA16 != 0x4C ? g_6BB3 : g_6BBD);
+        strcpy(g_C7FC, g_6BA0);
+        strcat(g_C7FC, g_CA16 != 0x4C ? g_6BB3 : g_6BBD);
     } else if (g_CA50 == 1) {
-        FUN_06637(g_C7FC, g_CA16 != 0x4C ? g_6BC3 : g_6BE0);
+        strcpy(g_C7FC, g_CA16 != 0x4C ? g_6BC3 : g_6BE0);
         if (g_CA52 == 1) {
             FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
         }
     } else {
-        FUN_06637(g_C7FC, g_CA16 != 0x4C ? g_6BF9 : g_6C11);
+        strcpy(g_C7FC, g_CA16 != 0x4C ? g_6BF9 : g_6C11);
     }
     FUN_0CA11(x + 0x69, y + 3, g_C7FC);
 }
@@ -483,13 +483,13 @@ int far FUN_B5DC0(int spell, int player)
     g_CA16 = spell;
     FUN_B57C8(spell);
     if (g_C238 - g_C9FA[0] <= 0) {
-        FUN_06637(g_C7FC, g_6C2B);
-        FUN_065FE(g_C7FC, spell != 0x4C ? g_6BB3 : g_6BBD);
+        strcpy(g_C7FC, g_6C2B);
+        strcat(g_C7FC, spell != 0x4C ? g_6BB3 : g_6BBD);
         FUN_CF636(g_C7FC);
         picked = -1;
         row = -1;
     } else {
-        FUN_224B9(0x48, 0x440, 2);
+        FUN_224B9(FUN_B5AE5, 2);
         FUN_1E9D3();
         for (i = 0; i < (g_BD9C - 1) * 3; i++) {
             x2 = x + 0x4A;
@@ -607,7 +607,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     x2 = x + 0x49;
     y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
     FUN_08211(name, 0, &g_912C[spell]);
-    n = FUN_06699(name);
+    n = strlen(name);
     n = n * 5 / 2;
     x3 = x2 + n - 0x12;
     key = 0;

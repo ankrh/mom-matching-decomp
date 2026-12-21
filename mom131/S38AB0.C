@@ -384,7 +384,7 @@ void far FUN_38BEE(void)
     for (i = 1; i < 14; i++)
         g_9CE0[i] = g_9CE0[i - 1] + 14;
     for (i = 1; i < 15; i++)
-        g_CC02[i] = LBX_LOAD(g_299F, i - 1);
+        g_CC02[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
     for (i = 0; i < 6; i++)
         g_CB92[i] = LBX_LOAD("MAPBACK", i + 14);
     g_CBD8 = LBX_LOAD("MAPBACK", 20);

@@ -247,11 +247,11 @@ L1831D:
         mov     dx, 0C7h
         int     33h
         call    _FUN_182D6
-        mov     ax, S18190_TEXT
+        mov     ax, seg _FUN_1844C
         mov     es, ax
         mov     ax, 0Ch
         mov     cx, 1
-        mov     dx, 2BCh
+        mov     dx, offset _FUN_1844C
         int     33h
         mov     word ptr _g_78BC, 0
         mov     word ptr _g_78CA, 0
@@ -316,11 +316,11 @@ _FUN_183E2 PROC FAR
         cmp     word ptr ds:[78BEh], 0
         je      L18412
         cli
-        mov     ax, S18190_TEXT
+        mov     ax, seg _FUN_1844C
         mov     es, ax
         mov     ax, 14h
         mov     cx, 1
-        mov     dx, 2BCh
+        mov     dx, offset _FUN_1844C
         int     33h
         mov     ax, 0FFFFh
         mov     word ptr ds:[78BCh], 1
@@ -345,11 +345,11 @@ _FUN_18417 PROC FAR
         cmp     word ptr ds:[78BEh], 0
         je      L18447
         cli
-        mov     ax, S18190_TEXT
+        mov     ax, seg _FUN_1844C
         mov     es, ax
         mov     ax, 14h
         mov     cx, 2Bh
-        mov     dx, 2BCh
+        mov     dx, offset _FUN_1844C
         int     33h
         mov     ax, 0FFFFh
         mov     word ptr ds:[78BCh], 1

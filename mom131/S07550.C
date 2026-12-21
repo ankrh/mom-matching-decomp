@@ -1,4 +1,4 @@
-/* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (FUN_03F08,
+/* FUN_07552: builds a "Data Free / Memory Free / Worst Free / EMM" memory report (coreleft,
    FUN_0795E, g_71EA, g_7628) and exits with it through FUN_07689.
    FUN_07689: calls cleanup routines, switches to text mode, prints a message and exits.
    FUN_076B5: converts an integer to decimal, cleans up, and exits with the resulting text.
@@ -20,23 +20,23 @@ void far FUN_07552(void)
 
     dos_free = FUN_0795E();
     worst = g_71EA;
-    free = FUN_03F08();
-    FUN_06637(msg, "Data");
-    FUN_065FE(msg, " Free: ");
-    FUN_05D12((long)free, num, 10);
-    FUN_065FE(msg, num);
-    FUN_065FE(msg, " bytes   Memory");
-    FUN_065FE(msg, " Free: ");
-    FUN_05CD0(dos_free, num, 10);
-    FUN_065FE(msg, num);
-    FUN_065FE(msg, "k   Worst");
-    FUN_065FE(msg, " Free: ");
-    FUN_05CD0(worst, num, 10);
-    FUN_065FE(msg, num);
-    FUN_065FE(msg, "k   EMM: ");
-    FUN_05CD0(g_7628, num, 10);
-    FUN_065FE(msg, num);
-    FUN_065FE(msg, " blocks");
+    free = coreleft();
+    strcpy(msg, "Data");
+    strcat(msg, " Free: ");
+    ltoa((long)free, num, 10);
+    strcat(msg, num);
+    strcat(msg, " bytes   Memory");
+    strcat(msg, " Free: ");
+    itoa(dos_free, num, 10);
+    strcat(msg, num);
+    strcat(msg, "k   Worst");
+    strcat(msg, " Free: ");
+    itoa(worst, num, 10);
+    strcat(msg, num);
+    strcat(msg, "k   EMM: ");
+    itoa(g_7628, num, 10);
+    strcat(msg, num);
+    strcat(msg, " blocks");
     FUN_07689(msg);
 }
 
@@ -55,7 +55,7 @@ void far FUN_076B5(int value)
 {
     char num[10];
 
-    FUN_05CD0(value, num, 10);
+    itoa(value, num, 10);
     FUN_24AEF();
     FUN_1839A();
     FUN_24B6C();
@@ -77,7 +77,7 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     }
     FUN_1839A();
     FUN_24B6C();
-    FUN_05482();
+    fcloseall();
     for (i = 5; i < 30; i++) {
         /* DOS call */
         asm mov ah, 0x3e
@@ -85,10 +85,10 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
         asm int 0x21
     }
     FUN_0A960();
-    FUN_045B7(name, name, arg1, arg2, arg3, 0);
-    FUN_06637(msg, "Error- game file ");
-    FUN_065FE(msg, name);
-    FUN_065FE(msg, " could not be found");
+    execl(name, name, arg1, arg2, arg3, 0);
+    strcpy(msg, "Error- game file ");
+    strcat(msg, name);
+    strcat(msg, " could not be found");
     FUN_07689(msg);
 }
 
@@ -115,13 +115,13 @@ void far FUN_077AD(char *name)
     FUN_07902();
     length = FUN_07396(name);
     count = length / 82L;
-    file = FUN_05808(name, "rb");
+    file = fopen(name, "rb");
     line = 0;
     color = 15;
     background = 0;
     for (i = 0; i < count; i++) {
-        FUN_058FE(&x, 2, 1, file);
-        FUN_058FE(text, 80, 1, file);
+        fread(&x, 2, 1, file);
+        fread(text, 80, 1, file);
         if (text[0] < 16) {
             color = text[0];
             background = text[1];
@@ -138,7 +138,7 @@ void far FUN_077AD(char *name)
     next:
         line++;
     }
-    FUN_0554B(file);
+    fclose(file);
     FUN_07908("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 

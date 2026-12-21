@@ -3,18 +3,15 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_000B:BYTE
-        EXTRN   _g_000C:WORD
         EXTRN   _g_E7E4:WORD
         EXTRN   _g_E7E8:WORD
 _DATA   ENDS
 
-S0F7E0_TEXT SEGMENT BYTE PUBLIC 'CODE'
+S0F7E0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0F7E0_TEXT, DS:DGROUP
         PUBLIC  _FUN_0F818, _FUN_0F878, _FUN_0F95C, _FUN_0FA92, _FUN_0FB64
         PUBLIC  _FUN_0FBF9, _FUN_0FE29
 
-        db      0
 L0F7EC LABEL BYTE
         db      0, 0
 L0F7EE LABEL BYTE
@@ -904,16 +901,16 @@ L0FE89:
         jmp     short L0FEC5
         db      90h
 L0FE99:
-        mov     di, word ptr _g_000C
+        mov     di, word ptr ds:[0Ch]
         xor     bh, bh
         mov     dx, bx
         push    dx
         mov     ax, 4400h
-        mov     bl, byte ptr _g_000B
+        mov     bl, byte ptr ds:[0Bh]
         xor     bh, bh
         int     67h
         pop     dx
-        mov     bl, byte ptr _g_000B
+        mov     bl, byte ptr ds:[0Bh]
         xor     bh, bh
         mov     ax, 4401h
         int     67h

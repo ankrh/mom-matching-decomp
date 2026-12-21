@@ -1,6 +1,7 @@
 /* FUN_0975B: sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM
    handles (1..49) in the g_E5FC table, reports too little EMM via FUN_0B04A and FUN_07689, and
    reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
+   FUN_0990A: loads LBX file a into EMM as kind 0 via FUN_0992F, discarding the handle.
    FUN_0991C: loads LBX file a into EMM as kind 1 via FUN_0992F, discarding the handle.
    FUN_0992F: loads LBX file a (kind b) into EMM: pads the name to 9 bytes, reports a duplicate,
    reserves its 16K pages via FUN_0AA8A and reads the file in page by page; returns the handle.
@@ -78,14 +79,14 @@ void far FUN_0975B(void)
         n = FUN_094F4();
         g_E5F8 = 0;
         for (i = 1; i < n && g_E5F8 == 0; i++) {
-            if (FUN_0958C(buf, i) != 0 && FUN_06659(g_762C, buf) == 0)
+            if (FUN_0958C(buf, i) != 0 && stricmp(g_762C, buf) == 0)
                 g_E5F8 = i;
         }
         g_762A = 0;
         if (g_E5F8 == 0) {
             g_E5F8 = FUN_0AA8A(1, g_7634, 0);
         } else {
-            FUN_06637(g_E5FC[g_762A].f_00, g_762C);
+            strcpy(g_E5FC[g_762A].f_00, g_762C);
             g_E5FC[g_762A].f_09 = 0;
             g_E5FC[g_762A].f_0A = g_E5F8;
             g_762A = 1;
@@ -98,7 +99,7 @@ void far FUN_0975B(void)
         for (i = g_E5F8 + 1; i < 50 && g_762A < 40; i++) {
             if (FUN_0958C(buf, i) != 0 && buf[0] != 0) {
                 g_E5FC[g_762A].f_09 = 0;
-                FUN_06637(g_E5FC[g_762A].f_00, buf);
+                strcpy(g_E5FC[g_762A].f_00, buf);
                 g_E5FC[g_762A].f_0A = i;
                 g_762A++;
             }
@@ -115,9 +116,9 @@ void far FUN_0975B(void)
         FUN_07689(buf);
     }
 }
-void far FUN_0990A(void)
+void far FUN_0990A(char *name)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0992F(name, 0);
 }
 
 void far FUN_0991C(char *name)
@@ -141,21 +142,21 @@ int far FUN_0992F(char *name, int kind)
     register int j;
 
     FUN_09359(name);
-    FUN_06637(base, name);
+    strcpy(base, name);
     for (i = 0; base[i] != 0; i++)
         ;
     for (j = i; j < 9; j++)
         base[j] = 0;
     found = 0;
     for (i = 0; i < g_762A; i++) {
-        if (FUN_06659(g_E5FC[i].f_00, base) == 0)
+        if (stricmp(g_E5FC[i].f_00, base) == 0)
             found = 1;
     }
     if (found != 0)
         FUN_0919A((int)base, 11, 0);
     if (g_E5FA != 0 && g_762A < 40) {
-        FUN_06637(lbx_name, base);
-        FUN_065FE(lbx_name, ".LBX");
+        strcpy(lbx_name, base);
+        strcat(lbx_name, ".LBX");
         size = FUN_07396(lbx_name);
         if (size != 0) {
             pages = size / 0x4000L;
@@ -220,15 +221,15 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
     register int j;
 
     FUN_09359(name);
-    FUN_06637(lbx_name, name);
-    FUN_06637(base, base_name);
+    strcpy(lbx_name, name);
+    strcpy(base, base_name);
     for (i = 0; base[i] != 0; i++)
         ;
     for (j = i; j < 9; j++)
         base[j] = 0;
     found = 0;
     for (i = 0; i < g_762A; i++) {
-        if (FUN_06659(g_E5FC[i].f_00, base) == 0)
+        if (stricmp(g_E5FC[i].f_00, base) == 0)
             found = 1;
     }
     if (found != 0)
@@ -286,15 +287,15 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
     register int j;
 
     FUN_09359(name);
-    FUN_06637(lbx_name, name);
-    FUN_06637(base, base_name);
+    strcpy(lbx_name, name);
+    strcpy(base, base_name);
     for (i = 0; base[i] != 0; i++)
         ;
     for (j = i; j < 9; j++)
         base[j] = 0;
     found = 0;
     for (i = 0; i < g_762A; i++) {
-        if (FUN_06659(g_E5FC[i].f_00, base) == 0)
+        if (stricmp(g_E5FC[i].f_00, base) == 0)
             found = 1;
     }
     if (found != 0)
@@ -590,7 +591,7 @@ int far FUN_0A8D5(int a)
 
     result = 0;
     for (i = 0; i < g_762A && result == 0; i++) {
-        if (FUN_06659(g_E5FC[i].f_00, (char *)a) == 0) {
+        if (stricmp(g_E5FC[i].f_00, (char *)a) == 0) {
             result = g_E5FC[i].f_0A;
             g_E5F6 = g_E5FC[i].f_09;
         }
@@ -625,11 +626,11 @@ void far FUN_0A995(char *name)
     int i;
     int idx;
 
-    FUN_06637(base, name);
+    strcpy(base, name);
     FUN_09359(base);
     idx = FUN_0A8D5((int)base);
-    FUN_06637(lbx_name, base);
-    FUN_065FE(lbx_name, ".LBX");
+    strcpy(lbx_name, base);
+    strcat(lbx_name, ".LBX");
     if (idx == 0) {
         return;
     }
@@ -641,7 +642,7 @@ void far FUN_0A995(char *name)
     }
     FUN_095C2(idx);
     for (i = idx; i < g_762A - 1; i++) {
-        FUN_06637(g_E5FC[i].f_00, g_E5FC[i + 1].f_00);
+        strcpy(g_E5FC[i].f_00, g_E5FC[i + 1].f_00);
         g_E5FC[i].f_0A = g_E5FC[i + 1].f_0A;
         g_E5FC[i].f_09 = g_E5FC[i + 1].f_09;
     }
@@ -665,18 +666,18 @@ int far FUN_0AA8A(int size, register char *name, int kind)
     }
     found = -1;
     for (i = 0; i < g_762A; i++) {
-        if (FUN_06659(name, g_E5FC[i].f_00) == 0) {
+        if (stricmp(name, g_E5FC[i].f_00) == 0) {
             found = i;
         }
     }
     if (found == -1) {
-        FUN_06637(g_E5FC[g_762A].f_00, name);
+        strcpy(g_E5FC[g_762A].f_00, name);
         if (kind == 1) {
             g_E5FC[g_762A].f_00[0] = -g_E5FC[g_762A].f_00[0];
         }
         handle = FUN_09550(size, g_E5FC[g_762A].f_00);
         if (handle != 0) {
-            FUN_06637(g_E5FC[g_762A].f_00, name);
+            strcpy(g_E5FC[g_762A].f_00, name);
             g_E5FC[g_762A].f_09 = kind;
             g_E5FC[g_762A].f_0A = handle;
             g_762A++;
@@ -684,28 +685,28 @@ int far FUN_0AA8A(int size, register char *name, int kind)
                 g_7628 -= size;
             }
             if (g_7628 < 0) {
-                FUN_05CD0(-g_7628, text, 10);
-                FUN_06637(g_D49A, "EMM reserved exceeded by ");
-                FUN_065FE(g_D49A, text);
-                FUN_065FE(g_D49A, " blocks [");
-                FUN_065FE(g_D49A, name);
-                FUN_065FE(g_D49A, ".LBX]");
+                itoa(-g_7628, text, 10);
+                strcpy(g_D49A, "EMM reserved exceeded by ");
+                strcat(g_D49A, text);
+                strcat(g_D49A, " blocks [");
+                strcat(g_D49A, name);
+                strcat(g_D49A, ".LBX]");
                 FUN_07689(g_D49A);
             }
         }
     } else {
         handle = g_E5FC[found].f_0A;
         if (FUN_0952C(handle) < size) {
-            FUN_05CD0(g_E5FC[found].f_0A, g_D4FE, 10);
-            FUN_05CD0(handle, g_D512, 10);
-            FUN_05CD0(size, g_D530, 10);
-            FUN_06637(g_D49A, name);
-            FUN_065FE(g_D49A, " reloaded into EMM, diff size =");
-            FUN_065FE(g_D49A, g_D4FE);
-            FUN_065FE(g_D49A, "  ");
-            FUN_065FE(g_D49A, g_D512);
-            FUN_065FE(g_D49A, "  ");
-            FUN_065FE(g_D49A, g_D530);
+            itoa(g_E5FC[found].f_0A, g_D4FE, 10);
+            itoa(handle, g_D512, 10);
+            itoa(size, g_D530, 10);
+            strcpy(g_D49A, name);
+            strcat(g_D49A, " reloaded into EMM, diff size =");
+            strcat(g_D49A, g_D4FE);
+            strcat(g_D49A, "  ");
+            strcat(g_D49A, g_D512);
+            strcat(g_D49A, "  ");
+            strcat(g_D49A, g_D530);
             FUN_07689(g_D49A);
         }
     }
@@ -810,12 +811,12 @@ void far FUN_0AEDC(char *name, int handle)
     register int i;
     register int fh;
 
-    FUN_06637(lbx_name, name);
+    strcpy(lbx_name, name);
     for (i = 0; i < 13; i++) {
         if (lbx_name[i] == '.')
             lbx_name[i] = 0;
     }
-    FUN_065FE(lbx_name, ".LBX");
+    strcat(lbx_name, ".LBX");
     size = FUN_07396(lbx_name);
     if (size == 0)
         FUN_0919A((int)name, 15, 0);
@@ -861,9 +862,9 @@ void far FUN_0B04A(char *buf)
 {
     char text[20];
 
-    FUN_05CD0(g_E7DC, text, 10);
-    FUN_06637(buf, "You must have at least ");
-    FUN_065FE(buf, text);
-    FUN_065FE(buf, "K of expanded memory.");
+    itoa(g_E7DC, text, 10);
+    strcpy(buf, "You must have at least ");
+    strcat(buf, text);
+    strcat(buf, "K of expanded memory.");
 }
 

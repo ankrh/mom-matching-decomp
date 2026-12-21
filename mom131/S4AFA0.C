@@ -49,10 +49,10 @@ void far FUN_4AFA0(void)
     FUN_4BE46();
     FUN_4533A(g_C0C8, &count, units);
     FUN_22515();
-    FUN_224B9(0x2F, 0x208, 1);
+    FUN_224B9(FUN_4B622, 1);
     FUN_1FC82(1);
     FUN_4B4E3();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_4BEE6();
     g_C098 = 0;
     FUN_7B2B9();
@@ -147,7 +147,7 @@ void far FUN_4AFA0(void)
                 g_9644 = g_C0B8[i];
                 if (g_9CBC[g_9644].f_13 == 0) {
                     FUN_5B593(0, -1, -1);
-                    FUN_224B9(0x2F, 0x208, 1);
+                    FUN_224B9(FUN_4B622, 1);
                     FUN_4B56E();
                     FUN_4BDE0();
                     FUN_4BE46();
@@ -247,8 +247,8 @@ void far FUN_4B622(void)
         FUN_13D2C(g_9510, 0);
         FUN_13913(0x12B, 0x8B, g_9510);
     }
-    FUN_06637(g_BFBC, "The Cities Of ");
-    FUN_065FE(g_BFBC, g_9ECA[g_BD8C].f_01);
+    strcpy(g_BFBC, "The Cities Of ");
+    strcat(g_BFBC, g_9ECA[g_BD8C].f_01);
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     FUN_0C6BD(4, colors);
@@ -284,11 +284,11 @@ void far FUN_4B622(void)
     FUN_0CC63(0xB0, 0x11, "Prd");
     FUN_0CC63(0xC5, 0x11, "Producing");
     FUN_0CC63(0x110, 0x11, "Time");
-    FUN_05CD0(g_9ECA[g_BD8C].f_356, g_BFBC, 10);
-    FUN_065FE(g_BFBC, "GP");
+    itoa(g_9ECA[g_BD8C].f_356, g_BFBC, 10);
+    strcat(g_BFBC, "GP");
     FUN_0CA11(0xF2, 0xAC, g_BFBC);
-    FUN_05CD0(g_9ECA[g_BD8C].f_25C, g_BFBC, 10);
-    FUN_065FE(g_BFBC, "MP");
+    itoa(g_9ECA[g_BD8C].f_25C, g_BFBC, 10);
+    strcat(g_BFBC, "MP");
     FUN_0CA11(0x114, 0xAC, g_BFBC);
     FUN_0C662(1);
     for (i = 0; i < g_C0C6; i++) {
@@ -316,7 +316,7 @@ void far FUN_4B622(void)
         bld = g_9CBC[city].f_1C;
         if (bld >= 100) {
             n = bld - 100;
-            FUN_06637(g_BFBC, g_019C[n].f_00);
+            strcpy(g_BFBC, g_019C[n].f_00);
         } else {
             FUN_08211(g_BFBC, 0, &g_938C[bld]);
         }

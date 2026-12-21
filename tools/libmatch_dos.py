@@ -8,11 +8,11 @@ Each module of C0M.OBJ and the medium-model libraries (CM.LIB, MATHM.LIB, EMU.LI
 OVERLAY.LIB, GRAPHICS.LIB) is split out of its library, and each of its code segments is looked
 for in the executable byte for byte, except the fields its fixups leave to the linker (and the
 opcode of a far call, which TLINK may turn into `nop; push cs; call near`). A segment is found
-when its bytes occur at exactly one place. A segment with fewer than MIN_ANCHOR bytes free of
-fixups in a row is too short to place by its bytes alone; it is found where it starts right
-after a found library segment and is the only short segment whose bytes fit there, since the
-linker puts a library's modules next to each other. An inventory routine is a library
-routine when it starts inside a found segment. --json writes, for each library routine, its
+when its bytes occur at exactly one place and no other module's are found there. A segment
+with fewer than MIN_ANCHOR bytes free of fixups in a row is too short to place by its bytes
+alone; it is found where it starts right after a found library segment and is the only short
+segment whose bytes fit there, since the linker puts a library's modules next to each other.
+An inventory routine is a library routine when it starts inside a found segment. --json writes, for each library routine, its
 library, module and public name, if it has one.
 
 library_data() places the linked modules' data in DGROUP. A segment of a module whose code was
@@ -154,6 +154,13 @@ def run(exe, borland=None):
             pubs = {o: n for n, s2, o, _l in obj.pubs if s2 == s}
             found.append({'lib': lib, 'module': name, 'seg': s, 'start': at,
                           'end': at + len(data), 'publics': pubs})
+    starts = [f['start'] for f in found]
+    for f in [f for f in found if starts.count(f['start']) > 1]:
+        found.remove(f)                         # no two modules link to one place
+        r = report[f['lib']]
+        r['found'] -= 1
+        r['ambiguous'] += 1
+        r['bytes'] -= f['end'] - f['start']
     return found, report
 
 

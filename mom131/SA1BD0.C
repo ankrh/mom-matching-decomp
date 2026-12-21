@@ -43,13 +43,13 @@ void far FUN_A1C40(void)
     FUN_617FC(g_C9E0, g_C8DC, g_CA36);
     FUN_1295D();
     FUN_13913(x, y, g_C9E8);
-    FUN_06637(g_C7FC, "A merchant arrives and offers a magic ");
+    strcpy(g_C7FC, "A merchant arrives and offers a magic ");
     FUN_08211(buf, 0, (struct s_912C far *)&g_9136[g_C9E0]);
-    FUN_065FE(g_C7FC, buf);
-    FUN_065FE(g_C7FC, " for sale.  The price is only ");
-    FUN_05CD0(g_C9EE, buf, 10);
-    FUN_065FE(g_C7FC, buf);
-    FUN_065FE(g_C7FC, " gold pieces.");
+    strcat(g_C7FC, buf);
+    strcat(g_C7FC, " for sale.  The price is only ");
+    itoa(g_C9EE, buf, 10);
+    strcat(g_C7FC, buf);
+    strcat(g_C7FC, " gold pieces.");
     FUN_0C701(0xA3);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C62F(0xFD);
@@ -72,7 +72,7 @@ void far FUN_A1D62(void)
     FUN_0DE88(4, 4, 0, 0);
     buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", g_C9E6, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", g_C9E6, (char *)-1, -1);
-    FUN_224B9(0x25, 0x3f8, 2);
+    FUN_224B9(FUN_A1C40, 2);
     done = 0;
     FUN_1FC82(2);
     while (!done) {
@@ -102,7 +102,7 @@ void far FUN_A1D62(void)
 void far FUN_A1EB4(int n)
 {
     register int i = n;
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_07DE7(g_998E);
     FUN_07AC1();
     FUN_6A2A4();
@@ -129,16 +129,16 @@ void far FUN_A1F6E(void)
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
     if (g_C9E2 == 0) {
-        FUN_06637(g_C7FC, "Hero for Hire: ");
-        FUN_05CD0(g_C9EE, buf, 10);
-        FUN_065FE(g_C7FC, buf);
-        FUN_065FE(g_C7FC, " gold");
+        strcpy(g_C7FC, "Hero for Hire: ");
+        itoa(g_C9EE, buf, 10);
+        strcat(g_C7FC, buf);
+        strcat(g_C7FC, " gold");
     } else if (g_C9E2 == 1) {
-        FUN_06637(g_C7FC, "Hero Summoned");
+        strcpy(g_C7FC, "Hero Summoned");
     } else if (g_C9E2 == 3) {
-        FUN_06637(g_C7FC, "Champion Summoned");
+        strcpy(g_C7FC, "Champion Summoned");
     } else {
-        FUN_06637(g_C7FC, "A prisoner asks to join your army");
+        strcpy(g_C7FC, "A prisoner asks to join your army");
     }
     FUN_0CA11(x + 0x67, y - 0x0B, g_C7FC);
     if (g_C9E0 == 1) {
@@ -176,12 +176,12 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_12778();
     FUN_3A64E();
     FUN_A1EB4(unit);
-    FUN_224B9(0x34, 0x3f8, 2);
+    FUN_224B9(FUN_A1F6E, 2);
     FUN_1D9DE(1, 1);
     g_9C8E = 0;
     x = 0x19;
     y = 0x11;
-    FUN_06637(g_9ECA[0].f_76[p1].f_02, g_C9DE);
+    strcpy(g_9ECA[0].f_76[p1].f_02, g_C9DE);
     ok = FUN_AC2B6(0, unit, p1, 0);
     if (ok == 0) {
         FUN_3A631();
@@ -280,15 +280,15 @@ void far FUN_A26A2(void)
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);
     if (g_C9EA == 1) {
-        FUN_06637(g_C7FC, "Mercenary for Hire: ");
+        strcpy(g_C7FC, "Mercenary for Hire: ");
     } else {
-        FUN_05CD0(g_C9EA, buf, 10);
-        FUN_06637(g_C7FC, buf);
-        FUN_065FE(g_C7FC, " Mercenaries for Hire: ");
+        itoa(g_C9EA, buf, 10);
+        strcpy(g_C7FC, buf);
+        strcat(g_C7FC, " Mercenaries for Hire: ");
     }
-    FUN_05CD0(g_C9EE, buf, 10);
-    FUN_065FE(g_C7FC, buf);
-    FUN_065FE(g_C7FC, " gold");
+    itoa(g_C9EE, buf, 10);
+    strcat(g_C7FC, buf);
+    strcat(g_C7FC, " gold");
     FUN_0CA11(x + 0x67, y - 11, g_C7FC);
 }
 
@@ -317,7 +317,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_8EAB9(g_BD92 - 1, g_9226);
     FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
     FUN_5458B(g_BD92 - 1, g_C190);
-    FUN_224B9(0x3e, 0x3f8, 2);
+    FUN_224B9(FUN_A26A2, 2);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
     hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "HIRE" + 4, -1);

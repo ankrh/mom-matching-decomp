@@ -135,7 +135,7 @@ void far FUN_CEA78(int x1, int y1, int x2, int y2, int *left, int *top, int *rig
     int my;
     int dist;
 
-    my = FUN_02CC8(y1 - y2) / 4;
+    my = abs(y1 - y2) / 4;
     if (y1 <= y2) {
         *top = y1 - my;
         *bottom = y2 + my;
@@ -145,7 +145,7 @@ void far FUN_CEA78(int x1, int y1, int x2, int y2, int *left, int *top, int *rig
     }
     if (*top < 0) *top = 0;
     if (*top >= 40) *top = 39;
-    dist = FUN_02CC8(x1 - x2);
+    dist = abs(x1 - x2);
     if (dist > 30) {
         mx = 5;
         if (x1 <= x2) {

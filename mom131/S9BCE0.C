@@ -420,31 +420,31 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     if (g_C586 == 0 || g_C584 == 0) {
         if (raised > 0) {
-            FUN_05CD0(raised, num, 10);
-            FUN_06637(g_C7FC, num);
-            FUN_065FE(g_C7FC, raised > 1 ? " units have" : " unit has");
-            FUN_065FE(g_C7FC, " been transformed into zombies.");
+            itoa(raised, num, 10);
+            strcpy(g_C7FC, num);
+            strcat(g_C7FC, raised > 1 ? " units have" : " unit has");
+            strcat(g_C7FC, " been transformed into zombies.");
             FUN_B990D(0xAE);
         }
         if (joined > 0) {
-            FUN_05CD0(joined, num, 10);
-            FUN_06637(g_C7FC, num);
-            FUN_065FE(g_C7FC, joined > 1 ? " units rise from the dead to serve " : " unit rises from the dead to serve ");
+            itoa(joined, num, 10);
+            strcpy(g_C7FC, num);
+            strcat(g_C7FC, joined > 1 ? " units rise from the dead to serve " : " unit rises from the dead to serve ");
             if (player == 0) {
-                FUN_065FE(g_C7FC, "you.");
+                strcat(g_C7FC, "you.");
             } else if (player != 5) {
-                FUN_065FE(g_C7FC, g_9ECA[player].f_01);
-                FUN_065FE(g_C7FC, ".");
+                strcat(g_C7FC, g_9ECA[player].f_01);
+                strcat(g_C7FC, ".");
             } else if (joined > 1) {
-                FUN_065FE(g_C7FC, " their creator.");
+                strcat(g_C7FC, " their creator.");
             } else {
-                FUN_065FE(g_C7FC, " its creator.");
+                strcat(g_C7FC, " its creator.");
             }
             FUN_B990D(FUN_9D535(player));
         }
     }
     if (g_C586 != 0) {
-        FUN_181FC(1, 0x106);
+        FUN_181FC(1, &g_00EE[2]);
     }
 }
 int far FUN_9D535(int player)
@@ -536,7 +536,7 @@ void far FUN_9D71C(void)
     FUN_06DC3();
     g_9C8E = 0;
     FUN_127E3();
-    FUN_224B9(0x2A, 0x3D8, 1);
+    FUN_224B9(FUN_9D6C2, 1);
     done = 0;
     key1 = FUN_1DF57("r");
     key2 = FUN_1DF57("R");
@@ -623,7 +623,7 @@ int far FUN_9D9FC(void)
         break;
     case 12:
         FUN_08211(g_C7FC, 0, (struct s_912C far *)&g_9CBC[g_9286]);
-        FUN_065FE(g_C7FC, " has been conquered");
+        strcat(g_C7FC, " has been conquered");
         FUN_0CA11(0xA0, g_C9DC + 0x19, g_C7FC);
         break;
     case 6:
@@ -644,32 +644,32 @@ int far FUN_9D9FC(void)
     if (g_C582 == 0x29C) {
         FUN_0C6BD(1, color1);
         FUN_08211(buf, 0, (struct s_912C far *)&g_9CBC[g_9286]);
-        FUN_065FE(buf, " has been reduced to ruins");
+        strcat(buf, " has been reduced to ruins");
         FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C582 == 0x29B) {
         FUN_08211(buf, 0, (struct s_912C far *)&g_9CBC[g_9286]);
-        FUN_065FE(buf, " has fallen to raiders");
+        strcat(buf, " has fallen to raiders");
         FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C926 != 0) {
         FUN_0C6BD(1, color1);
-        FUN_06637(buf, "You have ");
-        FUN_065FE(buf, g_C926 < 0 ? "lost " : "gained ");
-        FUN_05CD0(FUN_02CC8(g_C926), num, 10);
-        FUN_065FE(buf, num);
-        FUN_065FE(buf, " fame.");
+        strcpy(buf, "You have ");
+        strcat(buf, g_C926 < 0 ? "lost " : "gained ");
+        itoa(abs(g_C926), num, 10);
+        strcat(buf, num);
+        strcat(buf, " fame.");
         FUN_0CA11(0xA0, y + g_C9DC, buf);
         y += 9;
     }
     if (g_C976 > 0) {
         FUN_0C6BD(1, color1);
         FUN_0C662(2);
-        FUN_05CD0(g_C976, num, 10);
-        FUN_06637(buf, num);
-        FUN_065FE(buf, " gold pieces were looted.");
+        itoa(g_C976, num, 10);
+        strcpy(buf, num);
+        strcat(buf, " gold pieces were looted.");
         FUN_0CA11(0xA0, y + g_C9DC, buf);
         y += 9;
     }
@@ -683,9 +683,9 @@ int far FUN_9D9FC(void)
         if (g_C97C > 0) {
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
-            FUN_05CD0(g_C97C, num, 10);
-            FUN_06637(buf, num);
-            FUN_065FE(buf, " thousand inhabitants killed.");
+            itoa(g_C97C, num, 10);
+            strcpy(buf, num);
+            strcat(buf, " thousand inhabitants killed.");
             FUN_0CA11(0xA0, y + g_C9DC, buf);
             y += 7;
             y += 2;

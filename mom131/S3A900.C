@@ -217,7 +217,7 @@ void far FUN_3A900(void)
         g_9C8E = 0;
     g_C068 = 0;
     FUN_22515();
-    FUN_224B9(0x25, 0x1B0, 1);
+    FUN_224B9(FUN_3BAEF, 1);
     FUN_3CBF2();
     g_BF8C = 0;
     g_BF8A = 0;
@@ -248,7 +248,7 @@ void far FUN_3A900(void)
     g_BFB2 = FUN_42C28(g_BFB0, g_9644);
     if (g_9CBC[g_9644].f_1C >= 100) {
         k = g_9CBC[g_9644].f_1C - 100;
-        FUN_06637(g_BFAE, g_019C[k].f_00);
+        strcpy(g_BFAE, g_019C[k].f_00);
     } else {
         FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
     }
@@ -277,11 +277,11 @@ void far FUN_3A900(void)
                 FUN_3CBF2();
                 FUN_1A147();
                 FUN_7B31F();
-                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CF93();
                 if (g_9CBC[g_9644].f_1C >= 100) {
                     k = g_9CBC[g_9644].f_1C - 100;
-                    FUN_06637(g_BFAE, g_019C[k].f_00);
+                    strcpy(g_BFAE, g_019C[k].f_00);
                 } else {
                     FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                 }
@@ -319,7 +319,7 @@ void far FUN_3A900(void)
             for (k = 0; k < 5; k++)
                 for (i = 0; i < 5; i++)
                     FUN_0D1F0(i, k, g_964C[k][i]);
-            FUN_04B32();
+            getch();
             FUN_D24E0();
         }
         if (input == g_BF86) {
@@ -345,14 +345,14 @@ void far FUN_3A900(void)
             FUN_3CBF2();
             FUN_1A147();
             FUN_7B31F();
-            FUN_224B9(0x25, 0x1B0, 1);
+            FUN_224B9(FUN_3BAEF, 1);
             FUN_95BA0(g_9644);
             g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
             g_BFB2 = FUN_42C28(g_BFB0, g_9644);
             FUN_3CF93();
             if (g_9CBC[g_9644].f_1C >= 100) {
                 k = g_9CBC[g_9644].f_1C - 100;
-                FUN_06637(g_BFAE, g_019C[k].f_00);
+                strcpy(g_BFAE, g_019C[k].f_00);
             } else {
                 FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
             }
@@ -379,20 +379,20 @@ void far FUN_3A900(void)
             cost = g_9ECA[g_BD8C].f_356;
             if (g_BFB2 > 1 && FUN_3F007(g_9644) <= cost) {
                 FUN_1A147();
-                FUN_181FC(1, 0xEE);
-                FUN_06637(g_BFBC, "Do you wish to spend \002");
-                FUN_05CD0(FUN_3F007(g_9644), g_BFBA, 10);
-                FUN_065FE(g_BFBC, g_BFBA);
-                FUN_065FE(g_BFBC, " Gold");
-                FUN_065FE(g_BFBC, "\001 by purchasing ");
-                FUN_065FE(g_BFBC, FUN_62B9B((int)g_BFAE));
-                FUN_065FE(g_BFBC, " ");
-                FUN_065FE(g_BFBC, g_BFAE);
-                FUN_065FE(g_BFBC, "?");
+                FUN_181FC(1, &g_00EE[0]);
+                strcpy(g_BFBC, "Do you wish to spend \002");
+                itoa(FUN_3F007(g_9644), g_BFBA, 10);
+                strcat(g_BFBC, g_BFBA);
+                strcat(g_BFBC, " Gold");
+                strcat(g_BFBC, "\001 by purchasing ");
+                strcat(g_BFBC, FUN_62B9B((int)g_BFAE));
+                strcat(g_BFBC, " ");
+                strcat(g_BFBC, g_BFAE);
+                strcat(g_BFBC, "?");
                 if (FUN_CF300(g_BFBC) == 1)
                     FUN_3EFB1(g_BD8C, g_9644);
                 FUN_22515();
-                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_224B9(FUN_3BAEF, 1);
                 FUN_95BA0(g_9644);
                 g_BFB0 = FUN_42BB1(g_9CBC[g_9644].f_1C, g_9644);
                 g_BFB2 = FUN_42C28(g_BFB0, g_9644);
@@ -400,7 +400,7 @@ void far FUN_3A900(void)
             } else {
             }
             FUN_22515();
-            FUN_224B9(0x25, 0x1B0, 1);
+            FUN_224B9(FUN_3BAEF, 1);
             redraw = 1;
             FUN_D24E0();
             FUN_1A147();
@@ -410,9 +410,9 @@ void far FUN_3A900(void)
             if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
                 FUN_071FF();
                 FUN_1A147();
-                FUN_06637(g_BFBC, "Do you wish to turn off the \002");
-                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
-                FUN_065FE(g_BFBC, "\001 spell?");
+                strcpy(g_BFBC, "Do you wish to turn off the \002");
+                strcat(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(g_BFBC, "\001 spell?");
                 if (FUN_CF300(g_BFBC) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
                     FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
@@ -426,7 +426,7 @@ void far FUN_3A900(void)
                     g_BFB2 = FUN_42C28(g_BFB0, g_9644);
                 }
                 FUN_22515();
-                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_224B9(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
                 FUN_1A147();
@@ -445,29 +445,29 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         k = 0;
                         if (FUN_3EC1F(g_9644, bld) == 0) {
-                            FUN_06637(g_BFBC, "Selling back your \002");
+                            strcpy(g_BFBC, "Selling back your \002");
                             FUN_08211(g_BFBA, 0, &g_938C[bld]);
-                            FUN_065FE(g_BFBC, g_BFBA);
-                            FUN_065FE(g_BFBC, "\001 will cease production of your \002");
+                            strcat(g_BFBC, g_BFBA);
+                            strcat(g_BFBC, "\001 will cease production of your \002");
                             if (g_9CBC[g_9644].f_1C >= 100) {
-                                FUN_065FE(g_BFBC, g_019C[g_9CBC[g_9644].f_1C - 100].f_00);
+                                strcat(g_BFBC, g_019C[g_9CBC[g_9644].f_1C - 100].f_00);
                             } else {
                                 FUN_08211(g_BFBA, 0, &g_938C[g_9CBC[g_9644].f_1C]);
-                                FUN_065FE(g_BFBC, g_BFBA);
+                                strcat(g_BFBC, g_BFBA);
                             }
-                            FUN_065FE(g_BFBC, "\001.");
+                            strcat(g_BFBC, "\001.");
                             FUN_CF636(g_BFBC);
                             k = 1;
                         }
                         FUN_1A147();
                         cost = ((int far (*)(int, int))FUN_3EF23)(bld, g_9644);
-                        FUN_06637(g_BFBC, "Do you wish to sell back the \002");
+                        strcpy(g_BFBC, "Do you wish to sell back the \002");
                         FUN_08211(g_BFBA, 0, &g_938C[bld]);
-                        FUN_065FE(g_BFBC, g_BFBA);
-                        FUN_065FE(g_BFBC, "\001 for ");
-                        FUN_05CD0(cost, g_BFBA, 10);
-                        FUN_065FE(g_BFBC, g_BFBA);
-                        FUN_065FE(g_BFBC, " gold?");
+                        strcat(g_BFBC, g_BFBA);
+                        strcat(g_BFBC, "\001 for ");
+                        itoa(cost, g_BFBA, 10);
+                        strcat(g_BFBC, g_BFBA);
+                        strcat(g_BFBC, " gold?");
                         if (FUN_CF300(g_BFBC) == 1) {
                             FUN_3EB10(bld, g_9644, cost);
                             if (k == 1)
@@ -479,7 +479,7 @@ void far FUN_3A900(void)
                             FUN_3CF93();
                             if (g_9CBC[g_9644].f_1C >= 100) {
                                 k = g_9CBC[g_9644].f_1C - 100;
-                                FUN_06637(g_BFAE, g_019C[k].f_00);
+                                strcpy(g_BFAE, g_019C[k].f_00);
                             } else {
                                 FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                             }
@@ -488,13 +488,13 @@ void far FUN_3A900(void)
                     } else {
                         FUN_1A147();
                         if (k > -1) {
-                            FUN_06637(g_BFBC, "You cannot sell back the ");
+                            strcpy(g_BFBC, "You cannot sell back the ");
                             FUN_08211(g_BFBA, 0, &g_938C[bld]);
-                            FUN_065FE(g_BFBC, g_BFBA);
-                            FUN_065FE(g_BFBC, " because it is required by the ");
+                            strcat(g_BFBC, g_BFBA);
+                            strcat(g_BFBC, " because it is required by the ");
                             FUN_08211(g_BFBA, 0, &g_938C[k]);
-                            FUN_065FE(g_BFBC, g_BFBA);
-                            FUN_065FE(g_BFBC, ".");
+                            strcat(g_BFBC, g_BFBA);
+                            strcat(g_BFBC, ".");
                             FUN_127E3();
                             FUN_1E9D3();
                             FUN_CF636(g_BFBC);
@@ -502,7 +502,7 @@ void far FUN_3A900(void)
                     }
                 }
                 FUN_22515();
-                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_224B9(FUN_3BAEF, 1);
                 redraw = 1;
                 FUN_D24E0();
                 FUN_1A147();
@@ -526,12 +526,12 @@ void far FUN_3A900(void)
             if (-g_C052[i] == input) {
                 FUN_40375(i, &x1, &y1, &x2, &y2);
                 FUN_49323(((struct s_999E *)&g_999E)[i].f_00, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
-                FUN_224B9(0x25, 0x1B0, 1);
+                FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CBF2();
                 FUN_3CB30(g_9644);
                 if (g_9CBC[g_9644].f_1C >= 100) {
                     k = g_9CBC[g_9644].f_1C - 100;
-                    FUN_06637(g_BFAE, g_019C[k].f_00);
+                    strcpy(g_BFAE, g_019C[k].f_00);
                 } else {
                     FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                 }
@@ -666,10 +666,10 @@ void far FUN_3BE07(void)
     register int n;
     register int k;
 
-    FUN_06637(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
-    FUN_065FE(g_BFBC, " of ");
+    strcpy(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    strcat(g_BFBC, " of ");
     FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
-    FUN_065FE(g_BFBC, g_BFBA);
+    strcat(g_BFBC, g_BFBA);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
     FUN_0C62F(0);
@@ -679,40 +679,40 @@ void far FUN_3BE07(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    FUN_06637(g_BFBC, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
+    strcpy(g_BFBC, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
     if (g_9998->f_24 == 2 && g_9998->f_28 == g_9644) {
         g_BC06 = 0x300;
-        FUN_065FE(g_BFBC, " (Plague)");
+        strcat(g_BFBC, " (Plague)");
     }
     if (g_9998->f_44 == 2 && g_9998->f_46 == g_9644) {
         g_BC06 = 0x301;
-        FUN_065FE(g_BFBC, " (Pop. Boom)");
+        strcat(g_BFBC, " (Pop. Boom)");
     }
     FUN_0CC63(6, 0x13, g_BFBC);
     n = g_9CBC[g_9644].f_14 * 1000 + g_9CBC[g_9644].f_18 * 10;
-    FUN_06637(g_BFBC, "Population: ");
+    strcpy(g_BFBC, "Population: ");
     if (n > 999) {
-        FUN_05CD0(n / 1000, g_BFBA, 10);
-        FUN_065FE(g_BFBC, g_BFBA);
-        FUN_065FE(g_BFBC, ",");
+        itoa(n / 1000, g_BFBA, 10);
+        strcat(g_BFBC, g_BFBA);
+        strcat(g_BFBC, ",");
         n = n - n / 1000 * 1000;
-        FUN_05CD0(n, g_BFBA, 10);
+        itoa(n, g_BFBA, 10);
         if (n < 10)
-            FUN_065FE(g_BFBC, "00");
+            strcat(g_BFBC, "00");
         else if (n < 100)
-            FUN_065FE(g_BFBC, "0");
+            strcat(g_BFBC, "0");
     } else {
-        FUN_05CD0(n, g_BFBA, 10);
+        itoa(n, g_BFBA, 10);
     }
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, " (");
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, " (");
     FUN_0AD61();
     n = FUN_C0EF0(g_9644) * 10;
-    FUN_05CD0(n, g_BFBA, 10);
+    itoa(n, g_BFBA, 10);
     if (n > -1)
-        FUN_065FE(g_BFBC, "+");
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, ")");
+        strcat(g_BFBC, "+");
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, ")");
     FUN_0C662(1);
     FUN_0C9DC(0xD0, 0x13, g_BFBC);
     FUN_3FFED(g_9644, 4, 0x1B);
@@ -727,9 +727,9 @@ void far FUN_3BE07(void)
     if (g_BFB2 > 0 && g_9CBC[g_9644].f_1C != 2 && g_9CBC[g_9644].f_1C != 1) {
         FUN_0CA4C(0x11E, 0x8C, g_BFB2);
         if (g_BFB2 > 1)
-            FUN_06637(g_BFBC, "Turns");
+            strcpy(g_BFBC, "Turns");
         else
-            FUN_06637(g_BFBC, "Turn");
+            strcpy(g_BFBC, "Turn");
         FUN_0CC63(0x123, 0x8C, g_BFBC);
     }
     type = g_9CBC[g_9644].f_1C;
@@ -799,7 +799,7 @@ void far FUN_3C421(void)
     g_BF88 = -1000;
     for (i = 0; i < g_999C; i++) {
         FUN_40375(i, &x1, &y1, &x2, &y2);
-        g_C052[i] = FUN_1DCC9(x1 + 1, y1 + 1, x2 + 1, y2 + 1, g_2A8B, -1);
+        g_C052[i] = FUN_1DCC9(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
     FUN_3FEF6(0x8B, 0x33);
     FUN_3C507();
@@ -828,9 +828,9 @@ void far FUN_3C5A6(void)
 {
     g_BFAC = -1000;
     if (g_BF80 == 0)
-        g_BFAC = FUN_1DB79(214, 188, g_2A8B, g_9942, "B", -1);
-    g_BFAA = FUN_1DB79(247, 188, g_2A8B, g_9944, "C", -1);
-    g_BFA8 = FUN_1DB79(286, 188, g_2A8B, g_9940, "O", -1);
+        g_BFAC = FUN_1DB79(214, 188, "", g_9942, "B", -1);
+    g_BFAA = FUN_1DB79(247, 188, "", g_9944, "C", -1);
+    g_BFA8 = FUN_1DB79(286, 188, "", g_9940, "O", -1);
     g_BFA6 = FUN_1DF57("\033");
 }
 
@@ -867,21 +867,21 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     image = FUN_07D1E(g_998E, 500);
-    FUN_06637(g_BFBC, "The ");
-    FUN_065FE(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
-    FUN_065FE(g_BFBC, " of ");
+    strcpy(g_BFBC, "The ");
+    strcat(g_BFBC, g_0156[g_9CBC[g_9644].f_13]);
+    strcat(g_BFBC, " of ");
     FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, " has completed the construction of ");
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, " has completed the construction of ");
     FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_938C[g_C08C]);
-    FUN_065FE(g_BFBC, FUN_62B9B((int)g_BFBA));
-    FUN_065FE(g_BFBC, " ");
+    strcat(g_BFBC, FUN_62B9B((int)g_BFBA));
+    strcat(g_BFBC, " ");
     if (g_C08C == 35) {
-        len = FUN_06699(g_BFBA);
+        len = strlen(g_BFBA);
         ((char *)g_BFBA)[len - 1] = 0;
     }
-    FUN_065FE(g_BFBC, g_BFBA);
-    FUN_065FE(g_BFBC, ".");
+    strcat(g_BFBC, g_BFBA);
+    strcat(g_BFBC, ".");
     if (g_BDA2 == 1) {
         music = FUN_08266("MUSIC", 108, g_9390);
         FUN_2467B(music);
@@ -919,19 +919,19 @@ void far FUN_3C94E(int p1)
     x = 60; y = 30;
     FUN_1E9D3();
     FUN_22515();
-    FUN_224B9(77, 432, 1);
+    FUN_224B9(FUN_3CADB, 1);
     FUN_1291A();
     FUN_C5229(g_9CBC[city].f_0E, (char far *)&g_9CBC[city]);
     FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[city]);
-    FUN_06637(oldname, name);
+    strcpy(oldname, name);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(103);
     result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
     FUN_0D89A(name);
-    if (FUN_06699(name) < 1)
-        FUN_06637(name, oldname);
+    if (strlen(name) < 1)
+        strcpy(name, oldname);
     FUN_08211(&g_9CBC[city], name, 0);
     g_9C8E = 3;
 }

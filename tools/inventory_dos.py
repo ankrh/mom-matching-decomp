@@ -122,15 +122,12 @@ class Inventory:
         self.segs = []                      # (index, frame base, start, end, overlaid)
         if isinstance(ov, Resident):
             self.segs = ov.segments(self.relocs)
-        prev_end = 0
         for k in sorted(range(ov.segnum), key=lambda k: ov.stub_file(k)):
             if ov.is_overlaid(k) or ov.table[k][2] != 1 or ov.table[k][1] <= 1:
                 continue
             base = ov.stub_file(k)
-            start = max(base, prev_end)
-            end = base + ov.table[k][1]
-            self.segs.append((k, base, start, end, False))
-            prev_end = end
+            start = base + ov.table[k][3]    # its offset in the paragraph; bytes before are padding
+            self.segs.append((k, base, start, base + ov.table[k][1], False))
         self.stub_entry = {}                # stub thunk file offset -> overlay routine
         for k in range(ov.segnum):
             if ov.is_overlaid(k):

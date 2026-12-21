@@ -16,8 +16,8 @@ int far FUN_BFB20(void)
     r[3] = 0;
     r[4] = 319;
     r[5] = 199;
-    FUN_181FC(1, (int)r);
+    FUN_181FC(1, (struct s_00EE *)r);
     FUN_37F90(8);
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     g_CA74 = 0;
 }

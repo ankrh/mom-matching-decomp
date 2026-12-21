@@ -45,12 +45,12 @@ void far FUN_6A2D5(int p1, int p2)
         index = p1;
     else
         index = g_9EC2[p1].f_05;
-    FUN_05CD0(index / 15 + 1, number, 10);
-    FUN_06637(name, "FIGURE");
+    itoa(index / 15 + 1, number, 10);
+    strcpy(name, "FIGURE");
     if (index / 15 + 1 < 10)
-        FUN_065FE(name, "S");
-    FUN_065FE(name, number);
-    FUN_065FE(name, ".LBX");
+        strcat(name, "S");
+    strcat(name, number);
+    strcat(name, ".LBX");
     item = (index % 15) * 8 + 2;
     g_C17C = FUN_08283(name, item, g_998E);
 }
@@ -64,14 +64,14 @@ void far FUN_6A390(int unit, char **names, int *count)
     n = 0;
     for (i = 0; i < 32; i++) {
         if (flags & g_3C9E[i].f_02) {
-            FUN_06637(names[n], g_3C9E[i].f_00);
+            strcpy(names[n], g_3C9E[i].f_00);
             n++;
         }
     }
     flags2 = g_9EC2[unit].f_17;
     for (i = 0; i < 3; i++) {
         if (flags2 & g_3C68[i].f_02) {
-            FUN_06637(names[n], g_3C68[i].f_00);
+            strcpy(names[n], g_3C68[i].f_00);
             n++;
         }
     }
@@ -198,9 +198,9 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     }
     if (found == -1)
         return 0;
-    FUN_06637(msg, "Do you wish to turn off the \002");
-    FUN_065FE(msg, g_3C9E[found].f_00);
-    FUN_065FE(msg, "\001 spell?");
+    strcpy(msg, "Do you wish to turn off the \002");
+    strcat(msg, g_3C9E[found].f_00);
+    strcat(msg, "\001 spell?");
     warn = 0;
     others = 0;
     if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
@@ -244,9 +244,9 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     }
     if (warn == 1) {
         if (others == 0)
-            FUN_065FE(msg, "  This unit will die if the spell is removed!");
+            strcat(msg, "  This unit will die if the spell is removed!");
         else
-            FUN_065FE(msg, "  This unit and other units will die if the spell is removed!");
+            strcat(msg, "  This unit and other units will die if the spell is removed!");
     }
     if (FUN_CF300(msg) == 1) {
         FUN_6AB74(unit, flag);

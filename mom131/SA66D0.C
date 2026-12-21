@@ -464,8 +464,8 @@ int far FUN_A7607(int player)
     if (ok == 1) {
         count = 0;
         for (i = 0; i < g_BD94 && stop == 0; i++) {
-            if ((FUN_02CC8(g_9CBC[i].f_0F - x) <= 2 || FUN_02CC8(g_9CBC[i].f_0F - x) >= 0x3A) &&
-                FUN_02CC8(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
+            if ((abs(g_9CBC[i].f_0F - x) <= 2 || abs(g_9CBC[i].f_0F - x) >= 0x3A) &&
+                abs(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
                 list[count] = i;
                 if (g_9CBC[i].f_12 == 0) {
                     stop = 1;
@@ -641,8 +641,8 @@ int far FUN_A8017(int player)
     }
     count = 0;
     for (i = 0; i < g_BD94; i++) {
-        if ((FUN_02CC8(g_9CBC[i].f_0F - x) <= 2 || FUN_02CC8(g_9CBC[i].f_0F - x) >= 0x3A) &&
-            FUN_02CC8(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
+        if ((abs(g_9CBC[i].f_0F - x) <= 2 || abs(g_9CBC[i].f_0F - x) >= 0x3A) &&
+            abs(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
             list[count] = i;
             if (g_9CBC[i].f_12 == 0) {
                 stop = 1;

@@ -154,10 +154,10 @@ int far FUN_CF300(char *msg)
     no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "N", -1);
     box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
     anywhere = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
-    FUN_224B9(0x25, 0x4A8, 1);
+    FUN_224B9(FUN_CF4F1, 1);
     done = 0;
     while (!done) {
-        picked = FUN_02CC8(FUN_1FC38());
+        picked = abs(FUN_1FC38());
         if (picked == -1 || picked == no) {
             done = 1;
             result = 0;
@@ -228,7 +228,7 @@ void far FUN_CF64A(char *msg)
     height = width + 0x21;
     g_CB52 = 0x44;
     g_CB50 = (200 - height) / 2;
-    FUN_224B9(0x39, 0x4A8, 1);
+    FUN_224B9(FUN_CF752, 1);
     done = 0;
     FUN_07215();
     FUN_1BF7E();
@@ -306,7 +306,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     g_CABA = 0;
     g_CABC = 0;
     FUN_D04A1(rows, g_CAB6, title);
-    FUN_224B9(0x43, 0x4A8, 1);
+    FUN_224B9(FUN_CFD81, 1);
     done = 0;
     up = -1000;
     down = -1000;
@@ -565,7 +565,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     width = FUN_0ED06(0xAF, msg, 0);
     g_CB52 = x - (width + 0x60) / 2;
     g_CB50 = y;
-    FUN_224B9(0x57, 0x4A8, 1);
+    FUN_224B9(FUN_D0967, 1);
     FUN_138DC(g_CAF6[g_CAE2]);
     if (pic1 != 0)
         FUN_138DC(pic1);
@@ -712,7 +712,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     else
         g_CB52 = 6;
     g_CB50 = y;
-    FUN_224B9(0x61, 0x4A8, 1);
+    FUN_224B9(FUN_D0EFB, 1);
     FUN_138DC(g_CAF6[g_CAE2]);
     if (pic1 != 0)
         FUN_138DC(pic1);

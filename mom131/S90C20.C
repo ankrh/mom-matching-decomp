@@ -4,7 +4,7 @@
  * FUN_90D4E: appends to out[g_C926++] the record numbers row*40+j+1 (j = 0..39) whose
  *            g_912C f_18 is not 1.
  * FUN_90DA1: for each of the g_C926 entries of g_C910, tallies into g_C916..g_C920 the
- *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its FUN_02CC8 record.
+ *            g_912C f_16 (if g_BDBA is 1) or f_17 value (0..5) of its abs record.
  * FUN_90E8B: sets up the unit list: fills g_C910 with FUN_90C20, the limit g_C90A, tallies kinds,
  *            allocates and clears g_C8FA pages of per units, packs them (and for per 4 two extras).
  * FUN_91158: sets g_9ECA[p].f_56 from FUN_9801A, clamps f_2B*f_26/100 - FUN_966A2 + f_25C
@@ -105,7 +105,7 @@ void far FUN_90DA1(void)
 
     if (g_BDBA == 1) {
         for (i = 0; i < g_C926; i++) {
-            switch (g_912C[FUN_02CC8(g_C910[i])].f_16) {
+            switch (g_912C[abs(g_C910[i])].f_16) {
             case 1:
                 g_C920++;
                 break;
@@ -130,7 +130,7 @@ void far FUN_90DA1(void)
         }
     } else {
         for (i = 0; i < g_C926; i++) {
-            switch (g_912C[FUN_02CC8(g_C910[i])].f_17) {
+            switch (g_912C[abs(g_C910[i])].f_17) {
             case 5:
                 g_C920++;
                 break;
@@ -200,7 +200,7 @@ void far FUN_90E8B(int mode, int per)
     g_C8FA = FUN_07B09((count + 3) * 30);
     for (i = 0; i < count + 3; i++) {
         g_C8FA[i].f_1C = 0;
-        FUN_06637(g_C8FA[i].f_00, "");
+        strcpy(g_C8FA[i].f_00, "");
         for (j = 0; j < n; j++)
             g_C8FA[i].f_10[j] = 0;
     }
@@ -320,10 +320,10 @@ int far FUN_9122D(int p)
     result = 0;
     if (p > 0x13) {
         for (i = 0; i < g_C926; i++) {
-            if (FUN_9807C(p - 20, FUN_02CC8(g_C910[i]), 1) <= g_C90A &&
-                (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
-                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_1E & 0x800)) &&
+            if (FUN_9807C(p - 20, abs(g_C910[i]), 1) <= g_C90A &&
+                (g_912C[abs(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
+                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
+                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_1E & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -331,10 +331,10 @@ int far FUN_9122D(int p)
         result = 1;
     } else {
         for (i = 0; i < g_C926; i++) {
-            if (g_912C[FUN_02CC8(g_C910[i])].f_1A <= g_C90A &&
-                (g_912C[FUN_02CC8(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
-                 (g_019C[g_912C[FUN_02CC8(g_C910[i])].f_20.w].f_1E & 0x800)) &&
+            if (g_912C[abs(g_C910[i])].f_1A <= g_C90A &&
+                (g_912C[abs(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
+                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
+                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_1E & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -349,7 +349,7 @@ int far FUN_9122D(int p)
     g_C8FA = (struct s_C8FA *)g_D144;
     for (i = 0; i < n + 3; i++) {
         g_C8FA[i].f_1C = 0;
-        FUN_06637(g_C8FA[i].f_00, "");
+        strcpy(g_C8FA[i].f_00, "");
         for (j = 0; j < 6; j++)
             g_C8FA[i].f_10[j] = 0;
     }
@@ -380,7 +380,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 marks[j] = 0xBB;
             FUN_0C6BD(1, marks);
             unit = rec.f_10[i];
-            val = FUN_02CC8(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, FUN_02CC8(unit), 0);
+            val = abs(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, abs(unit), 0);
             if (g_C90A == 0)
                 bars = 40;
             else
@@ -391,7 +391,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 bars = 1;
                 limit = g_9ECA[0].f_54 > g_9ECA[0].f_25C ? g_9ECA[0].f_25C : g_9ECA[0].f_54;
                 if (limit >= val) {
-                    if (g_912C[FUN_02CC8(unit)].f_15 == 11) {
+                    if (g_912C[abs(unit)].f_15 == 11) {
                         w = FUN_0E26A("Special");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
                         FUN_0D8F9(9, i * 22 + 7, "Special", color);
@@ -402,7 +402,7 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                     }
                 }
                 FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
-                FUN_15438(1, i * 22 + 7, color, g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                FUN_15438(1, i * 22 + 7, color, g_C8FE[g_912C[abs(unit)].f_17]);
             } else {
                 if (bars < 20) {
                     FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
@@ -413,13 +413,13 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
                         FUN_15438(j * 6 + 1, i * 22 + 7, color,
-                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                                  g_C8FE[g_912C[abs(unit)].f_17]);
                     else
                         FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                                  g_C8FE[g_912C[abs(unit)].f_17]);
                 }
             }
-            if (FUN_02CC8(unit) == g_9ECA[0].f_52) {
+            if (abs(unit) == g_9ECA[0].f_52) {
                 for (j = 0; j < 5; j++)
                     marks[j] = 0xC6;
             } else {
@@ -428,18 +428,18 @@ void far FUN_917E0(struct s_C8FA rec, int color)
                     marks[j] = 0xBB;
             }
             FUN_0C6BD(1, marks);
-            FUN_08211(name, 0, &g_912C[FUN_02CC8(unit)]);
+            FUN_08211(name, 0, &g_912C[abs(unit)]);
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
-            val = FUN_02CC8(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, FUN_02CC8(unit), 0);
+            val = abs(unit) == g_9ECA[0].f_52 ? g_9ECA[0].f_4E : FUN_9807C(0, abs(unit), 0);
             if (val < 0)
                 val = 0;
-            if (val == 0 && g_912C[FUN_02CC8(unit)].f_15 == 11)
-                FUN_06637(num, "?");
+            if (val == 0 && g_912C[abs(unit)].f_15 == 11)
+                strcpy(num, "?");
             else
-                FUN_05CD0(val, num, 10);
-            FUN_065FE(num, " MP");
+                itoa(val, num, 10);
+            strcat(num, " MP");
             w = FUN_0E26A(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             FUN_0DCCC(0x79, i * 22, num, color);
@@ -465,7 +465,7 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
     for (i = 0; i < 6; i++) {
         if (rec.f_1C > i) {
             unit = rec.f_10[i];
-            val = p < 0x13 ? g_912C[FUN_02CC8(unit)].f_1A : FUN_9807C(0, FUN_02CC8(unit), 1);
+            val = p < 0x13 ? g_912C[abs(unit)].f_1A : FUN_9807C(0, abs(unit), 1);
             if (val == 0) {
                 bars = 40;
             } else {
@@ -489,13 +489,13 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                         val = 0x56CE;
                     }
                 }
-                if (g_912C[FUN_02CC8(unit)].f_15 == 2 || FUN_02CC8(unit) == 3) {
+                if (g_912C[abs(unit)].f_15 == 2 || abs(unit) == 3) {
                     if (g_C586 == 0 || g_9284 != 1)
                         bars = 0;
                 }
-                if (g_912C[FUN_02CC8(unit)].f_15 == 0 && g_C520 == 6 &&
-                    (g_019C[g_912C[FUN_02CC8(unit)].f_20.w].f_18 & 8) == 0 &&
-                    !(g_019C[g_912C[FUN_02CC8(unit)].f_20.w].f_1E & 0x800))
+                if (g_912C[abs(unit)].f_15 == 0 && g_C520 == 6 &&
+                    (g_019C[g_912C[abs(unit)].f_20.w].f_18 & 8) == 0 &&
+                    !(g_019C[g_912C[abs(unit)].f_20.w].f_1E & 0x800))
                     bars = 0;
                 if (unit == 11 && g_C520 == 6)
                     bars = 0;
@@ -515,27 +515,27 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
                         FUN_15438(j * 6 + 1, i * 22 + 7, color,
-                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                                  g_C8FE[g_912C[abs(unit)].f_17]);
                     else
                         FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
-                                  g_C8FE[g_912C[FUN_02CC8(unit)].f_17]);
+                                  g_C8FE[g_912C[abs(unit)].f_17]);
                 }
                 marks[0] = 0xB8;
                 for (j = 1; j < 5; j++)
                     marks[j] = 0xBB;
             }
             FUN_0C6BD(1, marks);
-            FUN_08211(name, 0, &g_912C[FUN_02CC8(unit)]);
+            FUN_08211(name, 0, &g_912C[abs(unit)]);
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
             if (val == 0) {
-                FUN_06637(num, "?");
+                strcpy(num, "?");
             } else if (val == 0x56CE) {
-                FUN_06637(num, "Item");
+                strcpy(num, "Item");
             } else {
-                FUN_05CD0(val, num, 10);
-                FUN_065FE(num, " MP");
+                itoa(val, num, 10);
+                strcat(num, " MP");
             }
             w = FUN_0E26A(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
@@ -635,7 +635,7 @@ void far FUN_92548(int dir, int mode, int p)
     pos[1] = pos[2] = 0x37;
     FUN_22515();
     "book";
-    FUN_15BC0(g_5D48, 0);
+    FUN_15BC0("book", 0);
     if (mode == 0)
         FUN_4A5D0();
     FUN_07CC2(g_998E);
@@ -700,7 +700,7 @@ void far FUN_92548(int dir, int mode, int p)
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
         FUN_0C6BD(4, marks);
-        if (FUN_02CC8(n - g_C924) == 2 ||
+        if (abs(n - g_C924) == 2 ||
             g_912C[g_C8FA[n - 1].f_10[0]].f_16 != g_912C[g_C8FA[n].f_10[0]].f_16)
             FUN_0DD03(0x3E, 0x1E, g_C8FA[n].f_00, color2);
         FUN_15AE7(color2, pos[k], 100);
@@ -747,9 +747,9 @@ void far FUN_92548(int dir, int mode, int p)
     }
     FUN_07CF0(g_998E);
     if (mode == 0)
-        FUN_224B9(0x25, 0x430, 2);
+        FUN_224B9(FUN_B072F, 2);
     else
-        FUN_224B9(0x48, 0x380, 2);
+        FUN_224B9(FUN_831AD, 2);
 }
 
 void far FUN_92D88(int count, int kind, char *name, int per)
@@ -759,14 +759,14 @@ void far FUN_92D88(int count, int kind, char *name, int per)
     int sel;
 
     k = 0;
-    FUN_06637(g_C8FA[g_C914].f_00, name);
+    strcpy(g_C8FA[g_C914].f_00, name);
     for (i = 0; count > 0; i++) {
         sel = 0;
         if (g_BDBA == 1) {
-            if (g_912C[FUN_02CC8(g_C910[i])].f_16 == kind || kind == -1)
+            if (g_912C[abs(g_C910[i])].f_16 == kind || kind == -1)
                 sel = 1;
         } else {
-            if (g_912C[FUN_02CC8(g_C910[i])].f_17 == kind || kind == -1)
+            if (g_912C[abs(g_C910[i])].f_17 == kind || kind == -1)
                 sel = 1;
         }
         if (sel == 1) {
@@ -778,17 +778,17 @@ void far FUN_92D88(int count, int kind, char *name, int per)
                 if (g_C914 % 2 == 1) {
                     if (g_BDBA == 1) {
                         if (g_912C[g_C8FA[g_C914 - 1].f_10[0]].f_16 != kind)
-                            FUN_06637(g_C8FA[g_C914].f_00, name);
+                            strcpy(g_C8FA[g_C914].f_00, name);
                     } else {
                         if (g_912C[g_C8FA[g_C914 - 1].f_10[0]].f_17 != kind)
-                            FUN_06637(g_C8FA[g_C914].f_00, name);
+                            strcpy(g_C8FA[g_C914].f_00, name);
                     }
                 } else {
-                    FUN_06637(g_C8FA[g_C914].f_00, name);
+                    strcpy(g_C8FA[g_C914].f_00, name);
                 }
             }
             count--;
-            if (per != 4 && FUN_02CC8(g_C910[i]) == g_9ECA[0].f_52)
+            if (per != 4 && abs(g_C910[i]) == g_9ECA[0].f_52)
                 g_C924 = k;
             g_C8FA[g_C914].f_10[k - 1] = g_C910[i];
         }

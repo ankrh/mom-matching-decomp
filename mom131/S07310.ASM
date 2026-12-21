@@ -10,12 +10,12 @@ _g_71E6 dw      0
 _g_71E8 dw      0
 _DATA   ENDS
 
-S07310_TEXT SEGMENT BYTE PUBLIC 'CODE'
+S07310_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S07310_TEXT, DS:DGROUP
         PUBLIC  _FUN_07317, _FUN_07371, _FUN_07380, _FUN_07396, _FUN_073FE
         PUBLIC  _FUN_0744C, _FUN_07483
 
-        db      0, 0B0h, 0, 0CFh
+        db      0B0h, 0, 0CFh
 _FUN_07317 PROC FAR
         push    bp
         mov     bp, sp

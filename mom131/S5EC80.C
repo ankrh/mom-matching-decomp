@@ -28,7 +28,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_1291A();
     result = -1;
     g_C2CC = p1;
-    FUN_181FC(1, 238);
+    FUN_181FC(1, &g_00EE[0]);
     g_BFBC = FUN_07AD2(100);
     g_BFBA = FUN_07B09(100);
     g_C2CA = FUN_07B09(18);
@@ -58,7 +58,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     FUN_5EF82();
     FUN_D1167(g_C2D4, g_C2D2, g_C2D4 + 238, g_C2C0 + 5, p3, p4, p3 + 19, p4 + 16, 1);
     FUN_22515();
-    FUN_224B9(37, 632, 1);
+    FUN_224B9(FUN_5EF82, 1);
     FUN_1FC82(1);
     FUN_1A147();
     FUN_7B537();
@@ -122,12 +122,12 @@ void far FUN_5EF82(void)
     FUN_13913(g_C2D4, g_C2C0, g_9754);
     if (g_C2C2 == 5) {
         if (g_019C[g_9EC2[g_C2CA[0]].f_05].f_1E & 1)
-            FUN_06637(g_BFBC, "Rampaging Monsters");
+            strcpy(g_BFBC, "Rampaging Monsters");
         else
-            FUN_06637(g_BFBC, "Raiders");
+            strcpy(g_BFBC, "Raiders");
     } else {
-        FUN_06637(g_BFBC, g_9ECA[g_C2C2].f_01);
-        FUN_065FE(g_BFBC, " Units");
+        strcpy(g_BFBC, g_9ECA[g_C2C2].f_01);
+        strcat(g_BFBC, " Units");
     }
     FUN_0C5D5(4, 15, 0, 0);
     FUN_0C62F(252);
@@ -140,9 +140,9 @@ void far FUN_5EF82(void)
                   g_9EC2[g_C2CA[i]].f_03 == g_BD8C ? 1 : 3);
         a = g_9EC2[g_C2CA[i]].f_06;
         if (a != -1)
-            FUN_06637(g_BFBC, g_9ECA[(int)g_9EC2[g_C2CA[i]].f_03].f_76[a].f_02);
+            strcpy(g_BFBC, g_9ECA[(int)g_9EC2[g_C2CA[i]].f_03].f_76[a].f_02);
         else
-            FUN_06637(g_BFBC, g_019C[kind].f_00);
+            strcpy(g_BFBC, g_019C[kind].f_00);
         colors[0] = 0xC5;
         colors[1] = -1;
         colors[2] = 0x50;

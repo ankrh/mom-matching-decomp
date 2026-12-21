@@ -21,7 +21,7 @@
  * FUN_B1A03: loads into g_9130 with FUN_08283 the animation for spell `spell` (a fixed picture
  *            per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
  * FUN_B1D29: when g_BD9E is 1, loads into g_9132 with FUN_08283 spell `spell`'s f_1E picture
- *            (from "SOUNDFX", or from "NEWSOUND" via FUN_02CC8 when negative); otherwise sets it to -1.
+ *            (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
  * FUN_B1D9F: plays the g_9130 animation at map square x,y,z (at least 12 frames, from the
  *            fourth frame on) over g_9132, with g_BD8A/g_BD88/g_BD86 set there and restored.
  */
@@ -78,7 +78,7 @@ void far FUN_B0748(void)
     found = 0;
     for (i = 0; i < g_C914 && found == 0; i++) {
         for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
-            if (FUN_02CC8(g_C8FA[i].f_10[j]) == g_9ECA[0].f_52) {
+            if (abs(g_C8FA[i].f_10[j]) == g_9ECA[0].f_52) {
                 if (i % 2 == 1)
                     g_C924 = i - 1;
                 else
@@ -89,7 +89,7 @@ void far FUN_B0748(void)
     }
     if (found == 0)
         g_C924 = g_944A;
-    FUN_224B9(0x25, 0x430, 2);
+    FUN_224B9(FUN_B072F, 2);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
     FUN_1E9D3();
@@ -110,20 +110,20 @@ void far FUN_B0748(void)
         input = FUN_1FC38();
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924].f_1C > i) {
-                if (FUN_02CC8(g_C8FA[g_C924].f_10[i]) == 0xD6)
+                if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
                     g_BB7A[i + 3].f_00 = 0x291;
                 else
-                    g_BB7A[i + 3].f_00 = FUN_02CC8(g_C8FA[g_C924].f_10[i]);
+                    g_BB7A[i + 3].f_00 = abs(g_C8FA[g_C924].f_10[i]);
             } else {
                 g_BB7A[i + 3].f_00 = -1;
             }
         }
         for (i = 0; i < 6; i++) {
             if (g_C8FA[g_C924 + 1].f_1C > i) {
-                if (FUN_02CC8(g_C8FA[g_C924].f_10[i]) == 0xD6)
+                if (abs(g_C8FA[g_C924].f_10[i]) == 0xD6)
                     g_BB7A[i + 9].f_00 = 0x291;
                 else
-                    g_BB7A[i + 9].f_00 = FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]);
+                    g_BB7A[i + 9].f_00 = abs(g_C8FA[g_C924 + 1].f_10[i]);
             } else {
                 g_BB7A[i + 9].f_00 = -1;
             }
@@ -152,10 +152,10 @@ void far FUN_B0748(void)
                     spell = g_C8FA[g_C924].f_10[i];
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
-                        FUN_06637(g_C7FC, "Do you wish to abort your ");
+                        strcpy(g_C7FC, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
-                        FUN_065FE(g_C7FC, buf);
-                        FUN_065FE(g_C7FC, " spell?");
+                        strcat(g_C7FC, buf);
+                        strcat(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
                         if (answer == 1) {
                             g_9ECA[0].f_4E = 0;
@@ -175,10 +175,10 @@ void far FUN_B0748(void)
                     slot = i;
                     if (spell == g_9ECA[0].f_52) {
                         spell = -1;
-                        FUN_06637(g_C7FC, "Do you wish to abort your ");
+                        strcpy(g_C7FC, "Do you wish to abort your ");
                         FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
-                        FUN_065FE(g_C7FC, buf);
-                        FUN_065FE(g_C7FC, " spell?");
+                        strcat(g_C7FC, buf);
+                        strcat(g_C7FC, " spell?");
                         answer = FUN_CF300(g_C7FC);
                         if (answer == 1) {
                             g_9ECA[0].f_4E = 0;
@@ -193,10 +193,10 @@ void far FUN_B0748(void)
             }
             if (spell > -1) {
                 if (g_9ECA[0].f_52 > 0) {
-                    FUN_06637(g_C7FC, "Do you wish to abort your ");
+                    strcpy(g_C7FC, "Do you wish to abort your ");
                     FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_52]);
-                    FUN_065FE(g_C7FC, buf);
-                    FUN_065FE(g_C7FC, " spell?");
+                    strcat(g_C7FC, buf);
+                    strcat(g_C7FC, " spell?");
                     answer = FUN_CF300(g_C7FC);
                     if (answer == 1) {
                         g_9ECA[0].f_4E = g_9ECA[0].f_4E - g_9ECA[0].f_50;
@@ -216,7 +216,7 @@ void far FUN_B0748(void)
                 }
             }
         }
-        FUN_224B9(0x25, 0x430, 2);
+        FUN_224B9(FUN_B072F, 2);
         if (done == 0) {
             FUN_1E9D3();
             x0 = 16;
@@ -433,30 +433,30 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     if (g_BDA0 == 1)
         FUN_2467B(g_9134);
     if (target == 0) {
-        FUN_06637(g_C7FC, "Your ");
+        strcpy(g_C7FC, "Your ");
     } else {
-        FUN_06637(g_C7FC, g_9ECA[target].f_01);
-        len = FUN_06699(g_9ECA[target].f_01);
+        strcpy(g_C7FC, g_9ECA[target].f_01);
+        len = strlen(g_9ECA[target].f_01);
         if (g_9ECA[target].f_01[len - 1] == 's')
-            FUN_065FE(g_C7FC, "' ");
+            strcat(g_C7FC, "' ");
         else
-            FUN_065FE(g_C7FC, "'s ");
+            strcat(g_C7FC, "'s ");
     }
-    FUN_065FE(g_C7FC, name);
-    FUN_065FE(g_C7FC, " spell has caused ");
+    strcat(g_C7FC, name);
+    strcat(g_C7FC, " spell has caused ");
     if (caster == 0) {
-        FUN_065FE(g_C7FC, "your ");
+        strcat(g_C7FC, "your ");
     } else {
-        FUN_065FE(g_C7FC, g_9ECA[caster].f_01);
-        len = FUN_06699(g_9ECA[caster].f_01);
+        strcat(g_C7FC, g_9ECA[caster].f_01);
+        len = strlen(g_9ECA[caster].f_01);
         if (g_9ECA[caster].f_01[len - 1] == 's')
-            FUN_065FE(g_C7FC, "' ");
+            strcat(g_C7FC, "' ");
         else
-            FUN_065FE(g_C7FC, "'s ");
+            strcat(g_C7FC, "'s ");
     }
     FUN_08211(buf, 0, &g_912C[spell]);
-    FUN_065FE(g_C7FC, buf);
-    FUN_065FE(g_C7FC, " spell to fizzle.");
+    strcat(g_C7FC, buf);
+    strcat(g_C7FC, " spell to fizzle.");
     FUN_127E3();
     FUN_06DC3();
     FUN_D0CC4(0xA0, 0x50, 1, g_C7FC, 0, pic, -1, 7, 0, 0, 0, 1, 0);
@@ -557,7 +557,7 @@ void far FUN_B1D29(int spell)
         if (g_912C[spell].f_1E > -1)
             g_9132 = FUN_08283("SOUNDFX", g_912C[spell].f_1E, g_998E);
         else
-            g_9132 = FUN_08283("NEWSOUND", FUN_02CC8(g_912C[spell].f_1E), g_998E);
+            g_9132 = FUN_08283("NEWSOUND", abs(g_912C[spell].f_1E), g_998E);
     } else {
         g_9132 = -1;
     }

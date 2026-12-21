@@ -358,7 +358,7 @@ int far FUN_49009(int p1, int p2, int p3)
 void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
 {
     register int unit = p1;
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_8EAB9(unit, g_9226);
     FUN_520E4(31, 6, p2, p3, p4, p5, 1, unit);
 }

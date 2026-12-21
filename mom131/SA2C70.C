@@ -445,34 +445,34 @@ int far FUN_A3D26(int p1, int p2)
         FUN_1291A();
         switch (i) {
         case 0:
-            FUN_06637(g_C7FC, "You find no new spells in the ruins.");
+            strcpy(g_C7FC, "You find no new spells in the ruins.");
             break;
         case 1:
-            FUN_06637(g_C7FC, "You found a ");
+            strcpy(g_C7FC, "You found a ");
             FUN_08211(name, 0, &g_912C[found[0]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell in the ruins.");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell in the ruins.");
             break;
         case 2:
-            FUN_06637(g_C7FC, "You found a ");
+            strcpy(g_C7FC, "You found a ");
             FUN_08211(name, 0, &g_912C[found[0]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell and a ");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell and a ");
             FUN_08211(name, 0, &g_912C[found[1]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell in the ruins.");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell in the ruins.");
             break;
         case 3:
-            FUN_06637(g_C7FC, "You found a ");
+            strcpy(g_C7FC, "You found a ");
             FUN_08211(name, 0, &g_912C[found[0]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell, a ");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell, a ");
             FUN_08211(name, 0, &g_912C[found[1]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell and a ");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell and a ");
             FUN_08211(name, 0, &g_912C[found[2]]);
-            FUN_065FE(g_C7FC, (char *)name);
-            FUN_065FE(g_C7FC, " spell in the ruins.");
+            strcat(g_C7FC, (char *)name);
+            strcat(g_C7FC, " spell in the ruins.");
             break;
         }
         msg = FUN_08283("Spellscr", 0x3C, g_998E);

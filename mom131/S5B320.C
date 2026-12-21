@@ -81,7 +81,7 @@ void far FUN_5B593(int p1, int p2, int p3)
 
     redraw = 0;
     g_9C8E = 0;
-    FUN_181FC(1, 0xee);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
@@ -95,7 +95,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     FUN_5BC07();
     FUN_3FDA8();
     FUN_22515();
-    FUN_224B9(0x2a, 0x268, 1);
+    FUN_224B9(FUN_5B9BC, 1);
     FUN_1A147();
     FUN_7B54B();
     g_C2A6 = 0;
@@ -122,9 +122,9 @@ void far FUN_5B593(int p1, int p2, int p3)
             if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
                 FUN_071FF();
                 FUN_1A147();
-                FUN_06637(g_BFBC, "Do you wish to turn off the \002");
-                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
-                FUN_065FE(g_BFBC, "\001 spell?");
+                strcpy(g_BFBC, "Do you wish to turn off the \002");
+                strcat(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(g_BFBC, "\001 spell?");
                 if (FUN_CF300(g_BFBC) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
                     FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
@@ -135,7 +135,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                         g_BF98 = 0;
                 }
                 FUN_22515();
-                FUN_224B9(0x2a, 0x268, 1);
+                FUN_224B9(FUN_5B9BC, 1);
                 redraw = 1;
                 FUN_D24E0();
                 FUN_1A147();
@@ -175,7 +175,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 FUN_49323(g_C2AC[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
                 FUN_22515();
-                FUN_224B9(0x2a, 0x268, 1);
+                FUN_224B9(FUN_5B9BC, 1);
                 FUN_1A147();
                 FUN_7B54B();
                 redraw = 1;
@@ -229,9 +229,9 @@ void far FUN_5B9BC(void)
     FUN_0C62F(1);
     if (g_C2A8 == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
-        FUN_06637(g_BFBC, "Outpost Of ");
+        strcpy(g_BFBC, "Outpost Of ");
         FUN_08211(g_BFBA, 0, (struct s_912C far *)&g_9CBC[g_9644]);
-        FUN_065FE(g_BFBC, g_BFBA);
+        strcat(g_BFBC, g_BFBA);
         FUN_0CA11(x + 124, y + 6, g_BFBC);
     }
     FUN_3FDDD(x + 114, y + 54);
@@ -294,20 +294,20 @@ void far FUN_5BCC9(int idx)
     FUN_1278A();
     FUN_127E3();
     FUN_06DC3();
-    FUN_181FC(1, 0xee);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_C5229(g_9CBC[idx].f_0E, &g_9CBC[idx]);
     FUN_08211(name, 0, &g_9CBC[idx]);
-    FUN_06637(old, name);
+    strcpy(old, name);
     FUN_22515();
-    FUN_224B9(0x3e, 0x268, 1);
+    FUN_224B9(FUN_5BE73, 1);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 3, 3);
     FUN_0C662(1);
     FUN_0C701(0x67);
     result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
     FUN_0D89A(name);
-    if (FUN_06699(name) < 1) {
-        FUN_06637(name, old);
+    if (strlen(name) < 1) {
+        strcpy(name, old);
     }
     FUN_08211(&g_9CBC[idx], name, 0);
     FUN_22515();

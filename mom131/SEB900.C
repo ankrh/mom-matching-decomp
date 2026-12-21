@@ -17,7 +17,7 @@ void far FUN_EB900(int entry)
     register int e;
 
     FUN_127E3();
-    FUN_181FC(1, 0xee);
+    FUN_181FC(1, &g_00EE[0]);
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)seg + (void near *)0, (void _seg *)g_998E + (void near *)0, 0x8000L);
@@ -117,7 +117,7 @@ void far FUN_EB900(int entry)
     FUN_225C1();
     FUN_127E3();
     FUN_224E9();
-    FUN_224B9(0x25, 0x4f8, 1);
+    FUN_224B9(FUN_EBE7B, 1);
     FUN_1BF7E();
     FUN_224FC();
     FUN_10336((void _seg *)0 + (void near *)g_D49A, (void _seg *)save + (void near *)0, 0xfa0);

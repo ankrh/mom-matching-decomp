@@ -1,6 +1,6 @@
 /*
    FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets g_9C8E to 3 and g_9990 to 5.
-   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with g_3838, shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+   FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
@@ -28,47 +28,47 @@ void far FUN_59350(int p1)
     char names[10][26];
     register int i;
 
-    FUN_06637(key, " (F");
+    strcpy(key, " (F");
     if (p1 == -1) {
-        FUN_06637(names[0], "Surveyor");
-        FUN_065FE(names[0], "\035Q");
-        FUN_065FE(names[0], key);
-        FUN_065FE(names[0], "1)");
-        FUN_06637(names[1], "Cartographer");
-        FUN_065FE(names[1], "\035Q");
-        FUN_065FE(names[1], key);
-        FUN_065FE(names[1], "2)");
-        FUN_06637(names[2], "Apprentice");
-        FUN_065FE(names[2], "\035Q");
-        FUN_065FE(names[2], key);
-        FUN_065FE(names[2], "3)");
-        FUN_06637(names[3], "Historian");
-        FUN_065FE(names[3], "\035Q");
-        FUN_065FE(names[3], key);
-        FUN_065FE(names[3], "4)");
-        FUN_06637(names[4], "Astrologer");
-        FUN_065FE(names[4], "\035Q");
-        FUN_065FE(names[4], key);
-        FUN_065FE(names[4], "5)");
-        FUN_06637(names[5], "Chancellor");
-        FUN_065FE(names[5], "\035Q");
-        FUN_065FE(names[5], key);
-        FUN_065FE(names[5], "6)");
-        FUN_06637(names[6], "Tax Collector");
-        FUN_065FE(names[6], "\035Q");
-        FUN_065FE(names[6], key);
-        FUN_065FE(names[6], "7)");
-        FUN_06637(names[7], "Grand Vizier");
+        strcpy(names[0], "Surveyor");
+        strcat(names[0], "\035Q");
+        strcat(names[0], key);
+        strcat(names[0], "1)");
+        strcpy(names[1], "Cartographer");
+        strcat(names[1], "\035Q");
+        strcat(names[1], key);
+        strcat(names[1], "2)");
+        strcpy(names[2], "Apprentice");
+        strcat(names[2], "\035Q");
+        strcat(names[2], key);
+        strcat(names[2], "3)");
+        strcpy(names[3], "Historian");
+        strcat(names[3], "\035Q");
+        strcat(names[3], key);
+        strcat(names[3], "4)");
+        strcpy(names[4], "Astrologer");
+        strcat(names[4], "\035Q");
+        strcat(names[4], key);
+        strcat(names[4], "5)");
+        strcpy(names[5], "Chancellor");
+        strcat(names[5], "\035Q");
+        strcat(names[5], key);
+        strcat(names[5], "6)");
+        strcpy(names[6], "Tax Collector");
+        strcat(names[6], "\035Q");
+        strcat(names[6], key);
+        strcat(names[6], "7)");
+        strcpy(names[7], "Grand Vizier");
         if (g_9D22 == 1)
-            FUN_065FE(names[7], "*");
-        FUN_065FE(names[7], "\035Q");
-        FUN_065FE(names[7], key);
-        FUN_065FE(names[7], "8)");
-        FUN_06637(names[8], "Mirror");
-        FUN_065FE(names[8], "\035Q");
-        FUN_065FE(names[8], key);
-        FUN_065FE(names[8], "9)");
-        FUN_06637(names[9], g_37C3);
+            strcat(names[7], "*");
+        strcat(names[7], "\035Q");
+        strcat(names[7], key);
+        strcat(names[7], "8)");
+        strcpy(names[8], "Mirror");
+        strcat(names[8], "\035Q");
+        strcat(names[8], key);
+        strcat(names[8], "9)");
+        strcpy(names[9], "");
         for (i = 0; i < 10; i++)
             labels[i] = names[i];
         FUN_7B67D();
@@ -120,52 +120,52 @@ void far FUN_596A8(void)
     register int i;
     register int rate;
 
-    FUN_06637(gold, " gold,");
-    FUN_06637(unrest, "% unrest");
+    strcpy(gold, " gold,");
+    strcpy(unrest, "% unrest");
     rate = g_9ECA[g_BD8C].f_58;
-    FUN_06637(buf[0], "0");
-    FUN_065FE(buf[0], gold);
-    FUN_065FE(buf[0], "\x1d;");
-    FUN_065FE(buf[0], "0");
-    FUN_065FE(buf[0], unrest);
-    FUN_06637(buf[1], ".5");
-    FUN_065FE(buf[1], gold);
-    FUN_065FE(buf[1], "\x1d" "6");
-    FUN_065FE(buf[1], "10");
-    FUN_065FE(buf[1], unrest);
-    FUN_06637(buf[2], "1");
-    FUN_065FE(buf[2], gold);
-    FUN_065FE(buf[2], "\x1d" "4");
-    FUN_065FE(buf[2], "20");
-    FUN_065FE(buf[2], unrest);
-    FUN_06637(buf[3], "1.5");
-    FUN_065FE(buf[3], gold);
-    FUN_065FE(buf[3], "\x1d" "4");
-    FUN_065FE(buf[3], "30");
-    FUN_065FE(buf[3], unrest);
-    FUN_06637(buf[4], "2");
-    FUN_065FE(buf[4], gold);
-    FUN_065FE(buf[4], "\x1d" "4");
-    FUN_065FE(buf[4], "45");
-    FUN_065FE(buf[4], unrest);
-    FUN_06637(buf[5], "2.5");
-    FUN_065FE(buf[5], gold);
-    FUN_065FE(buf[5], "\x1d" "4");
-    FUN_065FE(buf[5], "60");
-    FUN_065FE(buf[5], unrest);
-    FUN_06637(buf[6], "3");
-    FUN_065FE(buf[6], gold);
-    FUN_065FE(buf[6], "\x1d" "4");
-    FUN_065FE(buf[6], "75");
-    FUN_065FE(buf[6], unrest);
+    strcpy(buf[0], "0");
+    strcat(buf[0], gold);
+    strcat(buf[0], "\x1d;");
+    strcat(buf[0], "0");
+    strcat(buf[0], unrest);
+    strcpy(buf[1], ".5");
+    strcat(buf[1], gold);
+    strcat(buf[1], "\x1d" "6");
+    strcat(buf[1], "10");
+    strcat(buf[1], unrest);
+    strcpy(buf[2], "1");
+    strcat(buf[2], gold);
+    strcat(buf[2], "\x1d" "4");
+    strcat(buf[2], "20");
+    strcat(buf[2], unrest);
+    strcpy(buf[3], "1.5");
+    strcat(buf[3], gold);
+    strcat(buf[3], "\x1d" "4");
+    strcat(buf[3], "30");
+    strcat(buf[3], unrest);
+    strcpy(buf[4], "2");
+    strcat(buf[4], gold);
+    strcat(buf[4], "\x1d" "4");
+    strcat(buf[4], "45");
+    strcat(buf[4], unrest);
+    strcpy(buf[5], "2.5");
+    strcat(buf[5], gold);
+    strcat(buf[5], "\x1d" "4");
+    strcat(buf[5], "60");
+    strcat(buf[5], unrest);
+    strcpy(buf[6], "3");
+    strcat(buf[6], gold);
+    strcat(buf[6], "\x1d" "4");
+    strcat(buf[6], "75");
+    strcat(buf[6], unrest);
     if (rate > 6)
         rate = 6;
     for (i = 0; i < 7; i++) {
         if (i == rate)
-            FUN_065FE(buf[i], g_3838);
+            strcat(buf[i], "*");
         labels[i] = buf[i];
     }
-    FUN_06637(buf[7], g_37C3);
+    strcpy(buf[7], "");
     labels[7] = buf[7];
     FUN_7B64A();
     choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
@@ -187,7 +187,7 @@ void far FUN_599B1(void)
     FUN_138DC(g_C2A4);
     FUN_0F3BB(0, 255);
     FUN_0F280();
-    FUN_224B9(0x2f, 0x260, 1);
+    FUN_224B9(FUN_59AA4, 1);
     FUN_1A147();
     FUN_7B3B8();
     done = 0;
@@ -219,19 +219,19 @@ void far FUN_59AA4(void)
     char space[4], months[12][12];
     register int first, turn;
 
-    FUN_06637(space, " ");
-    FUN_06637(months[0], "January");
-    FUN_06637(months[1], "February");
-    FUN_06637(months[2], "March");
-    FUN_06637(months[3], "April");
-    FUN_06637(months[4], "May");
-    FUN_06637(months[5], "June");
-    FUN_06637(months[6], "July");
-    FUN_06637(months[7], "August");
-    FUN_06637(months[8], "September");
-    FUN_06637(months[9], "October");
-    FUN_06637(months[10], "November");
-    FUN_06637(months[11], "December");
+    strcpy(space, " ");
+    strcpy(months[0], "January");
+    strcpy(months[1], "February");
+    strcpy(months[2], "March");
+    strcpy(months[3], "April");
+    strcpy(months[4], "May");
+    strcpy(months[5], "June");
+    strcpy(months[6], "July");
+    strcpy(months[7], "August");
+    strcpy(months[8], "September");
+    strcpy(months[9], "October");
+    strcpy(months[10], "November");
+    strcpy(months[11], "December");
     colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
     FUN_1278A();
     FUN_13913(0, 0, g_C2A4);
@@ -241,9 +241,9 @@ void far FUN_59AA4(void)
     FUN_0C701(0xf6); FUN_0C62F(0xfe);
     FUN_0CA11(160,10,"History Of Wizards Power");
     year=g_BD90/12; month=g_BD90%12;
-    FUN_06637(g_BFBC,months[month]);
-    FUN_05CD0(year+1400,g_BFBA,10);
-    FUN_065FE(g_BFBC,space); FUN_065FE(g_BFBC,g_BFBA);
+    strcpy(g_BFBC,months[month]);
+    itoa(year+1400,g_BFBA,10);
+    strcat(g_BFBC,space); strcat(g_BFBC,g_BFBA);
     FUN_0C54E(2,15,0,0); FUN_0C62F(0xfe);
     FUN_0C9DC(309,11,g_BFBC);
     FUN_0BB1E(16,183,303,183,180);
@@ -330,7 +330,7 @@ void far FUN_5A0F5(void)
     FUN_0F3BB(0, 255);
     FUN_0F280();
     FUN_1295D();
-    FUN_224B9(0x3e, 0x260, 1);
+    FUN_224B9(FUN_5A213, 1);
     FUN_1A147();
     FUN_7B3EB();
     g_C2A0 = 20;
@@ -368,7 +368,7 @@ void far FUN_5A213(void)
     char space[4];
     register int j, y;
 
-    FUN_06637(space, " ");
+    strcpy(space, " ");
     colors[0] = 0xac;
     colors[1] = 0xd8;
     colors[2] = 0x7c;
@@ -386,17 +386,17 @@ void far FUN_5A213(void)
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
-    FUN_06637(g_BFBC, "Army");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Strength");
+    strcpy(g_BFBC, "Army");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Strength");
     FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x17, g_BFBC);
-    FUN_06637(g_BFBC, "Magic");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Power");
+    strcpy(g_BFBC, "Magic");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Power");
     FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x48, g_BFBC);
-    FUN_06637(g_BFBC, "Spell");
-    FUN_065FE(g_BFBC, space);
-    FUN_065FE(g_BFBC, "Research");
+    strcpy(g_BFBC, "Spell");
+    strcat(g_BFBC, space);
+    strcat(g_BFBC, "Research");
     FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x79, g_BFBC);
     FUN_0C54E(0, 15, 0, 0);
     FUN_0C701(0xf6);
@@ -434,7 +434,7 @@ void far FUN_5A539(void)
     register int done, input;
 
     g_BFBC = FUN_07AD2(100);
-    FUN_224B9(0x48, 0x260, 1);
+    FUN_224B9((void (far *)(void))FUN_5A6F0, 1);
     FUN_1A147();
     g_C296 = g_BD86;
     g_C29C = 16;
@@ -500,7 +500,7 @@ int far FUN_5A6F0(void)
     colors[2] = g_00AA[6][2];
     colors[3] = 0xc9;
     colors[4] = g_00AA[6][4];
-    colors[5] = g_00AA[7][0];
+    colors[5] = g_00CD;
     FUN_1278A();
     switch (g_C296) {
     case 0:
@@ -554,7 +554,7 @@ void far FUN_5A906(int plane)
     colors[2] = g_00AA[6][2];
     colors[3] = 0xc9;
     colors[4] = g_00AA[6][4];
-    colors[5] = g_00AA[7][0];
+    colors[5] = g_00CD;
     FUN_1278A();
     pic = FUN_08266("RELOAD", 2, g_998E);
     FUN_13913(0, 0, pic);
@@ -585,10 +585,10 @@ void far FUN_5A906(int plane)
     FUN_0C701(0x19);
     FUN_0C62F(0xef);
     if (plane == 0)
-        FUN_06637(g_BFBC, "Arcanus");
+        strcpy(g_BFBC, "Arcanus");
     else
-        FUN_06637(g_BFBC, "Myrror");
-    FUN_065FE(g_BFBC, " Plane");
+        strcpy(g_BFBC, "Myrror");
+    strcat(g_BFBC, " Plane");
     FUN_0CA11(0xa0, 0xc, g_BFBC);
     for (i = 0; i < 30; i++) {
         if (g_9CCC[i].f_02 == plane

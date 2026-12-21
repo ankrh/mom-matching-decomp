@@ -98,7 +98,7 @@ void far FUN_858B0(void)
     g_C522[3] = 0;
     g_C522[4] = 319;
     g_C522[5] = 199;
-    FUN_181FC(1, (int)g_C522);
+    FUN_181FC(1, (struct s_00EE *)g_C522);
 }
 
 void far FUN_85B59(void)
@@ -132,7 +132,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     char name[20];
     int done;
 
-    FUN_224B9(0x25, 0x388, 2);
+    FUN_224B9(FUN_85B59, 2);
     g_C8FC = 0;
     if (spell == 0) {
         g_C8A6 = 1;
@@ -192,10 +192,10 @@ int far FUN_85BF7(int spell, int *px, int *py)
     click = FUN_1DB79(0x107, 0xBA, "", g_C422, "\x1b", -1);
     done = 0;
     while (done == 0) {
-        FUN_06637(g_C7FC, "Select a target for a ");
+        strcpy(g_C7FC, "Select a target for a ");
         FUN_08211(name, 0, &g_912C[spell]);
-        FUN_065FE(g_C7FC, name);
-        FUN_065FE(g_C7FC, " spell.");
+        strcat(g_C7FC, name);
+        strcat(g_C7FC, " spell.");
         FUN_07246();
         input = FUN_1FC38();
         if (input == click) {
@@ -226,14 +226,14 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             done = 0;
                             FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
                             FUN_08211(name, 0, &g_912C[spell]);
-                            FUN_065FE(g_C7FC, name);
+                            strcat(g_C7FC, name);
                             FUN_CF622(g_C7FC);
                         }
                         if (spell == 0x40 && g_922A[unit].f_0B < 15) {
                             done = 0;
                             FUN_08C3F("message", 0, g_C7FC, 0x45, 1, 0x96);
                             FUN_08211(name, 0, &g_912C[spell]);
-                            FUN_065FE(g_C7FC, name);
+                            strcat(g_C7FC, name);
                             FUN_CF622(g_C7FC);
                         }
                         if (spell == 0x7A && g_922A[unit].f_0B != 0x12 && g_922A[unit].f_0B != 0x14) {
@@ -257,17 +257,17 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 if (g_922A[unit].f_33 > 0) {
                                     done = 0;
                                     FUN_08211(name, 0, &g_912C[spell]);
-                                    FUN_06637(g_C7FC, "That unit already has ");
-                                    FUN_065FE(g_C7FC, name);
-                                    FUN_065FE(g_C7FC, " cast on it");
+                                    strcpy(g_C7FC, "That unit already has ");
+                                    strcat(g_C7FC, name);
+                                    strcat(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
                             } else if (g_922A[unit].f_22 & g_912C[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &g_912C[spell]);
-                                FUN_06637(g_C7FC, "That unit already has ");
-                                FUN_065FE(g_C7FC, name);
-                                FUN_065FE(g_C7FC, " cast on it");
+                                strcpy(g_C7FC, "That unit already has ");
+                                strcat(g_C7FC, name);
+                                strcat(g_C7FC, " cast on it");
                                 FUN_CF622(g_C7FC);
                             } else {
                                 if (g_912C[spell].f_17 == 1 && (g_922A[unit].f_18 & 8)) {
@@ -299,17 +299,17 @@ int far FUN_85BF7(int spell, int *px, int *py)
                                 if (g_922A[unit].f_22 & 0x800) {
                                     done = 0;
                                     FUN_08211(name, 0, &g_912C[spell]);
-                                    FUN_06637(g_C7FC, "That unit already has ");
-                                    FUN_065FE(g_C7FC, name);
-                                    FUN_065FE(g_C7FC, " cast on it");
+                                    strcpy(g_C7FC, "That unit already has ");
+                                    strcat(g_C7FC, name);
+                                    strcat(g_C7FC, " cast on it");
                                     FUN_CF622(g_C7FC);
                                 }
                             } else if (mask & g_912C[spell].f_20.l) {
                                 done = 0;
                                 FUN_08211(name, 0, &g_912C[spell]);
-                                FUN_06637(g_C7FC, "That unit already has ");
-                                FUN_065FE(g_C7FC, name);
-                                FUN_065FE(g_C7FC, " cast on it");
+                                strcpy(g_C7FC, "That unit already has ");
+                                strcat(g_C7FC, name);
+                                strcat(g_C7FC, " cast on it");
                                 FUN_CF622(g_C7FC);
                             } else {
                                 if (spell == 0x63 && (g_922A[unit].f_1A & 8)) {
@@ -393,17 +393,17 @@ int far FUN_85BF7(int spell, int *px, int *py)
             }
         }
         if (done == 0) {
-            FUN_06637(g_C7FC, "Select a target for a ");
+            strcpy(g_C7FC, "Select a target for a ");
             FUN_08211(name, 0, &g_912C[spell]);
-            FUN_065FE(g_C7FC, name);
-            FUN_065FE(g_C7FC, " spell.");
+            strcat(g_C7FC, name);
+            strcat(g_C7FC, " spell.");
             FUN_85B59();
             FUN_06DC3();
             FUN_0726C(2);
         }
     }
     FUN_1E9D3();
-    FUN_224B9(0x20, 0x318, 2);
+    FUN_224B9(FUN_767A0, 2);
     return unit;
 }
 
@@ -423,8 +423,8 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     } else {
         g_922A[unit].f_48 = x;
         g_922A[unit].f_4A = y;
-        step = FUN_02CC8(g_922A[unit].f_44 - x);
-        dist = FUN_02CC8(g_922A[unit].f_46 - y);
+        step = abs(g_922A[unit].f_44 - x);
+        dist = abs(g_922A[unit].f_46 - y);
         if (step > dist)
             dist = step;
     }
@@ -986,21 +986,21 @@ void far FUN_88174(int unit, int spell)
     char name[20];
 
     if (unit >= 20) {
-        FUN_06637(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
-        FUN_065FE(g_C7FC, " has cast ");
+        strcpy(g_C7FC, &g_9ECA[unit - 20].f_01[0]);
+        strcat(g_C7FC, " has cast ");
     } else if (g_9EC2[g_922A[unit].f_30].f_06 > -1) {
-        FUN_06637(g_C7FC,
+        strcpy(g_C7FC,
                   g_9ECA[g_922A[unit].f_35].f_76[g_9EC2[g_922A[unit].f_30].f_06].f_02);
-        FUN_065FE(g_C7FC, " has cast ");
+        strcat(g_C7FC, " has cast ");
     } else {
-        FUN_06637(g_C7FC, "The ");
-        FUN_065FE(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
+        strcpy(g_C7FC, "The ");
+        strcat(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
         if (g_922A[unit].f_13 > 1)
-            FUN_065FE(g_C7FC, " have cast ");
+            strcat(g_C7FC, " have cast ");
         else
-            FUN_065FE(g_C7FC, " has cast ");
+            strcat(g_C7FC, " has cast ");
     }
-    FUN_065FE(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &g_912C[spell]), name) : "summon demon");
+    strcat(g_C7FC, spell != 0 ? (FUN_08211(name, 0, &g_912C[spell]), name) : "summon demon");
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     FUN_0C6BD(0, colors);

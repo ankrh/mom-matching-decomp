@@ -88,7 +88,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     g_C1E2 = unit;
     FUN_1E9D3();
     FUN_22515();
-    FUN_224B9(0x2f, 0x240, 1);
+    FUN_224B9(FUN_529D6, 1);
     FUN_1A147();
     FUN_7B484(mode);
     g_C190 = 0;
@@ -164,7 +164,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     FUN_1A147();
                     FUN_616D0(selected, g_C1E8 + 0x10, g_C1E6 + 0x74 + (i + 1) * 17);
                     FUN_22515();
-                    FUN_224B9(0x2f, 0x240, 1);
+                    FUN_224B9(FUN_529D6, 1);
                     FUN_1FC82(2);
                     redraw = 1;
                     FUN_07CF0(g_998E);
@@ -199,7 +199,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                 } else {
                     FUN_22515();
-                    FUN_224B9(0x2f, 0x240, 1);
+                    FUN_224B9(FUN_529D6, 1);
                     redraw = 1;
                     FUN_07CF0(g_998E);
                     FUN_07CC2(g_998E);
@@ -227,14 +227,14 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         if (input == g_C182) {
             FUN_071FF();
             if (g_9EC2[g_C1E2].f_06 == -1) {
-                FUN_06637(g_BFBC, "Do you wish to disband the unit of \x02");
-                FUN_065FE(g_BFBC, g_019C[g_9EC2[g_C1E2].f_05].f_00);
+                strcpy(g_BFBC, "Do you wish to disband the unit of \x02");
+                strcat(g_BFBC, g_019C[g_9EC2[g_C1E2].f_05].f_00);
             } else {
                 "\x01?";
-                FUN_06637(g_BFBC, "Do you wish to dismiss \x02");
-                FUN_065FE(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[g_C1E2].f_06].f_02);
+                strcpy(g_BFBC, "Do you wish to dismiss \x02");
+                strcat(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[g_C1E2].f_06].f_02);
             }
-            FUN_065FE(g_BFBC, "\x01?");
+            strcat(g_BFBC, "\x01?");
             FUN_1A147();
             if (FUN_CF300(g_BFBC) == 1) {
                 done = 1;
@@ -246,7 +246,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 FUN_4E3F2();
             }
             FUN_22515();
-            FUN_224B9(0x2f, 0x240, 1);
+            FUN_224B9(FUN_529D6, 1);
             FUN_7B484(mode);
             FUN_541D9(g_C192, g_C190, 0);
             redraw = 1;
@@ -340,12 +340,12 @@ void far FUN_52AB9(int x, int y, int mode, int unit, int a, int b, int c)
         g_9CBC[g_9644].f_1C = w;
         xoff = 4;
         FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0x22, "Cost");
-        FUN_05CD0(cost, g_C7FC, 10);
+        itoa(cost, g_C7FC, 10);
         if (kind == 1) {
-            FUN_065FE(g_C7FC, "(");
-            FUN_05CD0(g_019C[type].f_0A, buf, 10);
-            FUN_065FE(g_C7FC, buf);
-            FUN_065FE(g_C7FC, ")");
+            strcat(g_C7FC, "(");
+            itoa(g_019C[type].f_0A, buf, 10);
+            strcat(g_C7FC, buf);
+            strcat(g_C7FC, ")");
         }
         FUN_0CC63(xoff + g_C1E8 + 0x49, g_C1E6 + 0x22, g_C7FC);
     }
@@ -502,7 +502,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, int a, int b, int c)
         if (g_938C[u2].f_20 == 0)
             FUN_0CA4C(xoff + g_C1E8 + 0x5c, g_C1E6 + 0x30, g_938C[u2].f_20);
         else {
-            n = FUN_02CC8(g_938C[u2].f_20);
+            n = abs(g_938C[u2].f_20);
             for (i = 0; i < n; i++)
                 FUN_13913(xoff + g_C1E8 + i * 9 + 0x59, g_C1E6 + 0x31, g_97A0);
         }
@@ -524,18 +524,18 @@ void far FUN_52AB9(int x, int y, int mode, int unit, int a, int b, int c)
         FUN_0C5D5(2, 0xf, 0, 0);
         FUN_0C662(1);
         FUN_0C63A(1);
-        FUN_06637(g_C7FC, "");
+        strcpy(g_C7FC, "");
         k = 0;
         for (i = 0; i < count; i++) {
             FUN_62B5C(&k, count, g_C7FC);
             if (list[i] < 100) {
                 FUN_08211(buf, 0, &g_938C[list[i]]);
-                FUN_065FE(g_C7FC, buf);
+                strcat(g_C7FC, buf);
             } else
-                FUN_065FE(g_C7FC, g_019C[list[i] - 100].f_00);
+                strcat(g_C7FC, g_019C[list[i] - 100].f_00);
         }
         if (count > 0)
-            FUN_065FE(g_C7FC, ".");
+            strcat(g_C7FC, ".");
         FUN_0E3D1(ax, ay, 100, g_C7FC, 0);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
@@ -565,7 +565,7 @@ void far FUN_538A9(int x, int y, int unit)
         if (g_9EC2[i].f_17 & 0x20)
             bonus = 0;
     } else {
-        i = FUN_02CC8(i);
+        i = abs(i);
         base = g_019C[i].f_0C;
         extra = 0;
         bonus = 1;
@@ -849,7 +849,7 @@ void far FUN_541D9(int list, int count, int start)
     for (i = 0; i < n; i++) {
         if (((struct s_5DDD5 *)list)->f_4B0[i + g_C18C] == -99L) {
             if (((struct s_5DDD5 *)list)->f_5A0[i + g_C18C] < 0)
-                g_BB7A[base + i + 11].f_00 = FUN_02CC8(((struct s_5DDD5 *)list)->f_5A0[i + g_C18C]);
+                g_BB7A[base + i + 11].f_00 = abs(((struct s_5DDD5 *)list)->f_5A0[i + g_C18C]);
         } else if (g_C18C == 0 && g_C178 == 1)
             g_BB7A[base + i + 11].f_00 = ((struct s_5DDD5 *)list)->f_5A0[i + g_C18C];
         else

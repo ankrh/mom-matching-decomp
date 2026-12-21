@@ -11,7 +11,7 @@ void far FUN_957C0(void)
     int i;
     int flag;
     FUN_0FF48(g_5E92);
-    FUN_181FC(1, 0x106);
+    FUN_181FC(1, &g_00EE[2]);
     FUN_BC4A0();
     FUN_BF643();
     FUN_CAB1F();
@@ -48,16 +48,16 @@ void far FUN_957C0(void)
             }
         }
         FUN_BE267();
-        FUN_181FC(1, 0x106);
+        FUN_181FC(1, &g_00EE[2]);
         FUN_EDB58();
         FUN_6551B();
         FUN_687F0();
-        FUN_181FC(1, 0x106);
+        FUN_181FC(1, &g_00EE[2]);
         FUN_67A20();
-        FUN_181FC(1, 0x106);
+        FUN_181FC(1, &g_00EE[2]);
         FUN_6885B();
         FUN_690DF();
-        FUN_181FC(1, 0x106);
+        FUN_181FC(1, &g_00EE[2]);
         FUN_6948F();
         FUN_69CE8();
         FUN_BF5BF();
@@ -92,7 +92,7 @@ void far FUN_957C0(void)
     FUN_BFB20();
     FUN_BC4A0();
     g_5E92 = FUN_0FF59();
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
 }
 
 void far FUN_95A5C(void)

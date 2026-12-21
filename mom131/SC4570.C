@@ -308,7 +308,7 @@ retry:
     pick = FUN_0FFA8(20) - 1;
     for (i = 0; i < g_BD94; i++) {
         FUN_08211(name, 0, (struct s_912C far *)&g_9CBC[i]);
-        if (FUN_06659(name, names + pick * 14) == 0) {
+        if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
             } else {

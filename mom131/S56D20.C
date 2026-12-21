@@ -30,7 +30,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_1A147();
     FUN_95E3B();
     FUN_22515();
-    FUN_224B9(0x25, 0x250, 1);
+    FUN_224B9(FUN_56E4C, 1);
     FUN_7B352();
     g_C25A = 0x4B;
     g_C258 = 2;
@@ -81,7 +81,7 @@ void far FUN_56E4C(void)
     register int count;
     register int x;
 
-    FUN_06637(space, " ");
+    strcpy(space, " ");
     helps[0] = 0x2B5;
     helps[1] = 0x2B6;
     helps[2] = 0x2C1;
@@ -119,18 +119,18 @@ void far FUN_56E4C(void)
     if (g_C254 != g_BD8C) {
         relation = (g_9ECA[g_C254].f_152[g_BD8C] + 100) / 20;
         FUN_0C54E(1, 15, 0, 0);
-        FUN_06637(g_BFBC, "Relations:");
-        FUN_065FE(g_BFBC, space);
-        FUN_065FE(g_BFBC, g_35A4[relation]);
+        strcpy(g_BFBC, "Relations:");
+        strcat(g_BFBC, space);
+        strcat(g_BFBC, g_35A4[relation]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x19, g_BFBC);
         g_BB7A[14].f_00 = 0x10F;
         g_BB7A[14].f_02 = g_C25A + 0x3B;
         g_BB7A[14].f_04 = g_C258 + 0x19;
         g_BB7A[14].f_06 = g_C25A + 0x9F;
         g_BB7A[14].f_08 = g_C258 + 0x20;
-        FUN_06637(g_BFBC, "Treaties:");
-        FUN_065FE(g_BFBC, space);
-        FUN_065FE(g_BFBC, g_35A4[g_9ECA[g_C254].f_158[g_BD8C] + 11]);
+        strcpy(g_BFBC, "Treaties:");
+        strcat(g_BFBC, space);
+        strcat(g_BFBC, g_35A4[g_9ECA[g_C254].f_158[g_BD8C] + 11]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x21, g_BFBC);
         g_BB7A[15].f_00 = -1;
         if (g_9ECA[g_C254].f_158[g_BD8C] == 1)
@@ -141,18 +141,18 @@ void far FUN_56E4C(void)
         g_BB7A[15].f_04 = g_C258 + 0x21;
         g_BB7A[15].f_06 = g_C25A + 0x9F;
         g_BB7A[15].f_08 = g_C258 + 0x28;
-        FUN_06637(g_BFBC, "Personality:");
-        FUN_065FE(g_BFBC, space);
-        FUN_065FE(g_BFBC, (char *)g_1F8C[g_9ECA[g_C254].f_18 + 24]);
+        strcpy(g_BFBC, "Personality:");
+        strcat(g_BFBC, space);
+        strcat(g_BFBC, (char *)g_1F8C[g_9ECA[g_C254].f_18 + 24]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x29, g_BFBC);
         g_BB7A[16].f_00 = g_9ECA[g_C254].f_18 + 0x30E;
         g_BB7A[16].f_02 = g_C25A + 0x3B;
         g_BB7A[16].f_04 = g_C258 + 0x29;
         g_BB7A[16].f_06 = g_C25A + 0x9F;
         g_BB7A[16].f_08 = g_C258 + 0x30;
-        FUN_06637(g_BFBC, "Objective:");
-        FUN_065FE(g_BFBC, space);
-        FUN_065FE(g_BFBC, (char *)g_1FC8[g_9ECA[g_C254].f_1A + 6]);
+        strcpy(g_BFBC, "Objective:");
+        strcat(g_BFBC, space);
+        strcat(g_BFBC, (char *)g_1FC8[g_9ECA[g_C254].f_1A + 6]);
         FUN_0CC63(g_C25A + 0x3B, g_C258 + 0x31, g_BFBC);
         g_BB7A[17].f_00 = g_9ECA[g_C254].f_1A + 0x314;
         g_BB7A[17].f_02 = g_C25A + 0x3B;
@@ -184,7 +184,7 @@ void far FUN_56E4C(void)
     g_BB7A[11].f_00 = -1;
     g_BB7A[12].f_00 = -1;
     g_BB7A[13].f_00 = -1;
-    FUN_06637(g_BFBC, "");
+    strcpy(g_BFBC, "");
     count = 0;
     retorts = &g_9ECA[g_C254].f_64;
     for (i = 0; i < 18; i++) {
@@ -195,7 +195,7 @@ void far FUN_56E4C(void)
         FUN_0C62F(0xEA);
         FUN_0C54E(1, 15, 0, 0);
         FUN_0C662(1);
-        FUN_06637(g_BFBC, "");
+        strcpy(g_BFBC, "");
         x0 = g_C25A + 13;
         x = x0;
         y = g_C258 + 0x6F;
@@ -203,10 +203,10 @@ void far FUN_56E4C(void)
             y = y - 2;
         unused = 0;
         for (i = 0; i < count; i++) {
-            FUN_06637(g_BFBC, g_0130[list[i]]);
+            strcpy(g_BFBC, g_0130[list[i]]);
             if (i + 1 != count) {
-                FUN_065FE(g_BFBC, i + 2 == count ? (FUN_065FE(g_BFBC, space), "and") : ",");
-                FUN_065FE(g_BFBC, space);
+                strcat(g_BFBC, i + 2 == count ? (strcat(g_BFBC, space), "and") : ",");
+                strcat(g_BFBC, space);
             }
             width = FUN_0E26A(g_BFBC);
             if (x + width > x0 + 0x9B) {
@@ -220,7 +220,7 @@ void far FUN_56E4C(void)
             g_BB7A[i + 8].f_08 = y + 5;
             g_BB7A[i + 8].f_00 = helps[list[i]];
             x = x + width + 1;
-            FUN_06637(g_BFBC, "");
+            strcpy(g_BFBC, "");
         }
         FUN_0CC63(x, y, ".");
     }
@@ -231,11 +231,11 @@ void far FUN_56E4C(void)
     for (i = 0; i < 6; i++) {
         hero = g_9ECA[g_C254].f_76[i].f_00;
         if (hero > -1 && g_9EC2[hero].f_03 != -1) {
-            FUN_06637(g_BFBC, g_9ECA[g_C254].f_76[i].f_02);
-            FUN_065FE(g_BFBC, space);
-            FUN_065FE(g_BFBC, "The");
-            FUN_065FE(g_BFBC, space);
-            FUN_065FE(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
+            strcpy(g_BFBC, g_9ECA[g_C254].f_76[i].f_02);
+            strcat(g_BFBC, space);
+            strcat(g_BFBC, "The");
+            strcat(g_BFBC, space);
+            strcat(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
             FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
             count++;
         }

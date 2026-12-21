@@ -29,7 +29,7 @@ int g_C166;
 int g_C168;
 int g_C16A;
 int g_C16C;
-struct s_C16E *g_C16E;
+struct s_00EE *g_C16E;
 int g_C170;
 int g_C172;
 int g_C174;
@@ -63,7 +63,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_4D9D7();
     FUN_0C62F(0);
     FUN_22515();
-    FUN_224B9(42, 560, 1);
+    FUN_224B9(FUN_50B84, 1);
     FUN_50CC9();
     FUN_50CFA(g_C164, spell);
     FUN_4E310();
@@ -95,7 +95,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_D24E0();
             FUN_4A5FE();
             FUN_22515();
-            FUN_224B9(42, 560, 1);
+            FUN_224B9(FUN_50B84, 1);
             FUN_50F0A();
         }
         if (input == g_9740) {
@@ -109,7 +109,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             }
             if (id != -1) {
                 FUN_071FF();
-                id = FUN_02CC8(id);
+                id = abs(id);
                 if (g_C164 == 4) {
                     done = FUN_50E5B(g_9750, g_974E);
                 } else {
@@ -188,7 +188,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(g_C164, spell);
-                                FUN_224B9(42, 560, 1);
+                                FUN_224B9(FUN_50B84, 1);
                                 FUN_50F0A();
                                 FUN_1A147();
                                 FUN_7B57E();
@@ -212,7 +212,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50DE8();
                                 FUN_50CC9();
                                 FUN_50CFA(g_C164, spell);
-                                FUN_224B9(42, 560, 1);
+                                FUN_224B9(FUN_50B84, 1);
                                 FUN_50F0A();
                                 FUN_D24E0();
                                 FUN_4A5FE();
@@ -236,7 +236,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 done = FUN_50E5B(g_9750, g_974E);
             }
         }
-        if (FUN_02CC8(input) == g_973E) {
+        if (abs(input) == g_973E) {
             FUN_071FF();
             FUN_4E61C(&sx, &sy, (g_BD8A + 6) % 60, g_BD88 + 5, 58, 30);
             g_974C = g_9744 + sx;
@@ -252,7 +252,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             id = g_964C[g_974E][g_9750];
             if (id != -1) {
                 FUN_071FF();
-                id = FUN_02CC8(id);
+                id = abs(id);
                 if (id < 1000) {
                     if (g_9EC2[id].f_03 == g_BD8C) {
                         if (g_C164 == 0 || g_C164 == 1) {
@@ -260,7 +260,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = g_974E * 18 + 20;
                             FUN_1A147();
                             FUN_5EC80(id, 0, sx, sy);
-                            FUN_224B9(42, 560, 1);
+                            FUN_224B9(FUN_50B84, 1);
                             FUN_50CC9();
                             FUN_50CFA(g_C164, spell);
                             FUN_50F0A();
@@ -276,7 +276,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sy = g_974E * 18 + 20;
                             FUN_1A147();
                             FUN_5EC80(id, 0, sx, sy);
-                            FUN_224B9(42, 560, 1);
+                            FUN_224B9(FUN_50B84, 1);
                             FUN_50CC9();
                             FUN_50CFA(g_C164, spell);
                             FUN_50F0A();
@@ -314,7 +314,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         g_9644 = id;
                         FUN_1A147();
                         FUN_3D460();
-                        FUN_224B9(42, 560, 1);
+                        FUN_224B9(FUN_50B84, 1);
                         FUN_50CC9();
                         FUN_50CFA(g_C164, spell);
                         FUN_50F0A();
@@ -338,7 +338,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         redraw = 0;
     }
-    FUN_181FC(1, 0xEE);
+    FUN_181FC(1, &g_00EE[0]);
     FUN_1A147();
     FUN_22515();
     FUN_1E9D3();
@@ -425,22 +425,22 @@ void far FUN_50CC9(void)
 
 void far FUN_50CFA(int kind, char *spell)
 {
-    FUN_06637(g_C148, "Select a");
+    strcpy(g_C148, "Select a");
     switch (kind) {
-    case 0: FUN_065FE(g_C148, " friendly unit "); break;
-    case 1: FUN_065FE(g_C148, " friendly group "); break;
-    case 2: FUN_065FE(g_C148, "n enemy unit "); break;
-    case 3: FUN_065FE(g_C148, "n enemy group "); break;
-    case 4: FUN_065FE(g_C148, " space "); break;
-    case 5: FUN_065FE(g_C148, " friendly city "); break;
-    case 6: FUN_065FE(g_C148, "n enemy city "); break;
-    case 7: FUN_065FE(g_C148, " magic node "); break;
+    case 0: strcat(g_C148, " friendly unit "); break;
+    case 1: strcat(g_C148, " friendly group "); break;
+    case 2: strcat(g_C148, "n enemy unit "); break;
+    case 3: strcat(g_C148, "n enemy group "); break;
+    case 4: strcat(g_C148, " space "); break;
+    case 5: strcat(g_C148, " friendly city "); break;
+    case 6: strcat(g_C148, "n enemy city "); break;
+    case 7: strcat(g_C148, " magic node "); break;
     }
-    FUN_065FE(g_C148, "as the target for ");
-    FUN_065FE(g_C148, FUN_62B9B((int)spell));
-    FUN_065FE(g_C148, " \002");
-    FUN_065FE(g_C148, spell);
-    FUN_065FE(g_C148, "\001 spell.");
+    strcat(g_C148, "as the target for ");
+    strcat(g_C148, FUN_62B9B((int)spell));
+    strcat(g_C148, " \002");
+    strcat(g_C148, spell);
+    strcat(g_C148, "\001 spell.");
 }
 
 void far FUN_50DB3(int *x, int *y, int a, int b)
@@ -548,7 +548,7 @@ void far FUN_50F0A(void)
                 g_C16E[i].f_00 = 3;
                 id = g_964C[row][col];
                 if (id != -1) {
-                    id = FUN_02CC8(id);
+                    id = abs(id);
                     if (id < 1000) {
                         switch (g_C164) {
                         case 0:
@@ -601,7 +601,7 @@ void far FUN_50F0A(void)
             i++;
         }
     }
-    FUN_181FC(i, (int)g_C16E);
+    FUN_181FC(i, g_C16E);
     if (g_C164 == 7)
         FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     g_3312 = (g_3312 + 1) % 5;
