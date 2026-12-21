@@ -174,7 +174,7 @@ int far FUN_A6BD1(int player)
     }
     if (ok == 1) {
         if (player == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, p) != 0) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1D29(0xBB);
@@ -332,7 +332,7 @@ int far FUN_A70B8(int player)
     }
     if (ok == 1) {
         if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1D29(0xF);
@@ -491,7 +491,7 @@ int far FUN_A7607(int player)
     }
     if (ok == 1) {
         if (player == 0 || stop == 1 || square_explored[p][y][x] != 0) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_B1D29(0x62);
             FUN_B1A03(0x62);

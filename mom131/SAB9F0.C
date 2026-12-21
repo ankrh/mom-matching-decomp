@@ -761,7 +761,7 @@ void far FUN_AD52E(int arg)
         r = FUN_E25A2(4, &x, &y, &z, 0x2B, a);
     if (r == 1) {
         if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && spell_animations == 1) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1A03(0x2B);

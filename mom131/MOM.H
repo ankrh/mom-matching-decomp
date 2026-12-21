@@ -3038,7 +3038,7 @@ extern int hire_price, mercenary_unit_type, num_mercenaries, hire_background, me
 extern char *hero_name;
 /* SA4010.C */
 extern char g_C9F2[];
-extern int g_C9F0;
+extern int ai_refresh_needed;
 /* SB4B90.C */
 extern int g_CA30, selection_highlight, g_CA2C, cancel_button, g_CA28, background_picture, mastery_transition_animation, enchantment_list_scroll[], additional_power_slider, cur_spell, animation_frame;
 extern int g_CA12, max_additional_power;

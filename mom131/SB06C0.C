@@ -425,7 +425,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_44927();
     FUN_06DC3();
     FUN_127E3();
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     FUN_24A57();
     FUN_07CC2(g_998E);
     pic = FUN_08283("Specfx", 0x32, g_998E);

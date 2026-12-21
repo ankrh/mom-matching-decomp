@@ -63,7 +63,7 @@ void far FUN_CAB1F(void)
             FUN_B29D4(p);
             FUN_0AD61();
             wizard_records[p].casting_spell = 0;
-            if (g_C9F0 == 1) {
+            if (ai_refresh_needed == 1) {
                 FUN_F3E70();
                 FUN_CCA7A(p);
                 FUN_CB7C7(p);

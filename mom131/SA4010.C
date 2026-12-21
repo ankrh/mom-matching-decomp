@@ -36,7 +36,7 @@
    then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
  */
 #include "MOM.H"
-int g_C9F0;
+int ai_refresh_needed; /* 1: the spell just cast reused the scratch memory or changed units; AI rebuilds its tables */
 char g_C9F2[2];
 
 int far FUN_A4010(int p)
@@ -98,7 +98,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     int total;
     unsigned long flags;
 
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     for (i = 0; i < 3; i++) dmg[i] = 0;
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
     holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
@@ -140,7 +140,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     int i;
     int j;
 
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     FUN_07CC2(g_998E);
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
     count = 0;
@@ -188,7 +188,7 @@ int far FUN_A471B(int p)
     int d;
     int e;
 
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     FUN_4A5D0();
     FUN_07CC2(g_998E);
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
@@ -197,7 +197,7 @@ int far FUN_A471B(int p)
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_B1D29(0x77);
             FUN_B1A03(0x77);
             FUN_B1D9F(city_list[c].x, city_list[c].y, city_list[c].plane);
@@ -348,7 +348,7 @@ int far FUN_A4EEE(int p)
         if (p == 0) {
             FUN_4A5D0();
             FUN_07CC2(g_998E);
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_B1D29(0x5D);
             FUN_B1A03(0x5D);
             FUN_B1D9F(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
@@ -400,7 +400,7 @@ int far FUN_A5052(int p)
             (enemy_spells == 1 &&
              square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1D29(0xBA);
@@ -462,7 +462,7 @@ int far FUN_A52C7(int p)
         }
         if (r == 1) {
             FUN_4A5D0();
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_07CC2(g_998E);
             battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
             for (i = 0; i < g_BD92; i++) {
@@ -502,7 +502,7 @@ int far FUN_A5602(int p)
     x = unit_list[x].x;
     if (r == 1) {
         if (p == 0 || FUN_6D9A2(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1D29(0x13);
@@ -553,7 +553,7 @@ int far FUN_A57CE(int p)
             (enemy_spells == 1 &&
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_B7148(c, 0x1C, p);
         }
         if (wizard_fortresses[p].x == wizard_records[p].summoning_circle_x && wizard_fortresses[p].y == wizard_records[p].summoning_circle_y &&
@@ -597,7 +597,7 @@ int far FUN_A5B60(int p)
             (enemy_spells == 1 &&
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            g_C9F0 = 1;
+            ai_refresh_needed = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B7148(c, 0x1A, p);
@@ -633,7 +633,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     int i;
     int j;
 
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     FUN_07CC2(g_998E);
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     FUN_4533A(c, &n, units);
@@ -685,7 +685,7 @@ void far FUN_A6061(int p)
     int k;
     int j;
 
-    g_C9F0 = 1;
+    ai_refresh_needed = 1;
     FUN_24A57();
     g_9134 = FUN_08266("music", 0x1B, g_9390);
     if (background_music == 1) FUN_2467B(g_9134);

@@ -3611,7 +3611,7 @@
   "num_mercenaries": {"WIZARDS.EXE": "ds:0xC9EA"},
   "mercenary_unit_type": {"WIZARDS.EXE": "ds:0xC9EC"},
   "hire_price": {"WIZARDS.EXE": "ds:0xC9EE"},
-  "g_C9F0": {"WIZARDS.EXE": "ds:0xC9F0"},
+  "ai_refresh_needed": {"WIZARDS.EXE": "ds:0xC9F0"},
   "g_C9F2": {"WIZARDS.EXE": "ds:0xC9F2"},
   "wizlab_background": {"WIZARDS.EXE": "ds:0xC9F4"},
   "spell_of_mastery_wizard": {"WIZARDS.EXE": "ds:0xC9F6"},
