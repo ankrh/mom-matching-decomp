@@ -7,7 +7,7 @@ int g_M948C;
 int g_M38D8 = 0;
 int g_M38DA = 0;
 int g_M38DC = 0;
-struct s_M38DE g_M38DE[48] = {
+struct Credits_Line credits_lines[48] = {
     { "Game Designer", "Steve Barcia" },
     { "", "" },
     { "Programmers", "Jim Cowlishaw" },
@@ -84,12 +84,12 @@ int far FUN_M499B0(void)
             if (y < 10) colors[1] = fade_in[10 - y];
             if (y > 0x58) colors[1] = fade_out[10 - (y - 0x58)];
             FUN_0C6BD(2, colors);
-            FUN_0D8F9(0, y, g_M38DE[g_M38D8 + i].f_0, g_M948C);
-            w = FUN_0E26A(g_M38DE[g_M38D8 + i].f_0);
+            FUN_0D8F9(0, y, credits_lines[g_M38D8 + i].role, g_M948C);
+            w = FUN_0E26A(credits_lines[g_M38D8 + i].role);
             if (w > 1) {
                 for (x = w + 1; x < 0x66; x += 4) FUN_0D8F9(x, y, ".", g_M948C);
             }
-            FUN_0D8F9(0x69, y, g_M38DE[g_M38D8 + i].f_2, g_M948C);
+            FUN_0D8F9(0x69, y, credits_lines[g_M38D8 + i].name, g_M948C);
             y += 10;
         }
     }

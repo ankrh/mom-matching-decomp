@@ -4,7 +4,7 @@
 #define TYPES_H
 
 struct s_M5BAC { char f_0, f_1, f_2, f_3, f_4, f_5; };
-struct s_M38DE { char *f_0; char *f_2; };
+struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which FUN_M47CED fills hero_stats. */
 struct Hero_Template {
     int random_abilities;           /* how many random hero ability picks */

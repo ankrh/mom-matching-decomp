@@ -4143,7 +4143,7 @@
   "g_M38D8": {"MAGIC.EXE": "ds:0x38D8"},
   "g_M38DA": {"MAGIC.EXE": "ds:0x38DA"},
   "g_M38DC": {"MAGIC.EXE": "ds:0x38DC"},
-  "g_M38DE": {"MAGIC.EXE": "ds:0x38DE"},
+  "credits_lines": {"MAGIC.EXE": "ds:0x38DE"},
   "g_M52B6": {"MAGIC.EXE": "ds:0x52B6"},
   "g_M52B8": {"MAGIC.EXE": "ds:0x52B8"},
   "g_M52BA": {"MAGIC.EXE": "ds:0x52BA"},

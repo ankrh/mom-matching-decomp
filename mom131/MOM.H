@@ -6,7 +6,7 @@
 #include "TYPES.H"
 
 extern int g_M38D8, g_M38DA, g_M38DC;
-extern struct s_M38DE g_M38DE[];
+extern struct Credits_Line credits_lines[];
 extern char g_M303E[];
 extern char *g_M1F96[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
