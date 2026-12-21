@@ -205,7 +205,7 @@ void far FUN_5B9BC(void)
     x = 30;
     y = 50;
     FUN_0B2A7();
-    g_BB7A[0].f_00 = g_1D9C[g_9CBC[g_9644].f_0E].f_00 + 0x1f8;
+    g_BB7A[0].f_00 = g_1D86[g_9CBC[g_9644].f_0E].f_16 + 0x1f8;
     FUN_1278A();
     FUN_13913(x, y, g_953E);
     FUN_CA3D8(g_9644, x + 185, y + 30);
@@ -216,7 +216,7 @@ void far FUN_5B9BC(void)
         FUN_5BC64(i, &x1, &y1, &x2, &y2);
         FUN_49959(x1, y1, g_C2AC[i], 1);
     }
-    race = g_1D9C[g_9CBC[g_9644].f_0E].f_00;
+    race = g_1D86[g_9CBC[g_9644].f_0E].f_16;
     count = FUN_BFEC5(g_9644);
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
@@ -240,7 +240,7 @@ void far FUN_5B9BC(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(19);
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0CC63(x + 6, y + 23, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
+    FUN_0CC63(x + 6, y + 23, g_1D86[g_9CBC[g_9644].f_0E].f_00);
 }
 
 void far FUN_5BC07(void)

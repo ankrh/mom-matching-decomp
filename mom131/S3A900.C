@@ -678,7 +678,7 @@ void far FUN_3BE07(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    strcpy(g_BFBC, g_1D9C[g_9CBC[g_9644].f_0E - 1].f_02);
+    strcpy(g_BFBC, g_1D86[g_9CBC[g_9644].f_0E].f_00);
     if (g_9998->f_24 == 2 && g_9998->f_28 == g_9644) {
         g_BC06 = 0x300;
         strcat(g_BFBC, " (Plague)");
@@ -1011,8 +1011,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         frames = FUN_13DBE(g_92B8[36]);
         break;
     case 2:
-        frame0 = FUN_13DA9(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37]);
-        frames = FUN_13DBE(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37]);
+        frame0 = FUN_13DA9(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37]);
+        frames = FUN_13DBE(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37]);
         break;
     case 35:
         frame0 = FUN_13DA9(g_9D18);
@@ -1034,8 +1034,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
             FUN_13BBB(g_92B8[36], image);
             break;
         case 2:
-            FUN_13D2C(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], i);
-            FUN_13BBB(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], image);
+            FUN_13D2C(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37], i);
+            FUN_13BBB(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37], image);
             break;
         case 35:
             FUN_13D2C(g_9D18, i);
@@ -1064,8 +1064,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         FUN_13BBB(g_92B8[36], image);
         break;
     case 2:
-        FUN_13D2C(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], frame0);
-        FUN_13BBB(g_92B8[g_1D9C[g_9CBC[p1].f_0E].f_00 + 37], image);
+        FUN_13D2C(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37], frame0);
+        FUN_13BBB(g_92B8[g_1D86[g_9CBC[p1].f_0E].f_16 + 37], image);
         break;
     case 35:
         FUN_13D2C(g_9D18, frame0);

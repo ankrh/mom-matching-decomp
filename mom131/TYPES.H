@@ -267,10 +267,13 @@ struct s_9BE8 {
     char f_02;
     unsigned char f_03;
 };
-struct s_1D9C {
-    int f_00;
-    char *f_02;
-    char pad4[0x18 - 4];
+struct s_1D86 {
+    char *f_00;
+    int f_02;
+    int f_04[7];
+    int f_12;
+    int f_14;
+    int f_16;
 };
 struct s_9CBC {
     char pad0[0x0E];

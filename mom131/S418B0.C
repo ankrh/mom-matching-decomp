@@ -10,7 +10,7 @@
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
-   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D9C forbidden list, nor needing one through the g_938C f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
+   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D86 forbidden list, nor needing one through the g_938C f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
 void *g_BFF2;
@@ -360,8 +360,8 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     for (i = 0; i < 0x24; i++) {
         found = 0;
         if (g_938C[i].f_14 == need_of || g_938C[i].f_16 == need_of) {
-            for (k = 0; k < ((int *)&g_1D9C[race])[-10]; k++) {
-                if (((int *)&g_1D9C[race])[k - 9] == i) {
+            for (k = 0; k < g_1D86[race].f_02; k++) {
+                if (g_1D86[race].f_04[k] == i) {
                     found = 1;
                     break;
                 }
@@ -446,8 +446,8 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
     for (i = 1; i < 0x24 && n < 20; i++) {
         found = 0;
         if (g_9CBC[city].f_1F[i] == -1 || g_9CBC[city].f_1F[i] == 2) {
-            for (k = 0; k < ((int *)&g_1D9C[race])[-10]; k++) {
-                if (((int *)&g_1D9C[race])[k - 9] == i) {
+            for (k = 0; k < g_1D86[race].f_02; k++) {
+                if (g_1D86[race].f_04[k] == i) {
                     found = 1;
                     break;
                 }
@@ -567,8 +567,8 @@ int far FUN_42CB8(int p1, int p2)
     result = -1;
     if (g_9CBC[g_9644].f_1F[g_938C[building].f_14] != 1
         || g_9CBC[g_9644].f_1F[g_938C[building].f_16] != 1) {
-        for (j = 0; j < ((int *)&g_1D9C[race])[-10]; j++)
-            allowed[((int *)&g_1D9C[race])[j - 9]] = 0;
+        for (j = 0; j < g_1D86[race].f_02; j++)
+            allowed[g_1D86[race].f_04[j]] = 0;
         for (i = 0; i < 50; i++) {
             for (j = 0; j < 36; j++) {
                 if (g_938C[j].f_14 > 100) {
