@@ -321,7 +321,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         }
     }
     if (status == 1) {
-        choice = FUN_45E34(g_999E[0].f_00, *p4);
+        choice = FUN_45E34(cur_group_units[0].unit, *p4);
         switch (choice) {
         case -2:
             *p4 = old;
@@ -330,12 +330,12 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             break;
         case -1:
             for (i = 0; i < g_999C; i++) {
-                if (g_999E[i].f_02 == 1) {
-                    unit = g_999E[i].f_00;
+                if (cur_group_units[i].selected == 1) {
+                    unit = cur_group_units[i].unit;
                     unit_list[unit].plane = *p4;
                 }
             }
-            unit = g_999E[0].f_00;
+            unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             FUN_485E9(p1, p2, p3, *p4, x, y);
@@ -353,7 +353,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         }
         if (g_999C > 0 && FUN_4A4FB() == 1) {
             found = 0;
-            unit = g_999E[0].f_00;
+            unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             for (i = 0; i < 6 && found == 0; i++) {

@@ -35,14 +35,14 @@ int far FUN_4F4F0(void)
     g_C134 = 0;
     g_C12E = 0;
     g_C128 = 0;
-    unit = g_999E[0].f_00;
+    unit = cur_group_units[0].unit;
     g_C13C = unit_list[unit].x;
     g_C13A = unit_list[unit].y;
     if (FUN_ED6A5(g_C13C, g_C13A, unit_list[unit].plane) == 1)
         return 0;
     g_C12A = unit;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
+        unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
             g_C128 = g_C128 + unit_types[unit_list[unit].unit_type].construction;
             g_C12A = unit;
@@ -292,8 +292,8 @@ int far FUN_4FE69(void)
     register int lowest;
     lowest = 1000;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
-        if (g_999E[i].f_02 == 1 &&
+        unit = cur_group_units[i].unit;
+        if (cur_group_units[i].selected == 1 &&
             unit_list[unit].finished == 0 && unit_list[unit].movement < lowest)
             lowest = unit_list[unit].movement;
     }
@@ -307,8 +307,8 @@ void far FUN_4FEDE(int *count, int *units)
     register int i, unit;
     n = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
-        if (g_999E[i].f_02 != 0 &&
+        unit = cur_group_units[i].unit;
+        if (cur_group_units[i].selected != 0 &&
             unit_list[unit].moves > 0 && unit_list[unit].finished == 0 &&
             unit_types[unit_list[unit].unit_type].construction > 0) {
             units[n] = unit;

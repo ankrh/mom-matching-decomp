@@ -2721,7 +2721,7 @@ extern char g_9B42;
 extern struct Production_Report production_reports[];
 extern signed char g_9AF0;
 extern char g_9ADC[], g_9ADB, g_99C3[][20], g_99C2, g_99A0[];
-extern struct s_999E g_999E[];
+extern struct Group_Unit cur_group_units[];
 extern int g_999C;
 /* M05A00.C */
 extern char g_M61BC[];

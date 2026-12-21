@@ -383,17 +383,17 @@ int far FUN_4A0CE(void)
     int i, all;
     all = 1;
     for (i = 0; i < g_999C && all == 1; i++)
-        if (g_999E[i].f_02 != 0)
+        if (cur_group_units[i].selected != 0)
             all = 0;
     if (all == 1)
         for (i = 0; i < g_999C; i++)
-            g_999E[i].f_02 = 1;
+            cur_group_units[i].selected = 1;
     result = 0;
     check = FUN_4A1D8();
     unused = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
-        if (g_999E[i].f_02 == 1) {
+        unit = cur_group_units[i].unit;
+        if (cur_group_units[i].selected == 1) {
             if ((unit_list[unit].enchantments & 0x10000000L) ||
                 (unit_types[unit_list[unit].unit_type].abilities & 4) ||
                 FUN_51F32(unit) == 1 || check != 0)
@@ -406,7 +406,7 @@ int far FUN_4A0CE(void)
     }
     if (all == 1)
         for (i = 0; i < g_999C; i++)
-            g_999E[i].f_02 = 0;
+            cur_group_units[i].selected = 0;
     return result;
 }
 
@@ -414,7 +414,7 @@ int far FUN_4A1D8(void)
 {
     int result, unit, city;
     result = 0;
-    unit = g_999E[0].f_00;
+    unit = cur_group_units[0].unit;
     city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 0);
     if (city == -1)
         city = FUN_4A496(unit_list[unit].x, unit_list[unit].y, 1);
@@ -430,8 +430,8 @@ int far FUN_4A278(void)
     best = 1000;
     found = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
-        if (g_999E[i].f_02 == 1) {
+        unit = cur_group_units[i].unit;
+        if (cur_group_units[i].selected == 1) {
             if (unit_list[unit].moves < best)
                 best = unit_list[unit].moves;
             if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
@@ -458,7 +458,7 @@ int far FUN_4A356(void)
     best = 1000;
     found = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
+        unit = cur_group_units[i].unit;
         if (unit_list[unit].moves < best)
             best = unit_list[unit].moves;
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
@@ -473,7 +473,7 @@ int far FUN_4A356(void)
     }
     if (found == 1 && unit_list[selected].moves > 0) {
         for (i = 0; i < g_999C; i++) {
-            unit = g_999E[i].f_00;
+            unit = cur_group_units[i].unit;
             if (unit_list[unit].moves < 1 && FUN_51C3C(unit) != 1) {
                 unit_list[unit].moves = 1;
                 unit_list[unit].finished = 0;

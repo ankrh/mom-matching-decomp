@@ -1,5 +1,5 @@
 /*
- * FUN_51540: collects the units of the g_999E entries with f_02 == 1 (all of them if none is set) and passes them to FUN_515F8 to fill p1.
+ * FUN_51540: collects the units of the cur_group_units entries with f_02 == 1 (all of them if none is set) and passes them to FUN_515F8 to fill p1.
  * FUN_515F8: determines movement capabilities shared or supplied by a group of units.
  * FUN_51BBC: returns 1 if unit's type has unit_types flag 8 in f_18, or the unit has f_18 bits 0x30000 or f_17 flag 8, else 0.
  * FUN_51C3C: returns whether the unit has f_18 flag 0x10000 or its type has f_1E flag 0x1000.
@@ -24,24 +24,24 @@ void far FUN_51540(int * p1)
 
     none = 1;
     for (i = 0; i < g_999C && none == 1; i++) {
-        if (g_999E[i].f_02 != 0) none = 0;
+        if (cur_group_units[i].selected != 0) none = 0;
     }
     if (none == 1) {
         for (i = 0; i < g_999C; i++) {
-            g_999E[i].f_02 = 1;
+            cur_group_units[i].selected = 1;
         }
     }
     n = 0;
     for (i = 0; i < g_999C; i++) {
-        if (g_999E[i].f_02 == 1) {
-            list[n] = g_999E[i].f_00;
+        if (cur_group_units[i].selected == 1) {
+            list[n] = cur_group_units[i].unit;
             n++;
         }
     }
     FUN_515F8(p1, list, n);
     if (none == 1) {
         for (i = 0; i < g_999C; i++) {
-            g_999E[i].f_02 = 0;
+            cur_group_units[i].selected = 0;
         }
     }
 }

@@ -1,12 +1,12 @@
 /*
- * FUN_46890 toggles the selection (f_02) of g_999E entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when g_9446 is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
+ * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when g_9446 is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
  * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if FUN_4A356 then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
  * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
  * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets g_9444 and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
- * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
- * FUN_4747F lists the selected g_999E units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
+ * FUN_47441 lists the f_00 of each cur_group_units entry whose f_02 is 1 and stores how many it found.
+ * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
  * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
@@ -24,35 +24,35 @@ int far FUN_46890(int index)
     int flag;
     register int unit;
 
-    unit = g_999E[index].f_00;
+    unit = cur_group_units[index].unit;
     if (unit_list[unit].order == 4 || unit_list[unit].moves < 1)
         return 0;
     if (g_9446 == 1 && g_999C > 1 && unit_list[unit].order != 6) {
         count = 0;
         for (i = 0; i < g_999C; i++) {
-            if (g_999E[i].f_02 == 1)
+            if (cur_group_units[i].selected == 1)
                 count++;
         }
         if (count > 1) {
             for (i = 0; i < g_999C; i++)
-                g_999E[i].f_02 = 0;
+                cur_group_units[i].selected = 0;
         }
     }
     g_9446 = 0;
-    unit = g_999E[index].f_00;
-    if (g_999E[index].f_02 == 0) {
+    unit = cur_group_units[index].unit;
+    if (cur_group_units[index].selected == 0) {
         if (unit_list[unit].order > 0) {
             if (unit_list[unit].moves > 0) {
                 flag = 1;
                 if (flag == 1) {
-                    g_999E[index].f_02 = 1;
+                    cur_group_units[index].selected = 1;
                     if (unit_list[unit].order == 3)
                         g_C068 = 0;
                     unit_list[unit].order = 0;
                     unit_list[unit].finished = 0;
                     unit_list[unit].road_turns_left = -1;
                     if (unit_list[unit].moves < 1) {
-                        g_999E[index].f_02 = 0;
+                        cur_group_units[index].selected = 0;
                         unit_list[unit].finished = 1;
                     } else {
                         g_9444 = 0;
@@ -62,16 +62,16 @@ int far FUN_46890(int index)
             }
         } else {
             if (unit_list[unit].moves > 0)
-                g_999E[index].f_02 = 1;
+                cur_group_units[index].selected = 1;
             else
-                g_999E[index].f_02 = 0;
+                cur_group_units[index].selected = 0;
             unit_list[unit].order = 0;
         }
     } else {
-        g_999E[index].f_02 = 0;
+        cur_group_units[index].selected = 0;
     }
     if (unit_list[unit].finished == 1)
-        g_999E[index].f_02 = 0;
+        cur_group_units[index].selected = 0;
     FUN_4A278();
     FUN_473EA();
 }
@@ -318,8 +318,8 @@ void far FUN_47441(int *count, int *list)
 
     n = 0;
     for (i = 0; i < g_999C; i++) {
-        if (g_999E[i].f_02 == 1) {
-            list[n] = g_999E[i].f_00;
+        if (cur_group_units[i].selected == 1) {
+            list[n] = cur_group_units[i].unit;
             n++;
         }
     }
@@ -336,28 +336,28 @@ void far FUN_4747F(int *count, int *list)
     found = 0;
     total = 0;
     for (i = 0; i < g_999C; i++) {
-        if (g_999E[i].f_02 == 1 &&
-            unit_list[g_999E[i].f_00].order != 3 &&
-            unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity > 0) {
+        if (cur_group_units[i].selected == 1 &&
+            unit_list[cur_group_units[i].unit].order != 3 &&
+            unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
             found = 1;
-            total += unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity;
+            total += unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity;
         }
     }
     if (found == 1) {
         n = 0;
         m = 0;
         for (i = 0; i < g_999C; i++) {
-            if (g_999E[i].f_02 == 1 &&
-                unit_list[g_999E[i].f_00].order != 3 &&
-                unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity > 0) {
-                list[m] = g_999E[i].f_00;
+            if (cur_group_units[i].selected == 1 &&
+                unit_list[cur_group_units[i].unit].order != 3 &&
+                unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
+                list[m] = cur_group_units[i].unit;
                 m++;
             }
-            all[n] = g_999E[i].f_00;
+            all[n] = cur_group_units[i].unit;
             n++;
         }
         n = m;
-        if (FUN_73F83(unit_list[g_999E[0].f_00].x, unit_list[g_999E[0].f_00].y, unit_list[g_999E[0].f_00].plane) == -1) {
+        if (FUN_73F83(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
                 out[i] = -1;
             r = FUN_72A63(g_999C, all, out);
@@ -366,32 +366,32 @@ void far FUN_4747F(int *count, int *list)
                 k = 0;
                 c = 0;
                 for (i = 0; i < g_999C; i++) {
-                    if (out[k] == g_999E[i].f_00) {
-                        if (c < total || unit_list[g_999E[i].f_00].unit_type <= 0x22) {
-                            list[n] = g_999E[i].f_00;
+                    if (out[k] == cur_group_units[i].unit) {
+                        if (c < total || unit_list[cur_group_units[i].unit].unit_type <= 0x22) {
+                            list[n] = cur_group_units[i].unit;
                             n++;
                             k++;
-                            if (unit_list[g_999E[i].f_00].unit_type > 0x22)
+                            if (unit_list[cur_group_units[i].unit].unit_type > 0x22)
                                 c++;
                         }
                     }
                 }
                 for (i = 0; i < g_999C; i++) {
-                    if ((FUN_51E11(g_999E[i].f_00) == 1 ||
-                         FUN_51DB8(g_999E[i].f_00) == 1 ||
-                         FUN_51D4D(g_999E[i].f_00) == 1 ||
-                         FUN_51C3C(g_999E[i].f_00) == 1 ||
-                         FUN_51BBC(g_999E[i].f_00) == 1) &&
-                        unit_list[g_999E[i].f_00].order != 3) {
-                        list[n] = g_999E[i].f_00;
+                    if ((FUN_51E11(cur_group_units[i].unit) == 1 ||
+                         FUN_51DB8(cur_group_units[i].unit) == 1 ||
+                         FUN_51D4D(cur_group_units[i].unit) == 1 ||
+                         FUN_51C3C(cur_group_units[i].unit) == 1 ||
+                         FUN_51BBC(cur_group_units[i].unit) == 1) &&
+                        unit_list[cur_group_units[i].unit].order != 3) {
+                        list[n] = cur_group_units[i].unit;
                         n++;
                     }
                 }
             } else if (n < g_999C) {
                 for (i = 0; i < g_999C; i++) {
-                    if (unit_list[g_999E[i].f_00].order != 3 &&
-                        unit_types[unit_list[g_999E[i].f_00].unit_type].transport_capacity < 1) {
-                        list[n] = g_999E[i].f_00;
+                    if (unit_list[cur_group_units[i].unit].order != 3 &&
+                        unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity < 1) {
+                        list[n] = cur_group_units[i].unit;
                         n++;
                     }
                 }
@@ -400,9 +400,9 @@ void far FUN_4747F(int *count, int *list)
     } else {
         n = 0;
         for (i = 0; i < g_999C; i++) {
-            if (g_999E[i].f_02 == 1 &&
-                unit_list[g_999E[i].f_00].order != 3) {
-                list[n] = g_999E[i].f_00;
+            if (cur_group_units[i].selected == 1 &&
+                unit_list[cur_group_units[i].unit].order != 3) {
+                list[n] = cur_group_units[i].unit;
                 n++;
             }
         }

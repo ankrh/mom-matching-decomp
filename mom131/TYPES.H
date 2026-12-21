@@ -735,7 +735,11 @@ struct Defeat_Frame {
     signed char scale;   /* size, percent */
     char f_07;
 };
-struct s_999E { int f_00, f_02; };
+/* One unit of the group on the selected map square (FUN_48876). */
+struct Group_Unit {
+    int unit;    /* index into unit_list */
+    int selected;    /* 1 moves with the group, 0 stays */
+};
 struct Help_Record {
     char title[0x1E];
     char picture_lbx[0x0E];     /* LBX file of its picture; "" none */

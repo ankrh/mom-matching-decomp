@@ -19,10 +19,10 @@ int far FUN_44E70(void)
     if (g_BD8E == -1 || g_999C == 0)
         return 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
+        unit = cur_group_units[i].unit;
         FUN_4AC47(i, &x, &y, &a, &b);
         FUN_13913(x - 1, y - 1, g_9924[i]);
-        FUN_498CB(x, y, unit, g_999E[i].f_02);
+        FUN_498CB(x, y, unit, cur_group_units[i].selected);
         FUN_49C64(x, y, unit);
     }
     FUN_49897();

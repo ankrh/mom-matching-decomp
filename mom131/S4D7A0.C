@@ -5,14 +5,14 @@
  * FUN_4D9D7 sets g_9442 to -1.
  * FUN_4D9E2 sets g_9442 to -2.
  * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[g_999E[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a g_9CB0 flag as index + 1000.
  * FUN_4E10C adds visible magic_nodes entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
- * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the g_999E list.
+ * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the cur_group_units list.
  * FUN_4E426 finds a matching pair in tower_sites unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
@@ -151,9 +151,9 @@ void far FUN_4DA0B(int p1, int p2, int plane)
 
     if (g_9442 == -2)
         return;
-    if (unit_list[g_999E[0].f_00].owner == -1)
+    if (unit_list[cur_group_units[0].unit].owner == -1)
         return;
-    u = g_999E[0].f_00;
+    u = cur_group_units[0].unit;
     if (unit_list[u].plane != plane && unit_list[u].in_tower != 1)
         return;
     x = unit_list[u].x;
@@ -168,15 +168,15 @@ void far FUN_4DA0B(int p1, int p2, int plane)
     if (r == 1) {
         k = 0;
         for (i = 0; i < g_999C; i++) {
-            if (g_999E[i].f_02 == 1) {
+            if (cur_group_units[i].selected == 1) {
                 k = i;
                 break;
             }
         }
-        u = g_999E[k].f_00;
+        u = cur_group_units[k].unit;
         FUN_498CB(x, y, u, 2);
     }
-    u = g_999E[0].f_00;
+    u = cur_group_units[0].unit;
     FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C,
               unit_list[u].x, unit_list[u].y, 1);
 }
@@ -365,7 +365,7 @@ void far FUN_4E3F2(void)
     register int i;
     int u;
     for (i = 0; i < g_999C; i++) {
-        u = g_999E[i].f_00;
+        u = cur_group_units[i].unit;
         unit_list[u].draw_priority = 0;
     }
 }

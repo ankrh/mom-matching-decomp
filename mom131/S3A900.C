@@ -10,7 +10,7 @@
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
  * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
- * FUN_3CB90: draws each unit in g_999E at its grid position and advances the animation counter when g_BD8E is not -1.
+ * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when g_BD8E is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
  * FUN_3CCCF: draws each frame of a city picture (g_92B8 by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
@@ -26,7 +26,7 @@ int g_9994;
 int g_9996;
 struct Random_Events far *random_events;
 int g_999C;
-struct s_999E g_999E[9];
+struct Group_Unit cur_group_units[9];
 char g_99C2;
 char g_99C3[14][20];
 char g_9ADB;
@@ -524,7 +524,7 @@ void far FUN_3A900(void)
         for (i = 0; i < g_999C; i++) {
             if (-g_C052[i] == input) {
                 FUN_40375(i, &x1, &y1, &x2, &y2);
-                FUN_49323(g_999E[i].f_00, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CBF2();
                 FUN_3CB30(g_9644);
@@ -966,7 +966,7 @@ int far FUN_3CB90(void)
     if (g_BD8E == -1)
         return 0;
     for (i = 0; i < g_999C; i++) {
-        unit = g_999E[i].f_00;
+        unit = cur_group_units[i].unit;
         FUN_40375(i, &x1, &y1, &x2, &y2);
         FUN_498CB(x1, y1, unit, 1);
     }
