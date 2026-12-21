@@ -18,6 +18,7 @@
    * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
    FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
+   FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4). */
 #include "MOM.H"
 void far FUN_M364B0(void)
@@ -886,24 +887,164 @@ void far FUN_M3A1F7(void)
 
 void far FUN_M3A56F(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int col;
+    int plane;
+    int mask;
+    int c;
+    int (*tbl)[256];
+    register int row;
+
+    tbl = (int (*)[256])FUN_07AD2(0xA00);
+    FUN_08C3F("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0) {
+                    mask = 0;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row - 1][c] >= 0xA2 && g_9CDC[plane][row - 1][c] <= 0xAB
+                        && row - 1 >= 0) mask++;
+                    if (g_9CDC[plane][row - 1][col] >= 0xA2 && g_9CDC[plane][row - 1][col] <= 0xAB
+                        && row - 1 >= 0) mask += 2;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row - 1][c] >= 0xA2 && g_9CDC[plane][row - 1][c] <= 0xAB
+                        && row - 1 >= 0) mask += 4;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row][c] >= 0xA2 && g_9CDC[plane][row][c] <= 0xAB) mask += 8;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row + 1][c] >= 0xA2 && g_9CDC[plane][row + 1][c] <= 0xAB
+                        && row < 40) mask += 16;
+                    if (g_9CDC[plane][row + 1][col] >= 0xA2 && g_9CDC[plane][row + 1][col] <= 0xAB
+                        && row < 40) mask += 32;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row + 1][c] >= 0xA2 && g_9CDC[plane][row + 1][c] <= 0xAB
+                        && row < 40) mask += 64;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row][c] >= 0xA2 && g_9CDC[plane][row][c] <= 0xAB) mask += 128;
+                    if (mask > 0) g_9CDC[plane][row][col] = tbl[0][mask];
+                }
+            }
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0xA4) {
+                    mask = 0;
+                    if ((g_9CDC[plane][row - 1][col - 1] == 0xA4
+                         || (g_9CDC[plane][row - 1][col - 1] >= 0x103 && g_9CDC[plane][row - 1][col - 1] <= 0x112))
+                        && col - 1 >= 0 && row - 1 >= 0) mask++;
+                    if ((g_9CDC[plane][row - 1][col] == 0xA4
+                         || (g_9CDC[plane][row - 1][col] >= 0x103 && g_9CDC[plane][row - 1][col] <= 0x112))
+                        && row - 1 >= 0) mask += 2;
+                    if ((g_9CDC[plane][row - 1][col + 1] == 0xA4
+                         || (g_9CDC[plane][row - 1][col + 1] >= 0x103 && g_9CDC[plane][row - 1][col + 1] <= 0x112))
+                        && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                    if ((g_9CDC[plane][row][col + 1] == 0xA4
+                         || (g_9CDC[plane][row][col + 1] >= 0x103 && g_9CDC[plane][row][col + 1] <= 0x112))
+                        && col + 1 < 60) mask += 8;
+                    if ((g_9CDC[plane][row + 1][col + 1] == 0xA4
+                         || (g_9CDC[plane][row + 1][col + 1] >= 0x103 && g_9CDC[plane][row + 1][col + 1] <= 0x112))
+                        && col + 1 < 60 && row < 40) mask += 16;
+                    if ((g_9CDC[plane][row + 1][col] == 0xA4
+                         || (g_9CDC[plane][row + 1][col] >= 0x103 && g_9CDC[plane][row + 1][col] <= 0x112))
+                        && row < 40) mask += 32;
+                    if ((g_9CDC[plane][row + 1][col - 1] == 0xA4
+                         || (g_9CDC[plane][row + 1][col - 1] >= 0x103 && g_9CDC[plane][row + 1][col - 1] <= 0x112))
+                        && col - 1 >= 0 && row < 40) mask += 64;
+                    if ((g_9CDC[plane][row][col - 1] == 0xA4
+                         || (g_9CDC[plane][row][col - 1] >= 0x103 && g_9CDC[plane][row][col - 1] <= 0x112))
+                        && col - 1 >= 0) mask += 128;
+                    if (mask > 0) g_9CDC[plane][row][col] = tbl[1][mask];
+                }
+            }
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0xA7) {
+                    mask = 0;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row - 1][c] != 0xA7
+                        && (g_9CDC[plane][row - 1][c] < 0x25A || g_9CDC[plane][row - 1][c] > 0x2FA)
+                        && row - 1 >= 0) mask++;
+                    if (g_9CDC[plane][row - 1][col] != 0xA7
+                        && (g_9CDC[plane][row - 1][col] < 0x25A || g_9CDC[plane][row - 1][col] > 0x2FA)
+                        && row - 1 >= 0) mask += 2;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row - 1][c] != 0xA7
+                        && (g_9CDC[plane][row - 1][c] < 0x25A || g_9CDC[plane][row - 1][c] > 0x2FA)
+                        && row - 1 >= 0) mask += 4;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row][c] != 0xA7
+                        && (g_9CDC[plane][row][c] < 0x25A || g_9CDC[plane][row][c] > 0x2FA)
+                        && col + 1 < 60) mask += 8;
+                    c = col + 1;
+                    if (c >= 60) c -= 60;
+                    if (g_9CDC[plane][row + 1][c] != 0xA7
+                        && (g_9CDC[plane][row + 1][c] < 0x25A || g_9CDC[plane][row + 1][c] > 0x2FA)
+                        && row < 40) mask += 16;
+                    if (g_9CDC[plane][row + 1][col] != 0xA7
+                        && (g_9CDC[plane][row + 1][col] < 0x25A || g_9CDC[plane][row + 1][col] > 0x2FA)
+                        && row < 40) mask += 32;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row + 1][c] != 0xA7
+                        && (g_9CDC[plane][row + 1][c] < 0x25A || g_9CDC[plane][row + 1][c] > 0x2FA)
+                        && row < 40) mask += 64;
+                    c = col - 1;
+                    if (c < 0) c += 60;
+                    if (g_9CDC[plane][row][c] != 0xA7
+                        && (g_9CDC[plane][row][c] < 0x25A || g_9CDC[plane][row][c] > 0x2FA)) mask += 128;
+                    if (mask > 0) g_9CDC[plane][row][col] = tbl[0][mask] + 0x258;
+                }
+            }
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (g_9CDC[plane][row][col] == 0xAB) {
+                    mask = 0;
+                    if ((g_9CDC[plane][row - 1][col - 1] == 0xAB
+                         || (g_9CDC[plane][row - 1][col - 1] >= 0x113 && g_9CDC[plane][row - 1][col - 1] <= 0x123))
+                        && col - 1 >= 0 && row - 1 >= 0) mask++;
+                    if ((g_9CDC[plane][row - 1][col] == 0xAB
+                         || (g_9CDC[plane][row - 1][col] >= 0x113 && g_9CDC[plane][row - 1][col] <= 0x123))
+                        && row - 1 >= 0) mask += 2;
+                    if ((g_9CDC[plane][row - 1][col + 1] == 0xAB
+                         || (g_9CDC[plane][row - 1][col + 1] >= 0x113 && g_9CDC[plane][row - 1][col + 1] <= 0x123))
+                        && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                    if ((g_9CDC[plane][row][col + 1] == 0xAB
+                         || (g_9CDC[plane][row][col + 1] >= 0x113 && g_9CDC[plane][row][col + 1] <= 0x123))
+                        && col + 1 < 60) mask += 8;
+                    if ((g_9CDC[plane][row + 1][col + 1] == 0xAB
+                         || (g_9CDC[plane][row + 1][col + 1] >= 0x113 && g_9CDC[plane][row + 1][col + 1] <= 0x123))
+                        && col + 1 < 60 && row < 40) mask += 16;
+                    if ((g_9CDC[plane][row + 1][col] == 0xAB
+                         || (g_9CDC[plane][row + 1][col] >= 0x113 && g_9CDC[plane][row + 1][col] <= 0x123))
+                        && row < 40) mask += 32;
+                    if ((g_9CDC[plane][row + 1][col - 1] == 0xAB
+                         || (g_9CDC[plane][row + 1][col - 1] >= 0x113 && g_9CDC[plane][row + 1][col - 1] <= 0x123))
+                        && col - 1 >= 0 && row < 40) mask += 64;
+                    if ((g_9CDC[plane][row][col - 1] == 0xAB
+                         || (g_9CDC[plane][row][col - 1] >= 0x113 && g_9CDC[plane][row][col - 1] <= 0x123))
+                        && col - 1 >= 0) mask += 128;
+                    if (mask > 0) g_9CDC[plane][row][col] = tbl[1][mask] + 0x10;
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M3B751(void)
