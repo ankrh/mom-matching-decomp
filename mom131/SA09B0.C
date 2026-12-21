@@ -326,7 +326,7 @@ void far FUN_A1129(int show_empty)
         for (i = 0; i < g_9B42; i++) {
             x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9B44[i].f_00]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has lost its ");
-            x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &g_938C[g_9B44[i].f_02]);
+            x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &building_data[g_9B44[i].f_02]);
             y += 7;
         }
         y += 2;

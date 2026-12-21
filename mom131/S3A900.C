@@ -249,7 +249,7 @@ void far FUN_3A900(void)
         k = city_list[g_9644].producing - 100;
         strcpy(g_BFAE, unit_types[k].name);
     } else {
-        FUN_08211(g_BFAE, 0, &g_938C[city_list[g_9644].producing]);
+        FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
     }
     g_92B4 = 0;
     FUN_3CF93();
@@ -282,7 +282,7 @@ void far FUN_3A900(void)
                     k = city_list[g_9644].producing - 100;
                     strcpy(g_BFAE, unit_types[k].name);
                 } else {
-                    FUN_08211(g_BFAE, 0, &g_938C[city_list[g_9644].producing]);
+                    FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
                 }
                 FUN_3CC78();
                 FUN_3FDA8();
@@ -353,7 +353,7 @@ void far FUN_3A900(void)
                 k = city_list[g_9644].producing - 100;
                 strcpy(g_BFAE, unit_types[k].name);
             } else {
-                FUN_08211(g_BFAE, 0, &g_938C[city_list[g_9644].producing]);
+                FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
             }
             FUN_3CC78();
             g_BFB6 = 2;
@@ -445,13 +445,13 @@ void far FUN_3A900(void)
                         k = 0;
                         if (FUN_3EC1F(g_9644, bld) == 0) {
                             strcpy(g_BFBC, "Selling back your \002");
-                            FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                            FUN_08211(g_BFBA, 0, &building_data[bld]);
                             strcat(g_BFBC, g_BFBA);
                             strcat(g_BFBC, "\001 will cease production of your \002");
                             if (city_list[g_9644].producing >= 100) {
                                 strcat(g_BFBC, unit_types[city_list[g_9644].producing - 100].name);
                             } else {
-                                FUN_08211(g_BFBA, 0, &g_938C[city_list[g_9644].producing]);
+                                FUN_08211(g_BFBA, 0, &building_data[city_list[g_9644].producing]);
                                 strcat(g_BFBC, g_BFBA);
                             }
                             strcat(g_BFBC, "\001.");
@@ -461,7 +461,7 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         cost = ((int far (*)(int, int))FUN_3EF23)(bld, g_9644);
                         strcpy(g_BFBC, "Do you wish to sell back the \002");
-                        FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                        FUN_08211(g_BFBA, 0, &building_data[bld]);
                         strcat(g_BFBC, g_BFBA);
                         strcat(g_BFBC, "\001 for ");
                         itoa(cost, g_BFBA, 10);
@@ -480,7 +480,7 @@ void far FUN_3A900(void)
                                 k = city_list[g_9644].producing - 100;
                                 strcpy(g_BFAE, unit_types[k].name);
                             } else {
-                                FUN_08211(g_BFAE, 0, &g_938C[city_list[g_9644].producing]);
+                                FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
                             }
                             city_list[g_9644].sold_building = 1;
                         }
@@ -488,10 +488,10 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         if (k > -1) {
                             strcpy(g_BFBC, "You cannot sell back the ");
-                            FUN_08211(g_BFBA, 0, &g_938C[bld]);
+                            FUN_08211(g_BFBA, 0, &building_data[bld]);
                             strcat(g_BFBC, g_BFBA);
                             strcat(g_BFBC, " because it is required by the ");
-                            FUN_08211(g_BFBA, 0, &g_938C[k]);
+                            FUN_08211(g_BFBA, 0, &building_data[k]);
                             strcat(g_BFBC, g_BFBA);
                             strcat(g_BFBC, ".");
                             FUN_127E3();
@@ -532,7 +532,7 @@ void far FUN_3A900(void)
                     k = city_list[g_9644].producing - 100;
                     strcpy(g_BFAE, unit_types[k].name);
                 } else {
-                    FUN_08211(g_BFAE, 0, &g_938C[city_list[g_9644].producing]);
+                    FUN_08211(g_BFAE, 0, &building_data[city_list[g_9644].producing]);
                 }
                 redraw = 1;
                 FUN_3CC78();
@@ -872,7 +872,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     FUN_08211(g_BFBA, 0, &city_list[g_9644]);
     strcat(g_BFBC, g_BFBA);
     strcat(g_BFBC, " has completed the construction of ");
-    FUN_08211(g_BFBA, 0, &g_938C[g_C08C]);
+    FUN_08211(g_BFBA, 0, &building_data[g_C08C]);
     strcat(g_BFBC, FUN_62B9B((int)g_BFBA));
     strcat(g_BFBC, " ");
     if (g_C08C == 35) {

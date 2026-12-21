@@ -99,7 +99,7 @@ int g_9D1E;
 int g_9D1C;
 int g_9D1A;
 char g_M6716[58];
-struct s_938C far *g_M6712;
+struct Building_Type far *magic_exe_building_data;
 char g_M6630[226];
 struct Spell_Data far *spell_data;
 struct Hero_Stats far *hero_stats[32];

@@ -66,7 +66,7 @@ struct Mouse_Region building_worlds_mouse_region = { 6, 0, 0, 0, 319, 199 };
 void far FUN_M364B0(void)
 {
     int pass, tries;
-    g_M6712 = (struct s_938C far *)FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
+    magic_exe_building_data = (struct Building_Type far *)FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
     FUN_181FC(1, &building_worlds_mouse_region);
     FUN_127E3();
     FUN_1278A();
@@ -2340,19 +2340,19 @@ int far FUN_M3D872(int plane)
             city_list[g_BD94].buildings[g_M1DF6[city_list[g_BD94].race].f_04[k]] = -1;
         for (i = 1; i <= 35; i++) {
             if (city_list[g_BD94].buildings[i] == 1) {
-                if (g_M6712[i].f_14 > 100) {
-                    if (city_list[g_BD94].buildings[g_M6712[i].f_14] == -1)
+                if (magic_exe_building_data[i].building_1_or_terrain > 100) {
+                    if (city_list[g_BD94].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1)
                         city_list[g_BD94].buildings[i] = -1;
-                } else if (city_list[g_BD94].buildings[g_M6712[i].f_14] == -1 ||
-                           city_list[g_BD94].buildings[g_M6712[i].f_16] == -1) {
+                } else if (city_list[g_BD94].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1 ||
+                           city_list[g_BD94].buildings[magic_exe_building_data[i].building_2] == -1) {
                     city_list[g_BD94].buildings[i] = -1;
                 }
             }
         }
         for (i = 1; i <= 35; i++) {
-            if (g_M6712[i].f_18 > 0 && city_list[g_BD94].buildings[i] == 1 &&
-                city_list[g_BD94].buildings[g_M6712[i].f_18] == 1)
-                city_list[g_BD94].buildings[g_M6712[i].f_18] = 0;
+            if (magic_exe_building_data[i].replaces > 0 && city_list[g_BD94].buildings[i] == 1 &&
+                city_list[g_BD94].buildings[magic_exe_building_data[i].replaces] == 1)
+                city_list[g_BD94].buildings[magic_exe_building_data[i].replaces] = 0;
         }
         unit1 = 0;
         for (i = 40; i < 154; i++) {

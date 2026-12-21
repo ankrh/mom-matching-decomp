@@ -2,7 +2,7 @@
  * FUN_3D460: runs the screen of city city_list[g_9644] at (0x3C, 0): fills the g_BFEA list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a g_BFE8/g_BF90 area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by g_BD8C once FUN_CF300 confirms, scrolls the list by 6 on g_BF86/g_BF84 and otherwise redraws via FUN_3D97D; finally sets g_9C8E to 3.
  * FUN_3D97D: sets the help_regions help entries for city city_list[g_9644] (1 from f_0E, 3 from the g_92B0 label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (g_BFF0, g_BFEE): name g_0156[f_13] in g_BFBC, FUN_08211 text, g_1D86 race name, FUN_3FFED icons, the g_BFEA entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (g_BFBC, g_BFBA, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
- * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else g_938C[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[g_9644].f_1F[f_00] is 2.
+ * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label g_92B0[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[g_9644].f_1F[f_00] is 2.
  * FUN_3E165: resets city_list[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
  * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
@@ -10,13 +10,13 @@
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of city_list[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of city_list[a], or 0 if there is none.
- * FUN_3EA6C: returns 0 if some i (1..0x23) with city_list[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets city_list[b].f_1F[a] to 2 and returns 1.
+ * FUN_3EA6C: returns 0 if some i (1..0x23) with city_list[b].f_1F[i] 0 or 1 has building_data[i].f_14 or f_16 equal to a; otherwise sets city_list[b].f_1F[a] to 2 and returns 1.
  * FUN_3EB10: if FUN_3EA6C(a, b) returns 1, adds c to the f_356 of city_list[b]'s owner f_12 via FUN_40478 and returns 1; returns 0 otherwise.
- * FUN_3EB4F: if city_list[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
- * FUN_3EC1F: returns 0 if b is unit_types[t - 100].f_0E or f_0F (t = city_list[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
- * FUN_3EC9C: calls FUN_3EE97(a) unless city_list[a].f_1F is 0 or 1 at both indices of t = f_1C (unit_types[t - 100].f_0E/f_0F when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
+ * FUN_3EB4F: if city_list[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and building_data[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
+ * FUN_3EC1F: returns 0 if b is unit_types[t - 100].f_0E or f_0F (t = city_list[a].f_1C, when t >= 100) or else building_data[t].f_14 or f_16; returns 1 otherwise.
+ * FUN_3EC9C: calls FUN_3EE97(a) unless city_list[a].f_1F is 0 or 1 at both indices of t = f_1C (unit_types[t - 100].f_0E/f_0F when t >= 100, else building_data[t].f_14/f_16, only f_16 when f_14 > 100).
  * FUN_3EE97: if city_list[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
- * FUN_3EF23: returns g_938C[a].f_2C / 3, halved for a = 0x23, at least 1.
+ * FUN_3EF23: returns building_data[a].f_2C / 3, halved for a = 0x23, at least 1.
  * FUN_3EF60: returns 1 if FUN_42BB1(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0.
  * FUN_3EFB1: subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(city_list[b].f_1C, b) to city_list[b]'s int at 0x5E.
  * FUN_3F007: returns v = FUN_42BB1(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if that is at least v / 2, else times 3.
@@ -31,13 +31,13 @@
  * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
- * FUN_403C7: for each of the g_BD94 records of city_list, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[g_938C[j].f_18] to 1 first when that is not -1.
+ * FUN_403C7: for each of the g_BD94 records of city_list, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[building_data[j].f_18] to 1 first when that is not -1.
  * FUN_40478: adds b to wizard_records[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
  * FUN_404EC: adds b to wizard_records[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
  * FUN_40624: appends "'" to name via strcat if its last character (length from strlen) is 's' or 'S', else "'s" (likely a possessive suffix).
  * FUN_4065A: runs the FUN_40A89 screen for page g_BFE6 (0..6): allocates g_BFBC/g_BFBA/g_BFDC and the 15 g_BFBE labels, loads the g_BFE4/g_BFE2 box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and g_BFDC values of city g_9644 via FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/FUN_C3CF3, counting nonzero ones in g_BFDE; page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling g_BFE0 between 0 and 0x11 when over 0x11; redraws until the full-screen area is clicked.
- * FUN_40A89: draws a box at (0x32, y) sized for g_BFDE rows (at most 0x11) from g_BFE4/g_BFE2, then per page g_BFE6 (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero g_BFDC[i] (i < 15) followed by its g_BFBE[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists g_938C names from g_BFDC[g_BFE0..] instead.
+ * FUN_40A89: draws a box at (0x32, y) sized for g_BFDE rows (at most 0x11) from g_BFE4/g_BFE2, then per page g_BFE6 (0..6) a title and, 8 apart, a FUN_41577 value column (g_94A0/g_94E6 row icons) for each nonzero g_BFDC[i] (i < 15) followed by its g_BFBE[i] label, with " (Replaced)" appended when the page's matching city_list[g_9644].f_1F entry is 0; page 3 lists building_data names from g_BFDC[g_BFE0..] instead.
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 #include "MOM.H"
@@ -333,7 +333,7 @@ int far FUN_3DDE0(int a, int b, int c)
             FUN_0C701(0xA6);
             FUN_0C62F(0);
             FUN_0CA11(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, "Destroyed");
-            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 6, &g_938C[g_92B0[i].f_00]);
+            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C + 6, &building_data[g_92B0[i].f_00]);
         } else {
             if (g_92B0[i].f_0A <= lo || g_92B0[i].f_0A > hi) {
                 FUN_0C5D5(0, 0, 0, 0);
@@ -343,7 +343,7 @@ int far FUN_3DDE0(int a, int b, int c)
             }
             FUN_0C701(8);
             FUN_0C62F(0);
-            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, &g_938C[g_92B0[i].f_00]);
+            FUN_0C88F(g_92B0[i].f_0A + 1, g_92B0[i].f_0C, &building_data[g_92B0[i].f_00]);
         }
     }
 }
@@ -589,7 +589,7 @@ int far FUN_3EA6C(int a, int b)
     found = 0;
     for (i = 1; i < 0x24 && found == 0; i++) {
         if (city_list[b].buildings[i] == 1 || city_list[b].buildings[i] == 0) {
-            if (g_938C[i].f_14 == a || g_938C[i].f_16 == a) {
+            if (building_data[i].building_1_or_terrain == a || building_data[i].building_2 == a) {
                 found = 1;
             }
         }
@@ -623,7 +623,7 @@ int far FUN_3EB4F(int a, int b, int *out)
     ok = 1;
     for (i = 1; i < 0x24 && ok == 1; i++) {
         if (city_list[b].buildings[i] == 1 || city_list[b].buildings[i] == 0) {
-            if (g_938C[i].f_14 == a || g_938C[i].f_16 == a) {
+            if (building_data[i].building_1_or_terrain == a || building_data[i].building_2 == a) {
                 for (j = i; j < 0x24 && city_list[b].buildings[j] == 0; j++) {
                 }
                 if (j < 0x24) {
@@ -647,7 +647,7 @@ int far FUN_3EC1F(int a, int b)
             return 0;
         }
     } else {
-        if (g_938C[t].f_14 == b || g_938C[t].f_16 == b) {
+        if (building_data[t].building_1_or_terrain == b || building_data[t].building_2 == b) {
             return 0;
         }
     }
@@ -666,14 +666,14 @@ void far FUN_3EC9C(int a)
         } else {
             FUN_3EE97(a);
         }
-    } else if (g_938C[t].f_14 > 100) {
-        if (city_list[a].buildings[g_938C[t].f_16] == 1 || city_list[a].buildings[g_938C[t].f_16] == 0) {
+    } else if (building_data[t].building_1_or_terrain > 100) {
+        if (city_list[a].buildings[building_data[t].building_2] == 1 || city_list[a].buildings[building_data[t].building_2] == 0) {
         } else {
             FUN_3EE97(a);
         }
     } else {
-        if ((city_list[a].buildings[g_938C[t].f_14] == 1 || city_list[a].buildings[g_938C[t].f_14] == 0) &&
-            (city_list[a].buildings[g_938C[t].f_16] == 1 || city_list[a].buildings[g_938C[t].f_16] == 0)) {
+        if ((city_list[a].buildings[building_data[t].building_1_or_terrain] == 1 || city_list[a].buildings[building_data[t].building_1_or_terrain] == 0) &&
+            (city_list[a].buildings[building_data[t].building_2] == 1 || city_list[a].buildings[building_data[t].building_2] == 0)) {
         } else {
             FUN_3EE97(a);
         }
@@ -698,7 +698,7 @@ int far FUN_3EF23(int a)
 {
     int n;
 
-    n = g_938C[a].f_2C / 3;
+    n = building_data[a].cost / 3;
     if (a == 0x23) {
         n = n / 2;
     }
@@ -1235,8 +1235,8 @@ void far FUN_403C7(void)
         }
         for (j = 0; j < 0x24; j++) {
             if (city_list[i].buildings[j] == 2) {
-                if (g_938C[j].f_18 != -1) {
-                    city_list[i].buildings[g_938C[j].f_18] = 1;
+                if (building_data[j].replaces != -1) {
+                    city_list[i].buildings[building_data[j].replaces] = 1;
                 }
                 city_list[i].buildings[j] = -1;
             }
@@ -1616,7 +1616,7 @@ void far FUN_40A89(void)
         save = row;
         for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
             px = x + 0x14;
-            v = abs(g_938C[g_BFDC[g_BFE0 + i]].f_20);
+            v = abs(building_data[g_BFDC[g_BFE0 + i]].maintenance);
             cur = FUN_41577(px, row - 1, v, g_94E6[2], g_94A0[2]);
             if (cur > max) {
                 max = cur;
@@ -1626,7 +1626,7 @@ void far FUN_40A89(void)
         row = save;
         for (i = 0; i < n && g_BFE0 + i < g_BFDE; i++) {
             px = max;
-            FUN_08211(g_BFBA, 0, &g_938C[g_BFDC[g_BFE0 + i]]);
+            FUN_08211(g_BFBA, 0, &building_data[g_BFDC[g_BFE0 + i]]);
             strcpy(g_BFBC, g_BFBA);
             if (city_list[g_9644].buildings[g_BFDC[g_BFE0 + i]] == 0) {
                 strcat(g_BFBC, " (Replaced)");

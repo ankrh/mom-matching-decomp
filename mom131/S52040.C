@@ -488,7 +488,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0C662(1);
-        FUN_08211(g_C7FC, 0, &g_938C[u2]);
+        FUN_08211(g_C7FC, 0, &building_data[u2]);
         if (FUN_0E26A(g_C7FC) > 100)
             FUN_0E3D1(xoff + g_C1E8 + 0x33, g_C1E6 + 7, 100, g_C7FC, 0);
         else
@@ -499,10 +499,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         FUN_0C6BD(2, colors);
         FUN_0C5D5(2, 0xf, 0, 0);
         FUN_0C62F(0xfb);
-        if (g_938C[u2].f_20 == 0)
-            FUN_0CA4C(xoff + g_C1E8 + 0x5c, g_C1E6 + 0x30, g_938C[u2].f_20);
+        if (building_data[u2].maintenance == 0)
+            FUN_0CA4C(xoff + g_C1E8 + 0x5c, g_C1E6 + 0x30, building_data[u2].maintenance);
         else {
-            n = abs(g_938C[u2].f_20);
+            n = abs(building_data[u2].maintenance);
             for (i = 0; i < n; i++)
                 FUN_13913(xoff + g_C1E8 + i * 9 + 0x59, g_C1E6 + 0x31, g_97A0);
         }
@@ -529,7 +529,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         for (i = 0; i < count; i++) {
             FUN_62B5C(&k, count, g_C7FC);
             if (list[i] < 100) {
-                FUN_08211(buf, 0, &g_938C[list[i]]);
+                FUN_08211(buf, 0, &building_data[list[i]]);
                 strcat(g_C7FC, buf);
             } else
                 strcat(g_C7FC, unit_types[list[i] - 100].name);

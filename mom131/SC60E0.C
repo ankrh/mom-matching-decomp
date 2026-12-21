@@ -16,7 +16,7 @@
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
    *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
    * FUN_C8765: lays out the grid g_CA7A for player's record of city_list: blocks off edges, marks -2 roads,
-   *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
+   *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
@@ -784,9 +784,9 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 }
             }
             if (v >= 3 && v <= 0x22) {
-                FUN_CA247(sx, sy, v, g_938C[v].f_30);
+                FUN_CA247(sx, sy, v, building_data[v].shape);
                 if (city_list[player].buildings[v] == 2) {
-                    pic = g_943A[g_938C[v].f_30];
+                    pic = g_943A[building_data[v].shape];
                     FUN_13D2C(pic, g_6ED0);
                     FUN_15FD4(g_998C);
                     FUN_13BBB(pic, g_998C);
@@ -953,7 +953,7 @@ void far FUN_C8765(int player, int extra)
     for (k = 3; k <= 0x22; k++) {
         v = city_list[player].buildings[k];
         if ((v >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
-            switch (g_938C[k].f_30) {
+            switch (building_data[k].shape) {
             case 0: cnt0++; break;
             case 1: cnt1++; break;
             case 2: cnt2++; break;
@@ -1162,7 +1162,7 @@ void far FUN_C8765(int player, int extra)
     }
     for (k = 3; k <= 0x22; k++) {
         if ((city_list[player].buildings[k] >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
-            switch (g_938C[k].f_30) {
+            switch (building_data[k].shape) {
             case 0:
                 if (n0 < cnt0 && city_list[player].buildings[k] >= 1) {
                     g_CA7A[y0[n0] + 1][x0[n0]] = k;

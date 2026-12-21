@@ -9,9 +9,9 @@
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D71C: loads the g_C9D0 picture chosen by g_C97E, g_9284 and g_C586, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
-   pays city_list[g_9286].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding g_938C f_2C / 10 to g_C976.
+   pays city_list[g_9286].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to g_C976.
    FUN_9D9FC: draws a text panel (a heading chosen by g_C97E, status lines by g_C582, values from
-   g_C926, g_C976 and g_C97C, and a two-column list of g_938C names) and returns its bottom y.
+   g_C926, g_C976 and g_C97C, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of wizard_records[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
@@ -215,7 +215,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 }
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[g_9286].buildings[i] > -1) {
-                        g_C976 += g_938C[i].f_2C / 10;
+                        g_C976 += building_data[i].cost / 10;
                     }
                 }
                 if (player < g_BD9C) {
@@ -554,7 +554,7 @@ void far FUN_9D71C(void)
                 g_C926 -= city_list[g_9286].size + 1;
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[g_9286].buildings[i] > -1) {
-                        g_C976 += g_938C[i].f_2C / 10;
+                        g_C976 += building_data[i].cost / 10;
                     }
                 }
                 FUN_40478(0, g_C976);
@@ -699,7 +699,7 @@ int far FUN_9D9FC(void)
             g_C9D8 = y;
             for (i = 0; i < g_C978; i++) {
                 if (g_C97A[i] > 0) {
-                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + g_C9DC, &g_938C[g_C97A[i]]);
+                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + g_C9DC, &building_data[g_C97A[i]]);
                 }
                 if (i % 2 == 1) {
                     y += 7;

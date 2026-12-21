@@ -88,7 +88,7 @@ void far FUN_46209(void)
                             k -= 100;
                             strcat(g_C7FC, unit_types[k].name);
                         } else {
-                            FUN_08211(name, 0, &g_938C[k]);
+                            FUN_08211(name, 0, &building_data[k]);
                             strcat(g_C7FC, FUN_62B9B((int)name));
                             strcat(g_C7FC, " ");
                             strcat(g_C7FC, name);

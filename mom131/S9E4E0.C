@@ -563,7 +563,7 @@ void far FUN_9F3E7(int count, int *units)
         }
         for (i = 3; i < 0x24; i++) {
             if (city_list[g_9286].buildings[i] > -1) {
-                g_C976 += g_938C[i].f_2C / 10;
+                g_C976 += building_data[i].cost / 10;
             }
         }
         if (attacker < g_BD9C) {

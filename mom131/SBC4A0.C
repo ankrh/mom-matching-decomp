@@ -119,8 +119,8 @@ void far FUN_BC4F0(int unit)
                 if (city_list[unit].production_accumulated >= limit) {
                     if (city_list[unit].buildings[city_list[unit].producing] < 0) {
                         city_list[unit].buildings[city_list[unit].producing] = 1;
-                        if (g_938C[city_list[unit].producing].f_18 != -1) {
-                            city_list[unit].buildings[g_938C[city_list[unit].producing].f_18] = 0;
+                        if (building_data[city_list[unit].producing].replaces != -1) {
+                            city_list[unit].buildings[building_data[city_list[unit].producing].replaces] = 0;
                         }
                     } else {
                         city_list[unit].buildings[city_list[unit].producing] =

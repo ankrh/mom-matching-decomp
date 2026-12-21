@@ -538,20 +538,20 @@ struct s_C7C8 {
     int f_02;
     char f_04[1];
 };
-struct s_938C {
+struct Building_Type {
     char pad0[0x14];
-    int f_14;
-    int f_16;
-    int f_18;
+    int building_1_or_terrain;   /* first building needed (0 none); over 100, a terrain the city must have near it */
+    int building_2;   /* second building needed (0 none) */
+    int replaces;   /* building it takes the place of, -1 none */
     char pad1A[0x20 - 0x1A];
-    int f_20;
+    int maintenance;   /* gold per turn, stored negative */
     char pad22[0x28 - 0x22];
     int f_28;
     char pad2A[0x2C - 0x2A];
-    int f_2C;
+    int cost;   /* production; sells for a third */
     char pad2E[0x30 - 0x2E];
-    int f_30;
-    int f_32;
+    int shape;   /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
+    int category;   /* 0-9: the computer players' build weight (g_206C) and objective bonus (g_203A) */
 };
 struct s_92B0 {
     int f_00;

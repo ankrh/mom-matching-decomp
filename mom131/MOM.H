@@ -2562,7 +2562,7 @@ extern char g_M354A[];
 extern int g_M87A4;
 extern char g_M8814[][20], g_M843C;
 extern int g_M8130, g_M87B0, g_M87AE, g_M87AC, g_M87AA, g_M87A8, g_M87A6;
-extern struct s_938C far *g_M6712;
+extern struct Building_Type far *magic_exe_building_data;
 /* M499B0.C */
 extern int g_M948C;
 /* M364B0.C */
@@ -2829,7 +2829,7 @@ extern int g_M52B6;
 /* S068C0.C */
 extern struct s_8890 g_8890[];
 /* S38AB0.C */
-extern struct s_938C far *g_938C;
+extern struct Building_Type far *building_data;
 extern int g_938A, g_9388, g_9386, g_9384, g_9382, g_9380, g_937E, g_937C, g_937A, g_9378, g_9376;
 extern int g_9374, g_9372, g_9370, g_936E, g_936C, g_936A, g_9368, g_9366, g_9364, g_9362, g_9360;
 extern int g_935E, g_935C, g_935A, g_9358, g_9356, g_9354, g_9352, g_9350, g_934E, g_934C, g_934A;

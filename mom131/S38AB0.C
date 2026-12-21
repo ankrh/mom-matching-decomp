@@ -15,7 +15,7 @@
  * FUN_395E5 does nothing.
  * FUN_395EA does nothing.
  * FUN_395EF loads the SPELLDAT.LBX records into spell_data.
- * FUN_3961C loads the BUILDDAT.LBX records into g_938C.
+ * FUN_3961C loads the BUILDDAT.LBX records into building_data.
  * FUN_39649 does nothing.
  * FUN_3964E loads BACKGRND entry 3 into g_973C.
  * FUN_39665 initializes a block after g_9D1E with size 1.
@@ -112,7 +112,7 @@ int g_9384;
 int g_9386;
 int g_9388;
 int g_938A;
-struct s_938C far *g_938C;
+struct Building_Type far *building_data;
 int g_9390;
 char far *g_9392;
 char far *g_9396;
@@ -564,7 +564,7 @@ void far FUN_395EF(void)
 
 void far FUN_3961C(void)
 {
-    g_938C = (struct s_938C far *)FUN_07F20(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
+    building_data = (struct Building_Type far *)FUN_07F20(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
 void far FUN_39649(void)

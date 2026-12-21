@@ -139,8 +139,8 @@ int far FUN_E3FE8(int player, int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[g_938C[targets[i]].f_32]
-                + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
+            weights[i] = g_206C[building_data[targets[i]].category]
+                + g_203A[building_data[targets[i]].category][wizard_records[player].objective];
         }
     }
     if (city_list[i].population < 5) {
@@ -204,7 +204,7 @@ void far FUN_E475C(int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[g_938C[targets[i]].f_32];
+            weights[i] = g_206C[building_data[targets[i]].category];
         }
     }
     for (i = 0; i < count; i++) {
@@ -331,8 +331,8 @@ int far FUN_E4ACD(int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[g_938C[targets[i]].f_32]
-                + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
+            weights[i] = g_206C[building_data[targets[i]].category]
+                + g_203A[building_data[targets[i]].category][wizard_records[player].objective];
         }
     }
     if (city_list[i].population < 5) {

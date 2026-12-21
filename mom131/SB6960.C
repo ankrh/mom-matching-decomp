@@ -8,7 +8,7 @@
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
    city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or g_6CA8) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
-   value is g_CA2C: a g_0156 text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
+   value is g_CA2C: a g_0156 text (f_00 >= 100), or building_data[f_00], with g_6CBA first if
    city_list[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
@@ -253,9 +253,9 @@ void far FUN_B6F75(void)
                 FUN_0C5D5(1, 2, 0, 0);
                 FUN_0C701(166);
                 FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_6CBA);
-                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C + 6, &g_938C[g_92B0[i].f_00]);
+                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C + 6, &building_data[g_92B0[i].f_00]);
             } else {
-                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C, &g_938C[g_92B0[i].f_00]);
+                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C, &building_data[g_92B0[i].f_00]);
             }
         }
     }

@@ -318,7 +318,7 @@ void far FUN_4B622(void)
             n = bld - 100;
             strcpy(g_BFBC, unit_types[n].name);
         } else {
-            FUN_08211(g_BFBC, 0, &g_938C[bld]);
+            FUN_08211(g_BFBC, 0, &building_data[bld]);
         }
         FUN_0CC63(0xC4, i * 14 + 0x1B, g_BFBC);
         a = FUN_42BB1(bld, city);

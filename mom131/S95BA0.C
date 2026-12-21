@@ -24,7 +24,7 @@
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
-   FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's city_list cities.
+   FUN_96F0A: sums f_1F[j] * building_data[j].f_28 over the 36 f_1F entries >= 1 of player's city_list cities.
    FUN_96F84: splits player's wizard_records f_26 into f_2B and f_2C percent shares (rounded) and the rest,
    plus the player's cities' f_63 and bonuses for heroes whose hero_stats f_02 has bit 0x200000 or 0x400000.
    FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
@@ -34,7 +34,7 @@
    FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for hero_stats f_02 bit 8, * 9 / 2 for bit 0x10),
    plus 10 if wizard_records f_482[18] > 0, plus f_24.
    FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
-   FUN_975AB: sums abs(g_938C[j].f_20) over the 36 f_1F entries of city that are 0 or 1
+   FUN_975AB: sums abs(building_data[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
    Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
@@ -425,7 +425,7 @@ int far FUN_96F0A(int player)
         if (city_list[i].owner == player) {
             for (j = 0; j < 36; j++) {
                 if (city_list[i].buildings[j] >= 1)
-                    total += city_list[i].buildings[j] * g_938C[j].f_28;
+                    total += city_list[i].buildings[j] * building_data[j].f_28;
             }
         }
     }
@@ -587,8 +587,8 @@ int far FUN_975AB(int city)
     total = 0;
     for (i = 0; i < 36; i++) {
         if (city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) {
-            if (g_938C[i].f_20 < 0)
-                total += abs(g_938C[i].f_20);
+            if (building_data[i].maintenance < 0)
+                total += abs(building_data[i].maintenance);
         }
     }
     return total;
