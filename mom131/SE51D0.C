@@ -1,8 +1,8 @@
 /*
- * FUN_E51D0: runs player p's AI turn: sets g_7116 if the player has wizard_records f_49E or f_158 3+ and no f_4B0, sets g_D48E to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points g_D3F0/g_D3EE/g_D3EC at the player's ai_landmass_plans region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
+ * FUN_E51D0: runs player p's AI turn: sets ai_at_war_with_human if the player has wizard_records f_49E or f_158 3+ and no f_4B0, sets ai_target_group_size to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points ai_landmass_target_x/ai_landmass_target_y/ai_landmass_status at the player's ai_landmass_plans region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
- * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
+ * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
@@ -11,7 +11,7 @@
  * FUN_E7440: for player p, map region r and plane `plane`, clears the ai_num_targets target list and adds to it by FUN_E7D55 the region's targets with their ai_square_threats tile value and a weight: allied (wizard_records f_49E 3) wizard_fortresses homes, neutral (owner 5) and enemy city_list sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied g_9EA0/g_9EA8 tiles (a third unless p's home is in the region), enemy or free magic_nodes sites by f_04, f_03 1 lair_sites entries, and, if p's home is on the plane, tower_sites entries FUN_EABBF accepts; with none found it sets p's ai_landmass_plans f_78[r] status to 6.
  * FUN_E7D55: while ai_num_targets < 25, appends (a, b, c, d) to ai_target_x/ai_target_y/ai_target_strength/ai_target_value and counts it in ai_num_targets.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum, picks the one with the highest ai_target_value / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0 if none.
- * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's g_D3F0/g_D3EE point in g_D48A and those with status 2, 3 or 8 headed there in g_D48C; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
+ * FUN_E7F76: for player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (g_9E9C/g_9E98/g_9E94, units in g_9D4C, count in g_9E8C, type in g_9E90: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target and those with status 2, 3 or 8 headed there in ai_units_to_target; then sends each type-1 stack led by a status-0x10 unit to the target FUN_E83F5 gives by FUN_EA19B, or clears its units' status, and drops type-1 stacks of fewer than 2 units.
  * FUN_E83F5: finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.
  * FUN_E8501: for each ai_own_groups entry with f_09 3 at (x, y, plane), looks for a city_list site of player a (f_12 not b) within one tile of it holding fewer than 4 unit_list units; if one exists, clears f_0B of every unit_list unit at the entry's location and sets the entry's f_09 to 0.
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
@@ -19,7 +19,7 @@
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
- * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
+ * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the ai_water_crosser_slots lists), each sorted by cost.
  * FUN_E956F: for each g_9D4C unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9BF0: walks the g_9EA0/g_9EA8 list of region `region` on plane `plane` for a tile with square_flags bit 0x20 and no ai_square_threats owner bits (0x3FFF) that has a ai_square_threats 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 g_9E90 stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
@@ -39,49 +39,49 @@
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or coastal_square_heads tile lists.
  */
 #include "MOM.H"
-signed char *g_D3EC;
-signed char *g_D3EE;
-signed char *g_D3F0;
-int g_D3F2;
-int g_D3F4;
-int g_D3F6;
-int g_D3F8;
-int g_D3FA[9];
-int g_D40C[9];
-int g_D41E[9];
-int g_D430[9];
-int g_D442[9];
-int g_D454[9];
-int g_D466[9];
-int g_D478[9];
-int g_D48A;
-int g_D48C;
-int g_D48E;
+signed char *ai_landmass_status;   /* this player's ai_landmass_plans status on the current plane, by landmass */
+signed char *ai_landmass_target_y;
+signed char *ai_landmass_target_x;
+int ai_water_crosser_min_strength;
+int ai_strongest_min_strength;
+int ai_num_water_crossers;
+int ai_num_strongest;
+int ai_water_crosser_strengths[9];          /* FUN_98918 / 10 */
+int ai_strongest_strengths[9];          /* FUN_98918 / 10 */
+int ai_water_crosser_groups[9];          /* g_9D4C group index */
+int ai_strongest_groups[9];          /* g_9D4C group index */
+int ai_water_crosser_slots[9];          /* slot within the group */
+int ai_strongest_slots[9];          /* slot within the group */
+int ai_water_crosser_units[9];          /* unit_list index */
+int ai_strongest_units[9];          /* unit_list index */
+int ai_units_at_target;
+int ai_units_to_target;
+int ai_target_group_size;             /* g_BD90 / 30 + 2, at most 9 */
 int g_D490;
 char g_D492[2];
 char g_7114[2] = {0, 0};
-int g_7116 = 0;
+int ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
 void far FUN_E51D0(int p)
 {
     int plane;
     register int i;
 
-    g_7116 = 0;
+    ai_at_war_with_human = 0;
     if ((wizard_records[p].hostility[0] >= 3 || wizard_records[p].treaty[0] >= 3) && wizard_records[p].peace_turns[0] == 0)
-        g_7116 = 1;
+        ai_at_war_with_human = 1;
     FUN_CD58D();
     ai_num_pickup_points = 0;
-    g_D48E = g_BD90 / 30 + 2;
-    if (g_D48E > 9)
-        g_D48E = 9;
+    ai_target_group_size = g_BD90 / 30 + 2;
+    if (ai_target_group_size > 9)
+        ai_target_group_size = 9;
     FUN_E875E(p);
     FUN_E8AAE(p);
     FUN_E8CD7();
     FUN_E8501(plane, p);
     for (plane = 0; plane < 2; plane++) {
-        g_D3F0 = ai_landmass_plans[plane].target_x + p * 180;
-        g_D3EE = ai_landmass_plans[plane].target_y + p * 180;
-        g_D3EC = ai_landmass_plans[plane].status + p * 180;
+        ai_landmass_target_x = ai_landmass_plans[plane].target_x + p * 180;
+        ai_landmass_target_y = ai_landmass_plans[plane].target_y + p * 180;
+        ai_landmass_status = ai_landmass_plans[plane].status + p * 180;
         for (i = 1; i < 60; i++) {
             FUN_E7F76(p, i, plane);
             FUN_E8E27(plane);
@@ -92,12 +92,12 @@ void far FUN_E51D0(int p)
             FUN_E9DF8(i);
             FUN_E7440(p, i, plane);
             FUN_E6B00(i, plane, p);
-            if (g_D3EC[i] >= 5 || g_D3EC[i] == 1 || g_D3EC[i] == 4 || g_D3EC[i] == 3)
+            if (ai_landmass_status[i] >= 5 || ai_landmass_status[i] == 1 || ai_landmass_status[i] == 4 || ai_landmass_status[i] == 3)
                 FUN_E6EF1(p, plane);
-            if (g_D3EC[i] >= 5 || g_D3EC[i] == 1)
+            if (ai_landmass_status[i] >= 5 || ai_landmass_status[i] == 1)
                 FUN_E6E11(i, plane, p);
             FUN_E53DD(i, plane, p);
-            if (g_D3EC[i] == 1 || g_D3EC[i] == 2 || g_D3EC[i] >= 5)
+            if (ai_landmass_status[i] == 1 || ai_landmass_status[i] == 2 || ai_landmass_status[i] >= 5)
                 FUN_E54D2(p, plane, i);
         }
         FUN_E5C84(p, plane);
@@ -111,20 +111,20 @@ int far FUN_E53DD(int region, int plane, int player)
     int count, x, unit, stack;
     register int i, r = region;
 
-    if (g_D48A == 9 && FUN_0FFA8(20) == 1)
+    if (ai_units_at_target == 9 && FUN_0FFA8(20) == 1)
         FUN_EAD51(player, r, plane);
-    if (g_D48A + g_D48C >= g_D48E)
+    if (ai_units_at_target + ai_units_to_target >= ai_target_group_size)
         return 0;
     if ((ai_landmass_plans[plane].target_y + player * 180)[r + 60] < 5 &&
         (ai_landmass_plans[plane].target_y + player * 180)[r + 60] != 3 &&
-        g_D48A + g_D48C + g_D3F8 < g_D48E)
+        ai_units_at_target + ai_units_to_target + ai_num_strongest < ai_target_group_size)
         return 0;
-    count = 9 - g_D48C;
-    for (i = 0; i < count && i < g_D3F8; i++) {
-        stack = g_D430[i];
-        x = g_D454[i];
-        unit = g_D478[i];
-        FUN_EA19B(unit, g_D3F0[r], g_D3EE[r], stack, x);
+    count = 9 - ai_units_to_target;
+    for (i = 0; i < count && i < ai_num_strongest; i++) {
+        stack = ai_strongest_groups[i];
+        x = ai_strongest_slots[i];
+        unit = ai_strongest_units[i];
+        FUN_EA19B(unit, ai_landmass_target_x[r], ai_landmass_target_y[r], stack, x);
     }
 }
 
@@ -213,7 +213,7 @@ void far FUN_E54D2(int a, int b, int c)
     }
     for (j = 0; j < g_9D4A; j++) {
         if (g_9E90[j] == 0 || g_9E90[j] == 1) {
-            if (g_9E9C[j] == g_D3F0[c] && g_9E98[j] == g_D3EE[c])
+            if (g_9E9C[j] == ai_landmass_target_x[c] && g_9E98[j] == ai_landmass_target_y[c])
                 continue;
             count = g_9E8C[j];
             sx = g_9E9C[j];
@@ -969,8 +969,8 @@ void far FUN_E7F76(int a, int b, int c)
     register int i, j;
 
     g_9D4A = 0;
-    g_D48C = 0;
-    g_D48A = 0;
+    ai_units_to_target = 0;
+    ai_units_at_target = 0;
     for (i = 0; i < 80; i++) {
         g_9E9C[i] = -1;
         g_9E98[i] = -1;
@@ -983,8 +983,8 @@ void far FUN_E7F76(int a, int b, int c)
             if (p == c) {
                 x = unit_list[i].x;
                 y = unit_list[i].y;
-                if (g_D3F0[b] == x && g_D3EE[b] == y)
-                    g_D48A++;
+                if (ai_landmass_target_x[b] == x && ai_landmass_target_y[b] == y)
+                    ai_units_at_target++;
                 if (square_landmass[p][y][x] == b) {
                     found = -1;
                     for (j = 0; j < g_9D4A; j++) {
@@ -998,8 +998,8 @@ void far FUN_E7F76(int a, int b, int c)
                         g_9E8C[g_9D4A] = 1;
                         if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
                             g_9D4C[g_9D4A][0] = -1;
-                            if (unit_list[i].dest_x == g_D3F0[b] && unit_list[i].dest_y == g_D3EE[b])
-                                g_D48C++;
+                            if (unit_list[i].dest_x == ai_landmass_target_x[b] && unit_list[i].dest_y == ai_landmass_target_y[b])
+                                ai_units_to_target++;
                         } else {
                             g_9D4C[g_9D4A][0] = i;
                         }
@@ -1015,8 +1015,8 @@ void far FUN_E7F76(int a, int b, int c)
                     } else {
                         if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
                             g_9D4C[found][g_9E8C[found]] = -1;
-                            if (unit_list[i].dest_x == g_D3F0[b] && unit_list[i].dest_y == g_D3EE[b])
-                                g_D48C++;
+                            if (unit_list[i].dest_x == ai_landmass_target_x[b] && unit_list[i].dest_y == ai_landmass_target_y[b])
+                                ai_units_to_target++;
                         } else {
                             g_9D4C[found][g_9E8C[found]] = i;
                         }
@@ -1332,10 +1332,10 @@ void far FUN_E8E27(int plane)
 void far FUN_E9006(void)
 {
     int i, count;
-    g_D3F8 = 0;
-    g_D3F6 = 0;
-    g_D3F4 = 10000;
-    g_D3F2 = 10000;
+    ai_num_strongest = 0;
+    ai_num_water_crossers = 0;
+    ai_strongest_min_strength = 10000;
+    ai_water_crosser_min_strength = 10000;
     for (i = 0; i < g_9D4A; i++) {
         count = g_9E8C[i];
         if (g_9E90[i] == 4) {
@@ -1388,70 +1388,70 @@ void far FUN_E90C2(int a, int b, int max)
             flag = 1;
         else
             flag = 0;
-        if (g_D3F8 < 9) {
-            g_D454[g_D3F8] = j;
-            g_D430[g_D3F8] = a;
-            g_D40C[g_D3F8] = c;
-            g_D478[g_D3F8] = v;
-            g_D3F8++;
-            if (c < g_D3F4)
-                g_D3F4 = c;
-        } else if (c > g_D3F4) {
+        if (ai_num_strongest < 9) {
+            ai_strongest_slots[ai_num_strongest] = j;
+            ai_strongest_groups[ai_num_strongest] = a;
+            ai_strongest_strengths[ai_num_strongest] = c;
+            ai_strongest_units[ai_num_strongest] = v;
+            ai_num_strongest++;
+            if (c < ai_strongest_min_strength)
+                ai_strongest_min_strength = c;
+        } else if (c > ai_strongest_min_strength) {
             slot = 0;
             for (di = 0; di < 9; di++)
-                if (g_D40C[di] == g_D3F4)
+                if (ai_strongest_strengths[di] == ai_strongest_min_strength)
                     slot = di;
-            g_D454[slot] = j;
-            g_D430[slot] = a;
-            g_D40C[slot] = c;
-            g_D478[slot] = v;
-            g_D3F4 = 10000;
+            ai_strongest_slots[slot] = j;
+            ai_strongest_groups[slot] = a;
+            ai_strongest_strengths[slot] = c;
+            ai_strongest_units[slot] = v;
+            ai_strongest_min_strength = 10000;
             for (di = 0; di < 9; di++)
-                if (g_D40C[di] < g_D3F4)
-                    g_D3F4 = g_D40C[di];
+                if (ai_strongest_strengths[di] < ai_strongest_min_strength)
+                    ai_strongest_min_strength = ai_strongest_strengths[di];
         }
         if (flag == 1) {
-            if (g_D3F6 < 9) {
-                g_D442[g_D3F6] = j;
-                g_D41E[g_D3F6] = a;
-                g_D3FA[g_D3F6] = c;
-                g_D466[g_D3F6] = v;
-                g_D3F6++;
-                if (c < g_D3F2)
-                    g_D3F2 = FUN_98918(v) / 10;
-            } else if (c > g_D3F2) {
+            if (ai_num_water_crossers < 9) {
+                ai_water_crosser_slots[ai_num_water_crossers] = j;
+                ai_water_crosser_groups[ai_num_water_crossers] = a;
+                ai_water_crosser_strengths[ai_num_water_crossers] = c;
+                ai_water_crosser_units[ai_num_water_crossers] = v;
+                ai_num_water_crossers++;
+                if (c < ai_water_crosser_min_strength)
+                    ai_water_crosser_min_strength = FUN_98918(v) / 10;
+            } else if (c > ai_water_crosser_min_strength) {
                 slot = 0;
                 for (di = 0; di < 9; di++)
-                    if (g_D3FA[di] == g_D3F2)
+                    if (ai_water_crosser_strengths[di] == ai_water_crosser_min_strength)
                         slot = di;
-                g_D442[slot] = j;
-                g_D41E[slot] = a;
-                g_D3FA[slot] = c;
-                g_D466[slot] = v;
-                g_D3F2 = 10000;
+                ai_water_crosser_slots[slot] = j;
+                ai_water_crosser_groups[slot] = a;
+                ai_water_crosser_strengths[slot] = c;
+                ai_water_crosser_units[slot] = v;
+                ai_water_crosser_min_strength = 10000;
                 for (di = 0; di < 9; di++)
-                    if (g_D3FA[di] < g_D3F2)
-                        g_D3F2 = g_D3FA[di];
+                    if (ai_water_crosser_strengths[di] < ai_water_crosser_min_strength)
+                        ai_water_crosser_min_strength = ai_water_crosser_strengths[di];
             }
         }
     }
-    for (di = 0; di < g_D3F8 - 1; di++) {
-        for (si = 0; si < g_D3F8 - 1; si++) {
-            if (g_D40C[si] < g_D40C[si + 1]) {
-                FUN_102E1(&g_D454[si], &g_D454[si + 1]);
-                FUN_102E1(&g_D430[si], &g_D430[si + 1]);
-                FUN_102E1(&g_D40C[si], &g_D40C[si + 1]);
-                FUN_102E1(&g_D478[si], &g_D478[si + 1]);
+    for (di = 0; di < ai_num_strongest - 1; di++) {
+        for (si = 0; si < ai_num_strongest - 1; si++) {
+            if (ai_strongest_strengths[si] < ai_strongest_strengths[si + 1]) {
+                FUN_102E1(&ai_strongest_slots[si], &ai_strongest_slots[si + 1]);
+                FUN_102E1(&ai_strongest_groups[si], &ai_strongest_groups[si + 1]);
+                FUN_102E1(&ai_strongest_strengths[si], &ai_strongest_strengths[si + 1]);
+                FUN_102E1(&ai_strongest_units[si], &ai_strongest_units[si + 1]);
             }
         }
     }
-    for (di = 0; di < g_D3F6 - 1; di++) {
-        for (si = 0; si < g_D3F6 - 1; si++) {
-            if (g_D3FA[si] < g_D3FA[si + 1]) {
-                FUN_102E1(&g_D442[si], &g_D442[si + 1]);
-                FUN_102E1(&g_D41E[si], &g_D41E[si + 1]);
-                FUN_102E1(&g_D3FA[si], &g_D3FA[si + 1]);
-                FUN_102E1(&g_D466[si], &g_D466[si + 1]);
+    for (di = 0; di < ai_num_water_crossers - 1; di++) {
+        for (si = 0; si < ai_num_water_crossers - 1; si++) {
+            if (ai_water_crosser_strengths[si] < ai_water_crosser_strengths[si + 1]) {
+                FUN_102E1(&ai_water_crosser_slots[si], &ai_water_crosser_slots[si + 1]);
+                FUN_102E1(&ai_water_crosser_groups[si], &ai_water_crosser_groups[si + 1]);
+                FUN_102E1(&ai_water_crosser_strengths[si], &ai_water_crosser_strengths[si + 1]);
+                FUN_102E1(&ai_water_crosser_units[si], &ai_water_crosser_units[si + 1]);
             }
         }
     }

@@ -871,7 +871,7 @@ int far FUN_4A496(int, int, int);
 int far FUN_4A4FB(void);
 extern int g_6E9E[];
 int far FUN_109FD(int, int, int, int);
-extern int g_7116;
+extern int ai_at_war_with_human;
 void far FUN_52040(int, int, int, int, int, int, int, int);
 void far FUN_520E4(int, int, int, int, int, int, int, int);
 void far FUN_5219F(int, int, int, int, int, int, int, int);
@@ -3120,9 +3120,9 @@ extern int *g_D384;
 extern int g_D3EA, g_D386[50];
 /* SE51D0.C */
 extern char g_D492[];
-extern int g_D490, g_D48E, g_D48C, g_D48A, g_D478[], g_D466[], g_D454[], g_D442[], g_D430[];
-extern int g_D41E[], g_D40C[], g_D3FA[], g_D3F8, g_D3F6, g_D3F4, g_D3F2;
-extern signed char *g_D3F0, *g_D3EE, *g_D3EC;
+extern int g_D490, ai_target_group_size, ai_units_to_target, ai_units_at_target, ai_strongest_units[], ai_water_crosser_units[], ai_strongest_slots[], ai_water_crosser_slots[], ai_strongest_groups[];
+extern int ai_water_crosser_groups[], ai_strongest_strengths[], ai_water_crosser_strengths[], ai_num_strongest, ai_num_water_crossers, ai_strongest_min_strength, ai_water_crosser_min_strength;
+extern signed char *ai_landmass_target_x, *ai_landmass_target_y, *ai_landmass_status;
 /* SEB900.C */
 extern struct Help_Record *help_record;
 /* SEBF00.C */
