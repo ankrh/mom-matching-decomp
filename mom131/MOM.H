@@ -2871,6 +2871,7 @@ int far FUN_CEB6B(int, int, int, int, int, signed char *, signed char *, signed 
 int far FUN_C5E36(int, int, int, int, int, signed char *, signed char *);
 int far FUN_51F04(int);
 int far FUN_ED393(int, int, int);
+int far FUN_ED4C4(int, int, int);
 void far FUN_73940(int, signed char *, signed char *, int, signed char *, int, int *, int *,
     int *, int *, int *, int);
 void far FUN_7433F(void);

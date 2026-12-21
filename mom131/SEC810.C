@@ -15,6 +15,7 @@
  * FUN_ED18D: returns whether the tile's g_9CB8 low nibble is 6.
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
  * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
+ * FUN_ED4C4: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
  */
 #include "MOM.H"
@@ -263,9 +264,35 @@ int far FUN_ED393(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_ED4C4(void)
+int far FUN_ED4C4(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile >= 0x25A) return 4;
+    if (tile == 1) return 0;
+    if (tile < 0xA2) return 0;
+    if (tile > 0x1D8) return 0;
+    if (tile > 0x1D3) return 2;
+    if (tile > 0x1C3) return 0;
+    if (tile > 0x123) return 2;
+    if (tile > 0x112) return 6;
+    if (tile > 0x102) return 12;
+    if (tile > 0xB8) return 2;
+    switch (tile) {
+    case 0xA2: case 0xAC: return 0;
+    case 0xAD: case 0xB4: return 0;
+    case 0xA3: case 0xB7: case 0xB8: return 4;
+    case 0xA4: return 12;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 2;
+    case 0xA6: case 0xB1: case 0xB2: return 4;
+    case 0xA7: case 0xB5: case 0xB6: return 4;
+    case 0xA8: return 0;
+    case 0xA9: return 4;
+    case 0xAA: return 12;
+    case 0xB3: return 12;
+    case 0xAB: return 6;
+    default: return 0;
+    }
 }
 
 void far FUN_ED5AE(void)
