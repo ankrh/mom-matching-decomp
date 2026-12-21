@@ -1,15 +1,15 @@
 /*
  * FUN_38820 initializes state, updates entries, and prepares the current position.
- * FUN_389F2 initializes state and processes the entries counted by g_BD94 and num_players.
+ * FUN_389F2 initializes state and processes the entries counted by city_count and num_players.
  */
 #include "MOM.H"
 void far FUN_38820(void)
 {
     register int i;
     FUN_389F2();
-    for (i = 0; i < g_BD94; i++)
+    for (i = 0; i < city_count; i++)
         city_list[i].buildings[0] = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane == 2) unit_list[i].plane = 0;
         if (FUN_4E426(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
             unit_list[i].in_tower = 1;
@@ -20,7 +20,7 @@ void far FUN_38820(void)
     g_9748 = 0; g_9746 = 0; g_974C = 0; g_974A = 0;
     g_BD8A = 0; g_BD88 = 0;
     FUN_485E0(g_BD8C);
-    g_BD8E = 0;
+    cur_unit = 0;
     g_BD84 = wizard_fortresses->x; g_BD82 = wizard_fortresses->y;
     group_grid_left = 247; group_grid_top = 79;
     g_BD86 = wizard_fortresses->plane;
@@ -47,7 +47,7 @@ void far FUN_389F2(void)
     g_9446 = 1;
     FUN_4D9ED();
     g_BD86 = 0;
-    for (i = 0; i < g_BD94; i++)
+    for (i = 0; i < city_count; i++)
         FUN_95BA0(i);
     FUN_95E3B();
     g_944A = 0;

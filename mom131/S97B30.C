@@ -1,16 +1,16 @@
 /*
-   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts unit_count up and returns 1.
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at wizard_records offset 0x25E, plus 10 if p's f_6E is positive.
    FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has wizard_records f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per wizard_records f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
    FUN_982E9: returns how many of player p's six 0x1C-byte slots at wizard_records offset 0x76 hold a word other than -1.
    FUN_9831B: returns how many of player p's 0x22 hero_stats records have a negative f_00 other than -20.
-   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
+   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the type or -1.
    FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three item_list f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
    FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
    FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
    FUN_987FF: returns type n's rating from its unit_types fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
-   FUN_98918: returns 0 unless 0 <= n <= g_BD92; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
+   FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    FUN_98A30: sets unit_types f_0C for types 0..0x99 to (unit_types f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in unit_types f_22 for each of types 0..197.
    FUN_98EAF: for the num_production_reports entries of production_reports, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering num_production_reports (without rechecking the entry moved into its place).
  */
@@ -20,39 +20,39 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
 {
     int i;
 
-    if (side != 0 && g_BD92 > 950 && src != 2000) return 0;
-    if (src != 2000 && g_BD92 > 980) return 0;
-    if (g_BD92 == 1000) return 0;
-    unit_list[g_BD92].x = x;
-    unit_list[g_BD92].y = y;
-    unit_list[g_BD92].plane = z;
-    unit_list[g_BD92].owner = side;
-    unit_list[g_BD92].movement = unit_types[type].movement;
-    unit_list[g_BD92].unit_type = type;
-    unit_list[g_BD92].hero_idx = -1;
-    unit_list[g_BD92].in_tower = 0;
-    unit_list[g_BD92].finished = 1;
-    unit_list[g_BD92].moves = 0;
-    unit_list[g_BD92].scouting = unit_types[type].scouting;
-    unit_list[g_BD92].dest_x = 0;
-    unit_list[g_BD92].dest_y = 0;
-    unit_list[g_BD92].order = 0;
-    unit_list[g_BD92].level = 0;
-    unit_list[g_BD92].experience = 0;
-    unit_list[g_BD92].damage = 0;
-    unit_list[g_BD92].draw_priority = 0;
-    unit_list[g_BD92].enchantments = 0;
-    unit_list[g_BD92].mutations = 0;
-    unit_list[g_BD92].f_10 = 0;
-    unit_list[g_BD92].road_turns_left = -1;
+    if (side != 0 && unit_count > 950 && src != 2000) return 0;
+    if (src != 2000 && unit_count > 980) return 0;
+    if (unit_count == 1000) return 0;
+    unit_list[unit_count].x = x;
+    unit_list[unit_count].y = y;
+    unit_list[unit_count].plane = z;
+    unit_list[unit_count].owner = side;
+    unit_list[unit_count].movement = unit_types[type].movement;
+    unit_list[unit_count].unit_type = type;
+    unit_list[unit_count].hero_idx = -1;
+    unit_list[unit_count].in_tower = 0;
+    unit_list[unit_count].finished = 1;
+    unit_list[unit_count].moves = 0;
+    unit_list[unit_count].scouting = unit_types[type].scouting;
+    unit_list[unit_count].dest_x = 0;
+    unit_list[unit_count].dest_y = 0;
+    unit_list[unit_count].order = 0;
+    unit_list[unit_count].level = 0;
+    unit_list[unit_count].experience = 0;
+    unit_list[unit_count].damage = 0;
+    unit_list[unit_count].draw_priority = 0;
+    unit_list[unit_count].enchantments = 0;
+    unit_list[unit_count].mutations = 0;
+    unit_list[unit_count].f_10 = 0;
+    unit_list[unit_count].road_turns_left = -1;
     if (src >= 0 && src < 2000) {
         if (city_list[src].buildings[5] == 1 || city_list[src].buildings[5] == 0)
-            unit_list[g_BD92].experience = g_1D74[1];
+            unit_list[unit_count].experience = g_1D74[1];
         if (city_list[src].buildings[7] == 1 || city_list[src].buildings[7] == 0)
-            unit_list[g_BD92].experience = g_1D74[2];
+            unit_list[unit_count].experience = g_1D74[2];
         if ((signed char)city_list[src].city_spells[0x18] > 0)
-            unit_list[g_BD92].experience = g_1D74[3];
-        unit_list[g_BD92].mutations = FUN_ED297(src);
+            unit_list[unit_count].experience = g_1D74[3];
+        unit_list[unit_count].mutations = FUN_ED297(src);
         if (unit_types[type].abilities & 0x20) {
             city_list[src].population = city_list[src].population - 1;
             if (city_list[src].population == 0) {
@@ -74,17 +74,17 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                 FUN_3E82A(src);
             }
         }
-        if (wizard_records[side].alchemy > 0 && unit_list[g_BD92].mutations == 0)
-            unit_list[g_BD92].mutations = 1;
+        if (wizard_records[side].alchemy > 0 && unit_list[unit_count].mutations == 0)
+            unit_list[unit_count].mutations = 1;
         if (wizard_records[side].enchantments[11] > 0 && !(unit_types[type].abilities & 1))
-            FUN_A4DEF(g_BD92);
-        unit_list[g_BD92].level = FUN_9761F(g_BD92);
+            FUN_A4DEF(unit_count);
+        unit_list[unit_count].level = FUN_9761F(unit_count);
     } else if (src < -1) {
         src = abs(src) - 1;
-        unit_list[g_BD92].experience = g_1D74[src];
-        unit_list[g_BD92].level = FUN_9761F(g_BD92);
+        unit_list[unit_count].experience = g_1D74[src];
+        unit_list[unit_count].level = FUN_9761F(unit_count);
     }
-    g_BD92++;
+    unit_count++;
     return 1;
 }
 
@@ -191,7 +191,7 @@ int far FUN_98369(int p, int mode, int kind)
     if (mode == 1) limit = 200;
     found = 0;
 retry:
-    if (g_BD92 + 1 < 1000) {
+    if (unit_count + 1 < 1000) {
         do {
             tries++;
             if (kind == 0) i = FUN_0FFA8(0x22) - 1;
@@ -309,7 +309,7 @@ int far FUN_98918(int n)
     int v;
     int t;
 
-    if (n < 0 || n > g_BD92) return 0;
+    if (n < 0 || n > unit_count) return 0;
     v = 0;
     FUN_8EAB9(n, battle_unit);
     t = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;

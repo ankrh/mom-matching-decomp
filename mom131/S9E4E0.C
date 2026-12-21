@@ -297,11 +297,11 @@ int far FUN_9EC30(int unit)
 
     result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
     if (result == 0) {
-        result = FUN_08283("soundfx", 0x6A, g_9D20);
+        result = FUN_08283("soundfx", 0x6A, world_data_space);
     } else if (result == 13) {
-        result = FUN_08283("newsound", 0, g_9D20);
+        result = FUN_08283("newsound", 0, world_data_space);
     } else {
-        result = FUN_08283("soundfx", result, g_9D20);
+        result = FUN_08283("soundfx", result, world_data_space);
     }
     return result;
 }
@@ -311,9 +311,9 @@ int far FUN_9ECB2(int unit)
 
     result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
     if (result == 8) {
-        result = FUN_08283("soundfx", 0x6A, g_9D20);
+        result = FUN_08283("soundfx", 0x6A, world_data_space);
     } else {
-        result = FUN_08283("cmbtsnd", result, g_9D20);
+        result = FUN_08283("cmbtsnd", result, world_data_space);
     }
     return result;
 }
@@ -321,13 +321,13 @@ void far FUN_9ED16(int wizard)
 {
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        FUN_07CC2(g_9D20);
+        FUN_07CC2(world_data_space);
         if (spell_data[wizard].sound > -1) {
-            spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, g_9D20);
+            spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, world_data_space);
         } else {
-            spell_sound = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), g_9D20);
+            spell_sound = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), world_data_space);
         }
-        FUN_07CF0(g_9D20);
+        FUN_07CF0(world_data_space);
     } else {
         spell_sound = -1;
     }
@@ -675,7 +675,7 @@ int far FUN_9F89B(int wizard, int city)
     terrain = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
     ours = 0;
     theirs = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
             if (unit_list[i].owner == wizard) {
                 ours++;

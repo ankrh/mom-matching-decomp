@@ -2,7 +2,7 @@
  * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (g_BD8C) sets f_188[i] to 1 and clears f_158 both ways.
  * FUN_6885B: unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
- * FUN_68EE4: when wizard_records[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
+ * FUN_68EE4: when wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
  * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
  * FUN_6911D(a, b): unless wizard_records[b].f_158[a] is 3 (returns 0), finds a unit of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a] 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254 and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
@@ -90,10 +90,10 @@ int far FUN_68A41(int a, int b)
                 if (i != j) wizard_records[i].treaty[j] = 2;
         return 0;
     }
-    if (a == g_BD8C && g_BD90 < 100) return 0;
+    if (a == g_BD8C && game_turn < 100) return 0;
     if (wizard_records[a].treaty[b] >= 3) return 0;
     if (!(wizard_records[a].treaty[b] < 3 && wizard_records[a].contacted[b] == 1 && wizard_fortresses[a].active != 0)) return 0;
-    if (wizard_records[b].personality == 3 && FUN_0FFA8(300) <= g_BD96 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
+    if (wizard_records[b].personality == 3 && FUN_0FFA8(300) <= game_difficulty && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
         wizard_records[a].diplomacy_message[b] = 40;
         wizard_records[a].diplomacy_reaction[b] = 2000;
         FUN_6652C(b, a);
@@ -128,10 +128,10 @@ int far FUN_68A41(int a, int b)
     for (i = 1; i < num_players; i++) {
         if (wizard_records[0].treaty[i] == 3 && wizard_records[b].treaty[i] == 2 && wizard_records[a].peace_turns[b] < 1 && FUN_0FFA8(10) == 1 && wizard_records[b].treaty[a] != 2) FUN_68EE4(a, b);
     }
-    if (g_BD96 < 2) return 0;
+    if (game_difficulty < 2) return 0;
     count = 0;
     for (i = 1; i < num_players; i++) if (wizard_records[0].treaty[i] >= 3) count++;
-    if (count >= g_BD96) return 0;
+    if (count >= game_difficulty) return 0;
     if (wizard_records[a].relations[b] < -30 && wizard_records[a].peace_turns[b] < 1) {
         score = -wizard_records[a].relations[b] / 10;
         if (FUN_0FFA8(15) <= score) FUN_68EE4(a, b);
@@ -141,7 +141,7 @@ int far FUN_68A41(int a, int b)
 int far FUN_68EE4(int a, int b)
 {
     if (wizard_records[a].treaty[b] == 2 || wizard_records[a].treaty[b] == 1) {
-        if (g_BD96 < 2) return 0;
+        if (game_difficulty < 2) return 0;
         if ((wizard_records[a].treaty[b] == 2 &&
              (FUN_0FFA8(4) == 1 || (FUN_0FFA8(2) == 1 && wizard_records[b].objective == 4))) ||
             (wizard_records[a].treaty[b] == 1 &&
@@ -203,13 +203,13 @@ int far FUN_6911D(int a, int b)
     if (wizard_records[b].treaty[a] == 3) return 0;
     unit = -1;
     found = 0;
-    for (i = 0; i < g_BD92 && !found; i++) {
+    for (i = 0; i < unit_count && !found; i++) {
         if (unit_list[i].owner != b) continue;
         if (unit_list[i].owner == -1) continue;
         if (unit_list[i].owner == 5) continue;
         if (unit_types[unit_list[i].unit_type].abilities & 0x20) continue;
         if (unit_types[unit_list[i].unit_type].construction >= 1) continue;
-        for (k = 0; k < g_BD94 && !found; k++) {
+        for (k = 0; k < city_count && !found; k++) {
             if (city_list[k].owner != a) continue;
             if (unit_list[i].plane == city_list[k].plane || unit_list[i].in_tower == 1) {
                 dist = FUN_10A48(unit_list[i].x, unit_list[i].y, city_list[k].x, city_list[k].y, 60);

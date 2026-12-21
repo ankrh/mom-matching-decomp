@@ -125,9 +125,9 @@ int far FUN_62084(int p1, int p2)
         if (prisoner != -1 && player == g_BD8C) {
             FUN_4D9D7();
             if (FUN_A2144(prisoner, slot, 2) == 1) {
-                unit_list[g_BD92 - 1].x = g_C480;
-                unit_list[g_BD92 - 1].y = g_C47E;
-                unit_list[g_BD92 - 1].plane = g_C47C;
+                unit_list[unit_count - 1].x = g_C480;
+                unit_list[unit_count - 1].y = g_C47E;
+                unit_list[unit_count - 1].plane = g_C47C;
             }
             FUN_4D9ED();
         }

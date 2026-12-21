@@ -1,5 +1,5 @@
 /*
- * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while g_912A is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances g_BD90.
+ * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while g_912A is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances game_turn.
  * FUN_95A5C updates all records, raising f_15 to the calculated value when needed.
  * FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
  */
@@ -32,8 +32,8 @@ void far FUN_957C0(void)
         FUN_C1C0B();
         FUN_BD98D();
         FUN_BEE1F();
-        if (g_9D22 == 1) {
-            for (i = 0; i < g_BD94; i++) {
+        if (grand_vizier == 1) {
+            for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == 0) {
                     flag = 0;
                     if (city_list[i].producing == -4)
@@ -81,7 +81,7 @@ void far FUN_957C0(void)
     FUN_BEAC2();
     FUN_C1E32();
     FUN_44F3E();
-    g_BD90++;
+    game_turn++;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].gold > 30000)
             wizard_records[i].gold = 30000;
@@ -99,7 +99,7 @@ void far FUN_95A5C(void)
 {
     int value;
     int i;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_95BA0(i);
         value = FUN_C1A99(i);
         if (city_list[i].farmers < value)
@@ -112,7 +112,7 @@ void far FUN_95AB6(int player)
 {
     int value;
     int i;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             FUN_95BA0(i);
             value = FUN_C1A99(i);

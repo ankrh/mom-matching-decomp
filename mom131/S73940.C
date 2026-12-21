@@ -170,7 +170,7 @@ int far FUN_73F07(int p1, int p2, int p3, int p4)
 {
     int found = -1;
     int i;
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (city_list[i].owner != p4 && city_list[i].plane == p3 &&
             city_list[i].x == p1 && city_list[i].y == p2)
             found = i;
@@ -182,7 +182,7 @@ int far FUN_73F83(int p1, int p2, int p3)
 {
     int found = -1;
     int i;
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (city_list[i].plane == p3 && city_list[i].x == p1 &&
             city_list[i].y == p2)
             found = i;

@@ -36,7 +36,7 @@ int far FUN_695A0(int a, int player)
         if (other != 0 && FUN_0FFA8(10) == 1 && wizard_records[a].f_194[p] == 0) {
             FUN_66A49(p, 0, 0);
             amount = 0;
-            if (num_tradable_spells == 0) amount = (FUN_0FFA8(3) + 1) * g_BD90 / 50 * 50;
+            if (num_tradable_spells == 0) amount = (FUN_0FFA8(3) + 1) * game_turn / 50 * 50;
         }
     }
     if (result == 0) {
@@ -88,7 +88,7 @@ int far FUN_695A0(int a, int player)
     if (wizard_records[p].population_rating != 0 && (result == 1 || result == 2) && wizard_records[p].personality > 1 &&
         FUN_0FFA8(100) <= wizard_records[0].population_rating * 30 / wizard_records[p].population_rating && FUN_0FFA8(8) == 1) {
         if (FUN_0FFA8(4) > 1)
-            wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
+            wizard_records[0].incentive_gold[p] = ((wizard_records[p].population_rating / (FUN_0FFA8(3) + 1) + game_turn) / 25) * 25;
         else {
             FUN_66A49(p, 0, 0);
             if (num_tradable_spells > 0) wizard_records[0].incentive_spell[p] = tradable_spells[0];
@@ -137,7 +137,7 @@ int far FUN_69AFD(int player)
             wizard_records[0].diplomacy_message[player] = 49;
             if (FUN_0FFA8(100) <= wizard_records[player].population_rating * 30 / wizard_records[0].population_rating) {
                 if (FUN_0FFA8(4) > 1)
-                    wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (FUN_0FFA8(3) + 1) + g_BD90) / 25) * 25;
+                    wizard_records[0].incentive_gold[player] = ((wizard_records[player].population_rating / (FUN_0FFA8(3) + 1) + game_turn) / 25) * 25;
                 else {
                     FUN_66A49(player, 0, 0);
                     if (num_tradable_spells > 0)

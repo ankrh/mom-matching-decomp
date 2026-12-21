@@ -10,7 +10,7 @@
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
  * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
- * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when g_BD8E is not -1.
+ * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
  * FUN_3CCCF: draws each frame of a city picture (building_pictures by type, the race's picture for type 2, city_walls_build_picture for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
@@ -70,11 +70,11 @@ char far *g_9CD8;
 unsigned (far *square_terrain)[40][60];
 char far *racial_unrest[14];    /* [capital race][city race]: unrest in tens of percent */
 int city_walls_build_picture;
-int g_9D1A;
-int g_9D1C;
-int g_9D1E;
-int g_9D20;
-int g_9D22;
+int world_data_space_size;
+int world_data_rest_block;
+int picture_space;
+int world_data_space;
+int grand_vizier;
 char g_9D24[6];
 int far *coastal_square_heads[2];    /* per plane, by square_landmass: first entry of its coastal squares, -1 none */
 int far *coastal_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
@@ -91,7 +91,7 @@ int far *g_9EA0[2];
 int far *g_9EA8[2];
 char far *g_9EB0[2];
 char far *g_9EB8[2];
-int g_9EC0;
+int contxxx_emm_handle;
 struct Overland_Unit far *unit_list;
 struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
@@ -111,11 +111,11 @@ int g_B966[10];
 int g_B97A[10];
 int g_B98E[10];
 int g_B9A2[10];
-int g_B9B6[10];
-int g_B9CA[10];
-int g_B9DE[6];
-int g_B9EA[6];
-int g_B9F6[194];
+int ai_new_landmass_x_arcanus_buf[10];
+int ai_new_landmass_x_myrror_buf[10];
+int ai_new_landmass_y_arcanus_buf[6];
+int ai_new_landmass_y_myrror_buf[6];
+int summoning_circle_countdown_buf[194];
 struct Help_Region help_regions[14];
 int g_BC06;
 char g_BC08[28];
@@ -136,12 +136,12 @@ int g_BD86;
 int g_BD88;
 int g_BD8A;
 int g_BD8C;
-int g_BD8E;
-int g_BD90;
-int g_BD92;
-int g_BD94;
-int g_BD96;
-int g_BD98;
+int cur_unit;
+int game_turn;
+int unit_count;
+int city_count;
+int game_difficulty;
+int game_magic;
 int land_size;
 int num_players;
 int sound_effects;
@@ -963,7 +963,7 @@ int far FUN_3CB90(void)
     int unit, x1, y1, x2, y2;
     register int i;
 
-    if (g_BD8E == -1)
+    if (cur_unit == -1)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;

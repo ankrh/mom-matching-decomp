@@ -79,14 +79,14 @@ void far FUN_799B0(void)
     for (i = 0; i < 14; i++) {
         combat_effects[i] = FUN_07B09(0x1E);
     }
-    FUN_07CC2(g_9D20);
+    FUN_07CC2(world_data_space);
     FUN_07CC2(g_998E);
     FUN_07E1C(g_998E, 0x3DE);
-    combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, g_9D20);
-    combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, g_9D20);
-    effect_frame_picture = FUN_08283(compix_lbx, 0x3B, g_9D20);
+    combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, world_data_space);
+    combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, world_data_space);
+    effect_frame_picture = FUN_08283(compix_lbx, 0x3B, world_data_space);
     for (i = 0; i < 14; i++) {
-        (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, g_9D20);
+        (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, world_data_space);
     }
     combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, g_998E);
     FUN_79F7B();
@@ -130,7 +130,7 @@ void far FUN_799B0(void)
         }
     }
     FUN_07CF0(g_998E);
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
     FUN_1E9D3();
     FUN_22515();
     screen_transition = 3;
@@ -469,7 +469,7 @@ void far FUN_7A50E(int unit)
     int i;
     int dir;
 
-    unit_figures_picture = ((int (far *)(int, int))FUN_07E1C)(g_9D20, 0x7C);
+    unit_figures_picture = ((int (far *)(int, int))FUN_07E1C)(world_data_space, 0x7C);
     if (battle_units[unit].status != 0) {
         return;
     }

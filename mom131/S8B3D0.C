@@ -30,14 +30,14 @@
  * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
  *   city is picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the
  *   spell_data number picked, or 0 if done.
- * FUN_8D69B: unless n is -1, marks g_913A[n], loads record n of an LBX file (0x38 bytes), doubles
+ * FUN_8D69B: unless n is -1, marks premade_items_used[n], loads record n of an LBX file (0x38 bytes), doubles
  *   its f_27 and copies it into item_list[0x88]; then returns FUN_8D70B(0x88).
  * FUN_8D70B: copies item_list record n into the first of the 0x84 records whose f_22 is not positive;
  *   returns that record's number, or -1 if there is none.
  * FUN_8D76F: builds a random item_list[0x88] record: a random kind (item_type_bit) and f_1E from a ten-entry
  *   range table, then random itempow_records entries of distinct groups into chosen_item_powers until the count limit,
  *   the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it).
- * FUN_8D987: up to 50 times picks a random LBX record (1-250) not marked in g_913A, within the
+ * FUN_8D987: up to 50 times picks a random LBX record (1-250) not marked in premade_items_used, within the
  *   five limits, fitting the mode (1: byte 0x37 not positive, 2: nonzero) and the budget (f_22 from
  *   half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.
  */
@@ -960,7 +960,7 @@ int far FUN_8D69B(int n)
     int result;
 
     if (n != -1) {
-        g_913A[n] = 1;
+        premade_items_used[n] = 1;
         FUN_08C3F("Itemdata", 0, (char *)&record, n, 1, 0x38);
         record.movement *= 2;
         FUN_10336(&item_list[0x88], (void far *)&record, 0x32);
@@ -1073,7 +1073,7 @@ int far FUN_8D987(int mode, int *limits, int budget)
         tries++;
         pick = FUN_0FFA8(0xFA) - 1;
         FUN_08C3F("Itemdata", 0, (char *)&record, pick, 1, 0x38);
-        if (g_913A[pick] == 1) {
+        if (premade_items_used[pick] == 1) {
             pick = -1;
         }
         for (i = 0; i < 5; i++) {

@@ -82,7 +82,7 @@ void far FUN_A40CE(int unit, int e)
     found_items_x = x;
     found_items_y = y;
     found_items_plane = plane;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
             FUN_A41C0(i, e, &count, list, 0);
@@ -146,7 +146,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     count = 0;
     flag = 0;
     if (e == 0xBB) flag = -1;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x != x) continue;
         if (unit_list[i].y != y) continue;
         if (unit_list[i].plane != plane) continue;
@@ -438,7 +438,7 @@ int far FUN_A52C7(int p)
                 if ((unit_list[x].mutations & 0xC0) == 0) {
                     ok = 1;
                 } else {
-                    for (i = 0; i < g_BD92 && hit == 0; i++) {
+                    for (i = 0; i < unit_count && hit == 0; i++) {
                         if (unit_list[i].x == unit_list[x].x &&
                             unit_list[i].y == unit_list[x].y &&
                             unit_list[i].plane == unit_list[x].plane) {
@@ -456,7 +456,7 @@ int far FUN_A52C7(int p)
         r = FUN_E25A2(3, &x, &y, &plane, 0x44, p);
     }
     if (r == 1) {
-        for (i = 0; i < g_BD94; i++) {
+        for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
                 r = FUN_A4AEA(0x44, i, p, 1);
         }
@@ -465,7 +465,7 @@ int far FUN_A52C7(int p)
             ai_refresh_needed = 1;
             FUN_07CC2(g_998E);
             battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
-            for (i = 0; i < g_BD92; i++) {
+            for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                     if (unit_list[i].owner == 0) own = 1;
                     unit_list[i].mutations = unit_list[i].mutations | 0x40;
@@ -511,7 +511,7 @@ int far FUN_A5602(int p)
             FUN_B16B3();
             FUN_07CF0(g_998E);
         }
-        for (i = 0; i < g_BD92; i++) {
+        for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
                 unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0)
                 unit_list[i].damage = 0;
@@ -724,7 +724,7 @@ void far FUN_A6061(int p)
         }
         FUN_06DC3();
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         n = 0;
         if (city_list[i].owner == p) {
             FUN_4533A(i, &count, units);

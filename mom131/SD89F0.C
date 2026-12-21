@@ -36,9 +36,9 @@
  * FUN_DBA05: converts screen position (sx, sy) to grid y: (sy + 80 - (sx - 158) / 2) / 16.
  * FUN_DBA32: splits v = (sx - 158) / 2 + sy + 80 into grid x *x = v / 16 and sub-cell *sub_x = v % 16.
  * FUN_DBA68: splits v = sy + 80 - (sx - 158) / 2 into grid y *y = v / 16 and sub-cell *sub_y = v % 16.
- * FUN_DBAA0: opens a file and writes g_9D1A paragraphs from segment g_9D20 to it, in two parts
+ * FUN_DBAA0: opens a file and writes world_data_space_size paragraphs from segment world_data_space to it, in two parts
  *            (at most 0x7FF paragraphs, then the rest), then closes it.
- * FUN_DBB1E: opens the same file for reading and reads g_9D1A paragraphs back into segment g_9D20,
+ * FUN_DBB1E: opens the same file for reading and reads world_data_space_size paragraphs back into segment world_data_space,
  *            in the same two parts, then closes it.
  */
 #include "MOM.H"
@@ -74,7 +74,7 @@ void far FUN_D89F0(int x, int y, int plane)
     for (i = 0; i < 30; i++)
         src[i] = 0;
     a = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].x != x)
             continue;
         if (city_list[i].y != y)
@@ -1357,15 +1357,15 @@ void far FUN_DBAA0(void)
     register int n;
     register int fp;
 
-    n = g_9D1A;
+    n = world_data_space_size;
     if (n > 0x800) {
         n = 0x7FF;
-        rest = g_9D1A - 0x7FF;
+        rest = world_data_space_size - 0x7FF;
     } else
         rest = 0;
     fp = FUN_093A1("COMBAT.TMP", "rb");
-    FUN_09418(0, g_9D20, n << 4, 1, fp);
-    FUN_09418(n << 4, g_9D20, rest << 4, 1, fp);
+    FUN_09418(0, world_data_space, n << 4, 1, fp);
+    FUN_09418(n << 4, world_data_space, rest << 4, 1, fp);
     FUN_0948C(fp);
 }
 
@@ -1375,15 +1375,15 @@ void far FUN_DBB1E(void)
     register int n;
     register int fp;
 
-    n = g_9D1A;
+    n = world_data_space_size;
     if (n > 0x800) {
         n = 0x7FF;
-        rest = g_9D1A - 0x7FF;
+        rest = world_data_space_size - 0x7FF;
     } else
         rest = 0;
     fp = FUN_093A1("COMBAT.TMP", "wb");
-    FUN_09447(0, g_9D20, n << 4, 1, fp);
-    FUN_09447(n << 4, g_9D20, rest << 4, 1, fp);
+    FUN_09447(0, world_data_space, n << 4, 1, fp);
+    FUN_09447(n << 4, world_data_space, rest << 4, 1, fp);
     FUN_0948C(fp);
 }
 

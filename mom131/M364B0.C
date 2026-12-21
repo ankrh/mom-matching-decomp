@@ -32,7 +32,7 @@
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the nonzero square_landmass region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both square_terrain planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
-   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
+   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
@@ -41,16 +41,16 @@
    * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
    FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
-   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
+   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record unit_count for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances unit_count.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/game_difficulty, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from FUN_D3F24 squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -106,7 +106,7 @@ void far FUN_M364B0(void)
     FUN_M367F4(1);
     FUN_M39336();
     FUN_M3FA23(65);
-    g_BD92 = 0;
+    unit_count = 0;
     FUN_M36D7F();
     FUN_M3FA23(70);
     FUN_M3D872(0);
@@ -327,91 +327,91 @@ again:
     }
     if (tries >= 1000)
         goto restart;
-    g_BD94 = 0;
+    city_count = 0;
     for (j = 0; j < num_players; j++) {
         if (j == 0) {
-            city_list[g_BD94].race = g_M8EA4;
+            city_list[city_count].race = g_M8EA4;
         } else {
             if (wizard_records[j].myrran != 0) {
                 switch (FUN_0FFA8(5)) {
-                case 1: city_list[g_BD94].race = 1; break;
-                case 2: city_list[g_BD94].race = 2; break;
-                case 3: city_list[g_BD94].race = 3; break;
-                case 4: city_list[g_BD94].race = 4; break;
-                case 5: city_list[g_BD94].race = 13; break;
+                case 1: city_list[city_count].race = 1; break;
+                case 2: city_list[city_count].race = 2; break;
+                case 3: city_list[city_count].race = 3; break;
+                case 4: city_list[city_count].race = 4; break;
+                case 5: city_list[city_count].race = 13; break;
                 }
-            } else if (g_BD96 > 2) {
+            } else if (game_difficulty > 2) {
                 switch (FUN_0FFA8(5)) {
-                case 1: city_list[g_BD94].race = 9; break;
-                case 2: city_list[g_BD94].race = 7; break;
-                case 3: city_list[g_BD94].race = 6; break;
-                case 4: city_list[g_BD94].race = 8; break;
-                case 5: city_list[g_BD94].race = 11; break;
+                case 1: city_list[city_count].race = 9; break;
+                case 2: city_list[city_count].race = 7; break;
+                case 3: city_list[city_count].race = 6; break;
+                case 4: city_list[city_count].race = 8; break;
+                case 5: city_list[city_count].race = 11; break;
                 }
             } else {
                 switch (FUN_0FFA8(9)) {
-                case 1: city_list[g_BD94].race = 0; break;
-                case 2: city_list[g_BD94].race = 5; break;
-                case 3: city_list[g_BD94].race = 6; break;
-                case 4: city_list[g_BD94].race = 7; break;
-                case 5: city_list[g_BD94].race = 8; break;
-                case 6: city_list[g_BD94].race = 9; break;
-                case 7: city_list[g_BD94].race = 10; break;
-                case 8: city_list[g_BD94].race = 11; break;
-                case 9: city_list[g_BD94].race = 12; break;
+                case 1: city_list[city_count].race = 0; break;
+                case 2: city_list[city_count].race = 5; break;
+                case 3: city_list[city_count].race = 6; break;
+                case 4: city_list[city_count].race = 7; break;
+                case 5: city_list[city_count].race = 8; break;
+                case 6: city_list[city_count].race = 9; break;
+                case 7: city_list[city_count].race = 10; break;
+                case 8: city_list[city_count].race = 11; break;
+                case 9: city_list[city_count].race = 12; break;
                 }
             }
-            if (city_list[g_BD94].race == 7 && FUN_M3FF5B(x, y, plane) == 0)
+            if (city_list[city_count].race == 7 && FUN_M3FF5B(x, y, plane) == 0)
                 goto retry;
         }
-        city_list[g_BD94].x = wizard_fortresses[j].x;
-        city_list[g_BD94].y = wizard_fortresses[j].y;
-        city_list[g_BD94].plane = wizard_fortresses[j].plane;
-        city_list[g_BD94].owner = j;
-        city_list[g_BD94].size = 1;
-        city_list[g_BD94].population = 4;
-        city_list[g_BD94].num_buildings = 0;
-        city_list[g_BD94].production_accumulated = 0;
-        city_list[g_BD94].population_tens = 0;
+        city_list[city_count].x = wizard_fortresses[j].x;
+        city_list[city_count].y = wizard_fortresses[j].y;
+        city_list[city_count].plane = wizard_fortresses[j].plane;
+        city_list[city_count].owner = j;
+        city_list[city_count].size = 1;
+        city_list[city_count].population = 4;
+        city_list[city_count].num_buildings = 0;
+        city_list[city_count].production_accumulated = 0;
+        city_list[city_count].population_tens = 0;
         if (j == 0)
-            city_list[g_BD94].producing = 2;
+            city_list[city_count].producing = 2;
         else
-            city_list[g_BD94].producing = -4;
-        city_list[g_BD94].city_spells[0x43 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x5A - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x44 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x45 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x46 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x47 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x48 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x49 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x5B - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4A - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4B - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x50 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4E - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4F - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4D - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4C - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x51 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x52 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x53 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x54 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x55 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x56 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x57 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x58 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x59 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x5C - 0x43] = 0;
-        city_list[g_BD94].farmers = 3;
+            city_list[city_count].producing = -4;
+        city_list[city_count].city_spells[0x43 - 0x43] = 0;
+        city_list[city_count].city_spells[0x5A - 0x43] = 0;
+        city_list[city_count].city_spells[0x44 - 0x43] = 0;
+        city_list[city_count].city_spells[0x45 - 0x43] = 0;
+        city_list[city_count].city_spells[0x46 - 0x43] = 0;
+        city_list[city_count].city_spells[0x47 - 0x43] = 0;
+        city_list[city_count].city_spells[0x48 - 0x43] = 0;
+        city_list[city_count].city_spells[0x49 - 0x43] = 0;
+        city_list[city_count].city_spells[0x5B - 0x43] = 0;
+        city_list[city_count].city_spells[0x4A - 0x43] = 0;
+        city_list[city_count].city_spells[0x4B - 0x43] = 0;
+        city_list[city_count].city_spells[0x50 - 0x43] = 0;
+        city_list[city_count].city_spells[0x4E - 0x43] = 0;
+        city_list[city_count].city_spells[0x4F - 0x43] = 0;
+        city_list[city_count].city_spells[0x4D - 0x43] = 0;
+        city_list[city_count].city_spells[0x4C - 0x43] = 0;
+        city_list[city_count].city_spells[0x51 - 0x43] = 0;
+        city_list[city_count].city_spells[0x52 - 0x43] = 0;
+        city_list[city_count].city_spells[0x53 - 0x43] = 0;
+        city_list[city_count].city_spells[0x54 - 0x43] = 0;
+        city_list[city_count].city_spells[0x55 - 0x43] = 0;
+        city_list[city_count].city_spells[0x56 - 0x43] = 0;
+        city_list[city_count].city_spells[0x57 - 0x43] = 0;
+        city_list[city_count].city_spells[0x58 - 0x43] = 0;
+        city_list[city_count].city_spells[0x59 - 0x43] = 0;
+        city_list[city_count].city_spells[0x5C - 0x43] = 0;
+        city_list[city_count].farmers = 3;
         for (k = 0; k < 0x24; k++)
-            city_list[g_BD94].buildings[k] = -1;
-        city_list[g_BD94].buildings[0] = 0;
-        city_list[g_BD94].buildings[0x27 - 0x1F] = 1;
-        city_list[g_BD94].buildings[0x22 - 0x1F] = 1;
-        city_list[g_BD94].buildings[0x3F - 0x1F] = 1;
-        FUN_C5229(city_list[g_BD94].race, &city_list[g_BD94]);
-        g_BD94++;
+            city_list[city_count].buildings[k] = -1;
+        city_list[city_count].buildings[0] = 0;
+        city_list[city_count].buildings[0x27 - 0x1F] = 1;
+        city_list[city_count].buildings[0x22 - 0x1F] = 1;
+        city_list[city_count].buildings[0x3F - 0x1F] = 1;
+        FUN_C5229(city_list[city_count].race, &city_list[city_count]);
+        city_count++;
     }
     for (j = 0; j < num_players; j++) {
         switch (city_list[j].race) {
@@ -1006,13 +1006,13 @@ void far FUN_M39336(void)
         lair_sites[i].plane = 1;
     }
     for (i = 0; i < 30; i++) {
-        level = (magic_nodes[i].power - 1) * g_BD98 / 2 / 6 + 1;
+        level = (magic_nodes[i].power - 1) * game_magic / 2 / 6 + 1;
         if (level > 4)
             level = 4;
         if (level < 1)
             level = 1;
         FUN_M396D7(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
-                   magic_nodes[i].power * magic_nodes[i].power * (FUN_0FFA8(11) + 4) * (g_BD98 + 1) / 2);
+                   magic_nodes[i].power * magic_nodes[i].power * (FUN_0FFA8(11) + 4) * (game_magic + 1) / 2);
     }
     for (i = 0; i < n; i++) {
     retry1:
@@ -1061,7 +1061,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     int tries;
     int left;
 
-    budget =(long)budget * (g_BD96 + 1) / 4;
+    budget =(long)budget * (game_difficulty + 1) / 4;
     lair_sites[idx].x = x;
     lair_sites[idx].y = y;
     lair_sites[idx].plane = plane;
@@ -1199,8 +1199,8 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         lair_sites[idx].guard2_count = 0;
     left = magic_exe_unit_types[lair_sites[idx].guard1_unit_type].cost * lair_sites[idx].guard1_count
          + magic_exe_unit_types[lair_sites[idx].guard2_unit_type].cost * lair_sites[idx].guard2_count / 2;
-    if (g_BD96 != 4)
-        left = ((long)left << 2) / (g_BD96 + 1);
+    if (game_difficulty != 4)
+        left = ((long)left << 2) / (game_difficulty + 1);
     if (plane == 0)
         left = (long)left * (FUN_0FFA8(76) + 49) / 100;
     else
@@ -2186,7 +2186,7 @@ int far FUN_M3D872(int plane)
         for (i = 0; i < num_players; i++)
             if (FUN_109FD(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
                 bad = 1;
-        for (i = 0; i < g_BD94; i++)
+        for (i = 0; i < city_count; i++)
             if (city_list[i].plane == plane &&
                 FUN_10A48(x, y, city_list[i].x, city_list[i].y, 60) < 4)
                 bad = 1;
@@ -2210,32 +2210,32 @@ int far FUN_M3D872(int plane)
             switch (FUN_0FFA8(9) - 1) {
             case 0:
             r0b:
-                city_list[g_BD94].race = 0;
+                city_list[city_count].race = 0;
                 break;
             case 1:
-                city_list[g_BD94].race = 5;
+                city_list[city_count].race = 5;
                 break;
             case 2:
-                city_list[g_BD94].race = 6;
+                city_list[city_count].race = 6;
                 break;
             case 3:
                 if (tile == 1)
-                    city_list[g_BD94].race = 7;
+                    city_list[city_count].race = 7;
                 else
-                    city_list[g_BD94].race = 8;
+                    city_list[city_count].race = 8;
                 break;
             case 4:
                 goto r8b;
             case 5:
-                city_list[g_BD94].race = 9;
+                city_list[city_count].race = 9;
                 break;
             case 6:
-                city_list[g_BD94].race = 10;
+                city_list[city_count].race = 10;
                 break;
             case 7:
                 goto rBb;
             case 8:
-                city_list[g_BD94].race = 12;
+                city_list[city_count].race = 12;
                 break;
             case 9:
                 goto r0b;
@@ -2243,150 +2243,150 @@ int far FUN_M3D872(int plane)
                 goto r8b;
             case 11:
             rBb:
-                city_list[g_BD94].race = 11;
+                city_list[city_count].race = 11;
                 break;
             case 12:
             r8b:
-                city_list[g_BD94].race = 8;
+                city_list[city_count].race = 8;
                 break;
             }
         } else {
             switch (FUN_0FFA8(5) - 1) {
             case 0:
-                city_list[g_BD94].race = 1;
+                city_list[city_count].race = 1;
                 break;
             case 1:
-                city_list[g_BD94].race = 2;
+                city_list[city_count].race = 2;
                 break;
             case 2:
-                city_list[g_BD94].race = 3;
+                city_list[city_count].race = 3;
                 break;
             case 3:
-                city_list[g_BD94].race = 4;
+                city_list[city_count].race = 4;
                 break;
             case 4:
-                city_list[g_BD94].race = 13;
+                city_list[city_count].race = 13;
                 break;
             }
         }
         if (FUN_0FFA8(4) > 1)
-            city_list[g_BD94].race = landmass_races[square_landmass[plane][y][x]];
-        city_list[g_BD94].x = x;
-        city_list[g_BD94].y = y;
-        city_list[g_BD94].plane = plane;
-        city_list[g_BD94].owner = 5;
-        city_list[g_BD94].population = FUN_0FFA8(4) + (g_BD96 + 1) / 3 + 1;
-        if (g_BD96 > 2 && FUN_0FFA8(5) == 1)
-            city_list[g_BD94].population = FUN_0FFA8(10) + (g_BD96 + 1) / 3;
-        city_list[g_BD94].size = city_list[g_BD94].population / 4;
-        city_list[g_BD94].num_buildings = 0;
-        city_list[g_BD94].city_spells[0x5A - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x43 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x44 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x45 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x46 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x47 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x48 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x49 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x5B - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4A - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4B - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x50 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4E - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4F - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4D - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x4C - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x51 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x52 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x53 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x54 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x55 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x56 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x57 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x58 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x59 - 0x43] = 0;
-        city_list[g_BD94].city_spells[0x5C - 0x43] = 0;
-        city_list[g_BD94].producing = -4;
+            city_list[city_count].race = landmass_races[square_landmass[plane][y][x]];
+        city_list[city_count].x = x;
+        city_list[city_count].y = y;
+        city_list[city_count].plane = plane;
+        city_list[city_count].owner = 5;
+        city_list[city_count].population = FUN_0FFA8(4) + (game_difficulty + 1) / 3 + 1;
+        if (game_difficulty > 2 && FUN_0FFA8(5) == 1)
+            city_list[city_count].population = FUN_0FFA8(10) + (game_difficulty + 1) / 3;
+        city_list[city_count].size = city_list[city_count].population / 4;
+        city_list[city_count].num_buildings = 0;
+        city_list[city_count].city_spells[0x5A - 0x43] = 0;
+        city_list[city_count].city_spells[0x43 - 0x43] = 0;
+        city_list[city_count].city_spells[0x44 - 0x43] = 0;
+        city_list[city_count].city_spells[0x45 - 0x43] = 0;
+        city_list[city_count].city_spells[0x46 - 0x43] = 0;
+        city_list[city_count].city_spells[0x47 - 0x43] = 0;
+        city_list[city_count].city_spells[0x48 - 0x43] = 0;
+        city_list[city_count].city_spells[0x49 - 0x43] = 0;
+        city_list[city_count].city_spells[0x5B - 0x43] = 0;
+        city_list[city_count].city_spells[0x4A - 0x43] = 0;
+        city_list[city_count].city_spells[0x4B - 0x43] = 0;
+        city_list[city_count].city_spells[0x50 - 0x43] = 0;
+        city_list[city_count].city_spells[0x4E - 0x43] = 0;
+        city_list[city_count].city_spells[0x4F - 0x43] = 0;
+        city_list[city_count].city_spells[0x4D - 0x43] = 0;
+        city_list[city_count].city_spells[0x4C - 0x43] = 0;
+        city_list[city_count].city_spells[0x51 - 0x43] = 0;
+        city_list[city_count].city_spells[0x52 - 0x43] = 0;
+        city_list[city_count].city_spells[0x53 - 0x43] = 0;
+        city_list[city_count].city_spells[0x54 - 0x43] = 0;
+        city_list[city_count].city_spells[0x55 - 0x43] = 0;
+        city_list[city_count].city_spells[0x56 - 0x43] = 0;
+        city_list[city_count].city_spells[0x57 - 0x43] = 0;
+        city_list[city_count].city_spells[0x58 - 0x43] = 0;
+        city_list[city_count].city_spells[0x59 - 0x43] = 0;
+        city_list[city_count].city_spells[0x5C - 0x43] = 0;
+        city_list[city_count].producing = -4;
         for (i = 0; i < 36; i++)
-            city_list[g_BD94].buildings[i] = -1;
-        city_list[g_BD94].buildings[0] = 0;
-        switch (city_list[g_BD94].population) {
+            city_list[city_count].buildings[i] = -1;
+        city_list[city_count].buildings[0] = 0;
+        switch (city_list[city_count].population) {
         case 14: case 15: case 16: case 17: case 18: case 19:
         case 20: case 21: case 22: case 23: case 24: case 25:
-            city_list[g_BD94].buildings[0x35 - 0x1F] = 1;
+            city_list[city_count].buildings[0x35 - 0x1F] = 1;
         case 13:
-            city_list[g_BD94].buildings[0x25 - 0x1F] = 1;
+            city_list[city_count].buildings[0x25 - 0x1F] = 1;
         case 12:
-            city_list[g_BD94].buildings[0x24 - 0x1F] = 1;
+            city_list[city_count].buildings[0x24 - 0x1F] = 1;
         case 10:
         case 11:
-            city_list[g_BD94].buildings[0x42 - 0x1F] = 1;
+            city_list[city_count].buildings[0x42 - 0x1F] = 1;
         case 8:
         case 9:
-            city_list[g_BD94].buildings[0x28 - 0x1F] = 1;
+            city_list[city_count].buildings[0x28 - 0x1F] = 1;
         case 7:
-            city_list[g_BD94].buildings[0x3C - 0x1F] = 1;
+            city_list[city_count].buildings[0x3C - 0x1F] = 1;
         case 5:
         case 6:
-            city_list[g_BD94].buildings[0x23 - 0x1F] = 1;
+            city_list[city_count].buildings[0x23 - 0x1F] = 1;
         case 4:
-            city_list[g_BD94].buildings[0x3F - 0x1F] = 1;
+            city_list[city_count].buildings[0x3F - 0x1F] = 1;
         case 3:
-            city_list[g_BD94].buildings[0x27 - 0x1F] = 1;
+            city_list[city_count].buildings[0x27 - 0x1F] = 1;
         case 2:
-            city_list[g_BD94].buildings[0x22 - 0x1F] = 1;
+            city_list[city_count].buildings[0x22 - 0x1F] = 1;
         }
-        for (k = 0; k < magic_exe_race_types[city_list[g_BD94].race].num_forbidden_buildings; k++)
-            city_list[g_BD94].buildings[magic_exe_race_types[city_list[g_BD94].race].forbidden_buildings[k]] = -1;
+        for (k = 0; k < magic_exe_race_types[city_list[city_count].race].num_forbidden_buildings; k++)
+            city_list[city_count].buildings[magic_exe_race_types[city_list[city_count].race].forbidden_buildings[k]] = -1;
         for (i = 1; i <= 35; i++) {
-            if (city_list[g_BD94].buildings[i] == 1) {
+            if (city_list[city_count].buildings[i] == 1) {
                 if (magic_exe_building_data[i].building_1_or_terrain > 100) {
-                    if (city_list[g_BD94].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1)
-                        city_list[g_BD94].buildings[i] = -1;
-                } else if (city_list[g_BD94].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1 ||
-                           city_list[g_BD94].buildings[magic_exe_building_data[i].building_2] == -1) {
-                    city_list[g_BD94].buildings[i] = -1;
+                    if (city_list[city_count].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1)
+                        city_list[city_count].buildings[i] = -1;
+                } else if (city_list[city_count].buildings[magic_exe_building_data[i].building_1_or_terrain] == -1 ||
+                           city_list[city_count].buildings[magic_exe_building_data[i].building_2] == -1) {
+                    city_list[city_count].buildings[i] = -1;
                 }
             }
         }
         for (i = 1; i <= 35; i++) {
-            if (magic_exe_building_data[i].replaces > 0 && city_list[g_BD94].buildings[i] == 1 &&
-                city_list[g_BD94].buildings[magic_exe_building_data[i].replaces] == 1)
-                city_list[g_BD94].buildings[magic_exe_building_data[i].replaces] = 0;
+            if (magic_exe_building_data[i].replaces > 0 && city_list[city_count].buildings[i] == 1 &&
+                city_list[city_count].buildings[magic_exe_building_data[i].replaces] == 1)
+                city_list[city_count].buildings[magic_exe_building_data[i].replaces] = 0;
         }
         unit1 = 0;
         for (i = 40; i < 154; i++) {
-            if (magic_exe_unit_types[i].race == (int)city_list[g_BD94].race &&
-                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[g_BD94].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
-                 city_list[g_BD94].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
-                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[g_BD94].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
-                 city_list[g_BD94].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
+            if (magic_exe_unit_types[i].race == (int)city_list[city_count].race &&
+                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
+                 city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
+                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
+                 city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
                 (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
                 (magic_exe_unit_types[i].ranged_attack_type == -1 || magic_exe_unit_types[i].ranged_attack_type >= 100))
                 unit1 = i;
         }
         unit2 = 0;
         for (i = 40; i < 154; i++) {
-            if (magic_exe_unit_types[i].race == (int)city_list[g_BD94].race &&
-                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[g_BD94].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
-                 city_list[g_BD94].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
-                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[g_BD94].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
-                 city_list[g_BD94].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
+            if (magic_exe_unit_types[i].race == (int)city_list[city_count].race &&
+                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
+                 city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
+                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
+                 city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
                 (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
                 magic_exe_unit_types[i].ranged_attack_type > 0 && magic_exe_unit_types[i].ranged_attack_type < 100)
                 unit2 = i;
         }
-        for (i = 0; i < city_list[g_BD94].population / 4 && i < 9; i++)
-            FUN_M3FA85(unit1, 5, city_list[g_BD94].x, city_list[g_BD94].y, city_list[g_BD94].plane, g_BD94);
+        for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
+            FUN_M3FA85(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         if (unit2 == 0) {
-            for (i = 0; i < city_list[g_BD94].population / 4 && i < 9; i++)
-                FUN_M3FA85(unit1, 5, city_list[g_BD94].x, city_list[g_BD94].y, city_list[g_BD94].plane, g_BD94);
+            for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
+                FUN_M3FA85(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         } else {
-            for (i = 0; i < city_list[g_BD94].population / 4 && i < 9; i++)
-                FUN_M3FA85(unit2, 5, city_list[g_BD94].x, city_list[g_BD94].y, city_list[g_BD94].plane, g_BD94);
+            for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
+                FUN_M3FA85(unit2, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         }
-        FUN_C5229(city_list[g_BD94].race, &city_list[g_BD94]);
-        g_BD94++;
+        FUN_C5229(city_list[city_count].race, &city_list[city_count]);
+        city_count++;
     }
 }
 
@@ -2404,7 +2404,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
 retry:
     tries++;
     pick = FUN_0FFA8(20) - 1;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_08211(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
@@ -2438,10 +2438,10 @@ void far FUN_M3E983(int plane)
         for (x = 0; x < 60; x++)
             square_flags[plane][y][x] = 0;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         x1 = city_list[i].x;
         y1 = city_list[i].y;
-        for (j = i + 1; j < g_BD94; j++) {
+        for (j = i + 1; j < city_count; j++) {
             x2 = city_list[j].x;
             y2 = city_list[j].y;
             if (city_list[i].plane != plane)
@@ -2482,7 +2482,7 @@ void far FUN_M3E983(int plane)
         }
     }
 
-    for (c = 0; c < g_BD94; c++) {
+    for (c = 0; c < city_count; c++) {
         square_flags[city_list[c].plane][city_list[c].y][city_list[c].x] = square_flags[city_list[c].plane][city_list[c].y][city_list[c].x] | 8;
         if (plane == 1)
             square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;
@@ -2527,7 +2527,7 @@ void far FUN_M3EEC3(int plane)
             for (k = 0; k < 6; k++)
                 if (tower_sites[k].x == x && tower_sites[k].y == y)
                     near_city = 1;
-            for (k = 0; k < g_BD94; k++)
+            for (k = 0; k < city_count; k++)
                 if (city_list[k].plane == plane && city_list[k].x == x && city_list[k].y == y)
                     near_unit = 1;
             if (square_terrain_specials[plane][y][x] == 0 && near_unit == 0 && near_city == 0
@@ -2765,48 +2765,48 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     if (type == 0) {
         return 0;
     }
-    unit_list[g_BD92].x = x;
-    unit_list[g_BD92].y = y;
-    unit_list[g_BD92].plane = plane;
-    unit_list[g_BD92].owner = owner;
-    unit_list[g_BD92].movement = magic_exe_unit_types[type].movement;
-    unit_list[g_BD92].unit_type = type;
-    unit_list[g_BD92].hero_idx = -1;
-    unit_list[g_BD92].finished = 0;
-    unit_list[g_BD92].moves = magic_exe_unit_types[type].movement;
-    unit_list[g_BD92].scouting = magic_exe_unit_types[type].scouting;
-    unit_list[g_BD92].dest_x = 0;
-    unit_list[g_BD92].dest_y = 0;
-    unit_list[g_BD92].order = 0;
-    unit_list[g_BD92].level = 0;
-    unit_list[g_BD92].experience = 0;
-    unit_list[g_BD92].damage = 0;
-    unit_list[g_BD92].draw_priority = 0;
-    unit_list[g_BD92].enchantments = 0;
-    unit_list[g_BD92].f_10 = 0;
-    unit_list[g_BD92].road_turns_left = -1;
-    unit_list[g_BD92].mutations = 0;
+    unit_list[unit_count].x = x;
+    unit_list[unit_count].y = y;
+    unit_list[unit_count].plane = plane;
+    unit_list[unit_count].owner = owner;
+    unit_list[unit_count].movement = magic_exe_unit_types[type].movement;
+    unit_list[unit_count].unit_type = type;
+    unit_list[unit_count].hero_idx = -1;
+    unit_list[unit_count].finished = 0;
+    unit_list[unit_count].moves = magic_exe_unit_types[type].movement;
+    unit_list[unit_count].scouting = magic_exe_unit_types[type].scouting;
+    unit_list[unit_count].dest_x = 0;
+    unit_list[unit_count].dest_y = 0;
+    unit_list[unit_count].order = 0;
+    unit_list[unit_count].level = 0;
+    unit_list[unit_count].experience = 0;
+    unit_list[unit_count].damage = 0;
+    unit_list[unit_count].draw_priority = 0;
+    unit_list[unit_count].enchantments = 0;
+    unit_list[unit_count].f_10 = 0;
+    unit_list[unit_count].road_turns_left = -1;
+    unit_list[unit_count].mutations = 0;
     if (wizard_records[owner].alchemy != 0) {
-        unit_list[g_BD92].mutations = 1;
+        unit_list[unit_count].mutations = 1;
     }
     if (hero >= 0) {
         if (city_list[slot].buildings[0x24 - 0x1F] > 0) {
-            unit_list[g_BD92].experience = g_M1DE4[1];
-            unit_list[g_BD92].level = 1;
+            unit_list[unit_count].experience = g_M1DE4[1];
+            unit_list[unit_count].level = 1;
         }
         if (city_list[slot].buildings[0x26 - 0x1F] > 0) {
-            unit_list[g_BD92].experience = g_M1DE4[2];
-            unit_list[g_BD92].level = 2;
+            unit_list[unit_count].experience = g_M1DE4[2];
+            unit_list[unit_count].level = 2;
         }
-        if (unit_list[g_BD92].level > 3) {
-            unit_list[g_BD92].experience = g_M1DE4[3];
-            unit_list[g_BD92].level = 3;
+        if (unit_list[unit_count].level > 3) {
+            unit_list[unit_count].experience = g_M1DE4[3];
+            unit_list[unit_count].level = 3;
         }
         if (wizard_records[owner].warlord > 0) {
-            unit_list[g_BD92].level = unit_list[g_BD92].level + 1;
+            unit_list[unit_count].level = unit_list[unit_count].level + 1;
         }
     }
-    g_BD92++;
+    unit_count++;
 }
 
 void far FUN_M3FD65(void)

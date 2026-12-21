@@ -18,8 +18,8 @@
  * FUN_3961C loads the BUILDDAT.LBX records into building_data.
  * FUN_39649 does nothing.
  * FUN_3964E loads BACKGRND entry 3 into g_973C.
- * FUN_39665 initializes a block after g_9D1E with size 1.
- * FUN_39679 initializes a block after g_9D1C with size 1.
+ * FUN_39665 initializes a block after picture_space with size 1.
+ * FUN_39679 initializes a block after world_data_rest_block with size 1.
  * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
  * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
  * FUN_39AF6 does nothing.
@@ -31,7 +31,7 @@
  * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
  * FUN_3A64E initializes a block and loads special, item and city graphics.
  * FUN_3A663 initializes a block and loads unit and special graphics.
- * FUN_3A674 initializes a block after g_9D1E with size 1.
+ * FUN_3A674 initializes a block after picture_space with size 1.
  * FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
  */
 #include "MOM.H"
@@ -483,40 +483,40 @@ void far FUN_38F1B(void)
 void far FUN_392B5(void)
 {
     register int i;
-    g_9936 = FUN_08283("BACKGRND", 6, g_9D1E);
-    g_9942 = FUN_08283("BACKGRND", 7, g_9D1E);
-    g_9944 = FUN_08283("BACKGRND", 8, g_9D1E);
-    g_9940 = FUN_08283("BACKGRND", 9, g_9D1E);
-    g_9758 = FUN_08283("BACKGRND", 10, g_9D1E);
-    g_993C = FUN_08283("BACKGRND", 11, g_9D1E);
-    g_993A = FUN_08283("BACKGRND", 12, g_9D1E);
-    g_9938 = FUN_08283("BACKGRND", 13, g_9D1E);
-    g_993E = FUN_08283("BACKGRND", 14, g_9D1E);
-    g_975C = FUN_08283("BACKGRND", 15, g_9D1E);
-    g_975A = FUN_08283("BACKGRND", 16, g_9D1E);
-    g_9498 = FUN_08283("BACKGRND", 24, g_9D1E);
+    g_9936 = FUN_08283("BACKGRND", 6, picture_space);
+    g_9942 = FUN_08283("BACKGRND", 7, picture_space);
+    g_9944 = FUN_08283("BACKGRND", 8, picture_space);
+    g_9940 = FUN_08283("BACKGRND", 9, picture_space);
+    g_9758 = FUN_08283("BACKGRND", 10, picture_space);
+    g_993C = FUN_08283("BACKGRND", 11, picture_space);
+    g_993A = FUN_08283("BACKGRND", 12, picture_space);
+    g_9938 = FUN_08283("BACKGRND", 13, picture_space);
+    g_993E = FUN_08283("BACKGRND", 14, picture_space);
+    g_975C = FUN_08283("BACKGRND", 15, picture_space);
+    g_975A = FUN_08283("BACKGRND", 16, picture_space);
+    g_9498 = FUN_08283("BACKGRND", 24, picture_space);
     for (i = 0; i < 14; i++)
-        g_94F2[i] = FUN_08283("BACKGRND", i + 45, g_9D1E);
+        g_94F2[i] = FUN_08283("BACKGRND", i + 45, picture_space);
     for (i = 0; i < 14; i++)
-        g_94CA[i] = FUN_08283("BACKGRND", i + 59, g_9D1E);
+        g_94CA[i] = FUN_08283("BACKGRND", i + 59, picture_space);
     for (i = 0; i < 14; i++)
-        g_94AE[i] = FUN_08283("BACKGRND", i + 74, g_9D1E);
+        g_94AE[i] = FUN_08283("BACKGRND", i + 74, picture_space);
     for (i = 0; i < 5; i++)
-        g_94E6[i] = FUN_08283("BACKGRND", i + 40, g_9D1E);
-    g_94F0 = FUN_08283("BACKGRND", 94, g_9D1E);
+        g_94E6[i] = FUN_08283("BACKGRND", i + 40, picture_space);
+    g_94F0 = FUN_08283("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        g_94A0[i] = FUN_08283("BACKGRND", i + 88, g_9D1E);
-    g_94AC = FUN_08283("BACKGRND", 95, g_9D1E);
-    g_953E = FUN_08283("BACKGRND", 32, g_9D1E);
-    g_953C = FUN_08283("BACKGRND", 33, g_9D1E);
+        g_94A0[i] = FUN_08283("BACKGRND", i + 88, picture_space);
+    g_94AC = FUN_08283("BACKGRND", 95, picture_space);
+    g_953E = FUN_08283("BACKGRND", 32, picture_space);
+    g_953C = FUN_08283("BACKGRND", 33, picture_space);
     for (i = 0; i < 3; i++)
-        g_9536[i] = FUN_08283("BACKGRND", i + 34, g_9D1E);
+        g_9536[i] = FUN_08283("BACKGRND", i + 34, picture_space);
     for (i = 0; i < 3; i++)
-        g_9530[i] = FUN_08283("BACKGRND", i + 37, g_9D1E);
-    g_991A = FUN_08283("BACKGRND", 25, g_9D1E);
-    g_991E = FUN_08283("BACKGRND", 26, g_9D1E);
-    g_991C = FUN_08283("BACKGRND", 27, g_9D1E);
-    g_95F0 = FUN_08283("BACKGRND", 0, g_9D1E);
+        g_9530[i] = FUN_08283("BACKGRND", i + 37, picture_space);
+    g_991A = FUN_08283("BACKGRND", 25, picture_space);
+    g_991E = FUN_08283("BACKGRND", 26, picture_space);
+    g_991C = FUN_08283("BACKGRND", 27, picture_space);
+    g_95F0 = FUN_08283("BACKGRND", 0, picture_space);
 }
 
 void far FUN_3959F(void)
@@ -578,21 +578,21 @@ void far FUN_3964E(void)
 
 int far FUN_39665(void)
 {
-    FUN_07D1E(g_9D1E, 1);
+    FUN_07D1E(picture_space, 1);
 }
 
 void far FUN_39679(void)
 {
-    FUN_07D1E(g_9D1C, 1);
+    FUN_07D1E(world_data_rest_block, 1);
 }
 
 void far FUN_3968D(void)
 {
     int i;
     for (i = 0; i < 120; i++)
-        unit_types[i].picture = FUN_08283("UNITS1", i, g_9D1E);
+        unit_types[i].picture = FUN_08283("UNITS1", i, picture_space);
     for (i = 120; i < 198; i++)
-        unit_types[i].picture = FUN_08283("UNITS2", i - 120, g_9D1E);
+        unit_types[i].picture = FUN_08283("UNITS2", i - 120, picture_space);
 }
 
 void far FUN_396EF(void)
@@ -601,52 +601,52 @@ void far FUN_396EF(void)
     register int j;
     for (i = 0; i < 15; i++)
         for (j = 0; j < 8; j++)
-            g_D18C[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, g_9D1E);
-    vortex_picture = FUN_08283("CMBMAGIC", 120, g_9D1E);
+            g_D18C[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, picture_space);
+    vortex_picture = FUN_08283("CMBMAGIC", 120, picture_space);
     for (i = 0; i < 5; i++)
-        hit_pictures[i + 1] = FUN_08283("CMBTCITY", i + 24, g_9D1E);
-    g_D27C = FUN_08283("CMBTCITY", 119, g_9D1E);
-    tile_spell_animation = FUN_08283("CMBTCITY", 120, g_9D1E);
+        hit_pictures[i + 1] = FUN_08283("CMBTCITY", i + 24, picture_space);
+    g_D27C = FUN_08283("CMBTCITY", 119, picture_space);
+    tile_spell_animation = FUN_08283("CMBTCITY", 120, picture_space);
     for (i = 0; i < 15; i++)
-        combat_house_pictures[i] = FUN_08283("CMBTCITY", i + 2, g_9D1E);
-    combat_fortress_picture = FUN_08283("CMBTCITY", 17, g_9D1E);
-    combat_outpost_picture = FUN_08283("CMBTCITY", 18, g_9D1E);
-    combat_cave_picture = FUN_08283("CMBTCITY", 19, g_9D1E);
-    combat_tower_picture = FUN_08283("CMBTCITY", 20, g_9D1E);
-    combat_ruins_picture = FUN_08283("CMBTCITY", 21, g_9D1E);
-    combat_abandoned_keep_picture = FUN_08283("CMBTCITY", 22, g_9D1E);
-    combat_ancient_temple_picture = FUN_08283("CMBTCITY", 23, g_9D1E);
-    combat_city_ground_picture = FUN_08283("CMBTCITY", 0, g_9D1E);
-    combat_outpost_ground_picture = FUN_08283("CMBTCITY", 1, g_9D1E);
-    combat_fallen_temple_picture = FUN_08283("CMBTCITY", 121, g_9D1E);
-    combat_nature_node_picture = FUN_08283("CMBTCITY", 65, g_9D1E);
-    combat_sorcery_node_picture = FUN_08283("CMBTCITY", 66, g_9D1E);
-    g_D18A = FUN_08283("CMBTCITY", 67, g_9D1E);
-    g_D188 = FUN_08283("CMBTCITY", 68, g_9D1E);
-    mud_picture = FUN_08283("CMBTCITY", 118, g_9D1E);
-    floating_island_picture = FUN_08283("CMBTCITY", 117, g_9D1E);
-    flying_fortress_pictures[0] = FUN_08283("CMBTCITY", 113, g_9D1E);
+        combat_house_pictures[i] = FUN_08283("CMBTCITY", i + 2, picture_space);
+    combat_fortress_picture = FUN_08283("CMBTCITY", 17, picture_space);
+    combat_outpost_picture = FUN_08283("CMBTCITY", 18, picture_space);
+    combat_cave_picture = FUN_08283("CMBTCITY", 19, picture_space);
+    combat_tower_picture = FUN_08283("CMBTCITY", 20, picture_space);
+    combat_ruins_picture = FUN_08283("CMBTCITY", 21, picture_space);
+    combat_abandoned_keep_picture = FUN_08283("CMBTCITY", 22, picture_space);
+    combat_ancient_temple_picture = FUN_08283("CMBTCITY", 23, picture_space);
+    combat_city_ground_picture = FUN_08283("CMBTCITY", 0, picture_space);
+    combat_outpost_ground_picture = FUN_08283("CMBTCITY", 1, picture_space);
+    combat_fallen_temple_picture = FUN_08283("CMBTCITY", 121, picture_space);
+    combat_nature_node_picture = FUN_08283("CMBTCITY", 65, picture_space);
+    combat_sorcery_node_picture = FUN_08283("CMBTCITY", 66, picture_space);
+    g_D18A = FUN_08283("CMBTCITY", 67, picture_space);
+    g_D188 = FUN_08283("CMBTCITY", 68, picture_space);
+    mud_picture = FUN_08283("CMBTCITY", 118, picture_space);
+    floating_island_picture = FUN_08283("CMBTCITY", 117, picture_space);
+    flying_fortress_pictures[0] = FUN_08283("CMBTCITY", 113, picture_space);
     for (i = 0; i < 4; i++)
-        arcanus_ocean_pictures[i] = FUN_08283("CMBTCITY", i + 109, g_9D1E);
+        arcanus_ocean_pictures[i] = FUN_08283("CMBTCITY", i + 109, picture_space);
     for (i = 0; i < 28; i++)
-        road_pictures[i] = FUN_08283("CMBTCITY", i + 69, g_9D1E);
+        road_pictures[i] = FUN_08283("CMBTCITY", i + 69, picture_space);
     for (i = 0; i < 12; i++)
-        arcanus_river_pictures[i] = FUN_08283("CMBTCITY", i + 97, g_9D1E);
+        arcanus_river_pictures[i] = FUN_08283("CMBTCITY", i + 97, picture_space);
     for (i = 0; i < 12; i++)
-        myrror_river_pictures[i] = FUN_08283("CHRIVER", i, g_9D1E);
+        myrror_river_pictures[i] = FUN_08283("CHRIVER", i, picture_space);
     for (i = 0; i < 4; i++)
-        myrror_ocean_pictures[i] = FUN_08283("CHRIVER", i + 12, g_9D1E);
+        myrror_ocean_pictures[i] = FUN_08283("CHRIVER", i + 12, picture_space);
     for (i = 0; i < 9; i++)
-        combat_chaos_node_pictures[i] = FUN_08283("CHRIVER", i + 24, g_9D1E);
+        combat_chaos_node_pictures[i] = FUN_08283("CHRIVER", i + 24, picture_space);
     for (i = 0; i < 14; i++)
-        combat_wall_of_fire_pictures[i] = FUN_08283("CITYWALL", i + 36, g_9D1E);
+        combat_wall_of_fire_pictures[i] = FUN_08283("CITYWALL", i + 36, picture_space);
     for (i = 0; i < 14; i++)
-        combat_wall_of_darkness_pictures[i] = FUN_08283("CITYWALL", i + 50, g_9D1E);
+        combat_wall_of_darkness_pictures[i] = FUN_08283("CITYWALL", i + 50, picture_space);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 12; j++)
-            combat_city_walls_pictures[i][j] = FUN_08283("CITYWALL", i * 12 + j, g_9D1E);
+            combat_city_walls_pictures[i][j] = FUN_08283("CITYWALL", i * 12 + j, picture_space);
     for (i = 0; i < 8; i++)
-        combat_spell_pictures[i] = FUN_08283("CHRIVER", i + 16, g_9D1E);
+        combat_spell_pictures[i] = FUN_08283("CHRIVER", i + 16, picture_space);
 }
 
 void far FUN_39AF6(void)
@@ -657,75 +657,75 @@ void far FUN_39AFB(void)
 {
     int i, j;
 
-    g_9376 = FUN_08283("CITYSCAP", 0, g_9D1E);
-    g_9374 = FUN_08283("CITYSCAP", 0x57, g_9D1E);
-    g_9372 = FUN_08283("CITYSCAP", 0x5A, g_9D1E);
-    g_9370 = FUN_08283("CITYSCAP", 0x59, g_9D1E);
-    g_936E = FUN_08283("CITYSCAP", 0x56, g_9D1E);
-    g_936C = FUN_08283("CITYSCAP", 3, g_9D1E);
-    g_936A = FUN_08283("CITYSCAP", 4, g_9D1E);
-    g_9368 = FUN_08283("CITYSCAP", 1, g_9D1E);
-    g_9366 = FUN_08283("CITYSCAP", 2, g_9D1E);
-    g_9364 = FUN_08283("CITYSCAP", 0x5B, g_9D1E);
-    g_9362 = FUN_08283("CITYSCAP", 0x5D, g_9D1E);
-    g_9360 = FUN_08283("CITYSCAP", 0x5C, g_9D1E);
-    g_935E = FUN_08283("CITYSCAP", 0x58, g_9D1E);
-    g_937C = FUN_08283("CITYSCAP", 7, g_9D1E);
-    g_938A = FUN_08283("CITYSCAP", 8, g_9D1E);
-    g_9388 = FUN_08283("CITYSCAP", 9, g_9D1E);
-    g_9386 = FUN_08283("CITYSCAP", 0xA, g_9D1E);
-    g_9384 = FUN_08283("CITYSCAP", 0xB, g_9D1E);
-    g_9382 = FUN_08283("CITYSCAP", 0x71, g_9D1E);
-    g_9380 = FUN_08283("CITYSCAP", 0x6F, g_9D1E);
-    g_937E = FUN_08283("CITYSCAP", 0x70, g_9D1E);
-    g_9378 = FUN_08283("CITYSCAP", 0x73, g_9D1E);
-    g_937A = FUN_08283("CITYSCAP", 0x74, g_9D1E);
-    g_935C = FUN_08283("CITYSCAP", 0x5E, g_9D1E);
-    g_935A = FUN_08283("CITYSCAP", 0x5F, g_9D1E);
-    g_9358 = FUN_08283("CITYSCAP", 0x62, g_9D1E);
-    g_9356 = FUN_08283("CITYSCAP", 0x60, g_9D1E);
-    g_9354 = FUN_08283("CITYSCAP", 0x61, g_9D1E);
-    natures_eye_picture = FUN_08283("CITYSCAP", 0x63, g_9D1E);
-    inspirations_picture = FUN_08283("CITYSCAP", 0x64, g_9D1E);
-    prosperity_picture = FUN_08283("CITYSCAP", 0x65, g_9D1E);
-    consecration_picture = FUN_08283("CITYSCAP", 0x66, g_9D1E);
-    wall_of_fire_picture = FUN_08283("CITYSCAP", 0x4D, g_9D1E);
-    wall_of_darkness_picture = FUN_08283("CITYSCAP", 0x4F, g_9D1E);
+    g_9376 = FUN_08283("CITYSCAP", 0, picture_space);
+    g_9374 = FUN_08283("CITYSCAP", 0x57, picture_space);
+    g_9372 = FUN_08283("CITYSCAP", 0x5A, picture_space);
+    g_9370 = FUN_08283("CITYSCAP", 0x59, picture_space);
+    g_936E = FUN_08283("CITYSCAP", 0x56, picture_space);
+    g_936C = FUN_08283("CITYSCAP", 3, picture_space);
+    g_936A = FUN_08283("CITYSCAP", 4, picture_space);
+    g_9368 = FUN_08283("CITYSCAP", 1, picture_space);
+    g_9366 = FUN_08283("CITYSCAP", 2, picture_space);
+    g_9364 = FUN_08283("CITYSCAP", 0x5B, picture_space);
+    g_9362 = FUN_08283("CITYSCAP", 0x5D, picture_space);
+    g_9360 = FUN_08283("CITYSCAP", 0x5C, picture_space);
+    g_935E = FUN_08283("CITYSCAP", 0x58, picture_space);
+    g_937C = FUN_08283("CITYSCAP", 7, picture_space);
+    g_938A = FUN_08283("CITYSCAP", 8, picture_space);
+    g_9388 = FUN_08283("CITYSCAP", 9, picture_space);
+    g_9386 = FUN_08283("CITYSCAP", 0xA, picture_space);
+    g_9384 = FUN_08283("CITYSCAP", 0xB, picture_space);
+    g_9382 = FUN_08283("CITYSCAP", 0x71, picture_space);
+    g_9380 = FUN_08283("CITYSCAP", 0x6F, picture_space);
+    g_937E = FUN_08283("CITYSCAP", 0x70, picture_space);
+    g_9378 = FUN_08283("CITYSCAP", 0x73, picture_space);
+    g_937A = FUN_08283("CITYSCAP", 0x74, picture_space);
+    g_935C = FUN_08283("CITYSCAP", 0x5E, picture_space);
+    g_935A = FUN_08283("CITYSCAP", 0x5F, picture_space);
+    g_9358 = FUN_08283("CITYSCAP", 0x62, picture_space);
+    g_9356 = FUN_08283("CITYSCAP", 0x60, picture_space);
+    g_9354 = FUN_08283("CITYSCAP", 0x61, picture_space);
+    natures_eye_picture = FUN_08283("CITYSCAP", 0x63, picture_space);
+    inspirations_picture = FUN_08283("CITYSCAP", 0x64, picture_space);
+    prosperity_picture = FUN_08283("CITYSCAP", 0x65, picture_space);
+    consecration_picture = FUN_08283("CITYSCAP", 0x66, picture_space);
+    wall_of_fire_picture = FUN_08283("CITYSCAP", 0x4D, picture_space);
+    wall_of_darkness_picture = FUN_08283("CITYSCAP", 0x4F, picture_space);
     for (i = 3; i <= 30; i++)
-        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x2A, g_9D1E);
-    building_pictures[31] = FUN_08283("CITYSCAP", 0x4E, g_9D1E);
+        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x2A, picture_space);
+    building_pictures[31] = FUN_08283("CITYSCAP", 0x4E, picture_space);
     for (i = 32; i <= 34; i++)
-        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x29, g_9D1E);
-    city_ground_picture = FUN_08283("CITYSCAP", 5, g_9D1E);
+        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x29, picture_space);
+    city_ground_picture = FUN_08283("CITYSCAP", 5, picture_space);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
-            city_house_pictures[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, g_9D1E);
+            city_house_pictures[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, picture_space);
     for (i = 0; i < 3; i++)
-        city_tree_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x13, g_9D1E);
+        city_tree_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x13, picture_space);
     for (i = 0; i < 3; i++)
-        city_rock_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x16, g_9D1E);
-    city_rock_pictures[0] = FUN_08283("CITYSCAP", 6, g_9D1E);
-    earth_gate_picture = FUN_08283("CITYSCAP", 0x53, g_9D1E);
-    stream_of_life_picture = FUN_08283("CITYSCAP", 0x54, g_9D1E);
-    astral_gate_picture = FUN_08283("CITYSCAP", 0x55, g_9D1E);
-    altar_of_battle_picture = FUN_08283("CITYSCAP", 0xC, g_9D1E);
-    dark_rituals_picture = FUN_08283("CITYSCAP", 0x51, g_9D1E);
-    evil_presence_picture = FUN_08283("CITYSCAP", 0x52, g_9D1E);
-    city_walls_picture = FUN_08283("CITYSCAP", 0x4C, g_9D1E);
-    fortress_picture = FUN_08283("CITYSCAP", 0x28, g_9D1E);
-    building_pictures[36] = FUN_08283("CITYSCAP", 0x29, g_9D1E);
-    building_pictures[37] = FUN_08283("CITYSCAP", 0x2A, g_9D1E);
-    building_pictures[38] = FUN_08283("CITYSCAP", 0x2B, g_9D1E);
-    building_pictures[39] = FUN_08283("CITYSCAP", 0x2C, g_9D1E);
-    g_979C = FUN_08283("UNITVIEW", 0x22, g_9D1E);
-    unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, g_9D1E);
-    building_pictures[35] = FUN_08283("CITYSCAP", 0x68, g_9D1E);
+        city_rock_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x16, picture_space);
+    city_rock_pictures[0] = FUN_08283("CITYSCAP", 6, picture_space);
+    earth_gate_picture = FUN_08283("CITYSCAP", 0x53, picture_space);
+    stream_of_life_picture = FUN_08283("CITYSCAP", 0x54, picture_space);
+    astral_gate_picture = FUN_08283("CITYSCAP", 0x55, picture_space);
+    altar_of_battle_picture = FUN_08283("CITYSCAP", 0xC, picture_space);
+    dark_rituals_picture = FUN_08283("CITYSCAP", 0x51, picture_space);
+    evil_presence_picture = FUN_08283("CITYSCAP", 0x52, picture_space);
+    city_walls_picture = FUN_08283("CITYSCAP", 0x4C, picture_space);
+    fortress_picture = FUN_08283("CITYSCAP", 0x28, picture_space);
+    building_pictures[36] = FUN_08283("CITYSCAP", 0x29, picture_space);
+    building_pictures[37] = FUN_08283("CITYSCAP", 0x2A, picture_space);
+    building_pictures[38] = FUN_08283("CITYSCAP", 0x2B, picture_space);
+    building_pictures[39] = FUN_08283("CITYSCAP", 0x2C, picture_space);
+    g_979C = FUN_08283("UNITVIEW", 0x22, picture_space);
+    unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, picture_space);
+    building_pictures[35] = FUN_08283("CITYSCAP", 0x68, picture_space);
     for (i = 0; i < 4; i++)
-        g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, g_9D1E);
-    g_CA80 = FUN_08283("CITYSCAP", 0x6D, g_9D1E);
-    g_CA7E = FUN_08283("CITYSCAP", 0x6E, g_9D1E);
-    city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, g_9D1E);
-    g_97A2 = FUN_08283("BACKGRND", 0x49, g_9D1E);
+        g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, picture_space);
+    g_CA80 = FUN_08283("CITYSCAP", 0x6D, picture_space);
+    g_CA7E = FUN_08283("CITYSCAP", 0x6E, picture_space);
+    city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, picture_space);
+    g_97A2 = FUN_08283("BACKGRND", 0x49, picture_space);
 }
 
 void far FUN_3A11B(void)
@@ -736,74 +736,74 @@ void far FUN_3A120(void)
 {
     register int i;
     for (i = 0; i < 111; i++)
-        g_97F8[i] = FUN_08283("SPECIAL", i, g_9D1E);
+        g_97F8[i] = FUN_08283("SPECIAL", i, picture_space);
     for (i = 0; i < 34; i++)
-        g_98D6[i] = FUN_08283("SPECIAL2", i, g_9D1E);
-    g_97BA = FUN_08283("UNITVIEW", 0, g_9D1E);
-    g_97B8 = FUN_08283("UNITVIEW", 1, g_9D1E);
-    g_9540 = FUN_08283("UNITVIEW", 2, g_9D1E);
-    g_97B6 = FUN_08283("UNITVIEW", 3, g_9D1E);
-    g_97B4 = FUN_08283("UNITVIEW", 4, g_9D1E);
+        g_98D6[i] = FUN_08283("SPECIAL2", i, picture_space);
+    g_97BA = FUN_08283("UNITVIEW", 0, picture_space);
+    g_97B8 = FUN_08283("UNITVIEW", 1, picture_space);
+    g_9540 = FUN_08283("UNITVIEW", 2, picture_space);
+    g_97B6 = FUN_08283("UNITVIEW", 3, picture_space);
+    g_97B4 = FUN_08283("UNITVIEW", 4, picture_space);
     for (i = 0; i < 8; i++)
-        g_97A4[i] = FUN_08283("UNITVIEW", i + 5, g_9D1E);
+        g_97A4[i] = FUN_08283("UNITVIEW", i + 5, picture_space);
     for (i = 0; i < 15; i++)
-        g_97DA[i] = FUN_08283("UNITVIEW", i + 13, g_9D1E);
+        g_97DA[i] = FUN_08283("UNITVIEW", i + 13, picture_space);
     for (i = 0; i < 15; i++)
-        g_97BC[i] = FUN_08283("UNITVIEW", i + 35, g_9D1E);
-    g_9756 = FUN_08283("UNITVIEW", 28, g_9D1E);
-    g_9754 = FUN_08283("UNITVIEW", 29, g_9D1E);
-    g_9548 = FUN_08283("UNITVIEW", 30, g_9D1E);
-    g_9498 = FUN_08283("BACKGRND", 24, g_9D1E);
-    g_97A2 = FUN_08283("BACKGRND", 73, g_9D1E);
-    g_97A0 = FUN_08283("BACKGRND", 42, g_9D1E);
-    g_949C = FUN_08283("UNITVIEW", 31, g_9D1E);
-    g_949A = FUN_08283("UNITVIEW", 32, g_9D1E);
-    g_979E = FUN_08283("UNITVIEW", 33, g_9D1E);
-    g_979C = FUN_08283("UNITVIEW", 34, g_9D1E);
-    unit_land_backdrop = FUN_08283("CITYSCAP", 103, g_9D1E);
+        g_97BC[i] = FUN_08283("UNITVIEW", i + 35, picture_space);
+    g_9756 = FUN_08283("UNITVIEW", 28, picture_space);
+    g_9754 = FUN_08283("UNITVIEW", 29, picture_space);
+    g_9548 = FUN_08283("UNITVIEW", 30, picture_space);
+    g_9498 = FUN_08283("BACKGRND", 24, picture_space);
+    g_97A2 = FUN_08283("BACKGRND", 73, picture_space);
+    g_97A0 = FUN_08283("BACKGRND", 42, picture_space);
+    g_949C = FUN_08283("UNITVIEW", 31, picture_space);
+    g_949A = FUN_08283("UNITVIEW", 32, picture_space);
+    g_979E = FUN_08283("UNITVIEW", 33, picture_space);
+    g_979C = FUN_08283("UNITVIEW", 34, picture_space);
+    unit_land_backdrop = FUN_08283("CITYSCAP", 103, picture_space);
     for (i = 0; i < 5; i++)
-        g_94E6[i] = FUN_08283("BACKGRND", i + 40, g_9D1E);
-    g_94F0 = FUN_08283("BACKGRND", 94, g_9D1E);
+        g_94E6[i] = FUN_08283("BACKGRND", i + 40, picture_space);
+    g_94F0 = FUN_08283("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        g_94A0[i] = FUN_08283("BACKGRND", i + 88, g_9D1E);
-    g_94AC = FUN_08283("BACKGRND", 95, g_9D1E);
+        g_94A0[i] = FUN_08283("BACKGRND", i + 88, picture_space);
+    g_94AC = FUN_08283("BACKGRND", 95, picture_space);
 }
 
 void far FUN_3A3D2(void)
 {
     register int i;
     for (i = 0; i < 116; i++)
-        item_pictures[i] = FUN_08283("ITEMS", i, g_9D1E);
+        item_pictures[i] = FUN_08283("ITEMS", i, picture_space);
     for (i = 0; i < 19; i++)
-        g_976E[i] = FUN_08283("ITEMISC", i, g_9D1E);
-    g_976E[19] = FUN_08283("ITEMISC", 33, g_9D1E);
-    g_976E[20] = FUN_08283("ITEMISC", 34, g_9D1E);
-    g_976E[21] = FUN_08283("ITEMISC", 35, g_9D1E);
-    g_9578[1] = FUN_08283("ITEMISC", 19, g_9D1E);
-    g_9578[2] = FUN_08283("ITEMISC", 20, g_9D1E);
-    g_9578[3] = FUN_08283("ITEMISC", 21, g_9D1E);
-    g_9578[4] = FUN_08283("ITEMISC", 22, g_9D1E);
-    g_9578[5] = FUN_08283("ITEMISC", 24, g_9D1E);
-    g_9578[6] = FUN_08283("ITEMISC", 23, g_9D1E);
-    g_976C = FUN_08283("ITEMISC", 25, g_9D1E);
-    g_976A = FUN_08283("ITEMISC", 26, g_9D1E);
-    g_975E = FUN_08283("ITEMISC", 27, g_9D1E);
-    g_9760 = FUN_08283("ITEMISC", 28, g_9D1E);
-    g_9762 = FUN_08283("ITEMISC", 29, g_9D1E);
-    g_9764 = FUN_08283("ITEMISC", 30, g_9D1E);
-    g_9766 = FUN_08283("ITEMISC", 32, g_9D1E);
-    g_9768 = FUN_08283("ITEMISC", 31, g_9D1E);
+        g_976E[i] = FUN_08283("ITEMISC", i, picture_space);
+    g_976E[19] = FUN_08283("ITEMISC", 33, picture_space);
+    g_976E[20] = FUN_08283("ITEMISC", 34, picture_space);
+    g_976E[21] = FUN_08283("ITEMISC", 35, picture_space);
+    g_9578[1] = FUN_08283("ITEMISC", 19, picture_space);
+    g_9578[2] = FUN_08283("ITEMISC", 20, picture_space);
+    g_9578[3] = FUN_08283("ITEMISC", 21, picture_space);
+    g_9578[4] = FUN_08283("ITEMISC", 22, picture_space);
+    g_9578[5] = FUN_08283("ITEMISC", 24, picture_space);
+    g_9578[6] = FUN_08283("ITEMISC", 23, picture_space);
+    g_976C = FUN_08283("ITEMISC", 25, picture_space);
+    g_976A = FUN_08283("ITEMISC", 26, picture_space);
+    g_975E = FUN_08283("ITEMISC", 27, picture_space);
+    g_9760 = FUN_08283("ITEMISC", 28, picture_space);
+    g_9762 = FUN_08283("ITEMISC", 29, picture_space);
+    g_9764 = FUN_08283("ITEMISC", 30, picture_space);
+    g_9766 = FUN_08283("ITEMISC", 32, picture_space);
+    g_9768 = FUN_08283("ITEMISC", 31, picture_space);
 }
 
 void far FUN_3A5A6(void)
 {
     register int i;
-    g_946E = FUN_08283("special2", 34, g_9D1E);
-    g_946A = FUN_08283("special2", 35, g_9D1E);
-    g_9468 = FUN_08283("special2", 36, g_9D1E);
+    g_946E = FUN_08283("special2", 34, picture_space);
+    g_946A = FUN_08283("special2", 35, picture_space);
+    g_9468 = FUN_08283("special2", 36, picture_space);
     for (i = 0; i <= 5; i++)
-        g_9454[i] = FUN_08283("special2", i + 37, g_9D1E);
-    g_9452 = FUN_08283("special2", 43, g_9D1E);
+        g_9454[i] = FUN_08283("special2", i + 37, picture_space);
+    g_9452 = FUN_08283("special2", 43, picture_space);
 }
 
 void far FUN_3A631(void)

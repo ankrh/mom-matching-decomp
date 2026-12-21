@@ -36,9 +36,9 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
         }
     }
     if (chosen != -1) FUN_4AC99(chosen);
-    unit = g_BD8E;
-    p5 = unit_list[g_BD8E].x;
-    p6 = unit_list[g_BD8E].y;
+    unit = cur_unit;
+    p5 = unit_list[cur_unit].x;
+    p6 = unit_list[cur_unit].y;
     FUN_489B8(p2, p3, p5, p6, p4);
     FUN_473EA();
     FUN_47441(&count, list);
@@ -68,10 +68,10 @@ void far FUN_486FD(void)
                 FUN_10303((char *)&cur_group_units[i], (char *)&cur_group_units[i + 1], 4);
         }
     }
-    g_BD8E = cur_group_units[0].unit;
+    cur_unit = cur_group_units[0].unit;
     for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1) {
-            g_BD8E = cur_group_units[i].unit;
+            cur_unit = cur_group_units[i].unit;
             break;
         }
     }
@@ -85,7 +85,7 @@ void far FUN_48876(int p1, int p2, int p3, int p4)
     count = 0;
     for (i = 0; i < 9; i++)
         cur_group_units[i].selected = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         unit = i;
         if (unit_list[unit].owner == p1 && unit_list[unit].x == p3
             && unit_list[unit].y == p4 && unit_list[unit].owner != -1

@@ -1,5 +1,5 @@
 /*
-   FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and g_9990 to 5.
+   FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and g_9990 to 5.
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
@@ -59,7 +59,7 @@ void far FUN_59350(int p1)
         strcat(names[6], key);
         strcat(names[6], "7)");
         strcpy(names[7], "Grand Vizier");
-        if (g_9D22 == 1)
+        if (grand_vizier == 1)
             strcat(names[7], "*");
         strcat(names[7], "\035Q");
         strcat(names[7], key);
@@ -240,7 +240,7 @@ void far FUN_59AA4(void)
     FUN_0C54E(4,15,0,0);
     FUN_0C701(0xf6); FUN_0C62F(0xfe);
     FUN_0CA11(160,10,"History Of Wizards Power");
-    year=g_BD90/12; month=g_BD90%12;
+    year=game_turn/12; month=game_turn%12;
     strcpy(text_buf,months[month]);
     itoa(year+1400,text_part_buf,10);
     strcat(text_buf,space); strcat(text_buf,text_part_buf);
@@ -254,7 +254,7 @@ void far FUN_59AA4(void)
     FUN_0C54E(1,0,0,0); FUN_0C62F(0xfe);
     FUN_0C96B(10,186,first+1400);
     turn=1;
-    if(g_BD90<288) limit=g_BD90; else limit=287;
+    if(game_turn<288) limit=game_turn; else limit=287;
     for(i=0;i<limit;i++) {
         if(turn%12==0) {
             x=(turn/12)*12+16; y=182;
@@ -522,7 +522,7 @@ int far FUN_5A6F0(void)
         return 0;
     x = (x - cartographer_map_x) / 4;
     y = (y - cartographer_map_y) / 4;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == cartographer_plane && city_list[i].x == x && city_list[i].y == y
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
             sx = cartographer_map_x + x * 4;
@@ -613,7 +613,7 @@ void far FUN_5A906(int plane)
             FUN_0BAE4(x, y, 0x8c);
         }
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1)
             && FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
             x = cartographer_map_x + unit_list[i].x * 4 + 2;
@@ -631,7 +631,7 @@ void far FUN_5A906(int plane)
         }
     }
     n = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if ((city_list[i].plane == plane || city_list[i].plane == 2)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
             x = cartographer_map_x + city_list[i].x * 4;
@@ -657,11 +657,11 @@ void far FUN_5A906(int plane)
 
 void far FUN_5B0A0(void)
 {
-    if (g_9D22 == 0) {
+    if (grand_vizier == 0) {
         if (FUN_CF300("Do you wish to allow the Grand Vizier to select what buildings your cities create?") == 1)
-            g_9D22 = 1;
+            grand_vizier = 1;
     } else {
-        g_9D22 = 0;
+        grand_vizier = 0;
     }
 }
 

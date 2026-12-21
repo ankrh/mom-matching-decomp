@@ -54,28 +54,28 @@ int background_music;
 int sound_effects;
 int num_players;
 int land_size;
-int g_BD98;
-int g_BD96;
-int g_BD94;
-int g_BD92;
-int g_BD90;
-int g_BD8E;
+int game_magic;                             /* 0 weak, 1 normal, 2 powerful */
+int game_difficulty;                             /* 0 intro to 4 impossible */
+int city_count;
+int unit_count;
+int game_turn;                             /* months since the start: year 1400 + turn / 12 */
+int cur_unit;                             /* unit_list index, -1 for none */
 char g_M87B2[18];
-int g_M87B0;
-int g_M87AE;
-int g_M87AC;
-int g_M87AA;
-int g_M87A8;
-int g_M87A6;
-int g_M87A4;
+int config_midi_dma;
+int config_midi_irq;
+int config_midi_driver;                            /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
+int config_midi_io;
+int config_digi_irq;
+int config_digi_driver;                            /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
+int config_digi_io;
 struct Help_Region help_regions[50];
 char g_M843D[371];
 char g_M843C;
-int g_B9F6[8];
-int g_B9EA[6];
-int g_B9DE[6];
-int g_B9CA[10];
-int g_B9B6[10];
+int summoning_circle_countdown_buf[8];
+int ai_new_landmass_y_myrror_buf[6];
+int ai_new_landmass_y_arcanus_buf[6];
+int ai_new_landmass_x_myrror_buf[10];
+int ai_new_landmass_x_arcanus_buf[10];
 int g_B9A2[10];
 int g_B98E[10];
 int g_B97A[10];
@@ -91,13 +91,13 @@ char g_M80E8[72];
 struct Wizard_Record wizard_records[5];
 struct Player_Hero far *player_heroes;
 struct Overland_Unit far *unit_list;
-int g_9EC0;
+int contxxx_emm_handle;
 char g_M675A[412];
-int g_9D22;
-int g_9D20;
-int g_9D1E;
-int g_9D1C;
-int g_9D1A;
+int grand_vizier;                             /* 1 if the Grand Vizier picks the player's buildings */
+int world_data_space;
+int picture_space;
+int world_data_rest_block;
+int world_data_space_size;                             /* in paragraphs */
 char g_M6716[58];
 struct Building_Type far *magic_exe_building_data;
 char g_M6630[226];
@@ -106,7 +106,7 @@ struct Hero_Stats far *hero_stats[32];
 char g_M65A4[8];
 struct Battle_Unit far *battle_unit;
 char g_M64B8[232];
-char far *g_913A;
+char far *premade_items_used;                       /* [250]: 1 once that ITEMDATA.LBX item has been given out */
 struct Item_Record far *item_list;
 #include "MOM.H"
 void far FUN_37F90(int p1)
@@ -128,12 +128,12 @@ void far FUN_37F90(int p1)
     FUN_09447(hero_stats[5], 12, 35, handle);
     FUN_09447(&num_players, 0, 2, 1, handle);
     FUN_09447(&land_size, 0, 2, 1, handle);
-    FUN_09447(&g_BD98, 0, 2, 1, handle);
-    FUN_09447(&g_BD96, 0, 2, 1, handle);
-    FUN_09447(&g_BD94, 0, 2, 1, handle);
-    FUN_09447(&g_BD92, 0, 2, 1, handle);
-    FUN_09447(&g_BD90, 0, 2, 1, handle);
-    FUN_09447(&g_BD8E, 0, 2, 1, handle);
+    FUN_09447(&game_magic, 0, 2, 1, handle);
+    FUN_09447(&game_difficulty, 0, 2, 1, handle);
+    FUN_09447(&city_count, 0, 2, 1, handle);
+    FUN_09447(&unit_count, 0, 2, 1, handle);
+    FUN_09447(&game_turn, 0, 2, 1, handle);
+    FUN_09447(&cur_unit, 0, 2, 1, handle);
     FUN_09447(wizard_records, 0, 0x4c8, 6, handle);
     FUN_09447(square_terrain, 0x12c0, 2, handle);
     FUN_09447(g_9CD8, 0x60, 2, handle);
@@ -152,8 +152,8 @@ void far FUN_37F90(int p1)
     FUN_09447(square_movement_costs, 0x3840, 2, handle);
     FUN_09447(random_events, 100, 1, handle);
     FUN_09447(square_flags, 0x960, 2, handle);
-    FUN_09447(&g_9D22, 0, 2, 1, handle);
-    FUN_09447(g_913A, 1, 250, handle);
+    FUN_09447(&grand_vizier, 0, 2, 1, handle);
+    FUN_09447(premade_items_used, 1, 250, handle);
     FUN_09447(player_heroes, 16, 35, handle);
     FUN_0948C(handle);
     if (p1 < 8) {
@@ -186,12 +186,12 @@ void far FUN_38388(int p1)
     FUN_09418(hero_stats[5], 12, 35, handle);
     FUN_09418(&num_players, 0, 2, 1, handle);
     FUN_09418(&land_size, 0, 2, 1, handle);
-    FUN_09418(&g_BD98, 0, 2, 1, handle);
-    FUN_09418(&g_BD96, 0, 2, 1, handle);
-    FUN_09418(&g_BD94, 0, 2, 1, handle);
-    FUN_09418(&g_BD92, 0, 2, 1, handle);
-    FUN_09418(&g_BD90, 0, 2, 1, handle);
-    FUN_09418(&g_BD8E, 0, 2, 1, handle);
+    FUN_09418(&game_magic, 0, 2, 1, handle);
+    FUN_09418(&game_difficulty, 0, 2, 1, handle);
+    FUN_09418(&city_count, 0, 2, 1, handle);
+    FUN_09418(&unit_count, 0, 2, 1, handle);
+    FUN_09418(&game_turn, 0, 2, 1, handle);
+    FUN_09418(&cur_unit, 0, 2, 1, handle);
     FUN_09418(wizard_records, 0, 0x4c8, 6, handle);
     FUN_09418(square_terrain, 0x12c0, 2, handle);
     FUN_09418(g_9CD8, 0x60, 2, handle);
@@ -210,8 +210,8 @@ void far FUN_38388(int p1)
     FUN_09418(square_movement_costs, 0x3840, 2, handle);
     FUN_09418(random_events, 100, 1, handle);
     FUN_09418(square_flags, 0x960, 2, handle);
-    FUN_09418(&g_9D22, 0, 2, 1, handle);
-    FUN_09418(g_913A, 1, 250, handle);
+    FUN_09418(&grand_vizier, 0, 2, 1, handle);
+    FUN_09418(premade_items_used, 1, 250, handle);
     if (bad == 0)
         FUN_09418(player_heroes, 16, 35, handle);
     else

@@ -3,10 +3,10 @@
  * FUN_3D97D: sets the help_regions help entries for city city_list[g_9644] (1 from f_0E, 3 from the city_view_areas label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (city_view_x, city_view_y): name g_0156[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the city_view_units entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, g_BF9E, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the g_BF8E entries i with g_BF90[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name g_0156[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[g_9644].f_1F[f_00] is 2.
- * FUN_3E165: resets city_list[g_BD94] to defaults and increments g_BD94, returning 1; returns 0 if g_BD94 is already 99.
+ * FUN_3E165: resets city_list[city_count] to defaults and increments city_count, returning 1; returns 0 if city_count is already 99.
  * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
- * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements g_BD94 and refreshes via FUN_C2D99/FUN_C56FA.
+ * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names g_1EE4[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of city_list[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of city_list[a], or 0 if there is none.
@@ -31,7 +31,7 @@
  * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons g_94CA (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons g_94F2, and after a gap of 4, v2 icons g_94AE at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in g_BF7E[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (g_BFA4, g_BFA2), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
- * FUN_403C7: for each of the g_BD94 records of city_list, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[building_data[j].f_18] to 1 first when that is not -1.
+ * FUN_403C7: for each of the city_count records of city_list, clears f_16 if owned by g_BD8C, and turns each f_1F[j] (0..0x23) that is 2 into -1, setting f_1F[building_data[j].f_18] to 1 first when that is not -1.
  * FUN_40478: adds b to wizard_records[a].f_356, capped at 30000 (a value already at or above the cap only goes down, by a negative b; otherwise it is set to 30000).
  * FUN_404EC: adds b to wizard_records[a].f_25C, capped at 30000 in the same way as FUN_40478.
  * FUN_40560: maps a (0..25) to a fixed number from a 26-entry switch (9..13 all give 0x48), -1 for any other a.
@@ -351,58 +351,58 @@ int far FUN_3E165(void)
 {
     int i;
 
-    if (g_BD94 == 99) {
+    if (city_count == 99) {
         return 0;
     }
-    city_list[g_BD94].race = 0;
-    city_list[g_BD94].x = 0;
-    city_list[g_BD94].y = 0;
-    city_list[g_BD94].plane = 0;
-    city_list[g_BD94].owner = -1;
-    city_list[g_BD94].size = 0;
-    city_list[g_BD94].population = 0;
-    city_list[g_BD94].sold_building = 0;
-    city_list[g_BD94].population_tens = 0;
-    city_list[g_BD94].known_to_wizards = 0;
-    city_list[g_BD94].producing = 2;
-    city_list[g_BD94].num_buildings = 0;
+    city_list[city_count].race = 0;
+    city_list[city_count].x = 0;
+    city_list[city_count].y = 0;
+    city_list[city_count].plane = 0;
+    city_list[city_count].owner = -1;
+    city_list[city_count].size = 0;
+    city_list[city_count].population = 0;
+    city_list[city_count].sold_building = 0;
+    city_list[city_count].population_tens = 0;
+    city_list[city_count].known_to_wizards = 0;
+    city_list[city_count].producing = 2;
+    city_list[city_count].num_buildings = 0;
     for (i = 0; i < 0x24; i++) {
-        city_list[g_BD94].buildings[i] = -1;
+        city_list[city_count].buildings[i] = -1;
     }
-    city_list[g_BD94].buildings[0] = 0;
-    city_list[g_BD94].city_spells[0x43 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x44 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x45 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x46 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x47 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x48 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x49 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4A - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4B - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4C - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4D - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4E - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x4F - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x50 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x51 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x52 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x53 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x54 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x55 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x56 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x57 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x58 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x59 - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x5A - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x5C - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x5B - 0x43] = 0;
-    city_list[g_BD94].city_spells[0x59 - 0x43] = 0;
-    city_list[g_BD94].production = 0;
-    city_list[g_BD94].production_accumulated = 0;
-    city_list[g_BD94].gold = 0;
-    city_list[g_BD94].power = 0;
-    city_list[g_BD94].food = 0;
-    g_BD94++;
+    city_list[city_count].buildings[0] = 0;
+    city_list[city_count].city_spells[0x43 - 0x43] = 0;
+    city_list[city_count].city_spells[0x44 - 0x43] = 0;
+    city_list[city_count].city_spells[0x45 - 0x43] = 0;
+    city_list[city_count].city_spells[0x46 - 0x43] = 0;
+    city_list[city_count].city_spells[0x47 - 0x43] = 0;
+    city_list[city_count].city_spells[0x48 - 0x43] = 0;
+    city_list[city_count].city_spells[0x49 - 0x43] = 0;
+    city_list[city_count].city_spells[0x4A - 0x43] = 0;
+    city_list[city_count].city_spells[0x4B - 0x43] = 0;
+    city_list[city_count].city_spells[0x4C - 0x43] = 0;
+    city_list[city_count].city_spells[0x4D - 0x43] = 0;
+    city_list[city_count].city_spells[0x4E - 0x43] = 0;
+    city_list[city_count].city_spells[0x4F - 0x43] = 0;
+    city_list[city_count].city_spells[0x50 - 0x43] = 0;
+    city_list[city_count].city_spells[0x51 - 0x43] = 0;
+    city_list[city_count].city_spells[0x52 - 0x43] = 0;
+    city_list[city_count].city_spells[0x53 - 0x43] = 0;
+    city_list[city_count].city_spells[0x54 - 0x43] = 0;
+    city_list[city_count].city_spells[0x55 - 0x43] = 0;
+    city_list[city_count].city_spells[0x56 - 0x43] = 0;
+    city_list[city_count].city_spells[0x57 - 0x43] = 0;
+    city_list[city_count].city_spells[0x58 - 0x43] = 0;
+    city_list[city_count].city_spells[0x59 - 0x43] = 0;
+    city_list[city_count].city_spells[0x5A - 0x43] = 0;
+    city_list[city_count].city_spells[0x5C - 0x43] = 0;
+    city_list[city_count].city_spells[0x5B - 0x43] = 0;
+    city_list[city_count].city_spells[0x59 - 0x43] = 0;
+    city_list[city_count].production = 0;
+    city_list[city_count].production_accumulated = 0;
+    city_list[city_count].gold = 0;
+    city_list[city_count].power = 0;
+    city_list[city_count].food = 0;
+    city_count++;
     return 1;
 }
 
@@ -425,7 +425,7 @@ void far FUN_3E4F9(int a, int b)
     x = FUN_451E0(old);
     y = FUN_452A0(old);
     n = 0;
-    for (i = 0; i < g_BD94 && n < 2; i++) {
+    for (i = 0; i < city_count && n < 2; i++) {
         if (city_list[i].owner == old) {
             n++;
         }
@@ -490,11 +490,11 @@ void far FUN_3E82A(int a)
     done = 0;
     i = 0;
     FUN_C2F67(city_list[a].x, city_list[a].y, city_list[a].plane);
-    while (i < g_BD94 && done == 0) {
+    while (i < city_count && done == 0) {
         if (i == a) {
-            FUN_101C2(i, city_list, 0x72, g_BD94);
+            FUN_101C2(i, city_list, 0x72, city_count);
             FUN_98EAF(a);
-            g_BD94--;
+            city_count--;
             done = 1;
             FUN_C2D99();
             FUN_C56FA();
@@ -1229,7 +1229,7 @@ void far FUN_403C7(void)
     int i;
     int j;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == g_BD8C) {
             city_list[i].sold_building = 0;
         }

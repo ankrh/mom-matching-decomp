@@ -106,7 +106,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
         }
     }
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             fp = city_list[i].city_spells;
             for (j = 0; j < 0x1a; j++) {
@@ -131,7 +131,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
         }
     }
 
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_list[i].owner != p) {
                 if (unit_list[i].enchantments & 0x4000L) {
@@ -180,7 +180,7 @@ int far FUN_B28AD(int x, int y, int plane)
     int i, found;
 
     found = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             found = 1;
             break;
@@ -196,7 +196,7 @@ int far FUN_B28AD(int x, int y, int plane)
         }
     }
     if (!found) {
-        for (i = 0; i < g_BD92; i++) {
+        for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                 found = 1;
                 break;
@@ -266,13 +266,13 @@ int far FUN_B29D4(int p)
         } else {
             switch (spell_data[id].type) {
             case 0:
-                if (g_BD92 < 0x3d4 && (p == 0 || g_BD92 < 0x3b6)) {
+                if (unit_count < 0x3d4 && (p == 0 || unit_count < 0x3b6)) {
                     if (id == 0x2b) {
                         ai_refresh_needed = 1;
                         FUN_AD52E(p);
                     } else {
                         FUN_97B30(spell_data[id].f_20.w, p, wizard_records[p].summoning_circle_x, wizard_records[p].summoning_circle_y, wizard_records[p].summoning_circle_plane, -1);
-                        FUN_979A2(g_BD92 - 1);
+                        FUN_979A2(unit_count - 1);
                     }
                     flag = (id - 1) % 40;
                     flag = flag / 10;
@@ -280,12 +280,12 @@ int far FUN_B29D4(int p)
                         FUN_B6C92(spell_data[id].f_20.w, flag, p);
                         ai_refresh_needed = 1;
                     }
-                    unit_list[g_BD92 - 1].finished = 0;
-                    unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
+                    unit_list[unit_count - 1].finished = 0;
+                    unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                     if (p == 0) {
-                        g_BD84 = unit_list[g_BD92 - 1].x;
-                        g_BD82 = unit_list[g_BD92 - 1].y;
-                        g_BD86 = unit_list[g_BD92 - 1].plane;
+                        g_BD84 = unit_list[unit_count - 1].x;
+                        g_BD82 = unit_list[unit_count - 1].y;
+                        g_BD86 = unit_list[unit_count - 1].plane;
                         FUN_450AA();
                     }
                     ok = 1;
@@ -301,7 +301,7 @@ int far FUN_B29D4(int p)
                 ok = p == 0 ? FUN_50200(3, &v1, &v2, &v3, &v5, &v4, buf)
                             : FUN_E25A2(3, &v1, &v2, &v3, id, p);
                 if (ok == 1) {
-                    for (i = 0; i < g_BD94; i++) {
+                    for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == unit_list[v1].x && city_list[i].y == unit_list[v1].y && city_list[i].plane == unit_list[v1].plane)
                             ok = FUN_A4AEA(id, i, p, me);
                     }
@@ -583,7 +583,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x9a)
                     FUN_A8C53(p);
                 if (id == 0x9e) {
-                    for (i = 0; i < g_BD92; i++) {
+                    for (i = 0; i < unit_count; i++) {
                         if (unit_list[i].owner == p)
                             unit_list[i].level = FUN_9761F(i);
                     }
@@ -723,7 +723,7 @@ int far FUN_B29D4(int p)
                     if (p == 0)
                         flag = 1;
                     else {
-                        for (i = 0; i < g_BD94 && flag == 0; i++) {
+                        for (i = 0; i < city_count && flag == 0; i++) {
                             if (city_list[i].x == v1 && city_list[i].y == v2 && city_list[i].plane == v3) {
                                 if (city_list[i].owner == 0 ||
                                     (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[22] > 0)) {
@@ -735,7 +735,7 @@ int far FUN_B29D4(int p)
                             }
                         }
                     }
-                    for (i = 0; i < g_BD92 && flag == 0; i++) {
+                    for (i = 0; i < unit_count && flag == 0; i++) {
                         if (unit_list[i].x == v1 && unit_list[i].y == v2 && unit_list[i].plane == v3) {
                             if (unit_list[i].owner == 0 ||
                                 (FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&

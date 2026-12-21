@@ -89,7 +89,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     g_C588 = 0;
     FUN_7E920();
     mode = FUN_9E8C0(x, y, plane, 1);
-    for (i = g_BD92 - 1; i >= 0; i--) {
+    for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
             other_count++;

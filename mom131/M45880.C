@@ -1,7 +1,7 @@
 /* * FUN_M45880: assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two globals.
    * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
    * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
-   * FUN_M459EA: clears g_9D22, then for every pair of players in wizard_records sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
+   * FUN_M459EA: clears grand_vizier, then for every pair of players in wizard_records sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
@@ -13,7 +13,7 @@
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
-   * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
+   * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
    * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 char g_M354A[2] = {1, 0};
@@ -52,7 +52,7 @@ void far FUN_M45943(void)
     for (i = 0; i < num_players; i++)
         wizard_records[i].capital_race = city_list[i].race;
     FUN_M459EA();
-    wizard_records[0].gold = (5 - g_BD96) * 25;
+    wizard_records[0].gold = (5 - game_difficulty) * 25;
     for (i = 1; i < num_players; i++) {
         wizard_records[i].gold = 150;
         summoning_circle_countdown[i] = FUN_0FFA8(40) + 80;
@@ -70,7 +70,7 @@ void far FUN_M459EA(void)
     int d;
     int e;
 
-    g_9D22 = 0;
+    grand_vizier = 0;
     for (i = 0; i < num_players; i++) {
         for (j = i + 1; j < num_players; j++) {
             v = 0;
@@ -121,7 +121,7 @@ void far FUN_M45C0E(void)
     for (i = 0; i < 138; i++)
         item_list[i].cost = 0;
     for (i = 0; i < 250; i++)
-        g_913A[i] = 0;
+        premade_items_used[i] = 0;
 }
 
 void far FUN_M45C46(void)
@@ -188,7 +188,7 @@ void far FUN_M45D32(void)
         case 2: wizard_records[p].spell_status[2][3] = 2; break;
         case 1: wizard_records[p].spell_status[1][8] = 2; break;
         }
-        if (g_BD96 >= 3) {
+        if (game_difficulty >= 3) {
             switch (first) {
             case 0:
                 if (wizard_records[p].spell_status[0][19] == 0) wizard_records[p].spell_status[0][19] = 1;
@@ -385,14 +385,14 @@ restart:
         wizard_records[i].spell_books[2] = preset_wizards[wizard_records[i].portrait].spell_books[4];
         wizard_records[i].spell_books[0] = preset_wizards[wizard_records[i].portrait].spell_books[2];
         wizard_records[i].spell_books[1] = preset_wizards[wizard_records[i].portrait].spell_books[1];
-        if (FUN_0FFA8(5) == 1 && g_BD96 > 2) FUN_M48411(i);
+        if (FUN_0FFA8(5) == 1 && game_difficulty > 2) FUN_M48411(i);
         flags = &wizard_records[i].alchemy;
         for (j = 0; j < 18; j++) flags[j] = 0;
         if (preset_wizards[wizard_records[i].portrait].retort != -1)
             flags[preset_wizards[wizard_records[i].portrait].retort] = 1;
     }
     for (i = 1; i < num_players; i++) {
-        switch (g_BD96) {
+        switch (game_difficulty) {
         case 0: n = 0; break;
         case 1: n = 0; break;
         case 2: n = FUN_0FFA8(3); break;
@@ -439,8 +439,8 @@ restart:
             }
         }
         limit = 11;
-        if (g_BD96 == 3) limit = 13;
-        if (g_BD96 == 4) limit = 15;
+        if (game_difficulty == 3) limit = 13;
+        if (game_difficulty == 4) limit = 15;
         while (total < limit) {
             roll = FUN_0FFA8(8);
             amt = FUN_0FFA8(4) + 1;
@@ -517,7 +517,7 @@ restart:
     cnt = 0;
     for (j = 1; j < num_players; j++)
         if (wizard_records[j].myrran != 0) cnt++;
-    if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && num_players > 3) {
+    if ((cnt < 1 || cnt > 2) && game_difficulty > 2 && num_players > 3) {
         goto restart;
         preset_wizards[7].retort = -1;
         preset_wizards[7].spell_books[4] = 7;

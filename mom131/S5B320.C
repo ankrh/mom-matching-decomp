@@ -23,7 +23,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
     if (result == 0) {
         if (FUN_3E165() == 1) {
             FUN_96984(unit, 1);
-            city = g_BD94 - 1;
+            city = city_count - 1;
             g_9644 = city;
             city_list[city].population_tens = 3;
             city_list[city].x = x;
@@ -335,7 +335,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
         if (magic_nodes[i].plane == p3 && magic_nodes[i].y == p2 && magic_nodes[i].x == p1) return 4;
     for (i = 0; i < 102; i++)
         if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 && lair_sites[i].y == p2 && lair_sites[i].x == p1) return 2;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == p3) {
             distance = FUN_10A48(p1, p2, city_list[i].x, city_list[i].y, 60);
             if (distance <= 3) return 5;
@@ -347,7 +347,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
 void far FUN_5C048(int p1)
 {
     int i;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (p1 == g_BD8C)
             FUN_45B1F(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
         else

@@ -363,7 +363,7 @@ void far FUN_06EA7(void)
     for (i = 1; i < num_players; i++)
         wizard_records[i].average_unit_cost = 0;
     FUN_788C0();
-    if (g_BD96 == 0)
+    if (game_difficulty == 0)
         random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;

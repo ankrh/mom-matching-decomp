@@ -24,7 +24,7 @@ int far FUN_77930(int owner)
     plane = g_BD86;
     if (g_912A > 0 && owner + 1 != g_912A)
         return 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner) {
             switch (unit_list[i].order) {
             case 9: FUN_77A15(i); break;

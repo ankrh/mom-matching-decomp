@@ -222,7 +222,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
         for (i = 0; i < 12; i++)
             g_964C[j][i] = -1;
 
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == -1)
             continue;
         if (FUN_6D9A2(unit_list[i].x, unit_list[i].y, plane) != 1)
@@ -263,7 +263,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
         }
     }
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
         if (square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] == 0)
@@ -350,7 +350,7 @@ void far FUN_4E310(void)
 {
     register int i;
     int value;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         value = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
         if (value == 0) value = 1;
         if (unit_types[unit_list[i].unit_type].transport_capacity > 0) value += 50;

@@ -115,7 +115,7 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     register int i, j;
 
     FUN_0B250(0, 20, 239, 199);
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != p7)
             continue;
         x = city_list[i].x;

@@ -2559,9 +2559,9 @@ extern char g_M354A[];
    executables define the same globals, a file's may come in more than one group, and a
    global two files define is in the group of the first executable's. */
 /* M2EFF0.C */
-extern int g_M87A4;
+extern int config_digi_io;
 extern char save_game_names[][20], g_M843C;
-extern int g_M8130, g_M87B0, g_M87AE, g_M87AC, g_M87AA, g_M87A8, g_M87A6;
+extern int g_M8130, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
 extern struct Building_Type far *magic_exe_building_data;
 /* M499B0.C */
 extern int credits_bitmap;
@@ -2608,7 +2608,7 @@ extern char g_9090[];
 extern int ai_target_x[25], ai_target_y[25], ai_target_strength[25], ai_target_value[25], g_8FC6, g_8FC4;
 extern char g_8FB4[2][8];
 /* S37F90.C */
-extern char far *g_913A;
+extern char far *premade_items_used;
 extern struct Item_Record far *item_list;
 extern int spell_music, spell_sound, spell_animation;
 extern struct Spell_Data far *spell_data;
@@ -2649,8 +2649,8 @@ extern char g_I4726[];
 extern int g_I4724, g_I4722, g_I4720, g_I471E, g_I471C, g_I471A, g_I4718;
 /* S3A900.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
-extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, g_BD98, g_BD96, g_BD94;
-extern int g_BD92, g_BD90, g_BD8E, g_BD8C, g_BD8A, g_BD88, g_BD86, g_BD84, g_BD82, g_BD80;
+extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
+extern int unit_count, game_turn, cur_unit, g_BD8C, g_BD8A, g_BD88, g_BD86, g_BD84, g_BD82, g_BD80;
 extern char g_BD7C[];
 extern int g_BD7A, g_BD78, g_BD76, g_BD74, g_BD72, g_BD70, g_BD6E;
 extern char g_BC26[];
@@ -2658,7 +2658,7 @@ extern int g_BC24;
 extern char g_BC08[];
 extern int g_BC06;
 extern struct Help_Region help_regions[];
-extern int g_B9F6[], g_B9EA[], g_B9DE[], g_B9CA[], g_B9B6[], g_B9A2[], g_B98E[], g_B97A[], g_B966[];
+extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], g_B9A2[], g_B98E[], g_B97A[], g_B966[];
 extern int g_B952[], g_B93E[], g_B92E[], g_B922[], g_B916[];
 extern char g_B704[];
 extern int g_B702;
@@ -2677,7 +2677,7 @@ extern int g_I23E0, g_I23DE, g_I23DC;
 /* S3A900.C */
 extern struct Player_Hero far *player_heroes;
 extern struct Overland_Unit far *unit_list;
-extern int g_9EC0;
+extern int contxxx_emm_handle;
 extern char far *g_9EB8[], far *g_9EB0[];
 extern int far *g_9EA8[], far *g_9EA0[];
 extern signed char far *g_9E9C, far *g_9E98, far *g_9E94, far *g_9E90, far *g_9E8C;
@@ -2685,7 +2685,7 @@ extern int far *g_9D4C[], g_9D4A;
 extern char far *g_9D42[], far *coastal_square_y[];
 extern int far *coastal_square_next[], far *coastal_square_heads[];
 extern char g_9D24[];
-extern int g_9D22, g_9D20, g_9D1E, g_9D1C, g_9D1A, city_walls_build_picture;
+extern int grand_vizier, world_data_space, picture_space, world_data_rest_block, world_data_space_size, city_walls_build_picture;
 extern char far *racial_unrest[];
 extern unsigned (far *square_terrain)[40][60];
 extern char far *g_9CD8, far *g_9CD4;

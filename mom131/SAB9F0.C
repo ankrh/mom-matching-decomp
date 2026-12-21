@@ -1,6 +1,6 @@
 /*
    FUN_AB9F0: gets a slot (FUN_97575) and hero_stats[a] entry (FUN_98369) for a, failing with a
-   message_buffer message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
+   message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110)
@@ -14,7 +14,7 @@
    it there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
    FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
-   makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
+   makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
    FUN_AC84E: compares FUN_96E87's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
@@ -63,7 +63,7 @@ int far FUN_AB9F0(register int a, int b)
         return 0;
     }
     j = FUN_98369(a, 1, b);
-    if (j == -1 || (g_BD92 >= 950 && a != 0) || g_BD92 >= 980) {
+    if (j == -1 || (unit_count >= 950 && a != 0) || unit_count >= 980) {
         if (a == 0) {
             FUN_B16B3();
             FUN_08C3F("message", 0, message_buffer, 0x30, 1, 0x96);
@@ -86,9 +86,9 @@ int far FUN_AB9F0(register int a, int b)
         FUN_4A5D0();
         r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
         if (r == 1) {
-            g_BD84 = unit_list[g_BD92 - 1].x;
-            g_BD82 = unit_list[g_BD92 - 1].y;
-            g_BD86 = unit_list[g_BD92 - 1].plane;
+            g_BD84 = unit_list[unit_count - 1].x;
+            g_BD82 = unit_list[unit_count - 1].y;
+            g_BD86 = unit_list[unit_count - 1].plane;
             FUN_450AA();
         }
     } else {
@@ -99,7 +99,7 @@ int far FUN_AB9F0(register int a, int b)
                 FUN_B6C92(-2, 3, a);
         }
         FUN_AC2B6(a, j, slot, 0);
-        FUN_979A2(g_BD92 - 1);
+        FUN_979A2(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
 }
@@ -122,7 +122,7 @@ int far FUN_ABC11(register int a)
         j = 34;
     else
         j = -1;
-    if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
+    if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
         if (a == 0) {
             FUN_B16B3();
             FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
@@ -149,7 +149,7 @@ int far FUN_ABC11(register int a)
         }
     } else {
         FUN_AC2B6(a, j, slot, 0);
-        FUN_979A2(g_BD92 - 1);
+        FUN_979A2(unit_count - 1);
         hero_stats[a][j].level = -20;
     }
 }
@@ -225,10 +225,10 @@ void far FUN_ABFDD(int arg)
     register int j;
     char *flags;
 
-    flags = FUN_07AD2(g_BD92);
-    for (i = 0; i < g_BD92; i++)
+    flags = FUN_07AD2(unit_count);
+    for (i = 0; i < unit_count; i++)
         flags[i] = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_4533A(i, &count, items);
         for (j = 0; j < count; j++)
             flags[items[j]] = 1;
@@ -249,7 +249,7 @@ void far FUN_ABFDD(int arg)
             }
         }
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (flags[i] != 0)
             continue;
         a = unit_list[i].owner;
@@ -287,29 +287,29 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     int i;
 
     FUN_97B30(b, a, wizard_fortresses[a].x, wizard_fortresses[a].y, wizard_fortresses[a].plane, -1);
-    unit_list[g_BD92 - 1].finished = 0;
-    unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
-    unit_list[g_BD92 - 1].hero_idx = c;
-    wizard_records[a].heroes[c].unit_idx = g_BD92 - 1;
+    unit_list[unit_count - 1].finished = 0;
+    unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
+    unit_list[unit_count - 1].hero_idx = c;
+    wizard_records[a].heroes[c].unit_idx = unit_count - 1;
     FUN_A66D0(b, wizard_records[a].heroes[c].item_slots);
     for (i = 0; i < 3; i++)
         wizard_records[a].heroes[c].items[i] = -1;
     if (d == 1) {
         if (a == 0) {
             FUN_08211(wizard_records[0].heroes[c].name, 0, &player_heroes[b]);
-            unit_list[g_BD92 - 1].experience = player_heroes[b].experience;
-            unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
+            unit_list[unit_count - 1].experience = player_heroes[b].experience;
+            unit_list[unit_count - 1].level = FUN_9761F(unit_count - 1);
         } else {
             FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
-            unit_list[g_BD92 - 1].level = abs(hero_stats[a][b].level) - 1;
-            unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
+            unit_list[unit_count - 1].level = abs(hero_stats[a][b].level) - 1;
+            unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
         }
     } else {
         FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
         if (hero_stats[a][b].level > 6)
             hero_stats[a][b].level = 6;
-        unit_list[g_BD92 - 1].level = hero_stats[a][b].level;
-        unit_list[g_BD92 - 1].experience = g_1D74[hero_stats[a][b].level];
+        unit_list[unit_count - 1].level = hero_stats[a][b].level;
+        unit_list[unit_count - 1].experience = g_1D74[hero_stats[a][b].level];
     }
     return 1;
 }
@@ -323,7 +323,7 @@ int far FUN_AC5A0(register int a)
     int count;
 
     count = 0;
-    if (g_BD92 >= 980 || (g_BD92 >= 950 && a != 0)) {
+    if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
         FUN_B16B3();
         FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
         FUN_CF636(message_buffer);
@@ -355,19 +355,19 @@ int far FUN_AC5A0(register int a)
             else
                 j = FUN_B4B90(count, list);
             FUN_AC2B6(a, j, slot, 1);
-            unit_list[g_BD92 - 1].x = wizard_records[a].summoning_circle_x;
-            unit_list[g_BD92 - 1].y = wizard_records[a].summoning_circle_y;
-            unit_list[g_BD92 - 1].plane = wizard_records[a].summoning_circle_plane;
-            FUN_979A2(g_BD92 - 1);
+            unit_list[unit_count - 1].x = wizard_records[a].summoning_circle_x;
+            unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;
+            unit_list[unit_count - 1].plane = wizard_records[a].summoning_circle_plane;
+            FUN_979A2(unit_count - 1);
             FUN_B1A03(0x85);
             FUN_B1D29(0x85);
             FUN_B1D9F(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
-            unit_list[g_BD92 - 1].finished = 0;
-            unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
+            unit_list[unit_count - 1].finished = 0;
+            unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
             if (a == 0) {
-                g_BD84 = unit_list[g_BD92 - 1].x;
-                g_BD82 = unit_list[g_BD92 - 1].y;
-                g_BD86 = unit_list[g_BD92 - 1].plane;
+                g_BD84 = unit_list[unit_count - 1].x;
+                g_BD82 = unit_list[unit_count - 1].y;
+                g_BD86 = unit_list[unit_count - 1].plane;
                 FUN_450AA();
             }
         }
@@ -378,7 +378,7 @@ int far FUN_AC5A0(register int a)
             return 0;
         j = list[count - 1];
         FUN_AC2B6(a, j, slot, 1);
-        FUN_979A2(g_BD92 - 1);
+        FUN_979A2(unit_count - 1);
     }
     hero_stats[a][j].level = -20;
 }
@@ -632,7 +632,7 @@ void far FUN_AD0C0(int arg)
             x = FUN_0FFA8(60) - 1;
             y = FUN_0FFA8(40) - 1;
             plane = FUN_0FFA8(2) - 1;
-            for (i = 0; i < g_BD94; i++) {
+            for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane && city_list[i].owner == arg
                     && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
@@ -706,7 +706,7 @@ void far FUN_AD395(int arg)
             t = square_terrain[plane][y][x] % 0x2FA;
             if (t == 0xAA || t == 0xA8 || t == 0xA9)
                 ok = 0;
-            for (i = 0; i < g_BD94; i++) {
+            for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane && city_list[i].owner == arg
                     && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;

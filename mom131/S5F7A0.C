@@ -51,16 +51,16 @@ int far FUN_5F7A0(void)
         random_events[1].last_event_turn = 0;
         return 0;
     }
-    if (random_events->last_event_turn > g_BD90) chance = 0;
+    if (random_events->last_event_turn > game_turn) chance = 0;
     else {
-        chance = g_BD90 - random_events->last_event_turn;
+        chance = game_turn - random_events->last_event_turn;
         if (chance < 0) chance = 0;
     }
     if (turns_since_last_event < 5) {
         turns_since_last_event++;
         chance = 0;
     }
-    switch (g_BD96) {
+    switch (game_difficulty) {
     case 0: chance = chance / 2; break;
     case 1: chance = chance * 2 / 3; break;
     case 2: chance = chance * 3 / 4; break;
@@ -109,8 +109,8 @@ int far FUN_5F7A0(void)
                 if (target2 == -1) event = -1;
             }
         }
-        if (event == 4 && g_BD90 < 150) event = -1;
-        if (event == 1 && g_BD90 < 150) event = -1;
+        if (event == 4 && game_turn < 150) event = -1;
+        if (event == 1 && game_turn < 150) event = -1;
         if (event == 8) {
             strong = 0;
             weak = 0;
@@ -134,14 +134,14 @@ int far FUN_5F7A0(void)
         if (event == 12 && random_events->plague_status == 2 && random_events->plague_city == target) event = -1;
     }
     if (event == -1) return;
-    random_events->last_event_turn = g_BD90;
+    random_events->last_event_turn = game_turn;
     turns_since_last_event = 0;
-    switch (g_BD96) {
-    case 0: scale = g_BD90 / 20; break;
-    case 1: scale = g_BD90 / 18; break;
-    case 2: scale = g_BD90 / 15; break;
-    case 3: scale = g_BD90 / 13; break;
-    case 4: scale = g_BD90 / 10; break;
+    switch (game_difficulty) {
+    case 0: scale = game_turn / 20; break;
+    case 1: scale = game_turn / 18; break;
+    case 2: scale = game_turn / 15; break;
+    case 3: scale = game_turn / 13; break;
+    case 4: scale = game_turn / 10; break;
     }
     switch (event) {
     case 1:

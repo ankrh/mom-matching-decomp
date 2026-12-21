@@ -594,8 +594,8 @@ void far FUN_42F20(void)
                 val = abs(val);
                 if (val < 1000) {
                     if (unit_list[val].owner == g_BD8C) {
-                        g_BD8E = val;
-                        unit = g_BD8E;
+                        cur_unit = val;
+                        unit = cur_unit;
                         wx = unit_list[unit].x;
                         wy = unit_list[unit].y;
                         g_BD84 = unit_list[unit].x;
@@ -698,11 +698,11 @@ void far FUN_42F20(void)
             } else {
                 idle++;
             }
-            FUN_0D0F5(0x19, 0, g_BD90, "turn");
+            FUN_0D0F5(0x19, 0, game_turn, "turn");
         }
         if (done == 0 && redraw == 0) {
             FUN_44927();
-            if (g_BD90 == 0) {
+            if (game_turn == 0) {
                 if (g_2E14 == 0) {
                     FUN_3C94E(0);
                     FUN_224B9(FUN_44927, 1);

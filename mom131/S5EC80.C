@@ -35,7 +35,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_row_controls = FUN_07B09(18);
     group_list_owner = unit_list[group_list_unit].owner;
     group_list_count = 0;
-    for (i = 0; i < g_BD92 && group_list_count < 9; i++) {
+    for (i = 0; i < unit_count && group_list_count < 9; i++) {
         if (unit_list[i].owner == unit_list[group_list_unit].owner &&
             (unit_list[i].plane == unit_list[group_list_unit].plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == unit_list[group_list_unit].x &&

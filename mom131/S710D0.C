@@ -461,7 +461,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
     if (lim == 0)
         return 0;
     found = -1;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == a)
             continue;
         if (unit_list[i].owner == -1)
@@ -479,7 +479,7 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
             found = i;
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == a)
             continue;
         if (city_list[i].owner == 5)
@@ -511,7 +511,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
     int list1[9];
     int i;
 
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane != plane)
             continue;
         if (unit_list[i].owner == -1)
@@ -598,7 +598,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                 map[lair_sites[i].y][lair_sites[i].x] = -1;
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane && city_list[i].owner != player) {
             if (city_list[i].y == y && city_list[i].x == x)
                 ;

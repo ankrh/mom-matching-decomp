@@ -54,11 +54,11 @@ int far FUN_A6741(int player)
     int j;
 
     FUN_B79D0(player, 0xC7);
-    flags = FUN_07AD2(g_BD92);
-    for (j = 0; j < g_BD92; j++) {
+    flags = FUN_07AD2(unit_count);
+    for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         r = FUN_A4AEA(0xC7, i, player, 0);
         if (r == 0) {
             FUN_4533A(i, &count, list);
@@ -67,7 +67,7 @@ int far FUN_A6741(int player)
             }
         }
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (flags[i] != 1) continue;
         FUN_8EAB9(i, battle_unit);
         if (battle_unit->owner == player) continue;
@@ -106,11 +106,11 @@ int far FUN_A697D(int player)
     int j;
 
     FUN_B79D0(player, 0x4B);
-    flags = FUN_07AD2(g_BD92);
-    for (j = 0; j < g_BD92; j++) {
+    flags = FUN_07AD2(unit_count);
+    for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         r = FUN_A4AEA(0x4B, i, player, 0);
         if (r == 0) {
             FUN_4533A(i, &count, list);
@@ -119,7 +119,7 @@ int far FUN_A697D(int player)
             }
         }
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (flags[i] != 1) continue;
         FUN_8EAB9(i, battle_unit);
         if (!(battle_unit->abilities & 1)) continue;
@@ -166,7 +166,7 @@ int far FUN_A6BD1(int player)
         ok = FUN_E25A2(3, &x, &y, &p, 0xBB, player);
     }
     if (ok == 1) {
-        for (i = 0; i < g_BD94; i++) {
+        for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
                 ok = FUN_A4AEA(0xBB, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
             }
@@ -463,7 +463,7 @@ int far FUN_A7607(int player)
     }
     if (ok == 1) {
         count = 0;
-        for (i = 0; i < g_BD94 && stop == 0; i++) {
+        for (i = 0; i < city_count && stop == 0; i++) {
             if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
                 list[count] = i;
@@ -640,7 +640,7 @@ int far FUN_A8017(int player)
         ok = FUN_E25A2(4, &x, &y, &p, 0x55, player);
     }
     count = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
             abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
             list[count] = i;
@@ -906,7 +906,7 @@ void far FUN_A8C53(int player)
 {
     register int i;
 
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && (unit_list[i].enchantments & 0x800000L)) {
             unit_list[i].enchantments = unit_list[i].enchantments ^ 0x800000L;
         }

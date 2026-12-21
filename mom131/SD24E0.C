@@ -335,7 +335,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         FUN_0B250(0xD7, 4, 0x1C6, 0xB7);
     else
         FUN_0B250(0, 0x14, 0xEF, 0xC7);
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != plane)
             continue;
         x = city_list[i].x;
@@ -588,7 +588,7 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 b = square_terrain_specials[plane][y][wx];
                 if (b & 0x40) {
                     found = 0;
-                    for (i = 0; i < g_BD94; i++) {
+                    for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == wx && city_list[i].y == y
                             && city_list[i].plane == plane)
                             found = 1;
@@ -641,7 +641,7 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 t = row8[wx] & 0xF;
                 if (t != 0) {
                     found = 0;
-                    for (i = 0; i < g_BD94; i++) {
+                    for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == wx && city_list[i].y == y
                             && city_list[i].plane == plane)
                             found = 1;
@@ -838,7 +838,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
             }
         }
     }
-    for (k = 0; k < g_BD94; k++) {
+    for (k = 0; k < city_count; k++) {
         if (city_list[k].plane != plane)
             continue;
         sx = city_list[k].x;

@@ -262,7 +262,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         result = FUN_81987(arg);
         break;
     case 0:
-        if (g_BD92 != 1000) {
+        if (unit_count != 1000) {
             n = 0;
             for (i = 0; i < g_C588; i++) {
                 if (battle_units[i].owner == arg && battle_units[i].status == 0) {
@@ -888,7 +888,7 @@ apply:
         count = ((int (far *)(int, int, int, int, int, int))FUN_97B30)(
             spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
-            FUN_75BE4(owner, g_BD92 - 1, x, y);
+            FUN_75BE4(owner, unit_count - 1, x, y);
             FUN_AF380(g_C588 - 1, x, y, spell, caster);
         }
         break;

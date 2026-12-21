@@ -186,7 +186,7 @@ void far FUN_AE3E9(int player)
     FUN_07246();
     FUN_0726C(12);
     FUN_07CF0(g_998E);
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
 }
 void far FUN_AE597(int unit, int *out, int player, int value)
 {
@@ -521,15 +521,15 @@ void far FUN_AEDF4(int unit, int x, int y)
     }
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
-    FUN_07CC2(g_9D20);
+    FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        sound = FUN_08283("soundfx", 11, g_9D20);
+        sound = FUN_08283("soundfx", 11, world_data_space);
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
     battle_units[unit].status = 4;
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
     for (i = 150; i > 0; i -= step) {
         FUN_07246();
         FUN_1278A();
@@ -580,14 +580,14 @@ void far FUN_AF07F(int unit, int x, int y)
     ty -= 27;
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
-    FUN_07CC2(g_9D20);
+    FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        sound = FUN_08283("soundfx", 12, g_9D20);
+        sound = FUN_08283("soundfx", 12, world_data_space);
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
     battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
         FUN_07246();
@@ -649,10 +649,10 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_B1A03(0x5A);
     tile_spell_animation = spell_animation;
     g_708E = 1;
-    FUN_07CC2(g_9D20);
+    FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        spell_sound = FUN_08283("SOUNDFX", 0x6B, g_9D20);
+        spell_sound = FUN_08283("SOUNDFX", 0x6B, world_data_space);
     } else {
         spell_sound = -1;
     }
@@ -693,7 +693,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_06DC3();
     g_708E = 0;
     FUN_07CF0(g_998E);
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
 }
 
 void far FUN_AF5D2(int x, int y, int arg)
@@ -840,9 +840,9 @@ void far FUN_AFA31(void)
 
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        FUN_07CC2(g_9D20);
-        spell_sound = FUN_08283("soundfx", 7, g_9D20);
-        FUN_07CF0(g_9D20);
+        FUN_07CC2(world_data_space);
+        spell_sound = FUN_08283("soundfx", 7, world_data_space);
+        FUN_07CF0(world_data_space);
     }
     for (i = 0; i < g_D152; i++) {
         for (j = 0; j < 3; j++) {

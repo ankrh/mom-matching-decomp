@@ -124,7 +124,7 @@ void far FUN_A1F6E(void)
     x = 0x19;
     y = 0x11;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, item_picture_work_buf);
+    FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 0x19, 0, hire_background);
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
@@ -187,20 +187,20 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_3A631();
         return 0;
     }
-    hire_price = unit_types[unit].cost + unit_list[g_BD92 - 1].level * unit_types[unit].cost / 4;
+    hire_price = unit_types[unit].cost + unit_list[unit_count - 1].level * unit_types[unit].cost / 4;
     if (wizard_records[0].gold < hire_price && p3 == 0) {
-        if (unit_list[g_BD92 - 1].level < 4) {
-            unit_list[g_BD92 - 1].level = unit_list[g_BD92 - 1].level + 1;
-            unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
+        if (unit_list[unit_count - 1].level < 4) {
+            unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
+            unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
         }
-        FUN_96984(g_BD92 - 1, 1);
+        FUN_96984(unit_count - 1, 1);
         FUN_3A631();
         return 0;
     }
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
-    FUN_8EAB9(g_BD92 - 1, battle_unit);
-    FUN_5C1E0(g_BD92 - 1, unit_abilities, &num_abilities);
-    FUN_5458B(g_BD92 - 1, num_abilities);
+    FUN_8EAB9(unit_count - 1, battle_unit);
+    FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);
+    FUN_5458B(unit_count - 1, num_abilities);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
     if (hero_offer_type == 0)
@@ -227,11 +227,11 @@ int far FUN_A2144(int p1, int p2, int p3)
         if (input == reject) {
             done = 1;
             FUN_0722B();
-            if (unit_list[g_BD92 - 1].level < 4 && p3 == 0) {
-                unit_list[g_BD92 - 1].level = unit_list[g_BD92 - 1].level + 1;
-                unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
+            if (unit_list[unit_count - 1].level < 4 && p3 == 0) {
+                unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
+                unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
             }
-            FUN_96984(g_BD92 - 1, 1);
+            FUN_96984(unit_count - 1, 1);
         }
         if (input == accept) {
             FUN_071FF();
@@ -239,11 +239,11 @@ int far FUN_A2144(int p1, int p2, int p3)
             hero_stats[0][unit].level = -20;
             if (hero_offer_type == 0) wizard_records[0].gold -= hire_price;
             if (hero_offer_type % 2 == 1) {
-                unit_list[g_BD92 - 1].x = wizard_records[0].summoning_circle_x;
-                unit_list[g_BD92 - 1].y = wizard_records[0].summoning_circle_y;
-                unit_list[g_BD92 - 1].plane = wizard_records[0].summoning_circle_plane;
+                unit_list[unit_count - 1].x = wizard_records[0].summoning_circle_x;
+                unit_list[unit_count - 1].y = wizard_records[0].summoning_circle_y;
+                unit_list[unit_count - 1].plane = wizard_records[0].summoning_circle_plane;
             }
-            FUN_979A2(g_BD92 - 1);
+            FUN_979A2(unit_count - 1);
             result = 1;
             done = 1;
         }
@@ -275,7 +275,7 @@ void far FUN_A26A2(void)
     char buf[10];
     register int x = 25, y = 17;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, num_abilities, item_picture_work_buf);
+    FUN_52AB9(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     FUN_13913(x - 25, 0, hire_background);
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);
@@ -311,12 +311,12 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     hire_price = p4;
     FUN_1D9DE(1, 1);
     FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
-    unit_list[g_BD92 - 1].level = p3;
-    unit_list[g_BD92 - 1].experience = g_1D74[p3];
+    unit_list[unit_count - 1].level = p3;
+    unit_list[unit_count - 1].experience = g_1D74[p3];
     FUN_A1EB4(unit);
-    FUN_8EAB9(g_BD92 - 1, battle_unit);
-    FUN_5C1E0(g_BD92 - 1, unit_abilities, &num_abilities);
-    FUN_5458B(g_BD92 - 1, num_abilities);
+    FUN_8EAB9(unit_count - 1, battle_unit);
+    FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);
+    FUN_5458B(unit_count - 1, num_abilities);
     FUN_224B9(FUN_A26A2, 2);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
@@ -339,13 +339,13 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
         if (input == reject) {
             done = 1;
             FUN_0722B();
-            g_BD92 = g_BD92 - 1;
+            unit_count = unit_count - 1;
             result = 0;
         }
         if (input == hire) {
             FUN_071FF();
             done = 1;
-            g_BD92 = g_BD92 - 1;
+            unit_count = unit_count - 1;
             result = 1;
         }
         if (!done) {
@@ -375,7 +375,7 @@ int far FUN_A2A35(int p1, int p2, int p3)
     if (amount >= cost) {
         result = FUN_AC2B6(player, p3, p2, 0);
         if (result == 0) return 0;
-        FUN_979A2(g_BD92 - 1);
+        FUN_979A2(unit_count - 1);
         wizard_records[player].gold -= cost;
         hero_stats[player][p3].level = -20;
     }

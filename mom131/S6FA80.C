@@ -506,7 +506,7 @@ int far FUN_70DAA(int x, int y, int plane)
     int result = 0;
     int i;
 
-    for (i = 0; i < g_BD94 && result == 0; i++)
+    for (i = 0; i < city_count && result == 0; i++)
         if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
             result = i + 300;
     return result;

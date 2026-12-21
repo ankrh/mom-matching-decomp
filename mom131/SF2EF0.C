@@ -5,7 +5,7 @@
  * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
- * FUN_F419C: from turn 100 (g_BD90), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
+ * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
@@ -21,7 +21,7 @@ void far FUN_F2EF0(void)
     register int i;
     register int j;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner != 5) continue;
         x = city_list[i].x;
         y = city_list[i].y;
@@ -29,7 +29,7 @@ void far FUN_F2EF0(void)
         best = 1000;
         bestIdx = -1;
         count = 0;
-        for (j = 0; j < g_BD92; j++) {
+        for (j = 0; j < unit_count; j++) {
             if (unit_list[j].plane == plane && unit_list[j].x == x && unit_list[j].y == y) {
                 count++;
                 if (unit_types[unit_list[j].unit_type].cost < best) {
@@ -57,17 +57,17 @@ int far FUN_F3092(void)
     for (i = 0; i < 102; i++)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) count++;
     if (count == 0) return 0;
-    g_B6FA += FUN_0FFA8(g_BD96 + 1);
-    if (50 - g_BD96 * 5 > g_B6FA) return 0;
+    g_B6FA += FUN_0FFA8(game_difficulty + 1);
+    if (50 - game_difficulty * 5 > g_B6FA) return 0;
     g_B6FA = 0;
-    if (g_BD90 < 50) return 0;
+    if (game_turn < 50) return 0;
     attempts = 0;
     chosen = -1;
     do {
         while (chosen == -1 && attempts < 1000) {
             candidate = FUN_0FFA8(102) - 1;
             if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
-                for (i = 0; i < g_BD94 && chosen == -1; i++) {
+                for (i = 0; i < city_count && chosen == -1; i++) {
                     if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
                         square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) chosen = candidate;
                 }
@@ -91,7 +91,7 @@ int far FUN_F3092(void)
     }
     if (kind == -1) return 0;
     if (!FUN_F05E0(x, y, plane, &tx, &ty)) return 0;
-    strength = (FUN_0FFA8(g_BD96 + 1) + FUN_0FFA8(g_BD96 + 1)) * g_BD90 / 5;
+    strength = (FUN_0FFA8(game_difficulty + 1) + FUN_0FFA8(game_difficulty + 1)) * game_turn / 5;
     if (nearby == 1) strength /= 2;
     n = FUN_F086F(strength, kind, units);
     for (i = 0; i < n; i++) FUN_97B30(units[i], 5, tx, ty, plane, -1);
@@ -104,17 +104,17 @@ int far FUN_F34EA(void)
     int units[9];
     register int j;
     found = 0;
-    for (i = 0; i < g_BD94; i++)
+    for (i = 0; i < city_count; i++)
         if (city_list[i].owner == 5) found = 1;
     if (!found) return 0;
-    g_B702 += FUN_0FFA8(g_BD96 + 1);
+    g_B702 += FUN_0FFA8(game_difficulty + 1);
     if (g_B702 < 30) return 0;
     g_B702 = 0;
     unused = 0;
     done = 0;
     attempts = 0;
     for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
-        candidate = FUN_0FFA8(g_BD94) - 1;
+        candidate = FUN_0FFA8(city_count) - 1;
         if (city_list[candidate].owner != 5) continue;
         x = city_list[candidate].x;
         y = city_list[candidate].y;
@@ -124,19 +124,19 @@ int far FUN_F34EA(void)
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
         other = 0;
-        for (j = 0; j < g_BD94 && other == 0; j++)
+        for (j = 0; j < city_count && other == 0; j++)
             if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
         if (other != 1) continue;
         if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
         FUN_45534(x, y, plane, &count, units);
         if (count <= 0) continue;
-        strength = count * g_BD96 / 6;
+        strength = count * game_difficulty / 6;
         if (nearby == 1) strength = strength * 2 / 3;
-        if (plane == 1 && g_BD90 < 200) strength /= 2;
+        if (plane == 1 && game_turn < 200) strength /= 2;
         if (strength < 1) strength = 1;
-        if (g_BD90 > 250) owner = -4;
-        else if (g_BD90 > 120) owner = -3;
-        else if (g_BD90 > 40) owner = -2;
+        if (game_turn > 250) owner = -4;
+        else if (game_turn > 120) owner = -3;
+        else if (game_turn > 40) owner = -2;
         else owner = -1;
         spawned = 0;
         for (j = 0; j < strength; j++) {
@@ -166,7 +166,7 @@ void far FUN_F3877(void)
         plane = ai_own_groups[i].plane;
         region = square_landmass[plane][y][x];
         city = -1;
-        for (j = 0; j < g_BD94 && city == -1; j++) {
+        for (j = 0; j < city_count && city == -1; j++) {
             if (city_list[j].owner != 5 && city_list[j].plane == plane &&
                 abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) city = j;
         }
@@ -175,18 +175,18 @@ void far FUN_F3877(void)
             ex = unit_list[units[0]].dest_x;
             ey = unit_list[units[0]].dest_y;
             best = -1;
-            for (j = 0; j < g_BD94 && best == -1; j++) {
+            for (j = 0; j < city_count && best == -1; j++) {
                 if (city_list[j].x == ex && city_list[j].y == ey && city_list[j].plane == plane) best = j;
             }
             if (best != city) {
                 FUN_96E87(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
                 score = 10 - n - FUN_10A48(city_list[city].x, city_list[city].y, x, y, 60);
-                if (g_BD96 > 2 && city_list[city].owner == 0) score += 5;
-                if (g_BD96 > 3 && city_list[city].owner == 0) score += 5;
+                if (game_difficulty > 2 && city_list[city].owner == 0) score += 5;
+                if (game_difficulty > 3 && city_list[city].owner == 0) score += 5;
                 FUN_96E87(ex, ey, plane, &n, units);
                 score2 = 10 - n - FUN_10A48(ex, ey, x, y, 60);
-                if (g_BD96 > 2 && city_list[best].owner == 0) score2 += 5;
-                if (g_BD96 > 3 && city_list[best].owner == 0) score2 += 5;
+                if (game_difficulty > 2 && city_list[best].owner == 0) score2 += 5;
+                if (game_difficulty > 3 && city_list[best].owner == 0) score2 += 5;
                 if (score > score2) {
                     FUN_EEC69(i, city_list[city].x, city_list[city].y, 5);
                     ai_own_groups[i].group_order = 3;
@@ -197,7 +197,7 @@ void far FUN_F3877(void)
         score = -1000;
         best = -1;
         count = 0;
-        for (k = 0; k < g_BD94; k++) {
+        for (k = 0; k < city_count; k++) {
             if (city_list[k].owner == 5) continue;
             if (count >= 30) continue;
             if (city_list[k].plane != plane) continue;
@@ -205,8 +205,8 @@ void far FUN_F3877(void)
                 square_landmass[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
                 FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
                 score2 = 10 - n - FUN_10A48(city_list[k].x, city_list[k].y, x, y, 60);
-                if (g_BD96 > 2 && city_list[k].owner == 0) score2 += 5;
-                if (g_BD96 > 3 && city_list[k].owner == 0) score2 += 5;
+                if (game_difficulty > 2 && city_list[k].owner == 0) score2 += 5;
+                if (game_difficulty > 3 && city_list[k].owner == 0) score2 += 5;
                 if (score2 > score) {
                     best = k;
                     score = score2;
@@ -218,7 +218,7 @@ void far FUN_F3877(void)
             chosen = best;
             FUN_EEC69(i, city_list[best].x, city_list[best].y, 5);
         } else {
-            for (j = 0; j < g_BD92; j++) {
+            for (j = 0; j < unit_count; j++) {
                 if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) FUN_96984(j, 0);
             }
         }
@@ -270,7 +270,7 @@ int far FUN_F3F51(register int p)
         weaker = 0;
     }
     cities = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) cities++;
     }
     if (FUN_CB787(p) < 20 || FUN_CB787(p) * 3 / 4 > FUN_CB787(p)) {
@@ -301,7 +301,7 @@ int far FUN_F419C(int p)
     int chance;
     int i;
 
-    if (g_BD90 < 100) return 0;
+    if (game_turn < 100) return 0;
     wizard_records[p].hostility_timer--;
     if (wizard_records[p].hostility_timer > 0) return 0;
     wizard_records[p].hostility_timer = FUN_0FFA8(10) + 15;
@@ -345,7 +345,7 @@ void far FUN_F4477(int p1)
     int i, j;
 
     ai_num_own_groups = 0;
-    for (i = 0; i < g_BD92 && ai_num_own_groups < 80; i++) {
+    for (i = 0; i < unit_count && ai_num_own_groups < 80; i++) {
         if (unit_list[i].owner != 5) continue;
         x = unit_list[i].x;
         y = unit_list[i].y;
@@ -359,7 +359,7 @@ void far FUN_F4477(int p1)
         }
         if (found1) continue;
         found2 = 0;
-        for (j = 0; j < g_BD94; j++) {
+        for (j = 0; j < city_count; j++) {
             if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) found2 = 1;
         }
         if (found2) continue;

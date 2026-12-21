@@ -18,7 +18,7 @@
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
  *   to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
- *   that no city_list record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
+ *   that no city_list record (of city_count) already uses (after 200 tries it loads a random record instead), and copies it to dst.
  * FUN_C5309: looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded)
  *   whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
  * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low nibble is 0, and sets
@@ -306,7 +306,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
 retry:
     tries++;
     pick = FUN_0FFA8(20) - 1;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_08211(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
@@ -327,7 +327,7 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = FUN_0FFA8(g_BD94) - 1;
+        idx = FUN_0FFA8(city_count) - 1;
         if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
                 *x = FUN_0FFA8(5) - 3;
@@ -371,7 +371,7 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
-        idx = FUN_0FFA8(g_BD94) - 1;
+        idx = FUN_0FFA8(city_count) - 1;
         if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
                 *x = FUN_0FFA8(5) - 3;
@@ -439,12 +439,12 @@ void far FUN_C56FA(void)
     FUN_0AD61();
     unused = 0;
     stride = 0x960;
-    for (n = 0; n < g_BD94; n++) {
-        for (i = 0; i < g_BD94 / 8 + 1; i++) {
+    for (n = 0; n < city_count; n++) {
+        for (i = 0; i < city_count / 8 + 1; i++) {
             city_list[n].road_connections[i] = 0;
         }
     }
-    for (n = 0; n < g_BD94; n++) {
+    for (n = 0; n < city_count; n++) {
         plane = city_list[n].plane;
         x = city_list[n].x;
         y = city_list[n].y;
@@ -461,7 +461,7 @@ void far FUN_C56FA(void)
         }
         if (flag == 1) {
             count = 0;
-            for (j = n + 1; j < g_BD94; j++) {
+            for (j = n + 1; j < city_count; j++) {
                 if (city_list[n].plane == city_list[j].plane) {
                     if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                         list[count] = j;
@@ -514,7 +514,7 @@ void far FUN_C5A51(int x, int y, int plane)
     FUN_0AD61();
     stride = 0x960;
     want = square_landmass[plane][y][x];
-    for (n = 0; n < g_BD94; n++) {
+    for (n = 0; n < city_count; n++) {
         uplane = city_list[n].plane;
         ux = city_list[n].x;
         uy = city_list[n].y;
@@ -525,7 +525,7 @@ void far FUN_C5A51(int x, int y, int plane)
             }
         }
     }
-    for (n = 0; n < g_BD94; n++) {
+    for (n = 0; n < city_count; n++) {
         uplane = city_list[n].plane;
         ux = city_list[n].x;
         uy = city_list[n].y;
@@ -543,7 +543,7 @@ void far FUN_C5A51(int x, int y, int plane)
             }
             if (flag == 1) {
                 count = 0;
-                for (j = n + 1; j < g_BD94; j++) {
+                for (j = n + 1; j < city_count; j++) {
                     if (city_list[n].plane == city_list[j].plane) {
                         if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                             list[count] = j;

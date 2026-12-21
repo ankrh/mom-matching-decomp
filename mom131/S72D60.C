@@ -69,7 +69,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         g_C47E = city_list[combat_target_idx].y;
         g_C47C = city_list[combat_target_idx].plane;
         stacks = 0;
-        for (i = 0; i < g_BD92; i++) {
+        for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E &&
                 unit_list[i].plane == g_C47C && unit_list[i].owner == defender)
                 stacks++;
@@ -205,7 +205,7 @@ void far FUN_734F2(int unit)
     for (i = 0; i < limit && count < 9; i++) {
         if (FUN_97B30(lair_sites[unit].guard1_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
             if (lair_sites[unit].guard1_unit_type < 154)
-                unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
+                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
             count++;
         }
     }
@@ -213,7 +213,7 @@ void far FUN_734F2(int unit)
     for (i = 0; i < limit && count < 9; i++) {
         if (FUN_97B30(lair_sites[unit].guard2_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
             if (lair_sites[unit].guard2_unit_type < 154)
-                unit_list[g_BD92 - 1].mutations = unit_list[g_BD92 - 1].mutations | 0x20;
+                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
             count++;
         }
     }

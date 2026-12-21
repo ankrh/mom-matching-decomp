@@ -350,7 +350,7 @@ void far FUN_4BDE0(void)
     int i;
 
     cities_screen_num_cities = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == g_BD8C) {
             cities_screen_cities[cities_screen_num_cities] = i;
             cities_screen_num_cities++;

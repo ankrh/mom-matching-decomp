@@ -117,9 +117,9 @@ int far FUN_M303A0(void)
     register int flag;
 
     land_size = 1;
-    g_BD98 = 1;
+    game_magic = 1;
     num_players = 1;
-    g_BD96 = 1;
+    game_difficulty = 1;
     screen = 0;
     done = 0;
     while (done == 0) {
@@ -428,9 +428,9 @@ int far FUN_M30B4E(void)
             FUN_1A147();
             FUN_M31442();
             land_size = setup_land_size;
-            g_BD98 = setup_magic;
+            game_magic = setup_magic;
             num_players = setup_opponents + 1;
-            g_BD96 = setup_difficulty;
+            game_difficulty = setup_difficulty;
             return 1;
         }
         if (input == g_M8E0A) {

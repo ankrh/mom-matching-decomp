@@ -1,4 +1,4 @@
-/* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to g_BD94.
+/* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to city_count.
    * FUN_BC4B9: clears ten byte globals (the counts destroyed_buildings_count, num_disbanded_units, num_killed_units and seven others).
    * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
    *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
@@ -18,7 +18,7 @@
    *            on its FUN_6AEA4 list, subtracting their FUN_961F3 from count, which it returns.
    * FUN_BD3C4: up to four times while the player's wizard_records f_25C < count, picks at random one of
    *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
-   * FUN_BD4A9: from g_BD92 down, while the player's wizard_records f_25C < count, calls FUN_96984 on
+   * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls FUN_96984 on
    *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
    *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
    * FUN_BD63C: for each city_list record while the player's wizard_records f_25C < count, subtracts its
@@ -46,7 +46,7 @@
    * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by FUN_9744E's value for a item_list
    *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
    * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
-   *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
+   *            then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0,
    *            FUN_DC440 for others) and sets f_25A to its cost (f_22 for 0xD5).
    * FUN_BE765: takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2
    *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
@@ -61,7 +61,7 @@
    *            for f_482[12]/[13]/[14]).
    * FUN_BF5BF: on both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is
    *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
-   * FUN_BF643: from turn 100 (g_BD90), marks the unit_list records in other players' city_list records
+   * FUN_BF643: from turn 100 (game_turn), marks the unit_list records in other players' city_list records
    *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
    *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
    *            with unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
@@ -80,7 +80,7 @@ void far FUN_BC4A0(void)
 {
     int i;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_95BA0(i);
     }
 }
@@ -138,7 +138,7 @@ void far FUN_BC4F0(int unit)
                             production_reports[num_production_reports].producing = city_list[unit].producing;
                             num_production_reports++;
                         }
-                        if (g_9D22 == 1) {
+                        if (grand_vizier == 1) {
                             city_list[unit].producing = -4;
                         } else {
                             city_list[unit].producing = 2;
@@ -151,13 +151,13 @@ void far FUN_BC4F0(int unit)
         } else {
             city_list[unit].production_accumulated = city_list[unit].production_accumulated + city_list[unit].production;
             if (city_list[unit].production_accumulated >= limit) {
-                if (g_BD92 + 1 < 1000) {
+                if (unit_count + 1 < 1000) {
                     FUN_97B30(city_list[unit].producing - 100, city_list[unit].owner,
                               city_list[unit].x, city_list[unit].y,
                               city_list[unit].plane, unit);
-                    FUN_979A2(g_BD92 - 1);
+                    FUN_979A2(unit_count - 1);
                     FUN_4533A(unit, &b, a);
-                    if (city_list[unit].owner != 0 || g_9D22 == 1) {
+                    if (city_list[unit].owner != 0 || grand_vizier == 1) {
                         city_list[unit].producing = -4;
                     }
                 } else if (city_list[unit].owner == 0) {
@@ -166,7 +166,7 @@ void far FUN_BC4F0(int unit)
                     strcat(message_buffer, name);
                     strcat(message_buffer, must_disband_units_text);
                     FUN_CF636(message_buffer);
-                    if (city_list[unit].owner == 0 && g_9D22 == 0) {
+                    if (city_list[unit].owner == 0 && grand_vizier == 0) {
                         city_list[unit].producing = 1;
                     } else {
                         city_list[unit].producing = -4;
@@ -177,7 +177,7 @@ void far FUN_BC4F0(int unit)
                 city_list[unit].production_accumulated = 0;
             }
         }
-        if (city_list[unit].owner == 0 && g_9D22 == 1 && city_list[unit].producing == -4) {
+        if (city_list[unit].owner == 0 && grand_vizier == 1 && city_list[unit].producing == -4) {
             FUN_E4ACD(unit);
         }
     }
@@ -203,7 +203,7 @@ void far FUN_BCA91(void)
             }
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1) {
             heroGain[city_list[i].owner] = heroGain[city_list[i].owner] + city_list[i].gold -
                 city_list[i].maintenance;
@@ -269,7 +269,7 @@ void far FUN_BCE47(void)
     for (i = 0; i < 6; i++) {
         surplus[i] = 0;
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1 && city_list[i].food > city_list[i].population) {
             surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
         }
@@ -304,7 +304,7 @@ void far FUN_BD06D(int player, int limit, int count)
     int k;
     int i;
 
-    for (i = g_BD92 - 1; i > -1 && count > limit; i--) {
+    for (i = unit_count - 1; i > -1 && count > limit; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
@@ -349,7 +349,7 @@ int far FUN_BD217(int player, int count)
     int k;
     int i;
 
-    for (i = g_BD92 - 1; i > -1 && wizard_records[player].gold < count; i--) {
+    for (i = unit_count - 1; i > -1 && wizard_records[player].gold < count; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
@@ -436,7 +436,7 @@ int far FUN_BD4A9(int player, int count)
     } else {
         div = 1;
     }
-    for (i = g_BD92; i > -1 && wizard_records[player].mana < count; i--) {
+    for (i = unit_count; i > -1 && wizard_records[player].mana < count; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
@@ -478,7 +478,7 @@ int far FUN_BD63C(int player, int count)
     } else {
         div = 1;
     }
-    for (j = 0; j < g_BD94 && wizard_records[player].mana < count; j++) {
+    for (j = 0; j < city_count && wizard_records[player].mana < count; j++) {
         value = FUN_9687A(j, player) / div;
         if (value > 0) {
             count -= value;
@@ -539,7 +539,7 @@ int far FUN_BD793(int player, int count)
         div = 1;
     }
     unused = 0x95D0;
-    for (i = 0; i < g_BD92 && wizard_records[player].mana < count; i++) {
+    for (i = 0; i < unit_count && wizard_records[player].mana < count; i++) {
         if (unit_list[i].owner != player) {
             continue;
         }
@@ -569,7 +569,7 @@ int far FUN_BD8DE(void)
     int i;
 
     sum = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
             sum += city_list[i].gold;
         }
@@ -604,7 +604,7 @@ void far FUN_BD98D(void)
     int size;
     int change;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].population == 0) {
             if (city_list[i].population_tens <= 0) {
                 if (city_list[i].owner == 0 && num_deserted_outposts < 20) {
@@ -819,7 +819,7 @@ void far FUN_BE267(void)
                 }
             }
         }
-        if (g_BD92 >= 947) {
+        if (unit_count >= 947) {
             continue;
         }
         chance = r / 20 + 1;
@@ -838,7 +838,7 @@ void far FUN_BE267(void)
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
             z = wizard_fortresses[i].plane;
-            if (count > 0 && g_BD92 + count < 1000 && wizard_records[i].gold >= cost) {
+            if (count > 0 && unit_count + count < 1000 && wizard_records[i].gold >= cost) {
                 ok = 1;
                 if (i == 0) {
                     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -849,11 +849,11 @@ void far FUN_BE267(void)
                     wizard_records[i].gold -= cost;
                     for (k = 0; k < count; k++) {
                         FUN_97B30(a, i, x, y, z, -1);
-                        unit_list[g_BD92 - 1].level = type;
-                        unit_list[g_BD92 - 1].experience = g_1D74[type];
-                        unit_list[g_BD92 - 1].finished = 0;
-                        unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
-                        FUN_979A2(g_BD92 - 1);
+                        unit_list[unit_count - 1].level = type;
+                        unit_list[unit_count - 1].experience = g_1D74[type];
+                        unit_list[unit_count - 1].finished = 0;
+                        unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
+                        FUN_979A2(unit_count - 1);
                     }
                     if (i == 0) {
                         g_BD84 = x;
@@ -875,7 +875,7 @@ void far FUN_BE267(void)
             chance += 10;
         }
         chance = chance / ((FUN_982E9(i) + 1) / 2 + 1);
-        if (FUN_0FFA8(100) <= chance && g_BD92 + 1 < 1000) {
+        if (FUN_0FFA8(100) <= chance && unit_count + 1 < 1000) {
             b = FUN_97575(i);
             a = FUN_98369(i, 0, 0);
             if (b > -1 && a > -1) {
@@ -902,7 +902,7 @@ void far FUN_BE657(void)
             FUN_BE765(i, wizard_records[i].researching_spell, 1);
             cast = 1;
         }
-        if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && g_BD90 < 2)) {
+        if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
             if (i == 0) {
                 FUN_181FC(1, &standard_mouse_regions[0]);
                 FUN_95103();
@@ -1006,11 +1006,11 @@ void far FUN_BEAC2(void)
     int k;
     int i;
 
-    unit_heal_divisors = (char far *)FUN_07F20(FUN_07D1E(g_998E, ((unsigned)g_BD92 >> 4) + 4));
-    for (i = 0; i < g_BD92; i++) {
+    unit_heal_divisors = (char far *)FUN_07F20(FUN_07D1E(g_998E, ((unsigned)unit_count >> 4) + 4));
+    for (i = 0; i < unit_count; i++) {
         unit_heal_divisors[i] = 20;
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         FUN_4533A(i, &n, list);
         for (k = 0; k < n; k++) {
             if (unit_list[list[k]].owner != city_list[i].owner) {
@@ -1026,7 +1026,7 @@ void far FUN_BEAC2(void)
             }
         }
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (g_912A != 0 && unit_list[i].owner != g_912A - 1) {
             continue;
         }
@@ -1156,7 +1156,7 @@ void far FUN_BF11F(void)
     int i;
     int k;
 
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (wizard_records[unit_list[i].owner].enchantments[9] > 0 && unit_types[unit_list[i].unit_type].race != 20 &&
             (unit_list[i].mutations & 0x20) == 0) {
             unit_list[i].damage = 0;
@@ -1260,16 +1260,16 @@ int far FUN_BF643(void)
     int k;
     int i;
 
-    if (g_BD90 < 100) {
+    if (game_turn < 100) {
         return 0;
     }
-    marks = FUN_07AD2(g_BD92);
-    for (i = 0; i < g_BD92; i++) {
+    marks = FUN_07AD2(unit_count);
+    for (i = 0; i < unit_count; i++) {
         marks[i] = 0;
     }
-    if (g_BD90 % 25 == 0) {
+    if (game_turn % 25 == 0) {
         FUN_BF8B1();
-        for (i = 0; i < g_BD94; i++) {
+        for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == 5) {
                 continue;
             }
@@ -1290,7 +1290,7 @@ int far FUN_BF643(void)
             }
         }
     } else {
-        for (i = 0; i < g_BD94; i++) {
+        for (i = 0; i < city_count; i++) {
             if (city_list[i].owner != 5 && city_list[i].owner != 0) {
                 FUN_4533A(i, &n, list);
                 for (k = 0; k < n; k++) {
@@ -1300,7 +1300,7 @@ int far FUN_BF643(void)
         }
     }
     g_C926 = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
         if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
@@ -1324,7 +1324,7 @@ void far FUN_BF8B1(void)
         sum[i] = 0;
         count[i] = 0;
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
         if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&

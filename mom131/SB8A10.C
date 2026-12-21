@@ -218,8 +218,8 @@ void far FUN_B931A(void)
     FUN_1291A();
     FUN_12778();
     g_C96C = FUN_08266("splmastr", 0x1D, g_998E);
-    casting_wizard_picture = FUN_08266("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, g_9D20);
-    mastery_transition_animation = FUN_08283("splmastr", 0x1C, g_9D20);
+    casting_wizard_picture = FUN_08266("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, world_data_space);
+    mastery_transition_animation = FUN_08283("splmastr", 0x1C, world_data_space);
 }
 
 void far FUN_B93AB(void)

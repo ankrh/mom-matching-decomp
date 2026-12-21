@@ -212,16 +212,16 @@ int far FUN_615C4(int player)
     int found;
     int index;
 
-    if (g_BD94 < 1)
+    if (city_count < 1)
         return -1;
-    index = FUN_0FFA8(g_BD94) - 1;
+    index = FUN_0FFA8(city_count) - 1;
     found = -1;
-    for (count = 0; count < g_BD94 && found == -1; count++) {
+    for (count = 0; count < city_count && found == -1; count++) {
         if (city_list[index].owner == player)
             found = index;
         if (found != -1 && racial_unrest[wizard_records[player].capital_race][city_list[index].race] > 1)
             found = -1;
-        index = (index + 1) % g_BD94;
+        index = (index + 1) % city_count;
     }
     return found;
 }

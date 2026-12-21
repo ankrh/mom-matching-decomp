@@ -148,7 +148,7 @@ void far FUN_7D1A1(void)
         }
     }
     value = 0;
-    for (i = 0; i < g_BD94; i++)
+    for (i = 0; i < city_count; i++)
         if (city_list[i].owner == g_BD8C) value = value + city_list[i].population;
     itoa(value, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
@@ -208,7 +208,7 @@ void far FUN_7D1A1(void)
     FUN_13913(base, 123, score_fame_picture);
     FUN_0CC63(base + 18, 128, text_buf);
     total += value;
-    value = g_BD90 / 12 + 1400;
+    value = game_turn / 12 + 1400;
     strcpy(text_buf, "Year");
     strcat(text_buf, space);
     itoa(value, text_part_buf, 10);
@@ -217,7 +217,7 @@ void far FUN_7D1A1(void)
     strcat(text_buf, space);
     value = 0;
     if (wizard_fortresses[g_BD8C].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == g_BD8C))
-        value = 2000 - g_BD90 * 2;
+        value = 2000 - game_turn * 2;
     if (value >= 0) strcat(text_buf, "+");
     else { }
     itoa(value, text_part_buf, 10);
@@ -238,7 +238,7 @@ void far FUN_7D1A1(void)
     FUN_13913(base, 161, score_spell_of_mastery_picture);
     FUN_0CC63(base + 18, 166, text_buf);
     total += value;
-    switch (g_BD96) {
+    switch (game_difficulty) {
     case 0: total = total / 2; break;
     case 1: total = total * 3 / 4; break;
     case 2: break;

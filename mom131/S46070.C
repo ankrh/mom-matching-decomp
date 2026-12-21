@@ -1,5 +1,5 @@
 /*
- * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
+ * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
  * FUN_46204 does nothing.
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
@@ -16,17 +16,17 @@ void far FUN_46070(void)
     int j;
     int type;
     i = 0;
-    while (i < g_BD92) {
+    while (i < unit_count) {
         type = unit_list[i].unit_type;
         if (unit_list[i].owner < 0 || unit_list[i].owner > 5) {
-            FUN_101C2(i, unit_list, 0x20, g_BD92);
+            FUN_101C2(i, unit_list, 0x20, unit_count);
             for (p = 0; p < num_players; p++) {
                 for (j = 0; j < 6; j++) {
                     if (wizard_records[p].heroes[j].unit_idx != -1 && wizard_records[p].heroes[j].unit_idx > i)
                         wizard_records[p].heroes[j].unit_idx--;
                 }
             }
-            g_BD92--;
+            unit_count--;
         } else {
             i++;
         }
@@ -37,7 +37,7 @@ int far FUN_4614F(int p1, int p2, int p3, int p4)
 {
     register int i;
     char result = 1;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == p1 &&
             (unit_list[i].plane == p4 || unit_list[i].in_tower == 1) &&
             unit_list[i].x == p2 && unit_list[i].y == p3 &&
@@ -125,7 +125,7 @@ void far FUN_46209(void)
 void far FUN_46509(void)
 {
     int i;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != g_BD8C) {
             unit_list[i].finished = 0;
             if (unit_list[i].order == 1 || unit_list[i].order == 2 || unit_list[i].order == 6)
@@ -146,7 +146,7 @@ void far FUN_46509(void)
 void far FUN_4663C(void)
 {
     register int i;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         unit_list[i].finished = 0;
         if (unit_list[i].order == 1 || unit_list[i].order == 2 || unit_list[i].order == 6)
             unit_list[i].finished = 1;
@@ -168,7 +168,7 @@ void far FUN_46755(void)
     for (i = 0; i < num_players; i++) {
         wizard_records[i].contacted[i] = 1;
         if (wizard_records[i].enchantments[7] != 0) {
-            for (j = 0; j < g_BD92; j++) {
+            for (j = 0; j < unit_count; j++) {
                 if (unit_list[j].owner != -1 && unit_list[j].owner != i &&
                     unit_list[j].owner != 5 && !(unit_list[j].enchantments & 0x8000L)) {
                     wizard_records[i].contacted[unit_list[j].owner] = 1;

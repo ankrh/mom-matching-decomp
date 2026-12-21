@@ -472,7 +472,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     done = 0;
     if (combat_winner != -1)
         return -1;
-    if ((battle_units[unit].immunities & 0x1800) && g_C588 < 36 && g_BD92 < 1000) {
+    if ((battle_units[unit].immunities & 0x1800) && g_C588 < 36 && unit_count < 1000) {
         val = 0;
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner == battle_units[unit].owner && battle_units[i].status == 0)
@@ -781,9 +781,9 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
             if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {
                 if (sound_effects == 1) {
                     FUN_2467B(g_C41A);
-                    FUN_07CC2(g_9D20);
+                    FUN_07CC2(world_data_space);
                     saved = FUN_9EC30(unit);
-                    FUN_07CF0(g_9D20);
+                    FUN_07CF0(world_data_space);
                 } else
                     saved = -1;
                 battle_units[unit].move_step = 1;

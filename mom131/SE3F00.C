@@ -3,7 +3,7 @@
    FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
-   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against ai_num_transports, the count of such units on its tile.
+   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -12,7 +12,7 @@ void far FUN_E3F00(int player)
     register int i;
     register int p = player;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) {
             choose = 0;
             if (city_list[i].producing == -4)
@@ -56,7 +56,7 @@ int far FUN_E3FE8(int player, int unit)
 
     busy = 0;
     total = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             if (city_list[unit].producing == 1)
                 busy++;
@@ -66,7 +66,7 @@ int far FUN_E3FE8(int player, int unit)
     chance = (total / 8 - busy) * 10 + 40;
     if (player == 0)
         chance = 0;
-    if (g_BD90 > 200)
+    if (game_turn > 200)
         owner = -1;
     else
         owner = square_landmass[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
@@ -77,7 +77,7 @@ int far FUN_E3FE8(int player, int unit)
     tile = square_landmass[plane][y][x];
     noA = 1;
     noB = 1;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
             && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20)
@@ -86,7 +86,7 @@ int far FUN_E3FE8(int player, int unit)
                 noB = 0;
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && i != unit) {
             t16 = city_list[i].producing;
             if (t16 >= 100) {
@@ -154,7 +154,7 @@ int far FUN_E3FE8(int player, int unit)
             t12 = targets[i] - 100;
             if (unit_types[t12].abilities & 0x20) {
                 if (noA == 1 && city_list[unit].population > 2) {
-                    if (g_BD90 < 50)
+                    if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
@@ -162,15 +162,15 @@ int far FUN_E3FE8(int player, int unit)
                 }
             } else if (unit_types[t12].construction > 0) {
                 if (noB == 1) {
-                    if (g_BD90 < 50)
+                    if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
             } else if (unit_types[t12].transport_capacity > 0) {
-                if (g_BD90 / 40 >= ai_num_transports && ai_num_transports <= 8)
-                    weights[i] = weights[i] * (g_BD90 / 40 - ai_num_transports);
+                if (game_turn / 40 >= ai_num_transports && ai_num_transports <= 8)
+                    weights[i] = weights[i] * (game_turn / 40 - ai_num_transports);
                 else
                     weights[i] = 0;
             } else if (lucky == 0) {
@@ -276,7 +276,7 @@ int far FUN_E4ACD(int unit)
     noA = 1;
     noB = 1;
     ai_num_transports = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
             && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20)
@@ -287,7 +287,7 @@ int far FUN_E4ACD(int unit)
                 ai_num_transports++;
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && i != unit) {
             t16 = city_list[i].producing;
             if (t16 >= 100) {
@@ -304,7 +304,7 @@ int far FUN_E4ACD(int unit)
         lucky = 1;
     else
         lucky = 0;
-    if (g_BD90 < 20 && val > 1)
+    if (game_turn < 20 && val > 1)
         lucky = 0;
     if (val > 0 && city_list[unit].buildings[0x22 - 0x1F] == -1) {
         city_list[unit].producing = 3;
@@ -346,7 +346,7 @@ int far FUN_E4ACD(int unit)
             t12 = targets[i] - 100;
             if (unit_types[t12].abilities & 0x20) {
                 if (noA == 1 && city_list[unit].population > 2) {
-                    if (g_BD90 < 50)
+                    if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
@@ -354,15 +354,15 @@ int far FUN_E4ACD(int unit)
                 }
             } else if (unit_types[t12].construction > 0) {
                 if (noB == 1) {
-                    if (g_BD90 < 50)
+                    if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
             } else if (unit_types[t12].transport_capacity > 0) {
-                if (g_BD90 / 30 >= ai_num_transports && ai_num_transports <= 10)
-                    weights[i] = weights[i] * (g_BD90 / 30 - ai_num_transports);
+                if (game_turn / 30 >= ai_num_transports && ai_num_transports <= 10)
+                    weights[i] = weights[i] * (game_turn / 30 - ai_num_transports);
                 else
                     weights[i] = 0;
             } else if (lucky == 0) {

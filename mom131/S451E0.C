@@ -26,7 +26,7 @@ int far FUN_451E0(register int p1)
     register int i;
     if (p1 == 5) return -1;
     found = -1;
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (wizard_fortresses[p1].active == 1 &&
             wizard_fortresses[p1].plane == city_list[i].plane &&
             wizard_fortresses[p1].x == city_list[i].x &&
@@ -42,7 +42,7 @@ int far FUN_452A0(register int p1)
     register int i;
     if (p1 == 5) return -1;
     found = -1;
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (city_list[i].plane == wizard_records[p1].summoning_circle_plane &&
             city_list[i].x == wizard_records[p1].summoning_circle_x &&
             city_list[i].y == wizard_records[p1].summoning_circle_y)
@@ -56,7 +56,7 @@ void far FUN_4533A(int p1, int * p2, int * p3)
     register int i;
     register int n;
     n = 0;
-    for (i = 0; i < g_BD92 && n < 9; i++) {
+    for (i = 0; i < unit_count && n < 9; i++) {
         if (city_list[p1].plane == unit_list[i].plane &&
             city_list[p1].x == unit_list[i].x &&
             city_list[p1].y == unit_list[i].y &&
@@ -73,7 +73,7 @@ void far FUN_453FB(int p1, int p2, int p3, int p4, register int * p5, int * p6)
     register int n;
     register int i;
     n = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
             unit_list[i].x == p1 &&
             unit_list[i].y == p2 &&
@@ -90,7 +90,7 @@ void far FUN_4548C(int p1, int p2, int p3, int p4, register int *p5, int *p6)
     register int n;
     register int i;
     n = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
             unit_list[i].x == p1 &&
             unit_list[i].y == p2 &&
@@ -108,7 +108,7 @@ void far FUN_45534(int p1, int p2, int p3, register int * p4, int * p5)
     register int n;
     register int i;
     n = 0;
-    for (i = 0; i < g_BD92 && n < 9; i++) {
+    for (i = 0; i < unit_count && n < 9; i++) {
         if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
             unit_list[i].x == p1 &&
             unit_list[i].y == p2 &&
@@ -125,7 +125,7 @@ void far FUN_455C7(int p1, int p2, int p3, register int *p4, int *p5)
     register int n;
     register int i;
     n = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane == p3 &&
             unit_list[i].x == p1 &&
             unit_list[i].y == p2 &&
@@ -142,7 +142,7 @@ void far FUN_45642(int p1, int p2, int p3, register int *p4, int *p5)
     register int n;
     register int i;
     n = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == p3 || unit_list[i].in_tower == 1) &&
             unit_list[i].x == p1 &&
             unit_list[i].y == p2 &&
@@ -237,7 +237,7 @@ void far FUN_459C4(void)
     int status;
     register int i, j;
     status = FUN_4A4FB();
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         unit_list[i].in_tower = 0;
         for (j = 0; j < 6; j++) {
             if (unit_list[i].x == tower_sites[j].x &&

@@ -70,7 +70,7 @@ int far FUN_A2C70(int p1)
         }
     }
     FUN_A3846(p1, count);
-    if (wizard_records[p1].researching_spell == 0 && count > 0 && g_BD90 > 1) {
+    if (wizard_records[p1].researching_spell == 0 && count > 0 && game_turn > 1) {
         if (p1 == 0) {
             FUN_95103();
         } else {

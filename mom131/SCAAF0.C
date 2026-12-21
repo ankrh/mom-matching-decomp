@@ -1,20 +1,20 @@
 /*
- * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
+ * FUN_CAAF0: returns 1 if game_turn is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
  * FUN_CAB1F: the AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to g_912A - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0 and FUN_CD52A.
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
- * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
+ * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
  * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to g_9124, groups other units into enemy_groups adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero ai_landmass_own_value and the lowest ai_landmass_surplus below 10000.
  * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
- * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
+ * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
- * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
+ * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
- * FUN_CD58D: calls FUN_09720(0, g_9EC0), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, ai_square_threats, g_9D42, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base emm_page_frame.
+ * FUN_CD58D: calls FUN_09720(0, contxxx_emm_handle), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, ai_square_threats, g_9D42, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base emm_page_frame.
  * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: g_9EA0[plane][type] heads each list, g_9EA8 chains the entries (-1 ends a list), and g_9EB8/g_9EB0 hold each entry's x/y; ends with FUN_0AD61.
  * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, g_9D42/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
  */
@@ -23,7 +23,7 @@ int g_6F60 = 0;
 char g_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
 int far FUN_CAAF0(int p1, int p2)
 {
-    if (g_BD90 < 50) return 0;
+    if (game_turn < 50) return 0;
     if (wizard_records[p1].gold / 2 < p2) return 0;
     return 1;
 }
@@ -32,7 +32,7 @@ void far FUN_CAB1F(void)
 {
     register int p;
     register int i;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane < 0 || unit_list[i].plane > 1) {
             unit_list[i].plane = 0;
             unit_list[i].owner = -1;
@@ -89,7 +89,7 @@ void far FUN_CAB1F(void)
         FUN_CD376(p);
     }
     FUN_0AD61();
-    for (i = 0; i < g_BD92; i++)
+    for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
     for (p = 1; p < num_players; p++)
         if (g_912A == 0 || g_912A - 1 == p)
@@ -136,7 +136,7 @@ void far FUN_CAE63(int p1)
             }
         }
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         plane = city_list[i].plane;
         area = square_landmass[plane][city_list[i].y][city_list[i].x];
         if (area < 60) {
@@ -149,9 +149,9 @@ void far FUN_CAE63(int p1)
         area = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
         if (area < 60) {
             if (magic_nodes[i].owner == p1)
-                ai_landmass_own_value[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
+                ai_landmass_own_value[plane][area] += magic_nodes[i].power * (game_magic + 1) * 2;
             else
-                ai_landmass_enemy_value[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
+                ai_landmass_enemy_value[plane][area] += magic_nodes[i].power * (game_magic + 1) * 2;
         }
     }
     for (plane = 0; plane < 2; plane++) {
@@ -214,7 +214,7 @@ int far FUN_CB353(int p)
                 r = 2;
             if (wizard_records[p].ai_mode == 2 && FUN_0FFA8(3) == 1)
                 r = 1;
-            if (wizard_records[p].mana < g_BD90 * 3 && FUN_0FFA8(2) == 1)
+            if (wizard_records[p].mana < game_turn * 3 && FUN_0FFA8(2) == 1)
                 r = 0;
             if (wizard_records[p].mana > 1000) {
                 if (FUN_0FFA8(2) == 1)
@@ -246,7 +246,7 @@ int far FUN_CB353(int p)
             wizard_records[p].skill_percent = 10;
             wizard_records[p].mana_percent = 90;
         }
-        if (g_BD90 < 30) {
+        if (game_turn < 30) {
             wizard_records[p].research_percent = 35;
             wizard_records[p].skill_percent = 25;
             wizard_records[p].mana_percent = 40;
@@ -290,7 +290,7 @@ void far FUN_CB7C7(int p)
     int k;
     register int unit;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         g_9122[i] = 0;
         g_9124[i] = 0;
         g_9126[i] = 0;
@@ -304,7 +304,7 @@ void far FUN_CB7C7(int p)
             g_9128[i] += city_list[i].num_buildings * 2;
             if (wizard_fortresses[p].x == city_list[i].x && wizard_fortresses[p].y == city_list[i].y &&
                 wizard_fortresses[p].plane == city_list[i].plane)
-                g_9128[i] += g_BD90 * 2;
+                g_9128[i] += game_turn * 2;
         } else if ((wizard_records[p].hostility[owner] >= 2 && wizard_records[p].peace_turns[owner] == 0) || owner == 5) {
             g_9126[i] = city_list[i].population;
             if (city_list[i].race == 1 || city_list[i].race == 2 || city_list[i].race == 3 ||
@@ -320,7 +320,7 @@ void far FUN_CB7C7(int p)
     }
     ai_num_own_groups = 0;
     ai_num_enemy_groups = 0;
-    for (unit = 0; unit < g_BD92; unit++) {
+    for (unit = 0; unit < unit_count; unit++) {
         value = FUN_98918(unit);
         a0c = FUN_51BBC(unit);
         a0e = FUN_51C3C(unit);
@@ -430,7 +430,7 @@ void far FUN_CB7C7(int p)
                         found = 0;
                         if ((ai_own_groups[ai_num_own_groups].flags & 0x80) == 0)
                             found = 1;
-                        for (k = 0; k < g_BD94 && found == 0; k++) {
+                        for (k = 0; k < city_count && found == 0; k++) {
                             if (city_list[k].x == ai_own_groups[ai_num_own_groups].x &&
                                 city_list[k].y == ai_own_groups[ai_num_own_groups].y &&
                                 city_list[k].plane == ai_own_groups[ai_num_own_groups].plane)
@@ -442,7 +442,7 @@ void far FUN_CB7C7(int p)
                         ai_num_own_groups++;
                     }
                 }
-                for (j = 0; j < g_BD94; j++) {
+                for (j = 0; j < city_count; j++) {
                     if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
                         unit_list[unit].plane == city_list[j].plane)
                         g_9124[j] += value;
@@ -450,7 +450,7 @@ void far FUN_CB7C7(int p)
             }
         } else if (ai_num_enemy_groups < 240) {
             found = 0;
-            for (j = 0; j < g_BD94 && found == 0; j++) {
+            for (j = 0; j < city_count && found == 0; j++) {
                 if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
                     unit_list[unit].plane == city_list[j].plane)
                     found = 1;
@@ -481,7 +481,7 @@ void far FUN_CB7C7(int p)
                 enemy_groups[ai_num_enemy_groups].strength = value;
                 ai_num_enemy_groups++;
             }
-            for (j = 0; j < g_BD94; j++) {
+            for (j = 0; j < city_count; j++) {
                 if (unit_list[unit].plane == city_list[j].plane) {
                     if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y)
                         g_9122[j] += value;
@@ -499,7 +499,7 @@ void far FUN_CB7C7(int p)
         if (ai_own_groups[unit].flags & 0x10)
             ai_own_groups[j].flags = ai_own_groups[j].flags | 8;
     ai_num_transports = 0;
-    for (unit = 0; unit < g_BD92; unit++)
+    for (unit = 0; unit < unit_count; unit++)
         if (unit_list[unit].owner == p && unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ai_num_transports++;
 }
@@ -542,7 +542,7 @@ int far FUN_CCB59(int p1, int p2, int p3)
 {
     register int count, i;
     count = 0;
-    for (i = 0; i < g_BD92; i++)
+    for (i = 0; i < unit_count; i++)
         if (unit_list[i].x == p1 && unit_list[i].y == p2 &&
             unit_list[i].plane == p3)
             count++;
@@ -562,7 +562,7 @@ void far FUN_CCBB3(int p)
             wizard_records[p].mana = wizard_records[p].gold / 2;
         wizard_records[p].gold = 0;
     } else if (wizard_records[p].alchemy == 1) {
-        if (g_BD90 < 150) {
+        if (game_turn < 150) {
             sum = (long)wizard_records[p].gold + (long)wizard_records[p].mana;
             x = sum * 9 / 10;
             if (x > 30000L) x = 30000L;
@@ -605,7 +605,7 @@ void far FUN_CCBB3(int p)
                     wizard_records[p].gold = x;
                     wizard_records[p].mana = y;
                 }
-            } else if (g_BD90 < 100) {
+            } else if (game_turn < 100) {
                 if (wizard_records[p].mana > 50) {
                     x = wizard_records[p].gold;
                     y = wizard_records[p].mana;
@@ -630,7 +630,7 @@ void far FUN_CD083(int p1)
     c = 0;
     b = 0;
     FUN_96496(p, &value, &deficit, &other);
-    if (g_BD90 / 50 * 75 > value && wizard_records[p].tax_rate < 6)
+    if (game_turn / 50 * 75 > value && wizard_records[p].tax_rate < 6)
         wizard_records[p].tax_rate++;
     FUN_96496(p, &value, &deficit, &other);
     if (value > 200 && wizard_records[p].tax_rate > 1)
@@ -641,7 +641,7 @@ void far FUN_CD083(int p1)
     if (deficit < 0) {
         deficit = -deficit;
         while (deficit > 0 && tries < 50) {
-            city = FUN_0FFA8(g_BD94) - 1;
+            city = FUN_0FFA8(city_count) - 1;
             if (city_list[city].owner == p && city_list[city].farmers < city_list[city].population) {
                 city_list[city].farmers = city_list[city].farmers + 1;
                 deficit -= 2;
@@ -657,7 +657,7 @@ void far FUN_CD1DD(void)
     register int i;
     register int b;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 5) {
             a = FUN_C1A99(i);
             b = FUN_CCB59(city_list[i].x, city_list[i].y, city_list[i].plane);
@@ -689,7 +689,7 @@ void far FUN_CD376(int p1)
         a[i] = 0;
         b[i] = 0;
     }
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == p1) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x20) {
                 v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
@@ -698,7 +698,7 @@ void far FUN_CD376(int p1)
                     if (a[v] > 1) FUN_96984(i, 0);
                 }
             }
-            if (unit_types[unit_list[i].unit_type].construction > 0 && g_BD90 > 200) {
+            if (unit_types[unit_list[i].unit_type].construction > 0 && game_turn > 200) {
                 v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
                 if (v != 0 && v < 60) {
                     b[v]++;
@@ -712,7 +712,7 @@ void far FUN_CD376(int p1)
 void far FUN_CD52A(void)
 {
     register int i;
-    for (i = 0; i < g_BD92; i++)
+    for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0 && (unit_list[i].mutations & 0xC0) &&
             unit_types[unit_list[i].unit_type].resistance < 7)
             FUN_96984(i, 0);
@@ -722,7 +722,7 @@ void far FUN_CD58D(void)
 {
     int i;
 
-    FUN_09720(0, g_9EC0);
+    FUN_09720(0, contxxx_emm_handle);
     g_9EB8[0] = (char far *)FUN_07F20(emm_page_frame);
     g_9EB8[1] = (char far *)FUN_07F20(emm_page_frame + 100);
     g_9EB0[0] = (char far *)FUN_07F20(emm_page_frame + 200);

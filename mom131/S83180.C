@@ -61,7 +61,7 @@ int far FUN_831CB(int unit)
             if (battle_units[unit].spell_abilities & 0x10) { spell = 5; flag = 1; }
             if (battle_units[unit].spell_abilities & 1) { spell = 0x7d; flag = 1; }
             if (battle_units[unit].immunities & 0x1800) {
-                if (g_BD92 < 1000) {
+                if (unit_count < 1000) {
                     FUN_87BAA(unit);
                     battle_units[unit].moves = 0;
                     return 1;
@@ -563,7 +563,7 @@ int far FUN_846C8(int spell)
         }
     }
     if (spell_data[spell].type == 0) {
-        if (g_BD92 == 1000) {
+        if (unit_count == 1000) {
             FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;

@@ -1,15 +1,15 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
-   other than 0 or 5 scales each by its g_1FEA[g_BD96] percent.
+   other than 0 or 5 scales each by its g_1FEA[game_difficulty] percent.
    FUN_95E3B: totals each player's f_26 income from the magic_nodes sites (halved or doubled by the
-   random_events conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds city_list
+   random_events conditions and owner bonuses), scales it by g_1FEA[game_difficulty] percent, adds city_list
    f_62 and f_28, clamping at 0.
-   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by g_BD96.
-   FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
-   FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
+   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by game_difficulty.
+   FUN_9632E: player's FUN_961F3 total over its unit_count battle units less FUN_9744E's bonus, at least 0.
+   FUN_96380: counts owner's unit_count battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to num_players at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
    (+10 per hero_stats f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
-   FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
+   FUN_96380, the costs scaled by g_1FEA[game_difficulty][7]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if wizard_records f_6C > 0.
    FUN_96718: battle unit idx's unit_types f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
@@ -22,7 +22,7 @@
    0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into player_heroes and saves the slot with FUN_08211.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
-   FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
+   FUN_96E87: lists the unit_count battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
    FUN_96F0A: sums f_1F[j] * building_data[j].f_28 over the 36 f_1F entries >= 1 of player's city_list cities.
    FUN_96F84: splits player's wizard_records f_26 into f_2B and f_2C percent shares (rounded) and the rest,
@@ -57,7 +57,7 @@ void far FUN_95BA0(int city)
     city_list[city].research = FUN_C0985(city);
     city_list[city].power = FUN_C0A7B(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
-        level = g_BD96;
+        level = game_difficulty;
         city_list[city].food = (long)city_list[city].food * g_1FEA[level][6] / 100;
         city_list[city].production = (long)city_list[city].production * g_1FEA[level][2] / 100;
         city_list[city].power = (long)city_list[city].power * g_1FEA[level][4] / 100;
@@ -85,7 +85,7 @@ void far FUN_95E3B(void)
             if ((magic_nodes[i].f_2E & 1) > 0) {
                 wizard_records[owner].power -= 5;
             } else {
-                amount = magic_nodes[i].power * (g_BD98 + 1) / 2;
+                amount = magic_nodes[i].power * (game_magic + 1) / 2;
                 if (random_events->red_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
                         amount /= 2;
@@ -123,8 +123,8 @@ void far FUN_95E3B(void)
         }
     }
     for (i = 1; i < num_players; i++)
-        wizard_records[i].power = (long)wizard_records[i].power * g_1FEA[g_BD96][4] / 100;
-    for (i = 0; i < g_BD94; i++) {
+        wizard_records[i].power = (long)wizard_records[i].power * g_1FEA[game_difficulty][4] / 100;
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1 && city_list[i].owner != 5)
             wizard_records[city_list[i].owner].power += city_list[i].power;
     }
@@ -155,9 +155,9 @@ int far FUN_961F3(int idx)
     if (unit_list[idx].mutations & 0x20)
         value = 0;
     if (unit_list[idx].owner != 0) {
-        if (g_BD96 == 4)
+        if (game_difficulty == 4)
             value /= 2;
-        if (g_BD96 == 3)
+        if (game_difficulty == 3)
             value = value * 3 / 4;
     }
     return value;
@@ -170,7 +170,7 @@ int far FUN_9632E(int player)
 
     total = 0;
     bonus = FUN_9744E(player);
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player)
             total += FUN_961F3(i);
     }
@@ -185,7 +185,7 @@ int far FUN_96380(int owner)
     int count;
 
     count = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner && !(unit_types[unit_list[i].unit_type].abilities & 1) &&
             unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & 0x20) == 0)
             count++;
@@ -198,7 +198,7 @@ void far FUN_963F8(int *counts)
 
     for (i = 0; i < 6; i++)
         counts[i] = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22 &&
             unit_list[i].owner <= num_players && (unit_list[i].mutations & 0x20) == 0)
             counts[unit_list[i].owner]++;
@@ -230,11 +230,11 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     units = FUN_9632E(player);
     count = FUN_96380(player);
     if (player != 0) {
-        upkeep = g_1FEA[g_BD96][7] * upkeep / 100;
-        units = g_1FEA[g_BD96][7] * units / 100;
-        count = g_1FEA[g_BD96][7] * count / 100;
+        upkeep = g_1FEA[game_difficulty][7] * upkeep / 100;
+        units = g_1FEA[game_difficulty][7] * units / 100;
+        count = g_1FEA[game_difficulty][7] * count / 100;
     }
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             food_total += city_list[i].gold - city_list[i].maintenance;
             if (city_list[i].population < city_list[i].food)
@@ -258,11 +258,11 @@ int far FUN_966A2(int player)
     int total;
 
     total = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player)
             total += FUN_96718(i);
     }
-    for (i = 0; i < g_BD94; i++)
+    for (i = 0; i < city_count; i++)
         total += FUN_9687A(i, player);
     total += FUN_968CA(player);
     if (wizard_records[player].channeler > 0)
@@ -405,7 +405,7 @@ void far FUN_96E87(int x, int y, int plane, int *count, int *list)
 
     n = 0;
     *count = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != -1 &&
             unit_list[i].plane == plane) {
             list[n] = i;
@@ -421,7 +421,7 @@ int far FUN_96F0A(int player)
     int j;
 
     total = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             for (j = 0; j < 36; j++) {
                 if (city_list[i].buildings[j] >= 1)
@@ -454,7 +454,7 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     if (wizard_records[player].mana_focusing > 0)
         a += a / 4;
     sum = 0;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player)
             sum += city_list[i].research;
     }

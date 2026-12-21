@@ -434,69 +434,69 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
         step = 0x21;
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        FUN_07CC2(g_9D20);
+        FUN_07CC2(world_data_space);
     }
     switch (battle_units[unit].ranged_attack_type) {
     case 10:
         fig = 4;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x0F, g_9D20);
+            width = FUN_08283("soundfx", 0x0F, world_data_space);
         break;
     case 11:
         fig = 0x0E;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x10, g_9D20);
+            width = FUN_08283("soundfx", 0x10, world_data_space);
         break;
     case 20:
         fig = 1;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x11, g_9D20);
+            width = FUN_08283("soundfx", 0x11, world_data_space);
         break;
     case 21:
         fig = 5;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x12, g_9D20);
+            width = FUN_08283("soundfx", 0x12, world_data_space);
         break;
     case 30:
         fig = 0;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x13, g_9D20);
+            width = FUN_08283("soundfx", 0x13, world_data_space);
         break;
     case 31:
         fig = 2;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x14, g_9D20);
+            width = FUN_08283("soundfx", 0x14, world_data_space);
         break;
     case 32:
         fig = 3;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x15, g_9D20);
+            width = FUN_08283("soundfx", 0x15, world_data_space);
         break;
     case 33:
         fig = 6;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x16, g_9D20);
+            width = FUN_08283("soundfx", 0x16, world_data_space);
         break;
     case 34:
         fig = 7;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x17, g_9D20);
+            width = FUN_08283("soundfx", 0x17, world_data_space);
         break;
     case 35:
         fig = 9;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x18, g_9D20);
+            width = FUN_08283("soundfx", 0x18, world_data_space);
         break;
     case 36:
         fig = 0x0A;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x19, g_9D20);
+            width = FUN_08283("soundfx", 0x19, world_data_space);
         break;
     case 37:
     case 38:
         fig = 0x0B;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x1A, g_9D20);
+            width = FUN_08283("soundfx", 0x1A, world_data_space);
         break;
     }
     if (sound_effects == 0)
@@ -532,7 +532,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     if (target != 99)
         FUN_9EFB5(target);
     if (sound_effects == 1)
-        FUN_07CF0(g_9D20);
+        FUN_07CF0(world_data_space);
 }
 
 void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
@@ -560,7 +560,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     battle_units[unit].melee_animation = 1;
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        FUN_07CC2(g_9D20);
+        FUN_07CC2(world_data_space);
         width = FUN_9ECB2(unit);
         FUN_2467B(width);
     }
@@ -578,7 +578,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     }
     battle_units[unit].melee_animation = 0;
     if (sound_effects == 1)
-        FUN_07CF0(g_9D20);
+        FUN_07CF0(world_data_space);
 }
 
 int far FUN_87036(int spell, int unit, int *out, int strength)
@@ -882,7 +882,7 @@ void far FUN_87BAA(int unit)
             x = FUN_0FFA8(3) + 7;
         y = FUN_0FFA8(3) + 8;
     } while (g_C524[y][x] >= 0);
-    FUN_75BE4(battle_units[unit].owner, g_BD92 - 1, x, y);
+    FUN_75BE4(battle_units[unit].owner, unit_count - 1, x, y);
     FUN_AF380(g_C588 - 1, x, y, 0, unit);
 }
 

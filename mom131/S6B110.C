@@ -126,12 +126,12 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     num_combat_effects = FUN_7A36B();
     FUN_9A8AB(g_C520);
     FUN_DBB1E();
-    g_C41A = FUN_08266("SOUNDFX", 0x6A, g_9D20);
+    g_C41A = FUN_08266("SOUNDFX", 0x6A, world_data_space);
     if (g_C43E != 5) {
-        g_C41C = FUN_08283("MUSIC", wizard_records[g_C43E].portrait * 2 + FUN_0FFA8(2) + 70, g_9D20);
+        g_C41C = FUN_08283("MUSIC", wizard_records[g_C43E].portrait * 2 + FUN_0FFA8(2) + 70, world_data_space);
     } else {
         i = FUN_0FFA8(2) + 101;
-        g_C41C = FUN_08283("MUSIC", i, g_9D20);
+        g_C41C = FUN_08283("MUSIC", i, world_data_space);
     }
     if (background_music == 1) FUN_2467B(g_C41C);
     g_C406 = 0;

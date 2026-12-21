@@ -491,7 +491,7 @@ int far FUN_4A496(int a, int b, int c)
 {
     int found, i;
     found = -1;
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (city_list[i].x == a && city_list[i].y == b && city_list[i].plane == c)
             found = i;
     }

@@ -59,7 +59,7 @@ void far FUN_6E000(int loser, int winner, int city)
     register int i;
 
     count = 0;
-    for (i = 0; i < g_BD94 && count < 2; i++) {
+    for (i = 0; i < city_count && count < 2; i++) {
         if (city_list[i].owner == loser) {
             count++;
         }
@@ -76,7 +76,7 @@ void far FUN_6E000(int loser, int winner, int city)
     }
     wizard_fortresses[loser].active = 0;
     wizard_records[winner].fame += 5;
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         p = (signed char far *)city_list[i].city_spells;
         for (k = 0; k < 26; k++) {
             if (p[k] > 0 && p[k] - 1 == loser) {
@@ -109,7 +109,7 @@ void far FUN_6E000(int loser, int winner, int city)
     }
     FUN_40478(winner, wizard_records[loser].gold / 2);
     FUN_404EC(winner, wizard_records[loser].mana / 2);
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == loser) {
             FUN_96984(i, 1);
         }
@@ -171,7 +171,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     count = 0;
-    for (i = 0; i < g_BD94 && count < 2; i++) {
+    for (i = 0; i < city_count && count < 2; i++) {
         if (city_list[i].owner == conquest_defeated) {
             count++;
         }
@@ -447,7 +447,7 @@ int far FUN_6EDAF(void)
             count++;
         } else {
             n = 0;
-            for (j = 0; j < g_BD94 && n < 2; j++) {
+            for (j = 0; j < city_count && n < 2; j++) {
                 if (city_list[j].owner == i) {
                     n++;
                 }
@@ -474,7 +474,7 @@ void far FUN_6EE2F(int player)
     register int pic;
 
     FUN_DBB1E();
-    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
+    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(world_data_space, 0x2CA));
     FUN_24A57();
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
@@ -514,7 +514,7 @@ void far FUN_6EE2F(int player)
     FUN_1291A();
     FUN_129A0();
     ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, g_998E);
-    win_overlay_picture = FUN_08266("WIN", 1, g_9D20);
+    win_overlay_picture = FUN_08266("WIN", 1, world_data_space);
     FUN_15BC0("WIN", 2);
     if (background_music == 1) {
         pic = 0x6D;

@@ -7,7 +7,7 @@
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
    FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
-   FUN_7510F(a, b, c, d): index of the first of g_BD94 city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
+   FUN_7510F(a, b, c, d): index of the first of city_count city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
@@ -29,7 +29,7 @@
    0x20000, or its type's unit_types f_18 or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
    FUN_764C5(arg): calls FUN_2467B(g_C41A) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
-   FUN_07CC2(g_9D20) and FUN_07CF0(g_9D20).
+   FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
    FUN_76505(): zeroes g_C432, calls FUN_7A80A(g_BD8C), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
@@ -171,7 +171,7 @@ int far FUN_74727(int player_idx)
                     unit_list[battle_units[i].unit_idx].order = 0;
                     unit_list[battle_units[i].unit_idx].road_turns_left = -1;
                 }
-                if (g_BD96 > 1 || other != g_BD8C) {
+                if (game_difficulty > 1 || other != g_BD8C) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                         if (FUN_0FFA8(2) == 1)
                             battle_units[i].status = 0;
@@ -262,7 +262,7 @@ int far FUN_74727(int player_idx)
                 unit_list[battle_units[i].unit_idx].order = 0;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
-            if (g_BD96 > 1 || other != g_BD8C) {
+            if (game_difficulty > 1 || other != g_BD8C) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                     if (FUN_0FFA8(2) == 1)
                         battle_units[i].status = 4;
@@ -315,7 +315,7 @@ int far FUN_7510F(int a, int b, int c, int d)
     int found = -1;
     int i;
 
-    for (i = 0; i < g_BD94 && found == -1; i++) {
+    for (i = 0; i < city_count && found == -1; i++) {
         if (city_list[i].plane == c && city_list[i].owner == d && city_list[i].y == b
             && city_list[i].x == a)
             found = i;
@@ -641,7 +641,7 @@ int far FUN_75D93(int count, int *units)
     if (g_C586 != g_BD8C)
         g_C43E = g_C586;
     n = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E && unit_list[i].plane == g_C47C
             && unit_list[i].owner == g_C584) {
             if (unit_list[i].owner != g_BD8C)
@@ -755,9 +755,9 @@ int far FUN_764C5(int arg)
 
     if (sound_effects == 1)
         FUN_2467B(g_C41A);
-    FUN_07CC2(g_9D20);
+    FUN_07CC2(world_data_space);
     result = FUN_9EC30(arg);
-    FUN_07CF0(g_9D20);
+    FUN_07CF0(world_data_space);
     return result;
 }
 void far FUN_76505(void)

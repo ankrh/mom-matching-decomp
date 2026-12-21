@@ -112,7 +112,7 @@ void far FUN_4C040(void)
             if (first == 1)
                 num_cur_group_units = 0;
             else
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == info) {
             FUN_071FF();
@@ -139,13 +139,13 @@ void far FUN_4C040(void)
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_unit_controls[i] == input) {
                 FUN_071FF();
-                g_BD8E = army_list_units[i];
-                g_BD86 = unit_list[g_BD8E].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
+                cur_unit = army_list_units[i];
+                g_BD86 = unit_list[cur_unit].plane;
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (g_9444 == 1)
                     g_9444 = 0;
-                g_BD84 = unit_list[g_BD8E].x;
-                g_BD82 = unit_list[g_BD8E].y;
+                g_BD84 = unit_list[cur_unit].x;
+                g_BD82 = unit_list[cur_unit].y;
                 done = 1;
                 g_9990 = 5;
                 break;
@@ -187,9 +187,9 @@ void far FUN_4C040(void)
         for (i = 0; i < num_army_hero_controls; i++) {
             if (army_hero_controls[i] == input) {
                 FUN_071FF();
-                g_BD8E = wizard_records[g_BD8C].heroes[i].unit_idx;
-                g_BD86 = unit_list[g_BD8E].plane;
-                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
+                cur_unit = wizard_records[g_BD8C].heroes[i].unit_idx;
+                g_BD86 = unit_list[cur_unit].plane;
+                FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (g_9444 == 1)
                     g_9444 = 0;
                 done = 1;
@@ -470,7 +470,7 @@ void far FUN_4D14B(void)
     register int j, found, i;
     army_num_units = 0;
     army_num_groups = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == g_BD8C) {
             army_num_units++;
             found = -1;
@@ -500,7 +500,7 @@ void far FUN_4D256(void)
     count = 0;
     for (i = 0; i < num_shown_rows; i++) {
         army_row_unit_counts[i] = 0;
-        for (j = 0; j < g_BD92; j++) {
+        for (j = 0; j < unit_count; j++) {
             if (unit_list[j].owner == g_BD8C &&
                 unit_list[j].x == army_group_x[i + first_shown_row] &&
                 unit_list[j].y == army_group_y[i + first_shown_row] &&

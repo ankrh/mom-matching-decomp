@@ -4,7 +4,7 @@
  * FUN_44F2E: returns without doing anything.
  * FUN_44F33: resets g_C044 to zero.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
- * FUN_44F71: at turn index min(g_BD90 - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
+ * FUN_44F71: at turn index min(game_turn - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player g_BD8C's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
  * FUN_45064: calls FUN_24A57; when background_music is 1, also stores FUN_44F71's track in background_music_track and plays that "MUSIC" entry (loaded into g_9390) via FUN_2467B.
  * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
@@ -16,7 +16,7 @@ int far FUN_44E70(void)
 {
     int x, y, a, b;
     int i, unit;
-    if (g_BD8E == -1 || num_cur_group_units == 0)
+    if (cur_unit == -1 || num_cur_group_units == 0)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -63,8 +63,8 @@ int far FUN_44F71(void)
     int result, max;
     int i, min, turn;
     result = 100;
-    if (g_BD90 < 0x120)
-        turn = g_BD90 - 1;
+    if (game_turn < 0x120)
+        turn = game_turn - 1;
     else
         turn = 0x11F;
     if (turn < 0)

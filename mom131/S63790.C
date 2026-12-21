@@ -392,9 +392,9 @@ int far FUN_643DB(int mode)
     int unit, choice, unused, kind, height;
     char text[80], name[30];
     unused = 0;
-    amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * g_BD90 / 25) * 25;
+    amount = ((FUN_0FFA8(8) + FUN_0FFA8(8)) * game_turn / 25) * 25;
     if (amount > wizard_records[0].gold) amount = 0;
-    FUN_66A49(0, diplomacy_wizard, g_BD90);
+    FUN_66A49(0, diplomacy_wizard, game_turn);
     if (num_tradable_spells > 0) unit = tradable_spells[0];
     else available = 0;
     if (!amount && !available) return 0;
@@ -509,7 +509,7 @@ void far FUN_646A2(void)
                     FUN_65CBF(0, reply_spell);
                 }
             } else if (roll >= 90) {
-                amount = (long)(FUN_0FFA8(8) + 2) * g_BD90 / 25 * 25;
+                amount = (long)(FUN_0FFA8(8) + 2) * game_turn / 25 * 25;
                 if (wizard_records[diplomacy_wizard].gold < amount) {
                     if (wizard_records[diplomacy_wizard].gold > 0) amount = wizard_records[diplomacy_wizard].gold / 4;
                     else amount = 0;
@@ -619,9 +619,9 @@ void far FUN_64C83(void)
     FUN_24A57();
     FUN_3A674();
     FUN_DBB1E();
-    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
-    wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, g_9D20);
-    wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, g_9D20);
+    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(world_data_space, 0x2CA));
+    wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
+    wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
     unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = FUN_07AD2(22);
     right_relation_images = FUN_07B09(22);
@@ -711,7 +711,7 @@ int far FUN_650B2(int p1, int p2, long * p3, long * p4)
     plane = wizard_fortresses[p2].plane;
     *p3 = 0;
     *p4 = 0;
-    for (i = 0; i < g_BD92; i++) {
+    for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != p1 && unit_list[i].owner != p2) continue;
         if (unit_list[i].plane != plane) continue;
         if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {

@@ -13,7 +13,7 @@
    FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by g_C582, values from
    g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
-   otherwise its f_14 share, among the g_BD94 records of the same f_12, of wizard_records[f_12].f_356.
+   otherwise its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free lair_sites record or FUN_451E0 giving combat_target_idx;
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
@@ -726,7 +726,7 @@ int far FUN_9DF98(int city)
         }
     } else {
         total = 0;
-        for (i = 0; i < g_BD94; i++) {
+        for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == city_list[city].owner) {
                 total += city_list[i].population;
             }

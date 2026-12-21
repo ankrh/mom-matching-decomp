@@ -151,7 +151,7 @@ int far FUN_ECB6F(register int p1)
         if (city_list[p1].road_connections[i]) {
             for (j = 0; j < 8; j++) {
                 n = i * 8 + j;
-                if (n < g_BD94 && n != p1 && FUN_103A4(n, city_list[p1].road_connections)) {
+                if (n < city_count && n != p1 && FUN_103A4(n, city_list[p1].road_connections)) {
                     if (city_list[p1].race == city_list[n].race)
                         total += city_list[n].population / 2;
                     else
@@ -609,7 +609,7 @@ void far FUN_EDB58(void)
     register int i;
     register int j;
 
-    for (i = 0; i < g_BD94; i++) {
+    for (i = 0; i < city_count; i++) {
         x = city_list[i].x;
         y = city_list[i].y;
         plane = city_list[i].plane;
