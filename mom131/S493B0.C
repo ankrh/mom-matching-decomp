@@ -354,7 +354,7 @@ int far FUN_4A278(void)
     return g_C08E;
 }
 
-void far FUN_4A356(void)
+int far FUN_4A356(void)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
