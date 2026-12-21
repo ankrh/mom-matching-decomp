@@ -3,7 +3,8 @@
    FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20.
    * FUN_M05A09: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
    FUN_07215 does nothing.
-   FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in g_M5BAC. */
+   FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in g_M5BAC.
+   FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in g_912C. */
 #include "MOM.H"
 void far FUN_M05A09(int argc, char **argv)
 {
@@ -412,7 +413,7 @@ void far FUN_M06694(void)
 
 void far FUN_395EF(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_912C = (struct s_912C far *)FUN_07F20(FUN_082A0("SPELLDAT", 0, 0, 0xD7, 0x24));
 }
 
 void far FUN_M066EE(void)
