@@ -5,7 +5,8 @@
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
-   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes. */
+   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
+   * FUN_BC4B9 clears ten bytes at separate data offsets. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -676,7 +677,16 @@ void far FUN_M47CED(void)
 
 void far FUN_BC4B9(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0);
+    g_M63B4 = 0;
+    g_M6406 = 0;
+    g_M6482 = 0;
+    g_M6497 = 0;
+    g_M64AC = 0;
+    g_M6458 = 0;
+    g_M646D = 0;
+    g_M6362 = 0;
+    g_M61E2 = 0;
+    g_M62FB = 0;
 }
 
 void far FUN_M483A0(void)

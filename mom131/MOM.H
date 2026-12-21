@@ -3642,5 +3642,7 @@ extern int g_E8BE;
 extern char g_E8B2[];
 extern unsigned g_E8B0;
 extern char g_56E8[];
+extern char g_M63B4, g_M6406, g_M6482, g_M6497, g_M64AC;
+extern char g_M6458, g_M646D, g_M6362, g_M61E2, g_M62FB;
 void far FUN_3A8F0(void);
 void far FUN_3A8F5(void);
