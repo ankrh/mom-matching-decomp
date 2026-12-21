@@ -118,6 +118,8 @@
    else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
    FUN_1E8A2: for entry n of g_E8AC, lowers the int at far f_1A:f_22 by 5 percent of the range
    f_1C..f_1E (to f_16 when below 0 percent), not below f_16, using inline asm for the far access.
+   FUN_1E770: for entry n of g_E8AC, raises the int at far f_1A:f_22 by 5 percent of the range
+   f_1C..f_1E (to f_18 when above 100 percent), not above f_18, using inline asm for the far access.
    FUN_1E316: appends a type 6 entry to g_E8AC (rectangle x, y to x+w, y+h, f_16, f_18, f_1C/f_1E
    pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
    key char) and returns its index. */
@@ -2268,10 +2270,44 @@ void far FUN_1E4F3(int n)
     asm mov es:[bx], ax
     asm pop es
 }
-void far FUN_1E770(int p1)
+void far FUN_1E770(int n)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int pct;
+    int range;
+    int val;
+    int vseg;
+    int voff;
+    long step;
+
+    vseg = g_E8AC[n].f_1A;
+    voff = (int)g_E8AC[n].f_22;
+    /* Assembly: far accesses that save ES, this read and the write below (ASSEMBLY.md). */
+    asm push es
+    asm mov cx, vseg
+    asm mov bx, voff
+    asm mov es, cx
+    asm mov ax, word ptr es:[bx]
+    asm mov val, ax
+    asm pop es
+    range = (int)g_E8AC[n].f_1E - (int)g_E8AC[n].f_1C;
+    pct = (int)((val - (int)g_E8AC[n].f_1C) * 100L / range);
+    pct += 5;
+    if (pct > 100) {
+        val = g_E8AC[n].f_18;
+    } else {
+        step = pct * (long)range / 100;
+        val = (int)g_E8AC[n].f_1C + (int)step;
+    }
+    if (g_E8AC[n].f_18 < val) {
+        val = g_E8AC[n].f_18;
+    }
+    asm push es
+    asm mov ax, val
+    asm mov cx, vseg
+    asm mov bx, voff
+    asm mov es, cx
+    asm mov word ptr es:[bx], ax
+    asm pop es
 }
 
 void far FUN_1E8A2(int n)
