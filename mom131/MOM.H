@@ -995,6 +995,7 @@ void far FUN_61F97(int);
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CCC far *g_9CCC;
+int far FUN_457A2(int, int, int);
 extern unsigned char (far *g_9CD0)[40][60];
 extern unsigned (far *g_9CDC)[40][60];
 extern int far *g_9D4C[];
