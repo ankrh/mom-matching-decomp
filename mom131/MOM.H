@@ -998,7 +998,7 @@ int far FUN_77930(int);
 void far FUN_F3E70(void);
 void far FUN_F4477(int);
 void far FUN_EEC69(int, int, int, int);
-void far FUN_F419C(int);
+int far FUN_F419C(int);
 int far FUN_F3F51(int);
 void far FUN_F3877(void);
 int far FUN_F3092(void);

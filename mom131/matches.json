@@ -1923,6 +1923,7 @@
     {"file": "SF2EF0.C", "routine": "_FUN_F34EA", "target": "0xF34EA"},
     {"file": "SF2EF0.C", "routine": "_FUN_F3877", "target": "0xF3877"},
     {"file": "SF2EF0.C", "routine": "_FUN_F3E70", "target": "0xF3E70"},
-    {"file": "SF2EF0.C", "routine": "_FUN_F3F51", "target": "0xF3F51"}
+    {"file": "SF2EF0.C", "routine": "_FUN_F3F51", "target": "0xF3F51"},
+    {"file": "SF2EF0.C", "routine": "_FUN_F419C", "target": "0xF419C"}
   ]
 }

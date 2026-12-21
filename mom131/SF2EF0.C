@@ -5,6 +5,7 @@
  * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each g_9EC2 entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  * FUN_F3F51: counts down g_9ECA f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets g_9ECA f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its g_9ECA f_52 spell's g_912C f_1A is at least spell 0xBF's.
+ * FUN_F419C: from turn 100 (g_BD90), counts down g_9ECA f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -294,11 +295,47 @@ int far FUN_F3F51(register int p)
     g_9ECA[p].f_49A = mode;
 }
 
-void far FUN_F419C(int p1)
+int far FUN_F419C(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int chance;
+    int i;
+
+    if (g_BD90 < 100) return 0;
+    g_9ECA[p].f_4AA--;
+    if (g_9ECA[p].f_4AA > 0) return 0;
+    g_9ECA[p].f_4AA = FUN_0FFA8(10) + 15;
+    g_9ECA[p].f_49E[5] = 3;
+    for (i = 0; i < g_BD9C; i++) {
+        g_9ECA[p].f_49E[i] = 0;
+        if (i == p) continue;
+        if (g_9ECA[p].f_128[i] != 1) continue;
+        if (g_9ECA[p].f_158[i] == 3 || g_9ECA[p].f_52 == 0x5A) {
+            g_9ECA[p].f_49E[i] = 3;
+            if (g_9ECA[p].f_18 == 0) {
+                if (FUN_0FFA8(10) <= 4) g_9ECA[p].f_49E[i] = 4;
+            } else if (g_9ECA[p].f_18 == 1) {
+                if (FUN_0FFA8(10) <= 2) g_9ECA[p].f_49E[i] = 4;
+            } else if (g_9ECA[p].f_18 >= 3) {
+                if (FUN_0FFA8(10) == 1) g_9ECA[p].f_49E[i] = 4;
+            }
+            continue;
+        }
+        if ((g_9ECA[p].f_158[i] == 2 || g_9ECA[p].f_158[i] == 1 || g_9ECA[p].f_4B0[i] != 0)
+            && g_9ECA[i].f_52 != 0xD5) continue;
+        chance = g_9ECA[p].f_152[i] < 0 ? -g_9ECA[p].f_152[i] / 2 + 50
+                                        : (100 - g_9ECA[p].f_152[i]) / 4;
+        if (g_9ECA[p].f_18 == 4 && g_9ECA[p].f_1A0[i] < 0)
+            chance -= g_1FC8[15];
+        else
+            chance += g_1FC8[g_9ECA[p].f_18 + 11];
+        chance += g_9ECA[p].f_1A0[i];
+        if (g_9ECA[i].f_52 == 0xD5) chance += 50;
+        if (FUN_0FFA8(100) < chance) {
+            g_9ECA[p].f_49E[i] = 2;
+            if (FUN_0FFA8(100) < chance && FUN_0FFA8(100) < chance)
+                g_9ECA[p].f_49E[i] = 3;
+        }
+    }
 }
 
 void far FUN_F4477(int p1)
