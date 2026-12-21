@@ -15,17 +15,17 @@
    FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
-   FUN_07F72: sets g_E5CC to the argument minus one and g_E5CA to 4, then passes both to farfree.
+   FUN_07F72: points g_E5CA at offset 4 of the segment before the argument and passes it to farfree.
    FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
+#include <dos.h>
 #include "MOM.H"
 unsigned g_D498;
 char g_D49A[100];
 char g_D4FE[20];
 char g_D512[30];
 char g_D530[4250];
-int g_E5CA;
-int g_E5CC;
+void far *g_E5CA;
 char g_7278[4] = {0, 0, 0, 0};
 unsigned g_727C = 0x100;
 void far FUN_07AAB(void)
@@ -79,10 +79,10 @@ int far FUN_07B8F(int p1)
 {
     register int size = p1;
     volatile int result;
-    *(void far **)&g_E5CA = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
-    if (*(void far **)&g_E5CA == 0)
+    g_E5CA = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
+    if (g_E5CA == 0)
         FUN_07F93(1, size);
-    result = g_E5CC + 1;
+    result = FP_SEG(g_E5CA) + 1;
     FUN_07A7D(result, 4, 0x12fa);
     FUN_07A7D(result, 6, 0x4ecf);
     FUN_07A7D(result, 8, size);
@@ -94,10 +94,10 @@ int far FUN_07B8F(int p1)
 int far FUN_07C2E(int p1)
 {
     int result;
-    *(void far **)&g_E5CA = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
-    if (*(void far **)&g_E5CA == 0)
+    g_E5CA = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
+    if (g_E5CA == 0)
         return 0;
-    result = g_E5CC + 1;
+    result = FP_SEG(g_E5CA) + 1;
     FUN_07795();
     return result;
 }
@@ -105,10 +105,10 @@ int far FUN_07C2E(int p1)
 int far FUN_07C78(unsigned p1)
 {
     int result;
-    *(void far **)&g_E5CA = farmalloc(((unsigned long)p1 << 4) + 16);
-    if (*(void far **)&g_E5CA == 0)
+    g_E5CA = farmalloc(((unsigned long)p1 << 4) + 16);
+    if (g_E5CA == 0)
         return 0;
-    result = g_E5CC + 1;
+    result = FP_SEG(g_E5CA) + 1;
     FUN_07795();
     return result;
 }
@@ -209,9 +209,8 @@ unsigned long far FUN_07F43(unsigned p1, unsigned p2)
 
 void far FUN_07F72(int p1)
 {
-    g_E5CC = p1 - 1;
-    g_E5CA = 4;
-    farfree(g_E5CA, g_E5CC);
+    g_E5CA = MK_FP(p1 - 1, 4);
+    farfree(g_E5CA);
 }
 
 void far FUN_07F93(int p1, int p2)

@@ -328,7 +328,7 @@ void far *far farmalloc(unsigned long);
 extern int g_785A, g_785C, g_785E, g_7860;
 void far FUN_104BC(int, int, int, int);
 int far FUN_104D9(char *, char *, char *, char *, int, int, int, int);
-void far farfree(int, int);
+void far farfree(void far *);
 void far FUN_07F72(int);
 void far FUN_122DD(int);
 void far FUN_1238D(int);
@@ -3126,7 +3126,8 @@ extern struct s_D494 *g_D494;
 /* SEBF00.C */
 extern int g_D496;
 /* S07AA0.C */
-extern int g_E5CC, g_E5CA;
+extern int g_E5CC;
+extern void far *g_E5CA;
 extern char g_D530[], g_D512[], g_D4FE[], g_D49A[];
 extern unsigned g_D498;
 /* S08240.C */
