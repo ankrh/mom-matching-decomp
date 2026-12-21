@@ -180,14 +180,14 @@ void far FUN_F3E70(void)
     g_90F2[1] = g_90FE[1];
 }
 
-void far FUN_F3F51(void)
+void far FUN_F3F51(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F419C(void)
+void far FUN_F419C(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD256);

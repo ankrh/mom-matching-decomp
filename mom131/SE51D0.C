@@ -17,7 +17,7 @@
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  */
 #include "MOM.H"
-void far FUN_E51D0(void)
+void far FUN_E51D0(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD256);
