@@ -8,6 +8,7 @@
  * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
  * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
+ * FUN_53E75: draws up to 8 entries (4 on the first page when g_C178 is 1) of an s_5DDD5 list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
  * FUN_543D4: handles list navigation and determines the number of entries to display.
@@ -715,10 +716,52 @@ void far FUN_53E02(int flags, register int *out)
     *out = value;
 }
 
-void far FUN_53E75(int p1, int p2, int p3, int p4, int p5, int p6)
+void far FUN_53E75(int x, int y, int list, int count, int start, int p6)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    int px;
+    int py;
+    char colors[5];
+    register int i;
+    register int s = start;
+
+    n = 8;
+    if (s + n > count)
+        n = count - s;
+    if (s == 0 && g_C178 == 1)
+        n = 4;
+    colors[0] = 0xc5;
+    colors[1] = 0xff;
+    colors[2] = 0x50;
+    colors[3] = 0xff;
+    FUN_0C6BD(2, colors);
+    FUN_0C5D5(2, 0xf, 0, 0);
+    FUN_0C62F(0xfb);
+    FUN_0C662(1);
+    py = y;
+    for (i = 0; i < n; i++) {
+        px = x;
+        if (n > 4 && i > 3) {
+            px += 0x6b;
+            if (i == 4)
+                py = y;
+        }
+        if (((struct s_5DDD5 *)list)->f_550[i + s] != -1) {
+            FUN_13913(px - 1, py - 1, g_97A4[i]);
+            if (((struct s_5DDD5 *)list)->f_4B0[i + s] == -99L) {
+                FUN_13913(px, py, g_97F8[3]);
+                if (((struct s_5DDD5 *)list)->f_5A0[i + s] > 0) {
+                    FUN_61AD4(((struct s_5DDD5 *)list)->f_5A0[i + s], p6);
+                    FUN_1530B(px - 2, py - 2, p6);
+                } else
+                    FUN_13913(px, py, ((struct s_5DDD5 *)list)->f_550[i + s]);
+            } else
+                FUN_13913(px, py, ((struct s_5DDD5 *)list)->f_550[i + s]);
+        }
+        FUN_0CC63(px + 0x13, py + 5, ((struct s_5DDD5 *)list)->f_000[i + s]);
+        py += 0x11;
+    }
+    FUN_61E5C();
 }
 
 void far FUN_54033()

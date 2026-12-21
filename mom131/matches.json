@@ -893,6 +893,7 @@
     {"file": "S52040.C", "routine": "_FUN_539B1", "target": "0x539B1"},
     {"file": "S52040.C", "routine": "_FUN_53B82", "target": "0x53B82"},
     {"file": "S52040.C", "routine": "_FUN_53E02", "target": "0x53E02"},
+    {"file": "S52040.C", "routine": "_FUN_53E75", "target": "0x53E75"},
     {"file": "S52040.C", "routine": "_FUN_54314", "target": "0x54314"},
     {"file": "S52040.C", "routine": "_FUN_54375", "target": "0x54375"},
     {"file": "S52040.C", "routine": "_FUN_543D4", "target": "0x543D4"},
