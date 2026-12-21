@@ -15,6 +15,7 @@
  * FUN_395EA does nothing.
  * FUN_395EF loads the SPELLDAT.LBX records into g_912C.
  * FUN_3961C loads the BUILDDAT.LBX records into g_938C.
+ * FUN_39649 does nothing.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
