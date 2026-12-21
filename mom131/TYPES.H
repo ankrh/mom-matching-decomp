@@ -690,10 +690,10 @@ struct Control {
     char hotkey;   /* upper-cased key that picks it; 0 for none */
     char pad25[0x26 - 0x25];
 };
-struct s_E5FC {
-    char f_00[9];
-    char f_09;
-    int f_0A;
+struct Emm_Handle {
+    char name[9];
+    char reserved;   /* 0 an LBX file kept across programs; 1 counted against the EMM reserve, freed before exec */
+    int handle;
 };
 struct Magic_Exe_Race_Type {
     char *name;

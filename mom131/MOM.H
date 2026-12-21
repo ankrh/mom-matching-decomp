@@ -3137,7 +3137,7 @@ extern int g_E5D4, g_E5D2, g_E5D0, g_E5CE;
 /* S093A0.C */
 extern int g_E5E8, g_E5E6;
 /* S09750.C */
-extern struct s_E5FC g_E5FC[];
+extern struct Emm_Handle emm_handles[];
 extern int g_E5FA, g_E5F8, g_E5F6, g_E5F4;
 extern char g_E5F2[];
 extern int g_E5F0, g_E5EE, g_E5EC, g_E5EA;

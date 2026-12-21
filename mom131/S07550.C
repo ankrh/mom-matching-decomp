@@ -120,7 +120,7 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
         asm mov bx, i
         asm int INT_DOS
     }
-    /* Free the EMS handles of the g_E5FC records whose f_09 is 1 (FUN_0A960); FUN_07689's
+    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (FUN_0A960); FUN_07689's
        FUN_0A92A frees them all. */
     FUN_0A960();
     execl(name, name, arg1, arg2, arg3, 0);
