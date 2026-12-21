@@ -13,7 +13,8 @@
    FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
    FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
    FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
-   FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59. */
+   FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
+   * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -817,9 +818,10 @@ void far FUN_M3F42A(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M3F68E(void)
+void far FUN_M3F68E(int plane, int x, int y, int value)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (x >= 0 && x < 60 && y >= 0 && y < 40)
+        g_9CB0[plane][y][x] = value;
 }
 
 void far FUN_M3F6CC(void)

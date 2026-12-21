@@ -3331,6 +3331,7 @@ extern struct s_9CC0 far *g_9CC0;
 extern struct s_9CBC far *g_9CBC;
 extern unsigned char (far *g_9CB8)[40][60];
 extern char (far *g_9CB4)[40][60], (far *g_9CB0)[40][60], (far *g_9CAC)[6][40][60];
+void far FUN_M3F68E(int plane, int x, int y, int value);
 extern unsigned char far *g_9CA8;
 extern struct s_9CA4 far *g_9CA4;
 extern char far *g_9CA0, far *g_9C9C;
