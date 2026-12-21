@@ -87,7 +87,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     int i;
     int unit;
 
-    g_C8B0 = 0;
+    ai_idle_turns = 0;
     g_C408 = 0;
     if (combat_target_type == 1 && p08 != 5) g_C408 = 1;
     opponent_fled = 0;
@@ -135,7 +135,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     }
     if (background_music == 1) FUN_2467B(g_C41C);
     g_C406 = 0;
-    g_C8B2 = 1;
+    ai_defend_walls = 1;
     g_C58A = -1;
     FUN_0F4C8();
     FUN_138DC(g_973C);

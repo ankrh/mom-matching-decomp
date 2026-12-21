@@ -31,7 +31,7 @@ void far FUN_6C5C7(void)
     int i;
 
     g_C406 = 1;
-    g_C8B0++;
+    ai_idle_turns++;
     g_C51C++;
     g_C438 = 1;
     g_C58A = -1;

@@ -1,5 +1,5 @@
 /* FUN_83180(): runs FUN_F2840, FUN_1278A and FUN_767A0, calls FUN_13913(16, 10, g_946E), then FUN_1291A.
-   FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, g_C8AC).
+   FUN_831AD(): runs FUN_1295D, then calls FUN_923B5(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
@@ -33,7 +33,7 @@ void far FUN_83180(void)
 void far FUN_831AD(void)
 {
     FUN_1295D();
-    FUN_923B5(16, 10, g_C8AC);
+    FUN_923B5(16, 10, combat_caster);
 }
 int far FUN_831CB(int unit)
 {
@@ -42,7 +42,7 @@ int far FUN_831CB(int unit)
 
     ret = 1;
     flag = 0;
-    g_C8AC = unit;
+    combat_caster = unit;
     if (unit > 19) {
         pl = unit - 20;
     } else {
@@ -98,7 +98,7 @@ int far FUN_831CB(int unit)
         if (spell > 0 && unit < 20) {
             battle_units[unit].target_idx = unit;
             if (battle_units[unit].owner != 0)
-                g_C8B0 = -1;
+                ai_idle_turns = -1;
         }
     }
 

@@ -175,54 +175,54 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     int u;
 
     FUN_07AAB();
-    g_C8AA = FUN_07B09(0x40);
-    g_C8A8 = FUN_07B09(0x1E);
-    g_C8AA[0] = 0x63;
-    g_C8A8[0] = 0x35;
-    g_C8AA[1] = 0x2C;
-    g_C8A8[1] = 0x2E;
-    g_C8AA[2] = 0xB3;
-    g_C8A8[2] = 0;
-    g_C8AA[3] = 0xA4;
-    g_C8A8[3] = 0x43;
-    g_C8AA[4] = 0xAF;
-    g_C8A8[4] = 0x58;
-    g_C8AA[5] = 0xB5;
-    g_C8A8[5] = 0xA2;
-    g_C8AA[6] = 0x1F;
-    g_C8A8[6] = 0xA5;
-    g_C8AA[7] = 0x10;
-    g_C8A8[7] = 0x59;
-    g_C8AA[8] = 8;
-    g_C8A8[8] = 0x59;
-    g_C8AA[9] = 2;
-    g_C8A8[9] = 0x59;
-    g_C8AA[10] = 0x15;
-    g_C8A8[10] = 0;
-    g_C8AA[11] = 7;
-    g_C8A8[11] = 0x46;
-    g_C8AA[12] = 0x18;
-    g_C8A8[12] = 5;
-    g_C8AA[13] = 0x7B;
-    g_C8A8[13] = 0x49;
-    g_C8AA[14] = 0x36;
-    g_C8AA[15] = 0x3E;
-    g_C8AA[16] = 0x3F;
-    g_C8AA[17] = 0x38;
-    g_C8AA[18] = 0x29;
-    g_C8AA[19] = 0x45;
-    g_C8AA[20] = 0x5E;
-    g_C8AA[21] = 0x56;
-    g_C8AA[22] = 0x83;
-    g_C8AA[23] = 0x7C;
-    g_C8AA[24] = 0x82;
-    g_C8AA[25] = 0x79;
-    g_C8AA[26] = 0x8D;
-    g_C8AA[27] = 4;
-    g_C8AA[28] = 0x8A;
-    g_C8AA[29] = 0x7E;
-    g_C8AA[30] = 0x90;
-    g_C8AA[31] = 0x8F;
+    enchantment_spells = FUN_07B09(0x40);
+    combat_spell_spells = FUN_07B09(0x1E);
+    enchantment_spells[0] = 0x63;
+    combat_spell_spells[0] = 0x35;
+    enchantment_spells[1] = 0x2C;
+    combat_spell_spells[1] = 0x2E;
+    enchantment_spells[2] = 0xB3;
+    combat_spell_spells[2] = 0;
+    enchantment_spells[3] = 0xA4;
+    combat_spell_spells[3] = 0x43;
+    enchantment_spells[4] = 0xAF;
+    combat_spell_spells[4] = 0x58;
+    enchantment_spells[5] = 0xB5;
+    combat_spell_spells[5] = 0xA2;
+    enchantment_spells[6] = 0x1F;
+    combat_spell_spells[6] = 0xA5;
+    enchantment_spells[7] = 0x10;
+    combat_spell_spells[7] = 0x59;
+    enchantment_spells[8] = 8;
+    combat_spell_spells[8] = 0x59;
+    enchantment_spells[9] = 2;
+    combat_spell_spells[9] = 0x59;
+    enchantment_spells[10] = 0x15;
+    combat_spell_spells[10] = 0;
+    enchantment_spells[11] = 7;
+    combat_spell_spells[11] = 0x46;
+    enchantment_spells[12] = 0x18;
+    combat_spell_spells[12] = 5;
+    enchantment_spells[13] = 0x7B;
+    combat_spell_spells[13] = 0x49;
+    enchantment_spells[14] = 0x36;
+    enchantment_spells[15] = 0x3E;
+    enchantment_spells[16] = 0x3F;
+    enchantment_spells[17] = 0x38;
+    enchantment_spells[18] = 0x29;
+    enchantment_spells[19] = 0x45;
+    enchantment_spells[20] = 0x5E;
+    enchantment_spells[21] = 0x56;
+    enchantment_spells[22] = 0x83;
+    enchantment_spells[23] = 0x7C;
+    enchantment_spells[24] = 0x82;
+    enchantment_spells[25] = 0x79;
+    enchantment_spells[26] = 0x8D;
+    enchantment_spells[27] = 4;
+    enchantment_spells[28] = 0x8A;
+    enchantment_spells[29] = 0x7E;
+    enchantment_spells[30] = 0x90;
+    enchantment_spells[31] = 0x8F;
     FUN_127E3();
 
     side = c > 19 ? c - 20 : battle_units[u].owner;
@@ -254,8 +254,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[u].unit_idx].enchantments & mask) > 0) {
-                        chance = FUN_B207C(spell_data[g_C8AA[j]].cost * 5, battle_units[u].owner,
-                                           spell_data[g_C8AA[j]].realm) + d;
+                        chance = FUN_B207C(spell_data[enchantment_spells[j]].cost * 5, battle_units[u].owner,
+                                           spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
                             unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ mask;
@@ -269,7 +269,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 FUN_07CC2(g_998E);
                                 pic = FUN_08283(g_6868, 0x33, g_998E);
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &spell_data[g_C8AA[j]]);
+                                    FUN_08211(g_C7FC, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -291,8 +291,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     }
                     if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[u].combat_enchantments & mask) > 0) {
-                        chance = FUN_B207C(spell_data[g_C8AA[j]].cost, battle_units[u].owner,
-                                           spell_data[g_C8AA[j]].realm) + d;
+                        chance = FUN_B207C(spell_data[enchantment_spells[j]].cost, battle_units[u].owner,
+                                           spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
                             FUN_07CC2(g_998E);
@@ -306,7 +306,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             }
                             if (*count < 5) {
                                 if (*count < 4) {
-                                    FUN_08211(g_C7FC, 0, &spell_data[g_C8AA[j]]);
+                                    FUN_08211(g_C7FC, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(g_C7FC, g_684B);
                                 } else {
                                     FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);
@@ -372,8 +372,8 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 bit = 1 << j;
                 if ((battle_units[u].combat_spells & bit) > 0 && bit != 0x800 &&
                     (bit != 2 || battle_units[u].confusion != 2)) {
-                    chance = FUN_B207C(spell_data[g_C8A8[j]].cost, other,
-                                       spell_data[g_C8A8[j]].realm) + d;
+                    chance = FUN_B207C(spell_data[combat_spell_spells[j]].cost, other,
+                                       spell_data[combat_spell_spells[j]].realm) + d;
                     chance = 250L * d / chance;
                     if (FUN_0FFA8(250) <= chance + 500) {
                         if (bit == 0x1000) {
@@ -384,7 +384,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {
-                                FUN_08211(g_C7FC, 0, &spell_data[g_C8A8[j]]);
+                                FUN_08211(g_C7FC, 0, &spell_data[combat_spell_spells[j]]);
                                 strcat(g_C7FC, g_684B);
                             } else {
                                 FUN_08C3F(g_6860, 0, g_C7FC, 0x13, 1, 150);

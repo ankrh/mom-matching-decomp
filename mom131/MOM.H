@@ -3004,7 +3004,7 @@ extern int far *g_C8A2, far *g_C89E, far *g_C89A, far *g_C896;
 /* S858B0.C */
 extern int g_C8A6;
 /* S886A0.C */
-extern int g_C8B4, g_C8B2, g_C8B0, g_C8AE, g_C8AC, *g_C8AA, *g_C8A8;
+extern int ai_wall_flags, ai_defend_walls, ai_idle_turns, ai_heroes_attack_all, combat_caster, *enchantment_spells, *combat_spell_spells;
 /* S8B3D0.C */
 extern int g_C8F8, g_C8F6, g_C8F0[], g_C8E8[], g_C8E6, g_C8E4, g_C8E2, g_C8E0, g_C8DE, g_C8DC;
 extern int *g_C8DA, g_C8D8, g_C8D6, *g_C8D4, g_C8D2, g_C8D0;

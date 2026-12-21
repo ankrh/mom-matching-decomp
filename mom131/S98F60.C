@@ -579,7 +579,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
     int r2, r1, flag;
 
     if (battle_units[a].owner)
-        g_C8B0 = -1;
+        ai_idle_turns = -1;
     if (b != 99) {
         x = battle_units[b].x;
         y = battle_units[b].y;
@@ -767,7 +767,7 @@ int far FUN_9B590(int a, int b, int f)
   if (battle_units[a].target_idx == b)
     r += 10;
 
-  if ((g_C8B4 & 1) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
+  if ((ai_wall_flags & 1) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].abilities & 0x800) == 0 && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0) {
     if (FUN_9F046(battle_units[b].x, battle_units[b].y) > 0) {
       if (battle_units[b].x != 8 || battle_units[b].y != 12)
@@ -781,7 +781,7 @@ int far FUN_9B590(int a, int b, int f)
     }
   }
 
-  if ((g_C8B4 & 2) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
+  if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0
       && FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0) {
     FUN_87036(0x60, a, loc, 0);
