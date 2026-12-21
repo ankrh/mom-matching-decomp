@@ -2865,7 +2865,7 @@
   "g_9992": {"WIZARDS.EXE": "ds:0x9992"},
   "g_9994": {"WIZARDS.EXE": "ds:0x9994"},
   "g_9996": {"WIZARDS.EXE": "ds:0x9996"},
-  "g_9998": {"WIZARDS.EXE": "ds:0x9998", "MAGIC.EXE": "ds:0x61B8"},
+  "random_events": {"WIZARDS.EXE": "ds:0x9998", "MAGIC.EXE": "ds:0x61B8"},
   "g_999C": {"WIZARDS.EXE": "ds:0x999C"},
   "g_999E": {"WIZARDS.EXE": "ds:0x999E"},
   "g_99C2": {"WIZARDS.EXE": "ds:0x99C2"},

@@ -2726,7 +2726,7 @@ extern int g_999C;
 /* M05A00.C */
 extern char g_M61BC[];
 /* S3A900.C */
-extern struct s_9998 far *g_9998;
+extern struct Random_Events far *random_events;
 extern int g_9996, g_9994, g_9992;
 /* M05A00.C */
 extern char g_M61B2[];

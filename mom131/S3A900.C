@@ -24,7 +24,7 @@ int g_9990;
 int g_9992;
 int g_9994;
 int g_9996;
-struct s_9998 far *g_9998;
+struct Random_Events far *random_events;
 int g_999C;
 struct s_999E g_999E[9];
 char g_99C2;
@@ -679,11 +679,11 @@ void far FUN_3BE07(void)
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
     strcpy(g_BFBC, race_types[city_list[g_9644].race].name);
-    if (g_9998->f_24 == 2 && g_9998->f_28 == g_9644) {
+    if (random_events->plague_status == 2 && random_events->plague_city == g_9644) {
         g_BC06 = 0x300;
         strcat(g_BFBC, " (Plague)");
     }
-    if (g_9998->f_44 == 2 && g_9998->f_46 == g_9644) {
+    if (random_events->population_boom_status == 2 && random_events->population_boom_city == g_9644) {
         g_BC06 = 0x301;
         strcat(g_BFBC, " (Pop. Boom)");
     }

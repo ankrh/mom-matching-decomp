@@ -42,7 +42,7 @@ void far FUN_D5540(int size)
     wizard_fortresses = (struct Fortress_Site far *)FUN_07F20(FUN_07B8F(3));
     tower_sites = (struct Tower_Site far *)FUN_07F20(FUN_07B8F(3));
     lair_sites = (struct Lair_Site far *)FUN_07F20(FUN_07B8F(0x15F));
-    g_9998 = (struct s_9998 far *)FUN_07F20(FUN_07B8F(7));
+    random_events = (struct Random_Events far *)FUN_07F20(FUN_07B8F(7));
     player_heroes = (struct Player_Hero far *)FUN_07F20(FUN_07B8F(0x25));
     item_list = (struct Item_Record far *)FUN_07F20(FUN_07B8F(0x1B1));
     g_913A = (char far *)FUN_07F20(FUN_07B8F(0x11));

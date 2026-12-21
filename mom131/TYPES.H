@@ -518,26 +518,56 @@ struct Wizard_Record {
     int primary_realm; /* realm with the most spell books, 0 Nature .. 4 Death */
     int secondary_realm; /* realm with the next most */
 };
-struct s_9998 {
-    int f_00, f_02, f_04, f_06, f_08, f_0A, f_0C, f_0E;
-    int f_10, f_12, f_14, f_16, f_18, f_1A, f_1C, f_1E;
-    int f_20, f_22, f_24, f_26, f_28, f_2A, f_2C, f_2E;
-    int f_30, f_32, f_34, f_36, f_38, f_3A, f_3C, f_3E;
-    int f_40, f_42;
-    int f_44;
-    int f_46;
-    int f_48, f_4A;
-    int f_4C;
-    int f_4E;
-    int f_50;
-    int f_52;
-    int f_54;
-    int f_56;
-    int f_58;
-    int f_5A;
-    int f_5C;
-    int f_5E;
-    int f_60;
+struct Random_Events {
+    int last_event_turn;   /* turn of the last event; 50 in a new game */
+    int meteor_status;   /* 0 none, 1 new this turn, 2 lasting, 3 events off; each _status alike */
+    int meteor_player;
+    int meteor_city;   /* city_list index */
+    int gift_status;
+    int gift_player;
+    int gift_item;   /* item index */
+    int disjunction_status;
+    int marriage_status;
+    int marriage_player;
+    int marriage_city;   /* the neutral city that joins */
+    int marriage_player_city;   /* a city of the event's player */
+    int earthquake_status;
+    int earthquake_player;
+    int earthquake_city;
+    int pirates_status;
+    int pirates_player;
+    int pirates_gold;
+    int plague_status;
+    int plague_player;
+    int plague_city;
+    int plague_duration;   /* turns it has lasted; each _duration alike */
+    int rebellion_status;
+    int rebellion_player;
+    int rebellion_city;
+    int donation_status;
+    int donation_player;
+    int donation_gold;
+    int depletion_status;
+    int depletion_player;
+    int depletion_city;
+    int new_mine_status;
+    int new_mine_city;
+    int new_mine_player;
+    int population_boom_status;
+    int population_boom_city;
+    int population_boom_player;
+    int population_boom_duration;
+    int good_moon_status;
+    int good_moon_duration;
+    int bad_moon_status;
+    int bad_moon_duration;
+    int red_conjunction_status;
+    int red_conjunction_duration;
+    int green_conjunction_status;
+    int green_conjunction_duration;
+    int blue_conjunction_status;
+    int blue_conjunction_duration;
+    int mana_short_status;   /* its duration is the word after the record, at offset 0x62 */
 };
 struct Spell_Book_Page {
     char title[0x10];

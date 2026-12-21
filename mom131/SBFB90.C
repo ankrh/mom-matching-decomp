@@ -12,8 +12,8 @@
    FUN_C039E: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - FUN_C22BC(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the FUN_C008C tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is positive, and returns it.
    FUN_C066D: returns 0 if city_list record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + FUN_ECABC(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - FUN_C22BC(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the FUN_C008C tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
    FUN_C0985: returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
-   FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's wizard_fortresses location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
-   FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if g_9998 f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FEA[g_BD96][0] percent for owners other than 0, floors it at 0 and returns it.
+   FUN_C0A7B: returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's wizard_fortresses location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
+   FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FEA[g_BD96][0] percent for owners other than 0, floors it at 0 and returns it.
    FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's wizard_fortresses f_03 is set and a city_list city stands at its f_00/f_01; counts the unit_list units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
@@ -34,7 +34,7 @@
    FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
    FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the FUN_C008C tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
    FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down FUN_C0985's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
-   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if g_9998 f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
+   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
  */
 #include "MOM.H"
 int g_6E9E[6] = {0, 10, 20, 30, 45, 60};
@@ -411,7 +411,7 @@ int far FUN_C0A7B(int i)
     int n;
 
     owner = city_list[i].owner;
-    if (g_9998->f_60 == 2) {
+    if (random_events->mana_short_status == 2) {
         return 0;
     }
     if (city_list[i].population == 0 || owner == 5) {
@@ -476,19 +476,19 @@ int far FUN_C0A7B(int i)
     for (k = 0; k < count; k++) {
         n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
     }
-    if (wizard_records[owner].spell_books[4] != 0 && g_9998->f_4C == 2) {
+    if (wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2) {
         n -= base / 2;
     }
-    if (wizard_records[owner].spell_books[3] != 0 && g_9998->f_50 == 2) {
+    if (wizard_records[owner].spell_books[3] != 0 && random_events->bad_moon_status == 2) {
         n -= base / 2;
     }
     if (n < 0) {
         n = 0;
     }
-    if (wizard_records[owner].spell_books[3] != 0 && g_9998->f_4C == 2) {
+    if (wizard_records[owner].spell_books[3] != 0 && random_events->good_moon_status == 2) {
         n += base;
     }
-    if (wizard_records[owner].spell_books[4] != 0 && g_9998->f_50 == 2) {
+    if (wizard_records[owner].spell_books[4] != 0 && random_events->bad_moon_status == 2) {
         n += base;
     }
     return n;
@@ -526,7 +526,7 @@ int far FUN_C0EF0(int i)
     if ((signed char)city_list[i].city_spells[0x10] > 0) {
         n *= 2;
     }
-    if (g_9998->f_44 != 0 && g_9998->f_46 == i) {
+    if (random_events->population_boom_status != 0 && random_events->population_boom_city == i) {
         n *= 2;
     }
     pct = 0;
@@ -1676,7 +1676,7 @@ int far FUN_C3E0C(int i, int *out)
         out[k] = 0;
     }
     owner = city_list[i].owner;
-    if (g_9998->f_60 == 2) {
+    if (random_events->mana_short_status == 2) {
         return 0;
     }
     if (city_list[i].population == 0 || owner == 5) {
@@ -1708,16 +1708,16 @@ int far FUN_C3E0C(int i, int *out)
         out[13] = base;
         base *= 2;
     }
-    if ((wizard_records[owner].spell_books[4] != 0 && g_9998->f_4C == 2)
-        || (wizard_records[owner].spell_books[3] != 0 && g_9998->f_50 == 2)) {
+    if ((wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2)
+        || (wizard_records[owner].spell_books[3] != 0 && random_events->bad_moon_status == 2)) {
         out[2] = (out[2] + 1) / 2;
         out[3] = (out[3] + 1) / 2;
         out[4] = (out[4] + 1) / 2;
         out[5] = (out[5] + 1) / 2;
         out[13] = (out[13] + 1) / 2;
     }
-    if ((wizard_records[owner].spell_books[3] != 0 && g_9998->f_4C == 2)
-        || (wizard_records[owner].spell_books[4] != 0 && g_9998->f_50 == 2)) {
+    if ((wizard_records[owner].spell_books[3] != 0 && random_events->good_moon_status == 2)
+        || (wizard_records[owner].spell_books[4] != 0 && random_events->bad_moon_status == 2)) {
         out[2] += out[2];
         out[3] += out[3];
         out[4] += out[4];

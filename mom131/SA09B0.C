@@ -4,7 +4,7 @@
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
-   events from g_9998, then the g_9B96, g_9BE8, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
+   events from random_events, then the g_9B96, g_9BE8, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
    g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
@@ -70,14 +70,14 @@ int far FUN_A0A45(int show_empty)
     }
     total = g_9B94 + g_9C38 + g_9B42 + g_9C62 + g_9C77 + g_9BE6 + g_9C8C + g_9C4D;
     if (show_empty == 1) {
-        if (g_9998->f_24 == 2 && g_9998->f_26 == 0) random++;
-        if (g_9998->f_44 == 2 && g_9998->f_48 == 0) random++;
-        if (g_9998->f_4C == 2) random++;
-        if (g_9998->f_50 == 2) random++;
-        if (g_9998->f_54 == 2) random++;
-        if (g_9998->f_58 == 2) random++;
-        if (g_9998->f_5C == 2) random++;
-        if (g_9998->f_60 == 2) random++;
+        if (random_events->plague_status == 2 && random_events->plague_player == 0) random++;
+        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) random++;
+        if (random_events->good_moon_status == 2) random++;
+        if (random_events->bad_moon_status == 2) random++;
+        if (random_events->red_conjunction_status == 2) random++;
+        if (random_events->green_conjunction_status == 2) random++;
+        if (random_events->blue_conjunction_status == 2) random++;
+        if (random_events->mana_short_status == 2) random++;
         total += random;
     }
     if (total == 0) {
@@ -180,14 +180,14 @@ void far FUN_A1129(int show_empty)
 
     n = 0;
     if (show_empty != 0) {
-        if (g_9998->f_24 == 2 && g_9998->f_26 == 0) n++;
-        if (g_9998->f_44 == 2 && g_9998->f_48 == 0) n++;
-        if (g_9998->f_4C == 2) n++;
-        if (g_9998->f_50 == 2) n++;
-        if (g_9998->f_54 == 2) n++;
-        if (g_9998->f_58 == 2) n++;
-        if (g_9998->f_5C == 2) n++;
-        if (g_9998->f_60 == 2) n++;
+        if (random_events->plague_status == 2 && random_events->plague_player == 0) n++;
+        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) n++;
+        if (random_events->good_moon_status == 2) n++;
+        if (random_events->bad_moon_status == 2) n++;
+        if (random_events->red_conjunction_status == 2) n++;
+        if (random_events->green_conjunction_status == 2) n++;
+        if (random_events->blue_conjunction_status == 2) n++;
+        if (random_events->mana_short_status == 2) n++;
     }
     for (i = 0; i < 5; i++) hdr[i] = 0x2F;
     for (i = 0; i < 5; i++) txt[i] = 0x37;
@@ -200,37 +200,37 @@ void far FUN_A1129(int show_empty)
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        if (g_9998->f_24 == 2 && g_9998->f_26 == 0) {
+        if (random_events->plague_status == 2 && random_events->plague_player == 0) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Plague in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[g_9998->f_28]);
+            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[random_events->plague_city]);
             y += 7;
         }
-        if (g_9998->f_44 == 2 && g_9998->f_48 == 0) {
+        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Population Boom in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[g_9998->f_46]);
+            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[random_events->population_boom_city]);
             y += 7;
         }
-        if (g_9998->f_4C == 2) {
+        if (random_events->good_moon_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Good Moon");
             y += 7;
         }
-        if (g_9998->f_50 == 2) {
+        if (random_events->bad_moon_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Bad Moon");
             y += 7;
         }
-        if (g_9998->f_54 == 2) {
+        if (random_events->red_conjunction_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Red Conjunction");
             y += 7;
         }
-        if (g_9998->f_58 == 2) {
+        if (random_events->green_conjunction_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Green Conjunction");
             y += 7;
         }
-        if (g_9998->f_5C == 2) {
+        if (random_events->blue_conjunction_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Blue Conjunction");
             y += 7;
         }
-        if (g_9998->f_60 == 2) {
+        if (random_events->mana_short_status == 2) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Mana Short");
             y += 7;
         }

@@ -50,7 +50,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CB0, 0x960, 2, handle);
     FUN_0AD61();
     FUN_09447(g_9CAC, 0x3840, 2, handle);
-    FUN_09447(g_9998, 100, 1, handle);
+    FUN_09447(random_events, 100, 1, handle);
     FUN_09447(g_9CB4, 0x960, 2, handle);
     FUN_09447(&g_9D22, 0, 2, 1, handle);
     FUN_09447(g_913A, 1, 250, handle);
@@ -108,7 +108,7 @@ void far FUN_38388(int p1)
     FUN_09418(g_9CB0, 0x960, 2, handle);
     FUN_0AD61();
     FUN_09418(g_9CAC, 0x3840, 2, handle);
-    FUN_09418(g_9998, 100, 1, handle);
+    FUN_09418(random_events, 100, 1, handle);
     FUN_09418(g_9CB4, 0x960, 2, handle);
     FUN_09418(&g_9D22, 0, 2, 1, handle);
     FUN_09418(g_913A, 1, 250, handle);

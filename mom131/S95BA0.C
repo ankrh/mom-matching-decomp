@@ -1,7 +1,7 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
    other than 0 or 5 scales each by its g_1FEA[g_BD96] percent.
    FUN_95E3B: totals each player's f_26 income from the magic_nodes sites (halved or doubled by the
-   g_9998 conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds city_list
+   random_events conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds city_list
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by g_BD96.
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
@@ -77,7 +77,7 @@ void far FUN_95E3B(void)
         wizard_records[i].power = 0;
         counts[i] = 0;
     }
-    if (g_9998->f_60 == 2)
+    if (random_events->mana_short_status == 2)
         return;
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner > -1) {
@@ -86,7 +86,7 @@ void far FUN_95E3B(void)
                 wizard_records[owner].power -= 5;
             } else {
                 amount = magic_nodes[i].power * (g_BD98 + 1) / 2;
-                if (g_9998->f_54 == 2) {
+                if (random_events->red_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
                         amount /= 2;
                     if (magic_nodes[i].type == 1)
@@ -94,7 +94,7 @@ void far FUN_95E3B(void)
                     if (magic_nodes[i].type == 2)
                         amount *= 2;
                 }
-                if (g_9998->f_5C == 2) {
+                if (random_events->blue_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
                         amount *= 2;
                     if (magic_nodes[i].type == 1)
@@ -102,7 +102,7 @@ void far FUN_95E3B(void)
                     if (magic_nodes[i].type == 2)
                         amount /= 2;
                 }
-                if (g_9998->f_58 == 2) {
+                if (random_events->green_conjunction_status == 2) {
                     if (magic_nodes[i].type == 0)
                         amount /= 2;
                     if (magic_nodes[i].type == 1)

@@ -8,7 +8,7 @@
    * FUN_M46287: for each player sets f_24 to 10 if f_71 is 1 (else 0), calls FUN_M48853 until f_56 reaches twice the f_5A sum (plus 5 with f_6E), counting the calls in f_25E, then resets f_25A..f_262, f_2A..f_2C, f_264[5][12], f_4E, f_52, f_482 flags, f_28, f_58 and sets f_120[0..3] and each f_76[j].f_00 to -1.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
-   * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
+   * FUN_M47C2B sets random_events's f_00 to 50 and clears selected fields through f_60.
    * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
@@ -758,25 +758,25 @@ void far FUN_M46FA6(void)
 
 void far FUN_M47C2B(void)
 {
-    g_9998->f_00 = 50;
-    g_9998->f_02 = 0;
-    g_9998->f_08 = 0;
-    g_9998->f_0E = 0;
-    g_9998->f_10 = 0;
-    g_9998->f_18 = 0;
-    g_9998->f_1E = 0;
-    g_9998->f_24 = 0;
-    g_9998->f_2C = 0;
-    g_9998->f_32 = 0;
-    g_9998->f_38 = 0;
-    g_9998->f_3E = 0;
-    g_9998->f_44 = 0;
-    g_9998->f_4C = 0;
-    g_9998->f_50 = 0;
-    g_9998->f_54 = 0;
-    g_9998->f_58 = 0;
-    g_9998->f_5C = 0;
-    g_9998->f_60 = 0;
+    random_events->last_event_turn = 50;
+    random_events->meteor_status = 0;
+    random_events->gift_status = 0;
+    random_events->disjunction_status = 0;
+    random_events->marriage_status = 0;
+    random_events->earthquake_status = 0;
+    random_events->pirates_status = 0;
+    random_events->plague_status = 0;
+    random_events->rebellion_status = 0;
+    random_events->donation_status = 0;
+    random_events->depletion_status = 0;
+    random_events->new_mine_status = 0;
+    random_events->population_boom_status = 0;
+    random_events->good_moon_status = 0;
+    random_events->bad_moon_status = 0;
+    random_events->red_conjunction_status = 0;
+    random_events->green_conjunction_status = 0;
+    random_events->blue_conjunction_status = 0;
+    random_events->mana_short_status = 0;
 }
 
 void far FUN_M47CED(void)

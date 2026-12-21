@@ -67,7 +67,7 @@ int g_998C;
 int g_998E;
 int g_9990;
 char g_M61B2[6];
-struct s_9998 far *g_9998;
+struct Random_Events far *random_events;
 char g_M61BC[38];
 char g_M61E2;
 char g_M61E3[280];
