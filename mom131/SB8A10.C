@@ -7,6 +7,7 @@
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
+   FUN_B94AC: plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
  */
@@ -217,9 +218,74 @@ void far FUN_B93AB(void)
 
 void far FUN_B94AC(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    int j;
+    int key;
+    int end;
+
+    g_CA56 = p1;
+    FUN_DBB1E();
+    FUN_22515();
+    if (p1 != 0)
+        FUN_B8F98();
+    g_CA14 = 0;
+    g_C9F6 = p1;
+    FUN_24A57();
+    g_9134 = FUN_08266("music", 0xC, g_9390);
+    FUN_181FC(1, 0xFA);
+    FUN_06E38();
+    FUN_B931A();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_127E3();
+    FUN_1278A();
+    FUN_B93AB();
+    FUN_225C1();
+    FUN_06E70();
+    if (g_BDA0 == 1)
+        FUN_2467B(g_9134);
+    FUN_1E9D3();
+    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    end = (g_BD9C - 1) * 0x3C + 0xC;
+    for (j = 1; j < g_BD9C; j++)
+        if (g_9ECA[j].f_52 == 0xD6)
+            end -= 0x3C;
+    i = 0;
+    for (g_CA14 = 0; g_CA14 < end && FUN_1FC38() != key; g_CA14++) {
+        if ((g_CA14 - 6) % 0x3C == 0) {
+            while (g_9ECA[++i].f_52 == 0xD6)
+                ;
+            FUN_15BC0("splmastr", g_9ECA[i].f_00);
+            FUN_13D92(g_CA24);
+        }
+        if (end - 6 == g_CA14) {
+            FUN_07CF0(g_998E);
+            FUN_07CC2(g_998E);
+            g_C96C = FUN_08266("splmastr", 0x1F, g_998E);
+        }
+        if (g_CA14 == 7)
+            g_C96C = FUN_08266("splmastr", 0x1E, g_998E);
+        FUN_07246();
+        FUN_1278A();
+        FUN_B93AB();
+        FUN_225C1();
+        FUN_0726C(3);
+    }
+    FUN_24A57();
+    FUN_45064();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_127E3();
+    FUN_06E70();
+    FUN_DBAA0();
+    FUN_6EE2F(0);
+    FUN_7CDC0();
+    FUN_07241();
+    FUN_076FA("MAGIC.EXE", "JENNY", "", "");
 }
 
 void far FUN_B970E(int p1)
