@@ -28,9 +28,9 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
-        PUBLIC  _g_7898, _g_789A
-_g_7898 dw      0                               ; DS (DGROUP) saved by FUN_12291 for FUN_1229E
-_g_789A db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
+        PUBLIC  _transition_dgroup, _transition_plane_masks
+_transition_dgroup dw      0                               ; DS (DGROUP) saved by FUN_12291 for FUN_1229E
+_transition_plane_masks db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
 _DATA   ENDS
 
 S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
@@ -1463,7 +1463,7 @@ _FUN_120EA ENDP
 
 ; void far FUN_12291(void)
 ;
-; Begins a transition: saves DS (DGROUP) in g_7898 for FUN_1229E, which may be called with DS
+; Begins a transition: saves DS (DGROUP) in transition_dgroup for FUN_1229E, which may be called with DS
 ; elsewhere, and holds off the mouse handler's cursor redraw (FUN_1852C), which would change the
 ; VGA's registers in mid-copy.
 ;
@@ -1471,7 +1471,7 @@ _FUN_120EA ENDP
 _FUN_12291 PROC FAR
         push    ds
         mov     ax, ds
-        mov     word ptr _g_7898, ax
+        mov     word ptr _transition_dgroup, ax
         call    _FUN_1852C
         pop     ds
         ret
@@ -1492,7 +1492,7 @@ _FUN_1229E PROC FAR
         ; DS = the DGROUP that FUN_12291 saved
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr _g_7898
+        mov     ax, word ptr _transition_dgroup
         mov     ds, ax
 
         ; At the pointer (x, y): pick the cursor shape, save the back page under it, draw it there
@@ -1779,10 +1779,10 @@ _FUN_12446 PROC FAR
         add     di, ax
         mov     word ptr cs:L11962, di
 
-        ; BH = map mask bit of plane x mod 4 (g_789A), BL = source plane 0; DS = page 2
+        ; BH = map mask bit of plane x mod 4 (transition_plane_masks), BL = source plane 0; DS = page 2
         mov     bx, sh_x
         and     bx, 3
-        add     bx, offset DGROUP:_g_789A
+        add     bx, offset DGROUP:_transition_plane_masks
         mov     bh, byte ptr [bx]
         xor     bl, bl
         mov     ax, VGA_SEGMENT + 2 * VGA_PAGE_PARAS
