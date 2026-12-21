@@ -65,7 +65,7 @@ void far FUN_957C0(void)
         g_9ECA[g_912A - 1].f_25C -= 200;
         if (g_9ECA[g_912A - 1].f_25C < 0) {
             g_9ECA[g_912A - 1].f_25C = 0;
-            /* g_9ECA[g_912A - 1].f_482[6], written so that BCC folds the offsets as the original did */
+            /* g_9ECA[g_912A - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
             g_9ECA[g_912A].f_482[6 - (int)sizeof(struct s_9ECA)] = 0;
             if (g_912A == 1)
                 g_9C8C = 1;

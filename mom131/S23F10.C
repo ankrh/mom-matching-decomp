@@ -110,9 +110,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
 
     set1 = 0;
     set2 = 0;
-    /* The original frame keeps a word at bp-0xC that no code touches; BCC drops a local it
-       never sees named, and this statement names it without making code. */
-    unused;
+    unused;     /* BCC drops a never-named local; the frame keeps this one's word at bp-0xC */
     g_82A8 = drv;
     g_82AA = drv2;
     if (g_82AC != 0) {
