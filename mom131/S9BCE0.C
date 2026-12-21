@@ -4,7 +4,7 @@
    removes the dead (their heroes go to the count/list arrays or FUN_7DB64), recomputes survivors'
    f_11, adds experience to f_0E, then shows FUN_9D71C and the g_C7FC report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
-   the best one's type (10 by default, or if a linked g_9136 record has bit 0 of f_2E set).
+   the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D71C: loads the g_C9D0 picture chosen by g_C97E, g_9284 and g_C586, shows the panel for
@@ -469,7 +469,7 @@ int far FUN_9D535(int player)
         } else if (best < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 unit = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
-                if (unit > -1 && (g_9136[unit].f_2E & 1)) {
+                if (unit > -1 && (item_list[unit].powers & 1)) {
                     best = 10;
                     result = 10;
                 }

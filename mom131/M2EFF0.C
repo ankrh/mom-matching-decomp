@@ -107,7 +107,7 @@ char g_M65A4[8];
 struct Battle_Unit far *battle_unit;
 char g_M64B8[232];
 char far *g_913A;
-struct s_9136 far *g_9136;
+struct Item_Record far *item_list;
 #include "MOM.H"
 void far FUN_37F90(int p1)
 {
@@ -143,7 +143,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CC8, 4, 6, handle);
     FUN_09447(g_9CC4, 4, 6, handle);
     FUN_09447(g_9CC0, 0x18, 0x66, handle);
-    FUN_09447(g_9136, 0x32, 0x8a, handle);
+    FUN_09447(item_list, 0x32, 0x8a, handle);
     FUN_09447(city_list, 0x72, 100, handle);
     FUN_09447(unit_list, 0x20, 0x3f1, handle);
     FUN_09447(g_9CB8, 0x960, 2, handle);
@@ -201,7 +201,7 @@ void far FUN_38388(int p1)
     FUN_09418(g_9CC8, 4, 6, handle);
     FUN_09418(g_9CC4, 4, 6, handle);
     FUN_09418(g_9CC0, 0x18, 0x66, handle);
-    FUN_09418(g_9136, 0x32, 0x8a, handle);
+    FUN_09418(item_list, 0x32, 0x8a, handle);
     FUN_09418(city_list, 0x72, 100, handle);
     FUN_09418(unit_list, 0x20, 0x3f1, handle);
     FUN_09418(g_9CB8, 0x960, 2, handle);

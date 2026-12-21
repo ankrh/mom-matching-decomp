@@ -43,7 +43,7 @@
    * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
    *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
    *            carries the f_54 debt into the next turn plus f_56.
-   * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a g_9136
+   * FUN_BE267: for each live player with a g_9CC8 f_03, rolls by FUN_9744E's value for a item_list
    *            offer (player 0), for buying FUN_C173B's units with f_356, and for FUN_97575's event.
    * FUN_BE657: for each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0,
    *            then if f_262 < 0 (or 0 with g_BD90 < 2) picks a new spell (FUN_95103 for player 0,
@@ -806,7 +806,7 @@ void far FUN_BE267(void)
             }
             if (FUN_0FFA8(100) <= chance) {
                 g_C9E0 = FUN_8D987(0, weights, 0);
-                price = g_9136[g_C9E0].f_22 * 3;
+                price = item_list[g_C9E0].cost * 3;
                 if (wizard_records[0].gold >= price) {
                     if (wizard_records[0].charismatic > 0) {
                         price /= 2;

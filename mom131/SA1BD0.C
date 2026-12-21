@@ -44,7 +44,7 @@ void far FUN_A1C40(void)
     FUN_1295D();
     FUN_13913(x, y, g_C9E8);
     strcpy(g_C7FC, "A merchant arrives and offers a magic ");
-    FUN_08211(buf, 0, &g_9136[g_C9E0]);
+    FUN_08211(buf, 0, &item_list[g_C9E0]);
     strcat(g_C7FC, buf);
     strcat(g_C7FC, " for sale.  The price is only ");
     itoa(g_C9EE, buf, 10);
@@ -67,7 +67,7 @@ void far FUN_A1D62(void)
     x = 5;
     y = 15;
     FUN_1E9D3();
-    g_C9EE = g_9136[g_C9E0].f_22;
+    g_C9EE = item_list[g_C9E0].cost;
     if (wizard_records[0].charismatic > 0) g_C9EE /= 2;
     FUN_0DE88(4, 4, 0, 0);
     buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", g_C9E6, "HIRE" + 4, -1);

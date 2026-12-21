@@ -33,7 +33,7 @@
    FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
    spell_data records 90, 30, 60, 45 or 66, else 0.
    FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
-   plus its g_9136 items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
+   plus its item_list items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
    f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
@@ -445,10 +445,10 @@ int far FUN_9F12D(int unit)
         items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
-                if ((long)(g_9136[items[i]].f_2E & 0x2000) > 0) {
+                if ((long)(item_list[items[i]].powers & 0x2000) > 0) {
                     item_flag = 1;
                 }
-                item_moves += g_9136[items[i]].f_27;
+                item_moves += item_list[items[i]].movement;
             }
         }
     }

@@ -1,7 +1,7 @@
 /*
    FUN_616D0 displays the selected record's panel until the escape key is pressed.
    FUN_6179D draws the selected record's panel, advances its icon and displays it at computed coordinates.
-   FUN_617FC draws a g_9136 record's panel: its image and icon (FUN_61AD4), its name, then up to five
+   FUN_617FC draws a item_list record's panel: its image and icon (FUN_61AD4), its name, then up to five
      name/value text rows from FUN_5E5CF, spaced closer when there are five.
    FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed.
    FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon.
@@ -76,7 +76,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     FUN_0C701(0x2E);
     FUN_0C662(1);
     FUN_0C62F(0x2F);
-    FUN_0DD64(0x1F, 0xC, &g_9136[p1], p2);
+    FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
     FUN_5E5CF(p1, names, values, &count);
     FUN_13BBB(g_976A, p3);
     colors[0] = 0x2E;
@@ -143,10 +143,10 @@ void far FUN_61AD4(int p1, int p2)
 {
     unsigned long flags;
     int category;
-    FUN_13BBB(((int *)0x913E)[g_9136[p1].f_1E], g_998C);
+    FUN_13BBB(((int *)0x913E)[item_list[p1].picture], g_998C);
     FUN_13176(19, 19, p2);
     FUN_15438(2, 2, p2, g_998C);
-    flags = g_9136[p1].f_2E;
+    flags = item_list[p1].powers;
     category = -1;
     if (flags != 0) {
     if (flags & 0x4000UL) category = 4;

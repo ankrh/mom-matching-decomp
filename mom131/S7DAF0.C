@@ -1,9 +1,9 @@
 /*
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
- * FUN_7DB64: clears g_9136[p1].f_22.
+ * FUN_7DB64: clears item_list[p1].f_22.
  * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of wizard_records[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
- * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
- * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the item_list entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the item_list entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
 char g_C7FC[154];
@@ -29,7 +29,7 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
 
 void far FUN_7DB64(int p1)
 {
-    g_9136[p1].f_22 = 0;
+    item_list[p1].cost = 0;
 }
 
 void far FUN_7DB7D(int p1, int p2, int *p3)
@@ -76,7 +76,7 @@ void far FUN_7DB7D(int p1, int p2, int *p3)
     for (i = 0; i < n; i++)
         FUN_7E443(p1, unit_list[types[i]].hero_idx, list, &count);
     for (i = 0; i < count; i++) {
-        FUN_404EC(p1, g_9136[list[i]].f_22 / 2);
+        FUN_404EC(p1, item_list[list[i]].cost / 2);
         FUN_7DB64(list[i]);
     }
 }
@@ -99,12 +99,12 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                    g_9136[list[i]].f_21 == 2) {
-                    val = g_9136[list[i]].f_22;
-                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
+                if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                    item_list[list[i]].type == 2) {
+                    val = item_list[list[i]].cost;
+                    if (item_list[list[i]].type == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
-                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                    if ((item_list[list[i]].spell_skill > 0 || item_list[list[i]].spell_save > 0) &&
                         hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
@@ -118,14 +118,14 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                    g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 3) {
-                    val = g_9136[list[i]].f_22;
-                    if (g_9136[list[i]].f_21 == 3)
+                if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                    item_list[list[i]].type == 2 || item_list[list[i]].type == 3) {
+                    val = item_list[list[i]].cost;
+                    if (item_list[list[i]].type == 3)
                         val += 2000;
-                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
+                    if (item_list[list[i]].type == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
-                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                    if ((item_list[list[i]].spell_skill > 0 || item_list[list[i]].spell_save > 0) &&
                         hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
@@ -139,11 +139,11 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                    g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 4 ||
-                    g_9136[list[i]].f_21 == 5) {
-                    val = g_9136[list[i]].f_22;
-                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
+                if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                    item_list[list[i]].type == 2 || item_list[list[i]].type == 4 ||
+                    item_list[list[i]].type == 5) {
+                    val = item_list[list[i]].cost;
+                    if (item_list[list[i]].type == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if (val > best) {
                         bestIdx = i;
@@ -156,8 +156,8 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 4 || g_9136[list[i]].f_21 == 5) {
-                    val = g_9136[list[i]].f_22;
+                if (item_list[list[i]].type == 4 || item_list[list[i]].type == 5) {
+                    val = item_list[list[i]].cost;
                     if (val > best) {
                         bestIdx = i;
                         best = val;
@@ -168,9 +168,9 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 7 || g_9136[list[i]].f_21 == 8 ||
-                    g_9136[list[i]].f_21 == 9) {
-                    val = g_9136[list[i]].f_22;
+                if (item_list[list[i]].type == 7 || item_list[list[i]].type == 8 ||
+                    item_list[list[i]].type == 9) {
+                    val = item_list[list[i]].cost;
                     if (val > best) {
                         bestIdx = i;
                         best = val;
@@ -182,9 +182,9 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             bestIdx = -1;
             best = 0;
             for (i = 0; i < count; i++) {
-                if (g_9136[list[i]].f_21 == 6) {
-                    val = g_9136[list[i]].f_22;
-                    if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
+                if (item_list[list[i]].type == 6) {
+                    val = item_list[list[i]].cost;
+                    if ((item_list[list[i]].spell_skill > 0 || item_list[list[i]].spell_save > 0) &&
                         hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
@@ -223,9 +223,9 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                        g_9136[list[i]].f_21 == 2) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                        item_list[list[i]].type == 2) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;
@@ -237,9 +237,9 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                        g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 3) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                        item_list[list[i]].type == 2 || item_list[list[i]].type == 3) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;
@@ -251,10 +251,10 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
-                        g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 4 ||
-                        g_9136[list[i]].f_21 == 5) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 0 || item_list[list[i]].type == 1 ||
+                        item_list[list[i]].type == 2 || item_list[list[i]].type == 4 ||
+                        item_list[list[i]].type == 5) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;
@@ -266,8 +266,8 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 4 || g_9136[list[i]].f_21 == 5) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 4 || item_list[list[i]].type == 5) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;
@@ -279,9 +279,9 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 7 || g_9136[list[i]].f_21 == 8 ||
-                        g_9136[list[i]].f_21 == 9) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 7 || item_list[list[i]].type == 8 ||
+                        item_list[list[i]].type == 9) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;
@@ -293,8 +293,8 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 best = -1;
                 bestval = 0;
                 for (i = 0; i < count; i++) {
-                    if (g_9136[list[i]].f_21 == 6) {
-                        v = g_9136[list[i]].f_22;
+                    if (item_list[list[i]].type == 6) {
+                        v = item_list[list[i]].cost;
                         if (v > bestval) {
                             best = i;
                             bestval = v;

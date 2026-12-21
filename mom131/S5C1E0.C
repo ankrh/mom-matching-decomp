@@ -1,7 +1,7 @@
 /*
  * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
  * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's g_3C7A entries, and stores how many in *count.
- * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
+ * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
 struct s_3A50 g_3A50[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
@@ -63,9 +63,9 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         for (i = 0; i < 3; i++) {
             item = wizard_records[owner].heroes[slot].f_10[i];
             if (item > -1) {
-                FUN_08211(list->f_000[n], 0, &g_9136[item]);
+                FUN_08211(list->f_000[n], 0, &item_list[item]);
                 list->f_4B0[n] = -99L;
-                list->f_550[n] = g_913E[g_9136[item].f_1E];
+                list->f_550[n] = g_913E[item_list[item].picture];
                 list->f_5A0[n] = item;
             } else {
                 strcpy(list->f_000[n], g_4070);
@@ -703,66 +703,66 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
     n = 0;
     for (i = 0; i < 5; i++)
         strcpy(texts[i], g_4070);
-    if (g_9136[item].f_24 > 0) {
+    if (item_list[item].attack > 0) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_24, buf, 10);
+        itoa(item_list[item].attack, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Attack");
         n++;
     }
-    if (g_9136[item].f_25 > 0 && n < 5) {
+    if (item_list[item].to_hit > 0 && n < 5) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_25, buf, 10);
+        itoa(item_list[item].to_hit, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], g_45FD);
         n++;
     }
-    if (g_9136[item].f_26 > 0 && n < 5) {
+    if (item_list[item].defense > 0 && n < 5) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_26, buf, 10);
+        itoa(item_list[item].defense, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Defense");
         n++;
     }
-    if (g_9136[item].f_27 > 0 && n < 5) {
+    if (item_list[item].movement > 0 && n < 5) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_27 / 2, buf, 10);
+        itoa(item_list[item].movement / 2, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Movement");
         n++;
     }
-    if (g_9136[item].f_28 > 0 && n < 5) {
+    if (item_list[item].resistance > 0 && n < 5) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_28, buf, 10);
+        itoa(item_list[item].resistance, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Resistance");
         n++;
     }
-    if (g_9136[item].f_29 > 0 && n < 5) {
+    if (item_list[item].spell_skill > 0 && n < 5) {
         strcpy(names[n], g_45DB);
-        itoa(g_9136[item].f_29, buf, 10);
+        itoa(item_list[item].spell_skill, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Spell Skill");
         n++;
     }
-    if (g_9136[item].f_2A > 0 && n < 5) {
+    if (item_list[item].spell_save > 0 && n < 5) {
         strcpy(names[n], "-");
-        itoa(g_9136[item].f_2A, buf, 10);
+        itoa(item_list[item].spell_save, buf, 10);
         strcat(names[n], buf);
         strcat(names[n], " Spell Save");
         n++;
     }
-    if (g_9136[item].f_2B > 0 && n < 5) {
-        FUN_08211(buf, 0, &spell_data[g_9136[item].f_2B]);
+    if (item_list[item].spell > 0 && n < 5) {
+        FUN_08211(buf, 0, &spell_data[item_list[item].spell]);
         strcpy(names[n], buf);
         strcat(names[n], g_45FA);
-        itoa(g_9136[item].f_2C, buf, 10);
+        itoa(item_list[item].charges, buf, 10);
         strcat(names[n], g_45B1);
         strcat(names[n], buf);
         n++;
     }
     for (i = 0; i < 32 && n < 5; i++) {
-        if (g_9136[item].f_2E & g_3F64[i].f_4) {
+        if (item_list[item].powers & g_3F64[i].f_4) {
             strcpy(names[n], g_3F64[i].f_0);
             strcpy(texts[n], g_3F64[i].f_2);
             n++;

@@ -2572,7 +2572,7 @@
   "g_9130": {"WIZARDS.EXE": "ds:0x9130"},
   "g_9132": {"WIZARDS.EXE": "ds:0x9132"},
   "g_9134": {"WIZARDS.EXE": "ds:0x9134"},
-  "g_9136": {"WIZARDS.EXE": "ds:0x9136", "MAGIC.EXE": "ds:0x64B0"},
+  "item_list": {"WIZARDS.EXE": "ds:0x9136", "MAGIC.EXE": "ds:0x64B0"},
   "g_913A": {"WIZARDS.EXE": "ds:0x913A", "MAGIC.EXE": "ds:0x64B4"},
   "g_913E": {"WIZARDS.EXE": "ds:0x913E"},
   "battle_unit": {"WIZARDS.EXE": "ds:0x9226", "MAGIC.EXE": "ds:0x65A0"},

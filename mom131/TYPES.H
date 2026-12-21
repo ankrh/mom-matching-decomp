@@ -132,23 +132,23 @@ struct Spell_Data {
         } s;
     } f_20;
 };
-struct s_9136 {
+struct Item_Record {
     char pad0[0x1E];
-    int f_1E;
-    signed char f_20;
-    signed char f_21;
-    int f_22;
-    signed char f_24;
-    signed char f_25;
-    signed char f_26;
-    signed char f_27;
-    signed char f_28;
-    signed char f_29;
-    signed char f_2A;
-    unsigned char f_2B;
-    signed char f_2C;
+    int picture;                   /* image index; also picks a Misc item's kind */
+    signed char slot;           /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char type;           /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    int cost;                   /* <= 0: record unused */
+    signed char attack;
+    signed char to_hit;
+    signed char defense;
+    signed char movement;           /* in half moves */
+    signed char resistance;
+    signed char spell_skill;
+    signed char spell_save;
+    unsigned char spell;         /* spell_data index, 0 none */
+    signed char charges;
     char pad2D;
-    unsigned long f_2E;
+    unsigned long powers;
 };
 struct Battle_Unit {
     signed char melee;

@@ -264,28 +264,28 @@ int far FUN_B0F84(int player, int spell, int arg)
         if (spell == 0xCF) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = FUN_8C445(0, 0);
-                wizard_records[player].casting_cost = g_9136[136].f_22;
+                wizard_records[player].casting_cost = item_list[136].cost;
                 FUN_4A5D0();
             } else {
                 idx = FUN_8D987(1, wizard_records[player].spell_books, 1000);
-                wizard_records[player].casting_cost = g_9136[idx].f_22;
+                wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
-                FUN_10336(&g_9136[136 - player], &g_9136[idx], 50);
+                FUN_10336(&item_list[136 - player], &item_list[idx], 50);
                 FUN_7DB64(idx);
             }
         }
         if (spell == 0xD3) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = FUN_8C445(0, 1);
-                wizard_records[player].casting_cost = g_9136[136].f_22;
+                wizard_records[player].casting_cost = item_list[136].cost;
                 FUN_4A5D0();
             } else {
                 idx = FUN_8D987(2, wizard_records[player].spell_books, 30000);
-                wizard_records[player].casting_cost = g_9136[idx].f_22;
+                wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
-                FUN_10336(&g_9136[136 - player], &g_9136[idx], 50);
+                FUN_10336(&item_list[136 - player], &item_list[idx], 50);
                 FUN_7DB64(idx);
             }
         }

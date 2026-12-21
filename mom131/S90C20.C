@@ -300,7 +300,7 @@ int far FUN_9122D(int p)
             }
             if (battle_units[p].charges > 0) {
                 n = unit_list[battle_units[p].unit_idx].hero_idx;
-                val = g_9136[wizard_records[battle_units[p].owner].heroes[n].f_10[0]].f_2B;
+                val = item_list[wizard_records[battle_units[p].owner].heroes[n].f_10[0]].spell;
                 if (val > 0) {
                     found = 0;
                     for (k = 0; k < g_C926; k++) {
@@ -484,7 +484,7 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                     else
                         bars = g_C90A / val;
                     if (battle_units[p].charges > 0 &&
-                        g_9136[wizard_records[0].heroes[unit_list[battle_units[p].unit_idx].hero_idx].f_10[0]].f_2B == unit) {
+                        item_list[wizard_records[0].heroes[unit_list[battle_units[p].unit_idx].hero_idx].f_10[0]].spell == unit) {
                         bars = battle_units[p].charges;
                         val = 0x56CE;
                     }

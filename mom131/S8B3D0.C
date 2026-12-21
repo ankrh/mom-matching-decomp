@@ -3,11 +3,11 @@
  *   picture entries of one LBX file into globals.
  * FUN_8B5BD: draws the screen's three columns of entries, each twice (shadow and face) in one of two
  *   color sets, then a total less a percentage, and shows the result.
- * FUN_8BC18: returns the name of a g_9136 record: for kind 6 one of six by its f_1E value, else one
+ * FUN_8BC18: returns the name of a item_list record: for kind 6 one of six by its f_1E value, else one
  *   of ten by its kind.
- * FUN_8BD00: builds a g_9136 record's title in a local buffer: a numbered prefix from a g_C8E8 slot
+ * FUN_8BD00: builds a item_list record's title in a local buffer: a numbered prefix from a g_C8E8 slot
  *   and its FUN_8BC18 name, then the name of the highest g_C8E8 entry (" " is the tail of "Cost: ").
- * FUN_8C045: returns a g_9136 record's total: a base from a ten-entry table by the bit position of
+ * FUN_8C045: returns a item_list record's total: a base from a ten-entry table by the bit position of
  *   g_C8F8, plus each used g_C8E8 slot's g_C8CA word (doubled for entries below 0x21 at position 6),
  *   or 20 times its spell_data f_1A by its f_2C for entry 0x41.
  * FUN_8C142: clears g_C8C0 and fills it with the spell_data numbers (row * 40 + column + 1) of the
@@ -15,10 +15,10 @@
  * FUN_8C1E5: creates the screen's controls: one from g_C8CE, ten picture buttons (g_C8C2's
  *   picture for the bit position of g_C8F8, else g_C8C4's) and three more, then one per used entry
  *   of the three columns into g_C8D4 (-1000 for an empty entry); "" is the tail of "ITEMPOW".
- * FUN_8C445: runs the screen that builds g_9136[0x89] (kind buttons, level arrows, up to four
+ * FUN_8C445: runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four
  *   entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming
  *   an empty choice; returns its total less a percentage.
- * FUN_8CB9C: rebuilds g_9136 record n from the screen's choices: clears it (keeping f_2B and f_2C),
+ * FUN_8CB9C: rebuilds item_list record n from the screen's choices: clears it (keeping f_2B and f_2C),
  *   sets f_1E, f_22, its kind f_21 (the bit position of g_C8F8) and a class f_20 by that kind, then
  *   each used g_C8E8 slot's level into f_24-f_2A by its range, or ORs its g_C8CA flags into f_2E.
  * FUN_8CF0D: lists into g_C8C8 the g_C8CA entries allowed for g_C8F8 and costing at most the limit,
@@ -28,13 +28,13 @@
  *   g_C8C0 (from g_C8CC on) in two columns of 14 with the g_C8DE entry highlighted, and a marker and
  *   label beside that entry.
  * FUN_8D364: runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a
- *   city is picked, then four choice buttons beside it into g_9136[0x89].f_2C; returns the
+ *   city is picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the
  *   spell_data number picked, or 0 if done.
  * FUN_8D69B: unless n is -1, marks g_913A[n], loads record n of an LBX file (0x38 bytes), doubles
- *   its f_27 and copies it into g_9136[0x88]; then returns FUN_8D70B(0x88).
- * FUN_8D70B: copies g_9136 record n into the first of the 0x84 records whose f_22 is not positive;
+ *   its f_27 and copies it into item_list[0x88]; then returns FUN_8D70B(0x88).
+ * FUN_8D70B: copies item_list record n into the first of the 0x84 records whose f_22 is not positive;
  *   returns that record's number, or -1 if there is none.
- * FUN_8D76F: builds a random g_9136[0x88] record: a random kind (g_C8F8) and f_1E from a ten-entry
+ * FUN_8D76F: builds a random item_list[0x88] record: a random kind (g_C8F8) and f_1E from a ten-entry
  *   range table, then random g_C8CA entries of distinct groups into g_C8E8 until the count limit,
  *   the budget (700-1600 if 0) or 50 tries is passed (it reads the kind before setting it).
  * FUN_8D987: up to 50 times picks a random LBX record (1-250) not marked in g_913A, within the
@@ -149,9 +149,9 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C57B(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &spell_data[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &spell_data[item_list[0x89].spell]);
                     k = FUN_0CC63(k, y, " x");
-                    FUN_0C96B(k, y, g_9136[0x89].f_2C);
+                    FUN_0C96B(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
@@ -164,9 +164,9 @@ void far FUN_8B5BD(void)
                 FUN_0C6BD(3, colors_on);
                 FUN_0C54E(3, 0xF, 0, 0);
                 if (g_C8C8[j + base] == 0x41) {
-                    k = FUN_0C863(x, y, &spell_data[g_9136[0x89].f_2B]);
+                    k = FUN_0C863(x, y, &spell_data[item_list[0x89].spell]);
                     k = FUN_0CC63(k, y, " x");
-                    FUN_0C96B(k, y, g_9136[0x89].f_2C);
+                    FUN_0C96B(k, y, item_list[0x89].charges);
                 } else if (row != 2) {
                     (g_C8CA + g_C8C8[j + base] * 0x1E)[3] = 0;
                     FUN_0C9DC(x + 10, y, g_C8CA + g_C8C8[j + base] * 0x1E);
@@ -238,8 +238,8 @@ char *far FUN_8BC18(int n)
     kinds[7] = "Shield";
     kinds[8] = "Chain Mail";
     kinds[9] = "Plate Mail";
-    value = g_9136[n].f_1E;
-    if (g_9136[n].f_21 == 6) {
+    value = item_list[n].picture;
+    if (item_list[n].type == 6) {
         if (value <= 0x4D) {
             i = 0;
         } else if (value <= 0x53) {
@@ -255,7 +255,7 @@ char *far FUN_8BC18(int n)
         }
         return levels[i];
     } else {
-        return kinds[g_9136[n].f_21];
+        return kinds[item_list[n].type];
     }
 }
 
@@ -328,11 +328,11 @@ char *far FUN_8BD00(int n)
         strcat(text, " of ");
         if (best >= 0x21) {
             if (best == 0x41) {
-                FUN_08211(name, 0, &spell_data[g_9136[n].f_2B]);
+                FUN_08211(name, 0, &spell_data[item_list[n].spell]);
                 strcat(text, name);
                 if (strlen(text) < 0x1A) {
                     strcat(text, " x");
-                    itoa(g_9136[n].f_2C, number, 10);
+                    itoa(item_list[n].charges, number, 10);
                     strcat(text, number);
                 }
             } else {
@@ -367,7 +367,7 @@ int far FUN_8C045(int n)
     for (i = 0; i < 4; i++) {
         if (g_C8E8[i] > -1) {
             if (g_C8E8[i] == 0x41) {
-                total += spell_data[g_9136[n].f_2B].cost * g_9136[n].f_2C * 20;
+                total += spell_data[item_list[n].spell].cost * item_list[n].charges * 20;
             } else if (count == 6 && g_C8E8[i] < 0x21) {
                 total += *(int *)(g_C8CA + g_C8E8[i] * 0x1E + 0x14) * 2;
             } else {
@@ -474,7 +474,7 @@ int far FUN_8C445(int player, int full)
                           { 0x6B, 9 }, { 0x48, 0x23 }, { 0x3E, 0xA }, { 0x2F, 8 }, { 0x37, 7 } };
     register int k;
 
-    FUN_10272(&g_9136[0x89], 0x32);
+    FUN_10272(&item_list[0x89], 0x32);
     if (full != 0) {
         limit = 10000;
     } else {
@@ -523,7 +523,7 @@ again:
                         g_C8E6--;
                         for (k = 0; k < 4; k++) {
                             if (g_C8E8[k] == g_C8C8[j]) {
-                                g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                                item_list[0x89].powers = item_list[0x89].powers
                                     ^ *(long *)(g_C8CA + g_C8C8[j] * 0x1E + 0x1A);
                                 FUN_1014C(k, g_C8E8, 2, 4);
                                 g_C8E8[3] = -2;
@@ -535,7 +535,7 @@ again:
             }
             for (k = 0; k < 4; k++) {
                 if (g_C8E8[k] == g_C8C8[i]) {
-                    g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                    item_list[0x89].powers = item_list[0x89].powers
                         ^ *(long *)(g_C8CA + g_C8C8[i] * 0x1E + 0x1A);
                     FUN_1014C(k, g_C8E8, 2, 4);
                     g_C8E8[3] = -2;
@@ -553,14 +553,14 @@ again:
                 FUN_8C142();
                 j = (unsigned char)FUN_8D364();
                 if (j > 0) {
-                    g_9136[0x89].f_2B = j;
+                    item_list[0x89].spell = j;
                     g_C8E0 = 1;
                     g_C8E8[g_C8E6] = g_C8C8[i];
                     g_C8E6++;
                     g_C8C6[i] = 1 - g_C8C6[i];
                 } else {
-                    g_9136[0x89].f_2C = 0;
-                    g_9136[0x89].f_2B = 0;
+                    item_list[0x89].charges = 0;
+                    item_list[0x89].spell = 0;
                     g_C8E0 = 0;
                 }
                 FUN_224B9(FUN_8B5BD, 2);
@@ -584,7 +584,7 @@ again:
                 j = j >> 1;
             }
             g_C8E2 = levels[count][0];
-            g_9136[0x89].f_1E = g_C8E2;
+            item_list[0x89].picture = g_C8E2;
             FUN_8CF0D(player, limit);
             for (j = 0; j < g_C8F0[0] + g_C8F0[1] + g_C8F0[2]; j++) {
                 g_C8C6[j] = 0;
@@ -599,10 +599,10 @@ again:
                 if (g_C8E8[k] < 100) {
                     if (g_C8E8[k] > -1) {
                         if (g_C8E8[k] == 0x41) {
-                            g_9136[0x89].f_2C = 0;
-                            g_9136[0x89].f_2B = 0;
+                            item_list[0x89].charges = 0;
+                            item_list[0x89].spell = 0;
                         }
-                        g_9136[0x89].f_2E = g_9136[0x89].f_2E
+                        item_list[0x89].powers = item_list[0x89].powers
                             ^ *(long *)(g_C8CA + g_C8E8[k] * 0x1E + 0x1A);
                         FUN_1014C(k, g_C8E8, 2, 4);
                         k--;
@@ -664,70 +664,70 @@ void far FUN_8CB9C(register int n)
     int f2C;
     int i;
 
-    f2B = g_9136[n].f_2B;
-    f2C = g_9136[n].f_2C;
-    FUN_10272(&g_9136[n], 0x32);
+    f2B = item_list[n].spell;
+    f2C = item_list[n].charges;
+    FUN_10272(&item_list[n], 0x32);
     /* called with the record first; MOM.H's prototype, which FUN_8BD00 uses, takes it last */
-    ((void (far *)(struct s_9136 far *, char *, int))FUN_08211)(&g_9136[n], g_C7FC, 0);
-    g_9136[n].f_2B = f2B;
-    g_9136[n].f_2C = f2C;
+    ((void (far *)(struct Item_Record far *, char *, int))FUN_08211)(&item_list[n], g_C7FC, 0);
+    item_list[n].spell = f2B;
+    item_list[n].charges = f2C;
     i = g_C8F8;
     count = 0;
     while (i > 1) {
         count++;
         i = i >> 1;
     }
-    g_9136[n].f_1E = g_C8E2;
-    g_9136[n].f_21 = count;
-    g_9136[n].f_22 = g_C8F6;
+    item_list[n].picture = g_C8E2;
+    item_list[n].type = count;
+    item_list[n].cost = g_C8F6;
     switch (count) {
     case 0:
     case 1:
     case 2:
-        g_9136[n].f_20 = 1;
+        item_list[n].slot = 1;
         break;
     case 3:
-        g_9136[n].f_20 = 2;
+        item_list[n].slot = 2;
         break;
     case 4:
     case 5:
-        g_9136[n].f_20 = 4;
+        item_list[n].slot = 4;
         break;
     case 6:
-        g_9136[n].f_20 = 6;
+        item_list[n].slot = 6;
         break;
     case 7:
     case 8:
     case 9:
-        g_9136[n].f_20 = 5;
+        item_list[n].slot = 5;
         break;
     }
     for (i = 0; i < 4; i++) {
         if (g_C8E8[i] > -1) {
             if (g_C8E8[i] < 6) {
-                g_9136[n].f_24 = g_C8E8[i] + 1;
+                item_list[n].attack = g_C8E8[i] + 1;
             } else if (g_C8E8[i] < 0xC) {
-                g_9136[n].f_26 = g_C8E8[i] - 5;
+                item_list[n].defense = g_C8E8[i] - 5;
             } else if (g_C8E8[i] < 0xF) {
-                g_9136[n].f_25 = g_C8E8[i] - 0xB;
+                item_list[n].to_hit = g_C8E8[i] - 0xB;
             } else if (g_C8E8[i] < 0x13) {
-                g_9136[n].f_27 = (g_C8E8[i] - 0xE) * 2;
+                item_list[n].movement = (g_C8E8[i] - 0xE) * 2;
             } else if (g_C8E8[i] < 0x19) {
-                g_9136[n].f_28 = g_C8E8[i] - 0x12;
+                item_list[n].resistance = g_C8E8[i] - 0x12;
             } else if (g_C8E8[i] < 0x1D) {
-                g_9136[n].f_29 = (g_C8E8[i] - 0x18) * 5;
+                item_list[n].spell_skill = (g_C8E8[i] - 0x18) * 5;
             } else if (g_C8E8[i] < 0x21) {
-                g_9136[n].f_2A = g_C8E8[i] - 0x1C;
+                item_list[n].spell_save = g_C8E8[i] - 0x1C;
             } else {
-                g_9136[n].f_2E = g_9136[n].f_2E | *(long *)(g_C8CA + g_C8E8[i] * 0x1E + 0x1A);
+                item_list[n].powers = item_list[n].powers | *(long *)(g_C8CA + g_C8E8[i] * 0x1E + 0x1A);
             }
         }
     }
     if (count == 8) {
-        g_9136[n].f_26 += 1;
+        item_list[n].defense += 1;
     }
     if (count == 9) {
-        g_9136[n].f_26 += 2;
+        item_list[n].defense += 2;
     }
 }
 
@@ -908,7 +908,7 @@ char far FUN_8D364(void)
             if (ctrls[i] == input && (unsigned char)g_C8C0[i + g_C8CC] > 0) {
                 result = (unsigned char)g_C8C0[i + g_C8CC];
                 g_C8DE = i;
-                g_9136[0x89].f_2C = 0;
+                item_list[0x89].charges = 0;
                 FUN_1E9D3();
                 if (i > 0xD) {
                     done = 1;
@@ -927,14 +927,14 @@ char far FUN_8D364(void)
                                          top + done * 10 + i * 10 + 0xB, "", g_C8B6[k], "", -1);
                 }
                 i = g_C926;
-                while (g_9136[0x89].f_2C == 0) {
+                while (item_list[0x89].charges == 0) {
                     input = FUN_1FC38();
                     for (k = 0; k < 4; k++) {
                         if (ctrls[k] == input) {
-                            g_9136[0x89].f_2C = k + 1;
+                            item_list[0x89].charges = k + 1;
                         }
                     }
-                    if (g_9136[0x89].f_2C == 0) {
+                    if (item_list[0x89].charges == 0) {
                         FUN_1278A();
                         FUN_8D0D2();
                         FUN_06DC3();
@@ -963,7 +963,7 @@ int far FUN_8D69B(int n)
         g_913A[n] = 1;
         FUN_08C3F("Itemdata", 0, (char *)&record, n, 1, 0x38);
         record.f_27 *= 2;
-        FUN_10336(&g_9136[0x88], (void far *)&record, 0x32);
+        FUN_10336(&item_list[0x88], (void far *)&record, 0x32);
     }
     result = FUN_8D70B(0x88);
     return result;
@@ -975,8 +975,8 @@ int far FUN_8D70B(int n)
 
     result = -1;
     for (i = 0; i < 0x84; i++) {
-        if (g_9136[i].f_22 <= 0) {
-            FUN_10336(&g_9136[i], &g_9136[n], 0x32);
+        if (item_list[i].cost <= 0) {
+            FUN_10336(&item_list[i], &item_list[n], 0x32);
             result = i;
             break;
         }
@@ -1019,10 +1019,10 @@ void far FUN_8D76F(int mode, int budget)
     kind = FUN_0FFA8(10) - 1;
     g_C8F8 = 1 << kind;
     g_C8E2 = ranges[kind][0] + FUN_0FFA8(ranges[kind][1]) - 1;
-    g_9136[0x88].f_2B = 0;
-    g_9136[0x88].f_2C = 0;
-    g_9136[0x88].f_21 = kind;
-    g_9136[0x88].f_1E = g_C8E2;
+    item_list[0x88].spell = 0;
+    item_list[0x88].charges = 0;
+    item_list[0x88].type = kind;
+    item_list[0x88].picture = g_C8E2;
     g_C8CA = FUN_07AD2(0x7DA);
     FUN_08C3F("ITEMPOW", 0, g_C8CA, 0, 0x43, 0x1E);
     more = 1;

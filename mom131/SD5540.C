@@ -44,7 +44,7 @@ void far FUN_D5540(int size)
     g_9CC0 = (struct s_9CC0 far *)FUN_07F20(FUN_07B8F(0x15F));
     g_9998 = (struct s_9998 far *)FUN_07F20(FUN_07B8F(7));
     g_9EC6 = (struct s_9EC6 far *)FUN_07F20(FUN_07B8F(0x25));
-    g_9136 = (struct s_9136 far *)FUN_07F20(FUN_07B8F(0x1B1));
+    item_list = (struct Item_Record far *)FUN_07F20(FUN_07B8F(0x1B1));
     g_913A = (char far *)FUN_07F20(FUN_07B8F(0x11));
     spell_data = (struct Spell_Data far *)FUN_07F20(FUN_07B8F(0x1E5));
     g_9648 = FUN_07B8F(0x3C);

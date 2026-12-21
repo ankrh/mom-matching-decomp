@@ -92,7 +92,7 @@ int far FUN_831CB(int unit)
     } else {
         FUN_BBB4E();
         if (unit < 20 && battle_units[unit].charges > 0 && battle_units[unit].action == 0x6b)
-            spell = g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B;
+            spell = item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].spell;
         else
             spell = FUN_B9B60(unit);
         if (spell > 0 && unit < 20) {
@@ -184,7 +184,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                                item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].spell == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -232,7 +232,7 @@ int far FUN_831CB(int unit)
                             if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                         } else {
                             if (battle_units[unit].charges > 0 &&
-                                g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                                item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].spell == spell)
                                 battle_units[unit].charges = battle_units[unit].charges - 1;
                             else
                                 hits -= v6;
@@ -280,7 +280,7 @@ int far FUN_831CB(int unit)
                     if (spell == 0x7d) battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 1;
                 } else {
                     if (battle_units[unit].charges > 0 &&
-                        g_9136[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B == spell)
+                        item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].spell == spell)
                         battle_units[unit].charges = battle_units[unit].charges - 1;
                     else
                         hits -= v6;
@@ -404,7 +404,7 @@ int far FUN_83F12(int unit, int *slot)
                     (g_C586 == 0 || g_9284 != 1))
                     result = -1;
                 if (cost > g_C90A && (unit > 19 ||
-                    g_9136[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].f_2B != result))
+                    item_list[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10[0]].spell != result))
                     result = -1;
                 if (result > -1)
                     done = 1;

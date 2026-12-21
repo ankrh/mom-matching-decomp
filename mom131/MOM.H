@@ -2609,7 +2609,7 @@ extern int g_905E[25], g_902C[25], g_8FFA[25], g_8FC8[25], g_8FC6, g_8FC4;
 extern char g_8FB4[2][8];
 /* S37F90.C */
 extern char far *g_913A;
-extern struct s_9136 far *g_9136;
+extern struct Item_Record far *item_list;
 extern int g_9134, g_9132, g_9130;
 extern struct Spell_Data far *spell_data;
 /* S38AB0.C */

@@ -119,7 +119,7 @@ void far FUN_M45C0E(void)
 {
     register int i;
     for (i = 0; i < 138; i++)
-        g_9136[i].f_22 = 0;
+        item_list[i].cost = 0;
     for (i = 0; i < 250; i++)
         g_913A[i] = 0;
 }

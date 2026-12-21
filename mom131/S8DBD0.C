@@ -1,15 +1,15 @@
 /*
- * FUN_8DBD0: applies the three g_9136 items of unit_list[unit]'s wizard_records f_76 slot to the battle unit p
+ * FUN_8DBD0: applies the three item_list items of unit_list[unit]'s wizard_records f_76 slot to the battle unit p
  *            (stat bonuses, flag bits via FUN_8E039/FUN_8E4C4) and returns p->f_2C, or 0 with no entry.
- * FUN_8E039: collects selected flag bits of g_9136[n].f_2E (bit 0x200000 maps to 0x2000000)
+ * FUN_8E039: collects selected flag bits of item_list[n].f_2E (bit 0x200000 maps to 0x2000000)
  *            and ORs them into p->f_2C.
- * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
+ * FUN_8E4C4: maps nine flag bits of item_list[n].f_2E to other bits and ORs them into the word *p.
  * FUN_8E668: returns a value for unit_list[n] from unit_types's base, its flag bits, level and
  *            hero_stats ability bits, plus a quarter (at least 1) when wizard_records[owner].f_482[21] > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its unit_list entry p->f_30), also using p's
  *            flags, wizard_records[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
  * FUN_8EAB9: sets up the battle unit p for unit_list[n]: copies unit_types's base, clears its state,
- *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its wizard_records f_76 slot's g_9136 f_2C.
+ *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its wizard_records f_76 slot's item_list f_2C.
  * FUN_8EDFD: rebuilds the battle unit p's stats from unit_types's base for its unit_list entry, applies
  *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via FUN_8E668).
  * FUN_8F310: applies the long flag bits and the byte flag bits to the battle unit p, setting
@@ -44,40 +44,40 @@ long far FUN_8DBD0(int unit, struct Battle_Unit far *p)
         if (wizard_records[owner].heroes[slot].f_10[i] == -1) continue;
         n = wizard_records[owner].heroes[slot].f_10[i];
         FUN_8E039(n, p);
-        if (g_9136[n].f_21 == 7) p->abilities = p->abilities | 2;
-        if (p->caster > 0) p->caster += g_9136[n].f_29;
-        p->defense += g_9136[n].f_26;
-        p->defense_bonus += g_9136[n].f_26;
-        p->moves += g_9136[n].f_27;
-        p->resistance += g_9136[n].f_28;
-        p->resistance_bonus += g_9136[n].f_28;
-        if (g_9136[n].f_21 <= 2 || g_9136[n].f_21 == 6) {
-            p->melee += g_9136[n].f_24;
-            p->melee_bonus += g_9136[n].f_24;
-            p->melee_to_hit += g_9136[n].f_25;
-            if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
+        if (item_list[n].type == 7) p->abilities = p->abilities | 2;
+        if (p->caster > 0) p->caster += item_list[n].spell_skill;
+        p->defense += item_list[n].defense;
+        p->defense_bonus += item_list[n].defense;
+        p->moves += item_list[n].movement;
+        p->resistance += item_list[n].resistance;
+        p->resistance_bonus += item_list[n].resistance;
+        if (item_list[n].type <= 2 || item_list[n].type == 6) {
+            p->melee += item_list[n].attack;
+            p->melee_bonus += item_list[n].attack;
+            p->melee_to_hit += item_list[n].to_hit;
+            if (((long)item_list[n].powers & 0x100000L) > 0) {
                 p->melee = p->melee + 3;
                 p->melee_bonus = p->melee_bonus + 3;
             }
-            if (((long)g_9136[n].f_2E & 0x8000000L) > 0) {
+            if (((long)item_list[n].powers & 0x8000000L) > 0) {
                 p->melee = p->melee + 1;
                 p->melee_bonus = p->melee_bonus + 1;
             }
             FUN_8E4C4(&p->melee_attack_flags, n);
         }
-        if ((g_9136[n].f_21 == 3 && p->ranged_attack_type / 10 == 2) ||
-            (g_9136[n].f_21 == 4 && p->ranged_attack_type / 10 == 3) ||
-            (g_9136[n].f_21 == 5 && p->ranged_attack_type / 10 == 3) ||
-            (g_9136[n].f_21 == 2 && p->ranged_attack_type == 100) ||
-            g_9136[n].f_21 == 6) {
-            p->range += g_9136[n].f_24;
-            p->range_bonus += g_9136[n].f_24;
-            p->ranged_to_hit += g_9136[n].f_25;
-            if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
+        if ((item_list[n].type == 3 && p->ranged_attack_type / 10 == 2) ||
+            (item_list[n].type == 4 && p->ranged_attack_type / 10 == 3) ||
+            (item_list[n].type == 5 && p->ranged_attack_type / 10 == 3) ||
+            (item_list[n].type == 2 && p->ranged_attack_type == 100) ||
+            item_list[n].type == 6) {
+            p->range += item_list[n].attack;
+            p->range_bonus += item_list[n].attack;
+            p->ranged_to_hit += item_list[n].to_hit;
+            if (((long)item_list[n].powers & 0x100000L) > 0) {
                 p->range = p->range + 3;
                 p->range_bonus = p->range_bonus + 3;
             }
-            if (((long)g_9136[n].f_2E & 0x8000000L) > 0 && g_9136[n].f_21 == 2 && p->ranged_attack_type == 100) {
+            if (((long)item_list[n].powers & 0x8000000L) > 0 && item_list[n].type == 2 && p->ranged_attack_type == 100) {
                 p->range = p->range + 1;
                 p->range_bonus = p->range_bonus + 1;
             }
@@ -92,26 +92,26 @@ void far FUN_8E039(int n, struct Battle_Unit far *p)
     long flags;
 
     flags = 0;
-    if (((long)g_9136[n].f_2E & 0x8L) > 0) flags = flags | 0x8L;
-    if (((long)g_9136[n].f_2E & 0x20L) > 0) flags = flags | 0x20L;
-    if (((long)g_9136[n].f_2E & 0x40L) > 0) flags = flags | 0x40L;
-    if (((long)g_9136[n].f_2E & 0x80L) > 0) flags = flags | 0x80L;
-    if (((long)g_9136[n].f_2E & 0x100L) > 0) flags = flags | 0x100L;
-    if (((long)g_9136[n].f_2E & 0x200L) > 0) flags = flags | 0x200L;
-    if (((long)g_9136[n].f_2E & 0x400L) > 0) flags = flags | 0x400L;
-    if (((long)g_9136[n].f_2E & 0x2000L) > 0) flags = flags | 0x2000L;
-    if (((long)g_9136[n].f_2E & 0x8000L) > 0) flags = flags | 0x8000L;
-    if (((long)g_9136[n].f_2E & 0x20000L) > 0) flags = flags | 0x20000L;
-    if (((long)g_9136[n].f_2E & 0x40000L) > 0) flags = flags | 0x40000L;
-    if (((long)g_9136[n].f_2E & 0x2L) > 0) flags = flags | 0x2L;
-    if (((long)g_9136[n].f_2E & 0x80000L) > 0) flags = flags | 0x80000L;
-    if (((long)g_9136[n].f_2E & 0x400000L) > 0) flags = flags | 0x400000L;
-    if (((long)g_9136[n].f_2E & 0x2000000L) > 0) flags = flags | 0x2000000L;
-    if (((long)g_9136[n].f_2E & 0x4000000L) > 0) flags = flags | 0x4000000L;
-    if (((long)g_9136[n].f_2E & 0x10000000L) > 0) flags = flags | 0x10000000L;
-    if (((long)g_9136[n].f_2E & 0x40000000L) > 0) flags = flags | 0x40000000L;
-    if (((long)g_9136[n].f_2E & 0x80000000L) > 0) flags = flags | 0x80000000L;
-    if (((long)g_9136[n].f_2E & 0x200000L) > 0) flags = flags | 0x2000000L;
+    if (((long)item_list[n].powers & 0x8L) > 0) flags = flags | 0x8L;
+    if (((long)item_list[n].powers & 0x20L) > 0) flags = flags | 0x20L;
+    if (((long)item_list[n].powers & 0x40L) > 0) flags = flags | 0x40L;
+    if (((long)item_list[n].powers & 0x80L) > 0) flags = flags | 0x80L;
+    if (((long)item_list[n].powers & 0x100L) > 0) flags = flags | 0x100L;
+    if (((long)item_list[n].powers & 0x200L) > 0) flags = flags | 0x200L;
+    if (((long)item_list[n].powers & 0x400L) > 0) flags = flags | 0x400L;
+    if (((long)item_list[n].powers & 0x2000L) > 0) flags = flags | 0x2000L;
+    if (((long)item_list[n].powers & 0x8000L) > 0) flags = flags | 0x8000L;
+    if (((long)item_list[n].powers & 0x20000L) > 0) flags = flags | 0x20000L;
+    if (((long)item_list[n].powers & 0x40000L) > 0) flags = flags | 0x40000L;
+    if (((long)item_list[n].powers & 0x2L) > 0) flags = flags | 0x2L;
+    if (((long)item_list[n].powers & 0x80000L) > 0) flags = flags | 0x80000L;
+    if (((long)item_list[n].powers & 0x400000L) > 0) flags = flags | 0x400000L;
+    if (((long)item_list[n].powers & 0x2000000L) > 0) flags = flags | 0x2000000L;
+    if (((long)item_list[n].powers & 0x4000000L) > 0) flags = flags | 0x4000000L;
+    if (((long)item_list[n].powers & 0x10000000L) > 0) flags = flags | 0x10000000L;
+    if (((long)item_list[n].powers & 0x40000000L) > 0) flags = flags | 0x40000000L;
+    if (((long)item_list[n].powers & 0x80000000L) > 0) flags = flags | 0x80000000L;
+    if (((long)item_list[n].powers & 0x200000L) > 0) flags = flags | 0x2000000L;
     p->item_enchantments = p->item_enchantments | flags;
 }
 
@@ -120,15 +120,15 @@ void far FUN_8E4C4(int far *p, int n)
     int flags;
 
     flags = *p;
-    if (((long)g_9136[n].f_2E & 0x1L) > 0) flags = flags | 0x8;
-    if (((long)g_9136[n].f_2E & 0x4L) > 0) flags = flags | 0x1;
-    if (((long)g_9136[n].f_2E & 0x10L) > 0) flags = flags | 0x20;
-    if (((long)g_9136[n].f_2E & 0x800L) > 0) flags = flags | 0x10;
-    if (((long)g_9136[n].f_2E & 0x10000L) > 0) flags = flags | 0x200;
-    if (((long)g_9136[n].f_2E & 0x1000000L) > 0) flags = flags | 0x400;
-    if (((long)g_9136[n].f_2E & 0x200000L) > 0) flags = flags | 0x800;
-    if (((long)g_9136[n].f_2E & 0x800000L) > 0) flags = flags | 0x40;
-    if (((long)g_9136[n].f_2E & 0x1000L) > 0) flags = flags | 0x80;
+    if (((long)item_list[n].powers & 0x1L) > 0) flags = flags | 0x8;
+    if (((long)item_list[n].powers & 0x4L) > 0) flags = flags | 0x1;
+    if (((long)item_list[n].powers & 0x10L) > 0) flags = flags | 0x20;
+    if (((long)item_list[n].powers & 0x800L) > 0) flags = flags | 0x10;
+    if (((long)item_list[n].powers & 0x10000L) > 0) flags = flags | 0x200;
+    if (((long)item_list[n].powers & 0x1000000L) > 0) flags = flags | 0x400;
+    if (((long)item_list[n].powers & 0x200000L) > 0) flags = flags | 0x800;
+    if (((long)item_list[n].powers & 0x800000L) > 0) flags = flags | 0x40;
+    if (((long)item_list[n].powers & 0x1000L) > 0) flags = flags | 0x80;
     *p = flags;
 }
 
@@ -269,7 +269,7 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->f_62 = 0;
     if (unit_list[n].hero_idx > -1) {
         if (wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0] > -1) {
-            value = g_9136[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0]].f_2C;
+            value = item_list[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0]].charges;
         } else {
             value = 0;
         }
@@ -631,7 +631,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
     if (unit_list[n].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
             item = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[i];
-            if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
+            if (item > -1 && (item_list[item].powers & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
         }
     }
     flags2 = unit_list[p->unit_idx].mutations;

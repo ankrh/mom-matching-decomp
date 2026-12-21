@@ -1,6 +1,6 @@
 /*
  * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
- * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from city_list/g_9136/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
  * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
@@ -97,7 +97,7 @@ void far FUN_6118C(void)
             out = strlen(g_C2EE);
             break;
         case 0x8A:
-            FUN_08211(g_C2EE + out, 0, &g_9136[g_C2E2]);
+            FUN_08211(g_C2EE + out, 0, &item_list[g_C2E2]);
             out = strlen(g_C2EE);
             break;
         case 0x8F:

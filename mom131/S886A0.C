@@ -519,7 +519,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
     }
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && !done) {
         own_val = unit_list[battle_units[unit].unit_idx].hero_idx;
-        val = g_9136[wizard_records[battle_units[unit].owner].heroes[own_val].f_10[0]].f_2B;
+        val = item_list[wizard_records[battle_units[unit].owner].heroes[own_val].f_10[0]].spell;
         if (val > 0 && battle_units[unit].charges > 0) {
             kind = val;
             target = FUN_80330(kind, battle_units[unit].owner, &x, &y);

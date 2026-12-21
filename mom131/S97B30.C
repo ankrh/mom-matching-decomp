@@ -6,7 +6,7 @@
    FUN_982E9: returns how many of player p's six 0x1C-byte slots at wizard_records offset 0x76 hold a word other than -1.
    FUN_9831B: returns how many of player p's 0x22 hero_stats records have a negative f_00 other than -20.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
-   FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
+   FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three item_list f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
    FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
    FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
    FUN_987FF: returns type n's rating from its unit_types fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
@@ -229,9 +229,9 @@ int far FUN_98494(int n)
         slot = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10;
         for (i = 0; i < 3; i++) {
             if (slot[i] > -1) {
-                if ((long)(g_9136[slot[i]].f_2E & 0x2000) > 0) flagB = 1;
-                flags = flags | g_9136[slot[i]].f_2E;
-                bonus += g_9136[slot[i]].f_27;
+                if ((long)(item_list[slot[i]].powers & 0x2000) > 0) flagB = 1;
+                flags = flags | item_list[slot[i]].powers;
+                bonus += item_list[slot[i]].movement;
             }
         }
     }

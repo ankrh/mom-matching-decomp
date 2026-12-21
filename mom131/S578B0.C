@@ -4,7 +4,7 @@
  * FUN_57E31: draws the hero and item list, resources, and selected item.
  * FUN_58266: allocates buffers and loads army list and available hero portrait resources.
  * FUN_5839E: compares hero positions, including the selected and current positions.
- * FUN_58567: draws g_9136 item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
+ * FUN_58567: draws item_list item n's picture (FUN_61AD4 into g_C25E) at (x, y) and its name centred
  *   below it at (x + 12, y + 19).
  * FUN_585CC: asks whether to destroy the held item for half its value in mana crystals.
  * FUN_58724: picks up or drops the held item (g_C294) at hero slot's item slot idx (slot 6 is the
@@ -317,7 +317,7 @@ void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, g_C25E);
     FUN_1530B(x, y, g_C25E);
-    FUN_08211(g_BFBC, 0, &g_9136[item]);
+    FUN_08211(g_BFBC, 0, &item_list[item]);
     FUN_0CB97(x + 12, y + 19, g_BFBC);
 }
 
@@ -336,9 +336,9 @@ void far FUN_585CC(void)
     FUN_58567(x, y, g_C294);
     FUN_06DC3();
     FUN_127E3();
-    amount = g_9136[g_C294].f_22 / 2;
+    amount = item_list[g_C294].cost / 2;
     strcpy(g_BFBC, "Do you want to destroy your \002");
-    FUN_08211(g_BFBA, 0, &g_9136[g_C294]);
+    FUN_08211(g_BFBA, 0, &item_list[g_C294]);
     strcat(g_BFBC, g_BFBA);
     strcat(g_BFBC, "\001 and gain ");
     itoa(amount, g_BFBA, 10);
@@ -347,7 +347,7 @@ void far FUN_585CC(void)
     FUN_181FC(1, &standard_mouse_regions[0]);
     if (FUN_CF300(g_BFBC) == 1) {
         FUN_404EC(g_BD8C, amount);
-        g_9136[g_C294].f_22 = -1;
+        item_list[g_C294].cost = -1;
         g_C292 = -1;
         g_C294 = -1;
         FUN_181FC(1, &standard_mouse_regions[0]);
@@ -377,23 +377,23 @@ void far FUN_58724(int slot, int idx)
         flag = 0;
         if (p[idx] < 0) {
             if (wizard_records[g_BD8C].heroes[slot].f_16[idx] == 3 &&
-                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
+                (item_list[g_C294].slot == 1 || item_list[g_C294].slot == 4))
                 flag = 1;
             if (wizard_records[0].heroes[slot].f_16[idx] == 2 &&
-                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
+                (item_list[g_C294].slot == 1 || item_list[g_C294].slot == 2))
                 flag = 1;
-            if (g_9136[g_C294].f_20 == wizard_records[0].heroes[slot].f_16[idx])
+            if (item_list[g_C294].slot == wizard_records[0].heroes[slot].f_16[idx])
                 flag = 1;
             if (slot == 6) flag = 1;
         } else {
             if (slot == 6) flag = 1;
-            if (g_9136[g_C294].f_20 == g_9136[p[idx]].f_20)
+            if (item_list[g_C294].slot == item_list[p[idx]].slot)
                 flag = 1;
             if (wizard_records[0].heroes[slot].f_16[idx] == 3 &&
-                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 4))
+                (item_list[g_C294].slot == 1 || item_list[g_C294].slot == 4))
                 flag = 1;
             if (wizard_records[0].heroes[slot].f_16[idx] == 2 &&
-                (g_9136[g_C294].f_20 == 1 || g_9136[g_C294].f_20 == 2))
+                (item_list[g_C294].slot == 1 || item_list[g_C294].slot == 2))
                 flag = 1;
         }
         if (flag != 1) return;
@@ -521,14 +521,14 @@ int far FUN_58E29(int slot, int item)
         for (i = 0; i < 3; i++) {
             other = wizard_records[g_BD8C].heroes[slot].f_10[i];
             if (other > -1 && other != item) {
-                flags = g_9136[other].f_2E;
+                flags = item_list[other].powers;
                 if ((flags & 0x100) || (flags & 0x20000L))
                     flag = 0;
             }
         }
     }
     if (flag == 1 && g_C294 > -1) {
-        flags = g_9136[g_C294].f_2E;
+        flags = item_list[g_C294].powers;
         if ((flags & 0x100) || (flags & 0x20000L))
             flag = 0;
     }
@@ -544,7 +544,7 @@ int far FUN_58E29(int slot, int item)
                 if (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)
                     any = 1;
         if (any == 0 && self == 0) {
-            flags = g_9136[item].f_2E;
+            flags = item_list[item].powers;
             ok = 1;
             if (flags & 0x20000L)
                 if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
