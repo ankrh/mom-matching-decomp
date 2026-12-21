@@ -1,20 +1,20 @@
 /*
    FUN_0E3D1: lays out a string with FUN_0E978 and draws each line left-aligned (0, FUN_0CC63),
    right-aligned (1, FUN_0C9DC), centred (2, FUN_0CA11) or justified (3, FUN_0CC41, last line
-   left-aligned), then restores the string's spaces (FUN_0EEF7) and clears the box count g_7842.
+   left-aligned), then restores the string's spaces (FUN_0EEF7) and clears the box count num_wrap_boxes.
    FUN_0E565: like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400),
    right-aligned (1, FUN_0CB62) or centred (2, FUN_0CB97).
    FUN_0E665: lays out a string with FUN_0E978 and, measuring each line as aligned left, right,
    centred or justified, passes each span between a pair of 0x04 marks to FUN_1E04D.
    FUN_0E978: lays out a text string into lines (left, right, y and start position of each in
-   the g_E836/g_E832/g_E82E/g_E82A tables, count in g_E83A) around the g_E83C..g_E854 boxes.
+   the text_line_lefts/text_line_rights/text_line_tops/text_line_starts tables, count in num_text_lines) around the wrap_box_bottoms..wrap_box_lefts boxes.
    FUN_0ECA8: lays out a string at (0, 0) in width w and returns the height of the text (last
    line's y plus the font height), or 0 if it has no lines, restoring the string's spaces.
    FUN_0ED06: lays out a string at (0, 0) in width w and returns the width its lines span when
    aligned left, right, centred or justified (rightmost end - leftmost start + 1).
-   FUN_0EE34: clears the box count g_7842.
-   FUN_0EE3F: adds a box (left, top, right, bottom) to the g_E854/g_E84C/g_E844/g_E83C tables
-   if fewer than 4 are set, and counts it in g_7842.
+   FUN_0EE34: clears the box count num_wrap_boxes.
+   FUN_0EE3F: adds a box (left, top, right, bottom) to the wrap_box_lefts/wrap_box_tops/wrap_box_rights/wrap_box_bottoms tables
+   if fewer than 4 are set, and counts it in num_wrap_boxes.
    FUN_0EE83: adds a box at (left, top) sized by the width and height FUN_07A3D gives for a
    picture, the same way as FUN_0EE3F.
    FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
@@ -23,74 +23,74 @@
    its letter gap (offset 0x48).
    FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
    FUN_0D8F9), right-aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
-   FUN_0F129: sets g_7840 and allocates the four line tables g_E836/g_E832/g_E82E/g_E82A,
+   FUN_0F129: sets line_tables_allocated and allocates the four line tables text_line_lefts/text_line_rights/text_line_tops/text_line_starts,
    each FUN_07F20 of a block of 8 from FUN_07B8F.
  */
 #include "MOM.H"
-int far *g_E82A;
-int far *g_E82E;
-int far *g_E832;
-int far *g_E836;
-int g_E83A;
-int g_E83C[4];
-int g_E844[4];
-int g_E84C[4];
-int g_E854[4];
-int g_7840 = 0;
-int g_7842 = 0;
+int far *text_line_starts;   /* offset in the string where each laid-out line starts */
+int far *text_line_tops;   /* screen y of each line */
+int far *text_line_rights;   /* screen x of each line's right edge */
+int far *text_line_lefts;   /* screen x of each line's left edge */
+int num_text_lines;
+int wrap_box_bottoms[4];     /* bottom y of each box the text wraps around */
+int wrap_box_rights[4];     /* right x of each box */
+int wrap_box_tops[4];     /* top y of each box */
+int wrap_box_lefts[4];     /* left x of each box */
+int line_tables_allocated = 0;    /* 1 once FUN_0F129 has allocated the line tables */
+int num_wrap_boxes = 0;
 
 void far FUN_0E3D1(int x, int y, int w, char *s, int align)
 {
     int i;
 
     FUN_0E978(x, y, w, s);
-    for (i = 0; i < g_E83A; i++) {
+    for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0CC63(g_E836[i], g_E82E[i], s + g_E82A[i]);
+            FUN_0CC63(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             break;
         case 1:
             /* the target pushes w as a fourth argument to FUN_0C9DC and FUN_0CA11, whose
                prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))FUN_0C9DC)(g_E832[i], g_E82E[i], s + g_E82A[i], w);
+            ((int (far *)(int, int, char *, int))FUN_0C9DC)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))FUN_0CA11)((g_E836[i] + g_E832[i]) / 2, g_E82E[i], s + g_E82A[i], w);
+            ((int (far *)(int, int, char *, int))FUN_0CA11)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 3:
-            if (g_E83A - 1 != i) {
-                FUN_0CC41(g_E836[i], g_E82E[i], s + g_E82A[i], g_E832[i] - g_E836[i]);
+            if (num_text_lines - 1 != i) {
+                FUN_0CC41(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
             } else {
-                FUN_0CC63(g_E836[i], g_E82E[i], s + g_E82A[i]);
+                FUN_0CC63(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             }
             break;
         }
     }
     FUN_0EEF7(s);
-    g_7842 = 0;
+    num_wrap_boxes = 0;
 }
 void far FUN_0E565(int x, int y, int w, char *s, int align)
 {
     int i;
 
     FUN_0E978(x, y, w, s);
-    for (i = 0; i < g_E83A; i++) {
+    for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0D400(g_E836[i], g_E82E[i], s + g_E82A[i]);
+            FUN_0D400(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             break;
         case 1:
             /* the target pushes w as a fourth argument to FUN_0CB62 and FUN_0CB97, whose
                prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))FUN_0CB62)(g_E832[i], g_E82E[i], s + g_E82A[i], w);
+            ((int (far *)(int, int, char *, int))FUN_0CB62)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))FUN_0CB97)((g_E836[i] + g_E832[i]) / 2, g_E82E[i], s + g_E82A[i], w);
+            ((int (far *)(int, int, char *, int))FUN_0CB97)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
             break;
         }
     }
     FUN_0EEF7(s);
-    g_7842 = 0;
+    num_wrap_boxes = 0;
 }
 
 void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg12, int arg14)
@@ -123,31 +123,31 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
     cnt = 1;
     FUN_0E978(x, y, w, s);
     extra = 0;
-    for (i = 0; i < g_E83A; i++) {
-        textw = FUN_0E26A(s + g_E82A[i]);
-        if (g_E83A - 1 == i && align == 3) {
+    for (i = 0; i < num_text_lines; i++) {
+        textw = FUN_0E26A(s + text_line_starts[i]);
+        if (num_text_lines - 1 == i && align == 3) {
             align = 0;
         }
         switch (align) {
         case 0:
-            cx = g_E836[i];
+            cx = text_line_lefts[i];
             break;
         case 1:
-            cx = g_E832[i] - textw;
+            cx = text_line_rights[i] - textw;
             break;
         case 2:
-            cx = (g_E836[i] + g_E832[i]) / 2 - textw / 2;
+            cx = (text_line_lefts[i] + text_line_rights[i]) / 2 - textw / 2;
             break;
         case 3:
-            cx = g_E836[i];
-            extra = g_E832[i] - cx;
+            cx = text_line_lefts[i];
+            extra = text_line_rights[i] - cx;
             if (extra < 0) {
                 extra = 0;
             }
             if (extra != 0) {
                 k = 0;
                 rem = 0;
-                p = g_E82A[i];
+                p = text_line_starts[i];
                 spaces = 0;
                 while (s[p] != 0 && s[p] != 0x0D && s[p] != 0x14 && s[p] != 0x19 &&
                        s[p] != 0x15 && p != 0x1D) {
@@ -169,7 +169,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
             }
             break;
         }
-        pos = g_E82A[i];
+        pos = text_line_starts[i];
         n = 0;
         toggle = 0;
         /* the target stores c and then compares it in memory; written as a for condition,
@@ -201,7 +201,7 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
             c = s[pos];
         } while (c != 0 && c != 0x15 && c != 0x0D && c != 0x14 && c != 0x19 && c != 0x1D);
         for (p = 0; p < n; p++) {
-            FUN_1E04D(handle, arg10, cnt, starts[p] - 1, g_E82E[i] - 1, ends[p], g_E82E[i] + h,
+            FUN_1E04D(handle, arg10, cnt, starts[p] - 1, text_line_tops[i] - 1, ends[p], text_line_tops[i] + h,
                       arg12, arg14);
             cnt++;
         }
@@ -229,7 +229,7 @@ int far FUN_0E978(int x, int y, int w, char *s)
     register int i;
 
     pos = 0;
-    g_E83A = 0;
+    num_text_lines = 0;
     next = -1;
     widths = (unsigned char far *)((long)FUN_07F20(fonts_seg) + 0x4A);
     h = FUN_07A29(fonts_seg, 0x10);
@@ -246,14 +246,14 @@ int far FUN_0E978(int x, int y, int w, char *s)
             right = x + w - 1;
             next = -1;
         }
-        for (i = 0; i < g_7842 && hit == 0; i++) {
-            if ((g_E84C[i] <= cy && g_E83C[i] >= cy) ||
-                (g_E84C[i] <= cy + lineh && g_E83C[i] >= cy + h)) {
-                if (g_E844[i] > left && g_E854[i] < right) {
-                    if (g_E854[i] > left) {
-                        right = g_E854[i] - 1;
+        for (i = 0; i < num_wrap_boxes && hit == 0; i++) {
+            if ((wrap_box_tops[i] <= cy && wrap_box_bottoms[i] >= cy) ||
+                (wrap_box_tops[i] <= cy + lineh && wrap_box_bottoms[i] >= cy + h)) {
+                if (wrap_box_rights[i] > left && wrap_box_lefts[i] < right) {
+                    if (wrap_box_lefts[i] > left) {
+                        right = wrap_box_lefts[i] - 1;
                     } else {
-                        left = g_E844[i] + 1;
+                        left = wrap_box_rights[i] + 1;
                     }
                 }
                 if (left >= right) {
@@ -263,7 +263,7 @@ int far FUN_0E978(int x, int y, int w, char *s)
         }
         if (hit == 0) {
             if (cy + h >= 200) {
-                g_E83A = 0;
+                num_text_lines = 0;
                 return 0;
             }
             room = right - left + 1;
@@ -285,11 +285,11 @@ int far FUN_0E978(int x, int y, int w, char *s)
                 p--;
             }
             if (brk != -1) {
-                g_E836[g_E83A] = left;
-                g_E832[g_E83A] = right;
-                g_E82E[g_E83A] = cy;
-                g_E82A[g_E83A] = pos;
-                g_E83A++;
+                text_line_lefts[num_text_lines] = left;
+                text_line_rights[num_text_lines] = right;
+                text_line_tops[num_text_lines] = cy;
+                text_line_starts[num_text_lines] = pos;
+                num_text_lines++;
                 if (brk == 0x19) {
                     n = (s[p] - '0') * 10;
                     n += s[p] - '0';
@@ -305,11 +305,11 @@ int far FUN_0E978(int x, int y, int w, char *s)
                 }
                 pos = p;
             } else {
-                g_E836[g_E83A] = left;
-                g_E832[g_E83A] = right;
-                g_E82E[g_E83A] = cy;
-                g_E82A[g_E83A] = pos;
-                g_E83A++;
+                text_line_lefts[num_text_lines] = left;
+                text_line_rights[num_text_lines] = right;
+                text_line_tops[num_text_lines] = cy;
+                text_line_starts[num_text_lines] = pos;
+                num_text_lines++;
                 if (sp != -1) {
                     s[sp] = 0x15;
                     pos = sp + 1;
@@ -330,10 +330,10 @@ int far FUN_0ECA8(int w, char *s, int unused)
 
     h = FUN_07A29(fonts_seg, 0x10);
     FUN_0E978(0, 0, w, s);
-    if (g_E83A < 1) {
+    if (num_text_lines < 1) {
         return 0;
     }
-    bottom = g_E82E[g_E83A - 1] + h;
+    bottom = text_line_tops[num_text_lines - 1] + h;
     FUN_0EEF7(s);
     return bottom;
 }
@@ -351,25 +351,25 @@ int far FUN_0ED06(int w, char *s, int align)
     FUN_0E978(0, 0, w, s);
     minleft = 1000;
     maxright = 0;
-    for (i = 0; i < g_E83A; i++) {
-        textw = FUN_0E26A(s + g_E82A[i]) - 1;
+    for (i = 0; i < num_text_lines; i++) {
+        textw = FUN_0E26A(s + text_line_starts[i]) - 1;
         switch (align) {
         case 0:
-            left = g_E836[i];
+            left = text_line_lefts[i];
             right = left + textw;
             break;
         case 1:
-            right = g_E832[i];
+            right = text_line_rights[i];
             left = right - textw;
             break;
         case 2:
-            mid = (g_E832[i] + g_E836[i]) / 2;
+            mid = (text_line_rights[i] + text_line_lefts[i]) / 2;
             left = mid - textw / 2;
             right = mid + textw / 2;
             break;
         case 3:
-            left = g_E836[i];
-            right = g_E832[i];
+            left = text_line_lefts[i];
+            right = text_line_rights[i];
             break;
         }
         if (left < minleft) {
@@ -385,17 +385,17 @@ int far FUN_0ED06(int w, char *s, int align)
 }
 void far FUN_0EE34(void)
 {
-    g_7842 = 0;
+    num_wrap_boxes = 0;
 }
 
 void far FUN_0EE3F(int left, int top, int right, int bottom)
 {
-    if (g_7842 < 4) {
-        g_E854[g_7842] = left;
-        g_E84C[g_7842] = top;
-        g_E844[g_7842] = right;
-        g_E83C[g_7842] = bottom;
-        g_7842++;
+    if (num_wrap_boxes < 4) {
+        wrap_box_lefts[num_wrap_boxes] = left;
+        wrap_box_tops[num_wrap_boxes] = top;
+        wrap_box_rights[num_wrap_boxes] = right;
+        wrap_box_bottoms[num_wrap_boxes] = bottom;
+        num_wrap_boxes++;
     }
 }
 
@@ -406,12 +406,12 @@ void far FUN_0EE83(int left, int top, int pic)
 
     w = FUN_07A3D(pic, 0);
     h = FUN_07A3D(pic, 2);
-    if (g_7842 < 4) {
-        g_E854[g_7842] = left;
-        g_E84C[g_7842] = top;
-        g_E844[g_7842] = left + w - 1;
-        g_E83C[g_7842] = top + h - 1;
-        g_7842++;
+    if (num_wrap_boxes < 4) {
+        wrap_box_lefts[num_wrap_boxes] = left;
+        wrap_box_tops[num_wrap_boxes] = top;
+        wrap_box_rights[num_wrap_boxes] = left + w - 1;
+        wrap_box_bottoms[num_wrap_boxes] = top + h - 1;
+        num_wrap_boxes++;
     }
 }
 
@@ -456,45 +456,45 @@ void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
     int i;
 
     FUN_0E978(x, y, w, s);
-    for (i = 0; i < g_E83A; i++) {
+    for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0D8F9(g_E836[i], g_E82E[i], s + g_E82A[i], color);
+            FUN_0D8F9(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
             break;
         case 1:
             /* the target pushes w and color as fourth and fifth arguments to FUN_0DCCC and
                FUN_0DD03, whose prototypes (used by other files) take four */
-            ((void (far *)(int, int, char *, int, int))FUN_0DCCC)(g_E832[i], g_E82E[i], s + g_E82A[i], w, color);
+            ((void (far *)(int, int, char *, int, int))FUN_0DCCC)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w, color);
             break;
         case 2:
-            ((void (far *)(int, int, char *, int, int))FUN_0DD03)((g_E836[i] + g_E832[i]) / 2, g_E82E[i], s + g_E82A[i], w, color);
+            ((void (far *)(int, int, char *, int, int))FUN_0DD03)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w, color);
             break;
         case 3:
-            if (g_E83A - 1 != i) {
-                FUN_0DD40(g_E836[i], g_E82E[i], s + g_E82A[i], g_E832[i] - g_E836[i], color);
+            if (num_text_lines - 1 != i) {
+                FUN_0DD40(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], color);
             } else {
-                FUN_0D8F9(g_E836[i], g_E82E[i], s + g_E82A[i], color);
+                FUN_0D8F9(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
             }
             break;
         }
     }
     FUN_0EEF7(s);
-    g_7842 = 0;
+    num_wrap_boxes = 0;
 }
 
 void far FUN_0F129(void)
 {
     register int seg;
 
-    g_7840 = 1;
+    line_tables_allocated = 1;
     seg = FUN_07B8F(8);
-    g_E836 = FUN_07F20(seg);
+    text_line_lefts = FUN_07F20(seg);
     seg = FUN_07B8F(8);
-    g_E832 = FUN_07F20(seg);
+    text_line_rights = FUN_07F20(seg);
     seg = FUN_07B8F(8);
-    g_E82E = FUN_07F20(seg);
+    text_line_tops = FUN_07F20(seg);
     seg = FUN_07B8F(8);
-    g_E82A = FUN_07F20(seg);
+    text_line_starts = FUN_07F20(seg);
 }
 
 

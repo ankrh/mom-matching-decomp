@@ -1063,10 +1063,10 @@ int far FUN_D4D44(int, int, int, int, char *, char *, unsigned char far *);
 int far FUN_D538F(int, int, int, int, int *, int *, unsigned char far *);
 void far FUN_M44E70(unsigned char far *, unsigned char far *);
 void far FUN_0B188(char *);
-extern int g_7842;
+extern int num_wrap_boxes;
 extern int g_7844;
 void far FUN_0F69F(int *, int *);
-extern int g_7840;
+extern int line_tables_allocated;
 void far FUN_0F129(void);
 extern unsigned char g_700A[];
 extern unsigned char g_7010;
@@ -3152,8 +3152,8 @@ extern char g_E822[];
 extern int fonts_seg, pen_x, pen_y, cur_font, font_color_set_0, font_color_set_1, font_color_set_2;
 extern char saved_font_backgrounds[4], saved_color_set_backgrounds[16];
 /* S0E3D0.C */
-extern int g_E854[4], g_E84C[4], g_E844[4], g_E83C[4], g_E83A, far *g_E836, far *g_E832;
-extern int far *g_E82E, far *g_E82A;
+extern int wrap_box_lefts[4], wrap_box_tops[4], wrap_box_rights[4], wrap_box_bottoms[4], num_text_lines, far *text_line_lefts, far *text_line_rights;
+extern int far *text_line_tops, far *text_line_starts;
 /* S0F190.C */
 extern int g_E85E, g_E85C;
 /* S13120.C */
