@@ -1,7 +1,8 @@
 /* * FUN_M459EA: clears g_9D22, then for every pair of players in g_9ECA sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
-   * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11. */
+   * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
+   * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -222,7 +223,18 @@ void far FUN_M45D32(void)
 
 void far FUN_M461ED(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int i, j;
+    for (i = 0; i < g_BD9C; i++) {
+        g_9ECA[i].f_4AA = 0;
+        g_9ECA[i].f_4AC = 0;
+        g_9ECA[i].f_4AE = 0;
+        for (j = 0; j < g_BD9C; j++)
+            g_9ECA[i].f_4B0[j] = -1;
+        g_9ECA[i].f_4B6 = -1;
+        g_9ECA[i].f_4B8 = -1;
+        g_9ECA[i].f_4BA = -1;
+        g_9ECA[i].f_4BC = -1;
+    }
 }
 
 void far FUN_M46287(void)

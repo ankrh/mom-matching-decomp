@@ -1019,9 +1019,10 @@ struct s_9ECA {
     int f_4AC;
     int f_4AE;
     signed char f_4B0[6];
-    char pad4B6[0x4BA - 0x4B6];
+    int f_4B6, f_4B8;
     int f_4BA;
-    char pad4BC[0x4C4 - 0x4BC];
+    int f_4BC;
+    char pad4BE[0x4C4 - 0x4BE];
     int f_4C4;
     int f_4C6;
 };
