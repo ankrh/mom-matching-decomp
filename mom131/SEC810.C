@@ -4,6 +4,7 @@
  * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  * FUN_ECABC: returns a score based on the center tile and its neighboring tiles.
+ * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
  * FUN_ECD1F: returns a modified cost based on the tile's g_9CB8 low nibble.
  * FUN_ECDAC: returns a modified cost for tiles with g_9CB8 low nibble 3.
  * FUN_ECE30: returns a modified cost for tiles with g_9CB8 low nibble 4.
@@ -139,10 +140,26 @@ int far FUN_ECABC(int p1, int p2, int p3)
     return result;
 }
 
-int far FUN_ECB6F(int p1)
+int far FUN_ECB6F(register int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16);
+    int i, j, n;
+    register int total = 0;
+    for (i = 0; i < 13; i++) {
+        if (g_9CBC[p1].f_65[i]) {
+            for (j = 0; j < 8; j++) {
+                n = i * 8 + j;
+                if (n < g_BD94 && n != p1 && FUN_103A4(n, g_9CBC[p1].f_65)) {
+                    if (g_9CBC[p1].f_0E == g_9CBC[n].f_0E)
+                        total += g_9CBC[n].f_14 / 2;
+                    else
+                        total += g_9CBC[n].f_14;
+                }
+            }
+        }
+    }
+    if (g_9CBC[p1].f_14 * 3 < total)
+        total = g_9CBC[p1].f_14 * 3;
+    return total;
 }
 
 int far FUN_ECC94(int p1, int p2, int p3)
