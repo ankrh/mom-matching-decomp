@@ -9,22 +9,22 @@
    FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
  */
 #include "MOM.H"
-int g_C2F0;
-int g_C2F2;
-int g_C2F4;
-int g_C2F6;
-int g_C2F8;
-int g_C2FA;
+int item_glow_step;	/* 0-7, column of realm_glow_colors */
+int item_glow_delay;	/* 0-1; the glow step advances when it wraps to 0 */
+int item_popup_y;
+int item_popup_x;
+int item_popup_item;	/* item_list index */
+int item_popup_picture;	/* picture buffer the popup is drawn into */
 void far FUN_616D0(int p1, int p2, int p3)
 {
     int input, key;
     int done;
-    g_C2F8 = p1;
-    g_C2F6 = p2;
-    g_C2F4 = p3;
+    item_popup_item = p1;
+    item_popup_x = p2;
+    item_popup_y = p3;
     FUN_224B9(FUN_6179D, 1);
     FUN_129A0();
-    g_C2FA = FUN_07E1C(g_998E, 0x4B0);
+    item_popup_picture = FUN_07E1C(g_998E, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(g_998E, 0x32);
     FUN_D209B();
     done = 0;
@@ -52,10 +52,10 @@ void far FUN_6179D(void)
     int x, y;
     FUN_1278A();
     FUN_129E3();
-    FUN_617FC(g_C2F8, g_C2FA, hero_items_picture_buf);
+    FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
     FUN_61E5C();
-    FUN_D1F53(g_C2F6, g_C2F4, g_C2FA, 5, &x, &y);
-    FUN_152D2(x, y, g_C2FA);
+    FUN_D1F53(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
+    FUN_152D2(x, y, item_popup_picture);
 }
 
 void far FUN_617FC(int p1, int p2, int p3)
@@ -109,7 +109,7 @@ void far FUN_619C5(void)
     FUN_1291A();
     FUN_138DC(g_958C);
     FUN_0F280();
-    g_C2FA = FUN_07D1E(g_998E, 0x4B0);
+    item_popup_picture = FUN_07D1E(g_998E, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(g_998E, 0x3C);
     FUN_224B9(FUN_61A99, 1);
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -134,8 +134,8 @@ void far FUN_61A99(void)
 {
     FUN_1278A();
     FUN_1295D();
-    FUN_617FC(pending_item, g_C2FA, hero_items_picture_buf);
-    FUN_152D2(0x32, 0x32, g_C2FA);
+    FUN_617FC(pending_item, item_popup_picture, hero_items_picture_buf);
+    FUN_152D2(0x32, 0x32, item_popup_picture);
     FUN_61E5C();
 }
 
@@ -185,19 +185,19 @@ void far FUN_61AD4(int p1, int p2)
     }
     if (category != -1) {
         FUN_15FEC(p2, 255);
-        FUN_161A8(p2, 255, realm_glow_colors[category][g_C2F0]);
+        FUN_161A8(p2, 255, realm_glow_colors[category][item_glow_step]);
     }
 }
 
 void far FUN_61E5C(void)
 {
-    g_C2F2 = g_C2F2 + 1;
-    if (g_C2F2 > 1)
-        g_C2F2 = 0;
-    if (g_C2F2 < 1) {
-        g_C2F0 = g_C2F0 + 1;
-        if (g_C2F0 > 7)
-            g_C2F0 = 0;
+    item_glow_delay = item_glow_delay + 1;
+    if (item_glow_delay > 1)
+        item_glow_delay = 0;
+    if (item_glow_delay < 1) {
+        item_glow_step = item_glow_step + 1;
+        if (item_glow_step > 7)
+            item_glow_step = 0;
     }
 }
 

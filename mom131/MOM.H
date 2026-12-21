@@ -2943,7 +2943,7 @@ extern int g_C2EA, event_message_variant, event_type, event_city, event_value, g
 /* S61010.C */
 extern char *g_C2EE, *g_C2EC;
 /* S616D0.C */
-extern int g_C2FA, g_C2F8, g_C2F6, g_C2F4, g_C2F2, g_C2F0;
+extern int item_popup_picture, item_popup_item, item_popup_x, item_popup_y, item_glow_delay, item_glow_step;
 /* S61F20.C */
 extern int found_items_at_square, found_items_x, found_items_y, found_items_plane, treasure_box_has_buttons;
 extern char *treasure_text;
