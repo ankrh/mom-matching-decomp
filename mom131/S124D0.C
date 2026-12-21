@@ -3,6 +3,7 @@
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
    FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
+   FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
    FUN_12718: calls FUN_122DD for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
  */
 #include "MOM.H"
@@ -71,7 +72,14 @@ void far FUN_125D6(int p1, int p2, int inset)
 
 void far FUN_12658(void)
 {
-    __emit__(PAD16, PAD16, PAD16);
+    register int i;
+
+    for (i = 0; i < 40; i++) {
+        FUN_11D42();
+        FUN_11DD5(i);
+    }
+    FUN_127AF();
+    FUN_18906(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_1268D(void)
