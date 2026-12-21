@@ -2,7 +2,8 @@
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
    * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
-   * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1. */
+   * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
+   * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -261,19 +262,213 @@ void far FUN_M465BE(void)
 
 void far FUN_M46FA6(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int w;
+    int r;
+    int k;
+    int n;
+    int pick;
+    int m;
+    int cnt;
+    int taken[10];
+    int i;
+
+    for (w = 0; w < g_BD9C; w++) {
+        for (r = 0; r < 6; r++)
+            for (k = 0; k < 40; k++)
+                g_9ECA[w].f_264[r][k] = 0;
+        for (r = 0; r < 6; r++) {
+            if (r == 5) {
+                g_9ECA[w].f_264[r][0] = 1;
+                g_9ECA[w].f_264[r][1] = 1;
+                g_9ECA[w].f_264[r][2] = 1;
+                g_9ECA[w].f_264[r][3] = 1;
+                g_9ECA[w].f_264[r][4] = 1;
+                g_9ECA[w].f_264[r][5] = 1;
+                g_9ECA[w].f_264[r][6] = 1;
+                g_9ECA[w].f_264[r][7] = 1;
+                g_9ECA[w].f_264[r][8] = 1;
+                g_9ECA[w].f_264[r][9] = 1;
+                g_9ECA[w].f_264[r][10] = 1;
+                g_9ECA[w].f_264[r][11] = 1;
+                g_9ECA[w].f_264[r][13] = 2;
+            } else if (g_9ECA[w].f_5A[r] != 0) {
+                if (g_9ECA[w].f_5A[r] == 11) {
+                    for (i = 0; i < 40; i++)
+                        g_9ECA[w].f_264[r][i] = 1;
+                    switch (r) {
+                    case 0:
+                        for (m = 0; m < 10; m++)
+                            g_9ECA[w].f_264[r][m] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_14[0] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_14[1] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_14[2] - 1) % 40] = 2;
+                        break;
+                    case 4:
+                        for (m = 0; m < 10; m++)
+                            g_9ECA[w].f_264[r][m] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_7C[0] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_7C[1] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_7C[2] - 1) % 40] = 2;
+                        break;
+                    case 2:
+                        for (m = 0; m < 10; m++)
+                            g_9ECA[w].f_264[r][m] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_48[0] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_48[1] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_48[2] - 1) % 40] = 2;
+                        break;
+                    case 3:
+                        for (m = 0; m < 10; m++)
+                            g_9ECA[w].f_264[r][m] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_62[0] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_62[1] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_62[2] - 1) % 40] = 2;
+                        break;
+                    case 1:
+                        for (m = 0; m < 10; m++)
+                            g_9ECA[w].f_264[r][m] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_2E[0] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_2E[1] - 1) % 40] = 2;
+                        g_9ECA[w].f_264[r][(g_M8A42[w].f_2E[2] - 1) % 40] = 2;
+                        break;
+                    }
+                } else {
+                    for (i = 0; i < 10; i++)
+                        taken[i] = 0;
+                    switch (g_9ECA[w].f_5A[r]) {
+                    case 1: n = 3; break;
+                    case 2: n = 5; break;
+                    case 3: n = 6; break;
+                    case 4: n = 7; break;
+                    case 5: n = 8; break;
+                    case 6: n = 9; break;
+                    case 7: n = 10; break;
+                    case 8: n = 10; break;
+                    case 9: n = 10; break;
+                    case 10: n = 10; break;
+                    }
+                    switch (r) {
+                    case 0:
+                        for (i = 0; i < g_9ECA[w].f_5A[r] - 1; i++)
+                            g_9ECA[w].f_264[r][(g_M8A42[w].f_00[i] - 1) % 40] = 2;
+                        break;
+                    case 3:
+                        for (i = 0; i < g_9ECA[w].f_5A[r] - 1; i++)
+                            g_9ECA[w].f_264[r][(g_M8A42[w].f_4E[i] - 1) % 40] = 2;
+                        break;
+                    case 4:
+                        for (i = 0; i < g_9ECA[w].f_5A[r] - 1; i++)
+                            g_9ECA[w].f_264[r][(g_M8A42[w].f_68[i] - 1) % 40] = 2;
+                        break;
+                    case 2:
+                        for (i = 0; i < g_9ECA[w].f_5A[r] - 1; i++)
+                            g_9ECA[w].f_264[r][(g_M8A42[w].f_34[i] - 1) % 40] = 2;
+                        break;
+                    case 1:
+                        for (i = 0; i < g_9ECA[w].f_5A[r] - 1; i++)
+                            g_9ECA[w].f_264[r][(g_M8A42[w].f_1A[i] - 1) % 40] = 2;
+                        break;
+                    }
+                    for (cnt = g_9ECA[w].f_5A[r] - 1; cnt < n; ) {
+                        i = FUN_0FFA8(10) - 1;
+                        if (g_9ECA[w].f_264[r][i] == 0)
+                            g_9ECA[w].f_264[r][i] = 1;
+                        cnt = 0;
+                        for (i = 0; i < 10; i++)
+                            if (g_9ECA[w].f_264[r][i] != 0)
+                                cnt++;
+                    }
+                    if (g_9ECA[w].f_5A[r] > 7) {
+                        for (i = 0; i < 10; i++)
+                            g_9ECA[w].f_264[r][i + 10] = 1;
+                    } else {
+                        for (i = 0; i < 10; i++)
+                            taken[i] = 0;
+                        switch (g_9ECA[w].f_5A[r]) {
+                        case 1: n = 1; break;
+                        case 2: n = 2; break;
+                        case 3: n = 3; break;
+                        case 4: n = 4; break;
+                        case 5: n = 5; break;
+                        case 6: n = 6; break;
+                        case 7: n = 8; break;
+                        case 8: n = 10; break;
+                        case 9: n = 10; break;
+                        case 10: n = 10; break;
+                        }
+                        for (i = 0; i < n; i++) {
+                        pick10:
+                            pick = FUN_0FFA8(10) - 1;
+                            if (taken[pick] == 1) goto pick10;
+                            taken[pick] = 1;
+                        }
+                        for (i = 0; i < 10; i++)
+                            if (taken[i] == 1)
+                                g_9ECA[w].f_264[r][i + 10] = 1;
+                    }
+                    if (g_9ECA[w].f_5A[r] > 9) {
+                        for (i = 0; i < 10; i++)
+                            g_9ECA[w].f_264[r][i + 20] = 1;
+                    } else {
+                        for (i = 0; i < 10; i++)
+                            taken[i] = 0;
+                        switch (g_9ECA[w].f_5A[r]) {
+                        case 1: n = 0; break;
+                        case 2: n = 1; break;
+                        case 3: n = 2; break;
+                        case 4: n = 3; break;
+                        case 5: n = 4; break;
+                        case 6: n = 5; break;
+                        case 7: n = 6; break;
+                        case 8: n = 7; break;
+                        case 9: n = 9; break;
+                        }
+                        for (i = 0; i < n; i++) {
+                        pick20:
+                            pick = FUN_0FFA8(10) - 1;
+                            if (taken[pick] == 1) goto pick20;
+                            taken[pick] = 1;
+                        }
+                        for (i = 0; i < 10; i++)
+                            if (taken[i] == 1)
+                                g_9ECA[w].f_264[r][i + 20] = 1;
+                    }
+                    if (g_9ECA[w].f_5A[r] > 9) {
+                        for (i = 0; i < 10; i++)
+                            g_9ECA[w].f_264[r][i + 30] = 1;
+                    } else {
+                        for (i = 0; i < 10; i++)
+                            taken[i] = 0;
+                        switch (g_9ECA[w].f_5A[r]) {
+                        case 1: n = 0; break;
+                        case 2: n = 0; break;
+                        case 3: n = 1; break;
+                        case 4: n = 2; break;
+                        case 5: n = 3; break;
+                        case 6: n = 4; break;
+                        case 7: n = 5; break;
+                        case 8: n = 6; break;
+                        case 9: n = 7; break;
+                        }
+                        for (i = 0; i < n; i++) {
+                        pick30:
+                            pick = FUN_0FFA8(10) - 1;
+                            if (taken[pick] == 1) goto pick30;
+                            taken[pick] = 1;
+                        }
+                        for (i = 0; i < 10; i++)
+                            if (taken[i] == 1)
+                                g_9ECA[w].f_264[r][i + 30] = 1;
+                    }
+                }
+            }
+        }
+        g_9ECA[w].f_264[5][0] = 2;
+        if (g_9ECA[w].f_75 != 0) {
+            g_9ECA[w].f_264[5][6] = 2;
+            g_9ECA[w].f_264[5][10] = 2;
+        }
+    }
 }
 
 void far FUN_M47C2B(void)
