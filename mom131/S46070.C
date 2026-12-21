@@ -2,7 +2,7 @@
  * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing g_BD92 and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
  * FUN_46204 does nothing.
- * FUN_46209 refreshes state, then for each pending g_9AF2 entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
+ * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for g_BD8C.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
@@ -71,11 +71,11 @@ void far FUN_46209(void)
     if (g_9AF0 > 0) {
         FUN_485E0(g_BD8C);
         for (i = 0; i < g_9AF0; i++) {
-            if (g_9AF2[i].f_00 != -1) {
-                g_9644 = g_9AF2[i].f_00;
+            if (production_reports[i].city != -1) {
+                g_9644 = production_reports[i].city;
                 saved = g_BD86;
                 g_BD86 = city_list[g_9644].plane;
-                if (g_9AF2[i].f_02 < 0) {
+                if (production_reports[i].producing < 0) {
                     if (city_list[g_9644].producing != -4) {
                         strcpy(g_C7FC, "The ");
                         strcat(g_C7FC, g_0156[city_list[g_9644].size]);
@@ -98,7 +98,7 @@ void far FUN_46209(void)
                     }
                     city_list[g_9644].producing = 2;
                 } else {
-                    g_C08C = g_9AF2[i].f_02;
+                    g_C08C = production_reports[i].producing;
                     FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x, city_list[g_9644].y, g_BD86);
                     FUN_3C6F1(5, 0x65, g_9644, g_C08C);
                 }
@@ -106,7 +106,7 @@ void far FUN_46209(void)
                 FUN_3A900();
                 FUN_4D9D7();
                 g_BD86 = saved;
-                g_9AF2[i].f_00 = -1;
+                production_reports[i].city = -1;
             }
         }
     }

@@ -12,7 +12,7 @@
    FUN_987FF: returns type n's rating from its unit_types fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
    FUN_98918: returns 0 unless 0 <= n <= g_BD92; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    FUN_98A30: sets unit_types f_0C for types 0..0x99 to (unit_types f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in unit_types f_22 for each of types 0..197.
-   FUN_98EAF: for the g_9AF0 entries of g_9AF2, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering g_9AF0 (without rechecking the entry moved into its place).
+   FUN_98EAF: for the g_9AF0 entries of production_reports, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering g_9AF0 (without rechecking the entry moved into its place).
  */
 #include "MOM.H"
 
@@ -542,11 +542,11 @@ void far FUN_98EAF(int n)
     int j;
 
     for (i = 0; i < g_9AF0; i++) {
-        if (g_9AF2[i].f_00 > n) {
-            g_9AF2[i].f_00 = g_9AF2[i].f_00 - 1;
-        } else if (g_9AF2[i].f_00 == n) {
+        if (production_reports[i].city > n) {
+            production_reports[i].city = production_reports[i].city - 1;
+        } else if (production_reports[i].city == n) {
             for (j = i; j < g_9AF0; j++)
-                g_9AF2[j].f_00 = g_9AF2[j + 1].f_00;
+                production_reports[j].city = production_reports[j + 1].city;
             g_9AF0 = g_9AF0 - 1;
         }
     }

@@ -562,10 +562,12 @@ struct s_92B0 {
     int f_0A;
     int f_0C;
 };
-struct s_9AF2 {
-    signed char f_00;
+/* A city production report shown to the human player at turn's end: a completed building, or
+   an item the city can no longer produce. */
+struct Production_Report {
+    signed char city;   /* city_list index; -1 once reported */
     char pad1;
-    int f_02;
+    int producing;           /* the building completed, or minus the item no longer producible */
 };
 /* A help region: a screen rectangle, in pixels and edges included, whose help (FUN_EB900) is
    shown when it is clicked for help (FUN_1A15E); HLPENTRY.LBX holds lists of them. */

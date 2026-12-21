@@ -32,7 +32,7 @@ char g_99C3[14][20];
 char g_9ADB;
 char g_9ADC[20];
 signed char g_9AF0;
-struct s_9AF2 g_9AF2[20];
+struct Production_Report production_reports[20];
 char g_9B42;
 struct s_9B44 g_9B44[20];
 signed char g_9B94;

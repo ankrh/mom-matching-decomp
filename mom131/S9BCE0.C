@@ -277,9 +277,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             if (player != g_C584) {
                 for (i = 0; i < g_9AF0; i++) {
-                    if (g_9AF2[i].f_00 == g_9286) {
+                    if (production_reports[i].city == g_9286) {
                         for (j = i; j < g_9AF0; j++) {
-                            g_9AF2[j].f_00 = g_9AF2[j + 1].f_00;
+                            production_reports[j].city = production_reports[j + 1].city;
                         }
                         g_9AF0 = g_9AF0 - 1;
                     }

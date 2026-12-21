@@ -134,8 +134,8 @@ void far FUN_BC4F0(int unit)
                     city_list[unit].production_accumulated = 0;
                     if (city_list[unit].owner == 0) {
                         if (g_9AF0 < 20) {
-                            g_9AF2[g_9AF0].f_00 = unit;
-                            g_9AF2[g_9AF0].f_02 = city_list[unit].producing;
+                            production_reports[g_9AF0].city = unit;
+                            production_reports[g_9AF0].producing = city_list[unit].producing;
                             g_9AF0++;
                         }
                         if (g_9D22 == 1) {

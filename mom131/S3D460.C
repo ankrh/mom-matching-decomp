@@ -15,7 +15,7 @@
  * FUN_3EB4F: if city_list[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and building_data[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
  * FUN_3EC1F: returns 0 if b is unit_types[t - 100].f_0E or f_0F (t = city_list[a].f_1C, when t >= 100) or else building_data[t].f_14 or f_16; returns 1 otherwise.
  * FUN_3EC9C: calls FUN_3EE97(a) unless city_list[a].f_1F is 0 or 1 at both indices of t = f_1C (unit_types[t - 100].f_0E/f_0F when t >= 100, else building_data[t].f_14/f_16, only f_16 when f_14 > 100).
- * FUN_3EE97: if city_list[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
+ * FUN_3EE97: if city_list[a] is owned by g_BD8C, appends (a, -f_1C) to production_reports while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  * FUN_3EF23: returns building_data[a].f_2C / 3, halved for a = 0x23, at least 1.
  * FUN_3EF60: returns 1 if FUN_42BB1(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0.
  * FUN_3EFB1: subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(city_list[b].f_1C, b) to city_list[b]'s int at 0x5E.
@@ -683,8 +683,8 @@ void far FUN_3EE97(int a)
 {
     if (city_list[a].owner == g_BD8C) {
         if (g_9AF0 < 20) {
-            g_9AF2[g_9AF0].f_00 = a;
-            g_9AF2[g_9AF0].f_02 = -city_list[a].producing;
+            production_reports[g_9AF0].city = a;
+            production_reports[g_9AF0].producing = -city_list[a].producing;
             g_9AF0 = g_9AF0 + 1;
         } else {
             city_list[a].producing = 2;

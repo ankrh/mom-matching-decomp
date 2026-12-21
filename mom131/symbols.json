@@ -2873,7 +2873,7 @@
   "g_9ADB": {"WIZARDS.EXE": "ds:0x9ADB"},
   "g_9ADC": {"WIZARDS.EXE": "ds:0x9ADC"},
   "g_9AF0": {"WIZARDS.EXE": "ds:0x9AF0"},
-  "g_9AF2": {"WIZARDS.EXE": "ds:0x9AF2"},
+  "production_reports": {"WIZARDS.EXE": "ds:0x9AF2"},
   "g_9B42": {"WIZARDS.EXE": "ds:0x9B42"},
   "g_9B44": {"WIZARDS.EXE": "ds:0x9B44"},
   "g_9B94": {"WIZARDS.EXE": "ds:0x9B94"},
