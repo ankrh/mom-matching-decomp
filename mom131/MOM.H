@@ -1500,6 +1500,7 @@ extern int g_942E[];
 extern int g_305C;
 void far FUN_49C64(int, int, int);
 struct s_999E { int f_00, f_02; };
+int far FUN_10303(char *, char *, int);
 void far FUN_47441(int *, int *);
 void far FUN_4747F(int *, int *);
 void far FUN_44F2E(void);
