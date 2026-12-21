@@ -20,7 +20,9 @@
    per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
    FUN_62B5C increments a count and appends a list separator when needed.
    FUN_071FA does nothing.
-   FUN_071F5 does nothing. */
+   FUN_071F5 does nothing.
+   FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
+   clamps the four settings, cycles them on clicks, and on OK saves MAGIC.SET and returns 1 (-1 on Esc). */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -313,15 +315,111 @@ char g_M303E[0x12] = {
 
 int far FUN_M30B4E(void)
 {
-    "NEWGAME.LBX";
-    "MAGIC.SET";
-    "rb";
-    "wb";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char buf[30];
+    int faded;
+    int done;
+    register int input;
+    register int fp;
+
+    g_M64AE = 1;
+    if (g_M64AE != 0)
+        FUN_06E38();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_12778();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_1278A();
+    FUN_0F19E(0, -1);
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 1, g_998E);
+    g_M5CB0 = FUN_08283("NEWGAME.LBX", 2, g_998E);
+    g_M8E8E = FUN_08283("NEWGAME.LBX", 3, g_998E);
+    g_M8E4A = FUN_08283("NEWGAME.LBX", 4, g_998E);
+    g_M8E4C = FUN_08283("NEWGAME.LBX", 5, g_998E);
+    g_M8E4E = FUN_08283("NEWGAME.LBX", 6, g_998E);
+    g_M8E50 = FUN_08283("NEWGAME.LBX", 7, g_998E);
+    if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2) {
+        FUN_A07DE();
+    } else {
+        fp = fopen("MAGIC.SET", "rb");
+        fread(&g_BD9E, 0x1D2, 1, fp);
+        fclose(fp);
+    }
+    if (g_BDC6 < 0 || g_BDC6 > 4)
+        g_BDC6 = 0;
+    if (g_BDC8 < 1 || g_BDC8 > 4)
+        g_BDC8 = 1;
+    if (g_BDCA < 0 || g_BDCA > 2)
+        g_BDCA = 0;
+    if (g_BDCC < 0 || g_BDCC > 2)
+        g_BDCC = 0;
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    FUN_12778();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    g_M8E92 = FUN_1DB79(0xFC, 0xB3, g_M303E + 11, g_M5CB0, g_M303E + 11, -1);
+    g_M52C0 = FUN_1DB79(0xAB, 0xB3, g_M303E + 11, g_M8E8E, "\x1b", -1);
+    g_M8E0A = FUN_1DCC9(0xFA, 0x26, 0x13B, 0x36, g_M303E + 11, -1);
+    g_M8E08 = FUN_1DCC9(0xFA, 0x41, 0x13B, 0x51, g_M303E + 11, -1);
+    g_M8E04 = FUN_1DCC9(0xFA, 0x5C, 0x13B, 0x6C, g_M303E + 11, -1);
+    g_M8E06 = FUN_1DCC9(0xFA, 0x77, 0x13B, 0x87, g_M303E + 11, -1);
+    done = 0;
+    faded = 0;
+    FUN_224B9(FUN_M30F7E, 1);
+    FUN_M35D5B();
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        if (input == g_M52C0) {
+            FUN_22515();
+            FUN_1A147();
+            return -1;
+        }
+        if (input == g_M8E92) {
+            fp = fopen("MAGIC.SET", "wb");
+            fwrite(&g_BD9E, 0x1D2, 1, fp);
+            fclose(fp);
+            FUN_22515();
+            FUN_1A147();
+            FUN_M31442();
+            g_BD9A = g_BDCA;
+            g_BD98 = g_BDCC;
+            g_BD9C = g_BDC8 + 1;
+            g_BD96 = g_BDC6;
+            return 1;
+        }
+        if (input == g_M8E0A) {
+            g_BDC6++;
+            if (g_BDC6 > 4)
+                g_BDC6 = 0;
+        }
+        if (input == g_M8E08) {
+            g_BDC8++;
+            if (g_BDC8 > 4)
+                g_BDC8 = 1;
+        }
+        if (input == g_M8E04) {
+            g_BDCA++;
+            if (g_BDCA > 2)
+                g_BDCA = 0;
+        }
+        if (input == g_M8E06) {
+            g_BDCC++;
+            if (g_BDCC > 2)
+                g_BDCC = 0;
+        }
+        if (done == 0) {
+            FUN_M30F7E();
+            FUN_225C1();
+            if (g_M64AE != 0 && faded == 0) {
+                FUN_127E3();
+                FUN_06E70();
+                faded = 1;
+            }
+            FUN_0726C(2);
+        }
+    }
 }
 
 void far FUN_M30F7E(void)
