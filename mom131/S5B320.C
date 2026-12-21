@@ -3,6 +3,7 @@
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
+ * FUN_5BCC9: lets the player type a name for record idx of g_9CBC, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
  * FUN_5C048: updates each record's visibility for the given player.
  */
@@ -208,10 +209,52 @@ void far FUN_5BC64(int n, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 15;
 }
 
-void far FUN_5BCC9(void)
+void far FUN_5BCC9(int idx)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int result, x, y;
+    char name[16];
+    char old[16];
+    char colors[14];
+
+    g_9C8E = 0;
+    colors[0] = 'a';
+    colors[1] = 'a';
+    colors[2] = 'b';
+    colors[3] = 'b';
+    colors[4] = 'c';
+    colors[5] = 'c';
+    colors[6] = 'd';
+    colors[7] = 'd';
+    colors[8] = 'e';
+    colors[9] = 'e';
+    colors[10] = 'f';
+    colors[11] = 'f';
+    colors[12] = 'g';
+    colors[13] = 'g';
+    x = 85;
+    y = 100;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_06DC3();
+    FUN_181FC(1, 0xee);
+    FUN_C5229(g_9CBC[idx].f_0E, &g_9CBC[idx]);
+    FUN_08211(name, 0, &g_9CBC[idx]);
+    FUN_06637(old, name);
+    FUN_22515();
+    FUN_224B9(0x3e, 0x268, 1);
+    FUN_1E9D3();
+    FUN_0DE88(4, 4, 3, 3);
+    FUN_0C662(1);
+    FUN_0C701(0x67);
+    result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
+    FUN_0D89A(name);
+    if (FUN_06699(name) < 1) {
+        FUN_06637(name, old);
+    }
+    FUN_08211(&g_9CBC[idx], name, 0);
+    FUN_22515();
+    FUN_1E9D3();
 }
 
 void far FUN_5BE73(void)
