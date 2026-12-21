@@ -37,7 +37,7 @@ void far FUN_D5540(int size)
     g_9232[4] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
     g_9232[5] = (struct s_9232 far *)FUN_07F20(FUN_07B8F(0x1B));
     g_9EC2 = (struct s_9EC2 far *)FUN_07F20(FUN_07B8F(0x7EC));
-    g_9226 = (struct s_922A far *)FUN_07F20(FUN_07B8F(8));
+    battle_unit = (struct Battle_Unit far *)FUN_07F20(FUN_07B8F(8));
     g_9CCC = (struct s_9CCC far *)FUN_07F20(FUN_07B8F(0x5C));
     g_9CC8 = (struct s_9CC8 far *)FUN_07F20(FUN_07B8F(3));
     g_9CC4 = (struct s_9CC4 far *)FUN_07F20(FUN_07B8F(3));

@@ -104,7 +104,7 @@ char g_M6630[226];
 struct s_912C far *g_912C;
 struct s_9232 far *g_9232[32];
 char g_M65A4[8];
-struct s_922A far *g_9226;
+struct Battle_Unit far *battle_unit;
 char g_M64B8[232];
 char far *g_913A;
 struct s_9136 far *g_9136;

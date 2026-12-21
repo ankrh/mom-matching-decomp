@@ -3,7 +3,7 @@
    the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
    FUN_A40CE: stores unit's g_9EC2 f_00..f_02 in g_C304/g_C302/g_C300 (g_C306 = 1), runs
    FUN_A41C0 with e on every unit of g_9EC2 at that same spot, then calls FUN_7DAF0 on the list.
-   FUN_A41C0: applies FUN_87036's three damage values to unit's record in g_922A (the first
+   FUN_A41C0: applies FUN_87036's three damage values to unit's record in battle_units (the first
    ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
    list[*count] and calls FUN_96984, else stores its remaining total in g_9EC2 f_11.
    FUN_A44A0: for each unit of g_9EC2 at (x, y, plane), adds f_10 to f_11 per FUN_98FCB hit on
@@ -100,19 +100,19 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
 
     g_C9F0 = 1;
     for (i = 0; i < 3; i++) dmg[i] = 0;
-    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 8));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
     g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     for (i = 0; i < g_BD9C; i++) g_C89E[i] = 0;
-    FUN_8EAB9(unit, g_922A);
+    FUN_8EAB9(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
-    flags = g_922A->f_3A | g_9EC2[unit].f_18 | g_922A->f_2C;
-    if ((flags & 0x40) || (g_922A->f_1C & 0x2000)) dmg[0] = 0;
+    flags = battle_units->combat_enchantments | g_9EC2[unit].f_18 | battle_units->item_enchantments;
+    if ((flags & 0x40) || (battle_units->abilities & 0x2000)) dmg[0] = 0;
     total = 0;
     for (j = 0; j < 3; j++) total += dmg[j];
-    total += g_922A->f_39;
-    g_922A->f_0D -= total / g_922A->f_10;
-    g_922A->f_39 = total % g_922A->f_10;
-    if (g_922A->f_0D <= 0) {
+    total += battle_units->front_figure_damage;
+    battle_units->figures -= total / battle_units->hit_points;
+    battle_units->front_figure_damage = total % battle_units->hit_points;
+    if (battle_units->figures <= 0) {
         if (g_9EC2[unit].f_06 > -1) {
             for (j = 0; j < 3; j++) {
                 if (g_9ECA[g_9EC2[unit].f_03].f_76[g_9EC2[unit].f_06].f_10[j] > -1) {
@@ -124,8 +124,8 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
         }
         FUN_96984(unit, 0);
     } else {
-        if (g_922A->f_39 < 0) g_922A->f_39 = 0;
-        g_9EC2[unit].f_11 = g_922A->f_39 + (g_922A->f_13 - g_922A->f_0D) * g_922A->f_10;
+        if (battle_units->front_figure_damage < 0) battle_units->front_figure_damage = 0;
+        g_9EC2[unit].f_11 = battle_units->front_figure_damage + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
     }
 }
 
@@ -142,7 +142,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 
     g_C9F0 = 1;
     FUN_07CC2(g_998E);
-    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 8));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 8));
     count = 0;
     flag = 0;
     if (e == 0xBB) flag = -1;
@@ -152,14 +152,14 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         if (g_9EC2[i].f_02 != plane) continue;
         owner = g_9EC2[i].f_03;
         for (j = 0; j < 3; j++) dmg[j] = 0;
-        FUN_8EAB9(i, g_922A);
-        for (j = 0; j < g_922A->f_0D; j++) {
-            r = FUN_98FCB(*g_922A, flag, g_912C[e].f_17);
-            if (r > 0) dmg[0] += g_922A->f_10;
+        FUN_8EAB9(i, battle_units);
+        for (j = 0; j < battle_units->figures; j++) {
+            r = FUN_98FCB(*battle_units, flag, g_912C[e].f_17);
+            if (r > 0) dmg[0] += battle_units->hit_points;
         }
         FUN_87389(0, dmg);
         g_9EC2[i].f_11 = g_9EC2[i].f_11 + dmg[0];
-        if (g_922A->f_34 <= 0) continue;
+        if (battle_units->status <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
                 if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
@@ -464,7 +464,7 @@ int far FUN_A52C7(int p)
             FUN_4A5D0();
             g_C9F0 = 1;
             FUN_07CC2(g_998E);
-            g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+            battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
             for (i = 0; i < g_BD92; i++) {
                 if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane) {
                     if (g_9EC2[i].f_03 == 0) own = 1;
@@ -635,12 +635,12 @@ int far FUN_A5DDF(int c, int *count, int *list)
 
     g_C9F0 = 1;
     FUN_07CC2(g_998E);
-    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     FUN_4533A(c, &n, units);
     *count = 0;
     for (i = 0; i < n; i++) {
-        FUN_8EAB9(units[i], g_922A);
-        if ((g_922A->f_16 & 8) || (g_922A->f_1C & 0x800)) continue;
+        FUN_8EAB9(units[i], battle_units);
+        if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
         if (FUN_0FFA8(4) == 1) {
             unit = units[i];
             if (g_9EC2[unit].f_06 > -1) {
@@ -692,7 +692,7 @@ void far FUN_A6061(int p)
     strcpy(g_C7FC, "Nature's Wrath strikes ");
     strcat(g_C7FC, p == 0 ? "you" : g_9ECA[p].f_01);
     FUN_4A5D0();
-    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
     g_9130 = FUN_08283("Specfx", 0x17, g_998E);
     g_9918 = FUN_08283("BACKGRND", 0x12, g_998E);
     FUN_B1D29(0x1A);
@@ -729,8 +729,8 @@ void far FUN_A6061(int p)
         if (g_9CBC[i].f_12 == p) {
             FUN_4533A(i, &count, units);
             for (k = 0; k < count; k++) {
-                FUN_8EAB9(units[k], g_922A);
-                if ((g_922A->f_16 & 8) || (g_922A->f_1C & 0x800)) continue;
+                FUN_8EAB9(units[k], battle_units);
+                if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
                 if (FUN_0FFA8(100) > 15) continue;
                 if (g_9EC2[units[k]].f_06 > -1) {
                     for (j = 0; j < 3; j++) {

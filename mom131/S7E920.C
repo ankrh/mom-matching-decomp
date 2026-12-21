@@ -1,6 +1,6 @@
 /*
- * FUN_7E920: allocates g_922A, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
- * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into g_922A, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
+ * FUN_7E920: allocates battle_units, g_922E (cleared, 30 bytes), g_C8A2, g_C89E, g_C89A and g_C896 from g_998E.
+ * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
  * FUN_7FFC2: returns 0 for level 0, else value * 40 x1/7, x1/3, x2/3 for levels 1-3 or (level-2) * value * 20 above, then applies flag bits: x2 (0x10) or x5/4 (1), +value*60 each for 4/8/0x20/0x80/0x200, x5 (0x40), x5/4 (0x4000).
@@ -16,7 +16,7 @@ void far FUN_7E920(void)
 {
     int i;
 
-    g_922A = (struct s_922A far *)FUN_07F20(FUN_07D1E(g_998E, 0xF9));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0xF9));
     g_922E = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     for (i = 0; i < 30; i++) {
         g_922E[i] = 0;
@@ -94,9 +94,9 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             && g_9EC2[i].f_03 != g_9EC2[units[0]].f_03) {
             other_count++;
             g_C584 = g_9EC2[i].f_03;
-            FUN_8EAB9(i, &g_922A[g_C588]);
-            if (g_922A[g_C588].f_35 == -1) {
-                g_922A[g_C588].f_35 = 6;
+            FUN_8EAB9(i, &battle_units[g_C588]);
+            if (battle_units[g_C588].owner == -1) {
+                battle_units[g_C588].owner = 6;
             }
             g_C588++;
         }
@@ -104,12 +104,12 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     for (i = 0; i < count; i++) {
         unit = units[i];
         g_C586 = g_9EC2[unit].f_03;
-        FUN_8EAB9(unit, &g_922A[g_C588]);
+        FUN_8EAB9(unit, &battle_units[g_C588]);
         g_C588++;
     }
     FUN_9A8AB(mode);
     for (i = 0; i < g_C588; i++) {
-        FUN_8FF09(&g_922A[i]);
+        FUN_8FF09(&battle_units[i]);
     }
     if (mode == 6) {
         count -= FUN_9E979(g_C586);
@@ -127,47 +127,47 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     hp_b = 0;
     if (g_C586 < 0 || g_C586 > 5) {
         for (i = 0; i < g_C588; i++) {
-            if (g_922A[i].f_35 == g_C586) {
-                g_922A[i].f_34 = 6;
+            if (battle_units[i].owner == g_C586) {
+                battle_units[i].status = 6;
             }
         }
     }
     if (g_C584 < 0 || g_C584 > 5) {
         for (i = 0; i < g_C588; i++) {
-            if (g_922A[i].f_35 == g_C584) {
-                g_922A[i].f_34 = 6;
+            if (battle_units[i].owner == g_C584) {
+                battle_units[i].status = 6;
             }
         }
     }
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_34 == 0) {
-            weights[i] = 30 - g_922A[i].f_05;
-            if (g_922A[i].f_35 == g_C586) {
-                tmp = g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
-                attack_a += FUN_7FF43(tmp, g_922A[i].f_05);
+        if (battle_units[i].status == 0) {
+            weights[i] = 30 - battle_units[i].defense;
+            if (battle_units[i].owner == g_C586) {
+                tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                attack_a += FUN_7FF43(tmp, battle_units[i].defense);
                 if (FUN_9BB03(i)) {
-                    ranged_a += FUN_7FFC2(g_922A[i].f_01, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_2A);
+                    ranged_a += FUN_7FFC2(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
-                if (g_922A[i].f_02 >= 100) {
-                    tmp = g_922A[i].f_01;
+                if (battle_units[i].ranged_attack_type >= 100) {
+                    tmp = battle_units[i].range;
                 } else {
                     tmp = 0;
                 }
-                melee_a += FUN_800CA(g_922A[i].f_00, tmp, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_28, g_922A[i].f_02);
-                hp_a += g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+                melee_a += FUN_800CA(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                hp_a += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             } else {
-                tmp = g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
-                attack_b += FUN_7FF43(tmp, g_922A[i].f_05);
+                tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                attack_b += FUN_7FF43(tmp, battle_units[i].defense);
                 if (FUN_9BB03(i)) {
-                    ranged_b += FUN_7FFC2(g_922A[i].f_01, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_2A);
+                    ranged_b += FUN_7FFC2(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
-                if (g_922A[i].f_02 >= 100) {
-                    tmp = g_922A[i].f_01;
+                if (battle_units[i].ranged_attack_type >= 100) {
+                    tmp = battle_units[i].range;
                 } else {
                     tmp = 0;
                 }
-                melee_b += FUN_800CA(g_922A[i].f_00, tmp, g_922A[i].f_0D, g_922A[i].f_1E | g_922A[i].f_28, g_922A[i].f_02);
-                hp_b += g_922A[i].f_10 * g_922A[i].f_0D - g_922A[i].f_39;
+                melee_b += FUN_800CA(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                hp_b += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             }
         }
     }
@@ -408,8 +408,8 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         budget = hp_b;
     }
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_35 != winner) {
-            g_922A[i].f_34 = 4;
+        if (battle_units[i].owner != winner) {
+            battle_units[i].status = 4;
             weights[i] = 0;
         }
     }
@@ -421,7 +421,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             pick = last > -1 ? last : FUN_06F96(weights, g_C588);
             weights[pick] += 50;
             FUN_87389(pick, args);
-            if (g_922A[pick].f_34 > 0) {
+            if (battle_units[pick].status > 0) {
                 weights[pick] = 0;
                 last = -1;
             } else {
@@ -449,14 +449,14 @@ void far FUN_7FCBA(int unit, int amount, int flag)
     int vals[3];
     int i;
 
-    total = g_922A[unit].f_36[1] + g_922A[unit].f_36[0];
+    total = battle_units[unit].damage[1] + battle_units[unit].damage[0];
     rest = 0;
     if (!flag && amount > total) {
         amount = total;
     }
-    vals[0] = g_922A[unit].f_36[0];
-    vals[1] = g_922A[unit].f_36[1];
-    vals[2] = g_922A[unit].f_36[2];
+    vals[0] = battle_units[unit].damage[0];
+    vals[1] = battle_units[unit].damage[1];
+    vals[2] = battle_units[unit].damage[2];
     vals[0] -= amount;
     if (vals[0] < 0) {
         vals[1] += vals[0];
@@ -466,31 +466,31 @@ void far FUN_7FCBA(int unit, int amount, int flag)
         }
     }
     for (i = 0; i < 3; i++) {
-        g_922A[unit].f_36[i] = vals[i];
+        battle_units[unit].damage[i] = vals[i];
     }
-    g_922A[unit].f_39 -= amount;
-    if (g_922A[unit].f_39 < 0) {
-        rest = g_922A[unit].f_39;
-        g_922A[unit].f_39 = 0;
-        while (rest < 0 && g_922A[unit].f_13 > g_922A[unit].f_0D) {
-            g_922A[unit].f_0D++;
-            rest += g_922A[unit].f_10;
+    battle_units[unit].front_figure_damage -= amount;
+    if (battle_units[unit].front_figure_damage < 0) {
+        rest = battle_units[unit].front_figure_damage;
+        battle_units[unit].front_figure_damage = 0;
+        while (rest < 0 && battle_units[unit].max_figures > battle_units[unit].figures) {
+            battle_units[unit].figures++;
+            rest += battle_units[unit].hit_points;
         }
         if (rest > 0) {
-            g_922A[unit].f_39 = rest;
+            battle_units[unit].front_figure_damage = rest;
         }
     }
     if (!flag && rest < 0) {
         rest = 0;
     }
     rest = abs(rest);
-    if (g_922A[unit].f_13 <= rest) {
-        g_922A[unit].f_32 += rest / g_922A[unit].f_13;
+    if (battle_units[unit].max_figures <= rest) {
+        battle_units[unit].extra_hit_points += rest / battle_units[unit].max_figures;
     }
-    saved = g_922A[unit].f_07;
-    FUN_8EDFD(&g_922A[unit]);
-    FUN_8FF09(&g_922A[unit]);
-    g_922A[unit].f_07 = saved;
+    saved = battle_units[unit].moves;
+    FUN_8EDFD(&battle_units[unit]);
+    FUN_8FF09(&battle_units[unit]);
+    battle_units[unit].moves = saved;
 }
 
 int far FUN_7FF43(int value, int level)

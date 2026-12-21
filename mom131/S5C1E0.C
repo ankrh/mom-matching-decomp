@@ -1,6 +1,6 @@
 /*
- * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, g_9226 movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
- * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its g_019C flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or g_9226 numbers appended) and of g_9226's g_3C7A entries, and stores how many in *count.
+ * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (g_9ECA slots), g_3E74 and g_3A50 hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, g_3C7A, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
+ * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its g_019C flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's g_3C7A entries, and stores how many in *count.
  * FUN_5E5CF: clears five texts, then fills names with item item's g_9136 bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its g_912C charges spell ("name x n") and the g_3F64 powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
@@ -76,7 +76,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             n++;
         }
         for (i = 0; i < 21; i++) {
-            if (g_9226->f_2C & g_3E74[i].f_02) {
+            if (battle_unit->item_enchantments & g_3E74[i].f_02) {
                 strcpy(list->f_000[n], g_3E74[i].f_00);
                 list->f_4B0[n] = -1L;
                 list->f_550[n] = g_97F8[g_3E74[i].f_06 - 69];
@@ -216,17 +216,17 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             strcpy(list->f_000[n], g_45DD);
             if (g_9EC2[unit].f_0C >= 0) {
                 strcat(list->f_000[n], g_45B1);
-                if (g_9226->f_3F > g_9226->f_40) {
-                    value = g_9226->f_40;
+                if (battle_unit->caster > battle_unit->mana) {
+                    value = battle_unit->mana;
                     itoa(value, buf, 10);
                     strcat(list->f_000[n], buf);
                     strcat(list->f_000[n], g_4556);
-                    value = g_9226->f_3F;
+                    value = battle_unit->caster;
                     itoa(value, buf, 10);
                     strcat(list->f_000[n], buf);
                     strcat(list->f_000[n], g_4559 + 3);
                 } else {
-                    value = g_9226->f_3F;
+                    value = battle_unit->caster;
                     itoa(value, buf, 10);
                     strcat(list->f_000[n], buf);
                 }
@@ -238,22 +238,22 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             n++;
         }
     }
-    kind = g_9226->f_02 / 10;
+    kind = battle_unit->ranged_attack_type / 10;
     if (kind == 1 || kind == 2 || kind == 3) {
-        if ((kind == 3 && (g_922A[type].f_18 & 0x6000)) ||
+        if ((kind == 3 && (battle_units[type].immunities & 0x6000)) ||
             (g_9EC2[unit].f_06 != -1 && g_9232[g_9EC2[unit].f_03][type].f_06 > 0)) {
         } else {
             if (kind == 1)
                 strcpy(list->f_000[n], g_45E8);
             if (kind == 2) {
-                if (g_9226->f_02 == 20)
+                if (battle_unit->ranged_attack_type == 20)
                     strcpy(list->f_000[n], g_45ED);
                 else
                     strcpy(list->f_000[n], g_45F3);
             }
             if (kind == 3)
                 strcpy(list->f_000[n], g_41C6);
-            value = g_9226->f_03;
+            value = battle_unit->ammo;
             itoa(value, buf, 10);
             if (value > 1)
                 strcat(list->f_000[n], g_422C);
@@ -265,8 +265,8 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             n++;
         }
     }
-    if (g_9226->f_04 != 0) {
-        value = g_9226->f_04;
+    if (battle_unit->to_hit != 0) {
+        value = battle_unit->to_hit;
         itoa(value, buf, 10);
         if (value > 0) {
             strcpy(list->f_000[n], g_45DA + 1);
@@ -282,16 +282,16 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         list->f_4B0[n] = -1L;
         n++;
     }
-    if (g_9226->f_14 > 0) {
+    if (battle_unit->construction > 0) {
         strcpy(list->f_000[n], g_4605);
         list->f_4B0[n] = -1L;
         list->f_550[n] = g_97F8[0x24];
         list->f_5A0[n] = 0x221;
         n++;
     }
-    if (g_9226->f_11 > 1) {
+    if (battle_unit->scouting > 1) {
         strcpy(list->f_000[n], g_4612);
-        value = g_9226->f_11;
+        value = battle_unit->scouting;
         strcpy(buf, roman[value]);
         strcat(list->f_000[n], g_45B1);
         strcat(list->f_000[n], buf);
@@ -300,35 +300,35 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         list->f_5A0[n] = 0x222;
         n++;
     }
-    if (g_9226->f_16 & 0x80) {
+    if (battle_unit->movement_flags & 0x80) {
         strcpy(list->f_000[n], g_44CB);
         list->f_4B0[n] = -1L;
         list->f_550[n] = g_9792;
         list->f_5A0[n] = 0x223;
         n++;
     }
-    if (g_9226->f_16 & 0x10) {
+    if (battle_unit->movement_flags & 0x10) {
         strcpy(list->f_000[n], g_461B);
         list->f_4B0[n] = -1L;
         list->f_550[n] = g_97F8[0];
         list->f_5A0[n] = 0x224;
         n++;
     }
-    if ((g_9226->f_16 & 0x20) && (g_9226->f_16 & 0x40)) {
+    if ((battle_unit->movement_flags & 0x20) && (battle_unit->movement_flags & 0x40)) {
         strcpy(list->f_000[n], g_4627);
         list->f_4B0[n] = -1L;
         list->f_550[n] = g_97F8[20];
         list->f_5A0[n] = 0x225;
         n++;
     } else {
-        if (g_9226->f_16 & 0x40) {
+        if (battle_unit->movement_flags & 0x40) {
             strcpy(list->f_000[n], g_4633);
             list->f_4B0[n] = -1L;
             list->f_550[n] = g_97F8[2];
             list->f_5A0[n] = 0x226;
             n++;
         }
-        if (g_9226->f_16 & 0x20) {
+        if (battle_unit->movement_flags & 0x20) {
             strcpy(list->f_000[n], g_463F);
             list->f_4B0[n] = -1L;
             list->f_550[n] = g_97F8[1];
@@ -337,7 +337,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 15 && n < 0x27; i++) {
-        if (g_9226->f_1C & g_3B08[i].f_02) {
+        if (battle_unit->abilities & g_3B08[i].f_02) {
             strcpy(list->f_000[n], g_3B08[i].f_00);
             list->f_4B0[n] = -1L;
             list->f_550[n] = g_97F8[g_3B08[i].f_04];
@@ -363,17 +363,17 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
     if (g_019C[type].f_1A & 0x6000) {
         strcpy(list->f_000[n], g_45DD);
         strcat(list->f_000[n], g_45B1);
-        if (g_9226->f_3F > g_9226->f_40) {
-            value = g_9226->f_40;
+        if (battle_unit->caster > battle_unit->mana) {
+            value = battle_unit->mana;
             itoa(value, buf, 10);
             strcat(list->f_000[n], buf);
             strcat(list->f_000[n], g_4556);
-            value = g_9226->f_3F;
+            value = battle_unit->caster;
             itoa(value, buf, 10);
             strcat(list->f_000[n], buf);
             strcat(list->f_000[n], g_4559 + 3);
         } else {
-            value = g_9226->f_3F;
+            value = battle_unit->caster;
             itoa(value, buf, 10);
             strcat(list->f_000[n], buf);
         }
@@ -393,7 +393,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 8 && n < 0x27; i++) {
-        if (g_3BD0[i].f_02 & (signed char)g_9226->f_1A) {
+        if (g_3BD0[i].f_02 & (signed char)battle_unit->spell_abilities) {
             strcpy(list->f_000[n], g_3BD0[i].f_00);
             list->f_4B0[n] = -1L;
             list->f_550[n] = g_97F8[g_3BD0[i].f_04];
@@ -402,16 +402,16 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 11 && n < 0x27; i++) {
-        if (g_9226->f_1E & g_3C10[i].f_02) {
+        if (battle_unit->attack_flags & g_3C10[i].f_02) {
             strcpy(list->f_000[n], g_3C10[i].f_00);
             if (g_3C10[i].f_02 == 4) {
-                value = g_9226->f_42;
+                value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
             }
             if (g_3C10[i].f_02 == 0x80) {
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
@@ -423,11 +423,11 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 6 && n < 0x27; i++) {
-        if (g_9226->f_02 == g_3C7A[i].f_02) {
+        if (battle_unit->ranged_attack_type == g_3C7A[i].f_02) {
             strcpy(list->f_000[n], g_3C7A[i].f_00);
-            value = g_9226->f_01;
+            value = battle_unit->range;
             if (g_3C7A[i].f_02 == 0x67 || g_3C7A[i].f_02 == 0x69) {
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
             strcat(list->f_000[n], g_45B1);
@@ -438,7 +438,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             n++;
             if (g_3C7A[i].f_02 == 0x68) {
                 strcpy(list->f_000[n], g_3C7A[i + 1].f_00);
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
@@ -447,7 +447,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
                 list->f_5A0[n] = g_3C7A[i + 1].f_04;
                 n++;
                 strcpy(list->f_000[n], g_3C7A[i - 1].f_00);
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
@@ -459,7 +459,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 15 && n < 0x27; i++) {
-        if ((long)g_9226->f_22 & g_3DDE[i].f_02) {
+        if ((long)battle_unit->combat_spells & g_3DDE[i].f_02) {
             strcpy(list->f_000[n], g_3DDE[i].f_00);
             list->f_4B0[n] = -1L;
             list->f_550[n] = g_97F8[g_3DDE[i].f_06];
@@ -637,13 +637,13 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
         if (g_019C[type].f_20 & g_3C10[i].f_02) {
             strcpy(list->f_000[n], g_3C10[i].f_00);
             if (g_3C10[i].f_02 == 4) {
-                value = g_9226->f_42;
+                value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
             }
             if (g_3C10[i].f_02 == 0x80) {
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
@@ -655,11 +655,11 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
         }
     }
     for (i = 0; i < 6 && n < 0x27; i++) {
-        if (g_9226->f_02 == g_3C7A[i].f_02) {
+        if (battle_unit->ranged_attack_type == g_3C7A[i].f_02) {
             strcpy(list->f_000[n], g_3C7A[i].f_00);
-            value = g_9226->f_01;
+            value = battle_unit->range;
             if (g_3C7A[i].f_02 == 0x67 || g_3C7A[i].f_02 == 0x69) {
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
             strcat(list->f_000[n], g_45B1);
@@ -670,7 +670,7 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
             n++;
             if (g_3C7A[i].f_02 == 0x68) {
                 strcpy(list->f_000[n], g_3C7A[i + 1].f_00);
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);
@@ -679,7 +679,7 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
                 list->f_5A0[n] = g_3C7A[i + 1].f_04;
                 n++;
                 strcpy(list->f_000[n], g_3C7A[i - 1].f_00);
-                value = g_9226->f_15;
+                value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->f_000[n], g_45B1);
                 strcat(list->f_000[n], buf);

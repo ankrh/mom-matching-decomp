@@ -152,7 +152,7 @@ void far FUN_5EF82(void)
         FUN_0C62F(251);
         FUN_0CC63(x + 24, y + 5, g_BFBC);
         saved = g_9EC2[g_C2CA[i]].f_05;
-        FUN_8EAB9(g_C2CA[i], g_9226);
+        FUN_8EAB9(g_C2CA[i], battle_unit);
         g_9EC2[g_C2CA[i]].f_05 = saved;
         colors[0] = 0xFA;
         colors[1] = 0xFC;
@@ -161,15 +161,15 @@ void far FUN_5EF82(void)
         FUN_0C62F(252);
         px = g_C2D4 + 140;
         py = y + 7;
-        values[0] = g_9226->f_00;
-        if (g_9226->f_02 != -1 && (g_9226->f_02 / 10 == 1 ||
-            g_9226->f_02 / 10 == 2 || g_9226->f_02 / 10 == 3))
-            values[1] = g_9226->f_01;
+        values[0] = battle_unit->melee;
+        if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
+            battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3))
+            values[1] = battle_unit->range;
         else
             values[1] = 0;
-        values[2] = g_9226->f_05;
-        values[3] = g_9226->f_10;
-        values[4] = g_9226->f_07 / 2;
+        values[2] = battle_unit->defense;
+        values[3] = battle_unit->hit_points;
+        values[4] = battle_unit->moves / 2;
         for (j = 0; j < 5; j++) {
             if (values[j] > 0) {
                 FUN_0CA4C(px, py, values[j]);
@@ -180,12 +180,12 @@ void far FUN_5EF82(void)
                 switch (j) {
                 case 0:
                     g_BB7A[i * 5 + j].f_00 = 383;
-                    FUN_544B9(g_9226->f_27, &a);
+                    FUN_544B9(battle_unit->weapon_quality, &a);
                     image = g_97DA[a];
                     break;
                 case 1:
                     g_BB7A[i * 5 + j].f_00 = 387;
-                    FUN_544FB(g_9226->f_02, &a);
+                    FUN_544FB(battle_unit->ranged_attack_type, &a);
                     image = g_97DA[a];
                     break;
                 case 2:
@@ -198,7 +198,7 @@ void far FUN_5EF82(void)
                     break;
                 case 4:
                     g_BB7A[i * 5 + j].f_00 = 382;
-                    FUN_53E02((signed char)g_9226->f_16, &a);
+                    FUN_53E02((signed char)battle_unit->movement_flags, &a);
                     image = g_97DA[a];
                     break;
                 }

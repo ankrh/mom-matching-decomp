@@ -208,7 +208,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         FUN_6A2D5(g_C1E2, 0);
                     else
                         g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
-                    FUN_8EAB9(g_C1E2, g_9226);
+                    FUN_8EAB9(g_C1E2, battle_unit);
                     FUN_5C1E0(g_C1E2, g_C192, &g_C190);
                     if (g_C18C >= g_C190)
                         g_C18C -= 8;
@@ -368,7 +368,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
             FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x11, "The");
             FUN_0CC63(g_C1E8 + 0x4b, g_C1E6 + 0x11, g_019C[type].f_00);
         } else {
-            if (g_9226->f_12 > 0 || (m == 1 &&
+            if (battle_unit->transport_capacity > 0 || (m == 1 &&
                 FUN_ED6A5(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02) == 1))
                 FUN_13913(xoff + g_C1E8 + 6, g_C1E6 + 0x12, g_979C);
             else {
@@ -376,8 +376,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
                 FUN_13913(xoff + g_C1E8 + 5, g_C1E6 + 5, g_92B6);
             }
             FUN_6A454(xoff + g_C1E8 + 0xb, g_C1E6 - 3, u, m);
-            if (m != 0 && (g_9226->f_18 & 0x8000)) {
-                race = g_9226->f_0B;
+            if (m != 0 && (battle_unit->immunities & 0x8000)) {
+                race = battle_unit->race;
                 t = type;
                 if (race >= 15) {
                     FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1EE4[race - 21]);
@@ -405,9 +405,9 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         if (m == 0)
             off = -7;
         FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0x1b, "Moves");
-        FUN_53E02((signed char)g_9226->f_16, &w);
+        FUN_53E02((signed char)battle_unit->movement_flags, &w);
         t = 0;
-        for (i = 0; i < g_9226->f_07 / 2; i++) {
+        for (i = 0; i < battle_unit->moves / 2; i++) {
             FUN_13913(xoff + g_C1E8 + t + 0x54, g_C1E6 + off + 0x19, g_97DA[w]);
             t += 8;
         }
@@ -415,13 +415,13 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
             w = type;
             if (g_912C[111].f_20.w == w) {
                 FUN_0CC63(xoff + g_C1E8 + 0x79, g_C1E6 + 0x1b, "Heads");
-                FUN_0CA4C(xoff + g_C1E8 + 0x99, g_C1E6 + 0x1b, g_9226->f_0D);
+                FUN_0CA4C(xoff + g_C1E8 + 0x99, g_C1E6 + 0x1b, battle_unit->figures);
             }
         }
         switch (m) {
         case 2:
             FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x22, "Damage");
-            FUN_0CA4C(g_C1E8 + 0x5a, g_C1E6 + 0x22, g_9226->f_39);
+            FUN_0CA4C(g_C1E8 + 0x5a, g_C1E6 + 0x22, battle_unit->front_figure_damage);
             break;
         case 0:
         case 1:
@@ -444,28 +444,28 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x2f, "Melee");
-        FUN_544B9(g_9226->f_27, &icon);
+        FUN_544B9(battle_unit->weapon_quality, &icon);
         color = 0xf;
         if (m == 0)
             color = 10;
-        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x2f, icon, g_9226->f_00, color,
-                  g_9226->f_64, g_9226->f_69);
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x2f, icon, battle_unit->melee, color,
+                  battle_unit->melee_bonus, battle_unit->melee_penalty);
         FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x3a, "Range");
-        if (g_9226->f_02 != -1 && (g_9226->f_02 / 10 == 1 ||
-            g_9226->f_02 / 10 == 2 || g_9226->f_02 / 10 == 3)) {
-            FUN_544FB(g_9226->f_02, &icon);
-            FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x3a, icon, g_9226->f_01, color,
-                      g_9226->f_65, g_9226->f_6A);
+        if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
+            battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
+            FUN_544FB(battle_unit->ranged_attack_type, &icon);
+            FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x3a, icon, battle_unit->range, color,
+                      battle_unit->range_bonus, battle_unit->range_penalty);
         }
         FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x44, "Armor");
-        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x44, 9, g_9226->f_05, color,
-                  g_9226->f_66, g_9226->f_6B);
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x44, 9, battle_unit->defense, color,
+                  battle_unit->defense_bonus, battle_unit->defense_penalty);
         FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x4f, "Resist");
-        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x4f, 0xe, g_9226->f_06, color,
-                  g_9226->f_67, g_9226->f_6C);
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x4f, 0xe, battle_unit->resistance, color,
+                  battle_unit->resistance_bonus, battle_unit->resistance_penalty);
         FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x5a, "Hits");
-        FUN_53B82(xoff + g_C1E8 + 0x31, g_C1E6 + 0x5a, 10, g_9226->f_10, g_9226->f_39,
-                  color, g_9226->f_68);
+        FUN_53B82(xoff + g_C1E8 + 0x31, g_C1E6 + 0x5a, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
+                  color, battle_unit->hit_points_bonus);
         FUN_53E75(xoff + g_C1E8 + 8, g_C1E6 + 0x6c, a, b, g_C18C, c);
         break;
     case 0:

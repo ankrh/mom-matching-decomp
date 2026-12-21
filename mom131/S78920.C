@@ -19,10 +19,10 @@ int far FUN_78920(int p1)
     g_C7A8 = p1; g_C7A6 = 31; g_C7A4 = 41;
     FUN_1E9D3(); FUN_22515(); FUN_224B9(FUN_78C3C, 1);
     g_9EC2[g_C7A8].f_0C = g_9EC2[g_C7A8].f_0C + 1;
-    FUN_8EAB9(p1, g_9226);
+    FUN_8EAB9(p1, battle_unit);
     g_C7A2 = FUN_08266("RELOAD", 23, g_998E);
     g_C7A0 = FUN_08283("RELOAD", 24, g_998E);
-    g_C79E = FUN_08283("PORTRAIT", g_9226->f_0C, g_998E);
+    g_C79E = FUN_08283("PORTRAIT", battle_unit->portrait, g_998E);
     if (g_BDA2 == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
     g_BFBC = FUN_07AD2(100);
     g_C192 = FUN_07B09(0x5f0);
@@ -271,17 +271,17 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
     if (g_9232[owner][hero].f_06 > 0) {
         strcpy(list->f_000[n], "Caster");
         strcat(list->f_000[n], " ");
-        if (g_9226->f_3F > g_9226->f_40) {
-            value = g_9226->f_40;
+        if (battle_unit->caster > battle_unit->mana) {
+            value = battle_unit->mana;
             itoa(value, text, 10);
             strcat(list->f_000[n], text);
             strcat(list->f_000[n], " (");
-            value = g_9226->f_3F;
+            value = battle_unit->caster;
             itoa(value, text, 10);
             strcat(list->f_000[n], text);
             strcat(list->f_000[n], ")");
         } else {
-            value = g_9226->f_3F;
+            value = battle_unit->caster;
             itoa(value, text, 10);
             strcat(list->f_000[n], text);
         }

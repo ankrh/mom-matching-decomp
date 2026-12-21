@@ -24,15 +24,15 @@ int far FUN_7B750(void)
     n1 = 0;
     n2 = 0;
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_34 == 0) {
-            if (g_922A[i].f_35 == g_C586) {
-                if (g_922A[i].f_56 == 2) {
+        if (battle_units[i].status == 0) {
+            if (battle_units[i].owner == g_C586) {
+                if (battle_units[i].confusion == 2) {
                     n2++;
                 } else {
                     n1++;
                 }
-            } else if (g_922A[i].f_35 == g_C584) {
-                if (g_922A[i].f_56 == 2) {
+            } else if (battle_units[i].owner == g_C584) {
+                if (battle_units[i].confusion == 2) {
                     n1++;
                 } else {
                     n2++;
@@ -51,10 +51,10 @@ int far FUN_7B750(void)
     }
     if (g_C434 != 5 && g_C408 == 0 && g_C51C > 1 && FUN_9F7B8(g_C434) == 1) {
         for (i = 0; i < g_C588; i++) {
-            if (g_922A[i].f_35 == g_C434) {
-                g_922A[i].f_54 = 150;
-                if (g_922A[i].f_34 == 0) {
-                    g_922A[i].f_34 = 2;
+            if (battle_units[i].owner == g_C434) {
+                battle_units[i].action = 150;
+                if (battle_units[i].status == 0) {
+                    battle_units[i].status = 2;
                 }
             }
         }
@@ -116,9 +116,9 @@ void far FUN_7B9EA(int unit)
     int result;
 
     result = -1;
-    flags = g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
-    flags2 = g_922A[unit].f_22;
-    if ((flags & 0x8000L) != 0 || (g_922A[unit].f_1C & 0x40) != 0) {
+    flags = battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+    flags2 = battle_units[unit].combat_spells;
+    if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
         flags = 0;
         flags2 = 0;
     }
@@ -189,7 +189,7 @@ void far FUN_7B9EA(int unit)
             result = 3;
         }
     }
-    g_922A[unit].f_50 = result;
+    battle_units[unit].enchantment_outline = result;
 }
 
 void far FUN_7BD5E(int row)
@@ -207,13 +207,13 @@ void far FUN_7BDA0(void)
     g_C420 = 0;
     g_C41E = 0;
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_34 == 0) {
-            if (g_922A[i].f_35 == g_C586) {
-                if ((g_922A[i].f_18 & 8) != 0) {
+        if (battle_units[i].status == 0) {
+            if (battle_units[i].owner == g_C586) {
+                if ((battle_units[i].immunities & 8) != 0) {
                     g_C420 = 1;
                 }
-            } else if (g_922A[i].f_35 == g_C584) {
-                if ((g_922A[i].f_18 & 8) != 0) {
+            } else if (battle_units[i].owner == g_C584) {
+                if ((battle_units[i].immunities & 8) != 0) {
                     g_C41E = 1;
                 }
             }
@@ -229,31 +229,31 @@ void far FUN_7BE3B(int unit)
     int r;
     int found;
 
-    side = g_922A[unit].f_35;
-    flags = g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
+    side = battle_units[unit].owner;
+    flags = battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
     found = 1;
-    if ((flags & 0x8000L) != 0 || (g_922A[unit].f_1C & 0x40) != 0) {
+    if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
         found = 0;
         if (side == g_C584 && g_C420 == 1) {
             found = 1;
-            g_922A[unit].f_60 = 4;
+            battle_units[unit].picture_effect = 4;
         }
         if (side == g_C586 && g_C41E == 1) {
             found = 1;
-            g_922A[unit].f_60 = 4;
+            battle_units[unit].picture_effect = 4;
         }
         if (side == g_C436) {
             found = 1;
-            g_922A[unit].f_60 = 4;
+            battle_units[unit].picture_effect = 4;
         }
         if (found == 0) {
-            g_922A[unit].f_60 = 5;
+            battle_units[unit].picture_effect = 5;
             for (i = 0; i < g_C588; i++) {
-                if (g_922A[i].f_34 == 0 && g_922A[i].f_35 != side) {
+                if (battle_units[i].status == 0 && battle_units[i].owner != side) {
                     r = FUN_9B50C(unit, i);
                     if (r < 2) {
                         found = 1;
-                        g_922A[unit].f_60 = 4;
+                        battle_units[unit].picture_effect = 4;
                     }
                 }
             }
@@ -263,35 +263,35 @@ void far FUN_7BE3B(int unit)
 
 int far FUN_7BFC0(int unit)
 {
-    if ((g_922A[unit].f_22 & 0x40) != 0) {
-        g_922A[unit].f_60 = 1;
+    if ((battle_units[unit].combat_spells & 0x40) != 0) {
+        battle_units[unit].picture_effect = 1;
     }
-    if ((g_922A[unit].f_22 & 0x80) != 0 || (g_922A[unit].f_22 & 0x100) != 0 ||
-        (g_922A[unit].f_22 & 0x200) != 0) {
-        g_922A[unit].f_60 = 3;
+    if ((battle_units[unit].combat_spells & 0x80) != 0 || (battle_units[unit].combat_spells & 0x100) != 0 ||
+        (battle_units[unit].combat_spells & 0x200) != 0) {
+        battle_units[unit].picture_effect = 3;
     }
-    if ((g_922A[unit].f_22 & 0x1) != 0) {
+    if ((battle_units[unit].combat_spells & 0x1) != 0) {
         return 0;
     }
-    if ((g_922A[unit].f_22 & 0x2) != 0) {
+    if ((battle_units[unit].combat_spells & 0x2) != 0) {
         return 1;
     }
-    if ((g_922A[unit].f_22 & 0x4) != 0) {
+    if ((battle_units[unit].combat_spells & 0x4) != 0) {
         return 2;
     }
-    if ((g_922A[unit].f_22 & 0x8) != 0) {
+    if ((battle_units[unit].combat_spells & 0x8) != 0) {
         return 3;
     }
-    if ((g_922A[unit].f_22 & 0x10) != 0) {
+    if ((battle_units[unit].combat_spells & 0x10) != 0) {
         return 4;
     }
-    if ((g_922A[unit].f_22 & 0x20) != 0) {
+    if ((battle_units[unit].combat_spells & 0x20) != 0) {
         return 5;
     }
-    if ((g_922A[unit].f_22 & 0x400) != 0) {
+    if ((battle_units[unit].combat_spells & 0x400) != 0) {
         return 6;
     }
-    if ((g_922A[unit].f_22 & 0x1000) != 0 && g_922A[unit].f_33 > 0) {
+    if ((battle_units[unit].combat_spells & 0x1000) != 0 && battle_units[unit].web_hit_points > 0) {
         return 7;
     }
     return -1;
@@ -304,16 +304,16 @@ void far FUN_7C12F(int unit)
 
     flag = 0;
     value = 0;
-    if ((g_922A[unit].f_18 & 0x200) != 0) {
+    if ((battle_units[unit].immunities & 0x200) != 0) {
         flag = 1;
         value = ((int (far *)(int, int))FUN_762FB)(unit, 0);
     }
-    if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[39].f_20.w ||
-        g_9EC2[g_922A[unit].f_30].f_05 == g_912C[90].f_20.w) {
+    if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[39].f_20.w ||
+        g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[90].f_20.w) {
         value = 1;
     }
-    g_922A[unit].f_5C = value;
-    g_922A[unit].f_62 = flag;
+    battle_units[unit].always_animated = value;
+    battle_units[unit].f_62 = flag;
 }
 
 int far FUN_7C1EE(int unit)
@@ -322,8 +322,8 @@ int far FUN_7C1EE(int unit)
     int result;
 
     result = -1;
-    if (g_922A[unit].f_00 > 0) {
-        kind = g_922A[unit].f_27;
+    if (battle_units[unit].melee > 0) {
+        kind = battle_units[unit].weapon_quality;
         if (kind > 0) {
             switch (kind) {
             case 2:
@@ -352,7 +352,7 @@ int far FUN_7C256(int unit)
     int kind;
 
     result = -1;
-    kind = g_922A[unit].f_02;
+    kind = battle_units[unit].ranged_attack_type;
     if (kind != -1) {
         if (kind / 10 == 1 || kind / 10 == 2 || kind / 10 == 3) {
             switch (kind) {
@@ -429,7 +429,7 @@ void far FUN_7C326(void)
     FUN_0C54E(0, 0xF, 0, 0);
     FUN_0C701(0xB6);
     FUN_0C62F(2);
-    type = g_922A[g_C58A].f_30;
+    type = battle_units[g_C58A].unit_idx;
     owner = g_9EC2[type].f_03;
     n = g_9EC2[type].f_06;
     kind = g_9EC2[type].f_05;
@@ -441,20 +441,20 @@ void far FUN_7C326(void)
     FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
     n = FUN_7C1EE(g_C58A);
     if (n != -1) {
-        j = g_922A[g_C58A].f_00;
+        j = battle_units[g_C58A].melee;
         FUN_0CA4C(x1 + 9, y1 + 10, j);
         FUN_13913(x1 + 11, y1 + 8, g_924C[n]);
     }
     n = FUN_7C256(g_C58A);
     if (n != -1) {
-        j = g_922A[g_C58A].f_01;
+        j = battle_units[g_C58A].range;
         FUN_0CA4C(x1 + 9, y1 + 17, j);
         FUN_13913(x1 + 11, y1 + 15, g_924C[n]);
     }
-    if (g_922A[g_C58A].f_07 != 0) {
-        FUN_743C3(x1 + 9, y1 + 24, g_922A[g_C58A].f_07, 1);
+    if (battle_units[g_C58A].moves != 0) {
+        FUN_743C3(x1 + 9, y1 + 24, battle_units[g_C58A].moves, 1);
     } else {
-        FUN_0CA4C(x1 + 9, y1 + 24, g_922A[g_C58A].f_07);
+        FUN_0CA4C(x1 + 9, y1 + 24, battle_units[g_C58A].moves);
     }
     r = FUN_75B58(g_C58A);
     n = 11;
@@ -469,17 +469,17 @@ void far FUN_7C326(void)
     FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
     FUN_77729(g_C58A, x1 + 19, y1 + 34);
-    v1 = g_922A[g_C58A].f_05;
+    v1 = battle_units[g_C58A].defense;
     FUN_0CA4C(x1 + 48, y1 + 10, v1);
     FUN_13913(x1 + 50, y1 + 8, g_924C[9]);
-    v2 = g_922A[g_C58A].f_06;
+    v2 = battle_units[g_C58A].resistance;
     FUN_0CA4C(x1 + 48, y1 + 17, v2);
     FUN_13913(x1 + 50, y1 + 15, g_924C[14]);
-    if (g_922A[g_C58A].f_40 > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_40);
+    if (battle_units[g_C58A].mana > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].mana);
         FUN_0CC63(x1 + 51, y1 + 24, "mp");
-    } else if (g_922A[g_C58A].f_03 > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, g_922A[g_C58A].f_03);
+    } else if (battle_units[g_C58A].ammo > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].ammo);
         FUN_0CC63(x1 + 51, y1 + 24, "ammo");
     }
     if (g_9EC2[type].f_0C > 0) {

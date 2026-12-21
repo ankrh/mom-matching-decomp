@@ -8,7 +8,7 @@
    FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
    FUN_7A46B: sets g_C7C2 to the f_2D of the first g_9CCC record (of 30) whose f_02 is g_C47C
    and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
-   FUN_7A50E: unless g_922A[unit].f_34 is set, draws the unit's figure picture (from its f_0E
+   FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
    FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting g_C51E if none, else clearing
    g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
@@ -17,7 +17,7 @@
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
-   FUN_7AB77: loads g_998E's tables (g_922A, g_C89E/9A/96, a cleared g_922E) and pictures into
+   FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared g_922E) and pictures into
    g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
    rows and g_BFBC with FUN_07AD2 and FUN_07B09.
@@ -469,34 +469,34 @@ void far FUN_7A50E(int unit)
     int dir;
 
     g_C7B2 = ((int (far *)(int, int))FUN_07E1C)(g_9D20, 0x7C);
-    if (g_922A[unit].f_34 != 0) {
+    if (battle_units[unit].status != 0) {
         return;
     }
     FUN_13176(0x2F, 0x2A, g_C7B2);
-    count = g_922A[unit].f_0D;
-    frames = g_922A[unit].f_13;
-    if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[111].f_20.w) {
+    count = battle_units[unit].figures;
+    frames = battle_units[unit].max_figures;
+    if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[111].f_20.w) {
         count = 1;
         frames = 1;
     }
     FUN_7B9EA(unit);
     FUN_7C12F(unit);
     FUN_7BE3B(unit);
-    f0E = g_922A[unit].f_0E;
-    f35 = g_922A[unit].f_35;
-    f50 = g_922A[unit].f_50;
-    f60 = g_922A[unit].f_60;
-    if (g_922A[unit].f_5C == 1) {
+    f0E = battle_units[unit].figure_pictures_idx;
+    f35 = battle_units[unit].owner;
+    f50 = battle_units[unit].enchantment_outline;
+    f60 = battle_units[unit].picture_effect;
+    if (battle_units[unit].always_animated == 1) {
         mode = g_7096;
-    } else if (g_922A[unit].f_52 == 1) {
-        mode = (g_922A[unit].f_62 == 1) ? g_7096 : g_7094;
+    } else if (battle_units[unit].moving == 1) {
+        mode = (battle_units[unit].f_62 == 1) ? g_7096 : g_7094;
     } else {
         mode = 1;
     }
-    x1 = g_922A[unit].f_44;
-    y1 = g_922A[unit].f_46;
-    x2 = g_922A[unit].f_48;
-    y2 = g_922A[unit].f_4A;
+    x1 = battle_units[unit].x;
+    y1 = battle_units[unit].y;
+    x2 = battle_units[unit].facing_x;
+    y2 = battle_units[unit].facing_y;
     if (x1 > x2) {
         if (y1 > y2) {
             dir = 0;
@@ -561,14 +561,14 @@ void far FUN_7A80A(int owner)
         done = 1;
     }
     if (g_9444 == 0) {
-        if (g_922A[g_C582].f_07 > 0 && g_922A[g_C582].f_35 == g_C436) {
+        if (battle_units[g_C582].moves > 0 && battle_units[g_C582].owner == g_C436) {
             g_C406 = 0;
         }
     } else {
     }
-    if (g_922A[g_C582].f_35 != g_C436) {
+    if (battle_units[g_C582].owner != g_C436) {
         for (i = 0; i < g_C588; i++) {
-            if (g_922A[i].f_35 == g_C586) {
+            if (battle_units[i].owner == g_C586) {
                 g_C582 = i;
                 break;
             }
@@ -593,11 +593,11 @@ int far FUN_7A8C7(int owner)
     register int i;
     register int unit;
 
-    x = g_922A[g_C582].f_44;
-    y = g_922A[g_C582].f_46;
+    x = battle_units[g_C582].x;
+    y = battle_units[g_C582].y;
     count = 0;
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_34 == 0 && g_922A[i].f_35 == owner) {
+        if (battle_units[i].status == 0 && battle_units[i].owner == owner) {
             count++;
         }
     }
@@ -612,10 +612,10 @@ int far FUN_7A8C7(int owner)
     seen = 0;
     while (done == 0) {
         unit = next;
-        if (g_922A[unit].f_34 == 0 && g_922A[unit].f_35 == owner) {
-            if (g_922A[unit].f_07 > 0) {
-                dist = FUN_10A48(x, y, g_922A[unit].f_44, g_922A[unit].f_46, 0x3C);
-                switch (g_922A[unit].f_54) {
+        if (battle_units[unit].status == 0 && battle_units[unit].owner == owner) {
+            if (battle_units[unit].moves > 0) {
+                dist = FUN_10A48(x, y, battle_units[unit].x, battle_units[unit].y, 0x3C);
+                switch (battle_units[unit].action) {
                 case 5:
                     if (best5 > dist) {
                         best5 = dist;
@@ -642,8 +642,8 @@ int far FUN_7A8C7(int owner)
                     FUN_6D18C(best5Unit);
                     done = 1;
                     for (i = 0; i < g_C588; i++) {
-                        if (g_922A[i].f_54 == 5) {
-                            g_922A[i].f_54 = 0;
+                        if (battle_units[i].action == 5) {
+                            battle_units[i].action = 0;
                         }
                     }
                 }
@@ -693,15 +693,15 @@ void far FUN_7AAD8(int unitArg)
     if (found == 1) {
         FUN_6CC78(unit, foundX, foundY);
     }
-    g_922A[unit].f_54 = 4;
-    g_922A[unit].f_07 = 0;
+    battle_units[unit].action = 4;
+    battle_units[unit].moves = 0;
 }
 
 void far FUN_7AB77(void)
 {
     register int i;
 
-    g_922A = (struct s_922A far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xF9));
+    battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 0xF9));
     g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
     g_C89A = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
     g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
@@ -777,7 +777,7 @@ void far FUN_7AFEE(int unit)
 
     if (g_C438 == 1) {
         list[0] = g_9ECA[0].f_01;
-        list[1] = g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00;
+        list[1] = g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00;
         list[2] = "Cancel";
         list[3] = g_5858;
         FUN_1E9D3();

@@ -54,24 +54,24 @@ void far FUN_AE020(int unit)
         result = FUN_0FFA8(3);
         switch (result) {
         case 1:
-            if (g_922A[unit].f_22 & 0x80) {
+            if (battle_units[unit].combat_spells & 0x80) {
                 result = -1;
             } else {
-                g_922A[unit].f_22 = g_922A[unit].f_22 | 0x80;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x80;
             }
             break;
         case 2:
-            if (g_922A[unit].f_22 & 0x100) {
+            if (battle_units[unit].combat_spells & 0x100) {
                 result = -2;
             } else {
-                g_922A[unit].f_22 = g_922A[unit].f_22 | 0x100;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x100;
             }
             break;
         case 3:
-            if (g_922A[unit].f_22 & 0x200) {
+            if (battle_units[unit].combat_spells & 0x200) {
                 result = -3;
             } else {
-                g_922A[unit].f_22 = g_922A[unit].f_22 | 0x200;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x200;
             }
             break;
         }
@@ -104,13 +104,13 @@ void far FUN_AE126(int player)
     FUN_07CC2(g_998E);
     big = FUN_B1A03(0xB6);
     for (i = 0; i < g_C588; i++) {
-        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
-        if (g_922A[i].f_35 == player) continue;
-        if (g_922A[i].f_34 != 0) continue;
+        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].owner == player) continue;
+        if (battle_units[i].status != 0) continue;
         if (flags & 0x20) continue;
-        if (!(g_922A[i].f_18 & 0x40)) {
-            for (j = 0; j < g_922A[i].f_0D; j++) {
-                if (FUN_98FCB(g_922A[i], 1, 4) > 0) {
+        if (!(battle_units[i].immunities & 0x40)) {
+            for (j = 0; j < battle_units[i].figures; j++) {
+                if (FUN_98FCB(battle_units[i], 1, 4) > 0) {
                     units[n] = i;
                     counts[i] = counts[i] + 1;
                     n++;
@@ -132,7 +132,7 @@ void far FUN_AE126(int player)
         for (k = 0; k < n; k++) {
             if (k > i) continue;
             if (k + FUN_13DBE(g_9130) >= i) {
-                FUN_DB8CE(g_922A[units[k]].f_44, g_922A[units[k]].f_46, 4, 4, &x, &y);
+                FUN_DB8CE(battle_units[units[k]].x, battle_units[units[k]].y, 4, 4, &x, &y);
                 if (big == 0) {
                     x -= 14;
                     y -= 21;
@@ -168,14 +168,14 @@ void far FUN_AE3E9(int player)
     while (count > 0 && tries < 30) {
         tries++;
         unit = FUN_0FFA8(g_C588) - 1;
-        flags = g_9EC2[g_922A[unit].f_30].f_18 | g_922A[unit].f_3A | g_922A[unit].f_2C;
-        if (g_922A[unit].f_35 == player) continue;
-        if (g_922A[unit].f_34 != 0) continue;
+        flags = g_9EC2[battle_units[unit].unit_idx].f_18 | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+        if (battle_units[unit].owner == player) continue;
+        if (battle_units[unit].status != 0) continue;
         if (!(flags & 0x20)) {
             if (FUN_0FFA8(2) == 1) {
                 FUN_07246();
                 FUN_87036(3, unit, out, 0);
-                FUN_AF5D2(g_922A[unit].f_44, g_922A[unit].f_46, -1);
+                FUN_AF5D2(battle_units[unit].x, battle_units[unit].y, -1);
                 FUN_87389(unit, out);
                 FUN_0726C(FUN_0FFA8(10) + 3);
                 count--;
@@ -203,7 +203,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
         value = 0;
     }
     modifier = -value;
-    result = FUN_98FCB(g_922A[unit], modifier, 4);
+    result = FUN_98FCB(battle_units[unit], modifier, 4);
     if (result > 0) {
         out[1] = result;
         if (player >= 20) {
@@ -298,9 +298,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     if (unit == 20) {
         strcat(g_C7FC, "your ");
     } else if (unit < 20) {
-        kind = g_9EC2[g_922A[unit].f_30].f_06;
+        kind = g_9EC2[battle_units[unit].unit_idx].f_06;
         if (kind > -1) {
-            strcpy(name, g_9ECA[g_922A[unit].f_35].f_76[kind].f_02);
+            strcpy(name, g_9ECA[battle_units[unit].owner].f_76[kind].f_02);
             strcat(g_C7FC, name);
             n = strlen(name);
             if (name[n - 1] == 's') {
@@ -310,9 +310,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         } else {
             strcat(g_C7FC, "the ");
-            strcat(g_C7FC, g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
-            n = strlen(g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00);
-            if (g_019C[g_9EC2[g_922A[unit].f_30].f_05].f_00[n - 1] == 's') {
+            strcat(g_C7FC, g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00);
+            n = strlen(g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00);
+            if (g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00[n - 1] == 's') {
                 strcat(g_C7FC, "' ");
             } else {
                 strcat(g_C7FC, "'s ");
@@ -508,7 +508,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     int step;
     int i;
 
-    FUN_DB8CE(g_922A[unit].f_44, g_922A[unit].f_46, 4, 4, &sx, &sy);
+    FUN_DB8CE(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
     FUN_DB8CE(x, y, 4, 4, &tx, &ty);
     sx -= 13;
     tx -= 13;
@@ -519,8 +519,8 @@ void far FUN_AEDF4(int unit, int x, int y)
     } else {
         step = 20;
     }
-    old_x = g_922A[unit].f_44;
-    old_y = g_922A[unit].f_46;
+    old_x = battle_units[unit].x;
+    old_y = battle_units[unit].y;
     FUN_07CC2(g_9D20);
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
@@ -528,7 +528,7 @@ void far FUN_AEDF4(int unit, int x, int y)
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
-    g_922A[unit].f_34 = 4;
+    battle_units[unit].status = 4;
     FUN_07CF0(g_9D20);
     for (i = 150; i > 0; i -= step) {
         FUN_07246();
@@ -551,11 +551,11 @@ void far FUN_AEDF4(int unit, int x, int y)
         FUN_06DC3();
         FUN_0726C(2);
     }
-    g_922A[unit].f_34 = 0;
-    g_922A[unit].f_44 = x;
-    g_922A[unit].f_46 = y;
-    g_922A[unit].f_48 = g_922A[unit].f_48 - (old_x - x);
-    g_922A[unit].f_4A = g_922A[unit].f_4A - (old_y - y);
+    battle_units[unit].status = 0;
+    battle_units[unit].x = x;
+    battle_units[unit].y = y;
+    battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
+    battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     FUN_1278A();
     FUN_767A0();
     FUN_06DC3();
@@ -572,14 +572,14 @@ void far FUN_AF07F(int unit, int x, int y)
     int sound;
     int i;
 
-    FUN_DB8CE(g_922A[unit].f_44, g_922A[unit].f_46, 4, 4, &sx, &sy);
+    FUN_DB8CE(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
     FUN_DB8CE(x, y, 4, 4, &tx, &ty);
     sx -= 13;
     tx -= 13;
     sy -= 27;
     ty -= 27;
-    old_x = g_922A[unit].f_44;
-    old_y = g_922A[unit].f_46;
+    old_x = battle_units[unit].x;
+    old_y = battle_units[unit].y;
     FUN_07CC2(g_9D20);
     if (g_BD9E == 1) {
         FUN_2467B(g_C41A);
@@ -588,7 +588,7 @@ void far FUN_AF07F(int unit, int x, int y)
     }
     FUN_7A50E(unit);
     FUN_07CF0(g_9D20);
-    g_922A[unit].f_34 = 4;
+    battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
         FUN_07246();
         FUN_1278A();
@@ -620,11 +620,11 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_06DC3();
         FUN_0726C(2);
     }
-    g_922A[unit].f_34 = 0;
-    g_922A[unit].f_44 = x;
-    g_922A[unit].f_46 = y;
-    g_922A[unit].f_48 = g_922A[unit].f_48 - (old_x - x);
-    g_922A[unit].f_4A = g_922A[unit].f_4A - (old_y - y);
+    battle_units[unit].status = 0;
+    battle_units[unit].x = x;
+    battle_units[unit].y = y;
+    battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
+    battle_units[unit].facing_y = battle_units[unit].facing_y - (old_y - y);
     FUN_1278A();
     FUN_767A0();
     FUN_06DC3();
@@ -638,8 +638,8 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     int unused_y;
     int i;
 
-    g_D14C = g_922A[unit].f_44;
-    g_D14A = g_922A[unit].f_46;
+    g_D14C = battle_units[unit].x;
+    g_D14A = battle_units[unit].y;
     FUN_DB8CE(x, y, 4, 4, &sx, &sy);
     unused_x = sx - 14;
     unused_y = sy - 25;
@@ -656,14 +656,14 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     } else {
         g_9132 = -1;
     }
-    if (g_922A[unit].f_35 == g_C586) {
-        g_922A[unit].f_48 = 8;
+    if (battle_units[unit].owner == g_C586) {
+        battle_units[unit].facing_x = 8;
     } else {
-        g_922A[unit].f_48 = 14;
+        battle_units[unit].facing_x = 14;
     }
-    g_922A[unit].f_4A = 12;
+    battle_units[unit].facing_y = 12;
     FUN_7A50E(unit);
-    g_922A[unit].f_34 = 4;
+    battle_units[unit].status = 4;
     if (g_9132 != -1) {
         FUN_2467B(g_9132);
     }
@@ -671,7 +671,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         g_708A = i;
         FUN_07246();
         if (i == 14) {
-            g_922A[unit].f_34 = 0;
+            battle_units[unit].status = 0;
         }
         FUN_1278A();
         FUN_767A0();
@@ -899,16 +899,16 @@ void far FUN_AFBDC(int index, int x, int y)
     g_D14E[index].f_06 = old_y;
     g_D14E[index].f_08 = 0;
     for (i = 0; i < g_C588; i++) {
-        flags = g_9EC2[g_922A[i].f_30].f_18 | g_922A[i].f_3A | g_922A[i].f_2C;
-        if (g_922A[i].f_44 == x && g_922A[i].f_46 == y && !(g_922A[i].f_18 & 0x20) &&
+        flags = g_9EC2[battle_units[i].unit_idx].f_18 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].x == x && battle_units[i].y == y && !(battle_units[i].immunities & 0x20) &&
             !(flags & 0x40000000L)) {
             out[0] = 5;
             out[1] = 0;
             out[2] = 0;
             FUN_87389(i, out);
         }
-        dist_x = abs(g_922A[i].f_44 - x);
-        dist_y = abs(g_922A[i].f_46 - y);
+        dist_x = abs(battle_units[i].x - x);
+        dist_y = abs(battle_units[i].y - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && FUN_0FFA8(3) == 1) {
             FUN_87036(0x5B, i, out, 0);
             FUN_87389(i, out);
@@ -931,7 +931,7 @@ int far FUN_AFE51(int unit, int animate)
     int ys[36];
     int i;
 
-    player = unit > 19 ? unit - 20 : g_922A[unit].f_35;
+    player = unit > 19 ? unit - 20 : battle_units[unit].owner;
     longest = 0;
     if (animate == 0) {
         FUN_B02BC(player, actions);
@@ -940,10 +940,10 @@ int far FUN_AFE51(int unit, int animate)
     FUN_127E3();
     FUN_1291A();
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_35 != player && g_922A[i].f_34 == 0) {
+        if (battle_units[i].owner != player && battle_units[i].status == 0) {
             delays[i] = FUN_0FFA8(5) - 1;
-            xs[i] = g_922A[i].f_44;
-            ys[i] = g_922A[i].f_46;
+            xs[i] = battle_units[i].x;
+            ys[i] = battle_units[i].y;
         } else {
             delays[i] = -1;
         }
@@ -1027,23 +1027,23 @@ void far FUN_B02BC(int player, int *actions)
     int i;
 
     for (i = 0; i < g_C588; i++) {
-        if (g_922A[i].f_35 == player) continue;
-        if (g_922A[i].f_34 != 0) continue;
+        if (battle_units[i].owner == player) continue;
+        if (battle_units[i].status != 0) continue;
         switch (actions[i]) {
         case 0:
             break;
         case 1:
-            if (g_922A[i].f_0B != 0x14) {
+            if (battle_units[i].race != 0x14) {
                 FUN_7FCBA(i, 5, 0);
             }
             break;
         case 2:
-            if (FUN_986BD(g_922A[i].f_30)) {
-                FUN_A4DEF(g_922A[i].f_30);
+            if (FUN_986BD(battle_units[i].unit_idx)) {
+                FUN_A4DEF(battle_units[i].unit_idx);
             }
             break;
         case 3:
-            result = FUN_98FCB(g_922A[i], -1, 2);
+            result = FUN_98FCB(battle_units[i], -1, 2);
             if (result > 0) {
                 FUN_AE020(i);
             }
@@ -1061,7 +1061,7 @@ void far FUN_B02BC(int player, int *actions)
             FUN_87389(i, out);
             break;
         case 7:
-            if (FUN_9900D(g_922A[i], 2) < 10) {
+            if (FUN_9900D(battle_units[i], 2) < 10) {
                 out[0] = 0;
                 out[1] = 0;
                 out[2] = 200;

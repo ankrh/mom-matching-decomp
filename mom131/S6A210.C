@@ -11,21 +11,21 @@
  * FUN_6AEA4: if a unit passes the FUN_51C3C/FUN_51DAF tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of FUN_51BBC/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
 #include "MOM.H"
-void far FUN_6A210(int type, struct s_922A far *p)
+void far FUN_6A210(int type, struct Battle_Unit far *p)
 {
     FUN_10336(p, &g_019C[type].f_02, 0x24);
-    p->f_39 = 0;
-    p->f_27 = 0;
-    p->f_64 = 0;
-    p->f_65 = 0;
-    p->f_66 = 0;
-    p->f_67 = 0;
-    p->f_68 = 0;
-    p->f_69 = 0;
-    p->f_6A = 0;
-    p->f_6B = 0;
-    p->f_6C = 0;
-    p->f_42 = g_019C[type].f_17;
+    p->front_figure_damage = 0;
+    p->weapon_quality = 0;
+    p->melee_bonus = 0;
+    p->range_bonus = 0;
+    p->defense_bonus = 0;
+    p->resistance_bonus = 0;
+    p->hit_points_bonus = 0;
+    p->melee_penalty = 0;
+    p->range_penalty = 0;
+    p->defense_penalty = 0;
+    p->resistance_penalty = 0;
+    p->poison_strength = g_019C[type].f_17;
 }
 
 void far FUN_6A2A4(void)
@@ -89,7 +89,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         color = g_9ECA[g_BD8C].f_16;
     } else {
         type = g_9EC2[unit].f_05;
-        count = g_9226->f_0D;
+        count = battle_unit->figures;
         owner = g_9EC2[unit].f_03;
         color = g_9ECA[owner].f_16;
         if (g_912C[111].f_20.w == type)

@@ -198,7 +198,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         return 0;
     }
     if (g_9ECA[0].f_74 > 0) g_C9EE /= 2;
-    FUN_8EAB9(g_BD92 - 1, g_9226);
+    FUN_8EAB9(g_BD92 - 1, battle_unit);
     FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
     FUN_5458B(g_BD92 - 1, g_C190);
     FUN_1E9D3();
@@ -314,7 +314,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     g_9EC2[g_BD92 - 1].f_0C = p3;
     g_9EC2[g_BD92 - 1].f_0E = g_1D74[p3];
     FUN_A1EB4(unit);
-    FUN_8EAB9(g_BD92 - 1, g_9226);
+    FUN_8EAB9(g_BD92 - 1, battle_unit);
     FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
     FUN_5458B(g_BD92 - 1, g_C190);
     FUN_224B9(FUN_A26A2, 2);

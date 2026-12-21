@@ -208,8 +208,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 key = -1;
             }
         } else {
-            if ((g_922A[g_C582].f_07 > 0 && (g_922A[g_C582].f_40 >= 3
-                    || FUN_7458C(g_C582) == 1 || g_922A[g_C582].f_41 > 0)) || g_C438 == 1) {
+            if ((battle_units[g_C582].moves > 0 && (battle_units[g_C582].mana >= 3
+                    || FUN_7458C(g_C582) == 1 || battle_units[g_C582].charges > 0)) || g_C438 == 1) {
                 h14 = FUN_1DB79(0x90, 0xA8, "", g_C580, "S", -1);
             } else {
                 h14 = -1000;
@@ -245,16 +245,16 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     key = 0;
                 }
             }
-            if ((g_922A[g_C582].f_07 < 1 && g_922A[g_C582].f_54 != 4)
-                    || g_922A[g_C582].f_34 > 0) {
-                g_922A[g_C582].f_52 = 0;
-                g_922A[g_C582].f_07 = 0;
-                g_922A[g_C582].f_54 = 4;
-                if ((g_922A[g_C582].f_22 & 2) && g_922A[g_C582].f_56 == 2) {
-                    if (g_922A[g_C582].f_35 == g_C586) {
-                        g_922A[g_C582].f_35 = g_C584;
+            if ((battle_units[g_C582].moves < 1 && battle_units[g_C582].action != 4)
+                    || battle_units[g_C582].status > 0) {
+                battle_units[g_C582].moving = 0;
+                battle_units[g_C582].moves = 0;
+                battle_units[g_C582].action = 4;
+                if ((battle_units[g_C582].combat_spells & 2) && battle_units[g_C582].confusion == 2) {
+                    if (battle_units[g_C582].owner == g_C586) {
+                        battle_units[g_C582].owner = g_C584;
                     } else {
-                        g_922A[g_C582].f_35 = g_C586;
+                        battle_units[g_C582].owner = g_C586;
                     }
                 }
                 FUN_7A80A(g_BD8C);
@@ -268,7 +268,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     key = 0;
                 }
             }
-            if (g_922A[g_C582].f_56 == 1 && g_922A[g_C582].f_07 > 0) {
+            if (battle_units[g_C582].confusion == 1 && battle_units[g_C582].moves > 0) {
                 FUN_7AAD8(g_C582);
                 FUN_7A80A(g_BD8C);
                 FUN_6D3EE();
@@ -305,10 +305,10 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_181FC(1, &g_00EE[0]);
                 if (FUN_CF300("Do you wish to flee?") == 1) {
                     for (i = 0; i < g_C588; i++) {
-                        if (g_922A[i].f_35 == g_C436) {
-                            g_922A[i].f_54 = 150;
-                            if (g_922A[i].f_34 == 0 || g_922A[i].f_34 == 3) {
-                                g_922A[i].f_34 = 2;
+                        if (battle_units[i].owner == g_C436) {
+                            battle_units[i].action = 150;
+                            if (battle_units[i].status == 0 || battle_units[i].status == 3) {
+                                battle_units[i].status = 2;
                             }
                         }
                     }
@@ -337,21 +337,21 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 col = FUN_DB9DC(x + 4, y + 4);
                 row = FUN_DBA05(x + 4, y + 4);
                 unit = g_C524[row][col];
-                if (unit >= 0 && g_922A[unit].f_34 == 0) {
-                    if (g_922A[unit].f_35 == g_BD8C) {
+                if (unit >= 0 && battle_units[unit].status == 0) {
+                    if (battle_units[unit].owner == g_BD8C) {
                         if (g_C582 == unit) {
                             FUN_071FF();
                             FUN_1A147();
                             FUN_181FC(1, &g_00EE[0]);
-                            saved = g_922A[unit].f_07;
-                            g_922A[unit].f_07 = FUN_9F12D(unit);
-                            savedL = g_9EC2[g_922A[unit].f_30].f_18;
-                            g_9EC2[g_922A[unit].f_30].f_18 =
-                                g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
-                            FUN_10336(g_9226, &g_922A[unit], 0x6E);
-                            FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, g_922A[unit].f_30);
-                            g_922A[unit].f_07 = saved;
-                            g_9EC2[g_922A[unit].f_30].f_18 = savedL;
+                            saved = battle_units[unit].moves;
+                            battle_units[unit].moves = FUN_9F12D(unit);
+                            savedL = g_9EC2[battle_units[unit].unit_idx].f_18;
+                            g_9EC2[battle_units[unit].unit_idx].f_18 =
+                                battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+                            FUN_10336(battle_unit, &battle_units[unit], 0x6E);
+                            FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
+                            battle_units[unit].moves = saved;
+                            g_9EC2[battle_units[unit].unit_idx].f_18 = savedL;
                             FUN_7AF70();
                             FUN_6D3EE();
                             FUN_224B9(FUN_767A0, 1);
@@ -369,15 +369,15 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         FUN_071FF();
                         FUN_1A147();
                         FUN_181FC(1, &g_00EE[0]);
-                        saved = g_922A[unit].f_07;
-                        g_922A[unit].f_07 = FUN_9F12D(unit);
-                        savedL = g_9EC2[g_922A[unit].f_30].f_18;
-                        g_9EC2[g_922A[unit].f_30].f_18 =
-                            g_922A[unit].f_3A | g_9EC2[g_922A[unit].f_30].f_18;
-                        FUN_10336(g_9226, &g_922A[unit], 0x6E);
-                        FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, g_922A[unit].f_30);
-                        g_922A[unit].f_07 = saved;
-                        g_9EC2[g_922A[unit].f_30].f_18 = savedL;
+                        saved = battle_units[unit].moves;
+                        battle_units[unit].moves = FUN_9F12D(unit);
+                        savedL = g_9EC2[battle_units[unit].unit_idx].f_18;
+                        g_9EC2[battle_units[unit].unit_idx].f_18 =
+                            battle_units[unit].combat_enchantments | g_9EC2[battle_units[unit].unit_idx].f_18;
+                        FUN_10336(battle_unit, &battle_units[unit], 0x6E);
+                        FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
+                        battle_units[unit].moves = saved;
+                        g_9EC2[battle_units[unit].unit_idx].f_18 = savedL;
                         FUN_7AF70();
                         FUN_6D3EE();
                         FUN_224B9(FUN_767A0, 1);
@@ -393,8 +393,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_071FF();
                 redraw = 1;
                 FUN_1A147();
-                if (g_922A[g_C582].f_07 > 0 && (g_922A[g_C582].f_40 >= 3
-                        || FUN_7458C(g_C582) == 1 || g_922A[g_C582].f_41 > 0)) {
+                if (battle_units[g_C582].moves > 0 && (battle_units[g_C582].mana >= 3
+                        || FUN_7458C(g_C582) == 1 || battle_units[g_C582].charges > 0)) {
                     FUN_7AFEE(g_C582);
                 } else if (g_C438 == 1) {
                     sel = ((int (far *)(int, int, int, int))FUN_831CB)(g_BD8C + 20, g_C480,
@@ -430,7 +430,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h16) {
                 g_C406 = 0;
                 FUN_071FF();
-                g_922A[g_C582].f_54 = 5;
+                battle_units[g_C582].action = 5;
                 FUN_7A80A(g_BD8C);
                 FUN_6D3EE();
                 g_C79C = 1;
@@ -452,8 +452,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h18 || key == h20) {
                 g_C406 = 0;
                 FUN_071FF();
-                g_922A[g_C582].f_54 = 4;
-                g_922A[g_C582].f_07 = 0;
+                battle_units[g_C582].action = 4;
+                battle_units[g_C582].moves = 0;
                 FUN_7A80A(g_BD8C);
                 FUN_6D3EE();
                 if (g_C51E == 1) redraw = 1;
@@ -467,15 +467,15 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == -h22) {
                 FUN_071FF();
                 FUN_1A147();
-                saved = g_922A[g_C582].f_07;
-                g_922A[g_C582].f_07 = FUN_9F12D(g_C582);
-                savedL = g_9EC2[g_922A[g_C582].f_30].f_18;
-                g_9EC2[g_922A[g_C582].f_30].f_18 =
-                    g_922A[g_C582].f_3A | g_9EC2[g_922A[g_C582].f_30].f_18;
-                FUN_10336(g_9226, &g_922A[g_C582], 0x6E);
-                FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, g_922A[g_C582].f_30);
-                g_922A[g_C582].f_07 = saved;
-                g_9EC2[g_922A[g_C582].f_30].f_18 = savedL;
+                saved = battle_units[g_C582].moves;
+                battle_units[g_C582].moves = FUN_9F12D(g_C582);
+                savedL = g_9EC2[battle_units[g_C582].unit_idx].f_18;
+                g_9EC2[battle_units[g_C582].unit_idx].f_18 =
+                    battle_units[g_C582].combat_enchantments | g_9EC2[battle_units[g_C582].unit_idx].f_18;
+                FUN_10336(battle_unit, &battle_units[g_C582], 0x6E);
+                FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[g_C582].unit_idx);
+                battle_units[g_C582].moves = saved;
+                g_9EC2[battle_units[g_C582].unit_idx].f_18 = savedL;
                 FUN_7AF70();
                 FUN_6D3EE();
                 FUN_224B9(FUN_767A0, 1);
@@ -485,7 +485,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_7B617();
                 g_C79C = 1;
             }
-            if (g_922A[g_C582].f_35 != g_C436) {
+            if (battle_units[g_C582].owner != g_C436) {
                 g_C51E = 1;
                 g_C406 = 0;
             }

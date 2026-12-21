@@ -36,8 +36,8 @@
  */
 #include "MOM.H"
 int g_913E[116];
-struct s_922A far *g_9226;
-struct s_922A far *g_922A;
+struct Battle_Unit far *battle_unit;
+struct Battle_Unit far *battle_units;
 signed char far *g_922E;
 struct s_9232 far *g_9232[6];
 int g_924A;

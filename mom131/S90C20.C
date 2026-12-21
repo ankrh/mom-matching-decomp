@@ -275,14 +275,14 @@ int far FUN_9122D(int p)
         if ((int)(g_9ECA[0].f_25C * 10L / n) < g_C90A)
             g_C90A = (int)(g_9ECA[0].f_25C * 10L / n);
     } else {
-        g_C90A = g_922A[p].f_40;
+        g_C90A = battle_units[p].mana;
     }
     if (p < 0x14) {
-        if (g_922A[p].f_18 & 0x6000) {
-            FUN_90D4E(g_C910, g_922A[p].f_0B - 16);
+        if (battle_units[p].immunities & 0x6000) {
+            FUN_90D4E(g_C910, battle_units[p].race - 16);
         } else {
             FUN_90C20(1, g_C910);
-            n = g_9EC2[g_922A[p].f_30].f_05;
+            n = g_9EC2[battle_units[p].unit_idx].f_05;
             for (i = 0; i < 4; i++) {
                 found = 0;
                 if (g_9232[0][n].f_07[i] <= 0) {
@@ -298,9 +298,9 @@ int far FUN_9122D(int p)
                     }
                 }
             }
-            if (g_922A[p].f_41 > 0) {
-                n = g_9EC2[g_922A[p].f_30].f_06;
-                val = g_9136[g_9ECA[g_922A[p].f_35].f_76[n].f_10[0]].f_2B;
+            if (battle_units[p].charges > 0) {
+                n = g_9EC2[battle_units[p].unit_idx].f_06;
+                val = g_9136[g_9ECA[battle_units[p].owner].f_76[n].f_10[0]].f_2B;
                 if (val > 0) {
                     found = 0;
                     for (k = 0; k < g_C926; k++) {
@@ -327,7 +327,7 @@ int far FUN_9122D(int p)
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
-    } else if (g_922A[p].f_41 > 0) {
+    } else if (battle_units[p].charges > 0) {
         result = 1;
     } else {
         for (i = 0; i < g_C926; i++) {
@@ -483,9 +483,9 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                         bars = 0;
                     else
                         bars = g_C90A / val;
-                    if (g_922A[p].f_41 > 0 &&
-                        g_9136[g_9ECA[0].f_76[g_9EC2[g_922A[p].f_30].f_06].f_10[0]].f_2B == unit) {
-                        bars = g_922A[p].f_41;
+                    if (battle_units[p].charges > 0 &&
+                        g_9136[g_9ECA[0].f_76[g_9EC2[battle_units[p].unit_idx].f_06].f_10[0]].f_2B == unit) {
+                        bars = battle_units[p].charges;
                         val = 0x56CE;
                     }
                 }

@@ -72,8 +72,8 @@ void far FUN_767A0(void)
     side = 0;
     if (g_C43E == 5) {
         for (i = 0; i < g_C588; i++) {
-            if (g_922A[i].f_35 == g_C43E) {
-                if (g_019C[g_9EC2[g_922A[i].f_30].f_05].f_1E & 1) {
+            if (battle_units[i].owner == g_C43E) {
+                if (g_019C[g_9EC2[battle_units[i].unit_idx].f_05].f_1E & 1) {
                     side = 1;
                     break;
                 } else {
@@ -154,7 +154,7 @@ void far FUN_767A0(void)
     }
     FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
     if (g_C406 == 1 && g_C432 == 0 && g_C582 != -1) {
-        if (g_922A[g_C582].f_35 != g_C436) {
+        if (battle_units[g_C582].owner != g_C436) {
             FUN_76D57();
         } else if (g_C79A == 1) {
             colors[0] = 0xE3;
@@ -200,12 +200,12 @@ void far FUN_76D57(void)
     int y;
 
     if (g_C582 != -1) {
-        FUN_D7E43(g_922A[g_C582].f_0E, 2, g_922A[g_C582].f_35, g_922A[g_C582].f_50, 0);
-        FUN_7B90E(g_922A[g_C582].f_60);
-        if (g_019C[g_9EC2[g_922A[g_C582].f_30].f_05].f_1E & 0x40) {
+        FUN_D7E43(battle_units[g_C582].figure_pictures_idx, 2, battle_units[g_C582].owner, battle_units[g_C582].enchantment_outline, 0);
+        FUN_7B90E(battle_units[g_C582].picture_effect);
+        if (g_019C[g_9EC2[battle_units[g_C582].unit_idx].f_05].f_1E & 0x40) {
             FUN_15FEC(g_998C, 1);
         }
-        type = g_922A[g_C582].f_30;
+        type = battle_units[g_C582].unit_idx;
         kind = g_9EC2[type].f_05;
         x = 0x54;
         y = 0xAD;
@@ -264,9 +264,9 @@ void far FUN_77093(void)
         FUN_13913(0x90, 0xB2, g_C424);
         FUN_13913(0x90, 0xBC, g_C426);
     } else {
-        if ((g_922A[g_C582].f_07 > 0
-             && (g_922A[g_C582].f_40 >= 3 || FUN_7458C(g_C582) == 1
-                 || g_922A[g_C582].f_41 > 0))
+        if ((battle_units[g_C582].moves > 0
+             && (battle_units[g_C582].mana >= 3 || FUN_7458C(g_C582) == 1
+                 || battle_units[g_C582].charges > 0))
             || g_C438 == 1) {
             FUN_13D2C(g_C580, 0);
             FUN_13913(0x90, 0xA8, g_C580);
@@ -343,20 +343,20 @@ void far FUN_77379(void)
     FUN_0C54E(0, 0x0F, 0, 0);
     kind = FUN_7C1EE(g_C582);
     if (kind != -1) {
-        value = g_922A[g_C582].f_00;
+        value = battle_units[g_C582].melee;
         FUN_0CA4C(0x7E, 0xAE, value);
         FUN_13913(0x80, 0xAC, g_C5A8[kind]);
     }
     kind = FUN_7C256(g_C582);
     if (kind != -1) {
-        value = g_922A[g_C582].f_01;
+        value = battle_units[g_C582].range;
         FUN_0CA4C(0x7E, 0xB5, value);
         FUN_13913(0x80, 0xB3, g_C5A8[kind]);
     }
-    if (g_922A[g_C582].f_07 != 0) {
-        FUN_743C3(0x7E, 0xBC, g_922A[g_C582].f_07, 1);
+    if (battle_units[g_C582].moves != 0) {
+        FUN_743C3(0x7E, 0xBC, battle_units[g_C582].moves, 1);
     } else {
-        FUN_0CA4C(0x7E, 0xBC, g_922A[g_C582].f_07);
+        FUN_0CA4C(0x7E, 0xBC, battle_units[g_C582].moves);
     }
     state = FUN_75B58(g_C582);
     kind = 0;
@@ -382,29 +382,29 @@ void far FUN_774FB(void)
     FUN_D663D();
     FUN_7BDA0();
     for (unit = 0; unit < g_C588; unit++) {
-        if (g_922A[unit].f_34 != 0) {
+        if (battle_units[unit].status != 0) {
             continue;
         }
-        count = g_922A[unit].f_0D;
-        frames = g_922A[unit].f_13;
-        if (g_9EC2[g_922A[unit].f_30].f_05 == g_912C[111].f_20.w) {
+        count = battle_units[unit].figures;
+        frames = battle_units[unit].max_figures;
+        if (g_9EC2[battle_units[unit].unit_idx].f_05 == g_912C[111].f_20.w) {
             count = 1;
             frames = 1;
         }
-        g_922A[unit].f_60 = 0;
+        battle_units[unit].picture_effect = 0;
         FUN_7B9EA(unit);
         FUN_7C12F(unit);
         extra = FUN_7BFC0(unit);
         FUN_7BE3B(unit);
         for (n = 0; n < count; n++) {
-            FUN_D79CA(g_922A[unit].f_0E, g_922A[unit].f_44, g_922A[unit].f_46,
-                      g_922A[unit].f_48, g_922A[unit].f_4A, g_922A[unit].f_4C, n, frames,
-                      g_922A[unit].f_35, g_922A[unit].f_50, g_922A[unit].f_58,
-                      g_922A[unit].f_52, g_922A[unit].f_4E, 0);
+            FUN_D79CA(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
+                      battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, n, frames,
+                      battle_units[unit].owner, battle_units[unit].enchantment_outline, battle_units[unit].hit_severity,
+                      battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
         if (extra != -1) {
-            FUN_D7D7F(g_922A[unit].f_44, g_922A[unit].f_46, g_922A[unit].f_48,
-                      g_922A[unit].f_4A, g_922A[unit].f_4C, extra);
+            FUN_D7D7F(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
+                      battle_units[unit].facing_y, battle_units[unit].move_step, extra);
         }
     }
     FUN_D7ED5();
@@ -421,10 +421,10 @@ void far FUN_77729(int unit, int x, int y)
     int left;
     int color;
 
-    full = g_922A[unit].f_10 * g_922A[unit].f_13;
-    left = (g_922A[unit].f_13 - g_922A[unit].f_0D) * g_922A[unit].f_10;
-    if (g_922A[unit].f_39 > 0) {
-        left += g_922A[unit].f_39;
+    full = battle_units[unit].hit_points * battle_units[unit].max_figures;
+    left = (battle_units[unit].max_figures - battle_units[unit].figures) * battle_units[unit].hit_points;
+    if (battle_units[unit].front_figure_damage > 0) {
+        left += battle_units[unit].front_figure_damage;
     }
     lost = full - left;
     if (lost > 0) {

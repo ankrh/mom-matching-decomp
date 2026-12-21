@@ -65,8 +65,8 @@ void far FUN_515F8(int * p1, int * p2, int p3)
             type = g_9EC2[unit].f_05;
             flags = 0;
             if (g_9EC2[unit].f_06 != -1) {
-                flags = FUN_8DBD0(unit, g_9226);
-                flags = g_9226->f_2C;
+                flags = FUN_8DBD0(unit, battle_unit);
+                flags = battle_unit->item_enchantments;
             }
             if (((char)g_019C[type].f_18 & masks[i]) == 0x20) p1[i] = 1;
             if (((char)g_019C[type].f_18 & masks[i]) == 0x40) p1[i] = 1;
@@ -187,8 +187,8 @@ int far FUN_51DB8(int p1)
 
     unit = p1;
     if (g_9EC2[unit].f_06 != -1) {
-        flags = FUN_8DBD0(unit, g_9226);
-        if (g_9226->f_2C & 0x100L) return 1;
+        flags = FUN_8DBD0(unit, battle_unit);
+        if (battle_unit->item_enchantments & 0x100L) return 1;
     }
     return 0;
 }
@@ -200,8 +200,8 @@ int far FUN_51E11(int p1)
 
     unit = p1;
     if (g_9EC2[unit].f_06 != -1) {
-        flags = FUN_8DBD0(unit, g_9226);
-        if (g_9226->f_2C & 0x30000L) return 1;
+        flags = FUN_8DBD0(unit, battle_unit);
+        if (battle_unit->item_enchantments & 0x30000L) return 1;
     }
     return 0;
 }
@@ -213,8 +213,8 @@ int far FUN_51E69(int p1)
 
     unit = p1;
     if (g_9EC2[unit].f_06 != -1) {
-        flags = FUN_8DBD0(unit, g_9226);
-        if (g_9226->f_2C & 0x8000L) return 1;
+        flags = FUN_8DBD0(unit, battle_unit);
+        if (battle_unit->item_enchantments & 0x8000L) return 1;
     }
     if ((g_9EC2[unit].f_18 & 0x8000L) || (g_019C[g_9EC2[unit].f_05].f_1E & 0x40)) return 1;
     return 0;
@@ -233,8 +233,8 @@ int far FUN_51F32(int p1)
 
     unit = p1;
     if (g_9EC2[unit].f_06 != -1) {
-        flags = FUN_8DBD0(unit, g_9226);
-        if (g_9226->f_2C & 0x10000000L) return 1;
+        flags = FUN_8DBD0(unit, battle_unit);
+        if (battle_unit->item_enchantments & 0x10000000L) return 1;
     }
     return 0;
 }
@@ -249,8 +249,8 @@ int far FUN_51F8A(int p1)
     type = g_9EC2[unit].f_05;
     if ((g_019C[type].f_1E & 0x800) || (g_9EC2[unit].f_18 & 0x20L)) return 1;
     if (g_9EC2[unit].f_06 != -1) {
-        flags = FUN_8DBD0(unit, g_9226);
-        if (g_9226->f_2C & 0x20L) return 1;
+        flags = FUN_8DBD0(unit, battle_unit);
+        if (battle_unit->item_enchantments & 0x20L) return 1;
     }
     return 0;
 }

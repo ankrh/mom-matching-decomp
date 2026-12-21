@@ -69,12 +69,12 @@ int far FUN_A6741(int player)
     }
     for (i = 0; i < g_BD92; i++) {
         if (flags[i] != 1) continue;
-        FUN_8EAB9(i, g_9226);
-        if (g_9226->f_35 == player) continue;
-        if (g_9226->f_1C & 1) continue;
+        FUN_8EAB9(i, battle_unit);
+        if (battle_unit->owner == player) continue;
+        if (battle_unit->abilities & 1) continue;
         n = 0;
         owner = g_9EC2[i].f_03;
-        if (FUN_98FCB(*g_9226, 0, 4) <= 0) continue;
+        if (FUN_98FCB(*battle_unit, 0, 4) <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
                 if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {
@@ -121,12 +121,12 @@ int far FUN_A697D(int player)
     }
     for (i = 0; i < g_BD92; i++) {
         if (flags[i] != 1) continue;
-        FUN_8EAB9(i, g_9226);
-        if (!(g_9226->f_1C & 1)) continue;
+        FUN_8EAB9(i, battle_unit);
+        if (!(battle_unit->abilities & 1)) continue;
         if (g_9EC2[i].f_18 & 0x4000L) continue;
         n = 0;
         owner = g_9EC2[i].f_03;
-        if (FUN_98FCB(*g_9226, -3, 1) <= 0) continue;
+        if (FUN_98FCB(*battle_unit, -3, 1) <= 0) continue;
         if (g_9EC2[i].f_06 > -1) {
             for (j = 0; j < 3; j++) {
                 if (g_9ECA[owner].f_76[g_9EC2[i].f_06].f_10[j] > -1) {

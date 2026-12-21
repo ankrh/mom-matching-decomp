@@ -83,7 +83,7 @@ void far FUN_418B0(void)
     g_C190 = 0;
     if (((int *)g_BFF8)[g_C02C] >= 100) {
         n = ((int *)g_BFF8)[g_C02C] - 100;
-        FUN_6A210(n, g_9226);
+        FUN_6A210(n, battle_unit);
         FUN_5DDD5(n, g_BFF6, &g_C190);
     } else {
         FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
@@ -285,7 +285,7 @@ void far FUN_41FAE(void)
         g_BB7A[41].f_00 = -1;
         g_BB7A[42].f_00 = 0x1f0;
         n = value - 100;
-        FUN_6A210(n, g_9226);
+        FUN_6A210(n, battle_unit);
         FUN_5DDD5(n, g_BFF6, &g_C190);
         FUN_54626(g_C190);
     } else {

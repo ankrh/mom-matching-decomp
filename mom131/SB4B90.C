@@ -15,7 +15,7 @@
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from g_CA18 and g_CA10,
    and g_9ECA[0].f_4E reduced by FUN_98189 only when g_CA28 is over 0x13.
    FUN_B54BD: caps the slider range g_CA10 (by g_9ECA[0].f_4C, g_9ECA[0].f_25C and FUN_9807C past unit
-   0x13, else by g_922A[unit].f_40), runs the FUN_B525C panel until its button is picked, and
+   0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
    FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by g_BD9C, loads g_CA30, g_CA2E,
    g_958E[1..] (from g_9ECA[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
@@ -300,7 +300,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
             g_CA10 = (int)(g_9ECA[0].f_25C * 10L / x) - FUN_9807C(0, spell, 1);
         }
     } else {
-        g_CA10 = g_922A[unit].f_40 - g_912C[g_CA16].f_1A;
+        g_CA10 = battle_units[unit].mana - g_912C[g_CA16].f_1A;
         if (g_912C[g_CA16].f_1A << 2 < g_CA10) {
             g_CA10 = g_912C[g_CA16].f_1A << 2;
         }

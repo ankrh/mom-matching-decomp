@@ -20,12 +20,12 @@
  *            raising its stats by the level, clearing f_0A and setting f_3F from g_9232's f_06.
  * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
  *            g_922E effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
- * FUN_90B8E: sets up g_9226 for g_9EC2[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
+ * FUN_90B8E: sets up battle_unit for g_9EC2[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
  *            share a bit with g_912C[m].f_20, else 0.
  */
 #include "MOM.H"
 
-long far FUN_8DBD0(int unit, struct s_922A far *p)
+long far FUN_8DBD0(int unit, struct Battle_Unit far *p)
 {
     long flags;
     int owner;
@@ -33,9 +33,9 @@ long far FUN_8DBD0(int unit, struct s_922A far *p)
     register int n;
     register int i;
 
-    p->f_2C = 0;
-    p->f_28 = 0;
-    p->f_2A = 0;
+    p->item_enchantments = 0;
+    p->melee_attack_flags = 0;
+    p->ranged_attack_flags = 0;
     owner = g_9EC2[unit].f_03;
     slot = g_9EC2[unit].f_06;
     if (slot == -1) return 0;
@@ -44,50 +44,50 @@ long far FUN_8DBD0(int unit, struct s_922A far *p)
         if (g_9ECA[owner].f_76[slot].f_10[i] == -1) continue;
         n = g_9ECA[owner].f_76[slot].f_10[i];
         FUN_8E039(n, p);
-        if (g_9136[n].f_21 == 7) p->f_1C = p->f_1C | 2;
-        if (p->f_3F > 0) p->f_3F += g_9136[n].f_29;
-        p->f_05 += g_9136[n].f_26;
-        p->f_66 += g_9136[n].f_26;
-        p->f_07 += g_9136[n].f_27;
-        p->f_06 += g_9136[n].f_28;
-        p->f_67 += g_9136[n].f_28;
+        if (g_9136[n].f_21 == 7) p->abilities = p->abilities | 2;
+        if (p->caster > 0) p->caster += g_9136[n].f_29;
+        p->defense += g_9136[n].f_26;
+        p->defense_bonus += g_9136[n].f_26;
+        p->moves += g_9136[n].f_27;
+        p->resistance += g_9136[n].f_28;
+        p->resistance_bonus += g_9136[n].f_28;
         if (g_9136[n].f_21 <= 2 || g_9136[n].f_21 == 6) {
-            p->f_00 += g_9136[n].f_24;
-            p->f_64 += g_9136[n].f_24;
-            p->f_24 += g_9136[n].f_25;
+            p->melee += g_9136[n].f_24;
+            p->melee_bonus += g_9136[n].f_24;
+            p->melee_to_hit += g_9136[n].f_25;
             if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
-                p->f_00 = p->f_00 + 3;
-                p->f_64 = p->f_64 + 3;
+                p->melee = p->melee + 3;
+                p->melee_bonus = p->melee_bonus + 3;
             }
             if (((long)g_9136[n].f_2E & 0x8000000L) > 0) {
-                p->f_00 = p->f_00 + 1;
-                p->f_64 = p->f_64 + 1;
+                p->melee = p->melee + 1;
+                p->melee_bonus = p->melee_bonus + 1;
             }
-            FUN_8E4C4(&p->f_28, n);
+            FUN_8E4C4(&p->melee_attack_flags, n);
         }
-        if ((g_9136[n].f_21 == 3 && p->f_02 / 10 == 2) ||
-            (g_9136[n].f_21 == 4 && p->f_02 / 10 == 3) ||
-            (g_9136[n].f_21 == 5 && p->f_02 / 10 == 3) ||
-            (g_9136[n].f_21 == 2 && p->f_02 == 100) ||
+        if ((g_9136[n].f_21 == 3 && p->ranged_attack_type / 10 == 2) ||
+            (g_9136[n].f_21 == 4 && p->ranged_attack_type / 10 == 3) ||
+            (g_9136[n].f_21 == 5 && p->ranged_attack_type / 10 == 3) ||
+            (g_9136[n].f_21 == 2 && p->ranged_attack_type == 100) ||
             g_9136[n].f_21 == 6) {
-            p->f_01 += g_9136[n].f_24;
-            p->f_65 += g_9136[n].f_24;
-            p->f_25 += g_9136[n].f_25;
+            p->range += g_9136[n].f_24;
+            p->range_bonus += g_9136[n].f_24;
+            p->ranged_to_hit += g_9136[n].f_25;
             if (((long)g_9136[n].f_2E & 0x100000L) > 0) {
-                p->f_01 = p->f_01 + 3;
-                p->f_65 = p->f_65 + 3;
+                p->range = p->range + 3;
+                p->range_bonus = p->range_bonus + 3;
             }
-            if (((long)g_9136[n].f_2E & 0x8000000L) > 0 && g_9136[n].f_21 == 2 && p->f_02 == 100) {
-                p->f_01 = p->f_01 + 1;
-                p->f_65 = p->f_65 + 1;
+            if (((long)g_9136[n].f_2E & 0x8000000L) > 0 && g_9136[n].f_21 == 2 && p->ranged_attack_type == 100) {
+                p->range = p->range + 1;
+                p->range_bonus = p->range_bonus + 1;
             }
-            FUN_8E4C4(&p->f_2A, n);
+            FUN_8E4C4(&p->ranged_attack_flags, n);
         }
     }
-    flags = flags | p->f_2C;
+    flags = flags | p->item_enchantments;
     return flags;
 }
-void far FUN_8E039(int n, struct s_922A far *p)
+void far FUN_8E039(int n, struct Battle_Unit far *p)
 {
     long flags;
 
@@ -112,7 +112,7 @@ void far FUN_8E039(int n, struct s_922A far *p)
     if (((long)g_9136[n].f_2E & 0x40000000L) > 0) flags = flags | 0x40000000L;
     if (((long)g_9136[n].f_2E & 0x80000000L) > 0) flags = flags | 0x80000000L;
     if (((long)g_9136[n].f_2E & 0x200000L) > 0) flags = flags | 0x2000000L;
-    p->f_2C = p->f_2C | flags;
+    p->item_enchantments = p->item_enchantments | flags;
 }
 
 void far FUN_8E4C4(int far *p, int n)
@@ -163,7 +163,7 @@ int far FUN_8E668(int n)
     return value;
 }
 
-int far FUN_8E850(struct s_922A far *p)
+int far FUN_8E850(struct Battle_Unit far *p)
 {
     int n;
     long flags;
@@ -171,19 +171,19 @@ int far FUN_8E850(struct s_922A far *p)
     int extra;
     int value;
 
-    n = p->f_30;
+    n = p->unit_idx;
     level = g_9EC2[n].f_0C;
-    flags = g_9EC2[n].f_18 | p->f_3A | p->f_2C;
+    flags = g_9EC2[n].f_18 | p->combat_enchantments | p->item_enchantments;
     if ((flags & 0x1000000L) && level < 3) level = 3;
-    if (g_9ECA[p->f_35].f_482[17] > 0 && !(g_019C[g_9EC2[n].f_05].f_1E & 1)) level++;
+    if (g_9ECA[p->owner].f_482[17] > 0 && !(g_019C[g_9EC2[n].f_05].f_1E & 1)) level++;
     value = g_019C[g_9EC2[n].f_05].f_12;
     if (flags & 0x10L) {
         value++;
-        p->f_68 = p->f_68 + 1;
+        p->hit_points_bonus = p->hit_points_bonus + 1;
     }
     if (flags & 0x4000000L) {
         value += 3;
-        p->f_68 += 3;
+        p->hit_points_bonus += 3;
     }
     if (g_9EC2[n].f_06 > -1) {
         if (level > 0) value++;
@@ -202,70 +202,70 @@ int far FUN_8E850(struct s_922A far *p)
         if (extra < 1) extra = 1;
         value += extra;
     }
-    value += p->f_32;
-    p->f_68 += p->f_32;
+    value += p->extra_hit_points;
+    p->hit_points_bonus += p->extra_hit_points;
     return value;
 }
 
-void far FUN_8EAB9(int n, struct s_922A far *p)
+void far FUN_8EAB9(int n, struct Battle_Unit far *p)
 {
     int value;
     int i;
 
     FUN_10336(p, &g_019C[g_9EC2[n].f_05].f_02, 0x24);
-    p->f_22 = 0;
-    p->f_24 = 0;
-    p->f_25 = 0;
-    p->f_04 = 0;
-    p->f_26 = 0;
-    p->f_27 = 0;
-    p->f_28 = 0;
-    p->f_2A = 0;
-    p->f_2C = 0;
-    p->f_32 = 0;
-    p->f_30 = n;
-    p->f_33 = 0;
-    p->f_64 = 0;
-    p->f_65 = 0;
-    p->f_66 = 0;
-    p->f_67 = 0;
-    p->f_68 = 0;
-    p->f_69 = 0;
-    p->f_6A = 0;
-    p->f_6B = 0;
-    p->f_6C = 0;
-    p->f_0E = -1;
-    p->f_34 = 0;
-    p->f_35 = g_9EC2[n].f_03;
-    for (i = 0; i < 3; i++) p->f_36[i] = 0;
-    p->f_3A = 0;
-    p->f_3E = 0;
-    p->f_3F = 0;
-    p->f_41 = 0;
-    p->f_43 = -1;
-    p->f_42 = 0;
-    p->f_0A = FUN_961F3(n);
-    if (p->f_1E & 4) {
-        p->f_42 = p->f_15;
-        if (p->f_02 != 0x68) p->f_15 = 0;
+    p->combat_spells = 0;
+    p->melee_to_hit = 0;
+    p->ranged_to_hit = 0;
+    p->to_hit = 0;
+    p->to_block = 0;
+    p->weapon_quality = 0;
+    p->melee_attack_flags = 0;
+    p->ranged_attack_flags = 0;
+    p->item_enchantments = 0;
+    p->extra_hit_points = 0;
+    p->unit_idx = n;
+    p->web_hit_points = 0;
+    p->melee_bonus = 0;
+    p->range_bonus = 0;
+    p->defense_bonus = 0;
+    p->resistance_bonus = 0;
+    p->hit_points_bonus = 0;
+    p->melee_penalty = 0;
+    p->range_penalty = 0;
+    p->defense_penalty = 0;
+    p->resistance_penalty = 0;
+    p->figure_pictures_idx = -1;
+    p->status = 0;
+    p->owner = g_9EC2[n].f_03;
+    for (i = 0; i < 3; i++) p->damage[i] = 0;
+    p->combat_enchantments = 0;
+    p->times_attacked = 0;
+    p->caster = 0;
+    p->charges = 0;
+    p->target_idx = -1;
+    p->poison_strength = 0;
+    p->upkeep = FUN_961F3(n);
+    if (p->attack_flags & 4) {
+        p->poison_strength = p->ability_strength;
+        if (p->ranged_attack_type != 0x68) p->ability_strength = 0;
     }
     FUN_8EDFD(p);
-    p->f_40 = p->f_3F;
-    p->f_36[0] = g_9EC2[n].f_11;
-    p->f_39 = g_9EC2[n].f_11 % p->f_10;
-    p->f_0D = p->f_13 - g_9EC2[n].f_11 / p->f_10;
-    p->f_4E = 0;
-    p->f_56 = 0;
-    p->f_58 = 0;
+    p->mana = p->caster;
+    p->damage[0] = g_9EC2[n].f_11;
+    p->front_figure_damage = g_9EC2[n].f_11 % p->hit_points;
+    p->figures = p->max_figures - g_9EC2[n].f_11 / p->hit_points;
+    p->figures_hit = 0;
+    p->confusion = 0;
+    p->hit_severity = 0;
     p->f_5A = 0;
     p->f_5A = 0;
-    p->f_5E = 0;
-    p->f_50 = 0;
-    p->f_4C = 0;
-    p->f_52 = 0;
-    p->f_54 = 0;
-    p->f_5C = 0;
-    p->f_60 = 0;
+    p->melee_animation = 0;
+    p->enchantment_outline = 0;
+    p->move_step = 0;
+    p->moving = 0;
+    p->action = 0;
+    p->always_animated = 0;
+    p->picture_effect = 0;
     p->f_62 = 0;
     if (g_9EC2[n].f_06 > -1) {
         if (g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[0] > -1) {
@@ -273,10 +273,10 @@ void far FUN_8EAB9(int n, struct s_922A far *p)
         } else {
             value = 0;
         }
-        if (value > 0) p->f_41 = value;
+        if (value > 0) p->charges = value;
     }
 }
-void far FUN_8EDFD(struct s_922A far *p)
+void far FUN_8EDFD(struct Battle_Unit far *p)
 {
     int found;
     long flags;
@@ -285,308 +285,308 @@ void far FUN_8EDFD(struct s_922A far *p)
     int n;
     int i;
 
-    n = p->f_30;
+    n = p->unit_idx;
     flags2 = g_9EC2[n].f_17;
-    p->f_04 = g_019C[g_9EC2[p->f_30].f_05].f_06;
-    p->f_24 = 0;
-    p->f_25 = 0;
-    p->f_26 = 0;
-    p->f_64 = 0;
-    p->f_65 = 0;
-    p->f_66 = 0;
-    p->f_67 = 0;
-    p->f_68 = 0;
-    p->f_69 = 0;
-    p->f_6A = 0;
-    p->f_6B = 0;
-    p->f_6C = 0;
-    p->f_06 = g_019C[g_9EC2[n].f_05].f_08;
-    p->f_05 = g_019C[g_9EC2[n].f_05].f_07;
-    p->f_00 = g_019C[g_9EC2[n].f_05].f_02;
-    p->f_01 = g_019C[g_9EC2[n].f_05].f_03;
-    if (p->f_18 & 0x4000) p->f_3F = 0x28;
-    if (p->f_18 & 0x2000) p->f_3F = 0x14;
+    p->to_hit = g_019C[g_9EC2[p->unit_idx].f_05].f_06;
+    p->melee_to_hit = 0;
+    p->ranged_to_hit = 0;
+    p->to_block = 0;
+    p->melee_bonus = 0;
+    p->range_bonus = 0;
+    p->defense_bonus = 0;
+    p->resistance_bonus = 0;
+    p->hit_points_bonus = 0;
+    p->melee_penalty = 0;
+    p->range_penalty = 0;
+    p->defense_penalty = 0;
+    p->resistance_penalty = 0;
+    p->resistance = g_019C[g_9EC2[n].f_05].f_08;
+    p->defense = g_019C[g_9EC2[n].f_05].f_07;
+    p->melee = g_019C[g_9EC2[n].f_05].f_02;
+    p->range = g_019C[g_9EC2[n].f_05].f_03;
+    if (p->immunities & 0x4000) p->caster = 0x28;
+    if (p->immunities & 0x2000) p->caster = 0x14;
     FUN_8F881(n, p);
-    if (p->f_18 & 0x400) {
-        p->f_04 = p->f_04 + 1;
-        p->f_26 = p->f_26 + 1;
-        p->f_06 = p->f_06 + 1;
-        p->f_67 = p->f_67 + 1;
+    if (p->immunities & 0x400) {
+        p->to_hit = p->to_hit + 1;
+        p->to_block = p->to_block + 1;
+        p->resistance = p->resistance + 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
     }
     if (g_9EC2[n].f_06 > -1) {
-        if (p->f_27 == 0) p->f_27 = 1;
+        if (p->weapon_quality == 0) p->weapon_quality = 1;
         FUN_8FB42(n, p);
         FUN_8DBD0(n, p);
     }
-    flags = g_9EC2[n].f_18 | p->f_2C;
+    flags = g_9EC2[n].f_18 | p->item_enchantments;
     bonus = (char)g_9EC2[n].f_17 & 3;
     if (bonus > 0) {
-        if (p->f_00 > 0) {
-            p->f_00 = bonus + p->f_00 - 1;
-            p->f_64 = bonus + p->f_64 - 1;
-            p->f_24 = p->f_24 + 1;
+        if (p->melee > 0) {
+            p->melee = bonus + p->melee - 1;
+            p->melee_bonus = bonus + p->melee_bonus - 1;
+            p->melee_to_hit = p->melee_to_hit + 1;
         }
-        if (p->f_02 / 10 == 2 || p->f_02 / 10 == 1 || p->f_02 == 100) {
-            p->f_01 = bonus + p->f_01 - 1;
-            p->f_65 = bonus + p->f_65 - 1;
-            p->f_25 = p->f_25 + 1;
+        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type == 100) {
+            p->range = bonus + p->range - 1;
+            p->range_bonus = bonus + p->range_bonus - 1;
+            p->ranged_to_hit = p->ranged_to_hit + 1;
         }
-        p->f_05 = bonus + p->f_05 - 1;
-        p->f_66 = bonus + p->f_66 - 1;
-        p->f_27 = bonus + 1;
+        p->defense = bonus + p->defense - 1;
+        p->defense_bonus = bonus + p->defense_bonus - 1;
+        p->weapon_quality = bonus + 1;
     }
     found = 0;
     for (i = 0; i < g_BD9C; i++) {
         if (g_9ECA[0].f_482[10] > 0) found = 1;
     }
-    if (found == 1 && p->f_0B == 0x12) {
-        if (p->f_01 > 0) {
-            p->f_01 = p->f_01 + 2;
-            p->f_65 = p->f_65 + 2;
+    if (found == 1 && p->race == 0x12) {
+        if (p->range > 0) {
+            p->range = p->range + 2;
+            p->range_bonus = p->range_bonus + 2;
         }
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 2;
-            p->f_64 = p->f_64 + 2;
+        if (p->melee > 0) {
+            p->melee = p->melee + 2;
+            p->melee_bonus = p->melee_bonus + 2;
         }
     }
-    if ((g_9ECA[g_9EC2[n].f_03].f_482[19] > 0 && !(p->f_1C & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
-        p->f_3A = p->f_3A | 0x800000L;
-        p->f_24 = p->f_24 + 1;
-        if (p->f_02 == 100 || p->f_02 / 10 == 1 || p->f_02 / 10 == 2) p->f_25 = p->f_25 + 1;
-        if (p->f_27 == 0) p->f_27 = 1;
+    if ((g_9ECA[g_9EC2[n].f_03].f_482[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
+        p->combat_enchantments = p->combat_enchantments | 0x800000L;
+        p->melee_to_hit = p->melee_to_hit + 1;
+        if (p->ranged_attack_type == 100 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type / 10 == 2) p->ranged_to_hit = p->ranged_to_hit + 1;
+        if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
-    if (((p->f_1C & 1) || p->f_0B > 0x0D) && p->f_27 == 0) p->f_27 = 1;
-    if (p->f_1C & 0x800) p->f_16 = p->f_16 | 4;
+    if (((p->abilities & 1) || p->race > 0x0D) && p->weapon_quality == 0) p->weapon_quality = 1;
+    if (p->abilities & 0x800) p->movement_flags = p->movement_flags | 4;
     FUN_8F310(p, flags, flags2);
-    p->f_07 = FUN_98494(n);
-    flags = g_9EC2[n].f_18 | p->f_2C;
-    if (p->f_07 < 3 && (flags & 0x20000L)) p->f_07 = 6;
-    p->f_10 = FUN_8E668(n);
+    p->moves = FUN_98494(n);
+    flags = g_9EC2[n].f_18 | p->item_enchantments;
+    if (p->moves < 3 && (flags & 0x20000L)) p->moves = 6;
+    p->hit_points = FUN_8E668(n);
 }
 
-void far FUN_8F310(struct s_922A far *p, long flags, char flags2)
+void far FUN_8F310(struct Battle_Unit far *p, long flags, char flags2)
 {
-    if (flags & 0x100L) p->f_16 = p->f_16 | 4;
-    if (flags & 0x400000L) p->f_18 = p->f_18 | 8;
-    if (flags & 0x80000000L) p->f_18 = p->f_18 | 0x100;
-    if (flags & 0x20000L) p->f_16 = p->f_16 | 8;
+    if (flags & 0x100L) p->movement_flags = p->movement_flags | 4;
+    if (flags & 0x400000L) p->immunities = p->immunities | 8;
+    if (flags & 0x80000000L) p->immunities = p->immunities | 0x100;
+    if (flags & 0x20000L) p->movement_flags = p->movement_flags | 8;
     if (flags & 0x20L) {
-        p->f_1C = p->f_1C | 0x800;
-        p->f_18 = p->f_18 | 0x100;
-        p->f_16 = p->f_16 | 4;
+        p->abilities = p->abilities | 0x800;
+        p->immunities = p->immunities | 0x100;
+        p->movement_flags = p->movement_flags | 4;
     }
     if (flags2 & 0x20) {
-        p->f_0B = 0x14;
-        p->f_1C = p->f_1C | 1;
+        p->race = 0x14;
+        p->abilities = p->abilities | 1;
     }
     if (flags & 0x10L) {
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 2;
-            p->f_64 = p->f_64 + 2;
+        if (p->melee > 0) {
+            p->melee = p->melee + 2;
+            p->melee_bonus = p->melee_bonus + 2;
         }
-        if (p->f_02 != -1) {
-            p->f_01 = p->f_01 + 1;
-            p->f_65 = p->f_65 + 1;
+        if (p->ranged_attack_type != -1) {
+            p->range = p->range + 1;
+            p->range_bonus = p->range_bonus + 1;
         }
-        p->f_05 = p->f_05 + 1;
-        p->f_66 = p->f_66 + 1;
-        p->f_06 = p->f_06 + 1;
-        p->f_67 = p->f_67 + 1;
-        p->f_0B = 0x14;
-        p->f_1C = p->f_1C | 1;
-        p->f_18 = p->f_18 | 0x98;
+        p->defense = p->defense + 1;
+        p->defense_bonus = p->defense_bonus + 1;
+        p->resistance = p->resistance + 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
+        p->race = 0x14;
+        p->abilities = p->abilities | 1;
+        p->immunities = p->immunities | 0x98;
     }
     if (flags & 0x1000L) {
-        p->f_05 = p->f_05 + 5;
-        p->f_66 = p->f_66 + 5;
+        p->defense = p->defense + 5;
+        p->defense_bonus = p->defense_bonus + 5;
     } else if (flags & 0x800L) {
-        p->f_05 = p->f_05 + 1;
-        p->f_66 = p->f_66 + 1;
+        p->defense = p->defense + 1;
+        p->defense_bonus = p->defense_bonus + 1;
     }
-    if (flags & 0x2L) p->f_18 = p->f_18 | 4;
-    if (flags & 0x80000L) p->f_18 = p->f_18 | 0x20;
+    if (flags & 0x2L) p->immunities = p->immunities | 4;
+    if (flags & 0x80000L) p->immunities = p->immunities | 0x20;
     if (flags & 0x100000L) {
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 2;
-            p->f_64 = p->f_64 + 2;
+        if (p->melee > 0) {
+            p->melee = p->melee + 2;
+            p->melee_bonus = p->melee_bonus + 2;
         }
-        if (p->f_02 == 100 || p->f_02 / 10 == 2) {
-            p->f_01 = p->f_01 + 2;
-            p->f_65 = p->f_65 + 2;
+        if (p->ranged_attack_type == 100 || p->ranged_attack_type / 10 == 2) {
+            p->range = p->range + 2;
+            p->range_bonus = p->range_bonus + 2;
         }
-        if (p->f_27 == 0) p->f_27 = 1;
+        if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
     if (flags & 0x8000000L) {
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 1;
-            p->f_64 = p->f_64 + 1;
+        if (p->melee > 0) {
+            p->melee = p->melee + 1;
+            p->melee_bonus = p->melee_bonus + 1;
         }
-        if (p->f_02 == 100) {
-            p->f_01 = p->f_01 + 1;
-            p->f_65 = p->f_65 + 1;
+        if (p->ranged_attack_type == 100) {
+            p->range = p->range + 1;
+            p->range_bonus = p->range_bonus + 1;
         }
     }
-    if (flags & 0x1L) p->f_1A = p->f_1A | 8;
+    if (flags & 0x1L) p->spell_abilities = p->spell_abilities | 8;
     if (flags & 0x200000L) {
-        p->f_28 = p->f_28 | 0x4000;
-        if (p->f_02 / 10 == 2 || p->f_02 == 100) p->f_2A = p->f_2A | 0x4000;
-        if (p->f_27 == 0) p->f_27 = 1;
+        p->melee_attack_flags = p->melee_attack_flags | 0x4000;
+        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type == 100) p->ranged_attack_flags = p->ranged_attack_flags | 0x4000;
+        if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
     if (flags2 & 4) {
-        p->f_05 = p->f_05 + 3;
-        p->f_66 = p->f_66 + 3;
-        p->f_0B = 0x12;
+        p->defense = p->defense + 3;
+        p->defense_bonus = p->defense_bonus + 3;
+        p->race = 0x12;
     }
     if (flags2 & 8) {
-        p->f_16 = p->f_16 | 8;
-        p->f_0B = 0x12;
+        p->movement_flags = p->movement_flags | 8;
+        p->race = 0x12;
     }
     if (flags2 & 0x10) {
-        p->f_01 = 2;
-        p->f_02 = 0x65;
-        p->f_0B = 0x12;
+        p->range = 2;
+        p->ranged_attack_type = 0x65;
+        p->race = 0x12;
     }
     if (flags & 0x4000000L) {
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 3;
-            p->f_64 = p->f_64 + 3;
+        if (p->melee > 0) {
+            p->melee = p->melee + 3;
+            p->melee_bonus = p->melee_bonus + 3;
         }
-        if (p->f_02 / 10 == 2 || p->f_02 / 10 == 1 || p->f_02 == 100) {
-            p->f_01 = p->f_01 + 3;
-            p->f_65 = p->f_65 + 3;
+        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type == 100) {
+            p->range = p->range + 3;
+            p->range_bonus = p->range_bonus + 3;
         }
-        p->f_06 = p->f_06 + 3;
-        p->f_67 = p->f_67 + 3;
+        p->resistance = p->resistance + 3;
+        p->resistance_bonus = p->resistance_bonus + 3;
     }
     if (flags & 0x20000000L) {
-        p->f_05 = p->f_05 + 2;
-        p->f_66 = p->f_66 + 2;
+        p->defense = p->defense + 2;
+        p->defense_bonus = p->defense_bonus + 2;
     }
-    if (p->f_0B == 0x14) p->f_18 = p->f_18 | 0x40;
+    if (p->race == 0x14) p->immunities = p->immunities | 0x40;
     if (flags & 0x4L) {
-        if (p->f_00 > 0) {
-            p->f_64 += p->f_00;
-            p->f_00 = p->f_00 * 2;
+        if (p->melee > 0) {
+            p->melee_bonus += p->melee;
+            p->melee = p->melee * 2;
         }
-        p->f_6B = p->f_05;
-        p->f_05 = -20;
+        p->defense_penalty = p->defense;
+        p->defense = -20;
     }
 }
-void far FUN_8F881(int n, struct s_922A far *p)
+void far FUN_8F881(int n, struct Battle_Unit far *p)
 {
     int level;
 
     level = g_9EC2[n].f_0C;
-    if (((g_9EC2[n].f_18 & 0x1000000L) || (p->f_3A & 0x1000000L)) && level < 3) level = 3;
+    if (((g_9EC2[n].f_18 & 0x1000000L) || (p->combat_enchantments & 0x1000000L)) && level < 3) level = 3;
     if (g_9EC2[n].f_06 > -1) {
         if (level > 0) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
-            p->f_05++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
+            p->defense++;
         }
         if (level > 1) {
-            p->f_04++;
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->to_hit++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
         if (level > 2) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
-            p->f_05++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
+            p->defense++;
         }
         if (level > 3) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
         if (level > 4) {
-            p->f_04++;
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
-            p->f_05++;
+            p->to_hit++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
+            p->defense++;
         }
         if (level > 5) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
         if (level > 6) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
-            p->f_05++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
+            p->defense++;
         }
         if (level > 7) {
-            p->f_04++;
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->to_hit++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
     } else {
         if (level > 0) {
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
         if (level > 1) {
-            p->f_06++;
-            p->f_05++;
+            p->resistance++;
+            p->defense++;
         }
         if (level > 2) {
-            p->f_04++;
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->to_hit++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
         if (level > 3) {
-            p->f_04++;
-            p->f_06++;
-            p->f_05++;
+            p->to_hit++;
+            p->resistance++;
+            p->defense++;
         }
         if (level > 4) {
-            p->f_04++;
-            p->f_06++;
-            if (p->f_01 > 0) p->f_01++;
-            if (p->f_00 > 0) p->f_00++;
+            p->to_hit++;
+            p->resistance++;
+            if (p->range > 0) p->range++;
+            if (p->melee > 0) p->melee++;
         }
     }
 }
 
 
-void far FUN_8FB42(int n, struct s_922A far *p)
+void far FUN_8FB42(int n, struct Battle_Unit far *p)
 {
     int owner;
     int type;
 
     owner = g_9EC2[n].f_03;
     type = g_9EC2[n].f_05;
-    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9ECA[owner].f_71 > 0) p->f_0A = 0;
-    if (g_9232[owner][type].f_02 & 0x80000000L) p->f_05 += g_9EC2[n].f_0C + 1;
-    if (g_9232[owner][type].f_02 & 0x4000000L) p->f_05 += (g_9EC2[n].f_0C + 1) * 3 / 2;
-    if (g_9232[owner][type].f_02 & 0x40L) p->f_04 += (g_9EC2[n].f_0C + 1) / 2;
-    if (g_9232[owner][type].f_02 & 0x80L) p->f_04 += (g_9EC2[n].f_0C + 1) * 3 / 4;
-    if (g_9232[owner][type].f_02 & 0x8000L) p->f_00 += g_9EC2[n].f_0C + 1;
-    if (g_9232[owner][type].f_02 & 0x10000L) p->f_00 += (g_9EC2[n].f_0C + 1) * 3 / 2;
-    if ((g_9232[owner][type].f_02 & 0x40000L) && p->f_02 / 10 == 3) p->f_01 += g_9EC2[n].f_0C + 1;
-    if ((g_9232[owner][type].f_02 & 0x80000L) && p->f_02 / 10 == 3) p->f_01 += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if ((g_9232[owner][type].f_02 & 0x20000000L) || g_9ECA[owner].f_71 > 0) p->upkeep = 0;
+    if (g_9232[owner][type].f_02 & 0x80000000L) p->defense += g_9EC2[n].f_0C + 1;
+    if (g_9232[owner][type].f_02 & 0x4000000L) p->defense += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if (g_9232[owner][type].f_02 & 0x40L) p->to_hit += (g_9EC2[n].f_0C + 1) / 2;
+    if (g_9232[owner][type].f_02 & 0x80L) p->to_hit += (g_9EC2[n].f_0C + 1) * 3 / 4;
+    if (g_9232[owner][type].f_02 & 0x8000L) p->melee += g_9EC2[n].f_0C + 1;
+    if (g_9232[owner][type].f_02 & 0x10000L) p->melee += (g_9EC2[n].f_0C + 1) * 3 / 2;
+    if ((g_9232[owner][type].f_02 & 0x40000L) && p->ranged_attack_type / 10 == 3) p->range += g_9EC2[n].f_0C + 1;
+    if ((g_9232[owner][type].f_02 & 0x80000L) && p->ranged_attack_type / 10 == 3) p->range += (g_9EC2[n].f_0C + 1) * 3 / 2;
     if (g_9232[owner][type].f_06 > 0) {
-        p->f_3F = (g_9232[owner][type].f_06 + 1) * (g_9EC2[n].f_0C + 1) * 5 / 2;
+        p->caster = (g_9232[owner][type].f_06 + 1) * (g_9EC2[n].f_0C + 1) * 5 / 2;
     } else {
-        p->f_3F = 0;
+        p->caster = 0;
     }
     if (g_9232[owner][type].f_02 & 0x8000000L) {
-        p->f_04 = p->f_04 + 1;
-        p->f_26 = p->f_26 + 1;
-        p->f_06 = p->f_06 + 1;
-        p->f_67 = p->f_67 + 1;
+        p->to_hit = p->to_hit + 1;
+        p->to_block = p->to_block + 1;
+        p->resistance = p->resistance + 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
     }
 }
 
-void far FUN_8FF09(struct s_922A far *p)
+void far FUN_8FF09(struct Battle_Unit far *p)
 {
     int n;
     long flags;
@@ -595,210 +595,210 @@ void far FUN_8FF09(struct s_922A far *p)
     int i;
     int found;
 
-    n = p->f_30;
+    n = p->unit_idx;
     found = 0;
-    if (g_C7C2 == 0 && p->f_0B == 0x11) found = 1;
-    else if (g_C7C2 == 2 && p->f_0B == 0x12) found = 1;
-    else if (g_C7C2 == 1 && p->f_0B == 0x10) found = 1;
+    if (g_C7C2 == 0 && p->race == 0x11) found = 1;
+    else if (g_C7C2 == 2 && p->race == 0x12) found = 1;
+    else if (g_C7C2 == 1 && p->race == 0x10) found = 1;
     if (found) {
-        p->f_00 = p->f_00 + 2;
-        p->f_64 = p->f_64 + 2;
-        if (p->f_01 > 0) {
-            p->f_01 = p->f_01 + 2;
-            p->f_65 = p->f_65 + 2;
+        p->melee = p->melee + 2;
+        p->melee_bonus = p->melee_bonus + 2;
+        if (p->range > 0) {
+            p->range = p->range + 2;
+            p->range_bonus = p->range_bonus + 2;
         }
-        p->f_06 = p->f_06 + 2;
-        p->f_67 = p->f_67 + 2;
-        p->f_05 = p->f_05 + 2;
-        p->f_66 = p->f_66 + 2;
+        p->resistance = p->resistance + 2;
+        p->resistance_bonus = p->resistance_bonus + 2;
+        p->defense = p->defense + 2;
+        p->defense_bonus = p->defense_bonus + 2;
     }
-    if (p->f_00 > 0 && p->f_0B < 0x0F) {
-        p->f_00 = p->f_00 + g_C896[p->f_35];
-        p->f_64 = p->f_64 + g_C896[p->f_35];
+    if (p->melee > 0 && p->race < 0x0F) {
+        p->melee = p->melee + g_C896[p->owner];
+        p->melee_bonus = p->melee_bonus + g_C896[p->owner];
     }
-    if (p->f_01 > 0 && p->f_0B < 0x0F && p->f_02 / 10 != 3) {
-        p->f_01 = p->f_01 + g_C896[p->f_35] / 2;
-        p->f_65 = p->f_65 + g_C896[p->f_35] / 2;
+    if (p->range > 0 && p->race < 0x0F && p->ranged_attack_type / 10 != 3) {
+        p->range = p->range + g_C896[p->owner] / 2;
+        p->range_bonus = p->range_bonus + g_C896[p->owner] / 2;
     }
-    if (p->f_00 > 0) {
-        p->f_00 = p->f_00 + g_C89E[p->f_35];
-        p->f_64 = p->f_64 + g_C89E[p->f_35];
+    if (p->melee > 0) {
+        p->melee = p->melee + g_C89E[p->owner];
+        p->melee_bonus = p->melee_bonus + g_C89E[p->owner];
     }
-    p->f_06 = p->f_06 + g_C89A[p->f_35];
-    p->f_67 = p->f_67 + g_C89A[p->f_35];
-    p->f_05 = p->f_05 + g_C89E[p->f_35];
-    p->f_66 = p->f_66 + g_C89E[p->f_35];
+    p->resistance = p->resistance + g_C89A[p->owner];
+    p->resistance_bonus = p->resistance_bonus + g_C89A[p->owner];
+    p->defense = p->defense + g_C89E[p->owner];
+    p->defense_bonus = p->defense_bonus + g_C89E[p->owner];
     if (g_9EC2[n].f_06 > -1) {
         for (i = 0; i < 3; i++) {
             item = g_9ECA[g_9EC2[n].f_03].f_76[g_9EC2[n].f_06].f_10[i];
-            if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->f_22 = p->f_22 | 0x800;
+            if (item > -1 && (g_9136[item].f_2E & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
         }
     }
-    flags2 = g_9EC2[p->f_30].f_17;
-    if ((g_922E[0x0E] == 1 && p->f_35 == g_C586) || (g_922E[0x0F] == 1 && p->f_35 == g_C584)) {
-        p->f_04 = p->f_04 + 1;
-        p->f_26 = p->f_26 + 1;
-        p->f_06 = p->f_06 + 1;
-        p->f_67 = p->f_67 + 1;
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 2;
-            p->f_64 = p->f_64 + 2;
+    flags2 = g_9EC2[p->unit_idx].f_17;
+    if ((g_922E[0x0E] == 1 && p->owner == g_C586) || (g_922E[0x0F] == 1 && p->owner == g_C584)) {
+        p->to_hit = p->to_hit + 1;
+        p->to_block = p->to_block + 1;
+        p->resistance = p->resistance + 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
+        if (p->melee > 0) {
+            p->melee = p->melee + 2;
+            p->melee_bonus = p->melee_bonus + 2;
         }
-        p->f_06 = p->f_06 + 2;
-        p->f_67 = p->f_67 + 2;
-        p->f_05 = p->f_05 + 2;
-        p->f_66 = p->f_66 + 2;
-    } else if ((g_922E[0x0C] == 1 && p->f_35 == g_C586) || (g_922E[0x0D] == 1 && p->f_35 == g_C584)) {
-        p->f_04 = p->f_04 + 1;
-        p->f_26 = p->f_26 + 1;
-        p->f_06 = p->f_06 + 1;
-        p->f_67 = p->f_67 + 1;
+        p->resistance = p->resistance + 2;
+        p->resistance_bonus = p->resistance_bonus + 2;
+        p->defense = p->defense + 2;
+        p->defense_bonus = p->defense_bonus + 2;
+    } else if ((g_922E[0x0C] == 1 && p->owner == g_C586) || (g_922E[0x0D] == 1 && p->owner == g_C584)) {
+        p->to_hit = p->to_hit + 1;
+        p->to_block = p->to_block + 1;
+        p->resistance = p->resistance + 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
     }
-    if (p->f_0B == 0x13) {
+    if (p->race == 0x13) {
         if (g_922E[0] != 0 || g_922E[1] != 0) {
-            if (p->f_00 > 0) {
-                p->f_00 = p->f_00 + 1;
-                p->f_64 = p->f_64 + 1;
+            if (p->melee > 0) {
+                p->melee = p->melee + 1;
+                p->melee_bonus = p->melee_bonus + 1;
             }
-            if (p->f_01 > 0) {
-                p->f_01 = p->f_01 + 1;
-                p->f_65 = p->f_65 + 1;
+            if (p->range > 0) {
+                p->range = p->range + 1;
+                p->range_bonus = p->range_bonus + 1;
             }
-            p->f_06 = p->f_06 + 1;
-            p->f_67 = p->f_67 + 1;
-            p->f_05 = p->f_05 + 1;
-            p->f_66 = p->f_66 + 1;
+            p->resistance = p->resistance + 1;
+            p->resistance_bonus = p->resistance_bonus + 1;
+            p->defense = p->defense + 1;
+            p->defense_bonus = p->defense_bonus + 1;
         }
         if (g_922E[2] != 0 || g_922E[3] != 0) {
-            p->f_00 = p->f_00 - 1;
-            p->f_69 = p->f_69 + 1;
-            p->f_01 = p->f_01 - 1;
-            p->f_6A = p->f_6A + 1;
-            p->f_06 = p->f_06 - 1;
-            p->f_6C = p->f_6C + 1;
-            p->f_05 = p->f_05 - 1;
-            p->f_6B = p->f_6B + 1;
+            p->melee = p->melee - 1;
+            p->melee_penalty = p->melee_penalty + 1;
+            p->range = p->range - 1;
+            p->range_penalty = p->range_penalty + 1;
+            p->resistance = p->resistance - 1;
+            p->resistance_penalty = p->resistance_penalty + 1;
+            p->defense = p->defense - 1;
+            p->defense_penalty = p->defense_penalty + 1;
         }
     }
-    if (p->f_0B == 0x14) {
+    if (p->race == 0x14) {
         if (g_922E[2] != 0 || g_922E[3] != 0) {
-            if (p->f_00 > 0) {
-                p->f_00 = p->f_00 + 1;
-                p->f_64 = p->f_64 + 1;
+            if (p->melee > 0) {
+                p->melee = p->melee + 1;
+                p->melee_bonus = p->melee_bonus + 1;
             }
-            if (p->f_01 > 0) {
-                p->f_01 = p->f_01 + 1;
-                p->f_65 = p->f_65 + 1;
+            if (p->range > 0) {
+                p->range = p->range + 1;
+                p->range_bonus = p->range_bonus + 1;
             }
-            p->f_06 = p->f_06 + 1;
-            p->f_67 = p->f_67 + 1;
-            p->f_05 = p->f_05 + 1;
-            p->f_66 = p->f_66 + 1;
+            p->resistance = p->resistance + 1;
+            p->resistance_bonus = p->resistance_bonus + 1;
+            p->defense = p->defense + 1;
+            p->defense_bonus = p->defense_bonus + 1;
         }
         if (g_922E[0] != 0 || g_922E[1] != 0) {
-            p->f_00 = p->f_00 - 1;
-            p->f_69 = p->f_69 + 1;
-            p->f_01 = p->f_01 - 1;
-            p->f_6A = p->f_6A + 1;
-            p->f_06 = p->f_06 - 1;
-            p->f_6C = p->f_6C + 1;
-            p->f_05 = p->f_05 - 1;
-            p->f_6B = p->f_6B + 1;
+            p->melee = p->melee - 1;
+            p->melee_penalty = p->melee_penalty + 1;
+            p->range = p->range - 1;
+            p->range_penalty = p->range_penalty + 1;
+            p->resistance = p->resistance - 1;
+            p->resistance_penalty = p->resistance_penalty + 1;
+            p->defense = p->defense - 1;
+            p->defense_penalty = p->defense_penalty + 1;
         }
     }
-    flags = g_9EC2[p->f_30].f_18 | p->f_3A;
-    if (((g_922E[0x0A] != 0 && p->f_35 == g_C586) || (g_922E[0x0B] != 0 && p->f_35 != g_C586))
-        && !(p->f_1C & 1) && !(flags & 0x100000L)) {
-        if (p->f_00 > 0) {
-            p->f_00 = p->f_00 + 1;
-            p->f_64 = p->f_64 + 1;
+    flags = g_9EC2[p->unit_idx].f_18 | p->combat_enchantments;
+    if (((g_922E[0x0A] != 0 && p->owner == g_C586) || (g_922E[0x0B] != 0 && p->owner != g_C586))
+        && !(p->abilities & 1) && !(flags & 0x100000L)) {
+        if (p->melee > 0) {
+            p->melee = p->melee + 1;
+            p->melee_bonus = p->melee_bonus + 1;
         }
-        if (p->f_02 / 10 == 2 || p->f_02 == 100) {
-            p->f_01 = p->f_01 + 1;
-            p->f_65 = p->f_65 + 1;
+        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type == 100) {
+            p->range = p->range + 1;
+            p->range_bonus = p->range_bonus + 1;
         }
-        if (p->f_27 == 0) p->f_27 = 1;
+        if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
-    if ((g_922E[0x16] != 0 && p->f_35 == g_C586) || (g_922E[0x17] != 0 && p->f_35 != g_C586)) {
-        p->f_3A = p->f_3A | 0x8000L;
+    if ((g_922E[0x16] != 0 && p->owner == g_C586) || (g_922E[0x17] != 0 && p->owner != g_C586)) {
+        p->combat_enchantments = p->combat_enchantments | 0x8000L;
     }
-    if ((g_922E[4] != 0 || g_922E[5] != 0) && p->f_0B != 0x12) p->f_04 = p->f_04 - 2;
-    if ((g_922E[6] != 0 && p->f_35 != g_C586) || (g_922E[7] != 0 && p->f_35 == g_C586)) {
-        p->f_00 = p->f_00 - 1;
-        p->f_01 = p->f_01 - 1;
-        p->f_06 = p->f_06 - 2;
-        p->f_69 = p->f_69 + 1;
-        p->f_6A = p->f_6A + 1;
-        p->f_6C = p->f_6C + 2;
-        p->f_05 = p->f_05 - 1;
-        p->f_6B = p->f_6B + 1;
+    if ((g_922E[4] != 0 || g_922E[5] != 0) && p->race != 0x12) p->to_hit = p->to_hit - 2;
+    if ((g_922E[6] != 0 && p->owner != g_C586) || (g_922E[7] != 0 && p->owner == g_C586)) {
+        p->melee = p->melee - 1;
+        p->range = p->range - 1;
+        p->resistance = p->resistance - 2;
+        p->melee_penalty = p->melee_penalty + 1;
+        p->range_penalty = p->range_penalty + 1;
+        p->resistance_penalty = p->resistance_penalty + 2;
+        p->defense = p->defense - 1;
+        p->defense_penalty = p->defense_penalty + 1;
     }
-    if (p->f_22 & 0x400) {
-        p->f_04 = p->f_04 - 1;
-        p->f_06 = p->f_06 - 1;
-        p->f_67 = p->f_67 + 1;
+    if (p->combat_spells & 0x400) {
+        p->to_hit = p->to_hit - 1;
+        p->resistance = p->resistance - 1;
+        p->resistance_bonus = p->resistance_bonus + 1;
     }
-    if (p->f_22 & 1) {
-        p->f_04 = p->f_04 - 2;
-        p->f_05 = p->f_05 - 1;
-        p->f_6B = p->f_6B + 1;
+    if (p->combat_spells & 1) {
+        p->to_hit = p->to_hit - 2;
+        p->defense = p->defense - 1;
+        p->defense_penalty = p->defense_penalty + 1;
     }
-    if (p->f_22 & 0x20) {
-        p->f_00 = p->f_00 - 2;
-        p->f_69 = p->f_69 + 2;
-        if (p->f_02 / 10 == 2 || p->f_02 / 10 == 100) {
-            p->f_01 = p->f_01 - 2;
-            p->f_6A = p->f_6A + 2;
+    if (p->combat_spells & 0x20) {
+        p->melee = p->melee - 2;
+        p->melee_penalty = p->melee_penalty + 2;
+        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type / 10 == 100) {
+            p->range = p->range - 2;
+            p->range_penalty = p->range_penalty + 2;
         }
     }
-    if (p->f_22 & 8) {
-        p->f_00 = p->f_00 - 5;
-        p->f_01 = p->f_01 - 5;
-        p->f_06 = p->f_06 - 5;
-        p->f_05 = p->f_05 - 5;
-        p->f_6B = p->f_6B + 5;
-        p->f_69 = p->f_69 + 5;
-        p->f_6A = p->f_6A + 5;
-        p->f_6C = p->f_6C + 5;
+    if (p->combat_spells & 8) {
+        p->melee = p->melee - 5;
+        p->range = p->range - 5;
+        p->resistance = p->resistance - 5;
+        p->defense = p->defense - 5;
+        p->defense_penalty = p->defense_penalty + 5;
+        p->melee_penalty = p->melee_penalty + 5;
+        p->range_penalty = p->range_penalty + 5;
+        p->resistance_penalty = p->resistance_penalty + 5;
     }
-    flags = g_9EC2[p->f_30].f_18;
-    flags = (flags ^ p->f_3A) & p->f_3A;
+    flags = g_9EC2[p->unit_idx].f_18;
+    flags = (flags ^ p->combat_enchantments) & p->combat_enchantments;
     FUN_8F310(p, flags, flags2);
-    if (p->f_22 & 0x80) {
-        p->f_69 = p->f_69 + (p->f_00 + 1) / 2;
-        p->f_00 = p->f_00 - (p->f_00 + 1) / 2;
+    if (p->combat_spells & 0x80) {
+        p->melee_penalty = p->melee_penalty + (p->melee + 1) / 2;
+        p->melee = p->melee - (p->melee + 1) / 2;
     }
-    if (p->f_22 & 0x100) {
-        p->f_6B = p->f_6B + (p->f_05 + 1) / 2;
-        p->f_05 = p->f_05 - (p->f_05 + 1) / 2;
+    if (p->combat_spells & 0x100) {
+        p->defense_penalty = p->defense_penalty + (p->defense + 1) / 2;
+        p->defense = p->defense - (p->defense + 1) / 2;
     }
-    if (p->f_22 & 0x200) {
-        p->f_6C += p->f_06;
-        p->f_06 = 0;
+    if (p->combat_spells & 0x200) {
+        p->resistance_penalty += p->resistance;
+        p->resistance = 0;
     }
-    if (p->f_22 & 0x10) {
-        if (p->f_00 > 1) {
-            p->f_00 = 1;
-            p->f_69 = p->f_00 - 1;
+    if (p->combat_spells & 0x10) {
+        if (p->melee > 1) {
+            p->melee = 1;
+            p->melee_penalty = p->melee - 1;
         }
-        if (p->f_01 > 1) {
-            p->f_01 = 1;
-            p->f_6A = p->f_01 - 1;
+        if (p->range > 1) {
+            p->range = 1;
+            p->range_penalty = p->range - 1;
         }
     }
-    if (p->f_00 < 0) p->f_00 = 0;
-    if (p->f_01 < 0) p->f_01 = 0;
-    if (p->f_05 < 0) p->f_05 = 0;
-    if ((p->f_22 & 0x1000) && (p->f_16 & 8)) p->f_16 = p->f_16 ^ 8;
-    p->f_10 = FUN_8E850(p);
+    if (p->melee < 0) p->melee = 0;
+    if (p->range < 0) p->range = 0;
+    if (p->defense < 0) p->defense = 0;
+    if ((p->combat_spells & 0x1000) && (p->movement_flags & 8)) p->movement_flags = p->movement_flags ^ 8;
+    p->hit_points = FUN_8E850(p);
 }
 int far FUN_90B8E(int n, int m)
 {
     long flags;
     int result;
 
-    FUN_8EAB9(n, g_9226);
-    flags = g_9EC2[n].f_18 | g_9226->f_2C;
+    FUN_8EAB9(n, battle_unit);
+    flags = g_9EC2[n].f_18 | battle_unit->item_enchantments;
     if (flags & g_912C[m].f_20.l) result = 1;
     else result = 0;
     return result;
