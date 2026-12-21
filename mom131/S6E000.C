@@ -9,6 +9,7 @@
  * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in g_BFBC, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, g_9CCC entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6EE2F(player): plays the victory scene: reloads g_9CBC, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
+ * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into g_C5BE, a g_998E buffer into g_C5BA, FUN_15BC0("LOSE", 0) and (if g_BDA0 is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or g_C5C8 passes 45, then restores the screen.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
@@ -504,11 +505,68 @@ void far FUN_6F0F9(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6F208(void)
+void far FUN_6F208(int player)
 {
-    "LOSE";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int b;
+    int a;
+    int h;
+    register int done;
+
+    FUN_24A57();
+    FUN_181FC(1, 0xFA);
+    FUN_1E9D3();
+    FUN_06E38();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_0F19E(6, -1);
+    FUN_0F818();
+    FUN_1278A();
+    g_C5BC = 0;
+    g_C5BE = FUN_08266("LOSE", g_9ECA[player].f_00 + 1, g_998E);
+    g_C5BA = FUN_07E1C(g_998E, 0x190);
+    FUN_15BC0("LOSE", 0);
+    if (g_BDA0 == 1) {
+        h = FUN_08266("MUSIC", 0x6E, g_9390);
+        FUN_2467B(h);
+    }
+    FUN_224B9(0x5C, 0x2E8, 4);
+    done = 0;
+    g_C5C8 = 0;
+    FUN_1FC82(3);
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        a = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        b = FUN_1FC38();
+        if (b == a) {
+            done = -1;
+        }
+        if (g_C5C8 > 45) {
+            done = -1;
+        }
+        if (done == 0) {
+            FUN_6F3F4();
+            FUN_06DC3();
+            FUN_0726C(4);
+        }
+    }
+    FUN_24A57();
+    FUN_1E9D3();
+    FUN_0B2A7();
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_0F4C8();
+    FUN_0F3DE(0, 0xFF);
+    FUN_0F3BB(0, 0xDF);
+    FUN_0F29D();
+    FUN_1278A();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_225C1();
+    FUN_181FC(1, 0xEE);
+    FUN_45064();
 }
 
 void far FUN_6F3F4(void)
