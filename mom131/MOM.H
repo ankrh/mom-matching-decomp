@@ -7,6 +7,8 @@
 
 extern int g_M38D8, g_M38DA, g_M948C;
 int far FUN_70EA3(int, int, int);
+void far FUN_M37900(int);
+extern int g_M9040;
 extern int g_I4748, g_I474A, g_I474C, g_I474E, g_I4750, g_I4752, g_I4754;
 void far FUN_I0928E(void);
 extern int g_I4758, g_I475A, g_I475C, g_I475E, g_I4760, g_I4762, g_I4764, g_I4766, g_I4768;

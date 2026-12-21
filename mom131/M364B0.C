@@ -1,5 +1,6 @@
 /*
  * FUN_M36769 copies each lair's two unit counts into their high nibbles.
+ * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
  */
 #include "MOM.H"
 void far FUN_M364B0(void)
@@ -48,9 +49,13 @@ void far FUN_M36D7F(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M37900(void)
+void far FUN_M37900(int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    g_M9040 = 1;
+    for (y = 0; y < 40; y++)
+        for (x = 0; x < 60; x++)
+            g_9CD0[plane][y][x] = 0;
 }
 
 void far FUN_M3793E(void)
