@@ -7,8 +7,9 @@ gives each run of initialized data that no file yet accounts for to the files th
 files whose places in the link order fall between the run's neighbours, each taking the globals
 it references, in link order; a run nothing references goes to the file whose data starts where
 it ends, as its first variables (the file before ends with its string literals). The link order
-is the one the files' data shows: S068C0, the overlay files by address, then the other resident
-files by address.
+is the one the files' data shows: of the files matches.json lists for the executable, by the
+address of their code there, the first resident file (WIZARDS.EXE's S068C0), the overlaid files,
+then the other resident files.
 
 try writes each owning C file's data (or each FILE's) in memory, compiles it and checks it
 against the executable; apply also writes the files that match, with MOM.H and symbols.json.
@@ -43,7 +44,7 @@ from version_dos import Manifest, Symbols, data_name  # noqa: E402
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
 
-NAME = re.compile(r'_?g_([0-9A-F]{4})$')
+GLOBAL = re.compile(r'g_[MI]?([0-9A-F]{4})')
 
 
 # Types, as MOM.H declares them: ('int', size, signed), ('ptr', size, target text),
@@ -161,22 +162,27 @@ def survey(version, exe):
 
 
 def link_order(exe, version):
-    """The source files (stems, such as S07550) in link order."""
-    bases = sorted(int(f[1:6], 16) for f in os.listdir(version)
-                   if re.fullmatch(r'S[0-9A-F]{5}\.(C|ASM)', f))
-    res = [b for b in bases if exe.resident(b)]
-    ovl = [b for b in bases if not exe.resident(b)]
-    return [f'S{b:05X}' for b in res[:1] + ovl + res[1:]]
+    """The source files that build into exe (stems, such as S07550) in link order: by the address
+    of their first routine there, the first resident file, then the overlaid ones, then the
+    other resident ones."""
+    first = {}
+    for r in Manifest(version).routines(exe.name, Symbols(os.path.join(version, 'symbols.json'))):
+        first.setdefault(os.path.splitext(r['file'])[0], int(r['target'], 0))
+    stems = sorted(first, key=first.get)
+    res = [s for s in stems if exe.resident(first[s])]
+    ovl = [s for s in stems if not exe.resident(first[s])]
+    return res[:1] + ovl + res[1:]
 
 
-def references(objs):
-    """{ds offset: set of stems whose objects reference g_<offset>}."""
+def references(objs, symbols):
+    """{ds offset: set of stems whose objects reference the global symbols ({(kind, address):
+    name}, the executable's) put there}."""
+    at = {n: v for (k, v), n in symbols.items() if k == 'ds'}
     out = {}
     for name, obj in objs.items():
         for x in obj.exts[1:]:
-            m = NAME.fullmatch(x)
-            if m:
-                out.setdefault(int(m.group(1), 16), set()).add(name[:-4])
+            if x.startswith('_') and x[1:] in at:
+                out.setdefault(at[x[1:]], set()).add(name[:-4])
     return out
 
 
@@ -242,15 +248,24 @@ def assign_long(items, cands):
 
 def plan_bss(got, order):
     """[(stem, lo, hi, [names])]: the uninitialized data no file defines, given to the files in
-    link order, each taking the globals it references."""
-    acc, refs = got['acc'], references(got['objs'])
+    link order between the files whose data lies before and after it, each taking the globals it
+    references; None as the stem where no file lies between them."""
+    acc, refs = got['acc'], references(got['objs'], got['symbols'])
+    contrib = [c for c in acc['contrib'] if c[3] == '_BSS']
+    rank = {s: i for i, s in enumerate(order)}
     out = []
     for lo, hi in acc['runs'](acc['init_end'], acc['bss_end']):
         inside = [(o, n) for o, n in acc['named'] if lo <= o < hi]
         if not inside or inside[0][0] > lo:
             inside.insert(0, (lo, None))
+        before = [rank[c[2][:-4]] for c in contrib if c[1] <= lo and c[2][:-4] in rank]
+        after = [rank[c[2][:-4]] for c in contrib if c[0] >= hi and c[2][:-4] in rank]
+        cands = order[(max(before) + 1 if before else 0):(min(after) if after else len(order))]
+        if not cands:                           # between two files that link next to each other
+            out.append((None, lo, hi, [n for _o, n in inside if n]))
+            continue
         items = [(o, refs.get(o, set())) for o, _n in inside]
-        owners = assign_long(items, order)
+        owners = assign_long(items, cands)
         ends = [o for o, _n in inside[1:]] + [hi]
         for (o, n), e, w in zip(inside, ends, owners):
             if out and out[-1][0] == w and out[-1][2] == o:
@@ -263,7 +278,7 @@ def plan_bss(got, order):
 def plan(got, order):
     """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners,
     in address order; a run no candidate references goes to the file after it, or None."""
-    acc, refs = got['acc'], references(got['objs'])
+    acc, refs = got['acc'], references(got['objs'], got['symbols'])
     contrib = acc['contrib']
     named = [(o, n) for o, n in acc['named'] if o < acc['init_end']]
     rank = {s: i for i, s in enumerate(order)}
@@ -320,7 +335,7 @@ class Version:
         self.syms = Symbols(os.path.join(version, 'symbols.json'))
         self.texts = {}
         self.types = {n: t for n, t in declarations(self.mom_h, self.texts).items()
-                      if re.fullmatch(r'g_[0-9A-F]{4}', n)}
+                      if GLOBAL.fullmatch(n)}
         self.layout = structs(self.mom_h)
         self.got = got
         exe = got['exe']
@@ -330,6 +345,11 @@ class Version:
         self.src = {}
         self.drop, self.new, self.bss = set(), {}, []
         self.extents, self._targets = {}, None
+        self._at = {n: a for (k, a), n in got['symbols'].items() if k == 'ds'}
+
+    def addr(self, name):
+        """A global's ds offset in the executable: symbols.json's, else its name's."""
+        return self._at[name] if name in self._at else int(GLOBAL.fullmatch(name).group(1), 16)
 
     def file(self, stem):
         """stem's file name: its .C file, else its .ASM file."""
@@ -707,15 +727,15 @@ def write_asm(v, stem, runs, _refs):
     m = re.search(r'^_DATA\s+SEGMENT\b[^\n]*\n(.*?)^_DATA\s+ENDS', text, re.M | re.S)
     if not m:
         raise Unwritable('it has no _DATA segment')
-    names = sorted({n for _l, _h, ns in runs for n in ns}, key=lambda n: int(n[2:], 16))
-    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_[0-9A-F]{4}):(\w+)', m.group(1), re.M))
+    names = sorted({n for _l, _h, ns in runs for n in ns}, key=v.addr)
+    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_[MI]?[0-9A-F]{4}):(\w+)', m.group(1), re.M))
     keep = [ln for ln in m.group(1).splitlines()
             if not re.match(r'\s*EXTRN\s+_(\w+):', ln) or
             re.match(r'\s*EXTRN\s+_(\w+):', ln).group(1) not in names]
     pubs = ['_' + n for n in names]
     lines = keep + [' ' * 8 + 'PUBLIC  ' + ', '.join(pubs[k:k + 5]) for k in range(0, len(pubs), 5)]
-    starts = [(lo, None)] if not names or int(names[0][2:], 16) > lo else []
-    starts += [(int(n[2:], 16), n) for n in names]
+    starts = [(lo, None)] if not names or v.addr(names[0]) > lo else []
+    starts += [(v.addr(n), n) for n in names]
     for (a, n), e in zip(starts, [s for s, _n in starts[1:]] + [hi]):
         unit, size = 1, 1
         if n in v.types:
@@ -781,8 +801,8 @@ def place_definitions(v, text, defs, p, hi):
     before the code that uses its own."""
     nl = '\r\n' if '\r\n' in text else '\n'
     lines = text.split(nl)
-    old = [(int(m.group(1), 16), i) for i, l in enumerate(lines)
-           for m in [re.match(r'^[A-Za-z][^(=;]*\bg_([0-9A-F]{4})\b[^(;]*=', l)] if m]
+    old = [(v.addr(m.group(1)), i) for i, l in enumerate(lines)
+           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_[MI]?[0-9A-F]{4})\b[^(;]*=', l)] if m]
     top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
     points = [top]
     for i, l in enumerate(lines):
@@ -843,7 +863,7 @@ def place_definitions(v, text, defs, p, hi):
         where[a] = at
     for a, line in old:                         # definitions it has stay in address order
         if any(b < a and where[b] > line or b > a and where[b] < line for b, _d, _i in defs):
-            raise Unwritable(f'its definition of g_{a:04X} is out of address order with the new')
+            raise Unwritable(f'its definition at ds:0x{a:04X} is out of address order with the new')
     out, k = [], 0
     for q in points:
         out += lines[k:q]
@@ -902,8 +922,9 @@ def check_bss(v, stem, lo, hi, cfg):
     out = []
     if n not in (hi - lo, hi - lo - 1):
         out.append((n, f'its _BSS is {n} bytes, the executable gives it {hi - lo}'))
+    at = {n: a for (kind, a), n in v.got['symbols'].items() if kind == 'ds'}
     for name, s, off, _l in obj.pubs:
-        if s == k and NAME.fullmatch(name) and int(name[3:], 16) != lo + off:
+        if s == k and name[1:] in at and at[name[1:]] != lo + off:
             out.append((off, f'{name} is at ds:0x{lo + off:04X}'))
     return out
 
@@ -970,7 +991,7 @@ def header_text(v):
         text = text.rstrip() + nl + nl + BSS_NOTE.replace('\n', nl) + nl
         for stem, names in v.bss:
             lines, cur = [], None
-            for n in sorted(names, key=lambda n: -int(n[2:], 16)):
+            for n in sorted(names, key=lambda n: -v.addr(n)):
                 base, decl = v.texts[n]
                 if cur and cur[0] == base and len(cur[1]) + len(decl) + 2 <= 99:
                     cur[1] += f', {decl}'
@@ -1055,7 +1076,7 @@ def main():
     man = Manifest(a.version)
     cfg = {'bcc': man.bcc, 'tasm': man.tasm}
     v = Version(a.version, got)
-    refs = references(got['objs'])
+    refs = references(got['objs'], got['symbols'])
     owners = {}
     for stem, lo, hi, names in runs:
         if stem:

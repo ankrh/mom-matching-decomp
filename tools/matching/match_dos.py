@@ -1282,8 +1282,8 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     executable's. With target, the routine `routine` at that file offset is checked first and in
     full, and only failures of the rest are shown, briefly; verbose shows every routine in
     full; show, a routine's name, shows only that routine in full. spans: segment_spans().
-    after(exe, objs, places, symbols), if given, is called once the data is checked (places: each
-    object's ds offsets, as its routines bind them). Returns 0 when everything matches."""
+    after(exe, objs, places, symbols), if given, is called once the data is checked (places:
+    {(object, '_DATA' or '_BSS'): the ds offsets its routines bind that segment to}). Returns 0 when everything matches."""
     man = Manifest(d)
     exe = Exe(exe_path)
     syms = Symbols(os.path.join(d, 'symbols.json'))
@@ -1377,7 +1377,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
                 print(f'MISPLACED {routine}: {where}')
                 target_ok = False
             if ds is not None:
-                places.setdefault(objname, set()).add(ds)
+                places.setdefault((objname, '_DATA'), set()).add(ds)
         print()
 
     for r in routines:                                  # the matched routines
@@ -1410,8 +1410,9 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             print(f"MATCH  {r['routine']}: {end - start} bytes")
             for (name, _k), v in sorted(bind.items()):
                 print(f'  {name} = {fmt(v)}')
-        if ('seg:_DATA', 'ds') in bind:
-            places.setdefault(objname, set()).add(bind[('seg:_DATA', 'ds')][1])
+        for sname in ('_DATA', '_BSS'):
+            if ('seg:' + sname, 'ds') in bind:
+                places.setdefault((objname, sname), set()).add(bind[('seg:' + sname, 'ds')][1])
     bad_data, bad_length, bad_gap = [], [], []
     asm_files = {f[:-4].upper() for f in os.listdir(d) if f.upper().endswith('.ASM')}
     for objname, obj in sorted(objs.items()):           # an assembly segment's bytes outside its
@@ -1456,7 +1457,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     for objname, obj in sorted(objs.items()):           # each object's initialized data
         seg = next((k for k, s in enumerate(obj.segs) if s and s['name'] == '_DATA'), None)
         size = len(obj.segs[seg]['data']) if seg is not None else 0
-        at = places.get(objname, set())
+        at = places.get((objname, '_DATA'), set())
         if len(at) > 1:
             print(f'DATA {objname}: {size} bytes, which its routines place at '
                   + ', '.join(f'ds:0x{v:04X}' for v in sorted(at)))

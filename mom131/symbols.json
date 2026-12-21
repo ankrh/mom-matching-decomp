@@ -4240,6 +4240,8 @@
   "FUN_I0920C": {"ITEMMAKE.EXE": "0x920C"},
   "FUN_I09218": {"ITEMMAKE.EXE": "0x9218"},
   "FUN_I0928E": {"ITEMMAKE.EXE": "0x928E"},
+  "g_I00AA": {"ITEMMAKE.EXE": "ds:0xAA"},
+  "g_I0142": {"ITEMMAKE.EXE": "ds:0x142"},
   "g_I014A": {"ITEMMAKE.EXE": "ds:0x14A"},
   "g_I028A": {"ITEMMAKE.EXE": "ds:0x28A"},
   "g_I028C": {"ITEMMAKE.EXE": "ds:0x28C"},

@@ -6,9 +6,9 @@ read by the user and by agents working on the data.
 Builds and checks the version as `match_dos.py verify` does, then accounts for every byte of
 DGROUP. Its bounds are C0M.OBJ's: initialized data from ds:0 to its _BSS, uninitialized data from
 there to its _BSSEND. The Borland library's part is placed by libmatch_dos.library_data(). A
-source file's _DATA is placed where its routines bind it, else by the publics it defines that symbols.json places,
-else where its bytes (pointer fields aside) occur at exactly one free place; its _BSS by the
-publics it defines. It reports what contradicts the executable (a file's data in two places,
+source file's _DATA and _BSS are placed where its routines bind them, else by the publics it
+defines that symbols.json places, and its _DATA else where its bytes (pointer fields aside) occur
+at exactly one free place. It reports what contradicts the executable (a file's data in two places,
 contributions that overlap, bytes or pointers that differ, a public away from its name's
 address), how many bytes are accounted for, the runs that are not with the globals named in
 them (the N largest, default 20), the named uninitialized globals no file defines, and the link
@@ -56,7 +56,7 @@ def account(exe, objs, places, symbols):
                 continue
             pubs = {at[n[1:]] - off for n, s, off, _l in obj.pubs
                     if s == k and n[1:] in at}
-            bases = set(places.get(name, ())) if sg['name'] == '_DATA' else set()
+            bases = set(places.get((name, sg['name']), ()))
             way = 'routines' if bases else 'publics'
             bases |= pubs
             if len(bases) > 1:
@@ -108,7 +108,8 @@ def account(exe, objs, places, symbols):
             if e < lo or s > hi:
                 continue
             s, e = max(s, lo), min(e, hi)
-            if s > at and not (s - at == 1 and s % 2 == 0 and exe.d[exe.ds + at] == 0):
+            pad = exe.d[exe.ds + at] if exe.ds + at < len(exe.d) else 0     # past the file: 0
+            if s > at and not (s - at == 1 and s % 2 == 0 and pad == 0):
                 out.append((at, s))
             at = max(at, e)
         return out

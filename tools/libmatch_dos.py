@@ -204,7 +204,9 @@ def library_data(exe, ds, found, objs, segment_base):
     """The DGROUP segments of the linked library modules, a list of {lib, module, seg (its name),
     start, end (DGROUP offsets), how}, and the problems met (strings). exe: the executable's bytes;
     ds: the file offset of DGROUP; found: run()'s code segments; objs: library_objects();
-    segment_base: Exe.segment_base, to check a pointer to the module's own code."""
+    segment_base: Exe.segment_base, to check a pointer to the module's own code. Bytes past the
+    file's end are zeros: TLINK leaves an image's trailing zeros out (ITEMMAKE.EXE's last two)."""
+    exe = exe + bytes(0x10000)
     def word(at):
         return exe[at] | exe[at + 1] << 8
 
