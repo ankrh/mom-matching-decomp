@@ -5,6 +5,7 @@
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * FUN_A312E: returns the spell cost adjusted for the player's realm level and spell status, or -1 if unavailable.
  * FUN_A3252: picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.
+ * FUN_A33CE: applies a spell-specific adjustment through FUN_65F71 for the owner of unit p3.
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
@@ -239,8 +240,19 @@ int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
 
 void far FUN_A33CE(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int spell = p2;
+    register int unit = p3;
+    switch (spell) {
+    case 0x6e: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0xb7: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0xbe: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0xc4: FUN_65F71(-8, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0xbd: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0x1a: FUN_65F71(-9, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0x77: FUN_65F71(-20, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0x55: FUN_65F71(-25, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0x62: FUN_65F71(-50, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    }
 }
 
 void far FUN_A34FB(int p1, int p2, int p3)
