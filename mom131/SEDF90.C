@@ -22,11 +22,11 @@
    FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
    FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
-   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/g_9106 records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
+   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/enemy_groups records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus FUN_987FF / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.
-   FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
+   FUN_EFF3A: returns whether any enemy_groups record has f_03 equal to the argument.
    FUN_EFF69: finds a matching city_list record and checks it with FUN_F0046, returning the selected index on success.
-   FUN_F0046: returns 1 if some magic_nodes record on city_list[b]'s plane, not owned by a, on the same terrain, is free of lair_sites and g_9106 records and of a's units with type flag 0x400 on that terrain.
+   FUN_F0046: returns 1 if some magic_nodes record on city_list[b]'s plane, not owned by a, on the same terrain, is free of lair_sites and enemy_groups records and of a's units with type flag 0x400 on that terrain.
    FUN_F034B: marks regions used by ai_own_groups records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a ai_own_groups record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
@@ -620,8 +620,8 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
             used[ai_own_groups[i].landmass] = 1;
     }
     for (i = 0; i < g_910A; i++) {
-        if ((int)g_9106[i].f_03 < 60)
-            used[g_9106[i].f_03] = 1;
+        if ((int)enemy_groups[i].f_03 < 60)
+            used[enemy_groups[i].f_03] = 1;
     }
     for (i = 0; i < g_BD94; i++) {
         if (city_list[i].owner == owner && city_list[i].plane == p) {
@@ -683,7 +683,7 @@ int far FUN_EFF3A(int value)
 {
     int i;
     for (i = 0; i < g_910A; i++) {
-        if (g_9106[i].f_03 == value)
+        if (enemy_groups[i].f_03 == value)
             return 1;
     }
     return 0;
@@ -738,9 +738,9 @@ int far FUN_F0046(int a, int b)
                 found = 1;
         }
         for (j = 0; j < g_910A && found == 0; j++) {
-            if (g_9106[j].f_00 == magic_nodes[i].x &&
-                g_9106[j].f_01 == magic_nodes[i].y &&
-                g_9106[j].f_02 == magic_nodes[i].plane)
+            if (enemy_groups[j].x == magic_nodes[i].x &&
+                enemy_groups[j].y == magic_nodes[i].y &&
+                enemy_groups[j].plane == magic_nodes[i].plane)
                 found = 1;
         }
         if (found != 0) continue;

@@ -2601,7 +2601,7 @@ extern int g_911E;
 extern char *g_911C;
 extern int g_911A, g_910E[], g_910C, g_910A;
 extern struct Ai_Group *ai_own_groups;
-extern struct s_9106 *g_9106;
+extern struct Enemy_Group *enemy_groups;
 extern unsigned *g_9102[], *g_90FE[];
 extern int *g_90FA[], *g_90F6[], *g_90F2[], g_90D4[], g_90B6[], g_9098[], g_9096, g_9094, g_9092;
 extern char g_9090[];

@@ -232,7 +232,7 @@ void far FUN_F3E70(void)
     g_9124 = FUN_07B09(200);
     g_9122 = FUN_07B09(200);
     ai_own_groups = FUN_07B09(800);
-    g_9106 = FUN_07B09(1440);
+    enemy_groups = FUN_07B09(1440);
     g_9120 = FUN_07B09(92);
     g_911C = FUN_07B09(50);
     g_9102[0] = FUN_07B09(120);

@@ -97,10 +97,10 @@ struct s_138DC {
     int f_0C, f_0E;
     char f_10, f_11;
 };
-struct s_9106 {
-    char f_00, f_01, f_02;
+struct Enemy_Group {
+    char x, y, plane;
     signed char f_03;
-    unsigned f_04;
+    unsigned strength;  /* sum of its units' AI combat values; transports, settlers and engineers add 0 */
 };
 /* One of the AI wizard's own groups, the units on one map square (FUN_CB7C7). */
 struct Ai_Group {

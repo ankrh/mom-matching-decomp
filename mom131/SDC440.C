@@ -79,7 +79,7 @@
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
    FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
    FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
-   FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
+   FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that FUN_10A48 puts near an
    owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
@@ -345,7 +345,7 @@ int far FUN_DCE25(int p)
         sum1 += ai_own_groups[i].strength;
     sum2 = 0;
     for (i = 0; i < g_910A; i++)
-        sum2 += g_9106[i].f_04;
+        sum2 += enemy_groups[i].strength;
     if (wizard_records[p].conjurer != 0 || wizard_records[p].channeler != 0)
         w[1] = w[1] * 3 / 2;
     if (FUN_E3CA0(p) == 0)
@@ -2428,11 +2428,11 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
     best_x = -1;
     best = 0;
     for (i = 0; i < g_910A; i++) {
-        if (g_9106[i].f_04 > best) {
+        if (enemy_groups[i].strength > best) {
             found = 0;
-            x = g_9106[i].f_00;
-            y = g_9106[i].f_01;
-            plane = g_9106[i].f_02;
+            x = enemy_groups[i].x;
+            y = enemy_groups[i].y;
+            plane = enemy_groups[i].plane;
             for (j = 0; j < g_BD94 && found == 0; j++) {
                 if (city_list[j].owner != owner)
                     continue;
@@ -2444,7 +2444,7 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                 if (city_list[j].buildings[0x31 - 0x1F] == 1)
                     lim = 5;
                 if (FUN_10A48(x, y, city_list[i].x, city_list[i].y, 0x3C) <= lim) {
-                    best = g_9106[i].f_04;
+                    best = enemy_groups[i].strength;
                     best_x = x;
                     best_y = y;
                     best_plane = plane;
@@ -2456,7 +2456,7 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
                 for (j = 0; j < g_BD92 && found == 0; j++)
                     if (unit_list[j].owner == owner && unit_list[j].plane == plane
                         && FUN_10A48(x, y, unit_list[i].x, unit_list[i].y, 0x3C) <= lim) {
-                        best = g_9106[i].f_04;
+                        best = enemy_groups[i].strength;
                         best_x = x;
                         best_y = y;
                         best_plane = plane;
