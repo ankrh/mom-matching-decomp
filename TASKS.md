@@ -9,12 +9,10 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Matching
 
-- **MATCH-W** Match every routine of MoM 1.31's WIZARDS.EXE, in `tools/matching/batch_dos.py`
-  batches. Under way.
 - **DATA** Make WIZARDS.EXE's data segment come from the source: every byte of its initialized
   data (strings and tables), most of which no source file places yet, defined in the object that
   owns it, in link order, and the uninitialized data laid out to match; Borland's library data is
-  linked. May start before MATCH-W is done.
+  linked.
 - **RELINK-W** Relink WIZARDS.EXE from the version's source with Borland C++ 3.1's TLINK, overlays
   included, and check that it equals the original byte for byte.
 - **MULTI** Make the tools serve the three executables as AGENTS.md lays them out: `matches.json`
