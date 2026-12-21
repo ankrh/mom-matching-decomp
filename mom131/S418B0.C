@@ -1,4 +1,5 @@
 /*
+   FUN_418B0 runs the city g_9644 build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    FUN_41D4C allocates six buffers and stores their addresses in globals.
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
@@ -11,15 +12,144 @@
 #include "MOM.H"
 void far FUN_418B0(void)
 {
-    "BUILDESC";
-    "\033";
-    "There are already too many units currently in the city.";
-    "There is not enough population to support new construction.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int other, input, redraw, n, value, help, first, escape, count, list[9];
+    register int i, done;
+
+    FUN_3A64E();
+    FUN_1A147();
+    g_C03C = 0;
+    g_C03A = 0;
+    g_C028 = 0x4a;
+    g_C026 = 0xb;
+    g_C018 = 0xe;
+    g_C024 = 0x5a;
+    g_C022 = 0x1c;
+    g_C020 = 0x66;
+    g_C01E = 0x37;
+    g_C01C = g_C03C + 0xf0;
+    g_C01A = g_C03A + 4;
+    g_C016 = g_C03C;
+    g_C014 = g_C03A + 4;
+    FUN_7B451();
+    FUN_41D4C();
+    FUN_424B4(g_9644, &g_C000, &g_BFFE, &g_BFFC, g_BFF8);
+    FUN_4533A(g_9644, &count, list);
+    g_BFFA = 0;
+    if (count == 9)
+        g_BFFA = 1;
+    n = g_9CBC[g_9644].f_1C;
+    for (i = 0; i < g_C000; i++) {
+        if (((int *)g_BFF8)[i] == n) {
+            g_C02C = i;
+            break;
+        }
+    }
+    value = ((int *)g_BFF8)[g_C02C];
+    g_C190 = 0;
+    if (((int *)g_BFF8)[g_C02C] >= 100) {
+        n = ((int *)g_BFF8)[g_C02C] - 100;
+        FUN_6A210(n, g_9226);
+        FUN_5DDD5(n, g_BFF6, &g_C190);
+    } else {
+        FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
+    }
+    g_C18C = 0;
+    g_C18E = 0;
+    if (g_C190 > 9)
+        g_C18E = 1;
+    FUN_22515();
+    FUN_224B9(0x34, 0x1c0, 1);
+    FUN_41D9F();
+    g_C004 = 0;
+    redraw = 0;
+    first = 1;
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_138DC(g_97BA);
+    FUN_0F818();
+    FUN_0F3DE(0, 0xff);
+    FUN_0F3BB(0, 0xff);
+    FUN_0F31B(0, 1);
+    FUN_0B89D(0, 0, 0x13f, 0xc7, 3);
+    FUN_1291A();
+    FUN_1FC82(1);
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        FUN_41DEC();
+        escape = FUN_1DF57("\033");
+        input = FUN_1FC38();
+        other = FUN_1BDB9();
+        if (input == g_C008 || input == escape) {
+            FUN_071FF();
+            done = 1;
+            g_9990 = 0;
+        }
+        for (i = 0; i < g_C000; i++) {
+            if (((int *)g_C012)[i] == input) {
+                FUN_071FF();
+                FUN_1A147();
+                if (i < g_BFFE) {
+                    if (g_BFFA == 1 && i < g_BFFC) {
+                        FUN_06637(g_BFBC, "There are already too many units currently in the city.");
+                        FUN_CF622(g_BFBC);
+                        FUN_224B9(0x34, 0x1c0, 1);
+                        redraw = 1;
+                    } else if (g_C02C == i) {
+                        g_9CBC[g_9644].f_1C = ((int *)g_BFF8)[g_C02C];
+                        done = 1;
+                        g_9990 = 0;
+                        FUN_95BA0(g_9644);
+                    } else {
+                        g_C02C = i;
+                        value = ((int *)g_BFF8)[g_C02C];
+                        redraw = 1;
+                        FUN_41D9F();
+                        if (value < 100)
+                            FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
+                    }
+                } else {
+                    FUN_06637(g_BFBC, "There is not enough population to support new construction.");
+                    FUN_CF622(g_BFBC);
+                    FUN_224B9(0x34, 0x1c0, 1);
+                    redraw = 1;
+                }
+                FUN_7B451();
+                break;
+            }
+        }
+        if (input == g_C006) {
+            FUN_071FF();
+            g_9CBC[g_9644].f_1C = ((int *)g_BFF8)[g_C02C];
+            done = 1;
+            g_9990 = 0;
+            FUN_95BA0(g_9644);
+        }
+        FUN_543D4(input, &help);
+        if (done == 0 && redraw == 0) {
+            FUN_1295D();
+            FUN_41F9F();
+            FUN_06DC3();
+            first = 0;
+            FUN_0726C(2);
+        }
+        redraw = 0;
+    }
+    FUN_22515();
+    FUN_1A147();
+    FUN_1E9D3();
+    FUN_0B2A7();
+    if (g_BFB6 == 1)
+        g_9990 = 3;
+    if (g_BFB6 == 2)
+        g_9990 = 0;
+    g_9C8E = 3;
+    FUN_0F3DE(0, 0xff);
+    FUN_0F3BB(0, 0xdf);
+    FUN_0F280();
+    FUN_3A631();
 }
 
 void far FUN_41D4C(void)
