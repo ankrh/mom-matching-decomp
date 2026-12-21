@@ -5,9 +5,9 @@
    f_11, adds experience to f_0E, then shows FUN_9D71C and the g_C7FC report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
-   FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, g_C9D6 + g_C9DC), puts g_C9D0 and then
+   FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
    g_9470 at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
-   FUN_9D71C: loads the g_C9D0 picture chosen by combat_report_heading, combat_target_type and g_C586, shows the panel for
+   FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and g_C586, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
    pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
    FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by g_C582, values from
@@ -482,10 +482,10 @@ int far FUN_9D535(int player)
 void far FUN_9D6C2(void)
 {
     FUN_1295D();
-    FUN_0B250(0, 0, 0x13F, g_C9D6 + g_C9DC);
-    FUN_13A01(0x36, g_C9DC, g_C9D0);
+    FUN_0B250(0, 0, 0x13F, report_view_height + report_scroll_y);
+    FUN_13A01(0x36, report_scroll_y, report_scroll_pic);
     FUN_0B2A7();
-    FUN_13913(0x36, g_C9DC + g_C9D6, g_9470);
+    FUN_13913(0x36, report_scroll_y + report_view_height, g_9470);
     FUN_9D9FC();
 }
 
@@ -502,33 +502,33 @@ void far FUN_9D71C(void)
 
     flag = 0;
     if (combat_report_heading == 4) {
-        g_C9D0 = FUN_08283("scroll", 11, g_998E);
+        report_scroll_pic = FUN_08283("scroll", 11, g_998E);
     } else if (combat_target_type == 1) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (g_C586 == 0) {
-                g_C9D0 = FUN_08283("scroll", 9, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 9, g_998E);
                 flag = 1;
             } else {
-                g_C9D0 = FUN_08283("scroll", 10, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 10, g_998E);
             }
         } else {
             if (g_C586 == 0) {
-                g_C9D0 = FUN_08283("scroll", 10, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 10, g_998E);
             } else {
-                g_C9D0 = FUN_08283("scroll", 9, g_998E);
+                report_scroll_pic = FUN_08283("scroll", 9, g_998E);
             }
         }
     } else {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
-            g_C9D0 = FUN_08283("scroll", 10, g_998E);
+            report_scroll_pic = FUN_08283("scroll", 10, g_998E);
         } else {
-            g_C9D0 = FUN_08283("scroll", 11, g_998E);
+            report_scroll_pic = FUN_08283("scroll", 11, g_998E);
         }
     }
     g_9470 = FUN_08283("help", 1, g_998E);
     FUN_1278A();
-    g_C9D6 = FUN_9D9FC();
-    g_C9DC = (0xC7 - (g_C9D6 + 0x16)) / 2;
+    report_view_height = FUN_9D9FC();
+    report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
     FUN_1E9D3();
     FUN_1278A();
     FUN_9D6C2();
@@ -558,8 +558,8 @@ void far FUN_9D71C(void)
                     }
                 }
                 FUN_40478(0, gold_looted);
-                g_C9D6 = FUN_9D9FC();
-                g_C9DC = (0xC7 - (g_C9D6 + 0x16)) / 2;
+                report_view_height = FUN_9D9FC();
+                report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
             }
             FUN_1E9D3();
             skip = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
@@ -583,7 +583,7 @@ int far FUN_9D9FC(void)
     int i;
     int y;
 
-    g_C9D4 = 0;
+    report_min_bottom = 0;
     for (i = 0; i < 5; i++) {
         color4[i] = 0x2F;
     }
@@ -597,61 +597,61 @@ int far FUN_9D9FC(void)
     switch (combat_report_heading) {
     case 1:
         FUN_08C3F("message", 0, buf, 5, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 2:
         FUN_08C3F("message", 0, buf, 6, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 3:
         FUN_08C3F("message", 0, buf, 7, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         if (g_C7FC[0] != 0) {
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
-            FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, g_C7FC, 0);
+            FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, g_C7FC, 0);
             y += FUN_0ECA8(0xAF, g_C7FC, 0) + 2;
         }
         break;
     case 4:
         FUN_08C3F("message", 0, buf, 8, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 5:
         FUN_08C3F("message", 0, buf, 9, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 12:
         FUN_08211(g_C7FC, 0, &city_list[combat_target_idx]);
         strcat(g_C7FC, " has been conquered");
-        FUN_0CA11(0xA0, g_C9DC + 0x19, g_C7FC);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, g_C7FC);
         break;
     case 6:
         FUN_08C3F("message", 0, buf, 5, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 7:
         FUN_08C3F("message", 0, buf, 6, 1, 150);
-        FUN_0CA11(0xA0, g_C9DC + 0x19, buf);
+        FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     }
     if (g_C582 == 0x29A) {
         FUN_0C6BD(1, color1);
         FUN_08C3F("message", 0, buf, 10, 1, 150);
-        FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
+        FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C582 == 0x29C) {
         FUN_0C6BD(1, color1);
         FUN_08211(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has been reduced to ruins");
-        FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
+        FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C582 == 0x29B) {
         FUN_08211(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has fallen to raiders");
-        FUN_0E3D1(0x4B, y + g_C9DC, 0xAF, buf, 2);
+        FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (g_C926 != 0) {
@@ -661,7 +661,7 @@ int far FUN_9D9FC(void)
         itoa(abs(g_C926), num, 10);
         strcat(buf, num);
         strcat(buf, " fame.");
-        FUN_0CA11(0xA0, y + g_C9DC, buf);
+        FUN_0CA11(0xA0, y + report_scroll_y, buf);
         y += 9;
     }
     if (gold_looted > 0) {
@@ -670,13 +670,13 @@ int far FUN_9D9FC(void)
         itoa(gold_looted, num, 10);
         strcpy(buf, num);
         strcat(buf, " gold pieces were looted.");
-        FUN_0CA11(0xA0, y + g_C9DC, buf);
+        FUN_0CA11(0xA0, y + report_scroll_y, buf);
         y += 9;
     }
     if (city_razed == 1) {
         FUN_0C6BD(1, color1);
         FUN_0C662(2);
-        FUN_0CA11(0xA0, y + g_C9DC, "The city has been completly destroyed.");
+        FUN_0CA11(0xA0, y + report_scroll_y, "The city has been completly destroyed.");
         y += 7;
         y += 2;
     } else {
@@ -686,20 +686,20 @@ int far FUN_9D9FC(void)
             itoa(population_killed, num, 10);
             strcpy(buf, num);
             strcat(buf, " thousand inhabitants killed.");
-            FUN_0CA11(0xA0, y + g_C9DC, buf);
+            FUN_0CA11(0xA0, y + report_scroll_y, buf);
             y += 7;
             y += 2;
         }
         if (num_destroyed_buildings > 0) {
             FUN_0C6BD(4, color4);
-            FUN_0CA11(0xA0, y + g_C9DC, "Destroyed Buildings");
+            FUN_0CA11(0xA0, y + report_scroll_y, "Destroyed Buildings");
             y += 11;
             FUN_0C6BD(1, color1);
             FUN_0C662(2);
-            g_C9D8 = y;
+            report_text_top = y;
             for (i = 0; i < num_destroyed_buildings; i++) {
                 if (destroyed_building_list[i] > 0) {
-                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + g_C9DC, &building_data[destroyed_building_list[i]]);
+                    width = FUN_0C863(i % 2 * 90 + 0x4B, y + report_scroll_y, &building_data[destroyed_building_list[i]]);
                 }
                 if (i % 2 == 1) {
                     y += 7;
@@ -707,8 +707,8 @@ int far FUN_9D9FC(void)
             }
             y += 2;
         }
-        if (g_C9D4 > y) {
-            y = g_C9D4;
+        if (report_min_bottom > y) {
+            y = report_min_bottom;
         }
     }
     return y;

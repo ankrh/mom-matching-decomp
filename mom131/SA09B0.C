@@ -1,35 +1,35 @@
 /*
-   FUN_A09B0: calls FUN_127E3, then draws g_C9CE at (0x9C, 0x0D) when g_C9DC is negative and
-   g_C9CC at (0x9C, 0xAC) when g_C9DC exceeds 0x7F - g_C9DA (FUN_13913).
-   FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
+   FUN_A09B0: calls FUN_127E3, then draws scroll_up_arrow_pic at (0x9C, 0x0D) when report_scroll_y is negative and
+   scroll_down_arrow_pic at (0x9C, 0xAC) when report_scroll_y exceeds 0x7F - report_text_height (FUN_13913).
+   FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and scroll_down_arrow_pic.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
-   FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
+   FUN_A1129: draws the month's event report at report_text_top + report_scroll_y, section by section (random
    events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and
    global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
-int g_C9CC;
-int g_C9CE;
-int g_C9D0;
+int scroll_down_arrow_pic;
+int scroll_up_arrow_pic;
+int report_scroll_pic;
 int g_C9D2;
-int g_C9D4;
-int g_C9D6;
-int g_C9D8;
-int g_C9DA;
-int g_C9DC;
+int report_min_bottom;
+int report_view_height;
+int report_text_top;
+int report_text_height;
+int report_scroll_y;
 void far FUN_A09B0(void)
 {
     FUN_127E3();
-    if (g_C9DC < 0) FUN_13913(0x9C, 0x0D, g_C9CE);
-    if (-g_C9DA + 0x7F < g_C9DC) FUN_13913(0x9C, 0xAC, g_C9CC);
+    if (report_scroll_y < 0) FUN_13913(0x9C, 0x0D, scroll_up_arrow_pic);
+    if (-report_text_height + 0x7F < report_scroll_y) FUN_13913(0x9C, 0xAC, scroll_down_arrow_pic);
 }
 
 void far FUN_A09F7(void)
 {
     FUN_4A5D0();
-    g_C9D0 = FUN_08283("Scroll", 5, g_998E);
-    g_C9CE = FUN_08283("Scroll", 0, g_998E);
-    g_C9CC = FUN_08283("Scroll", 1, g_998E);
+    report_scroll_pic = FUN_08283("Scroll", 5, g_998E);
+    scroll_up_arrow_pic = FUN_08283("Scroll", 0, g_998E);
+    scroll_down_arrow_pic = FUN_08283("Scroll", 1, g_998E);
 }
 
 int far FUN_A0A45(int show_empty)
@@ -40,7 +40,7 @@ int far FUN_A0A45(int show_empty)
     sections = 0;
     total = 0;
     random = 0;
-    g_C9DC = 0;
+    report_scroll_y = 0;
     g_C9D2 = 0;
     FUN_A09F7();
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -93,16 +93,16 @@ int far FUN_A0A45(int show_empty)
     if (num_unit_spells_dissipated > 0) sections++;
     if (num_city_spells_dissipated > 0) sections++;
     if (global_spells_dissipated > 0) sections++;
-    g_C9D6 = total * 7 + sections * 12;
-    g_C9DA = g_C9D6;
-    if (g_C9D6 > 127) g_C9D6 = 127;
-    g_C9D8 = 99 - g_C9D6 / 2 + 2;
+    report_view_height = total * 7 + sections * 12;
+    report_text_height = report_view_height;
+    if (report_view_height > 127) report_view_height = 127;
+    report_text_top = 99 - report_view_height / 2 + 2;
     FUN_1E9D3();
     FUN_15BC0("scroll", 2);
-    for (i = 0; i <= (g_C9D6 + 7) / 8; i++) {
+    for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         FUN_1278A(); FUN_D24E0(); FUN_44927();
         FUN_0B250(0, 88 - i * 4, 319, i * 4 + 108);
-        FUN_13A01(62, 29, g_C9D0);
+        FUN_13A01(62, 29, report_scroll_pic);
         FUN_A1129(show_empty);
         FUN_0B2A7(); FUN_15C35();
         if (i == 0) { FUN_0F818(); FUN_11964(); }
@@ -111,7 +111,7 @@ int far FUN_A0A45(int show_empty)
     FUN_127E3();
     FUN_224B9(FUN_A09B0, 1);
     done = 0;
-    if (g_C9DA > 127) {
+    if (report_text_height > 127) {
         up = FUN_1DCC9(28, 9, 288, 25, "U", -1);
         down = FUN_1DCC9(28, 170, 288, 190, "D", -1);
     } else { up = -1000; down = -1000; }
@@ -119,41 +119,41 @@ int far FUN_A0A45(int show_empty)
     while (!done) {
         key = FUN_1FC38();
         if (key == all) done = 1;
-        if (key == up && g_C9DC < 0) {
+        if (key == up && report_scroll_y < 0) {
             FUN_0722B(); FUN_15BC0("Scroll", 3);
-            for (i = 0; i < 5 && g_C9DC < 0; i++) {
+            for (i = 0; i < 5 && report_scroll_y < 0; i++) {
                 FUN_07246();
-                g_C9DC = g_C9DC + 5;
-                if (g_C9DC > 0) g_C9DC = 0;
+                report_scroll_y = report_scroll_y + 5;
+                if (report_scroll_y > 0) report_scroll_y = 0;
                 FUN_1278A(); FUN_D24E0(); FUN_44927();
-                FUN_0B250(0, 29, 319, g_C9DC + 156);
-                FUN_13A01(62, g_C9DC + 29, g_C9D0);
-                FUN_0B250(0, g_C9DC + 156, 319, 177);
-                FUN_13A01(62, g_C9DC + 156, g_C9D0);
+                FUN_0B250(0, 29, 319, report_scroll_y + 156);
+                FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
+                FUN_0B250(0, report_scroll_y + 156, 319, 177);
+                FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
                 FUN_0B250(0, 22, 319, 176);
                 FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
-                if (g_C9DC < 0) FUN_13913(156, 13, g_C9CE);
-                if (-g_C9DA + 127 < g_C9DC) FUN_13913(156, 172, g_C9CC);
+                if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
+                if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); FUN_0726C(2);
             }
             FUN_127E3();
         }
-        if (key == down && -g_C9DA + 127 < g_C9DC) {
+        if (key == down && -report_text_height + 127 < report_scroll_y) {
             FUN_0722B(); FUN_15BC0("Scroll", 4);
-            for (i = 0; i < 5 && -g_C9DA + 127 < g_C9DC; i++) {
+            for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
                 FUN_07246();
-                g_C9DC = g_C9DC - 6;
-                if (g_C9DC < -g_C9DA + 127) g_C9DC = -g_C9DA + 127;
+                report_scroll_y = report_scroll_y - 6;
+                if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
                 else g_C9D2 = (g_C9D2 + 1) % 7;
                 FUN_1278A(); FUN_D24E0(); FUN_44927();
-                FUN_0B250(0, 29, 319, g_C9DC + 156);
-                FUN_13A01(62, g_C9DC + 29, g_C9D0);
-                FUN_0B250(0, g_C9DC + 156, 319, 177);
-                FUN_13A01(62, g_C9DC + 156, g_C9D0);
+                FUN_0B250(0, 29, 319, report_scroll_y + 156);
+                FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
+                FUN_0B250(0, report_scroll_y + 156, 319, 177);
+                FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
                 FUN_0B250(0, 22, 319, 176);
                 FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
-                if (g_C9DC < 0) FUN_13913(156, 13, g_C9CE);
-                if (-g_C9DA + 127 < g_C9DC) FUN_13913(156, 172, g_C9CC);
+                if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
+                if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); FUN_0726C(2);
             }
             FUN_127E3();
@@ -196,69 +196,69 @@ void far FUN_A1129(int show_empty)
     y = 0;
     if (n > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0xA5, g_C9D8 + g_C9DC + y, "RANDOM EVENTS");
+        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "RANDOM EVENTS");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         if (random_events->plague_status == 2 && random_events->plague_player == 0) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Plague in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[random_events->plague_city]);
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Plague in ");
+            DRAW_UNIT(x, report_text_top + report_scroll_y + y, &city_list[random_events->plague_city]);
             y += 7;
         }
         if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Population Boom in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[random_events->population_boom_city]);
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Population Boom in ");
+            DRAW_UNIT(x, report_text_top + report_scroll_y + y, &city_list[random_events->population_boom_city]);
             y += 7;
         }
         if (random_events->good_moon_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Good Moon");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Good Moon");
             y += 7;
         }
         if (random_events->bad_moon_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Bad Moon");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Bad Moon");
             y += 7;
         }
         if (random_events->red_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Red Conjunction");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Red Conjunction");
             y += 7;
         }
         if (random_events->green_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Green Conjunction");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Green Conjunction");
             y += 7;
         }
         if (random_events->blue_conjunction_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Blue Conjunction");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Blue Conjunction");
             y += 7;
         }
         if (random_events->mana_short_status == 2) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Mana Short");
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, "Mana Short");
             y += 7;
         }
         y += 2;
     }
     if (num_disbanded_units > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0xA5, g_C9D8 + g_C9DC + y, "UNITS DISBANDED");
+        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "UNITS DISBANDED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < num_disbanded_units; i++) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[disbanded_units[i].unit_type].name);
+            x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[disbanded_units[i].unit_type].name);
             switch (disbanded_units[i].reason) {
             case 0:
-                FUN_0D400(x, g_C9D8 + g_C9DC + y, " - deserted: lack of food.");
+                FUN_0D400(x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
                 break;
             case 1:
-                FUN_0D400(x, g_C9D8 + g_C9DC + y, " - deserted: lack of gold.");
+                FUN_0D400(x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
                 break;
             case 2:
-                FUN_0D400(x, g_C9D8 + g_C9DC + y, " - dispelled: lack of mana.");
+                FUN_0D400(x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
                 break;
             case 3:
-                FUN_0D400(x, g_C9D8 + g_C9DC + y, " deserted to make room for new units");
+                FUN_0D400(x, report_text_top + report_scroll_y + y, " deserted to make room for new units");
                 break;
             case 4:
-                FUN_0D400(x, g_C9D8 + g_C9DC + y, " drowned because unit carrying it was destroyed.");
+                FUN_0D400(x, report_text_top + report_scroll_y + y, " drowned because unit carrying it was destroyed.");
                 break;
             }
             y += 7;
@@ -267,7 +267,7 @@ void far FUN_A1129(int show_empty)
     }
     if (num_killed_units > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0xA5, g_C9D8 + g_C9DC + y, "UNITS KILLED");
+        FUN_0CB97(0xA5, report_text_top + report_scroll_y + y, "UNITS KILLED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
@@ -284,85 +284,85 @@ void far FUN_A1129(int show_empty)
                 FUN_08211(name, 0, &city_list[killed_units[i].city]);
                 strcat(g_C7FC, name);
             }
-            FUN_0D400(0x46, g_C9D8 + g_C9DC + y, g_C7FC);
+            FUN_0D400(0x46, report_text_top + report_scroll_y + y, g_C7FC);
             y += 7;
         }
         y += 2;
     }
     if (num_grown_cities > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY GROWTH");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY GROWTH");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(1);
         for (i = 0; i < num_grown_cities; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[grown_cities[i]]);
-            x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has grown to a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[grown_cities[i]].population);
+            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[grown_cities[i]]);
+            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " has grown to a population of ");
+            FUN_0CAF1(x2 + 1, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (num_city_deaths > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY DEATHS");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY DEATHS");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < num_city_deaths; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[city_deaths[i]]);
-            x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " now has a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[city_deaths[i]].population);
+            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_deaths[i]]);
+            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " now has a population of ");
+            FUN_0CAF1(x2 + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
             y += 7;
         }
         y += 2;
     }
     if (destroyed_buildings_count > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "Destroyed Buildings");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "Destroyed Buildings");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < destroyed_buildings_count; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[destroyed_buildings[i].city]);
-            x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has lost its ");
-            x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &building_data[destroyed_buildings[i].building]);
+            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[destroyed_buildings[i].city]);
+            x2 = DRAW_TEXT(x2 + 1, report_text_top + report_scroll_y + y, " has lost its ");
+            x2 = DRAW_UNIT(x2 + 1, report_text_top + report_scroll_y + y, &building_data[destroyed_buildings[i].building]);
             y += 7;
         }
         y += 2;
     }
     if (num_unit_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "UNIT SPELLS DISSIPATED");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "UNIT SPELLS DISSIPATED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < num_unit_spells_dissipated; i++) {
-            x2 = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[unit_spells_dissipated[i]].name);
+            x2 = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[unit_spells_dissipated[i]].name);
             y += 7;
         }
         y += 2;
     }
     if (num_city_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY SPELLS DISSIPATED");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "CITY SPELLS DISSIPATED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < num_city_spells_dissipated; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[city_spells_dissipated[i]]);
+            x2 = DRAW_UNIT(0x46, report_text_top + report_scroll_y + y, &city_list[city_spells_dissipated[i]]);
             y += 7;
         }
         y += 2;
     }
     if (global_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "GLOBAL SPELLS DISSIPATED");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "GLOBAL SPELLS DISSIPATED");
         y += 13;
     }
     if (y == 0 && show_empty == 1) {
         FUN_0C6BD(4, hdr);
-        FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "NO EVENTS THIS MONTH");
+        FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "NO EVENTS THIS MONTH");
         y += 11;
     }
     FUN_0B2A7();
