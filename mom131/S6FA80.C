@@ -1,6 +1,7 @@
 /*
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
  * FUN_6FD69 sets up and draws the surveyor screen.
+ * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a g_9CBC record's name (special >= 300) or the special and its bonus.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -67,60 +68,159 @@ void far FUN_6FE21(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_703E4(void)
+void far FUN_703E4(int terrain, int special)
 {
-    "River";
-    "2 food";
-    "+20% gold";
-    "River Mouth";
-    "1/2 food";
-    "+30% gold";
-    "Grasslands";
-    "1   1/2 food";
-    "Forest";
-    "+3% production";
-    "Mountain";
-    "+5% production";
-    "Desert";
-    "Swamp";
-    "Tundra";
-    "Hills";
-    "Plains";
-    "1 food";
-    "Ocean";
-    "Shore";
-    "+10% gold";
-    "Volcano";
-    "Corruption";
-    " of";
-    "Gold Ore";
-    "+3 gold";
-    "Silver Ore";
-    "+2 gold";
-    "Gems";
-    "+5 gold";
-    "Mithril Ore";
-    "+1 power";
-    "Adamantium Ore";
-    "+2 power";
-    "Quork Crystals";
-    "+3 power";
-    "Crysx Crystals";
-    "+5 power";
-    "Iron Ore";
-    "Reduces normal unit cost by 5%";
-    "Coal";
-    "Reduces normal unit cost by 10%";
-    "Wild Game";
-    "+2 food";
-    "Nightshade";
-    "Protects city from spells";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0);
+    FUN_70E12();
+    FUN_06637(g_BFBC, "");
+    FUN_06637(g_BFBA, "");
+    switch (terrain) {
+    case 12:
+        FUN_0CA11(280, 91, "River");
+        FUN_06637(g_BFBC, "2 food");
+        FUN_06637(g_BFBA, "+20% gold");
+        break;
+    case 8:
+        FUN_0CA11(280, 91, "River Mouth");
+        FUN_06637(g_BFBC, "1/2 food");
+        FUN_06637(g_BFBA, "+30% gold");
+        break;
+    case 1:
+        FUN_0CA11(280, 91, "Grasslands");
+        FUN_06637(g_BFBC, "1   1/2 food");
+        break;
+    case 2:
+        FUN_0CA11(280, 91, "Forest");
+        FUN_06637(g_BFBC, "1/2 food");
+        FUN_06637(g_BFBA, "+3% production");
+        break;
+    case 3:
+        FUN_0CA11(280, 91, "Mountain");
+        FUN_06637(g_BFBC, "+5% production");
+        break;
+    case 4:
+        FUN_0CA11(280, 91, "Desert");
+        FUN_06637(g_BFBC, "+3% production");
+        break;
+    case 5:
+        FUN_0CA11(280, 91, "Swamp");
+        FUN_06637(g_BFBC, "1/2 food");
+        break;
+    case 6:
+        FUN_0CA11(280, 91, "Tundra");
+        FUN_06637(g_BFBC, "");
+        break;
+    case 10:
+        FUN_0CA11(280, 91, "Hills");
+        FUN_06637(g_BFBC, "1/2 food");
+        FUN_06637(g_BFBA, "+3% production");
+        break;
+    case 11:
+        FUN_0CA11(280, 91, "Plains");
+        FUN_06637(g_BFBC, "1 food");
+        break;
+    case 0:
+        FUN_0CA11(280, 91, "Ocean");
+        FUN_06637(g_BFBC, "");
+        FUN_06637(g_BFBA, "");
+        break;
+    case 7:
+        FUN_0CA11(280, 91, "Shore");
+        FUN_06637(g_BFBC, "1/2 food");
+        FUN_06637(g_BFBA, "+10% gold");
+        break;
+    case 13:
+        FUN_0CA11(280, 91, "Volcano");
+        FUN_06637(g_BFBC, "");
+        break;
+    }
+    FUN_70E6B();
+    if (special == 32 || special > 1000) {
+        FUN_06637(g_BFBC, "Corruption");
+        FUN_06637(g_BFBA, "");
+        if (special > 1000)
+            special = special - 1032;
+    }
+    FUN_0CA11(280, 98, g_BFBC);
+    FUN_0CA11(280, 105, g_BFBA);
+    FUN_70E12();
+    if (special >= 300) {
+        special -= 300;
+        FUN_06637(g_BFBC, g_0156[g_9CBC[special].f_13]);
+        FUN_065FE(g_BFBC, " of");
+        FUN_0CA11(280, 114, g_BFBC);
+        FUN_08211(g_BFBC, 0, &g_9CBC[special]);
+        FUN_0CA11(280, 121, g_BFBC);
+        return;
+    }
+    FUN_06637(g_BFBC, "");
+    switch (special) {
+    case 4:
+        FUN_0CA11(280, 114, "Gold Ore");
+        FUN_06637(g_BFBC, "+3 gold");
+        break;
+    case 3:
+        FUN_0CA11(280, 114, "Silver Ore");
+        FUN_06637(g_BFBC, "+2 gold");
+        break;
+    case 5:
+        FUN_0CA11(280, 114, "Gems");
+        FUN_06637(g_BFBC, "+5 gold");
+        break;
+    case 6:
+        FUN_0CA11(280, 114, "Mithril Ore");
+        FUN_06637(g_BFBC, "+1 power");
+        break;
+    case 7:
+        FUN_0CA11(280, 114, "Adamantium Ore");
+        FUN_06637(g_BFBC, "+2 power");
+        break;
+    case 8:
+        FUN_0CA11(280, 114, "Quork Crystals");
+        FUN_06637(g_BFBC, "+3 power");
+        break;
+    case 9:
+        FUN_0CA11(280, 114, "Crysx Crystals");
+        FUN_06637(g_BFBC, "+5 power");
+        break;
+    case 1:
+        FUN_0CA11(280, 114, "Iron Ore");
+        FUN_06637(g_BFBC, "Reduces normal unit cost by 5%");
+        break;
+    case 2:
+        FUN_0CA11(280, 114, "Coal");
+        FUN_06637(g_BFBC, "Reduces normal unit cost by 10%");
+        break;
+    case 64:
+        FUN_0CA11(280, 114, "Wild Game");
+        FUN_06637(g_BFBC, "+2 food");
+        break;
+    case 128:
+        FUN_0CA11(280, 114, "Nightshade");
+        FUN_06637(g_BFBC, "Protects city from spells");
+        break;
+    case 100:
+    case 104:
+    case 105:
+    case 106:
+    case 107:
+    case 108:
+    case 109:
+    case 110:
+        FUN_0CA11(280, 114, g_C5DA);
+        FUN_70E6B();
+        FUN_0CA11(280, 121, g_C5D8);
+        FUN_0CA11(280, 128, g_C5D6);
+        FUN_70E12();
+        break;
+    }
+    if (special >= 200) {
+        FUN_0CA11(280, 114, g_C5DA);
+        FUN_70E6B();
+        FUN_0CA11(280, 121, g_C5D8);
+        FUN_0CA11(280, 128, g_C5D6);
+    }
+    FUN_70E6B();
+    FUN_0E3D1(247, 121, 66, g_BFBC, 2);
 }
 
 void far FUN_7090B(void)
