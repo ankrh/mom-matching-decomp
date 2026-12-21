@@ -3410,6 +3410,7 @@ extern char *g_C9DE;
 void far FUN_A1EB4(int);
 extern int g_C11C;
 int far FUN_4FE69(void);
+void far FUN_4FEDE(int *, int *);
 extern int g_C126;
 extern int g_C12C, g_C130, g_951E, g_9526;
 extern int g_9522, g_951C, g_951A, g_C134;
