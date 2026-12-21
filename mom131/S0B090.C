@@ -8,6 +8,7 @@
  * FUN_0B340 draws a pixel if its coordinates lie within the stored bounds.
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
  * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
+ * FUN_0B3CF clips a line to the stored bounds, then draws it solid or with a repeating pattern.
  * FUN_0B695 draws a rectangle border with two colors.
  * FUN_0B6F6 draws a rectangle border from a position, size, and color.
  * FUN_0B76E draws a rectangle border from a position, size, and color using FUN_0B37E.
@@ -127,11 +128,97 @@ void far FUN_0B3A6(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     FUN_0B3CF(p1, p2, p3, p4, 1, 0, p5, p6, p7);
 }
 
-void far FUN_0B3CF(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9)
+void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int pattern, int len, int phase)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int clipped;
+    int tx, ty;
+    int skip;
+    long dx, dy;
+
+    clipped = 0;
+    skip = 0;
+    if (x1 == x2) {
+        if (x1 < g_76DA || x2 > g_76DE) {
+            clipped = 1;
+        } else {
+            if (y2 < y1) {
+                ty = y2; y2 = y1; y1 = ty;
+                phase = len - 1 - phase;
+            }
+            if (y2 < g_76DC || y1 > g_76E0) {
+                clipped = 1;
+            } else {
+                if (y1 < g_76DC) y1 = g_76DC;
+                if (y2 > g_76E0) y2 = g_76E0;
+            }
+        }
+    } else {
+        if (x2 < x1) {
+            tx = x2; x2 = x1; x1 = tx;
+            ty = y2; y2 = y1; y1 = ty;
+            phase = len - 1 - phase;
+        }
+        dy = (long)y2 - (long)y1;
+        dx = (long)x2 - (long)x1;
+        if (x1 < g_76DA) {
+            skip = g_76DA - x1;
+            y1 = dy * (long)(g_76DA - x1) / dx + y1;
+            x1 = g_76DA;
+        }
+        if (x1 > x2) {
+            clipped = 1;
+        } else {
+            if (x2 > g_76DE) {
+                y2 = dy * (long)(g_76DE - x1) / dx + y1;
+                x2 = g_76DE;
+            }
+            if (x2 < x1) clipped = 1;
+        }
+    }
+    if (y1 == y2) {
+        if (y1 < g_76DC || y2 > g_76E0) {
+            clipped = 1;
+        } else {
+            if (x2 < x1) {
+                tx = x2; x2 = x1; x1 = tx;
+            }
+            if (x2 < g_76DA || x1 > g_76DE) {
+                clipped = 1;
+            } else {
+                if (x1 < g_76DA) {
+                    skip = g_76DA - x1;
+                    x1 = g_76DA;
+                }
+                if (x2 > g_76DE) x2 = g_76DE;
+            }
+        }
+    } else {
+        if (y2 < y1) {
+            ty = y2; y2 = y1; y1 = ty;
+            tx = x2; x2 = x1; x1 = tx;
+        }
+        dx = (long)x2 - (long)x1;
+        dy = (long)y2 - (long)y1;
+        if (y1 < g_76DC) {
+            x1 = dx * (long)(g_76DC - y1) / dy + x1;
+            y1 = g_76DC;
+        }
+        if (y1 > y2) {
+            clipped = 1;
+        } else {
+            if (y2 > g_76E0) {
+                x2 = dx * (long)(g_76E0 - y1) / dy + x1;
+                y2 = g_76E0;
+            }
+            if (y2 < y1) clipped = 1;
+        }
+    }
+    if (!clipped) {
+        if (mode == 0)
+            FUN_0BB1E(x1, y1, x2, y2, color);
+        else
+            FUN_0BC27(x1, y1, x2, y2, (char *)pattern, len, (phase + skip) % len);
+    }
 }
 
 void far FUN_0B695(int a, int b, int c, int d, int e, int f)
