@@ -11,6 +11,7 @@
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
+ * FUN_47FF7 has a listed unit with g_019C f_1E bit 0x400 take the g_9CCC node under the first unit (via FUN_457A2) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the g_912C[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by g_019C f_1E bit 0x4000), sums f_09 over each marked unit's stack via FUN_453FB, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
  * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
  */
@@ -570,10 +571,59 @@ void far FUN_47FD1(void)
     FUN_47FF7(count, list);
 }
 
-void far FUN_47FF7(int p1, int * p2)
+int far FUN_47FF7(int count, int *list)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int i;
+    int chosen;
+    int found;
+    int owner;
+    int tileOwner;
+    int ok;
+    int roll;
+    register int unit;
+    register int node;
+
+    if (count < 1)
+        return 0;
+    unit = list[0];
+    node = FUN_457A2(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    if (g_9CCC[node].f_2E & 1)
+        return 0;
+    owner = g_9EC2[unit].f_03;
+    tileOwner = g_9CCC[node].f_03;
+    found = 0;
+    chosen = -1;
+    for (i = 0; i < count; i++) {
+        unit = list[i];
+        if (g_019C[g_9EC2[unit].f_05].f_1E & 0x400) {
+            if (g_9EC2[unit].f_05 == g_912C[129].f_20.w) {
+                chosen = unit;
+                found = 1;
+                break;
+            } else
+                chosen = unit;
+        }
+    }
+    if (chosen == -1)
+        return 0;
+    ok = 0;
+    if (tileOwner == -1 || tileOwner == owner)
+        ok = 1;
+    else if (g_9CCC[node].f_2E & 2) {
+        roll = FUN_0FFA8(100);
+        if (roll <= 25) {
+            ok = 1;
+            g_9CCC[node].f_2E = g_9CCC[node].f_2E ^ 2;
+        } else if (owner == g_BD8C)
+            FUN_CF636("The Guardian Spirit occupying this node kills your spirit.");
+    } else
+        ok = 1;
+    if (ok == 1) {
+        g_9CCC[node].f_03 = owner;
+        if (found == 1)
+            g_9CCC[node].f_2E = g_9CCC[node].f_2E | 2;
+    }
+    FUN_96984(chosen, 1);
 }
 
 void far FUN_481ED(void)
