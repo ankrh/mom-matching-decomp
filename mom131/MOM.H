@@ -3213,6 +3213,7 @@ extern char g_9D24[];
 extern int g_9D22, g_9D20, g_9D1E, g_9D1C, g_9D1A, g_9D18;
 extern char far *g_9CE0[];
 extern unsigned (far *g_9CDC)[40][60];
+extern int g_M3350[], g_M335A[];
 extern char far *g_9CD8, far *g_9CD4;
 extern unsigned char (far *g_9CD0)[40][60];
 extern struct s_9CCC far *g_9CCC;

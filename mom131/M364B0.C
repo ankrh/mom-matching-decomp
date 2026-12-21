@@ -1,7 +1,6 @@
-/*
- * FUN_M36769 copies each lair's two unit counts into their high nibbles.
- * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
- */
+/* * FUN_M36769 copies each lair's two unit counts into their high nibbles.
+   * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
+   FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -65,13 +64,89 @@ void far FUN_M3793E(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M37BEB(void)
+void far FUN_M37BEB(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int k;
+    int x;
+    int y;
+    int n;
+    int cx;
+    int cy;
+    int d;
+    int dir;
+    int count;
+    int unused;
+    register int row;
+    register int col;
+
+    for (row = 2; row < 8; row++) {
+        for (col = 0; col < 60; col++) {
+            if ((g_9CDC[plane][row][col] == 0xA2 || g_9CDC[plane][row][col] == 0xA3)
+                && FUN_0FFA8(8) + 2 >= row) {
+                g_9CDC[plane][row][col] = 0xA7;
+            }
+            if ((g_9CDC[plane][39 - row][col] == 0xA2 || g_9CDC[plane][39 - row][col] == 0xA3)
+                && FUN_0FFA8(8) + 2 >= row) {
+                g_9CDC[plane][39 - row][col] = 0xA7;
+            }
+        }
+    }
+    for (n = 0; n < 8; n++) {
+        x = FUN_0FFA8(0x36) + 2;
+        y = FUN_0FFA8(0x18) + 8;
+        if (g_9CDC[plane][y][x] == 0xA3) {
+            g_9CDC[plane][y][x] = 0xA5;
+        }
+        for (d = 0; d < 5; d++) {
+            cx = g_M3350[d] + x;
+            cy = g_M335A[d] + y;
+            unused = -1;
+            count = FUN_0FFA8(6) + 4;
+            for (k = 0; k < count; k++) {
+                dir = FUN_0FFA8(4) - 1;
+                col = cx + g_M3350[dir];
+                row = cy + g_M335A[dir];
+                if (col >= 60) col = col - 60;
+                if (row >= 40) row = row - 40;
+                if (col < 0) col = col + 60;
+                if (row < 0) row = row + 40;
+                cx = col;
+                cy = row;
+                if (g_9CDC[plane][cy][cx] != 0) {
+                    g_9CDC[plane][cy][cx] = 0xA5;
+                }
+            }
+        }
+    }
+    for (n = 0; n < 8; n++) {
+    retry:
+        x = FUN_0FFA8(0x38) + 1;
+        y = FUN_0FFA8(0x14) + 10;
+        if (y >= 0x23 && y <= 0x2D) goto retry;
+        if (g_9CDC[plane][y][x] == 0xA3) {
+            g_9CDC[plane][y][x] = 0xA6;
+        }
+        for (d = 0; d < 5; d++) {
+            cx = g_M3350[d] + x;
+            cy = g_M335A[d] + y;
+            unused = -1;
+            count = FUN_0FFA8(3) + 2;
+            for (k = 0; k < count; k++) {
+                dir = FUN_0FFA8(4) - 1;
+                col = cx + g_M3350[dir];
+                row = cy + g_M335A[dir];
+                if (col >= 60) col = col - 60;
+                if (row >= 40) row = row - 40;
+                if (col < 0) col = col + 60;
+                if (row < 0) row = row + 40;
+                cx = col;
+                cy = row;
+                if (g_9CDC[plane][cy][cx] == 0xA3) {
+                    g_9CDC[plane][cy][cx] = 0xA6;
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M38026(void)
