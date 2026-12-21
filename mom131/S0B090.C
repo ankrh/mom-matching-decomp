@@ -12,6 +12,7 @@
  * FUN_0B6F6 draws a rectangle border from a position, size, and color.
  * FUN_0B76E draws a rectangle border from a position, size, and color using FUN_0B37E.
  * FUN_0B7E2 draws two nested rectangle borders with four colors.
+ * FUN_0B89D selects a rectangle drawing operation by mode.
  */
 #include "MOM.H"
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
@@ -181,9 +182,19 @@ void far FUN_0B7E2(int a, int b, int c, int d, int e, int f, int g, int h)
     FUN_0BB1E(c, y + 1, c, d, h);
 }
 
-void far FUN_0B89D(int p1, int p2, int p3, int p4, int p5, ...)
+void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, int h)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int x = a, y = b;
+    switch (mode) {
+    case 0: break;
+    case 1: FUN_0B9E0(x,y,c,d,e); break;
+    case 3: FUN_0BEC6(x,y,c,d,0); break;
+    case 15: FUN_0BEC6(x,y,c,d,e); break;
+    case 5: FUN_0C2F0(x,y,c,d,e,f,g,h); break;
+    case 7: FUN_0BD80(x,y,c,d,e,f,g,h); break;
+    case 13: FUN_0C3DA(x,y,c,d,e,f,g,h); break;
+    case 16: FUN_0C0C3(x,y,c,d,e); break;
+    }
 }
 
 void far FUN_0B977(void)
