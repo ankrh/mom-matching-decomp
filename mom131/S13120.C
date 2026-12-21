@@ -43,6 +43,7 @@
    FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F44: reads a word from a picture header or from its associated file.
    FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
+   FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
    FUN_16368: finds the bounding rectangle of nonzero picture pixels.
  */
 #include "MOM.H"
@@ -1436,7 +1437,104 @@ void far FUN_15FD4(int p1)
 
 void far FUN_15FEC(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int height, width, count;
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    count = width * height;
+    /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push si
+    asm push di
+    asm mov cx, count
+    asm mov dx, height
+    asm mov ax, p2
+    asm mov ah, al
+    asm mov bx, p1
+    asm inc bx
+    asm mov ds, bx
+    asm mov bx, 0
+    asm mov di, 0
+    asm mov si, 0
+outline_col:
+    asm lodsb
+    asm cmp al, 0
+    asm je outline_col_empty
+    asm cmp al, ah
+    asm je outline_col_empty
+    asm cmp bh, 0
+    asm je outline_col_solid
+    asm mov [si-2], ah
+outline_col_solid:
+    asm xor bh, bh
+    asm mov bl, 1
+    asm jmp outline_col_next
+outline_col_empty:
+    asm cmp bl, 0
+    asm je outline_col_clear
+    asm mov [si-1], ah
+outline_col_clear:
+    asm xor bl, bl
+    asm mov bh, 1
+outline_col_next:
+    asm inc di
+    asm cmp di, dx
+    asm js outline_col_loop
+    asm xor di, di
+    asm xor bx, bx
+outline_col_loop:
+    asm loop outline_col
+    asm pop di
+    asm pop si
+    asm pop ds
+    /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push si
+    asm push di
+    asm mov cx, count
+    asm mov di, cx
+    asm mov dx, height
+    asm mov ax, p2
+    asm mov ah, al
+    asm mov bx, p1
+    asm inc bx
+    asm mov ds, bx
+    asm mov bx, 0
+    asm mov si, 0
+outline_row:
+    asm lodsb
+    asm cmp al, 0
+    asm je outline_row_empty
+    asm cmp al, ah
+    asm je outline_row_empty
+    asm cmp bh, 0
+    asm je outline_row_solid
+    asm sub si, dx
+    asm mov [si-1], ah
+    asm add si, dx
+outline_row_solid:
+    asm xor bh, bh
+    asm mov bl, 1
+    asm jmp outline_row_next
+outline_row_empty:
+    asm cmp bl, 0
+    asm je outline_row_clear
+    asm mov [si-1], ah
+outline_row_clear:
+    asm xor bl, bl
+    asm mov bh, 1
+outline_row_next:
+    asm dec si
+    asm add si, dx
+    asm cmp si, di
+    asm js outline_row_loop
+    asm sub si, di
+    asm inc si
+    asm xor bx, bx
+outline_row_loop:
+    asm loop outline_row
+    asm pop di
+    asm pop si
+    asm pop ds
 }
 
 void far FUN_160C6(int p1, int p2)
