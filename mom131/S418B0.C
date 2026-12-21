@@ -5,6 +5,7 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
+   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then g_019C units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 g_019C units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
@@ -319,11 +320,49 @@ void far FUN_41FAE(void)
     }
 }
 
-void far FUN_422A0(int p1, int * p2, int * p3)
+void far FUN_422A0(int need_of, register int *count, int *list)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int k, race, found, need, r;
+    register int i;
+
+    *count = 0;
+    race = g_9CBC[g_9644].f_0E;
+    for (i = 0; i < 0x24; i++) {
+        found = 0;
+        if (g_938C[i].f_14 == need_of || g_938C[i].f_16 == need_of) {
+            for (k = 0; k < ((int *)&g_1D9C[race])[-10]; k++) {
+                if (((int *)&g_1D9C[race])[k - 9] == i) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found == 0) {
+                if (g_938C[i].f_14 > 100) {
+                    need = g_938C[i].f_14;
+                    if (FUN_42A30(g_9644, need) == 1
+                        && g_9CBC[g_9644].f_1F[g_938C[i].f_16] != 1) {
+                        list[*count] = i;
+                        *count = *count + 1;
+                    }
+                } else {
+                    r = FUN_42CB8(need_of, i);
+                    if (r != -1) {
+                        list[*count] = r;
+                        *count = *count + 1;
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0x23; i < 0xc6; i++) {
+        if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
+            && (g_019C[i].f_0E == need_of || g_019C[i].f_0F == need_of)
+            && (g_9CBC[g_9644].f_1F[g_019C[i].f_0E] != -1
+                || g_9CBC[g_9644].f_1F[g_019C[i].f_0F] != -1)) {
+            list[*count] = i + 100;
+            *count = *count + 1;
+        }
+    }
 }
 
 void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
