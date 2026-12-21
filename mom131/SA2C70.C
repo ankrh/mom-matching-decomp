@@ -48,7 +48,7 @@ void far FUN_A2EBF(int p1, int *p2)
     }
 }
 
-void far FUN_A2F89(void)
+int far FUN_A2F89(int p1, int p2)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);

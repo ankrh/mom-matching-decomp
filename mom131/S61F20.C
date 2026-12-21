@@ -1,6 +1,7 @@
 /* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
+   FUN_62BF2 gathers a g_9CC0 record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_62B5C increments a count and appends a list separator when needed.
    FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
    FUN_61F20 finds the first active g_9CC0 record matching three supplied values, or returns -1.
@@ -224,12 +225,89 @@ char *far FUN_62B9B(int p1)
         return words[1];
 }
 
-void far FUN_62BF2(void)
+void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int idx = p2;
+    register int total;
+    int i;
+    int gold;
+    int mana;
+    int kind;
+    int prisoner;
+    int n;
+    int count;
+    int list[9];
+
+    gold = g_9CC0[idx].f_0A;
+    mana = g_9CC0[idx].f_0C;
+    kind = g_9CC0[idx].f_0E;
+    prisoner = FUN_103A4(0, &g_9CC0[idx].f_0F);
+    n = g_9CC0[idx].f_10;
+    for (i = 0; i < n; i++)
+        items[i] = FUN_8D987((&g_9CC0[idx].f_12)[i], g_9ECA[player].f_5A, 0);
+    *p8 = 0;
+    *p4 = -1;
+    if (kind > 0) {
+        switch (kind) {
+        case 0: case 1: case 2: case 3: case 4:
+            *p4 = FUN_A2F89(player, kind);
+            if (*p4 < 1) {
+                kind = 0;
+                *p4 = -1;
+            }
+            break;
+        case 5:
+            FUN_6334B(player, idx, 1, p8, p9);
+            if (*p8 < 1) {
+                if (g_9CC0[idx].f_10 < 3) {
+                    g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
+                    n = g_9CC0[idx].f_10;
+                    items[n - 1] = FUN_8D987(0, g_9ECA[player].f_5A, 1200);
+                } else {
+                    g_9CC0[idx].f_0C += 1000;
+                }
+            }
+            break;
+        case 6:
+            FUN_6334B(player, idx, 2, p8, p9);
+            if (*p8 < 1) {
+                if (g_9CC0[idx].f_10 < 3) {
+                    g_9CC0[idx].f_10 = g_9CC0[idx].f_10 + 1;
+                    n = g_9CC0[idx].f_10;
+                    items[n - 1] = FUN_8D987(0, g_9ECA[player].f_5A, 1200);
+                } else {
+                    g_9CC0[idx].f_0C += 1000;
+                }
+            }
+            break;
+        }
+    }
+    *p5 = -1;
+    *p6 = -1;
+    if (prisoner > 0) {
+        FUN_453FB(g_C480, g_C47E, g_C47C, player, &count, list);
+        if (count >= 9) {
+            prisoner = 0;
+            *p6 = -1;
+        } else {
+            *p5 = FUN_98369(player, 1, prisoner);
+            if (*p5 > -1) {
+                *p6 = FUN_97575(player);
+                if (*p6 == -1)
+                    prisoner = 0;
+            } else {
+                prisoner = 0;
+            }
+        }
+    }
+    total = 0;
+    if (gold > 0) total++;
+    if (mana > 0) total++;
+    if (kind > 0) total++;
+    if (prisoner > 0) total++;
+    total += n;
+    total = total + *p8;
+    *p7 = total;
 }
 
 void far FUN_62F3C(void)
@@ -248,7 +326,7 @@ void far FUN_63138(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_6334B(void)
+void far FUN_6334B(int p1, int p2, int p3, int *p4, int *p5)
 {
     __emit__(PAD256);
     __emit__(PAD256);
