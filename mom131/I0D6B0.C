@@ -18,7 +18,8 @@
  *   its header if needed) into new memory, a given block or the end of a given block (mode 0, 1,
  *   2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.
  * FUN_08C3F: like FUN_08777, but reads records first..first+count-1 of an LBX entry into the
- *   given near buffer (count * record size, modulo 60000 bytes), unless FUN_0A72C handles it.
+ *   given near buffer (count * record size, modulo 60000 bytes), unless FUN_0A72C handles it;
+ *   checks record size and count, and exits via FUN_0919A on any error.
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
  *   returns the file handle g_7390.
@@ -314,11 +315,83 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     return result;
 }
 
-void far FUN_08C3F(char * p1, int p2, char * p3, int p4, int p5, int p6)
+void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int recsize)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int result;
+    int offs;
+    int hdr;
+    unsigned nrec;
+    unsigned bytes;
+    unsigned rsize;
+    long pos;
+    long start;
+    long end;
+    long size;
+    char file[20];
+
+    if (entry < 0) {
+        FUN_0919A(name, 1, entry);
+    }
+    if (g_738E == 0) {
+        g_738E = 1;
+        g_E5D4 = FUN_07C2E(32);
+    }
+    FUN_09359(name);
+    result = FUN_0A72C((int)name, entry, (int)buf, first, count, recsize);
+    hdr = 0;
+    if (result == 0) {
+        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
+            g_E5D2 = hdr;
+            if (g_7390 != -1) {
+                FUN_08156(g_7390);
+            }
+            strcpy(g_E5D6, name);
+            strcpy(file, name);
+            strcat(file, g_73C6);
+            g_7390 = FUN_08136(file);
+            if (g_7390 == 0) {
+                FUN_0919A(name, 1, entry);
+            }
+            pos = 0;
+            if (!FUN_0816A(pos, g_7390)) {
+                FUN_0919A(name, 2, entry);
+            } else {
+                FUN_081BC(g_E5D4, 0x200, g_7390);
+            }
+            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+                FUN_0919A(name, 7, entry);
+            }
+            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+        }
+        if (entry >= g_E5D0) {
+            FUN_0919A(name, 8, entry);
+        }
+        offs = entry * 4 + 8;
+        start = FUN_07A4F(g_E5D4, offs);
+        end = FUN_07A4F(g_E5D4, offs + 4);
+        size = end - start;
+        if (!FUN_0816A(start, g_7390)) {
+            FUN_0919A(g_E5D6, 2, entry);
+        }
+        FUN_081E9(&nrec, 2, g_7390);
+        FUN_081E9(&rsize, 2, g_7390);
+        if (rsize == 0 || recsize != rsize) {
+            FUN_0919A(g_E5D6, 9, entry);
+        }
+        if (first + count > nrec) {
+            FUN_0919A(g_E5D6, 10, entry);
+        }
+        start += (long)first * rsize + 4;
+        if (!FUN_0816A(start, g_7390)) {
+            FUN_0919A(g_E5D6, 2, entry);
+        }
+        size = (long)count * rsize;
+        bytes = size % 60000L;
+        if (!FUN_081E9(buf, bytes, g_7390)) {
+            FUN_0919A(name, 2, entry);
+        }
+    }
+    FUN_07795();
 }
 
 int far FUN_08F6E(char * p1, int p2, long * p3, long * p4, int p5)
