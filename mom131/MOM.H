@@ -1788,6 +1788,7 @@ extern int g_CB50;
 extern int g_CB52;
 extern char g_6F78[];
 extern char g_6F7D[];
+extern int g_C2FE;
 extern int g_CB02;
 extern int g_CB04;
 extern int g_CB06;
