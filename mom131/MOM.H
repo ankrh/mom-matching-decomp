@@ -2379,7 +2379,7 @@ extern char g_2E3C[];
 extern char g_2E3E[];
 extern char g_2E40[];
 extern char g_2E42[];
-extern int g_2F84;
+extern int music_check_turns;
 extern int g_7004;
 void far FUN_0FF07(void);
 void far getch(void);
@@ -2875,7 +2875,7 @@ extern int game_control, spells_control, armies_control, cities_control, magic_c
 extern int path_shown, num_path_steps, g_C064, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, g_C044;
 extern int g_C042, g_C040, g_C03E;
 /* S44E70.C */
-extern int g_C08A;
+extern int background_music_track;
 /* S46070.C */
 extern int g_C08C;
 /* S493B0.C */
