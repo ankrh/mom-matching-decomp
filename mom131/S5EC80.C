@@ -1,7 +1,7 @@
 /*
  * FUN_5EC80: shows a list of units at the selected unit's location and returns the chosen unit.
  * FUN_5EF82: draws a unit list and its statistics, and sets up their help regions.
- * FUN_5F637: sets the 9 unit-row click areas g_C2C8[] and g_C00E to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in g_C00E; always makes a full-screen Esc area in g_C010.
+ * FUN_5F637: sets the 9 unit-row click areas g_C2C8[] and group_list_control to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in group_list_control; always makes a full-screen Esc area in group_list_escape_control.
  */
 #include "MOM.H"
 int g_C2C0;
@@ -70,7 +70,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         key = FUN_1DF57("X");
         click = FUN_1FC38();
         other = FUN_1BDB9();
-        if (click == g_C010) done = 1;
+        if (click == group_list_escape_control) done = 1;
         for (i = 0; i < g_C2C6; i++) {
             if (g_C2C8[i] == click) {
                 result = g_C2CA[i];
@@ -225,7 +225,7 @@ void far FUN_5F637(int mode)
 
     for (i = 0; i < 9; i++)
         g_C2C8[i] = -1000;
-    g_C00E = -1000;
+    group_list_control = -1000;
     if (mode == 1) {
         x = g_C2D4 + g_C2D0;
         y = g_C2D2 + g_C2CE;
@@ -233,8 +233,8 @@ void far FUN_5F637(int mode)
             g_C2C8[i] = FUN_1DCC9(x, y, x + 0xDE, y + 0x12, "X" + 1, -1);
             y += 19;
         }
-        g_C00E = FUN_1DCC9(g_C2D4, g_C2D2, g_C2D4 + 0xED, g_C2C0 + 4, "X" + 1, -1);
+        group_list_control = FUN_1DCC9(g_C2D4, g_C2D2, g_C2D4 + 0xED, g_C2C0 + 4, "X" + 1, -1);
     }
-    g_C010 = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    group_list_escape_control = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
 }
 

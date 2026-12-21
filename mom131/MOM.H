@@ -2855,18 +2855,19 @@ extern int g_BFE6, g_BFE4, g_BFE2, g_BFE0, g_BFDE, *g_BFDC;
 extern char *g_BFBE[], *text_buf;
 extern void *text_part_buf;
 /* S418B0.C */
-extern int g_C03C, g_C03A;
+extern int build_screen_x, build_screen_y;
 extern char g_C02E[];
-extern int g_C02C;
+extern int build_choice_idx;
 extern char g_C02A[];
-extern int g_C028, g_C026, g_C024, g_C022, g_C020, g_C01E, g_C01C, g_C01A, g_C018, g_C016, g_C014;
-extern void *g_C012;
-extern int g_C010, g_C00E;
+extern int build_row_width, build_row_height, g_C024, g_C022, g_C020, g_C01E, unit_column_x, unit_column_y, build_row_spacing, building_column_x, building_column_y;
+extern int *build_choice_controls;
+extern int group_list_escape_control, group_list_control;
 extern char g_C00A[];
-extern int g_C008, g_C006, g_C004, g_C002, g_C000, g_BFFE, g_BFFC, g_BFFA;
-extern void *g_BFF8;
+extern int build_cancel_control, build_ok_control, g_C004, build_item_picture_buf, num_build_choices, num_supported_choices, num_unit_choices, city_garrison_full;
+extern int *build_choices;
 extern struct Ability_List *build_abilities;
-extern void *g_BFF4, *g_BFF2;
+extern void *g_BFF4;
+extern char *building_description;
 /* S42F20.C */
 extern int g_C088, g_C086, g_C084, g_C082;
 extern char g_C080[];

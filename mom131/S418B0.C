@@ -1,10 +1,10 @@
 /*
    FUN_418B0 runs the city g_9644 build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    FUN_41D4C allocates six buffers and stores their addresses in globals.
-   FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
+   FUN_41D9F allocates build_item_picture_buf from g_998E (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
-   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
+   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
    FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
@@ -13,38 +13,38 @@
    FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its race_types forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
-void *g_BFF2;
+char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
 void *g_BFF4;
 struct Ability_List *build_abilities;
-void *g_BFF8;
-int g_BFFA;
-int g_BFFC;
-int g_BFFE;
-int g_C000;
-int g_C002;
+int *build_choices;  /* 20 entries: a building index, or a unit type + 100 */
+int city_garrison_full;  /* 1 when the city already holds 9 units */
+int num_unit_choices;  /* units come first in build_choices */
+int num_supported_choices;  /* choices from here on are refused for lack of population */
+int num_build_choices;
+int build_item_picture_buf;  /* segment of a 30-paragraph block of g_998E that item pictures are drawn in */
 int g_C004;
-int g_C006;
-int g_C008;
+int build_ok_control;
+int build_cancel_control;
 char g_C00A[4];
-int g_C00E;
-int g_C010;
-void *g_C012;
-int g_C014;
-int g_C016;
-int g_C018;
-int g_C01A;
-int g_C01C;
+int group_list_control;
+int group_list_escape_control;
+int *build_choice_controls;  /* one per entry of build_choices */
+int building_column_y;
+int building_column_x;
+int build_row_spacing;  /* pixels from one row to the next */
+int unit_column_y;
+int unit_column_x;
 int g_C01E;
 int g_C020;
 int g_C022;
 int g_C024;
-int g_C026;
-int g_C028;
+int build_row_height;  /* pixels */
+int build_row_width;  /* pixels */
 char g_C02A[2];
-int g_C02C;
+int build_choice_idx;  /* index into build_choices */
 char g_C02E[12];
-int g_C03A;
-int g_C03C;
+int build_screen_y;
+int build_screen_x;
 void far FUN_418B0(void)
 {
     int other, input, redraw, n, value, help, first, escape, count, list[9];
@@ -52,41 +52,41 @@ void far FUN_418B0(void)
 
     FUN_3A64E();
     FUN_1A147();
-    g_C03C = 0;
-    g_C03A = 0;
-    g_C028 = 0x4a;
-    g_C026 = 0xb;
-    g_C018 = 0xe;
+    build_screen_x = 0;
+    build_screen_y = 0;
+    build_row_width = 0x4a;
+    build_row_height = 0xb;
+    build_row_spacing = 0xe;
     g_C024 = 0x5a;
     g_C022 = 0x1c;
     g_C020 = 0x66;
     g_C01E = 0x37;
-    g_C01C = g_C03C + 0xf0;
-    g_C01A = g_C03A + 4;
-    g_C016 = g_C03C;
-    g_C014 = g_C03A + 4;
+    unit_column_x = build_screen_x + 0xf0;
+    unit_column_y = build_screen_y + 4;
+    building_column_x = build_screen_x;
+    building_column_y = build_screen_y + 4;
     FUN_7B451();
     FUN_41D4C();
-    FUN_424B4(g_9644, &g_C000, &g_BFFE, &g_BFFC, g_BFF8);
+    FUN_424B4(g_9644, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
     FUN_4533A(g_9644, &count, list);
-    g_BFFA = 0;
+    city_garrison_full = 0;
     if (count == 9)
-        g_BFFA = 1;
+        city_garrison_full = 1;
     n = city_list[g_9644].producing;
-    for (i = 0; i < g_C000; i++) {
-        if (((int *)g_BFF8)[i] == n) {
-            g_C02C = i;
+    for (i = 0; i < num_build_choices; i++) {
+        if (((int *)build_choices)[i] == n) {
+            build_choice_idx = i;
             break;
         }
     }
-    value = ((int *)g_BFF8)[g_C02C];
+    value = ((int *)build_choices)[build_choice_idx];
     g_C190 = 0;
-    if (((int *)g_BFF8)[g_C02C] >= 100) {
-        n = ((int *)g_BFF8)[g_C02C] - 100;
+    if (((int *)build_choices)[build_choice_idx] >= 100) {
+        n = ((int *)build_choices)[build_choice_idx] - 100;
         FUN_6A210(n, battle_unit);
         FUN_5DDD5(n, build_abilities, &g_C190);
     } else {
-        FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
+        FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
     }
     g_C18C = 0;
     g_C18E = 0;
@@ -117,33 +117,33 @@ void far FUN_418B0(void)
         escape = FUN_1DF57("\033");
         input = FUN_1FC38();
         other = FUN_1BDB9();
-        if (input == g_C008 || input == escape) {
+        if (input == build_cancel_control || input == escape) {
             FUN_071FF();
             done = 1;
             g_9990 = 0;
         }
-        for (i = 0; i < g_C000; i++) {
-            if (((int *)g_C012)[i] == input) {
+        for (i = 0; i < num_build_choices; i++) {
+            if (((int *)build_choice_controls)[i] == input) {
                 FUN_071FF();
                 FUN_1A147();
-                if (i < g_BFFE) {
-                    if (g_BFFA == 1 && i < g_BFFC) {
+                if (i < num_supported_choices) {
+                    if (city_garrison_full == 1 && i < num_unit_choices) {
                         strcpy(text_buf, "There are already too many units currently in the city.");
                         FUN_CF622(text_buf);
                         FUN_224B9(FUN_41F9F, 1);
                         redraw = 1;
-                    } else if (g_C02C == i) {
-                        city_list[g_9644].producing = ((int *)g_BFF8)[g_C02C];
+                    } else if (build_choice_idx == i) {
+                        city_list[g_9644].producing = ((int *)build_choices)[build_choice_idx];
                         done = 1;
                         g_9990 = 0;
                         FUN_95BA0(g_9644);
                     } else {
-                        g_C02C = i;
-                        value = ((int *)g_BFF8)[g_C02C];
+                        build_choice_idx = i;
+                        value = ((int *)build_choices)[build_choice_idx];
                         redraw = 1;
                         FUN_41D9F();
                         if (value < 100)
-                            FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
+                            FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
@@ -155,9 +155,9 @@ void far FUN_418B0(void)
                 break;
             }
         }
-        if (input == g_C006) {
+        if (input == build_ok_control) {
             FUN_071FF();
-            city_list[g_9644].producing = ((int *)g_BFF8)[g_C02C];
+            city_list[g_9644].producing = ((int *)build_choices)[build_choice_idx];
             done = 1;
             g_9990 = 0;
             FUN_95BA0(g_9644);
@@ -192,18 +192,18 @@ void far FUN_41D4C(void)
     text_buf = FUN_07AD2(0x50);
     build_abilities = FUN_07B09(0x5F0);
     g_BFF4 = FUN_07B09(0x6E);
-    g_BFF8 = FUN_07B09(0x28);
-    g_C012 = FUN_07B09(0x32);
-    g_BFF2 = FUN_07B09(0xC8);
+    build_choices = FUN_07B09(0x28);
+    build_choice_controls = FUN_07B09(0x32);
+    building_description = FUN_07B09(0xC8);
 }
 
 void far FUN_41D9F(void)
 {
     int n;
 
-    g_C002 = FUN_07D1E(g_998E, 30);
-    if (((int *)g_BFF8)[g_C02C] >= 100) {
-        n = ((int *)g_BFF8)[g_C02C] - 100;
+    build_item_picture_buf = FUN_07D1E(g_998E, 30);
+    if (((int *)build_choices)[build_choice_idx] >= 100) {
+        n = ((int *)build_choices)[build_choice_idx] - 100;
         FUN_6A2D5(n, 1);
     }
 }
@@ -215,25 +215,25 @@ void far FUN_41DEC(void)
     unused = 0;
     j = 0;
     n = 0;
-    for (i = 0; i < g_C000; i++) {
-        if (((int *)g_BFF8)[i] < 100) {
-            x = g_C016;
-            y = g_C014 + j * g_C018;
+    for (i = 0; i < num_build_choices; i++) {
+        if (((int *)build_choices)[i] < 100) {
+            x = building_column_x;
+            y = building_column_y + j * build_row_spacing;
             help_regions[j].help_entry = 0x176;
             j++;
         } else {
-            x = g_C01C;
-            y = g_C01A + n * g_C018;
+            x = unit_column_x;
+            y = unit_column_y + n * build_row_spacing;
             help_regions[n + 13].help_entry = 0x177;
             n++;
         }
-        x2 = g_C028 + x - 1;
-        y2 = g_C026 + y - 1;
-        ((int *)g_C012)[i] = FUN_1DCC9(x, y, x2, y2, "", -1);
+        x2 = build_row_width + x - 1;
+        y2 = build_row_height + y - 1;
+        ((int *)build_choice_controls)[i] = FUN_1DCC9(x, y, x2, y2, "", -1);
     }
     FUN_54375();
-    if (((int *)g_BFF8)[g_C02C] >= 100) {
-        FUN_54033(g_C03C + 0x55, g_C03A + 0x6c, build_abilities, g_C190, g_C18C);
+    if (((int *)build_choices)[build_choice_idx] >= 100) {
+        FUN_54033(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, g_C190, g_C18C);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
@@ -243,9 +243,9 @@ void far FUN_41DEC(void)
     }
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
-    g_C008 = FUN_1DB79(g_C03C + 0x63, g_C03A + 0xb5, "Cancel", g_9498, "C", -1);
-    g_C006 = -1000;
-    g_C006 = FUN_1DB79(g_C03C + 0xac, g_C03A + 0xb5, "Ok", g_9498, "O", -1);
+    build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", g_9498, "C", -1);
+    build_ok_control = -1000;
+    build_ok_control = FUN_1DB79(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", g_9498, "O", -1);
 }
 
 void far FUN_41F9F(void)
@@ -260,15 +260,15 @@ void far FUN_41FAE(void)
     char colors[6];
     register int i, x;
 
-    x = g_C03C;
-    y = g_C03A;
+    x = build_screen_x;
+    y = build_screen_y;
     g_C004 = 0;
     x1 = x + g_C024;
     y1 = y + g_C022;
     FUN_0DE88(2, 1, 0, 0);
     x2 = x + g_C020;
     y2 = y + g_C01E;
-    value = ((int *)g_BFF8)[g_C02C];
+    value = ((int *)build_choices)[build_choice_idx];
     if (value >= 100) {
         help_regions[28].help_entry = -1;
         help_regions[29].help_entry = -1;
@@ -305,31 +305,31 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = -1;
         FUN_54626(0);
     }
-    FUN_52AB9(g_C03C + g_C028, g_C03A, 0, value, build_abilities, g_C190, g_C002);
+    FUN_52AB9(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, g_C190, build_item_picture_buf);
     m = 0;
     k = 0;
-    for (i = 0; i < g_C000; i++) {
-        if (((int *)g_BFF8)[i] < 100) {
-            x = g_C016;
-            y = g_C014 + k * g_C018;
+    for (i = 0; i < num_build_choices; i++) {
+        if (((int *)build_choices)[i] < 100) {
+            x = building_column_x;
+            y = building_column_y + k * build_row_spacing;
             FUN_13913(x, y, g_949C);
             k++;
         } else {
-            x = g_C01C;
-            y = g_C01A + m * g_C018;
+            x = unit_column_x;
+            y = unit_column_y + m * build_row_spacing;
             FUN_13913(x, y, g_949A);
             m++;
         }
-        if (i < g_BFFE) {
+        if (i < num_supported_choices) {
             colors[0] = 0xfb;
             colors[1] = 1;
             FUN_0C62F(0xf4);
-            if (i == g_C02C) {
+            if (i == build_choice_idx) {
                 colors[0] = 0xf4;
                 colors[1] = 0xff;
                 FUN_0C62F(0xf8);
             }
-            if (g_BFFA == 1 && i < g_BFFC) {
+            if (city_garrison_full == 1 && i < num_unit_choices) {
                 colors[0] = 4;
                 colors[1] = 5;
             }
@@ -341,11 +341,11 @@ void far FUN_41FAE(void)
         FUN_0C6BD(2, colors);
         FUN_0C54E(2, 0xf, 0, 0);
         FUN_0C662(1);
-        if (((int *)g_BFF8)[i] >= 100) {
-            n = ((int *)g_BFF8)[i] - 100;
+        if (((int *)build_choices)[i] >= 100) {
+            n = ((int *)build_choices)[i] - 100;
             FUN_0CC63(x + 3, y + 1, unit_types[n].name);
         } else {
-            FUN_0C863(x + 2, y + 1, &building_data[((int *)g_BFF8)[i]]);
+            FUN_0C863(x + 2, y + 1, &building_data[((int *)build_choices)[i]]);
         }
     }
 }

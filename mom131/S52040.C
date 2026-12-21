@@ -546,7 +546,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0C662(2);
-        FUN_0E3D1(xoff + g_C1E8 + 9, g_C1E6 + 0x6b, 0x93, g_BFF2, 0);
+        FUN_0E3D1(xoff + g_C1E8 + 9, g_C1E6 + 0x6b, 0x93, building_description, 0);
         break;
     }
 }
