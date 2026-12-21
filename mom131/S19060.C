@@ -50,6 +50,8 @@
    FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
    FUN_1C3FF: runs the text-entry edit loop for field n of g_E8AC (cursor keys, delete, backspace,
    typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the text.
+   FUN_1C841: adds a text-entry field (FUN_1D008) at x, y of width w and runs its edit loop on text
+   (up to maxlen chars), copies the result back to text and returns -1 if Esc ended it, else 0.
    FUN_1CC21: redraws text-entry field n of g_E8AC with text: its background (f_1A), the text, and
    the cursor at char g_8282 (f_1E 0: lines of the f_22 pattern by g_8284; 1: blinking by g_8284 % 3).
    FUN_1D008: appends a type 4 entry to g_E8AC (rectangle x, y to x+w, y+FUN_0EF1D(), its
@@ -1618,12 +1620,161 @@ void far FUN_1C3FF(int n)
     g_8284 = 0;
 }
 
-int far FUN_1C841()
+int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, int a8,
+                  char *colors, int a10)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int ok;
+    int edited;
+    int h;
+    int tries;
+    int done;
+    int n;
+    char key;
+    char buf[62];
+    register int len;
+    register int j;
+
+    tries = 4;
+    FUN_1E9D3();
+    if (g_824E != 0) {
+        while (FUN_182B0() != 0) ;
+        FUN_18862();
+        FUN_18873();
+    }
+    FUN_1FC82(1);
+    n = FUN_1D008(x, y, w, text, maxlen, a6, a7, a8, colors, "", a10);
+    g_8250 = n;
+    g_8282 = 0;
+    g_8284 = 0;
+    g_8286 = 0;
+    edited = 0;
+    len = 0;
+    key = 0;
+    h = FUN_0EF1D();
+    FUN_06637(buf, text);
+    while (buf[len] != 0) len++;
+    while (FUN_0E26A(buf) > w && len > 0) {
+        len -= len;
+        buf[len] = 0;
+    }
+    g_8282 = len;
+    if (g_8282 >= maxlen) g_8282 = maxlen;
+    FUN_1CC21(n, buf);
+    done = 0;
+    while (key != 12 && done == 0) {
+        while (FUN_1856B() == 0 && done == 0) {
+            if (g_8290 == -1) tries--;
+            if (tries == 0) break;
+            if (g_824E != 0 && (FUN_182B0() != 0 || FUN_18862() != 0)) {
+                done = 1;
+                break;
+            }
+            g_8284++;
+            if (g_8284 > h * 2 - 1) g_8284 = 0;
+            FUN_1CC21(n, buf);
+        }
+        if (tries == 0) break;
+        if (done != 0) break;
+        key = FUN_1858B();
+        switch (key) {
+        case 11:
+            if (edited == 0) {
+                buf[0] = 0;
+                len = 0;
+                g_8282 = 0;
+                g_8284 = 0;
+                edited = 1;
+            } else if (len > 0) {
+                if (g_8282 >= len) {
+                    len = len - 1;
+                    buf[len] = 0;
+                    g_8282--;
+                    g_8284 = 0;
+                } else if (g_8282 > 0) {
+                    for (j = g_8282; j < len; j++) buf[j - 1] = buf[j];
+                    len--;
+                    g_8282--;
+                    g_8284 = 0;
+                    buf[len] = 0;
+                }
+            }
+            break;
+        case 10:
+            if (len > 0 && g_8282 < len) {
+                for (j = g_8282; j < len; j++) buf[j] = buf[j + 1];
+                len--;
+                g_8284 = 0;
+                buf[len] = 0;
+            }
+            break;
+        case 1:
+            edited = 1;
+            if (g_8282 > 0) {
+                g_8282--;
+                g_8284 = 0;
+            }
+            break;
+        case 2:
+            if (g_8282 < maxlen && g_8282 < len) {
+                g_8282++;
+                g_8284 = 0;
+                if (g_8282 == len) {
+                    buf[len] = ' ';
+                    buf[len + 1] = 0;
+                    if (FUN_0E26A(buf) > w) g_8282--;
+                    buf[len] = 0;
+                }
+            }
+            break;
+        default:
+            ok = 0;
+            if (key == 27) {
+                done = 2;
+                ok = 0;
+            } else if ((key > 64 && key < 93) || (key > 45 && key < 59) || key == ' ' ||
+                       key == '-' || (key > 96 && key < 123)) {
+                ok = 1;
+            }
+            if (ok == 1) {
+                edited = 1;
+                buf[len] = key;
+                buf[len + 1] = 0;
+                if (len < maxlen && FUN_0E26A(buf) <= w) {
+                    buf[len] = 0;
+                    if (g_8282 < len) {
+                        for (j = len; j > g_8282; j--) buf[j] = buf[j - 1];
+                        len++;
+                        buf[g_8282] = key;
+                        g_8282++;
+                    } else {
+                        buf[len] = key;
+                        len = len + 1;
+                        buf[len] = ' ';
+                        buf[len + 1] = 0;
+                        if (len < maxlen && FUN_0E26A(buf) <= w) g_8282++;
+                    }
+                    buf[len] = 0;
+                    g_8284 = 0;
+                } else {
+                    buf[len] = 0;
+                }
+            }
+            break;
+        }
+        FUN_1CC21(n, buf);
+    }
+    FUN_06637(text, buf);
+    if (done != 0 && g_824E != 0) {
+        while (FUN_182B0() != 0) ;
+    }
+    g_8250 = -1;
+    FUN_1E9D3();
+    FUN_18862();
+    FUN_18873();
+    g_8282 = 0;
+    g_8284 = 0;
+    if (done == 2) return -1;
+    return 0;
 }
 
 void far FUN_1CC21(int n, char *text)
