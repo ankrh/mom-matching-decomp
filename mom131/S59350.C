@@ -3,6 +3,7 @@
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
+   FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's g_9CCC and g_9CC0 sites, g_9CC4 entries and visible g_9EC2 units in their owners' colors, and city squares from g_9CBC, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
@@ -295,20 +296,121 @@ void far FUN_5A6F0(void)
     __emit__(PAD16, 0);
 }
 
-void far FUN_5A906(void)
+void far FUN_5A906(int plane)
 {
-    "Neutral";
-    "Arcanus";
-    "Myrror";
-    " Plane";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int pic;
+    int x;
+    int y;
+    int n;
+    char palette[14];
+    int pics[6];
+    int colors[6];
+    register int i;
+
+    colors[0] = 0xac;
+    colors[1] = g_00AA[6][1];
+    colors[2] = g_00AA[6][2];
+    colors[3] = 0xc9;
+    colors[4] = g_00AA[6][4];
+    colors[5] = g_00AA[7][0];
+    FUN_1278A();
+    pic = FUN_08266("RELOAD", 2, g_998E);
+    FUN_13913(0, 0, pic);
+    g_C298 = FUN_07D1E(g_998E, 0x9c4);
+    for (i = 0; i < 6; i++)
+        pics[i] = FUN_08283("RELOAD", i + 3, g_998E);
+    FUN_D3A4A(plane, g_C298);
+    FUN_152D2(g_C29C, g_C29A, g_C298 + 0x10);
+    FUN_0DE88(1, 1, 0, 0);
+    FUN_0C701(0xee);
+    FUN_0C62F(0xfe);
+    FUN_0C662(1);
+    n = 0;
+    for (i = 0; i < g_BD9C; i++) {
+        if (g_9ECA[g_BD8C].f_128[i] == 1) {
+            FUN_13913(0x104, n * 9 + 0x50, pics[g_9ECA[i].f_16]);
+            FUN_0CC63(0x10d, n * 9 + 0x52, g_9ECA[i].f_01);
+            n++;
+        }
+    }
+    FUN_13913(0x104, n * 9 + 0x50, pics[5]);
+    FUN_0CC63(0x10d, n * 9 + 0x52, "Neutral");
+    for (i = 1; i < 13; i++)
+        palette[i] = 1;
+    FUN_0C6BD(0, palette);
+    FUN_0C701(0x19);
+    FUN_0C5D5(5, 15, 0, 0);
+    FUN_0C701(0x19);
+    FUN_0C62F(0xef);
+    if (plane == 0)
+        FUN_06637(g_BFBC, "Arcanus");
+    else
+        FUN_06637(g_BFBC, "Myrror");
+    FUN_065FE(g_BFBC, " Plane");
+    FUN_0CA11(0xa0, 0xc, g_BFBC);
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_02 == plane
+            && g_9CB0[g_9CCC[i].f_02][g_9CCC[i].f_01][g_9CCC[i].f_00] != 0) {
+            x = g_C29C + g_9CCC[i].f_00 * 4 + 2;
+            y = g_C29A + g_9CCC[i].f_01 * 4 + 1;
+            FUN_0BAE4(x, y, 7);
+        }
+    }
+    for (i = 0; i < 0x66; i++) {
+        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1
+            && g_9CB0[g_9CC0[i].f_02][g_9CC0[i].f_01][g_9CC0[i].f_00] != 0) {
+            x = g_C29C + g_9CC0[i].f_00 * 4 + 2;
+            y = g_C29A + g_9CC0[i].f_01 * 4 + 1;
+            FUN_0BAE4(x, y, 7);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_9CB0[plane][g_9CC4[i].f_01][g_9CC4[i].f_00] != 0) {
+            x = g_C29C + g_9CC4[i].f_00 * 4 + 2;
+            y = g_C29A + g_9CC4[i].f_01 * 4 + 1;
+            FUN_0BAE4(x, y, 0x8c);
+        }
+    }
+    for (i = 0; i < g_BD92; i++) {
+        if ((g_9EC2[i].f_02 == plane || g_9EC2[i].f_14 == 1)
+            && FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02) == 1) {
+            x = g_C29C + g_9EC2[i].f_00 * 4 + 2;
+            y = g_C29A + g_9EC2[i].f_01 * 4 + 1;
+            if (g_9EC2[i].f_03 != -1) {
+                if (g_9EC2[i].f_03 == g_BD8C)
+                    FUN_0BAE4(x, y, colors[g_9ECA[g_9EC2[i].f_03].f_16]);
+                else {
+                    if (g_9EC2[i].f_03 == 5)
+                        continue;
+                    if (FUN_51E69(i) != 1)
+                        FUN_0BAE4(x, y, colors[g_9ECA[g_9EC2[i].f_03].f_16]);
+                }
+            }
+        }
+    }
+    n = 0;
+    for (i = 0; i < g_BD94; i++) {
+        if ((g_9CBC[i].f_11 == plane || g_9CBC[i].f_11 == 2)
+            && g_9CB0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] != 0) {
+            x = g_C29C + g_9CBC[i].f_0F * 4;
+            y = g_C29A + g_9CBC[i].f_10 * 4;
+            FUN_0B9E0(x + 1, y + 1, x + 3, y + 3, 1);
+            if (g_9CBC[i].f_12 != 5)
+                FUN_0B9E0(x, y, x + 2, y + 2, colors[g_9ECA[g_9CBC[i].f_12].f_16]);
+            else {
+                FUN_0B9E0(x, y, x + 2, y + 2, 0x10);
+                n = 1;
+            }
+        }
+    }
+    switch (plane) {
+    case 0:
+        FUN_1291A();
+        break;
+    case 1:
+        FUN_129A0();
+        break;
+    }
 }
 
 void far FUN_5B0A0(void)
