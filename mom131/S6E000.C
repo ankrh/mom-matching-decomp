@@ -1,4 +1,5 @@
 /*
+ * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws g_BFBC, and advances the frame.
  * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
  * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in g_9CBC's f_12 fields; otherwise returns 0.
@@ -240,7 +241,39 @@ int far FUN_6E3DC(int winner, int loser)
 
 void far FUN_6E80F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1278A();
+    FUN_0B2A7();
+    FUN_1295D();
+    if (g_C5C8 == 0) {
+        FUN_13913(0x45, 0x4B, g_C5D4);
+    }
+    if (g_C5C8 > 0) {
+        if (g_C5C8 < 7) {
+            FUN_6E90E();
+        } else {
+            if (g_C5C8 == 7) {
+                FUN_6E9EA();
+            }
+            if (g_C5C8 < 11) {
+                FUN_6EBC1(1);
+            } else if (g_C5C8 < 19) {
+                if (g_C5C2 != 5 && g_C5C8 == 11 && g_BD9E == 1) {
+                    FUN_2467B(g_C5C6);
+                }
+                FUN_6ED16();
+            } else if (g_C5C8 < 23) {
+                FUN_6EBC1(0);
+            }
+        }
+    }
+    if (g_C5C8 > 6 && g_C5C2 == 5) {
+        FUN_13913(0x45, 0x4B, g_C5D4);
+        FUN_6ED67();
+    }
+    FUN_0C602(5, 5, 0, 0);
+    FUN_0C62F(1);
+    FUN_0CA11(0xA0, 6, g_BFBC);
+    g_C5C8++;
 }
 
 void far FUN_6E90E(void)
