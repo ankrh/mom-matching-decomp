@@ -3,7 +3,8 @@
    * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
    * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
    * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
-   * FUN_4F98D: prepares and draws the road construction screen and its controls. */
+   * FUN_4F98D: prepares and draws the road construction screen and its controls.
+   * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from g_C128 and its start square. */
 #include "MOM.H"
 int far FUN_4F4F0(void)
 {
@@ -232,9 +233,33 @@ void far FUN_4FEDE(int *count, int *units)
     *count = n;
 }
 
-void far FUN_4FF70(int p1, int * p2, int p3, int p4)
+int far FUN_4FF70(int count, int *units, int x, int y)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int dist;
+    int x0;
+    int y0;
+    register int unit;
+    x0 = g_9EC2[units[0]].f_00;
+    y0 = g_9EC2[units[0]].f_01;
+    dist = FUN_10C2A(x0, y0, x, y, g_C6E0, g_C668, 60);
+    if (FUN_ED6A5(x0, y0, g_BD86) == 1)
+        return 0;
+    for (i = 0; i < count; i++) {
+        unit = units[i];
+        g_9EC2[unit].f_0B = 3;
+        g_9EC2[unit].f_09 = x;
+        g_9EC2[unit].f_0A = y;
+        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+            g_9EC2[unit].f_1C = FUN_ED393(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_BD86);
+            if (g_C128 > 0)
+                g_9EC2[unit].f_1C = g_9EC2[unit].f_1C / g_C128;
+            if (g_9EC2[unit].f_1C < 1)
+                g_9EC2[unit].f_1C = 1;
+            g_9EC2[unit].f_1D = g_9EC2[unit].f_00;
+            g_9EC2[unit].f_1E = g_9EC2[unit].f_01;
+            g_9EC2[unit].f_02 = g_BD86;
+        }
+    }
 }
 

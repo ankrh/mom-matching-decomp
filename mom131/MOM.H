@@ -3679,7 +3679,7 @@ int far FUN_4F4F0(void);
 void far FUN_4F897(void);
 void far FUN_4F98D(void);
 void far FUN_4FD24(int, int);
-void far FUN_4FF70(int, int *, int, int);
+int far FUN_4FF70(int, int *, int, int);
 void far FUN_7B5B1(void);
 extern int g_C174;
 void far FUN_493B0(void);
