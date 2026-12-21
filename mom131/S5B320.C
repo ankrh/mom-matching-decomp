@@ -6,6 +6,7 @@
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
  * FUN_5BCC9: lets the player type a name for record idx of g_9CBC, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
+ * FUN_5BEBE: checks a proposed outpost site for terrain, occupied locations, and nearby cities.
  * FUN_5C048: updates each record's visibility for the given player.
  */
 #include "MOM.H"
@@ -321,8 +322,22 @@ void far FUN_5BE73(void)
 
 int far FUN_5BEBE(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int distance;
+    int i;
+    if (FUN_ED6A5(p1, p2, p3) == 1) return 1;
+    for (i = 0; i < 6; i++)
+        if (g_9CC4[i].f_00 == p1 && g_9CC4[i].f_01 == p2) return 3;
+    for (i = 0; i < 30; i++)
+        if (g_9CCC[i].f_02 == p3 && g_9CCC[i].f_01 == p2 && g_9CCC[i].f_00 == p1) return 4;
+    for (i = 0; i < 102; i++)
+        if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 && g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1) return 2;
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_11 == p3) {
+            distance = FUN_10A48(p1, p2, g_9CBC[i].f_0F, g_9CBC[i].f_10, 60);
+            if (distance <= 3) return 5;
+        }
+    }
+    return 0;
 }
 
 void far FUN_5C048(int p1)
