@@ -7,6 +7,8 @@
  *   below it at (x + 12, y + 19).
  * FUN_58D6D: copies up to six entries, initializes the screen, and resets its state.
  * FUN_58DD2: calculates the bounds of a 32 by 32 cell in a two-column grid.
+ * FUN_58E29: checks whether removing item from hero slot's unit would leave it on water with
+ *   nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.
  */
 #include "MOM.H"
 void far FUN_578B0(void)
@@ -213,12 +215,68 @@ void far FUN_58DD2(int n, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 32;
 }
 
-void far FUN_58E29(void)
+int far FUN_58E29(int slot, int item)
 {
-    "This unit will drown if the item is removed.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int ok, count, flag, any, self, unused;
+    unsigned long flags;
+    int other;
+    int units[9];
+    int unit, i;
+    unit = g_9ECA[g_BD8C].f_76[slot].f_00;
+    if (unit == -1) return 1;
+    ok = 0;
+    unused = 0;
+    flag = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    if (flag == 1) {
+        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03,
+                  &count, units);
+        for (i = 0; i < count; i++)
+            if (units[i] != unit && g_019C[g_9EC2[units[i]].f_05].f_14 > 0)
+                flag = 0;
+    }
+    if (flag == 1) {
+        for (i = 0; i < 3; i++) {
+            other = g_9ECA[g_BD8C].f_76[slot].f_10[i];
+            if (other > -1 && other != item) {
+                flags = g_9136[other].f_2E;
+                if ((flags & 0x100) || (flags & 0x20000L))
+                    flag = 0;
+            }
+        }
+    }
+    if (flag == 1 && g_C294 > -1) {
+        flags = g_9136[g_C294].f_2E;
+        if ((flags & 0x100) || (flags & 0x20000L))
+            flag = 0;
+    }
+    if (flag == 1) {
+        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03,
+                  &count, units);
+        self = 0;
+        if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+            self = 1;
+        any = 0;
+        for (i = 0; i < count; i++)
+            if (units[i] != unit)
+                if (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)
+                    any = 1;
+        if (any == 0 && self == 0) {
+            flags = g_9136[item].f_2E;
+            ok = 1;
+            if (flags & 0x20000L)
+                if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                    ok = 0;
+            if (flags & 0x100)
+                if (FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                    ok = 0;
+            if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1)
+                ok = 0;
+        }
+    }
+    if (ok == 1) {
+        FUN_CF622("This unit will drown if the item is removed.");
+        return 0;
+    }
+    return 1;
 }
 
