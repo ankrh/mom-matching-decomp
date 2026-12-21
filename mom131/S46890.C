@@ -1,4 +1,5 @@
 /*
+ * FUN_46890 toggles the selection (f_02) of g_999E entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when g_9446 is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with FUN_4A278 and FUN_473EA.
  * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (FUN_CF036/FUN_CF05D) and redraws the map for g_BD8C.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
@@ -12,11 +13,63 @@
  * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
  */
 #include "MOM.H"
-void far FUN_46890(int p1)
+int far FUN_46890(int index)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int i;
+    int flag;
+    register int unit;
+
+    unit = ((struct s_999E *)&g_999E)[index].f_00;
+    if (g_9EC2[unit].f_0B == 4 || g_9EC2[unit].f_08 < 1)
+        return 0;
+    if (g_9446 == 1 && g_999C > 1 && g_9EC2[unit].f_0B != 6) {
+        count = 0;
+        for (i = 0; i < g_999C; i++) {
+            if (((struct s_999E *)&g_999E)[i].f_02 == 1)
+                count++;
+        }
+        if (count > 1) {
+            for (i = 0; i < g_999C; i++)
+                ((struct s_999E *)&g_999E)[i].f_02 = 0;
+        }
+    }
+    g_9446 = 0;
+    unit = ((struct s_999E *)&g_999E)[index].f_00;
+    if (((struct s_999E *)&g_999E)[index].f_02 == 0) {
+        if (g_9EC2[unit].f_0B > 0) {
+            if (g_9EC2[unit].f_08 > 0) {
+                flag = 1;
+                if (flag == 1) {
+                    ((struct s_999E *)&g_999E)[index].f_02 = 1;
+                    if (g_9EC2[unit].f_0B == 3)
+                        g_C068 = 0;
+                    g_9EC2[unit].f_0B = 0;
+                    g_9EC2[unit].f_07 = 0;
+                    g_9EC2[unit].f_1C = -1;
+                    if (g_9EC2[unit].f_08 < 1) {
+                        ((struct s_999E *)&g_999E)[index].f_02 = 0;
+                        g_9EC2[unit].f_07 = 1;
+                    } else {
+                        g_9444 = 0;
+                        FUN_4D9ED();
+                    }
+                }
+            }
+        } else {
+            if (g_9EC2[unit].f_08 > 0)
+                ((struct s_999E *)&g_999E)[index].f_02 = 1;
+            else
+                ((struct s_999E *)&g_999E)[index].f_02 = 0;
+            g_9EC2[unit].f_0B = 0;
+        }
+    } else {
+        ((struct s_999E *)&g_999E)[index].f_02 = 0;
+    }
+    if (g_9EC2[unit].f_07 == 1)
+        ((struct s_999E *)&g_999E)[index].f_02 = 0;
+    FUN_4A278();
+    FUN_473EA();
 }
 
 void far FUN_46AAC(int p1, int p2, int p3, int * p4, int * p5, int * p6)
