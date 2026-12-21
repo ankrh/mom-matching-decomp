@@ -30,7 +30,8 @@
    * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane.
    * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates.
    FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and g_9CCC records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
-   FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8. */
+   FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
+   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the g_9CC4 sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the g_9CCC records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -706,10 +707,64 @@ void far FUN_M38F59(int plane, int x, int y)
 
 void far FUN_M39336(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    int plane;
+    int j;
+    int x;
+    int y;
+    int i;
+    int level;
+
+    n = 25;
+    for (i = 0; i < 6; i++)
+        FUN_M396D7(i, 0, g_9CC4[i].f_00, g_9CC4[i].f_01, 3, 0, FUN_0FFA8(11) * 50 + 650);
+    for (i = 6; i < 12; i++) {
+        FUN_10336(&g_9CC0[i], &g_9CC0[i - 6], 24);
+        g_9CC0[i].f_02 = 1;
+    }
+    for (i = 0; i < 30; i++) {
+        level = (g_9CCC[i].f_04 - 1) * g_BD98 / 2 / 6 + 1;
+        if (level > 4)
+            level = 4;
+        if (level < 1)
+            level = 1;
+        FUN_M396D7(i + 12, g_9CCC[i].f_02, g_9CCC[i].f_00, g_9CCC[i].f_01, level, g_9CCC[i].f_2D + 1,
+                   g_9CCC[i].f_04 * g_9CCC[i].f_04 * (FUN_0FFA8(11) + 4) * (g_BD98 + 1) / 2);
+    }
+    for (i = 0; i < n; i++) {
+    retry1:
+        plane = FUN_0FFA8(2) - 1;
+        x = FUN_0FFA8(54) + 2;
+        y = FUN_0FFA8(34) + 2;
+        if (FUN_D3F24(x, y, plane) == 1)
+            goto retry1;
+        for (j = 0; j < i + 42; j++)
+            if (FUN_10A48(x, y, g_9CC0[j].f_00, g_9CC0[j].f_01, 60) < 2)
+                goto retry1;
+        if (plane == 0)
+            level = FUN_0FFA8(29) * 50 + 50;
+        else
+            level = FUN_0FFA8(24) * 100 + 100;
+        FUN_M396D7(i + 42, plane, x, y, level, 4, level);
+    }
+    for (i = 0; i < 32; i++) {
+    retry2:
+        plane = FUN_0FFA8(2) - 1;
+        x = FUN_0FFA8(54) + 2;
+        y = FUN_0FFA8(34) + 2;
+        if (FUN_D3F24(x, y, plane) == 1)
+            goto retry2;
+        for (j = 0; j < n + i + 42; j++)
+            if (FUN_10A48(x, y, g_9CC0[j].f_00, g_9CC0[j].f_01, 60) < 2)
+                goto retry2;
+        if (plane == 0)
+            level = FUN_0FFA8(10) * 10;
+        else
+            level = FUN_0FFA8(20) * 10;
+        FUN_M396D7(i + n + 42, plane, x, y, level, 4, level);
+    }
+    for (i = n + 74; i < n + 77; i++)
+        g_9CC0[i].f_03 = 0;
 }
 
 void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int budget)
