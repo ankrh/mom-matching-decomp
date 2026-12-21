@@ -108,6 +108,7 @@ int far FUN_1A2DA(void);
 extern int g_B702;
 int far FUN_F34EA(void);
 /* Records */
+void far FUN_61A99(void);
 int far FUN_51F8A(int);
 unsigned long far FUN_07F43(unsigned, unsigned);
 
