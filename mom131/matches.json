@@ -14,6 +14,7 @@
     {"file": "S068C0.C", "routine": "_FUN_071F5", "target": "0x71F5"},
     {"file": "S068C0.C", "routine": "_FUN_071FA", "target": "0x71FA"},
     {"file": "S068C0.C", "routine": "_FUN_071FF", "target": "0x71FF"},
+    {"file": "S068C0.C", "routine": "_FUN_07215", "target": "0x7215"},
     {"file": "S07240.ASM", "routine": "_FUN_07246", "target": "0x7246"},
     {"file": "S07240.ASM", "routine": "_FUN_0725C", "target": "0x725C"},
     {"file": "S07240.ASM", "routine": "_FUN_0726C", "target": "0x726C"},
