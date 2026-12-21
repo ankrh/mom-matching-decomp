@@ -5,6 +5,7 @@
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
+ * FUN_49F6C selects and draws movement icons for a unit or the selected units.
  * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
  * FUN_4A278 stores and returns a selected unit's f_08, normally the minimum, with special cases.
@@ -302,10 +303,50 @@ void far FUN_49E47(void)
     __emit__(PAD16, PAD16);
 }
 
-void far FUN_49F6C(void)
+int far FUN_49F6C(int x, int y, int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int px, selected;
+    int flags[9], icons[9];
+    int count, i;
+
+    if (g_999C < 1 && unit == -1)
+        return 0;
+    for (i = 0; i < 9; i++)
+        flags[i] = 0;
+    if (unit == -1)
+        FUN_51540(flags);
+    else {
+        selected = unit;
+        FUN_515F8(flags, &selected, 1);
+    }
+    if (FUN_4A0CE() == 1)
+        flags[6] = 1;
+    count = 0;
+    if (flags[6] == 1)
+        icons[count++] = 6;
+    if (flags[5] == 1)
+        icons[count++] = 4;
+    else if (flags[4] == 1)
+        icons[count++] = 0;
+    else {
+        if (flags[1] == 1 && flags[2] == 1)
+            icons[count++] = 5;
+        else {
+            if (flags[1] == 1)
+                icons[count++] = 3;
+            if (flags[2] == 1)
+                icons[count++] = 2;
+        }
+        if (flags[3] == 1)
+            icons[count++] = 1;
+    }
+    if (count == 0)
+        icons[count++] = 8;
+    x += (3 - count) * 10;
+    for (i = 0; i < count; i++) {
+        px = x + i * 10;
+        FUN_13913(px, y, (&g_9978)[icons[i]]);
+    }
 }
 
 int far FUN_4A0CE(void)
