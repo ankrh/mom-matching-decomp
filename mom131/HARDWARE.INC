@@ -26,6 +26,7 @@ DOS_GET_FREE_SPACE EQU 36h      ; get free disk space: DL = drive (0 = current);
                                 ; AX = sectors per cluster (DOS_BAD_DRIVE if none),
 DOS_PRINT_STRING EQU 09h        ; write DS:DX to standard output up to DOS_STRING_END
 DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
+DOS_FREE        EQU 49h         ; free the block at segment ES; CF and AX = error on failure
 DOS_EXIT        EQU 4Ch         ; end the program with return code AL
 
 ; DOS text
