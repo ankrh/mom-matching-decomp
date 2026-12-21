@@ -822,6 +822,7 @@
     {"file": "S493B0.C", "routine": "_FUN_498CB", "target": "0x498CB"},
     {"file": "S493B0.C", "routine": "_FUN_49959", "target": "0x49959"},
     {"file": "S493B0.C", "routine": "_FUN_49C64", "target": "0x49C64"},
+    {"file": "S493B0.C", "routine": "_FUN_49E47", "target": "0x49E47"},
     {"file": "S493B0.C", "routine": "_FUN_49F6C", "target": "0x49F6C"},
     {"file": "S493B0.C", "routine": "_FUN_4A0CE", "target": "0x4A0CE"},
     {"file": "S493B0.C", "routine": "_FUN_4A1D8", "target": "0x4A1D8"},

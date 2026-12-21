@@ -5,6 +5,7 @@
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
+ * FUN_49E47 displays the selected units' movement points and movement icons when movement remains.
  * FUN_49F6C selects and draws movement icons for a unit or the selected units.
  * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
@@ -298,9 +299,29 @@ void far FUN_49C64(int x, int y, int unit)
 
 void far FUN_49E47(void)
 {
-    "Moves:";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16);
+    int moves;
+    g_BC24 = -1;
+    if (g_999C <= 0)
+        return;
+    moves = FUN_4A278();
+    if (!moves)
+        return;
+    g_BC24 = 0xec;
+    FUN_0C54E(1, 1, 0, 0);
+    FUN_0C62F(0);
+    FUN_0C701(0);
+    FUN_0CC63(0xf6, 0xa7, "Moves:");
+    FUN_743C3(0x113, 0xa7, moves, 0);
+    FUN_0DE88(1, 1, 0, 0);
+    FUN_0C62F(0);
+    FUN_0C701(0);
+    FUN_0CC63(0xf6, 0xa8, "Moves:");
+    FUN_743C3(0x113, 0xa8, moves, 0);
+    FUN_0DE88(1, 0, 0, 0);
+    FUN_0C701(0);
+    FUN_0CC63(0xf6, 0xa7, "Moves:");
+    FUN_743C3(0x113, 0xa7, moves, 0);
+    FUN_49F6C(0x11e, 0xa7, -1);
 }
 
 int far FUN_49F6C(int x, int y, int unit)
