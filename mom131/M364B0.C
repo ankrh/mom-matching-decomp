@@ -1,4 +1,5 @@
-/* FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
+/* FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
+   FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
    FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
    * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
    * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
@@ -1815,9 +1816,31 @@ void far FUN_M40378(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M403D9(void)
+int far FUN_M403D9(int x, int y, int unused, int *xs, int *ys)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int lo, hi, row;
+    register int count, dx, dy, col;
+    count = 0;
+    for (dy = -2; dy <= 2; dy++) {
+        row = y + dy;
+        if (row >= 0 && row < 40) {
+            lo = -2;
+            hi = 2;
+            if (dy == -2 || dy == 2) {
+                lo = -1;
+                hi = 1;
+            }
+            for (dx = lo; dx <= hi; dx++) {
+                col = x + dx;
+                if (col < 0) col += 60;
+                if (col >= 60) col -= 60;
+                xs[count] = col;
+                ys[count] = row;
+                count++;
+            }
+        }
+    }
+    return count;
 }
 
 void far FUN_M40465(void)
