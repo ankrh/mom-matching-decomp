@@ -10,6 +10,7 @@
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
+ * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  */
 #include "MOM.H"
@@ -621,8 +622,30 @@ void far FUN_CD083(int p1)
 
 void far FUN_CD1DD(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int a;
+    register int i;
+    register int b;
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_12 == 5) {
+            a = FUN_C1A99(i);
+            b = FUN_CCB59(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11);
+            if (g_9CBC[i].f_0E == 6 || g_9CBC[i].f_1F[0x29 - 0x1F] == 1) {
+                g_9CBC[i].f_15 = (a + b) / 3;
+                if ((a + b) % 3) {
+                    g_9CBC[i].f_15 = g_9CBC[i].f_15 + 1;
+                }
+            } else {
+                g_9CBC[i].f_15 = (a + b) / 2;
+                if ((a + b) % 2) {
+                    g_9CBC[i].f_15 = g_9CBC[i].f_15 + 1;
+                }
+            }
+            if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
+                g_9CBC[i].f_15 = g_9CBC[i].f_14;
+            }
+        }
+    }
 }
 
 void far FUN_CD376(int p1)
