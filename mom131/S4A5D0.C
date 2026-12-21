@@ -10,7 +10,7 @@
  * FUN_4AB9F: resets and draws four graphics, choosing the last by special_action.
  * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
  * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
- *   into g_C6E0/g_C668 (FUN_CE51E, or FUN_10C2A toward f_1D, f_1E), drops the steps up to the
+ *   into path_x/path_y (FUN_CE51E, or FUN_10C2A toward f_1D, f_1E), drops the steps up to the
  *   unit's own position, and sets path_shown when steps remain; returns 0 when there is none.
  * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
  */
@@ -180,14 +180,14 @@ int far FUN_4AC99(int unit)
     result = FUN_72A63(n, units, buf);
     if (unit_list[unit].road_turns_left == -1) {
         num_path_steps = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
-            x, y, f09, f0A, g_BD86, g_C6E0, g_C668, g_C5F0, 1, 0x1e, result, n, f03);
+            x, y, f09, f0A, g_BD86, path_x, path_y, path_move_costs, 1, 0x1e, result, n, f03);
     } else {
         f1D = unit_list[unit].road_from_x;
         f1E = unit_list[unit].road_from_y;
-        num_path_steps = FUN_10C2A(f1D, f1E, f09, f0A, g_C6E0, g_C668, 0x3c);
+        num_path_steps = FUN_10C2A(f1D, f1E, f09, f0A, path_x, path_y, 0x3c);
         found = -1;
         for (i = 0; i < num_path_steps; i++) {
-            if (g_C6E0[i] == x && g_C668[i] == y) {
+            if (path_x[i] == x && path_y[i] == y) {
                 found = i;
                 break;
             }
@@ -195,8 +195,8 @@ int far FUN_4AC99(int unit)
         if (found != -1) {
             num_path_steps = num_path_steps - found - 1;
             for (i = 0; i < num_path_steps; i++) {
-                g_C6E0[i] = g_C6E0[found + i + 1];
-                g_C668[i] = g_C668[found + i + 1];
+                path_x[i] = path_x[found + i + 1];
+                path_y[i] = path_y[found + i + 1];
             }
         }
     }

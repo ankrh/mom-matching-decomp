@@ -161,7 +161,7 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
                 FUN_0AD61();
                 FUN_CF05D(player, unit_list[list[i]].x, unit_list[list[i]].y,
                           unit_list[list[i]].dest_x, unit_list[list[i]].dest_y, plane,
-                          g_C6E0, g_C668, g_C5F0);
+                          path_x, path_y, path_move_costs);
                 break;
             }
         }

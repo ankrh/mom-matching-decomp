@@ -942,7 +942,7 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
             if (ratio < 1) ratio = 1;
             if (ratio > best) {
                 if (f10 == 0 || FUN_CE51E(0, 0, 0, 0, 0, 0, a, b, ai_target_x[i], ai_target_y[i], f2,
-                        g_C6E0, g_C668, g_C5F0, 1, 4, count, count, f3) > 0) {
+                        path_x, path_y, path_move_costs, 1, 4, count, count, f3) > 0) {
                     best = ratio;
                     bestIdx = i;
                 }

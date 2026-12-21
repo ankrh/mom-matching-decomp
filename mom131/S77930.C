@@ -337,7 +337,7 @@ int far FUN_783B3(int unit)
     fA = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
     FUN_453FB(x, y, plane, owner, &count, units);
-    result = FUN_C5E36(x, y, f9, fA, plane, g_C6E0, g_C668);
+    result = FUN_C5E36(x, y, f9, fA, plane, path_x, path_y);
     total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
@@ -349,7 +349,7 @@ int far FUN_783B3(int unit)
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
             unit_list[units[i]].order = 3;
-            unit_list[units[i]].road_turns_left = FUN_ED393(g_C6E0[0], g_C668[0], plane);
+            unit_list[units[i]].road_turns_left = FUN_ED393(path_x[0], path_y[0], plane);
             unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left / total;
             unit_list[units[i]].road_from_x = x;
             unit_list[units[i]].road_from_y = y;

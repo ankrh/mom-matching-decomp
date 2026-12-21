@@ -4,7 +4,7 @@
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
    FUN_74699(): resets g_C58A, active_tile_shown, mouse_tile_shown, combat_turn_started, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(g_C434) if
    g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
-   FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (g_C5E0, g_C5DE), then
+   FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
    FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
    FUN_7510F(a, b, c, d): index of the first of g_BD94 city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
@@ -159,8 +159,8 @@ int far FUN_74727(int player_idx)
     for (i = 0; i < g_C588; i++) {
         if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
             unit = battle_units[i].unit_idx;
-            unit_list[unit].x = g_C5E0;
-            unit_list[unit].y = g_C5DE;
+            unit_list[unit].x = attack_from_x;
+            unit_list[unit].y = attack_from_y;
             battle_units[i].status = 0;
         }
     }

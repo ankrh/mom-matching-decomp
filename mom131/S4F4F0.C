@@ -13,7 +13,7 @@ int road_builder_unit;
 int road_ok_control;
 int road_path_color_phase; /* 0..3: first of the 4 cycling colors the path is drawn with */
 int map_cancel_control;
-int road_path_length; /* squares in g_C6E0/g_C668, at most 10 */
+int road_path_length; /* squares in path_x/path_y, at most 10 */
 int road_turns; /* turns to build the road; -1 blocked by water */
 int road_dest_y;
 int road_dest_x;
@@ -222,8 +222,8 @@ void far FUN_4FBBF(void)
     x1 += xoff;
     y1 += yoff;
     for (i = 0; i < road_path_length; i++) {
-        x = g_C6E0[i];
-        dy = g_C668[i];
+        x = path_x[i];
+        dy = path_y[i];
         x -= g_BD8A;
         if (x < -30) x = x + 60;
         skip = 0;
@@ -247,11 +247,11 @@ int far FUN_4FD24(int x, int y)
     int status, lowest, copy;
     register int turns, i;
     if (square_explored[g_BD86][y][x] == 0) return 0;
-    road_path_length = FUN_10C2A(road_start_x, road_start_y, x, y, g_C6E0, g_C668, 60);
+    road_path_length = FUN_10C2A(road_start_x, road_start_y, x, y, path_x, path_y, 60);
     if (road_path_length > 10) road_path_length = 10;
     if (road_path_length > 0) {
-        road_dest_x = g_C6E0[road_path_length - 1];
-        road_dest_y = g_C668[road_path_length - 1];
+        road_dest_x = path_x[road_path_length - 1];
+        road_dest_y = path_y[road_path_length - 1];
     } else {
         road_dest_x = road_start_x;
         road_dest_y = road_start_y;
@@ -267,7 +267,7 @@ int far FUN_4FD24(int x, int y)
     }
     road_turns = turns;
     for (i = 0; i < road_path_length; i++) {
-        turns = FUN_ED393(g_C6E0[i], g_C668[i], g_BD86);
+        turns = FUN_ED393(path_x[i], path_y[i], g_BD86);
         if (turns < 0) {
             road_path_length = i + 1;
             status = -1;
@@ -327,7 +327,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
     register int unit;
     x0 = unit_list[units[0]].x;
     y0 = unit_list[units[0]].y;
-    dist = FUN_10C2A(x0, y0, x, y, g_C6E0, g_C668, 60);
+    dist = FUN_10C2A(x0, y0, x, y, path_x, path_y, 60);
     if (FUN_ED6A5(x0, y0, g_BD86) == 1)
         return 0;
     for (i = 0; i < count; i++) {

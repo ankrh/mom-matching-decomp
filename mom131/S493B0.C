@@ -58,7 +58,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     }
     FUN_493B0();
     if (path_shown == 1)
-        FUN_4AEA5(num_path_steps, g_C6E0, g_C668);
+        FUN_4AEA5(num_path_steps, path_x, path_y);
     FUN_447D4();
     FUN_49E47();
 }

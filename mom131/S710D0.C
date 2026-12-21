@@ -1,8 +1,8 @@
 /*
-   FUN_710D0: plans a path (g_C6E0, g_C668) for a player's stack of units to (x, y), moves it with
+   FUN_710D0: plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with
    FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs
-   (g_C5F0) and updates its orders; returns 1 if the stack moved, else 0.
-   FUN_719EF: moves a player's stack of units along a path (g_C6E0, g_C668), animating each step
+   (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
+   FUN_719EF: moves a player's stack of units along a path (path_x, path_y), animating each step
    on the map when it can be seen and calling FUN_7216E for contacts at each square.
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (unit_list) and
    cities (city_list) within range, marks each pair of players as having met (wizard_records f_128), calls
@@ -17,15 +17,15 @@
    below 1; returns 0 when no unit of the list has an owner.
  */
 #include "MOM.H"
-int g_C5DC;
-int g_C5DE;
-int g_C5E0;
+int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from entering */
+int attack_from_y;
+int attack_from_x;
 char g_C5E2[10];
-int g_C5EC;
-int g_C5EE;
-signed char g_C5F0[120];
-signed char g_C668[120];
-signed char g_C6E0[186];
+int attack_defender; /* the attacked unit, or the city's owner, or 5 for a lair */
+int attack_lead_unit;
+signed char path_move_costs[120]; /* per path step: halves of a move, or turns when building a road */
+signed char path_y[120];
+signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
 
 int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,
                   int *units)
@@ -73,18 +73,18 @@ fail:
     case 0:
     case 3:
         n = FUN_CE51E(stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], ux, uy, x, y,
-                      plane, g_C6E0, g_C668, g_C5F0, 1, cnt, nmov, count, player);
+                      plane, path_x, path_y, path_move_costs, 1, cnt, nmov, count, player);
         break;
     case 2:
         tx = unit_list[unit].road_from_x;
         ty = unit_list[unit].road_from_y;
         if (player == g_BD8C)
-            n = FUN_10C2A(tx, ty, x, y, g_C6E0, g_C668, 60);
+            n = FUN_10C2A(tx, ty, x, y, path_x, path_y, 60);
         else
-            n = FUN_C5E36(tx, ty, x, y, plane, g_C6E0, g_C668);
+            n = FUN_C5E36(tx, ty, x, y, plane, path_x, path_y);
         idx = -1;
         for (i = 0; i < n; i++) {
-            if (g_C6E0[i] == ux && g_C668[i] == uy) {
+            if (path_x[i] == ux && path_y[i] == uy) {
                 idx = i;
                 break;
             }
@@ -92,8 +92,8 @@ fail:
         if (idx != -1) {
             n = n - idx - 1;
             for (i = 0; i < n; i++) {
-                g_C6E0[i] = g_C6E0[idx + i + 1];
-                g_C668[i] = g_C668[idx + i + 1];
+                path_x[i] = path_x[idx + i + 1];
+                path_y[i] = path_y[idx + i + 1];
             }
         }
         div = 0;
@@ -109,11 +109,11 @@ fail:
             }
         }
         for (i = 0; i < n; i++) {
-            g_C5F0[i] = FUN_ED393(g_C6E0[i], g_C668[i], plane);
+            path_move_costs[i] = FUN_ED393(path_x[i], path_y[i], plane);
             if (div > 0)
-                g_C5F0[i] = g_C5F0[i] / div;
-            if (g_C5F0[i] == 0)
-                g_C5F0[i] = 1;
+                path_move_costs[i] = path_move_costs[i] / div;
+            if (path_move_costs[i] == 0)
+                path_move_costs[i] = 1;
         }
         idx = 1;
         for (i = 0; i < count; i++) {
@@ -128,7 +128,7 @@ fail:
                 FUN_BFB90(unit_list[units[i]].x, unit_list[units[i]].y, plane);
                 FUN_C5A51(unit_list[units[i]].x, unit_list[units[i]].y, plane);
             } else {
-                unit_list[units[i]].road_turns_left = g_C5F0[0];
+                unit_list[units[i]].road_turns_left = path_move_costs[0];
                 idx = 1;
             }
             if (idx == 1)
@@ -142,33 +142,33 @@ fail:
         goto fail;
     keep = 0;
     flag = 0;
-    g_C5DC = 0;
-    FUN_73940(player, g_C6E0, g_C668, plane, g_C5F0, cnt, &found, &flag, &n, &keep, units,
+    spell_ward_blocked = 0;
+    FUN_73940(player, path_x, path_y, plane, path_move_costs, cnt, &found, &flag, &n, &keep, units,
               count);
     cost = 0;
     for (i = 0; i < n; i++)
-        cost = cost + g_C5F0[i];
-    g_C5DE = n > 1 ? (g_C5E0 = g_C6E0[n - 2], g_C668[n - 2]) : (g_C5E0 = ux, uy);
+        cost = cost + path_move_costs[i];
+    attack_from_y = n > 1 ? (attack_from_x = path_x[n - 2], path_y[n - 2]) : (attack_from_x = ux, uy);
     if (n > 0)
         FUN_719EF(player, plane, n, px, py, units, count);
     else {
         cost = 0;
         keep = 0;
     }
-    if (g_C5DC == 1 && player == g_BD8C)
+    if (spell_ward_blocked == 1 && player == g_BD8C)
         FUN_7433F();
     if (flag == 1 || forced == 1) {
         lead = unit;
         g_C044 = 0;
-        g_C5EE = lead;
-        g_C5EC = found;
+        attack_lead_unit = lead;
+        attack_defender = found;
         if (combat_target_type == 5) {
             switch (FUN_62084(combat_target_idx, player)) {
             case 0:
                 for (i = 0; i < count; i++) {
                     if (unit_list[units[i]].x == g_C480 && unit_list[units[i]].y == g_C47E) {
-                        unit_list[units[i]].x = g_C5E0;
-                        unit_list[units[i]].y = g_C5DE;
+                        unit_list[units[i]].x = attack_from_x;
+                        unit_list[units[i]].y = attack_from_y;
                     }
                 }
                 break;
@@ -177,8 +177,8 @@ fail:
                 break;
             case 99:
                 for (i = 0; i < count; i++) {
-                    unit_list[units[i]].x = g_C5E0;
-                    unit_list[units[i]].y = g_C5DE;
+                    unit_list[units[i]].x = attack_from_x;
+                    unit_list[units[i]].y = attack_from_y;
                 }
                 break;
             }
@@ -266,7 +266,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         visible = 1;
     if (player != g_BD8C && enemy_moves == 1) {
         for (i = 0; i < n && visible == 0; i++) {
-            if (FUN_6D9A2(g_C6E0[i], g_C668[i], plane) == 1)
+            if (FUN_6D9A2(path_x[i], path_y[i], plane) == 1)
                 visible = 1;
         }
         if (visible == 1) {
@@ -319,8 +319,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     unit = units[j];
     cx = unit_list[unit].x;
     cy = unit_list[unit].y;
-    k = g_C6E0[n - 1];
-    ny = g_C668[n - 1];
+    k = path_x[n - 1];
+    ny = path_y[n - 1];
     for (i = 0; i < count; i++) {
         unit_list[units[i]].x = k;
         unit_list[units[i]].y = ny;
@@ -344,8 +344,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         FUN_C5A51(cx, cy, plane);
     }
     for (i = 0; i < n; i++) {
-        tx = g_C6E0[i];
-        ty = g_C668[i];
+        tx = path_x[i];
+        ty = path_y[i];
         dx = 0;
         if (tx > cx) {
             if (cx == 0 && tx == 59) {
@@ -444,8 +444,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
             }
         }
         FUN_7216E(player, cx, cy, plane, moves);
-        lx = g_C6E0[i];
-        ly = g_C668[i];
+        lx = path_x[i];
+        ly = path_y[i];
     }
     FUN_0B2A7();
     FUN_D24E0();

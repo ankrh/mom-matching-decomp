@@ -222,7 +222,7 @@ int far FUN_74096(int p1, int *p2, int *p3)
     b = *p2;
     status = FUN_740F9(p1, &b, p3, &c, values);
     if (status == 1) {
-        g_C5DC = 1;
+        spell_ward_blocked = 1;
         result = 1;
     }
     return result;
@@ -234,14 +234,14 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
     register int i;
     register int *units = p3;
     for (i = 0; i < 5; i++)
-        g_C6E0[0xB4 + i] = 0;
+        path_x[0xB4 + i] = 0;
     count = *p2;
     found = 0;
     if ((signed char)city_list[p1].city_spells[0x4C - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x10) {
-                    g_C6E0[0xB4] = 1;
+                    path_x[0xB4] = 1;
                     found = 1;
                 }
             }
@@ -251,7 +251,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x11) {
-                    g_C6E0[0xB5] = 1;
+                    path_x[0xB5] = 1;
                     found = 1;
                 }
             }
@@ -262,12 +262,12 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x12) {
                     units[i] = -1;
-                    g_C6E0[0xB6] = 1;
+                    path_x[0xB6] = 1;
                     found = 1;
                 } else {
                     flags = unit_list[units[i]].mutations;
                     if (flags & 0x1C) {
-                        g_C6E0[0xB6] = 1;
+                        path_x[0xB6] = 1;
                         found = 1;
                     }
                 }
@@ -278,7 +278,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x13) {
-                    g_C6E0[0xB7] = 1;
+                    path_x[0xB7] = 1;
                     found = 1;
                 }
             }
@@ -289,12 +289,12 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x14) {
                     units[i] = -1;
-                    g_C6E0[0xB8] = 1;
+                    path_x[0xB8] = 1;
                     found = 1;
                 } else {
                     flags = unit_list[units[i]].mutations;
                     if (flags & 0x20) {
-                        g_C6E0[0xB8] = 1;
+                        path_x[0xB8] = 1;
                         found = 1;
                     }
                 }
@@ -310,12 +310,12 @@ void far FUN_7433F(void)
     int current;
     count = 0;
     for (i = 0; i < 5; i++)
-        if (g_C6E0[0xB4 + i])
+        if (path_x[0xB4 + i])
             count++;
     strcpy(g_C7FC, "A ");
     current = 0;
     for (i = 0; i < 5; i++) {
-        if (g_C6E0[0xB4 + i]) {
+        if (path_x[0xB4 + i]) {
             FUN_62B5C(&current, count, g_C7FC);
             strcat(g_C7FC, g_1EE4[9 + i]);
         }

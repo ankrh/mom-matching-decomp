@@ -24,8 +24,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     attacker = p1;
     defender = p2;
     for (i = 0; i < count; i++) {
-        unit_list[units[i]].x = g_C5E0;
-        unit_list[units[i]].y = g_C5DE;
+        unit_list[units[i]].x = attack_from_x;
+        unit_list[units[i]].y = attack_from_y;
     }
     if (attacker == 5) {
         switch (combat_target_type) {
@@ -242,8 +242,8 @@ int far FUN_73718(int attacker, int unit, int plane)
     y = unit_list[u].y;
     z = plane;
     defender = unit_list[attacker].owner;
-    g_C5E0 = x;
-    g_C5DE = y;
+    attack_from_x = x;
+    attack_from_y = y;
     combat_target_type = 0;
     FUN_453FB(x, y, z, g_BD8C, &count, units);
     FUN_72D60(g_BD8C, defender, count, units);

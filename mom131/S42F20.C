@@ -34,7 +34,7 @@ int special_action; /* -1 none, 0 build road, 1 found an outpost, 2 Purify, 9 Me
 int next_turn_control;
 int group_unit_controls[9];
 int g_C064;
-int num_path_steps; /* squares in g_C6E0/g_C668 */
+int num_path_steps; /* squares in path_x/path_y */
 int path_shown; /* 1 while the group's go-to path is drawn */
 int done_control;
 int wait_control;

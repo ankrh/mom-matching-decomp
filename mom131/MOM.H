@@ -2981,10 +2981,10 @@ extern int chaos_node_aura_picture, dispels_non_chaos_picture, chaos_surge_pictu
 /* S6FA80.C */
 extern char *g_C5DA, *g_C5D8, *g_C5D6;
 /* S710D0.C */
-extern signed char g_C6E0[], g_C668[], g_C5F0[];
-extern int g_C5EE, g_C5EC;
+extern signed char path_x[], path_y[], path_move_costs[];
+extern int attack_lead_unit, attack_defender;
 extern char g_C5E2[];
-extern int g_C5E0, g_C5DE, g_C5DC;
+extern int attack_from_x, attack_from_y, spell_ward_blocked;
 /* S744A0.C */
 extern int combat_turn_started;
 /* S78920.C */
