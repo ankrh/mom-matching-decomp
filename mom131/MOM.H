@@ -1972,6 +1972,7 @@ extern unsigned char g_7011[][5];
 extern unsigned char far *g_9CA8;
 extern signed char g_7034[];
 extern long g_7048;
+extern int g_704C[];
 extern int g_BDBE;
 extern int g_CB5E;
 extern int g_CB82[];
