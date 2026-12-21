@@ -8,6 +8,7 @@
    FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 g_019C units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
+   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D9C forbidden list, nor needing one through the g_938C f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
 void far FUN_418B0(void)
@@ -455,9 +456,36 @@ int far FUN_42C28(int p1, int p2)
     return result;
 }
 
-void far FUN_42CB8(void)
+int far FUN_42CB8(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int result, race, allowed[36];
+    register int i, building, j;
+
+    building = p2;
+    for (i = 0; i < 36; i++)
+        allowed[i] = 1;
+    race = g_9CBC[g_9644].f_0E;
+    result = -1;
+    if (g_9CBC[g_9644].f_1F[g_938C[building].f_14] != 1
+        || g_9CBC[g_9644].f_1F[g_938C[building].f_16] != 1) {
+        for (j = 0; j < ((int *)&g_1D9C[race])[-10]; j++)
+            allowed[((int *)&g_1D9C[race])[j - 9]] = 0;
+        for (i = 0; i < 50; i++) {
+            for (j = 0; j < 36; j++) {
+                if (g_938C[j].f_14 > 100) {
+                    if (allowed[g_938C[j].f_16] == 0)
+                        allowed[j] = 0;
+                } else {
+                    if (allowed[g_938C[j].f_14] == 0)
+                        allowed[j] = 0;
+                    if (allowed[g_938C[j].f_16] == 0)
+                        allowed[j] = 0;
+                }
+            }
+        }
+        if (allowed[building] == 1)
+            result = building;
+    }
+    return result;
 }
 
