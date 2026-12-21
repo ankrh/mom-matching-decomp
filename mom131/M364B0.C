@@ -12,7 +12,8 @@
    * FUN_M3EE54 builds two block grids for a map plane.
    FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
    FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
-   FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59. */
+   FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
+   FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -471,11 +472,37 @@ int far FUN_M38C0F(int index)
     return 0;
 }
 
-void far FUN_M38CF9(void)
+void far FUN_M38CF9(int count, char far *xs, char far *ys, int plane, char far *kind)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int a;
+    int b;
+    int c;
+    int i;
+
+    a = 0;
+    b = 0;
+    c = 0;
+    for (i = 0; i < count; i++) {
+        if (g_9CDC[plane][ys[i]][xs[i]] == 0) a++;
+        if (g_9CDC[plane][ys[i]][xs[i]] == 0xA4 || g_9CDC[plane][ys[i]][xs[i]] == 0xA5) b++;
+        if (g_9CDC[plane][ys[i]][xs[i]] == 0xA2 || g_9CDC[plane][ys[i]][xs[i]] == 0xA3) c++;
+    }
+    a = FUN_0FFA8(25);
+    b = FUN_0FFA8(15);
+    c = FUN_0FFA8(15);
+    if (b > a && b > c) {
+        g_9CDC[plane][ys[0]][xs[0]] = 0xAA;
+        *kind = 2;
+        FUN_M38F59(plane, xs[0], ys[0]);
+    } else if (a > c) {
+        g_9CDC[plane][ys[0]][xs[0]] = 0xA8;
+        *kind = 0;
+        FUN_M38F59(plane, xs[0], ys[0]);
+    } else {
+        g_9CDC[plane][ys[0]][xs[0]] = 0xA9;
+        *kind = 1;
+        FUN_M38F59(plane, xs[0], ys[0]);
+    }
 }
 
 void far FUN_M38F59(int plane, int x, int y)
