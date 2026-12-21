@@ -3,6 +3,7 @@
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
+ * FUN_70EA3 checks the four neighboring coordinates for a matching tile.
  */
 #include "MOM.H"
 void far FUN_6FA80(void)
@@ -171,8 +172,21 @@ void far FUN_70E6B(void)
     FUN_0C63A(1);
 }
 
-void far FUN_70EA3(void)
+int far FUN_70EA3(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int nx;
+    if (y - 1 > 0 && FUN_EDDC7(x, y - 1, plane) == 1)
+        return 1;
+    if (y + 1 < 40 && FUN_EDDC7(x, y + 1, plane) == 1)
+        return 1;
+    nx = (x + 1) % 60;
+    if (FUN_EDDC7(nx, y, plane) == 1)
+        return 1;
+    nx = x - 1;
+    if (nx < 0)
+        nx = 59;
+    if (FUN_EDDC7(nx, y, plane) == 1)
+        return 1;
+    return 0;
 }
 
