@@ -1,4 +1,5 @@
 /*
+ * FUN_E51D0: runs player p's AI turn: sets g_7116 if the player has g_9ECA f_49E or f_158 3+ and no f_4B0, sets g_D48E to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points g_D3F0/g_D3EE/g_D3EC at the player's g_8890 region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with g_019C f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
@@ -30,14 +31,52 @@
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
 #include "MOM.H"
-void far FUN_E51D0(int p1)
+void far FUN_E51D0(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0);
+    int plane;
+    register int i;
+
+    g_7116 = 0;
+    if ((g_9ECA[p].f_49E[0] >= 3 || g_9ECA[p].f_158[0] >= 3) && g_9ECA[p].f_4B0[0] == 0)
+        g_7116 = 1;
+    FUN_CD58D();
+    g_9096 = 0;
+    g_D48E = g_BD90 / 30 + 2;
+    if (g_D48E > 9)
+        g_D48E = 9;
+    FUN_E875E(p);
+    FUN_E8AAE(p);
+    FUN_E8CD7();
+    FUN_E8501(plane, p);
+    for (plane = 0; plane < 2; plane++) {
+        g_D3F0 = g_8890[plane].f_00 + p * 180;
+        g_D3EE = g_8890[plane].f_3C + p * 180;
+        g_D3EC = g_8890[plane].f_78 + p * 180;
+        for (i = 1; i < 60; i++) {
+            FUN_E7F76(p, i, plane);
+            FUN_E8E27(plane);
+            FUN_E9006();
+            FUN_E956F(p);
+            FUN_E9831(p, i);
+            FUN_E9BF0(i, plane);
+            FUN_E9DF8(i);
+            FUN_E7440(p, i, plane);
+            FUN_E6B00(i, plane, p);
+            if (g_D3EC[i] >= 5 || g_D3EC[i] == 1 || g_D3EC[i] == 4 || g_D3EC[i] == 3)
+                FUN_E6EF1(p, plane);
+            if (g_D3EC[i] >= 5 || g_D3EC[i] == 1)
+                FUN_E6E11(i, plane, p);
+            FUN_E53DD(i, plane, p);
+            if (g_D3EC[i] == 1 || g_D3EC[i] == 2 || g_D3EC[i] >= 5)
+                FUN_E54D2(p, plane, i);
+        }
+        FUN_E5C84(p, plane);
+        FUN_E60B6(p, plane);
+    }
+    FUN_0AD61();
 }
 
-void far FUN_E53DD(void)
+void far FUN_E53DD(int p1, int p2, int p3)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
 }
@@ -548,7 +587,7 @@ void far FUN_E6E11(int a, int b, int c)
     }
 }
 
-void far FUN_E6EF1(void)
+void far FUN_E6EF1(int p1, int p2)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
