@@ -22,7 +22,8 @@
    * FUN_071FA: returns without doing anything.
    * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
    * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from g_I1D3A on, and the "Charges" label beside the selected entry g_I1D1E.
-   * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time. */
+   * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
+   * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel). */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -522,12 +523,67 @@ void far FUN_I08635(void)
     }
 }
 
-void far FUN_I08875(void)
+char far FUN_I08875(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int result, input, done, cancel, j, x, y, up, down;
+    int fields[26];
+    register int i;
+    x = 28;
+    y = 12;
+    FUN_138DC(g_I1F88);
+    FUN_0F280();
+    g_I1D1E = -1;
+    FUN_1E9D3();
+    FUN_224B9(FUN_I08635, 2);
+    cancel = FUN_1DCC9(187, 168, 205, 199, (char *)-1, -1);
+    up = FUN_1DCC9(42, 16, 57, 31, (char *)-1, -1);
+    down = FUN_1DCC9(286, 16, 301, 31, (char *)-1, -1);
+    for (i = 0; i < 26; i++) fields[i] = -1000;
+    FUN_0C54E(3, 15);
+    for (i = 0; i + g_I1D3A < g_I1C6C && i < 26; i++)
+        fields[i] = FUN_1DCC9(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, g_I02B6 + 0x43, -1);
+    done = 0;
+    while (done == 0) {
+        input = FUN_1FC38();
+        if (input == up && g_I1D3A > 0) g_I1D3A -= 26;
+        if (input == down && g_I1C6C - g_I1D3A > 33) g_I1D3A += 26;
+        if (input == cancel) {
+            result = 0;
+            done = 1;
+        }
+        for (i = 0; i < 26; i++) {
+            if (fields[i] == input) {
+                result = ((unsigned char *)g_I1BFC)[i];
+                g_I1D1E = i;
+                g_I1D3E[g_I1D3C].f_2B = ((unsigned char *)g_I1BFC)[i + g_I1D3A];
+                result = ((unsigned char *)g_I1BFC)[i + g_I1D3A];
+                g_I1D3E[g_I1D3C].f_2C = 0;
+                FUN_1E9D3();
+                if (i > 12) done = 1; else done = 0;
+                if (i == 0) i = 1;
+                for (j = 0; j < 4; j++)
+                    fields[j] = FUN_1DB79(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, g_I02B6 + 0x43, g_I1BF2[j], g_I02B6 + 0x43, -1);
+                while (g_I1D3E[g_I1D3C].f_2C == 0) {
+                    input = FUN_1FC38();
+                    for (j = 0; j < 4; j++)
+                        if (fields[j] == input) g_I1D3E[g_I1D3C].f_2C = j + 1;
+                    if (g_I1D3E[g_I1D3C].f_2C == 0) {
+                        FUN_1278A();
+                        FUN_I08635();
+                        FUN_06DC3();
+                    }
+                }
+                done = 1;
+                break;
+            }
+        }
+        if (done == 0) {
+            FUN_1278A();
+            FUN_I08635();
+            FUN_06DC3();
+        }
+    }
+    return result;
 }
 
 void far FUN_I08BCC(int n)

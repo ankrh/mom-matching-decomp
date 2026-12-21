@@ -26,6 +26,7 @@ extern int g_I1D24, g_I1D28, g_I1D38;
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
 extern struct s_I1D3E far *g_I1D3E;
 extern char far *g_I1D4E;
+char far FUN_I08875(void);
 void far FUN_I08BCC(int);
 void far FUN_I08D1D(int);
 int far FUN_I08C8D(int, int *, int);
