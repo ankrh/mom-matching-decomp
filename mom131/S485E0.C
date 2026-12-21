@@ -1,4 +1,5 @@
 /* FUN_485E0 returns zero.
+   FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection.
    FUN_486FD sorts the unit list by combat strength and chooses its first selected unit.
    FUN_48876 builds the unit list for a player and position, selecting units that can act.
    FUN_489B8 centers or adjusts the viewport around a position and redraws the map.
@@ -14,10 +15,36 @@ int far FUN_485E0(void)
     return 0;
 }
 
-void far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
+int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int unit;
+    int count;
+    int list[9];
+    register int i;
+    register int chosen;
+    g_9446 = 1;
+    FUN_48876(p1, p4, p5, p6);
+    if (g_999C == 0) return 0;
+    FUN_486FD();
+    g_C068 = 0;
+    chosen = -1;
+    if (p1 == g_BD8C) {
+        for (i = 0; i < g_999C; i++) {
+            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            if (g_9EC2[unit].f_0B == 3) chosen = unit;
+            else { chosen = -1; break; }
+        }
+    }
+    if (chosen != -1) FUN_4AC99(chosen);
+    unit = g_BD8E;
+    p5 = g_9EC2[g_BD8E].f_00;
+    p6 = g_9EC2[g_BD8E].f_01;
+    FUN_489B8(p2, p3, p5, p6, p4);
+    FUN_473EA();
+    FUN_47441(&count, list);
+    FUN_48B72(count, list);
+    FUN_45805(count, list, p4);
+    if (g_999C < 1) g_C068 = 0;
 }
 
 void far FUN_486FD(void)
