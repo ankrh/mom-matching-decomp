@@ -38,7 +38,7 @@ int g_7844 = -1;
  * at segment g_E7FE, and copies its colours first..last (all 256 if first is -1) into the shadow
  * palette, flagging each entry whose red, green or blue changes.
  * The loaded entry (segment g_E7FC) holds the 300h colour bytes, then from paragraph 30h on the
- * tables g_E828, g_E826 and g_E824, and from paragraph 150h the remap specifications g_E7E2.
+ * tables color_sets_seg, g_E826 and cursor_shapes_seg, and from paragraph 150h the remap specifications g_E7E2.
  * Arguments on the stack: p at [bp+6], first at [bp+8], last at [bp+0Ah]. Locals start and
  * count: the first entry and the number of entries. Returns nothing. Changes AX, BX, CX, DX
  * (C convention); the assembly saves SI, DI, ES and DS.
@@ -48,10 +48,10 @@ void far FUN_0F19E(int p, int first, int last)
     int count, start;
     /* Load the entry and point the tables that follow its colours. */
     g_E7FC = FUN_08266(g_E7EA, p + 2, g_E7FE);
-    g_E828 = g_E7FC + 0x30;
-    g_E826 = g_E828 + 0x10;
-    g_E824 = g_E826 + 0x10;
-    g_E7E2 = g_E824 + 0x100;
+    color_sets_seg = g_E7FC + 0x30;
+    g_E826 = color_sets_seg + 0x10;
+    cursor_shapes_seg = g_E826 + 0x10;
+    g_E7E2 = cursor_shapes_seg + 0x100;
     if (first == -1) { start = 0; count = 0x100; }
     else { start = first; count = last - first + 1; }
     /* Assembly: DS switched, with string moves (ASSEMBLY.md). */

@@ -20,7 +20,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_78A8
 _g_78A8 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _g_760C:WORD                    ; segment of the EMS page frame
-        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
@@ -64,7 +64,7 @@ pic_frame       EQU     <word ptr [bp+14h]>     ; FUN_16980 only: number of the 
 ;
 ; Draws frame frame ([bp+14h]) of a picture in EMS, whose header in conventional memory is at
 ; segment header ([bp+12h]), at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment g_76EC: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
+; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame. Maps the frame's pages
 ; into the page frame, then draws as FUN_16452 does, moving the mapping on by three pages
 ; (FUN_16C78) whenever a column starts past the third; a picture with remap colours goes to
@@ -192,13 +192,13 @@ L16A43:
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
@@ -598,7 +598,7 @@ _FUN_16C78 ENDP
 ;
 ; Draws a frame whose first column is at DS:SI, which FUN_16980 has mapped into the EMS page
 ; frame, as FUN_16687 does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment g_76EC, width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
+; segment draw_page_seg, width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame; a pixel of colour E8h-FFh
 ; recolours the pixel already on the page through colour-remap table (colour - E8h), at
 ; segment g_E7E4 + 16 * that number. It never moves the EMS mapping, so the frame must lie in
@@ -615,7 +615,7 @@ _FUN_16CA4 PROC FAR
         push    es
         push    ds
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, pic_y
@@ -623,7 +623,7 @@ _FUN_16CA4 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its

@@ -25,7 +25,7 @@
  * FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860.
  * FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
  * FUN_10731(x, y, steps, page): animates a screen image expanding from position (x, y).
- * FUN_108B9(dst): copies the planar screen at g_76EC to dst as a picture, column by column.
+ * FUN_108B9(dst): copies the planar screen at draw_page_seg to dst as a picture, column by column.
  */
 #include "MOM.H"
 
@@ -933,7 +933,7 @@ void far FUN_10731(int x, int y, int steps, int page)
 }
 
 /*
- * FUN_108B9: video. Copies the whole planar (unchained) 320x200 screen at segment g_76EC to
+ * FUN_108B9: video. Copies the whole planar (unchained) 320x200 screen at segment draw_page_seg to
  * dst:0 as a picture's pixels, column by column: each column's 200 pixels from top to bottom,
  * then the next column to the right. Column x is in plane x mod 4 at byte x / 4 of each row.
  * Argument on the stack: dst at [bp+6] (segment, 64000 bytes). Returns nothing. Changes AX, BX,
@@ -950,7 +950,7 @@ void far FUN_108B9(unsigned dst)
     /* ES:DI = dst:0; DS:SI = the screen at offset 0; BX = 320 columns; AH = plane 0. */
     asm mov ax, dst
     asm mov es, ax
-    asm mov ax, word ptr g_76EC
+    asm mov ax, word ptr draw_page_seg
     asm mov ds, ax
     asm mov bx, VGA_ROW_BYTES * VGA_PLANES
     asm mov ah, 0

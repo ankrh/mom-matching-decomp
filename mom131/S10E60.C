@@ -46,7 +46,7 @@ int far FUN_10E7B(void)
     register unsigned i;
 
     if (g_7876 == 1) return 0;
-    /* Read the page on screen (g_76EC) and keep the mouse handler from redrawing the cursor. */
+    /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
     FUN_12778();
     FUN_1852C();
     /* Find the first SCRDMPnn.FLI that does not exist yet (FUN_074B0: DOS find first). */
@@ -142,7 +142,7 @@ void far FUN_1127E(int block, int buffer)
 }
 
 /*
- * FUN_112A7: reads one 320-pixel row of the planar (unchained) screen at segment g_76EC into
+ * FUN_112A7: reads one 320-pixel row of the planar (unchained) screen at segment draw_page_seg into
  * buffer as 320 linear bytes: for each of the row's 80 byte addresses, the bytes at that address
  * in planes 0, 1, 2 and 3, which are four neighbouring pixels.
  * Arguments on the stack: row at [bp+6] (0-199), buffer at [bp+8] (near pointer into DS, at
@@ -156,7 +156,7 @@ void far FUN_112A7(int row, int buffer)
     asm push di
     asm push ds
     asm push es
-    /* Destination ES:DI = DS:buffer; source DS:SI = g_76EC:row * 80. */
+    /* Destination ES:DI = DS:buffer; source DS:SI = draw_page_seg:row * 80. */
     asm mov di, buffer
     asm mov ax, row
     asm mov dx, VGA_ROW_BYTES
@@ -164,7 +164,7 @@ void far FUN_112A7(int row, int buffer)
     asm mov si, ax
     asm mov ax, ds
     asm mov es, ax
-    asm mov ax, g_76EC
+    asm mov ax, draw_page_seg
     asm mov ds, ax
     /* One pass per byte address of the row: four pixels, one in each plane. */
     asm mov cx, VGA_ROW_BYTES
@@ -248,7 +248,7 @@ void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
 
 /*
  * FUN_11371: copies the rectangle (left, top)-(right, bottom) of the planar (unchained) screen
- * at segment g_76EC to dest:0, column by column: each column's pixels from top to bottom, then
+ * at segment draw_page_seg to dest:0, column by column: each column's pixels from top to bottom, then
  * the next column to the right (the layout of the game's pictures).
  * Arguments on the stack: dest at [bp+6] (segment), left at [bp+8], top at [bp+10], right at
  * [bp+12], bottom at [bp+14]; right >= left and bottom >= top. Locals: width and height in
@@ -277,7 +277,7 @@ void far FUN_11371(int dest, int left, int top, int right, int bottom)
     asm mov ah, al
     /* DX = height; DS = the screen; DI = 0, the start of dest. */
     asm mov di, height
-    asm mov dx, g_76EC
+    asm mov dx, draw_page_seg
     asm mov ds, dx
     asm mov dx, di
     asm mov di, 0

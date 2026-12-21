@@ -1,6 +1,6 @@
 ; Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: TASM segments).
 ; Draws a frame of a picture whose data is held in expanded memory (EMM) onto the planar
-; (unchained 256-colour) screen page at segment g_76EC: FUN_113FE maps the frame into the EMS page
+; (unchained 256-colour) screen page at segment draw_page_seg: FUN_113FE maps the frame into the EMS page
 ; frame and decodes it column by column, one VGA plane per column; FUN_115F4 does the same for
 ; frames with colour-remap pixels, which recolour the screen under them; FUN_115C5 slides the
 ; mapped window on through the frame. S12A60.ASM holds similar decoders.
@@ -35,7 +35,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
 ; Map-mask bit of each VGA plane, indexed by x mod 4
 _g_7894 db      1, 2, 4, 8
         EXTRN   _g_760C:WORD
-        EXTRN   _g_76EC:WORD
+        EXTRN   _draw_page_seg:WORD
         EXTRN   _g_E7E4:WORD
 _DATA   ENDS
 
@@ -64,7 +64,7 @@ draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
 ; void far FUN_113FE(int x, int y, unsigned pic, int frame)
 ;
 ; Draws a frame of a picture held in EMM, such as an animation loaded by FUN_15C35, onto the
-; screen page at g_76EC with its top left corner at (x, y), without clipping. The header at pic:0
+; screen page at draw_page_seg with its top left corner at (x, y), without clipping. The header at pic:0
 ; gives the width and where the picture's data starts in EMM; the data's own header gives the
 ; frame's offset and whether the picture uses remap pixels. Maps the two logical pages from the
 ; one holding the frame into physical pages 0 and 1 of the page frame (g_760C) and decodes the
@@ -208,7 +208,7 @@ L114C1:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the column's byte in its plane; AH = the map-mask bit of plane x mod 4
@@ -423,7 +423,7 @@ remap_y         EQU     <word ptr [bp+8]>       ; screen row of the top edge
 ; void far FUN_115F4(int x, int y, unsigned pic)
 ;
 ; FUN_113FE's decoder for pictures with remap pixels, called by it once the frame is mapped:
-; draws the frame at (x, y) on the screen page at g_76EC as FUN_113FE does, except that a pixel
+; draws the frame at (x, y) on the screen page at draw_page_seg as FUN_113FE does, except that a pixel
 ; of PIC_REMAP or more is not a colour but a shade: it picks one of the 24 colour-remap tables of
 ; 256 bytes at segment g_E7E4 (16 paragraphs each), and the screen pixel under it becomes that
 ; pixel's entry in the table. To read the screen it sets the graphics controller's read map to
@@ -449,7 +449,7 @@ _FUN_115F4 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the column's byte in its plane; AH = the map-mask bit of plane x mod 4 in

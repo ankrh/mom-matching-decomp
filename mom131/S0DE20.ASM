@@ -2,7 +2,7 @@
 ; Text: picks the font and its colours, measures strings, and draws one character, to the
 ; screen in unchained 320x200 mode or to a bitmap in memory.
 ;
-; The fonts are FONTS.LBX entry 0, loaded at segment g_E820. Its first paragraphs hold the
+; The fonts are FONTS.LBX entry 0, loaded at segment fonts_seg. Its first paragraphs hold the
 ; current font, which FUN_0DE88 fills in from the tables of all eight fonts after it:
 ;   00h-0Fh  the current colours: the DAC entry drawn for each of a glyph's 16 colour indices
 ;   10h      height in pixels
@@ -17,23 +17,23 @@
 ;   00h-7Fh  (byte >> 4) pixels of colour index (byte & 0Fh)
 ;   81h-FFh  (byte & 7Fh) pixels left as they are
 ;   80h      end of the column
-; g_E828 is the segment of the palette's 16 colour sets of 16 DAC entries each.
+; color_sets_seg is the segment of the palette's 16 colour sets of 16 DAC entries each.
 ;
-; The screen routines address video memory a row at a time: row y of the page that g_76EC
-; points at starts at segment g_76EC + y * 5 (VGA_ROW_BYTES / 16 paragraphs per row), and
+; The screen routines address video memory a row at a time: row y of the page that draw_page_seg
+; points at starts at segment draw_page_seg + y * 5 (VGA_ROW_BYTES / 16 paragraphs per row), and
 ; pixel x of it is at byte x / 4 in plane x mod 4.
 
         INCLUDE HARDWARE.INC
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment the drawing routines write to
-        EXTRN   _g_E814:WORD                    ; FUN_0DE88's colour set c
-        EXTRN   _g_E816:WORD                    ; FUN_0DE88's colour set b
-        EXTRN   _g_E818:WORD                    ; FUN_0DE88's colour set a
-        EXTRN   _g_E81A:WORD                    ; FUN_0DE88's font
-        EXTRN   _g_E820:WORD                    ; segment of the fonts (FONTS.LBX entry 0)
-        EXTRN   _g_E828:WORD                    ; segment of the palette's 16 colour sets
+        EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
+        EXTRN   _font_color_set_2:WORD                    ; FUN_0DE88's colour set c
+        EXTRN   _font_color_set_1:WORD                    ; FUN_0DE88's colour set b
+        EXTRN   _font_color_set_0:WORD                    ; FUN_0DE88's colour set a
+        EXTRN   _cur_font:WORD                    ; FUN_0DE88's font
+        EXTRN   _fonts_seg:WORD                    ; segment of the fonts (FONTS.LBX entry 0)
+        EXTRN   _color_sets_seg:WORD                    ; segment of the palette's 16 colour sets
 _DATA   ENDS
 
 S0DE20_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -83,8 +83,8 @@ L0DE38 LABEL BYTE                               ; FUN_0E313: a column unpacked, 
 ;
 ; Game logic. Makes font [bp+6] (0-7) the current one, with colour sets a [bp+8], b [bp+0Ah] and
 ; c [bp+0Ch] (0-15; any other value, or a missing argument's garbage, becomes 0). Records the
-; four in g_E81A, g_E818, g_E816 and g_E814 and set b, c and the font in L0DE20, L0DE22 and
-; L0DE24. Into the current font at g_E820 it copies colour set a of g_E828 to the current
+; four in cur_font, font_color_set_0, font_color_set_1 and font_color_set_2 and set b, c and the font in L0DE20, L0DE22 and
+; L0DE24. Into the current font at fonts_seg it copies colour set a of color_sets_seg to the current
 ; colours and colour block 0, b to block 1 and c to block 2, the font's height, gaps, widths
 ; and glyph offsets from its tables, and clears the style and the colour block in use. The
 ; locals [bp-6], [bp-8] and [bp-0Ah] hold a, b and c checked; [bp-2] and [bp-4] are unused.
@@ -124,18 +124,18 @@ L0DEB9:
         mov     word ptr cs:L0DE22, bx
         mov     word ptr cs:L0DE24, cx
         mov     ax, word ptr [bp+6]
-        mov     word ptr _g_E81A, ax
+        mov     word ptr _cur_font, ax
         mov     ax, word ptr [bp-6]
-        mov     word ptr _g_E818, ax
+        mov     word ptr _font_color_set_0, ax
         mov     ax, word ptr [bp-8]
-        mov     word ptr _g_E816, ax
+        mov     word ptr _font_color_set_1, ax
         mov     ax, word ptr [bp-0Ah]
-        mov     word ptr _g_E814, ax
-        mov     ax, word ptr _g_E820
+        mov     word ptr _font_color_set_2, ax
+        mov     ax, word ptr _fonts_seg
         mov     es, ax
         mov     di, 0
         mov     si, word ptr [bp-6]
-        mov     ax, word ptr _g_E828
+        mov     ax, word ptr _color_sets_seg
         mov     ds, ax
         and     si, 0Fh
         shl     si, 1
@@ -232,7 +232,7 @@ dc_char         EQU     <word ptr [bp+0Ah]>     ; the character, its low byte
 
 ; int far FUN_0DFCE(int x, int y, int c)
 ;
-; Draws character c of the current font on the page that g_76EC points at, its top left at
+; Draws character c of the current font on the page that draw_page_seg points at, its top left at
 ; (x [bp+6], y [bp+8]), opaque: the glyph's colour index 0 is drawn too, in current colour 0.
 ; Draws only characters 20h-7Dh, through FUN_0E165; the glyph must lie on the screen.
 ;
@@ -259,17 +259,17 @@ _FUN_0DFCE PROC FAR
         cmp     bx, 7Eh
         jns     L0E036
 
-        ; ES = segment of screen row y: g_76EC + y * 5 paragraphs
+        ; ES = segment of screen row y: draw_page_seg + y * 5 paragraphs
         mov     ax, dc_y
         mov     cx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, cx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; From the font (DS): DX = the glyph's width, the next character's x
-        mov     ax, word ptr _g_E820
+        mov     ax, word ptr _fonts_seg
         mov     ds, ax
         sub     bx, 20h
         mov     dl, byte ptr [bx+4Ah]
@@ -308,7 +308,7 @@ _FUN_0DFCE ENDP
 ; int far FUN_0E042(int x, int y, int c)
 ;
 ; FUN_0DFCE with a transparent background: draws character c of the current font on the page
-; that g_76EC points at, its top left at (x [bp+6], y [bp+8]), through FUN_0E1E3, which leaves
+; that draw_page_seg points at, its top left at (x [bp+6], y [bp+8]), through FUN_0E1E3, which leaves
 ; the pixels of the glyph's colour index 0 as they are. Draws only characters 20h-7Dh; the
 ; glyph must lie on the screen.
 ;
@@ -335,17 +335,17 @@ _FUN_0E042 PROC FAR
         cmp     bx, 7Eh
         jns     L0E0AA
 
-        ; ES = segment of screen row y: g_76EC + y * 5 paragraphs
+        ; ES = segment of screen row y: draw_page_seg + y * 5 paragraphs
         mov     ax, dc_y
         mov     cx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, cx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; From the font (DS): DX = the glyph's width, the next character's x
-        mov     ax, word ptr _g_E820
+        mov     ax, word ptr _fonts_seg
         mov     ds, ax
         sub     bx, 20h
         mov     dl, byte ptr [bx+4Ah]
@@ -423,7 +423,7 @@ _FUN_0E0B6 PROC FAR
         mov     es, ax
         mov     ax, word ptr [bp+6]
         mov     word ptr cs:L0DE26, ax
-        mov     ax, word ptr _g_E820
+        mov     ax, word ptr _fonts_seg
         mov     ds, ax
         sub     bx, 20h
         mov     dl, byte ptr [bx+4Ah]
@@ -684,7 +684,7 @@ _FUN_0E26A PROC FAR
         push    si
         push    di
         mov     si, word ptr [bp+6]
-        mov     ax, word ptr _g_E820
+        mov     ax, word ptr _fonts_seg
         mov     es, ax
         mov     bx, 48h
         mov     cx, word ptr es:[bx]
@@ -738,7 +738,7 @@ cg_end_row      EQU     <word ptr [bp+12h]>     ; glyph row to stop before
 
 ; void far FUN_0E2BF(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)
 ;
-; Draws part of a glyph of the current font on the page that g_76EC points at, for a character
+; Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character
 ; that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to
 ; [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at
 ; (x [bp+6], y [bp+8]). Through FUN_0E313, so colour index 0 is drawn, in current colour 0.
@@ -754,19 +754,19 @@ _FUN_0E2BF PROC FAR
         push    di
         push    ds
 
-        ; ES = segment of screen row y: g_76EC + y * 5 paragraphs
+        ; ES = segment of screen row y: draw_page_seg + y * 5 paragraphs
         mov     ax, cg_y
         mov     cx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, cx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DS:SI = the glyph in the font
         mov     bx, cg_glyph
         mov     cx, cg_skip_cols
-        mov     ax, word ptr _g_E820
+        mov     ax, word ptr _fonts_seg
         mov     ds, ax
         shl     bx, 1
         mov     si, word ptr [bx+0AAh]
@@ -780,13 +780,13 @@ L0E2EE:
         jne     L0E2EE
         loop    L0E2EE
 L0E2F5:
-        ; Back to DGROUP for g_E820; draw the columns and rows asked for
+        ; Back to DGROUP for fonts_seg; draw the columns and rows asked for
         pop     ds
         mov     dx, cg_cols
         mov     bx, cg_x
         mov     ax, cg_first_row
         mov     cx, cg_end_row
-        mov     di, word ptr _g_E820
+        mov     di, word ptr _fonts_seg
         mov     ds, di
         call    far ptr _FUN_0E313
 

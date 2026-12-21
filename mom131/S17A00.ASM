@@ -8,7 +8,7 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         PUBLIC  _g_78B4
         db      0, 0                            ; unused
 _g_78B4 db      SC_MAP_PLANE0, SC_MAP_PLANE1, SC_MAP_PLANE2, SC_MAP_PLANE3 ; planes 0 to 3
@@ -536,7 +536,7 @@ clip_hi         EQU     <word ptr [bp+32h]>
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
 ; Draws a bitmap mapped onto a four-sided shape (scaled, sheared or turned) on the page at
-; segment g_76EC, one screen column at a time from column x ([bp+6]) rightwards, for columns
+; segment draw_page_seg, one screen column at a time from column x ([bp+6]) rightwards, for columns
 ; ([bp+0Ah]) columns. The first column's top is at row y ([bp+8]) and it is rows ([bp+0Ch])
 ; rows high. Each row down reads the bitmap at src_seg:SI ([bp+18h], from src_off [bp+16h]) and
 ; moves SI by the row steps ([bp+24h]-[bp+2Ch]); each column right moves the column's top on
@@ -582,8 +582,8 @@ _FUN_17E33 PROC FAR
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES:DI = pixel (x, y) of the page: g_76EC:(y * 80 + x / 4)
-        mov     ax, word ptr _g_76EC
+        ; ES:DI = pixel (x, y) of the page: draw_page_seg:(y * 80 + x / 4)
+        mov     ax, word ptr _draw_page_seg
         mov     es, ax
         mov     cx, dst_y
         mov     ax, cx
@@ -779,8 +779,8 @@ _FUN_17FAF PROC FAR
         mov     ax, row_src_step
         mov     cs_row_step, ax
 
-        ; ES:DI = pixel (x, y) of the page: g_76EC:(y * 80 + x / 4)
-        mov     ax, word ptr _g_76EC
+        ; ES:DI = pixel (x, y) of the page: draw_page_seg:(y * 80 + x / 4)
+        mov     ax, word ptr _draw_page_seg
         mov     es, ax
         mov     cx, dst_y
         mov     ax, cx

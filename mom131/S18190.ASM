@@ -6,7 +6,7 @@
 ; positions and clicks in a buffer and plays them back.
 ;
 ; The driver does not draw the cursor (none is shown in a mode it knows nothing of); the handler
-; FUN_1844C draws it, a 16x16 shape from g_E824, on the shown page g_76EE, while cursor_drawing_on allows.
+; FUN_1844C draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while cursor_drawing_on allows.
 
         INCLUDE HARDWARE.INC
 
@@ -18,15 +18,15 @@ CURSOR_SAVE_WORDS EQU   3       ; words per plane row saved under the cursor: 24
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EE:WORD                    ; screen page shown, 0 or 1
-        EXTRN   _g_E824:WORD                    ; segment of the 16 cursor shapes, 16 paragraphs each
+        EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
+        EXTRN   _cursor_shapes_seg:WORD                    ; segment of the 16 cursor shapes, 16 paragraphs each
         PUBLIC  _cursor_shape, _prev_cursor_shape
         PUBLIC  _cursor_drawing_on, _mouse_installed, _mouse_assumed, _pointer_x, _pointer_y
         PUBLIC  _mouse_region_count, _click_waiting, _last_click_x, _last_click_y, _last_click_buttons
         PUBLIC  _click_point_waiting, _mouse_handler_busy, _background_saved_once, _kept_pointer_x, _kept_pointer_y
         PUBLIC  _region_hotspot, _kept_cursor_drawing_on, _cur_mouse_regions, _cursor_background, _back_page_cursor_background
         PUBLIC  _record_offset, _playback_offset, _recorder_running, _recorder_buffer_seg, _recorder_max_entries
-_cursor_shape dw      0               ; cursor shape: its number in g_E824 from 1, 0 for none
+_cursor_shape dw      0               ; cursor shape: its number in cursor_shapes_seg from 1, 0 for none
 _prev_cursor_shape dw      0               ; the shape before the last FUN_18240: nonzero if a background is saved
 _cursor_drawing_on dw      0               ; nonzero: the mouse handler moves the cursor
 _mouse_installed dw      0               ; nonzero: a mouse driver is installed and set up (FUN_182F6)
@@ -1462,11 +1462,11 @@ L1892B:
         mov     word ptr _background_saved_once, 1
 
         ; ES = DGROUP for the buffer; DS = the shown page:
-        ; VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
+        ; VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
 L18931:
         mov     ax, ds
         mov     es, ax
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         sub     al, al
         shl     ax, 1
@@ -1569,7 +1569,7 @@ savb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
 ; void far FUN_189D9(int x, int y)
 ;
-; As FUN_18906, but from the back page (1 - g_76EE) into back_page_cursor_background, and with no cursor shape it
+; As FUN_18906, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it
 ; saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.
 ;
 ; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
@@ -1605,12 +1605,12 @@ L18A05:
         mov     word ptr _background_saved_once, 1
 
         ; ES = DGROUP for the buffer; DS = the back page:
-        ; VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
+        ; VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
 L18A0B:
         mov     ax, ds
         mov     es, ax
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1730,12 +1730,12 @@ _FUN_18AB7 PROC FAR
         push    ds
 
         ; ES = DGROUP for the buffer; DS = the shown page:
-        ; VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
+        ; VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, ds
         mov     es, ax
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         sub     al, al
         shl     ax, 1
@@ -1901,8 +1901,8 @@ L18BA7:
         add     si, 2
         mov     rsts_rows, ax
 
-        ; ES = the shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; ES = the shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         sub     al, al
         shl     ax, 1
@@ -1963,7 +1963,7 @@ rstb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
 ; void far FUN_18C19(void)
 ;
-; As FUN_18B89, but puts the background saved in cursor_background back on the back page (1 - g_76EE): the
+; As FUN_18B89, but puts the background saved in cursor_background back on the back page (1 - shown_page): the
 ; page that was shown when it was saved, after a page flip.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
@@ -1990,10 +1990,10 @@ _FUN_18C19 PROC FAR
         pop     bp
         ret
 
-        ; ES = the back page: VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
+        ; ES = the back page: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
 L18C37:
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -2240,7 +2240,7 @@ dcs_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 ;
 ; Draws a cursor shape on the shown page, skipping its pixels of colour 0, clipped at the right
 ; and bottom edges of the screen. The shape is CURSOR_SIZE pixels square, column by column, at
-; g_E824 + (shape - 1) * 16 paragraphs. Expects DS = DGROUP on entry.
+; cursor_shapes_seg + (shape - 1) * 16 paragraphs. Expects DS = DGROUP on entry.
 ;
 ; DX: the shape, from 1; 0 draws nothing.
 ; BX: x of the cursor's left edge.
@@ -2270,23 +2270,23 @@ _FUN_18D7E PROC FAR
         pop     bp
         ret
 
-        ; The shape's image: 256 bytes, 16 paragraphs, per shape from g_E824
+        ; The shape's image: 256 bytes, 16 paragraphs, per shape from cursor_shapes_seg
 L18D9A:
         dec     dx
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
-        add     dx, word ptr _g_E824
+        add     dx, word ptr _cursor_shapes_seg
         mov     word ptr dcs_image, dx
 
-        ; ES = the shown page from row y on: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS + y * 5
+        ; ES = the shown page from row y on: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS + y * 5
         ; paragraphs (VGA_ROW_BYTES bytes a row)
         mov     dx, cx
         shl     dx, 1
         shl     dx, 1
         add     dx, cx
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -2400,7 +2400,7 @@ dcb_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 
 ; void far FUN_18E4F(void), with its arguments in registers
 ;
-; As FUN_18D7E, but draws on the back page (1 - g_76EE).
+; As FUN_18D7E, but draws on the back page (1 - shown_page).
 ;
 ; DX: the shape, from 1; 0 draws nothing.
 ; BX: x of the cursor's left edge.
@@ -2430,24 +2430,24 @@ _FUN_18E4F PROC FAR
         pop     bp
         ret
 
-        ; The shape's image: 256 bytes, 16 paragraphs, per shape from g_E824
+        ; The shape's image: 256 bytes, 16 paragraphs, per shape from cursor_shapes_seg
 L18E6B:
         dec     dx
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
-        add     dx, word ptr _g_E824
+        add     dx, word ptr _cursor_shapes_seg
         mov     word ptr dcb_image, dx
 
-        ; ES = the back page from row y on: VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
+        ; ES = the back page from row y on: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
         ; + y * 5 paragraphs (VGA_ROW_BYTES bytes a row)
         mov     dx, cx
         shl     dx, 1
         shl     dx, 1
         add     dx, cx
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1

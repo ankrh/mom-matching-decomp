@@ -3,7 +3,7 @@
 ; onto the shown page a piece at a time (a dissolve, wipes, slides and scrolls), a line copied
 ; from the back page, and a shifted copy of the screen stored in page 2.
 ;
-; Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): g_76EE is the one shown, the
+; Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the one shown, the
 ; other the back page; page 2 (A800h) is an off-screen store. The routines copy a plane at a
 ; time, reading through the graphics controller's read map and writing through the sequencer's
 ; map mask, so one byte moved is one pixel. Their state lives in words in this code segment.
@@ -27,7 +27,7 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
-        EXTRN   _g_76EE:WORD                    ; screen page shown, 0 or 1
+        EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
         PUBLIC  _g_7898, _g_789A
 _g_7898 dw      0                               ; DS (DGROUP) saved by FUN_12291 for FUN_1229E
 _g_789A db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
@@ -167,8 +167,8 @@ _FUN_11964 PROC FAR
         mov     dz_y0, 0
         mov     dz_y1, 31h
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -373,8 +373,8 @@ _FUN_11AEB PROC FAR
         mov     dz_y0, 0
         mov     dz_y1, 31h
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -599,8 +599,8 @@ _FUN_11C93 PROC FAR
         push    ds
         call    far ptr _FUN_12291
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -701,7 +701,7 @@ _FUN_11D42 PROC FAR
         push    ds
 
         ; DS = ES = shown page
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -802,8 +802,8 @@ _FUN_11DD5 PROC FAR
         mov     ax, ie_step
         mov     word ptr cs:L1194A, ax
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -906,7 +906,7 @@ _FUN_11E87 PROC FAR
         mov     word ptr cs:L1194C, ax
 
         ; DS = ES = shown page
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1017,8 +1017,8 @@ _FUN_11F3A PROC FAR
         mov     ax, be_step
         mov     word ptr cs:L1194A, ax
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1120,8 +1120,8 @@ _FUN_12010 PROC FAR
         push    ds
         call    far ptr _FUN_12291
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1256,8 +1256,8 @@ _FUN_120EA PROC FAR
         push    si
         push    di
 
-        ; Shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1545,8 +1545,8 @@ _FUN_122DD PROC FAR
         mov     ax, sl_step
         mov     word ptr cs:L1194A, ax
 
-        ; ES = shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; ES = shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1650,8 +1650,8 @@ _FUN_1238D PROC FAR
         mov     ax, sr_step
         mov     word ptr cs:L1194A, ax
 
-        ; ES = shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; ES = shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -1757,9 +1757,9 @@ _FUN_12446 PROC FAR
         push    si
         push    di
 
-        ; ES = back page: VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
+        ; ES = back page: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
         mov     bx, 1
-        sub     bx, word ptr _g_76EE
+        sub     bx, word ptr _shown_page
         mov     bh, bl
         xor     bl, bl
         shl     bx, 1

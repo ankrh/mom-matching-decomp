@@ -3,8 +3,8 @@
 ; whole-page copies between pages through the VGA's latches, four pixels per byte moved.
 ;
 ; Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pages 0 and 1
-; are the screens: g_76EE is the one shown, the other the back page. Pages 2 (A800h) and 3
-; (AC00h) are off-screen stores. g_76EC is the segment the drawing routines write to.
+; are the screens: shown_page is the one shown, the other the back page. Pages 2 (A800h) and 3
+; (AC00h) are off-screen stores. draw_page_seg is the segment the drawing routines write to.
 
         INCLUDE HARDWARE.INC
 
@@ -23,8 +23,8 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment the drawing routines write to
-        EXTRN   _g_76EE:WORD                    ; screen page shown, 0 or 1
+        EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
+        EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
 _DATA   ENDS
 
 S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -35,47 +35,47 @@ S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
 
 ; void far FUN_12778(void)
 ;
-; Points drawing at the page being shown: g_76EC = segment of page g_76EE, so that what is
+; Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is
 ; drawn appears at once.
 ;
 ; Takes no arguments, returns nothing. Changes AX.
 _FUN_12778 PROC FAR
-        ; Segment of the shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
-        mov     ax, word ptr _g_76EE
+        ; Segment of the shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
         add     ax, VGA_SEGMENT
-        mov     word ptr _g_76EC, ax
+        mov     word ptr _draw_page_seg, ax
         ret
 _FUN_12778 ENDP
 
 ; void far FUN_1278A(void)
 ;
-; Points drawing at the back page: g_76EC = segment of page 1 - g_76EE, the one not shown.
+; Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.
 ;
 ; Takes no arguments, returns nothing. Changes AX.
 _FUN_1278A PROC FAR
-        ; Segment of the back page: VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
+        ; Segment of the back page: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
         add     ax, VGA_SEGMENT
-        mov     word ptr _g_76EC, ax
+        mov     word ptr _draw_page_seg, ax
         ret
 _FUN_1278A ENDP
 
 ; int far FUN_127A0(void)
 ;
-; Returns in AX the screen page drawing goes to: 0 if g_76EC is page 0's segment, else 1.
+; Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.
 ;
 ; Takes no arguments. Changes AX.
 _FUN_127A0 PROC FAR
-        mov     ax, word ptr _g_76EC
+        mov     ax, word ptr _draw_page_seg
         cmp     ax, VGA_SEGMENT
         je      L127AC
         mov     ax, 1
@@ -87,7 +87,7 @@ _FUN_127A0 ENDP
 
 ; void far FUN_127AF(void)
 ;
-; Flips the screen pages: shows the back page (g_76EE = 1 - g_76EE), waits for the vertical
+; Flips the screen pages: shows the back page (shown_page = 1 - shown_page), waits for the vertical
 ; retrace, at whose start the CRT controller takes up the new start address, and then points
 ; drawing at the page now hidden (FUN_1278A). Writes only the start address's high byte, so
 ; the low byte must be 0.
@@ -101,8 +101,8 @@ _FUN_127AF PROC FAR
 
         ; The back page becomes the shown page
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
-        mov     word ptr _g_76EE, ax
+        sub     ax, word ptr _shown_page
+        mov     word ptr _shown_page, ax
 
         ; Its start address, high byte: page * 4000h, the page's offset in each plane
         shl     ax, 1
@@ -199,7 +199,7 @@ _FUN_12805 PROC FAR
         mov     cc_start_y, ax
 
         ; DS = shown page, the source
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -307,7 +307,7 @@ _FUN_128CB PROC FAR
         call    _FUN_1852C
 
         ; DS = shown page, the source
-        mov     ax, word ptr _g_76EE
+        mov     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -369,7 +369,7 @@ _FUN_1291A PROC FAR
 
         ; DS = back page, the source
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -429,7 +429,7 @@ _FUN_1295D PROC FAR
 
         ; ES = back page, the destination
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -488,7 +488,7 @@ _FUN_129A0 PROC FAR
 
         ; DS = back page, the source
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -548,7 +548,7 @@ _FUN_129E3 PROC FAR
 
         ; ES = back page, the destination
         mov     ax, 1
-        sub     ax, word ptr _g_76EE
+        sub     ax, word ptr _shown_page
         mov     ah, al
         xor     al, al
         shl     ax, 1
@@ -597,7 +597,7 @@ pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, a
 ; void far FUN_12A26(unsigned src_seg)
 ;
 ; Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]),
-; to the page g_76EC: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
+; to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
 ; Writes only the sequencer's data port, so the sequencer's index must already be at its map
 ; mask (FUN_0B988 leaves it there).
 ;
@@ -612,7 +612,7 @@ _FUN_12A26 PROC FAR
         push    di
 
         ; ES = drawing page, DS = the image
-        mov     ax, word ptr _g_76EC
+        mov     ax, word ptr _draw_page_seg
         mov     es, ax
         mov     ax, pl_src_seg
         mov     ds, ax

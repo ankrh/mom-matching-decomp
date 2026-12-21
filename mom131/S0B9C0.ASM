@@ -3,8 +3,8 @@
 ; and patterned lines, rectangles remapped through a colour table (shaded or greyed), and
 ; rectangles filled with a dithered colour cycle or with two-colour noise.
 ;
-; Video memory is addressed as in S0DE20.ASM: row y of the page that g_76EC points at starts at
-; segment g_76EC + y * VGA_ROW_PARAS, and pixel x of it is at byte x / 4 in plane x mod 4. The
+; Video memory is addressed as in S0DE20.ASM: row y of the page that draw_page_seg points at starts at
+; segment draw_page_seg + y * VGA_ROW_PARAS, and pixel x of it is at byte x / 4 in plane x mod 4. The
 ; routines write a plane at a time through the sequencer's map mask; the remaps also read one
 ; through the graphics controller's read map. None of them clips: the caller passes points on
 ; the screen, and x1 <= x2, y1 <= y2 for the rectangles.
@@ -20,15 +20,15 @@ FIX_HALF        EQU     80h                     ; 0.5
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment the drawing routines write to
+        EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
         EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette, DAC_BYTES bytes
         EXTRN   _g_E7FA:WORD                    ; segment of FUN_0C0C3's grey remap table, 256 bytes
-        EXTRN   _g_76F0:WORD                    ; map-mask bits of planes n to 3: a span's left byte
-        EXTRN   _g_76F4:WORD                    ; map-mask bits of planes 0 to n: a span's right byte
-        EXTRN   _g_76F8:WORD                    ; map-mask bit of plane n
-        EXTRN   _g_76FC:WORD                    ; the colour cycle FUN_0BD49 builds, 64 bytes
-        EXTRN   _g_773C:WORD                    ; 256 random bytes: dither offsets, noise masks
+        EXTRN   _left_plane_masks:WORD                    ; map-mask bits of planes n to 3: a span's left byte
+        EXTRN   _right_plane_masks:WORD                    ; map-mask bits of planes 0 to n: a span's right byte
+        EXTRN   _plane_masks:WORD                    ; map-mask bit of plane n
+        EXTRN   _color_cycle:WORD                    ; the colour cycle FUN_0BD49 builds, 64 bytes
+        EXTRN   _random_table:WORD                    ; 256 random bytes: dither offsets, noise masks
 _DATA   ENDS
 
 S0B9C0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -75,7 +75,7 @@ fr_rows         EQU     <[bp-4]>                ; rows of the rectangle
 ; void far FUN_0B9E0(int x1, int y1, int x2, int y2, int colour)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both
-; included, on the page that g_76EC points at with colour [bp+0Eh] (low byte). It goes a byte
+; included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte). It goes a byte
 ; column at a time: the left and right edge bytes with the planes of their pixels selected, and
 ; the bytes between with all four, a row at a time. A rectangle within one byte column is
 ; written once, with the planes of both edges.
@@ -108,13 +108,13 @@ _FUN_0B9E0 PROC FAR
 
         ; One byte column: select planes x1 mod 4 to 3 that are also planes 0 to x2 mod 4
         mov     di, ax
-        mov     si, offset DGROUP:_g_76F0
+        mov     si, offset DGROUP:_left_plane_masks
         mov     ax, word ptr arg_x1
         and     ax, VGA_PLANES - 1
         add     si, ax
         lodsb
         mov     bl, al
-        mov     si, offset DGROUP:_g_76F4
+        mov     si, offset DGROUP:_right_plane_masks
         mov     ax, word ptr arg_x2
         and     ax, VGA_PLANES - 1
         add     si, ax
@@ -124,7 +124,7 @@ _FUN_0B9E0 PROC FAR
         mov     al, bl
         out     dx, al
 
-        ; CX = rows; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; CX = rows; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     ax, word ptr arg_y1
         mov     dx, ax
         mov     cx, word ptr arg_y2
@@ -133,7 +133,7 @@ _FUN_0B9E0 PROC FAR
         shl     dx, 1
         shl     dx, 1
         add     ax, dx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Fill the byte down the rows
@@ -161,7 +161,7 @@ L0BA4E:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Left edge, byte x1 / 4: select planes x1 mod 4 to 3, fill it down the rows
@@ -170,7 +170,7 @@ L0BA4E:
         shr     di, 1
         shr     di, 1
         and     bx, VGA_PLANES - 1
-        add     bx, offset DGROUP:_g_76F0
+        add     bx, offset DGROUP:_left_plane_masks
         mov     al, byte ptr [bx]
         mov     dx, SC_DATA
         out     dx, al
@@ -187,7 +187,7 @@ L0BA84:
         shr     di, 1
         shr     di, 1
         and     bx, VGA_PLANES - 1
-        add     bx, offset DGROUP:_g_76F4
+        add     bx, offset DGROUP:_right_plane_masks
         mov     al, byte ptr [bx]
         mov     dx, SC_DATA
         out     dx, al
@@ -246,7 +246,7 @@ px_colour       EQU     <[bp+0Ah]>              ; its colour, the low byte
 
 ; void far FUN_0BAE4(int x, int y, int colour)
 ;
-; Sets pixel (x [bp+6], y [bp+8]) of the page that g_76EC points at to colour [bp+0Ah] (low
+; Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low
 ; byte).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX and DX; saves DI and ES.
@@ -263,7 +263,7 @@ _FUN_0BAE4 PROC FAR
         shr     di, 1
         shr     di, 1
         and     bx, VGA_PLANES - 1
-        add     bx, offset DGROUP:_g_76F8
+        add     bx, offset DGROUP:_plane_masks
         mov     ah, byte ptr [bx]
 
         ; Select that plane for writing
@@ -274,13 +274,13 @@ _FUN_0BAE4 PROC FAR
         mov     al, ah
         out     dx, al
 
-        ; ES = segment of row y: g_76EC + y * VGA_ROW_PARAS
+        ; ES = segment of row y: draw_page_seg + y * VGA_ROW_PARAS
         mov     ax, word ptr px_y
         mov     dx, ax
         shl     dx, 1
         shl     dx, 1
         add     ax, dx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Write the pixel
@@ -306,7 +306,7 @@ lp_end          EQU     <[bp-0Ch]>              ; FUN_0BC27: offset just past th
 ; void far FUN_0BB1E(int x1, int y1, int x2, int y2, int colour)
 ;
 ; Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah],
-; y2 [bp+0Ch]), both ends included, on the page that g_76EC points at. It swaps the ends in its
+; y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at. It swaps the ends in its
 ; own argument slots so that it runs left to right, then steps a pixel along the longer axis and
 ; along the shorter one in 8.8 fixed point, from one half, so that it rounds. It selects a plane
 ; again only when x moves.
@@ -386,13 +386,13 @@ L0BB8F:
         div     cx
         mov     word ptr ln_ystep, ax
 L0BBA8:
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     bx, word ptr arg_y1
         mov     ax, bx
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = byte x1 / 4; AH = map-mask bit of plane x1 mod 4; AL = the colour
@@ -466,7 +466,7 @@ _FUN_0BB1E ENDP
 ; void far FUN_0BC27(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
 ;
 ; FUN_0BB1E with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah],
-; y2 [bp+0Ch]) on the page that g_76EC points at in the len [bp+10h] colours at DS:pattern
+; y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern
 ; [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after
 ; the last. A colour 0 leaves its pixel as it is. When x2 < x1 the ends are swapped, so that
 ; the pattern starts at (x2, y2).
@@ -553,13 +553,13 @@ L0BCB1:
         add     ax, word ptr lp_len
         mov     word ptr lp_end, ax
 
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     bx, word ptr arg_y1
         mov     ax, bx
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = byte x1 / 4; AH = map-mask bit of plane x1 mod 4
@@ -642,17 +642,17 @@ _FUN_0BC27 ENDP
 
 ; FUN_0BD49 (far; arguments in DX and BX)
 ;
-; Game logic. Builds in g_76FC the colour cycle that FUN_0BD80 and FUN_0C2F0 draw: 2 * BX
+; Game logic. Builds in color_cycle the colour cycle that FUN_0BD80 and FUN_0C2F0 draw: 2 * BX
 ; bytes, a run of BX colours and then the same run backwards. A DX of 100h or more is the near
 ; offset in DS of the run's colours; a DX below 100h makes the run the colours DX, DX + 1, ...,
-; DX + BX - 1. BX must be 1 to 32, since g_76FC holds 64 bytes, and DS must be DGROUP.
+; DX + BX - 1. BX must be 1 to 32, since color_cycle holds 64 bytes, and DS must be DGROUP.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX, SI and DI; saves ES.
 _FUN_0BD49 PROC FAR
         push    es
         mov     ax, ds
         mov     es, ax
-        mov     di, offset DGROUP:_g_76FC
+        mov     di, offset DGROUP:_color_cycle
         cmp     dx, 100h
         jb      L0BD68
         mov     si, dx
@@ -689,7 +689,7 @@ _FUN_0BD49 ENDP
 cy_colours      EQU     <[bp+0Eh]>              ; FUN_0BD49's DX: the run's colours or first colour
 cy_count        EQU     <[bp+10h]>              ; colours in the run
 cy_scale        EQU     <[bp+12h]>              ; how fast the cycle moves on across the rectangle
-cy_seed         EQU     <[bp+14h]>              ; first byte of g_773C read, the low byte
+cy_seed         EQU     <[bp+14h]>              ; first byte of random_table read, the low byte
 cy_colstep      EQU     <[bp-2]>                ; step of the position a column right, 8.8
 cy_rowstep      EQU     <[bp-4]>                ; FUN_0BD80: step of the position a row down, 8.8
 cy_colpos       EQU     <[bp-6]>                ; the column's position in the cycle, 8.8
@@ -698,7 +698,7 @@ cy_rows         EQU     <[bp-0Ah]>              ; rows of the rectangle
 cy_cols         EQU     <[bp-0Ch]>              ; columns left to fill
 cy_mask         EQU     <[bp-0Eh]>              ; map-mask bit of the column's plane
 cy_byte         EQU     <[bp-10h]>              ; the column's byte in a row
-cy_rand         EQU     <[bp-12h]>              ; next byte of g_773C, 0-255
+cy_rand         EQU     <[bp-12h]>              ; next byte of random_table, 0-255
 cy_len_d        EQU     <[bp-14h]>              ; FUN_0BD80: entries in the cycle, 2 * count
 cy_len_v        EQU     <[bp-16h]>              ; FUN_0C2F0: entries in the cycle, 2 * count
 
@@ -706,11 +706,11 @@ cy_len_v        EQU     <[bp-16h]>              ; FUN_0C2F0: entries in the cycl
 ;                    int seed)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; g_76EC points at with diagonal bands of a colour cycle, dithered (mode 7 of FUN_0B89D).
-; FUN_0BD49 builds the cycle in g_76FC from colours [bp+0Eh] and count [bp+10h]: 2 * count
+; draw_page_seg points at with diagonal bands of a colour cycle, dithered (mode 7 of FUN_0B89D).
+; FUN_0BD49 builds the cycle in color_cycle from colours [bp+0Eh] and count [bp+10h]: 2 * count
 ; entries. A pixel's position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] / 2
 ; entries across the width and as much down the height, plus twice a byte of the random table
-; g_773C, read in turn from byte seed [bp+14h] (low byte) on. Its whole part, masked to 0-3Fh
+; random_table, read in turn from byte seed [bp+14h] (low byte) on. Its whole part, masked to 0-3Fh
 ; and then reduced below 2 * count, picks the entry. It fills a column at a time, selecting its
 ; plane once.
 ;
@@ -725,7 +725,7 @@ _FUN_0BD80 PROC FAR
         push    si
         push    di
 
-        ; Cycle length = 2 * count; the first byte of g_773C = seed
+        ; Cycle length = 2 * count; the first byte of random_table = seed
         mov     ax, word ptr cy_count
         shl     ax, 1
         mov     word ptr cy_len_d, ax
@@ -733,7 +733,7 @@ _FUN_0BD80 PROC FAR
         xor     ah, ah
         mov     word ptr cy_rand, ax
 
-        ; Build the cycle in g_76FC
+        ; Build the cycle in color_cycle
         mov     bx, word ptr cy_count
         mov     dx, word ptr cy_colours
         call    _FUN_0BD49
@@ -778,13 +778,13 @@ _FUN_0BD80 PROC FAR
         inc     ax
         mov     word ptr cy_rows, ax
 
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     ax, word ptr arg_y1
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; The first column: byte x1 / 4, map-mask bit of plane x1 mod 4
@@ -800,7 +800,7 @@ _FUN_0BD80 PROC FAR
 L0BE1B:
         xor     ah, ah
         mov     word ptr cy_mask, ax
-        mov     bx, offset DGROUP:_g_76FC
+        mov     bx, offset DGROUP:_color_cycle
         jmp     short L0BE34
         db      90h
 L0BE26:
@@ -825,13 +825,13 @@ L0BE34:
         mov     word ptr cy_pos, ax
         mov     cx, word ptr cy_rows
 L0BE4D:
-        ; Move the position on a row; DX = it plus twice the next byte of g_773C
+        ; Move the position on a row; DX = it plus twice the next byte of random_table
         mov     dx, word ptr cy_pos
         add     dx, word ptr cy_rowstep
         mov     word ptr cy_pos, dx
         mov     si, word ptr cy_rand
         inc     byte ptr cy_rand
-        add     si, offset DGROUP:_g_773C
+        add     si, offset DGROUP:_random_table
         lodsb
         xor     ah, ah
         shl     ax, 1
@@ -914,7 +914,7 @@ rm_base         EQU     <[bp+0Eh]>              ; FUN_0C0C3: the first of the 16
 ; void far FUN_0BEC6(int x1, int y1, int x2, int y2, int table)
 ;
 ; Remaps the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; g_76EC points at through colour-remap table [bp+0Eh] of g_E7E4: a pixel of colour c becomes
+; draw_page_seg points at through colour-remap table [bp+0Eh] of g_E7E4: a pixel of colour c becomes
 ; byte c of the table (modes 3 and 15 of FUN_0B89D). It works a plane at a time, selecting it for
 ; both reading (the read map) and writing (the map mask), and reads, looks up and writes back each
 ; of the plane's bytes in the rectangle. It keeps the planes' spans in the CS variables
@@ -988,7 +988,7 @@ L0BF51:
 L0BF56:
         dec     word ptr cs:L0B9DC
 L0BF5B:
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS (CX, the rows, goes unused)
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS (CX, the rows, goes unused)
         mov     ax, word ptr arg_y1
         mov     dx, ax
         mov     cx, word ptr arg_y2
@@ -997,7 +997,7 @@ L0BF5B:
         shl     dx, 1
         shl     dx, 1
         add     ax, dx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Rows = y2 - y1 + 1
@@ -1177,7 +1177,7 @@ _FUN_0BEC6 ENDP
 ; void far FUN_0C0C3(int x1, int y1, int x2, int y2, int base)
 ;
 ; Greys the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; g_76EC points at (mode 16 of FUN_0B89D). It first builds in segment g_E7FA a remap table that
+; draw_page_seg points at (mode 16 of FUN_0B89D). It first builds in segment g_E7FA a remap table that
 ; sends each colour to base [bp+0Eh] plus its brightness in the shadow palette (g_E7E8),
 ; (red * 1.5 + green * 1.5 + blue) / 16, 0-15; then it remaps the rectangle through the table a
 ; plane at a time, as FUN_0BEC6 does.
@@ -1286,7 +1286,7 @@ L0C18A:
 L0C18F:
         dec     word ptr cs:L0B9DC
 L0C194:
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS (CX, the rows, goes unused)
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS (CX, the rows, goes unused)
         mov     ax, word ptr arg_y1
         mov     dx, ax
         mov     cx, word ptr arg_y2
@@ -1295,7 +1295,7 @@ L0C194:
         shl     dx, 1
         shl     dx, 1
         add     ax, dx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Rows = y2 - y1 + 1
@@ -1471,10 +1471,10 @@ _FUN_0C0C3 ENDP
 ;                    int seed)
 ;
 ; FUN_0BD80 with vertical bands (mode 5 of FUN_0B89D): fills the rectangle from (x1 [bp+6],
-; y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that g_76EC points at with the colour
-; cycle that FUN_0BD49 builds in g_76FC from colours [bp+0Eh] and count [bp+10h]. A pixel's
+; y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at with the colour
+; cycle that FUN_0BD49 builds in color_cycle from colours [bp+0Eh] and count [bp+10h]. A pixel's
 ; position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] entries across the
-; width and not at all down a column, plus twice a byte of the random table g_773C, read in turn
+; width and not at all down a column, plus twice a byte of the random table random_table, read in turn
 ; from byte seed [bp+14h] (low byte) on. Its whole part, masked to 0-3Fh and then reduced below
 ; 2 * count, picks the entry.
 ;
@@ -1490,7 +1490,7 @@ _FUN_0C2F0 PROC FAR
         push    si
         push    di
 
-        ; Cycle length = 2 * count; the first byte of g_773C = seed
+        ; Cycle length = 2 * count; the first byte of random_table = seed
         mov     ax, word ptr cy_count
         shl     ax, 1
         mov     word ptr cy_len_v, ax
@@ -1498,7 +1498,7 @@ _FUN_0C2F0 PROC FAR
         xor     ah, ah
         mov     word ptr cy_rand, ax
 
-        ; Build the cycle in g_76FC
+        ; Build the cycle in color_cycle
         mov     bx, word ptr cy_count
         mov     dx, word ptr cy_colours
         call    _FUN_0BD49
@@ -1531,13 +1531,13 @@ _FUN_0C2F0 PROC FAR
         inc     ax
         mov     word ptr cy_rows, ax
 
-        ; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     ax, word ptr arg_y1
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; The first column: byte x1 / 4, map-mask bit of plane x1 mod 4
@@ -1553,7 +1553,7 @@ _FUN_0C2F0 PROC FAR
 L0C372:
         xor     ah, ah
         mov     word ptr cy_mask, ax
-        mov     bx, offset DGROUP:_g_76FC
+        mov     bx, offset DGROUP:_color_cycle
         jmp     short L0C38B
         db      90h
 L0C37D:
@@ -1578,10 +1578,10 @@ L0C38B:
         mov     dx, ax
         mov     cx, word ptr cy_rows
 L0C3A3:
-        ; AX = the position plus twice the next byte of g_773C: its whole part, 0-3Fh
+        ; AX = the position plus twice the next byte of random_table: its whole part, 0-3Fh
         mov     si, word ptr cy_rand
         inc     byte ptr cy_rand
-        add     si, offset DGROUP:_g_773C
+        add     si, offset DGROUP:_random_table
         lodsb
         xor     ah, ah
         shl     ax, 1
@@ -1617,16 +1617,16 @@ nz_a            EQU     <[bp+0Eh]>              ; colour a, the low byte
 nz_b            EQU     <[bp+10h]>              ; colour b, the low byte
 nz_seed         EQU     <[bp+14h]>              ; seed of the random generator FUN_0BE8D
 nz_rows         EQU     <[bp-4]>                ; rows of the rectangle
-nz_state        EQU     <[bp-6]>                ; FUN_0BE8D's state; its low byte the start in g_773C
+nz_state        EQU     <[bp-6]>                ; FUN_0BE8D's state; its low byte the start in random_table
 nz_skip         EQU     <[bp-0Ah]>              ; from past a row's last inner byte to the next row's first
 nz_inner        EQU     <[bp-0Ch]>              ; inner bytes of a row
 
 ; void far FUN_0C3DA(int x1, int y1, int x2, int y2, int a, int b, int unused, int seed)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; g_76EC points at with random noise of colours a [bp+0Eh] and b [bp+10h] (low bytes; mode 13
+; draw_page_seg points at with random noise of colours a [bp+0Eh] and b [bp+10h] (low bytes; mode 13
 ; of FUN_0B89D). It writes each byte twice: all its pixels in a, then in b those whose plane bit
-; is set in a byte of the random table g_773C. The table is read in turn down the left edge's
+; is set in a byte of the random table random_table. The table is read in turn down the left edge's
 ; byte column, down the right edge's, and along each row of the bytes between, each from a start
 ; that the generator FUN_0BE8D gives, seeded with seed [bp+14h]. A rectangle within one byte
 ; column is filled with a alone. [bp+12h] is not used.
@@ -1665,13 +1665,13 @@ _FUN_0C3DA PROC FAR
 
         ; One byte column: select planes x1 mod 4 to 3 that are also planes 0 to x2 mod 4
         mov     di, ax
-        mov     si, offset DGROUP:_g_76F0
+        mov     si, offset DGROUP:_left_plane_masks
         mov     ax, word ptr arg_x1
         and     ax, VGA_PLANES - 1
         add     si, ax
         lodsb
         mov     bl, al
-        mov     si, offset DGROUP:_g_76F4
+        mov     si, offset DGROUP:_right_plane_masks
         mov     ax, word ptr arg_x2
         and     ax, VGA_PLANES - 1
         add     si, ax
@@ -1681,7 +1681,7 @@ _FUN_0C3DA PROC FAR
         mov     al, bl
         out     dx, al
 
-        ; CX = rows; ES = segment of row y1: g_76EC + y1 * VGA_ROW_PARAS
+        ; CX = rows; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS
         mov     ax, word ptr arg_y1
         mov     dx, ax
         mov     cx, word ptr arg_y2
@@ -1690,7 +1690,7 @@ _FUN_0C3DA PROC FAR
         shl     dx, 1
         shl     dx, 1
         add     ax, dx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; Fill the byte down the rows in colour a
@@ -1718,16 +1718,16 @@ L0C452:
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
-        ; Left edge, byte x1 / 4: AH = planes x1 mod 4 to 3; BX = the start in g_773C
+        ; Left edge, byte x1 / 4: AH = planes x1 mod 4 to 3; BX = the start in random_table
         mov     di, word ptr arg_x1
         mov     bx, di
         shr     di, 1
         shr     di, 1
         and     bx, VGA_PLANES - 1
-        add     bx, offset DGROUP:_g_76F0
+        add     bx, offset DGROUP:_left_plane_masks
         mov     ah, byte ptr [bx]
         mov     bl, byte ptr nz_state
         xor     bh, bh
@@ -1740,7 +1740,7 @@ L0C489:
         mov     al, byte ptr nz_a
         stosb
         dec     di
-        mov     al, byte ptr _g_773C[bx]
+        mov     al, byte ptr _random_table[bx]
         and     al, ah
         out     dx, al
         mov     al, byte ptr nz_b
@@ -1756,13 +1756,13 @@ L0C489:
         call    _FUN_0BE8D
         mov     word ptr nz_state, ax
 
-        ; Right edge, byte x2 / 4: AH = planes 0 to x2 mod 4; BX = the start in g_773C
+        ; Right edge, byte x2 / 4: AH = planes 0 to x2 mod 4; BX = the start in random_table
         mov     di, word ptr arg_x2
         mov     bx, di
         shr     di, 1
         shr     di, 1
         and     bx, VGA_PLANES - 1
-        add     bx, offset DGROUP:_g_76F4
+        add     bx, offset DGROUP:_right_plane_masks
         mov     ah, byte ptr [bx]
         mov     bl, byte ptr nz_state
         xor     bh, bh
@@ -1775,7 +1775,7 @@ L0C4CA:
         mov     al, byte ptr nz_a
         stosb
         dec     di
-        mov     al, byte ptr _g_773C[bx]
+        mov     al, byte ptr _random_table[bx]
         and     al, ah
         out     dx, al
         mov     al, byte ptr nz_b
@@ -1803,7 +1803,7 @@ L0C4CA:
         je      L0C546
 
         ; DI = the first of them in row y1; their count and the skip to the next row; BX = the
-        ; start in g_773C; SI = rows
+        ; start in random_table; SI = rows
         mov     di, ax
         inc     di
         mov     dx, VGA_ROW_BYTES
@@ -1823,7 +1823,7 @@ L0C51D:
         mov     al, byte ptr nz_a
         stosb
         dec     di
-        mov     al, byte ptr _g_773C[bx]
+        mov     al, byte ptr _random_table[bx]
         and     al, SC_MAP_ALL
         out     dx, al
         mov     al, byte ptr nz_b
@@ -1831,7 +1831,7 @@ L0C51D:
         inc     bl
         loop    L0C51D
 
-        ; Next row, from a new start in g_773C that the generator gives
+        ; Next row, from a new start in random_table that the generator gives
         add     di, word ptr nz_skip
         mov     ax, word ptr nz_state
         call    _FUN_0BE8D

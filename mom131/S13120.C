@@ -473,7 +473,7 @@ void far FUN_138DC(register int p1)
 /*
  * FUN_13913: game logic. Draws picture p3's ([bp+0Ah]) next frame, whole, with its top left
  * corner at screen column p1 ([bp+6], kept in SI), row p2 ([bp+8], kept in DI) of the page at
- * g_76EC, and moves word 4 on to the frame after it (back to the loop frame after the last).
+ * draw_page_seg, and moves word 4 on to the frame after it (back to the loop frame after the last).
  * Loads the frame's palette first if the picture carries one (FUN_0FE29). A picture in
  * conventional memory is drawn by FUN_12A6A, or FUN_12B6A if it has remap colours; one in EMS
  * by FUN_12D5C. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES.
@@ -1270,7 +1270,7 @@ void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, i
 
 /*
  * FUN_152D2: game logic. Draws bitmap p3 ([bp+0Ah], kept in SI) whole, unclipped, at screen
- * column p1 ([bp+6]), row p2 ([bp+8]) of the page at g_76EC (FUN_171E3). Returns nothing.
+ * column p1 ([bp+6]), row p2 ([bp+8]) of the page at draw_page_seg (FUN_171E3). Returns nothing.
  * Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_152D2(int p1, int p2, register int p3)
@@ -1280,7 +1280,7 @@ void far FUN_152D2(int p1, int p2, register int p3)
 
 /*
  * FUN_1530B: game logic. Draws bitmap p3 ([bp+0Ah]) at screen column p1 ([bp+6], kept in SI),
- * row p2 ([bp+8], kept in DI) of the page at g_76EC, clipped to the window g_76DA, g_76DC to
+ * row p2 ([bp+8], kept in DI) of the page at draw_page_seg, clipped to the window g_76DA, g_76DC to
  * g_76DE, g_76E0 (FUN_171E3). Returns 0 if it lies wholly outside the window; otherwise AX is
  * left from FUN_171E3. Changes AX, BX, CX, DX, ES (C convention).
  */

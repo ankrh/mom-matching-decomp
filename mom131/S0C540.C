@@ -5,19 +5,19 @@
  *
  * Every routine here is game logic. None touches a port, an interrupt or video memory itself:
  * the characters are drawn by S0DE20.ASM's routines (FUN_0DFCE, FUN_0E042, FUN_0E0B6,
- * FUN_0E2BF) on the screen page that g_76EC points at, and the font is read and written through
+ * FUN_0E2BF) on the screen page that draw_page_seg points at, and the font is read and written through
  * FUN_07A29, FUN_07A3D, FUN_07A68 and FUN_07A7D (byte and word at segment:offset). The one
  * piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
  *
- * The current font lives at segment g_E820 (S0DE20.ASM gives the whole layout):
+ * The current font lives at segment fonts_seg (S0DE20.ASM gives the whole layout):
  *   00h-0Fh  current colours (the DAC entry drawn for each of a glyph's 16 colour indices)
  *   10h      height, 12h style (byte), 13h colour block in use (byte)
  *   14h-43h  colour blocks 0, 1 and 2, 16 bytes each, which the text's codes 1-4 select
  *   44h      line advance, 46h line gap, 48h gap between characters
  *   4Ah-A9h  widths of characters 20h-7Fh, a byte each
- * g_E828 is the segment of the palette's 16 colour sets of 16 entries each.
+ * color_sets_seg is the segment of the palette's 16 colour sets of 16 entries each.
  *
- * The style (12h) draws copies of the text in the shadow colour g_783C before the text:
+ * The style (12h) draws copies of the text in the shadow colour text_shadow_color before the text:
  *   1 one pixel down-right, 2 one pixel up-left, 3 two pixels down-right, 4 a one-pixel
  *   outline all round, 5 the outline and two pixels down-right; 0 none.
  *
@@ -25,31 +25,31 @@
  * line; 19h and 1Dh set x to the line's start plus the next byte; 15h end of the text.
  *
  * The clip window is g_76DA (left), g_76DC (top), g_76DE (right), g_76E0 (bottom), inclusive.
- * g_E81E and g_E81C are the pen's x and y while a string is drawn.
+ * pen_x and pen_y are the pen's x and y while a string is drawn.
  */
 #include "MOM.H"
-char g_E800[16];
-char g_E810[4];
-int g_E814;
-int g_E816;
-int g_E818;
-int g_E81A;
-int g_E81C;
-int g_E81E;
-int g_E820;
+char saved_color_set_backgrounds[16];        /* colour 0 of each of color_sets_seg's 16 colour sets */
+char saved_font_backgrounds[4];         /* colour 0 of the current colours and colour blocks 0, 1, 2 */
+int font_color_set_2;             /* colour set 0-15 of colour block 2 */
+int font_color_set_1;             /* colour set 0-15 of colour block 1 */
+int font_color_set_0;             /* colour set 0-15 of the current colours and colour block 0 */
+int cur_font;             /* 0-7 */
+int pen_y;
+int pen_x;
+int fonts_seg;             /* FONTS.LBX entry 0: the current font, then fonts 0-7 */
 char g_E822[2];
-int g_E824;
+int cursor_shapes_seg;             /* 16 cursor shapes, 16 paragraphs each */
 int g_E826;
-int g_E828;
-int g_76EC = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
-int g_76EE = 0;         /* the screen page shown, 0 or 1 */
-char g_76F0[4] = {15, 14, 12, 8};       /* map-mask bits of planes n to 3 */
-char g_76F4[4] = {1, 3, 7, 15};         /* map-mask bits of planes 0 to n */
-char g_76F8[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
-char g_76FC[64] = {0};
-char g_773C[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
-int g_783C = 0;         /* colour of the style's shadow and outline copies */
-int g_783E = 0;         /* nonzero: FUN_0CE6D draws with FUN_0E042 (colour index 0 transparent) */
+int color_sets_seg;             /* 16 colour sets of 16 DAC entries each */
+int draw_page_seg = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
+int shown_page = 0;         /* the screen page shown, 0 or 1 */
+char left_plane_masks[4] = {15, 14, 12, 8};       /* map-mask bits of planes n to 3 */
+char right_plane_masks[4] = {1, 3, 7, 15};         /* map-mask bits of planes 0 to n */
+char plane_masks[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
+char color_cycle[64] = {0};
+char random_table[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
+int text_shadow_color = 0;         /* colour of the style's shadow and outline copies */
+int text_background_transparent = 0;         /* nonzero: FUN_0CE6D draws with FUN_0E042 (colour index 0 transparent) */
 
 /*
  * FUN_0C54E: game logic. Makes font a current with colour sets b, c and d (FUN_0DE88), then
@@ -60,7 +60,7 @@ void far FUN_0C54E(int a, int b, int c, int d)
 {
     /* the call pushes four words, MOM.H declares three */
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(g_E820, 0x12, 1);
+    FUN_07A68(fonts_seg, 0x12, 1);
 }
 
 /*
@@ -69,7 +69,7 @@ void far FUN_0C54E(int a, int b, int c, int d)
 void far FUN_0C57B(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(g_E820, 0x12, 2);
+    FUN_07A68(fonts_seg, 0x12, 2);
 }
 
 /*
@@ -78,7 +78,7 @@ void far FUN_0C57B(int a, int b, int c, int d)
 void far FUN_0C5A8(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(g_E820, 0x12, 3);
+    FUN_07A68(fonts_seg, 0x12, 3);
 }
 
 /*
@@ -87,7 +87,7 @@ void far FUN_0C5A8(int a, int b, int c, int d)
 void far FUN_0C5D5(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(g_E820, 0x12, 4);
+    FUN_07A68(fonts_seg, 0x12, 4);
 }
 
 /*
@@ -97,15 +97,15 @@ void far FUN_0C5D5(int a, int b, int c, int d)
 void far FUN_0C602(int a, int b, int c, int d)
 {
     ((void (far *)(int, int, int, int))FUN_0DE88)(a, b, c, d);
-    FUN_07A68(g_E820, 0x12, 5);
+    FUN_07A68(fonts_seg, 0x12, 5);
 }
 
 /*
- * FUN_0C62F: game logic. Sets the colour of the style's shadow and outline copies (g_783C).
+ * FUN_0C62F: game logic. Sets the colour of the style's shadow and outline copies (text_shadow_color).
  */
 void far FUN_0C62F(int value)
 {
-    g_783C = value;
+    text_shadow_color = value;
 }
 
 /*
@@ -113,7 +113,7 @@ void far FUN_0C62F(int value)
  */
 void far FUN_0C63A(int value)
 {
-    FUN_07A7D(g_E820, 0x44, FUN_07A3D(g_E820, 0x10) + value);
+    FUN_07A7D(fonts_seg, 0x44, FUN_07A3D(fonts_seg, 0x10) + value);
 }
 
 /*
@@ -122,7 +122,7 @@ void far FUN_0C63A(int value)
  */
 void far FUN_0C662(int value)
 {
-    FUN_07A68(g_E820, 0x4A, value);
+    FUN_07A68(fonts_seg, 0x4A, value);
 }
 
 /*
@@ -130,7 +130,7 @@ void far FUN_0C662(int value)
  */
 void far FUN_0C67A(int value)
 {
-    FUN_07A7D(g_E820, 0x48, value);
+    FUN_07A7D(fonts_seg, 0x48, value);
 }
 
 /*
@@ -142,12 +142,12 @@ void far FUN_0C692(char *values)
     int i;
 
     for (i = 0; i < 8; i++) {
-        FUN_07A7D(g_E820, i + i, values[i]);
+        FUN_07A7D(fonts_seg, i + i, values[i]);
     }
 }
 
 /*
- * FUN_0C6BD: game logic. Fills colour set 15 of g_E828 with the sixteen bytes at values
+ * FUN_0C6BD: game logic. Fills colour set 15 of color_sets_seg with the sixteen bytes at values
  * (near, DS), then makes font a current with colour set 15 (FUN_0DE88; its other two colour
  * sets come from whatever lies beyond the pushed words, 0 when out of range).
  */
@@ -158,7 +158,7 @@ void far FUN_0C6BD(int a, char *values)
 
     base = 0xF0;
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(g_E828, base + i, values[i]);
+        FUN_07A68(color_sets_seg, base + i, values[i]);
     }
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(a, 0xF);
@@ -166,7 +166,7 @@ void far FUN_0C6BD(int a, char *values)
 
 /*
  * FUN_0C701: game logic. Sets the background colour, colour index 0, to value: in all 16
- * colour sets of g_E828, in the current colours and in colour blocks 0, 1 and 2. The local
+ * colour sets of color_sets_seg, in the current colours and in colour blocks 0, 1 and 2. The local
  * base, set to 0xF0 and unused, keeps the routine's 2-byte frame.
  */
 void far FUN_0C701(int value)
@@ -176,29 +176,29 @@ void far FUN_0C701(int value)
 
     base = 0xF0;
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(g_E828, i * 16, value);
+        FUN_07A68(color_sets_seg, i * 16, value);
     }
-    FUN_07A68(g_E820, 0, value);
-    FUN_07A68(g_E820, 0x14, value);
-    FUN_07A68(g_E820, 0x24, value);
-    FUN_07A68(g_E820, 0x34, value);
+    FUN_07A68(fonts_seg, 0, value);
+    FUN_07A68(fonts_seg, 0x14, value);
+    FUN_07A68(fonts_seg, 0x24, value);
+    FUN_07A68(fonts_seg, 0x34, value);
 }
 
 /*
  * FUN_0C778: game logic. Saves the background colours that FUN_0C701 sets: colour 0 of the 16
- * colour sets in g_E800[0..15], of the current colours and blocks 0-2 in g_E810[0..3].
+ * colour sets in saved_color_set_backgrounds[0..15], of the current colours and blocks 0-2 in saved_font_backgrounds[0..3].
  */
 void far FUN_0C778(void)
 {
     int i;
 
     for (i = 0; i < 0x10; i++) {
-        g_E800[i] = FUN_07A29(g_E828, i * 16);
+        saved_color_set_backgrounds[i] = FUN_07A29(color_sets_seg, i * 16);
     }
-    g_E810[0] = FUN_07A29(g_E820, 0);
-    g_E810[1] = FUN_07A29(g_E820, 0x14);
-    g_E810[2] = FUN_07A29(g_E820, 0x24);
-    g_E810[3] = FUN_07A29(g_E820, 0x34);
+    saved_font_backgrounds[0] = FUN_07A29(fonts_seg, 0);
+    saved_font_backgrounds[1] = FUN_07A29(fonts_seg, 0x14);
+    saved_font_backgrounds[2] = FUN_07A29(fonts_seg, 0x24);
+    saved_font_backgrounds[3] = FUN_07A29(fonts_seg, 0x34);
 }
 
 /*
@@ -209,12 +209,12 @@ void far FUN_0C7E6(void)
     int i;
 
     for (i = 0; i < 0x10; i++) {
-        FUN_07A68(g_E828, i * 16, g_E800[i]);
+        FUN_07A68(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
     }
-    FUN_07A68(g_E820, 0, g_E810[0]);
-    FUN_07A68(g_E820, 0x14, g_E810[1]);
-    FUN_07A68(g_E820, 0x24, g_E810[2]);
-    FUN_07A68(g_E820, 0x34, g_E810[3]);
+    FUN_07A68(fonts_seg, 0, saved_font_backgrounds[0]);
+    FUN_07A68(fonts_seg, 0x14, saved_font_backgrounds[1]);
+    FUN_07A68(fonts_seg, 0x24, saved_font_backgrounds[2]);
+    FUN_07A68(fonts_seg, 0x34, saved_font_backgrounds[3]);
 }
 
 /*
@@ -488,7 +488,7 @@ int far FUN_0CC63(int x, int y, char *text)
 /*
  * FUN_0CC7C: game logic. Draws text (near, DS) at (x, y) in the current font with its style,
  * justified to width pixels unless width is 0: first, if the font has a style, the style's
- * copies with every current colour set to g_783C and colour index 0 transparent (g_783E = 1),
+ * copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1),
  * after which it restores the colour block in use; then the text itself, opaque, its colour
  * codes obeyed. Leaves FUN_0CE6D's end x in AX.
  */
@@ -497,12 +497,12 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
     int style;
     int i;
 
-    style = FUN_07A29(g_E820, 0x12);
+    style = FUN_07A29(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(g_E820, i, g_783C);
+            FUN_07A68(fonts_seg, i, text_shadow_color);
         }
-        g_783E = 1;
+        text_background_transparent = 1;
         if (style != 2) {
             FUN_0CE6D(x + 1, y + 1, text, 0, width);
             FUN_0CE6D(x, y + 1, text, 0, width);
@@ -526,18 +526,18 @@ void far FUN_0CC7C(int x, int y, char *text, int width)
             FUN_0CE6D(x + 2, y, text, 0, width);
             FUN_0CE6D(x, y + 2, text, 0, width);
         }
-        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
     }
-    g_783E = 0;
+    text_background_transparent = 0;
     FUN_0CE6D(x, y, text, 1, width);
 }
 
 /*
  * FUN_0CE6D: game logic. Draws text (near, DS) at (x, y) a character at a time with FUN_0DFCE,
- * or with FUN_0E042 (colour index 0 transparent) while g_783E is set; the glyphs must lie on
+ * or with FUN_0E042 (colour index 0 transparent) while text_background_transparent is set; the glyphs must lie on
  * the screen. Obeys the text codes, the colour codes only when flag is nonzero. A nonzero width
  * justifies the first line to width pixels, spreading the pixels left over among its spaces.
- * Returns the x after the last character, the pen's x (g_E81E).
+ * Returns the x after the last character, the pen's x (pen_x).
  */
 int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
 {
@@ -550,8 +550,8 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
     int j;
 
     i = 0;
-    g_E81E = x;
-    g_E81C = y;
+    pen_x = x;
+    pen_y = y;
     if (width != 0) {
         k = 0;
         rem = 0;
@@ -598,41 +598,41 @@ int far FUN_0CE6D(int x, int y, char *text, int flag, int width)
             break;
         case 0x0D:
         case 0x14:
-            g_E81C += FUN_07A3D(g_E820, 0x44);
-            g_E81E = x;
+            pen_y += FUN_07A3D(fonts_seg, 0x44);
+            pen_x = x;
             break;
         case 0x19:
         case 0x1D:
-            g_E81E = x + (unsigned char)text[i + 1];
+            pen_x = x + (unsigned char)text[i + 1];
             i++;
             break;
         case 0x15:
-            return g_E81E;
+            return pen_x;
         default:
-            if (g_783E == 0) {
-                g_E81E = FUN_0DFCE(g_E81E, g_E81C, c);
+            if (text_background_transparent == 0) {
+                pen_x = FUN_0DFCE(pen_x, pen_y, c);
             } else {
-                g_E81E = FUN_0E042(g_E81E, g_E81C, c);
+                pen_x = FUN_0E042(pen_x, pen_y, c);
             }
             if (width != 0 && c == ' ') {
-                g_E81E += extra;
+                pen_x += extra;
                 if (k < rem) {
-                    g_E81E++;
+                    pen_x++;
                 }
                 k++;
             }
             break;
         }
     }
-    return g_E81E;
+    return pen_x;
 }
 
 /*
- * FUN_0D035: game logic. Sets g_783E: FUN_0CE6D draws with colour index 0 transparent.
+ * FUN_0D035: game logic. Sets text_background_transparent: FUN_0CE6D draws with colour index 0 transparent.
  */
 void far FUN_0D035(void)
 {
-    g_783E = 1;
+    text_background_transparent = 1;
 }
 
 /*
@@ -649,7 +649,7 @@ void far FUN_0D040(void)
  */
 void far FUN_0D04E(void)
 {
-    FUN_0D09C(FUN_07A29(g_E820, 0x13) == 1 ? 0 : 1);
+    FUN_0D09C(FUN_07A29(fonts_seg, 0x13) == 1 ? 0 : 1);
 }
 
 /*
@@ -657,7 +657,7 @@ void far FUN_0D04E(void)
  */
 void far FUN_0D075(void)
 {
-    FUN_0D09C(FUN_07A29(g_E820, 0x13) == 2 ? 0 : 2);
+    FUN_0D09C(FUN_07A29(fonts_seg, 0x13) == 2 ? 0 : 2);
 }
 
 /*
@@ -671,16 +671,16 @@ void far FUN_0D09C(int n)
 
     base = n * 16 + 0x14;
     for (i = 0; i < 0x10; i += 2) {
-        FUN_07A7D(g_E820, i, FUN_07A3D(g_E820, i + base));
+        FUN_07A7D(fonts_seg, i, FUN_07A3D(fonts_seg, i + base));
     }
-    FUN_07A68(g_E820, 0x13, n);
+    FUN_07A68(fonts_seg, 0x13, n);
 }
 
 /*
  * FUN_0D0F5: game logic, debug output. Unless the debug keys are disabled (FUN_1130D() == 1,
  * when it returns 0), draws text and then value in decimal in boxes (FUN_0D2B8) at (x, y) in
  * units of 10 pixels, the number just right of the text, in font 0 with colour set 0; then
- * restores the font and first colour set it found (g_E81A, g_E818). The text's length it
+ * restores the font and first colour set it found (cur_font, font_color_set_0). The text's length it
  * counts goes unused. Returns nothing useful otherwise.
  */
 int far FUN_0D0F5(int x, int y, int value, char *text)
@@ -696,8 +696,8 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     }
     for (i = 0; text[i] != 0; i++) {
     }
-    saved_E81A = g_E81A;
-    saved_E818 = g_E818;
+    saved_E81A = cur_font;
+    saved_E818 = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
     FUN_0D2B8(x, y, text);
@@ -784,7 +784,7 @@ int far FUN_0D26D(int x, int y, unsigned value)
  * so that it shows at once and survives the next page flip: a rectangle of colour 0 three
  * pixels larger than the text (FUN_0B2C4) and the text one pixel in from (10x, 10y), in font 0
  * with colour set 0, the clip window opened to the whole 320x200 screen. Restores the page
- * drawn to (g_76EC), the clip window, the font and its first colour set.
+ * drawn to (draw_page_seg), the clip window, the font and its first colour set.
  */
 void far FUN_0D2B8(int x, int y, char *text)
 {
@@ -796,7 +796,7 @@ void far FUN_0D2B8(int x, int y, char *text)
     int bottom;
     int saved_76EC;
 
-    saved_76EC = g_76EC;
+    saved_76EC = draw_page_seg;
     x = x * 10;
     y = y * 10;
     left = g_76DA;
@@ -804,26 +804,26 @@ void far FUN_0D2B8(int x, int y, char *text)
     right = g_76DE;
     bottom = g_76E0;
     FUN_0B250(0, 0, 0x13F, 0xC7);
-    saved_E81A = g_E81A;
-    saved_E818 = g_E818;
+    saved_E81A = cur_font;
+    saved_E818 = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
     ((void (far *)(int, int))FUN_0DE88)(0, 0);
     /* draw on the page being shown ... */
     FUN_12778();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     /* ... and on the back page */
     FUN_1278A();
-    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(g_E820, 0x10) + 5, 0);
+    FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + FUN_07A29(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     FUN_0B250(left, top, right, bottom);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
-    g_76EC = saved_76EC;
+    draw_page_seg = saved_76EC;
 }
 
 /*
  * FUN_0D400: game logic. The clipped FUN_0CC7C, not justified: draws the style's copies of
- * text (near, DS) in colour g_783C and then the text at (x, y), each with FUN_0D5BA, inside the
+ * text (near, DS) in colour text_shadow_color and then the text at (x, y), each with FUN_0D5BA, inside the
  * clip window. Colour index 0 is drawn in the copies too. Leaves FUN_0D5BA's end x in AX.
  */
 void far FUN_0D400(int x, int y, char *text)
@@ -831,10 +831,10 @@ void far FUN_0D400(int x, int y, char *text)
     int style;
     int i;
 
-    style = FUN_07A29(g_E820, 0x12);
+    style = FUN_07A29(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(g_E820, i, g_783C);
+            FUN_07A68(fonts_seg, i, text_shadow_color);
         }
         if (style != 2) {
             FUN_0D5BA(x + 1, y + 1, text, 0);
@@ -859,7 +859,7 @@ void far FUN_0D400(int x, int y, char *text)
             FUN_0D5BA(x + 2, y, text, 0);
             FUN_0D5BA(x, y + 2, text, 0);
         }
-        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
     }
     FUN_0D5BA(x, y, text, 1);
 }
@@ -879,9 +879,9 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
     int c;
 
     i = 0;
-    g_E81E = x;
-    g_E81C = y;
-    h = FUN_07A3D(g_E820, 0x10);
+    pen_x = x;
+    pen_y = y;
+    h = FUN_07A3D(fonts_seg, 0x10);
     if (y > g_76E0) {
         return 0;
     }
@@ -924,12 +924,12 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
         case 0x15:
             goto done;
         default:
-            g_E81E = FUN_0D6D3(g_E81E, g_E81C, c);
+            pen_x = FUN_0D6D3(pen_x, pen_y, c);
             break;
         }
     }
 done:
-    return g_E81E;
+    return pen_x;
 }
 
 /*
@@ -956,11 +956,11 @@ int far FUN_0D6D3(int x, int y, int c)
     if (glyph < 0 || glyph > 0x5E) {
         return x;
     }
-    /* Assembly: DS switched to the font segment g_E820 (ASSEMBLY.md). */
+    /* Assembly: DS switched to the font segment fonts_seg (ASSEMBLY.md). */
     asm {
         /* DS = the font's segment; the locals stay reachable through SS:BP */
         push ds
-        mov ax, g_E820
+        mov ax, fonts_seg
         mov ds, ax
         /* the font's height and its gap between characters */
         mov ax, ds:[0x10]
@@ -1013,46 +1013,46 @@ done:
 }
 
 /*
- * FUN_0D7F5: game logic. Returns the current font, as FUN_0DE88 recorded it (g_E81A).
+ * FUN_0D7F5: game logic. Returns the current font, as FUN_0DE88 recorded it (cur_font).
  */
 int far FUN_0D7F5(void)
 {
     int value;
 
-    value = g_E81A;
+    value = cur_font;
     return value;
 }
 
 /*
- * FUN_0D80A: game logic. Returns the current font's first colour set (g_E818).
+ * FUN_0D80A: game logic. Returns the current font's first colour set (font_color_set_0).
  */
 int far FUN_0D80A(void)
 {
     int value;
 
-    value = g_E818;
+    value = font_color_set_0;
     return value;
 }
 
 /*
- * FUN_0D81F: game logic. Returns the current font's second colour set (g_E816).
+ * FUN_0D81F: game logic. Returns the current font's second colour set (font_color_set_1).
  */
 int far FUN_0D81F(void)
 {
     int value;
 
-    value = g_E816;
+    value = font_color_set_1;
     return value;
 }
 
 /*
- * FUN_0D834: game logic. Returns the current font's third colour set (g_E814).
+ * FUN_0D834: game logic. Returns the current font's third colour set (font_color_set_2).
  */
 int far FUN_0D834(void)
 {
     int value;
 
-    value = g_E814;
+    value = font_color_set_2;
     return value;
 }
 
@@ -1072,7 +1072,7 @@ int far FUN_0D866(void)
 {
     int value;
 
-    value = FUN_07A29(g_E820, 0x44) - FUN_07A3D(g_E820, 0x10);
+    value = FUN_07A29(fonts_seg, 0x44) - FUN_07A3D(fonts_seg, 0x10);
     return value;
 }
 
@@ -1110,7 +1110,7 @@ void far FUN_0D8F9(int x, int y, char *text, int colour)
 
 /*
  * FUN_0D915: game logic. FUN_0CC7C into a bitmap: draws the style's copies of text in colour
- * g_783C and then the text at (x, y), justified to width unless 0, with FUN_0DB23 into the
+ * text_shadow_color and then the text at (x, y), justified to width unless 0, with FUN_0DB23 into the
  * bitmap at segment colour.
  */
 void far FUN_0D915(int x, int y, char *text, int width, int colour)
@@ -1118,10 +1118,10 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
     int style;
     int i;
 
-    style = FUN_07A29(g_E820, 0x12);
+    style = FUN_07A29(fonts_seg, 0x12);
     if (style != 0) {
         for (i = 0; i < 0x10; i++) {
-            FUN_07A68(g_E820, i, g_783C);
+            FUN_07A68(fonts_seg, i, text_shadow_color);
         }
         if (style != 2) {
             FUN_0DB23(x + 1, y + 1, text, 0, width, colour);
@@ -1146,7 +1146,7 @@ void far FUN_0D915(int x, int y, char *text, int width, int colour)
             FUN_0DB23(x + 2, y, text, 0, width, colour);
             FUN_0DB23(x, y + 2, text, 0, width, colour);
         }
-        FUN_0D09C(FUN_07A29(g_E820, 0x13));
+        FUN_0D09C(FUN_07A29(fonts_seg, 0x13));
     }
     FUN_0DB23(x, y, text, 1, width, colour);
 }
@@ -1167,8 +1167,8 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
     int j;
 
     i = 0;
-    g_E81E = x;
-    g_E81C = y;
+    pen_x = x;
+    pen_y = y;
     if (width != 0) {
         k = 0;
         rem = 0;
@@ -1215,28 +1215,28 @@ int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)
             break;
         case 0x0D:
         case 0x14:
-            g_E81C += FUN_07A3D(g_E820, 0x44);
-            g_E81E = x;
+            pen_y += FUN_07A3D(fonts_seg, 0x44);
+            pen_x = x;
             break;
         case 0x1D:
-            g_E81E = x + (unsigned char)text[i + 1];
+            pen_x = x + (unsigned char)text[i + 1];
             i++;
             break;
         case 0x15:
-            return g_E81E;
+            return pen_x;
         default:
-            g_E81E = FUN_0E0B6(g_E81E, g_E81C, c, colour);
+            pen_x = FUN_0E0B6(pen_x, pen_y, c, colour);
             if (width != 0 && c == ' ') {
-                g_E81E += extra;
+                pen_x += extra;
                 if (k < rem) {
-                    g_E81E++;
+                    pen_x++;
                 }
                 k++;
             }
             break;
         }
     }
-    return g_E81E;
+    return pen_x;
 }
 
 /*

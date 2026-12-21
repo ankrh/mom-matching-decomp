@@ -14,7 +14,7 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         PUBLIC  _g_78A4
 _g_78A4 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
@@ -50,7 +50,7 @@ frame_seg       EQU     <word ptr [bp+14h]>     ; the frame's first column: segm
 ;                    unsigned frame_off, unsigned frame_seg)
 ;
 ; Draws a frame (format above) at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment g_76EC: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
+; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame, which lies at
 ; frame_seg:frame_off ([bp+14h]:[bp+12h]). FUN_13A01 clips and calls it.
 ;
@@ -70,13 +70,13 @@ _FUN_16452 PROC FAR
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
@@ -455,13 +455,13 @@ _FUN_16687 PROC FAR
         push    es
         push    ds
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its

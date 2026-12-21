@@ -18,7 +18,7 @@
    FUN_0EE83: adds a box at (left, top) sized by the width and height FUN_07A3D gives for a
    picture, the same way as FUN_0EE3F.
    FUN_0EEF7: turns the 0x15 line-break marks FUN_0E978 put in a string back into spaces.
-   FUN_0EF1D: returns the current font's height (FUN_07A3D(g_E820, 0x10)).
+   FUN_0EF1D: returns the current font's height (FUN_07A3D(fonts_seg, 0x10)).
    FUN_0EF3E: returns the current font's widest glyph width (of the 0x60 at offset 0x4A) plus
    its letter gap (offset 0x48).
    FUN_0EF89: like FUN_0E3D1 with a colour argument, draws each line left-aligned (0,
@@ -116,9 +116,9 @@ void far FUN_0E665(int x, int y, int w, char *s, int align, int arg10, char *arg
     register int p;
     register int i;
 
-    widths = (unsigned char far *)((long)FUN_07F20(g_E820) + 0x4A);
-    h = FUN_07A29(g_E820, 0x10);
-    gap = FUN_07A29(g_E820, 0x48);
+    widths = (unsigned char far *)((long)FUN_07F20(fonts_seg) + 0x4A);
+    h = FUN_07A29(fonts_seg, 0x10);
+    gap = FUN_07A29(fonts_seg, 0x48);
     handle = FUN_1FB65();
     cnt = 1;
     FUN_0E978(x, y, w, s);
@@ -231,10 +231,10 @@ int far FUN_0E978(int x, int y, int w, char *s)
     pos = 0;
     g_E83A = 0;
     next = -1;
-    widths = (unsigned char far *)((long)FUN_07F20(g_E820) + 0x4A);
-    h = FUN_07A29(g_E820, 0x10);
-    gap = FUN_07A29(g_E820, 0x48);
-    lineh = FUN_07A29(g_E820, 0x44);
+    widths = (unsigned char far *)((long)FUN_07F20(fonts_seg) + 0x4A);
+    h = FUN_07A29(fonts_seg, 0x10);
+    gap = FUN_07A29(fonts_seg, 0x48);
+    lineh = FUN_07A29(fonts_seg, 0x44);
     cy = y;
     while (s[pos] != 0) {
         hit = 0;
@@ -328,7 +328,7 @@ int far FUN_0ECA8(int w, char *s, int unused)
     int h;
     int bottom;
 
-    h = FUN_07A29(g_E820, 0x10);
+    h = FUN_07A29(fonts_seg, 0x10);
     FUN_0E978(0, 0, w, s);
     if (g_E83A < 1) {
         return 0;
@@ -430,7 +430,7 @@ int far FUN_0EF1D(void)
 {
     int h;
 
-    h = FUN_07A3D(g_E820, 0x10);
+    h = FUN_07A3D(fonts_seg, 0x10);
     return h;
 }
 
@@ -442,12 +442,12 @@ int far FUN_0EF3E(void)
 
     widest = 0;
     for (i = 0; i < 0x60; i++) {
-        w = FUN_07A29(g_E820, i + 0x4A);
+        w = FUN_07A29(fonts_seg, i + 0x4A);
         if (w > widest) {
             widest = w;
         }
     }
-    widest += FUN_07A29(g_E820, 0x48);
+    widest += FUN_07A29(fonts_seg, 0x48);
     return widest;
 }
 

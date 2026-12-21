@@ -36,7 +36,7 @@ PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         PUBLIC  _g_78A0
         db      0, 0                            ; two bytes before the table, unused here
 _g_78A0 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
@@ -59,7 +59,7 @@ frame_seg       EQU     <word ptr [bp+0Eh]>     ; the frame's first column: segm
 ; void far FUN_12A6A(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
 ;
 ; Draws a whole frame (format above) without remap colours at screen column x ([bp+6]), row y
-; ([bp+8]) of the page at segment g_76EC: width ([bp+0Ah]) columns, the frame's first column at
+; ([bp+8]) of the page at segment draw_page_seg: width ([bp+0Ah]) columns, the frame's first column at
 ; frame_seg:frame_off ([bp+0Eh]:[bp+0Ch]). FUN_13913 calls it for a picture in conventional
 ; memory whose header has no remap flag.
 ;
@@ -79,13 +79,13 @@ _FUN_12A6A PROC FAR
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
@@ -263,13 +263,13 @@ _FUN_12B6A PROC FAR
         push    es
         push    ds
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
@@ -576,7 +576,7 @@ ems_frame       EQU     <word ptr [bp+0Ch]>     ; FUN_12D5C only: number of the 
 ;
 ; Draws frame frame ([bp+0Ch]) of a picture in EMS, whose header in conventional memory is at
 ; segment header ([bp+0Ah]), whole, at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment g_76EC. Maps the picture's first pages to read its frame table, then maps the frame's
+; segment draw_page_seg. Maps the picture's first pages to read its frame table, then maps the frame's
 ; first two pages into physical pages 0 and 1 and draws as FUN_12A6A does, moving the mapping on
 ; by three pages (FUN_12F1F) whenever a column starts past the third; a picture with remap
 ; colours goes to FUN_12F46 instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
@@ -709,13 +709,13 @@ L12E1B:
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, pic_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
@@ -913,7 +913,7 @@ _FUN_12F1F ENDP
 ;
 ; Draws a whole frame whose first column is at DS:SI, which FUN_12D5C has mapped into the EMS
 ; page frame, as FUN_12B6A does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment g_76EC, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
+; segment draw_page_seg, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
 ; already on the page through colour-remap table (colour - E8h) at segment g_E7E4 + 16 * that
 ; number. Moves the mapping on by three pages (FUN_12F1F) whenever a column starts past the
 ; third. header ([bp+0Ah]) is not read. FUN_12D5C calls it for pictures with remap colours.
@@ -926,7 +926,7 @@ _FUN_12F46 PROC FAR
         push    bp
         mov     bp, sp
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, pic_y
@@ -934,7 +934,7 @@ _FUN_12F46 PROC FAR
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its

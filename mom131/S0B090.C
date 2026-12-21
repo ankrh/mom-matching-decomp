@@ -69,8 +69,8 @@ void far FUN_0B188(char *name)
 {
     int i;
     strcpy(g_E7EA, name);
-    g_E820 = ((int (far *)(char *, int))FUN_0824A)(name, 0);
-    (&g_E820)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
+    fonts_seg = ((int (far *)(char *, int))FUN_0824A)(name, 0);
+    (&fonts_seg)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
     g_E7FE = FUN_07B8F(0x15c);
     g_E7E8 = FUN_07B8F(0x40);
     g_E7E0 = g_E7E8 + 0x30;

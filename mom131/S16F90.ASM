@@ -38,7 +38,7 @@ PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD                    ; segment of the page drawn to
+        EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette (S0F7E0.ASM)
         EXTRN   _g_E7FA:WORD                    ; segment of a scratch colour table
         PUBLIC  _g_78AE
@@ -496,7 +496,7 @@ bmp_skip        EQU     <word ptr [bp+12h]>     ; bitmap bytes from a column's l
 ;                    int skip)
 ;
 ; Draws a bitmap (segment bitmap, [bp+0Ch]) at screen column x ([bp+6]), row y ([bp+8]) of the
-; page at segment g_76EC: columns ([bp+0Eh]) columns of rows ([bp+10h]) pixels, from offset start
+; page at segment draw_page_seg: columns ([bp+0Eh]) columns of rows ([bp+10h]) pixels, from offset start
 ; ([bp+0Ah]) in the bitmap, skipping skip ([bp+12h]) bitmap bytes after each column, so that a
 ; clipped part of the bitmap can be drawn. Colour 0 is transparent. A bitmap with the remap
 ; flag goes to FUN_1729F, which also draws colours PIC_REMAP and up as remaps. FUN_152D2 calls it
@@ -518,13 +518,13 @@ _FUN_171E3 PROC FAR
         mov     al, SC_MAP_MASK
         out     dx, al
 
-        ; ES = the page's row y: g_76EC + y * 5 (80 bytes, 5 paragraphs, a row)
+        ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, bmp_y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
-        add     ax, word ptr _g_76EC
+        add     ax, word ptr _draw_page_seg
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
