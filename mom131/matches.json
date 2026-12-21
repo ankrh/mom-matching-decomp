@@ -279,6 +279,7 @@
     {"file": "S0F7E0.ASM", "routine": "_FUN_0FB64", "target": "0xFB64"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0FBF9", "target": "0xFBF9"},
     {"file": "S0F7E0.ASM", "routine": "_FUN_0FE29", "target": "0xFE29"},
+    {"file": "S0FED0.C", "routine": "_FUN_0FEDE", "target": "0xFEDE"},
     {"file": "S0FED0.C", "routine": "_FUN_0FEF3", "target": "0xFEF3"},
     {"file": "S0FED0.C", "routine": "_FUN_0FF07", "target": "0xFF07"},
     {"file": "S0FED0.C", "routine": "_FUN_0FF48", "target": "0xFF48"},

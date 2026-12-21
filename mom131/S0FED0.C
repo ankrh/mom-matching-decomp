@@ -1,4 +1,5 @@
-/* FUN_0FEF3(): calls FUN_07246, then FUN_0726C with 30.
+/* FUN_0FEDE(): sounds the BIOS teletype bell on page 0.
+   FUN_0FEF3(): calls FUN_07246, then FUN_0726C with 30.
    FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
    FUN_0FF48(seed): sets the random number generator state to seed.
    FUN_0FF59(): returns the random number generator state.
@@ -18,7 +19,10 @@
 
 void far FUN_0FEDE(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0);
+    /* Assembly: BIOS interrupt and inline assembler's xor encoding (ASSEMBLY.md). */
+    asm xor bx, bx
+    asm mov ax, 0x0E07
+    asm int 0x10
 }
 
 void far FUN_0FEEA(void)
