@@ -2790,7 +2790,7 @@ extern int g_I1F2E;
 extern int g_9408[];
 /* I060B0.C */
 extern int g_I1D56[];
-extern struct s_I1D52 far *g_I1D52;
+extern struct Spelldat_Record far *spelldat_records;
 extern char far *g_I1D4E, g_I1D46[];
 extern int g_I1D44, g_I1D42;
 extern struct s_I1D3E far *g_I1D3E;

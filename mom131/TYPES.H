@@ -27,7 +27,14 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     long power_bit;                  /* the power's bit in an item's powers */
 };
 struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
-struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
+/* A SPELLDAT.LBX record as the item maker reads it (Spell_Data's layout). */
+struct Spelldat_Record {
+    char name[24];
+    signed char eligibility;   /* where it may be cast; below 1 it may be embedded in an item */
+    char f_19;
+    int cost;           /* mana */
+    char f_1C[8];
+};
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
 struct s_M2AD0 { char f_00[10]; int f_0A[5]; int f_14; };
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (FUN_181FC). */

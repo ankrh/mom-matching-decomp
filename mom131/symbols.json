@@ -4351,7 +4351,7 @@
   "g_I1D44": {"ITEMMAKE.EXE": "ds:0x1D44"},
   "g_I1D46": {"ITEMMAKE.EXE": "ds:0x1D46"},
   "g_I1D4E": {"ITEMMAKE.EXE": "ds:0x1D4E"},
-  "g_I1D52": {"ITEMMAKE.EXE": "ds:0x1D52"},
+  "spelldat_records": {"ITEMMAKE.EXE": "ds:0x1D52"},
   "g_I1D56": {"ITEMMAKE.EXE": "ds:0x1D56"},
   "g_I1F2E": {"ITEMMAKE.EXE": "ds:0x1F2E"},
   "g_I1F30": {"ITEMMAKE.EXE": "ds:0x1F30"},

@@ -77,7 +77,7 @@ int g_I1D42;
 int g_I1D44;
 char g_I1D46[8];
 char far *g_I1D4E;
-struct s_I1D52 far *g_I1D52;
+struct Spelldat_Record far *spelldat_records;
 int g_I1D56[230];
 int g_9408[6];
 int g_I1F2E;
@@ -236,7 +236,7 @@ void far main(void)
     FUN_0991C("SPEcial2.LBX");
     FUN_I08E5D();
     FUN_I06559();
-    g_I1D52 = (struct s_I1D52 far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
+    spelldat_records = (struct Spelldat_Record far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
     g_998E = FUN_07B8F(0x1068);
     g_998C = FUN_07B8F(100);
     FUN_0F19E(0, -1);
@@ -337,7 +337,7 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C57B(3, 15, 0, 0);
                 if (g_I1C04[i + base] == 0x41) {
-                    FUN_08211(name, 0, &g_I1D52[g_I1D3E[g_I1D3C].f_2B]);
+                    FUN_08211(name, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
                     FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
@@ -353,7 +353,7 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C54E(3, 15, 0, 0);
                 if (g_I1C04[i + base] == 0x41) {
-                    FUN_08211(name, 0, &g_I1D52[g_I1D3E[g_I1D3C].f_2B]);
+                    FUN_08211(name, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
                     FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
@@ -457,7 +457,7 @@ char *far FUN_I06E5D(int type)
         strcat(result, " of ");
         if (value >= 33) {
             if (value == 65) {
-                FUN_08211(temp, 0, &g_I1D52[g_I1D3E[g_I1D3C].f_2B]);
+                FUN_08211(temp, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
                 strcat(result, temp);
                 if (strlen(result) < 25) {
                     strcat(result, " x");
@@ -484,7 +484,7 @@ int far FUN_I07201(void)
     for (i = 0; i < 4; i++) {
         if (g_I1D2A[i] > -1) {
             if (g_I1D2A[i] == 65)
-                total += g_I1D52[g_I1D3E[g_I1D3C].f_2B].f_1A * g_I1D3E[g_I1D3C].f_2C * 20;
+                total += spelldat_records[g_I1D3E[g_I1D3C].f_2B].cost * g_I1D3E[g_I1D3C].f_2C * 20;
             else if (value == 6 && g_I1D2A[i] < 33)
                 total += item_power_records[g_I1D2A[i]].cost * 2;
             else
@@ -506,7 +506,7 @@ void far FUN_I072FE(void)
         for (j = 0; j < 40; j++) {
             unused = 0;
             index = i * 40 + j + 1;
-            if (g_I1D52[index].f_18 < 1) {
+            if (spelldat_records[index].eligibility < 1) {
                 ((char *)g_I1BFC)[g_I1C6C] = index;
                 g_I1C6C++;
             }
@@ -862,7 +862,7 @@ void far FUN_I08635(void)
     FUN_0C6BD(3, colors);
     FUN_0C54E(3, 15);
     for (i = g_I1D3A; g_I1D3A + 26 > i && i < g_I1C6C; i++) {
-        FUN_08211(name, 0, &g_I1D52[((unsigned char *)g_I1BFC)[i]]);
+        FUN_08211(name, 0, &spelldat_records[((unsigned char *)g_I1BFC)[i]]);
         FUN_0CC63(x + (i - g_I1D3A) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
     }
     if (g_I1D1E >= 0) {
