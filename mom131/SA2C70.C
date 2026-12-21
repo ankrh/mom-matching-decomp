@@ -1,5 +1,6 @@
 /*
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
+ * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  */
@@ -50,8 +51,60 @@ void far FUN_A2EBF(int p1, int *p2)
 
 int far FUN_A2F89(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int k;
+    int res;
+    int count;
+    int r;
+    int found;
+    int mod;
+    int open[6];
+    int i;
+    int j;
+
+    count = 0;
+    found = 0;
+    for (i = 0; i < 6; i++) {
+        if (i == 6 || g_9ECA[p1].f_5A[i] > 0) {
+            count++;
+            open[i] = 0;
+        } else {
+            open[i] = 1;
+        }
+    }
+    while (count > 0 && found == 0) {
+        r = FUN_0FFA8(count);
+        for (i = 0, j = 0; r != i; j++) {
+            if (open[j] == 0)
+                i++;
+        }
+        j--;
+        if (j == 5)
+            mod = 3;
+        else if (g_9ECA[p1].f_5A[j] == 1)
+            mod = 2;
+        else if (g_9ECA[p1].f_5A[j] == 2)
+            mod = 3;
+        else
+            mod = 4;
+        for (k = 0; k < 4 && found == 0; k++) {
+            r = FUN_0FFA8(10) - 1;
+            for (i = 0; i < 10 && found == 0; i++) {
+                if (j == 5)
+                    res = FUN_0FFA8(11) - 1;
+                else
+                    res = (r + i) % 10 + (p2 + k - 1) % mod * 10;
+                if (g_9ECA[p1].f_264[j][res] != 2) {
+                    found = 1;
+                    res = j * 40 + res + 1;
+                }
+            }
+        }
+        open[j] = 0;
+        count--;
+    }
+    if (found == 0)
+        res = 0;
+    return res;
 }
 
 int far FUN_A312E(int p1, int p2)
