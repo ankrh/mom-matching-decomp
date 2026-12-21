@@ -11,7 +11,8 @@
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
-   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2ADA table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm. */
+   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2ADA table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
+   * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 void far FUN_M45880(void)
 {
@@ -20,7 +21,23 @@ void far FUN_M45880(void)
 
 void far FUN_M45943(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    register int i;
+    FUN_M3FA23(100);
+    FUN_M45C0E();
+    FUN_M47CED();
+    FUN_M46287();
+    FUN_M461ED();
+    FUN_M45D32();
+    FUN_M45C46();
+    FUN_BC4B9();
+    for (i = 0; i < g_BD9C; i++)
+        g_9ECA[i].f_15 = g_9CBC[i].f_0E;
+    FUN_M459EA();
+    g_9ECA[0].f_356 = (5 - g_BD96) * 25;
+    for (i = 1; i < g_BD9C; i++) {
+        g_9ECA[i].f_356 = 150;
+        g_8F98[i] = FUN_0FFA8(40) + 80;
+    }
 }
 
 void far FUN_M459EA(void)
