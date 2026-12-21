@@ -1,4 +1,5 @@
-/* * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
+/* * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
+   * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
    * FUN_M36769 copies each lair's two unit counts into their high nibbles.
    * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
    FUN_M37BEB(plane): on g_9CDC map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the g_M3350/g_M335A offset tables.
@@ -619,9 +620,35 @@ int far FUN_M3F2AF(int mode)
     return result;
 }
 
-void far FUN_M3F311(void)
+int far FUN_M3F311(int mode)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int result = 0;
+    int roll;
+    if (mode == 0)
+        roll = FUN_0FFA8(18);
+    else
+        roll = FUN_0FFA8(10) + 10;
+    switch (roll) {
+    case 1: case 2: case 3: case 4: case 5:
+    one:
+        result = 1; break;
+    case 6: case 7: case 8: goto three;
+    case 9: case 10: goto two;
+    case 11: goto one;
+    case 12:
+    two:
+        result = 2; break;
+    case 13:
+    three:
+        result = 3; break;
+    case 14: case 15: case 16: case 17:
+        result = 4; break;
+    case 18: case 19:
+        result = 6; break;
+    case 20:
+        result = 7; break;
+    }
+    return result;
 }
 
 void far FUN_M3F39D(void)
