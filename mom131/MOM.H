@@ -3157,8 +3157,8 @@ extern int far *text_line_tops, far *text_line_starts;
 /* S0F190.C */
 extern int color_cycle_pos, color_cycle_step;
 /* S13120.C */
-extern int g_E870;
-extern char g_E860[];
+extern int emm_animation_entry;
+extern char emm_animation_lbx_name[];
 /* S19060.C */
 extern struct Control far *control_table;
 extern long redraw_routine, saved_redraw_routine;

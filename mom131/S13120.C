@@ -36,8 +36,8 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
-   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
-   FUN_15DA3: loads entry g_E870 of LBX file g_E860, skipping skip bytes and at most max_size, into
+   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
+   FUN_15DA3: loads entry emm_animation_entry of LBX file emm_animation_lbx_name, skipping skip bytes and at most max_size, into
    EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
    FUN_15F16: reads the word at offset 4 in the picture referenced by emm_animation_seg.
    FUN_15F2C: writes the word at offset 4 in the picture referenced by emm_animation_seg.
@@ -76,8 +76,8 @@
 
 #include "HARDWARE.H"
 
-char g_E860[16];
-int g_E870;
+char emm_animation_lbx_name[16];
+int emm_animation_entry;
 
 /*
  * FUN_1312F: game logic. Copies bitmap p2 ([bp+8], a segment), header and width * height pixels,
@@ -1595,15 +1595,15 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
 
 /*
  * FUN_15BC0: game logic. Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6],
- * near) in g_E860 and the entry p2 ([bp+8]) in g_E870, loads the entry's first 3FACh bytes into
+ * near) in emm_animation_lbx_name and the entry p2 ([bp+8]) in emm_animation_entry, loads the entry's first 3FACh bytes into
  * EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
  * at segment emm_animation_seg (FUN_095DC), and points that header at the data: handle vga_file_handle at 0Ah,
  * offset 0 at 0Ch. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_15BC0(char * p1, int p2)
 {
-    strcpy(g_E860, p1);
-    g_E870 = p2;
+    strcpy(emm_animation_lbx_name, p1);
+    emm_animation_entry = p2;
     FUN_15DA3(0L, 0x3facL, 0);
     FUN_095DC(0, emm_animation_seg, 0L, 16, vga_file_handle);
     FUN_07A7D(emm_animation_seg, 10, vga_file_handle);
@@ -1641,7 +1641,7 @@ void far FUN_15C35(void)
     FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     size = end - start;
     if (size > 0x10000L)
-        FUN_0919A(g_E860, 16, g_E870);
+        FUN_0919A(emm_animation_lbx_name, 16, emm_animation_entry);
     page = 0x4000L;
     FUN_0965B((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
     FUN_15DA3(start, size, 1);
@@ -1650,14 +1650,14 @@ void far FUN_15C35(void)
 }
 
 /*
- * FUN_15DA3: game logic, through EMS and file routines. Loads entry g_E870 of the LBX file
- * g_E860 into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
+ * FUN_15DA3: game logic, through EMS and file routines. Loads entry emm_animation_entry of the LBX file
+ * emm_animation_lbx_name into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
  * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
  * ([bp+0Eh]) on, mapping each into the page frame (FUN_096DA, FUN_096E5) and reading the file
  * into it (FUN_08F6E opens, FUN_0816A seeks, FUN_081BC reads). Reports
  * error 12 through FUN_0919A if there is no EMS handle and error 2 if nothing is left after the
  * skip or the seek fails; those reports name the local name, which is never filled in, not
- * g_E860. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * emm_animation_lbx_name. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
  * convention).
  */
 void far FUN_15DA3(long skip, long max_size, int first_page)
@@ -1673,16 +1673,16 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     register int fh;
 
     if (vga_file_handle == 0)
-        FUN_0919A(g_E860, 12, 0);
-    fh = FUN_08F6E(g_E860, g_E870, &offset, &size, 0);
+        FUN_0919A(emm_animation_lbx_name, 12, 0);
+    fh = FUN_08F6E(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
     if (size <= 0)
-        FUN_0919A(name, 2, g_E870);
+        FUN_0919A(name, 2, emm_animation_entry);
     if (max_size < size)
         size = max_size;
     if (FUN_0816A(offset, fh) == 0)
-        FUN_0919A(name, 2, g_E870);
+        FUN_0919A(name, 2, emm_animation_entry);
     pages = size / 0x4000L;
     if (size % 0x4000L)
         pages++;
