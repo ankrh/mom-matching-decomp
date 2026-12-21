@@ -24,12 +24,15 @@ An assembly file's data is written as it lies, a
 PUBLIC label for each named global.
 
 With --bss the same is done for the uninitialized data, which no file had defined: it is given
-to the files in link order, each taking the globals it references, and each file defines its
-part. Borland lays a file's uninitialized data out in the reverse of the order its names first
-appear in, which is MOM.H's order, so MOM.H declares them in a section of their own, a group per
-file in descending address order; apply writes only when every file matches.
+to the files in link order between the files whose data lies around it, each taking the globals
+it references, and each file defines its part. Borland lays a file's uninitialized data out in
+the reverse of the order its names first appear in, which is MOM.H's order, so MOM.H declares
+every executable's in a section of its own, at its end: each file's in descending address order
+in every executable that holds it, and otherwise in the order MOM.H had; apply writes only when
+every file matches.
 """
 import argparse
+import heapq
 import io
 import os
 import re
@@ -348,8 +351,13 @@ class Version:
         self._at = {n: a for (k, a), n in got['symbols'].items() if k == 'ds'}
 
     def addr(self, name):
-        """A global's ds offset in the executable: symbols.json's, else its name's."""
-        return self._at[name] if name in self._at else int(GLOBAL.fullmatch(name).group(1), 16)
+        """A global's ds offset in the executable: symbols.json's, else its name's if it is named
+        for this executable, else None."""
+        if name in self._at:
+            return self._at[name]
+        m = GLOBAL.fullmatch(name)
+        exe = self.got['exe'].name
+        return int(m.group(1), 16) if m and name == data_name(exe, int(m.group(1), 16)) else None
 
     def file(self, stem):
         """stem's file name: its .C file, else its .ASM file."""
@@ -802,7 +810,8 @@ def place_definitions(v, text, defs, p, hi):
     nl = '\r\n' if '\r\n' in text else '\n'
     lines = text.split(nl)
     old = [(v.addr(m.group(1)), i) for i, l in enumerate(lines)
-           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_[MI]?[0-9A-F]{4})\b[^(;]*=', l)] if m]
+           for m in [re.match(r'^[A-Za-z][^(=;]*\b(g_[MI]?[0-9A-F]{4})\b[^(;]*=', l)]
+           if m and v.addr(m.group(1)) is not None]
     top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
     points = [top]
     for i, l in enumerate(lines):
@@ -975,23 +984,136 @@ BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C+
             "file's\n"
             "   uninitialized data out in the reverse of the order its names first appear in, and\n"
             "   this header is where they first appear: so each file's are declared in descending\n"
-            "   address order. */")
+            "   address order, in every executable that holds the file. Where files of two\n"
+            "   executables define the same globals, a file's may come in more than one group, and a\n"
+            "   global two files define is in the group of the first executable's. */")
+NOTE = re.compile(r'/\* Uninitialized globals, by the files? that defines? them\..*?\*/[^\S\n]*\n?',
+                  re.S)
+GROUP = re.compile(r'^/\* [SIM][0-9A-F]{5}\.C \*/[^\S\n]*\n?', re.M)
+DEFINITION = re.compile(r'^(?!extern\b|static\b|typedef\b)[A-Za-z][^;={}]*;[^\S\n]*$')
+
+
+def uninitialized(text):
+    """The globals text's top-level definitions without initializers define, in their order."""
+    out, depth = [], 0
+    text = re.sub(r'/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'',
+                  lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)
+    for line in text.splitlines():
+        if not depth and DEFINITION.match(line):
+            out += [n for n in declarations(line) if GLOBAL.fullmatch(n)]
+        depth += line.count('{') - line.count('}')
+    return out
+
+
+def bss_chains(v):
+    """{file: [[names]]}: for each C file, in each executable that holds it, the globals it
+    defines uninitialized, in descending address order there: the order in which MOM.H must
+    first declare them."""
+    man, out = Manifest(v.dir), {}
+    for exe in man.exes():
+        for f in man.files(exe):
+            stem, ext = os.path.splitext(f)
+            if ext.upper() != '.C':
+                continue
+            text = v.src.get(stem) or open(os.path.join(v.dir, f), encoding='latin1').read()
+            at = {}
+            for n in uninitialized(text):
+                a = v.addr(n) if exe == v.got['exe'].name else v.syms.address(n, exe)
+                if a is not None:
+                    at[n] = a if isinstance(a, int) else a[1]
+            out.setdefault(f, []).append(sorted(at, key=lambda n: -at[n]))
+    return out
+
+
+def bss_order(chains, text):
+    """The names of chains ({file: [[names]]}) in an order every chain keeps, each as near its
+    first declaration in text as that allows: Kahn's sort, taking first the name declared first;
+    a name text lacks takes the place of the nearest one its chains place it next to."""
+    first = {}
+    text = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), text, flags=re.S)
+    for m in re.finditer(r'\b(g_[MI]?[0-9A-F]{4})\b', text):
+        first.setdefault(m.group(1), m.start())
+    preds, succs, key = {}, {}, {}
+    for cs in chains.values():
+        for c in cs:
+            for k, n in enumerate(c):
+                preds.setdefault(n, set())
+                succs.setdefault(n, set())
+                if k:
+                    preds[n].add(c[k - 1])
+                    succs[c[k - 1]].add(n)
+                if n in first:
+                    key[n] = (first[n], 0)
+    for cs in chains.values():
+        for c in cs:
+            for k, n in enumerate(c):
+                if n not in first:
+                    later = [(first[m], k - j) for j, m in enumerate(c) if j > k and m in first]
+                    earlier = [(first[m], k - j) for j, m in enumerate(c) if j < k and m in first]
+                    key[n] = min(key.get(n, (float('inf'), k)),
+                                 later[0] if later else earlier[-1] if earlier else (float('inf'), k))
+    ready = [(key[n], n) for n, p in preds.items() if not p]
+    heapq.heapify(ready)
+    out, left = [], {n: len(p) for n, p in preds.items()}
+    while ready:
+        _k, n = heapq.heappop(ready)
+        out.append(n)
+        for m in succs[n]:
+            left[m] -= 1
+            if not left[m]:
+                heapq.heappush(ready, (key[m], m))
+    if len(out) < len(preds):
+        raise Unwritable('no order of MOM.H lays out every executable\'s uninitialized data: '
+                         + ' '.join(sorted(n for n in preds if left[n])[:8]))
+    return out
 
 
 def header_text(v):
     """MOM.H without the extern declarations of v.drop, with those of v.new; with v.bss, the
-    uninitialized globals' declarations moved to a section of their own, a group per file."""
-    text = without(v.mom_h, set(v.drop) | {n for _s, ns in v.bss for n in ns})
+    uninitialized globals of every executable's files declared in a section of their own, at its
+    end, in groups by the file that defines them, the first executable's where two do (bss_chains(),
+    bss_order())."""
+    order = []
+    if v.bss:
+        chains = bss_chains(v)
+        order = bss_order(chains, v.mom_h)
+        note = NOTE.search(v.mom_h)
+        if note:
+            body = re.sub(r'/\*.*?\*/', ' ', v.mom_h[note.start():], flags=re.S)
+            left = {n for st in re.findall(r'^extern\s[^;]*;', body, re.M)
+                    for n in declarations(st) if GLOBAL.fullmatch(n)} - set(order)
+            texts = [open(os.path.join(v.dir, f), encoding='latin1').read()
+                     for f in os.listdir(v.dir) if f.upper().endswith('.C')]
+            left = {n for n in left if any(re.search(rf'^(?!extern\b)[A-Za-z][^=\n]*\b{n}\b[^=\n]*;',
+                                                     x, re.M) for x in texts)}
+            if left:
+                raise Unwritable('uninitialized globals this tool does not see defined: '
+                                 + ' '.join(sorted(left)[:8]))
+    text = without(v.mom_h, set(v.drop) | set(order))
     nl = '\r\n' if '\r\n' in text else '\n'
-    new = [n for n in sorted(v.new) if not any(n in ns for _s, ns in v.bss)]
+    if order:
+        text = GROUP.sub('', NOTE.sub('', text))
+        text = re.sub(f'(?:{nl}){{3,}}', nl + nl, text)
+    new = [n for n in sorted(v.new) if n not in order]
     if new:
         text = text.rstrip() + nl + nl.join(f'extern {b} {d};' for b, d in
                                              (v.new[n] for n in new)) + nl
-    if v.bss:
+    if order:
+        owner = {}
+        for f, cs in chains.items():
+            for c in cs:
+                for n in c:
+                    owner.setdefault(n, f)
         text = text.rstrip() + nl + nl + BSS_NOTE.replace('\n', nl) + nl
-        for stem, names in v.bss:
+        k = 0
+        while k < len(order):
+            f = owner[order[k]]
+            run = []
+            while k < len(order) and owner[order[k]] == f:
+                run.append(order[k])
+                k += 1
             lines, cur = [], None
-            for n in sorted(names, key=lambda n: -v.addr(n)):
+            for n in run:
                 base, decl = v.texts[n]
                 if cur and cur[0] == base and len(cur[1]) + len(decl) + 2 <= 99:
                     cur[1] += f', {decl}'
@@ -1000,9 +1122,8 @@ def header_text(v):
                         lines.append(cur[1] + ';')
                     cur = [base, f'extern {base} {decl}']
             lines.append(cur[1] + ';')
-            text += f'/* {stem}.C */' + nl + nl.join(lines) + nl
+            text += f'/* {f} */' + nl + nl.join(lines) + nl
     return text
-
 
 
 def check(v, stem, lo, hi, cfg):
