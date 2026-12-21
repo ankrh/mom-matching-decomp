@@ -48,10 +48,48 @@
    FUN_161A8: replaces every pixel of colour p2 in a picture with a colour from the 8-byte table p3, stepping through the table in a triangular-number pattern.
    FUN_16217: draws the outline of a p4 x p5 rectangle at (p2, p3) in colour p6 into a picture, skipping pixels outside it (rows indexed by p5, not the picture's height).
    FUN_16368: finds the bounding rectangle of nonzero picture pixels.
+
+   Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment.
+   A bitmap (S16F90.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if
+   colours E8h and up are remaps) and then its pixels column by column from offset 10h, each
+   column height bytes from the top: so segment + 1 addresses the first pixel at offset 0.
+   Colour 0 is transparent. A picture (S12A60.ASM) has the same words 0 and 2, then word 4 the
+   frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0Ah
+   its EMS handle (0 if it is in conventional memory), byte 0Bh and word 0Ch where its data
+   starts in EMS, word 0Eh nonzero if it carries a palette, byte 10h 0 if each frame only draws
+   its changes over the one before, byte 11h nonzero if its frames use remap colours, and from
+   12h a dword per frame: the frame's offset from the picture's start, its columns starting one
+   byte after it.
+
+   Of these routines only FUN_13BBB works the hardware itself: it calls the EMS driver to map a
+   picture's page into the EMS page frame (segment g_760C). FUN_15C35 and FUN_15DA3 reach DOS and
+   EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
+   their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
+
+   The routines are far and take their arguments in C order on the stack: after push bp;
+   mov bp, sp the first is at [bp+6], the next at [bp+8] and so on (a long takes two words).
+   Each returns its value, if any, in AX and may change AX, BX, CX, DX, ES and the flags, as
+   Borland's convention allows; it keeps SI, DI, DS and BP (Borland saves SI and DI where the
+   routine or its inline assembly uses them).
  */
 #include "MOM.H"
+
+/*
+ * HARDWARE.INC's numbers that this file's inline assembly uses, under the same names. Borland's
+ * built-in assembler cannot INCLUDE a TASM file, but the C preprocessor expands these in asm
+ * statements; keep them equal to HARDWARE.INC's.
+ */
+#define INT_EMS                 0x67    /* expanded memory manager (LIM EMS) */
+#define EMS_MAP_PAGE            0x44    /* map logical page BX of handle DX into physical page AL */
+
 char g_E860[16];
 int g_E870;
+
+/*
+ * FUN_1312F: game logic. Copies bitmap p2 ([bp+8], a segment), header and width * height pixels,
+ * over bitmap p1 ([bp+6]) with FUN_10336. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 void far FUN_1312F(int p1, int p2)
 {
     int size;
@@ -59,6 +97,12 @@ void far FUN_1312F(int p1, int p2)
     FUN_10336((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
 }
 
+/*
+ * FUN_13176: game logic. Makes the block at segment p3 ([bp+0Ah]) a blank bitmap of width p1
+ * ([bp+6], kept in SI) and height p2 ([bp+8]): writes its header (words 4, 6 and 8 DE0Ah, 0, 0,
+ * so no remap flag) and sets its p1 * p2 pixels to 0. Returns nothing. Changes AX, BX, CX, DX
+ * (C convention); the assembly saves ES and DI.
+ */
 void far FUN_13176(register int p1, int p2, int p3)
 {
     int count;
@@ -71,6 +115,7 @@ void far FUN_13176(register int p1, int p2, int p3)
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
+    /* Clear the count pixels from p3:10h, after the header, to colour 0. */
     asm mov ax, p3
     asm mov es, ax
     asm mov di, 16
@@ -81,6 +126,12 @@ void far FUN_13176(register int p1, int p2, int p3)
     asm pop es
 }
 
+/*
+ * FUN_131FA: game logic. Shears bitmap p5 ([bp+0Eh]): moves each column from x1 p1 ([bp+6]) to
+ * x2 p3 ([bp+0Ah]) down by an offset stepping in thousandths from p2 ([bp+8]) at x1 to p4
+ * ([bp+0Ch]) at x2, filling what it uncovers with 0. Returns nothing. Changes AX, BX, CX, DX, ES
+ * (C convention).
+ */
 void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
 {
     int width;
@@ -136,6 +187,11 @@ void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
     }
 }
 
+/*
+ * FUN_133FD: game logic. Moves each column x of bitmap p2 ([bp+8]) down by the signed byte
+ * p1[x] (p1 at [bp+6], near), up if it is negative, filling what it uncovers with 0. Returns
+ * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_133FD(signed char * p1, int p2)
 {
     int width;
@@ -176,6 +232,11 @@ void far FUN_133FD(signed char * p1, int p2)
     }
 }
 
+/*
+ * FUN_1354E: game logic. Moves each row y of bitmap p2 ([bp+8]) right by the signed byte p1[y]
+ * (p1 at [bp+6], near), left if it is negative, filling what it uncovers with 0. Returns
+ * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_1354E(signed char * p1, int p2)
 {
     int width, x, shift, unused, zero, keep, delta;
@@ -214,6 +275,12 @@ void far FUN_1354E(signed char * p1, int p2)
     }
 }
 
+/*
+ * FUN_136B6: game logic. As FUN_13176, makes the block at segment p3 ([bp+0Ah]) a bitmap of
+ * width p1 ([bp+6], kept in SI) and height p2 ([bp+8]), but sets its pixels to colour p4
+ * ([bp+0Ch]). Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and
+ * DI.
+ */
 void far FUN_136B6(register int p1, int p2, int p3, int p4)
 {
     int count;
@@ -226,6 +293,7 @@ void far FUN_136B6(register int p1, int p2, int p3, int p4)
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
+    /* Fill the count pixels from p3:10h, after the header, with colour p4 (AL). */
     asm mov ax, p3
     asm mov es, ax
     asm mov di, 16
@@ -236,12 +304,19 @@ void far FUN_136B6(register int p1, int p2, int p3, int p4)
     asm pop es
 }
 
+/*
+ * FUN_1373B: game logic. Adds p6 ([bp+10h]) to each pixel of bitmap p5 ([bp+0Eh]) in the
+ * rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah]), row p4 ([bp+0Ch])
+ * inclusive, wrapping at 256. The bitmap's height must be below 256. Returns nothing. Changes
+ * AX, BX, CX, DX (C convention); the assembly saves DS, SI, ES and DI.
+ */
 void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
 {
     int height, width, start, rows, columns, skip, value;
     width = FUN_07A3D(p5, 0);
     height = FUN_07A3D(p5, 2);
     rows = p4 - p2 + 1;
+    /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
     start = p1 * height + 16 - height + rows + p2;
     skip = height - rows;
     columns = p3 - p1 + 1;
@@ -251,6 +326,8 @@ void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
     asm push si
     asm push es
     asm push di
+    /* SI = DI = start; BL = the value to add, BH = skip, the bytes between two columns' parts,
+       CX = columns, DL = rows. Read the locals before DS leaves DGROUP; ES = DS = bitmap. */
     asm mov si, start
     asm mov di, start
     asm mov bx, p6
@@ -261,12 +338,14 @@ void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
     asm mov ax, p5
     asm mov es, ax
     asm mov ds, ax
+    /* For each column: skip down to the rectangle's top row in it. */
 outer_loop:
     asm mov al, bh
     asm xor ah, ah
     asm add si, ax
     asm add di, ax
     asm mov dh, dl
+    /* Add BL to each of its DL pixels in place. */
 inner_loop:
     asm lodsb
     asm add al, bl
@@ -280,12 +359,19 @@ inner_loop:
     asm pop ds
 }
 
+/*
+ * FUN_137D9: game logic. Recolours to p7 ([bp+12h]) each pixel of colour p6 ([bp+10h]) of
+ * bitmap p5 ([bp+0Eh]) in the rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3
+ * ([bp+0Ah]), row p4 ([bp+0Ch]) inclusive. The bitmap's height must be below 256. Returns
+ * nothing. Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI, ES and DI.
+ */
 void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     int height, width, start, rows, columns, skip;
     width = FUN_07A3D(p5, 0);
     height = FUN_07A3D(p5, 2);
     rows = p4 - p2 + 1;
+    /* start: one column's skip before the rectangle's first pixel, p1 * height + p2 + 10h. */
     start = p1 * height + 16 - height + rows + p2;
     skip = height - rows;
     columns = p3 - p1 + 1;
@@ -294,6 +380,8 @@ void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     asm push si
     asm push es
     asm push di
+    /* SI = DI = start; BL = the new colour, BH = skip, CX = columns, DL = rows, AH = the colour
+       to replace. Read the locals before DS leaves DGROUP; ES = DS = bitmap. */
     asm mov si, start
     asm mov bx, p7
     asm mov ax, skip
@@ -306,6 +394,7 @@ void far FUN_137D9(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     asm mov es, di
     asm mov ds, di
     asm mov di, si
+    /* For each column: skip down to the rectangle's top row in it, keeping AH. */
 replace_outer:
     asm push ax
     asm mov al, bh
@@ -314,6 +403,7 @@ replace_outer:
     asm add di, ax
     asm mov dh, dl
     asm pop ax
+    /* For each of its DL pixels: if it is AH, write BL over it; DI follows SI either way. */
 replace_inner:
     asm lodsb
     asm inc di
@@ -332,6 +422,11 @@ replace_next:
     asm pop ds
 }
 
+/*
+ * FUN_1387D: game logic. Recolours every solid (nonzero) pixel of bitmap p1 ([bp+6]) to p2
+ * ([bp+8]), as a silhouette. Returns nothing. Changes AX, BX, CX, DX (C convention); the
+ * assembly saves DS, SI, ES and DI.
+ */
 void far FUN_1387D(int p1, int p2)
 {
     int height, width, count;
@@ -343,6 +438,7 @@ void far FUN_1387D(int p1, int p2)
     asm push si
     asm push es
     asm push di
+    /* DS:SI and ES:DI = the first pixel, p1:10h; CX = count pixels, DL = the colour. */
     asm mov ax, p1
     asm mov es, ax
     asm mov di, 16
@@ -350,6 +446,7 @@ void far FUN_1387D(int p1, int p2)
     asm mov dx, p2
     asm mov ds, ax
     asm mov si, 16
+    /* For each pixel: if it is not 0, write DL over it; DI follows SI either way. */
 replace_nonzero:
     asm lodsb
     asm inc di
@@ -366,6 +463,11 @@ replace_nonzero_next:
     asm pop ds
 }
 
+/*
+ * FUN_138DC: game logic. Reads picture p1's ([bp+6], kept in SI) 16-byte header and, if word
+ * 0Eh says it carries a palette, loads its palette for frame 0 (FUN_0FE29). Returns nothing.
+ * Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_138DC(register int p1)
 {
     struct s_138DC header;
@@ -374,9 +476,17 @@ void far FUN_138DC(register int p1)
         FUN_0FE29(p1, 0);
 }
 
+/*
+ * FUN_13913: game logic. Draws picture p3's ([bp+0Ah]) next frame, whole, with its top left
+ * corner at screen column p1 ([bp+6], kept in SI), row p2 ([bp+8], kept in DI) of the page at
+ * g_76EC, and moves word 4 on to the frame after it (back to the loop frame after the last).
+ * Loads the frame's palette first if the picture carries one (FUN_0FE29). A picture in
+ * conventional memory is drawn by FUN_12A6A, or FUN_12B6A if it has remap colours; one in EMS
+ * by FUN_12D5C. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES.
+ */
 void far FUN_13913(register int p1, register int p2, int p3)
 {
-    int flag, frame, bits, pixseg;
+    int remap, frame, frame_off, frame_seg;
     struct s_138DC header;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
     frame = header.f_04;
@@ -390,12 +500,14 @@ void far FUN_13913(register int p1, register int p2, int p3)
     if (header.f_0A == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
+        /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
         asm mov ax, p3
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
         asm xor ah, ah
-        asm mov flag, ax
+        asm mov remap, ax
+        /* DX:AX = the frame's dword at 12h + frame * 4: its offset from the picture's start. */
         asm inc bx
         asm mov ax, frame
         asm shl ax, 1
@@ -403,10 +515,12 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm add bx, ax
         asm mov ax, es:[bx]
         asm mov dx, es:[bx+2]
+        /* Make it a far address of the frame's first column, one byte on: offset the low
+           nibble + 1, segment p3 + the offset / 16. */
         asm mov bx, ax
         asm and bx, 0x0f
         asm inc bx
-        asm mov bits, bx
+        asm mov frame_off, bx
         asm shr dx, 1
         asm rcr ax, 1
         asm shr dx, 1
@@ -416,20 +530,28 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm shr dx, 1
         asm rcr ax, 1
         asm add ax, p3
-        asm mov pixseg, ax
+        asm mov frame_seg, ax
         asm pop es
-        if (flag == 0)
-            FUN_12A6A(p1, p2, header.f_00, bits, pixseg);
+        if (remap == 0)
+            FUN_12A6A(p1, p2, header.f_00, frame_off, frame_seg);
         else
-            FUN_12B6A(p1, p2, header.f_00, bits, pixseg);
+            FUN_12B6A(p1, p2, header.f_00, frame_off, frame_seg);
     } else {
         FUN_12D5C(p1, p2, p3, frame);
     }
 }
 
+/*
+ * FUN_13A01: game logic. As FUN_13913, draws picture p3's ([bp+0Ah]) next frame at screen
+ * column p1 ([bp+6]), row p2 ([bp+8]) and moves word 4 on, but clipped to the window g_76DA,
+ * g_76DC to g_76DE, g_76E0: by FUN_16452, or FUN_16687 if it has remap colours, for a picture in
+ * conventional memory, by FUN_16980 for one in EMS. Returns 0, without moving the frame on, if
+ * the picture lies wholly outside the window; otherwise AX is what the drawing routine left.
+ * Changes AX, BX, CX, DX (C convention); the assembly saves ES.
+ */
 int far FUN_13A01(int p1, int p2, int p3)
 {
-    int flag, frame, x2, y2, w, h, skipx, skipy, bits, pixseg;
+    int remap, frame, x2, y2, w, h, skipx, skipy, frame_off, frame_seg;
     struct s_138DC header;
     register int x, y;
 
@@ -467,12 +589,14 @@ int far FUN_13A01(int p1, int p2, int p3)
     if (header.f_0A == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
+        /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
         asm mov ax, p3
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
         asm xor ah, ah
-        asm mov flag, ax
+        asm mov remap, ax
+        /* DX:AX = the frame's dword at 12h + frame * 4: its offset from the picture's start. */
         asm inc bx
         asm mov ax, frame
         asm shl ax, 1
@@ -480,10 +604,12 @@ int far FUN_13A01(int p1, int p2, int p3)
         asm add bx, ax
         asm mov ax, es:[bx]
         asm mov dx, es:[bx+2]
+        /* Make it a far address of the frame's first column, one byte on: offset the low
+           nibble + 1, segment p3 + the offset / 16. */
         asm mov bx, ax
         asm and bx, 0x0f
         asm inc bx
-        asm mov bits, bx
+        asm mov frame_off, bx
         asm shr dx, 1
         asm rcr ax, 1
         asm shr dx, 1
@@ -493,20 +619,31 @@ int far FUN_13A01(int p1, int p2, int p3)
         asm shr dx, 1
         asm rcr ax, 1
         asm add ax, p3
-        asm mov pixseg, ax
+        asm mov frame_seg, ax
         asm pop es
-        if (flag == 0)
-            FUN_16452(x, y, w, h, skipx, skipy, bits, pixseg);
+        if (remap == 0)
+            FUN_16452(x, y, w, h, skipx, skipy, frame_off, frame_seg);
         else
-            FUN_16687(x, y, w, h, skipx, skipy, bits, pixseg);
+            FUN_16687(x, y, w, h, skipx, skipy, frame_off, frame_seg);
     } else {
         FUN_16980(x, y, w, h, skipx, skipy, p3, frame);
     }
 }
 
+/*
+ * FUN_13BBB: EMS. Decodes picture p1's ([bp+6]) next frame into bitmap p2 ([bp+8], a segment)
+ * and moves word 4 on to the frame after it (back to the loop frame after the last); loads the
+ * frame's palette first if the picture carries one (FUN_0FE29). FUN_16F96 blanks the bitmap;
+ * then, if the picture's byte 10h is 0 (each frame drawing only its changes), frames 0 to the
+ * frame are decoded in turn, otherwise the frame alone: by FUN_16FDA for a picture in
+ * conventional memory, by FUN_17084 for one in EMS. For a picture in EMS it reads byte 10h
+ * itself, calling the EMS driver to map the page that holds it into physical page 0 of the
+ * page frame (segment g_760C) and leaving it mapped; it does not check the driver's status.
+ * Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and DS.
+ */
 void far FUN_13BBB(int p1, int p2)
 {
-    int flag, i, value, end, pos, page, handle, bits, pixseg;
+    int remap, i, value, end, pos, page, handle, frame_off, frame_seg;
     struct s_138DC header;
     register int frame, start;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
@@ -523,12 +660,14 @@ void far FUN_13BBB(int p1, int p2)
         for (i = start; i <= end; i++) {
             /* Assembly: ES saved around a far access (ASSEMBLY.md). */
             asm push es
+            /* remap = the header's byte 11h (read, but FUN_16FDA does not take it). */
             asm mov ax, p1
             asm mov es, ax
             asm mov bx, 0x11
             asm mov al, es:[bx]
             asm xor ah, ah
-            asm mov flag, ax
+            asm mov remap, ax
+            /* DX:AX = frame i's dword at 12h + i * 4: its offset from the picture's start. */
             asm inc bx
             asm mov ax, i
             asm shl ax, 1
@@ -536,10 +675,12 @@ void far FUN_13BBB(int p1, int p2)
             asm add bx, ax
             asm mov ax, es:[bx]
             asm mov dx, es:[bx+2]
+            /* Make it a far address of the frame's first column, one byte on: offset the low
+               nibble + 1, segment p1 + the offset / 16. */
             asm mov bx, ax
             asm and bx, 0x0f
             asm inc bx
-            asm mov bits, bx
+            asm mov frame_off, bx
             asm shr dx, 1
             asm rcr ax, 1
             asm shr dx, 1
@@ -549,23 +690,28 @@ void far FUN_13BBB(int p1, int p2)
             asm shr dx, 1
             asm rcr ax, 1
             asm add ax, p1
-            asm mov pixseg, ax
+            asm mov frame_seg, ax
             asm pop es
-            FUN_16FDA(bits, pixseg, p2);
+            FUN_16FDA(frame_off, frame_seg, p2);
         }
     } else {
+        /* Byte 10h of the picture's data in EMS: 10h past where the data starts (byte 0Bh,
+           the logical page; word 0Ch, the offset in it), in the next 16K page if past its end. */
         pos = header.f_0C + 16;
         page = header.f_0B;
         handle = header.f_0A;
         if (pos >= 0x4000) { pos -= 0x4000; page++; }
         /* Assembly: DS switched (ASSEMBLY.md); EMS interrupt. */
         asm push ds
+        /* EMS: map logical page BX (a byte) of handle DX (a byte) into physical page 0. */
         asm mov bx, page
         asm xor bh, bh
         asm mov dx, handle
         asm xor dh, dh
-        asm mov ax, 0x4400
-        asm int 0x67
+        asm mov ax, EMS_MAP_PAGE * 256 + 0
+        asm int INT_EMS
+        /* value = the byte at pos in physical page 0, read with DS at the page frame (its
+           segment read from DGROUP before DS changes). */
         asm mov bx, pos
         asm mov ax, g_760C
         asm mov ds, ax
@@ -579,6 +725,12 @@ void far FUN_13BBB(int p1, int p2)
     }
 }
 
+/*
+ * FUN_13D2C: game logic. Sets picture p1's ([bp+6], kept in SI) next frame (word 4) to p2
+ * ([bp+8], kept in DI) with bit 15 cleared, wrapped into the loop from word 8 to the frame count
+ * (word 6) if it is past the last frame. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 void far FUN_13D2C(register int p1, register unsigned p2)
 {
     unsigned end, start, span;
@@ -591,31 +743,57 @@ void far FUN_13D2C(register int p1, register unsigned p2)
     FUN_07A7D(p1, 4, p2);
 }
 
+/*
+ * FUN_13D92: game logic. Rewinds picture p1 ([bp+6]) to frame 0 (word 4). Returns nothing.
+ * Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_13D92(int p1)
 {
     FUN_07A7D(p1, 4, 0);
 }
 
+/*
+ * FUN_13DA9: game logic. Returns in AX picture p1's ([bp+6]) next frame (word 4). Changes AX,
+ * BX, CX, DX, ES (C convention).
+ */
 int far FUN_13DA9(int p1)
 {
     return FUN_07A3D(p1, 4);
 }
 
+/*
+ * FUN_13DBE: game logic. Returns in AX picture p1's ([bp+6]) number of frames (word 6). Changes
+ * AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_13DBE(int p1)
 {
     return FUN_07A3D(p1, 6);
 }
 
+/*
+ * FUN_13DD3: game logic. Returns in AX picture or bitmap p1's ([bp+6]) width (word 0). Changes
+ * AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_13DD3(int p1)
 {
     return FUN_07A3D(p1, 0);
 }
 
+/*
+ * FUN_13DE7: game logic. Returns in AX picture or bitmap p1's ([bp+6]) height (word 2). Changes
+ * AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_13DE7(int p1)
 {
     return FUN_07A3D(p1, 2);
 }
 
+/*
+ * FUN_13DFC: game logic. Draws bitmap p4 ([bp+0Ch], kept in SI) with its top left corner at
+ * screen column p1 ([bp+6]), row p2 ([bp+8]), rotated by angle p3 ([bp+0Ah]) about its centre:
+ * FUN_15073 turns the corners, FUN_13E7D draws the quadrilateral. Returns nothing. Changes AX,
+ * BX, CX, DX, ES (C convention).
+ */
 void far FUN_13DFC(int p1, int p2, int p3, int p4)
 {
     int a, b, c, d, e, f, width;
@@ -627,6 +805,16 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
     FUN_13E7D(p1, p2, a, b, c, d, e, f, picture, height, width);
 }
 
+/*
+ * FUN_13E7D: game logic. Draws bitmap p9 ([bp+16h]), of height p10 ([bp+18h]) and
+ * width p11 ([bp+1Ah]), mapped onto the quadrilateral with corners (p1, p2), (p3, p4), (p5, p6),
+ * (p7, p8) ([bp+6] to [bp+14h]; corner 1 takes the bitmap's top left, then clockwise): sorts the
+ * corners by x and draws up to three vertical strips between them in 8.8 fixed-point steps,
+ * clipped to columns g_76DA to g_76DE, with FUN_17E33, or FUN_17FAF if the bitmap has the remap
+ * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window g_76DA, g_76DC to
+ * g_76DE, g_76E0; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
                   unsigned p10, unsigned p11)
 {
@@ -1021,6 +1209,11 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     }
 }
 
+/*
+ * FUN_14F38: game logic. Draws bitmap p5 ([bp+0Eh]) stretched along the line from (p1, p2)
+ * ([bp+6], kept in SI; [bp+8]) to (p3, p4) ([bp+0Ah], [bp+0Ch]), its height across the line and
+ * centred on it, through FUN_13E7D. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
 {
     int a, b, c, d, dy, dx, width, angle, flag, turn, ox, oy;
@@ -1046,6 +1239,13 @@ void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
     FUN_13E7D(p1, p2, p3, p4, a, b, c, d, p5, height, width);
 }
 
+/*
+ * FUN_15073: game logic. Turns the four corners of a p2 ([bp+8]) by p3 ([bp+0Ah]) box with its
+ * top left at (*p4, *p5) by angle p1 ([bp+6]) about the box's centre (FUN_17CFB and FUN_17D89,
+ * with x scaled by 12/10 and y by 22/25 for the screen's aspect). The near pointers p4 to p11
+ * ([bp+0Ch] to [bp+1Ah]) receive the corners: top left, top right, bottom right, bottom left, x
+ * then y. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9, int *p10, int *p11)
 {
     int cx;
@@ -1074,11 +1274,22 @@ void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, i
     *p11 = cy + FUN_17CFB(p1, *p11 - cy) + FUN_17D89(p1, (t - cx) * 22) / 25;
 }
 
+/*
+ * FUN_152D2: game logic. Draws bitmap p3 ([bp+0Ah], kept in SI) whole, unclipped, at screen
+ * column p1 ([bp+6]), row p2 ([bp+8]) of the page at g_76EC (FUN_171E3). Returns nothing.
+ * Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_152D2(int p1, int p2, register int p3)
 {
     FUN_171E3(p1, p2, 16, p3, FUN_07A3D(p3, 0), FUN_07A3D(p3, 2), 0);
 }
 
+/*
+ * FUN_1530B: game logic. Draws bitmap p3 ([bp+0Ah]) at screen column p1 ([bp+6], kept in SI),
+ * row p2 ([bp+8], kept in DI) of the page at g_76EC, clipped to the window g_76DA, g_76DC to
+ * g_76DE, g_76E0 (FUN_171E3). Returns 0 if it lies wholly outside the window; otherwise AX is
+ * left from FUN_171E3. Changes AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_1530B(register int p1, register int p2, int p3)
 {
     int x2, y2, skip, width, height, skipx, skipy, x, y, h, w, start;
@@ -1103,6 +1314,12 @@ int far FUN_1530B(register int p1, register int p2, int p3)
     FUN_171E3(x, y, start, p3, w, h, skip);
 }
 
+/*
+ * FUN_15438: game logic. Copies the solid (nonzero) pixels of bitmap p4 ([bp+0Ch]) onto bitmap
+ * p3 ([bp+0Ah]) with p4's top left at column p1 ([bp+6]), row p2 ([bp+8]) of p3, clipped to p3
+ * (FUN_1735A). Returns 0 if they do not overlap; otherwise AX is left from FUN_1735A. Changes
+ * AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_15438(int p1, int p2, int p3, int p4)
 {
     int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
@@ -1130,6 +1347,12 @@ int far FUN_15438(int p1, int p2, int p3, int p4)
     FUN_1735A(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
+/*
+ * FUN_155A0: game logic. Masks bitmap p3 ([bp+0Ah]) by bitmap p4 ([bp+0Ch]) placed at column p1
+ * ([bp+6]), row p2 ([bp+8]) of p3, clipped as FUN_15438 clips: FUN_17494 sets to 0 each pixel of
+ * p3 under a transparent (0) pixel of p4. Returns 0 if they do not overlap; otherwise AX is
+ * left from FUN_17494. Changes AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_155A0(int p1, int p2, int p3, int p4)
 {
     int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
@@ -1157,6 +1380,11 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
     FUN_17494(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
+/*
+ * FUN_15708: game logic. Makes transparent (0) every pixel of bitmap p1 ([bp+6]) whose colour
+ * lies in p2 ([bp+8]) to p3 ([bp+0Ah]) inclusive. Returns nothing. Changes AX, BX, CX, DX (C
+ * convention); the assembly saves DS, ES, SI and DI.
+ */
 void far FUN_15708(int p1, int p2, int p3)
 {
     int count, width, height;
@@ -1168,6 +1396,8 @@ void far FUN_15708(int p1, int p2, int p3)
     asm push es
     asm push si
     asm push di
+    /* DS:SI and ES:DI = the first pixel, p1:10h; CX = count pixels, BL = the lowest colour,
+       DL = the highest. */
     asm mov si, 16
     asm mov di, 16
     asm mov cx, count
@@ -1176,6 +1406,7 @@ void far FUN_15708(int p1, int p2, int p3)
     asm mov ax, p1
     asm mov es, ax
     asm mov ds, ax
+    /* For each pixel: if BL <= it <= DL (unsigned), write 0 over it; DI follows SI. */
 clear_range_loop:
     asm lodsb
     asm cmp al, bl
@@ -1194,6 +1425,14 @@ clear_range_next:
     asm pop ds
 }
 
+/*
+ * FUN_1576E: game logic. Clears (to 0) every pixel of bitmap p5 ([bp+0Eh]) outside the
+ * rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah], kept in SI), row
+ * p4 ([bp+0Ch]) inclusive, clipped to the bitmap, with FUN_174DF; the last clear starts at
+ * column p3 itself, so that column is cleared too. Clears the whole bitmap and returns 0 if
+ * the rectangle lies outside it; otherwise AX is left from FUN_174DF. Changes AX, BX, CX, DX,
+ * ES (C convention).
+ */
 int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
 {
     int width, x, remaining;
@@ -1217,6 +1456,13 @@ int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
     if (width - 1 > p3) FUN_174DF(p3 * height + 16, p5, (width - p3) * height);
 }
 
+/*
+ * FUN_15896: game logic. Clears (to 0) the pixels of bitmap p5 ([bp+0Eh]) inside the rectangle
+ * from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah]), row p4 ([bp+0Ch])
+ * inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if the rectangle lies
+ * outside it; otherwise returns nothing useful. Changes AX, BX, CX, DX (C convention); the
+ * assembly saves DI and ES, and Borland saves SI, which it uses.
+ */
 int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
 {
     int width, height, skip, start, columns, rows;
@@ -1237,6 +1483,8 @@ int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
     /* Assembly: ES saved around a far access and string moves (ASSEMBLY.md). */
     asm push di
     asm push es
+    /* DX = rows, BX = columns, SI = skip, the bytes between two columns' parts; ES:DI = the
+       rectangle's first pixel, start bytes into the pixels at segment p5 + 1; AL = 0. */
     asm mov dx, rows
     asm mov bx, columns
     asm mov si, skip
@@ -1245,6 +1493,7 @@ int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
     asm inc ax
     asm mov es, ax
     asm xor al, al
+    /* For each column: clear its DX pixels, then skip to the next column's part. */
 clear_rectangle:
     asm mov cx, dx
     asm rep stosb
@@ -1255,11 +1504,21 @@ clear_rectangle:
     asm pop di
 }
 
+/*
+ * FUN_1597C: game logic. Recolours bitmap p1 ([bp+6]) by brightness into all p3 ([bp+0Ah], kept
+ * in SI) colours of the near table p2 ([bp+8]): FUN_159CF with steps 0 to p3 - 1. Returns
+ * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_1597C(int p1, int p2, register int p3)
 {
     FUN_159CF(p1, p2, p3, 0, p3 - 1);
 }
 
+/*
+ * FUN_1599C: game logic. FUN_159CF with its arguments p1 to p5 ([bp+6] to [bp+0Eh]; p3 kept in
+ * SI, p4 in DI), first steps p4 to p5 clamped to 0 to p3 - 1. Returns nothing. Changes AX, BX,
+ * CX, DX, ES (C convention).
+ */
 void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
 {
     if (p4 < 0) p4 = 0;
@@ -1267,6 +1526,14 @@ void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
     FUN_159CF(p1, p2, p3, p4, p5);
 }
 
+/*
+ * FUN_159CF: game logic. Recolours bitmap p1 ([bp+6]) by brightness: takes the brightness of
+ * each colour it uses (FUN_1741E), divides the range between the least and the greatest into p3
+ * ([bp+0Ah]) steps, and recolours (FUN_173E7) each colour whose step v lies in p4 ([bp+0Ch]) to
+ * p5 ([bp+0Eh]) to byte v of the near table p2 ([bp+8]); colours in other steps are
+ * left. Returns 0 if p3 is 0; otherwise returns nothing useful. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
 {
     register int i;
@@ -1307,6 +1574,12 @@ int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
     }
 }
 
+/*
+ * FUN_15AE7: game logic. Scales bitmap p1 ([bp+6]) in place to p2 ([bp+8], kept in SI) percent
+ * of its width and p3 ([bp+0Ah], kept in DI) percent of its height: enlarges with FUN_175AB,
+ * then shrinks with FUN_17501. Blanks it instead (FUN_13176) if either would come to less than
+ * one pixel. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_15AE7(int p1, register int p2, register int p3)
 {
     int a, b, width, height;
@@ -1326,6 +1599,13 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
     }
 }
 
+/*
+ * FUN_15BC0: game logic. Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6],
+ * near) in g_E860 and the entry p2 ([bp+8]) in g_E870, loads the entry's first 3FACh bytes into
+ * EMS handle g_E5F4 from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
+ * at segment g_E7DE (FUN_095DC), and points that header at the data: handle g_E5F4 at 0Ah,
+ * offset 0 at 0Ch. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_15BC0(char * p1, int p2)
 {
     strcpy(g_E860, p1);
@@ -1336,6 +1616,16 @@ void far FUN_15BC0(char * p1, int p2)
     FUN_07A7D(g_E7DE, 12, 0);
 }
 
+/*
+ * FUN_15C35: game logic, through EMS and file routines. Draws the next frame of the animation
+ * FUN_15BC0 opened and moves g_E7DE's frame (word 4) on, back to the loop frame after the last;
+ * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
+ * from the frame table in EMS handle g_E5F4 (FUN_095DC), loads the frame's bytes from the LBX
+ * entry into EMS from page 1 (FUN_15DA3; error 16 through FUN_0919A if over 64K), points the
+ * frame's table entry at 4000h, the start of page 1, while FUN_113FE draws it at (0, 0), and
+ * then restores the entry (FUN_0965B). No arguments. Returns nothing. Changes AX, BX, CX, DX,
+ * ES (C convention).
+ */
 void far FUN_15C35(void)
 {
     register int frame;
@@ -1365,6 +1655,17 @@ void far FUN_15C35(void)
     FUN_0965B((int)&start, 0, frame * 4 + 0x12, 4, g_E5F4);
 }
 
+/*
+ * FUN_15DA3: game logic, through EMS and file routines. Loads entry g_E870 of the LBX file
+ * g_E860 into EMS handle g_E5F4: skips skip ([bp+6], a long) bytes of it, reads at most
+ * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
+ * ([bp+0Eh]) on, mapping each into the page frame (FUN_096DA, FUN_096E5) and reading the file
+ * into it (FUN_08F6E opens, FUN_0816A seeks, FUN_081BC reads). Reports
+ * error 12 through FUN_0919A if there is no EMS handle and error 2 if nothing is left after the
+ * skip or the seek fails; those reports name the local name, which is never filled in, not
+ * g_E860. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 void far FUN_15DA3(long skip, long max_size, int first_page)
 {
     register int page;
@@ -1408,16 +1709,30 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     }
 }
 
+/*
+ * FUN_15F16: game logic. Returns in AX the next frame (word 4) of the animation at g_E7DE. No
+ * arguments. Changes AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_15F16(void)
 {
     return FUN_07A3D(g_E7DE, 4);
 }
 
+/*
+ * FUN_15F2C: game logic. Sets the next frame (word 4) of the animation at g_E7DE to p1
+ * ([bp+6]). Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_15F2C(int p1)
 {
     FUN_07A7D(g_E7DE, 4, p1);
 }
 
+/*
+ * FUN_15F44: game logic. Returns in AX picture p1's ([bp+6]) byte 10h, 0 if each frame only
+ * draws its changes over the one before: from its header in conventional memory, or, if byte
+ * 0Ah names an EMS handle, from its data in EMS (FUN_095DC), 10h bytes past the start that
+ * byte 0Bh (16K page) and word 0Ch (offset) give. Changes AX, BX, CX, DX, ES (C convention).
+ */
 int far FUN_15F44(int p1)
 {
     int result;
@@ -1435,11 +1750,23 @@ int far FUN_15F44(int p1)
     return result;
 }
 
+/*
+ * FUN_15FD4: game logic. Sets bitmap p1's ([bp+6]) remap flag (byte 8), so that its colours E8h
+ * and up draw as remaps of the pixels beneath. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 void far FUN_15FD4(int p1)
 {
     FUN_07A68(p1, 8, 1);
 }
 
+/*
+ * FUN_15FEC: game logic. Outlines bitmap p1 ([bp+6]) in colour p2 ([bp+8]): every transparent
+ * (0) pixel next to a solid one, above or below it in its column and then left or right of it
+ * in its row, becomes p2. Pixels already p2 count as transparent, so the outline does not
+ * grow. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI and
+ * DI.
+ */
 void far FUN_15FEC(int p1, int p2)
 {
     int height, width, count;
@@ -1450,6 +1777,9 @@ void far FUN_15FEC(int p1, int p2)
     asm push ds
     asm push si
     asm push di
+    /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
+       first pixel, at segment p1 + 1; DI = the row in the column; BL = 1 after a solid
+       pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
     asm mov dx, height
     asm mov ax, p2
@@ -1466,6 +1796,7 @@ outline_col:
     asm je outline_col_empty
     asm cmp al, ah
     asm je outline_col_empty
+    /* Solid: outline the transparent pixel above it, if there was one. */
     asm cmp bh, 0
     asm je outline_col_solid
     asm mov [si-2], ah
@@ -1473,6 +1804,7 @@ outline_col_solid:
     asm xor bh, bh
     asm mov bl, 1
     asm jmp outline_col_next
+    /* Transparent: outline it if the pixel above was solid. */
 outline_col_empty:
     asm cmp bl, 0
     asm je outline_col_clear
@@ -1480,6 +1812,7 @@ outline_col_empty:
 outline_col_clear:
     asm xor bl, bl
     asm mov bh, 1
+    /* Next row; at the column's end start the next column with no pixel above. */
 outline_col_next:
     asm inc di
     asm cmp di, dx
@@ -1495,6 +1828,8 @@ outline_col_loop:
     asm push ds
     asm push si
     asm push di
+    /* Along the rows, as above: SI steps height bytes to the next column; DI = count, the end
+       of the pixels, where a row ends. BL and BH as above, for the pixel to the left. */
     asm mov cx, count
     asm mov di, cx
     asm mov dx, height
@@ -1511,6 +1846,7 @@ outline_row:
     asm je outline_row_empty
     asm cmp al, ah
     asm je outline_row_empty
+    /* Solid: outline the transparent pixel to its left, if there was one. */
     asm cmp bh, 0
     asm je outline_row_solid
     asm sub si, dx
@@ -1520,6 +1856,7 @@ outline_row_solid:
     asm xor bh, bh
     asm mov bl, 1
     asm jmp outline_row_next
+    /* Transparent: outline it if the pixel to the left was solid. */
 outline_row_empty:
     asm cmp bl, 0
     asm je outline_row_clear
@@ -1527,6 +1864,7 @@ outline_row_empty:
 outline_row_clear:
     asm xor bl, bl
     asm mov bh, 1
+    /* Next column; past the last, the next row's first pixel, with no pixel to its left. */
 outline_row_next:
     asm dec si
     asm add si, dx
@@ -1542,6 +1880,12 @@ outline_row_loop:
     asm pop ds
 }
 
+/*
+ * FUN_160C6: game logic. As FUN_15FEC, outlines bitmap p1 ([bp+6]) in colour p2 ([bp+8]), but
+ * pixels above DFh (repeat codes and remap colours) also count as transparent: they neither
+ * get an outline nor make one, and one next to a solid pixel becomes p2. Returns nothing.
+ * Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI and DI.
+ */
 void far FUN_160C6(int p1, int p2)
 {
     int height, width, count;
@@ -1552,6 +1896,9 @@ void far FUN_160C6(int p1, int p2)
     asm push ds
     asm push si
     asm push di
+    /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
+       first pixel, at segment p1 + 1; DI = the row in the column; BL = 1 after a solid
+       pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
     asm mov dx, height
     asm mov ax, p2
@@ -1570,6 +1917,7 @@ edge_col:
     asm je edge_col_empty
     asm cmp al, 0xdf
     asm ja edge_col_empty
+    /* Solid: outline the transparent pixel above it, if there was one. */
     asm cmp bh, 0
     asm je edge_col_solid
     asm mov [si-2], ah
@@ -1577,6 +1925,7 @@ edge_col_solid:
     asm xor bh, bh
     asm mov bl, 1
     asm jmp edge_col_next
+    /* Transparent: outline it if the pixel above was solid. */
 edge_col_empty:
     asm cmp bl, 0
     asm je edge_col_clear
@@ -1584,6 +1933,7 @@ edge_col_empty:
 edge_col_clear:
     asm xor bl, bl
     asm mov bh, 1
+    /* Next row; at the column's end start the next column with no pixel above. */
 edge_col_next:
     asm inc di
     asm cmp di, dx
@@ -1599,6 +1949,8 @@ edge_col_loop:
     asm push ds
     asm push si
     asm push di
+    /* Along the rows, as above: SI steps height bytes to the next column; DI = count, the end
+       of the pixels, where a row ends. BL and BH as above, for the pixel to the left. */
     asm mov cx, count
     asm mov di, cx
     asm mov dx, height
@@ -1617,6 +1969,7 @@ edge_row:
     asm je edge_row_empty
     asm cmp al, 0xdf
     asm ja edge_row_empty
+    /* Solid: outline the transparent pixel to its left, if there was one. */
     asm cmp bh, 0
     asm je edge_row_solid
     asm sub si, dx
@@ -1626,6 +1979,7 @@ edge_row_solid:
     asm xor bh, bh
     asm mov bl, 1
     asm jmp edge_row_next
+    /* Transparent: outline it if the pixel to the left was solid. */
 edge_row_empty:
     asm cmp bl, 0
     asm je edge_row_clear
@@ -1633,6 +1987,7 @@ edge_row_empty:
 edge_row_clear:
     asm xor bl, bl
     asm mov bh, 1
+    /* Next column; past the last, the next row's first pixel, with no pixel to its left. */
 edge_row_next:
     asm dec si
     asm add si, dx
@@ -1648,6 +2003,12 @@ edge_row_loop:
     asm pop ds
 }
 
+/*
+ * FUN_161A8: game logic. Recolours every pixel of colour p2 ([bp+8]) in bitmap p1 ([bp+6]) with
+ * a byte of the 8-byte near table p3 ([bp+0Ah]), the index moving on by 0, 1, 2, ... 7, 0, ...
+ * (mod 8) at each pixel, so that the colours scatter. Returns nothing. Changes AX, BX, CX, DX
+ * (C convention); the assembly saves ES, SI and DI.
+ */
 void far FUN_161A8(int p1, int p2, unsigned char * p3)
 {
     int width, count, height;
@@ -1658,6 +2019,8 @@ void far FUN_161A8(int p1, int p2, unsigned char * p3)
     asm push es
     asm push si
     asm push di
+    /* CX = count pixels, AH = the colour to replace, DS:SI = the table; ES:DI = the first
+       pixel, at segment p1 + 1; BX = the table index, DX = its step. */
     asm mov cx, count
     asm mov ax, p2
     asm mov ah, al
@@ -1668,12 +2031,14 @@ void far FUN_161A8(int p1, int p2, unsigned char * p3)
     asm xor bx, bx
     asm xor dx, dx
     asm xor di, di
+    /* For each pixel: if it is AH, write table byte BX over it. */
 remap_pixel:
     asm mov al, es:[di]
     asm cmp al, ah
     asm jne remap_next
     asm mov al, [bx+si]
     asm mov es:[di], al
+    /* Next pixel; index += step, step += 1, both mod 8. */
 remap_next:
     asm inc di
     asm add bx, dx
@@ -1686,6 +2051,13 @@ remap_next:
     asm pop es
 }
 
+/*
+ * FUN_16217: game logic. Draws the outline of a p4 ([bp+0Ch]) by p5 ([bp+0Eh]) rectangle with
+ * its top left at column p2 ([bp+8]), row p3 ([bp+0Ah]) in colour p6 ([bp+10h]) into bitmap p1
+ * ([bp+6]), skipping pixels outside it and on its row 0 and column 0. It indexes the pixels
+ * from the header's start, by p5 rather than the bitmap's height per column. Returns nothing.
+ * Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
 {
     int height, width, size;
@@ -1722,6 +2094,12 @@ void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
     }
 }
 
+/*
+ * FUN_16368: game logic. Finds the smallest rectangle holding every solid (nonzero) pixel of
+ * bitmap p1 ([bp+6]) and stores its left column, top row, width and height through the near
+ * pointers p2 to p5 ([bp+8] to [bp+0Eh]). Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * convention).
+ */
 void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
 {
     int height, width, max_y, max_x, size, x, y, pos;
