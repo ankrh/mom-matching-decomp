@@ -25,6 +25,7 @@
    FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
    FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
+   FUN_1530B: draws a picture at the given coordinates, clipped to g_76DA..g_76E0.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
@@ -1063,10 +1064,28 @@ void far FUN_152D2(int p1, int p2, register int p3)
     FUN_171E3(p1, p2, 16, p3, FUN_07A3D(p3, 0), FUN_07A3D(p3, 2), 0);
 }
 
-void far FUN_1530B(int p1, int p2, int p3)
+int far FUN_1530B(register int p1, register int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x2, y2, skip, width, height, skipx, skipy, x, y, h, w, start;
+    if (p1 > g_76DE) return 0;
+    if (p2 > g_76E0) return 0;
+    width = FUN_07A3D(p3, 0);
+    height = FUN_07A3D(p3, 2);
+    x2 = p1 + width - 1;
+    if (x2 < g_76DA) return 0;
+    y2 = p2 + height - 1;
+    if (y2 < g_76DC) return 0;
+    if (p1 >= g_76DA) { skipx = 0; x = p1; }
+    else { skipx = g_76DA - p1; x = g_76DA; }
+    if (p2 >= g_76DC) { skipy = 0; y = p2; }
+    else { skipy = g_76DC - p2; y = g_76DC; }
+    w = (x2 < g_76DE ? x2 : g_76DE) - x + 1;
+    if (w > width) w = width;
+    h = (y2 < g_76E0 ? y2 : g_76E0) - y + 1;
+    if (h > height) h = height;
+    start = skipx * height + skipy + 16;
+    skip = height - h;
+    FUN_171E3(x, y, start, p3, w, h, skip);
 }
 
 void far FUN_15438(int p1, int p2, int p3, int p4)
