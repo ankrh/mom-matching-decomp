@@ -2,6 +2,7 @@
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
+ * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
  */
 #include "MOM.H"
@@ -199,11 +200,38 @@ void far FUN_A34FB(int p1, int p2, int p3)
     }
 }
 
-void far FUN_A3846(void)
+void far FUN_A3846(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int i;
+    int a;
+    int b;
+    int cur;
+    int k;
+    int v1;
+    int v2;
+    int arr[6];
+    int j;
+
+    FUN_95E3B();
+    FUN_96F84(&a, &a, &b, p1);
+    for (i = 0; i < 6; i++) {
+        a = FUN_972A8(p1, i * 40 + 1);
+        arr[i] = b + (long)b * a / 100;
+    }
+    for (k = 1; k < p2; k++) {
+        cur = g_9ECA[p1].f_34[k];
+        j = k - 1;
+        v1 = (arr[g_912C[g_9ECA[p1].f_34[j]].f_17] == 0) ? g_912C[g_9ECA[p1].f_34[j]].f_1C : g_912C[g_9ECA[p1].f_34[j]].f_1C / arr[g_912C[g_9ECA[p1].f_34[j]].f_17];
+        v2 = (arr[g_912C[cur].f_17] == 0) ? g_912C[cur].f_1C : g_912C[cur].f_1C / arr[g_912C[cur].f_17];
+        while (j > -1 && v1 > v2) {
+            g_9ECA[p1].f_34[j + 1] = g_9ECA[p1].f_34[j];
+            j--;
+            if (j > -1) {
+                v1 = (arr[g_912C[g_9ECA[p1].f_34[j]].f_17] == 0) ? g_912C[g_9ECA[p1].f_34[j]].f_1C : g_912C[g_9ECA[p1].f_34[j]].f_1C / arr[g_912C[g_9ECA[p1].f_34[j]].f_17];
+            }
+        }
+        g_9ECA[p1].f_34[j + 1] = cur;
+    }
 }
 
 void far FUN_A3B11(void)

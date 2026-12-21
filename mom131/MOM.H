@@ -3021,6 +3021,7 @@ int far FUN_A312E(int, int);
 int far FUN_A3252(int, int, int, unsigned char *);
 void far FUN_A33CE(int, int, int);
 void far FUN_A34FB(int, int, int);
+void far FUN_A3846(int, int);
 int far FUN_A4010(int);
 void far FUN_A40CE(int, int);
 void far FUN_A41C0(int, int, int *, int *, int);
