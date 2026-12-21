@@ -1,6 +1,7 @@
 /*
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
+ * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with g_019C f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's g_8890 region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
@@ -232,19 +233,204 @@ int far FUN_E5C84(int a, int b)
     }
 }
 
-void far FUN_E60B6(void)
+void far FUN_E60B6(int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int n, bx_, by_, best, d, dx, dy, node, count, k, has, allZero, flag20, t, found, x, y, tx, ty,
+        j, u, bestIdx, remain, val, busy, other, own;
+    int cap[15];
+    register int i;
+
+    busy = 0;
+    for (i = 0; i < 15; i++)
+        cap[i] = 9;
+    for (k = 0; k < g_BD92; k++) {
+        if (g_9EC2[k].f_0B == 3 && g_9EC2[k].f_03 == a && g_9EC2[k].f_02 == b) {
+            for (i = 0; i < g_9096; i++) {
+                if (g_9EC2[k].f_09 == g_90D4[i] && g_9EC2[k].f_0A == g_90B6[i] && g_9098[i] == b)
+                    cap[i] -= g_019C[g_9EC2[i].f_05].f_14 + 1;
+            }
+        }
+    }
+    for (i = 0; i < g_9096; i++) {
+        if (cap[i] <= 0)
+            g_9098[i] = -1;
+    }
+    FUN_E7F76(a, 0, b);
+    FUN_E956F(a);
+    for (n = 0; n < g_9D4A; n++) {
+        has = 0;
+        allZero = 1;
+        flag20 = 0;
+        busy = 0;
+        count = g_9E8C[n];
+        x = g_9E9C[n];
+        y = g_9E98[n];
+        for (u = 0; u < g_BD92; u++) {
+            if (g_9EC2[u].f_00 == x && g_9EC2[u].f_01 == y && g_9EC2[u].f_02 == b) {
+                t = g_9EC2[u].f_05;
+                if (g_019C[t].f_14 > 0) {
+                    has = 1;
+                } else {
+                    allZero = 0;
+                    if (g_019C[t].f_1E & 0x20)
+                        flag20 = 1;
+                }
+                if (g_9EC2[u].f_0B == 3)
+                    busy = 1;
+            }
+        }
+        if (has == 1) {
+            if (allZero == 0) {
+                if (busy == 0) {
+                    tx = 0;
+                    ty = 0;
+                    found = 0;
+                    for (dy = -1; dy < 2; dy++) {
+                        for (dx = -1; dx < 2; dx++) {
+                            if (g_9CD0[b][dy + y][dx + x] != 0 &&
+                                g_9C94[b][dy + y * 60 + dx + x] == 0) {
+                                val = g_9CD0[b][dy + y][dx + x];
+                                tx = dx + x;
+                                ty = dy + y;
+                                found = 1;
+                            }
+                        }
+                    }
+                    if (found == 1) {
+                        if (flag20 == 1) {
+                            for (dy = -1; dy < 2; dy++) {
+                                for (dx = -1; dx < 2; dx++) {
+                                    if (g_9CD0[b][dy + y][dx + x] == (&g_8FAC)[b][a] &&
+                                        (&g_8FAC)[b][a] != 0) {
+                                        val = g_9CD0[b][dy + y][dx + x];
+                                        tx = dx + x;
+                                        ty = dy + y;
+                                    }
+                                }
+                            }
+                            if ((FUN_EA4E5(x, y, b, 5, a, val) == 0 &&
+                                 g_8890[b].f_78[a * 180 + val] == 3) ||
+                                (&g_8FAC)[b][a] == val)
+                                found = 1;
+                            else
+                                found = 0;
+                        } else {
+                            found = 0;
+                            for (dy = -1; dy < 2; dy++) {
+                                for (dx = -1; dx < 2; dx++) {
+                                    if (g_9CD0[b][dy + y][dx + x] == (&g_8FB0)[b][a]) {
+                                        val = g_9CD0[b][dy + y][dx + x];
+                                        tx = dx + x;
+                                        ty = dy + y;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                            if (found == 0) {
+                                own = 0;
+                                other = 0;
+                                for (i = 0; i < g_BD94; i++) {
+                                    if (g_9CBC[i].f_11 == b &&
+                                        g_9CD0[b][g_9CBC[i].f_10][g_9CBC[i].f_0F] == val) {
+                                        if (g_9CBC[i].f_12 == a)
+                                            own = 1;
+                                        else if (g_9ECA[a].f_158[g_9CBC[i].f_12] == 2)
+                                            other = 1;
+                                    }
+                                }
+                                if (own == 1 || other == 1)
+                                    found = 0;
+                                else
+                                    found = 1;
+                            }
+                        }
+                    }
+                    if (found == 1) {
+                        for (j = 0; j < count; j++) {
+                            u = g_9D4C[n][j];
+                            t = g_9EC2[u].f_05;
+                            if (g_019C[t].f_14 > 0)
+                                FUN_EA33D(u, n, j);
+                            else
+                                FUN_EA19B(u, tx, ty, n, j);
+                        }
+                    } else if (flag20 == 1 && (&g_8FAC)[b][a] != 0) {
+                        tx = 0;
+                        ty = 0;
+                        for (dy = -1; dy < 2; dy++) {
+                            for (dx = -1; dx < 2; dx++) {
+                                if (g_9CD0[b][dy + (&g_8F9A)[b][a]][dx + (&g_8F9E)[b][a]] == 0) {
+                                    tx = dx + (&g_8F9E)[b][a];
+                                    ty = dy + (&g_8F9A)[b][a];
+                                    found = 1;
+                                }
+                            }
+                        }
+                        for (j = 0; j < count; j++) {
+                            u = g_9D4C[n][j];
+                            FUN_EA19B(u, tx, ty, n, j);
+                        }
+                    } else if ((&g_8FB0)[b][a] != 0) {
+                        tx = x;
+                        ty = y;
+                        node = g_9D2A[b][(&g_8FB0)[b][a]];
+                        best = 1000;
+                        while (node != -1) {
+                            d = FUN_10A48(g_9D42[b][node], g_9D3A[b][node], tx, ty, 60);
+                            if (d < best) {
+                                dx = g_9D42[b][node];
+                                dy = g_9D3A[b][node];
+                                if (g_9C94[b][dy * 60 + dx] == 0) {
+                                    best = d;
+                                    bx_ = dx;
+                                    by_ = dy;
+                                }
+                            }
+                            node = g_9D32[b][node];
+                        }
+                        if (best < 1000) {
+                            for (dy = -1; dy < 2; dy++) {
+                                for (dx = -1; dx < 2; dx++) {
+                                    if (g_9CD0[b][by_ + dy][bx_ + dx] == 0) {
+                                        tx = bx_ + dx;
+                                        ty = by_ + dy;
+                                    }
+                                }
+                            }
+                            for (j = 0; j < count; j++) {
+                                u = g_9D4C[n][j];
+                                FUN_EA19B(u, tx, ty, n, j);
+                            }
+                        }
+                    }
+                }
+            } else {
+                best = 10000;
+                for (i = 0; i < g_9096; i++) {
+                    if (g_9098[i] == b) {
+                        d = FUN_10A48(x, y, g_90D4[i], g_90B6[i], 60);
+                        if (d < best) {
+                            best = d;
+                            bx_ = g_90D4[i];
+                            by_ = g_90B6[i];
+                            bestIdx = i;
+                        }
+                    }
+                }
+                if (best < 10000) {
+                    remain = cap[bestIdx];
+                    for (j = 0; j < count && remain > 0; j++) {
+                        u = g_9D4C[n][j];
+                        remain -= g_019C[g_9EC2[u].f_05].f_14 + 1;
+                        FUN_EA19B(u, bx_, by_, n, j);
+                    }
+                    cap[bestIdx] = remain;
+                    if (remain <= 0)
+                        g_9098[bestIdx] = -1;
+                }
+            }
+        }
+    }
 }
 
 void far FUN_E6B00(int a, int plane, int c)
@@ -772,7 +958,7 @@ void far FUN_E90C2(int a, int b, int max)
     }
 }
 
-void far FUN_E956F(void)
+void far FUN_E956F(int a)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -951,7 +1137,7 @@ int far FUN_EA419(int x, int y, int z, int radius, int excluded)
     return 0;
 }
 
-void far FUN_EA4E5(void)
+int far FUN_EA4E5(int a, int b, int c, int d, int e, int f)
 {
     __emit__(PAD256);
     __emit__(PAD16, 0, 0, 0, 0, 0, 0);
