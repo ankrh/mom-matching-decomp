@@ -22,6 +22,7 @@
  * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
  * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
  * FUN_39AF6 does nothing.
+ * FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables.
  * FUN_3A11B does nothing.
  * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
  * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
@@ -350,15 +351,77 @@ void far FUN_39AF6(void)
 
 void far FUN_39AFB(void)
 {
-    "CITYSCAP";
-    "UNITVIEW";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, j;
+
+    g_9376 = FUN_08283("CITYSCAP", 0, g_9D1E);
+    g_9374 = FUN_08283("CITYSCAP", 0x57, g_9D1E);
+    g_9372 = FUN_08283("CITYSCAP", 0x5A, g_9D1E);
+    g_9370 = FUN_08283("CITYSCAP", 0x59, g_9D1E);
+    g_936E = FUN_08283("CITYSCAP", 0x56, g_9D1E);
+    g_936C = FUN_08283("CITYSCAP", 3, g_9D1E);
+    g_936A = FUN_08283("CITYSCAP", 4, g_9D1E);
+    g_9368 = FUN_08283("CITYSCAP", 1, g_9D1E);
+    g_9366 = FUN_08283("CITYSCAP", 2, g_9D1E);
+    g_9364 = FUN_08283("CITYSCAP", 0x5B, g_9D1E);
+    g_9362 = FUN_08283("CITYSCAP", 0x5D, g_9D1E);
+    g_9360 = FUN_08283("CITYSCAP", 0x5C, g_9D1E);
+    g_935E = FUN_08283("CITYSCAP", 0x58, g_9D1E);
+    g_937C = FUN_08283("CITYSCAP", 7, g_9D1E);
+    g_938A = FUN_08283("CITYSCAP", 8, g_9D1E);
+    g_9388 = FUN_08283("CITYSCAP", 9, g_9D1E);
+    g_9386 = FUN_08283("CITYSCAP", 0xA, g_9D1E);
+    g_9384 = FUN_08283("CITYSCAP", 0xB, g_9D1E);
+    g_9382 = FUN_08283("CITYSCAP", 0x71, g_9D1E);
+    g_9380 = FUN_08283("CITYSCAP", 0x6F, g_9D1E);
+    g_937E = FUN_08283("CITYSCAP", 0x70, g_9D1E);
+    g_9378 = FUN_08283("CITYSCAP", 0x73, g_9D1E);
+    g_937A = FUN_08283("CITYSCAP", 0x74, g_9D1E);
+    g_935C = FUN_08283("CITYSCAP", 0x5E, g_9D1E);
+    g_935A = FUN_08283("CITYSCAP", 0x5F, g_9D1E);
+    g_9358 = FUN_08283("CITYSCAP", 0x62, g_9D1E);
+    g_9356 = FUN_08283("CITYSCAP", 0x60, g_9D1E);
+    g_9354 = FUN_08283("CITYSCAP", 0x61, g_9D1E);
+    g_9352 = FUN_08283("CITYSCAP", 0x63, g_9D1E);
+    g_9350 = FUN_08283("CITYSCAP", 0x64, g_9D1E);
+    g_934E = FUN_08283("CITYSCAP", 0x65, g_9D1E);
+    g_934C = FUN_08283("CITYSCAP", 0x66, g_9D1E);
+    g_934A = FUN_08283("CITYSCAP", 0x4D, g_9D1E);
+    g_9346 = FUN_08283("CITYSCAP", 0x4F, g_9D1E);
+    for (i = 3; i <= 30; i++)
+        g_92B8[i] = FUN_08283("CITYSCAP", i + 0x2A, g_9D1E);
+    g_92B8[31] = FUN_08283("CITYSCAP", 0x4E, g_9D1E);
+    for (i = 32; i <= 34; i++)
+        g_92B8[i] = FUN_08283("CITYSCAP", i + 0x29, g_9D1E);
+    g_9344 = FUN_08283("CITYSCAP", 5, g_9D1E);
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 5; j++)
+            g_9324[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, g_9D1E);
+    for (i = 0; i < 3; i++)
+        g_931E[i + 1] = FUN_08283("CITYSCAP", i + 0x13, g_9D1E);
+    for (i = 0; i < 3; i++)
+        g_9318[i + 1] = FUN_08283("CITYSCAP", i + 0x16, g_9D1E);
+    g_9318[0] = FUN_08283("CITYSCAP", 6, g_9D1E);
+    g_9316 = FUN_08283("CITYSCAP", 0x53, g_9D1E);
+    g_9314 = FUN_08283("CITYSCAP", 0x54, g_9D1E);
+    g_9312 = FUN_08283("CITYSCAP", 0x55, g_9D1E);
+    g_930C = FUN_08283("CITYSCAP", 0xC, g_9D1E);
+    g_9310 = FUN_08283("CITYSCAP", 0x51, g_9D1E);
+    g_930E = FUN_08283("CITYSCAP", 0x52, g_9D1E);
+    g_930A = FUN_08283("CITYSCAP", 0x4C, g_9D1E);
+    g_9308 = FUN_08283("CITYSCAP", 0x28, g_9D1E);
+    g_92B8[36] = FUN_08283("CITYSCAP", 0x29, g_9D1E);
+    g_92B8[37] = FUN_08283("CITYSCAP", 0x2A, g_9D1E);
+    g_92B8[38] = FUN_08283("CITYSCAP", 0x2B, g_9D1E);
+    g_92B8[39] = FUN_08283("CITYSCAP", 0x2C, g_9D1E);
+    g_979C = FUN_08283("UNITVIEW", 0x22, g_9D1E);
+    g_92B6 = FUN_08283("CITYSCAP", 0x67, g_9D1E);
+    g_92B8[35] = FUN_08283("CITYSCAP", 0x68, g_9D1E);
+    for (i = 0; i < 4; i++)
+        g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, g_9D1E);
+    g_CA80 = FUN_08283("CITYSCAP", 0x6D, g_9D1E);
+    g_CA7E = FUN_08283("CITYSCAP", 0x6E, g_9D1E);
+    g_9D18 = FUN_08283("CITYSCAP", 0x72, g_9D1E);
+    g_97A2 = FUN_08283("BACKGRND", 0x49, g_9D1E);
 }
 
 void far FUN_3A11B(void)
