@@ -1,4 +1,5 @@
 /*
+ * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
@@ -68,9 +69,25 @@ void far FUN_E6B00(void)
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E6E11(void)
+void far FUN_E6E11(int a, int b, int c)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, u, v;
+    register int i, count;
+    u = g_8890[b].f_00[c * 180 + a];
+    v = g_8890[b].f_3C[c * 180 + a];
+    count = 0;
+    for (i = 0; i < g_9D4A; i++) {
+        x = g_9E9C[i];
+        y = g_9E98[i];
+        if (x == u && y == v)
+            count = 9 - g_9E8C[i];
+    }
+    for (i = 0; i < g_9D4A; i++) {
+        if (g_9E90[i] == 1 && g_9D4C[i][0] != -1) {
+            FUN_E7074(i, a, b, u, v, count, c);
+            count -= g_9E8C[i];
+        }
+    }
 }
 
 void far FUN_E6EF1(void)
@@ -79,7 +96,7 @@ void far FUN_E6EF1(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E7074(void)
+void far FUN_E7074(int a, int b, int c, int d, int e, int f, int g)
 {
     __emit__(PAD256);
     __emit__(PAD256);
