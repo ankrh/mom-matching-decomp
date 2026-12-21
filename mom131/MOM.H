@@ -64,6 +64,8 @@ void far FUN_M32DAA(void);
 void far FUN_M329A7(void);
 void far FUN_M35E66(void);
 void far FUN_M3202F(void);
+extern int g_M8E9C;
+void far FUN_M34B4A(void);
 void far FUN_M37900(int);
 void far FUN_M38026(int);
 void far FUN_M382B9(int);
