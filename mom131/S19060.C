@@ -90,6 +90,9 @@
    FUN_1E9D3: clears the control table g_E8AC (g_E8A2 = 1) and resets g_8250, g_8268, g_8288 and
    g_828E.
    FUN_1E9F6: sets g_826E to its argument if it is 1 to 14, otherwise to 0.
+   FUN_1EA13: runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags
+   enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores
+   the selection at *sel and returns the picked row (or -1 after restoring *sel).
    FUN_1F723: clears g_826A.
    FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of g_E8AC from
    the one under the point (or from g_E8AC[1]'s stored index), wrapping or flagging g_8270 when
@@ -2323,21 +2326,277 @@ void far FUN_1E9F6(int n)
         g_826E = 0;
     }
 }
-void far FUN_1EA13(void)
+int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel, int *flags,
+                  int vis, int ux, int uy, int upic, int dx, int dy, int dpic, int a24, int *a26,
+                  int *a28, int a2A, char *a2C, int a2E)
 {
-    "\005";
-    "\006";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done;
+    int cnt;
+    int lineh;
+    int fh;
+    int yy;
+    int top;
+    int ctl;
+    char *p;
+    int r;
+    int flag;
+    int hit;
+    int dummy;
+    int right;
+    int j;
+    int up;
+    int down;
+    int c1;
+    int val;
+    int c2;
+    int saved;
+    int shown;
+    int upf;
+    int downf;
+    char buf[6];
+    int i;
+
+    g_8258 = 1;
+    g_826C = 1;
+    g_8270 = 0;
+    c1 = FUN_0D834();
+    c2 = FUN_0D81F();
+    FUN_1FC82(1);
+    FUN_1E9D3();
+    right = x + w;
+    fh = FUN_0EF1D();
+    lineh = fh + FUN_0D866();
+    done = 0;
+    i = 0;
+    cnt = 0;
+    p = list;
+    yy = y + lineh;
+    r = 0;
+    j = 0;
+    while (done == 0) {
+        FUN_100A4(buf, p, 2);
+        if (buf[0] != 0) {
+            if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
+                r = i;
+                cnt = 1;
+            }
+            i++;
+        } else {
+            done = 1;
+        }
+        p += stride;
+    }
+    cnt = i;
+    i = 0;
+    if (*sel >= 0 && *sel < cnt) i = *sel;
+    if (i + vis > cnt) {
+        i = cnt - vis;
+        if (i < 0) i = 0;
+    }
+    top = i;
+    p = list + i * stride;
+    for (j = 0; i < cnt && j < vis; i++, j++) {
+        if (flags == 0) val = 1;
+        else val = flags[i];
+        FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+        yy += lineh;
+        p += stride;
+    }
+    shown = j;
+    if (*sel < 0 || *sel >= cnt) {
+        if (r > 0 && r < cnt) *sel = top;
+        else *sel = -1;
+    }
+    FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
+    dummy = 0;
+    ctl = FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+    if (top == 0) upf = 1;
+    else upf = 0;
+    if (i >= cnt) downf = 1;
+    else downf = 0;
+    up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
+    down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+    done = 0;
+    flag = 0;
+    r = 0;
+    saved = *sel;
+    while (done == 0) {
+        FUN_07246();
+        r = FUN_1FC38();
+        if (r < 0 || (r > 0 && r < up)) done = 1;
+        if ((r > 0 && r < up && g_E8AC[r].f_12 == 0) || r == ctl) done = 0;
+        if (r == up) {
+            FUN_1E9D3();
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
+            i = top - vis;
+            if (i < 0) i = 0;
+            top = i;
+            *sel = -1;
+            if (flags[i] != 0 || flags == 0) {
+                *sel = top;
+            } else {
+                for (; top + vis > i; i++) {
+                    if (flags[i] != 0 || flags == 0) {
+                        *sel = i;
+                        break;
+                    }
+                }
+            }
+            i = top;
+            p = list + i * stride;
+            j = 0;
+            yy = y + lineh;
+            for (; i < cnt && j < vis; i++, j++) {
+                if (flags == 0) val = 1;
+                else val = flags[i];
+                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                yy += lineh;
+                p += stride;
+            }
+            shown = j;
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
+            dummy = 0;
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            if (top == 0) upf = 1;
+            else upf = 0;
+            if (i >= cnt) downf = 1;
+            else downf = 0;
+            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+        } else if (r == down) {
+            FUN_1E9D3();
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
+            i = top + vis;
+            if (i + vis > cnt) {
+                i = cnt - vis;
+                if (i < 0) i = 0;
+            }
+            if (i >= cnt) i = top;
+            top = i;
+            *sel = -1;
+            if (flags[top] != 0 || flags == 0) {
+                *sel = top;
+            } else {
+                for (; top + vis > i; i++) {
+                    if (flags[i] != 0 || flags == 0) {
+                        *sel = i;
+                        break;
+                    }
+                }
+            }
+            j = 0;
+            i = top;
+            p = list + i * stride;
+            yy = y + lineh;
+            for (; i < cnt && j < vis; i++, j++) {
+                if (flags == 0) val = 1;
+                else val = flags[i];
+                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                yy += lineh;
+                p += stride;
+            }
+            shown = j;
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
+            dummy = 0;
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            if (top == 0) upf = 1;
+            else upf = 0;
+            if (i >= cnt) downf = 1;
+            else downf = 0;
+            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+        }
+        if (g_826A != 0) {
+            hit = FUN_1BDB9();
+            if (hit > 0) *sel = g_E8AC[hit].f_18;
+        }
+        if (g_8270 == 1) {
+            FUN_1E9D3();
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
+            i = top + 1;
+            for (shown = top + vis; (flags[shown] == 0 && shown < cnt) || flags == 0; i++, shown++) {
+            }
+            if (shown >= cnt) i = top;
+            if (i + vis > cnt) {
+                i = cnt - vis;
+                if (i < 0) i = 0;
+            }
+            top = i;
+            p = list + i * stride;
+            j = 0;
+            yy = y + lineh;
+            for (; i < cnt && j < vis; i++, j++) {
+                if (flags == 0) val = 1;
+                else val = flags[i];
+                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                yy += lineh;
+                p += stride;
+            }
+            shown = j;
+            if (flags[i - 1] != 0 || flags == 0) {
+                *(int *)g_E8AC[shown].f_1A = g_E8AC[shown].f_18;
+            }
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
+            dummy = 0;
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            if (top == 0) upf = 1;
+            else upf = 0;
+            if (i >= cnt) downf = 1;
+            else downf = 0;
+            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+        }
+        if (g_8270 == -1) {
+            FUN_1E9D3();
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
+            i = top - 1;
+            if (i < 0) i = 0;
+            for (; (flags[i] == 0 && i > 0) || flags == 0; i--) {
+            }
+            top = i;
+            p = list + i * stride;
+            j = 0;
+            yy = y + lineh;
+            for (; i < cnt && j < vis; i++, j++) {
+                if (flags == 0) val = 1;
+                else val = flags[i];
+                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                yy += lineh;
+                p += stride;
+            }
+            shown = j;
+            *sel = g_E8AC[1].f_18;
+            FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
+            dummy = 0;
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            if (top == 0) upf = 1;
+            else upf = 0;
+            if (i >= cnt) downf = 1;
+            else downf = 0;
+            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+        }
+        g_8270 = 0;
+        FUN_2252B();
+        FUN_0F818();
+        FUN_225C1();
+        if (flag == 0) {
+            FUN_127E3();
+            flag = 1;
+        }
+        FUN_0726C(g_825A);
+    }
+    FUN_1E9D3();
+    g_8258 = 0;
+    g_826A = 1;
+    g_826C = 0;
+    FUN_18862();
+    FUN_18873();
+    if (r < 0) {
+        *sel = saved;
+        return -1;
+    }
+    return r + top - 1;
 }
 
 int far FUN_1F4B7(int p1, int p2, int p3, char * p4, char * p5, int p6, int * p7, int * p8, int p9, int p10, int p11, int p12, int p13, int p14)
