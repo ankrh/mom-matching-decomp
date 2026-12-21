@@ -1,4 +1,5 @@
 /*
+ * FUN_A2C70: fills player p1's empty f_34 slots (8) with random entries from FUN_A2EBF's list (marking each 3 in f_264), else with 0xD5 when none is left and none was there; sorts them with FUN_A3846, picks f_262 if unset and sets f_25A from it; returns the count of filled slots.
  * FUN_A2EBF: lists into p2 (count in g_C926) the 1-based indices of player p1's f_264 entries set to 1, rows 0-4 keeping only the first group of ten with any set, then row 5's first 12 up to its group break.
  * FUN_A2F89: picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.
  * FUN_A34FB: for spell p2 cast by player p1, calls FUN_65F71 on every other player with a per-spell amount divided by p3 (some spells only if that player's f_5A entries are set).
@@ -8,9 +9,75 @@
 #include "MOM.H"
 int far FUN_A2C70(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    int k;
+    int count;
+    int row;
+    int col;
+    int flag;
+    int *list;
+    int i;
+
+    n = 8;
+    g_C926 = 0;
+    count = 0;
+    flag = 0;
+    list = FUN_07AD2(200);
+    FUN_A2EBF(p1, list);
+    if (g_9ECA[p1].f_264[5][12] == 2) {
+        flag = 1;
+    } else {
+        for (i = 0; i < n; i++) {
+            if (g_9ECA[p1].f_34[i] > 0) {
+                count++;
+                if (g_9ECA[p1].f_34[i] == 0xD5) {
+                    flag = 1;
+                }
+            }
+        }
+    }
+    while (count < n && g_C926 > 0) {
+        k = FUN_0FFA8(g_C926) - 1;
+        count++;
+        for (i = 0; i < n; i++) {
+            if (g_9ECA[p1].f_34[i] == 0) {
+                g_9ECA[p1].f_34[i] = list[k];
+                col = (list[k] - 1) % 40;
+                row = (list[k] - 1) / 40;
+                g_9ECA[p1].f_264[row][col] = 3;
+                FUN_A2EBF(p1, list);
+                break;
+            }
+        }
+    }
+    count = 0;
+    for (i = 0; i < n; i++) {
+        if (g_9ECA[p1].f_34[i] > 0) {
+            count++;
+        }
+    }
+    if (count < n && g_C926 == 0 && flag == 0) {
+        for (i = 0; i < n; i++) {
+            if (g_9ECA[p1].f_34[i] == 0) {
+                g_9ECA[p1].f_34[i] = 0xD5;
+                break;
+            }
+        }
+    }
+    FUN_A3846(p1, count);
+    if (g_9ECA[p1].f_262 == 0 && count > 0 && g_BD90 > 1) {
+        if (p1 == 0) {
+            FUN_95103();
+        } else {
+            FUN_DC440(p1);
+        }
+        if (g_9ECA[p1].f_262 == 0xD5) {
+            g_9ECA[p1].f_25A = g_9ECA[p1].f_22;
+        } else {
+            g_9ECA[p1].f_25A = g_912C[g_9ECA[p1].f_262].f_1C;
+        }
+    }
+    return count;
 }
 
 void far FUN_A2EBF(int p1, int *p2)
