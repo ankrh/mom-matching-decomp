@@ -3,6 +3,7 @@
  *   (0xFF impassable) by relaxing every cell against its neighbours until nothing changes, writes
  *   the path's cells to outx/outy from the start, and returns its length (0 if unreachable).
  * FUN_D4A96: paths from (x1, y1) to (x2, y2) on the 60 x 40 map through a 15 x 15 window around the start (wrapping east-west, rows off the poles 0xFF) with FUN_D4040, and returns the path's length.
+ * FUN_D4D44: paths from (x1, y1) to (x2, y2) on a 12 x 8 grid whose cells' bits 1/4/8/2 open the moves north/south/west/east (west and east wrapping within the row), opening the goal's moves from its bits 0x10-0x80 for the search, writes the path to outx/outy from the start and returns its length (1 if already there, 0 if unreachable).
  */
 #include "MOM.H"
 /* relaxes cell against its cnt neighbours at the offsets dirs, then moves to the next cell */
@@ -223,15 +224,118 @@ int far FUN_D4A96(int x1, int y1, int x2, int y2, char *outx, char *outy,
     return len;
 }
 
-void far FUN_D4D44(void)
+/* moves to the neighbour at cell + off if the flag bit is set and it is cheaper */
+#define STEP(bit, off) \
+    if (flags & bit) { \
+        cand = cell + off; \
+        nc = costp[cand] + 1; \
+        if (costp[cell] > nc) { \
+            prev = prevp[cell]; \
+            prevp[cell] = cand; \
+            costp[cell] = nc; \
+            if (prevp[cell] != prev) changed = 1; \
+        } \
+    }
+#define LOAD \
+    flags = map[cell];
+
+int far FUN_D4D44(int x1, int y1, int x2, int y2, char *outx, char *outy,
+                  unsigned char far *map)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int n;
+    int nc;
+    int dst;
+    int cand;
+    int b1;
+    int b4;
+    int b2;
+    int b8;
+    int flags;
+    int i;
+    int col;
+    int wm2;
+    int rows;
+    int row;
+    int changed;
+    int prev;
+    int f;
+    int *path;
+    register int *prevp;
+    register unsigned char *costp;
+    register int cell;
+
+    n = 0;
+    prevp = g_CDD8;
+    costp = g_CCF6;
+    path = g_CC2E;
+    if (x1 == x2 && y1 == y2) {
+        *outx = x1;
+        *outy = y1;
+        return 1;
+    }
+    for (i = 0; i < 96; i++) prevp[i] = i;
+    for (i = 0; i < 96; i++) costp[i] = 0xFF;
+    costp[x1 + y1 * 12] = 0;
+    dst = y2 * 12 + x2;
+    f = map[dst];
+    b1 = f & 1;
+    b4 = f & 4;
+    b2 = f & 2;
+    b8 = f & 8;
+    if (f & 0x10) f = f | 1;
+    if (f & 0x40) f = f | 4;
+    if (f & 0x80) f = f | 8;
+    if (f & 0x20) f = f | 2;
+    map[dst] = f;
+    changed = 1;
+    while (changed == 1) {
+        changed = 0;
+        wm2 = 10;
+        rows = 8;
+        cell = 0;
+        for (row = 0; row < rows; row++) {
+            LOAD
+            STEP(1, -12)
+            STEP(4, 12)
+            STEP(8, 11)
+            STEP(2, 1)
+            cell++;
+            for (col = 0; col < wm2; col++) {
+                LOAD
+                STEP(1, -12)
+                STEP(4, 12)
+                STEP(8, -1)
+                STEP(2, 1)
+                cell++;
+            }
+            LOAD
+            STEP(1, -12)
+            STEP(4, 12)
+            STEP(8, -1)
+            STEP(2, -11)
+            cell++;
+        }
+    }
+    map[dst] = (map[dst] & 0xFE) + b1;
+    map[dst] = (map[dst] & 0xFB) + b4;
+    map[dst] = (map[dst] & 0xFD) + b2;
+    map[dst] = (map[dst] & 0xF7) + b8;
+    n = 0;
+    cell = x2 + y2 * 12;
+    while (prevp[cell] != cell) {
+        path[n] = cell;
+        cell = prevp[cell];
+        n++;
+    }
+    if (n == 0) return 0;
+    *outx = x1;
+    *outy = y1;
+    for (i = 0; i < n; i++) {
+        outx[i + 1] = path[n - 1 - i] % 12;
+        if (outx[i + 1] < 0) outx[i + 1] += 12;
+        outy[i + 1] = path[n - 1 - i] / 12;
+    }
+    return n + 1;
 }
 
 void far FUN_D538F(void)
