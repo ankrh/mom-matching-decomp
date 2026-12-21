@@ -1,15 +1,124 @@
-/* * FUN_07215 does nothing.
-   FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
+/* FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
    FUN_M05FEA: the main menu: returns a pending g_M52FC choice if set; else scans SAVE1..9.GAM into g_M5300 (g_M52E4 when any of 1..8 exists, g_M52F2 when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning g_M52C4 (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
-   FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20. */
+   FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20.
+   * FUN_M05A09: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
+   FUN_07215 does nothing. */
 #include "MOM.H"
-void far FUN_M05A09(void)
+void far FUN_M05A09(int argc, char **argv)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int music;
+    int fp;
+    int i;
+    int io;
+    int irq;
+    int midi;
+    int midi_io;
+    int midi_irq;
+    int midi_dma;
+    char name[40];
+    char buf[30];
+    register int drv;
+    register int dma;
+
+    g_7628 = 0x9e;
+    if (!FUN_074B0("CONFIG.MOM", buf))
+        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+    fp = fopen("CONFIG.MOM", "rb");
+    fread(&g_M87A4, 0x12, 1, fp);
+    fclose(fp);
+    FUN_A06B7();
+    io = g_M87A4;
+    irq = g_M87A8;
+    dma = -1;
+    switch (g_M87A6) {
+    case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
+    case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
+    case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
+    case 0x12: drv = 3; irq = -1; dma = -1; break;
+    case 0x18: drv = 4; irq = -1; dma = -1; break;
+    case 0x20: drv = 5; irq = -1; dma = -1; break;
+    case 0x19: drv = 6; io = -1; irq = -1; dma = -1; break;
+    case 0x21: drv = 7; io = -1; irq = -1; dma = -1; break;
+    case 0x22: drv = 8; io = -1; irq = -1; dma = -1; break;
+    case 0x30: drv = 9; dma = -1; break;
+    case 0x31: drv = 9; dma = -1; break;
+    case 0x38: drv = 10; dma = -1; break;
+    }
+    if (drv >= 9) {
+        FUN_0B977("Initializing Roland Drivers...$");
+        FUN_07246();
+        FUN_0726C(2);
+    }
+    midi_io = g_M87AA;
+    midi_irq = g_M87AE;
+    midi_dma = g_M87B0;
+    switch (g_M87AC) {
+    case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x12: midi = 3; break;
+    case 0x18: midi = 4; break;
+    case 0x20: midi = 5; irq = midi_irq; dma = midi_dma; break;
+    case 0x19: midi = 6; midi_io = -1; break;
+    case 0x21: midi = 7; midi_io = -1; break;
+    case 0x22: midi = 8; break;
+    case 0x30: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x31: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x38: midi = 10; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    }
+    if (drv == 2)
+        midi = 2;
+    if (g_BDC2 > 2 || g_BDC2 < 0)
+        g_BDC2 = 0;
+    g_BDC4 = 1;
+    for (i = 1; i < 9; i++) {
+        if (g_BDCE[i - 1] != 0) {
+            itoa(i, buf, 10);
+            strcpy(name, "SAVE");
+            strcat(name, buf);
+            strcat(name, ".GAM");
+            FUN_074B0(name, buf);
+            if (buf[0] == 0) {
+                g_BDCE[i - 1] = 0;
+                strcpy(g_M8814[i - 1], g_M2077);
+                fp = fopen("MAGIC.SET", "wb");
+                fwrite(&g_BD9E, 0x1d2, 1, fp);
+                fclose(fp);
+            }
+        }
+    }
+    FUN_0B03F(0xa8c);
+    FUN_09396(0x247);
+    g_BDC4 = 1;
+    g_BDC2 = 2;
+    FUN_0B091(g_BDC4, g_BDC2, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    FUN_11302();
+    FUN_D5540(0x17d4);
+    FUN_1A104();
+    FUN_0F19E(0, -1);
+    FUN_0F818();
+    if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
+        argv[1][4] == 'Y') {
+    } else {
+        FUN_M48E70();
+    }
+    FUN_M05F2A();
+    FUN_M06694();
+    FUN_395EF();
+    FUN_M49B83();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_12778();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_1278A();
+    FUN_24AEF();
+    music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
+    if (g_BDA0 == 1)
+        FUN_2467B(music);
+    FUN_0F19E(0, -1);
+    FUN_0F818();
+    FUN_M05E3F();
+    FUN_37F90(8);
+    FUN_07552();
 }
 
 void far FUN_07215(void)
