@@ -22,6 +22,7 @@
  * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
  * FUN_39AF6 does nothing.
  * FUN_3A11B does nothing.
+ * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -336,8 +337,13 @@ void far FUN_3A3D2(void)
 
 void far FUN_3A5A6(void)
 {
-    "special2";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int i;
+    g_946E = FUN_08283("special2", 34, g_9D1E);
+    g_946A = FUN_08283("special2", 35, g_9D1E);
+    g_9468 = FUN_08283("special2", 36, g_9D1E);
+    for (i = 0; i <= 5; i++)
+        g_9454[i] = FUN_08283("special2", i + 37, g_9D1E);
+    g_9452 = FUN_08283("special2", 43, g_9D1E);
 }
 
 void far FUN_3A631(void)
