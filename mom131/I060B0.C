@@ -14,8 +14,8 @@
  * FUN_I08D1D: clears the cost of an item record.
  * FUN_I08D36: plays the sound resource held in g_I1F2E.
  * FUN_I08D54: plays the sound resource held in g_I1F2E.
- * FUN_I08DEE: applies four timed steps with values from 25 through 100.
- * FUN_I08E26: applies four timed steps with values from 75 down to 0.
+ * FUN_06E38: applies four timed steps with values from 25 through 100.
+ * FUN_06E70: applies four timed steps with values from 75 down to 0.
  * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
  * FUN_071F5: returns without doing anything.
  * FUN_071FA: returns without doing anything.
@@ -464,7 +464,7 @@ void far FUN_I08D63(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_I08DEE(void)
+void far FUN_06E38(void)
 {
     register int i;
     for (i = 25; i < 101; i += 25) {
@@ -475,7 +475,7 @@ void far FUN_I08DEE(void)
     }
 }
 
-void far FUN_I08E26(void)
+void far FUN_06E70(void)
 {
     register int i;
     for (i = 75; i >= 0; i -= 25) {
