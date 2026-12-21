@@ -268,13 +268,13 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
                 itoa(cnt[i], buf, 10);
                 strcat(treasure_text, buf);
                 strcat(treasure_text, " ");
-                strcat(treasure_text, g_1EDA[ids[i]]);
+                strcat(treasure_text, realm_names[ids[i]]);
                 strcat(treasure_text, " spell book");
                 if (cnt[i] > 1)
                     strcat(treasure_text, "s");
             } else {
                 strcat(treasure_text, "a retort of ");
-                strcat(treasure_text, g_0130[ids[i] - 100]);
+                strcat(treasure_text, retort_names[ids[i] - 100]);
             }
         }
     }

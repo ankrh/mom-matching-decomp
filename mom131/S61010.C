@@ -70,7 +70,7 @@ void far FUN_6118C(void)
             out = strlen(event_message_text);
             break;
         case 0x8B:
-            strcpy(event_message_text + out, g_0156[city_list[event_city].size]);
+            strcpy(event_message_text + out, city_size_names[city_list[event_city].size]);
             out = strlen(event_message_text);
             break;
         case 0x81:
@@ -78,7 +78,7 @@ void far FUN_6118C(void)
             out = strlen(event_message_text);
             break;
         case 0x82:
-            strcpy(event_message_text + out, g_0156[city_list[event_value].size]);
+            strcpy(event_message_text + out, city_size_names[city_list[event_value].size]);
             out = strlen(event_message_text);
             break;
         case 0x8C:

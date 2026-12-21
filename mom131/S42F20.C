@@ -453,14 +453,14 @@ void far FUN_42F20(void)
                 break;
             }
         }
-        if (input == next_turn_control || (g_912A > 0 && g_BD8C + 1 != g_912A) ||
+        if (input == next_turn_control || (time_stop_player > 0 && g_BD8C + 1 != time_stop_player) ||
             (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
             FUN_071FF();
             FUN_96496(g_BD8C, &b38, &b36, &b3A);
             redraw = 1;
             if (b36 < 0) {
                 if (input == next_turn_control || asked == 0) {
-                    if (g_912A > 0 && g_BD8C + 1 != g_912A) {
+                    if (time_stop_player > 0 && g_BD8C + 1 != time_stop_player) {
                         confirm = 1;
                     } else if (b36 < 0) {
                         confirm = FUN_CF300("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");

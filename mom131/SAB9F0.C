@@ -302,14 +302,14 @@ int far FUN_AC2B6(int a, int b, int c, int d)
         } else {
             FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
             unit_list[unit_count - 1].level = abs(hero_stats[a][b].level) - 1;
-            unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
+            unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
     } else {
         FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
         if (hero_stats[a][b].level > 6)
             hero_stats[a][b].level = 6;
         unit_list[unit_count - 1].level = hero_stats[a][b].level;
-        unit_list[unit_count - 1].experience = g_1D74[hero_stats[a][b].level];
+        unit_list[unit_count - 1].experience = level_experience[hero_stats[a][b].level];
     }
     return 1;
 }

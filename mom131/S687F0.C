@@ -48,7 +48,7 @@ int far FUN_6885B(void)
         } else {
             diplomacy_wizard = i;
             t = FUN_65BFA();
-            v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + t + g_1FC8[wizard_records[diplomacy_wizard].personality];
+            v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + t + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
             if (v + wizard_records[0].relations[diplomacy_wizard] >= -100) {
                 wizard_records[0].diplomacy_message[i] = 0;
             } else {
@@ -108,7 +108,7 @@ int far FUN_68A41(int a, int b)
                 if (y > 0) modifier = (int)(100L * x / y) - 50;
                 else modifier = 100;
             }
-            score = wizard_records[a].relations[b] + modifier + g_1FC8[wizard_records[b].personality] + wizard_records[a].hidden_relations[b];
+            score = wizard_records[a].relations[b] + modifier + personality_relation_bonus[wizard_records[b].personality] + wizard_records[a].hidden_relations[b];
             if (score <= -150) FUN_68EE4(a, b);
         }
         if (FUN_0FFA8(20) == 1 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
@@ -121,7 +121,7 @@ int far FUN_68A41(int a, int b)
                 if (y > 0) modifier = (int)(100L * x / y) - 50;
                 else modifier = 100;
             }
-            score = wizard_records[a].relations[b] + modifier + g_1FC8[wizard_records[b].personality] + wizard_records[a].hidden_relations[b];
+            score = wizard_records[a].relations[b] + modifier + personality_relation_bonus[wizard_records[b].personality] + wizard_records[a].hidden_relations[b];
             if (score <= -150) FUN_68EE4(a, b);
         }
     }

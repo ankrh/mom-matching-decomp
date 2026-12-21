@@ -22,7 +22,7 @@ int far FUN_77930(int owner)
     x = g_BD8A;
     y = g_BD88;
     plane = g_BD86;
-    if (g_912A > 0 && owner + 1 != g_912A)
+    if (time_stop_player > 0 && owner + 1 != time_stop_player)
         return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner) {

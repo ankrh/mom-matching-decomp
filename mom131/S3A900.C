@@ -410,7 +410,7 @@ void far FUN_3A900(void)
                 FUN_071FF();
                 FUN_1A147();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(text_buf, city_spell_names[((int *)g_BF9E)[g_BF98 + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
@@ -665,7 +665,7 @@ void far FUN_3BE07(void)
     register int n;
     register int k;
 
-    strcpy(text_buf, g_0156[city_list[g_9644].size]);
+    strcpy(text_buf, city_size_names[city_list[g_9644].size]);
     strcat(text_buf, " of ");
     FUN_08211(text_part_buf, 0, &city_list[g_9644]);
     strcat(text_buf, text_part_buf);
@@ -867,7 +867,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     text_part_buf = FUN_07B09(100);
     image = FUN_07D1E(g_998E, 500);
     strcpy(text_buf, "The ");
-    strcat(text_buf, g_0156[city_list[g_9644].size]);
+    strcat(text_buf, city_size_names[city_list[g_9644].size]);
     strcat(text_buf, " of ");
     FUN_08211(text_part_buf, 0, &city_list[g_9644]);
     strcat(text_buf, text_part_buf);

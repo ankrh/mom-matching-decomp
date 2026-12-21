@@ -320,7 +320,7 @@ void far FUN_703E4(int terrain, int special)
     FUN_70E12();
     if (special >= 300) {
         special -= 300;
-        strcpy(text_buf, g_0156[city_list[special].size]);
+        strcpy(text_buf, city_size_names[city_list[special].size]);
         strcat(text_buf, " of");
         FUN_0CA11(280, 114, text_buf);
         FUN_08211(text_buf, 0, &city_list[special]);

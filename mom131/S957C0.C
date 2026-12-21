@@ -1,5 +1,5 @@
 /*
- * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while g_912A is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances game_turn.
+ * FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_stop_player is set, charges that player 200 of f_25C), caps each player's f_356 and f_25C at 30000 and advances game_turn.
  * FUN_95A5C updates all records, raising f_15 to the calculated value when needed.
  * FUN_95AB6 updates matching records, raising f_15 to the calculated value when needed.
  */
@@ -17,7 +17,7 @@ void far FUN_957C0(void)
     FUN_CAB1F();
     FUN_481ED();
     FUN_BC4B9();
-    if (g_912A == 0) {
+    if (time_stop_player == 0) {
         FUN_6942A();
         FUN_BCA91();
         FUN_95E3B();
@@ -62,14 +62,14 @@ void far FUN_957C0(void)
         FUN_69CE8();
         FUN_BF5BF();
     } else {
-        wizard_records[g_912A - 1].mana -= 200;
-        if (wizard_records[g_912A - 1].mana < 0) {
-            wizard_records[g_912A - 1].mana = 0;
-            /* wizard_records[g_912A - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
-            wizard_records[g_912A].enchantments[6 - (int)sizeof(struct Wizard_Record)] = 0;
-            if (g_912A == 1)
+        wizard_records[time_stop_player - 1].mana -= 200;
+        if (wizard_records[time_stop_player - 1].mana < 0) {
+            wizard_records[time_stop_player - 1].mana = 0;
+            /* wizard_records[time_stop_player - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
+            wizard_records[time_stop_player].enchantments[6 - (int)sizeof(struct Wizard_Record)] = 0;
+            if (time_stop_player == 1)
                 global_spells_dissipated = 1;
-            g_912A = 0;
+            time_stop_player = 0;
         }
     }
     FUN_BE001();

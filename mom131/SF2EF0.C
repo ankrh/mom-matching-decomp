@@ -5,7 +5,7 @@
  * FUN_F3877: for each ai_own_groups entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
- * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
+ * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the personality_relation_bonus entry for f_18 and that 0xD5 research.
  * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
@@ -227,13 +227,13 @@ void far FUN_F3877(void)
 
 void far FUN_F3E70(void)
 {
-    g_9128 = FUN_07AD2(200);
-    g_9126 = FUN_07B09(200);
-    g_9124 = FUN_07B09(200);
-    g_9122 = FUN_07B09(200);
+    ai_city_own_value = FUN_07AD2(200);
+    ai_city_enemy_value = FUN_07B09(200);
+    ai_city_own_strength = FUN_07B09(200);
+    ai_city_enemy_strength = FUN_07B09(200);
     ai_own_groups = FUN_07B09(800);
     enemy_groups = FUN_07B09(1440);
-    g_9120 = FUN_07B09(92);
+    ai_known_spell_groups = FUN_07B09(92);
     ai_known_spells = FUN_07B09(50);
     ai_landmass_own_strength[0] = FUN_07B09(120);
     ai_landmass_own_strength[1] = FUN_07B09(120);
@@ -326,9 +326,9 @@ int far FUN_F419C(int p)
         chance = wizard_records[p].relations[i] < 0 ? -wizard_records[p].relations[i] / 2 + 50
                                         : (100 - wizard_records[p].relations[i]) / 4;
         if (wizard_records[p].personality == 4 && wizard_records[p].hidden_relations[i] < 0)
-            chance -= g_1FC8[15];
+            chance -= personality_relation_bonus[15];
         else
-            chance += g_1FC8[wizard_records[p].personality + 11];
+            chance += personality_relation_bonus[wizard_records[p].personality + 11];
         chance += wizard_records[p].hidden_relations[i];
         if (wizard_records[i].casting_spell == 0xD5) chance += 50;
         if (FUN_0FFA8(100) < chance) {

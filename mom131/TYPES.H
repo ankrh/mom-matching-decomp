@@ -654,11 +654,11 @@ struct Building_Type {
     int cost;   /* production; sells for a third */
     char pad2E[0x30 - 0x2E];
     int shape;   /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
-    int category;   /* 0-9: the computer players' build weight (g_206C) and objective bonus (g_203A) */
+    int category;   /* 0-9: the computer players' build weight (ai_building_category_weight) and objective bonus (ai_building_objective_bonus) */
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {
-    int building;   /* building_data index, or 100 and up for a feature named by g_0156[value - 94] */
+    int building;   /* building_data index, or 100 and up for a feature named by city_size_names[value - 94] */
     int x1;
     int y1;
     int x2;

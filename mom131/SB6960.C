@@ -5,10 +5,10 @@
    prints a caption by g_CA2C: a unit type's name with summoned_text, or one of three fixed texts.
    FUN_B6C92: plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws
    it for 130 or 40 frames (by spell_animations) or until the key FUN_1DCC9 set up is pressed.
-   FUN_B6DD9: draws picture 73 of the spellscr_lower_lbx file and two captions: g_0156's text by
+   FUN_B6DD9: draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
    city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose g_BF90
-   value is g_CA2C: a g_0156 text (f_00 >= 100), or building_data[f_00], with destroyed_text first if
+   value is g_CA2C: a city_size_names text (f_00 >= 100), or building_data[f_00], with destroyed_text first if
    city_list[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls FUN_D1167 at city a's map
@@ -211,7 +211,7 @@ void far FUN_B6DD9(int a, int b)
     FUN_13913(53, 38, g_946C);
     FUN_0C62F(17);
     FUN_0C54E(5, 5, 0, 0);
-    strcpy(message_buffer, g_0156[city_list[g_CA50].size]);
+    strcpy(message_buffer, city_size_names[city_list[g_CA50].size]);
     strcat(message_buffer, of_text);
     FUN_08211(name, 0, &city_list[g_CA50]);
     strcat(message_buffer, name);
@@ -248,7 +248,7 @@ void far FUN_B6F75(void)
             FUN_0C5D5(1, 0, 0, 0);
             FUN_0C701(8);
             if (city_view_areas[i].building >= 100) {
-                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, g_0156[city_view_areas[i].building - 94]);
+                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
             } else if (city_list[g_CA50].buildings[city_view_areas[i].building] == 2) {
                 FUN_0C5D5(1, 2, 0, 0);
                 FUN_0C701(166);

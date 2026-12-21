@@ -683,7 +683,7 @@ void far FUN_481ED(void)
         if (unit_list[i].owner == -1)
             continue;
         j = 0;
-        if (g_912A > 0 && unit_list[i].owner + 1 != g_912A)
+        if (time_stop_player > 0 && unit_list[i].owner + 1 != time_stop_player)
             j = 1;
         if (j == 0 && unit_list[i].order == 8) {
             if (unit_types[unit_list[i].unit_type].abilities & 0x4000)

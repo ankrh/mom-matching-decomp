@@ -139,8 +139,8 @@ int far FUN_E3FE8(int player, int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[building_data[targets[i]].category]
-                + g_203A[building_data[targets[i]].category][wizard_records[player].objective];
+            weights[i] = ai_building_category_weight[building_data[targets[i]].category]
+                + ai_building_objective_bonus[building_data[targets[i]].category][wizard_records[player].objective];
         }
     }
     if (city_list[i].population < 5) {
@@ -156,7 +156,7 @@ int far FUN_E3FE8(int player, int unit)
                 if (noA == 1 && city_list[unit].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -164,7 +164,7 @@ int far FUN_E3FE8(int player, int unit)
                 if (noB == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -176,7 +176,7 @@ int far FUN_E3FE8(int player, int unit)
             } else if (lucky == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (g_203A[8][wizard_records[player].objective] + 10) * weights[i] / 10;
+                weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (lucky == 1) {
             weights[i] = 0;
@@ -204,7 +204,7 @@ void far FUN_E475C(int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[building_data[targets[i]].category];
+            weights[i] = ai_building_category_weight[building_data[targets[i]].category];
         }
     }
     for (i = 0; i < count; i++) {
@@ -331,8 +331,8 @@ int far FUN_E4ACD(int unit)
             weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = g_206C[building_data[targets[i]].category]
-                + g_203A[building_data[targets[i]].category][wizard_records[player].objective];
+            weights[i] = ai_building_category_weight[building_data[targets[i]].category]
+                + ai_building_objective_bonus[building_data[targets[i]].category][wizard_records[player].objective];
         }
     }
     if (city_list[i].population < 5) {
@@ -348,7 +348,7 @@ int far FUN_E4ACD(int unit)
                 if (noA == 1 && city_list[unit].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -356,7 +356,7 @@ int far FUN_E4ACD(int unit)
                 if (noB == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -368,7 +368,7 @@ int far FUN_E4ACD(int unit)
             } else if (lucky == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (g_203A[8][wizard_records[player].objective] + 10) * weights[i] / 10;
+                weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (lucky == 1) {
             weights[i] = 0;

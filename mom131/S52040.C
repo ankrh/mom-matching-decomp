@@ -380,8 +380,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 race = battle_unit->race;
                 t = type;
                 if (race >= 15) {
-                    FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, g_1EE4[race - 21]);
-                    w = FUN_0E26A(g_1EE4[race - 21]);
+                    FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, city_spell_names[race - 21]);
+                    w = FUN_0E26A(city_spell_names[race - 21]);
                 } else {
                     FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + 0xb, race_types[race].name);
                     w = FUN_0E26A(race_types[race].name);

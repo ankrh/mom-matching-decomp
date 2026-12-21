@@ -20,7 +20,7 @@ int far FUN_695A0(int a, int player)
     if (wizard_records[a].diplomacy_message[p] != 0 && FUN_0FFA8(2) == 1) return 0;
     result = 0;
     bonus = 0;
-    score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] + bonus + g_1FC8[wizard_records[p].personality];
+    score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] + bonus + personality_relation_bonus[wizard_records[p].personality];
     if (wizard_records[a].treaty[p] == 0 && wizard_records[a].relations[p] > 15) {
         roll = score + FUN_0FFA8(100) + wizard_records[a].treaty_interest[p];
         if (roll >= 50) result = 1;
@@ -47,7 +47,7 @@ int far FUN_695A0(int a, int player)
             if (adjustment > 0) adjustment = adjustment / 5;
             if (adjustment > 30) adjustment = 30;
             if (wizard_records[p].treaty[a] == 2) adjustment += 25;
-            score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] / 2 + bonus + g_1FC8[wizard_records[p].personality] + adjustment - 125;
+            score = wizard_records[a].hidden_relations[p] + wizard_records[a].relations[p] / 2 + bonus + personality_relation_bonus[wizard_records[p].personality] + adjustment - 125;
             roll = score + FUN_0FFA8(100) + adjustment - 125;
             factor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (factor < 50) factor = 50;
@@ -107,7 +107,7 @@ int far FUN_69AFD(int player)
         return 0;
     }
     score = wizard_records[0].hidden_relations[player] + wizard_records[0].relations[player] + bonus +
-        g_1FC8[wizard_records[player].personality];
+        personality_relation_bonus[wizard_records[player].personality];
     if (wizard_records[0].treaty[player] < 3) {
         if (wizard_records[0].relations[player] <= -75) {
             FUN_6652C(player, 0);
@@ -118,7 +118,7 @@ int far FUN_69AFD(int player)
                 if (wizard_records[0].threats[player] > 0) {
                     wizard_records[0].threats[player] = wizard_records[0].threats[player] + 1;
                     if (wizard_records[0].threats[player] > 2 || wizard_records[0].treaty[player] == 0) {
-                        if (FUN_0FFA8(100) < -(wizard_records[0].diplomacy_reaction[player] + g_1FC8[wizard_records[player].personality] / 2)) {
+                        if (FUN_0FFA8(100) < -(wizard_records[0].diplomacy_reaction[player] + personality_relation_bonus[wizard_records[player].personality] / 2)) {
                             FUN_6652C(player, 0);
                             wizard_records[0].diplomacy_message[player] = 39;
                             wizard_records[0].threats[player] = 1;

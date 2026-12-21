@@ -1,8 +1,8 @@
 /*
- * FUN_65490: sums FUN_65BFA, wizard_records f_1A0, f_152 and a g_1FC8 bonus for entry diplomacy_wizard and sets cur_message/diplomacy_mode by how low the total is.
+ * FUN_65490: sums FUN_65BFA, wizard_records f_1A0, f_152 and a personality_relation_bonus bonus for entry diplomacy_wizard and sets cur_message/diplomacy_mode by how low the total is.
  * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even game_turn) all wizard_records f_128 pairs when unowned city_list records exceed (land_size+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th game_turn), clamps it to -100..100 and mirrors it, zeroing the diagonal.
  * FUN_6593A: picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
- * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.
+ * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, personality_relation_bonus, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of wizard_records f_12E, f_146 and f_13A for entry diplomacy_wizard.
  * FUN_65C47: clamps wizard_records f_12E of every record pair i != j below num_players to the range -200..120.
  * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is g_BD8C.
@@ -39,7 +39,7 @@ void far FUN_65490(void)
     int v;
 
     m = FUN_65BFA();
-    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + m + g_1FC8[wizard_records[diplomacy_wizard].personality];
+    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + m + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
     if (v - wizard_records[0].relations[diplomacy_wizard] <= -100) {
         if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
         } else {
@@ -182,7 +182,7 @@ int far FUN_65A1E(int p, int k)
         sel = wizard_records[0].exchange_interest[diplomacy_wizard];
         break;
     }
-    sum = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + g_1FC8[wizard_records[diplomacy_wizard].personality] + sel;
+    sum = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + sel;
     a = 0;
     c = 0;
     FUN_650B2(g_BD8C, diplomacy_wizard, &a, &c);
@@ -593,7 +593,7 @@ void far FUN_67051(void)
     if (d > 0) d = d / 5;
     if (d > 30) d = 30;
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) d += 25;
-    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + g_1FC8[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
+    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
     t = FUN_0FFA8(100) + v;
     FUN_66A49(diplomacy_wizard, 0, 0);
     if (num_tradable_spells > 0) {

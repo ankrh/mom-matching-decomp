@@ -577,7 +577,7 @@ int far FUN_B29D4(int p)
                 tmp = spell_data[id].f_20.w;
                 fp[tmp] = p + 1;
                 if (id == 0x50)
-                    g_912A = p + 1;
+                    time_stop_player = p + 1;
                 if (id == 0x22)
                     FUN_A8ECE(p);
                 if (id == 0x9a)

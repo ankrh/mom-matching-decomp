@@ -78,7 +78,7 @@ void far FUN_46209(void)
                 if (production_reports[i].producing < 0) {
                     if (city_list[g_9644].producing != -4) {
                         strcpy(message_buffer, "The ");
-                        strcat(message_buffer, g_0156[city_list[g_9644].size]);
+                        strcat(message_buffer, city_size_names[city_list[g_9644].size]);
                         strcat(message_buffer, " of ");
                         FUN_08211(near_buffer, 0, &city_list[g_9644]);
                         strcat(message_buffer, near_buffer);

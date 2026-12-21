@@ -40,7 +40,7 @@
    *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
    * FUN_BDED6: sums half of battle_unit's f_3F, as FUN_8EAB9 fills it, over the player's six hero
    *            slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
-   * FUN_BE001: for each player (or only g_912A - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
+   * FUN_BE001: for each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
    *            from FUN_9801A, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
    *            carries the f_54 debt into the next turn plus f_56.
    * FUN_BE267: for each live player with a wizard_fortresses f_03, rolls by FUN_9744E's value for a item_list
@@ -717,7 +717,7 @@ void far FUN_BE001(void)
     int amount;
 
     for (i = 0; i < num_players; i++) {
-        if (g_912A != 0 && i + 1 != g_912A) {
+        if (time_stop_player != 0 && i + 1 != time_stop_player) {
             continue;
         }
         wizard_records[i].skill_left += FUN_BDED6(i);
@@ -850,7 +850,7 @@ void far FUN_BE267(void)
                     for (k = 0; k < count; k++) {
                         FUN_97B30(a, i, x, y, z, -1);
                         unit_list[unit_count - 1].level = type;
-                        unit_list[unit_count - 1].experience = g_1D74[type];
+                        unit_list[unit_count - 1].experience = level_experience[type];
                         unit_list[unit_count - 1].finished = 0;
                         unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                         FUN_979A2(unit_count - 1);
@@ -1027,7 +1027,7 @@ void far FUN_BEAC2(void)
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (g_912A != 0 && unit_list[i].owner != g_912A - 1) {
+        if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
             continue;
         }
         if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0) {
@@ -1177,7 +1177,7 @@ void far FUN_BF11F(void)
         if (unit_list[i].mutations & 0x20) {
             continue;
         }
-        if (g_912A == 0 || unit_list[i].owner == g_912A - 1) {
+        if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
             unit_list[i].experience++;
             level = FUN_9761F(i);
             if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < level) {
@@ -1190,7 +1190,7 @@ void far FUN_BF11F(void)
         for (j = 0; j < 6; j++) {
             done[j] = 0;
         }
-        if (g_912A != 0 && g_912A - 1 != i) {
+        if (time_stop_player != 0 && time_stop_player - 1 != i) {
             continue;
         }
         for (j = 0; j < 6; j++) {

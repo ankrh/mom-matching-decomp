@@ -332,7 +332,7 @@ void far FUN_4C732(void)
         } else if (unit_types[type].immunities & 0x8000) {
             race = unit_types[type].race;
             if (race >= 15)
-                strcpy(text_buf, g_1EE4[race - 21]);
+                strcpy(text_buf, city_spell_names[race - 21]);
             else
                 strcpy(text_buf, race_types[race].name);
             strcat(text_buf, " ");

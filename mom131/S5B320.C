@@ -123,7 +123,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 FUN_071FF();
                 FUN_1A147();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                strcat(text_buf, city_spell_names[((int *)g_BF9E)[g_BF98 + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
                     FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);

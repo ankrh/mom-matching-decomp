@@ -317,7 +317,7 @@ void far FUN_7433F(void)
     for (i = 0; i < 5; i++) {
         if (path_x[0xB4 + i]) {
             FUN_62B5C(&current, count, message_buffer);
-            strcat(message_buffer, g_1EE4[9 + i]);
+            strcat(message_buffer, city_spell_names[9 + i]);
         }
     }
     strcat(message_buffer, " prevents your troops from entering the city.");

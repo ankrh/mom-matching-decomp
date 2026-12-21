@@ -1,5 +1,5 @@
 /*
- * FUN_5F7A0 resets the random_events random-event states when g_0154 is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in random_events.
+ * FUN_5F7A0 resets the random_events random-event states when random_events_on is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in random_events.
  * FUN_600E7 processes pending game events and updates their effects and notifications.
  * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
  */
@@ -22,7 +22,7 @@ int far FUN_5F7A0(void)
     int chance, tries, i, scale, a, b, target, target2, c, d, count, strong, weak, n;
     int units[9];
 
-    if (g_0154 == 0) {
+    if (random_events_on == 0) {
         random_events->meteor_status = 3;
         random_events->gift_status = 3;
         random_events->disjunction_status = 3;

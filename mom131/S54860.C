@@ -157,7 +157,7 @@ void far FUN_54860(void)
                     spells = wizard_records[0].enchantments;
                     spells[spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w] = 0;
                     if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 7) FUN_6DA79();
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) g_912A = 0;
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) time_stop_player = 0;
                     first_shown_enchantment = 0;
                     FUN_56155();
                     show_more = 0;

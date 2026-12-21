@@ -191,7 +191,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     if (wizard_records[0].gold < hire_price && p3 == 0) {
         if (unit_list[unit_count - 1].level < 4) {
             unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
-            unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
+            unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
         FUN_96984(unit_count - 1, 1);
         FUN_3A631();
@@ -229,7 +229,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             FUN_0722B();
             if (unit_list[unit_count - 1].level < 4 && p3 == 0) {
                 unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
-                unit_list[unit_count - 1].experience = g_1D74[unit_list[unit_count - 1].level];
+                unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }
             FUN_96984(unit_count - 1, 1);
         }
@@ -312,7 +312,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_1D9DE(1, 1);
     FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[unit_count - 1].level = p3;
-    unit_list[unit_count - 1].experience = g_1D74[p3];
+    unit_list[unit_count - 1].experience = level_experience[p3];
     FUN_A1EB4(unit);
     FUN_8EAB9(unit_count - 1, battle_unit);
     FUN_5C1E0(unit_count - 1, unit_abilities, &num_abilities);

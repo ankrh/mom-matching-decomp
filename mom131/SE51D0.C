@@ -1186,7 +1186,7 @@ void far FUN_E875E(int player)
         }
         if (bestIdx != -1) {
             needB--;
-            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * g_1FEA[game_difficulty][7] / 100;
+            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep == 0) upkeep = 1;
             needA -= upkeep;
             FUN_96984(bestIdx, 0);
@@ -1211,7 +1211,7 @@ void far FUN_E875E(int player)
             }
         }
         if (bestIdx != -1) {
-            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * g_1FEA[game_difficulty][7] / 100;
+            upkeep = unit_types[unit_list[bestIdx].unit_type].upkeep * ai_difficulty_percent[game_difficulty][7] / 100;
             if (upkeep <= 0) upkeep = 1;
             needC -= upkeep;
             FUN_96984(bestIdx, 0);

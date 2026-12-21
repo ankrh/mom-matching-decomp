@@ -1,7 +1,7 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
-   other than 0 or 5 scales each by its g_1FEA[game_difficulty] percent.
+   other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
    FUN_95E3B: totals each player's f_26 income from the magic_nodes sites (halved or doubled by the
-   random_events conditions and owner bonuses), scales it by g_1FEA[game_difficulty] percent, adds city_list
+   random_events conditions and owner bonuses), scales it by ai_difficulty_percent[game_difficulty] percent, adds city_list
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by game_difficulty.
    FUN_9632E: player's FUN_961F3 total over its unit_count battle units less FUN_9744E's bonus, at least 0.
@@ -9,13 +9,13 @@
    FUN_963F8: the same count for every owner up to num_players at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
    (+10 per hero_stats f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
-   FUN_96380, the costs scaled by g_1FEA[game_difficulty][7]% if player != 0; 0, 0, -200 for g_912A - 1.
+   FUN_96380, the costs scaled by ai_difficulty_percent[game_difficulty][7]% if player != 0; 0, 0, -200 for time_stop_player - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if wizard_records f_6C > 0.
    FUN_96718: battle unit idx's unit_types f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
-   cut to 3/4 (rounded up) if its owner's wizard_records f_73 > 0, plus g_1F18[n] for each f_18 bit n.
-   FUN_9687A: sums g_1F58[i] over the first 26 city_list[city] f_43 entries that equal value + 1.
-   FUN_968CA: sums g_1F8C[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
+   cut to 3/4 (rounded up) if its owner's wizard_records f_73 > 0, plus unit_enchantment_upkeep[n] for each f_18 bit n.
+   FUN_9687A: sums city_spell_upkeep[i] over the first 26 city_list[city] f_43 entries that equal value + 1.
+   FUN_968CA: sums enchantment_upkeep[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
    f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (FUN_7DB64 if mode 1 or type
@@ -36,7 +36,7 @@
    FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
    FUN_975AB: sums abs(building_data[j].f_20) over the 36 f_1F entries of city that are 0 or 1
    where that f_20 is negative.
-   Level of battle unit idx: the highest experience threshold in g_1D74 its f_0E reaches (0..3,
+   Level of battle unit idx: the highest experience threshold in level_experience its f_0E reaches (0..3,
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
    FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
@@ -58,12 +58,12 @@ void far FUN_95BA0(int city)
     city_list[city].power = FUN_C0A7B(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
         level = game_difficulty;
-        city_list[city].food = (long)city_list[city].food * g_1FEA[level][6] / 100;
-        city_list[city].production = (long)city_list[city].production * g_1FEA[level][2] / 100;
-        city_list[city].power = (long)city_list[city].power * g_1FEA[level][4] / 100;
-        city_list[city].gold = (long)city_list[city].gold * g_1FEA[level][3] / 100;
-        city_list[city].research = (long)city_list[city].research * g_1FEA[level][5] / 100;
-        city_list[city].maintenance = (long)city_list[city].maintenance * g_1FEA[level][7] / 100;
+        city_list[city].food = (long)city_list[city].food * ai_difficulty_percent[level][6] / 100;
+        city_list[city].production = (long)city_list[city].production * ai_difficulty_percent[level][2] / 100;
+        city_list[city].power = (long)city_list[city].power * ai_difficulty_percent[level][4] / 100;
+        city_list[city].gold = (long)city_list[city].gold * ai_difficulty_percent[level][3] / 100;
+        city_list[city].research = (long)city_list[city].research * ai_difficulty_percent[level][5] / 100;
+        city_list[city].maintenance = (long)city_list[city].maintenance * ai_difficulty_percent[level][7] / 100;
     }
 }
 void far FUN_95E3B(void)
@@ -123,7 +123,7 @@ void far FUN_95E3B(void)
         }
     }
     for (i = 1; i < num_players; i++)
-        wizard_records[i].power = (long)wizard_records[i].power * g_1FEA[game_difficulty][4] / 100;
+        wizard_records[i].power = (long)wizard_records[i].power * ai_difficulty_percent[game_difficulty][4] / 100;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1 && city_list[i].owner != 5)
             wizard_records[city_list[i].owner].power += city_list[i].power;
@@ -220,7 +220,7 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     count = 0;
     mana_total = 0;
     upkeep = 0;
-    if (g_912A - 1 == player) {
+    if (time_stop_player - 1 == player) {
         *mana = 0;
         *food = 0;
         *gold = -200;
@@ -230,9 +230,9 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     units = FUN_9632E(player);
     count = FUN_96380(player);
     if (player != 0) {
-        upkeep = g_1FEA[game_difficulty][7] * upkeep / 100;
-        units = g_1FEA[game_difficulty][7] * units / 100;
-        count = g_1FEA[game_difficulty][7] * count / 100;
+        upkeep = ai_difficulty_percent[game_difficulty][7] * upkeep / 100;
+        units = ai_difficulty_percent[game_difficulty][7] * units / 100;
+        count = ai_difficulty_percent[game_difficulty][7] * count / 100;
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
@@ -291,7 +291,7 @@ int far FUN_96718(int idx)
     for (i = 0; i < 32; i++) {
         bit = (int)flags & 1;
         if (bit == 1)
-            value += g_1F18[i];
+            value += unit_enchantment_upkeep[i];
         flags >>= 1;
     }
     return value;
@@ -306,7 +306,7 @@ int far FUN_9687A(int city, int value)
     p = city_list[city].city_spells;
     for (i = 0; i < 26; i++) {
         if ((signed char)p[i] == value + 1)
-            total += g_1F58[i];
+            total += city_spell_upkeep[i];
     }
     return total;
 }
@@ -320,7 +320,7 @@ int far FUN_968CA(int player)
     p = (unsigned char *)wizard_records[player].enchantments;
     for (i = 0; i < 24; i++) {
         if (p[i] > 0)
-            total += g_1F8C[i];
+            total += enchantment_upkeep[i];
     }
     return total;
 }
@@ -601,19 +601,19 @@ int far FUN_9761F(int idx)
     level = unit_list[idx].level;
     if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (unit_list[idx].experience >= g_1D74[i])
+            if (unit_list[idx].experience >= level_experience[i])
                 level = i;
         }
         if (unit_list[idx].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (unit_list[idx].experience >= g_1D74[i])
+                if (unit_list[idx].experience >= level_experience[i])
                     level = i;
             }
-            if (unit_list[idx].experience >= g_1D74[8])
-                unit_list[idx].experience = g_1D74[8];
+            if (unit_list[idx].experience >= level_experience[8])
+                unit_list[idx].experience = level_experience[8];
         } else {
-            if (unit_list[idx].experience >= g_1D74[3])
-                unit_list[idx].experience = g_1D74[3];
+            if (unit_list[idx].experience >= level_experience[3])
+                unit_list[idx].experience = level_experience[3];
         }
         if (level >= 3 && (unit_list[idx].enchantments & 0x1000000L))
             unit_list[idx].enchantments = unit_list[idx].enchantments ^ 0x1000000L;
@@ -636,19 +636,19 @@ int far FUN_97822(int idx)
     level = unit_list[idx].level;
     if (unit_list[idx].unit_type < spell_data[201].f_20.w) {
         for (i = 0; i < 4; i++) {
-            if (unit_list[idx].experience >= g_1D74[i])
+            if (unit_list[idx].experience >= level_experience[i])
                 level = i;
         }
         if (unit_list[idx].hero_idx > -1) {
             for (i = 4; i < 9; i++) {
-                if (unit_list[idx].experience >= g_1D74[i])
+                if (unit_list[idx].experience >= level_experience[i])
                     level = i;
             }
-            if (unit_list[idx].experience >= g_1D74[8])
-                unit_list[idx].experience = g_1D74[8];
+            if (unit_list[idx].experience >= level_experience[8])
+                unit_list[idx].experience = level_experience[8];
         } else {
-            if (unit_list[idx].experience >= g_1D74[3])
-                unit_list[idx].experience = g_1D74[3];
+            if (unit_list[idx].experience >= level_experience[3])
+                unit_list[idx].experience = level_experience[3];
         }
     }
     if (level > 8)

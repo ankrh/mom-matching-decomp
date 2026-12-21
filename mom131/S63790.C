@@ -486,7 +486,7 @@ void far FUN_646A2(void)
             if (mine > 0) pct = (int)(theirs * 100 / mine) - 50;
             else pct = 100;
         }
-        roll = g_1FC8[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
+        roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + pct + FUN_0FFA8(100) + FUN_0FFA8(100);
         wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= FUN_0FFA8(5);
         wizard_records[0].threats[diplomacy_wizard] = wizard_records[0].threats[diplomacy_wizard] + 1;
         wizard_records[0].relations[diplomacy_wizard] = wizard_records[0].relations[diplomacy_wizard] - FUN_0FFA8(15);

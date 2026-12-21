@@ -1,6 +1,6 @@
 /*
  * FUN_67690: runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
- * FUN_67A20: unless wizard_records[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
+ * FUN_67A20: unless wizard_records[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
  * FUN_67DB6: shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.
  * FUN_6823F: prepares the display and draws message_text at (38, 140), adjusting text spacing if its height exceeds 39.
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
@@ -172,7 +172,7 @@ int far FUN_67A20(void)
             if (i == j) continue;
             if (FUN_0FFA8(15 - game_difficulty * 2) != 1) continue;
             if (wizard_records[i].contacted[j] != 1) continue;
-            base = wizard_records[i].hidden_relations[j] + wizard_records[i].relations[j] + g_1FC8[wizard_records[j].personality];
+            base = wizard_records[i].hidden_relations[j] + wizard_records[i].relations[j] + personality_relation_bonus[wizard_records[j].personality];
             v = base + FUN_0FFA8(100);
             v = v + (FUN_0FFA8(5) + 3) * game_difficulty;
             if (wizard_records[i].treaty[j] == 1)
@@ -372,7 +372,7 @@ void far FUN_682D9(int message, int player)
             case 129: message_text[pos] = 0; strcat(message_text, wizard_records[player].name); pos = strlen(message_text); break;
             case 130: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
             case 131: FUN_08211(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]); pos = strlen(message_text); break;
-            case 132: strcpy(message_text + pos, g_0156[city_list[wizard_records[0].diplomacy_city[player]].size]); pos = strlen(message_text); break;
+            case 132: strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[player]].size]); pos = strlen(message_text); break;
             case 133: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].war_request_target[player]].name); pos = strlen(message_text); break;
             case 135: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].f_194[player]].name); pos = strlen(message_text); break;
             case 136: message_text[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;

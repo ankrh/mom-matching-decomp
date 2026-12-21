@@ -144,7 +144,7 @@ void far FUN_56E4C(void)
         help_regions[15].y2 = mirror_top + 0x28;
         strcpy(text_buf, "Personality:");
         strcat(text_buf, space);
-        strcat(text_buf, (char *)g_1F8C[wizard_records[mirror_wizard].personality + 24]);
+        strcat(text_buf, (char *)enchantment_upkeep[wizard_records[mirror_wizard].personality + 24]);
         FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x29, text_buf);
         help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 0x30E;
         help_regions[16].x1 = mirror_left + 0x3B;
@@ -153,7 +153,7 @@ void far FUN_56E4C(void)
         help_regions[16].y2 = mirror_top + 0x30;
         strcpy(text_buf, "Objective:");
         strcat(text_buf, space);
-        strcat(text_buf, (char *)g_1FC8[wizard_records[mirror_wizard].objective + 6]);
+        strcat(text_buf, (char *)personality_relation_bonus[wizard_records[mirror_wizard].objective + 6]);
         FUN_0CC63(mirror_left + 0x3B, mirror_top + 0x31, text_buf);
         help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 0x314;
         help_regions[17].x1 = mirror_left + 0x3B;
@@ -204,7 +204,7 @@ void far FUN_56E4C(void)
             y = y - 2;
         unused = 0;
         for (i = 0; i < count; i++) {
-            strcpy(text_buf, g_0130[list[i]]);
+            strcpy(text_buf, retort_names[list[i]]);
             if (i + 1 != count) {
                 strcat(text_buf, i + 2 == count ? (strcat(text_buf, space), "and") : ",");
                 strcat(text_buf, space);
