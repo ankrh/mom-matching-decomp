@@ -2812,7 +2812,7 @@ extern char g_M5BBA[];
 extern char far *g_9396, far *g_9392;
 extern int g_9390;
 /* M05A00.C */
-extern struct s_M5BAC far *g_M5BAC;
+extern struct Terrain_Move_Cost far *terrain_move_costs;
 extern char g_M5A36[];
 /* S068C0.C */
 extern int *g_8FB2, *g_8FB0, *g_8FAE, *g_8FAC, *g_8FAA, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *g_8FA0;

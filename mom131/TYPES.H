@@ -3,7 +3,9 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-struct s_M5BAC { char f_0, f_1, f_2, f_3, f_4, f_5; };
+/* One TERRSTAT record per terrain square picture: the cost of entering it for each movement
+   mode, in half movement points (a road on Arcanus costs 1); -1 cannot be entered. */
+struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_cost, swimming_cost, sailing_cost; };
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which FUN_M47CED fills hero_stats. */
 struct Hero_Template {

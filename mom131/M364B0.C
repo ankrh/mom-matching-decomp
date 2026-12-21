@@ -43,7 +43,7 @@
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
    FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
-   FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
+   FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte terrain_move_costs (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
    FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
@@ -2710,12 +2710,12 @@ void far FUN_M3F6CC(int plane)
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
             tile = g_9CDC[plane][y][x];
-            g_9CAC[plane][1][y][x] = g_M5BAC[tile].f_1;
-            g_9CAC[plane][0][y][x] = g_M5BAC[tile].f_0;
-            g_9CAC[plane][2][y][x] = g_M5BAC[tile].f_2;
-            g_9CAC[plane][3][y][x] = g_M5BAC[tile].f_3;
-            g_9CAC[plane][4][y][x] = g_M5BAC[tile].f_4;
-            g_9CAC[plane][5][y][x] = g_M5BAC[tile].f_5;
+            g_9CAC[plane][1][y][x] = terrain_move_costs[tile].walking_cost;
+            g_9CAC[plane][0][y][x] = terrain_move_costs[tile].f_0;
+            g_9CAC[plane][2][y][x] = terrain_move_costs[tile].forester_cost;
+            g_9CAC[plane][3][y][x] = terrain_move_costs[tile].mountaineer_cost;
+            g_9CAC[plane][4][y][x] = terrain_move_costs[tile].swimming_cost;
+            g_9CAC[plane][5][y][x] = terrain_move_costs[tile].sailing_cost;
             if (g_9CB4[plane][y][x] & 8) {
                 if (plane == 0) {
                     g_9CAC[plane][1][y][x] = 1;

@@ -4,7 +4,7 @@
    FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20.
    * main: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
    FUN_07215 does nothing.
-   FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in g_M5BAC.
+   FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in terrain_move_costs.
    FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in spell_data.
    FUN_M066EE loads four help records from hlpentry entry 25 and registers them. */
 #include "MOM.H"
@@ -49,7 +49,7 @@ int *g_8FAE;
 int *g_8FB0;
 int *g_8FB2;
 char g_M5A36[374];
-struct s_M5BAC far *g_M5BAC;
+struct Terrain_Move_Cost far *terrain_move_costs;
 int g_9390;
 char far *g_9392;
 char far *g_9396;
@@ -512,7 +512,7 @@ void far FUN_M064BA(void)
 
 void far FUN_M06694(void)
 {
-    g_M5BAC = FUN_07F20(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
+    terrain_move_costs = FUN_07F20(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
 }
 
 void far FUN_395EF(void)

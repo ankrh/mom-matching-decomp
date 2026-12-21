@@ -4169,7 +4169,7 @@
   "g_M52FE": {"MAGIC.EXE": "ds:0x52FE"},
   "g_M5300": {"MAGIC.EXE": "ds:0x5300"},
   "g_M5A36": {"MAGIC.EXE": "ds:0x5A36"},
-  "g_M5BAC": {"MAGIC.EXE": "ds:0x5BAC"},
+  "terrain_move_costs": {"MAGIC.EXE": "ds:0x5BAC"},
   "g_M5BBA": {"MAGIC.EXE": "ds:0x5BBA"},
   "g_M5C6E": {"MAGIC.EXE": "ds:0x5C6E"},
   "g_M5CB0": {"MAGIC.EXE": "ds:0x5CB0"},
