@@ -4215,6 +4215,7 @@
   "g_M8EAA": {"MAGIC.EXE": "ds:0x8EAA"},
   "g_M8EAC": {"MAGIC.EXE": "ds:0x8EAC"},
   "g_M8EAE": {"MAGIC.EXE": "ds:0x8EAE"},
+  "g_M8EB0": {"MAGIC.EXE": "ds:0x8EB0"},
   "g_M9040": {"MAGIC.EXE": "ds:0x9040"},
   "g_M90C6": {"MAGIC.EXE": "ds:0x90C6"},
   "g_M90C8": {"MAGIC.EXE": "ds:0x90C8"},

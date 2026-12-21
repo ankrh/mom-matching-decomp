@@ -21,6 +21,7 @@
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
    FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
    * FUN_C5229 selects a random city name, retrying names already in use.
+   FUN_M3D872(plane): gives each g_9CD0 region a random race (by plane), then places 15 neutral cities in g_9CBC at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from g_M020C via FUN_M3FA85, and a name via FUN_C5229.
    * FUN_M3EE54 builds two block grids for a map plane.
    FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
    FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
@@ -2094,25 +2095,296 @@ void far FUN_M3C03F(int plane)
     }
 }
 
-void far FUN_M3D872(int p1)
+int far FUN_M3D872(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x;
+    int y;
+    int bad;
+    int k;
+    int unit1;
+    int unit2;
+    int tries;
+    int tile;
+    register int i;
+    register int n;
+
+    tries = 0;
+    for (n = 1; n < 200; n++) {
+        if (plane == 0) {
+            switch (FUN_0FFA8(9) - 1) {
+            case 0:
+            r0a:
+                g_M8EB0[n] = 0;
+                break;
+            case 1:
+                g_M8EB0[n] = 5;
+                break;
+            case 2:
+                g_M8EB0[n] = 6;
+                break;
+            case 3:
+                goto r8a;
+            case 4:
+                goto r8a;
+            case 5:
+                g_M8EB0[n] = 9;
+                break;
+            case 6:
+                g_M8EB0[n] = 10;
+                break;
+            case 7:
+                goto rBa;
+            case 8:
+                g_M8EB0[n] = 12;
+                break;
+            case 9:
+                goto r0a;
+            case 10:
+                goto r8a;
+            case 11:
+            rBa:
+                g_M8EB0[n] = 11;
+                break;
+            case 12:
+            r8a:
+                g_M8EB0[n] = 8;
+                break;
+            }
+        } else {
+            switch (FUN_0FFA8(5) - 1) {
+            case 0:
+                g_M8EB0[n] = 1;
+                break;
+            case 1:
+                g_M8EB0[n] = 2;
+                break;
+            case 2:
+                g_M8EB0[n] = 3;
+                break;
+            case 3:
+                g_M8EB0[n] = 4;
+                break;
+            case 4:
+                g_M8EB0[n] = 13;
+                break;
+            }
+        }
+    }
+    for (n = 0; n < 15 && tries < 1000; n++) {
+    retry:
+        tries++;
+        x = FUN_0FFA8(54) + 3;
+        y = FUN_0FFA8(34) + 3;
+        bad = 0;
+        if (g_9CDC[plane][y][x] == 0)
+            bad = 1;
+        if (g_9CDC[plane][y][x] >= 2 && g_9CDC[plane][y][x] <= 0xA1)
+            bad = 1;
+        for (i = 0; i < g_BD9C; i++)
+            if (FUN_109FD(x, y, g_9CC8[i].f_00, g_9CC8[i].f_01) < 5)
+                bad = 1;
+        for (i = 0; i < g_BD94; i++)
+            if (g_9CBC[i].f_11 == plane &&
+                FUN_10A48(x, y, g_9CBC[i].f_0F, g_9CBC[i].f_10, 60) < 4)
+                bad = 1;
+        for (i = 0; i < 30; i++)
+            if (g_9CCC[i].f_02 == plane &&
+                FUN_109FD(x, y, g_9CCC[i].f_00, g_9CCC[i].f_01) < 4)
+                bad = 1;
+        for (i = 0; i < 6; i++)
+            if (FUN_109FD(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01) < 4)
+                bad = 1;
+        for (i = 0; i < 102; i++)
+            if (g_9CC0[i].f_02 == plane &&
+                FUN_109FD(x, y, g_9CC0[i].f_00, g_9CC0[i].f_01) < 4)
+                bad = 1;
+        if (tries < 1000 && bad == 1)
+            goto retry;
+        if (tries >= 1000)
+            return 0;
+        tile = FUN_M3FF5B(x, y, plane);
+        if (plane == 0) {
+            switch (FUN_0FFA8(9) - 1) {
+            case 0:
+            r0b:
+                g_9CBC[g_BD94].f_0E = 0;
+                break;
+            case 1:
+                g_9CBC[g_BD94].f_0E = 5;
+                break;
+            case 2:
+                g_9CBC[g_BD94].f_0E = 6;
+                break;
+            case 3:
+                if (tile == 1)
+                    g_9CBC[g_BD94].f_0E = 7;
+                else
+                    g_9CBC[g_BD94].f_0E = 8;
+                break;
+            case 4:
+                goto r8b;
+            case 5:
+                g_9CBC[g_BD94].f_0E = 9;
+                break;
+            case 6:
+                g_9CBC[g_BD94].f_0E = 10;
+                break;
+            case 7:
+                goto rBb;
+            case 8:
+                g_9CBC[g_BD94].f_0E = 12;
+                break;
+            case 9:
+                goto r0b;
+            case 10:
+                goto r8b;
+            case 11:
+            rBb:
+                g_9CBC[g_BD94].f_0E = 11;
+                break;
+            case 12:
+            r8b:
+                g_9CBC[g_BD94].f_0E = 8;
+                break;
+            }
+        } else {
+            switch (FUN_0FFA8(5) - 1) {
+            case 0:
+                g_9CBC[g_BD94].f_0E = 1;
+                break;
+            case 1:
+                g_9CBC[g_BD94].f_0E = 2;
+                break;
+            case 2:
+                g_9CBC[g_BD94].f_0E = 3;
+                break;
+            case 3:
+                g_9CBC[g_BD94].f_0E = 4;
+                break;
+            case 4:
+                g_9CBC[g_BD94].f_0E = 13;
+                break;
+            }
+        }
+        if (FUN_0FFA8(4) > 1)
+            g_9CBC[g_BD94].f_0E = g_M8EB0[g_9CD0[plane][y][x]];
+        g_9CBC[g_BD94].f_0F = x;
+        g_9CBC[g_BD94].f_10 = y;
+        g_9CBC[g_BD94].f_11 = plane;
+        g_9CBC[g_BD94].f_12 = 5;
+        g_9CBC[g_BD94].f_14 = FUN_0FFA8(4) + (g_BD96 + 1) / 3 + 1;
+        if (g_BD96 > 2 && FUN_0FFA8(5) == 1)
+            g_9CBC[g_BD94].f_14 = FUN_0FFA8(10) + (g_BD96 + 1) / 3;
+        g_9CBC[g_BD94].f_13 = g_9CBC[g_BD94].f_14 / 4;
+        g_9CBC[g_BD94].f_1E = 0;
+        g_9CBC[g_BD94].f_43[0x5A - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x43 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x44 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x45 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x46 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x47 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x48 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x49 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x5B - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4A - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4B - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x50 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4E - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4F - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4D - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x4C - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x51 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x52 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x53 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x54 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x55 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x56 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x57 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x58 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x59 - 0x43] = 0;
+        g_9CBC[g_BD94].f_43[0x5C - 0x43] = 0;
+        g_9CBC[g_BD94].f_1C = -4;
+        for (i = 0; i < 36; i++)
+            g_9CBC[g_BD94].f_1F[i] = -1;
+        g_9CBC[g_BD94].f_1F[0] = 0;
+        switch (g_9CBC[g_BD94].f_14) {
+        case 14: case 15: case 16: case 17: case 18: case 19:
+        case 20: case 21: case 22: case 23: case 24: case 25:
+            g_9CBC[g_BD94].f_1F[0x35 - 0x1F] = 1;
+        case 13:
+            g_9CBC[g_BD94].f_1F[0x25 - 0x1F] = 1;
+        case 12:
+            g_9CBC[g_BD94].f_1F[0x24 - 0x1F] = 1;
+        case 10:
+        case 11:
+            g_9CBC[g_BD94].f_1F[0x42 - 0x1F] = 1;
+        case 8:
+        case 9:
+            g_9CBC[g_BD94].f_1F[0x28 - 0x1F] = 1;
+        case 7:
+            g_9CBC[g_BD94].f_1F[0x3C - 0x1F] = 1;
+        case 5:
+        case 6:
+            g_9CBC[g_BD94].f_1F[0x23 - 0x1F] = 1;
+        case 4:
+            g_9CBC[g_BD94].f_1F[0x3F - 0x1F] = 1;
+        case 3:
+            g_9CBC[g_BD94].f_1F[0x27 - 0x1F] = 1;
+        case 2:
+            g_9CBC[g_BD94].f_1F[0x22 - 0x1F] = 1;
+        }
+        for (k = 0; k < g_M1DF6[g_9CBC[g_BD94].f_0E].f_02; k++)
+            g_9CBC[g_BD94].f_1F[g_M1DF6[g_9CBC[g_BD94].f_0E].f_04[k]] = -1;
+        for (i = 1; i <= 35; i++) {
+            if (g_9CBC[g_BD94].f_1F[i] == 1) {
+                if (((struct s_938C far *)g_M6712)[i].f_14 > 100) {
+                    if (g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_14] == -1)
+                        g_9CBC[g_BD94].f_1F[i] = -1;
+                } else if (g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_14] == -1 ||
+                           g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_16] == -1) {
+                    g_9CBC[g_BD94].f_1F[i] = -1;
+                }
+            }
+        }
+        for (i = 1; i <= 35; i++) {
+            if (((struct s_938C far *)g_M6712)[i].f_18 > 0 && g_9CBC[g_BD94].f_1F[i] == 1 &&
+                g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_18] == 1)
+                g_9CBC[g_BD94].f_1F[((struct s_938C far *)g_M6712)[i].f_18] = 0;
+        }
+        unit1 = 0;
+        for (i = 40; i < 154; i++) {
+            if (g_M020C[i].f_0D == (int)g_9CBC[g_BD94].f_0E &&
+                (g_M020C[i].f_0E == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 1 ||
+                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 0) &&
+                (g_M020C[i].f_0F == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 1 ||
+                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 0) &&
+                (g_M020C[i].f_1E & 0x20) == 0 && g_M020C[i].f_16 == 0 && g_M020C[i].f_14 == 0 &&
+                (g_M020C[i].f_04 == -1 || g_M020C[i].f_04 >= 100))
+                unit1 = i;
+        }
+        unit2 = 0;
+        for (i = 40; i < 154; i++) {
+            if (g_M020C[i].f_0D == (int)g_9CBC[g_BD94].f_0E &&
+                (g_M020C[i].f_0E == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 1 ||
+                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 0) &&
+                (g_M020C[i].f_0F == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 1 ||
+                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 0) &&
+                (g_M020C[i].f_1E & 0x20) == 0 && g_M020C[i].f_16 == 0 && g_M020C[i].f_14 == 0 &&
+                g_M020C[i].f_04 > 0 && g_M020C[i].f_04 < 100)
+                unit2 = i;
+        }
+        for (i = 0; i < g_9CBC[g_BD94].f_14 / 4 && i < 9; i++)
+            FUN_M3FA85(unit1, 5, g_9CBC[g_BD94].f_0F, g_9CBC[g_BD94].f_10, g_9CBC[g_BD94].f_11, g_BD94);
+        if (unit2 == 0) {
+            for (i = 0; i < g_9CBC[g_BD94].f_14 / 4 && i < 9; i++)
+                FUN_M3FA85(unit1, 5, g_9CBC[g_BD94].f_0F, g_9CBC[g_BD94].f_10, g_9CBC[g_BD94].f_11, g_BD94);
+        } else {
+            for (i = 0; i < g_9CBC[g_BD94].f_14 / 4 && i < 9; i++)
+                FUN_M3FA85(unit2, 5, g_9CBC[g_BD94].f_0F, g_9CBC[g_BD94].f_10, g_9CBC[g_BD94].f_11, g_BD94);
+        }
+        FUN_C5229(g_9CBC[g_BD94].f_0E, (char far *)&g_9CBC[g_BD94]);
+        g_BD94++;
+    }
 }
 
 void far FUN_C5229(int record, char *dst, int dst_seg)
