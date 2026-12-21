@@ -3,12 +3,12 @@
    FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
    g_9998 conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds city_list
    f_62 and f_28, clamping at 0.
-   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
+   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by g_BD96.
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
    FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
-   (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
+   (+10 per hero_stats f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
    FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if wizard_records f_6C > 0.
@@ -19,19 +19,19 @@
    FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
    f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (FUN_7DB64 if mode 1 or type
-   0x22), stores its level in g_9232 f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
+   0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into g_9EC6 and saves the slot with FUN_08211.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the g_BD92 battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
    FUN_96F0A: sums f_1F[j] * g_938C[j].f_28 over the 36 f_1F entries >= 1 of player's city_list cities.
    FUN_96F84: splits player's wizard_records f_26 into f_2B and f_2C percent shares (rounded) and the rest,
-   plus the player's cities' f_63 and bonuses for heroes whose g_9232 f_02 has bit 0x200000 or 0x400000.
+   plus the player's cities' f_63 and bonuses for heroes whose hero_stats f_02 has bit 0x200000 or 0x400000.
    FUN_971E3: player's FUN_96F84 shares clamped at 0, the second raised by FUN_972A8's percent for
    the type at wizard_records f_262; all 0 if the player's f_52 is 0xd6.
    FUN_972A8: player's percent bonus for spell_data[type] (f_6B, f_73 if f_15 is 0, then by f_17 the
    wizard_records flag f_66/f_67/f_68/f_72 and 10 per point of f_5A[2]/f_5A[0]/f_5A[1]/f_5A[3]/f_5A[4] above 7).
-   FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for g_9232 f_02 bit 8, * 9 / 2 for bit 0x10),
+   FUN_9744E: player's hero bonuses ((f_0C + 1) * 3 for hero_stats f_02 bit 8, * 9 / 2 for bit 0x10),
    plus 10 if wizard_records f_482[18] > 0, plus f_24.
    FUN_97575: player's first of 6 wizard_records f_76 hero slots whose unit is -1 (empty), else -1.
    FUN_975AB: sums abs(g_938C[j].f_20) over the 36 f_1F entries of city that are 0 or 1
@@ -148,7 +148,7 @@ int far FUN_961F3(int idx)
     if (!(unit_types[unit_list[idx].unit_type].abilities & 1)) {
         if (unit_list[idx].unit_type > 0x22) {
             value += unit_types[unit_list[idx].unit_type].upkeep;
-        } else if (!(g_9232[owner][unit_list[idx].unit_type].f_02 & 0x20000000L) && unit_list[idx].unit_type != 0x22) {
+        } else if (!(hero_stats[owner][unit_list[idx].unit_type].abilities & 0x20000000L) && unit_list[idx].unit_type != 0x22) {
             value += unit_types[unit_list[idx].unit_type].upkeep;
         }
     }
@@ -243,7 +243,7 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].f_00 > -1) {
-            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x20000000L)
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x20000000L)
                 food_total += 10;
         }
     }
@@ -348,7 +348,7 @@ void far FUN_96984(int idx, int mode)
                 wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] = -1;
             }
             wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_00 = -1;
-            g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = unit_list[idx].level;
+            hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = unit_list[idx].level;
             if (unit_list[idx].owner == 0) {
                 g_9EC6[unit_list[idx].unit_type].f_0E = unit_list[idx].experience;
                 ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
@@ -367,9 +367,9 @@ void far FUN_96984(int idx, int mode)
                     ((void (far *)(struct s_9EC6 far *, char *, int))FUN_08211)(g_9EC6 + unit_list[idx].unit_type,
                         wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_02, 0);
                 }
-                g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = -(unit_list[idx].level + 1);
+                hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -(unit_list[idx].level + 1);
             } else {
-                g_9232[unit_list[idx].owner][unit_list[idx].unit_type].f_00 = -20;
+                hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -20;
             }
         }
     }
@@ -461,9 +461,9 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     c += sum;
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].f_00 > -1) {
-            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x200000L)
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x200000L)
                 c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 3;
-            if (g_9232[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].f_02 & 0x400000L)
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x400000L)
                 c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 9 / 2;
         }
     }
@@ -554,9 +554,9 @@ int far FUN_9744E(int player)
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].f_00 > -1) {
             hero = wizard_records[player].heroes[i].f_00;
-            if (g_9232[player][unit_list[hero].unit_type].f_02 & 8)
+            if (hero_stats[player][unit_list[hero].unit_type].abilities & 8)
                 total += (unit_list[hero].level + 1) * 3;
-            if (g_9232[player][unit_list[hero].unit_type].f_02 & 0x10)
+            if (hero_stats[player][unit_list[hero].unit_type].abilities & 0x10)
                 total += (unit_list[hero].level + 1) * 9 / 2;
         }
     }

@@ -2578,7 +2578,7 @@
   "battle_unit": {"WIZARDS.EXE": "ds:0x9226", "MAGIC.EXE": "ds:0x65A0"},
   "battle_units": {"WIZARDS.EXE": "ds:0x922A"},
   "g_922E": {"WIZARDS.EXE": "ds:0x922E"},
-  "g_9232": {"WIZARDS.EXE": "ds:0x9232", "MAGIC.EXE": "ds:0x65AC"},
+  "hero_stats": {"WIZARDS.EXE": "ds:0x9232", "MAGIC.EXE": "ds:0x65AC"},
   "g_924A": {"WIZARDS.EXE": "ds:0x924A"},
   "g_924C": {"WIZARDS.EXE": "ds:0x924C"},
   "g_9270": {"WIZARDS.EXE": "ds:0x9270"},

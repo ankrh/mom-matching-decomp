@@ -380,11 +380,11 @@ struct s_9EC6 {
     char pad0[0x0E];
     int f_0E;
 };
-struct s_9232 {
-    int f_00;
-    long f_02;
-    signed char f_06;
-    signed char f_07[4];
+struct Hero_Stats {
+    int level;              /* >= 0 for hire at that value, -(value + 1) dead, -20 hired or gone */
+    long abilities;
+    signed char caster;      /* Caster rank, 0 none */
+    signed char spells[4];   /* spell_data indices, 0 none */
     char padB;
 };
 struct s_9F40 {

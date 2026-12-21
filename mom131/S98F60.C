@@ -69,7 +69,7 @@ int far FUN_9900D(struct Battle_Unit u, int p)
     r = u.resistance;
     t = u.unit_idx;
     if (unit_list[t].hero_idx > -1 &&
-        (g_9232[unit_list[t].owner][unit_list[t].unit_type].f_02 & 0x10000000L))
+        (hero_stats[unit_list[t].owner][unit_list[t].unit_type].abilities & 0x10000000L))
         r += 30;
     if ((u.immunities & 0x20) && p >= 0)
         r += 30;
@@ -552,19 +552,19 @@ void far FUN_9A8AB(int a)
             g_C89A[p] = battle_units[i].ability_strength;
         if (unit_list[battle_units[i].unit_idx].hero_idx < 0)
             continue;
-        if (g_9232[p][unit_list[battle_units[i].unit_idx].unit_type].f_02 & 0x01000000L) {
+        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x01000000L) {
             v2 = unit_list[battle_units[i].unit_idx].level + 1;
             if (g_C89A[p] < v2)
                 g_C89A[p] = v2;
         }
-        if (g_9232[p][unit_list[battle_units[i].unit_idx].unit_type].f_02 & 0x02000000L) {
+        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 0x02000000L) {
             v2 = (unit_list[battle_units[i].unit_idx].level + 1) * 3 / 2;
             if (g_C89A[p] < v2)
                 g_C89A[p] = v2;
         }
-        if (g_9232[p][unit_list[battle_units[i].unit_idx].unit_type].f_02 & 1L)
+        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 1L)
             v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 3;
-        if (g_9232[p][unit_list[battle_units[i].unit_idx].unit_type].f_02 & 2L)
+        if (hero_stats[p][unit_list[battle_units[i].unit_idx].unit_type].abilities & 2L)
             v4 = (unit_list[battle_units[i].unit_idx].level + 1) / 2;
         if (g_C896[p] < v4)
             g_C896[p] = v4;

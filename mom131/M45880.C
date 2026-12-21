@@ -9,7 +9,7 @@
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
-   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
+   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
@@ -791,7 +791,7 @@ void far FUN_M47CED(void)
 
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 35; j++) {
-            g_9232[i][j].f_00 = 0;
+            hero_stats[i][j].level = 0;
             a = 0;
             b = 0;
             c = 0;
@@ -947,12 +947,12 @@ void far FUN_M47CED(void)
                     break;
                 }
             }
-            g_9232[i][j].f_02 = flags;
-            g_9232[i][j].f_06 = extra;
-            g_9232[i][j].f_07[0] = g_M35D0[j].f_0A;
-            g_9232[i][j].f_07[1] = g_M35D0[j].f_0C;
-            g_9232[i][j].f_07[2] = g_M35D0[j].f_0E;
-            g_9232[i][j].f_07[3] = g_M35D0[j].f_10;
+            hero_stats[i][j].abilities = flags;
+            hero_stats[i][j].caster = extra;
+            hero_stats[i][j].spells[0] = g_M35D0[j].f_0A;
+            hero_stats[i][j].spells[1] = g_M35D0[j].f_0C;
+            hero_stats[i][j].spells[2] = g_M35D0[j].f_0E;
+            hero_stats[i][j].spells[3] = g_M35D0[j].f_10;
         }
     }
 }

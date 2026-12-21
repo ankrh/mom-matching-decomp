@@ -105,7 +105,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                     if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
-                        g_9232[p1][type].f_06 == 0)
+                        hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
                         bestIdx = i;
@@ -126,7 +126,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                     if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
-                        g_9232[p1][type].f_06 == 0)
+                        hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
                         bestIdx = i;
@@ -185,7 +185,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                 if (g_9136[list[i]].f_21 == 6) {
                     val = g_9136[list[i]].f_22;
                     if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
-                        g_9232[p1][type].f_06 == 0)
+                        hero_stats[p1][type].caster == 0)
                         val = 0;
                     if (val > best) {
                         bestIdx = i;

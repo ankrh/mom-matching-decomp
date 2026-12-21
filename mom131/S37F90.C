@@ -20,12 +20,12 @@ void far FUN_37F90(int p1)
     strcat(name, number);
     strcat(name, ".GAM");
     handle = FUN_093A1(name, "wb");
-    FUN_09447(g_9232[0], 12, 35, handle);
-    FUN_09447(g_9232[1], 12, 35, handle);
-    FUN_09447(g_9232[2], 12, 35, handle);
-    FUN_09447(g_9232[3], 12, 35, handle);
-    FUN_09447(g_9232[4], 12, 35, handle);
-    FUN_09447(g_9232[5], 12, 35, handle);
+    FUN_09447(hero_stats[0], 12, 35, handle);
+    FUN_09447(hero_stats[1], 12, 35, handle);
+    FUN_09447(hero_stats[2], 12, 35, handle);
+    FUN_09447(hero_stats[3], 12, 35, handle);
+    FUN_09447(hero_stats[4], 12, 35, handle);
+    FUN_09447(hero_stats[5], 12, 35, handle);
     FUN_09447(&g_BD9C, 0, 2, 1, handle);
     FUN_09447(&g_BD9A, 0, 2, 1, handle);
     FUN_09447(&g_BD98, 0, 2, 1, handle);
@@ -78,12 +78,12 @@ void far FUN_38388(int p1)
     if (FUN_07396(name) != 123300L)
         bad = 1;
     handle = FUN_093A1(name, "rb");
-    FUN_09418(g_9232[0], 12, 35, handle);
-    FUN_09418(g_9232[1], 12, 35, handle);
-    FUN_09418(g_9232[2], 12, 35, handle);
-    FUN_09418(g_9232[3], 12, 35, handle);
-    FUN_09418(g_9232[4], 12, 35, handle);
-    FUN_09418(g_9232[5], 12, 35, handle);
+    FUN_09418(hero_stats[0], 12, 35, handle);
+    FUN_09418(hero_stats[1], 12, 35, handle);
+    FUN_09418(hero_stats[2], 12, 35, handle);
+    FUN_09418(hero_stats[3], 12, 35, handle);
+    FUN_09418(hero_stats[4], 12, 35, handle);
+    FUN_09418(hero_stats[5], 12, 35, handle);
     FUN_09418(&g_BD9C, 0, 2, 1, handle);
     FUN_09418(&g_BD9A, 0, 2, 1, handle);
     FUN_09418(&g_BD98, 0, 2, 1, handle);

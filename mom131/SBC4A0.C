@@ -69,7 +69,7 @@
    *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
    * FUN_BF11F: updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
    *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
-   *            g_9232 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
+   *            hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
 char far *g_CA66;
 char g_CA6A[10];
@@ -197,7 +197,7 @@ void far FUN_BCA91(void)
         cityGain[i] = 0;
         for (j = 0; j < 6; j++) {
             if (wizard_records[i].heroes[j].f_00 > -1 &&
-                (g_9232[i][unit_list[wizard_records[i].heroes[j].f_00].unit_type].f_02 &
+                (hero_stats[i][unit_list[wizard_records[i].heroes[j].f_00].unit_type].abilities &
                  0x20000000L) > 0) {
                 heroGain[i] += 10;
             }
@@ -1208,9 +1208,9 @@ void far FUN_BF11F(void)
                 value = 0;
                 done[unit_list[list[k]].hero_idx] = 1;
                 if (unit_list[list[k]].hero_idx > -1) {
-                    if (g_9232[i][unit_list[list[k]].unit_type].f_02 & 0x200) {
+                    if (hero_stats[i][unit_list[list[k]].unit_type].abilities & 0x200) {
                         value = (unit_list[list[k]].level + 1) * 2;
-                    } else if (g_9232[i][unit_list[list[k]].unit_type].f_02 & 0x400) {
+                    } else if (hero_stats[i][unit_list[list[k]].unit_type].abilities & 0x400) {
                         value = (unit_list[list[k]].level + 1) * 3;
                     }
                     if (value > best) {

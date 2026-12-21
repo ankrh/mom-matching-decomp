@@ -139,7 +139,7 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
     for (i = 0; i < 23; i++) {
         value = -1;
         show = 1;
-        flags = g_9232[owner][hero].f_02 & g_3A50[i].f_00;
+        flags = hero_stats[owner][hero].abilities & g_3A50[i].f_00;
         if (flags) {
             switch (flags) {
             case 1L:
@@ -268,7 +268,7 @@ void far FUN_78FA1(int unit, struct s_5DDD5 *list, int *count)
             }
         }
     }
-    if (g_9232[owner][hero].f_06 > 0) {
+    if (hero_stats[owner][hero].caster > 0) {
         strcpy(list->f_000[n], "Caster");
         strcat(list->f_000[n], " ");
         if (battle_unit->caster > battle_unit->mana) {

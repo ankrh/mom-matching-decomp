@@ -85,7 +85,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             }
         }
         for (i = 0; i < 23; i++) {
-            flags = g_9232[owner][type].f_02 & g_3A50[i].f_00;
+            flags = hero_stats[owner][type].abilities & g_3A50[i].f_00;
             if (flags) {
                 switch (flags) {
                 case 1L:
@@ -212,7 +212,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
                 n++;
             }
         }
-        if (g_9232[owner][type].f_06 > 0) {
+        if (hero_stats[owner][type].caster > 0) {
             strcpy(list->f_000[n], g_45DD);
             if (unit_list[unit].level >= 0) {
                 strcat(list->f_000[n], g_45B1);
@@ -241,7 +241,7 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
     kind = battle_unit->ranged_attack_type / 10;
     if (kind == 1 || kind == 2 || kind == 3) {
         if ((kind == 3 && (battle_units[type].immunities & 0x6000)) ||
-            (unit_list[unit].hero_idx != -1 && g_9232[unit_list[unit].owner][type].f_06 > 0)) {
+            (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
         } else {
             if (kind == 1)
                 strcpy(list->f_000[n], g_45E8);

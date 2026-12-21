@@ -4,7 +4,7 @@
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the battle_units record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
  * FUN_BBB4E: for both wizards (g_C586, g_C584) sets g_92AE / g_92AC bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills g_92A2 / g_9298 with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
- * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's g_9232 entries.
+ * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
  */
 #include "MOM.H"
 
@@ -1075,7 +1075,7 @@ void far FUN_BC1C9(int unit, int *list, int percent)
         }
         if (unit < 19) {
             for (k = 0; k < 4; k++) {
-                slot = g_9232[player][unit_list[battle_units[unit].unit_idx].unit_type].f_07[k];
+                slot = hero_stats[player][unit_list[battle_units[unit].unit_idx].unit_type].spells[k];
                 if (slot > 0 && spell_data[slot].eligibility != 1 && spell_data[slot].cost <= limit) {
                     list[g_C926] = slot;
                     g_C926++;

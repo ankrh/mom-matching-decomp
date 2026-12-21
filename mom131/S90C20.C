@@ -285,15 +285,15 @@ int far FUN_9122D(int p)
             n = unit_list[battle_units[p].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 found = 0;
-                if (g_9232[0][n].f_07[i] <= 0) {
+                if (hero_stats[0][n].spells[i] <= 0) {
                     break;
                 } else {
                     for (k = 0; k < g_C926; k++) {
-                        if (g_9232[0][n].f_07[i] == g_C910[k])
+                        if (hero_stats[0][n].spells[i] == g_C910[k])
                             found = 1;
                     }
                     if (found == 0) {
-                        g_C910[g_C926] = g_9232[0][n].f_07[i];
+                        g_C910[g_C926] = hero_stats[0][n].spells[i];
                         g_C926++;
                     }
                 }

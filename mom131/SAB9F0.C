@@ -1,7 +1,7 @@
 /*
-   FUN_AB9F0: gets a slot (FUN_97575) and g_9232[a] entry (FUN_98369) for a, failing with a
+   FUN_AB9F0: gets a slot (FUN_97575) and hero_stats[a] entry (FUN_98369) for a, failing with a
    g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
-   FUN_ABC11: like FUN_AB9F0, but for the fixed g_9232[a] entry 34, failing if its f_00 is -20.
+   FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
    and FUN_3E6F2's positive counts to g_9B44.
@@ -11,8 +11,8 @@
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
-   it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
-   FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
+   it there, and fills its name, f_0C and f_0E from g_9EC6[b] or hero_stats[a][b]; returns 1.
+   FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
    one, or FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the g_BD92 limit.
    FUN_AC84E: compares FUN_96E87's unit_list lists for side c and side 1 - c at (a, b): returns 2
@@ -72,7 +72,7 @@ int far FUN_AB9F0(register int a, int b)
         return 0;
     }
     if (a == 0) {
-        if (g_9232[a][j].f_02 & 0x40000000L) {
+        if (hero_stats[a][j].abilities & 0x40000000L) {
             if (b == 1)
                 FUN_B6C92(-3, 3, a);
             else
@@ -93,14 +93,14 @@ int far FUN_AB9F0(register int a, int b)
         }
     } else {
         if (g_BDB8 == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
-            if (g_9232[a][j].f_02 & 0x40000000L)
+            if (hero_stats[a][j].abilities & 0x40000000L)
                 FUN_B6C92(-3, 3, a);
             else
                 FUN_B6C92(-2, 3, a);
         }
         FUN_AC2B6(a, j, slot, 0);
         FUN_979A2(g_BD92 - 1);
-        g_9232[a][j].f_00 = -20;
+        hero_stats[a][j].level = -20;
     }
 }
 int far FUN_ABC11(register int a)
@@ -118,7 +118,7 @@ int far FUN_ABC11(register int a)
         }
         return 0;
     }
-    if (g_9232[a][34].f_00 != -20)
+    if (hero_stats[a][34].level != -20)
         j = 34;
     else
         j = -1;
@@ -150,7 +150,7 @@ int far FUN_ABC11(register int a)
     } else {
         FUN_AC2B6(a, j, slot, 0);
         FUN_979A2(g_BD92 - 1);
-        g_9232[a][j].f_00 = -20;
+        hero_stats[a][j].level = -20;
     }
 }
 
@@ -301,15 +301,15 @@ int far FUN_AC2B6(int a, int b, int c, int d)
             unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
         } else {
             FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
-            unit_list[g_BD92 - 1].level = abs(g_9232[a][b].f_00) - 1;
+            unit_list[g_BD92 - 1].level = abs(hero_stats[a][b].level) - 1;
             unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
         }
     } else {
         FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
-        if (g_9232[a][b].f_00 > 6)
-            g_9232[a][b].f_00 = 6;
-        unit_list[g_BD92 - 1].level = g_9232[a][b].f_00;
-        unit_list[g_BD92 - 1].experience = g_1D74[g_9232[a][b].f_00];
+        if (hero_stats[a][b].level > 6)
+            hero_stats[a][b].level = 6;
+        unit_list[g_BD92 - 1].level = hero_stats[a][b].level;
+        unit_list[g_BD92 - 1].experience = g_1D74[hero_stats[a][b].level];
     }
     return 1;
 }
@@ -330,7 +330,7 @@ int far FUN_AC5A0(register int a)
         return 0;
     }
     for (i = 0; i < 34; i++) {
-        if (g_9232[a][i].f_00 < 0 && g_9232[a][i].f_00 != -20) {
+        if (hero_stats[a][i].level < 0 && hero_stats[a][i].level != -20) {
             list[count] = i;
             count++;
         }
@@ -380,7 +380,7 @@ int far FUN_AC5A0(register int a)
         FUN_AC2B6(a, j, slot, 1);
         FUN_979A2(g_BD92 - 1);
     }
-    g_9232[a][j].f_00 = -20;
+    hero_stats[a][j].level = -20;
 }
 
 int far FUN_AC84E(register int a, int b, int c)

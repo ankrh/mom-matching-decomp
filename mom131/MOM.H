@@ -2844,7 +2844,7 @@ extern char g_9288[];
 extern int g_9286, g_9284, g_9282, g_9280, g_927E, g_927C, g_927A, g_9278;
 extern struct Combat_Map far *combat_map;
 extern int g_9272, g_9270, g_924C[], g_924A;
-extern struct s_9232 far *g_9232[];
+extern struct Hero_Stats far *hero_stats[];
 extern signed char far *g_922E;
 extern struct Battle_Unit far *battle_units, far *battle_unit;
 extern int g_913E[];

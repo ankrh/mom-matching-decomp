@@ -236,7 +236,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         if (input == accept) {
             FUN_071FF();
             g_C9E0 = 1;
-            g_9232[0][unit].f_00 = -20;
+            hero_stats[0][unit].level = -20;
             if (g_C9E2 == 0) wizard_records[0].gold -= g_C9EE;
             if (g_C9E2 % 2 == 1) {
                 unit_list[g_BD92 - 1].x = wizard_records[0].summoning_circle_x;
@@ -377,7 +377,7 @@ int far FUN_A2A35(int p1, int p2, int p3)
         if (result == 0) return 0;
         FUN_979A2(g_BD92 - 1);
         wizard_records[player].gold -= cost;
-        g_9232[player][p3].f_00 = -20;
+        hero_stats[player][p3].level = -20;
     }
 }
 

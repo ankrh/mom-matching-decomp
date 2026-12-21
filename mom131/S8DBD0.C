@@ -5,7 +5,7 @@
  *            and ORs them into p->f_2C.
  * FUN_8E4C4: maps nine flag bits of g_9136[n].f_2E to other bits and ORs them into the word *p.
  * FUN_8E668: returns a value for unit_list[n] from unit_types's base, its flag bits, level and
- *            g_9232 ability bits, plus a quarter (at least 1) when wizard_records[owner].f_482[21] > 0.
+ *            hero_stats ability bits, plus a quarter (at least 1) when wizard_records[owner].f_482[21] > 0.
  * FUN_8E850: like FUN_8E668 for the battle unit p (its unit_list entry p->f_30), also using p's
  *            flags, wizard_records[p->f_35].f_482[17] and p->f_32, and adds its flag bonuses to p->f_68.
  * FUN_8EAB9: sets up the battle unit p for unit_list[n]: copies unit_types's base, clears its state,
@@ -16,8 +16,8 @@
  *            its status bits and raising its stats (f_00..f_06 and their copies f_64..f_67).
  * FUN_8F881: raises the battle unit p's stats f_00, f_01 and f_04..f_06 by the level of
  *            unit_list[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
- * FUN_8FB42: applies the g_9232[owner][type] ability bits of unit_list[n] to the battle unit p,
- *            raising its stats by the level, clearing f_0A and setting f_3F from g_9232's f_06.
+ * FUN_8FB42: applies the hero_stats[owner][type] ability bits of unit_list[n] to the battle unit p,
+ *            raising its stats by the level, clearing f_0A and setting f_3F from hero_stats's f_06.
  * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
  *            g_922E effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
  * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
@@ -145,8 +145,8 @@ int far FUN_8E668(int n)
     if (unit_list[n].enchantments & 0x4000000L) value += 3;
     if (unit_list[n].hero_idx > -1) {
         if (level > 0) value++;
-        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x1000L) value += level + 1;
-        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
+        if (hero_stats[unit_list[n].owner][unit_list[n].unit_type].abilities & 0x1000L) value += level + 1;
+        if (hero_stats[unit_list[n].owner][unit_list[n].unit_type].abilities & 0x2000L) value += (level + 1) * 3 / 2;
         if (level > 1) value++;
         if (level > 3) value++;
     }
@@ -187,8 +187,8 @@ int far FUN_8E850(struct Battle_Unit far *p)
     }
     if (unit_list[n].hero_idx > -1) {
         if (level > 0) value++;
-        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x1000L) value += level + 1;
-        if (g_9232[unit_list[n].owner][unit_list[n].unit_type].f_02 & 0x2000L) value += (level + 1) * 3 / 2;
+        if (hero_stats[unit_list[n].owner][unit_list[n].unit_type].abilities & 0x1000L) value += level + 1;
+        if (hero_stats[unit_list[n].owner][unit_list[n].unit_type].abilities & 0x2000L) value += (level + 1) * 3 / 2;
         if (level > 1) value++;
         if (level > 3) value++;
     }
@@ -564,21 +564,21 @@ void far FUN_8FB42(int n, struct Battle_Unit far *p)
 
     owner = unit_list[n].owner;
     type = unit_list[n].unit_type;
-    if ((g_9232[owner][type].f_02 & 0x20000000L) || wizard_records[owner].famous > 0) p->upkeep = 0;
-    if (g_9232[owner][type].f_02 & 0x80000000L) p->defense += unit_list[n].level + 1;
-    if (g_9232[owner][type].f_02 & 0x4000000L) p->defense += (unit_list[n].level + 1) * 3 / 2;
-    if (g_9232[owner][type].f_02 & 0x40L) p->to_hit += (unit_list[n].level + 1) / 2;
-    if (g_9232[owner][type].f_02 & 0x80L) p->to_hit += (unit_list[n].level + 1) * 3 / 4;
-    if (g_9232[owner][type].f_02 & 0x8000L) p->melee += unit_list[n].level + 1;
-    if (g_9232[owner][type].f_02 & 0x10000L) p->melee += (unit_list[n].level + 1) * 3 / 2;
-    if ((g_9232[owner][type].f_02 & 0x40000L) && p->ranged_attack_type / 10 == 3) p->range += unit_list[n].level + 1;
-    if ((g_9232[owner][type].f_02 & 0x80000L) && p->ranged_attack_type / 10 == 3) p->range += (unit_list[n].level + 1) * 3 / 2;
-    if (g_9232[owner][type].f_06 > 0) {
-        p->caster = (g_9232[owner][type].f_06 + 1) * (unit_list[n].level + 1) * 5 / 2;
+    if ((hero_stats[owner][type].abilities & 0x20000000L) || wizard_records[owner].famous > 0) p->upkeep = 0;
+    if (hero_stats[owner][type].abilities & 0x80000000L) p->defense += unit_list[n].level + 1;
+    if (hero_stats[owner][type].abilities & 0x4000000L) p->defense += (unit_list[n].level + 1) * 3 / 2;
+    if (hero_stats[owner][type].abilities & 0x40L) p->to_hit += (unit_list[n].level + 1) / 2;
+    if (hero_stats[owner][type].abilities & 0x80L) p->to_hit += (unit_list[n].level + 1) * 3 / 4;
+    if (hero_stats[owner][type].abilities & 0x8000L) p->melee += unit_list[n].level + 1;
+    if (hero_stats[owner][type].abilities & 0x10000L) p->melee += (unit_list[n].level + 1) * 3 / 2;
+    if ((hero_stats[owner][type].abilities & 0x40000L) && p->ranged_attack_type / 10 == 3) p->range += unit_list[n].level + 1;
+    if ((hero_stats[owner][type].abilities & 0x80000L) && p->ranged_attack_type / 10 == 3) p->range += (unit_list[n].level + 1) * 3 / 2;
+    if (hero_stats[owner][type].caster > 0) {
+        p->caster = (hero_stats[owner][type].caster + 1) * (unit_list[n].level + 1) * 5 / 2;
     } else {
         p->caster = 0;
     }
-    if (g_9232[owner][type].f_02 & 0x8000000L) {
+    if (hero_stats[owner][type].abilities & 0x8000000L) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
         p->resistance = p->resistance + 1;

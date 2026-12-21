@@ -39,7 +39,7 @@ int g_913E[116];
 struct Battle_Unit far *battle_unit;
 struct Battle_Unit far *battle_units;
 signed char far *g_922E;
-struct s_9232 far *g_9232[6];
+struct Hero_Stats far *hero_stats[6];
 int g_924A;
 int g_924C[18];
 int g_9270;

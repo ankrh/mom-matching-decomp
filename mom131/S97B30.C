@@ -4,8 +4,8 @@
    FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has wizard_records f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per wizard_records f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
    FUN_982E9: returns how many of player p's six 0x1C-byte slots at wizard_records offset 0x76 hold a word other than -1.
-   FUN_9831B: returns how many of player p's 0x22 g_9232 records have a negative f_00 other than -20.
-   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose g_9232 f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
+   FUN_9831B: returns how many of player p's 0x22 hero_stats records have a negative f_00 other than -20.
+   FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most FUN_9744E(p) (200 for mode 1), trying 10 times (100 for mode > 0) while g_BD92 + 1 < 1000; returns the type or -1.
    FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three g_9136 f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
    FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
    FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
@@ -171,7 +171,7 @@ int far FUN_9831B(int p)
 
     n = 0;
     for (i = 0; i < 0x22; i++) {
-        if (g_9232[p][i].f_00 < 0 && g_9232[p][i].f_00 != -20) n++;
+        if (hero_stats[p][i].level < 0 && hero_stats[p][i].level != -20) n++;
     }
     return n;
 }
@@ -197,7 +197,7 @@ retry:
             if (kind == 0) i = FUN_0FFA8(0x22) - 1;
             else if (kind == 1) i = FUN_0FFA8(0x18) - 1;
             else i = FUN_0FFA8(10) + 0x17;
-            if (g_9232[p][i].f_00 >= 0
+            if (hero_stats[p][i].level >= 0
                 && ((i != 0x1B && i != 0x1C) || wizard_records[p].spell_books[3] > 0)
                 && ((i != 0x1D && i != 0x20) || wizard_records[p].spell_books[4] > 0)
                 && (unit_types[i].cost - 100) / 10 <= limit)
