@@ -6,20 +6,20 @@
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
    FUN_5A0F5: opens the wizard status screen, redraws it until Escape is pressed, and restores the display.
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
-   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane g_C296, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
-   FUN_5A6F0: on the overview map of plane g_C296, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
+   FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane cartographer_plane, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
+   FUN_5A6F0: on the overview map of plane cartographer_plane, redraws it and, if the mouse is over a visible city square from city_list, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
    FUN_5A906: draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with FUN_1291A or FUN_129A0.
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
-int g_C296;
-int g_C298;
-int g_C29A;
-int g_C29C;
-int g_C29E;
-int g_C2A0;
-int g_C2A2;
-int g_C2A4;
+int cartographer_plane;
+int cartographer_map_picture;
+int cartographer_map_y;
+int cartographer_map_x;
+int astrologer_screen_y;
+int astrologer_screen_x;
+int astrologer_background;
+int historian_background;
 void far FUN_59350(int p1)
 {
     int choice;
@@ -182,9 +182,9 @@ void far FUN_599B1(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    g_C2A4 = FUN_08266("RELOAD", 0, g_998E);
+    historian_background = FUN_08266("RELOAD", 0, g_998E);
     FUN_1278A();
-    FUN_138DC(g_C2A4);
+    FUN_138DC(historian_background);
     FUN_0F3BB(0, 255);
     FUN_0F280();
     FUN_224B9(FUN_59AA4, 1);
@@ -234,7 +234,7 @@ void far FUN_59AA4(void)
     strcpy(months[11], "December");
     colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
     FUN_1278A();
-    FUN_13913(0, 0, g_C2A4);
+    FUN_13913(0, 0, historian_background);
     for (i=1;i<6;i++) palette[i]=i+0xb1;
     FUN_0C6BD(4,palette);
     FUN_0C54E(4,15,0,0);
@@ -319,22 +319,22 @@ void far FUN_5A0F5(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    g_C2A2 = FUN_08266("RELOAD", 1, g_998E);
+    astrologer_background = FUN_08266("RELOAD", 1, g_998E);
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
     FUN_1291A();
     FUN_06DC3();
     FUN_1278A();
-    FUN_138DC(g_C2A2);
+    FUN_138DC(astrologer_background);
     FUN_0F3BB(0, 255);
     FUN_0F280();
     FUN_1295D();
     FUN_224B9(FUN_5A213, 1);
     FUN_1A147();
     FUN_7B3EB();
-    g_C2A0 = 20;
-    g_C29E = 11;
+    astrologer_screen_x = 20;
+    astrologer_screen_y = 11;
     done = 0;
     while (!done) {
         FUN_07246();
@@ -375,29 +375,29 @@ void far FUN_5A213(void)
     colors[3] = 0xc9;
     colors[4] = 0xd3;
     FUN_1278A();
-    FUN_13913(g_C2A0, g_C29E, g_C2A2);
+    FUN_13913(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
         palette[i] = i + 0xb1;
     FUN_0C6BD(4, palette);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 10, "Current Status Of Wizards");
+    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 10, "Current Status Of Wizards");
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
     strcpy(text_buf, "Army");
     strcat(text_buf, space);
     strcat(text_buf, "Strength");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x17, text_buf);
+    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x17, text_buf);
     strcpy(text_buf, "Magic");
     strcat(text_buf, space);
     strcat(text_buf, "Power");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x48, text_buf);
+    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x48, text_buf);
     strcpy(text_buf, "Spell");
     strcat(text_buf, space);
     strcat(text_buf, "Research");
-    FUN_0CA11(g_C2A0 + 0x8a, g_C29E + 0x79, text_buf);
+    FUN_0CA11(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x79, text_buf);
     FUN_0C54E(0, 15, 0, 0);
     FUN_0C701(0xf6);
     FUN_0C62F(0xfe);
@@ -411,10 +411,10 @@ void far FUN_5A213(void)
             for (j = 0; j < 3; j++) {
                 if (vals[j] > 200)
                     vals[j] = 200;
-                y = g_C29E + x + row * 7;
-                FUN_0CC63(g_C2A0 + 0xe, y, wizard_records[i].name);
-                FUN_0B89D(g_C2A0 + 0x40, y + 2, g_C2A0 + vals[j] + 0x41, y + 3, 3);
-                FUN_0B9E0(g_C2A0 + 0x40, y + 1, g_C2A0 + vals[j] + 0x40, y + 2,
+                y = astrologer_screen_y + x + row * 7;
+                FUN_0CC63(astrologer_screen_x + 0xe, y, wizard_records[i].name);
+                FUN_0B89D(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
+                FUN_0B9E0(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
                           colors[wizard_records[i].banner]);
                 x += 0x31;
             }
@@ -436,9 +436,9 @@ void far FUN_5A539(void)
     text_buf = FUN_07AD2(100);
     FUN_224B9((void (far *)(void))FUN_5A6F0, 1);
     FUN_1A147();
-    g_C296 = g_BD86;
-    g_C29C = 16;
-    g_C29A = 27;
+    cartographer_plane = g_BD86;
+    cartographer_map_x = 16;
+    cartographer_map_y = 27;
     FUN_7B385();
     FUN_5A906(0);
     FUN_5A906(1);
@@ -449,11 +449,11 @@ void far FUN_5A539(void)
         plane = FUN_1DCC9(0x11d, 0xb4, 0x13a, 0xc7, "N", -1);
         cancel = FUN_1DCC9(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
         esc = FUN_1DF57("\033");
-        map = FUN_1E187(g_C29C, g_C29A, 4, 4, 0x3c, 0x28, &x, &y, -1);
+        map = FUN_1E187(cartographer_map_x, cartographer_map_y, 4, 4, 0x3c, 0x28, &x, &y, -1);
         input = FUN_1FC38();
         if (input == plane) {
             FUN_071FF();
-            g_C296 = 1 - g_C296;
+            cartographer_plane = 1 - cartographer_plane;
         }
         if (input == cancel || input == esc) {
             FUN_071FF();
@@ -461,7 +461,7 @@ void far FUN_5A539(void)
         }
         if (input == map) {
             done = 1;
-            g_BD86 = g_C296;
+            g_BD86 = cartographer_plane;
             g_BD8A = x;
             g_BD88 = y;
             num_cur_group_units = 0;
@@ -502,7 +502,7 @@ int far FUN_5A6F0(void)
     colors[4] = banner_colors[6][4];
     colors[5] = neutral_banner_color;
     FUN_1278A();
-    switch (g_C296) {
+    switch (cartographer_plane) {
     case 0:
         FUN_1295D();
         break;
@@ -512,21 +512,21 @@ int far FUN_5A6F0(void)
     }
     x = FUN_187EA();
     y = FUN_187F5();
-    if (x < g_C29C)
+    if (x < cartographer_map_x)
         return 0;
-    if (y < g_C29A)
+    if (y < cartographer_map_y)
         return 0;
-    if (g_C29C + 0xf0 < x)
+    if (cartographer_map_x + 0xf0 < x)
         return 0;
-    if (g_C29A + 0xa0 < y)
+    if (cartographer_map_y + 0xa0 < y)
         return 0;
-    x = (x - g_C29C) / 4;
-    y = (y - g_C29A) / 4;
+    x = (x - cartographer_map_x) / 4;
+    y = (y - cartographer_map_y) / 4;
     for (i = 0; i < g_BD94; i++) {
-        if (city_list[i].plane == g_C296 && city_list[i].x == x && city_list[i].y == y
+        if (city_list[i].plane == cartographer_plane && city_list[i].x == x && city_list[i].y == y
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
-            sx = g_C29C + x * 4;
-            sy = g_C29A + y * 4;
+            sx = cartographer_map_x + x * 4;
+            sy = cartographer_map_y + y * 4;
             palette[0] = 1;
             palette[1] = colors[wizard_records[city_list[i].owner].banner];
             FUN_0C6BD(0, palette);
@@ -558,11 +558,11 @@ void far FUN_5A906(int plane)
     FUN_1278A();
     pic = FUN_08266("RELOAD", 2, g_998E);
     FUN_13913(0, 0, pic);
-    g_C298 = FUN_07D1E(g_998E, 0x9c4);
+    cartographer_map_picture = FUN_07D1E(g_998E, 0x9c4);
     for (i = 0; i < 6; i++)
         pics[i] = FUN_08283("RELOAD", i + 3, g_998E);
-    FUN_D3A4A(plane, g_C298);
-    FUN_152D2(g_C29C, g_C29A, g_C298 + 0x10);
+    FUN_D3A4A(plane, cartographer_map_picture);
+    FUN_152D2(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     FUN_0DE88(1, 1, 0, 0);
     FUN_0C701(0xee);
     FUN_0C62F(0xfe);
@@ -593,31 +593,31 @@ void far FUN_5A906(int plane)
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane
             && square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {
-            x = g_C29C + magic_nodes[i].x * 4 + 2;
-            y = g_C29A + magic_nodes[i].y * 4 + 1;
+            x = cartographer_map_x + magic_nodes[i].x * 4 + 2;
+            y = cartographer_map_y + magic_nodes[i].y * 4 + 1;
             FUN_0BAE4(x, y, 7);
         }
     }
     for (i = 0; i < 0x66; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1
             && square_explored[lair_sites[i].plane][lair_sites[i].y][lair_sites[i].x] != 0) {
-            x = g_C29C + lair_sites[i].x * 4 + 2;
-            y = g_C29A + lair_sites[i].y * 4 + 1;
+            x = cartographer_map_x + lair_sites[i].x * 4 + 2;
+            y = cartographer_map_y + lair_sites[i].y * 4 + 1;
             FUN_0BAE4(x, y, 7);
         }
     }
     for (i = 0; i < 6; i++) {
         if (square_explored[plane][tower_sites[i].y][tower_sites[i].x] != 0) {
-            x = g_C29C + tower_sites[i].x * 4 + 2;
-            y = g_C29A + tower_sites[i].y * 4 + 1;
+            x = cartographer_map_x + tower_sites[i].x * 4 + 2;
+            y = cartographer_map_y + tower_sites[i].y * 4 + 1;
             FUN_0BAE4(x, y, 0x8c);
         }
     }
     for (i = 0; i < g_BD92; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1)
             && FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
-            x = g_C29C + unit_list[i].x * 4 + 2;
-            y = g_C29A + unit_list[i].y * 4 + 1;
+            x = cartographer_map_x + unit_list[i].x * 4 + 2;
+            y = cartographer_map_y + unit_list[i].y * 4 + 1;
             if (unit_list[i].owner != -1) {
                 if (unit_list[i].owner == g_BD8C)
                     FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
@@ -634,8 +634,8 @@ void far FUN_5A906(int plane)
     for (i = 0; i < g_BD94; i++) {
         if ((city_list[i].plane == plane || city_list[i].plane == 2)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
-            x = g_C29C + city_list[i].x * 4;
-            y = g_C29A + city_list[i].y * 4;
+            x = cartographer_map_x + city_list[i].x * 4;
+            y = cartographer_map_y + city_list[i].y * 4;
             FUN_0B9E0(x + 1, y + 1, x + 3, y + 3, 1);
             if (city_list[i].owner != 5)
                 FUN_0B9E0(x, y, x + 2, y + 2, colors[wizard_records[city_list[i].owner].banner]);
