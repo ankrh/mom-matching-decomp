@@ -5,6 +5,7 @@
    FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
    FUN_136B6: initializes a picture header and fills its pixel data with a supplied byte.
+   FUN_1373B: adds a byte value to each pixel in a rectangular area of a picture.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
@@ -214,9 +215,48 @@ void far FUN_136B6(register int p1, int p2, int p3, int p4)
     asm pop es
 }
 
-void far FUN_1373B(void)
+void far FUN_1373B(int p1, int p2, int p3, int p4, int p5, int p6)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int height, width, start, rows, columns, skip, value;
+    width = FUN_07A3D(p5, 0);
+    height = FUN_07A3D(p5, 2);
+    rows = p4 - p2 + 1;
+    start = p1 * height + 16 - height + rows + p2;
+    skip = height - rows;
+    columns = p3 - p1 + 1;
+    value = p6;
+    /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
+    asm push ds
+    asm push si
+    asm push es
+    asm push di
+    asm mov si, start
+    asm mov di, start
+    asm mov bx, p6
+    asm mov ax, skip
+    asm mov bh, al
+    asm mov cx, columns
+    asm mov dx, rows
+    asm mov ax, p5
+    asm mov es, ax
+    asm mov ds, ax
+outer_loop:
+    asm mov al, bh
+    asm xor ah, ah
+    asm add si, ax
+    asm add di, ax
+    asm mov dh, dl
+inner_loop:
+    asm lodsb
+    asm add al, bl
+    asm stosb
+    asm dec dh
+    asm jne inner_loop
+    asm loop outer_loop
+    asm pop di
+    asm pop es
+    asm pop si
+    asm pop ds
 }
 
 void far FUN_137D9(void)
