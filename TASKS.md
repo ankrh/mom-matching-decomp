@@ -9,10 +9,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Matching
 
-- **MATCH-I** Match ITEMMAKE.EXE, whose game code `tools/shared_dos.py` finds 93% of in
-  WIZARDS.EXE: first the segments it builds from WIZARDS.EXE's files, then its own code (about
-  9 KB). Code MAGIC.EXE also holds takes its MAGIC.EXE name (AGENTS.md: Names).
-- **RELINK-I** Relink ITEMMAKE.EXE (it has no overlays) and check it byte for byte.
 - **MATCH-M** Match MAGIC.EXE: 63% of its game code is in WIZARDS.EXE, about 83 KB is its own.
 - **RELINK-M** Relink MAGIC.EXE, overlays included, and check it byte for byte.
 
