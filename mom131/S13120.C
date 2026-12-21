@@ -33,6 +33,7 @@
    FUN_15896: clears picture pixels inside a clipped rectangle, or clears the entire picture if it lies outside.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
+   FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
    FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
@@ -1257,10 +1258,44 @@ void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
     FUN_159CF(p1, p2, p3, p4, p5);
 }
 
-void far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
+int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0);
+    register int i;
+    register unsigned char *tbl = (unsigned char *)p2;
+    unsigned char lo, hi;
+    int range;
+    int v;
+    unsigned char buf[256];
+
+    if (p3 == 0) return 0;
+    FUN_1741E(p1, buf);
+    hi = 0;
+    lo = 0xFF;
+    for (i = 0; i < 0x100; i++) {
+        if (buf[i] != 0xFF) {
+            if (buf[i] < lo) lo = buf[i];
+            if (buf[i] > hi) hi = buf[i];
+        }
+    }
+    range = hi - lo;
+    if (range != 0) {
+        for (i = 0; i < 0x100; i++) {
+            if (buf[i] != 0xFF) {
+                v = (buf[i] + range / p3 / 2 - lo) * (p3 - 1) / range;
+                if (v >= p4 && v <= p5)
+                    buf[i] = tbl[v];
+                else
+                    buf[i] = 0xFF;
+            }
+        }
+    } else {
+        for (i = 0; i < 0x100; i++) {
+            if (buf[i] != 0xFF) buf[i] = tbl[0];
+        }
+    }
+    for (i = 0; i < 0x100; i++) {
+        if (buf[i] != 0xFF) FUN_173E7(p1, i, buf[i]);
+    }
 }
 
 void far FUN_15AE7(int p1, register int p2, register int p3)
