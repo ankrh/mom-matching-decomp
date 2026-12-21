@@ -3599,7 +3599,13 @@ void far FUN_50F0A(void);
 extern int g_C166, g_C168, g_C16A;
 extern int g_C13E, g_C160, g_C162;
 int far FUN_50E5B(int x, int y);
-extern void *g_C16E, *g_C148;
+struct s_C16E {
+    int f_00, f_02, f_04, f_06, f_08, f_0A;
+};
+extern struct s_C16E *g_C16E;
+extern void *g_C148;
+extern int g_C164, g_C16C, g_3312;
+void far FUN_4E10C(int, int, int);
 void far FUN_50CFA(int, char *);
 void far FUN_50DB3(int *, int *, int, int);
 void far FUN_50DFF(int);
