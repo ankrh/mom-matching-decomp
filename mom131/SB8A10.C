@@ -10,6 +10,7 @@
    FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to g_CA14.
    FUN_B94AC: plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
+   FUN_B97C9: draws the monster reveal animation and its caption according to g_CA14.
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
  */
 #include "MOM.H"
@@ -325,8 +326,28 @@ void far FUN_B970E(int p1)
 
 void far FUN_B97C9(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x = 0x46;
+    register int y = 0xE;
+    int duration = 0x28;
+
+    FUN_1295D();
+    FUN_13913(x, y, g_CA64);
+    FUN_0B250(0, 0, 0x13F, y + 0x6D);
+    if (g_CA14 < duration) {
+        FUN_13A01(x, y + 0x11 - g_CA14 * 0x11 / duration, g_CA60);
+        FUN_13A01(x, y + 0x28 - g_CA14 * 0x28 / duration, g_CA5E);
+        FUN_13913(x, y, g_CA62);
+        FUN_13A01(x + 0x4E, y + 0x6E - g_CA14 * 0x50 / duration, g_CA5C);
+    } else {
+        FUN_13913(x, y, g_CA60);
+        FUN_13913(x, y, g_CA5E);
+        FUN_13913(x + 0x4E, y + 0x1E, g_CA5C);
+    }
+    FUN_0B2A7();
+    FUN_0C62F(0x10);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C701(0xBE);
+    FUN_0E3D1(x + 7, y + 0x72, 0xA5, g_C7FC, 2);
 }
 
 void far FUN_B990D(int p1)
