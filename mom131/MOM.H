@@ -2996,7 +2996,7 @@ extern int num_combat_effects, num_common_effects, combat_node_aura, num_enchant
 extern signed char combat_structure, combat_cloud_of_shadow, combat_heavenly_light;
 extern int unit_figures_picture, damage_bar_picture, movement_icons[];
 /* S7CDC0.C */
-extern int g_C7FA, g_C7F8, g_C7F6, g_C7EE[], g_C7EC, g_C7EA, g_C7E8;
+extern int score_townsfolk_picture, score_spell_picture, score_year_picture, banished_wizard_portraits[], score_fame_picture, score_spell_of_mastery_picture, final_score;
 /* S7DAF0.C */
 extern char g_C7FC[];
 /* S7E920.C */
