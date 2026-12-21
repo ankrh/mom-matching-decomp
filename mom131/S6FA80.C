@@ -4,6 +4,7 @@
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a g_9CBC record's name (special >= 300) or the special and its bonus.
+ * FUN_7090B finds a g_9CC0 site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its g_019C unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -396,17 +397,52 @@ void far FUN_703E4(int terrain, int special)
 
 int far FUN_7090B(int x, int y, int plane)
 {
-    "Tower";
-    "Cave";
-    "Dungeon";
-    "Temple";
-    "Keep";
-    "Lair";
-    "Ruins";
-    "Unexplored";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0);
+    register int i;
+    register int result;
+
+    result = 0;
+    for (i = 0; i < 0x66 && result == 0; i++) {
+        if (g_9CC0[i].f_02 == plane && g_9CC0[i].f_03 == 1 &&
+            (g_9CC0[i].f_04 == 0 || g_9CC0[i].f_04 > 3) &&
+            g_9CC0[i].f_00 == x && g_9CC0[i].f_01 == y) {
+            switch (g_9CC0[i].f_04) {
+            case 0:
+                FUN_06637(g_C5DA, "Tower");
+                break;
+            case 4:
+                FUN_06637(g_C5DA, "Cave");
+                break;
+            case 5:
+                FUN_06637(g_C5DA, "Dungeon");
+                break;
+            case 6:
+                FUN_06637(g_C5DA, "Temple");
+                break;
+            case 7:
+                FUN_06637(g_C5DA, "Keep");
+                break;
+            case 8:
+                FUN_06637(g_C5DA, "Lair");
+                break;
+            case 9:
+                FUN_06637(g_C5DA, "Ruins");
+                break;
+            case 10:
+                FUN_06637(g_C5DA, "Temple");
+                break;
+            }
+            FUN_06637(g_C5D6, "");
+            if (FUN_103A4(1, &g_9CC0[i].f_0F)) {
+                FUN_06637(g_C5D8, g_019C[g_9CC0[i].f_05].f_00);
+                if (FUN_103A4(2, &g_9CC0[i].f_0F) && (g_9CC0[i].f_08 & 0xF) > 0)
+                    FUN_06637(g_C5D6, g_019C[g_9CC0[i].f_07].f_00);
+            } else {
+                FUN_06637(g_C5D8, "Unexplored");
+            }
+            result = g_9CC0[i].f_04 + 100;
+        }
+    }
+    return result;
 }
 
 int far FUN_70B11(int x, int y, int plane)

@@ -1065,6 +1065,7 @@
     {"file": "S6FA80.C", "routine": "_FUN_6FD69", "target": "0x6FD69"},
     {"file": "S6FA80.C", "routine": "_FUN_6FE21", "target": "0x6FE21"},
     {"file": "S6FA80.C", "routine": "_FUN_703E4", "target": "0x703E4"},
+    {"file": "S6FA80.C", "routine": "_FUN_7090B", "target": "0x7090B"},
     {"file": "S6FA80.C", "routine": "_FUN_70DAA", "target": "0x70DAA"},
     {"file": "S6FA80.C", "routine": "_FUN_70E12", "target": "0x70E12"},
     {"file": "S6FA80.C", "routine": "_FUN_70E6B", "target": "0x70E6B"},
