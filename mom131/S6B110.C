@@ -123,7 +123,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     g_C51E = 0;
     g_C51C = 0;
     g_C438 = 1;
-    g_C7C6 = FUN_7A36B();
+    num_combat_effects = FUN_7A36B();
     FUN_9A8AB(g_C520);
     FUN_DBB1E();
     g_C41A = FUN_08266("SOUNDFX", 0x6A, g_9D20);
@@ -216,7 +216,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             h16 = FUN_1DB79(0xAA, 0xA8, "", g_C57E, "W", -1);
             h18 = FUN_1DB79(0xAA, 0xBC, "", g_C57C, "D", -1);
-            if (g_C7C6 > 0) {
+            if (num_combat_effects > 0) {
                 h1E = FUN_1DB79(0x90, 0xB2, "", g_C576, "U", -1);
             } else {
                 h1E = -1000;

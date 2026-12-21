@@ -18,7 +18,7 @@
  *            unit_list[n] (at least 3 with flag bit 0x1000000), on one table when f_06 > -1, another otherwise.
  * FUN_8FB42: applies the hero_stats[owner][type] ability bits of unit_list[n] to the battle unit p,
  *            raising its stats by the level, clearing f_0A and setting f_3F from hero_stats's f_06.
- * FUN_8FF09: applies modifiers (+2 when g_C7C2 suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
+ * FUN_8FF09: applies modifiers (+2 when combat_node_aura suits p->f_0B, g_C896/g_C89A/g_C89E by owner,
  *            combat_wide_enchantments effects and p->f_22 flag penalties) to the battle unit p's stats, then FUN_8F310 and f_10.
  * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
  *            share a bit with spell_data[m].f_20, else 0.
@@ -597,9 +597,9 @@ void far FUN_8FF09(struct Battle_Unit far *p)
 
     n = p->unit_idx;
     found = 0;
-    if (g_C7C2 == 0 && p->race == 0x11) found = 1;
-    else if (g_C7C2 == 2 && p->race == 0x12) found = 1;
-    else if (g_C7C2 == 1 && p->race == 0x10) found = 1;
+    if (combat_node_aura == 0 && p->race == 0x11) found = 1;
+    else if (combat_node_aura == 2 && p->race == 0x12) found = 1;
+    else if (combat_node_aura == 1 && p->race == 0x10) found = 1;
     if (found) {
         p->melee = p->melee + 2;
         p->melee_bonus = p->melee_bonus + 2;

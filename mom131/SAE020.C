@@ -536,14 +536,14 @@ void far FUN_AEDF4(int unit, int x, int y)
         FUN_767A0();
         if (i > 50) {
             FUN_13176(45, 42, g_998C);
-            FUN_1312F(g_998C, g_C7B2);
+            FUN_1312F(g_998C, unit_figures_picture);
             FUN_17775(g_998C, i - 50);
             FUN_15FD4(g_998C);
             FUN_1530B(sx, sy, g_998C);
         }
         if (i <= 100) {
             FUN_13176(45, 42, g_998C);
-            FUN_1312F(g_998C, g_C7B2);
+            FUN_1312F(g_998C, unit_figures_picture);
             FUN_17775(g_998C, 100 - i);
             FUN_15FD4(g_998C);
             FUN_1530B(tx, ty, g_998C);
@@ -594,7 +594,7 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_1278A();
         FUN_767A0();
         FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, g_C7B2);
+        FUN_1312F(g_998C, unit_figures_picture);
         FUN_17775(g_998C, i * 20);
         FUN_0B250(0, 0, 0x13F, sy + 30);
         FUN_15FD4(g_998C);
@@ -611,7 +611,7 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_1278A();
         FUN_767A0();
         FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, g_C7B2);
+        FUN_1312F(g_998C, unit_figures_picture);
         FUN_17775(g_998C, i * 20);
         FUN_0B250(0, 0, 0x13F, ty + 30);
         FUN_15FD4(g_998C);
@@ -677,7 +677,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         FUN_767A0();
         FUN_88174(b, a);
         FUN_13176(45, 42, g_998C);
-        FUN_1312F(g_998C, g_C7B2);
+        FUN_1312F(g_998C, unit_figures_picture);
         if (i > 6 && i < 14) {
             FUN_17775(g_998C, (i - 6) * 14);
             FUN_0B250(0, 0, 0x13F, sy + 30);

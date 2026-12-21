@@ -7,11 +7,11 @@
               owner's hero name or its unit_types type name, and damage bar; with no unit, the
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
-              and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
+              and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard g_BD8C's f_4C and f_25C with three labels, then FUN_84EAD(g_BD8C)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from g_C5A8 by
-              FUN_7C1EE/FUN_7C256, and a g_C7AA icon picked by FUN_75B58's state.
+              FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by FUN_75B58's state.
    FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
@@ -36,7 +36,7 @@ void far FUN_767A0(void)
     FUN_774FB();
     FUN_D5A1B();
     FUN_0B2A7();
-    g_C7C6 = FUN_7A36B();
+    num_combat_effects = FUN_7A36B();
     FUN_77093();
     if (g_C586 == g_BD8C) {
         x = 0xF7;
@@ -229,7 +229,7 @@ void far FUN_76D57(void)
             strcpy(text_buf, unit_types[kind].name);
         }
         FUN_0CA11(0x70, 0xA7, text_buf);
-        FUN_13913(0x75, 0xC2, g_C7B0);
+        FUN_13913(0x75, 0xC2, damage_bar_picture);
         FUN_77729(g_C582, 0x76, 0xC3);
     } else {
         FUN_13D2C(vortex_picture, 1);
@@ -277,7 +277,7 @@ void far FUN_77093(void)
         FUN_13913(0xAA, 0xA8, g_C57E);
         FUN_13D2C(g_C57C, 0);
         FUN_13913(0xAA, 0xBC, g_C57C);
-        if (g_C7C6 > 0) {
+        if (num_combat_effects > 0) {
             FUN_13D2C(g_C576, 0);
             FUN_13913(0x90, 0xB2, g_C576);
         } else {
@@ -366,7 +366,7 @@ void far FUN_77379(void)
     if (state == 4 || state == 5) {
         kind = 2;
     }
-    FUN_13913(0x80, 0xBA, g_C7AA[kind]);
+    FUN_13913(0x80, 0xBA, movement_icons[kind]);
 }
 
 void far FUN_774FB(void)

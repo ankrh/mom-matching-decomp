@@ -742,26 +742,26 @@ extern char g_45DA[], g_45DD[], g_45E4[], g_45E8[], g_45ED[], g_45F3[], g_45FA[]
 extern char g_4627[], g_4648[];
 extern char g_45DB[];
 extern struct Item_Power item_powers[];
-extern char g_5892[];
+extern char dispels_non_sorcery_text[];
 extern char g_7394[];
-extern char g_58A7[];
-extern char g_58BA[];
-extern char g_58CE[];
-extern char g_58E0[];
-extern char g_58F1[];
-extern char g_5858[];
+extern char dispels_non_chaos_text[];
+extern char dispels_non_nature_text[];
+extern char sorcery_node_aura_name[];
+extern char nature_node_aura_name[];
+extern char chaos_node_aura_name[];
+extern char empty_text[];
 extern char *g_59B4[];
 extern int g_6EAA[];
 extern int g_6EB0[];
 extern int g_6EB6[];
 extern int g_50AC[][2];
-extern char g_5863[];
-extern char g_586B[];
-extern char g_5875[];
-extern char g_5883[];
-extern char g_585B[];
-extern char g_5852[];
-extern char g_5859[];
+extern char crusade_name[];
+extern char holy_arms_name[];
+extern char charm_of_life_name[];
+extern char zombie_mastery_name[];
+extern char spells_suffix[];
+extern char compix_lbx[];
+extern char escape_hotkey[];
 extern char g_5B9B[];
 extern char *g_4AB4[];
 extern char *g_4ACA[];
@@ -2990,11 +2990,11 @@ extern int g_C79A;
 /* S78920.C */
 extern int g_C7A8, g_C7A6, g_C7A4, g_C7A2, g_C7A0, g_C79E, g_C79C;
 /* S799B0.C */
-extern int g_C7E6, g_C7E4;
+extern int combat_info_left, combat_info_top;
 extern struct Combat_Effect *combat_effects[];
-extern int g_C7C6, g_C7C4, g_C7C2, g_C7C0, g_C7BE, g_C7BC, g_C7BA, g_C7B8;
-extern signed char g_C7B6, g_C7B5, g_C7B4;
-extern int g_C7B2, g_C7B0, g_C7AA[];
+extern int num_combat_effects, num_common_effects, combat_node_aura, num_enchantment_rows, combat_info_top_picture, combat_info_middle_picture, combat_info_bottom_picture, effect_frame_picture;
+extern signed char combat_structure, combat_cloud_of_shadow, combat_heavenly_light;
+extern int unit_figures_picture, damage_bar_picture, movement_icons[];
 /* S7CDC0.C */
 extern int g_C7FA, g_C7F8, g_C7F6, g_C7EE[], g_C7EC, g_C7EA, g_C7E8;
 /* S7DAF0.C */

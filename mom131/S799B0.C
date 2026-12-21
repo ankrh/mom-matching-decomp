@@ -1,12 +1,12 @@
 /* FUN_799B0: loads the panel's pictures and entries, centres the panel, then redraws it with
    FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
-   FUN_79C5B: draws the panel sized by g_C7C4 and g_C7C0, the two players' names over their
+   FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
    columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
    FUN_79F7B: for two players (g_C43E, g_BD8C), fills combat_effects entries for each of four
-   per-player counts that is positive, then sets g_C7C0 to the larger player's entry count.
-   FUN_7A10C: clears combat_effects's 14 entries, fills them from game state, pads to even, count in g_C7C4.
+   per-player counts that is positive, then sets num_enchantment_rows to the larger player's entry count.
+   FUN_7A10C: clears combat_effects's 14 entries, fills them from game state, pads to even, count in num_common_effects.
    FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
-   FUN_7A46B: sets g_C7C2 to the f_2D of the first magic_nodes record (of 30) whose f_02 is g_C47C
+   FUN_7A46B: sets combat_node_aura to the f_2D of the first magic_nodes record (of 30) whose f_02 is g_C47C
    and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
    FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
@@ -18,44 +18,45 @@
    FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
-   g_C4FE, g_C42x, g_C5A8, g_C7AA, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
+   g_C4FE, g_C42x, g_C5A8, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
-int g_C7AA[3];
-int g_C7B0;
-int g_C7B2;
-signed char g_C7B4;
-signed char g_C7B5;
-signed char g_C7B6;
-int g_C7B8;
-int g_C7BA;
-int g_C7BC;
-int g_C7BE;
-int g_C7C0;
-int g_C7C2;
-int g_C7C4;
-int g_C7C6;
+int movement_icons[3];     /* walking, flying, swimming or sailing */
+int damage_bar_picture;
+int unit_figures_picture;        /* the unit's figures drawn together, to fade it out and in */
+signed char combat_heavenly_light;    /* combat_map's, owner + 1 or 0 */
+signed char combat_cloud_of_shadow;    /* combat_map's, owner + 1 or 0 */
+signed char combat_structure;    /* combat_map's structure */
+int effect_frame_picture;        /* drawn behind each effect's picture */
+int combat_info_bottom_picture;
+int combat_info_middle_picture;
+int combat_info_top_picture;
+int num_enchantment_rows;        /* the larger wizard's count of its own effects, one per row */
+int combat_node_aura;        /* -1 none, else the type of the node whose aura holds the combat square:
+                      0 sorcery, 1 nature, 2 chaos */
+int num_common_effects;        /* entries both sides share, padded to even: two per row */
+int num_combat_effects;        /* all effects in play; while the panel fills, the wizards' own */
 struct Combat_Effect *combat_effects[14];
-int g_C7E4;
-int g_C7E6;
-char g_5852[6] = "COMPIX";
-char g_5858[1] = {0};
-char g_5859[2] = {27, 0};
-char g_585B[8] = " Spells";
-char g_5863[8] = "Crusade";
-char g_586B[10] = "Holy Arms";
-char g_5875[14] = "Charm Of Life";
-char g_5883[15] = "Zombie Mastery";
-char g_5892[21] = "Dispells Non-Sorcery";
-char g_58A7[19] = "Dispells Non-Chaos";
-char g_58BA[20] = "Dispells Non-Nature";
-char g_58CE[18] = "Sorcery Node Aura";
-char g_58E0[17] = "Nature Node Aura";
-char g_58F1[16] = "Chaos Node Aura";
+int combat_info_top;        /* screen y */
+int combat_info_left;        /* screen x */
+char compix_lbx[6] = "COMPIX";
+char empty_text[1] = {0};
+char escape_hotkey[2] = {27, 0};
+char spells_suffix[8] = " Spells";
+char crusade_name[8] = "Crusade";
+char holy_arms_name[10] = "Holy Arms";
+char charm_of_life_name[14] = "Charm Of Life";
+char zombie_mastery_name[15] = "Zombie Mastery";
+char dispels_non_sorcery_text[21] = "Dispells Non-Sorcery";
+char dispels_non_chaos_text[19] = "Dispells Non-Chaos";
+char dispels_non_nature_text[20] = "Dispells Non-Nature";
+char sorcery_node_aura_name[18] = "Sorcery Node Aura";
+char nature_node_aura_name[17] = "Nature Node Aura";
+char chaos_node_aura_name[16] = "Chaos Node Aura";
 
 void far FUN_799B0(void)
 {
@@ -65,9 +66,9 @@ void far FUN_799B0(void)
     register int i;
     register int height;
 
-    g_C7B6 = combat_map->structure;
-    g_C7B5 = combat_map->city_enchantments[6];
-    g_C7B4 = combat_map->city_enchantments[0x15];
+    combat_structure = combat_map->structure;
+    combat_cloud_of_shadow = combat_map->city_enchantments[6];
+    combat_heavenly_light = combat_map->city_enchantments[0x15];
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_79C5B, 1);
@@ -81,28 +82,28 @@ void far FUN_799B0(void)
     FUN_07CC2(g_9D20);
     FUN_07CC2(g_998E);
     FUN_07E1C(g_998E, 0x3DE);
-    g_C7BA = FUN_08283(g_5852, 0x38, g_9D20);
-    g_C7BC = FUN_08283(g_5852, 0x39, g_9D20);
-    g_C7B8 = FUN_08283(g_5852, 0x3B, g_9D20);
+    combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, g_9D20);
+    combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, g_9D20);
+    effect_frame_picture = FUN_08283(compix_lbx, 0x3B, g_9D20);
     for (i = 0; i < 14; i++) {
-        (&g_C58C)[i] = FUN_08283(g_5852, i + 0x2A, g_9D20);
+        (&g_C58C)[i] = FUN_08283(compix_lbx, i + 0x2A, g_9D20);
     }
-    g_C7BE = FUN_08283(g_5852, 0x3A, g_998E);
+    combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, g_998E);
     FUN_79F7B();
-    g_C7E6 = 0x32;
-    g_C7E4 = 0xA;
-    if (g_C7C4 > 0) {
-        height = g_C7C4 / 2 * 19 + 9;
+    combat_info_left = 0x32;
+    combat_info_top = 0xA;
+    if (num_common_effects > 0) {
+        height = num_common_effects / 2 * 19 + 9;
     } else {
         height = 4;
     }
-    if (g_C7C0 > 0) {
-        height = g_C7E4 + g_C7C0 * 20 + height + 0x15;
+    if (num_enchantment_rows > 0) {
+        height = combat_info_top + num_enchantment_rows * 20 + height + 0x15;
     } else {
-        height = g_C7E4 + g_C7C0 * 20 + height;
+        height = combat_info_top + num_enchantment_rows * 20 + height;
     }
-    g_C7E4 = 100 - height / 2;
-    height = g_C7E4 + height;
+    combat_info_top = 100 - height / 2;
+    height = combat_info_top + height;
     FUN_1A147();
     for (i = 0; i < 20; i++) {
         help_regions[i].help_entry = -1;
@@ -116,7 +117,7 @@ void far FUN_799B0(void)
     while (done == 0) {
         FUN_07246();
         FUN_1E9D3();
-        field = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_5859, -1);
+        field = FUN_1DCC9(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
         key = FUN_1FC38();
         if (key == field) {
             done = -1;
@@ -147,29 +148,29 @@ void far FUN_79C5B(void)
     register int top;
 
     FUN_1278A();
-    if (g_C7C4 > 0) {
-        top = g_C7C4 / 2 * 19 + 9;
+    if (num_common_effects > 0) {
+        top = num_common_effects / 2 * 19 + 9;
     } else {
         top = 4;
     }
-    top = g_C7E4 + top;
+    top = combat_info_top + top;
     FUN_0B250(0, 0, 0x13F, top);
-    FUN_13A01(g_C7E6, g_C7E4, g_C7BE);
+    FUN_13A01(combat_info_left, combat_info_top, combat_info_top_picture);
     FUN_0B2A7();
-    if (g_C7C0 > 0) {
-        bottom = g_C7C0 * 20 + top + 0x15;
+    if (num_enchantment_rows > 0) {
+        bottom = num_enchantment_rows * 20 + top + 0x15;
     } else {
-        bottom = g_C7C0 * 20 + top;
+        bottom = num_enchantment_rows * 20 + top;
     }
     FUN_0B250(0, 0, 0x13F, bottom);
-    FUN_13A01(g_C7E6, top, g_C7BC);
-    if (g_C7C0 > 0) {
+    FUN_13A01(combat_info_left, top, combat_info_middle_picture);
+    if (num_enchantment_rows > 0) {
         FUN_0B2A7();
     } else {
         FUN_0B250(0, bottom, 0x13F, 0xC7);
         bottom -= 2;
     }
-    FUN_13A01(g_C7E6, bottom, g_C7BA);
+    FUN_13A01(combat_info_left, bottom, combat_info_bottom_picture);
     FUN_0B2A7();
     str[0] = 0xFA;
     str[1] = 0xB1;
@@ -177,35 +178,35 @@ void far FUN_79C5B(void)
     FUN_0C6BD(2, str);
     FUN_0C54E(2, 0xF, 0, 0);
     FUN_0C662(2);
-    if (g_C7C0 > 0) {
-        if (g_C7C4 > 0) {
-            row = g_C7C4 / 2 * 19 + 0xF;
+    if (num_enchantment_rows > 0) {
+        if (num_common_effects > 0) {
+            row = num_common_effects / 2 * 19 + 0xF;
         } else {
             row = 0xB;
         }
         if (g_C43E < 5) {
             strcpy(text_buf, wizard_records[g_C43E].name);
-            strcat(text_buf, g_585B);
-            FUN_0CA11(g_C7E6 + 0x36, g_C7E4 + row, text_buf);
+            strcat(text_buf, spells_suffix);
+            FUN_0CA11(combat_info_left + 0x36, combat_info_top + row, text_buf);
         }
         strcpy(text_buf, wizard_records[g_C436].name);
-        strcat(text_buf, g_585B);
-        FUN_0CA11(g_C7E6 + 0xAA, g_C7E4 + row, text_buf);
+        strcat(text_buf, spells_suffix);
+        FUN_0CA11(combat_info_left + 0xAA, combat_info_top + row, text_buf);
     }
-    if (g_C7C4 > 0) {
+    if (num_common_effects > 0) {
         row = 0xA;
     } else {
         row = 0x1A;
     }
     second = 0;
-    for (i = 0; i < g_C7C4 + g_C7C0 * 2; i++) {
-        if (i >= g_C7C4 && g_C7C4 > 0 && second == 0) {
+    for (i = 0; i < num_common_effects + num_enchantment_rows * 2; i++) {
+        if (i >= num_common_effects && num_common_effects > 0 && second == 0) {
             second = 1;
             row = 0x1F;
         }
-        x = g_C7E6 + i % 2 * 0x70 + 0xB;
-        y = g_C7E4 + row + i / 2 * 19;
-        FUN_13913(x - 1, y - 1, g_C7B8);
+        x = combat_info_left + i % 2 * 0x70 + 0xB;
+        y = combat_info_top + row + i / 2 * 19;
+        FUN_13913(x - 1, y - 1, effect_frame_picture);
         if (combat_effects[i]->picture == -1) {
             continue;
         }
@@ -226,8 +227,8 @@ void far FUN_79F7B(void)
     register int player;
 
     FUN_7A10C();
-    g_C7C6 = 0;
-    slot = g_C7C4;
+    num_combat_effects = 0;
+    slot = num_common_effects;
     first = 0;
     player = g_C43E;
     for (pass = 0; pass < 2; pass++) {
@@ -235,39 +236,39 @@ void far FUN_79F7B(void)
             if (wizard_records[player].enchantments[17] > 0) {
                 combat_effects[slot]->picture = g_C58C;
                 combat_effects[slot]->help_entry = 0x26E;
-                strcpy(combat_effects[slot]->name, g_5863);
-                g_C7C6++;
+                strcpy(combat_effects[slot]->name, crusade_name);
+                num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[19] > 0) {
                 combat_effects[slot]->picture = g_C58E;
                 combat_effects[slot]->help_entry = 0x26F;
-                strcpy(combat_effects[slot]->name, g_586B);
-                g_C7C6++;
+                strcpy(combat_effects[slot]->name, holy_arms_name);
+                num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[21] > 0) {
                 combat_effects[slot]->picture = g_C592;
                 combat_effects[slot]->help_entry = 0x270;
-                strcpy(combat_effects[slot]->name, g_5875);
-                g_C7C6++;
+                strcpy(combat_effects[slot]->name, charm_of_life_name);
+                num_combat_effects++;
                 slot += 2;
             }
             if (wizard_records[player].enchantments[2] > 0) {
                 combat_effects[slot]->picture = g_C59E;
                 combat_effects[slot]->help_entry = 0x271;
-                strcpy(combat_effects[slot]->name, g_5883);
-                g_C7C6++;
+                strcpy(combat_effects[slot]->name, zombie_mastery_name);
+                num_combat_effects++;
                 slot += 2;
             }
         }
         player = g_BD8C;
-        slot = g_C7C4 + 1;
+        slot = num_common_effects + 1;
         if (pass == 0) {
-            first = g_C7C6;
+            first = num_combat_effects;
         }
     }
-    g_C7C0 = (g_C7C6 - first > first) ? g_C7C6 - first : first;
+    num_enchantment_rows = (num_combat_effects - first > first) ? num_combat_effects - first : first;
 }
 
 void far FUN_7A10C(void)
@@ -279,54 +280,54 @@ void far FUN_7A10C(void)
         combat_effects[i]->picture = -1;
     }
     n = 0;
-    switch (g_C7B6) {
+    switch (combat_structure) {
     case 9:
         combat_effects[n]->picture = g_C5A4;
         combat_effects[n]->help_entry = 0x264;
-        strcpy(combat_effects[n]->name, g_5892);
+        strcpy(combat_effects[n]->name, dispels_non_sorcery_text);
         n++;
         break;
     case 10:
         combat_effects[n]->picture = g_C596;
         combat_effects[n]->help_entry = 0x265;
-        strcpy(combat_effects[n]->name, g_58A7);
+        strcpy(combat_effects[n]->name, dispels_non_chaos_text);
         n++;
         break;
     case 11:
         combat_effects[n]->picture = g_C5A0;
         combat_effects[n]->help_entry = 0x266;
-        strcpy(combat_effects[n]->name, g_58BA);
+        strcpy(combat_effects[n]->name, dispels_non_nature_text);
         n++;
         break;
     }
-    switch (g_C7C2) {
+    switch (combat_node_aura) {
     case 0:
         combat_effects[n]->picture = g_C5A6;
         combat_effects[n]->help_entry = 0x267;
-        strcpy(combat_effects[n]->name, g_58CE);
+        strcpy(combat_effects[n]->name, sorcery_node_aura_name);
         n++;
         break;
     case 1:
         combat_effects[n]->picture = g_C5A2;
         combat_effects[n]->help_entry = 0x269;
-        strcpy(combat_effects[n]->name, g_58E0);
+        strcpy(combat_effects[n]->name, nature_node_aura_name);
         n++;
         break;
     case 2:
         combat_effects[n]->picture = g_C598;
         combat_effects[n]->help_entry = 0x268;
-        strcpy(combat_effects[n]->name, g_58F1);
+        strcpy(combat_effects[n]->name, chaos_node_aura_name);
         n++;
         break;
     }
     if (combat_target_type == 1) {
-        if (g_C7B5 > 0) {
+        if (combat_cloud_of_shadow > 0) {
             combat_effects[n]->picture = g_C59C;
             combat_effects[n]->help_entry = 0x26A;
             strcpy(combat_effects[n]->name, "Cloud Of Darkness");
             n++;
         }
-        if (g_C7B4 > 0) {
+        if (combat_heavenly_light > 0) {
             combat_effects[n]->picture = g_C590;
             combat_effects[n]->help_entry = 0x26B;
             strcpy(combat_effects[n]->name, "Holy Light");
@@ -355,7 +356,7 @@ void far FUN_7A10C(void)
         combat_effects[n]->picture = -1;
         n++;
     }
-    g_C7C4 = n;
+    num_common_effects = n;
 }
 
 int far FUN_7A36B(void)
@@ -394,7 +395,7 @@ int far FUN_7A36B(void)
         n++;
         break;
     }
-    switch (g_C7C2) {
+    switch (combat_node_aura) {
     case 0:
         n++;
         break;
@@ -444,7 +445,7 @@ void far FUN_7A46B(void)
             }
         }
     }
-    g_C7C2 = found;
+    combat_node_aura = found;
 }
 
 void far FUN_7A50E(int unit)
@@ -468,11 +469,11 @@ void far FUN_7A50E(int unit)
     int i;
     int dir;
 
-    g_C7B2 = ((int (far *)(int, int))FUN_07E1C)(g_9D20, 0x7C);
+    unit_figures_picture = ((int (far *)(int, int))FUN_07E1C)(g_9D20, 0x7C);
     if (battle_units[unit].status != 0) {
         return;
     }
-    FUN_13176(0x2F, 0x2A, g_C7B2);
+    FUN_13176(0x2F, 0x2A, unit_figures_picture);
     count = battle_units[unit].figures;
     frames = battle_units[unit].max_figures;
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
@@ -539,7 +540,7 @@ void far FUN_7A50E(int unit)
     FUN_7B90E(f60);
     for (i = 0; i < count; i++) {
         FUN_D808B(frames, i, &x, &y);
-        FUN_15438(x, y - 4, g_C7B2, g_998C);
+        FUN_15438(x, y - 4, unit_figures_picture, g_998C);
     }
 }
 
@@ -705,48 +706,48 @@ void far FUN_7AB77(void)
     g_C89E = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
     g_C89A = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
     g_C896 = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 6));
-    g_C580 = FUN_08283(g_5852, 1, g_998E);
-    g_C57E = FUN_08283(g_5852, 2, g_998E);
-    g_C57C = FUN_08283(g_5852, 3, g_998E);
-    g_C57A = FUN_08283(g_5852, 4, g_998E);
-    g_C576 = FUN_08283(g_5852, 0x14, g_998E);
-    g_C578 = FUN_08283(g_5852, 0x15, g_998E);
+    g_C580 = FUN_08283(compix_lbx, 1, g_998E);
+    g_C57E = FUN_08283(compix_lbx, 2, g_998E);
+    g_C57C = FUN_08283(compix_lbx, 3, g_998E);
+    g_C57A = FUN_08283(compix_lbx, 4, g_998E);
+    g_C576 = FUN_08283(compix_lbx, 0x14, g_998E);
+    g_C578 = FUN_08283(compix_lbx, 0x15, g_998E);
     combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C4FE[0] = FUN_08283(g_5852, 5, g_998E);
-    g_C4FE[1] = FUN_08283(g_5852, 6, g_998E);
-    g_C4FE[2] = FUN_08283(g_5852, 7, g_998E);
-    g_C4FE[3] = FUN_08283(g_5852, 8, g_998E);
-    g_C4FE[4] = FUN_08283(g_5852, 9, g_998E);
-    g_C4FE[5] = FUN_08283(g_5852, 0xA, g_998E);
-    g_C4FE[6] = FUN_08283(g_5852, 0xB, g_998E);
-    g_C4FE[7] = FUN_08283(g_5852, 0xC, g_998E);
-    g_C4FE[8] = FUN_08283(g_5852, 0xD, g_998E);
-    g_C4FE[9] = FUN_08283(g_5852, 0xE, g_998E);
-    g_C4FE[10] = FUN_08283(g_5852, 0xF, g_998E);
-    g_C4FE[11] = FUN_08283(g_5852, 0x29, g_998E);
-    g_C4FE[12] = FUN_08283(g_5852, 0x3C, g_998E);
-    g_C4FE[13] = FUN_08283(g_5852, 0x4F, g_998E);
-    g_C4FE[14] = FUN_08283(g_5852, 0x50, g_998E);
-    g_C422 = FUN_08283(g_5852, 0x16, g_998E);
-    g_C42E = FUN_08283(g_5852, 0x17, g_998E);
-    g_C42C = FUN_08283(g_5852, 0x18, g_998E);
-    g_C42A = FUN_08283(g_5852, 0x1C, g_998E);
-    g_C428 = FUN_08283(g_5852, 0x1A, g_998E);
-    g_C424 = FUN_08283(g_5852, 0x19, g_998E);
-    g_C426 = FUN_08283(g_5852, 0x1B, g_998E);
+    g_C4FE[0] = FUN_08283(compix_lbx, 5, g_998E);
+    g_C4FE[1] = FUN_08283(compix_lbx, 6, g_998E);
+    g_C4FE[2] = FUN_08283(compix_lbx, 7, g_998E);
+    g_C4FE[3] = FUN_08283(compix_lbx, 8, g_998E);
+    g_C4FE[4] = FUN_08283(compix_lbx, 9, g_998E);
+    g_C4FE[5] = FUN_08283(compix_lbx, 0xA, g_998E);
+    g_C4FE[6] = FUN_08283(compix_lbx, 0xB, g_998E);
+    g_C4FE[7] = FUN_08283(compix_lbx, 0xC, g_998E);
+    g_C4FE[8] = FUN_08283(compix_lbx, 0xD, g_998E);
+    g_C4FE[9] = FUN_08283(compix_lbx, 0xE, g_998E);
+    g_C4FE[10] = FUN_08283(compix_lbx, 0xF, g_998E);
+    g_C4FE[11] = FUN_08283(compix_lbx, 0x29, g_998E);
+    g_C4FE[12] = FUN_08283(compix_lbx, 0x3C, g_998E);
+    g_C4FE[13] = FUN_08283(compix_lbx, 0x4F, g_998E);
+    g_C4FE[14] = FUN_08283(compix_lbx, 0x50, g_998E);
+    g_C422 = FUN_08283(compix_lbx, 0x16, g_998E);
+    g_C42E = FUN_08283(compix_lbx, 0x17, g_998E);
+    g_C42C = FUN_08283(compix_lbx, 0x18, g_998E);
+    g_C42A = FUN_08283(compix_lbx, 0x1C, g_998E);
+    g_C428 = FUN_08283(compix_lbx, 0x1A, g_998E);
+    g_C424 = FUN_08283(compix_lbx, 0x19, g_998E);
+    g_C426 = FUN_08283(compix_lbx, 0x1B, g_998E);
     for (i = 0; i < 9; i++) {
-        g_C5A8[i] = FUN_08283(g_5852, i + 0x1D, g_998E);
+        g_C5A8[i] = FUN_08283(compix_lbx, i + 0x1D, g_998E);
     }
     for (i = 0; i < 3; i++) {
-        g_C7AA[i] = FUN_08283(g_5852, i + 0x26, g_998E);
+        movement_icons[i] = FUN_08283(compix_lbx, i + 0x26, g_998E);
     }
     for (i = 0; i < 18; i++) {
-        combat_stat_icons[i] = FUN_08283(g_5852, i + 0x3D, g_998E);
+        combat_stat_icons[i] = FUN_08283(compix_lbx, i + 0x3D, g_998E);
     }
-    g_C7B0 = FUN_08283(g_5852, 0x12, g_998E);
+    damage_bar_picture = FUN_08283(compix_lbx, 0x12, g_998E);
     FUN_07CC2(g_998E);
     for (i = 0; i < 18; i++) {
         g_C550[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x37);
@@ -779,7 +780,7 @@ void far FUN_7AFEE(int unit)
         list[0] = wizard_records[0].name;
         list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
         list[2] = "Cancel";
-        list[3] = g_5858;
+        list[3] = empty_text;
         FUN_1E9D3();
         choice = FUN_CF89D(3, list, 0, "Who Will Cast");
         switch (choice) {
