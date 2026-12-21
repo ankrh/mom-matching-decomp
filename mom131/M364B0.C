@@ -1,4 +1,5 @@
-/* FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
+/* FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
+   FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
    FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
    * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
@@ -1805,15 +1806,21 @@ int far FUN_M4021C(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M40272(void)
+int far FUN_M40272(int x, int y, int plane)
 {
     __emit__(PAD256);
     __emit__(0);
 }
 
-void far FUN_M40378(void)
+int far FUN_M40378(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count, xs[25], ys[25];
+    register int sum, i;
+    count = FUN_M403D9(x, y, plane, xs, ys);
+    sum = 0;
+    for (i = 0; i < count; i++)
+        sum += FUN_M40272(xs[i], ys[i], plane);
+    return sum / 2;
 }
 
 int far FUN_M403D9(int x, int y, int unused, int *xs, int *ys)

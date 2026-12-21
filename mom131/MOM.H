@@ -3370,6 +3370,8 @@ int far FUN_M40174(int x, int y, int plane);
 int far FUN_M401BF(int x, int y, int plane);
 int far FUN_M4021C(int x, int y, int plane);
 int far FUN_M403D9(int x, int y, int unused, int *xs, int *ys);
+int far FUN_M40272(int, int, int);
+int far FUN_M40378(int, int, int);
 int far FUN_M3F9DF(int, int, int);
 extern int g_M3350[], g_M335A[];
 extern int g_M3334[], g_M333E[];
