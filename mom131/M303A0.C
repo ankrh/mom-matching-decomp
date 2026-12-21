@@ -11,6 +11,7 @@
    FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
    FUN_M35A14 sets up player 0 from preset wizard p of g_M2ADA: name, realm book counts, the one
    special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts.
+   FUN_M350DF draws the Select <realm> Spells screen for realm g_M8E9C: title, portrait, and for each of the g_M2C2C/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in g_M8A42 and counting the picks left in g_M8E94.
    FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
    FUN_M35DC1 loads and registers one help entry from hlpentry.lbx entry 31.
    FUN_M35DF4 loads 15 help entries from hlpentry.lbx entry 32, optionally updates one, and registers them.
@@ -1677,19 +1678,9 @@ void far FUN_M34B4A(void)
     FUN_1A130(g_BB7A, 30);
 }
 
-char g_M2FC8[0x76] = {
+char g_M2FC8[0x0A] = {
     0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb,
-    0xbb, 0xbb, 0x1a, 0x00, 0x4d, 0x00, 0x80, 0x00, 0x25, 0x00, 0x58, 0x00, 0x8b, 0x00, 0x19, 0x32,
-    0x16, 0xb2, 0x10, 0x10, 0x43, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x55, 0x6e,
-    0x63, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x52, 0x61, 0x72, 0x65, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x56, 0x65, 0x72, 0x79, 0x20, 0x52, 0x61, 0x72, 0x65, 0x00, 0x4e, 0x61, 0x74, 0x75,
-    0x72, 0x65, 0x00, 0x00, 0x00, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x00, 0x00, 0x00,
-    0x43, 0x68, 0x61, 0x6f, 0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4c, 0x69, 0x66, 0x65, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-char g_M303E[0x12] = {
-    0x57, 0x49,
-    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
+    0xbb, 0xbb
 };
 
 void far FUN_M34E2B(void)
@@ -1701,20 +1692,212 @@ void far FUN_M34E2B(void)
 
 void far FUN_M350DF(void)
 {
-    "Select ";
-    " Spells";
-    ": ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16);
+    int j;
+    int k;
+    int count;
+    int row;
+    int n;
+    int realm;
+    int y;
+    int spell;
+    int *known;
+    int shown;
+    int found;
+    int xs[3] = { 0x1A, 0x4D, 0x80 };
+    int ys[3] = { 0x25, 0x58, 0x8B };
+    char unknownColors[2] = { 0x19, 0x32 };
+    char knownColors[2] = { 0x16, (char)0xB2 };
+    char nameColors[2] = { 0x10, 0x10 };
+    char buf[4];
+    char colors[5];
+    char color;
+    int list[10];
+    char rarity[4][10] = { "Common", "Uncommon", "Rare", "Very Rare" };
+    char realms[5][10] = { "Nature", "Sorcery", "Chaos", "Life", "Death" };
+    char text[30];
+    register int i;
+
+    if (g_M8E9C == 2) {
+        known = g_M8A42[0].f_34;
+        color = 0xC9;
+        realm = 2;
+    }
+    if (g_M8E9C == 1) {
+        known = g_M8A42[0].f_1A;
+        color = 0xAC;
+        realm = 1;
+    }
+    if (g_M8E9C == 0) {
+        known = g_M8A42[0].f_00;
+        color = 0xD8;
+        realm = 0;
+    }
+    if (g_M8E9C == 3) {
+        known = g_M8A42[0].f_4E;
+        color = 0x0D;
+        realm = 3;
+    }
+    if (g_M8E9C == 4) {
+        known = g_M8A42[0].f_68;
+        color = 0x72;
+        realm = 4;
+    }
+    for (i = 0; i < 5; i++)
+        colors[i] = color;
+    strcpy(text, "Select ");
+    strcat(text, realms[realm]);
+    strcat(text, " Spells");
+    FUN_0C6BD(4, colors);
+    FUN_0C54E(4, 15);
+    FUN_0CA11(0xF1, 6, text);
+    FUN_13913(0x18, 0x0A, g_M52C6[g_9ECA[0].f_00]);
+    count = g_9ECA[0].f_5A[g_M8E9C] - 1;
+    row = 0;
+    y = 0x27;
+    g_M8E94 = 0;
+    if (count > 0) {
+        n = count - 1;
+        if (g_M2C2C[n + 1] < 10)
+            known[g_M2C2C[n + 1]] = 0;
+        for (i = 0; i < 10; i++) {
+            list[i] = known[i];
+            if (list[i] == 0)
+                list[i] = -1;
+        }
+        if (g_M2C2C[n + 1] > 0 && g_M2C2C[n + 1] < 10) {
+            g_M8E94 += g_M2C2C[n + 1];
+            strcpy(text, rarity[0]);
+            strcat(text, ": ");
+            itoa(g_M2C2C[n + 1], buf, 10);
+            strcat(text, buf);
+            FUN_0C6BD(3, colors);
+            FUN_0C54E(3, 15);
+            FUN_0CC63(0xA7, xs[row], text);
+            FUN_13913(0xA7, ys[row], (&g_M8E4A)[row]);
+            shown = 0;
+            for (i = 0; i < 2; i++) {
+                for (j = 0; j < 5; j++) {
+                    spell = realm * 40 + j + i * 5 + 1;
+                    FUN_0C6BD(0, nameColors);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, (struct s_938C far *)&g_912C[spell]);
+                    found = -1;
+                    for (k = 0; k < g_M2C2C[n + 1]; k++) {
+                        if (list[k] == spell) {
+                            shown++;
+                            found = 1;
+                            list[k] = -1;
+                            k = g_M2C2C[n + 1];
+                        }
+                    }
+                    if (found != -1) {
+                        FUN_0C6BD(0, knownColors);
+                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, g_M8E96);
+                        g_M8E94--;
+                    } else {
+                        FUN_0C6BD(0, unknownColors);
+                    }
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, (struct s_938C far *)&g_912C[spell]);
+                }
+            }
+            row++;
+        }
+        if (g_M2C40[n + 1] < 2)
+            known[g_M2C40[n + 1] + 10] = 0;
+        for (i = 0; i < 2; i++) {
+            list[i] = known[i + 10];
+            if (list[i] == 0)
+                list[i] = -1;
+        }
+        if (g_M2C40[n + 1] > 0) {
+            g_M8E94 += g_M2C40[n + 1];
+            y = row * 0x33 + 0x27;
+            strcpy(text, rarity[1]);
+            strcat(text, ": ");
+            itoa(g_M2C40[n + 1], buf, 10);
+            strcat(text, buf);
+            FUN_0C6BD(3, colors);
+            FUN_0C54E(3, 15);
+            FUN_0CC63(0xA7, xs[row], text);
+            FUN_13913(0xA7, ys[row], (&g_M8E4A)[row]);
+            shown = 0;
+            for (i = 0; i < 2; i++) {
+                for (j = 0; j < 5; j++) {
+                    spell = realm * 40 + j + i * 5 + 11;
+                    FUN_0C6BD(0, nameColors);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, (struct s_938C far *)&g_912C[spell]);
+                    found = -1;
+                    for (k = 0; k < g_M2C40[n + 1]; k++) {
+                        if (list[k] == spell) {
+                            shown++;
+                            found = 1;
+                            list[k] = -1;
+                            k = g_M2C40[n + 1];
+                        }
+                    }
+                    if (found != -1) {
+                        FUN_0C6BD(0, knownColors);
+                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, g_M8E96);
+                        g_M8E94--;
+                    } else {
+                        FUN_0C6BD(0, unknownColors);
+                    }
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, (struct s_938C far *)&g_912C[spell]);
+                }
+            }
+            row++;
+        }
+        if (g_M2C54[n + 1] < 1)
+            known[g_M2C54[n + 1] + 12] = 0;
+        for (i = 0; i < 1; i++) {
+            list[i] = known[i + 12];
+            if (list[i] == 0)
+                list[i] = -1;
+        }
+        if (g_M2C54[n + 1] > 0) {
+            g_M8E94 += g_M2C54[n + 1];
+            y = row * 0x33 + 0x27;
+            strcpy(text, rarity[2]);
+            strcat(text, ": ");
+            itoa(g_M2C54[n + 1], buf, 10);
+            strcat(text, buf);
+            FUN_0C6BD(3, colors);
+            FUN_0C54E(3, 15);
+            FUN_0CC63(0xA7, xs[row], text);
+            FUN_13913(0xA7, ys[row], (&g_M8E4A)[row]);
+            shown = 0;
+            for (i = 0; i < 2; i++) {
+                for (j = 0; j < 5; j++) {
+                    spell = realm * 40 + j + i * 5 + 21;
+                    FUN_0C6BD(0, nameColors);
+                    FUN_0C863(i * 0x4A + 0xB0, y + j * 7 + 1, (struct s_938C far *)&g_912C[spell]);
+                    found = -1;
+                    for (k = 0; k < g_M2C54[n + 1]; k++) {
+                        if (list[k] == spell) {
+                            shown++;
+                            found = 1;
+                            list[k] = -1;
+                            k = g_M2C54[n + 1];
+                        }
+                    }
+                    if (found != -1) {
+                        FUN_0C6BD(0, knownColors);
+                        FUN_13913(i * 0x4A + 0xA9, y + j * 7 + 1, g_M8E96);
+                        g_M8E94--;
+                    } else {
+                        FUN_0C6BD(0, unknownColors);
+                    }
+                    FUN_0C863(i * 0x4A + 0xAF, y + j * 7, (struct s_938C far *)&g_912C[spell]);
+                }
+            }
+            row++;
+        }
+    }
 }
+
+char g_M303E[0x12] = {
+    0x57, 0x49,
+    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
+};
 
 void far FUN_M35A14(int p)
 {
