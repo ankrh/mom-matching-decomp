@@ -3,6 +3,7 @@
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
  * FUN_68EE4: when g_9ECA[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
+ * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
  */
 #include "MOM.H"
 void far FUN_687F0(void)
@@ -128,9 +129,17 @@ void far FUN_6903C(register int player)
     g_9ECA[0].f_16A[player] = 0;
 }
 
-void far FUN_690DF(void)
+int far FUN_690DF(void)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    if (g_9ECA[g_BD8C].f_52 == 214) return 0;
+    for (i = 1; i < g_BD9C; i++) {
+        if (g_9ECA[0].f_16A[i]) {
+            g_C3FE = i;
+            FUN_67690();
+        }
+        g_9ECA[0].f_16A[i] = 0;
+    }
 }
 
 void far FUN_6911D()

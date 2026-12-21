@@ -1086,6 +1086,7 @@ extern int g_C3EC;
 extern int g_C3EE;
 extern int g_4C44;
 extern int g_C3FE;
+void far FUN_67690(void);
 extern struct s_BB7A g_BB7A[];
 extern struct s_BB7A *g_E872;
 extern int g_8296;
