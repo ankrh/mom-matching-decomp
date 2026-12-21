@@ -1,4 +1,5 @@
 /*
+   FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets g_9C8E to 3 and g_9990 to 5.
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate g_9ECA f_58 (capped at 6) with g_3838, shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
@@ -9,32 +10,92 @@
 #include "MOM.H"
 void far FUN_59350(int p1)
 {
-    " (F";
-    "Surveyor";
-    "\035Q";
-    "1)";
-    "Cartographer";
-    "2)";
-    "Apprentice";
-    "3)";
-    "Historian";
-    "4)";
-    "Astrologer";
-    "5)";
-    "Chancellor";
-    "6)";
-    "Tax Collector";
-    "7)";
-    "Grand Vizier";
-    "*";
-    "8)";
-    "Mirror";
-    "9)";
-    "Select An Advisor";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int choice;
+    char key[4];
+    char *labels[10];
+    char names[10][26];
+    register int i;
+
+    FUN_06637(key, " (F");
+    if (p1 == -1) {
+        FUN_06637(names[0], "Surveyor");
+        FUN_065FE(names[0], "\035Q");
+        FUN_065FE(names[0], key);
+        FUN_065FE(names[0], "1)");
+        FUN_06637(names[1], "Cartographer");
+        FUN_065FE(names[1], "\035Q");
+        FUN_065FE(names[1], key);
+        FUN_065FE(names[1], "2)");
+        FUN_06637(names[2], "Apprentice");
+        FUN_065FE(names[2], "\035Q");
+        FUN_065FE(names[2], key);
+        FUN_065FE(names[2], "3)");
+        FUN_06637(names[3], "Historian");
+        FUN_065FE(names[3], "\035Q");
+        FUN_065FE(names[3], key);
+        FUN_065FE(names[3], "4)");
+        FUN_06637(names[4], "Astrologer");
+        FUN_065FE(names[4], "\035Q");
+        FUN_065FE(names[4], key);
+        FUN_065FE(names[4], "5)");
+        FUN_06637(names[5], "Chancellor");
+        FUN_065FE(names[5], "\035Q");
+        FUN_065FE(names[5], key);
+        FUN_065FE(names[5], "6)");
+        FUN_06637(names[6], "Tax Collector");
+        FUN_065FE(names[6], "\035Q");
+        FUN_065FE(names[6], key);
+        FUN_065FE(names[6], "7)");
+        FUN_06637(names[7], "Grand Vizier");
+        if (g_9D22 == 1)
+            FUN_065FE(names[7], "*");
+        FUN_065FE(names[7], "\035Q");
+        FUN_065FE(names[7], key);
+        FUN_065FE(names[7], "8)");
+        FUN_06637(names[8], "Mirror");
+        FUN_065FE(names[8], "\035Q");
+        FUN_065FE(names[8], key);
+        FUN_065FE(names[8], "9)");
+        FUN_06637(names[9], g_37C3);
+        for (i = 0; i < 10; i++)
+            labels[i] = names[i];
+        FUN_7B67D();
+        choice = FUN_CF89D(9, labels, 0, "Select An Advisor");
+        FUN_1A147();
+    } else {
+        choice = p1;
+    }
+    switch (choice) {
+    case 0:
+        FUN_6FA80();
+        break;
+    case 1:
+        FUN_5A539();
+        break;
+    case 2:
+        FUN_946DC();
+        break;
+    case 3:
+        FUN_599B1();
+        break;
+    case 4:
+        FUN_5A0F5();
+        break;
+    case 5:
+        FUN_A0A45(1);
+        break;
+    case 6:
+        FUN_596A8();
+        break;
+    case 7:
+        FUN_5B0A0();
+        break;
+    case 8:
+        FUN_56D20(0, 150, 60, 180, 90);
+        break;
+    }
+    g_9C8E = 3;
+    g_9990 = 5;
 }
 
 void far FUN_596A8(void)
