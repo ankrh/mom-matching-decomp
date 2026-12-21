@@ -29,7 +29,8 @@
    FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of g_9CBC records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
    * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane.
    * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates.
-   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and g_9CCC records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted). */
+   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and g_9CCC records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
+   FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1587,9 +1588,18 @@ int far FUN_M3FF5B(int x, int y, int plane)
     return 0;
 }
 
-void far FUN_M3FFA6(void)
+int far FUN_M3FFA6(int x, int y, int plane)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    register int tile = g_9CDC[plane][y][x] % 0x2FA;
+    if (tile > 0xB8 && tile < 0xC6)
+        return 1;
+    if (tile > 0xE8 && tile < 0x103)
+        return 1;
+    if (tile > 0x1D3 && tile < 0x1D9)
+        return 1;
+    if (tile == 0x3E8)
+        return 1;
+    return 0;
 }
 
 void far FUN_M4000F(void)
