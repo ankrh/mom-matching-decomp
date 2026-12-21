@@ -7,6 +7,7 @@
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
+ * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible g_9EC2 unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each g_9EC2 entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each g_9EC2 entry indexed by the g_999E list.
@@ -125,13 +126,85 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     FUN_0BB1E(x + 12, y + 10, x + 10, y + 10, color);
 }
 
-void far FUN_4DCE7(int p1, int p2, int p3)
+void far FUN_4DCE7(int p1, int p2, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16);
+    int j;
+    int x, y;
+    int found;
+    int other;
+    register int i;
+
+    for (j = 0; j < 10; j++)
+        for (i = 0; i < 12; i++)
+            g_964C[j][i] = -1;
+
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == -1)
+            continue;
+        if (FUN_6D9A2(g_9EC2[i].f_00, g_9EC2[i].f_01, plane) != 1)
+            continue;
+        if (g_9EC2[i].f_02 != plane && g_9EC2[i].f_14 != 1)
+            continue;
+        y = g_9EC2[i].f_01;
+        if (y < p2)
+            continue;
+        if (p2 + 10 <= y)
+            continue;
+        x = g_9EC2[i].f_00;
+        if (x >= p1 && p1 + 12 > x) {
+            other = g_964C[y - p2][x - p1];
+            if (other != -1) {
+                if (g_9EC2[i].f_12 > g_9EC2[other].f_12)
+                    g_964C[y - p2][x - p1] = i;
+            } else if (g_9EC2[i].f_12 > 0) {
+                g_964C[y - p2][x - p1] = i;
+            } else if (g_9EC2[i].f_12 == 0 && g_9442 == -1) {
+                g_964C[y - p2][x - p1] = i;
+            }
+        } else {
+            x += 60;
+            if (x < p1)
+                continue;
+            if (p1 + 12 <= x)
+                continue;
+            other = g_964C[y - p2][x - p1];
+            if (other != -1) {
+                if (g_9EC2[i].f_12 > g_9EC2[other].f_12)
+                    g_964C[y - p2][x - p1] = i;
+            } else if (g_9EC2[i].f_12 > 0) {
+                g_964C[y - p2][x - p1] = i;
+            } else if (g_9EC2[i].f_12 == 0 && g_9442 == -1) {
+                g_964C[y - p2][x - p1] = i;
+            }
+        }
+    }
+
+    for (i = 0; i < g_BD94; i++) {
+        if (g_9CBC[i].f_11 != plane && g_9CBC[i].f_11 != 2)
+            continue;
+        if (g_9CB0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == 0)
+            continue;
+        y = g_9CBC[i].f_10;
+        if (y < p2)
+            continue;
+        if (p2 + 10 <= y)
+            continue;
+        found = 0;
+        y = g_9CBC[i].f_10 - p2;
+        x = g_9CBC[i].f_0F;
+        if (x >= p1 && p1 + 12 > x) {
+            x -= p1;
+            found = 1;
+        } else {
+            x += 60;
+            if (x >= p1 && p1 + 12 > x) {
+                x -= p1;
+                found = 1;
+            }
+        }
+        if (found == 1)
+            g_964C[y][x] = i + 1000;
+    }
 }
 
 void far FUN_4E10C(void)
