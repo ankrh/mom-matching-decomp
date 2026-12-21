@@ -584,7 +584,7 @@ extern char spell_ammo_name[];
 extern char plural_suffix[];
 extern char merging_name[];
 
-extern char *g_4A34[];
+extern char *mineral_names[];
 int far FUN_5F7A0(void);
 void far FUN_600E7(void);
 int far FUN_60F20(void);
@@ -2941,7 +2941,7 @@ extern int group_list_owner, group_list_bottom;
 /* S5F7A0.C */
 extern int g_C2EA, event_message_variant, event_type, event_city, event_value, g_C2E0, event_player, event_buildings_destroyed, event_units_lost, event_population_lost;
 /* S61010.C */
-extern char *g_C2EE, *g_C2EC;
+extern char *event_message_text, *event_message_record;
 /* S616D0.C */
 extern int item_popup_picture, item_popup_item, item_popup_x, item_popup_y, item_glow_delay, item_glow_step;
 /* S61F20.C */

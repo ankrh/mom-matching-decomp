@@ -1,13 +1,13 @@
 /*
  * FUN_61010: shows event event_type (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
- * FUN_6118C: loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_6118C: loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into event_message_record and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into event_message_text.
  * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
 #include "MOM.H"
-char *g_C2EC;
-char *g_C2EE;
-char *g_4A34[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
+char *event_message_record;
+char *event_message_text;
+char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
 int far FUN_61010(void)
 {
     int pic;
@@ -23,8 +23,8 @@ int far FUN_61010(void)
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_B16B3();
     FUN_127E3();
-    g_C2EE = FUN_07AD2(500);
-    g_C2EC = FUN_07B09(500);
+    event_message_text = FUN_07AD2(500);
+    event_message_record = FUN_07B09(500);
     FUN_6118C();
     FUN_1E9D3();
     FUN_1FC82(1);
@@ -41,7 +41,7 @@ int far FUN_61010(void)
         FUN_2467B(music);
     }
     pic = FUN_08266("EVENTS", event_type - 1, g_998E);
-    FUN_D0CC4(0xA0, 0x46, 2, g_C2EE, 1, pic, 0, 8, 0, 0, 0, 1, 1);
+    FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);
     FUN_24A57();
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
@@ -61,96 +61,96 @@ void far FUN_6118C(void)
 
     out = 0;
     rec = (event_type - 1) * 7 + event_message_variant;
-    FUN_08C3F("EVENTMSG", 0, g_C2EC, rec, 1, 200);
-    for (in = 0; in < 200 && g_C2EC[in] != 0; in++) {
-        g_C2EE[out] = g_C2EC[in];
-        switch ((unsigned char)g_C2EE[out]) {
+    FUN_08C3F("EVENTMSG", 0, event_message_record, rec, 1, 200);
+    for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
+        event_message_text[out] = event_message_record[in];
+        switch ((unsigned char)event_message_text[out]) {
         case 0x80:
-            FUN_08211(g_C2EE + out, 0, &city_list[event_city]);
-            out = strlen(g_C2EE);
+            FUN_08211(event_message_text + out, 0, &city_list[event_city]);
+            out = strlen(event_message_text);
             break;
         case 0x8B:
-            strcpy(g_C2EE + out, g_0156[city_list[event_city].size]);
-            out = strlen(g_C2EE);
+            strcpy(event_message_text + out, g_0156[city_list[event_city].size]);
+            out = strlen(event_message_text);
             break;
         case 0x81:
-            FUN_08211(g_C2EE + out, 0, &city_list[event_value]);
-            out = strlen(g_C2EE);
+            FUN_08211(event_message_text + out, 0, &city_list[event_value]);
+            out = strlen(event_message_text);
             break;
         case 0x82:
-            strcpy(g_C2EE + out, g_0156[city_list[event_value].size]);
-            out = strlen(g_C2EE);
+            strcpy(event_message_text + out, g_0156[city_list[event_value].size]);
+            out = strlen(event_message_text);
             break;
         case 0x8C:
-            strcpy(g_C2EE + out, wizard_records[event_player].name);
-            out = strlen(g_C2EE);
+            strcpy(event_message_text + out, wizard_records[event_player].name);
+            out = strlen(event_message_text);
             break;
         case 0x83:
-            g_C2EE[out] = 0;
+            event_message_text[out] = 0;
             itoa(event_value, num, 10);
-            strcat(g_C2EE, num);
-            out = strlen(g_C2EE);
+            strcat(event_message_text, num);
+            out = strlen(event_message_text);
             break;
         case 0x89:
-            g_C2EE[out] = 0;
-            strcat(g_C2EE, g_4A34[event_value]);
-            out = strlen(g_C2EE);
+            event_message_text[out] = 0;
+            strcat(event_message_text, mineral_names[event_value]);
+            out = strlen(event_message_text);
             break;
         case 0x8A:
-            FUN_08211(g_C2EE + out, 0, &item_list[event_value]);
-            out = strlen(g_C2EE);
+            FUN_08211(event_message_text + out, 0, &item_list[event_value]);
+            out = strlen(event_message_text);
             break;
         case 0x8F:
             if (event_units_lost > 0) {
-                g_C2EE[out] = 0;
+                event_message_text[out] = 0;
                 itoa(event_units_lost, num, 10);
-                strcat(g_C2EE, num);
-                out = strlen(g_C2EE);
+                strcat(event_message_text, num);
+                out = strlen(event_message_text);
             } else {
-                g_C2EE[out] = 0;
-                strcat(g_C2EE, "no");
-                out = strlen(g_C2EE);
+                event_message_text[out] = 0;
+                strcat(event_message_text, "no");
+                out = strlen(event_message_text);
             }
             break;
         case 0x90:
             if (event_population_lost > 0) {
-                g_C2EE[out] = 0;
+                event_message_text[out] = 0;
                 itoa(event_population_lost, num, 10);
-                strcat(g_C2EE, num);
-                strcat(g_C2EE, " thousand");
-                out = strlen(g_C2EE);
+                strcat(event_message_text, num);
+                strcat(event_message_text, " thousand");
+                out = strlen(event_message_text);
             } else {
-                g_C2EE[out] = 0;
-                strcat(g_C2EE, "no");
-                out = strlen(g_C2EE);
+                event_message_text[out] = 0;
+                strcat(event_message_text, "no");
+                out = strlen(event_message_text);
             }
             break;
         case 0x91:
             if (event_buildings_destroyed > 0) {
-                g_C2EE[out] = 0;
+                event_message_text[out] = 0;
                 itoa(event_buildings_destroyed, num, 10);
-                strcat(g_C2EE, num);
-                out = strlen(g_C2EE);
+                strcat(event_message_text, num);
+                out = strlen(event_message_text);
             } else {
-                g_C2EE[out] = 0;
-                strcat(g_C2EE, "no");
-                out = strlen(g_C2EE);
+                event_message_text[out] = 0;
+                strcat(event_message_text, "no");
+                out = strlen(event_message_text);
             }
             break;
         case 0x93:
             if (event_units_lost != 1) {
-                g_C2EE[out] = 0;
-                strcat(g_C2EE, "s");
-                out = strlen(g_C2EE);
+                event_message_text[out] = 0;
+                strcat(event_message_text, "s");
+                out = strlen(event_message_text);
             } else {
                 out++;
             }
             break;
         case 0x94:
             if (event_buildings_destroyed != 1) {
-                g_C2EE[out] = 0;
-                strcat(g_C2EE, "s");
-                out = strlen(g_C2EE);
+                event_message_text[out] = 0;
+                strcat(event_message_text, "s");
+                out = strlen(event_message_text);
             } else {
                 out++;
             }
@@ -160,7 +160,7 @@ void far FUN_6118C(void)
             break;
         }
     }
-    g_C2EE[out] = 0;
+    event_message_text[out] = 0;
 }
 
 int far FUN_61475(int p1)

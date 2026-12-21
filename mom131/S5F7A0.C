@@ -9,7 +9,7 @@ int event_units_lost;
 int event_buildings_destroyed;
 int event_player; /* 99: every wizard */
 int g_C2E0;
-int event_value; /* a city, an item, gold or a g_4A34 mineral, by event */
+int event_value; /* a city, an item, gold or a mineral_names mineral, by event */
 int event_city;
 int event_type; /* 1 Meteor .. 18 Mana Short */
 int event_message_variant; /* EVENTMSG record within the event's 7: 0 own wizard, 4 another, 3 every wizard, 1 ended */
