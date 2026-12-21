@@ -1,12 +1,13 @@
 """Gives a version's data to the source files that own it.
 
-    datagen_dos.py plan|try|apply [FILE...] [--bss] [--version DIR] [--exe EXE]
+    datagen_dos.py plan|try|apply|name [FILE...] [--bss] [--version DIR] [--exe EXE]
 
 plan builds the version as `match_dos.py verify` does, maps DGROUP as data_dos.py does, and
-gives each run of initialized data that no file yet accounts for to the files that own it: the
-files whose places in the link order fall between the run's neighbours, each taking the globals
-it references, in link order; a run nothing references goes to the file whose data starts where
-it ends, as its first variables (the file before ends with its string literals). The link order
+gives each run of initialized data that no file yet accounts for to the files that own it: of
+the files no other executable builds, those from the run's neighbour before to its neighbour
+after in the link order, each taking the globals it references, in link order; a run nothing
+references goes to the file whose data starts where it ends, as its first variables (the file
+before ends with its string literals), else to the file whose data ends where it starts. The link order
 is the one the files' data shows: of the files matches.json lists for the executable, by the
 address of their code there, the first resident file (WIZARDS.EXE's S068C0), the overlaid files,
 then the other resident files.
@@ -42,7 +43,7 @@ from contextlib import redirect_stdout
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 import link_dos  # noqa: E402
-from data_dos import account  # noqa: E402
+from data_dos import account, publics  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
 from version_dos import Manifest, Symbols, data_name  # noqa: E402
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
@@ -247,9 +248,9 @@ def assign_long(items, cands):
 
 def plan_bss(got, order, own):
     """[(stem, lo, hi, [names])]: the uninitialized data no file defines, given to the files in
-    link order between the files whose data lies before and after it, of own (the files no other
-    executable builds), each taking the globals it references; None as the stem where there is
-    no such file."""
+    link order from the file whose data lies before it to the one after it, of own (the files no
+    other executable builds), each taking the globals it references; None as the stem where there
+    is no such file."""
     acc, refs = got['acc'], references(got['objs'], got['symbols'])
     contrib = [c for c in acc['contrib'] if c[3] == '_BSS']
     rank = {s: i for i, s in enumerate(order)}
@@ -260,8 +261,8 @@ def plan_bss(got, order, own):
             inside.insert(0, (lo, None))
         before = [rank[c[2][:-4]] for c in contrib if c[1] <= lo and c[2][:-4] in rank]
         after = [rank[c[2][:-4]] for c in contrib if c[0] >= hi and c[2][:-4] in rank]
-        cands = [s for s in order[(max(before) + 1 if before else 0):
-                                  (min(after) if after else len(order))] if s in own]
+        cands = [s for s in order[(max(before) if before else 0):
+                                  (min(after) + 1 if after else len(order))] if s in own]
         if not cands:
             out.append((None, lo, hi, [n for _o, n in inside if n]))
             continue
@@ -1010,7 +1011,7 @@ def uninitialized(text):
 
 
 def bss_chains(v):
-    """{file: [[names]]}: for each C file, in each executable that holds it, the globals it
+    """{file: {exe: [names]}}: for each C file, in each executable that holds it, the globals it
     defines uninitialized, in descending address order there: the order in which MOM.H must
     first declare them."""
     man, out = Manifest(v.dir), {}
@@ -1025,12 +1026,12 @@ def bss_chains(v):
                 a = v.addr(n) if exe == v.got['exe'].name else v.syms.address(n, exe)
                 if a is not None:
                     at[n] = a if isinstance(a, int) else a[1]
-            out.setdefault(f, []).append(sorted(at, key=lambda n: -at[n]))
+            out.setdefault(f, {})[exe] = sorted(at, key=lambda n: -at[n])
     return out
 
 
 def bss_order(chains, text):
-    """The names of chains ({file: [[names]]}) in an order every chain keeps, each as near its
+    """The names of chains ({file: {exe: [names]}}) in an order every chain keeps, each as near its
     first declaration in text as that allows: Kahn's sort, taking first the name declared first;
     a name text lacks takes the place of the nearest one its chains place it next to."""
     first = {}
@@ -1039,7 +1040,7 @@ def bss_order(chains, text):
         first.setdefault(m.group(1), m.start())
     preds, succs, key = {}, {}, {}
     for cs in chains.values():
-        for c in cs:
+        for c in cs.values():
             for k, n in enumerate(c):
                 preds.setdefault(n, set())
                 succs.setdefault(n, set())
@@ -1049,7 +1050,7 @@ def bss_order(chains, text):
                 if n in first:
                     key[n] = (first[n], 0)
     for cs in chains.values():
-        for c in cs:
+        for c in cs.values():
             for k, n in enumerate(c):
                 if n not in first:
                     later = [(first[m], k - j) for j, m in enumerate(c) if j > k and m in first]
@@ -1068,8 +1069,25 @@ def bss_order(chains, text):
                 heapq.heappush(ready, (key[m], m))
     if len(out) < len(preds):
         raise Unwritable('no order of MOM.H lays out every executable\'s uninitialized data: '
-                         + ' '.join(sorted(n for n in preds if left[n])[:8]))
+                         + cycle(chains, {n for n in preds if left[n]}))
     return out
+
+
+def cycle(chains, names):
+    """A cycle among names of chains' order constraints, as text naming the file and executable
+    that put each name before the next."""
+    why = {}
+    for f, cs in chains.items():
+        for exe, c in cs.items():
+            for a, b in zip(c, c[1:]):
+                if a in names and b in names:
+                    why.setdefault(a, {}).setdefault(b, f'{f} in {exe}')
+    n, path = next(iter(sorted(names))), []
+    while n not in path:                    # every name left lies on or after a cycle: walk back
+        path.append(n)
+        n = next(a for a in sorted(why) if n in why[a])
+    loop = [n] + path[path.index(n):][::-1]
+    return '; '.join(f'{a} before {b} ({why[a][b]})' for a, b in zip(loop, loop[1:]))
 
 
 def header_text(v):
@@ -1105,7 +1123,7 @@ def header_text(v):
     if order:
         owner = {}
         for f, cs in chains.items():
-            for c in cs:
+            for c in cs.values():
                 for n in c:
                     owner.setdefault(n, f)
         text = text.rstrip() + nl + nl + BSS_NOTE.replace('\n', nl) + nl
@@ -1157,9 +1175,11 @@ def save(v):
 
 
 def bss_main(a, v, owners, cfg):
-    """try/apply --bss: every owner's uninitialized data written, then checked; apply writes
-    only when every file matches."""
+    """try/apply --bss: the uninitialized data of every owner, or of a.files, written, then
+    checked; apply writes only when every file matches."""
     for stem, ((lo, hi, _n),) in owners.items():
+        if a.files and stem not in a.files:
+            continue
         try:
             v.bss.append((stem, write_bss(v, stem, lo, hi)))
         except Unwritable as e:
@@ -1181,9 +1201,50 @@ def bss_main(a, v, owners, cfg):
     return 1 if bad else 0
 
 
+def name_main(v):
+    """name: the publics of placed files get their addresses here; a global named for this
+    executable at the address of another file's public, of the same type, is renamed to it."""
+    exe, at = v.got['exe'].name, v._at
+    pubs = publics(v.got['acc'], v.got['objs'])
+    rename = {}
+    for n, o in sorted(pubs.items(), key=lambda x: x[1]):
+        other = v.got['symbols'].get(('ds', o))
+        if other and other != n:
+            if other != data_name(exe, int(other[-4:], 16)) or v.texts.get(other, ('',))[0] != \
+                    v.texts.get(n, ('',))[0] or v.types.get(other) != v.types.get(n):
+                print(f'{other} names ds:0x{o:04X}, which {n} is: not renamed (types differ, or '
+                      'not named for this executable)')
+                continue
+            rename[other] = n
+        if at.get(n) not in (None, o):
+            print(f'{n} is at ds:0x{o:04X}, symbols.json gives ds:0x{at[n]:04X}: left')
+            continue
+        v.syms.set(n, exe, 'ds', o)
+    for old, new in rename.items():
+        print(f'{old} -> {new}')
+        for f in os.listdir(v.dir):
+            if f.upper().endswith(('.C', '.ASM')) and re.search(rf'\b{old}\b', v.source(f[:-2]
+                                                                if f.upper().endswith('.C')
+                                                                else f[:-4])):
+                stem = os.path.splitext(f)[0]
+                v.src[stem] = re.sub(rf'\b{old}\b', new, v.src[stem])
+        v.drop.add(old)
+    v.syms.names = {n: w for n, w in v.syms.names.items() if n not in rename}
+    v.drop = set(rename)
+    open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
+    for stem, text in v.src.items():
+        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
+    v.syms.save()
+    print(f'{len(rename)} renamed; symbols.json saved')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('command', choices=['plan', 'try', 'apply'])
+    ap.add_argument('command', choices=['plan', 'try', 'apply', 'name'],
+                    help='name: give the globals of placed files their addresses in the '
+                    'executable in symbols.json, and fold this executable\'s names for them into '
+                    'theirs')
     ap.add_argument('files', nargs='*', help='stems, such as S3D460 (default: every owner)')
     ap.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)),
                                                       'mom131'))
@@ -1192,6 +1253,8 @@ def main():
     a = ap.parse_args()
     exe = game_exe(a.exe)
     got = survey(a.version, exe)
+    if a.command == 'name':
+        return name_main(Version(a.version, got))
     man, name = Manifest(a.version), got['exe'].name
     others = [f for e in man.exes() if e != name for f in man.files(e)]
     own = {os.path.splitext(f)[0] for f in man.files(name) if f not in others}

@@ -47,6 +47,63 @@
    FUN_M34B4A sets up the spell-pick grid for realm g_M8E9C: clears 30 help entries, then for each of the g_M2C2C/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in g_M8E0C and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
    FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting g_M8D50 when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
+struct s_M8A42 g_M8A42[6];
+int g_M8D4E;
+int g_M8D50;
+int g_M8D52[11];
+int g_M8D68[11];
+int g_M8D7E[11];
+int g_M8D94[11];
+int g_M8DAA[11];
+int g_M8DC0[11];
+int g_M8DD6;
+int g_M8DD8;
+int g_M8DDA;
+int g_M8DDC;
+int g_M8DDE;
+int g_M8DE0;
+int g_M8DE2;
+char g_M8DE4[2];
+int g_M8DE6[15];
+int g_M8E04;
+int g_M8E06;
+int g_M8E08;
+int g_M8E0A;
+int g_M8E0C[30];
+int g_M8E48;
+int g_M8E4A;
+int g_M8E4C;
+int g_M8E4E;
+int g_M8E50;
+char g_M8E52[22];
+int g_M8E68;
+int g_M8E6A[18];
+int g_M8E8E;
+int g_M8E90;
+int g_M8E92;
+int g_M8E94;
+int g_M8E96;
+int g_M8E98;
+char g_M8E9A[2];
+int g_M8E9C;
+int g_M8E9E;
+int g_M8EA0;
+int g_M8EA2;
+int g_M8EA4;
+char g_M8EA6[4];
+int g_M8EAA;
+int g_M8EAC;
+int g_M8EAE;
+struct s_00EE g_M2ABC[2] = {{1, 0, 0, 0, 0x13F, 199}, {0x1E1F, 0x1C1D, 0x1A1B, 0x1819, 0x654D, 0x6C72}};
+char g_M2AD4[6] = {105, 110, 0, 0, 0, 0};
+int g_M2ADA[15][11] = {{5, 0, 5, 0, 0, 7, 0x6152, 0x6576, 110, 0, 0}, {0, 6, 5, 0, 0, -1, 0x6853, 0x7261, 0x6565, 0, 0}, {0, 0, 0, 5, 5, 15, 0x6F4C, 0x5020, 0x6E61, 0, 0}, {0, 5, 0, 0, 5, 8, 0x614A, 0x6166, 114, 0, 0}, {0, 10, 0, 0, 0, 0, 0x624F, 0x7265, 0x6369, 0, 0}, {0, 0, 5, 0, 5, 11, 0x6A52, 0x6B61, 0, 0, 0}, {0, 0, 0, 9, 0, 5, 0x7353, 0x2773, 0x6172, 0, 0}, {4, 0, 0, 0, 4, 9, 0x6154, 0x7275, 0x6E6F, 0, 0}, {0, 0, 0, 0, 10, 2, 0x7246, 0x7965, 97, 0, 0}, {0, 0, 10, 0, 0, 3, 0x6F48, 0x7572, 115, 0, 0}, {5, 5, 0, 0, 0, 10, 0x7241, 0x6569, 108, 0, 0}, {10, 0, 0, 0, 0, 16, 0x6C54, 0x6C61, 0x636F, 0, 0}, {0, 0, 4, 5, 0, 1, 0x614B, 0x696C, 0, 0, 0}, {0, 5, 0, 5, 0, 17, 0x7543, 0x7473, 0x6D6F, 0, 0}, {0, 0, 0, 0, 0, -1, 2, 3, 4, 5, 6}};
+char g_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
+int g_M2C2C[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+int g_M2C40[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+int g_M2C54[11] = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+struct s_M8A42 g_M2C6A = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10}, {17, 15, 27}, {49, 50, 45, 43, 46, 48, 47, 42, 41, 44}, {56, 60, 65}, {83, 90, 86, 84, 85, 89, 88, 87, 82, 81}, {91, 97, 106}, {130, 129, 126, 127, 125, 124, 122, 123, 128, 121}, {133, 136, 147}, {167, 166, 162, 163, 165, 169, 168, 161, 170, 164}, {174, 175, 184}};
+int g_M2CEC[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
+int g_M2DE8[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12};
 int far FUN_M303A0(void)
 {
     int done;
@@ -185,16 +242,16 @@ void far FUN_M30516(void)
         strcat(name, num);
         strcat(name, ".GAM");
         if (FUN_074B0(name, buf)) {
-            g_M8A12[g_M52FE] = i - 1;
+            g_C99C[g_M52FE] = i - 1;
             g_M52FE++;
         } else {
-            g_M8A12[g_M52FE] = -1;
+            g_C99C[g_M52FE] = -1;
         }
     }
     for (i = 0; i < 8; i++)
         fields[i] = -1000;
     for (i = 0; i < g_M52FE; i++)
-        fields[g_M8A12[i]] = FUN_1DCC9(x, g_M8A12[i] * 15 + 0x2F, x + 0xDC, g_M8A12[i] * 15 + 0x38, g_M303E + 11, -1);
+        fields[g_C99C[i]] = FUN_1DCC9(x, g_C99C[i] * 15 + 0x2F, x + 0xDC, g_C99C[i] * 15 + 0x38, g_M303E + 11, -1);
     g_M8E9E = FUN_1DCC9(0xAC, y, 0xE5, y + 13, g_M303E + 11, -1);
     g_M8E98 = -1;
     done = 0;
@@ -206,7 +263,7 @@ void far FUN_M30516(void)
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
                 for (j = 0; j < g_M52FE; j++) {
-                    if (g_M8A12[j] == i)
+                    if (g_C99C[j] == i)
                         g_M8E98 = i;
                 }
             }
@@ -261,16 +318,16 @@ void far FUN_M308FC(void)
     FUN_0B9E0(0x2A, 0xAA, 0x7B, 0xB8, 0);
     FUN_0B9E0(0xAB, 0xAA, 0x10F, 0xB8, 0);
     for (i = 0; i < g_M52FE; i++) {
-        FUN_13913(x, g_M8A12[i] * 15 + 0x2F, g_M8EA2);
-        if (g_M8A12[i] == g_M8E98) {
+        FUN_13913(x, g_C99C[i] * 15 + 0x2F, g_M8EA2);
+        if (g_C99C[i] == g_M8E98) {
             FUN_0C6BD(3, on);
             ((void (far *)(int, int))FUN_0C57B)(3, 15);
-            FUN_13913(x, g_M8A12[i] * 15 + 0x2E, g_M8E96);
+            FUN_13913(x, g_C99C[i] * 15 + 0x2E, g_M8E96);
         } else {
             FUN_0C6BD(3, off);
             ((void (far *)(int, int))FUN_0C57B)(3, 15);
         }
-        FUN_0CC63(x + 10, g_M8A12[i] * 15 + 0x2F, g_M8814[g_M8A12[i]]);
+        FUN_0CC63(x + 10, g_C99C[i] * 15 + 0x2F, g_M8814[g_C99C[i]]);
     }
     if (g_M52C4 == g_M52C0)
         FUN_13913(0x2C, 0xAC, g_M8E8E);
@@ -884,8 +941,8 @@ int far FUN_M32550(void)
     g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
     g_M8E68 = FUN_08283("NEWGAME.LBX", 0x36, g_998E);
     g_M8E4A = FUN_08283("NEWGAME.LBX", 0x37, g_998E);
-    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
     FUN_181FC(1, g_M2ABC);
@@ -1159,8 +1216,8 @@ int far FUN_M32FED(void)
     g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
     g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
     FUN_181FC(1, g_M2ABC);
     FUN_1E9D3();
@@ -1635,8 +1692,8 @@ int far FUN_M343CF(void)
     g_M8EAC = FUN_08283("NEWGAME.LBX", 0x2B, g_998E);
     for (i = 0; i < 15; i++)
         g_M8DE6[i] = FUN_08283("NEWGAME.LBX", i + 0x18, g_998E);
-    g_M90C8 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
-    g_M90C6 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
+    g_CB08 = FUN_08283("NEWGAME.LBX", 0x2C, g_998E);
+    g_CB06 = FUN_08283("NEWGAME.LBX", 0x2D, g_998E);
     g_M8E96 = FUN_08283("NEWGAME.LBX", 0x34, g_998E);
     g_M8E94 = 0;
     g_M8D50 = 0;

@@ -11,8 +11,9 @@ defines that symbols.json places, and its _DATA else where its bytes (pointer fi
 at exactly one free place. It reports what contradicts the executable (a file's data in two places,
 contributions that overlap, bytes or pointers that differ, a public away from its name's
 address), how many bytes are accounted for, the runs that are not with the globals named in
-them (the N largest, default 20), the named uninitialized globals no file defines, and the link
-order of the files that the places imply.
+them (the N largest, default 20), the named uninitialized globals no file defines, the link
+order of the files that the places imply, the publics of placed files that symbols.json gives no
+address in the executable, and the names symbols.json gives a public's address (aliases).
 """
 import argparse
 import os
@@ -118,6 +119,18 @@ def account(exe, objs, places, symbols):
             'init_end': init_end, 'bss_end': bss_end, 'named': named, 'runs': runs}
 
 
+def publics(acc, objs):
+    """{name: ds offset} of the publics in the _DATA and _BSS of the source files account()
+    placed."""
+    out = {}
+    for s, _e, name, sname in acc['contrib']:
+        obj = objs.get(name) if ' ' not in name else None
+        if obj:
+            k = next(i for i, sg in enumerate(obj.segs) if sg and sg['name'] == sname)
+            out.update((n[1:], s + off) for n, sg, off, _l in obj.pubs if sg == k)
+    return out
+
+
 def report(exe, objs, places, symbols, gaps=20):
     a = account(exe, objs, places, symbols)
     contrib, problems, how, unplaced = a['contrib'], a['problems'], a['how'], a['unplaced']
@@ -146,6 +159,17 @@ def report(exe, objs, places, symbols, gaps=20):
           f'unaccounted uninitialized bytes: {sum(e - s for s, e in runs(init_end, bss_end))}')
     order = [n[:-4] for s, e, n, g in contrib if g == '_DATA' and ' ' not in n]
     print('link order the _DATA places imply: ' + ' '.join(order))
+    at = {n: v for (k, v), n in symbols.items() if k == 'ds'}
+    pubs = publics(a, objs)
+    missing = sorted(n for n in pubs if n not in at)
+    print(f'publics of placed files with no address here: {len(missing)}'
+          + (': ' + ' '.join(missing[:12]) + (' ...' if len(missing) > 12 else '') if missing else ''))
+    for n, o in sorted(pubs.items(), key=lambda x: x[1]):
+        if n in at and at[n] != o:
+            print(f'PROBLEM {n} is at ds:0x{o:04X}, symbols.json gives ds:0x{at[n]:04X}')
+        other = symbols.get(('ds', o))
+        if other and other != n:
+            print(f'ALIAS {other} names ds:0x{o:04X}, which {n} is')
     for p in problems:
         print('PROBLEM ' + p)
 

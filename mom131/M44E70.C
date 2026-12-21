@@ -2,6 +2,9 @@
  * FUN_M44E70: builds the 12 x 8 block grid from the 60 x 40 map: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable cell borders the next block and FUN_D4040 finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set move from the neighbour's side too.
  */
 #include "MOM.H"
+int g_CF9A;
+int g_CF9C;
+char g_M9488[2];
 void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
 {
     int by;

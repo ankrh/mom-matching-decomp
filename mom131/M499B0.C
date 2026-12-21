@@ -2,6 +2,7 @@
    FUN_M49B83 initializes two globals and allocates and clears a 280 by 122 buffer.
  */
 #include "MOM.H"
+int g_M948C;
 
 int g_M38D8 = 0;
 int g_M38DA = 0;
