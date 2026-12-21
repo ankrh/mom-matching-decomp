@@ -26,8 +26,7 @@ int g_9994;
 int g_9996;
 struct s_9998 far *g_9998;
 int g_999C;
-int g_999E;
-char g_99A0[34];
+struct s_999E g_999E[9];
 char g_99C2;
 char g_99C3[14][20];
 char g_9ADB;
@@ -525,7 +524,7 @@ void far FUN_3A900(void)
         for (i = 0; i < g_999C; i++) {
             if (-g_C052[i] == input) {
                 FUN_40375(i, &x1, &y1, &x2, &y2);
-                FUN_49323(((struct s_999E *)&g_999E)[i].f_00, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                FUN_49323(g_999E[i].f_00, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_224B9(FUN_3BAEF, 1);
                 FUN_3CBF2();
                 FUN_3CB30(g_9644);
@@ -967,7 +966,7 @@ int far FUN_3CB90(void)
     if (g_BD8E == -1)
         return 0;
     for (i = 0; i < g_999C; i++) {
-        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        unit = g_999E[i].f_00;
         FUN_40375(i, &x1, &y1, &x2, &y2);
         FUN_498CB(x1, y1, unit, 1);
     }

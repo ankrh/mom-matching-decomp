@@ -383,17 +383,17 @@ int far FUN_4A0CE(void)
     int i, all;
     all = 1;
     for (i = 0; i < g_999C && all == 1; i++)
-        if (((struct s_999E *)&g_999E)[i].f_02 != 0)
+        if (g_999E[i].f_02 != 0)
             all = 0;
     if (all == 1)
         for (i = 0; i < g_999C; i++)
-            ((struct s_999E *)&g_999E)[i].f_02 = 1;
+            g_999E[i].f_02 = 1;
     result = 0;
     check = FUN_4A1D8();
     unused = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = ((struct s_999E *)&g_999E)[i].f_00;
-        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+        unit = g_999E[i].f_00;
+        if (g_999E[i].f_02 == 1) {
             if ((g_9EC2[unit].f_18 & 0x10000000L) ||
                 (g_019C[g_9EC2[unit].f_05].f_1E & 4) ||
                 FUN_51F32(unit) == 1 || check != 0)
@@ -406,7 +406,7 @@ int far FUN_4A0CE(void)
     }
     if (all == 1)
         for (i = 0; i < g_999C; i++)
-            ((struct s_999E *)&g_999E)[i].f_02 = 0;
+            g_999E[i].f_02 = 0;
     return result;
 }
 
@@ -414,7 +414,7 @@ int far FUN_4A1D8(void)
 {
     int result, unit, city;
     result = 0;
-    unit = g_999E;
+    unit = g_999E[0].f_00;
     city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 0);
     if (city == -1)
         city = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, 1);
@@ -430,8 +430,8 @@ int far FUN_4A278(void)
     best = 1000;
     found = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = ((struct s_999E *)&g_999E)[i].f_00;
-        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+        unit = g_999E[i].f_00;
+        if (g_999E[i].f_02 == 1) {
             if (g_9EC2[unit].f_08 < best)
                 best = g_9EC2[unit].f_08;
             if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
@@ -458,7 +458,7 @@ int far FUN_4A356(void)
     best = 1000;
     found = 0;
     for (i = 0; i < g_999C; i++) {
-        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        unit = g_999E[i].f_00;
         if (g_9EC2[unit].f_08 < best)
             best = g_9EC2[unit].f_08;
         if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
@@ -473,7 +473,7 @@ int far FUN_4A356(void)
     }
     if (found == 1 && g_9EC2[selected].f_08 > 0) {
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            unit = g_999E[i].f_00;
             if (g_9EC2[unit].f_08 < 1 && FUN_51C3C(unit) != 1) {
                 g_9EC2[unit].f_08 = 1;
                 g_9EC2[unit].f_07 = 0;

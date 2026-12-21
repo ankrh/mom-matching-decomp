@@ -2718,7 +2718,8 @@ extern char g_9B42;
 extern struct s_9AF2 g_9AF2[];
 extern signed char g_9AF0;
 extern char g_9ADC[], g_9ADB, g_99C3[][20], g_99C2, g_99A0[];
-extern int g_999E, g_999C;
+extern struct s_999E g_999E[];
+extern int g_999C;
 /* M05A00.C */
 extern char g_M61BC[];
 /* S3A900.C */

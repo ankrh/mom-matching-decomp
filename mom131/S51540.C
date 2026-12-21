@@ -24,24 +24,24 @@ void far FUN_51540(int * p1)
 
     none = 1;
     for (i = 0; i < g_999C && none == 1; i++) {
-        if (((struct s_999E *)&g_999E)[i].f_02 != 0) none = 0;
+        if (g_999E[i].f_02 != 0) none = 0;
     }
     if (none == 1) {
         for (i = 0; i < g_999C; i++) {
-            ((struct s_999E *)&g_999E)[i].f_02 = 1;
+            g_999E[i].f_02 = 1;
         }
     }
     n = 0;
     for (i = 0; i < g_999C; i++) {
-        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
-            list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+        if (g_999E[i].f_02 == 1) {
+            list[n] = g_999E[i].f_00;
             n++;
         }
     }
     FUN_515F8(p1, list, n);
     if (none == 1) {
         for (i = 0; i < g_999C; i++) {
-            ((struct s_999E *)&g_999E)[i].f_02 = 0;
+            g_999E[i].f_02 = 0;
         }
     }
 }

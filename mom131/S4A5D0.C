@@ -170,7 +170,7 @@ int far FUN_4AC99(int unit)
     n = g_999C;
     count = 0;
     for (i = 0; i < n; i++) {
-        units[i] = ((struct s_999E *)&g_999E)[i].f_00;
+        units[i] = g_999E[i].f_00;
         if (g_9EC2[units[i]].f_0B == 3)
             count++;
     }

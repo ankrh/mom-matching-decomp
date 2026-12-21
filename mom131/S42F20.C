@@ -16,7 +16,7 @@
  *   g_974C, g_974A and g_BD8C.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
- * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from g_9EC2[g_999E]'s x, y in
+ * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from g_9EC2[g_999E[0].f_00]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
  *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
@@ -281,7 +281,7 @@ void far FUN_42F20(void)
         if (input == k_2E16) {
         }
         if (input == k_2E1E && g_999C > 0) {
-            unit = g_999E;
+            unit = g_999E[0].f_00;
             g_BD86 = g_9EC2[unit].f_02;
             FUN_4E4C0(&g_BD8A, &g_BD88, g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
             FUN_4A5FE();
@@ -437,7 +437,7 @@ void far FUN_42F20(void)
                 FUN_44927();
                 FUN_06DC3();
                 FUN_4AC47(i, &x, &y, &x2, &y2);
-                FUN_49323(((long *)&g_999E)[i], x, y, x + 18, y + 18);
+                FUN_49323(g_999E[i].f_00, x, y, x + 18, y + 18);
                 FUN_224B9(FUN_44927, 1);
                 FUN_4A5E7();
                 FUN_44F1A();
@@ -527,7 +527,7 @@ void far FUN_42F20(void)
             if (count < 1) {
                 FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 3, (g_BD8A + g_9750) % 60,
                     (g_BD88 + g_974E) % 40);
-                unit = g_999E;
+                unit = g_999E[0].f_00;
                 FUN_4AC99(unit);
                 if (g_C066 < 1) {
                     FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 0, (g_BD8A + g_9750) % 60,
@@ -539,7 +539,7 @@ void far FUN_42F20(void)
             }
             if (g_C068 == 1) {
                 g_C088 = 1;
-                unit = g_999E;
+                unit = g_999E[0].f_00;
                 if (g_9EC2[unit].f_02 == g_BD86) {
                     dy = g_9EC2[unit].f_01;
                     if (dy >= g_BD88 && g_BD88 + 10 > dy) {
@@ -569,13 +569,13 @@ void far FUN_42F20(void)
                     y = g_BD88 + g_974E;
                     if (FUN_49009(x, y, g_BD86) == 0) {
                         if (FUN_4A0CE() == 0) {
-                            if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
+                            if (g_9EC2[g_999E[0].f_00].f_02 == g_BD86 || g_9EC2[g_999E[0].f_00].f_14 == 1) {
                                 FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                             } else {
                                 FUN_CF636("The selected units cannot move on this plane.");
                             }
                         } else {
-                            if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
+                            if (g_9EC2[g_999E[0].f_00].f_02 == g_BD86 || g_9EC2[g_999E[0].f_00].f_14 == 1) {
                                 FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                             } else {
                                 FUN_CF636("The selected units cannot move on this plane.");
@@ -933,36 +933,36 @@ void far FUN_449C0(int dir)
     }
     switch (dir) {
     case 1:
-        x = (g_9EC2[g_999E].f_00 - 1) % 60;
-        y = g_9EC2[g_999E].f_01 + 1;
+        x = (g_9EC2[g_999E[0].f_00].f_00 - 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01 + 1;
         break;
     case 2:
-        x = g_9EC2[g_999E].f_00;
-        y = g_9EC2[g_999E].f_01 + 1;
+        x = g_9EC2[g_999E[0].f_00].f_00;
+        y = g_9EC2[g_999E[0].f_00].f_01 + 1;
         break;
     case 3:
-        x = (g_9EC2[g_999E].f_00 + 1) % 60;
-        y = g_9EC2[g_999E].f_01 + 1;
+        x = (g_9EC2[g_999E[0].f_00].f_00 + 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01 + 1;
         break;
     case 4:
-        x = (g_9EC2[g_999E].f_00 - 1) % 60;
-        y = g_9EC2[g_999E].f_01;
+        x = (g_9EC2[g_999E[0].f_00].f_00 - 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01;
         break;
     case 6:
-        x = (g_9EC2[g_999E].f_00 + 1) % 60;
-        y = g_9EC2[g_999E].f_01;
+        x = (g_9EC2[g_999E[0].f_00].f_00 + 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01;
         break;
     case 7:
-        x = (g_9EC2[g_999E].f_00 - 1) % 60;
-        y = g_9EC2[g_999E].f_01 - 1;
+        x = (g_9EC2[g_999E[0].f_00].f_00 - 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01 - 1;
         break;
     case 8:
-        x = g_9EC2[g_999E].f_00;
-        y = g_9EC2[g_999E].f_01 - 1;
+        x = g_9EC2[g_999E[0].f_00].f_00;
+        y = g_9EC2[g_999E[0].f_00].f_01 - 1;
         break;
     case 9:
-        x = (g_9EC2[g_999E].f_00 + 1) % 60;
-        y = g_9EC2[g_999E].f_01 - 1;
+        x = (g_9EC2[g_999E[0].f_00].f_00 + 1) % 60;
+        y = g_9EC2[g_999E[0].f_00].f_01 - 1;
         break;
     }
     if (y < 0) {
@@ -973,7 +973,7 @@ void far FUN_449C0(int dir)
     }
     if (FUN_4A0CE() == 0) {
         FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
-    } else if (g_9EC2[g_999E].f_02 == g_BD86 || g_9EC2[g_999E].f_14 == 1) {
+    } else if (g_9EC2[g_999E[0].f_00].f_02 == g_BD86 || g_9EC2[g_999E[0].f_00].f_14 == 1) {
         FUN_46AAC(x, y, g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
     } else {
         FUN_CF636("The selected units cannot move on this plane.");

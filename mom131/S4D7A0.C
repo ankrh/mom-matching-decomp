@@ -5,7 +5,7 @@
  * FUN_4D9D7 sets g_9442 to -1.
  * FUN_4D9E2 sets g_9442 to -2.
  * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DA0B: unless g_9442 is -2 or the current unit (g_9EC2[g_999E[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible g_9EC2 unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
@@ -151,9 +151,9 @@ void far FUN_4DA0B(int p1, int p2, int plane)
 
     if (g_9442 == -2)
         return;
-    if (g_9EC2[g_999E].f_03 == -1)
+    if (g_9EC2[g_999E[0].f_00].f_03 == -1)
         return;
-    u = g_999E;
+    u = g_999E[0].f_00;
     if (g_9EC2[u].f_02 != plane && g_9EC2[u].f_14 != 1)
         return;
     x = g_9EC2[u].f_00;
@@ -168,15 +168,15 @@ void far FUN_4DA0B(int p1, int p2, int plane)
     if (r == 1) {
         k = 0;
         for (i = 0; i < g_999C; i++) {
-            if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
+            if (g_999E[i].f_02 == 1) {
                 k = i;
                 break;
             }
         }
-        u = ((struct s_999E *)&g_999E)[k].f_00;
+        u = g_999E[k].f_00;
         FUN_498CB(x, y, u, 2);
     }
-    u = g_999E;
+    u = g_999E[0].f_00;
     FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C,
               g_9EC2[u].f_00, g_9EC2[u].f_01, 1);
 }
@@ -365,7 +365,7 @@ void far FUN_4E3F2(void)
     register int i;
     int u;
     for (i = 0; i < g_999C; i++) {
-        u = ((struct s_999E *)&g_999E)[i].f_00;
+        u = g_999E[i].f_00;
         g_9EC2[u].f_12 = 0;
     }
 }

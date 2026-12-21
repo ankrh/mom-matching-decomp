@@ -30,7 +30,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     chosen = -1;
     if (p1 == g_BD8C) {
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            unit = g_999E[i].f_00;
             if (g_9EC2[unit].f_0B == 3) chosen = unit;
             else { chosen = -1; break; }
         }
@@ -58,20 +58,20 @@ void far FUN_486FD(void)
 
     for (pass = 0; pass < g_999C; pass++) {
         for (i = 0; i < g_999C - 1; i++) {
-            unit1 = ((struct s_999E *)&g_999E)[i].f_00;
-            unit2 = ((struct s_999E *)&g_999E)[i + 1].f_00;
+            unit1 = g_999E[i].f_00;
+            unit2 = g_999E[i + 1].f_00;
             score1 = g_019C[g_9EC2[unit1].f_05].f_02 + g_019C[g_9EC2[unit1].f_05].f_03;
             score2 = g_019C[g_9EC2[unit2].f_05].f_02 + g_019C[g_9EC2[unit2].f_05].f_03;
             if (g_019C[g_9EC2[unit1].f_05].f_14 > 0) score1 = 50;
             if (g_019C[g_9EC2[unit2].f_05].f_14 > 0) score2 = 50;
             if (score1 < score2)
-                FUN_10303((char *)&((struct s_999E *)&g_999E)[i], (char *)&((struct s_999E *)&g_999E)[i + 1], 4);
+                FUN_10303((char *)&g_999E[i], (char *)&g_999E[i + 1], 4);
         }
     }
-    g_BD8E = g_999E;
+    g_BD8E = g_999E[0].f_00;
     for (i = 0; i < g_999C; i++) {
-        if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
-            g_BD8E = ((struct s_999E *)&g_999E)[i].f_00;
+        if (g_999E[i].f_02 == 1) {
+            g_BD8E = g_999E[i].f_00;
             break;
         }
     }
@@ -84,20 +84,20 @@ void far FUN_48876(int p1, int p2, int p3, int p4)
     register int unit;
     count = 0;
     for (i = 0; i < 9; i++)
-        ((struct s_999E *)&g_999E)[i].f_02 = 0;
+        g_999E[i].f_02 = 0;
     for (i = 0; i < g_BD92; i++) {
         unit = i;
         if (g_9EC2[unit].f_03 == p1 && g_9EC2[unit].f_00 == p3
             && g_9EC2[unit].f_01 == p4 && g_9EC2[unit].f_03 != -1
             && (g_9EC2[unit].f_02 == p2 || g_9EC2[unit].f_14 == 1)) {
-            ((struct s_999E *)&g_999E)[count].f_00 = unit;
+            g_999E[count].f_00 = unit;
             if (g_9EC2[unit].f_08 > 0 && g_9EC2[unit].f_07 == 0) {
-                ((struct s_999E *)&g_999E)[count].f_02 = 1;
+                g_999E[count].f_02 = 1;
                 if (g_9EC2[unit].f_0B == 5)
                     g_9EC2[unit].f_0B = 0;
             }
             if (g_9EC2[unit].f_0B == 8)
-                ((struct s_999E *)&g_999E)[count].f_02 = 0;
+                g_999E[count].f_02 = 0;
             count++;
         }
     }
@@ -203,12 +203,12 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
     case 1:
     case 2:
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
-            if (((struct s_999E *)&g_999E)[i].f_02 != 0 && g_9EC2[unit].f_08 > 0
+            unit = g_999E[i].f_00;
+            if (g_999E[i].f_02 != 0 && g_9EC2[unit].f_08 > 0
                 && g_9EC2[unit].f_07 == 0) {
                 g_9EC2[unit].f_0B = p5;
                 g_9EC2[unit].f_07 = 1;
-                ((struct s_999E *)&g_999E)[i].f_02 = 0;
+                g_999E[i].f_02 = 0;
                 g_9EC2[unit].f_09 = 0;
                 g_9EC2[unit].f_0A = 0;
                 count++;
@@ -217,11 +217,11 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     case 4:
         for (i = 0; i < g_999C; i++) {
-            if (((struct s_999E *)&g_999E)[i].f_02 == 1
-                && g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3
-                && g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 8) {
-                unit = ((struct s_999E *)&g_999E)[i].f_00;
-                ((struct s_999E *)&g_999E)[i].f_02 = 0;
+            if (g_999E[i].f_02 == 1
+                && g_9EC2[g_999E[i].f_00].f_0B != 3
+                && g_9EC2[g_999E[i].f_00].f_0B != 8) {
+                unit = g_999E[i].f_00;
+                g_999E[i].f_02 = 0;
                 g_9EC2[unit].f_07 = 1;
                 g_9EC2[unit].f_0B = 4;
                 g_9EC2[unit].f_1C = -1;
@@ -233,11 +233,11 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     case 5:
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
-            if (((struct s_999E *)&g_999E)[i].f_02 != 0 && g_9EC2[unit].f_08 > 0
+            unit = g_999E[i].f_00;
+            if (g_999E[i].f_02 != 0 && g_9EC2[unit].f_08 > 0
                 && g_9EC2[unit].f_07 == 0) {
                 g_9EC2[unit].f_0B = 5;
-                ((struct s_999E *)&g_999E)[i].f_02 = 0;
+                g_999E[i].f_02 = 0;
                 g_9EC2[unit].f_09 = 0;
                 g_9EC2[unit].f_0A = 0;
             }
@@ -245,11 +245,11 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     case 0:
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            unit = g_999E[i].f_00;
             g_9EC2[unit].f_0B = 0;
             g_9EC2[unit].f_1C = -1;
             if (g_9EC2[unit].f_08 > 0) {
-                ((struct s_999E *)&g_999E)[i].f_02 = 1;
+                g_999E[i].f_02 = 1;
                 g_9EC2[unit].f_07 = 0;
             } else {
                 g_9EC2[unit].f_0B = 4;
@@ -261,7 +261,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     case 3:
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            unit = g_999E[i].f_00;
             if (g_9EC2[unit].f_0B == 4 || g_9EC2[unit].f_0B == 3 || g_9EC2[unit].f_0B == 0) {
                 g_9EC2[unit].f_0B = 3;
                 g_9EC2[unit].f_09 = p6;
@@ -272,11 +272,11 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     case 8:
         for (i = 0; i < g_999C; i++) {
-            if (((struct s_999E *)&g_999E)[i].f_02 == 1) {
-                unit = ((struct s_999E *)&g_999E)[i].f_00;
+            if (g_999E[i].f_02 == 1) {
+                unit = g_999E[i].f_00;
                 type = g_9EC2[unit].f_05;
                 if (g_019C[type].f_1E & 0x4000) {
-                    ((struct s_999E *)&g_999E)[i].f_02 = 0;
+                    g_999E[i].f_02 = 0;
                     g_9EC2[unit].f_07 = 1;
                     g_9EC2[unit].f_0B = 8;
                     g_9EC2[unit].f_08 = 0;
@@ -317,22 +317,22 @@ int far FUN_49009(int p1, int p2, int p3)
         return 0;
     count = 0;
     result = 0;
-    unit = g_999E;
+    unit = g_999E[0].f_00;
     city2 = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
     if (city2 != -1 && g_9CBC[city2].f_11 == g_9CBC[city1].f_11
         && g_9CBC[city2].f_12 == g_9CBC[city1].f_12
         && g_9CBC[city2].f_43[0x52 - 0x43] == 1
         && g_9CBC[city1].f_43[0x52 - 0x43] == 1) {
         for (i = 0; i < g_999C; i++) {
-            unit = ((struct s_999E *)&g_999E)[i].f_00;
-            if (g_9EC2[unit].f_07 == 0 && ((struct s_999E *)&g_999E)[i].f_02 == 1
+            unit = g_999E[i].f_00;
+            if (g_9EC2[unit].f_07 == 0 && g_999E[i].f_02 == 1
                 && g_9EC2[unit].f_08 > 0)
                 count++;
         }
         if (count + cnt <= 9) {
             for (i = 0; i < g_999C; i++) {
-                unit = ((struct s_999E *)&g_999E)[i].f_00;
-                if (g_9EC2[unit].f_07 == 0 && ((struct s_999E *)&g_999E)[i].f_02 == 1
+                unit = g_999E[i].f_00;
+                if (g_9EC2[unit].f_07 == 0 && g_999E[i].f_02 == 1
                     && g_9EC2[unit].f_08 > 0) {
                     g_9EC2[unit].f_00 = g_9CBC[city1].f_0F;
                     g_9EC2[unit].f_01 = g_9CBC[city1].f_10;
