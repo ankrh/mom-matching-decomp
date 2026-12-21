@@ -120,7 +120,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
     n = 0;
     hero = unit_list[unit].unit_type;
     owner = unit_list[unit].owner;
-    strcpy(list->names[n], g_3F52[unit_list[unit].level]);
+    strcpy(list->names[n], hero_level_names[unit_list[unit].level]);
     list->enchantments[n] = -1L;
     list->pictures[n] = g_97F8[102 + unit_list[unit].level];
     list->help_entries[n] = 0x215 + unit_list[unit].level;
