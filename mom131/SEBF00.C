@@ -1,22 +1,136 @@
-/* FUN_EC474: draws the screen and highlights the selected control.
+/* FUN_EBF00: runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens settings or starts a new game.
+ * FUN_EC474: draws the screen and highlights the selected control.
  * FUN_EC64B: loads help entry 27 of hlpentry.lbx into g_BB7A and shows it.
  * FUN_EC67E: initializes game state and clears per-player and record entries.
  */
 #include "MOM.H"
 void far FUN_EBF00(void)
 {
-    "LOAD.LBX";
-    "SAVE";
-    ".GAM";
-    "\033";
-    "MAGIC.EXE";
-    "JENNY";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int done, j, esc, input, x, drawn, load;
+    int fields[8];
+    char name[16];
+    char num[16];
+    char ffblk[20];
+    int i, y;
+    load = 0;
+    g_C9B8 = 1;
+    if (g_60E0 != 3) {
+        FUN_06E38();
+        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        FUN_12778();
+        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        FUN_1278A();
+        FUN_0F19E(1, -1);
+    } else if (g_60E0 != 3) g_60E0 = -1;
+    g_C9CA = FUN_08266("LOAD.LBX", 0, g_998E);
+    g_C9C8 = FUN_08283("LOAD.LBX", 2, g_998E);
+    g_C9C6 = FUN_08283("LOAD.LBX", 1, g_998E);
+    g_D496 = FUN_08283("LOAD.LBX", 3, g_998E);
+    g_C9C4 = FUN_08283("LOAD.LBX", 4, g_998E);
+    g_C9BA = FUN_08283("LOAD.LBX", 6, g_998E);
+    g_C99A = FUN_08283("LOAD.LBX", 7, g_998E);
+    g_C9C2 = FUN_08283("LOAD.LBX", 9, g_998E);
+    g_C9BC = FUN_08283("LOAD.LBX", 10, g_998E);
+    g_C9C0 = FUN_08283("LOAD.LBX", 12, g_998E);
+    g_C9BE = 0;
+    for (i = 1; i < 9; i++) {
+        FUN_06637(name, "SAVE");
+        FUN_05CD0(i, num, 10);
+        FUN_065FE(name, num);
+        FUN_065FE(name, ".GAM");
+        if (FUN_074B0(name, ffblk) != 0) {
+            g_C99C[g_C9BE] = i - 1;
+            g_C9BE++;
+        } else g_C99C[g_C9BE] = -1;
+    }
+    done = 0;
+    g_C9B2 = -1;
+    g_C9B4 = -1;
+    drawn = 0;
+    x = 0x2b;
+    y = 0xab;
+    FUN_181FC(1, (int)g_60D4);
+    FUN_1E9D3();
+    esc = FUN_1DF57("\033");
+    g_C9AE = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);
+    g_C9B6 = FUN_1DCC9(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
+    g_C9AC = FUN_1DCC9(0x7a, y, 0x9f, y + 0xd, "", -1);
+    g_C9B0 = FUN_1DCC9(0xe7, y, 0x10e, y + 0xd, "", -1);
+    g_C980 = FUN_1DCC9(0xac, y, 0xe5, y + 0xd, "", -1);
+    FUN_0DE88(3, 1, 3);
+    for (i = 0; i < 8; i++)
+        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, g_BDDE[i], 0x13, 0, g_C9BC, -1);
+    g_C9B2 = -1;
+    done = 0;
+    FUN_224B9(0x20, 0x500, 1);
+    FUN_EC64B();
+    while (done == 0) {
+        input = FUN_1FC38();
+        FUN_07246();
+        for (i = 0; i < 8; i++) {
+            if (fields[i] == input) {
+                g_C9B4 = i;
+                g_C9B2 = -1;
+                for (j = 0; j < g_C9BE; j++)
+                    if (g_C99C[j] == i) g_C9B2 = i;
+            }
+        }
+        if (input == g_C9AE) {
+            g_60E0 = -1;
+            FUN_07241();
+            FUN_37F90(8);
+            FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+            done = 1;
+        }
+        if (input == g_C9B0 || input == esc) {
+            g_60E0 = -1;
+            done = 1;
+        }
+        if (input == g_C9B6 && g_C9B2 >= 0) {
+            g_60E0 = -1;
+            FUN_1A147();
+            FUN_38388(g_C9B2);
+            load = 1;
+            done = 1;
+        }
+        if (input == g_C9AC && g_C9B4 >= 0) {
+            g_60E0 = -1;
+            FUN_37F90(g_C9B4);
+            done = 1;
+        }
+        if (input == g_C980) {
+            g_60E0 = 2;
+            FUN_9FE90();
+            done = 1;
+        }
+        if (done == 0) {
+            FUN_EC474();
+            FUN_225C1();
+            if (g_C9B8 != 0 && drawn == 0) {
+                FUN_127E3();
+                if (g_60E0 != 3) FUN_06E70();
+                drawn = 1;
+            }
+            FUN_0726C(1);
+        }
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    if (g_60E0 == -1) g_9990 = 5;
+    if (g_9990 == 5) {
+        g_9C8E = 2;
+        FUN_06E38();
+        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        FUN_12778();
+        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        FUN_1278A();
+        FUN_0F19E(0, -1);
+        FUN_0F3BB(0, 0xff);
+        FUN_0F29D();
+        FUN_0F4D3(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
+    }
+    if (load == 1) FUN_EC67E();
 }
 
 void far FUN_EC474(void)
