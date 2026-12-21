@@ -52,33 +52,33 @@ int group_grid_top;
 int group_grid_left;
 int minimap_picture;
 int g_C088;
-int g_2E10 = 0;
-int g_2E12 = 0;
-int g_2E14 = 0;
-char g_2E16[1] = {88};
-char g_2E17[1] = {0};
-char g_2E18[2] = "!";
-char g_2E1A[2] = "@";
-char g_2E1C[2] = "#";
-char g_2E1E[2] = "C";
-char g_2E20[2] = "T";
-char g_2E22[2] = "N";
-char g_2E24[2] = "P";
-char g_2E26[2] = "Q";
-char g_2E28[2] = "U";
-char g_2E2A[2] = {26, 0};
-char g_2E2C[2] = {3, 0};
-char g_2E2E[2] = {25, 0};
-char g_2E30[2] = {1, 0};
-char g_2E32[2] = {2, 0};
-char g_2E34[2] = {28, 0};
-char g_2E36[2] = {4, 0};
-char g_2E38[2] = {29, 0};
-char g_2E3A[2] = {23, 0};
-char g_2E3C[2] = {14, 0};
-char g_2E3E[2] = {15, 0};
-char g_2E40[2] = {16, 0};
-char g_2E42[2] = {17, 0};
+int debug_strategic_combat = 0; /* debug key K flips it with strategic_combat_only; never read */
+int debug_auto_end_turn = 0; /* debug key A: 1 ends each turn by itself after a few idle loops, with no random events */
+int starting_city_named = 0; /* 1 once the player has named the starting city */
+char x_hotkey[1] = {88};
+char no_label[1] = {0};
+char exclamation_hotkey[2] = "!";
+char at_sign_hotkey[2] = "@";
+char number_sign_hotkey[2] = "#";
+char center_hotkey[2] = "C";
+char debug_t_hotkey[2] = "T";
+char next_turn_hotkey[2] = "N";
+char plane_hotkey[2] = "P";
+char deselect_q_hotkey[2] = "Q";
+char deselect_u_hotkey[2] = "U";
+char move_up_left_hotkey[2] = {26, 0};
+char move_up_hotkey[2] = {3, 0};
+char move_up_right_hotkey[2] = {25, 0};
+char move_left_hotkey[2] = {1, 0};
+char move_right_hotkey[2] = {2, 0};
+char move_down_left_hotkey[2] = {28, 0};
+char move_down_hotkey[2] = {4, 0};
+char move_down_right_hotkey[2] = {29, 0};
+char save_game_hotkey[2] = {23, 0};
+char surveyor_hotkey[2] = {14, 0};
+char cartographer_hotkey[2] = {15, 0};
+char apprentice_hotkey[2] = {16, 0};
+char historian_hotkey[2] = {17, 0};
 
 void far FUN_42F20(void)
 {
@@ -178,30 +178,30 @@ void far FUN_42F20(void)
         FUN_07246();
         FUN_1E9D3();
         FUN_44287();
-        k_2E16 = FUN_1DF57(g_2E16);
+        k_2E16 = FUN_1DF57(x_hotkey);
         k_none = -1000;
-        k_2E18 = FUN_1DF57(g_2E18);
-        k_2E1A = FUN_1DF57(g_2E1A);
-        k_2E1C = FUN_1DF57(g_2E1C);
-        k_2E1E = FUN_1DF57(g_2E1E);
-        k_2E20 = FUN_1D577(g_2E20);
-        k_2E22 = FUN_1D577(g_2E22);
-        k_2E24 = FUN_1D577(g_2E24);
-        k_2E26 = FUN_1DF57(g_2E26);
-        k_2E28 = FUN_1DF57(g_2E28);
-        k_2E2A = FUN_1DF57(g_2E2A);
-        k_2E2C = FUN_1DF57(g_2E2C);
-        k_2E2E = FUN_1DF57(g_2E2E);
-        k_2E30 = FUN_1DF57(g_2E30);
-        k_2E32 = FUN_1DF57(g_2E32);
-        k_2E34 = FUN_1DF57(g_2E34);
-        k_2E36 = FUN_1DF57(g_2E36);
-        k_2E38 = FUN_1DF57(g_2E38);
-        k_2E3A = FUN_1DF57(g_2E3A);
-        k_2E3C = FUN_1DF57(g_2E3C);
-        k_2E3E = FUN_1DF57(g_2E3E);
-        k_2E40 = FUN_1DF57(g_2E40);
-        k_2E42 = FUN_1DF57(g_2E42);
+        k_2E18 = FUN_1DF57(exclamation_hotkey);
+        k_2E1A = FUN_1DF57(at_sign_hotkey);
+        k_2E1C = FUN_1DF57(number_sign_hotkey);
+        k_2E1E = FUN_1DF57(center_hotkey);
+        k_2E20 = FUN_1D577(debug_t_hotkey);
+        k_2E22 = FUN_1D577(next_turn_hotkey);
+        k_2E24 = FUN_1D577(plane_hotkey);
+        k_2E26 = FUN_1DF57(deselect_q_hotkey);
+        k_2E28 = FUN_1DF57(deselect_u_hotkey);
+        k_2E2A = FUN_1DF57(move_up_left_hotkey);
+        k_2E2C = FUN_1DF57(move_up_hotkey);
+        k_2E2E = FUN_1DF57(move_up_right_hotkey);
+        k_2E30 = FUN_1DF57(move_left_hotkey);
+        k_2E32 = FUN_1DF57(move_right_hotkey);
+        k_2E34 = FUN_1DF57(move_down_left_hotkey);
+        k_2E36 = FUN_1DF57(move_down_hotkey);
+        k_2E38 = FUN_1DF57(move_down_right_hotkey);
+        k_2E3A = FUN_1DF57(save_game_hotkey);
+        k_2E3C = FUN_1DF57(surveyor_hotkey);
+        k_2E3E = FUN_1DF57(cartographer_hotkey);
+        k_2E40 = FUN_1DF57(apprentice_hotkey);
+        k_2E42 = FUN_1DF57(historian_hotkey);
         k_2E44 = FUN_1DF57("\022");
         k_2E46 = FUN_1DF57("\023");
         k_2E48 = FUN_1DF57("\024");
@@ -256,7 +256,7 @@ void far FUN_42F20(void)
             FUN_44956();
         }
         if (input == k_2E50 && FUN_1130D() == 0) {
-            g_2E12 = 1 - g_2E12;
+            debug_auto_end_turn = 1 - debug_auto_end_turn;
         }
         if (input == k_2E24) {
             for (i = 1; i < num_players; i++) {
@@ -265,7 +265,7 @@ void far FUN_42F20(void)
         }
         if (input == k_2E4E && FUN_1130D() == 0) {
             strategic_combat_only = 1 - strategic_combat_only;
-            g_2E10 = 1 - g_2E10;
+            debug_strategic_combat = 1 - debug_strategic_combat;
         }
         if (input == k_2E1C && FUN_1130D() == 0) {
         }
@@ -689,7 +689,7 @@ void far FUN_42F20(void)
             FUN_D24E0();
             redraw = 1;
         }
-        if (g_2E12 == 1 && input == 0) {
+        if (debug_auto_end_turn == 1 && input == 0) {
             if (idle > 5) {
                 done = -1;
                 g_9990 = 0xA;
@@ -703,13 +703,13 @@ void far FUN_42F20(void)
         if (done == 0 && redraw == 0) {
             FUN_44927();
             if (game_turn == 0) {
-                if (g_2E14 == 0) {
+                if (starting_city_named == 0) {
                     FUN_3C94E(0);
                     FUN_224B9(FUN_44927, 1);
-                    g_2E14 = 1;
+                    starting_city_named = 1;
                 }
             } else {
-                g_2E14 = 1;
+                starting_city_named = 1;
             }
             FUN_CDC3F();
             FUN_7DADA();
@@ -750,7 +750,7 @@ void far FUN_44287(void)
     if (num_cur_group_units > 0) {
         FUN_448C7();
     } else if (all_units_moved == 1) {
-        next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
+        next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
     }
     if (g_BD8A == g_974C && g_BD88 == g_974A) {
         g_9740 = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &g_9750, &g_974E, -1);
@@ -765,20 +765,20 @@ void far FUN_44287(void)
 void far FUN_443D1(void)
 {
     if (num_cur_group_units > 0) {
-        done_control = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, "D", -1);
-        patrol_control = FUN_1DB79(0x118, 0xB0, g_2E17, g_9968, g_2E17, -1);
-        wait_control = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
+        done_control = FUN_1DB79(0xF6, 0xB0, no_label, g_9964, "D", -1);
+        patrol_control = FUN_1DB79(0x118, 0xB0, no_label, g_9968, no_label, -1);
+        wait_control = FUN_1DB79(0xF6, 0xBA, no_label, g_9966, "W", -1);
         special_action_control = -1000;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_995E, g_2E17, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_995E, no_label, -1);
                 break;
             case 9:
-                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_995C, g_2E17, -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_995C, no_label, -1);
                 break;
             default:
-                special_action_control = FUN_1DB79(0x118, 0xBA, g_2E17, g_9962, "B", -1);
+                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, g_9962, "B", -1);
                 break;
             }
         }
@@ -789,7 +789,7 @@ void far FUN_443D1(void)
         wait_control = -1000;
         special_action_control = -1000;
         if (all_units_moved == 0) {
-            wait_control = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
+            wait_control = FUN_1DB79(0xF6, 0xBA, no_label, g_9966, "W", -1);
         }
     }
 }
@@ -846,13 +846,13 @@ void far FUN_444EF(void)
 
 void far FUN_446DA(void)
 {
-    game_control = FUN_1DB79(7, 4, g_2E17, g_9972, "G", -1);
-    spells_control = FUN_1DB79(0x2F, 4, g_2E17, g_996A, "S", -1);
-    armies_control = FUN_1DB79(0x59, 4, g_2E17, g_9974, "A", -1);
-    cities_control = FUN_1DB79(0x8C, 4, g_2E17, g_9970, g_2E17, -1);
-    magic_control = FUN_1DB79(0xB8, 4, g_2E17, g_996E, "M", -1);
-    info_control = FUN_1DB79(0xE2, 4, g_2E17, g_996C, "I", -1);
-    plane_control = FUN_1DB79(0x10E, 4, g_2E17, g_9976, g_2E24, -1);
+    game_control = FUN_1DB79(7, 4, no_label, g_9972, "G", -1);
+    spells_control = FUN_1DB79(0x2F, 4, no_label, g_996A, "S", -1);
+    armies_control = FUN_1DB79(0x59, 4, no_label, g_9974, "A", -1);
+    cities_control = FUN_1DB79(0x8C, 4, no_label, g_9970, no_label, -1);
+    magic_control = FUN_1DB79(0xB8, 4, no_label, g_996E, "M", -1);
+    info_control = FUN_1DB79(0xE2, 4, no_label, g_996C, "I", -1);
+    plane_control = FUN_1DB79(0x10E, 4, no_label, g_9976, plane_hotkey, -1);
 }
 
 void far FUN_447D4(void)
@@ -883,7 +883,7 @@ void far FUN_448C7(void)
 
     for (i = 0; i < num_cur_group_units; i++) {
         FUN_4AC47(i, &x1, &y1, &x2, &y2);
-        group_unit_controls[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
+        group_unit_controls[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, no_label, -1);
     }
 }
 

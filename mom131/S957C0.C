@@ -24,7 +24,7 @@ void far FUN_957C0(void)
         FUN_BCD27();
         FUN_BE657();
         FUN_4AB89();
-        if (g_2E12 == 0 && random_events_enabled == 1)
+        if (debug_auto_end_turn == 0 && random_events_enabled == 1)
             FUN_5F7A0();
         FUN_600E7();
         FUN_BCE47();
