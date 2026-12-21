@@ -5,6 +5,7 @@
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
+ * FUN_484DF checks whether any entry for g_BD8C has a type other than 1, 3 or 8.
  */
 #include "MOM.H"
 void far FUN_46890(int p1)
@@ -222,6 +223,15 @@ void far FUN_481ED(void)
 
 int far FUN_484DF(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int count;
+    count = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == g_BD8C && g_9EC2[i].f_0B != 1 &&
+            g_9EC2[i].f_0B != 3 && g_9EC2[i].f_0B != 8)
+            count++;
+    }
+    if (count > 0) return 1;
+    else return 0;
 }
 
