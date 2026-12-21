@@ -512,15 +512,6 @@ void far FUN_M064BA(void)
 
 void far FUN_M06694(void)
 {
-    "MAINSCRN";
-    "VORTEX";
-    "WIZARDS";
-    "SPELLDAT";
-    "C";
-    "L";
-    "H";
-    "Q";
-    "\x1b";
     g_M5BAC = FUN_07F20(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
 }
 
