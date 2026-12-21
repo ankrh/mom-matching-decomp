@@ -3,7 +3,7 @@
  * FUN_3BAEF: fills the city screen's help entries in help_regions from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
  * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
- * FUN_3C507: registers an input area for each g_92B0 rectangle and stores its handle in g_BF90.
+ * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
@@ -436,7 +436,7 @@ void far FUN_3A900(void)
         for (i = 0; i < g_BF8E; i++) {
             if (((int *)g_BF90)[i] == input) {
                 FUN_071FF();
-                bld = g_92B0[i].f_00;
+                bld = city_view_areas[i].building;
                 if (bld <= 0x24) {
                     if (city_list[g_9644].sold_building == 1) {
                         FUN_CF636("You can only sell back one building each turn.");
@@ -619,10 +619,10 @@ void far FUN_3BAEF(void)
     help_regions[9].help_entry = 0x12F;
     for (i = 0; i < g_BF8E; i++) {
         if (((int *)g_BF90)[i] == g_9752) {
-            if (g_92B0[i].f_00 >= 100)
-                help_regions[9].help_entry = g_92B0[i].f_00 + 0x289;
+            if (city_view_areas[i].building >= 100)
+                help_regions[9].help_entry = city_view_areas[i].building + 0x289;
             else
-                help_regions[9].help_entry = g_92B0[i].f_00 + 0x2C9;
+                help_regions[9].help_entry = city_view_areas[i].building + 0x2C9;
             break;
         }
     }
@@ -814,10 +814,10 @@ void far FUN_3C507(void)
 
     g_BF8E = 0;
     for (i = 0; i < g_92B4; i++) {
-        x1 = g_92B0[i].f_02;
-        y1 = g_92B0[i].f_04;
-        x2 = g_92B0[i].f_06;
-        y2 = g_92B0[i].f_08;
+        x1 = city_view_areas[i].x1;
+        y1 = city_view_areas[i].y1;
+        x2 = city_view_areas[i].x2;
+        y2 = city_view_areas[i].y2;
         ((int *)g_BF90)[g_BF8E] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
         g_BF8E++;
     }

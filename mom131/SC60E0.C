@@ -1,6 +1,6 @@
 /* * FUN_C60E0: clears the word g_6ED6.
    * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks g_CA82 by flags f_43[],
-   *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
+   *            loads g_CA88/city_view_areas/g_CA7A from g_998E, seeds the random generator by map cell, sets
    *            g_CA86/g_CA84 from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
    *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
    * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
@@ -14,14 +14,14 @@
    * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
    * FUN_C8021: draws the grid g_CA7A of player's record of city_list at (x, y): random scenery for
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
-   *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
+   *            adding hit boxes via FUN_CA247, plus a fixed record in city_view_areas if f_42 is 1.
    * FUN_C8765: lays out the grid g_CA7A for player's record of city_list: blocks off edges, marks -2 roads,
    *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
    *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
-   * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
+   * FUN_CA247: appends 3 records to city_view_areas at g_92B4 with value v and boxes g_6EE8[n][i] offset
    *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
    *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
@@ -78,7 +78,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     seed = FUN_0FF59();
     FUN_07CC2(g_998E);
     g_CA88 = FUN_07E1C(g_998E, 0x4E2);
-    g_92B0 = (struct s_92B0 far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
+    city_view_areas = (struct City_View_Area far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
     g_CA7A = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
     wx = city_list[player].x;
     wy = city_list[player].y;
@@ -870,13 +870,13 @@ void far FUN_C8021(int player, int x, int y, int extra)
         if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
         FUN_15FD4(g_998C);
         FUN_152D2(x, y + 0x52, g_998C);
-        g_92B0[g_92B4].f_00 = 0x23;
-        g_92B0[g_92B4].f_02 = x;
-        g_92B0[g_92B4].f_04 = y + 0x52;
-        g_92B0[g_92B4].f_06 = x + 0xCC;
-        g_92B0[g_92B4].f_08 = y + 0x5D;
-        g_92B0[g_92B4].f_0A = x + 0x66;
-        g_92B0[g_92B4].f_0C = y + 0x55;
+        city_view_areas[g_92B4].building = 0x23;
+        city_view_areas[g_92B4].x1 = x;
+        city_view_areas[g_92B4].y1 = y + 0x52;
+        city_view_areas[g_92B4].x2 = x + 0xCC;
+        city_view_areas[g_92B4].y2 = y + 0x5D;
+        city_view_areas[g_92B4].label_x = x + 0x66;
+        city_view_areas[g_92B4].label_y = y + 0x55;
         g_92B4++;
     }
 }
@@ -1298,18 +1298,18 @@ void far FUN_CA247(int x, int y, int v, int n)
     hi = 0;
     lo = 1000;
     for (i = 0; i < 3; i++) {
-        g_92B0[g_92B4].f_00 = v;
-        g_92B0[g_92B4].f_02 = x + g_6EE8[n][i][0];
-        g_92B0[g_92B4].f_04 = y + g_6EE8[n][i][1];
-        g_92B0[g_92B4].f_06 = x + g_6EE8[n][i][2];
-        g_92B0[g_92B4].f_08 = y + g_6EE8[n][i][3];
-        g_92B0[g_92B4].f_0C = y + 1;
-        if (g_92B0[g_92B4].f_02 < lo) lo = g_92B0[g_92B4].f_02;
-        if (g_92B0[g_92B4].f_06 > hi) hi = g_92B0[g_92B4].f_06;
+        city_view_areas[g_92B4].building = v;
+        city_view_areas[g_92B4].x1 = x + g_6EE8[n][i][0];
+        city_view_areas[g_92B4].y1 = y + g_6EE8[n][i][1];
+        city_view_areas[g_92B4].x2 = x + g_6EE8[n][i][2];
+        city_view_areas[g_92B4].y2 = y + g_6EE8[n][i][3];
+        city_view_areas[g_92B4].label_y = y + 1;
+        if (city_view_areas[g_92B4].x1 < lo) lo = city_view_areas[g_92B4].x1;
+        if (city_view_areas[g_92B4].x2 > hi) hi = city_view_areas[g_92B4].x2;
         g_92B4++;
     }
     for (i = g_92B4 - 3; i < g_92B4; i++) {
-        g_92B0[i].f_0A = (lo + hi) / 2 - 3;
+        city_view_areas[i].label_x = (lo + hi) / 2 - 3;
     }
 }
 void far FUN_CA3D8(int player, int x, int y)

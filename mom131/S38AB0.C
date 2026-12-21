@@ -60,7 +60,7 @@ int g_9298[5];
 int g_92A2[5];
 int g_92AC;
 int g_92AE;
-struct s_92B0 far *g_92B0;
+struct City_View_Area far *city_view_areas;
 int g_92B4;
 int g_92B6;
 int g_92B8[40];

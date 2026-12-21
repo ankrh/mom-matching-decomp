@@ -2838,7 +2838,7 @@ extern int g_9346, g_9344;
 extern char g_9342[];
 extern int g_9324[][5], g_931E[], g_9318[], g_9316, g_9314, g_9312, g_9310, g_930E, g_930C, g_930A;
 extern int g_9308, g_92B8[], g_92B6, g_92B4;
-extern struct s_92B0 far *g_92B0;
+extern struct City_View_Area far *city_view_areas;
 extern int g_92AE, g_92AC, g_92A2[], g_9298[], g_9296, g_9294;
 extern char g_9288[];
 extern int g_9286, g_9284, g_9282, g_9280, g_927E, g_927C, g_927A, g_9278;

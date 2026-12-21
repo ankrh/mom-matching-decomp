@@ -7,14 +7,14 @@
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
    city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or g_6CA8) with spell_data[a]'s.
-   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
+   FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each city_view_areas entry whose g_BF90
    value is g_CA2C: a g_0156 text (f_00 >= 100), or building_data[f_00], with g_6CBA first if
    city_list[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
    position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
    FUN_B73AF: shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click
-   area per g_92B0 entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
+   area per city_view_areas entry into g_BF90 and redraws it with g_CA2C = FUN_1BDB9() for up to 250
    frames or until a key.
    FUN_B753F: loads pictures for unit type a and record b: g_6CC4 by wizard_records[b].f_00, g_6CCC 18,
    two 0x302 buffers, then by g_CA12/g_BDBC the g_6CD5 picture f_20 + 15 (23/24/41 for 199/75/209)
@@ -247,15 +247,15 @@ void far FUN_B6F75(void)
         if (((int *)g_BF90)[i] == g_CA2C) {
             FUN_0C5D5(1, 0, 0, 0);
             FUN_0C701(8);
-            if (g_92B0[i].f_00 >= 100) {
-                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_0156[g_92B0[i].f_00 - 94]);
-            } else if (city_list[g_CA50].buildings[g_92B0[i].f_00] == 2) {
+            if (city_view_areas[i].building >= 100) {
+                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, g_0156[city_view_areas[i].building - 94]);
+            } else if (city_list[g_CA50].buildings[city_view_areas[i].building] == 2) {
                 FUN_0C5D5(1, 2, 0, 0);
                 FUN_0C701(166);
-                FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_6CBA);
-                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C + 6, &building_data[g_92B0[i].f_00]);
+                FUN_0CA11(city_view_areas[i].label_x, city_view_areas[i].label_y, g_6CBA);
+                FUN_0C88F(city_view_areas[i].label_x, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
             } else {
-                FUN_0C88F(g_92B0[i].f_0A, g_92B0[i].f_0C, &building_data[g_92B0[i].f_00]);
+                FUN_0C88F(city_view_areas[i].label_x, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
             }
         }
     }
@@ -386,10 +386,10 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_1E9D3();
     g_BF8E = 0;
     for (i = 0; i < g_92B4; i++) {
-        x1 = g_92B0[i].f_02;
-        y1 = g_92B0[i].f_04;
-        x2 = g_92B0[i].f_06;
-        y2 = g_92B0[i].f_08;
+        x1 = city_view_areas[i].x1;
+        y1 = city_view_areas[i].y1;
+        x2 = city_view_areas[i].x2;
+        y2 = city_view_areas[i].y2;
         ((int *)g_BF90)[g_BF8E] = FUN_1DCC9(x1, y1, x2, y2, g_6C52, -1);
         g_BF8E++;
     }

@@ -599,14 +599,15 @@ struct Building_Type {
     int shape;   /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
     int category;   /* 0-9: the computer players' build weight (g_206C) and objective bonus (g_203A) */
 };
-struct s_92B0 {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
-    int f_0A;
-    int f_0C;
+/* A clickable area of a building in the city view, edges included. */
+struct City_View_Area {
+    int building;   /* building_data index, or 100 and up for a feature named by g_0156[value - 94] */
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    int label_x;   /* left end of the name label */
+    int label_y;   /* top of the name label */
 };
 /* A city production report shown to the human player at turn's end: a completed building, or
    an item the city can no longer produce. */
