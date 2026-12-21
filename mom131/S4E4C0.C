@@ -3,6 +3,7 @@
  * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to g_974C/g_974A and g_9748/g_9746, then the same redraw.
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
+ * FUN_4EE31: over the 5x5 g_9CB0 squares around (x, y) on a plane (x wrapping at 60, rows clamped to 1..39), applies 38 {tile, neighbour tile, or-mask, neighbour or-mask, direction} rules: where a square's value and its east/south/west neighbour's match a rule, ORs each with its mask.
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
 #include "MOM.H"
@@ -124,14 +125,99 @@ void far FUN_4EC8E(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4EE31(void)
+void far FUN_4EE31(int px, int py, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int j, k, x0, y2, count, i, t1, t2;
+    char (far *map)[60];
+    int r[38][5];
+    int x2, x, y;
+
+    count = 38;
+    r[0][0] = 1; r[0][1] = 8; r[0][2] = 9; r[0][3] = 9; r[0][4] = 0;
+    r[1][0] = 11; r[1][1] = 13; r[1][2] = 15; r[1][3] = 15; r[1][4] = 0;
+    r[2][0] = 7; r[2][1] = 14; r[2][2] = 15; r[2][3] = 15; r[2][4] = 0;
+    r[3][0] = 2; r[3][1] = 12; r[3][2] = 6; r[3][3] = 15; r[3][4] = 0;
+    r[4][0] = 7; r[4][1] = 11; r[4][2] = 15; r[4][3] = 15; r[4][4] = 1;
+    r[5][0] = 2; r[5][1] = 9; r[5][2] = 3; r[5][3] = 11; r[5][4] = 1;
+    r[6][0] = 6; r[6][1] = 9; r[6][2] = 15; r[6][3] = 15; r[6][4] = 1;
+    r[7][0] = 15; r[7][1] = 13; r[7][2] = 15; r[7][3] = 15; r[7][4] = 1;
+    r[8][0] = 3; r[8][1] = 8; r[8][2] = 11; r[8][3] = 9; r[8][4] = 0;
+    r[9][0] = 2; r[9][1] = 8; r[9][2] = 6; r[9][3] = 9; r[9][4] = 0;
+    r[10][0] = 7; r[10][1] = 3; r[10][2] = 15; r[10][3] = 3; r[10][4] = 0;
+    r[11][0] = 15; r[11][1] = 14; r[11][2] = 15; r[11][3] = 15; r[11][4] = 0;
+    r[12][0] = 15; r[12][1] = 13; r[12][2] = 15; r[12][3] = 15; r[12][4] = 0;
+    r[13][0] = 11; r[13][1] = 11; r[13][2] = 11; r[13][3] = 15; r[13][4] = 1;
+    r[14][0] = 9; r[14][1] = 13; r[14][2] = 9; r[14][3] = 15; r[14][4] = 1;
+    r[15][0] = 3; r[15][1] = 15; r[15][2] = 15; r[15][3] = 15; r[15][4] = 0;
+    r[16][0] = 4; r[16][1] = 9; r[16][2] = 15; r[16][3] = 15; r[16][4] = 1;
+    r[17][0] = 15; r[17][1] = 7; r[17][2] = 15; r[17][3] = 15; r[17][4] = 2;
+    r[18][0] = 15; r[18][1] = 13; r[18][2] = 15; r[18][3] = 15; r[18][4] = 1;
+    r[19][0] = 15; r[19][1] = 11; r[19][2] = 15; r[19][3] = 15; r[19][4] = 2;
+    r[20][0] = 15; r[20][1] = 3; r[20][2] = 15; r[20][3] = 15; r[20][4] = 2;
+    r[21][0] = 14; r[21][1] = 15; r[21][2] = 15; r[21][3] = 15; r[21][4] = 1;
+    r[22][0] = 7; r[22][1] = 15; r[22][2] = 15; r[22][3] = 15; r[22][4] = 1;
+    r[23][0] = 2; r[23][1] = 1; r[23][2] = 3; r[23][3] = 3; r[23][4] = 1;
+    r[24][0] = 6; r[24][1] = 1; r[24][2] = 15; r[24][3] = 3; r[24][4] = 1;
+    r[25][0] = 11; r[25][1] = 3; r[25][2] = 15; r[25][3] = 3; r[25][4] = 0;
+    r[26][0] = 2; r[26][1] = 4; r[26][2] = 6; r[26][3] = 6; r[26][4] = 0;
+    r[27][0] = 6; r[27][1] = 8; r[27][2] = 14; r[27][3] = 12; r[27][4] = 1;
+    r[28][0] = 4; r[28][1] = 8; r[28][2] = 12; r[28][3] = 12; r[28][4] = 1;
+    r[29][0] = 12; r[29][1] = 14; r[29][2] = 12; r[29][3] = 15; r[29][4] = 0;
+    r[30][0] = 12; r[30][1] = 13; r[30][2] = 12; r[30][3] = 15; r[30][4] = 0;
+    r[31][0] = 3; r[31][1] = 4; r[31][2] = 7; r[31][3] = 6; r[31][4] = 0;
+    r[32][0] = 1; r[32][1] = 12; r[32][2] = 9; r[32][3] = 15; r[32][4] = 0;
+    r[33][0] = 6; r[33][1] = 15; r[33][2] = 15; r[33][3] = 15; r[33][4] = 1;
+    r[34][0] = 9; r[34][1] = 12; r[34][2] = 9; r[34][3] = 15; r[34][4] = 1;
+    r[35][0] = 15; r[35][1] = 12; r[35][2] = 15; r[35][3] = 15; r[35][4] = 1;
+    r[36][0] = 15; r[36][1] = 2; r[36][2] = 15; r[36][3] = 6; r[36][4] = 1;
+    r[37][0] = 15; r[37][1] = 5; r[37][2] = 15; r[37][3] = 15; r[37][4] = 1;
+    map = g_9CB0[plane];
+    x0 = px - 2;
+    if (x0 < 0)
+        x0 = x0 + 60;
+    x = x0;
+    y = py - 2;
+    if (y < 1)
+        y = 1;
+    for (i = 0; i < 5; i++) {
+        for (k = 0; k < 5; k++) {
+            x = x0 + k;
+            if (x >= 60)
+                x = x - 60;
+            t1 = (unsigned char)map[y][x];
+            for (j = 0; j < count; j++) {
+                if (r[j][0] == t1) {
+                    y2 = y;
+                    x2 = x;
+                    switch (r[j][4]) {
+                    case 0:
+                        x2 = x + 1;
+                        if (x2 >= 60)
+                            x2 = x2 - 60;
+                        break;
+                    case 1:
+                        y2++;
+                        if (y2 >= 40)
+                            y2 = 39;
+                        break;
+                    case 2:
+                        x2 = x - 1;
+                        if (x2 < 0)
+                            x2 = 59;
+                        break;
+                    }
+                    t2 = (unsigned char)map[y2][x2];
+                    if (r[j][1] == t2) {
+                        map[y][x] = t1 | r[j][2];
+                        map[y2][x2] = t2 | r[j][3];
+                    }
+                }
+            }
+        }
+        y++;
+        if (y >= 40)
+            y = 39;
+    }
 }
 
 void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
