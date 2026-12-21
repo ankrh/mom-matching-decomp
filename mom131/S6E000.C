@@ -1,4 +1,5 @@
 /*
+ * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
  * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
  * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in g_9CBC's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws g_C5CE, g_C5D2 unless g_C5C2 is 5, and g_C5D0 at fixed positions.
@@ -261,6 +262,17 @@ void far FUN_6F66A(void)
 
 void far FUN_6F78B(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x = 0x33;
+    register int y = 0x1c;
+
+    FUN_1278A();
+    FUN_1295D();
+    FUN_13913(x, y, g_C5D0);
+    FUN_13913(x + 8, y + 8, g_C5CA);
+    FUN_0C62F(0x10);
+    FUN_0C54E(4, 4, 0, 0);
+    FUN_0C701(0xbe);
+    FUN_0E3D1(x + 7, y + 0x72, 0xa5, g_BFBC, 2);
+    g_C5C8++;
 }
 
