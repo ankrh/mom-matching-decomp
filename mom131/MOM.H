@@ -2029,6 +2029,10 @@ struct s_M8A42 {
 };
 extern struct s_M8A42 g_M8A42[];
 extern struct s_M8A42 g_M2C6A;
+void far FUN_M465BE(void);
+void far FUN_M46FA6(void);
+extern char g_M843C;
+extern int g_M8130;
 extern int g_M2C2C[], g_M2C40[], g_M2C54[];
 void far FUN_M35A14(int);
 extern int g_M8E8E;

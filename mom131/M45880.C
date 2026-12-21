@@ -1,4 +1,5 @@
-/* * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
+/* * FUN_M45880: assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two globals.
+   * FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
    * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
    * FUN_M459EA: clears g_9D22, then for every pair of players in g_9ECA sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
@@ -17,7 +18,20 @@
 #include "MOM.H"
 void far FUN_M45880(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i, j;
+    FUN_M465BE();
+    for (i = 1; i < g_BD9C; i++) {
+        for (j = 0; j < 13; j++) {
+            g_M8A42[i].f_00[j] = g_M2C6A.f_00[j];
+            g_M8A42[i].f_1A[j] = g_M2C6A.f_1A[j];
+            g_M8A42[i].f_34[j] = g_M2C6A.f_34[j];
+            g_M8A42[i].f_4E[j] = g_M2C6A.f_4E[j];
+            g_M8A42[i].f_68[j] = g_M2C6A.f_68[j];
+        }
+    }
+    FUN_M46FA6();
+    g_M843C = 0;
+    g_M8130 = 0;
 }
 
 void far FUN_M45943(void)
