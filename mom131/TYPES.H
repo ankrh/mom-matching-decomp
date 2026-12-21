@@ -719,7 +719,11 @@ struct Item_Power {
     char *description;                  /* e.g. ", life draining" */
     unsigned long power_bit;          /* the power's bit in an item's powers */
 };
-struct s_8890 { signed char f_00[60]; signed char f_3C[60]; signed char f_78[780]; };
+struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target x, y and AI state of 60 landmasses */
+    signed char target_x[60];
+    signed char target_y[60];
+    signed char status[780];      /* 1 own cities, held; 2 own cities, contested; 3 none, to settle; 4 avoid; 5 staging target; 6 no targets */
+};
 struct Path_Cache_Entry {
     int start_x;                   /* -1: record free */
     int start_y, dest_x, dest_y, plane;

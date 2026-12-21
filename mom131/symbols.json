@@ -2520,7 +2520,7 @@
   "g_82C0": {"WIZARDS.EXE": "ds:0x82C0", "MAGIC.EXE": "ds:0x4D92", "ITEMMAKE.EXE": "ds:0x16C0"},
   "g_82C6": {"WIZARDS.EXE": "ds:0x82C6", "MAGIC.EXE": "ds:0x4D98", "ITEMMAKE.EXE": "ds:0x16C6"},
   "g_82CE": {"WIZARDS.EXE": "ds:0x82CE", "MAGIC.EXE": "ds:0x4DA0", "ITEMMAKE.EXE": "ds:0x16CE"},
-  "g_8890": {"WIZARDS.EXE": "ds:0x8890"},
+  "ai_landmass_plans": {"WIZARDS.EXE": "ds:0x8890"},
   "g_8F98": {"WIZARDS.EXE": "ds:0x8F98", "MAGIC.EXE": "ds:0x5A1A"},
   "g_8F9A": {"WIZARDS.EXE": "ds:0x8F9A", "MAGIC.EXE": "ds:0x5A1C"},
   "g_8F9C": {"WIZARDS.EXE": "ds:0x8F9C", "MAGIC.EXE": "ds:0x5A1E"},

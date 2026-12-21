@@ -21,7 +21,7 @@
 unsigned char g_00AA[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};
 unsigned char g_00CD = 50;
 int g_00CE[16] = {201, 165, 203, 121, 122, 123, 13, 14, 15, 73, 74, 75, 105, 106, 107, 0};
-struct s_8890 g_8890[2];
+struct Ai_Landmass_Plan ai_landmass_plans[2];
 int *g_8F98;
 int *g_8F9A;
 int *g_8F9C;

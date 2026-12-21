@@ -2827,7 +2827,7 @@ extern char g_M52E6[];
 extern int g_M52E4, g_M52C6[], g_M52C4, g_M52C2, g_M52C0, g_M52BE, g_M52BC, g_M52BA, g_M52B8;
 extern int g_M52B6;
 /* S068C0.C */
-extern struct s_8890 g_8890[];
+extern struct Ai_Landmass_Plan ai_landmass_plans[];
 /* S38AB0.C */
 extern struct Building_Type far *building_data;
 extern int g_938A, g_9388, g_9386, g_9384, g_9382, g_9380, g_937E, g_937C, g_937A, g_9378, g_9376;

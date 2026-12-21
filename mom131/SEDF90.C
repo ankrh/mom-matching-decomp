@@ -33,9 +33,9 @@
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and g_BD90 > 120, else 1.
-   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
+   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
    FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
-   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
+   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -967,8 +967,8 @@ int far FUN_F0AB2(int n)
     found = 0;
     for (p = 0; p < 2; p++) {
         for (j = 0; j < 60 && found == 0; j++) {
-            if (g_8890[p].f_78[n * 180 + j] == 3 &&
-                g_9C94[p][g_8890[p].f_3C[n * 180 + j] * 60 + g_8890[p].f_00[n * 180 + j]] != 0)
+            if (ai_landmass_plans[p].status[n * 180 + j] == 3 &&
+                g_9C94[p][ai_landmass_plans[p].target_y[n * 180 + j] * 60 + ai_landmass_plans[p].target_x[n * 180 + j]] != 0)
                 found = 1;
         }
     }
@@ -985,7 +985,7 @@ int far FUN_F0AB2(int n)
     }
     for (p = 0; p < 2; p++) {
         for (j = 0; j < 60; j++) {
-            g_8890[p].f_78[n * 180 + j] = 0;
+            ai_landmass_plans[p].status[n * 180 + j] = 0;
             a[p][j] = 0;
             c[p][j] = 0;
         }
@@ -997,16 +997,16 @@ int far FUN_F0AB2(int n)
             if (j < 60) {
                 a[p][j] += city_list[i].x;
                 c[p][j] += city_list[i].y;
-                g_8890[p].f_78[n * 180 + j] = g_8890[p].f_78[n * 180 + j] + 1;
+                ai_landmass_plans[p].status[n * 180 + j] = ai_landmass_plans[p].status[n * 180 + j] + 1;
             }
         }
     }
     for (p = 0; p < 2; p++) {
         for (j = 0; j < 60; j++) {
-            count = g_8890[p].f_78[n * 180 + j];
+            count = ai_landmass_plans[p].status[n * 180 + j];
             if (count > 0) {
-                g_8890[p].f_00[n * 180 + j] = a[p][j] / count;
-                g_8890[p].f_3C[n * 180 + j] = c[p][j] / count;
+                ai_landmass_plans[p].target_x[n * 180 + j] = a[p][j] / count;
+                ai_landmass_plans[p].target_y[n * 180 + j] = c[p][j] / count;
             }
         }
     }
@@ -1031,15 +1031,15 @@ int far FUN_F0AB2(int n)
     }
     for (p = 0; p < 2; p++) {
         for (i = 0; i < 60; i++) {
-            if (g_8890[p].f_78[n * 180 + i] == 6 && c[p][i] == 0)
+            if (ai_landmass_plans[p].status[n * 180 + i] == 6 && c[p][i] == 0)
                 continue;
-            if (g_8890[p].f_78[n * 180 + i] > 0) {
+            if (ai_landmass_plans[p].status[n * 180 + i] > 0) {
                 if (a[p][i] > c[p][i] * 10)
-                    g_8890[p].f_78[n * 180 + i] = 1;
+                    ai_landmass_plans[p].status[n * 180 + i] = 1;
                 else
-                    g_8890[p].f_78[n * 180 + i] = 2;
+                    ai_landmass_plans[p].status[n * 180 + i] = 2;
             } else {
-                g_8890[p].f_78[n * 180 + i] = 3;
+                ai_landmass_plans[p].status[n * 180 + i] = 3;
             }
         }
     }
@@ -1048,16 +1048,16 @@ int far FUN_F0AB2(int n)
             wizard_records[n].treaty[city_list[i].owner] == 2) {
             p = city_list[i].plane;
             j = g_9CD0[p][city_list[i].y][city_list[i].x];
-            if (g_8890[p].f_78[n * 180 + j] == 3)
-                g_8890[p].f_78[n * 180 + j] = 4;
+            if (ai_landmass_plans[p].status[n * 180 + j] == 3)
+                ai_landmass_plans[p].status[n * 180 + j] = 4;
         }
     }
-    g_8890[0].f_78[n * 180] = 4;
-    g_8890[1].f_78[n * 180] = 4;
+    ai_landmass_plans[0].status[n * 180] = 4;
+    ai_landmass_plans[1].status[n * 180] = 4;
     for (p = 0; p < 2; p++) {
         best = 1000;
         for (j = 1; j < 60; j++) {
-            if (g_8890[p].f_78[n * 180 + j] == 3 && c[p][j] == 0) {
+            if (ai_landmass_plans[p].status[n * 180 + j] == 3 && c[p][j] == 0) {
                 for (k = g_9EA0[p][j]; k != -1 && found == 0; k = g_9EA8[p][k]) {
                     sx = g_9EB8[p][k];
                     sy = g_9EB0[p][k];
@@ -1084,10 +1084,10 @@ int far FUN_F0AB2(int n)
     }
     for (p = 0; p < 2; p++) {
         for (j = 1; j < 60; j++) {
-            if (g_8890[p].f_78[n * 180 + j] == 2 || g_8890[p].f_78[n * 180 + j] == 1 ||
-                g_8890[p].f_78[n * 180 + j] == 4) {
-                x = g_8890[p].f_00[n * 180 + j];
-                y = g_8890[p].f_3C[n * 180 + j];
+            if (ai_landmass_plans[p].status[n * 180 + j] == 2 || ai_landmass_plans[p].status[n * 180 + j] == 1 ||
+                ai_landmass_plans[p].status[n * 180 + j] == 4) {
+                x = ai_landmass_plans[p].target_x[n * 180 + j];
+                y = ai_landmass_plans[p].target_y[n * 180 + j];
                 if (g_9C94[p][y * 60 + x] == 0 && g_9CD0[p][y][x] == j)
                     continue;
                 best = 1000;
@@ -1106,21 +1106,21 @@ int far FUN_F0AB2(int n)
                     }
                 }
                 if (best < 1000) {
-                    g_8890[p].f_00[n * 180 + j] = bx;
-                    g_8890[p].f_3C[n * 180 + j] = by;
+                    ai_landmass_plans[p].target_x[n * 180 + j] = bx;
+                    ai_landmass_plans[p].target_y[n * 180 + j] = by;
                 } else {
-                    g_8890[p].f_00[n * 180 + j] = 0;
-                    g_8890[p].f_3C[n * 180 + j] = 0;
-                    g_8890[p].f_78[n * 180 + j] = 4;
+                    ai_landmass_plans[p].target_x[n * 180 + j] = 0;
+                    ai_landmass_plans[p].target_y[n * 180 + j] = 0;
+                    ai_landmass_plans[p].status[n * 180 + j] = 4;
                 }
             }
         }
     }
     for (p = 0; p < 2; p++) {
         for (j = 1; j < 60; j++) {
-            if (g_8890[p].f_78[n * 180 + j] == 3) {
-                x = g_8890[p].f_00[n * 180 + j];
-                y = g_8890[p].f_3C[n * 180 + j];
+            if (ai_landmass_plans[p].status[n * 180 + j] == 3) {
+                x = ai_landmass_plans[p].target_x[n * 180 + j];
+                y = ai_landmass_plans[p].target_y[n * 180 + j];
                 best = 1000;
                 for (k = g_9D2A[p][j]; k != -1; k = g_9D32[p][k]) {
                     sx = g_9D42[p][k];
@@ -1136,12 +1136,12 @@ int far FUN_F0AB2(int n)
                     }
                 }
                 if (best < 1000) {
-                    g_8890[p].f_00[n * 180 + j] = bx;
-                    g_8890[p].f_3C[n * 180 + j] = by;
+                    ai_landmass_plans[p].target_x[n * 180 + j] = bx;
+                    ai_landmass_plans[p].target_y[n * 180 + j] = by;
                 } else {
-                    g_8890[p].f_00[n * 180 + j] = 0;
-                    g_8890[p].f_3C[n * 180 + j] = 0;
-                    g_8890[p].f_78[n * 180 + j] = 4;
+                    ai_landmass_plans[p].target_x[n * 180 + j] = 0;
+                    ai_landmass_plans[p].target_y[n * 180 + j] = 0;
+                    ai_landmass_plans[p].status[n * 180 + j] = 4;
                 }
             }
         }
@@ -1150,7 +1150,7 @@ int far FUN_F0AB2(int n)
         if ((&g_8FB0)[p][n] == 0)
             continue;
         for (j = 1; j < 60; j++) {
-            if (g_8890[p].f_78[n * 180 + j] == 1) {
+            if (ai_landmass_plans[p].status[n * 180 + j] == 1) {
                 cx = 0;
                 cy = 0;
                 idx = 0;
@@ -1175,8 +1175,8 @@ int far FUN_F0AB2(int n)
                     }
                 }
                 if (best < 1000) {
-                    g_8890[p].f_00[n * 180 + j] = bx;
-                    g_8890[p].f_3C[n * 180 + j] = by;
+                    ai_landmass_plans[p].target_x[n * 180 + j] = bx;
+                    ai_landmass_plans[p].target_y[n * 180 + j] = by;
                 }
             }
         }
@@ -1277,7 +1277,7 @@ void far FUN_F1EA4(int n)
         if (region == 0) {
             flag = 1;
         } else {
-            switch (g_8890[p].f_78[n * 180 + region]) {
+            switch (ai_landmass_plans[p].status[n * 180 + region]) {
             case 2:
             case 3:
                 flag = 0;
@@ -1382,8 +1382,8 @@ void far FUN_F1EA4(int n)
                 k += w[i];
             if (k == 0) {
                 for (i = 0; i < 60; i++) {
-                    if (g_8890[p].f_78[n * 180 + i] != 1 &&
-                        g_8890[p].f_78[n * 180 + i] != 6 &&
+                    if (ai_landmass_plans[p].status[n * 180 + i] != 1 &&
+                        ai_landmass_plans[p].status[n * 180 + i] != 6 &&
                         (wizard_fortresses[n].active == 0 ||
                          g_9CD0[p][wizard_fortresses[n].y][wizard_fortresses[n].x] != i)) {
                         for (k = g_9EA0[p][i]; k != -1; k = g_9EA8[p][k])
