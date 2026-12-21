@@ -17,7 +17,8 @@
    FUN_M35E33 loads and registers 25 help entries from hlpentry.lbx entry 33.
    FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
    FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
-   per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90. */
+   per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
+   FUN_62B5C increments a count and appends a list separator when needed. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -721,7 +722,20 @@ void far FUN_M35E66(void)
 
 void far FUN_62B5C(int * p1, int p2, char * p3)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int *count = p1;
+    register char *text = p3;
+    "You have no picks left in this area, to deselect click on a selected item";
+    "Select ";
+    " Spells";
+    ": ";
+    *count = *count + 1;
+    if (*count == p2) {
+        if (*count > 1)
+            strcat(text, " and ");
+    } else {
+        if (*count > 1)
+            strcat(text, ", ");
+    }
 }
 
 void far FUN_071FA(void)
