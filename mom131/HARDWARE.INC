@@ -24,7 +24,12 @@ VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
 DOS_GET_DTA     EQU 2Fh         ; get disk transfer area: returns ES:BX
 DOS_GET_FREE_SPACE EQU 36h      ; get free disk space: DL = drive (0 = current); returns
                                 ; AX = sectors per cluster (DOS_BAD_DRIVE if none),
+                                ; BX = free clusters, CX = bytes per sector
 DOS_PRINT_STRING EQU 09h        ; write DS:DX to standard output up to DOS_STRING_END
+DOS_OPEN_FILE   EQU 3Dh         ; open file DS:DX, AL = access mode; AX = handle, CF on error
+DOS_CLOSE_FILE  EQU 3Eh         ; close file handle BX; CF on error
+DOS_READ_FILE   EQU 3Fh         ; read CX bytes from handle BX to DS:DX; AX = bytes read, CF on error
+DOS_SEEK_FILE   EQU 42h         ; move handle BX's position to CX:DX from origin AL;
 DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
 DOS_FREE        EQU 49h         ; free the block at segment ES; CF and AX = error on failure
 DOS_EXIT        EQU 4Ch         ; end the program with return code AL
@@ -67,3 +72,6 @@ DOS_FIND_NEXT   EQU 4Fh         ; find next file of the last find first; CF on e
 DOS_BAD_DRIVE   EQU 0FFFFh      ; get free disk space: AX for an invalid drive
 DOS_ATTR_NORMAL EQU 00h         ; find first: attributes for plain files only
 DTA_FIND_NAME   EQU 1Eh         ; find first/next: offset in the DTA of the found
+DOS_OPEN_READ   EQU 00h         ; open file: access mode read only
+DOS_SEEK_START  EQU 00h         ; seek: origin the start of the file
+DOS_SEEK_END    EQU 02h         ; seek: origin the end of the file
