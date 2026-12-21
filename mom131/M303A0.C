@@ -6,7 +6,9 @@
    FUN_06E38 runs four updates with values from 25 through 100 in steps of 25.
    FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
    FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
-   FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29. */
+   FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
+   FUN_M35A14 sets up player 0 from preset wizard p of g_M2ADA: name, realm book counts, the one
+   special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -343,11 +345,76 @@ void far FUN_M350DF(void)
     __emit__(PAD16, PAD16, PAD16);
 }
 
-void far FUN_M35A14(void)
+void far FUN_M35A14(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    char *abil;
+    register int i, n;
+    g_9ECA[0].f_00 = p;
+    g_9ECA[0].f_5A[0] = g_M2ADA[p][2];
+    g_9ECA[0].f_5A[1] = g_M2ADA[p][1];
+    g_9ECA[0].f_5A[2] = g_M2ADA[p][4];
+    g_9ECA[0].f_5A[3] = g_M2ADA[p][0];
+    g_9ECA[0].f_5A[4] = g_M2ADA[p][3];
+    abil = &g_9ECA[0].f_64;
+    for (i = 0; i < 18; i++) {
+        if (g_M2ADA[p][5] == i)
+            abil[i] = 1;
+        else
+            abil[i] = 0;
+    }
+    for (i = 0; i < 13; i++) {
+        g_M8A42[0].f_00[i] = 0;
+        g_M8A42[0].f_1A[i] = 0;
+        g_M8A42[0].f_34[i] = 0;
+        g_M8A42[0].f_4E[i] = 0;
+        g_M8A42[0].f_68[i] = 0;
+    }
+    n = g_9ECA[0].f_5A[0];
+    if (n > 1) {
+        for (i = 0; i < g_M2C2C[n]; i++)
+            g_M8A42[0].f_00[i] = g_M2C6A.f_00[i];
+        for (i = 0; i < g_M2C40[n]; i++)
+            g_M8A42[0].f_14[i] = g_M2C6A.f_14[i];
+        if (g_M2C54[n] > 0)
+            g_M8A42[0].f_14[2] = g_M2C6A.f_14[2];
+    }
+    n = g_9ECA[0].f_5A[1];
+    if (n > 1) {
+        for (i = 0; i < g_M2C2C[n]; i++)
+            g_M8A42[0].f_1A[i] = g_M2C6A.f_1A[i];
+        for (i = 0; i < g_M2C40[n]; i++)
+            g_M8A42[0].f_2E[i] = g_M2C6A.f_2E[i];
+        if (g_M2C54[n] > 0)
+            g_M8A42[0].f_2E[2] = g_M2C6A.f_2E[2];
+    }
+    n = g_9ECA[0].f_5A[2];
+    if (n > 1) {
+        for (i = 0; i < g_M2C2C[n]; i++)
+            g_M8A42[0].f_34[i] = g_M2C6A.f_34[i];
+        for (i = 0; i < g_M2C40[n]; i++)
+            g_M8A42[0].f_48[i] = g_M2C6A.f_48[i];
+        if (g_M2C54[n] > 0)
+            g_M8A42[0].f_48[2] = g_M2C6A.f_48[2];
+    }
+    n = g_9ECA[0].f_5A[3];
+    if (n > 1) {
+        for (i = 0; i < g_M2C2C[n]; i++)
+            g_M8A42[0].f_4E[i] = g_M2C6A.f_4E[i];
+        for (i = 0; i < g_M2C40[n]; i++)
+            g_M8A42[0].f_62[i] = g_M2C6A.f_62[i];
+        if (g_M2C54[n] > 0)
+            g_M8A42[0].f_62[2] = g_M2C6A.f_62[2];
+    }
+    n = g_9ECA[0].f_5A[4];
+    if (n > 1) {
+        for (i = 0; i < g_M2C2C[n]; i++)
+            g_M8A42[0].f_68[i] = g_M2C6A.f_68[i];
+        for (i = 0; i < g_M2C40[n]; i++)
+            g_M8A42[0].f_7C[i] = g_M2C6A.f_7C[i];
+        if (g_M2C54[n] > 0)
+            g_M8A42[0].f_7C[2] = g_M2C6A.f_7C[2];
+    }
+    strcpy(g_9ECA[0].f_01, (char *)g_M2ADA[p] - 10);
 }
 
 void far FUN_06E38(void)
