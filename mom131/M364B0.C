@@ -1,4 +1,5 @@
-/* FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
+/* FUN_M40465 does nothing.
+   FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
    FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
    FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
