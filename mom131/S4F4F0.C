@@ -1,6 +1,7 @@
 /* * FUN_4F4F0: road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.
    * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
    * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
+   * FUN_4FBBF: draws the road path with cycling colors, skipping a segment at the map edge.
    * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
    * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
@@ -190,8 +191,43 @@ void far FUN_4FA0E(void)
 
 void far FUN_4FBBF(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int i, y2, x1, y1, dy, dx, dy0;
+    char colors[8];
+    int count, base, xoff, yoff, skip;
+    register int x, x2;
+    FUN_0B250(0, 20, 239, 199);
+    if (g_C134 == -1) base = 200;
+    else base = 108;
+    count = 4;
+    for (i = 0; i < count; i++) colors[i] = base + i;
+    xoff = 10;
+    yoff = 9;
+    dx = g_C13C - g_BD8A;
+    if (dx < -30) dx = dx + 60;
+    dy0 = g_C13A - g_BD88;
+    x1 = dx * 20;
+    y1 = dy0 * 18 + 20;
+    x1 += xoff;
+    y1 += yoff;
+    for (i = 0; i < g_C132; i++) {
+        x = g_C6E0[i];
+        dy = g_C668[i];
+        x -= g_BD8A;
+        if (x < -30) x = x + 60;
+        skip = 0;
+        if (x == 29) skip = 1;
+        dy -= g_BD88;
+        x2 = x * 20;
+        y2 = dy * 18 + 20;
+        x2 += xoff;
+        y2 += yoff;
+        if (skip == 0) FUN_0B3A6(x1, y1, x2, y2, (int)colors, count, g_C12E);
+        x1 = x2;
+        y1 = y2;
+    }
+    g_C12E--;
+    if (g_C12E < 0) g_C12E = count - 1;
+    FUN_0B2A7();
 }
 
 void far FUN_4FD24(int p1, int p2)
