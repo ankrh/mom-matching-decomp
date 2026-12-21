@@ -3,6 +3,7 @@
  * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * FUN_A1EB4 loads hire screen resources and a hero's name.
+ * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
 #include "MOM.H"
 void far FUN_A1BD0(void)
@@ -144,8 +145,19 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_A2A35(int p1, int p2, int p3)
+int far FUN_A2A35(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int amount, result;
+    register int player = p1, cost;
+    cost = g_019C[p3].f_0A;
+    if (g_9ECA[player].f_74 > 0) cost /= 2;
+    amount = (long)g_9ECA[player].f_356 * 90 / 100;
+    if (amount >= cost) {
+        result = FUN_AC2B6(player, p3, p2, 0);
+        if (result == 0) return 0;
+        FUN_979A2(g_BD92 - 1);
+        g_9ECA[player].f_356 -= cost;
+        g_9232[player][p3].f_00 = -20;
+    }
 }
 
