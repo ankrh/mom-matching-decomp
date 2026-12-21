@@ -17,6 +17,7 @@
    FUN_45B1A: returns without doing anything.
    FUN_45B1F: calls FUN_4E9B0 for a square around the given coordinates, wrapping horizontally and clipping vertically.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
+   FUN_45E34: checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9 units).
  */
 #include "MOM.H"
 int far FUN_451E0(register int p1)
@@ -370,9 +371,55 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     FUN_4DCE7(*p2, *p3, *p4);
 }
 
-int far FUN_45E34(int p1, int p2)
+int far FUN_45E34(int p1, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count, x, y, idx, res;
+    int list[9];
+    int buf[6];
+    register int unit;
+    register int result;
+
+    unit = p1;
+    result = -1;
+    FUN_51540(buf);
+    if (FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, plane) == 1) {
+        result = -2;
+        if (buf[3] > 0 || buf[4] > 0 || buf[5] > 0)
+            result = -1;
+    }
+    if (result == -1) {
+        x = g_9EC2[unit].f_00;
+        y = g_9EC2[unit].f_01;
+        idx = FUN_61F20(x, y, plane);
+        if (idx != -1) {
+            result = -2;
+        } else {
+            idx = FUN_73F83(x, y, plane);
+            if (idx != -1) {
+                res = FUN_74096(idx, &count, list);
+                if (res == 1) {
+                    result = -2;
+                } else if (g_9CBC[idx].f_12 != g_9EC2[unit].f_03) {
+                    result = -2;
+                } else {
+                    FUN_453FB(x, y, plane, g_9EC2[unit].f_03, &count, list);
+                    if (g_999C + count > 9)
+                        result = -2;
+                }
+            } else {
+                count = 0;
+                FUN_4548C(x, y, plane, g_9EC2[unit].f_03, &count, list);
+                if (count > 0) {
+                    result = -2;
+                } else {
+                    count = 0;
+                    FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, plane, g_9EC2[unit].f_03, &count, list);
+                    if (g_999C + count > 9)
+                        result = -2;
+                }
+            }
+        }
+    }
+    return result;
 }
 
