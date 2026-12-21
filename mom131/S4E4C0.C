@@ -3,6 +3,7 @@
  * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to g_974C/g_974A and g_9748/g_9746, then the same redraw.
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
+ * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
 #include "MOM.H"
 void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
@@ -135,6 +136,18 @@ void far FUN_4EE31(void)
 
 void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, flag;
+    register int width, height;
+
+    width = p3;
+    height = p4;
+    g_C126 = (g_C126 + 1) % 8;
+    flag = 0;
+    if (g_C126 < 4)
+        flag = 1;
+    FUN_4E61C(&x, &y, p6, p7, width, height);
+    FUN_D37D3(x, y, p5, g_C086, width, height, p6, p7, flag);
+    FUN_0B2A7();
+    FUN_152D2(p1, p2, g_C086);
 }
 
