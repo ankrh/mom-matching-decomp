@@ -598,14 +598,14 @@ struct Combat_Vortex {
     int move_frame;   /* 0-7, eighths of the way to the square it moves to */
     int owner;   /* the casting wizard's index */
 };
-struct s_D154 {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
-    int f_0A;
-    int f_0C;
+struct Combat_Missile {
+    int start_x;
+    int start_y;
+    int target_x;
+    int target_y;
+    int picture;   /* row of CMBMAGIC pictures, by the shooter's ranged attack type */
+    int progress;   /* percent of the way from start to target, 10 to 100 */
+    int facing;   /* 0-7, the way it flies, from the start-to-target angle */
 };
 struct s_D15A {
     int f_00;

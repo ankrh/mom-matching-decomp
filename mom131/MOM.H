@@ -3097,7 +3097,7 @@ extern unsigned char g_D280[];
 extern int g_D27E, g_D27C, g_D18C[][8], g_D18A, g_D188, g_D160[], g_D15E;
 extern struct s_D15A far *g_D15A;
 extern int g_D158;
-extern struct s_D154 far *g_D154;
+extern struct Combat_Missile far *combat_missiles;
 extern int g_D152;
 extern struct Combat_Vortex far *vortexes;
 extern int g_D14C, g_D14A;

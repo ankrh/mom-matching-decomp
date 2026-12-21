@@ -5,9 +5,9 @@
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
  *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
- * FUN_F2B08: allocates combat_map, g_D15A, g_D154 and vortexes from the g_998E heap and the near
+ * FUN_F2B08: allocates combat_map, g_D15A, combat_missiles and vortexes from the g_998E heap and the near
  *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
- * FUN_F2BC2: fills g_D154[0..count-1] with a missile from each source figure's screen point to
+ * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
  *            FUN_17BF5 angle, and sets g_D158 to count.
  * FUN_F2D72: allocates 2 from the heap g_760C + (unit & 1) * 0x200 + unit * 0x38 and loads the
@@ -142,7 +142,7 @@ void far FUN_F2B08(void)
 {
     combat_map = (struct Combat_Map far *)FUN_07F20(FUN_07D1E(g_998E, 0x15C));
     g_D15A = (struct s_D15A far *)FUN_07F20(FUN_07E1C(g_998E, 0x1E2));
-    g_D154 = (struct s_D154 far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
+    combat_missiles = (struct Combat_Missile far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
     vortexes = (struct Combat_Vortex far *)FUN_07F20(FUN_07E1C(g_998E, 9));
     g_D148 = FUN_07AD2(0x1F8);
     g_D146 = FUN_07B09(0x1F8);
@@ -198,13 +198,13 @@ void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell,
             dir = 0;
         else
             dir = 1;
-        g_D154[i].f_00 = sx;
-        g_D154[i].f_02 = sy;
-        g_D154[i].f_04 = tx;
-        g_D154[i].f_06 = ty;
-        g_D154[i].f_08 = fig;
-        g_D154[i].f_0A = 10;
-        g_D154[i].f_0C = dir;
+        combat_missiles[i].start_x = sx;
+        combat_missiles[i].start_y = sy;
+        combat_missiles[i].target_x = tx;
+        combat_missiles[i].target_y = ty;
+        combat_missiles[i].picture = fig;
+        combat_missiles[i].progress = 10;
+        combat_missiles[i].facing = dir;
     }
     g_D158 = count;
 }

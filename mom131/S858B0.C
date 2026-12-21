@@ -2,7 +2,7 @@
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
-   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records g_D154, and applies the hit (FUN_9EE85, FUN_9EFB5).
+   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets g_C972 by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls FUN_7BDA0.
@@ -523,9 +523,9 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
         FUN_767A0();
         FUN_06DC3();
         for (j = 0; j < g_D158; j++) {
-            g_D154[j].f_0A += step;
-            if (g_D154[j].f_0A > 100)
-                g_D154[j].f_0A = 100;
+            combat_missiles[j].progress += step;
+            if (combat_missiles[j].progress > 100)
+                combat_missiles[j].progress = 100;
         }
     }
     g_D158 = 0;

@@ -3842,7 +3842,7 @@
   "g_D14C": {"WIZARDS.EXE": "ds:0xD14C"},
   "vortexes": {"WIZARDS.EXE": "ds:0xD14E"},
   "g_D152": {"WIZARDS.EXE": "ds:0xD152"},
-  "g_D154": {"WIZARDS.EXE": "ds:0xD154"},
+  "combat_missiles": {"WIZARDS.EXE": "ds:0xD154"},
   "g_D158": {"WIZARDS.EXE": "ds:0xD158"},
   "g_D15A": {"WIZARDS.EXE": "ds:0xD15A"},
   "g_D15E": {"WIZARDS.EXE": "ds:0xD15E"},

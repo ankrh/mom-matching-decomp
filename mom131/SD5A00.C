@@ -24,7 +24,7 @@
  * FUN_D7E27: clears g_D15E and sets each of the 256 bytes of g_D280 to its own index.
  * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of g_760C + n * 0x38 (+0x200 if n is odd), and
  *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into g_998C, then FUN_7B8A0/FUN_7BD5E.
- * FUN_D7ED5: adds an FUN_D82A8 entry of picture g_D18C[f_08][f_0C] for each of the g_D158 g_D154
+ * FUN_D7ED5: adds an FUN_D82A8 entry of picture g_D18C[f_08][f_0C] for each of the g_D158 combat_missiles
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
  * FUN_D808B: stores in *x and *y the offset of figure index of a group of count (1..8) figures.
  * FUN_D82A8: fills entry g_D15E of g_D15A from its 13 arguments, sets its sort key f_1A from the
@@ -88,7 +88,7 @@ int g_D14A;
 int g_D14C;
 struct Combat_Vortex far *vortexes;
 int g_D152;
-struct s_D154 far *g_D154;
+struct Combat_Missile far *combat_missiles;
 int g_D158;
 struct s_D15A far *g_D15A;
 int g_D15E;
@@ -996,17 +996,17 @@ void far FUN_D7ED5(void)
     register int i;
 
     for (i = 0; i < g_D158; i++) {
-        x = (int)((long)(g_D154[i].f_04 - g_D154[i].f_00) * g_D154[i].f_0A / 100) + g_D154[i].f_00;
-        y = (int)((long)(g_D154[i].f_06 - g_D154[i].f_02) * g_D154[i].f_0A / 100) + g_D154[i].f_02;
-        if (g_D154[i].f_08 == 1 || g_D154[i].f_08 == 4 || g_D154[i].f_08 == 5) {
-            h = (g_D154[i].f_0A - 50) / 2 / 2;
+        x = (int)((long)(combat_missiles[i].target_x - combat_missiles[i].start_x) * combat_missiles[i].progress / 100) + combat_missiles[i].start_x;
+        y = (int)((long)(combat_missiles[i].target_y - combat_missiles[i].start_y) * combat_missiles[i].progress / 100) + combat_missiles[i].start_y;
+        if (combat_missiles[i].picture == 1 || combat_missiles[i].picture == 4 || combat_missiles[i].picture == 5) {
+            h = (combat_missiles[i].progress - 50) / 2 / 2;
         } else {
             h = 0;
         }
         if (h < 0) {
             h = -h;
         }
-        FUN_D82A8(x, y + h, g_D18C[g_D154[i].f_08][g_D154[i].f_0C], 14, 22, 0, 3, 0, 0, 0, 0, 0,
+        FUN_D82A8(x, y + h, g_D18C[combat_missiles[i].picture][combat_missiles[i].facing], 14, 22, 0, 3, 0, 0, 0, 0, 0,
                   0);
     }
 }
