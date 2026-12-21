@@ -11,7 +11,8 @@ Kinds:
   negative   a constant negative subscript: a table reached through a base inside another
   folded     a subscript written as a difference of constants (`f_43[0x5A - 0x43]`)
   pun        a global read through a cast of its address (`*(void far **)&g_E5CA`)
-  recast     a global cast to a record type (`(struct s_00EE *)g_825C`)
+  recast     a name cast to a record type (`(struct s_00EE *)g_825C`); not a call's result, as
+             an allocator's is
   offset     a global's address plus a byte count (`(char *)g_I1C06 + value * 30`)
   alias      two names for one address of an executable in symbols.json
   noted      a comment that names the compiler or the bytes as the reason for a form
@@ -33,7 +34,7 @@ KINDS = {
     'negative': re.compile(r'\[\s*-\s*\d'),
     'folded': re.compile(r'\[\s*(?:0x[0-9A-Fa-f]+|\d+)\s*-\s*(?:0x[0-9A-Fa-f]+|\d+)\s*\]'),
     'pun': re.compile(r'\*\s*\(\s*[^()]*\*\s*\)\s*&\s*' + G),
-    'recast': re.compile(r'\(\s*struct\s+\w+\s*(?:far\s*|near\s*)?\*\s*\)\s*&?\s*' + G),
+    'recast': re.compile(r'\(\s*struct\s+\w+\s*(?:far\s*|near\s*)?\*\s*\)\s*&?\s*' + G + r'(?!\w|\s*\()'),
     'offset': re.compile(r'\(\s*(?:unsigned\s+)?char\s*(?:far\s*)?\*\s*\)\s*\(?\s*&?\s*' + G
                          + r'(?:\[[^]]*\])*\s*\)?\s*[-+]'),
     'noted': re.compile(r'/\*.*?\b(?:BCC|compiler|folds?|bytes match|without making code|frame)\b',

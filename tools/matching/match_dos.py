@@ -95,7 +95,8 @@ TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
 # The toolchain, which tools/setup_toolchain.py sets up: each path comes from a task's match.json,
 # else the environment variable PATHS names, else the repository's untracked toolchain.json.
 PATHS = {k: f'{ENV}_{k.upper()}' for k in ('borland', 'dosbox', 'game')}
-SETTINGS = os.path.join(os.path.dirname(os.path.dirname(_here)), 'toolchain.json')
+SETTINGS = os.path.join(os.path.dirname(os.path.dirname(_here)), 'toolchain.json')   # the repository's
+BESIDE = os.path.join(_here, 'toolchain.json')      # a task directory's copy, which comes first
 # SHA-256 of the Borland C++ 3.1 files the tools use, by path in its BORLANDC directory: those a
 # build runs or includes, checked before a build, and the libraries libmatch_dos.py reads.
 BUILD_FILES = {
@@ -125,10 +126,11 @@ def setting(key, cfg=None):
         return cfg[key]
     if os.environ.get(PATHS[key]):
         return os.environ[PATHS[key]]
-    if os.path.exists(SETTINGS):
-        value = json.load(open(SETTINGS, encoding='utf-8')).get(key)
-        if value:
-            return value
+    for path in (BESIDE, SETTINGS):
+        if os.path.exists(path):
+            value = json.load(open(path, encoding='utf-8')).get(key)
+            if value:
+                return value
     raise SystemExit(f'No {key} path: set {PATHS[key]}, or run python tools/setup_toolchain.py setup')
 
 

@@ -6,7 +6,7 @@ This directory holds everything you need:
 
 - `AGENTS.md`: the project's rules. Follow its Matching, Source layout and Names sections.
 - `data.txt`: what the check finds, the executable's data around this file's, and the routines of the segment with the data offsets their code names.
-- `src/`: the whole of this version's source, with `matches.json` and `symbols.json` (the names of known addresses). Edit only `src/{segfile}` and `src/MOM.H`, which every file includes.
+- `src/`: the whole of this version's source, with `matches.json` and `symbols.json` (the names of known addresses). Edit only `src/{segfile}`, `src/MOM.H`, which every file includes, and `src/TYPES.H`, the record layouts MOM.H includes first.
 - `match.py`: `python match.py` builds `src/` and checks every matched routine of the version, its code and, for each file, the whole of its data placed where its routines put it. The matched routines of this file are {names}. Problems are listed; `python match.py --show FUN_X` shows one routine in full, and `python match.py --data 0x5BCC 0x40` prints the executable's data at ds:0x5BCC.
 
 How BCC lays out a file's data (its `_DATA` segment):

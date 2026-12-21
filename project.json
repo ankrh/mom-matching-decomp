@@ -9,5 +9,6 @@
   "segment_file_prefix": "S",
   "headers": {"declarations": "MOM.H", "types": "TYPES.H"},
   "env_prefix": "MOM",
-  "prompts": {"routine": "tools/matching/prompt_mom131.md", "data": "tools/matching/prompt_data_mom131.md"}
+  "prompts": {"routine": "tools/matching/prompt_mom131.md", "data": "tools/matching/prompt_data_mom131.md",
+              "uncontort": "tools/matching/prompt_uncontort_mom131.md"}
 }

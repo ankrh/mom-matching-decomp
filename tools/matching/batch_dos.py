@@ -78,7 +78,9 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
+from match_dos import (SETTINGS, SOURCES, Exe, best_key, game_exe, listing, load_symbols,  # noqa: E402
+                       table_extents, toolchain)
+import contorted_dos as contorted  # noqa: E402
 from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, PROJECT, TYPES,  # noqa: E402
                          VERSION, Manifest, Symbols, exe_name, file_stem, fun_name)
 from inventory_dos import KINDS, Inventory  # noqa: E402
@@ -1371,6 +1373,156 @@ def repair(a):
     print(f'spent ${sum(costs):.2f}')
     return 0
 
+# ---------------------------------------------------------------------------------------------
+# UNCONTORT (TASKS.md): one agent per subject, a global or record and the candidate forms
+# (contorted_dos) that concern it. A subjects file is a JSON list of
+# {"name": ..., "match": a regex over a candidate's "KIND FILE:LINE: TEXT"}.
+
+def subject_rows(subject, version=VERSION):
+    """The candidates of a subject in a version directory: ['KIND FILE:LINE: TEXT']."""
+    pat = re.compile(subject['match'])
+    rows = [f'{k} {f}:{i}: {t}' for k, found in contorted.candidates(version).items()
+            for f, i, t in found]
+    return [r for r in rows if pat.search(r)]
+
+
+def uncontort_one(a, lock, subject, agent):
+    stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
+    name = re.sub(r'\W+', '_', subject['name'])
+    run_dir = os.path.join(a.runs_dir, 'uncontort', f'{name}-{agent}-{stamp}')
+    with lock:                                  # the version's files as of one integration
+        task_dir(run_dir, a.exe)
+        rows = subject_rows(subject)
+    shutil.copy2(SETTINGS, run_dir)
+    kinds = contorted.__doc__.split('Kinds:\n')[1]
+    write_lf(os.path.join(run_dir, 'candidates.txt'),
+             '\n'.join(rows) + '\n\nKinds:\n' + kinds)
+    prompt = open(os.path.join(REPO, PROJECT['prompts']['uncontort']), encoding='utf-8').read().format(
+        subject=subject['name'], tools=tools_sentence(agent))
+    write_lf(os.path.join(run_dir, 'TASK.md'), prompt)
+    s = run_agent(agent, prompt, run_dir, a.runs_dir, a.timeout, None)
+    verdict, detail = judge_uncontort(run_dir)
+    left = len(subject_rows(subject, os.path.join(run_dir, 'src')))
+    with lock:
+        outcome = verdict
+        if verdict == 'pass':
+            outcome, detail = integrate_all(run_dir, a.exe, a.commit, agent,
+                                            f'{os.path.basename(VERSION)}: uncontort {subject["name"]}')
+        row = {'subject': subject['name'], 'agent': agent, 'started': stamp, 'run_dir': run_dir,
+               'outcome': outcome, 'detail': detail, 'candidates': len(rows), 'left': left,
+               'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'], 'timed_out': s['timed_out'],
+               'final': s.get('final'), 'agent_error': s.get('agent_error')}
+        with open(os.path.join(a.runs_dir, 'uncontort.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row) + '\n')
+        cost = s.get('cost_usd')
+        print(f"{subject['name']}: {outcome} {detail}  {len(rows)} -> {left} candidates  "
+              f"${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s", flush=True)
+    return cost or 0
+
+
+def judge_uncontort(run_dir):
+    """A run counts when it adds and removes no file, leaves matches.json alone, adds no assembly
+    or code as bytes, and the pristine harness verifies its whole version."""
+    src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
+    allowed = tuple(f for f in version_files(base) if f != 'matches.json')
+    vdir = os.path.join(run_dir, '_verify')
+    shutil.rmtree(vdir, ignore_errors=True)
+    os.makedirs(vdir)
+    shutil.copytree(src, os.path.join(vdir, 'src'))
+    bad = edits_check(run_dir, vdir, allowed)
+    if bad:
+        return bad
+    added = []
+    for f in allowed:
+        if f.upper().endswith(('.C', '.H', '.ASM')):
+            old = set(read_lf(os.path.join(base, f)).splitlines())
+            added += [ln for ln in read_lf(os.path.join(src, f)).splitlines() if ln not in old]
+    bad = next((m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
+    if bad:
+        return 'not_c', f'adds {bad.group(0).strip()}'
+    r = subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify',
+                        os.path.join(vdir, 'src')], capture_output=True, text=True)
+    write_lf(os.path.join(vdir, 'verdict.txt'), r.stdout + r.stderr)
+    if r.returncode:
+        first = next((ln for ln in (r.stdout + r.stderr).splitlines() if re.match(
+            r'Error|Fatal|COMPILE|MISMATCH|MISSING|MISPLACED|DUPLICATE|INSIDE|DATA (?!MATCH)|LENGTH', ln)), '')
+        return 'mismatch', first[:200]
+    return 'pass', ''
+
+
+def merge_symbols(ours, base, theirs):
+    """A 3-way merge of symbols.json texts by name: (text, conflicts)."""
+    o, b, t = (json.loads(x) if x else {} for x in (ours, base, theirs))
+    out, conflicts = dict(o), 0
+    for n in set(b) | set(t):
+        if b.get(n) == t.get(n):
+            continue                            # theirs left it alone
+        if o.get(n) != b.get(n) and o.get(n) != t.get(n):
+            conflicts += 1
+        elif n in t:
+            out[n] = t[n]
+        else:
+            out.pop(n, None)
+    s = Symbols()
+    s.names = out
+    return s.text(), conflicts
+
+
+def integrate_all(run_dir, exe_path, commit, agent, message):
+    """Add every file a judged run changed to the version: as it is where the version's copy is
+    still the one the run started from, else merged (merge_elements; symbols.json by name)."""
+    src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
+    changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
+    if not changed:
+        return 'no_change', ''
+    saved = {f: read_lf(os.path.join(VERSION, f)) for f in changed}
+    tmp = os.path.join(run_dir, '_merge')
+    os.makedirs(tmp, exist_ok=True)
+    merged, conflicts = {}, 0
+    for f in changed:
+        was, theirs = read_lf(os.path.join(base, f)), read_lf(os.path.join(src, f))
+        if saved[f] == was:
+            merged[f] = theirs
+            continue
+        if f == 'symbols.json':
+            merged[f], c = merge_symbols(saved[f], was, theirs)
+        else:
+            merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '')
+        conflicts += c
+    if conflicts:
+        return 'conflict', f'{conflicts} conflicts'
+    for f, text in merged.items():
+        write_lf(os.path.join(VERSION, f), text)
+    return settle(run_dir, saved, exe_path, commit, message, trailer=MATCHERS[agent])
+
+
+def uncontort(a):
+    subjects = json.load(open(a.subjects, encoding='utf-8'))
+    if a.only:
+        subjects = [s for s in subjects if s['name'] in a.only.split(',')]
+    for s in subjects:
+        print(f"{s['name']}: {len(subject_rows(s))} candidates", flush=True)
+    if a.cmd == 'uncontort-plan':
+        return 0
+    agents = a.agent.split(',')
+    if any(x not in MATCHERS for x in agents):
+        sys.exit(f'agents AGENTS.md accepts: {", ".join(MATCHERS)}')
+    ensure_python(a.runs_dir)
+    lock = threading.Lock()
+    spent, costs = 0.0, []
+    def one(k_s):
+        nonlocal spent
+        k, s = k_s
+        if a.max_cost is not None and spent >= a.max_cost:
+            return 0
+        c = uncontort_one(a, lock, s, agents[k % len(agents)])
+        spent += c
+        return c
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        costs = list(ex.map(one, enumerate(subjects)))
+    print(f'spent ${sum(costs):.2f}')
+    return 0
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -1412,6 +1564,17 @@ def main():
         p.add_argument('--jobs', type=int, default=4)
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
         p.add_argument('--commit', action='store_true', help='commit each repaired file')
+    for name in ('uncontort', 'uncontort-plan'):
+        p = sub.add_parser(name)
+        p.add_argument('subjects', help='a JSON list of {"name", "match"}')
+        p.add_argument('--only', help='comma list of subject names to restrict it to')
+        p.add_argument('--exe', help="the executable the merges' checks start from (default: the main one)")
+        p.add_argument('--runs-dir', default=DEFAULT_RUNS)
+        p.add_argument('--jobs', type=int, default=2)
+        p.add_argument('--agent', default=AGENT, help='comma list of agents, given to subjects in turn')
+        p.add_argument('--max-cost', type=float, help='USD; no agent starts past it')
+        p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
+        p.add_argument('--commit', action='store_true', help='commit each integrated subject')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
@@ -1444,6 +1607,8 @@ def main():
                      f'and several only with --split')
     if a.cmd in ('repair', 'repair-plan'):
         return repair(a)
+    if a.cmd in ('uncontort', 'uncontort-plan'):
+        return uncontort(a)
 
     inv = Inventory(a.exe)
     inv.run()
