@@ -740,14 +740,14 @@ struct Timbre_Entry {
     char bank;  /* -1 ends the index */
     long offset;  /* file position of the timbre's data */
 };
-struct s_E8FC {
-    int f_00;
-    int f_02;
-    char f_04[0x0C - 4];
-    int f_0C;
-    int f_0E;
-    int f_10;
-    int f_12;
+struct Driver_Description {
+    int api_version;   /* the AIL API version the driver needs, times 100: 210 is 2.10 */
+    int driver_type;   /* 2 digitised sound (DSP), 3 XMIDI music */
+    char data_suffix[0x0C - 4];    /* 4 bytes, ended by 0; then the far address of its device names */
+    int io_port;   /* -1 none */
+    int irq;   /* -1 none */
+    int dma_channel;   /* -1 none */
+    int drq;   /* -1 none */
 };
 
 #endif

@@ -3968,7 +3968,7 @@
   "g_E8F0": {"WIZARDS.EXE": "ds:0xE8F0", "MAGIC.EXE": "ds:0xA8E6", "ITEMMAKE.EXE": "ds:0x5E3E"},
   "g_E8F4": {"WIZARDS.EXE": "ds:0xE8F4", "MAGIC.EXE": "ds:0xA8EA", "ITEMMAKE.EXE": "ds:0x5E42"},
   "g_E8F8": {"WIZARDS.EXE": "ds:0xE8F8", "MAGIC.EXE": "ds:0xA8EE", "ITEMMAKE.EXE": "ds:0x5E46"},
-  "g_E8FC": {"WIZARDS.EXE": "ds:0xE8FC", "MAGIC.EXE": "ds:0xA8F2", "ITEMMAKE.EXE": "ds:0x5E4A"},
+  "music_driver_description": {"WIZARDS.EXE": "ds:0xE8FC", "MAGIC.EXE": "ds:0xA8F2", "ITEMMAKE.EXE": "ds:0x5E4A"},
   "g_E900": {"WIZARDS.EXE": "ds:0xE900", "MAGIC.EXE": "ds:0xA8F6", "ITEMMAKE.EXE": "ds:0x5E4E"},
   "g_E904": {"WIZARDS.EXE": "ds:0xE904", "MAGIC.EXE": "ds:0xA8FA", "ITEMMAKE.EXE": "ds:0x5E52"},
   "g_E908": {"WIZARDS.EXE": "ds:0xE908", "MAGIC.EXE": "ds:0xA8FE", "ITEMMAKE.EXE": "ds:0x5E56"},

@@ -40,8 +40,8 @@ int far *g_E8E8;
 int far *g_E8EC;
 int far *g_E8F0;
 int far *g_E8F4;
-struct s_E8FC far *g_E8F8;
-struct s_E8FC far *g_E8FC;
+struct Driver_Description far *g_E8F8;
+struct Driver_Description far *music_driver_description;
 int far *g_E900;
 int far *g_E904;
 char g_E908[16];
@@ -198,57 +198,57 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         FUN_24D5D(2);
     }
     if (g_82A8 > 1) {
-        g_E8FC = FUN_2315B(g_82AE);
+        music_driver_description = FUN_2315B(g_82AE);
     }
     if (g_82AA > 0) {
         g_E8F8 = FUN_2315B(g_82B0);
     }
-    if (g_E8FC->f_02 != 3 && g_82A8 > 1) {
+    if (music_driver_description->driver_type != 3 && g_82A8 > 1) {
         FUN_22D28(0L);
         g_82BE = 0;
         FUN_24D5D(3);
     }
-    if (g_E8F8->f_02 != 2 && g_82AA > 0) {
+    if (g_E8F8->driver_type != 2 && g_82AA > 0) {
         FUN_22D28(0L);
         g_82BE = 0;
         FUN_24D5D(4);
     }
     if (set1) {
         if (z1 != -1) {
-            oldZ1 = g_E8FC->f_10;
-            g_E8FC->f_10 = newZ1;
+            oldZ1 = music_driver_description->dma_channel;
+            music_driver_description->dma_channel = newZ1;
         }
         if (x1 != -1) {
-            oldX1 = g_E8FC->f_0C;
-            g_E8FC->f_0C = newX1;
+            oldX1 = music_driver_description->io_port;
+            music_driver_description->io_port = newX1;
         }
         if (y1 != -1) {
-            oldY1 = g_E8FC->f_0E;
-            g_E8FC->f_0E = newY1;
+            oldY1 = music_driver_description->irq;
+            music_driver_description->irq = newY1;
         }
     }
     if (set2) {
         if (z2 != -1) {
-            oldZ2 = g_E8F8->f_10;
-            g_E8F8->f_10 = newZ2;
+            oldZ2 = g_E8F8->dma_channel;
+            g_E8F8->dma_channel = newZ2;
         }
         if (x2 != -1) {
-            oldX2 = g_E8F8->f_0C;
-            g_E8F8->f_0C = newX2;
+            oldX2 = g_E8F8->io_port;
+            g_E8F8->io_port = newX2;
         }
         if (y2 != -1) {
-            oldY2 = g_E8F8->f_0E;
-            g_E8F8->f_0E = newY2;
+            oldY2 = g_E8F8->irq;
+            g_E8F8->irq = newY2;
         }
     }
     if (g_82A8 > 1) {
-        if (FUN_23181(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10, g_E8FC->f_12) == 0) {
+        if (FUN_23181(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
             if (set1) {
-                g_E8FC->f_10 = oldZ1;
-                g_E8FC->f_0C = oldX1;
-                g_E8FC->f_0E = oldY1;
-                if (FUN_23181(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10,
-                              g_E8FC->f_12) == 0) {
+                music_driver_description->dma_channel = oldZ1;
+                music_driver_description->io_port = oldX1;
+                music_driver_description->irq = oldY1;
+                if (FUN_23181(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
+                              music_driver_description->drq) == 0) {
                     FUN_22D28(0L);
                     g_82BE = 0;
                     FUN_24D5D(5);
@@ -261,13 +261,13 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (g_82AA > 0) {
-        if (FUN_23181(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10, g_E8F8->f_12) == 0) {
+        if (FUN_23181(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel, g_E8F8->drq) == 0) {
             if (set2) {
-                g_E8F8->f_10 = oldZ2;
-                g_E8F8->f_0C = oldX2;
-                g_E8F8->f_0E = oldY2;
-                if (FUN_23181(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10,
-                              g_E8F8->f_12) == 0) {
+                g_E8F8->dma_channel = oldZ2;
+                g_E8F8->io_port = oldX2;
+                g_E8F8->irq = oldY2;
+                if (FUN_23181(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel,
+                              g_E8F8->drq) == 0) {
                     FUN_22D28(0L);
                     g_82BE = 0;
                     FUN_24D5D(7);
@@ -280,16 +280,16 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (g_82AA > 0) {
-        FUN_23187(g_82B0, g_E8F8->f_0C, g_E8F8->f_0E, g_E8F8->f_10, g_E8F8->f_12);
+        FUN_23187(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel, g_E8F8->drq);
     }
     if (g_82A8 > 1) {
-        FUN_23187(g_82AE, g_E8FC->f_0C, g_E8FC->f_0E, g_E8FC->f_10, g_E8FC->f_12);
+        FUN_23187(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
     size = FUN_232C6(g_82AE);
     handle2 = FUN_07B8F((size >> 4) + 1);
     g_82B6 = (long)FUN_07F20(handle2);
     strcpy(g_E908, "FAT.");
-    FUN_08211(g_E8D2, 0, g_E8FC->f_04);
+    FUN_08211(g_E8D2, 0, music_driver_description->data_suffix);
     strcat(g_E908, g_E8D2);
     len = FUN_232D8(g_82AE);
     if (len > 2000) {
