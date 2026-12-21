@@ -257,8 +257,8 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 
 void far FUN_CF036(void)
 {
-    if (g_6EE8[5][2][3] > 0 && g_6EE8[5][2][3] < 140)
-        path_cache[g_6EE8[5][2][3]].start_x = -1;
+    if (city_view_area_boxes[5][2][3] > 0 && city_view_area_boxes[5][2][3] < 140)
+        path_cache[city_view_area_boxes[5][2][3]].start_x = -1;
 }
 
 int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)

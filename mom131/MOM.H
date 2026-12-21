@@ -1077,12 +1077,12 @@ extern int g_704C[];
 extern int g_6F96;
 extern int g_6F98;
 extern int g_6F9A;
-extern int g_6ED0;
-extern int g_6ED4;
-extern int g_6ED6;
-extern int g_6ED8[];
-extern int g_6EE0[];
-extern int g_6EE8[][3][4];
+extern int city_view_frame;
+extern int city_wall_spell_frame;
+extern int new_building_percent;
+extern int road_columns[];
+extern int road_rows[];
+extern int city_view_area_boxes[][3][4];
 extern unsigned g_727C;
 void far FUN_EB900(int);
 void far FUN_EBE7B(void);
@@ -1093,7 +1093,7 @@ extern int direction_dy[];
 extern int g_70C8[];
 extern int g_70D8[];
 extern int g_70E8[];
-extern int g_6ED2;
+extern int city_backdrop_frame;
 extern char g_7118[];
 extern char g_711D[];
 extern char lilwiz_lbx[];
@@ -3059,7 +3059,7 @@ extern int g_CA74;
 /* SC4570.C */
 extern int (*g_CA76)[256];
 /* SC60E0.C */
-extern int g_CA88, g_CA86, g_CA84, g_CA82, g_CA80, g_CA7E, (far *g_CA7A)[23], g_CA78;
+extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, g_CA80, g_CA7E, (far *city_view_grid)[23], new_building;
 /* SCE470.C */
 extern int g_CA8C, g_CA8A;
 /* M40790.C */

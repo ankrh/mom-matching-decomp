@@ -1,55 +1,56 @@
-/* * FUN_C60E0: clears the word g_6ED6.
-   * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks g_CA82 by flags f_43[],
-   *            loads g_CA88/city_view_areas/g_CA7A from g_998E, seeds the random generator by map cell, sets
-   *            g_CA86/g_CA84 from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
-   *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
-   * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid g_CA7A beside occupied
-   *            cells, joins marked crossing points g_6ED8[]/g_6EE0[], fills junctions with two or
+/* * FUN_C60E0: clears the word new_building_percent.
+   * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags f_43[],
+   *            loads city_view_buf/city_view_areas/city_view_grid from g_998E, seeds the random generator by map cell, sets
+   *            city_has_fortress/city_has_summoning_circle from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
+   *            the animation counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
+   * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied
+   *            cells, joins marked crossing points road_columns[]/road_rows[], fills junctions with two or
    *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
-   * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid g_CA7A that holds -2,
+   * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid city_view_grid that holds -2,
    *            zeroes a pattern at a fixed spot in picture pic (FUN_C7D85/C7E2A/C7ECF).
    * FUN_C7D85: zeroes a fixed 12-row pattern of bytes in picture pic's data (past its 0x12-byte
    *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
    * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
    * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
-   * FUN_C8021: draws the grid g_CA7A of player's record of city_list at (x, y): random scenery for
+   * FUN_C8021: draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
    *            adding hit boxes via FUN_CA247, plus a fixed record in city_view_areas if f_42 is 1.
-   * FUN_C8765: lays out the grid g_CA7A for player's record of city_list: blocks off edges, marks -2 roads,
+   * FUN_C8765: lays out the grid city_view_grid for player's record of city_list: blocks off edges, marks -2 roads,
    *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
    *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
-   * FUN_CA247: appends 3 records to city_view_areas at num_city_view_areas with value v and boxes g_6EE8[n][i] offset
+   * FUN_CA247: appends 3 records to city_view_areas at num_city_view_areas with value v and boxes city_view_area_boxes[n][i] offset
    *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
-   *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
+   *            generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
    *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
    *            city_house_pictures picture of its race_types kind, between FUN_0B250 and FUN_0B2A7.
    * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
-int g_CA78;
-int (far *g_CA7A)[23];
+int new_building; /* building_data index, or 100 and up for a feature, that dissolves in; -1 none */
+int (far *city_view_grid)[23]; /* [row][column], 15 rows: 0 empty, 1 lot, 2 house, -1 off the ground, -2 road, -3 tree,
+                          -4 rock, -5 road kept beside a lot, 3 .. 34 building_data index, 100 .. 106 feature */
 int g_CA7E;
 int g_CA80;
-int g_CA82;
-int g_CA84;
-int g_CA86;
-int g_CA88;
-int g_6ED0 = 0;
-int g_6ED2 = 0;
-int g_6ED4 = 0;
-int g_6ED6 = 100;
-int g_6ED8[4] = {4, 9, 13, 18};
-int g_6EE0[4] = {0, 5, 9, 14};
-int g_6EE8[5][3][4] = {{{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}}, {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}}, {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}}, {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}}, {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
+int city_ground_frame; /* 0 Cursed Lands, 1 Flying Fortress, 2 Famine, 3 Gaia's Blessing, 4 none */
+int city_has_summoning_circle;
+int city_has_fortress;
+int city_view_buf;
+int city_view_frame = 0; /* 0 .. 8 in the city view, 0 .. 9 in the small view */
+int city_backdrop_frame = 0; /* 0 .. 11; the backdrop's terrain overlay shows frame city_backdrop_frame / 2 */
+int city_wall_spell_frame = 0; /* 0 .. 3 */
+int new_building_percent = 100; /* percent of new_building shown, rising by 10 each draw */
+int road_columns[4] = {4, 9, 13, 18};
+int road_rows[4] = {0, 5, 9, 14};
+int city_view_area_boxes[5][3][4] = /* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */ {{{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}}, {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}}, {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}}, {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}}, {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
 
 void far FUN_C60E0(void)
 {
-    g_6ED6 = 0;
+    new_building_percent = 0;
 }
 
 void far FUN_C60EB(int player, int x, int y, int extra, int sel)
@@ -61,39 +62,39 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     long seed;
 
     FUN_0F31B(7, 7);
-    g_CA78 = sel;
+    new_building = sel;
     if (city_list[player].city_spells[0x4B - 0x43] != 0) {
-        g_CA82 = 1;
+        city_ground_frame = 1;
     } else if (city_list[player].city_spells[0x47 - 0x43] != 0) {
-        g_CA82 = 0;
+        city_ground_frame = 0;
     } else if (city_list[player].city_spells[0x4A - 0x43] != 0) {
-        g_CA82 = 2;
+        city_ground_frame = 2;
     } else if (city_list[player].city_spells[0x54 - 0x43] != 0) {
-        g_CA82 = 3;
+        city_ground_frame = 3;
     } else {
-        g_CA82 = 4;
+        city_ground_frame = 4;
     }
     if (extra < 3) extra = 0;
     if (extra > 0x22 && extra < 0x64) extra = 0;
     seed = FUN_0FF59();
     FUN_07CC2(g_998E);
-    g_CA88 = FUN_07E1C(g_998E, 0x4E2);
+    city_view_buf = FUN_07E1C(g_998E, 0x4E2);
     city_view_areas = (struct City_View_Area far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
-    g_CA7A = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
+    city_view_grid = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
     FUN_0FF48((long)wx * wy + 0x2895);
-    g_CA86 = 0;
-    g_CA84 = 0;
+    city_has_fortress = 0;
+    city_has_summoning_circle = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].active == 1) {
             if (wizard_fortresses[i].x == wx && wizard_fortresses[i].y == wy && wizard_fortresses[i].plane == plane) {
-                g_CA86 = 1;
+                city_has_fortress = 1;
             }
             if (city_list[player].x == wizard_records[i].summoning_circle_x && city_list[player].y == wizard_records[i].summoning_circle_y
                 && city_list[player].plane == wizard_records[i].summoning_circle_plane) {
-                g_CA84 = 1;
+                city_has_summoning_circle = 1;
             }
         }
     }
@@ -102,15 +103,15 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     FUN_C6462(x, y);
     FUN_C8021(player, x, y, extra);
     FUN_C9B02(player, x, y);
-    g_6ED0 = (g_6ED0 + 1) % 9;
-    g_6ED2 = (g_6ED2 + 1) % 12;
-    g_6ED4 = (g_6ED4 + 1) % 4;
+    city_view_frame = (city_view_frame + 1) % 9;
+    city_backdrop_frame = (city_backdrop_frame + 1) % 12;
+    city_wall_spell_frame = (city_wall_spell_frame + 1) % 4;
     FUN_0FF48(seed);
     FUN_0BB1E(x, y, x + 0xCC, y, 0);
     FUN_0BB1E(x, y + 0x5F, x + 0xCC, y + 0x5F, 0);
     FUN_0BB1E(x, y, x, y + 0x5F, 0);
     FUN_0BB1E(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
-    if (g_6ED6 < 100) g_6ED6 += 10;
+    if (new_building_percent < 100) new_building_percent += 10;
     FUN_07CF0(g_998E);
 }
 void far FUN_C6462(int x0, int y0)
@@ -126,107 +127,107 @@ void far FUN_C6462(int x0, int y0)
     int y2;
 
     for (i = 0; i < 4; i++) {
-        if (g_CA7A[1][i] > 0) {
-            for (a = 0; a < 4; a++) g_CA7A[0][a] = -5;
+        if (city_view_grid[1][i] > 0) {
+            for (a = 0; a < 4; a++) city_view_grid[0][a] = -5;
             i = 1000;
         }
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[1][i] > 0) {
-            for (a = 5; a < 9; a++) g_CA7A[0][a] = -5;
+        if (city_view_grid[1][i] > 0) {
+            for (a = 5; a < 9; a++) city_view_grid[0][a] = -5;
             i = 1000;
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[1][i] > 0) {
-            for (a = 10; a < 13; a++) g_CA7A[0][a] = -5;
+        if (city_view_grid[1][i] > 0) {
+            for (a = 10; a < 13; a++) city_view_grid[0][a] = -5;
             i = 1000;
         }
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[1][i] > 0) {
-            for (a = 14; a < 18; a++) g_CA7A[5][a] = -5;
+        if (city_view_grid[1][i] > 0) {
+            for (a = 14; a < 18; a++) city_view_grid[5][a] = -5;
             i = 1000;
         }
     }
 
     for (i = 1; i < 4; i++) {
-        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
-            for (a = 0; a < 4; a++) g_CA7A[5][a] = -5;
+        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
+            for (a = 0; a < 4; a++) city_view_grid[5][a] = -5;
             i = 1000;
         }
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
-            for (a = 5; a < 9; a++) g_CA7A[5][a] = -5;
+        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
+            for (a = 5; a < 9; a++) city_view_grid[5][a] = -5;
             i = 1000;
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
-            for (a = 10; a < 13; a++) g_CA7A[5][a] = -5;
+        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
+            for (a = 10; a < 13; a++) city_view_grid[5][a] = -5;
             i = 1000;
         }
     }
     for (i = 19; i < 23; i++) {
-        if (g_CA7A[4][i] > 0 || g_CA7A[6][i] > 0) {
-            for (a = 19; a < 23; a++) g_CA7A[5][a] = -5;
+        if (city_view_grid[4][i] > 0 || city_view_grid[6][i] > 0) {
+            for (a = 19; a < 23; a++) city_view_grid[5][a] = -5;
             i = 1000;
         }
     }
 
     for (i = 2; i < 4; i++) {
-        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
-            for (a = 2; a < 4; a++) g_CA7A[9][a] = -5;
+        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
+            for (a = 2; a < 4; a++) city_view_grid[9][a] = -5;
             i = 1000;
         }
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
-            for (a = 5; a < 9; a++) g_CA7A[9][a] = -5;
+        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
+            for (a = 5; a < 9; a++) city_view_grid[9][a] = -5;
             i = 1000;
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
-            for (a = 10; a < 13; a++) g_CA7A[9][a] = -5;
+        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
+            for (a = 10; a < 13; a++) city_view_grid[9][a] = -5;
             i = 1000;
         }
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
-            for (a = 14; a < 18; a++) g_CA7A[9][a] = -5;
+        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
+            for (a = 14; a < 18; a++) city_view_grid[9][a] = -5;
             i = 1000;
         }
     }
     for (i = 19; i < 23; i++) {
-        if (g_CA7A[8][i] > 0 || g_CA7A[10][i] > 0) {
-            for (a = 19; a < 23; a++) g_CA7A[9][a] = -5;
+        if (city_view_grid[8][i] > 0 || city_view_grid[10][i] > 0) {
+            for (a = 19; a < 23; a++) city_view_grid[9][a] = -5;
             i = 1000;
         }
     }
 
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[13][i] > 0) {
-            for (a = 5; a < 9; a++) g_CA7A[14][a] = -5;
+        if (city_view_grid[13][i] > 0) {
+            for (a = 5; a < 9; a++) city_view_grid[14][a] = -5;
             i = 1000;
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[13][i] > 0) {
-            for (a = 10; a < 13; a++) g_CA7A[14][a] = -5;
+        if (city_view_grid[13][i] > 0) {
+            for (a = 10; a < 13; a++) city_view_grid[14][a] = -5;
             i = 1000;
         }
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[13][i] > 0) {
-            for (a = 14; a < 18; a++) g_CA7A[14][a] = -5;
+        if (city_view_grid[13][i] > 0) {
+            for (a = 14; a < 18; a++) city_view_grid[14][a] = -5;
             i = 1000;
         }
     }
     for (i = 19; i < 23; i++) {
-        if (g_CA7A[13][i] > 0) {
-            for (a = 19; a < 23; a++) g_CA7A[14][a] = -5;
+        if (city_view_grid[13][i] > 0) {
+            for (a = 19; a < 23; a++) city_view_grid[14][a] = -5;
             i = 1000;
         }
     }
@@ -239,20 +240,20 @@ void far FUN_C6462(int x0, int y0)
         case 3: i = 18; break;
         }
         for (b = 1; b < 5; b++) {
-            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
-                for (c = 1; c < 5; c++) g_CA7A[c][i] = -5;
+            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
+                for (c = 1; c < 5; c++) city_view_grid[c][i] = -5;
                 b = 1000;
             }
         }
         for (b = 6; b < 9; b++) {
-            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
-                for (c = 6; c < 9; c++) g_CA7A[c][i] = -5;
+            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
+                for (c = 6; c < 9; c++) city_view_grid[c][i] = -5;
                 b = 1000;
             }
         }
         for (b = 10; b < 14; b++) {
-            if (g_CA7A[b][i - 1] > 0 || g_CA7A[b][i + 1] > 0) {
-                for (c = 10; c < 14; c++) g_CA7A[c][i] = -5;
+            if (city_view_grid[b][i - 1] > 0 || city_view_grid[b][i + 1] > 0) {
+                for (c = 10; c < 14; c++) city_view_grid[c][i] = -5;
                 b = 1000;
             }
         }
@@ -260,60 +261,60 @@ void far FUN_C6462(int x0, int y0)
 
     for (c = 0; c < 4; c++) {
         for (a = 0; a < 4; a++) {
-            x = g_6ED8[a];
-            y = g_6EE0[c];
+            x = road_columns[a];
+            y = road_rows[c];
             n = 0;
-            if (g_CA7A[y - 1][x] == -5 && y > 0) n++;
-            if (g_CA7A[y + 1][x] == -5 && y < 14) n++;
-            if (g_CA7A[y][x - 1] == -5 && x > 0) n++;
-            if (g_CA7A[y][x + 1] == -5 && x < 22) n++;
+            if (city_view_grid[y - 1][x] == -5 && y > 0) n++;
+            if (city_view_grid[y + 1][x] == -5 && y < 14) n++;
+            if (city_view_grid[y][x - 1] == -5 && x > 0) n++;
+            if (city_view_grid[y][x + 1] == -5 && x < 22) n++;
             if (n > 0) {
-                if (a > 0 && g_CA7A[y][x - 1] != -5) {
-                    x2 = g_6ED8[a - 1];
+                if (a > 0 && city_view_grid[y][x - 1] != -5) {
+                    x2 = road_columns[a - 1];
                     y2 = y;
                     n = 0;
-                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
                     if (n > 0) {
-                        for (i = x2 + 1; i < x; i++) g_CA7A[y][i] = -5;
+                        for (i = x2 + 1; i < x; i++) city_view_grid[y][i] = -5;
                     }
                 }
-                if (a < 3 && g_CA7A[y][x + 1] != -5) {
-                    x2 = g_6ED8[a + 1];
+                if (a < 3 && city_view_grid[y][x + 1] != -5) {
+                    x2 = road_columns[a + 1];
                     y2 = y;
                     n = 0;
-                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
                     if (n > 0) {
-                        for (i = x + 1; i < x2; i++) g_CA7A[y][i] = -5;
+                        for (i = x + 1; i < x2; i++) city_view_grid[y][i] = -5;
                     }
                 }
-                if (c > 0 && g_CA7A[y - 1][x] != -5) {
+                if (c > 0 && city_view_grid[y - 1][x] != -5) {
                     x2 = x;
-                    y2 = g_6EE0[c - 1];
+                    y2 = road_rows[c - 1];
                     n = 0;
-                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
                     if (n > 0) {
-                        for (b = y2 + 1; b < y; b++) g_CA7A[b][x] = -5;
+                        for (b = y2 + 1; b < y; b++) city_view_grid[b][x] = -5;
                     }
                 }
-                if (c < 3 && g_CA7A[y + 1][x] != -5) {
+                if (c < 3 && city_view_grid[y + 1][x] != -5) {
                     x2 = x;
-                    y2 = g_6EE0[c + 1];
+                    y2 = road_rows[c + 1];
                     n = 0;
-                    if (g_CA7A[y2 - 1][x2] == -5 && y2 > 0) n++;
-                    if (g_CA7A[y2 + 1][x2] == -5 && y2 < 14) n++;
-                    if (g_CA7A[y2][x2 - 1] == -5 && x2 > 0) n++;
-                    if (g_CA7A[y2][x2 + 1] == -5 && x2 < 22) n++;
+                    if (city_view_grid[y2 - 1][x2] == -5 && y2 > 0) n++;
+                    if (city_view_grid[y2 + 1][x2] == -5 && y2 < 14) n++;
+                    if (city_view_grid[y2][x2 - 1] == -5 && x2 > 0) n++;
+                    if (city_view_grid[y2][x2 + 1] == -5 && x2 < 22) n++;
                     if (n > 0) {
-                        for (b = y + 1; b < y2; b++) g_CA7A[b][x] = -5;
+                        for (b = y + 1; b < y2; b++) city_view_grid[b][x] = -5;
                     }
                 }
             }
@@ -321,98 +322,98 @@ void far FUN_C6462(int x0, int y0)
     }
 
     n = 0;
-    if (g_CA7A[0][3] == -5) n++;
-    if (g_CA7A[0][5] == -5) n++;
-    if (g_CA7A[1][4] == -5) n++;
-    if (n > 1) g_CA7A[0][4] = -5;
+    if (city_view_grid[0][3] == -5) n++;
+    if (city_view_grid[0][5] == -5) n++;
+    if (city_view_grid[1][4] == -5) n++;
+    if (n > 1) city_view_grid[0][4] = -5;
     n = 0;
-    if (g_CA7A[0][8] == -5) n++;
-    if (g_CA7A[0][10] == -5) n++;
-    if (g_CA7A[1][9] == -5) n++;
-    if (n > 1) g_CA7A[0][9] = -5;
+    if (city_view_grid[0][8] == -5) n++;
+    if (city_view_grid[0][10] == -5) n++;
+    if (city_view_grid[1][9] == -5) n++;
+    if (n > 1) city_view_grid[0][9] = -5;
     n = 0;
-    if (g_CA7A[0][12] == -5) n++;
-    if (g_CA7A[0][14] == -5) n++;
-    if (g_CA7A[1][13] == -5) n++;
-    if (n > 1) g_CA7A[0][13] = -5;
+    if (city_view_grid[0][12] == -5) n++;
+    if (city_view_grid[0][14] == -5) n++;
+    if (city_view_grid[1][13] == -5) n++;
+    if (n > 1) city_view_grid[0][13] = -5;
 
     n = 0;
-    if (g_CA7A[5][3] == -5) n++;
-    if (g_CA7A[5][5] == -5) n++;
-    if (g_CA7A[6][4] == -5) n++;
-    if (g_CA7A[4][4] == -5) n++;
-    if (n > 1) g_CA7A[5][4] = -5;
+    if (city_view_grid[5][3] == -5) n++;
+    if (city_view_grid[5][5] == -5) n++;
+    if (city_view_grid[6][4] == -5) n++;
+    if (city_view_grid[4][4] == -5) n++;
+    if (n > 1) city_view_grid[5][4] = -5;
     n = 0;
-    if (g_CA7A[5][8] == -5) n++;
-    if (g_CA7A[5][10] == -5) n++;
-    if (g_CA7A[6][9] == -5) n++;
-    if (g_CA7A[4][9] == -5) n++;
-    if (n > 1) g_CA7A[5][9] = -5;
+    if (city_view_grid[5][8] == -5) n++;
+    if (city_view_grid[5][10] == -5) n++;
+    if (city_view_grid[6][9] == -5) n++;
+    if (city_view_grid[4][9] == -5) n++;
+    if (n > 1) city_view_grid[5][9] = -5;
     n = 0;
-    if (g_CA7A[5][12] == -5) n++;
-    if (g_CA7A[5][14] == -5) n++;
-    if (g_CA7A[6][13] == -5) n++;
-    if (g_CA7A[4][13] == -5) n++;
-    if (n > 1) g_CA7A[5][13] = -5;
+    if (city_view_grid[5][12] == -5) n++;
+    if (city_view_grid[5][14] == -5) n++;
+    if (city_view_grid[6][13] == -5) n++;
+    if (city_view_grid[4][13] == -5) n++;
+    if (n > 1) city_view_grid[5][13] = -5;
     n = 0;
-    if (g_CA7A[5][17] == -5) n++;
-    if (g_CA7A[5][19] == -5) n++;
-    if (g_CA7A[6][18] == -5) n++;
-    if (g_CA7A[4][18] == -5) n++;
-    if (n > 1) g_CA7A[5][18] = -5;
+    if (city_view_grid[5][17] == -5) n++;
+    if (city_view_grid[5][19] == -5) n++;
+    if (city_view_grid[6][18] == -5) n++;
+    if (city_view_grid[4][18] == -5) n++;
+    if (n > 1) city_view_grid[5][18] = -5;
 
     n = 0;
-    if (g_CA7A[9][3] == -5) n++;
-    if (g_CA7A[9][5] == -5) n++;
-    if (g_CA7A[10][4] == -5) n++;
-    if (g_CA7A[8][4] == -5) n++;
-    if (n > 1) g_CA7A[9][4] = -5;
+    if (city_view_grid[9][3] == -5) n++;
+    if (city_view_grid[9][5] == -5) n++;
+    if (city_view_grid[10][4] == -5) n++;
+    if (city_view_grid[8][4] == -5) n++;
+    if (n > 1) city_view_grid[9][4] = -5;
     n = 0;
-    if (g_CA7A[9][8] == -5) n++;
-    if (g_CA7A[9][10] == -5) n++;
-    if (g_CA7A[10][9] == -5) n++;
-    if (g_CA7A[8][9] == -5) n++;
-    if (n > 1) g_CA7A[9][9] = -5;
+    if (city_view_grid[9][8] == -5) n++;
+    if (city_view_grid[9][10] == -5) n++;
+    if (city_view_grid[10][9] == -5) n++;
+    if (city_view_grid[8][9] == -5) n++;
+    if (n > 1) city_view_grid[9][9] = -5;
     n = 0;
-    if (g_CA7A[9][12] == -5) n++;
-    if (g_CA7A[9][14] == -5) n++;
-    if (g_CA7A[10][13] == -5) n++;
-    if (g_CA7A[8][13] == -5) n++;
-    if (n > 1) g_CA7A[9][13] = -5;
+    if (city_view_grid[9][12] == -5) n++;
+    if (city_view_grid[9][14] == -5) n++;
+    if (city_view_grid[10][13] == -5) n++;
+    if (city_view_grid[8][13] == -5) n++;
+    if (n > 1) city_view_grid[9][13] = -5;
     n = 0;
-    if (g_CA7A[9][17] == -5) n++;
-    if (g_CA7A[9][19] == -5) n++;
-    if (g_CA7A[10][18] == -5) n++;
-    if (g_CA7A[8][18] == -5) n++;
-    if (n > 1) g_CA7A[9][18] = -5;
+    if (city_view_grid[9][17] == -5) n++;
+    if (city_view_grid[9][19] == -5) n++;
+    if (city_view_grid[10][18] == -5) n++;
+    if (city_view_grid[8][18] == -5) n++;
+    if (n > 1) city_view_grid[9][18] = -5;
 
     n = 0;
-    if (g_CA7A[14][3] == -5) n++;
-    if (g_CA7A[14][5] == -5) n++;
-    if (g_CA7A[13][4] == -5) n++;
-    if (n > 1) g_CA7A[14][4] = -5;
+    if (city_view_grid[14][3] == -5) n++;
+    if (city_view_grid[14][5] == -5) n++;
+    if (city_view_grid[13][4] == -5) n++;
+    if (n > 1) city_view_grid[14][4] = -5;
     n = 0;
-    if (g_CA7A[14][8] == -5) n++;
-    if (g_CA7A[14][10] == -5) n++;
-    if (g_CA7A[13][9] == -5) n++;
-    if (n > 1) g_CA7A[14][9] = -5;
+    if (city_view_grid[14][8] == -5) n++;
+    if (city_view_grid[14][10] == -5) n++;
+    if (city_view_grid[13][9] == -5) n++;
+    if (n > 1) city_view_grid[14][9] = -5;
     n = 0;
-    if (g_CA7A[14][12] == -5) n++;
-    if (g_CA7A[14][14] == -5) n++;
-    if (g_CA7A[13][13] == -5) n++;
-    if (n > 1) g_CA7A[14][13] = -5;
+    if (city_view_grid[14][12] == -5) n++;
+    if (city_view_grid[14][14] == -5) n++;
+    if (city_view_grid[13][13] == -5) n++;
+    if (n > 1) city_view_grid[14][13] = -5;
     n = 0;
-    if (g_CA7A[14][17] == -5) n++;
-    if (g_CA7A[14][19] == -5) n++;
-    if (g_CA7A[13][18] == -5) n++;
-    if (n > 1) g_CA7A[14][18] = -5;
+    if (city_view_grid[14][17] == -5) n++;
+    if (city_view_grid[14][19] == -5) n++;
+    if (city_view_grid[13][18] == -5) n++;
+    if (n > 1) city_view_grid[14][18] = -5;
 
-    FUN_13D2C(city_ground_picture, g_CA82);
-    FUN_13BBB(city_ground_picture, g_CA88);
+    FUN_13D2C(city_ground_picture, city_ground_frame);
+    FUN_13BBB(city_ground_picture, city_view_buf);
     ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
     FUN_13BBB(g_CA80, g_998C);
-    FUN_C73C3(g_CA88);
-    FUN_152D2(x0 + 1, y0 + 0x11, g_CA88);
+    FUN_C73C3(city_view_buf);
+    FUN_152D2(x0 + 1, y0 + 0x11, city_view_buf);
 }
 void far FUN_C73C3(int pic)
 {
@@ -420,219 +421,219 @@ void far FUN_C73C3(int pic)
     int j;
 
     for (i = 0; i < 4; i++) {
-        if (g_CA7A[0][i] == -2) {
+        if (city_view_grid[0][i] == -2) {
             FUN_C7D85(i * 10 + 29, 4, pic);
         }
     }
-    if (g_CA7A[0][4] == -2) {
+    if (city_view_grid[0][4] == -2) {
         FUN_C7E2A(0x45, 4, pic);
-        if (g_CA7A[0][3] == -2 || g_CA7A[0][5] == -2) {
+        if (city_view_grid[0][3] == -2 || city_view_grid[0][5] == -2) {
             FUN_C7E2A(0x48, 1, pic);
         }
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[0][i] == -2) {
+        if (city_view_grid[0][i] == -2) {
             FUN_C7D85(i * 10 + 27, 4, pic);
         }
     }
-    if (g_CA7A[0][9] == -2) {
+    if (city_view_grid[0][9] == -2) {
         FUN_C7E2A(0x75, 4, pic);
-        if (g_CA7A[0][8] == -2 || g_CA7A[0][10] == -2) {
+        if (city_view_grid[0][8] == -2 || city_view_grid[0][10] == -2) {
             FUN_C7E2A(0x78, 1, pic);
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[0][i] == -2) {
+        if (city_view_grid[0][i] == -2) {
             FUN_C7D85(i * 10 + 25, 4, pic);
         }
     }
-    if (g_CA7A[0][13] == -2) {
+    if (city_view_grid[0][13] == -2) {
         FUN_C7E2A(0x9A, 4, pic);
-        if (g_CA7A[0][12] == -2 || g_CA7A[0][14] == -2) {
+        if (city_view_grid[0][12] == -2 || city_view_grid[0][14] == -2) {
             FUN_C7E2A(0x9D, 1, pic);
         }
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[0][i] == -2) {
+        if (city_view_grid[0][i] == -2) {
             FUN_C7D85(i * 10 + 22, 4, pic);
         }
     }
 
     for (i = 1; i < 4; i++) {
-        if (g_CA7A[5][i] == -2) {
+        if (city_view_grid[5][i] == -2) {
             FUN_C7D85(i * 10 + 6, 0x1B, pic);
         }
     }
-    if (g_CA7A[5][4] == -2) {
+    if (city_view_grid[5][4] == -2) {
         FUN_C7E2A(0x2E, 0x1B, pic);
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[5][i] == -2) {
+        if (city_view_grid[5][i] == -2) {
             FUN_C7D85(i * 10 + 4, 0x1B, pic);
         }
     }
-    if (g_CA7A[5][9] == -2) {
+    if (city_view_grid[5][9] == -2) {
         FUN_C7E2A(0x5E, 0x1B, pic);
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[5][i] == -2) {
+        if (city_view_grid[5][i] == -2) {
             FUN_C7D85(i * 10 + 2, 0x1B, pic);
         }
     }
-    if (g_CA7A[5][13] == -2) {
+    if (city_view_grid[5][13] == -2) {
         FUN_C7E2A(0x83, 0x1B, pic);
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[5][i] == -2) {
+        if (city_view_grid[5][i] == -2) {
             FUN_C7D85(i * 10, 0x1B, pic);
         }
     }
-    if (g_CA7A[5][18] == -2) {
+    if (city_view_grid[5][18] == -2) {
         FUN_C7E2A(0xB4, 0x1B, pic);
     }
-    if (g_CA7A[5][19] == -2) {
+    if (city_view_grid[5][19] == -2) {
         FUN_C7D85(0xBC, 0x1B, pic);
     }
 
     for (i = 3; i < 4; i++) {
-        if (g_CA7A[9][i] == -2) {
+        if (city_view_grid[9][i] == -2) {
             FUN_C7D85(i * 10 - 12, 0x2D, pic);
         }
     }
-    if (g_CA7A[9][4] == -2) {
+    if (city_view_grid[9][4] == -2) {
         FUN_C7E2A(0x1C, 0x2D, pic);
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[9][i] == -2) {
+        if (city_view_grid[9][i] == -2) {
             FUN_C7D85(i * 10 - 14, 0x2D, pic);
         }
     }
-    if (g_CA7A[9][9] == -2) {
+    if (city_view_grid[9][9] == -2) {
         FUN_C7E2A(0x4C, 0x2D, pic);
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[9][i] == -2) {
+        if (city_view_grid[9][i] == -2) {
             FUN_C7D85(i * 10 - 16, 0x2D, pic);
         }
     }
-    if (g_CA7A[9][13] == -2) {
+    if (city_view_grid[9][13] == -2) {
         FUN_C7E2A(0x71, 0x2D, pic);
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[9][i] == -2) {
+        if (city_view_grid[9][i] == -2) {
             FUN_C7D85(i * 10 - 19, 0x2D, pic);
         }
     }
-    if (g_CA7A[9][18] == -2) {
+    if (city_view_grid[9][18] == -2) {
         FUN_C7E2A(0xA1, 0x2D, pic);
     }
     for (i = 19; i < 22; i++) {
-        if (g_CA7A[9][i] == -2) {
+        if (city_view_grid[9][i] == -2) {
             FUN_C7D85(i * 10 - 21, 0x2D, pic);
         }
     }
 
-    if (g_CA7A[14][4] == -2) {
+    if (city_view_grid[14][4] == -2) {
         FUN_C7E2A(5, 0x44, pic);
         FUN_C7E2A(0, 0x44, pic);
         FUN_C7E2A(2, 0x47, pic);
     }
     for (i = 5; i < 9; i++) {
-        if (g_CA7A[14][i] == -2) {
+        if (city_view_grid[14][i] == -2) {
             FUN_C7D85(i * 10 - 37, 0x44, pic);
         }
     }
-    if (g_CA7A[14][9] == -2) {
+    if (city_view_grid[14][9] == -2) {
         FUN_C7E2A(0x35, 0x44, pic);
-        if (g_CA7A[14][8] == -2 || g_CA7A[14][10] == -2) {
+        if (city_view_grid[14][8] == -2 || city_view_grid[14][10] == -2) {
             FUN_C7E2A(0x34, 0x47, pic);
         }
     }
     for (i = 10; i < 13; i++) {
-        if (g_CA7A[14][i] == -2) {
+        if (city_view_grid[14][i] == -2) {
             FUN_C7D85(i * 10 - 39, 0x44, pic);
         }
     }
-    if (g_CA7A[14][13] == -2) {
+    if (city_view_grid[14][13] == -2) {
         FUN_C7E2A(0x5B, 0x44, pic);
-        if (g_CA7A[14][12] == -2 || g_CA7A[14][14] == -2) {
+        if (city_view_grid[14][12] == -2 || city_view_grid[14][14] == -2) {
             FUN_C7E2A(0x59, 0x47, pic);
         }
     }
     for (i = 14; i < 18; i++) {
-        if (g_CA7A[14][i] == -2) {
+        if (city_view_grid[14][i] == -2) {
             FUN_C7D85(i * 10 - 41, 0x44, pic);
         }
     }
-    if (g_CA7A[14][18] == -2) {
+    if (city_view_grid[14][18] == -2) {
         FUN_C7E2A(0x8B, 0x44, pic);
-        if (g_CA7A[14][17] == -2 || g_CA7A[14][19] == -2) {
+        if (city_view_grid[14][17] == -2 || city_view_grid[14][19] == -2) {
             FUN_C7E2A(0x89, 0x47, pic);
         }
     }
     for (i = 19; i < 23; i++) {
-        if (g_CA7A[14][i] == -2) {
+        if (city_view_grid[14][i] == -2) {
             FUN_C7D85(i * 10 - 44, 0x44, pic);
         }
     }
 
     for (j = 1; j < 5; j++) {
-        if (g_CA7A[j][4] == -2) {
+        if (city_view_grid[j][4] == -2) {
             FUN_C7ECF(0x46 - j * 5, j * 5 - 1, pic);
         }
     }
     for (j = 6; j < 9; j++) {
-        if (g_CA7A[j][4] == -2) {
+        if (city_view_grid[j][4] == -2) {
             FUN_C7ECF(0x48 - j * 5, j * 5 - 3, pic);
         }
     }
     for (j = 10; j < 14; j++) {
-        if (g_CA7A[j][4] == -2) {
+        if (city_view_grid[j][4] == -2) {
             FUN_C7ECF(0x4A - j * 5, j * 5 - 5, pic);
         }
     }
     for (j = 1; j < 5; j++) {
-        if (g_CA7A[j][9] == -2) {
+        if (city_view_grid[j][9] == -2) {
             FUN_C7ECF(0x76 - j * 5, j * 5 - 1, pic);
         }
     }
     for (j = 6; j < 9; j++) {
-        if (g_CA7A[j][9] == -2) {
+        if (city_view_grid[j][9] == -2) {
             FUN_C7ECF(0x78 - j * 5, j * 5 - 3, pic);
         }
     }
     for (j = 10; j < 14; j++) {
-        if (g_CA7A[j][9] == -2) {
+        if (city_view_grid[j][9] == -2) {
             FUN_C7ECF(0x7A - j * 5, j * 5 - 5, pic);
         }
     }
     for (j = 1; j < 5; j++) {
-        if (g_CA7A[j][13] == -2) {
+        if (city_view_grid[j][13] == -2) {
             FUN_C7ECF(0x9C - j * 5, j * 5 - 1, pic);
         }
     }
     for (j = 6; j < 9; j++) {
-        if (g_CA7A[j][13] == -2) {
+        if (city_view_grid[j][13] == -2) {
             FUN_C7ECF(0x9E - j * 5, j * 5 - 3, pic);
         }
     }
     for (j = 10; j < 14; j++) {
-        if (g_CA7A[j][13] == -2) {
+        if (city_view_grid[j][13] == -2) {
             FUN_C7ECF(0xA0 - j * 5, j * 5 - 5, pic);
         }
     }
     for (j = 2; j < 5; j++) {
-        if (g_CA7A[j][18] == -2) {
+        if (city_view_grid[j][18] == -2) {
             FUN_C7ECF(0xCC - j * 5, j * 5 - 1, pic);
         }
     }
     for (j = 6; j < 9; j++) {
-        if (g_CA7A[j][18] == -2) {
+        if (city_view_grid[j][18] == -2) {
             FUN_C7ECF(0xCE - j * 5, j * 5 - 3, pic);
         }
     }
     for (j = 10; j < 14; j++) {
-        if (g_CA7A[j][18] == -2) {
+        if (city_view_grid[j][18] == -2) {
             FUN_C7ECF(0xD0 - j * 5, j * 5 - 5, pic);
         }
     }
@@ -767,7 +768,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
             if (col > 13) sx -= 2;
             if (col > 18) sx -= 2;
             sx += x + 0x1B - (sy - y - 0x1B);
-            v = g_CA7A[row][col];
+            v = city_view_grid[row][col];
             if (v == 2 && x + 0xC3 > sx) {
                 FUN_13913(sx, sy - 0x13, city_house_pictures[plane][FUN_0FFA8(5)]);
             }
@@ -787,77 +788,77 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_CA247(sx, sy, v, building_data[v].shape);
                 if (city_list[player].buildings[v] == 2) {
                     pic = g_943A[building_data[v].shape];
-                    FUN_13D2C(pic, g_6ED0);
+                    FUN_13D2C(pic, city_view_frame);
                     FUN_15FD4(g_998C);
                     FUN_13BBB(pic, g_998C);
                 } else {
-                    FUN_13D2C(building_pictures[v], g_6ED0);
+                    FUN_13D2C(building_pictures[v], city_view_frame);
                     FUN_13BBB(building_pictures[v], g_998C);
-                    if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                    if (v == new_building) FUN_17775(g_998C, new_building_percent);
                     FUN_15FD4(g_998C);
                 }
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
-                    FUN_13D2C(evil_presence_picture, g_6ED0);
+                    FUN_13D2C(evil_presence_picture, city_view_frame);
                     FUN_13BBB(evil_presence_picture, g_998C);
-                    if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                    if (v == new_building) FUN_17775(g_998C, new_building_percent);
                     FUN_15FD4(g_998C);
                     FUN_152D2(sx, sy - 0x20, g_998C);
                 }
             }
             if (v == 0x69 && extra != 0x69) {
-                FUN_13D2C(dark_rituals_picture, g_6ED0);
+                FUN_13D2C(dark_rituals_picture, city_view_frame);
                 FUN_13BBB(dark_rituals_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x69, 1);
             }
             if (v == 0x64 && extra != 0x64) {
-                FUN_13D2C(city_rock_pictures[0], g_6ED0);
+                FUN_13D2C(city_rock_pictures[0], city_view_frame);
                 FUN_13BBB(city_rock_pictures[0], g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x64, 1);
             }
             if (v == 0x65 && extra != 0x65) {
-                FUN_13D2C(earth_gate_picture, g_6ED0);
+                FUN_13D2C(earth_gate_picture, city_view_frame);
                 FUN_13BBB(earth_gate_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x65, 0);
             }
             if (v == 0x66 && extra != 0x66) {
-                FUN_13D2C(stream_of_life_picture, g_6ED0);
+                FUN_13D2C(stream_of_life_picture, city_view_frame);
                 FUN_13BBB(stream_of_life_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x66, 0);
             }
             if (v == 0x67 && extra != 0x67) {
-                FUN_13D2C(astral_gate_picture, g_6ED0);
+                FUN_13D2C(astral_gate_picture, city_view_frame);
                 FUN_13BBB(astral_gate_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x67, 0);
             }
             if (v == 0x68 && extra != 0x68) {
-                FUN_13D2C(fortress_picture, g_6ED0);
+                FUN_13D2C(fortress_picture, city_view_frame);
                 FUN_13BBB(fortress_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x2F, g_998C);
                 FUN_CA247(sx, sy, 0x68, 4);
             }
             if (v == 0x6A && extra != 0x6A) {
-                FUN_13D2C(altar_of_battle_picture, g_6ED0);
+                FUN_13D2C(altar_of_battle_picture, city_view_frame);
                 FUN_13BBB(altar_of_battle_picture, g_998C);
-                if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+                if (v == new_building) FUN_17775(g_998C, new_building_percent);
                 FUN_15FD4(g_998C);
                 FUN_152D2(sx, sy - 0x20, g_998C);
                 FUN_CA247(sx, sy, 0x6A, 1);
@@ -867,7 +868,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
     if (city_list[player].buildings[0x42 - 0x1F] == 1) {
         FUN_13D2C(city_walls_picture, 0);
         FUN_13BBB(city_walls_picture, g_998C);
-        if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
+        if (v == new_building) FUN_17775(g_998C, new_building_percent);
         FUN_15FD4(g_998C);
         FUN_152D2(x, y + 0x52, g_998C);
         city_view_areas[num_city_view_areas].building = 0x23;
@@ -913,38 +914,38 @@ void far FUN_C8765(int player, int extra)
 
     for (i = 1; i < 15; i++)
         for (j = 0; j < 23; j++)
-            g_CA7A[i][j] = 0;
-    for (i = 4; i < 15; i++) g_CA7A[i][0] = -1;
-    for (i = 7; i < 15; i++) g_CA7A[i][1] = -1;
-    for (i = 10; i < 15; i++) g_CA7A[i][2] = -1;
-    for (i = 12; i < 15; i++) g_CA7A[i][3] = -1;
+            city_view_grid[i][j] = 0;
+    for (i = 4; i < 15; i++) city_view_grid[i][0] = -1;
+    for (i = 7; i < 15; i++) city_view_grid[i][1] = -1;
+    for (i = 10; i < 15; i++) city_view_grid[i][2] = -1;
+    for (i = 12; i < 15; i++) city_view_grid[i][3] = -1;
     for (j = 19; j < 23; j++)
         for (i = 0; i < 5; i++)
-            g_CA7A[i][j] = -1;
-    g_CA7A[6][21] = -1;
-    g_CA7A[6][22] = -1;
-    g_CA7A[7][22] = -1;
-    g_CA7A[0][18] = -1;
-    if (g_CA86 == 1 || extra == 0x68) {
+            city_view_grid[i][j] = -1;
+    city_view_grid[6][21] = -1;
+    city_view_grid[6][22] = -1;
+    city_view_grid[7][22] = -1;
+    city_view_grid[0][18] = -1;
+    if (city_has_fortress == 1 || extra == 0x68) {
         for (j = 10; j < 13; j++)
             for (i = 6; i < 9; i++)
-                g_CA7A[i][j] = 1;
-        for (i = 1; i <= 2; i++) g_CA7A[i][7] = -1;
-        for (i = 1; i <= 2; i++) g_CA7A[i][8] = -1;
-        for (i = 3; i <= 4; i++) g_CA7A[i][10] = -1;
+                city_view_grid[i][j] = 1;
+        for (i = 1; i <= 2; i++) city_view_grid[i][7] = -1;
+        for (i = 1; i <= 2; i++) city_view_grid[i][8] = -1;
+        for (i = 3; i <= 4; i++) city_view_grid[i][10] = -1;
     }
-    g_CA7A[7][22] = -1;
-    g_CA7A[8][22] = -1;
-    g_CA7A[7][21] = -1;
-    g_CA7A[8][21] = -1;
-    for (j = 0; j < 18; j++) g_CA7A[0][j] = -2;
-    for (j = 1; j < 23; j++) g_CA7A[5][j] = -2;
-    for (j = 3; j < 23; j++) g_CA7A[9][j] = -2;
-    for (j = 4; j < 23; j++) g_CA7A[14][j] = -2;
-    for (i = 0; i < 15; i++) g_CA7A[i][4] = -2;
-    for (i = 0; i < 15; i++) g_CA7A[i][9] = -2;
-    for (i = 0; i < 15; i++) g_CA7A[i][13] = -2;
-    for (i = 1; i < 15; i++) g_CA7A[i][18] = -2;
+    city_view_grid[7][22] = -1;
+    city_view_grid[8][22] = -1;
+    city_view_grid[7][21] = -1;
+    city_view_grid[8][21] = -1;
+    for (j = 0; j < 18; j++) city_view_grid[0][j] = -2;
+    for (j = 1; j < 23; j++) city_view_grid[5][j] = -2;
+    for (j = 3; j < 23; j++) city_view_grid[9][j] = -2;
+    for (j = 4; j < 23; j++) city_view_grid[14][j] = -2;
+    for (i = 0; i < 15; i++) city_view_grid[i][4] = -2;
+    for (i = 0; i < 15; i++) city_view_grid[i][9] = -2;
+    for (i = 0; i < 15; i++) city_view_grid[i][13] = -2;
+    for (i = 1; i < 15; i++) city_view_grid[i][18] = -2;
 
     cnt0 = 0;
     cnt2 = 0;
@@ -961,7 +962,7 @@ void far FUN_C8765(int player, int extra)
             }
         }
     }
-    if (g_CA84 != 0 || extra == 0x64) cnt1++;
+    if (city_has_summoning_circle != 0 || extra == 0x64) cnt1++;
     if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) cnt0++;
     if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) cnt0++;
     if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) cnt0++;
@@ -971,7 +972,7 @@ void far FUN_C8765(int player, int extra)
         if (city_list[player].buildings[k] >= 1 || k == extra) {
             for (i = 6; i < 9; i++)
                 for (j = 2; j < 4; j++)
-                    g_CA7A[i][j] = 1;
+                    city_view_grid[i][j] = 1;
         }
     }
 
@@ -982,16 +983,16 @@ void far FUN_C8765(int player, int extra)
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 12) {
-            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0 && g_CA7A[y][x + 2] == 0
-                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0 && g_CA7A[y + 1][x + 2] == 0
-                && g_CA7A[y + 2][x] == 0 && g_CA7A[y + 2][x + 1] == 0 && g_CA7A[y + 2][x + 2] == 0) {
+            if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0
+                && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0 && city_view_grid[y + 2][x + 2] == 0) {
                 tries = 0;
                 x3[k] = x;
                 y3[k] = y;
                 k++;
                 for (i = 0; i < 3; i++)
                     for (j = 0; j < 3; j++)
-                        g_CA7A[y + i][x + j] = 1;
+                        city_view_grid[y + i][x + j] = 1;
             }
             tries++;
             if (tries > 500) {
@@ -1009,15 +1010,15 @@ void far FUN_C8765(int player, int extra)
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 13) {
-            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0 && g_CA7A[y][x + 2] == 0
-                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0 && g_CA7A[y + 1][x + 2] == 0) {
+            if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0) {
                 tries = 0;
                 x1[k] = x;
                 y1[k] = y;
                 k++;
                 for (i = 0; i < 2; i++)
                     for (j = 0; j < 3; j++)
-                        g_CA7A[y + i][x + j] = 1;
+                        city_view_grid[y + i][x + j] = 1;
             }
             tries++;
             if (tries > 500) {
@@ -1035,16 +1036,16 @@ void far FUN_C8765(int player, int extra)
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 12) {
-            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0
-                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0
-                && g_CA7A[y + 2][x] == 0 && g_CA7A[y + 2][x + 1] == 0) {
+            if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0
+                && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0) {
                 tries = 0;
                 x2[k] = x;
                 y2[k] = y;
                 k++;
                 for (i = 0; i < 3; i++)
                     for (j = 0; j < 2; j++)
-                        g_CA7A[y + i][x + j] = 1;
+                        city_view_grid[y + i][x + j] = 1;
             }
             tries++;
             if (tries > 500) {
@@ -1062,15 +1063,15 @@ void far FUN_C8765(int player, int extra)
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 21 && y >= 0 && y < 13) {
-            if (g_CA7A[y][x] == 0 && g_CA7A[y][x + 1] == 0
-                && g_CA7A[y + 1][x] == 0 && g_CA7A[y + 1][x + 1] == 0) {
+            if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0) {
                 tries = 0;
                 x0[k] = x;
                 y0[k] = y;
                 k++;
                 for (i = 0; i < 2; i++)
                     for (j = 0; j < 2; j++)
-                        g_CA7A[y + i][x + j] = 1;
+                        city_view_grid[y + i][x + j] = 1;
             }
             tries++;
             if (tries > 500) {
@@ -1087,8 +1088,8 @@ void far FUN_C8765(int player, int extra)
     for (k = 0; k < count0; k++) {
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
-        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
-            g_CA7A[y][x] = 2;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
+            city_view_grid[y][x] = 2;
         } else {
             if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
             if (FUN_0FFA8(4) != 1) k--;
@@ -1112,8 +1113,8 @@ void far FUN_C8765(int player, int extra)
     for (k = 0; k < count1; k++) {
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
-        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
-            g_CA7A[y][x] = -3;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
+            city_view_grid[y][x] = -3;
         } else {
             if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
             if (FUN_0FFA8(2) == 1) k--;
@@ -1123,8 +1124,8 @@ void far FUN_C8765(int player, int extra)
     for (k = 0; k < count2; k++) {
         x = FUN_0FFA8(spread + 1) + 10 - spread / 2;
         y = FUN_0FFA8(spread + 1) + 6 - spread / 2;
-        if (x >= 0 && x < 23 && y >= 0 && y < 15 && g_CA7A[y][x] == 0) {
-            g_CA7A[y][x] = -4;
+        if (x >= 0 && x < 23 && y >= 0 && y < 15 && city_view_grid[y][x] == 0) {
+            city_view_grid[y][x] = -4;
         } else {
             if (spread < 30 && FUN_0FFA8(4) == 1) spread++;
             if (FUN_0FFA8(2) == 1) k--;
@@ -1136,28 +1137,28 @@ void far FUN_C8765(int player, int extra)
     n2 = 0;
     n1 = 0;
     n3 = 0;
-    if (g_CA84 != 0 || extra == 0x64) {
-        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x64;
+    if (city_has_summoning_circle != 0 || extra == 0x64) {
+        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x64;
         n1++;
     }
     if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) {
-        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x65;
+        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x65;
         n0++;
     }
     if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) {
-        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x66;
+        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x66;
         n0++;
     }
     if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) {
-        if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x67;
+        if (n0 < cnt0) city_view_grid[y0[n0] + 1][x0[n0]] = 0x67;
         n0++;
     }
     if (city_list[player].city_spells[0x5B - 0x43] != 0 || extra == 0x6A) {
-        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x6A;
+        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x6A;
         n1++;
     }
     if (city_list[player].city_spells[0x45 - 0x43] != 0 || extra == 0x69) {
-        if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x69;
+        if (n1 < cnt1) city_view_grid[y1[n1] + 1][x1[n1]] = 0x69;
         n1++;
     }
     for (k = 3; k <= 0x22; k++) {
@@ -1165,34 +1166,34 @@ void far FUN_C8765(int player, int extra)
             switch (building_data[k].shape) {
             case 0:
                 if (n0 < cnt0 && city_list[player].buildings[k] >= 1) {
-                    g_CA7A[y0[n0] + 1][x0[n0]] = k;
+                    city_view_grid[y0[n0] + 1][x0[n0]] = k;
                     n0++;
                 }
                 break;
             case 2:
                 if (n2 < cnt2 && city_list[player].buildings[k] >= 1) {
-                    g_CA7A[y2[n2] + 2][x2[n2]] = k;
+                    city_view_grid[y2[n2] + 2][x2[n2]] = k;
                     n2++;
                 }
                 break;
             case 1:
                 if (n1 < cnt1 && city_list[player].buildings[k] >= 1) {
-                    g_CA7A[y1[n1] + 1][x1[n1]] = k;
+                    city_view_grid[y1[n1] + 1][x1[n1]] = k;
                     n1++;
                 }
                 break;
             case 3:
                 if (n3 < cnt3 && city_list[player].buildings[k] >= 1) {
-                    g_CA7A[y3[n3] + 2][x3[n3]] = k;
+                    city_view_grid[y3[n3] + 2][x3[n3]] = k;
                     n3++;
                 }
                 break;
             }
         }
     }
-    if (g_CA86 != 0) g_CA7A[8][10] = 0x68;
+    if (city_has_fortress != 0) city_view_grid[8][10] = 0x68;
     for (k = 12; k <= 14; k++) {
-        if (city_list[player].buildings[k] >= 1 || k == extra) g_CA7A[8][2] = k;
+        if (city_list[player].buildings[k] >= 1 || k == extra) city_view_grid[8][2] = k;
     }
 }
 
@@ -1208,14 +1209,14 @@ void far FUN_C9B02(int player, int x, int y)
     if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, prosperity_picture);
     if (city_list[player].city_spells[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, consecration_picture);
     if (city_list[player].city_spells[0x5A - 0x43] != 0) {
-        FUN_13D2C(wall_of_darkness_picture, g_6ED4);
-        FUN_13BBB(wall_of_darkness_picture, g_CA88);
-        FUN_152D2(x, y + 0x54, g_CA88);
+        FUN_13D2C(wall_of_darkness_picture, city_wall_spell_frame);
+        FUN_13BBB(wall_of_darkness_picture, city_view_buf);
+        FUN_152D2(x, y + 0x54, city_view_buf);
     }
     if (city_list[player].city_spells[0x43 - 0x43] != 0) {
-        FUN_13D2C(wall_of_fire_picture, g_6ED4);
-        FUN_13BBB(wall_of_fire_picture, g_CA88);
-        FUN_152D2(x, y + 0x54, g_CA88);
+        FUN_13D2C(wall_of_fire_picture, city_wall_spell_frame);
+        FUN_13BBB(wall_of_fire_picture, city_view_buf);
+        FUN_152D2(x, y + 0x54, city_view_buf);
     }
 }
 
@@ -1224,10 +1225,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
     int i;
 
     if (city_list[player].plane == 0) {
-        FUN_13D2C(g_9376, g_CA82);
+        FUN_13D2C(g_9376, city_ground_frame);
         FUN_13913(x, y, g_9376);
     } else {
-        FUN_13D2C(g_938A, g_CA82);
+        FUN_13D2C(g_938A, city_ground_frame);
         FUN_13913(x, y, g_938A);
     }
     if (FUN_ECC94(wx - 1, wy - 1, plane) == 1 || FUN_ECC94(wx - 1, wy, plane) == 1
@@ -1237,10 +1238,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || FUN_ECC94(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
             FUN_13D2C(g_936C, 0);
-            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_936C);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_936C);
         } else {
             FUN_13D2C(g_9378, 0);
-            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_9378);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_9378);
         }
     } else if (FUN_EDDC7(wx - 1, wy - 1, plane) == 1 || FUN_EDDC7(wx - 1, wy, plane) == 1
         || FUN_EDDC7(wx - 1, wy + 1, plane) == 1 || FUN_EDDC7(wx, wy - 1, plane) == 1
@@ -1249,10 +1250,10 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || FUN_EDDC7(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
             FUN_13D92(g_936A);
-            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_936A);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_936A);
         } else {
             ((void (far *)(int, int))FUN_13D92)(g_937A, 0);
-            for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_937A);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_937A);
         }
     }
     if (city_list[player].city_spells[0x4B - 0x43] == 0) {
@@ -1299,10 +1300,10 @@ void far FUN_CA247(int x, int y, int v, int n)
     lo = 1000;
     for (i = 0; i < 3; i++) {
         city_view_areas[num_city_view_areas].building = v;
-        city_view_areas[num_city_view_areas].x1 = x + g_6EE8[n][i][0];
-        city_view_areas[num_city_view_areas].y1 = y + g_6EE8[n][i][1];
-        city_view_areas[num_city_view_areas].x2 = x + g_6EE8[n][i][2];
-        city_view_areas[num_city_view_areas].y2 = y + g_6EE8[n][i][3];
+        city_view_areas[num_city_view_areas].x1 = x + city_view_area_boxes[n][i][0];
+        city_view_areas[num_city_view_areas].y1 = y + city_view_area_boxes[n][i][1];
+        city_view_areas[num_city_view_areas].x2 = x + city_view_area_boxes[n][i][2];
+        city_view_areas[num_city_view_areas].y2 = y + city_view_area_boxes[n][i][3];
         city_view_areas[num_city_view_areas].label_y = y + 1;
         if (city_view_areas[num_city_view_areas].x1 < lo) lo = city_view_areas[num_city_view_areas].x1;
         if (city_view_areas[num_city_view_areas].x2 > hi) hi = city_view_areas[num_city_view_areas].x2;
@@ -1325,7 +1326,7 @@ void far FUN_CA3D8(int player, int x, int y)
     plane = city_list[player].plane;
     FUN_0FF48((long)wx * wy + 0x2895);
     FUN_CA4E5(player, x, y);
-    g_6ED0 = (g_6ED0 + 1) % 10;
+    city_view_frame = (city_view_frame + 1) % 10;
     FUN_0FF48(seed);
     FUN_0BB1E(x, y, x + 0x47, y, 0);
     FUN_0BB1E(x, y + 0x41, x + 0x47, y + 0x41, 0);
@@ -1376,15 +1377,15 @@ void far FUN_CA4E5(int player, int x, int y)
     }
     if (city_list[player].city_spells[0x49 - 0x43] != 0) {
         FUN_13D2C(g_9364, 0);
-        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9364);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9364);
     }
     if (city_list[player].city_spells[0x58 - 0x43] != 0) {
         FUN_13D2C(g_9362, 0);
-        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9362);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9362);
     }
     if (city_list[player].city_spells[0x44 - 0x43] != 0) {
         FUN_13D2C(g_9360, 0);
-        for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9360);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9360);
     }
     k = race_types[city_list[player].race].house_type;
     FUN_13D2C(city_house_pictures[k][1], 0);
