@@ -2,64 +2,64 @@
    control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
    FUN_21202(n, state): redraws control n of control_table by its type f_08 and the given state: picture and
    centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
-   FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (g_8250), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with g_824E clear, draws n highlighted once between FUN_12778 and FUN_1278A.
+   FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between FUN_12778 and FUN_1278A.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
-   FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
-   FUN_22575: calls FUN_0F818 and FUN_225C1, with additional calls when g_824A is set, using g_825A.
-   FUN_2253B: calls FUN_0F818 and FUN_225C1, with additional calls when g_824A is set.
-   FUN_2252B: calls the far function at g_E8A8 if g_824A is set.
-   FUN_22520: sets g_824A to 1.
-   FUN_22515: clears g_824A.
-   FUN_19FF0: when g_8294 is set, calls FUN_18F24 and FUN_18F49 and sets g_8290 to 1.
-   * FUN_1A00C: if g_8294 is set, calls FUN_18F42 and FUN_18F49 and sets g_8290 to -1.
-   * FUN_1A028: clears g_8290, then calls FUN_18F50.
-   FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in g_8246, sets g_8294 to 1,
+   FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
+   FUN_22575: calls FUN_0F818 and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
+   FUN_2253B: calls FUN_0F818 and FUN_225C1, with additional calls when redraw_on is set.
+   FUN_2252B: calls the far function at redraw_routine if redraw_on is set.
+   FUN_22520: sets redraw_on to 1.
+   FUN_22515: clears redraw_on.
+   FUN_19FF0: when recorder_ready is set, calls FUN_18F24 and FUN_18F49 and sets recorder_mode to 1.
+   * FUN_1A00C: if recorder_ready is set, calls FUN_18F42 and FUN_18F49 and sets recorder_mode to -1.
+   * FUN_1A028: clears recorder_mode, then calls FUN_18F50.
+   FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in g_8246, sets recorder_ready to 1,
    g_8292 to b and g_8248 to a.
-   * FUN_1A069: if g_8294 is set, reads g_8248 * 4 bytes of the named file into segment g_8246,
-   *            calls FUN_18F6E and clears g_8290.
-   * FUN_1A0BD: if g_8294 is set, writes g_8248 * 4 bytes at g_8246:0 to the named file ("wb")
-   *            and clears g_8290.
-   * FUN_1A104: sets the flag g_8272 to 1.
-   * FUN_1A10F clears the word g_8272.
-   * FUN_1A11A: sets the flag g_8274 to 1.
-   * FUN_1A125: clears g_8274.
-   * FUN_1A130: stores a record pointer in cur_help_regions and a count in g_8298, and sets flag g_8296 to 1.
-   * FUN_1A147: clears g_8296, g_8298 and the record pointer cur_help_regions.
-   * FUN_1A15E: finds the first of the g_8298 records at cur_help_regions whose rectangle holds the point
+   * FUN_1A069: if recorder_ready is set, reads g_8248 * 4 bytes of the named file into segment g_8246,
+   *            calls FUN_18F6E and clears recorder_mode.
+   * FUN_1A0BD: if recorder_ready is set, writes g_8248 * 4 bytes at g_8246:0 to the named file ("wb")
+   *            and clears recorder_mode.
+   * FUN_1A104: sets the flag cancel_disabled to 1.
+   * FUN_1A10F clears the word cancel_disabled.
+   * FUN_1A11A: sets the flag return_on_press to 1.
+   * FUN_1A125: clears return_on_press.
+   * FUN_1A130: stores a record pointer in cur_help_regions and a count in help_region_count, and sets flag help_regions_on to 1.
+   * FUN_1A147: clears help_regions_on, help_region_count and the record pointer cur_help_regions.
+   * FUN_1A15E: finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point
    *            (FUN_187EA, FUN_187F5), calls FUN_EB900 with its id and returns 0; else returns 1.
-   FUN_1A221: for entry |n| of the far table control_table (g_E8A2 entries), returns f_04 - f_00 + 1,
+   FUN_1A221: for entry |n| of the far table control_table (control_count entries), returns f_04 - f_00 + 1,
    or 0 if n is out of range.
-   FUN_1A26E: for entry |n| of the far table control_table (g_E8A2 entries), returns f_06 - f_02 + 1,
+   FUN_1A26E: for entry |n| of the far table control_table (control_count entries), returns f_06 - f_02 + 1,
    or 0 if n is out of range.
-   * FUN_1A2BC: returns the global g_E878.
-   FUN_1A2C6 returns g_E876.
-   FUN_1A2D0 returns g_E874.
-   FUN_1A2DA: returns the word at g_8268.
+   * FUN_1A2BC: returns the global click_x.
+   FUN_1A2C6 returns click_y.
+   FUN_1A2D0 returns click_button.
+   FUN_1A2DA: returns the word at pressed_control.
    FUN_1A2E4: handles control keys and text entry, returning the selected control or its value.
    FUN_1AE25: from point (x, y) finds the nearest enabled entry of control_table in direction (dirx, diry),
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
-   FUN_1BBD1: unless g_824E is set, takes the centre of entry n of control_table and, if it is on the
-   320x200 screen, stores it in g_E89C/g_E89A, offsets it by FUN_182A5's result (g_E89E) and
+   FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
+   320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by FUN_182A5's result (cursor_hotspot) and
    passes it to FUN_18240, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32.
    * FUN_1BCE9: reads the point (FUN_187EA, FUN_187F5), passes it to FUN_18240, stores FUN_182A5's
-   offset in g_E89E and returns the first entry of control_table (from 1) whose rectangle holds the
+   offset in cursor_hotspot and returns the first entry of control_table (from 1) whose rectangle holds the
    offset point, or 0.
    FUN_1BDB9: finds the entry of control_table under the point (FUN_1BCE9); for type 9 stores f_18 at
    pointer f_1A and returns f_16; for type 10 with f_12 clear returns 0; for type 12 (unless
-   g_8250 is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
+   highlighted_control is also a type 12 entry) stores the point's cell (offset / f_18, / f_1A) at f_1C and
    f_1E; otherwise returns the entry's index.
    FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result.
-   FUN_1BF42: clears g_8268, drains input, and when g_824E is set waits for release and clears state.
+   FUN_1BF42: clears pressed_control, drains input, and when mouse_input is set waits for release and clears state.
    FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
-   to FUN_1F72E when g_8258 is set, else moves the pointer to the centre of the control_table entry
+   to FUN_1F72E when list_active is set, else moves the pointer to the centre of the control_table entry
    FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
    FUN_1C3FF: runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
    typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the text.
    FUN_1C841: adds a text-entry field (FUN_1D008) at x, y of width w and runs its edit loop on text
    (up to maxlen chars), copies the result back to text and returns -1 if Esc ended it, else 0.
    FUN_1CC21: redraws text-entry field n of control_table with text: its background (f_1A), the text, and
-   the cursor at char g_8282 (f_1E 0: lines of the f_22 pattern by g_8284; 1: blinking by g_8284 % 3).
+   the cursor at char text_entry_cursor (f_1E 0: lines of the f_22 pattern by cursor_blink_count; 1: blinking by cursor_blink_count % 3).
    FUN_1D008: appends a type 4 entry to control_table (rectangle x, y to x+w, y+FUN_0EF1D(), its
    arguments, upper-cased key char) and returns its index.
    FUN_1D1D7: appends a type 11 entry with no key to control_table (rectangle x, y to x+w, y+FUN_0EF1D(),
@@ -73,11 +73,11 @@
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
    FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box g_76DA..g_76E0, returning
    -10000 without adding an entry if the picture lies wholly outside it.
-   FUN_1D9DE: stores its two arguments in g_8252 and g_8254.
-   FUN_1D9EF: fills entry g_E8A2 of control_table (without appending it) with a picture rectangle x, y
+   FUN_1D9DE: stores its two arguments in pressed_text_x_offset and pressed_text_y_offset.
+   FUN_1D9EF: fills entry control_count of control_table (without appending it) with a picture rectangle x, y
    to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from FUN_0D7F5/FUN_0D80A, f_0A,
    pic, f_1C from FUN_15F44(pic) and the upper-cased key char.
-   FUN_1DB79: fills entry g_E8A2 of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
+   FUN_1DB79: fills entry control_count of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
    and returns its index.
    FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
    FUN_1DC0C: like FUN_1DBB8 but sets the type f_08 to 2.
@@ -93,31 +93,31 @@
    FUN_1E187: appends a type 12 grid entry to control_table (rectangle x, y to x+cols*cw-1, y+rows*ch-1,
    f_18 cols, f_1A rows, f_1C/f_1E the cell output pointers, f_0A, no key) and returns its index.
    FUN_1E2E5: forwards its arguments to FUN_1E316, inserting 0 before the key and last argument.
-   FUN_1E9D3: clears the control table control_table (g_E8A2 = 1) and resets g_8250, g_8268, g_8288 and
-   g_828E.
-   FUN_1E9F6: sets g_826E to its argument if it is 1 to 14, otherwise to 0.
+   FUN_1E9D3: clears the control table control_table (control_count = 1) and resets highlighted_control, pressed_control, text_field_active and
+   text_field_control.
+   FUN_1E9F6: sets list_color_set_2 to its argument if it is 1 to 14, otherwise to 0.
    FUN_1EA13: runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags
    enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores
    the selection at *sel and returns the picked row (or -1 after restoring *sel).
-   FUN_1F723: clears g_826A.
+   FUN_1F723: clears list_hover_selects.
    FUN_1F72E: moves focus to the next (dir 1) or previous enabled type 10 entry of control_table from
-   the one under the point (or from control_table[1]'s stored index), wrapping or flagging g_8270 when
-   g_826C is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
-   FUN_1FB53: truncates the control table control_table to n + 1 entries (g_E8A2) and resets g_8250.
-   FUN_1FB65: returns g_E8A2, the number of entries in the control table control_table.
-   FUN_1FB6F: allocates the control table control_table, sets g_824E by mode (0/2: 0 and pointer to
+   the one under the point (or from control_table[1]'s stored index), wrapping or flagging list_scroll when
+   list_scrolls is set, then moves the pointer to its centre and stores its f_18 at f_1A; returns it.
+   FUN_1FB53: truncates the control table control_table to n + 1 entries (control_count) and resets highlighted_control.
+   FUN_1FB65: returns control_count, the number of entries in the control table control_table.
+   FUN_1FB6F: allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
    158,100; 1: FUN_181FC(1, mouse_setup_region) then FUN_182F6's result as a flag), then resets the table.
-   FUN_1FC38: counts down g_E898 or handles a control using the selected input mode.
-   FUN_1FC82: sets g_E898 to its argument, then calls FUN_18862 and FUN_18873.
-   FUN_1FC97: returns g_E898, the value FUN_1FC82 sets.
+   FUN_1FC38: counts down input_delay or handles a control using the selected input mode.
+   FUN_1FC82: sets input_delay to its argument, then calls FUN_18862 and FUN_18873.
+   FUN_1FC97: returns input_delay, the value FUN_1FC82 sets.
    FUN_1FCA1: clears f_12 of entry n of control_table if it is a type 10 entry.
    FUN_1FCD0: sets f_12 of entry n of control_table to 1 if it is a type 10 entry.
-   FUN_1FCFF: redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when g_828A is set and the cur_help_regions rectangles when g_828C is set, then restores the clip window.
-   FUN_224A3: stores its argument in g_8256.
-   FUN_224AE: resets g_8256 to -1.
-   FUN_224B9: stores the far routine pointer fn as the long g_E8A8, sets g_824A to 1 and g_825A to n (2 unless it is 1 to 9).
-   FUN_224E9: copies g_E8A8 to g_E8A4.
-   FUN_224FC: copies g_E8A4 to g_E8A8 and sets g_824A to 1.
+   FUN_1FCFF: redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.
+   FUN_224A3: stores its argument in list_title_help_entry.
+   FUN_224AE: resets list_title_help_entry to -1.
+   FUN_224B9: stores the far routine pointer fn as the long redraw_routine, sets redraw_on to 1 and redraw_ticks to n (2 unless it is 1 to 9).
+   FUN_224E9: copies redraw_routine to saved_redraw_routine.
+   FUN_224FC: copies saved_redraw_routine to redraw_routine and sets redraw_on to 1.
    FUN_1E4F3: maps the pointer position along slider entry n of control_table (horizontal if f_20 is 0,
    else vertical) onto the range f_1C..f_1E, clamps it to f_16..f_18 and stores it at f_1A:f_22.
    FUN_1E8A2: for entry n of control_table, lowers the int at far f_1A:f_22 by 5 percent of the range
@@ -129,50 +129,50 @@
    key char) and returns its index. */
 #include "MOM.H"
 struct Help_Region *cur_help_regions;
-int g_E874;
-int g_E876;
-int g_E878;
-char g_E87A[30];
-int g_E898;
-int g_E89A;
-int g_E89C;
-int g_E89E;
-int g_E8A0;
-int g_E8A2;
-long g_E8A4;
-long g_E8A8;
+int click_button;
+int click_y;
+int click_x;
+char text_field_buffer[30];
+int input_delay;
+int keyboard_pointer_y;
+int keyboard_pointer_x;
+int cursor_hotspot;
+int saved_control_count;
+int control_count;
+long saved_redraw_routine;
+long redraw_routine;
 struct Control far *control_table;
-int g_824A = 0;
-int g_824C = 0;
-int g_824E = 0;
-int g_8250 = -1;
-int g_8252 = 1;
-int g_8254 = -1;
-int g_8256 = -1;
-int g_8258 = 0;
-int g_825A = 2;
+int redraw_on = 0;
+int last_hotkey_control = 0;
+int mouse_input = 0;
+int highlighted_control = -1;
+int pressed_text_x_offset = 1;
+int pressed_text_y_offset = -1;
+int list_title_help_entry = -1;
+int list_active = 0;
+int redraw_ticks = 2;
 struct Mouse_Region mouse_setup_region = {0, 0, 0, 0x13F, 199, 0};
-int g_8268 = 0;
-int g_826A = 1;
-int g_826C = 0;
-int g_826E = 0;
-int g_8270 = 0;
-int g_8272 = 0;
-int g_8274 = 0;
-char g_8276[12] = "NOT IN USE\000";
-int g_8282 = 0;
-int g_8284 = 0;
-int g_8286 = 0;
-int g_8288 = 0;
-int g_828A = 0;
-int g_828C = 0;
-int g_828E = -1;
-int g_8290 = 0;
+int pressed_control = 0;
+int list_hover_selects = 1;
+int list_scrolls = 0;
+int list_color_set_2 = 0;
+int list_scroll = 0;
+int cancel_disabled = 0;
+int return_on_press = 0;
+char not_in_use_text[12] = "NOT IN USE\000";
+int text_entry_cursor = 0;
+int cursor_blink_count = 0;
+int cursor_shown = 0;
+int text_field_active = 0;
+int show_control_outlines = 0;
+int show_help_outlines = 0;
+int text_field_control = -1;
+int recorder_mode = 0;
 int g_8292 = 0;
-int g_8294 = 0;
-int g_8296 = 0;
-int g_8298 = 0;
-int g_829A = 0;
+int recorder_ready = 0;
+int help_regions_on = 0;
+int help_region_count = 0;
+int key_string_control = 0;
 
 int far FUN_1906C(void)
 {
@@ -191,12 +191,12 @@ int far FUN_1906C(void)
     char key;
 
     field = 0;
-    g_8250 = -1;
+    highlighted_control = -1;
     state = 0;
-    g_8268 = 0;
+    pressed_control = 0;
     mx = FUN_187EA();
     my = FUN_187F5();
-    g_E89E = FUN_182A5();
+    cursor_hotspot = FUN_182A5();
     if (FUN_1856B() != 0) {
         key = FUN_1A959(&field);
         if (key == 0) {
@@ -215,21 +215,21 @@ int far FUN_1906C(void)
             FUN_18800(FUN_187EA(), FUN_187F5());
             FUN_18544();
         }
-        if (key == 0x1B && g_8272 == 0) {
+        if (key == 0x1B && cancel_disabled == 0) {
             return -1;
         }
         if (key == '`' && FUN_1130D() == 0) {
-            if (g_828A == 0) {
-                g_828A = 1;
+            if (show_control_outlines == 0) {
+                show_control_outlines = 1;
             } else {
-                g_828A = 0;
+                show_control_outlines = 0;
             }
         }
         if (key == '~' && FUN_1130D() == 0) {
-            if (g_828C == 0) {
-                g_828C = 1;
+            if (show_help_outlines == 0) {
+                show_help_outlines = 1;
             } else {
-                g_828C = 0;
+                show_help_outlines = 0;
             }
         }
         if (control_table[field].type == 8) {
@@ -252,12 +252,12 @@ int far FUN_1906C(void)
                         *(int *)control_table[field].f_1A = 1;
                     } else {
                         FUN_2253B();
-                        g_8250 = -1;
+                        highlighted_control = -1;
                         return 0;
                     }
                     break;
                 case 9:
-                    g_8250 = -1;
+                    highlighted_control = -1;
                     return control_table[field].f_16;
                 case 1:
                     if (*(int *)control_table[field].f_1A == 0) {
@@ -271,17 +271,17 @@ int far FUN_1906C(void)
                 }
             }
             FUN_2253B();
-            g_8250 = -1;
+            highlighted_control = -1;
             return field;
         } else {
             if (key == 0x0C) {
-                if (g_8288 != 0) {
-                    i = g_828E;
-                    strcpy((char *)control_table[i].f_16, g_E87A);
-                    if (g_8274 == 0) {
+                if (text_field_active != 0) {
+                    i = text_field_control;
+                    strcpy((char *)control_table[i].f_16, text_field_buffer);
+                    if (return_on_press == 0) {
                         FUN_2253B();
                     }
-                    g_8250 = -1;
+                    highlighted_control = -1;
                     return i;
                 }
                 i = FUN_1BCE9();
@@ -290,39 +290,39 @@ int far FUN_1906C(void)
                 }
                 if (i > 0) {
                     if (control_table[i].type == 11) {
-                        if (g_8288 == 0) {
-                            strcpy(g_E87A, (char *)control_table[i].f_16);
-                            g_8284 = 0;
-                            g_8286 = 0;
-                            g_8288 = 1;
-                            g_828E = i;
-                        } else if (g_828E != i) {
-                            strcpy(g_E87A, (char *)control_table[i].f_16);
-                            g_8284 = 0;
-                            g_8286 = 0;
-                            g_828E = i;
+                        if (text_field_active == 0) {
+                            strcpy(text_field_buffer, (char *)control_table[i].f_16);
+                            cursor_blink_count = 0;
+                            cursor_shown = 0;
+                            text_field_active = 1;
+                            text_field_control = i;
+                        } else if (text_field_control != i) {
+                            strcpy(text_field_buffer, (char *)control_table[i].f_16);
+                            cursor_blink_count = 0;
+                            cursor_shown = 0;
+                            text_field_control = i;
                         } else {
-                            for (j = 0; g_E87A[j] != 0 && control_table[i].f_20 > j; j++) {
+                            for (j = 0; text_field_buffer[j] != 0 && control_table[i].f_20 > j; j++) {
                             }
-                            if (g_E87A[j - 1] == '_') {
+                            if (text_field_buffer[j - 1] == '_') {
                                 j--;
                             }
-                            g_E87A[j] = 0;
-                            g_8284 = 0;
-                            g_828E = -1;
-                            strcpy((char *)control_table[i].f_16, g_E87A);
+                            text_field_buffer[j] = 0;
+                            cursor_blink_count = 0;
+                            text_field_control = -1;
+                            strcpy((char *)control_table[i].f_16, text_field_buffer);
                         }
-                    } else if (g_8288 != 0 && control_table[i].type != 11) {
-                        for (j = 0; g_E87A[j] != 0 && control_table[g_828E].f_20 > j; j++) {
+                    } else if (text_field_active != 0 && control_table[i].type != 11) {
+                        for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
                         }
-                        if (g_E87A[j - 1] == '_') {
+                        if (text_field_buffer[j - 1] == '_') {
                             j--;
                         }
-                        g_E87A[j] = 0;
-                        strcpy((char *)control_table[g_828E].f_16, g_E87A);
-                        g_8284 = 0;
-                        g_8288 = 0;
-                        g_828E = -1;
+                        text_field_buffer[j] = 0;
+                        strcpy((char *)control_table[text_field_control].f_16, text_field_buffer);
+                        cursor_blink_count = 0;
+                        text_field_active = 0;
+                        text_field_control = -1;
                     }
                 }
                 if (i != 0) {
@@ -335,12 +335,12 @@ int far FUN_1906C(void)
                         if (*(int *)control_table[i].f_1A == 0) {
                             *(int *)control_table[i].f_1A = 1;
                         } else {
-                            g_8250 = -1;
+                            highlighted_control = -1;
                             return 0;
                         }
                         break;
                     case 9:
-                        g_8250 = -1;
+                        highlighted_control = -1;
                         return control_table[i].f_16;
                     case 1:
                         if (*(int *)control_table[i].f_1A == 0) {
@@ -352,18 +352,18 @@ int far FUN_1906C(void)
                     default:
                         break;
                     }
-                    if (g_8274 == 0) {
+                    if (return_on_press == 0) {
                         FUN_2253B();
                     }
-                    g_8250 = -1;
+                    highlighted_control = -1;
                     return i;
                 }
-                if (g_8258 != 0) {
-                    for (i = 1; i < g_E8A2; i++) {
+                if (list_active != 0) {
+                    for (i = 1; i < control_count; i++) {
                         if (control_table[i].type == 10
                             && *(int *)control_table[i].f_1A == control_table[i].f_18
                             && control_table[i].enabled != 0) {
-                            g_8250 = -1;
+                            highlighted_control = -1;
                             return i;
                         }
                     }
@@ -379,11 +379,11 @@ int far FUN_1906C(void)
                         FUN_1E8A2(i);
                     }
                     FUN_18417();
-                    g_8250 = -1;
+                    highlighted_control = -1;
                     return i;
                 }
             }
-            if (g_8288 > 0) {
+            if (text_field_active > 0) {
                 if (key != 0x0B) {
                     flag = 0;
                     if ((key > '@' && key < ']') || (key > '-' && key < ';')
@@ -393,29 +393,29 @@ int far FUN_1906C(void)
                         flag = 1;
                     }
                     if (flag == 1) {
-                        for (i = 0; g_E87A[i] != '_' && g_E87A[i] != 0
-                             && control_table[g_828E].f_20 - 1 > i; i++) {
+                        for (i = 0; text_field_buffer[i] != '_' && text_field_buffer[i] != 0
+                             && control_table[text_field_control].f_20 - 1 > i; i++) {
                         }
-                        if (control_table[g_828E].f_20 - 1 > i) {
-                            g_E87A[i] = key;
-                            g_E87A[i + 1] = 0;
+                        if (control_table[text_field_control].f_20 - 1 > i) {
+                            text_field_buffer[i] = key;
+                            text_field_buffer[i + 1] = 0;
                         } else {
-                            g_E87A[i] = 0;
+                            text_field_buffer[i] = 0;
                         }
-                        g_8286 = 0;
-                        g_8284 = 0;
+                        cursor_shown = 0;
+                        cursor_blink_count = 0;
                     }
                 } else {
-                    for (i = 0; g_E87A[i] != 0 && g_E87A[i] != '_'
-                         && control_table[g_828E].f_20 - 1 > i; i++) {
+                    for (i = 0; text_field_buffer[i] != 0 && text_field_buffer[i] != '_'
+                         && control_table[text_field_control].f_20 - 1 > i; i++) {
                     }
                     if (i > 0) {
-                        g_E87A[i - 1] = 0;
-                        g_8284 = 0;
+                        text_field_buffer[i - 1] = 0;
+                        cursor_blink_count = 0;
                     }
                 }
             }
-            g_8250 = -1;
+            highlighted_control = -1;
             FUN_18417();
             return 0;
         }
@@ -428,12 +428,12 @@ int far FUN_1906C(void)
         } else {
             state = FUN_18857();
             if (state == 2) {
-                if (g_8296 != 0 && FUN_1A15E() == 0) {
+                if (help_regions_on != 0 && FUN_1A15E() == 0) {
                     FUN_18862();
                     FUN_18873();
                     return 0;
                 }
-                if (g_8272 == 0) {
+                if (cancel_disabled == 0) {
                     FUN_18862();
                     FUN_18873();
                     return -1;
@@ -445,65 +445,65 @@ int far FUN_1906C(void)
             unused = -1;
             key = 0;
             FUN_18240(mx, my);
-            g_E89E = FUN_182A5();
-            for (i = 1; i < g_E8A2; i = i + 1) {
+            cursor_hotspot = FUN_182A5();
+            for (i = 1; i < control_count; i = i + 1) {
                 x1 = control_table[i].x1;
                 y1 = control_table[i].y1;
                 x2 = control_table[i].x2;
                 y2 = control_table[i].y2;
-                if (mx + g_E89E >= x1 && mx + g_E89E <= x2 &&
-                    my + g_E89E >= y1 && my + g_E89E <= y2) {
+                if (mx + cursor_hotspot >= x1 && mx + cursor_hotspot <= x2 &&
+                    my + cursor_hotspot >= y1 && my + cursor_hotspot <= y2) {
                     field = i;
                     break;
                 }
             }
             if (field != 0 && control_table[field].type != 11) {
-                g_8268 = field;
+                pressed_control = field;
                 FUN_222C8(field, mx, my);
                 FUN_2253B();
             }
             if (field != 0) {
                 if (control_table[field].type == 11) {
-                    if (g_8288 == 0) {
-                        strcpy(g_E87A, (char *)control_table[field].f_16);
-                        g_8284 = 0;
-                        g_8286 = 0;
-                        g_8288 = 1;
-                        g_828E = field;
-                    } else if (g_828E != field) {
-                        strcpy(g_E87A, (char *)control_table[field].f_16);
-                        g_8284 = 0;
-                        g_8286 = 0;
-                        g_828E = field;
+                    if (text_field_active == 0) {
+                        strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                        cursor_blink_count = 0;
+                        cursor_shown = 0;
+                        text_field_active = 1;
+                        text_field_control = field;
+                    } else if (text_field_control != field) {
+                        strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                        cursor_blink_count = 0;
+                        cursor_shown = 0;
+                        text_field_control = field;
                     } else {
-                        for (j = 0; g_E87A[j] != 0 && control_table[field].f_20 > j; j++) {
+                        for (j = 0; text_field_buffer[j] != 0 && control_table[field].f_20 > j; j++) {
                         }
-                        if (g_E87A[j - 1] == '_') {
+                        if (text_field_buffer[j - 1] == '_') {
                             j--;
                         }
-                        g_E87A[j] = 0;
-                        g_8284 = 0;
-                        g_828E = -1;
-                        strcpy((char *)control_table[field].f_16, g_E87A);
+                        text_field_buffer[j] = 0;
+                        cursor_blink_count = 0;
+                        text_field_control = -1;
+                        strcpy((char *)control_table[field].f_16, text_field_buffer);
                     }
-                } else if (g_8288 != 0) {
-                    for (j = 0; g_E87A[j] != 0 && control_table[g_828E].f_20 > j; j++) {
+                } else if (text_field_active != 0) {
+                    for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
                     }
-                    if (g_E87A[j - 1] == '_') {
+                    if (text_field_buffer[j - 1] == '_') {
                         j--;
                     }
-                    g_E87A[j] = 0;
-                    strcpy((char *)control_table[g_828E].f_16, g_E87A);
-                    g_8288 = 0;
-                    g_828E = -1;
+                    text_field_buffer[j] = 0;
+                    strcpy((char *)control_table[text_field_control].f_16, text_field_buffer);
+                    text_field_active = 0;
+                    text_field_control = -1;
                 }
             }
-            g_8250 = -1;
+            highlighted_control = -1;
             if (field != 0) {
                 FUN_18873();
-                g_E878 = mx;
-                g_E876 = my;
-                g_E874 = state;
+                click_x = mx;
+                click_y = my;
+                click_button = state;
             }
             if (field != 0) {
                 switch (control_table[field].type) {
@@ -512,22 +512,22 @@ int far FUN_1906C(void)
                         *(int *)control_table[field].f_1A = 1;
                     } else {
                         FUN_18417();
-                        g_8250 = -1;
+                        highlighted_control = -1;
                         return 0;
                     }
                     break;
                 case 9:
                     if (state == 2) {
                         FUN_18417();
-                        g_8250 = -1;
-                        if (g_8272 != 0) {
+                        highlighted_control = -1;
+                        if (cancel_disabled != 0) {
                             return -control_table[field].f_16;
                         } else {
                             return -1;
                         }
                     } else {
                         FUN_18417();
-                        g_8250 = -1;
+                        highlighted_control = -1;
                         return control_table[field].f_16;
                     }
                 case 1:
@@ -545,7 +545,7 @@ int far FUN_1906C(void)
                 }
             }
             FUN_18417();
-            g_8268 = 0;
+            pressed_control = 0;
             if (state == 2) {
                 return -field;
             } else {
@@ -555,12 +555,12 @@ int far FUN_1906C(void)
     } else {
         state = FUN_182B0();
         if (state == 2) {
-            if (g_8296 != 0 && FUN_1A15E() == 0) {
+            if (help_regions_on != 0 && FUN_1A15E() == 0) {
                 FUN_18862();
                 FUN_18873();
                 return 0;
             }
-            if (g_8272 == 0) {
+            if (cancel_disabled == 0) {
                 while (FUN_182B0() == 2) {
                     FUN_2253B();
                 }
@@ -572,105 +572,105 @@ int far FUN_1906C(void)
         while (FUN_182B0() != 0) {
             mx = FUN_187EA();
             my = FUN_187F5();
-            g_E89E = FUN_182A5();
+            cursor_hotspot = FUN_182A5();
             field = 0;
             unused = -1;
             key = 0;
             field = FUN_1BCE9();
             if (field == 0) {
-                if (g_8250 != -1) {
-                    if (control_table[g_8250].type == 6) {
+                if (highlighted_control != -1) {
+                    if (control_table[highlighted_control].type == 6) {
                         FUN_2252B();
                     }
-                    if (control_table[g_8250].type != 3 && control_table[g_8250].type != 10
-                        && control_table[g_8250].type != 11) {
+                    if (control_table[highlighted_control].type != 3 && control_table[highlighted_control].type != 10
+                        && control_table[highlighted_control].type != 11) {
                         FUN_1852C();
                         FUN_18B89();
-                        FUN_21202(g_8250, 0);
+                        FUN_21202(highlighted_control, 0);
                         FUN_18906(mx, my);
                         FUN_18D32(mx, my);
                         FUN_18800(mx, my);
                         FUN_18544();
                     }
-                    g_8250 = -1;
+                    highlighted_control = -1;
                 }
                 FUN_18884(mx, my);
                 break;
             }
-            if (field != g_8250 && control_table[field].type != 4 && control_table[field].type != 11
-                && (g_8250 == -1 || control_table[field].type != 12
-                    || control_table[g_8250].type != 12)) {
-                if (control_table[g_8250].type == 6) {
+            if (field != highlighted_control && control_table[field].type != 4 && control_table[field].type != 11
+                && (highlighted_control == -1 || control_table[field].type != 12
+                    || control_table[highlighted_control].type != 12)) {
+                if (control_table[highlighted_control].type == 6) {
                     FUN_2252B();
                 }
                 FUN_222C8(field, mx, my);
             }
             if (control_table[field].type == 11) {
-                if (g_8288 == 0) {
-                    strcpy(g_E87A, (char *)control_table[field].f_16);
-                    g_8284 = 0;
-                    g_8286 = 0;
-                    g_8288 = 1;
-                    g_828E = field;
-                } else if (g_828E != field) {
-                    strcpy(g_E87A, (char *)control_table[field].f_16);
-                    g_8284 = 0;
-                    g_8286 = 0;
-                    g_8288 = 1;
-                    g_828E = field;
+                if (text_field_active == 0) {
+                    strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                    cursor_blink_count = 0;
+                    cursor_shown = 0;
+                    text_field_active = 1;
+                    text_field_control = field;
+                } else if (text_field_control != field) {
+                    strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                    cursor_blink_count = 0;
+                    cursor_shown = 0;
+                    text_field_active = 1;
+                    text_field_control = field;
                 }
-            } else if (g_8288 != 0) {
-                for (j = 0; g_E87A[j] != 0 && control_table[g_828E].f_20 > j; j++) {
+            } else if (text_field_active != 0) {
+                for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
                 }
-                if (g_E87A[j - 1] == '_') {
+                if (text_field_buffer[j - 1] == '_') {
                     j--;
                 }
-                g_E87A[j] = 0;
-                strcpy((char *)control_table[g_828E].f_16, g_E87A);
-                g_8288 = 0;
-                g_828E = -1;
+                text_field_buffer[j] = 0;
+                strcpy((char *)control_table[text_field_control].f_16, text_field_buffer);
+                text_field_active = 0;
+                text_field_control = -1;
             }
-            g_8268 = field;
-            if (g_8274 != 0) {
+            pressed_control = field;
+            if (return_on_press != 0) {
                 break;
             }
             if (FUN_182B0() != 0) {
                 FUN_22575();
             }
         }
-        if (control_table[g_8268].type == 6) {
+        if (control_table[pressed_control].type == 6) {
             FUN_2252B();
         }
     }
-    g_8268 = 0;
+    pressed_control = 0;
     if (field != 0) {
         FUN_18862();
         FUN_18873();
-        g_E878 = mx;
-        g_E876 = my;
-        g_E874 = state;
+        click_x = mx;
+        click_y = my;
+        click_button = state;
         switch (control_table[field].type) {
         case 2:
             if (*(int *)control_table[field].f_1A == 0) {
                 *(int *)control_table[field].f_1A = 1;
             } else {
                 FUN_18417();
-                g_8250 = -1;
+                highlighted_control = -1;
                 return 0;
             }
             break;
         case 9:
             if (state == 2) {
                 FUN_18417();
-                g_8250 = -1;
-                if (g_8272 != 0) {
+                highlighted_control = -1;
+                if (cancel_disabled != 0) {
                     return -control_table[field].f_16;
                 } else {
                     return -1;
                 }
             } else {
                 FUN_18417();
-                g_8250 = -1;
+                highlighted_control = -1;
                 return control_table[field].f_16;
             }
         case 1:
@@ -688,7 +688,7 @@ int far FUN_1906C(void)
         }
     }
     FUN_18417();
-    g_8250 = -1;
+    highlighted_control = -1;
     switch (state) {
     case 0:
         return 0;
@@ -701,29 +701,29 @@ int far FUN_1906C(void)
 
 void far FUN_19FF0(void)
 {
-    if (g_8294 != 0) {
+    if (recorder_ready != 0) {
         FUN_18F24();
         FUN_18F49();
-        g_8290 = 1;
+        recorder_mode = 1;
     }
 }
 void far FUN_1A00C(void)
 {
-    if (g_8294 != 0) {
+    if (recorder_ready != 0) {
         FUN_18F42();
         FUN_18F49();
-        g_8290 = -1;
+        recorder_mode = -1;
     }
 }
 void far FUN_1A028(void)
 {
-    g_8290 = 0;
+    recorder_mode = 0;
     FUN_18F50();
 }
 void far FUN_1A038(int a, int b)
 {
     g_8246 = FUN_07B8F(a * 4 / 16 + 1);
-    g_8294 = 1;
+    recorder_ready = 1;
     g_8292 = b;
     g_8248 = a;
 }
@@ -732,51 +732,51 @@ void far FUN_1A069(char *name)
     int fh;
     int result;
 
-    if (g_8294 != 0) {
+    if (recorder_ready != 0) {
         fh = FUN_093A1(name, "rb");
         FUN_09418(0, g_8246, g_8248 << 2, 1, fh);
         FUN_0948C(fh);
         result = FUN_18F6E();
-        g_8290 = 0;
+        recorder_mode = 0;
     }
 }
 void far FUN_1A0BD(char *name)
 {
     int fp;
 
-    if (g_8294 != 0) {
+    if (recorder_ready != 0) {
         fp = FUN_093A1(name, "wb");
         FUN_09447(0, g_8246, g_8248 << 2, 1, fp);
         FUN_0948C(fp);
-        g_8290 = 0;
+        recorder_mode = 0;
     }
 }
 void far FUN_1A104(void)
 {
-    g_8272 = 1;
+    cancel_disabled = 1;
 }
 void far FUN_1A10F(void)
 {
-    g_8272 = 0;
+    cancel_disabled = 0;
 }
 void far FUN_1A11A(void)
 {
-    g_8274 = 1;
+    return_on_press = 1;
 }
 void far FUN_1A125(void)
 {
-    g_8274 = 0;
+    return_on_press = 0;
 }
 void far FUN_1A130(struct Help_Region *p, int n)
 {
     cur_help_regions = p;
-    g_8296 = 1;
-    g_8298 = n;
+    help_regions_on = 1;
+    help_region_count = n;
 }
 void far FUN_1A147(void)
 {
-    g_8296 = 0;
-    g_8298 = 0;
+    help_regions_on = 0;
+    help_region_count = 0;
     cur_help_regions = 0;
 }
 int far FUN_1A15E(void)
@@ -790,16 +790,16 @@ int far FUN_1A15E(void)
     unused = 0;
     x = FUN_187EA();
     y = FUN_187F5();
-    if (g_8298 == 0) {
+    if (help_region_count == 0) {
         return 1;
     }
-    for (i = 0; i < g_8298; i++) {
+    for (i = 0; i < help_region_count; i++) {
         j = i * 5;
         if (((int *)cur_help_regions)[j] != -1 && ((int *)cur_help_regions)[j + 1] <= x
             && ((int *)cur_help_regions)[j + 3] >= x && ((int *)cur_help_regions)[j + 2] <= y
             && ((int *)cur_help_regions)[j + 4] >= y) {
             FUN_EB900(((int *)cur_help_regions)[j]);
-            i = g_8298;
+            i = help_region_count;
             return 0;
         }
     }
@@ -810,7 +810,7 @@ int far FUN_1A221(int n)
     int count;
 
     if (n < 0) n = -n;
-    if (n >= g_E8A2) return 0;
+    if (n >= control_count) return 0;
     count = control_table[n].x2 - control_table[n].x1 + 1;
     return count;
 }
@@ -819,25 +819,25 @@ int far FUN_1A26E(int n)
     int count;
 
     if (n < 0) n = -n;
-    if (n >= g_E8A2) return 0;
+    if (n >= control_count) return 0;
     count = control_table[n].y2 - control_table[n].y1 + 1;
     return count;
 }
 int far FUN_1A2BC(void)
 {
-    return g_E878;
+    return click_x;
 }
 int far FUN_1A2C6(void)
 {
-    return g_E876;
+    return click_y;
 }
 int far FUN_1A2D0(void)
 {
-    return g_E874;
+    return click_button;
 }
 int far FUN_1A2DA(void)
 {
-    return g_8268;
+    return pressed_control;
 }
 int far FUN_1A2E4(void)
 {
@@ -845,13 +845,13 @@ int far FUN_1A2E4(void)
     int oldfield, x, y, field, flag;
     char key;
 
-    x = g_E89C;
-    y = g_E89A;
+    x = keyboard_pointer_x;
+    y = keyboard_pointer_y;
     FUN_18B89();
-    FUN_18906(g_E89C, g_E89A);
-    FUN_18D32(g_E89C, g_E89A);
+    FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+    FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
     FUN_1829A(x, y);
-    g_E89E = FUN_182A5();
+    cursor_hotspot = FUN_182A5();
     oldfield = 0;
     oldfield = FUN_1BCE9();
     field = 0;
@@ -870,16 +870,16 @@ int far FUN_1A2E4(void)
         if (control_table[field].hotkey == key) {
             if (key == 0) return 0;
             if (field != 0) {
-                x = g_E89C; y = g_E89A;
-                g_E89C = control_table[field].x1 + (control_table[field].x2 - control_table[field].x1) / 2;
-                g_E89A = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
-                if (g_E89C < 0 || g_E89C > 319) g_E89C = x;
-                if (g_E89A < 0 || g_E89A > 199) g_E89A = y;
-                FUN_222C8(field, g_E89C, g_E89A);
+                x = keyboard_pointer_x; y = keyboard_pointer_y;
+                keyboard_pointer_x = control_table[field].x1 + (control_table[field].x2 - control_table[field].x1) / 2;
+                keyboard_pointer_y = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
+                if (keyboard_pointer_x < 0 || keyboard_pointer_x > 319) keyboard_pointer_x = x;
+                if (keyboard_pointer_y < 0 || keyboard_pointer_y > 199) keyboard_pointer_y = y;
+                FUN_222C8(field, keyboard_pointer_x, keyboard_pointer_y);
                 switch (control_table[field].type) {
                 case 2:
                     if (*(int *)control_table[field].f_1A == 0) *(int *)control_table[field].f_1A = 1;
-                    else { g_8250 = -1; return 0; }
+                    else { highlighted_control = -1; return 0; }
                     break;
                 case 9: return control_table[field].f_16;
                 case 1:
@@ -889,35 +889,35 @@ int far FUN_1A2E4(void)
                 default: break;
                 }
             }
-            g_8250 = -1;
+            highlighted_control = -1;
             return field;
         } else {
             if (key == 0x0c) {
-                x = g_E89C; y = g_E89A;
+                x = keyboard_pointer_x; y = keyboard_pointer_y;
                 i = FUN_1BCE9();
                 if (i > 0) {
                     if (control_table[i].type == 11) {
-                        if (g_8288 == 0) {
-                            strcpy(g_E87A, (char *)control_table[i].f_16);
-                            g_8284 = 0; g_8286 = 0; g_8288 = 1; g_828E = i;
-                        } else if (g_828E != i) {
-                            strcpy(g_E87A, (char *)control_table[i].f_16);
-                            g_8284 = 0; g_8286 = 0; g_828E = i;
+                        if (text_field_active == 0) {
+                            strcpy(text_field_buffer, (char *)control_table[i].f_16);
+                            cursor_blink_count = 0; cursor_shown = 0; text_field_active = 1; text_field_control = i;
+                        } else if (text_field_control != i) {
+                            strcpy(text_field_buffer, (char *)control_table[i].f_16);
+                            cursor_blink_count = 0; cursor_shown = 0; text_field_control = i;
                         }
-                    } else if (g_8288 != 0 && control_table[i].type != 11) {
-                        for (j = 0; g_E87A[j] != 0 && control_table[j].f_20 > j; j++) {}
-                        if (g_E87A[j - 1] == '_') j--;
-                        g_E87A[j] = 0;
-                        strcpy((char *)control_table[g_828E].f_16, g_E87A);
-                        g_8284 = 0; g_8288 = 0; g_828E = -1;
+                    } else if (text_field_active != 0 && control_table[i].type != 11) {
+                        for (j = 0; text_field_buffer[j] != 0 && control_table[j].f_20 > j; j++) {}
+                        if (text_field_buffer[j - 1] == '_') j--;
+                        text_field_buffer[j] = 0;
+                        strcpy((char *)control_table[text_field_control].f_16, text_field_buffer);
+                        cursor_blink_count = 0; text_field_active = 0; text_field_control = -1;
                     }
                 }
                 if (i != 0) {
-                    if (control_table[i].type != 6 && control_table[i].type != 11) FUN_222C8(i, g_E89C, g_E89A);
+                    if (control_table[i].type != 6 && control_table[i].type != 11) FUN_222C8(i, keyboard_pointer_x, keyboard_pointer_y);
                     switch (control_table[i].type) {
                     case 2:
                         if (*(int *)control_table[i].f_1A == 0) *(int *)control_table[i].f_1A = 1;
-                        else { g_8250 = -1; return 0; }
+                        else { highlighted_control = -1; return 0; }
                         break;
                     case 9: return control_table[i].f_16;
                     case 1:
@@ -926,13 +926,13 @@ int far FUN_1A2E4(void)
                         break;
                     default: break;
                     }
-                    if (g_8274 == 0) FUN_2253B();
+                    if (return_on_press == 0) FUN_2253B();
                     return i;
                 }
-                if (g_8258 != 0) {
-                    for (i = 1; i < g_E8A2; i++) {
+                if (list_active != 0) {
+                    for (i = 1; i < control_count; i++) {
                         if (control_table[i].type == 10 && *(int *)control_table[i].f_1A == control_table[i].f_18 && control_table[i].enabled != 0) {
-                            g_8250 = -1; return i;
+                            highlighted_control = -1; return i;
                         }
                     }
                 }
@@ -948,26 +948,26 @@ int far FUN_1A2E4(void)
                     return 0;
                 }
             }
-            if (g_8288 > 0) {
+            if (text_field_active > 0) {
                 if (key != 0x0b) {
                     flag = 0;
                     if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' || key == '-') flag = 1;
                     else if (key > '`' && key < '{') flag = 1;
                     if (flag == 1) {
-                        for (i = 0; g_E87A[i] != '_' && g_E87A[i] != 0 && control_table[g_828E].f_20 - 1 > i; i++) {}
-                        if (control_table[g_828E].f_20 - 1 > i) { g_E87A[i] = key; g_E87A[i + 1] = 0; }
-                        else g_E87A[i] = 0;
-                        g_8286 = 0; g_8284 = 0;
+                        for (i = 0; text_field_buffer[i] != '_' && text_field_buffer[i] != 0 && control_table[text_field_control].f_20 - 1 > i; i++) {}
+                        if (control_table[text_field_control].f_20 - 1 > i) { text_field_buffer[i] = key; text_field_buffer[i + 1] = 0; }
+                        else text_field_buffer[i] = 0;
+                        cursor_shown = 0; cursor_blink_count = 0;
                     }
                 } else {
-                    for (i = 0; g_E87A[i] != 0 && g_E87A[i] != '_' && control_table[g_828E].f_20 - 1 > i; i++) {}
-                    if (i > 0) { g_E87A[i - 1] = 0; g_8284 = 0; }
+                    for (i = 0; text_field_buffer[i] != 0 && text_field_buffer[i] != '_' && control_table[text_field_control].f_20 - 1 > i; i++) {}
+                    if (i > 0) { text_field_buffer[i - 1] = 0; cursor_blink_count = 0; }
                 }
             }
         }
     }
-    g_E89C = FUN_187EA();
-    g_E89A = FUN_187F5();
+    keyboard_pointer_x = FUN_187EA();
+    keyboard_pointer_y = FUN_187F5();
     return 0;
 }
 
@@ -982,30 +982,30 @@ int far FUN_1A959(int *field)
     int i;
 
     key = FUN_1858B();
-    if (g_824C >= g_E8A2) {
-        g_824C = 0;
+    if (last_hotkey_control >= control_count) {
+        last_hotkey_control = 0;
     }
-    i = g_824C + 1;
+    i = last_hotkey_control + 1;
     orig = key;
     if (key > 0x60 && key < 0x7B) {
         key -= 0x20;
     }
-    if (g_829A != 0) {
-        i = g_829A;
+    if (key_string_control != 0) {
+        i = key_string_control;
         key -= 0x5F;
         if (control_table[i].hotkey == key) {
             key += 0x5F;
         } else {
             key += 0x5F;
-            i = g_E8A2;
+            i = control_count;
         }
     } else {
-        i = g_E8A2;
+        i = control_count;
     }
-    if (i == g_E8A2) {
-        g_829A = 0;
-        for (i = g_824C + 1;
-             (control_table[i].hotkey != key || control_table[i].type == 8) && i != g_E8A2; ) {
+    if (i == control_count) {
+        key_string_control = 0;
+        for (i = last_hotkey_control + 1;
+             (control_table[i].hotkey != key || control_table[i].type == 8) && i != control_count; ) {
             if (control_table[i].type == 8) {
                 key -= 0x5F;
                 if (control_table[i].hotkey == key) {
@@ -1019,9 +1019,9 @@ int far FUN_1A959(int *field)
                 i++;
             }
         }
-        if (i == g_E8A2) {
+        if (i == control_count) {
             for (i = 1;
-                 (control_table[i].hotkey != key || control_table[i].type == 8) && i != g_E8A2; ) {
+                 (control_table[i].hotkey != key || control_table[i].type == 8) && i != control_count; ) {
                 if (control_table[i].type == 8) {
                     key -= 0x5F;
                     if (control_table[i].hotkey == key) {
@@ -1037,23 +1037,23 @@ int far FUN_1A959(int *field)
             }
         }
     }
-    g_824C = i;
+    last_hotkey_control = i;
     scan = 1;
-    if (i < g_E8A2) {
+    if (i < control_count) {
         *field = i;
         if (control_table[i].x1 < 0x140 && control_table[i].y1 < 0xC8) {
             FUN_1852C();
-            g_E89C = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
-            g_E89A = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
-            if (g_E89C < 0x140 && g_E89A < 0xC8) {
-                FUN_18240(g_E89C, g_E89A);
-                g_E89E = FUN_182A5();
-                g_E89C = g_E89C - g_E89E;
-                g_E89A = g_E89A - g_E89E;
-                FUN_18800(g_E89C, g_E89A);
+            keyboard_pointer_x = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
+            keyboard_pointer_y = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
+            if (keyboard_pointer_x < 0x140 && keyboard_pointer_y < 0xC8) {
+                FUN_18240(keyboard_pointer_x, keyboard_pointer_y);
+                cursor_hotspot = FUN_182A5();
+                keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
+                keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
+                FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18B89();
-                FUN_18906(g_E89C, g_E89A);
-                FUN_18D32(g_E89C, g_E89A);
+                FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+                FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
             }
             FUN_18544();
         }
@@ -1063,10 +1063,10 @@ int far FUN_1A959(int *field)
             if (control_table[i].f_18 >= control_table[i].f_1A) {
                 control_table[i].f_18 = 0;
                 control_table[i].hotkey = buf[0];
-                g_829A = 0;
+                key_string_control = 0;
             } else {
                 control_table[i].hotkey = buf[control_table[i].f_18];
-                g_829A = i;
+                key_string_control = i;
                 *field = 0;
                 key = 0;
             }
@@ -1088,7 +1088,7 @@ int far FUN_1A959(int *field)
         *field = result;
     }
     if (scan) {
-        for (j = 0; j < g_E8A2; j++) {
+        for (j = 0; j < control_count; j++) {
             if (control_table[j].type == 8) {
                 strcpy(buf, (char *)control_table[j].f_16);
                 control_table[j].f_18 = 0;
@@ -1119,7 +1119,7 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
     ratio = 500;
     best = 200000L;
     result = cur;
-    for (i = 1, count = 0; i < g_E8A2; i++) {
+    for (i = 1, count = 0; i < control_count; i++) {
         if (control_table[i].type < 12 && control_table[i].hotkey == 0) {
             if (control_table[i].type != 10) {
                 count++;
@@ -1132,9 +1132,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
         return 0;
     }
     if (diry != 0 && dirx == 0) {
-        for (i = 1; i < g_E8A2; i++) {
+        for (i = 1; i < control_count; i++) {
             if (i == cur) {
-                if (g_E8A2 - 1 == i) break;
+                if (control_count - 1 == i) break;
                 else i = i + 1;
             }
             flag = 0;
@@ -1157,9 +1157,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
             }
         }
         if (result == cur) {
-            for (i = 1; i < g_E8A2; i++) {
+            for (i = 1; i < control_count; i++) {
                 if (i == cur) {
-                    if (g_E8A2 - 1 == i) break;
+                    if (control_count - 1 == i) break;
                     else i = i + 1;
                 }
                 flag = 0;
@@ -1191,9 +1191,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
         }
     }
     if (dirx != 0 && diry == 0) {
-        for (i = 1; i < g_E8A2; i++) {
+        for (i = 1; i < control_count; i++) {
             if (i == cur) {
-                if (g_E8A2 - 1 == i) break;
+                if (control_count - 1 == i) break;
                 else i = i + 1;
             }
             flag = 0;
@@ -1216,9 +1216,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
             }
         }
         if (result == cur) {
-            for (i = 1; i < g_E8A2; i++) {
+            for (i = 1; i < control_count; i++) {
                 if (i == cur) {
-                    if (g_E8A2 - 1 == i) break;
+                    if (control_count - 1 == i) break;
                     else i = i + 1;
                 }
                 flag = 0;
@@ -1250,9 +1250,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
         }
     }
     if (dirx != 0 && diry < 0) {
-        for (i = 1; i < g_E8A2; i++) {
+        for (i = 1; i < control_count; i++) {
             if (i == cur) {
-                if (g_E8A2 - 1 == i) break;
+                if (control_count - 1 == i) break;
                 else i = i + 1;
             }
             flag = 0;
@@ -1285,9 +1285,9 @@ int far FUN_1AE25(int dirx, int diry, int cur, int x, int y)
         }
     }
     if (dirx != 0 && diry > 0) {
-        for (i = 1; i < g_E8A2; i++) {
+        for (i = 1; i < control_count; i++) {
             if (i == cur) {
-                if (g_E8A2 - 1 == i) break;
+                if (control_count - 1 == i) break;
                 else i = i + 1;
             }
             flag = 0;
@@ -1326,20 +1326,20 @@ void far FUN_1BBD1(int n)
     int x;
     int y;
 
-    if (g_824E == 0) {
+    if (mouse_input == 0) {
         x = control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2;
         y = control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2;
         if (y >= 0 && y < 200 && x >= 0 && x < 320) {
-            g_E89C = x;
-            g_E89A = y;
-            FUN_18240(g_E89C, g_E89A);
-            g_E89E = FUN_182A5();
-            g_E89C = g_E89C - g_E89E;
-            g_E89A = g_E89A - g_E89E;
-            FUN_18800(g_E89C, g_E89A);
+            keyboard_pointer_x = x;
+            keyboard_pointer_y = y;
+            FUN_18240(keyboard_pointer_x, keyboard_pointer_y);
+            cursor_hotspot = FUN_182A5();
+            keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
+            keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
+            FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18B89();
-            FUN_18906(g_E89C, g_E89A);
-            FUN_18D32(g_E89C, g_E89A);
+            FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+            FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
         }
     }
 }
@@ -1358,14 +1358,14 @@ int far FUN_1BCE9(void)
     y = FUN_187F5();
     result = 0;
     FUN_18240(x, y);
-    g_E89E = FUN_182A5();
-    for (i = 1; i < g_E8A2; i = i + 1) {
+    cursor_hotspot = FUN_182A5();
+    for (i = 1; i < control_count; i = i + 1) {
         x1 = control_table[i].x1;
         y1 = control_table[i].y1;
         x2 = control_table[i].x2;
         y2 = control_table[i].y2;
-        if (x + g_E89E >= x1 && x + g_E89E <= x2 &&
-            y + g_E89E >= y1 && y + g_E89E <= y2) {
+        if (x + cursor_hotspot >= x1 && x + cursor_hotspot <= x2 &&
+            y + cursor_hotspot >= y1 && y + cursor_hotspot <= y2) {
             result = i;
             break;
         }
@@ -1382,7 +1382,7 @@ int far FUN_1BDB9(void)
     y = FUN_187F5();
     i = 0;
     FUN_18240(x, y);
-    g_E89E = FUN_182A5();
+    cursor_hotspot = FUN_182A5();
     i = FUN_1BCE9();
     if (control_table[i].type == 9) {
         *(int *)control_table[i].f_1A = control_table[i].f_18;
@@ -1392,7 +1392,7 @@ int far FUN_1BDB9(void)
             return 0;
         }
         if (control_table[i].type == 12
-            && (g_8250 == -1 || control_table[g_8250].type != 12)) {
+            && (highlighted_control == -1 || control_table[highlighted_control].type != 12)) {
             *control_table[i].f_1C = (FUN_187EA() - control_table[i].x1) / control_table[i].f_18;
             *control_table[i].f_1E = (FUN_187F5() - control_table[i].y1) / control_table[i].f_1A;
         }
@@ -1407,11 +1407,11 @@ int far FUN_1BF2B(void)
 }
 void far FUN_1BF42(void)
 {
-    g_8268 = 0;
+    pressed_control = 0;
     while (FUN_1856B()) {
         FUN_1858B();
     }
-    if (g_824E != 0) {
+    if (mouse_input != 0) {
         while (FUN_182B0()) {
             FUN_22575();
         }
@@ -1429,10 +1429,10 @@ int far FUN_1BF7E(void)
     FUN_1BF42();
     done = 0;
     release = 0;
-    g_E8A0 = g_E8A2;
-    g_E8A2 = 1;
+    saved_control_count = control_count;
+    control_count = 1;
     while (!done) {
-        if (g_824E != 0) {
+        if (mouse_input != 0) {
             FUN_183E2();
             if (FUN_182B0() || FUN_18862()) {
                 release = 1;
@@ -1488,7 +1488,7 @@ int far FUN_1BF7E(void)
             FUN_22575();
         }
     }
-    g_E8A2 = g_E8A0;
+    control_count = saved_control_count;
     FUN_18417();
     FUN_18862();
     FUN_18873();
@@ -1543,23 +1543,23 @@ int far FUN_1C109(char key)
         dy = 0;
         break;
     }
-    if (g_8258 != 0 && dy != 0) {
+    if (list_active != 0 && dy != 0) {
         result = 0;
         result = FUN_1F72E(dy);
         return result;
     }
-    if (g_824E != 0) {
+    if (mouse_input != 0) {
         x = FUN_187EA();
         y = FUN_187F5();
     } else {
-        x = g_E89C;
-        y = g_E89A;
+        x = keyboard_pointer_x;
+        y = keyboard_pointer_y;
     }
     best = 0;
-    for (i = g_E8A2 - 1; i > 0; i--) {
+    for (i = control_count - 1; i > 0; i--) {
         if (control_table[i].type < 12) {
-            if (control_table[i].y1 <= y + g_E89E && control_table[i].y2 >= y + g_E89E &&
-                control_table[i].x1 <= x + g_E89E && control_table[i].x2 >= x + g_E89E) {
+            if (control_table[i].y1 <= y + cursor_hotspot && control_table[i].y2 >= y + cursor_hotspot &&
+                control_table[i].x1 <= x + cursor_hotspot && control_table[i].x2 >= x + cursor_hotspot) {
                 if (control_table[i].type != 10) {
                     best = i;
                 } else if (control_table[i].enabled != 0) {
@@ -1572,22 +1572,22 @@ int far FUN_1C109(char key)
     if (dx != 0 || dy != 0) {
         result = FUN_1AE25(dx, dy, best, x, y);
         if (result != best && result != 0) {
-            g_E89C = control_table[result].x1 + (control_table[result].x2 - control_table[result].x1) / 2;
-            g_E89A = control_table[result].y1 + (control_table[result].y2 - control_table[result].y1) / 2;
+            keyboard_pointer_x = control_table[result].x1 + (control_table[result].x2 - control_table[result].x1) / 2;
+            keyboard_pointer_y = control_table[result].y1 + (control_table[result].y2 - control_table[result].y1) / 2;
             FUN_1852C();
-            if (g_E89C > 0 && g_E89C < 320 && g_E89A > 0 && g_E89A < 200) {
-                FUN_18240(g_E89C, g_E89A);
-                g_E89E = FUN_182A5();
-                g_E89C = g_E89C - g_E89E;
-                g_E89A = g_E89A - g_E89E;
+            if (keyboard_pointer_x > 0 && keyboard_pointer_x < 320 && keyboard_pointer_y > 0 && keyboard_pointer_y < 200) {
+                FUN_18240(keyboard_pointer_x, keyboard_pointer_y);
+                cursor_hotspot = FUN_182A5();
+                keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
+                keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
                 FUN_18B89();
-                FUN_18906(g_E89C, g_E89A);
-                FUN_18D32(g_E89C, g_E89A);
-                FUN_18800(g_E89C, g_E89A);
+                FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+                FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+                FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
             } else {
                 result = best;
-                g_E89C = x;
-                g_E89A = y;
+                keyboard_pointer_x = x;
+                keyboard_pointer_y = y;
             }
             FUN_18544();
         }
@@ -1609,11 +1609,11 @@ void far FUN_1C3FF(int n)
     register int j;
 
     tries = 4;
-    if (g_824E != 0) {
+    if (mouse_input != 0) {
         while (FUN_182B0() != 0) FUN_2252B();
     }
-    g_8282 = 0;
-    g_8284 = 0;
+    text_entry_cursor = 0;
+    cursor_blink_count = 0;
     maxlen = control_table[n].f_20;
     width = control_table[n].x2 - control_table[n].x1;
     edited = 0;
@@ -1627,22 +1627,22 @@ void far FUN_1C3FF(int n)
         len -= len;
         buf[len] = 0;
     }
-    g_8282 = len;
-    if (g_8282 >= maxlen) g_8282 = maxlen;
+    text_entry_cursor = len;
+    if (text_entry_cursor >= maxlen) text_entry_cursor = maxlen;
     strcpy((char *)control_table[n].f_16, buf);
     h = FUN_0EF1D();
     FUN_1CC21(n, buf);
     done = 0;
     while (key != 12 && done == 0) {
         while (FUN_1856B() == 0 && done == 0) {
-            if (g_8290 == -1) tries--;
+            if (recorder_mode == -1) tries--;
             if (tries == 0) break;
-            if (g_824E != 0 && (FUN_182B0() != 0 || FUN_18862() != 0)) {
+            if (mouse_input != 0 && (FUN_182B0() != 0 || FUN_18862() != 0)) {
                 done = 1;
                 break;
             }
-            g_8284++;
-            if (g_8284 > h * 2 - 1) g_8284 = 0;
+            cursor_blink_count++;
+            if (cursor_blink_count > h * 2 - 1) cursor_blink_count = 0;
             FUN_1CC21(n, buf);
         }
         if (tries == 0) break;
@@ -1653,47 +1653,47 @@ void far FUN_1C3FF(int n)
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
-                g_8282 = 0;
-                g_8284 = 0;
+                text_entry_cursor = 0;
+                cursor_blink_count = 0;
                 edited = 1;
             } else if (len > 0) {
-                if (g_8282 >= len) {
+                if (text_entry_cursor >= len) {
                     len = len - 1;
                     buf[len] = 0;
-                    g_8282--;
-                    g_8284 = 0;
-                } else if (g_8282 > 0) {
-                    for (j = g_8282; j < len; j++) buf[j - 1] = buf[j];
+                    text_entry_cursor--;
+                    cursor_blink_count = 0;
+                } else if (text_entry_cursor > 0) {
+                    for (j = text_entry_cursor; j < len; j++) buf[j - 1] = buf[j];
                     len--;
-                    g_8282--;
-                    g_8284 = 0;
+                    text_entry_cursor--;
+                    cursor_blink_count = 0;
                     buf[len] = 0;
                 }
             }
             break;
         case 10:
-            if (len > 0 && g_8282 < len) {
-                for (j = g_8282; j < len; j++) buf[j] = buf[j + 1];
+            if (len > 0 && text_entry_cursor < len) {
+                for (j = text_entry_cursor; j < len; j++) buf[j] = buf[j + 1];
                 len--;
-                g_8284 = 0;
+                cursor_blink_count = 0;
                 buf[len] = 0;
             }
             break;
         case 1:
             edited = 1;
-            if (g_8282 > 0) {
-                g_8282--;
-                g_8284 = 0;
+            if (text_entry_cursor > 0) {
+                text_entry_cursor--;
+                cursor_blink_count = 0;
             }
             break;
         case 2:
-            if (g_8282 < maxlen && g_8282 < len) {
-                g_8282++;
-                g_8284 = 0;
-                if (g_8282 >= len) {
+            if (text_entry_cursor < maxlen && text_entry_cursor < len) {
+                text_entry_cursor++;
+                cursor_blink_count = 0;
+                if (text_entry_cursor >= len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (g_8282 >= maxlen || FUN_0E26A(buf) > width) g_8282--;
+                    if (text_entry_cursor >= maxlen || FUN_0E26A(buf) > width) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
@@ -1713,20 +1713,20 @@ void far FUN_1C3FF(int n)
                 buf[len + 1] = 0;
                 if (len < maxlen && FUN_0E26A(buf) <= width) {
                     buf[len] = 0;
-                    if (g_8282 < len) {
-                        for (j = len; j > g_8282; j--) buf[j] = buf[j - 1];
+                    if (text_entry_cursor < len) {
+                        for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
                         len++;
-                        buf[g_8282] = key;
-                        g_8282++;
+                        buf[text_entry_cursor] = key;
+                        text_entry_cursor++;
                     } else {
                         buf[len] = key;
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && FUN_0E26A(buf) <= width) g_8282++;
+                        if (len < maxlen && FUN_0E26A(buf) <= width) text_entry_cursor++;
                     }
                     buf[len] = 0;
-                    g_8284 = 0;
+                    cursor_blink_count = 0;
                 } else {
                     buf[len] = 0;
                 }
@@ -1736,14 +1736,14 @@ void far FUN_1C3FF(int n)
         FUN_1CC21(n, buf);
     }
     strcpy((char *)control_table[n].f_16, buf);
-    if (done != 0 && g_824E != 0) {
+    if (done != 0 && mouse_input != 0) {
         while (FUN_182B0() != 0) ;
     }
     FUN_18B89();
     FUN_18544();
-    g_8250 = -1;
-    g_8282 = 0;
-    g_8284 = 0;
+    highlighted_control = -1;
+    text_entry_cursor = 0;
+    cursor_blink_count = 0;
 }
 
 int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, int a8,
@@ -1762,17 +1762,17 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
 
     tries = 4;
     FUN_1E9D3();
-    if (g_824E != 0) {
+    if (mouse_input != 0) {
         while (FUN_182B0() != 0) ;
         FUN_18862();
         FUN_18873();
     }
     FUN_1FC82(1);
     n = FUN_1D008(x, y, w, text, maxlen, a6, a7, a8, colors, "", a10);
-    g_8250 = n;
-    g_8282 = 0;
-    g_8284 = 0;
-    g_8286 = 0;
+    highlighted_control = n;
+    text_entry_cursor = 0;
+    cursor_blink_count = 0;
+    cursor_shown = 0;
     edited = 0;
     len = 0;
     key = 0;
@@ -1783,20 +1783,20 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         len -= len;
         buf[len] = 0;
     }
-    g_8282 = len;
-    if (g_8282 >= maxlen) g_8282 = maxlen;
+    text_entry_cursor = len;
+    if (text_entry_cursor >= maxlen) text_entry_cursor = maxlen;
     FUN_1CC21(n, buf);
     done = 0;
     while (key != 12 && done == 0) {
         while (FUN_1856B() == 0 && done == 0) {
-            if (g_8290 == -1) tries--;
+            if (recorder_mode == -1) tries--;
             if (tries == 0) break;
-            if (g_824E != 0 && (FUN_182B0() != 0 || FUN_18862() != 0)) {
+            if (mouse_input != 0 && (FUN_182B0() != 0 || FUN_18862() != 0)) {
                 done = 1;
                 break;
             }
-            g_8284++;
-            if (g_8284 > h * 2 - 1) g_8284 = 0;
+            cursor_blink_count++;
+            if (cursor_blink_count > h * 2 - 1) cursor_blink_count = 0;
             FUN_1CC21(n, buf);
         }
         if (tries == 0) break;
@@ -1807,47 +1807,47 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
-                g_8282 = 0;
-                g_8284 = 0;
+                text_entry_cursor = 0;
+                cursor_blink_count = 0;
                 edited = 1;
             } else if (len > 0) {
-                if (g_8282 >= len) {
+                if (text_entry_cursor >= len) {
                     len = len - 1;
                     buf[len] = 0;
-                    g_8282--;
-                    g_8284 = 0;
-                } else if (g_8282 > 0) {
-                    for (j = g_8282; j < len; j++) buf[j - 1] = buf[j];
+                    text_entry_cursor--;
+                    cursor_blink_count = 0;
+                } else if (text_entry_cursor > 0) {
+                    for (j = text_entry_cursor; j < len; j++) buf[j - 1] = buf[j];
                     len--;
-                    g_8282--;
-                    g_8284 = 0;
+                    text_entry_cursor--;
+                    cursor_blink_count = 0;
                     buf[len] = 0;
                 }
             }
             break;
         case 10:
-            if (len > 0 && g_8282 < len) {
-                for (j = g_8282; j < len; j++) buf[j] = buf[j + 1];
+            if (len > 0 && text_entry_cursor < len) {
+                for (j = text_entry_cursor; j < len; j++) buf[j] = buf[j + 1];
                 len--;
-                g_8284 = 0;
+                cursor_blink_count = 0;
                 buf[len] = 0;
             }
             break;
         case 1:
             edited = 1;
-            if (g_8282 > 0) {
-                g_8282--;
-                g_8284 = 0;
+            if (text_entry_cursor > 0) {
+                text_entry_cursor--;
+                cursor_blink_count = 0;
             }
             break;
         case 2:
-            if (g_8282 < maxlen && g_8282 < len) {
-                g_8282++;
-                g_8284 = 0;
-                if (g_8282 == len) {
+            if (text_entry_cursor < maxlen && text_entry_cursor < len) {
+                text_entry_cursor++;
+                cursor_blink_count = 0;
+                if (text_entry_cursor == len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (FUN_0E26A(buf) > w) g_8282--;
+                    if (FUN_0E26A(buf) > w) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
@@ -1867,20 +1867,20 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                 buf[len + 1] = 0;
                 if (len < maxlen && FUN_0E26A(buf) <= w) {
                     buf[len] = 0;
-                    if (g_8282 < len) {
-                        for (j = len; j > g_8282; j--) buf[j] = buf[j - 1];
+                    if (text_entry_cursor < len) {
+                        for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
                         len++;
-                        buf[g_8282] = key;
-                        g_8282++;
+                        buf[text_entry_cursor] = key;
+                        text_entry_cursor++;
                     } else {
                         buf[len] = key;
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && FUN_0E26A(buf) <= w) g_8282++;
+                        if (len < maxlen && FUN_0E26A(buf) <= w) text_entry_cursor++;
                     }
                     buf[len] = 0;
-                    g_8284 = 0;
+                    cursor_blink_count = 0;
                 } else {
                     buf[len] = 0;
                 }
@@ -1890,15 +1890,15 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         FUN_1CC21(n, buf);
     }
     strcpy(text, buf);
-    if (done != 0 && g_824E != 0) {
+    if (done != 0 && mouse_input != 0) {
         while (FUN_182B0() != 0) ;
     }
-    g_8250 = -1;
+    highlighted_control = -1;
     FUN_1E9D3();
     FUN_18862();
     FUN_18873();
-    g_8282 = 0;
-    g_8284 = 0;
+    text_entry_cursor = 0;
+    cursor_blink_count = 0;
     if (done == 2) return -1;
     return 0;
 }
@@ -1933,20 +1933,20 @@ void far FUN_1CC21(int n, char *text)
     ch[1] = 0;
     switch ((int)control_table[i].f_1E) {
     case 0:
-        ch[0] = buf[g_8282];
-        buf[g_8282] = 0;
+        ch[0] = buf[text_entry_cursor];
+        buf[text_entry_cursor] = 0;
         x = control_table[i].x1 + FUN_0E26A(buf);
-        buf[g_8282] = ch[0];
+        buf[text_entry_cursor] = ch[0];
         if (ch[0] == 0) ch[0] = ' ';
         cw = FUN_0E26A(ch);
-        if (g_8284 > 0 && g_8284 <= h) {
-            j = g_8284;
+        if (cursor_blink_count > 0 && cursor_blink_count <= h) {
+            j = cursor_blink_count;
             y = control_table[i].y1 + h;
             for (k = 0; j > 0; k++, j--) {
                 FUN_0BB1E(x, y - j + 1, x + cw + 1, y - j + 1, cur[k]);
             }
-        } else if (g_8284 != 0) {
-            j = h - (g_8284 - h);
+        } else if (cursor_blink_count != 0) {
+            j = h - (cursor_blink_count - h);
             for (k = 0; j > 0; k++, j--) {
                 FUN_0BB1E(x, control_table[i].y1 + j - 1, x + cw + 1, control_table[i].y1 + j - 1,
                           cur[h - k - 1]);
@@ -1954,20 +1954,20 @@ void far FUN_1CC21(int n, char *text)
         }
         break;
     case 1:
-        ch[0] = buf[g_8282];
-        buf[g_8282] = 0;
+        ch[0] = buf[text_entry_cursor];
+        buf[text_entry_cursor] = 0;
         x = control_table[i].x1 + FUN_0E26A(buf);
-        buf[g_8282] = ch[0];
+        buf[text_entry_cursor] = ch[0];
         if (ch[0] == 0) ch[0] = ' ';
         cw = FUN_0E26A(ch);
-        j = g_8284 % 3;
-        if (j == 0 && g_8286 == 0) {
-            g_8286 = 1;
-        } else if (j == 0 && g_8286 == 1) {
-            g_8286 = 0;
+        j = cursor_blink_count % 3;
+        if (j == 0 && cursor_shown == 0) {
+            cursor_shown = 1;
+        } else if (j == 0 && cursor_shown == 1) {
+            cursor_shown = 0;
         }
         y = control_table[i].y1 + h;
-        if (g_8286 != 0) {
+        if (cursor_shown != 0) {
             FUN_0BB1E(x, y + 1, x + cw + 1, y + 1, cur[0]);
         }
         break;
@@ -1979,53 +1979,53 @@ void far FUN_1CC21(int n, char *text)
     FUN_0CC63(control_table[n].x1, control_table[n].y1, buf);
     FUN_0F818();
     FUN_225C1();
-    FUN_0726C(g_825A);
+    FUN_0726C(redraw_ticks);
 }
 
 int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
                   char *key, int a11)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].font = FUN_0D7F5();
-    control_table[g_E8A2].color_set = FUN_0D80A();
-    control_table[g_E8A2].color_set_2 = FUN_0D81F();
-    control_table[g_E8A2].x2 = x + w;
-    control_table[g_E8A2].y2 = y + FUN_0EF1D();
-    control_table[g_E8A2].f_20 = a5;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].font = FUN_0D7F5();
+    control_table[control_count].color_set = FUN_0D80A();
+    control_table[control_count].color_set_2 = FUN_0D81F();
+    control_table[control_count].x2 = x + w;
+    control_table[control_count].y2 = y + FUN_0EF1D();
+    control_table[control_count].f_20 = a5;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    control_table[g_E8A2].help_entry = a11;
-    control_table[g_E8A2].f_16 = (int)a4;
-    control_table[g_E8A2].f_1A = a6;
-    control_table[g_E8A2].f_1C = (int *)a7;
-    control_table[g_E8A2].f_1E = (int *)a8;
-    control_table[g_E8A2].f_22 = a9;
-    control_table[g_E8A2].type = 4;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].help_entry = a11;
+    control_table[control_count].f_16 = (int)a4;
+    control_table[control_count].f_1A = a6;
+    control_table[control_count].f_1C = (int *)a7;
+    control_table[control_count].f_1E = (int *)a8;
+    control_table[control_count].f_22 = a9;
+    control_table[control_count].type = 4;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, char *a9)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].font = FUN_0D7F5();
-    control_table[g_E8A2].color_set = FUN_0D80A();
-    control_table[g_E8A2].color_set_2 = FUN_0D81F();
-    control_table[g_E8A2].x2 = x + w;
-    control_table[g_E8A2].y2 = y + FUN_0EF1D();
-    control_table[g_E8A2].f_20 = a5;
-    control_table[g_E8A2].hotkey = 0;
-    control_table[g_E8A2].help_entry = a8;
-    control_table[g_E8A2].f_16 = a4;
-    control_table[g_E8A2].f_18 = a7;
-    control_table[g_E8A2].f_1A = a6;
-    control_table[g_E8A2].f_22 = a9;
-    control_table[g_E8A2].type = 11;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].font = FUN_0D7F5();
+    control_table[control_count].color_set = FUN_0D80A();
+    control_table[control_count].color_set_2 = FUN_0D81F();
+    control_table[control_count].x2 = x + w;
+    control_table[control_count].y2 = y + FUN_0EF1D();
+    control_table[control_count].f_20 = a5;
+    control_table[control_count].hotkey = 0;
+    control_table[control_count].help_entry = a8;
+    control_table[control_count].f_16 = a4;
+    control_table[control_count].f_18 = a7;
+    control_table[control_count].f_1A = a6;
+    control_table[control_count].f_22 = a9;
+    control_table[control_count].type = 11;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 void far FUN_1D33A(int n)
 {
@@ -2034,30 +2034,30 @@ void far FUN_1D33A(int n)
 int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, int *a9,
                   int *a10, int a11, char *a12, char *key, int a14)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y - 1;
-    control_table[g_E8A2].font = FUN_0D7F5();
-    control_table[g_E8A2].color_set = FUN_0D80A();
-    control_table[g_E8A2].color_set_2 = FUN_0D81F();
-    control_table[g_E8A2].x2 = x + w;
-    control_table[g_E8A2].y2 = y + FUN_0EF1D() + 1;
-    control_table[g_E8A2].f_18 = a7;
-    control_table[g_E8A2].hotkey = *key;
-    control_table[g_E8A2].enabled = a5;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y - 1;
+    control_table[control_count].font = FUN_0D7F5();
+    control_table[control_count].color_set = FUN_0D80A();
+    control_table[control_count].color_set_2 = FUN_0D81F();
+    control_table[control_count].x2 = x + w;
+    control_table[control_count].y2 = y + FUN_0EF1D() + 1;
+    control_table[control_count].f_18 = a7;
+    control_table[control_count].hotkey = *key;
+    control_table[control_count].enabled = a5;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    control_table[g_E8A2].help_entry = a14;
-    control_table[g_E8A2].f_16 = a4;
-    control_table[g_E8A2].f_1A = a6;
-    control_table[g_E8A2].highlight_mode = a8;
-    control_table[g_E8A2].f_1C = a9;
-    control_table[g_E8A2].f_1E = a10;
-    control_table[g_E8A2].f_20 = a11;
-    control_table[g_E8A2].f_22 = a12;
-    control_table[g_E8A2].type = 10;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].help_entry = a14;
+    control_table[control_count].f_16 = a4;
+    control_table[control_count].f_1A = a6;
+    control_table[control_count].highlight_mode = a8;
+    control_table[control_count].f_1C = a9;
+    control_table[control_count].f_1E = a10;
+    control_table[control_count].f_20 = a11;
+    control_table[control_count].f_22 = a12;
+    control_table[control_count].type = 10;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1D577(char *key)
 {
@@ -2067,37 +2067,37 @@ int far FUN_1D577(char *key)
     strcpy(buf, key);
     for (len = 0; buf[len] != 0 && len < 30; len++) {
     }
-    control_table[g_E8A2].x1 = 500;
-    control_table[g_E8A2].y1 = 500;
-    control_table[g_E8A2].x2 = 500;
-    control_table[g_E8A2].y2 = 500;
-    control_table[g_E8A2].type = 8;
-    control_table[g_E8A2].help_entry = -1;
-    control_table[g_E8A2].f_16 = (int)key;
-    control_table[g_E8A2].f_18 = 0;
-    control_table[g_E8A2].f_1A = len;
-    control_table[g_E8A2].hotkey = buf[0];
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = 500;
+    control_table[control_count].y1 = 500;
+    control_table[control_count].x2 = 500;
+    control_table[control_count].y2 = 500;
+    control_table[control_count].type = 8;
+    control_table[control_count].help_entry = -1;
+    control_table[control_count].f_16 = (int)key;
+    control_table[control_count].f_18 = 0;
+    control_table[control_count].f_1A = len;
+    control_table[control_count].hotkey = buf[0];
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].x2 = control_table[g_E8A2].x1 + FUN_13DD3(pic);
-    control_table[g_E8A2].y2 = control_table[g_E8A2].y1 + FUN_13DE7(pic);
-    control_table[g_E8A2].help_entry = a5;
-    control_table[g_E8A2].f_20 = pic;
-    control_table[g_E8A2].type = 5;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].x2 = control_table[control_count].x1 + FUN_13DD3(pic);
+    control_table[control_count].y2 = control_table[control_count].y1 + FUN_13DE7(pic);
+    control_table[control_count].help_entry = a5;
+    control_table[control_count].f_20 = pic;
+    control_table[control_count].type = 5;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
 {
@@ -2113,103 +2113,103 @@ int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
         return -10000;
     }
     if (x >= g_76DA) {
-        control_table[g_E8A2].x1 = x;
+        control_table[control_count].x1 = x;
     } else {
-        control_table[g_E8A2].x1 = g_76DA;
+        control_table[control_count].x1 = g_76DA;
     }
     if (x2 <= g_76DE) {
-        control_table[g_E8A2].x2 = x2;
+        control_table[control_count].x2 = x2;
     } else {
-        control_table[g_E8A2].x2 = g_76DE;
+        control_table[control_count].x2 = g_76DE;
     }
     if (y >= g_76DC) {
-        control_table[g_E8A2].y1 = y;
+        control_table[control_count].y1 = y;
     } else {
-        control_table[g_E8A2].y1 = g_76DC;
+        control_table[control_count].y1 = g_76DC;
     }
     if (y2 <= g_76E0) {
-        control_table[g_E8A2].y2 = y2;
+        control_table[control_count].y2 = y2;
     } else {
-        control_table[g_E8A2].y2 = g_76E0;
+        control_table[control_count].y2 = g_76E0;
     }
-    control_table[g_E8A2].help_entry = a5;
-    control_table[g_E8A2].f_20 = pic;
-    control_table[g_E8A2].type = 5;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].help_entry = a5;
+    control_table[control_count].f_20 = pic;
+    control_table[control_count].type = 5;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 void far FUN_1D9DE(int a, int b)
 {
-    g_8252 = a;
-    g_8254 = b;
+    pressed_text_x_offset = a;
+    pressed_text_y_offset = b;
 }
 void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].f_16 = a3;
-    control_table[g_E8A2].x2 = control_table[g_E8A2].x1 + FUN_13DD3(pic) - 1;
-    control_table[g_E8A2].y2 = control_table[g_E8A2].y1 + FUN_13DE7(pic) - 1;
-    control_table[g_E8A2].font = FUN_0D7F5();
-    control_table[g_E8A2].color_set = FUN_0D80A();
-    control_table[g_E8A2].help_entry = a6;
-    control_table[g_E8A2].f_20 = pic;
-    control_table[g_E8A2].f_1C = (int *)FUN_15F44(pic);
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].f_16 = a3;
+    control_table[control_count].x2 = control_table[control_count].x1 + FUN_13DD3(pic) - 1;
+    control_table[control_count].y2 = control_table[control_count].y1 + FUN_13DE7(pic) - 1;
+    control_table[control_count].font = FUN_0D7F5();
+    control_table[control_count].color_set = FUN_0D80A();
+    control_table[control_count].help_entry = a6;
+    control_table[control_count].f_20 = pic;
+    control_table[control_count].f_1C = (int *)FUN_15F44(pic);
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
 }
 int far FUN_1DB79(int x, int y, char *a3, int pic, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
-    control_table[g_E8A2].type = 0;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].type = 0;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DBB8(int x, int y, char *a3, int pic, int a5, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
-    control_table[g_E8A2].type = 1;
-    control_table[g_E8A2].f_1A = a5;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].type = 1;
+    control_table[control_count].f_1A = a5;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DC0C(int x, int y, char *a3, int pic, int a5, char *key, int a6)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a6);
-    control_table[g_E8A2].type = 2;
-    control_table[g_E8A2].f_1A = a5;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].type = 2;
+    control_table[control_count].f_1A = a5;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, int a8)
 {
     FUN_1D9EF(x, y, (int)a3, pic, key, a8);
-    control_table[g_E8A2].type = 3;
-    control_table[g_E8A2].f_1A = a5;
-    control_table[g_E8A2].f_18 = a6;
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_table[control_count].type = 3;
+    control_table[control_count].f_1A = a5;
+    control_table[control_count].f_18 = a6;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
 {
-    control_table[g_E8A2].x1 = x1;
-    control_table[g_E8A2].y1 = y1;
-    control_table[g_E8A2].x2 = x2;
-    control_table[g_E8A2].y2 = y2;
-    control_table[g_E8A2].type = 7;
-    control_table[g_E8A2].help_entry = a6;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x1;
+    control_table[control_count].y1 = y1;
+    control_table[control_count].x2 = x2;
+    control_table[control_count].y2 = y2;
+    control_table[control_count].type = 7;
+    control_table[control_count].help_entry = a6;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
 {
@@ -2220,85 +2220,85 @@ int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
         return -10000;
     }
     if (x1 >= g_76DA) {
-        control_table[g_E8A2].x1 = x1;
+        control_table[control_count].x1 = x1;
     } else {
-        control_table[g_E8A2].x1 = g_76DA;
+        control_table[control_count].x1 = g_76DA;
     }
     if (x2 <= g_76DE) {
-        control_table[g_E8A2].x2 = x2;
+        control_table[control_count].x2 = x2;
     } else {
-        control_table[g_E8A2].x2 = g_76DE;
+        control_table[control_count].x2 = g_76DE;
     }
     if (y1 >= g_76DC) {
-        control_table[g_E8A2].y1 = y1;
+        control_table[control_count].y1 = y1;
     } else {
-        control_table[g_E8A2].y1 = g_76DC;
+        control_table[control_count].y1 = g_76DC;
     }
     if (y2 <= g_76E0) {
-        control_table[g_E8A2].y2 = y2;
+        control_table[control_count].y2 = y2;
     } else {
-        control_table[g_E8A2].y2 = g_76E0;
+        control_table[control_count].y2 = g_76E0;
     }
-    control_table[g_E8A2].type = 7;
-    control_table[g_E8A2].help_entry = a6;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].type = 7;
+    control_table[control_count].help_entry = a6;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1DF57(char *key)
 {
-    control_table[g_E8A2].x1 = 500;
-    control_table[g_E8A2].y1 = 500;
-    control_table[g_E8A2].x2 = 500;
-    control_table[g_E8A2].y2 = 500;
-    control_table[g_E8A2].type = 7;
-    control_table[g_E8A2].help_entry = -1;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = 500;
+    control_table[control_count].y1 = 500;
+    control_table[control_count].x2 = 500;
+    control_table[control_count].y2 = 500;
+    control_table[control_count].type = 7;
+    control_table[control_count].help_entry = -1;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1E04D(int a6, int a8, int aA, int x1, int y1, int x2, int y2, char *key, int a16)
 {
-    control_table[g_E8A2].x1 = x1;
-    control_table[g_E8A2].y1 = y1;
-    control_table[g_E8A2].x2 = x2;
-    control_table[g_E8A2].y2 = y2;
-    control_table[g_E8A2].help_entry = a16;
-    control_table[g_E8A2].type = 9;
-    control_table[g_E8A2].f_18 = aA;
-    control_table[g_E8A2].f_16 = a6;
-    control_table[g_E8A2].f_1A = a8;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x1;
+    control_table[control_count].y1 = y1;
+    control_table[control_count].x2 = x2;
+    control_table[control_count].y2 = y2;
+    control_table[control_count].help_entry = a16;
+    control_table[control_count].type = 9;
+    control_table[control_count].f_18 = aA;
+    control_table[control_count].f_16 = a6;
+    control_table[control_count].f_1A = a8;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 int far FUN_1E187(int x, int y, int cols, int rows, int cw, int ch, int *px, int *py, int a16)
 {
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].x2 = x + cols * cw - 1;
-    control_table[g_E8A2].y2 = y + rows * ch - 1;
-    control_table[g_E8A2].help_entry = a16;
-    control_table[g_E8A2].type = 12;
-    control_table[g_E8A2].f_18 = cols;
-    control_table[g_E8A2].f_1A = rows;
-    control_table[g_E8A2].hotkey = 0;
-    control_table[g_E8A2].f_1C = px;
-    control_table[g_E8A2].f_1E = py;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].x2 = x + cols * cw - 1;
+    control_table[control_count].y2 = y + rows * ch - 1;
+    control_table[control_count].help_entry = a16;
+    control_table[control_count].type = 12;
+    control_table[control_count].f_18 = cols;
+    control_table[control_count].f_1A = rows;
+    control_table[control_count].hotkey = 0;
+    control_table[control_count].f_1C = px;
+    control_table[control_count].f_1E = py;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 void far FUN_1E2E5(int a6, int a8, int aA, int aC, int aE, int a10, int a12, int a14, int *a16,
                    char *a18, int a1A)
@@ -2313,29 +2313,29 @@ int far FUN_1E316(int x, int y, int px, int py, int a0E, int a10, int w, int h,
         asm mov ax, ds
         asm mov tseg, ax
     }
-    control_table[g_E8A2].x1 = x;
-    control_table[g_E8A2].y1 = y;
-    control_table[g_E8A2].x2 = control_table[g_E8A2].x1 + w;
-    control_table[g_E8A2].y2 = control_table[g_E8A2].y1 + h;
-    control_table[g_E8A2].f_16 = a0E;
-    control_table[g_E8A2].f_18 = a10;
-    control_table[g_E8A2].f_1C = (int *)px;
-    control_table[g_E8A2].f_1E = (int *)py;
-    control_table[g_E8A2].help_entry = a1C;
+    control_table[control_count].x1 = x;
+    control_table[control_count].y1 = y;
+    control_table[control_count].x2 = control_table[control_count].x1 + w;
+    control_table[control_count].y2 = control_table[control_count].y1 + h;
+    control_table[control_count].f_16 = a0E;
+    control_table[control_count].f_18 = a10;
+    control_table[control_count].f_1C = (int *)px;
+    control_table[control_count].f_1E = (int *)py;
+    control_table[control_count].help_entry = a1C;
     if (w > h) {
-        control_table[g_E8A2].f_20 = 0;
+        control_table[control_count].f_20 = 0;
     } else {
-        control_table[g_E8A2].f_20 = 1;
+        control_table[control_count].f_20 = 1;
     }
-    control_table[g_E8A2].type = 6;
-    control_table[g_E8A2].f_1A = tseg;
-    control_table[g_E8A2].f_22 = (char *)text;
-    control_table[g_E8A2].hotkey = *key;
-    if (control_table[g_E8A2].hotkey > 96 && control_table[g_E8A2].hotkey < 123) {
-        control_table[g_E8A2].hotkey = control_table[g_E8A2].hotkey - 32;
+    control_table[control_count].type = 6;
+    control_table[control_count].f_1A = tseg;
+    control_table[control_count].f_22 = (char *)text;
+    control_table[control_count].hotkey = *key;
+    if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
+        control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    g_E8A2 = g_E8A2 + 1;
-    return g_E8A2 - 1;
+    control_count = control_count + 1;
+    return control_count - 1;
 }
 void far FUN_1E4F3(int n)
 {
@@ -2348,7 +2348,7 @@ void far FUN_1E4F3(int n)
 
     if (control_table[n].f_20 == 0) {
         w = control_table[n].x2 - control_table[n].x1;
-        pos = FUN_187EA() + g_E89E;
+        pos = FUN_187EA() + cursor_hotspot;
         t = (long)(pos - control_table[n].x1)
             * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
         if (control_table[n].x2 <= pos) {
@@ -2360,7 +2360,7 @@ void far FUN_1E4F3(int n)
         }
     } else {
         w = control_table[n].y2 - control_table[n].y1;
-        pos = FUN_187F5() + g_E89E;
+        pos = FUN_187F5() + cursor_hotspot;
         t = (long)(control_table[n].y2 - pos)
             * (long)((int)control_table[n].f_1E - (int)control_table[n].f_1C) / (long)w;
         if (control_table[n].y2 <= pos) {
@@ -2469,18 +2469,18 @@ void far FUN_1E8A2(int n)
 }
 void far FUN_1E9D3(void)
 {
-    g_E8A2 = 1;
-    g_8250 = -1;
-    g_8268 = 0;
-    g_8288 = 0;
-    g_828E = -1;
+    control_count = 1;
+    highlighted_control = -1;
+    pressed_control = 0;
+    text_field_active = 0;
+    text_field_control = -1;
 }
 void far FUN_1E9F6(int n)
 {
     if (n > 0 && n < 15) {
-        g_826E = n;
+        list_color_set_2 = n;
     } else {
-        g_826E = 0;
+        list_color_set_2 = 0;
     }
 }
 int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel, int *flags,
@@ -2513,9 +2513,9 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     char buf[6];
     int i;
 
-    g_8258 = 1;
-    g_826C = 1;
-    g_8270 = 0;
+    list_active = 1;
+    list_scrolls = 1;
+    list_scroll = 0;
     c1 = FUN_0D834();
     c2 = FUN_0D81F();
     FUN_1FC82(1);
@@ -2566,7 +2566,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     }
     FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
     dummy = 0;
-    ctl = FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+    ctl = FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (top == 0) upf = 1;
     else upf = 0;
     if (i >= cnt) downf = 1;
@@ -2613,7 +2613,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             shown = j;
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
@@ -2655,7 +2655,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             shown = j;
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
@@ -2663,11 +2663,11 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
-        if (g_826A != 0) {
+        if (list_hover_selects != 0) {
             hit = FUN_1BDB9();
             if (hit > 0) *sel = control_table[hit].f_18;
         }
-        if (g_8270 == 1) {
+        if (list_scroll == 1) {
             FUN_1E9D3();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top + 1;
@@ -2695,7 +2695,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             }
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
@@ -2703,7 +2703,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
-        if (g_8270 == -1) {
+        if (list_scroll == -1) {
             FUN_1E9D3();
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c2);
             i = top - 1;
@@ -2725,7 +2725,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             *sel = control_table[1].f_18;
             FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
@@ -2733,7 +2733,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
             down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
-        g_8270 = 0;
+        list_scroll = 0;
         FUN_2252B();
         FUN_0F818();
         FUN_225C1();
@@ -2741,12 +2741,12 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             FUN_127E3();
             flag = 1;
         }
-        FUN_0726C(g_825A);
+        FUN_0726C(redraw_ticks);
     }
     FUN_1E9D3();
-    g_8258 = 0;
-    g_826A = 1;
-    g_826C = 0;
+    list_active = 0;
+    list_hover_selects = 1;
+    list_scrolls = 0;
     FUN_18862();
     FUN_18873();
     if (r < 0) {
@@ -2775,7 +2775,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     char buf[6];
     int r;
 
-    g_8258 = 1;
+    list_active = 1;
     FUN_1FC82(1);
     FUN_1E9D3();
     right = x + w;
@@ -2808,7 +2808,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     cnt = i;
     FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), FUN_0D834());
     dummy = 0;
-    ctl = FUN_1D367(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+    ctl = FUN_1D367(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (*sel < 0 || *sel >= cnt || *sel < r) {
         if (r >= 0 && r < cnt) *sel = control_table[r + 1].f_18;
         else *sel = -1;
@@ -2823,7 +2823,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
         if ((r > 0 && flags[r - 1] == 0 && flags != 0) || r == ctl) done = 0;
         if (done != 0) break;
         FUN_2252B();
-        if (g_826A != 0) {
+        if (list_hover_selects != 0) {
             hit = FUN_1BDB9();
             if (hit > 0) *sel = control_table[hit].f_18;
         }
@@ -2833,11 +2833,11 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
             FUN_127E3();
             flag = 1;
         }
-        FUN_0726C(g_825A);
+        FUN_0726C(redraw_ticks);
     }
     FUN_1E9D3();
-    g_8258 = 0;
-    g_826A = 1;
+    list_active = 0;
+    list_hover_selects = 1;
     FUN_18862();
     FUN_18873();
     if (r < 0) return -1;
@@ -2846,7 +2846,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
 
 void far FUN_1F723(void)
 {
-    g_826A = 0;
+    list_hover_selects = 0;
 }
 int far FUN_1F72E(int dir)
 {
@@ -2858,37 +2858,37 @@ int far FUN_1F72E(int dir)
     i = start;
     if (start != 0) {
         if (dir == 1) {
-            while ((i++, g_E8A2 - 1) > i && control_table[i].type == 10) {
+            while ((i++, control_count - 1) > i && control_table[i].type == 10) {
                 if (control_table[i].enabled != 0) break;
             }
-            if (i >= g_E8A2 - 1 || control_table[i].type != 10) {
-                if (g_826C == 0) {
-                    for (i = 1; control_table[i].enabled == 0 && i < g_E8A2 - 1; i++) ;
-                    if (i >= g_E8A2 - 1) i = start;
+            if (i >= control_count - 1 || control_table[i].type != 10) {
+                if (list_scrolls == 0) {
+                    for (i = 1; control_table[i].enabled == 0 && i < control_count - 1; i++) ;
+                    if (i >= control_count - 1) i = start;
                 } else {
                     i = start;
-                    g_8270 = 1;
+                    list_scroll = 1;
                 }
             }
-        } else if (g_826C != 0 && i == 1) {
-            g_8270 = -1;
+        } else if (list_scrolls != 0 && i == 1) {
+            list_scroll = -1;
             i = 1;
         } else {
             if (i > 1) {
                 i--;
             } else {
-                i = g_E8A2 - 2;
+                i = control_count - 2;
             }
             for (; control_table[i].type != 10 && i > 0; i--) ;
             for (; i > 0; i--) {
                 if (control_table[i].enabled != 0) break;
             }
             if (i <= 0) {
-                if (g_826C != 0) {
-                    g_8270 = -1;
+                if (list_scrolls != 0) {
+                    list_scroll = -1;
                     i = 1;
                 } else {
-                    i = g_E8A2 - 2;
+                    i = control_count - 2;
                     for (; control_table[i].type != 10 && i > 0; i--) ;
                     for (; control_table[i].enabled == 0 && i > 0; i--) ;
                     if (i == 0) i = start;
@@ -2897,58 +2897,58 @@ int far FUN_1F72E(int dir)
         }
     } else if (*(int *)control_table[1].f_1A >= 0) {
         start = *(int *)control_table[1].f_1A + 1;
-        if (start < 0 || start > g_E8A2 - 1) start = 0;
+        if (start < 0 || start > control_count - 1) start = 0;
         i = start;
         if (dir == 1) {
-            while ((i++, g_E8A2 - 1) > i && control_table[i].type == 10) {
+            while ((i++, control_count - 1) > i && control_table[i].type == 10) {
                 if (control_table[i].enabled != 0) break;
             }
-            if ((i >= g_E8A2 || control_table[i].type != 10) && g_826C != 0) {
-                g_8270 = 1;
-            } else if (i >= g_E8A2 - 1) {
-                for (i = 1; control_table[i].enabled == 0 && i < g_E8A2 - 1; i++) ;
-                if (i >= g_E8A2 - 1) i = start;
+            if ((i >= control_count || control_table[i].type != 10) && list_scrolls != 0) {
+                list_scroll = 1;
+            } else if (i >= control_count - 1) {
+                for (i = 1; control_table[i].enabled == 0 && i < control_count - 1; i++) ;
+                if (i >= control_count - 1) i = start;
             }
-        } else if (i == 1 && g_826C != 0) {
-            g_8270 = -1;
+        } else if (i == 1 && list_scrolls != 0) {
+            list_scroll = -1;
         } else {
             if (i > 1) {
                 i--;
             } else {
-                i = g_E8A2 - 2;
+                i = control_count - 2;
             }
             for (; i > 0; i--) {
                 if (control_table[i].enabled != 0) break;
             }
             if (i == 0) {
-                i = g_E8A2 - 2;
+                i = control_count - 2;
                 for (; control_table[i].enabled == 0 && i > 0; i--) ;
                 if (i == 0) i = start;
             }
         }
     } else {
-        for (j = 1; j < g_E8A2; j++) {
+        for (j = 1; j < control_count; j++) {
             if (control_table[j].enabled != 0) {
                 i = j;
                 break;
             }
         }
-        if (j >= g_E8A2) i = 0;
+        if (j >= control_count) i = 0;
     }
-    if (i < 0 || i > g_E8A2 - 1) i = 0;
+    if (i < 0 || i > control_count - 1) i = 0;
     if (i > 0) {
-        g_E89C = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
-        g_E89A = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
-        if (FUN_187EA() != g_E89C || FUN_187F5() != g_E89A) {
+        keyboard_pointer_x = control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2;
+        keyboard_pointer_y = control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2;
+        if (FUN_187EA() != keyboard_pointer_x || FUN_187F5() != keyboard_pointer_y) {
             FUN_1852C();
-            FUN_18240(g_E89C, g_E89A);
-            g_E89E = FUN_182A5();
-            g_E89C = g_E89C - g_E89E;
-            g_E89A = g_E89A - g_E89E;
+            FUN_18240(keyboard_pointer_x, keyboard_pointer_y);
+            cursor_hotspot = FUN_182A5();
+            keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
+            keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
             FUN_18B89();
-            FUN_18906(g_E89C, g_E89A);
-            FUN_18D32(g_E89C, g_E89A);
-            FUN_18800(g_E89C, g_E89A);
+            FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+            FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
+            FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
             *(int *)control_table[i].f_1A = control_table[i].f_18;
             FUN_18544();
         }
@@ -2957,12 +2957,12 @@ int far FUN_1F72E(int dir)
 }
 void far FUN_1FB53(int n)
 {
-    g_E8A2 = n + 1;
-    g_8250 = -1;
+    control_count = n + 1;
+    highlighted_control = -1;
 }
 int far FUN_1FB65(void)
 {
-    return g_E8A2;
+    return control_count;
 }
 void far FUN_1FB6F(int mode)
 {
@@ -2971,21 +2971,21 @@ void far FUN_1FB6F(int mode)
     case 0:
     reset:
         FUN_1838C();
-        g_824E = 0;
-        g_E89C = 158;
-        g_E89A = 100;
+        mouse_input = 0;
+        keyboard_pointer_x = 158;
+        keyboard_pointer_y = 100;
         FUN_18800(158, 100);
         break;
     case 1:
         FUN_181FC(1, &mouse_setup_region);
-        g_824E = FUN_182F6();
-        if (g_824E == 0) {
+        mouse_input = FUN_182F6();
+        if (mouse_input == 0) {
             FUN_1838C();
-            g_E89C = 158;
-            g_E89A = 100;
+            keyboard_pointer_x = 158;
+            keyboard_pointer_y = 100;
             FUN_18800(158, 100);
         } else {
-            g_824E = 1;
+            mouse_input = 1;
         }
         break;
     case 2:
@@ -2994,25 +2994,25 @@ void far FUN_1FB6F(int mode)
         break;
     }
     FUN_18AB7(158, 100);
-    g_E898 = 0;
-    g_8250 = -1;
-    g_8272 = 0;
+    input_delay = 0;
+    highlighted_control = -1;
+    cancel_disabled = 0;
     FUN_1E9D3();
 }
 int far FUN_1FC38(void)
 {
     int result;
 
-    if (g_E898 > 0) {
-        g_E898--;
+    if (input_delay > 0) {
+        input_delay--;
         return 0;
-    } else if (g_E898 < 0) {
-        g_E898 = 0;
+    } else if (input_delay < 0) {
+        input_delay = 0;
     }
-    if (g_E8A2 <= 1) {
+    if (control_count <= 1) {
         return 0;
     }
-    if (g_824E != 0) {
+    if (mouse_input != 0) {
         result = FUN_1906C();
     } else {
         result = FUN_1A2E4();
@@ -3023,13 +3023,13 @@ int far FUN_1FC38(void)
 
 void far FUN_1FC82(int n)
 {
-    g_E898 = n;
+    input_delay = n;
     FUN_18862();
     FUN_18873();
 }
 int far FUN_1FC97(void)
 {
-    return g_E898;
+    return input_delay;
 }
 void far FUN_1FCA1(int n)
 {
@@ -3060,8 +3060,8 @@ void far FUN_1FCFF(void)
     y2 = g_76E0;
     FUN_0B2A7();
     FUN_1278A();
-    for (i = 1; i < g_E8A2; i++) {
-        if (g_8250 == i && control_table[i].type != 4 && control_table[i].type != 12) {
+    for (i = 1; i < control_count; i++) {
+        if (highlighted_control == i && control_table[i].type != 4 && control_table[i].type != 12) {
             FUN_21202(i, 1);
         } else {
             switch (control_table[i].type) {
@@ -3093,8 +3093,8 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     FUN_0DE88(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + g_8252,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + g_8254 - h,
+                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
                 break;
@@ -3117,8 +3117,8 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     FUN_0DE88(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + g_8252,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + g_8254 - h,
+                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
                 break;
@@ -3141,13 +3141,13 @@ void far FUN_1FCFF(void)
                     FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
                     FUN_0DE88(control_table[i].font, control_table[i].color_set);
                     h = (FUN_0EF1D() - 1) / 2;
-                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + g_8252,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + g_8254 - h,
+                    FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                               (char *)control_table[i].f_16);
                 }
                 break;
             case 10:
-                FUN_0DE88(control_table[i].font, control_table[i].color_set, g_826E);
+                FUN_0DE88(control_table[i].font, control_table[i].color_set, list_color_set_2);
                 w = FUN_0D866() / 2;
                 if (w == 0) {
                     w = 1;
@@ -3157,7 +3157,7 @@ void far FUN_1FCFF(void)
                     if (control_table[i].enabled != 0) {
                         FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     } else {
-                        FUN_0DE88(control_table[i].font, control_table[i].color_set_2, g_826E);
+                        FUN_0DE88(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
                         FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     }
                 } else {
@@ -3168,7 +3168,7 @@ void far FUN_1FCFF(void)
                 }
                 break;
             case 4:
-                if (g_8250 != i) {
+                if (highlighted_control != i) {
                     FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                     if (control_table[i].f_1A != 0) {
                         FUN_0B9E0(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
@@ -3207,7 +3207,7 @@ void far FUN_1FCFF(void)
                 asm pop es
                 break;
             case 11:
-                if (g_828E != i) {
+                if (text_field_control != i) {
                     switch ((int)control_table[i].f_22) {
                     case 0:
                     plain:
@@ -3248,38 +3248,38 @@ void far FUN_1FCFF(void)
                                   control_table[i].f_1A);
                     }
                     flag = 0;
-                    if (g_8284 / 2 != g_8286) {
+                    if (cursor_blink_count / 2 != cursor_shown) {
                         flag = 1;
                     }
-                    g_8286 = g_8284 / 2;
-                    g_8284++;
-                    if (g_8284 > 3) {
-                        g_8284 = 0;
+                    cursor_shown = cursor_blink_count / 2;
+                    cursor_blink_count++;
+                    if (cursor_blink_count > 3) {
+                        cursor_blink_count = 0;
                     }
                     if (flag != 0) {
-                        if (g_8286 == 0) {
-                            for (j = 0; g_E87A[j] != '_' && control_table[i].f_20 > j; j++) {
+                        if (cursor_shown == 0) {
+                            for (j = 0; text_field_buffer[j] != '_' && control_table[i].f_20 > j; j++) {
                             }
-                            g_E87A[j] = 0;
+                            text_field_buffer[j] = 0;
                         } else {
-                            for (j = 0; g_E87A[j] != 0 && control_table[i].f_20 - 1 > j; j++) {
+                            for (j = 0; text_field_buffer[j] != 0 && control_table[i].f_20 - 1 > j; j++) {
                             }
                             if (control_table[i].f_20 - 1 > j) {
-                                strcat(g_E87A, "_");
+                                strcat(text_field_buffer, "_");
                             }
                         }
                     }
                     if (control_table[i].f_18 != 0) {
                         FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_18);
                     }
-                    FUN_0CC63(control_table[i].x1 + 10, control_table[i].y1, g_E87A);
+                    FUN_0CC63(control_table[i].x1 + 10, control_table[i].y1, text_field_buffer);
                     FUN_0D040();
                 }
                 break;
             default:
                 break;
             }
-            if (g_828A != 0 && control_table[i].type != 8) {
+            if (show_control_outlines != 0 && control_table[i].type != 8) {
                 FUN_0B37E(control_table[i].x1, control_table[i].y1, control_table[i].x2, control_table[i].y1, 14);
                 FUN_0B37E(control_table[i].x1, control_table[i].y1, control_table[i].x1, control_table[i].y2, 14);
                 FUN_0B37E(control_table[i].x1, control_table[i].y2, control_table[i].x2, control_table[i].y2, 14);
@@ -3287,8 +3287,8 @@ void far FUN_1FCFF(void)
             }
         }
     }
-    if (g_828C != 0 && g_8298 != 0) {
-        for (i = 0; i < g_8298; i++) {
+    if (show_help_outlines != 0 && help_region_count != 0) {
+        for (i = 0; i < help_region_count; i++) {
             j = i * 5;
             if (((int *)cur_help_regions)[j] != -1) {
                 FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
@@ -3331,8 +3331,8 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             FUN_0DE88(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + g_8252,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + g_8254 - h,
+            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
         break;
@@ -3355,8 +3355,8 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             FUN_0DE88(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + g_8252,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + g_8254 - h,
+            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
         break;
@@ -3379,8 +3379,8 @@ void far FUN_21202(int n, int state)
             ((void (far *)(int, int, int, int))FUN_13913)(control_table[n].x1, control_table[n].y1, control_table[n].f_20, 0);
             FUN_0DE88(control_table[n].font, control_table[n].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + g_8252,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + g_8254 - h,
+            FUN_0CA11(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[n].f_16);
         }
         break;
@@ -3409,8 +3409,8 @@ void far FUN_21202(int n, int state)
             FUN_13913(control_table[i].x1, control_table[i].y1, control_table[i].f_20);
             FUN_0DE88(control_table[i].font, control_table[i].color_set);
             h = (FUN_0EF1D() - 1) / 2;
-            FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + g_8252,
-                      control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + g_8254 - h,
+            FUN_0CA11(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                      control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                       (char *)control_table[i].f_16);
         }
         break;
@@ -3421,7 +3421,7 @@ void far FUN_21202(int n, int state)
             *(int *)control_table[n].f_1A = control_table[n].f_18;
         }
         i = n;
-        FUN_0DE88(control_table[i].font, control_table[i].color_set, g_826E);
+        FUN_0DE88(control_table[i].font, control_table[i].color_set, list_color_set_2);
         w = FUN_0D866() / 2;
         if (w == 0) {
             w = 1;
@@ -3431,7 +3431,7 @@ void far FUN_21202(int n, int state)
             if (control_table[i].enabled != 0) {
                 FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
             } else {
-                FUN_0DE88(control_table[i].font, control_table[i].color_set_2, g_826E);
+                FUN_0DE88(control_table[i].font, control_table[i].color_set_2, list_color_set_2);
                 FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                 FUN_0D040();
             }
@@ -3481,12 +3481,12 @@ void far FUN_21202(int n, int state)
 void far FUN_222C8(int n, int x, int y)
 {
     if (x >= 0 && x < 0x140 && y >= 0 && y < 0xC8) {
-        if (g_824E != 0) {
+        if (mouse_input != 0) {
             FUN_1852C();
-            if (n != g_8250) {
-                if (g_8250 == -1) {
+            if (n != highlighted_control) {
+                if (highlighted_control == -1) {
                     FUN_18B89();
-                    g_8250 = n;
+                    highlighted_control = n;
                     FUN_21202(n, 1);
                     if (control_table[n].type == 4) {
                         x = FUN_187EA();
@@ -3495,18 +3495,18 @@ void far FUN_222C8(int n, int x, int y)
                     FUN_18906(x, y);
                     FUN_18D32(x, y);
                     FUN_18800(x, y);
-                } else if (g_8250 != n) {
+                } else if (highlighted_control != n) {
                     FUN_18B89();
-                    if (control_table[g_8250].type != 3 || control_table[n].type == 3) {
-                        if (control_table[g_8250].type == 10) {
+                    if (control_table[highlighted_control].type != 3 || control_table[n].type == 3) {
+                        if (control_table[highlighted_control].type == 10) {
                             if (control_table[n].type == 10 && control_table[n].enabled != 0) {
-                                FUN_21202(g_8250, 0);
+                                FUN_21202(highlighted_control, 0);
                             }
                         } else {
-                            FUN_21202(g_8250, 0);
+                            FUN_21202(highlighted_control, 0);
                         }
                     }
-                    g_8250 = n;
+                    highlighted_control = n;
                     FUN_21202(n, 1);
                     if (control_table[n].type == 4) {
                         x = FUN_187EA();
@@ -3521,9 +3521,9 @@ void far FUN_222C8(int n, int x, int y)
         } else {
             FUN_18B89();
             FUN_12778();
-            g_8250 = n;
+            highlighted_control = n;
             FUN_21202(n, 1);
-            g_8250 = -1;
+            highlighted_control = -1;
             FUN_1278A();
             FUN_18906(x, y);
             FUN_18D32(x, y);
@@ -3534,53 +3534,53 @@ void far FUN_222C8(int n, int x, int y)
 
 void far FUN_224A3(int n)
 {
-    g_8256 = n;
+    list_title_help_entry = n;
 }
 void far FUN_224AE(void)
 {
-    g_8256 = -1;
+    list_title_help_entry = -1;
 }
 void far FUN_224B9(void (far *fn)(void), int n)
 {
-    g_E8A8 = (long)fn;
-    g_824A = 1;
+    redraw_routine = (long)fn;
+    redraw_on = 1;
     if (n > 0 && n < 10) {
-        g_825A = n;
+        redraw_ticks = n;
     } else {
-        g_825A = 2;
+        redraw_ticks = 2;
     }
 }
 
 void far FUN_224E9(void)
 {
-    g_E8A4 = g_E8A8;
+    saved_redraw_routine = redraw_routine;
 }
 
 void far FUN_224FC(void)
 {
-    g_E8A8 = g_E8A4;
-    g_824A = 1;
+    redraw_routine = saved_redraw_routine;
+    redraw_on = 1;
 }
 
 void far FUN_22515(void)
 {
-    g_824A = 0;
+    redraw_on = 0;
 }
 
 void far FUN_22520(void)
 {
-    g_824A = 1;
+    redraw_on = 1;
 }
 
 void far FUN_2252B(void)
 {
-    if (g_824A)
-        (*(void (far **)(void))&g_E8A8)();
+    if (redraw_on)
+        (*(void (far **)(void))&redraw_routine)();
 }
 
 void far FUN_2253B(void)
 {
-    if (g_824A) {
+    if (redraw_on) {
         FUN_07246();
         FUN_1278A();
         FUN_2252B();
@@ -3595,13 +3595,13 @@ void far FUN_2253B(void)
 
 void far FUN_22575(void)
 {
-    if (g_824A) {
+    if (redraw_on) {
         FUN_07246();
         FUN_1278A();
         FUN_2252B();
         FUN_0F818();
         FUN_225C1();
-        FUN_0726C(g_825A);
+        FUN_0726C(redraw_ticks);
     } else {
         FUN_0F818();
         FUN_225C1();

@@ -24,8 +24,8 @@ void far FUN_EB900(int entry)
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)(seg + 0x800) + (void near *)0,
         (void _seg *)(g_998E + 0x800) + (void near *)0, 0x8000L);
-    savedE8A2 = g_E8A2;
-    g_E8A2 = 0;
+    savedE8A2 = control_count;
+    control_count = 0;
     save = FUN_07D1E(g_998E, 0xfc);
     FUN_10336((void _seg *)save + (void near *)0, (void _seg *)0 + (void near *)g_D49A, 0xfa0);
     pic = FUN_07E1C(g_998E, 0xfa);
@@ -128,7 +128,7 @@ void far FUN_EB900(int entry)
     ((void (far *)(void far *, void far *, long))FUN_10336)(
         (void _seg *)(g_998E + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
-    g_E8A2 = savedE8A2;
+    control_count = savedE8A2;
 }
 
 void far FUN_EBE7B(void)
