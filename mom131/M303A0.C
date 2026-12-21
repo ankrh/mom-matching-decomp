@@ -5,7 +5,8 @@
    FUN_M32EF4 draws icons for the positive entries in a selected record.
    FUN_06E38 runs four updates with values from 25 through 100 in steps of 25.
    FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
-   FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26. */
+   FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
+   FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -408,7 +409,8 @@ void far FUN_M35D28(void)
 
 void far FUN_M35D5B(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry.lbx", 29, (char *)g_BB7A, 0, 6, 10);
+    FUN_1A130(g_BB7A, 6);
 }
 
 void far FUN_M35D8E(void)
