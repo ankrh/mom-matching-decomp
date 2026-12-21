@@ -1,4 +1,5 @@
 /*
+ * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
@@ -17,14 +18,124 @@ void far FUN_5B320(void)
 
 void far FUN_5B593(int p1, int p2, int p3)
 {
-    "\033";
-    "Do you wish to turn off the \002";
-    "\001 spell?";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    int i, input;
+    int done, cancel, x1, y1, x2, y2, x, y, redraw;
+
+    redraw = 0;
+    g_9C8E = 0;
+    FUN_181FC(1, 0xee);
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_06DC3();
+    FUN_1291A();
+    x = 30;
+    y = 50;
+    g_C2A8 = p1;
+    g_C2AA = 0;
+    FUN_4533A(g_9644, &g_C2AA, g_C2AC);
+    FUN_5BC07();
+    FUN_3FDA8();
+    FUN_22515();
+    FUN_224B9(0x2a, 0x268, 1);
+    FUN_1A147();
+    FUN_7B54B();
+    g_C2A6 = 0;
+    FUN_1FC82(1);
+    done = 0;
+    while (done == 0) {
+        FUN_07246();
+        FUN_1E9D3();
+        for (i = 0; i < 9; i++) g_C052[i] = -100;
+        if (g_C2A8 == 0) {
+            for (i = 0; i < g_C2AA; i++) {
+                FUN_5BC64(i, &x1, &y1, &x2, &y2);
+                g_C052[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
+            }
+        }
+        FUN_3FEF6(x + 0x72, y + 0x36);
+        cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
+        input = FUN_1FC38();
+        if (input == cancel) {
+            FUN_071FF();
+            done = -1;
+        }
+        for (i = 0; i < g_BF92; i++) {
+            if (((int *)g_BFA0)[i] == input && ((int *)g_BF9C)[g_BF98 + i] == g_BD8C) {
+                FUN_071FF();
+                FUN_1A147();
+                FUN_06637(g_BFBC, "Do you wish to turn off the \002");
+                FUN_065FE(g_BFBC, g_1EE4[((int *)g_BF9E)[g_BF98 + i]]);
+                FUN_065FE(g_BFBC, "\001 spell?");
+                if (FUN_CF300(g_BFBC) == 1) {
+                    FUN_3EA00(g_9644, ((int *)g_BF9E)[g_BF98 + i]);
+                    FUN_3FC9A(g_9644, g_BF9E, g_BF9C, &g_BF9A);
+                    g_BF96 = 0;
+                    if (g_BF9A > 6)
+                        g_BF96 = 1;
+                    else
+                        g_BF98 = 0;
+                }
+                FUN_22515();
+                FUN_224B9(0x2a, 0x268, 1);
+                redraw = 1;
+                FUN_D24E0();
+                FUN_1A147();
+                FUN_7B54B();
+                break;
+            }
+        }
+        if (input == g_BF86) {
+            FUN_071FF();
+            g_BF98 -= 6;
+            if (g_BF98 < 0) g_BF98 = g_BF9A / 6 * 6;
+            redraw = 1;
+        }
+        if (input == g_BF84) {
+            FUN_071FF();
+            g_BF98 += 6;
+            if (g_BF98 >= g_BF9A) g_BF98 = 0;
+            redraw = 1;
+        }
+        for (i = 0; i < g_C2AA; i++) {
+            if (g_C052[i] == input) {
+                FUN_071FF();
+                if (g_9CBC[g_9644].f_12 == g_BD8C) {
+                    g_BD84 = g_9CBC[g_9644].f_0F;
+                    g_BD82 = g_9CBC[g_9644].f_10;
+                    FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, g_BD84, g_BD82);
+                }
+                done = -1;
+                break;
+            }
+        }
+        for (i = 0; i < g_C2AA; i++) {
+            if (-g_C052[i] == input) {
+                FUN_071FF();
+                FUN_1A147();
+                FUN_5BC64(i, &x1, &y1, &x2, &y2);
+                FUN_49323(g_C2AC[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+                FUN_5BC07();
+                FUN_22515();
+                FUN_224B9(0x2a, 0x268, 1);
+                FUN_1A147();
+                FUN_7B54B();
+                redraw = 1;
+                break;
+            }
+        }
+        if (done == 0 && redraw == 0) {
+            FUN_1295D();
+            FUN_5B9BC();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+        redraw = 0;
+    }
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_1A147();
+    g_9C8E = 3;
 }
 
 void far FUN_5B9BC(void)
