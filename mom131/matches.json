@@ -940,6 +940,7 @@
     {"file": "S6E000.C", "routine": "_FUN_6EBC1", "target": "0x6EBC1"},
     {"file": "S6E000.C", "routine": "_FUN_6ED16", "target": "0x6ED16"},
     {"file": "S6E000.C", "routine": "_FUN_6ED67", "target": "0x6ED67"},
+    {"file": "S6E000.C", "routine": "_FUN_6EDAF", "target": "0x6EDAF"},
     {"file": "S6FA80.C", "routine": "_FUN_6FCAF", "target": "0x6FCAF"},
     {"file": "S6FA80.C", "routine": "_FUN_6FD69", "target": "0x6FD69"},
     {"file": "S6FA80.C", "routine": "_FUN_70DAA", "target": "0x70DAA"},
