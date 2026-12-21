@@ -13,7 +13,18 @@ INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 VIDEO_SET_MODE  EQU 00h         ; set video mode: AL = mode
 
 ; BIOS video modes
+VIDEO_MODE_TEXT EQU 03h         ; 80x25 colour text, the DOS prompt's mode
 VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
+
+; DOS functions (INT_DOS, number in AH)
+DOS_PRINT_STRING EQU 09h        ; write DS:DX to standard output up to DOS_STRING_END
+DOS_ALLOCATE    EQU 48h         ; allocate BX paragraphs; on failure BX = largest free block
+DOS_EXIT        EQU 4Ch         ; end the program with return code AL
+
+; DOS text
+DOS_STRING_END  EQU '$'         ; ends the string DOS_PRINT_STRING writes
+ASCII_CR        EQU 0Dh         ; carriage return
+ASCII_LF        EQU 0Ah         ; line feed
 
 ; Video memory
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
