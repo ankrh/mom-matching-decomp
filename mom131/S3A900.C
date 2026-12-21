@@ -9,6 +9,7 @@
  * FUN_3CB30: sets g_BF82 entries 1 through 0x23, clearing each whose positive city f_1F entry passes FUN_3EB4F.
  * FUN_3CB90: draws each unit in g_999E at its grid position and advances the animation counter when g_BD8E is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
+ * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
  */
 #include "MOM.H"
 void far FUN_3A900(void)
@@ -294,7 +295,13 @@ void far FUN_3CBF2(void)
 
 void far FUN_3CC78(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int value;
+
+    g_C086 = FUN_07D1E(g_998E, 0x12f);
+    if (g_9CBC[g_9644].f_1C >= 100) {
+        value = g_9CBC[g_9644].f_1C - 100;
+        FUN_6A2D5(value, 1);
+    }
 }
 
 void far FUN_3CCCF(void)
