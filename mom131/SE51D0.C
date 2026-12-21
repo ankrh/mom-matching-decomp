@@ -15,6 +15,7 @@
  * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has g_019C f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
+ * FUN_E956F: for each g_9D4C unit whose type has g_019C f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a g_9EC2 unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has g_019C f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9DF8: for each g_9D4C stack's units whose type has g_019C f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
@@ -1307,9 +1308,72 @@ void far FUN_E90C2(int a, int b, int max)
 
 void far FUN_E956F(int a)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int best;
+    int bestDist;
+    int j;
+    int count;
+    int unit;
+    int n;
+    int x;
+    int y;
+    int sx;
+    int sy;
+    int dist;
+    int found;
+    int plane;
+    int region;
+    register int k;
+    register int i;
+
+    for (i = 0; i < g_9D4A; i++) {
+        count = g_9E8C[i];
+        for (j = 0; j < count; j++) {
+            unit = g_9D4C[i][j];
+            if (!(g_019C[g_9EC2[unit].f_05].f_1E & 0x400))
+                continue;
+            if (unit == -1)
+                continue;
+            x = g_9EC2[unit].f_00;
+            y = g_9EC2[unit].f_01;
+            plane = g_9EC2[unit].f_02;
+            best = -1;
+            bestDist = 1000;
+            for (k = 0; k < 30; k++) {
+                if (g_9CCC[k].f_02 != plane)
+                    continue;
+                if (g_9CCC[k].f_03 == a)
+                    continue;
+                sx = g_9CCC[k].f_00;
+                sy = g_9CCC[k].f_01;
+                if (g_9C94[plane][sy * 60 + sx] != 0x8000)
+                    continue;
+                region = g_9CD0[plane][sy][sx];
+                found = 0;
+                for (n = 0; n < g_BD92; n++) {
+                    if (g_9EC2[n].f_03 == a && g_9EC2[n].f_00 == sx && g_9EC2[n].f_01 == sy &&
+                        g_9EC2[n].f_02 == plane)
+                        found = 1;
+                }
+                if (g_8890[plane].f_78[a * 180 + region] == 1 ||
+                    g_8890[plane].f_78[a * 180 + region] >= 5 || found == 1) {
+                    dist = FUN_10A48(sx, sy, x, y, 60);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = k;
+                    }
+                }
+            }
+            if (best != -1) {
+                if (bestDist == 0) {
+                    FUN_EA38C(unit, i, j);
+                } else {
+                    sx = g_9CCC[best].f_00;
+                    sy = g_9CCC[best].f_01;
+                    FUN_EA19B(unit, sx, sy, i, j);
+                }
+            }
+        }
+    }
 }
 
 int far FUN_E9831(int player, int region)
