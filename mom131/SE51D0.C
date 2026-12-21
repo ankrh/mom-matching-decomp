@@ -27,6 +27,7 @@
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
+ * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's g_9EC2 tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
@@ -1726,11 +1727,53 @@ int far FUN_EA4E5(int a, int b, int c, int d, int e, int f)
     __emit__(PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-int far FUN_EA600(int p1, int p2, int * p3, int * p4, int p5)
+int far FUN_EA600(int player, int unit, int *outX, int *outY, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, pl, destX, destY, bestX, bestY, best, other, found, region, dist;
+    int unused, r;
+    register int i;
+
+    for (i = 0; i < g_BD9C; i++)
+        if (g_9ECA[i].f_482[20] != 0)
+            return 0;
+    other = 1 - g_9CC8[player].f_02;
+    if (plane == other)
+        return 0;
+    x = g_9EC2[unit].f_00;
+    y = g_9EC2[unit].f_01;
+    pl = g_9EC2[unit].f_02;
+    found = 0;
+    for (i = 0; i < 6; i++) {
+        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+            found = 1;
+    }
+    if (found == 1)
+        return 0;
+    region = g_9CD0[pl][y][x];
+    best = 1000;
+    for (i = 0; i < 6; i++) {
+        if (g_9CC4[i].f_02 != player)
+            continue;
+        if (g_9CD0[pl][g_9CC4[i].f_01][g_9CC4[i].f_00] == region) {
+            dist = FUN_10A48(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01, 60);
+            if (dist < best) {
+                best = dist;
+                bestX = g_9CC4[i].f_00;
+                bestY = g_9CC4[i].f_01;
+            }
+        }
+    }
+    if (best == 1000)
+        return 0;
+    destX = bestX;
+    destY = bestY;
+    r = g_9CD0[other][destY][destX];
+    unused = 0;
+    if (g_8890[other].f_78[player * 180 + r] == 2 || g_8890[other].f_78[player * 180 + r] == 4)
+        return 0;
+    *outX = destX;
+    *outY = destY;
+    return 1;
 }
 
 void far FUN_EA86D(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
