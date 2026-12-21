@@ -1,4 +1,5 @@
 /* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
+   FUN_623EE builds the "You have found ..." text for a g_9CC0 record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a g_9CC0 record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
@@ -154,16 +155,48 @@ int far FUN_62084(int p1, int p2)
 
 int far FUN_623EE(int p1)
 {
-    "You have found ";
-    ".";
-    "  Scouts have spotted ";
-    " within the ";
-    ".  Do you wish to enter?";
-    "RELOAD";
-    "RESOURCE";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0);
+    register int kind;
+    register int idx = p1;
+    int h;
+    char *buf;
+    int guarded;
+    int anim;
+    int result;
+
+    FUN_181FC(1, 0xEE);
+    kind = g_9CC0[idx].f_04;
+    g_C2FC = FUN_07AD2(500);
+    buf = FUN_07B09(100);
+    FUN_06637(g_C2FC, "You have found ");
+    FUN_065FE(g_C2FC, g_4ACA[kind]);
+    FUN_065FE(g_C2FC, " ");
+    FUN_065FE(g_C2FC, g_4AB4[kind]);
+    FUN_065FE(g_C2FC, ".");
+    guarded = 0;
+    if ((g_9CC0[idx].f_06 & 15) > 0) {
+        guarded = 1;
+        FUN_065FE(g_C2FC, "  Scouts have spotted ");
+        if (g_019C[g_9CC0[idx].f_05].f_15 == 1) {
+            FUN_065FE(g_C2FC, FUN_62B9B((int)g_019C[g_9CC0[idx].f_05].f_00));
+            FUN_065FE(g_C2FC, " ");
+        }
+        FUN_065FE(g_C2FC, g_019C[g_9CC0[idx].f_05].f_00);
+        FUN_065FE(g_C2FC, " within the ");
+        FUN_065FE(g_C2FC, g_4AB4[kind]);
+        FUN_065FE(g_C2FC, ".  Do you wish to enter?");
+    }
+    anim = 0;
+    if (kind > 0 && kind < 4)
+        anim = 1;
+    FUN_D20A6();
+    h = FUN_08266("RELOAD", kind + 9, g_998E);
+    g_CACE = FUN_08283("RESOURCE", 3, g_998E);
+    g_CACC = FUN_08283("RESOURCE", 4, g_998E);
+    result = FUN_62F3C(0xA0, 0x3C, g_C2FC, h, 0, 0, guarded, anim);
+    FUN_D20F0();
+    if (guarded == 0)
+        result = 1;
+    return result;
 }
 
 void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)

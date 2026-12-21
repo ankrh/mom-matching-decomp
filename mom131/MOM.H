@@ -936,6 +936,7 @@ extern char g_607F[];
 extern char g_6087[];
 extern char g_6090[];
 extern char *g_4AB4[];
+extern char *g_4ACA[];
 extern char g_56E7[];
 extern int g_707A;
 extern int g_305E;
