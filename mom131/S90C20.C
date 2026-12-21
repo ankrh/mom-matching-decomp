@@ -346,7 +346,7 @@ int far FUN_9122D(int p)
     n += (g_C918 + 5) / 6;
     n += (g_C91A + 5) / 6;
     n += (g_C916 + 5) / 6;
-    spell_book_pages = (struct Spell_Book_Page *)g_D144;
+    spell_book_pages = (struct Spell_Book_Page *)combat_path_from_cells;
     for (i = 0; i < n + 3; i++) {
         spell_book_pages[i].num_spells = 0;
         strcpy(spell_book_pages[i].title, "");

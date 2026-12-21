@@ -4,7 +4,7 @@
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
    FUN_6CB64: picks a kind from FUN_75B58(unit), or FUN_6D8B4(unit) if positive, and fills
    g_D148 with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
-   FUN_6CC78: moves a unit to (x, y): blocks occupied squares in g_D148, walks the g_D140/g_D13E
+   FUN_6CC78: moves a unit to (x, y): blocks occupied squares in g_D148, walks the combat_path_x/combat_path_y
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
@@ -16,7 +16,7 @@
    FUN_6D1AB: acts on square (x, y) from g_C524: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
    FUN_6D3EE: builds g_C524 for unit g_C582: -2 everywhere, 99 where FUN_9F046 says so, unit
-   indices, -1 where FUN_DC12F's g_D144 reach map is 1 (range f_07, or 20 for kinds 6/7). */
+   indices, -1 where FUN_DC12F's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -185,11 +185,11 @@ int far FUN_6CC78(int unit, int x, int y)
     special = 0;
     kind = FUN_6D8B4(unit);
     if (kind == 6 || kind == 7) {
-        g_D142 = 0;
+        combat_path_length = 0;
         special = 1;
     } else {
         FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
-        if (g_D142 == 0)
+        if (combat_path_length == 0)
             return 0;
     }
     fromx = battle_units[unit].x;
@@ -200,9 +200,9 @@ int far FUN_6CC78(int unit, int x, int y)
     if (!special) {
         battle_units[unit].facing_x = x;
         battle_units[unit].facing_y = y;
-        for (step = 0; step < g_D142; step++) {
-            battle_units[unit].facing_x = g_D140[step];
-            battle_units[unit].facing_y = g_D13E[step];
+        for (step = 0; step < combat_path_length; step++) {
+            battle_units[unit].facing_x = combat_path_x[step];
+            battle_units[unit].facing_y = combat_path_y[step];
             if (sound_effects == 1)
                 FUN_2467B(saved);
             if (movement_animations == 1) {
@@ -222,8 +222,8 @@ int far FUN_6CC78(int unit, int x, int y)
             if (battle_units[unit].status > 0)
                 break;
             battle_units[unit].move_step = 0;
-            battle_units[unit].x = g_D140[step];
-            battle_units[unit].y = g_D13E[step];
+            battle_units[unit].x = combat_path_x[step];
+            battle_units[unit].y = combat_path_y[step];
         }
     } else if (kind == 6) {
         FUN_AEDF4(unit, x, y);
@@ -232,11 +232,11 @@ int far FUN_6CC78(int unit, int x, int y)
     }
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
-    if (g_D142 > 1) {
-        fromx = g_D140[g_D142 - 2];
-        fromy = g_D13E[g_D142 - 2];
-        tox = g_D140[g_D142 - 1];
-        toy = g_D13E[g_D142 - 1];
+    if (combat_path_length > 1) {
+        fromx = combat_path_x[combat_path_length - 2];
+        fromy = combat_path_y[combat_path_length - 2];
+        tox = combat_path_x[combat_path_length - 1];
+        toy = combat_path_y[combat_path_length - 1];
     } else {
         tox = x;
         toy = y;
@@ -248,7 +248,7 @@ int far FUN_6CC78(int unit, int x, int y)
         battle_units[unit].y = battle_units[unit].facing_y;
         battle_units[unit].facing_x = tox + dx;
         battle_units[unit].facing_y = toy + dy;
-        battle_units[unit].moves = battle_units[unit].moves - g_D146[battle_units[unit].y * 21 + battle_units[unit].x];
+        battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
     } else if (battle_units[unit].moves > 2) {
         battle_units[unit].moves = battle_units[unit].moves - 2;
     } else {
@@ -375,7 +375,7 @@ void far FUN_6D3EE(void)
     for (i = 0; i < 22; i++) {
         row = i * 21;
         for (j = 0; j < 21; j++) {
-            if (g_D144[row + j] == 1) {
+            if (combat_path_from_cells[row + j] == 1) {
                 g_C524[i][j] = -1;
                 count++;
             }

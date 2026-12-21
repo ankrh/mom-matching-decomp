@@ -1,12 +1,12 @@
 /*
  * FUN_F2710: picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
- *            g_939A, 48-52 into g_CFE4 and 53-57 into g_CFDA (kind 0 does nothing, returns 0).
+ *            g_939A, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).
  * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with g_939A, steps the animation
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
- *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
+ *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
  * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the g_998E heap and the near
- *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
+ *            buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
  * FUN_F2BC2: fills combat_missiles[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
  *            FUN_17BF5 angle, and sets g_D158 to count.
@@ -37,9 +37,9 @@ int far FUN_F2710(int kind, int alt)
     for (i = 0; i < 0x30; i++)
         g_939A[i] = FUN_08283(name, i, g_760C);
     for (i = 0; i < 5; i++)
-        g_CFE4[i] = FUN_08283(name, i + 0x30, g_760C);
+        terrain_decoration_pictures[i] = FUN_08283(name, i + 0x30, g_760C);
     for (i = 0; i < 5; i++)
-        g_CFDA[i] = FUN_08283(name, i + 0x35, g_760C);
+        terrain_feature_pictures[i] = FUN_08283(name, i + 0x35, g_760C);
 }
 
 void far FUN_F2840(void)
@@ -85,7 +85,7 @@ void far FUN_F2840(void)
         FUN_DB8CE(6, 11, 0, 0, &x, &y);
         x -= 0x2E;
         y -= 0xD;
-        FUN_13913(x, y, g_D086);
+        FUN_13913(x, y, combat_chaos_node_still_picture);
     }
     if (g_7092 == 0) {
         g_7094++;
@@ -124,15 +124,15 @@ void far FUN_F2A2D(int kind)
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)
-            g_CFA2[i] = FUN_08283("WALLRISE", g_706E * 12 + i, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", g_706E * 12 + i, g_998E);
         break;
     case 1:
         for (i = 0; i < 0xE; i++)
-            g_CFA2[i] = FUN_08283("WALLRISE", i + 0x24, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x24, g_998E);
         break;
     case 2:
         for (i = 0; i < 0xE; i++)
-            g_CFA2[i] = FUN_08283("WALLRISE", i + 0x32, g_998E);
+            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x32, g_998E);
         break;
     }
     FUN_07CF0(g_998E);
@@ -145,10 +145,10 @@ void far FUN_F2B08(void)
     combat_missiles = (struct Combat_Missile far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
     vortexes = (struct Combat_Vortex far *)FUN_07F20(FUN_07E1C(g_998E, 9));
     g_D148 = FUN_07AD2(0x1F8);
-    g_D146 = FUN_07B09(0x1F8);
-    g_D144 = FUN_07B09(0x3F0);
-    g_D140 = FUN_07B09(0x3C);
-    g_D13E = FUN_07B09(0x3C);
+    combat_path_costs = FUN_07B09(0x1F8);
+    combat_path_from_cells = FUN_07B09(0x3F0);
+    combat_path_x = FUN_07B09(0x3C);
+    combat_path_y = FUN_07B09(0x3C);
 }
 
 void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell, int ty_cell,

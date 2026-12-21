@@ -232,9 +232,9 @@ void far FUN_76D57(void)
         FUN_13913(0x75, 0xC2, g_C7B0);
         FUN_77729(g_C582, 0x76, 0xC3);
     } else {
-        FUN_13D2C(g_D13C, 1);
-        FUN_13BBB(g_D13C, g_998C);
-        FUN_13D2C(g_D13C, g_7088);
+        FUN_13D2C(vortex_picture, 1);
+        FUN_13BBB(vortex_picture, g_998C);
+        FUN_13D2C(vortex_picture, g_7088);
         x = 0x52;
         y = 0xAA;
         FUN_16368(g_998C, &left, &top, &width, &height);

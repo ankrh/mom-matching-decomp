@@ -19,7 +19,7 @@
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads g_998E's tables (battle_units, g_C89E/9A/96, a cleared combat_wide_enchantments) and pictures into
    g_C4FE, g_C42x, g_C5A8, g_C7AA, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
-   FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, combat_mouse_region, g_C524's 22
+   FUN_7AF70: allocates the buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
@@ -759,10 +759,10 @@ void far FUN_7AF70(void)
     register int i;
 
     g_D148 = FUN_07AD2(0x1F8);
-    g_D146 = FUN_07B09(0x1F8);
-    g_D144 = FUN_07B09(0x3F0);
-    g_D140 = FUN_07B09(0x3C);
-    g_D13E = FUN_07B09(0x3C);
+    combat_path_costs = FUN_07B09(0x1F8);
+    combat_path_from_cells = FUN_07B09(0x3F0);
+    combat_path_x = FUN_07B09(0x3C);
+    combat_path_y = FUN_07B09(0x3C);
     combat_mouse_region = FUN_07B09(0xC);
     for (i = 0; i < 22; i++) {
         g_C524[i] = FUN_07B09(0x15);

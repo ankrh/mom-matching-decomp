@@ -3,14 +3,14 @@
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
  *            the 3x3 square_flags cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
  * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
- *            with f_1536 kinds from g_D11A; then builds the f_39C/f_56A grids (by terrain e)
+ *            with f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e)
  *            and the tile, cost and decoration grids through the routines below.
  * FUN_D994E: scatters a random number of decorations (count set by a) in random clusters over
  *            free cells of combat_map's grid, recording their screen positions and random kinds in
  *            f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.
  * FUN_D9D83: places a random number of objects (count set by a) on random free cells of
  *            combat_map's grid, recording their screen positions in f_10CC and f_1194 and a kind
- *            from g_CFDA in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
+ *            from terrain_feature_pictures in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
  * FUN_DA0AE: clears the 22x21 byte grid combat_map->f_56A, walks random paths out from the centre
  *            for the flagged sides, sets connection bits from each marked cell's neighbours and
  *            randomly clears bit 0.
@@ -206,7 +206,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                            (x == 3 && y == 3)) && j != 0)) {
                         combat_map->house_x[k] = x + 5;
                         combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
                         k++;
                     }
                 }
@@ -235,7 +235,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                 if (found == 0) {
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
-                    combat_map->house_pictures[combat_map->num_houses] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
                     combat_map->num_houses++;
                 }
             }
@@ -261,7 +261,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                            (x == 3 && y == 3)) && j != 0) && !(x == 1 && y == 1)) {
                         combat_map->house_x[k] = x + 5;
                         combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_pictures[k] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
                         k++;
                     }
                 }
@@ -292,7 +292,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                 if (found == 0) {
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
-                    combat_map->house_pictures[combat_map->num_houses] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->house_pictures[combat_map->num_houses] = (&combat_fortress_picture)[b * 5 + FUN_0FFA8(5)];
                     combat_map->num_houses++;
                 }
             }
@@ -354,7 +354,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
         combat_map->wall_of_darkness = 1;
     else
         combat_map->wall_of_darkness = 0;
-    g_CFA0 = d;
+    combat_enchanted_road = d;
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
             combat_map->roads[y][x] = 0;
@@ -591,7 +591,7 @@ void far FUN_D9D83(int a, int b)
                 combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
             if (combat_map->f_AD4[y][x] < 4)
                 combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
-            combat_map->feature_pictures[combat_map->num_features] = g_CFDA[FUN_0FFA8(5) - 1];
+            combat_map->feature_pictures[combat_map->num_features] = terrain_feature_pictures[FUN_0FFA8(5) - 1];
             combat_map->num_features++;
         } else
             k--;

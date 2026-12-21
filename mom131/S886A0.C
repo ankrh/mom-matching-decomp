@@ -288,10 +288,10 @@ int far FUN_89505(int unit, int *x, int *y)
         g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
-    for (i = 0; i < g_D142 && (i == 0 || battle_units[unit].moves - g_D146[g_D13E[i - 1] * 21 + g_D140[i - 1]] > 0); i++)
+    for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
         ;
-    *x = g_D140[i - 1];
-    *y = g_D13E[i - 1];
+    *x = combat_path_x[i - 1];
+    *y = combat_path_y[i - 1];
 }
 
 void far FUN_8972C(int player)
@@ -622,10 +622,10 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
         for (try_x = 5; try_x < 9; try_x++) {
             for (try_y = 10; try_y < 14; try_y++) {
                 FUN_DBC80(battle_units[unit].x, battle_units[unit].y, try_x, try_y);
-                if (g_D142 > 0 && g_D142 < best) {
+                if (combat_path_length > 0 && combat_path_length < best) {
                     best_x = try_x;
                     best_y = try_y;
-                    best = g_D142;
+                    best = combat_path_length;
                 }
             }
         }
@@ -674,7 +674,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     for (i = 0; i < g_D152; i++)
         g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
-    if (g_D142 == 0)
+    if (combat_path_length == 0)
         return 0;
     if (battle_units[unit].owner != 0)
         g_C8B0 = -1;
@@ -746,21 +746,21 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         animate = 1;
     start = 0;
     if ((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80)) {
-        if (target > -1 && g_D140[g_D142 - 1] == battle_units[target].x
-            && g_D13E[g_D142 - 1] == battle_units[target].y) {
-            if (g_D142 > 1)
-                start = g_D142 - 2;
+        if (target > -1 && combat_path_x[combat_path_length - 1] == battle_units[target].x
+            && combat_path_y[combat_path_length - 1] == battle_units[target].y) {
+            if (combat_path_length > 1)
+                start = combat_path_length - 2;
         } else
-            start = g_D142 - 1;
+            start = combat_path_length - 1;
     }
-    for (n = start; n < g_D142
-         && (first == 1 || battle_units[unit].moves - g_D146[g_D13E[n - 1] * 21 + g_D140[n - 1]] > 0); n++) {
-        if ((g_D140[n] > max_x || g_D140[n] < min_x || g_D13E[n] > max_y || g_D13E[n] < min_y)
-            && (g_D140[n] != x || g_D13E[n] != y))
+    for (n = start; n < combat_path_length
+         && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[n - 1] * 21 + combat_path_x[n - 1]] > 0); n++) {
+        if ((combat_path_x[n] > max_x || combat_path_x[n] < min_x || combat_path_y[n] > max_y || combat_path_y[n] < min_y)
+            && (combat_path_x[n] != x || combat_path_y[n] != y))
             break;
         first = 0;
-        battle_units[unit].facing_x = g_D140[n];
-        battle_units[unit].facing_y = g_D13E[n];
+        battle_units[unit].facing_x = combat_path_x[n];
+        battle_units[unit].facing_y = combat_path_y[n];
         reached = 0;
         if (battle_units[unit].facing_x == battle_units[target].x && battle_units[unit].facing_y == battle_units[target].y
             && battle_units[target].status == 0)
@@ -774,7 +774,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
             continue;
         }
         if (battle_units[unit].owner == g_C584 && g_C8B4 == 1
-            && (g_D140[n] < 5 || g_D140[n] > 8 || g_D13E[n] < 10 || g_D13E[n] > 13)
+            && (combat_path_x[n] < 5 || combat_path_x[n] > 8 || combat_path_y[n] < 10 || combat_path_y[n] > 13)
             && FUN_9EFE3(unit) == 1)
             break;
         if (animate == 1) {
@@ -803,21 +803,21 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 if (sound_effects == 1)
                     FUN_2467B(g_C41A);
             } else if (battle_units[unit].movement_flags & 0x10)
-                FUN_AEDF4(unit, g_D140[n], g_D13E[n]);
+                FUN_AEDF4(unit, combat_path_x[n], combat_path_y[n]);
             else
-                FUN_AF07F(unit, g_D140[n], g_D13E[n]);
+                FUN_AF07F(unit, combat_path_x[n], combat_path_y[n]);
         }
         battle_units[unit].move_step = 0;
-        battle_units[unit].x = g_D140[n];
-        battle_units[unit].y = g_D13E[n];
+        battle_units[unit].x = combat_path_x[n];
+        battle_units[unit].y = combat_path_y[n];
     }
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
     if (n > 1) {
-        prev_x = g_D140[n - 2];
-        prev_y = g_D13E[n - 2];
-        last_x = g_D140[n - 1];
-        last_y = g_D13E[n - 1];
+        prev_x = combat_path_x[n - 2];
+        prev_y = combat_path_y[n - 2];
+        last_x = combat_path_x[n - 1];
+        last_y = combat_path_y[n - 1];
     } else {
         last_x = x;
         last_y = y;
@@ -825,13 +825,13 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     dx = last_x - prev_x;
     dy = last_y - prev_y;
     if (n != 0) {
-        battle_units[unit].x = g_D140[n - 1];
-        battle_units[unit].y = g_D13E[n - 1];
+        battle_units[unit].x = combat_path_x[n - 1];
+        battle_units[unit].y = combat_path_y[n - 1];
         battle_units[unit].facing_x = last_x + dx;
         battle_units[unit].facing_y = last_y + dy;
     }
     battle_units[unit].moves = !((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))
-        ? battle_units[unit].moves - g_D146[battle_units[unit].y * 21 + battle_units[unit].x]
+        ? battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x]
         : battle_units[unit].moves - 2;
     return 1;
 }

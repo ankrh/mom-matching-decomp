@@ -3101,11 +3101,11 @@ extern struct Combat_Missile far *combat_missiles;
 extern int g_D152;
 extern struct Combat_Vortex far *vortexes;
 extern int g_D14C, g_D14A;
-extern unsigned char *g_D148, *g_D146;
-extern int *g_D144, g_D142, *g_D140, *g_D13E, g_D13C, g_D13A, g_D11C[], g_D11A, g_D118, g_D116;
-extern int g_D114, g_D112, g_D110, g_D10E, g_D10C, g_D10A, g_D108, g_D0C0[][12], g_D0A4[], g_D088[];
-extern int g_D086, g_D076[], g_D074, g_D072, g_D070, g_D06E, g_D066[], g_D05E[], g_D056[], g_D01E[];
-extern int g_D006[], g_CFEE[], g_CFE4[], g_CFDA[], g_CFCA[], g_CFBC[], g_CFA2[], g_CFA0;
+extern unsigned char *g_D148, *combat_path_costs;
+extern int *combat_path_from_cells, combat_path_length, *combat_path_x, *combat_path_y, vortex_picture, tile_spell_animation, combat_house_pictures[], combat_fortress_picture, combat_outpost_picture, combat_cave_picture;
+extern int combat_tower_picture, combat_ruins_picture, combat_ancient_temple_picture, combat_fallen_temple_picture, combat_abandoned_keep_picture, combat_city_ground_picture, combat_outpost_ground_picture, combat_city_walls_pictures[][12], combat_wall_of_fire_pictures[], combat_wall_of_darkness_pictures[];
+extern int combat_chaos_node_still_picture, combat_chaos_node_pictures[], combat_nature_node_picture, combat_sorcery_node_picture, mud_picture, floating_island_picture, flying_fortress_pictures[], myrror_ocean_pictures[], arcanus_ocean_pictures[], road_pictures[];
+extern int myrror_river_pictures[], arcanus_river_pictures[], terrain_decoration_pictures[], terrain_feature_pictures[], combat_spell_pictures[], hit_pictures[], wall_rise_pictures[], combat_enchanted_road;
 extern char g_CF9E[];
 /* M44E70.C */
 extern char g_M9488[];

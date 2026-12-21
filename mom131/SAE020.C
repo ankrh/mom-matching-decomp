@@ -15,7 +15,7 @@
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
- * FUN_AEAD6: calls FUN_2467B(g_9132) unless it is -1, stores a, b and g_9130 in g_D14C/g_D14A/g_D13A and, with g_708E
+ * FUN_AEAD6: calls FUN_2467B(g_9132) unless it is -1, stores a, b and g_9130 in g_D14C/g_D14A/tile_spell_animation and, with g_708E
  *   set, plays one frame of FUN_88174(arg, 11) per frame of g_9130, counting in g_708A.
  * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
  *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
@@ -368,7 +368,7 @@ void far FUN_AEAD6(int a, int b, int arg)
     }
     g_D14C = a;
     g_D14A = b;
-    g_D13A = g_9130;
+    tile_spell_animation = g_9130;
     g_708E = 1;
     for (i = 0; i < FUN_13DBE(g_9130); i++) {
         g_708A = i;
@@ -647,7 +647,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     sy -= 27;
     FUN_07CC2(g_998E);
     FUN_B1A03(0x5A);
-    g_D13A = g_9130;
+    tile_spell_animation = g_9130;
     g_708E = 1;
     FUN_07CC2(g_9D20);
     if (sound_effects == 1) {

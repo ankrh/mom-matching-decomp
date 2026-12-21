@@ -711,8 +711,8 @@ struct Combat_Draw_Entry {
     int facing;     /* 0-7, from the start to the target tile */
     int enchantment_outline;
     int moving;
-    int hit_frame;     /* step of the g_CFBC hit animation: below 0 not begun, 3 figure gone */
-    int hit_severity;     /* g_CFBC index, 0 none */
+    int hit_frame;     /* step of the hit_pictures hit animation: below 0 not begun, 3 figure gone */
+    int hit_severity;     /* hit_pictures index, 0 none */
     long sort_key;    /* draw order, from the tile and in-tile position */
 };
 /* A control of the current screen: a clickable or keyable area, edges included. f_16 to f_22
