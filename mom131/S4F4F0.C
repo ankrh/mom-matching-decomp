@@ -1,6 +1,7 @@
 /*
  * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
  * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
+ * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
  */
 #include "MOM.H"
 void far FUN_4F4F0(void)
@@ -78,9 +79,20 @@ void far FUN_4FD24(void)
     __emit__(PAD16, PAD16, PAD16, PAD16);
 }
 
-void far FUN_4FE69(void)
+int far FUN_4FE69(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    register int unit;
+    register int i;
+    register int lowest;
+    lowest = 1000;
+    for (i = 0; i < g_999C; i++) {
+        unit = ((struct s_999E *)&g_999E)[i].f_00;
+        if (((struct s_999E *)&g_999E)[i].f_02 == 1 &&
+            g_9EC2[unit].f_07 == 0 && g_9EC2[unit].f_04 < lowest)
+            lowest = g_9EC2[unit].f_04;
+    }
+    if (lowest == 1000) lowest = 0;
+    return lowest;
 }
 
 void far FUN_4FEDE(void)
