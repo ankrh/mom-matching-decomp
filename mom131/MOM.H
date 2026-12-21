@@ -3369,6 +3369,8 @@ extern int g_C12C, g_C130, g_951E, g_9526;
 extern int g_9522, g_951C, g_951A, g_C134;
 extern int g_C174;
 extern int g_C166, g_C168, g_C16A;
+extern int g_C13E, g_C160, g_C162;
+int far FUN_50E5B(int x, int y);
 extern void *g_C16E, *g_C148;
 void far FUN_50CFA(int, char *);
 void far FUN_50DB3(int *, int *, int, int);

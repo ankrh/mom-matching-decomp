@@ -8,6 +8,7 @@
    FUN_50E16 sets one value and resets the other two to -1.
    FUN_50E2D sets one value and resets the other two to -1.
    FUN_50E44 sets one value and resets the other two to -1.
+   FUN_50E5B converts view offsets to map coordinates and checks the map cell.
  */
 #include "MOM.H"
 int far FUN_50200(int p1, int * p2, int * p3, int * p4, int * p5, int * p6, char * p7)
@@ -147,9 +148,25 @@ void far FUN_50E44(int value)
     g_C166 = -1;
 }
 
-void far FUN_50E5B(void)
+int far FUN_50E5B(int x, int y)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result = 0;
+    g_C162 = x;
+    g_C160 = y;
+    if (g_C162 == 0) g_C162++;
+    if (g_C162 == 11) g_C162--;
+    if (g_C160 == 0) g_C160++;
+    if (g_C160 == 9) g_C160--;
+    g_C16A = g_BD8A + x;
+    if (g_C16A >= 60) g_C16A = g_C16A - 60;
+    g_C168 = g_BD88 + y;
+    g_C166 = g_BD86;
+    if (g_9CB0[g_C166][g_C168][g_C16A] == 0 && g_C13E != 10) {
+        g_C16A = -1;
+        g_C168 = -1;
+        g_C166 = -1;
+    } else result = 1;
+    return result;
 }
 
 void far FUN_50F0A(void)
