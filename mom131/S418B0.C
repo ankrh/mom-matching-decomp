@@ -3,6 +3,7 @@
    FUN_41D9F allocates g_C002 from g_998E (30) and, if g_BFF8's entry g_C02C is at least 100, calls FUN_6A2D5(entry - 100, 1).
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
+   FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
  */
@@ -92,9 +93,98 @@ void far FUN_41F9F(void)
 
 void far FUN_41FAE(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y, x1, y1, x2, y2, value, n, m, k;
+    char colors[6];
+    register int i, x;
+
+    x = g_C03C;
+    y = g_C03A;
+    g_C004 = 0;
+    x1 = x + g_C024;
+    y1 = y + g_C022;
+    FUN_0DE88(2, 1, 0, 0);
+    x2 = x + g_C020;
+    y2 = y + g_C01E;
+    value = ((int *)g_BFF8)[g_C02C];
+    if (value >= 100) {
+        g_BB7A[28].f_00 = -1;
+        g_BB7A[29].f_00 = -1;
+        g_BB7A[30].f_00 = -1;
+        g_BB7A[31].f_00 = 0x17e;
+        g_BB7A[33].f_00 = 0x17f;
+        g_BB7A[34].f_00 = 0x183;
+        g_BB7A[35].f_00 = 0x189;
+        g_BB7A[36].f_00 = 0x18a;
+        g_BB7A[37].f_00 = 0x18b;
+        g_BB7A[38].f_00 = -1;
+        g_BB7A[39].f_00 = -1;
+        g_BB7A[40].f_00 = -1;
+        g_BB7A[41].f_00 = -1;
+        g_BB7A[42].f_00 = 0x1f0;
+        n = value - 100;
+        FUN_6A210(n, g_9226);
+        FUN_5DDD5(n, g_BFF6, &g_C190);
+        FUN_54626(g_C190);
+    } else {
+        g_BB7A[28].f_00 = 0x17a;
+        g_BB7A[29].f_00 = 0x17b;
+        g_BB7A[30].f_00 = 0x17c;
+        g_BB7A[31].f_00 = -1;
+        g_BB7A[33].f_00 = -1;
+        g_BB7A[34].f_00 = -1;
+        g_BB7A[35].f_00 = -1;
+        g_BB7A[36].f_00 = -1;
+        g_BB7A[37].f_00 = -1;
+        g_BB7A[38].f_00 = -1;
+        g_BB7A[39].f_00 = -1;
+        g_BB7A[40].f_00 = -1;
+        g_BB7A[41].f_00 = -1;
+        g_BB7A[42].f_00 = -1;
+        FUN_54626(0);
+    }
+    FUN_52AB9(g_C03C + g_C028, g_C03A, 0, value, g_BFF6, g_C190, g_C002);
+    m = 0;
+    k = 0;
+    for (i = 0; i < g_C000; i++) {
+        if (((int *)g_BFF8)[i] < 100) {
+            x = g_C016;
+            y = g_C014 + k * g_C018;
+            FUN_13913(x, y, g_949C);
+            k++;
+        } else {
+            x = g_C01C;
+            y = g_C01A + m * g_C018;
+            FUN_13913(x, y, g_949A);
+            m++;
+        }
+        if (i < g_BFFE) {
+            colors[0] = 0xfb;
+            colors[1] = 1;
+            FUN_0C62F(0xf4);
+            if (i == g_C02C) {
+                colors[0] = 0xf4;
+                colors[1] = 0xff;
+                FUN_0C62F(0xf8);
+            }
+            if (g_BFFA == 1 && i < g_BFFC) {
+                colors[0] = 4;
+                colors[1] = 5;
+            }
+        } else {
+            colors[0] = 0xfb;
+            colors[1] = 5;
+            FUN_0C62F(0xf4);
+        }
+        FUN_0C6BD(2, colors);
+        FUN_0C54E(2, 0xf, 0, 0);
+        FUN_0C662(1);
+        if (((int *)g_BFF8)[i] >= 100) {
+            n = ((int *)g_BFF8)[i] - 100;
+            FUN_0CC63(x + 3, y + 1, g_019C[n].f_00);
+        } else {
+            FUN_0C863(x + 2, y + 1, &g_938C[((int *)g_BFF8)[i]]);
+        }
+    }
 }
 
 void far FUN_422A0(void)
