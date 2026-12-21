@@ -2582,7 +2582,7 @@ void far FUN_529D6();
 void far FUN_52AB9();
 int far FUN_539B1(int, int, int, int, int, int, int);
 extern int g_97BC[];
-void far FUN_53B82(int, int, int, int, int, int, int);
+int far FUN_53B82(int, int, int, int, int, int, int);
 void far FUN_53E75(int, int, int, int, int, int);
 void far FUN_422A0(int, int *, int *);
 extern int g_9540, g_979E, g_97A0;

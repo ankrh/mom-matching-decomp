@@ -6,6 +6,7 @@
  * FUN_52AB9: draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
+ * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
@@ -614,11 +615,89 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
     }
 }
 
-void far FUN_53B82(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, int lost)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y;
+    int thr;
+    int w;
+    int rest;
+    int x;
+    int i;
+
+    lost = total - lost;
+    if (total < 1)
+        return 0;
+    if (width * 2 < total)
+        total = width * 2;
+    x = x0;
+    y = y0;
+    if (total > width) {
+        w = width;
+        rest = total - width;
+        if (marked < rest) {
+            for (i = 0; i < width; i++) {
+                if (i >= lost)
+                    FUN_13913(x, y, g_97BC[icon]);
+                else
+                    FUN_13913(x, y, g_97DA[icon]);
+                x += 10;
+                if ((i + 1) % 5 == 0)
+                    x += 2;
+            }
+            x = x0 + 3;
+            y = y0 + 2;
+            thr = rest - marked;
+            for (i = 0; i < rest; i++) {
+                if (i >= lost - width)
+                    FUN_13913(x, y, g_97BC[icon]);
+                else
+                    FUN_13913(x, y, g_97DA[icon]);
+                if (i >= thr)
+                    FUN_0B89D(x, y, x + 8, y + 7, 3);
+                x += 10;
+                if ((i + 1) % 5 == 0)
+                    x += 2;
+            }
+        } else {
+            for (i = 0; i < rest; i++) {
+                if (i >= lost - width)
+                    FUN_13913(x, y, g_97BC[icon]);
+                else
+                    FUN_13913(x, y, g_97DA[icon]);
+                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                x += 10;
+                if ((i + 1) % 5 == 0)
+                    x += 2;
+            }
+            x = x0 + 3;
+            y = y0 + 2;
+            thr = w - (marked - rest);
+            for (i = 0; i < w; i++) {
+                if (i >= lost)
+                    FUN_13913(x, y, g_97BC[icon]);
+                else
+                    FUN_13913(x, y, g_97DA[icon]);
+                if (i >= thr)
+                    FUN_0B89D(x, y, x + 8, y + 7, 3);
+                x += 10;
+                if ((i + 1) % 5 == 0)
+                    x += 2;
+            }
+        }
+    } else {
+        thr = total - marked;
+        for (i = 0; i < total; i++) {
+            if (i >= lost)
+                FUN_13913(x, y, g_97BC[icon]);
+            else
+                FUN_13913(x, y, g_97DA[icon]);
+            if (i >= thr)
+                FUN_0B89D(x, y, x + 8, y + 7, 3);
+            x += 10;
+            if ((i + 1) % 5 == 0)
+                x += 2;
+        }
+    }
 }
 
 void far FUN_53E02(int flags, register int *out)
