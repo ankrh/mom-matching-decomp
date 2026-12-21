@@ -4,7 +4,8 @@
    * FUN_M05A09: MAGIC.EXE's main: reads CONFIG.MOM's sound settings into drivers, clears the MAGIC.SET flag of each missing SAVE1..8.GAM, starts the fonts and sound drivers, plays the intro unless argv[1] is "JENNY", sets up the screens and music, then runs FUN_M05E3F.
    FUN_07215 does nothing.
    FUN_M06694 loads 0x302 six-byte TERRSTAT records and stores their far pointer in g_M5BAC.
-   FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in g_912C. */
+   FUN_395EF loads 0xD7 0x24-byte SPELLDAT records and stores their far pointer in g_912C.
+   FUN_M066EE loads four help records from hlpentry entry 25 and registers them. */
 #include "MOM.H"
 void far FUN_M05A09(int argc, char **argv)
 {
@@ -418,7 +419,7 @@ void far FUN_395EF(void)
 
 void far FUN_M066EE(void)
 {
-    "hlpentry";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry", 25, (char *)g_BB7A, 0, 4, 10);
+    FUN_1A130(g_BB7A, 4);
 }
 
