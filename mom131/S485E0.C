@@ -1,5 +1,6 @@
 /* FUN_485E0 returns zero.
    FUN_486FD sorts the unit list by combat strength and chooses its first selected unit.
+   FUN_48876 builds the unit list for a player and position, selecting units that can act.
    FUN_48ACF adjusts a viewport to keep a position inside it and updates its pixel offsets.
    FUN_48B72 returns zero for any argument.
    FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected g_999E units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
@@ -48,10 +49,31 @@ void far FUN_486FD(void)
     }
 }
 
-void far FUN_48876(void)
+void far FUN_48876(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int count;
+    register int unit;
+    count = 0;
+    for (i = 0; i < 9; i++)
+        ((struct s_999E *)&g_999E)[i].f_02 = 0;
+    for (i = 0; i < g_BD92; i++) {
+        unit = i;
+        if (g_9EC2[unit].f_03 == p1 && g_9EC2[unit].f_00 == p3
+            && g_9EC2[unit].f_01 == p4 && g_9EC2[unit].f_03 != -1
+            && (g_9EC2[unit].f_02 == p2 || g_9EC2[unit].f_14 == 1)) {
+            ((struct s_999E *)&g_999E)[count].f_00 = unit;
+            if (g_9EC2[unit].f_08 > 0 && g_9EC2[unit].f_07 == 0) {
+                ((struct s_999E *)&g_999E)[count].f_02 = 1;
+                if (g_9EC2[unit].f_0B == 5)
+                    g_9EC2[unit].f_0B = 0;
+            }
+            if (g_9EC2[unit].f_0B == 8)
+                ((struct s_999E *)&g_999E)[count].f_02 = 0;
+            count++;
+        }
+    }
+    g_999C = count;
 }
 
 void far FUN_489B8(int * p1, int * p2, int p3, int p4, int p5)
