@@ -1,4 +1,6 @@
-/* FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
+/* FUN_21202(n, state): redraws control n of g_E8AC by its type f_08 and the given state: picture and
+   centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
+   FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
    FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
    FUN_22575: calls FUN_0F818 and FUN_225C1, with additional calls when g_824A is set, using g_825A.
    FUN_2253B: calls FUN_0F818 and FUN_225C1, with additional calls when g_824A is set.
@@ -2827,25 +2829,177 @@ void far FUN_1FCFF(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_21202(int p1, int p2)
+void far FUN_21202(int n, int state)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int i;
+    int h;
+    int w;
+
+    switch (g_E8AC[n].f_08) {
+    case 0:
+        if (state == 0) {
+            FUN_13D92(g_E8AC[n].f_20);
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 - h,
+                      (char *)g_E8AC[n].f_16);
+        } else {
+            if (g_E8AC[n].f_1C == 0) {
+                FUN_13D92(g_E8AC[n].f_20);
+                ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            } else {
+                FUN_13D2C(g_E8AC[n].f_20, 1);
+            }
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2 + g_8252,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 + g_8254 - h,
+                      (char *)g_E8AC[n].f_16);
+        }
+        break;
+    case 1:
+        if (state == 0 || *(int *)g_E8AC[n].f_1A == 1) {
+            FUN_13D92(g_E8AC[n].f_20);
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 - h,
+                      (char *)g_E8AC[n].f_16);
+        } else {
+            if (g_E8AC[n].f_1C == 0) {
+                FUN_13D92(g_E8AC[n].f_20);
+                ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            } else {
+                FUN_13D2C(g_E8AC[n].f_20, 1);
+            }
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2 + g_8252,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 + g_8254 - h,
+                      (char *)g_E8AC[n].f_16);
+        }
+        break;
+    case 2:
+        if (*(int *)g_E8AC[n].f_1A == 0 && state != 1) {
+            FUN_13D92(g_E8AC[n].f_20);
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 - h,
+                      (char *)g_E8AC[n].f_16);
+        } else {
+            if (g_E8AC[n].f_1C == 0) {
+                FUN_13D92(g_E8AC[n].f_20);
+                ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            } else {
+                FUN_13D2C(g_E8AC[n].f_20, 1);
+            }
+            ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[n].f_00, g_E8AC[n].f_02, g_E8AC[n].f_20, 0);
+            FUN_0DE88(g_E8AC[n].f_0C, g_E8AC[n].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[n].f_00 + (g_E8AC[n].f_04 - g_E8AC[n].f_00) / 2 + g_8252,
+                      g_E8AC[n].f_02 + (g_E8AC[n].f_06 - g_E8AC[n].f_02) / 2 + g_8254 - h,
+                      (char *)g_E8AC[n].f_16);
+        }
+        break;
+    case 3:
+        if (state == 0) {
+            *(int *)g_E8AC[n].f_1A = -1000;
+        } else {
+            *(int *)g_E8AC[n].f_1A = g_E8AC[n].f_18;
+        }
+        i = n;
+        if (*(int *)g_E8AC[i].f_1A != g_E8AC[i].f_18) {
+            FUN_13D92(g_E8AC[i].f_20);
+            FUN_13913(g_E8AC[i].f_00, g_E8AC[i].f_02, g_E8AC[i].f_20);
+            FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2,
+                      g_E8AC[i].f_02 + (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 - h,
+                      (char *)g_E8AC[i].f_16);
+        } else {
+            if (g_E8AC[i].f_1C == 0) {
+                FUN_13D92(g_E8AC[i].f_20);
+                ((void (far *)(int, int, int, int))FUN_13913)(g_E8AC[i].f_00, g_E8AC[i].f_02, g_E8AC[i].f_20, 0);
+            } else {
+                FUN_13D2C(g_E8AC[i].f_20, 1);
+            }
+            FUN_13913(g_E8AC[i].f_00, g_E8AC[i].f_02, g_E8AC[i].f_20);
+            FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_0E);
+            h = (FUN_0EF1D() - 1) / 2;
+            FUN_0CA11(g_E8AC[i].f_00 + (g_E8AC[i].f_04 - g_E8AC[i].f_00) / 2 + g_8252,
+                      g_E8AC[i].f_02 + (g_E8AC[i].f_06 - g_E8AC[i].f_02) / 2 + g_8254 - h,
+                      (char *)g_E8AC[i].f_16);
+        }
+        break;
+    case 10:
+        if (state == 0) {
+            *(int *)g_E8AC[n].f_1A = 0;
+        } else if (g_E8AC[n].f_12 != 0) {
+            *(int *)g_E8AC[n].f_1A = g_E8AC[n].f_18;
+        }
+        i = n;
+        FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_0E, g_826E);
+        w = FUN_0D866() / 2;
+        if (w == 0) {
+            w = 1;
+        }
+        h = FUN_0EF1D();
+        if (*(int *)g_E8AC[i].f_1A != g_E8AC[i].f_18) {
+            if (g_E8AC[i].f_12 != 0) {
+                FUN_0CC63(g_E8AC[i].f_00, g_E8AC[i].f_02 + 1, (char *)g_E8AC[i].f_16);
+            } else {
+                FUN_0DE88(g_E8AC[i].f_0C, g_E8AC[i].f_14, g_826E);
+                FUN_0CC63(g_E8AC[i].f_00, g_E8AC[i].f_02 + 1, (char *)g_E8AC[i].f_16);
+                FUN_0D040();
+            }
+        } else {
+            FUN_0B89D(g_E8AC[i].f_00 - 1, g_E8AC[i].f_02 - w + 1, g_E8AC[i].f_04,
+                      g_E8AC[i].f_02 + h + 1, g_E8AC[i].f_10, g_E8AC[i].f_1C,
+                      g_E8AC[i].f_1E, g_E8AC[i].f_20, g_E8AC[i].f_22);
+            FUN_0CC63(g_E8AC[i].f_00, g_E8AC[i].f_02 + 1, (char *)g_E8AC[i].f_16);
+        }
+        break;
+    case 12:
+        if (state == 1) {
+            *g_E8AC[n].f_1C = (FUN_187EA() - g_E8AC[n].f_00) / g_E8AC[n].f_18;
+            *g_E8AC[n].f_1E = (FUN_187F5() - g_E8AC[n].f_02) / g_E8AC[n].f_1A;
+            if ((g_E8AC[n].f_04 - g_E8AC[n].f_00) / g_E8AC[n].f_18 < *g_E8AC[n].f_1C) {
+                *g_E8AC[n].f_1C = (g_E8AC[n].f_04 - g_E8AC[n].f_00) / g_E8AC[n].f_18;
+            }
+            if ((g_E8AC[n].f_06 - g_E8AC[n].f_02) / g_E8AC[n].f_1A < *g_E8AC[n].f_1E) {
+                *g_E8AC[n].f_1E = (g_E8AC[n].f_06 - g_E8AC[n].f_02) / g_E8AC[n].f_1A;
+            }
+            if (*g_E8AC[n].f_1C < 0) {
+                *g_E8AC[n].f_1C = 0;
+            }
+            if (*g_E8AC[n].f_1E < 0) {
+                *g_E8AC[n].f_1E = 0;
+            }
+        }
+        break;
+    case 6:
+        if (state == 1) {
+            FUN_1E4F3(n);
+        }
+        break;
+    case 9:
+        if (state == 1) {
+            *(int *)g_E8AC[n].f_1A = g_E8AC[n].f_18;
+        }
+        break;
+    case 4:
+        FUN_1C3FF(n);
+        break;
+    default:
+        break;
+    }
 }
 
 void far FUN_222C8(int p1, int p2, int p3)
