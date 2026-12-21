@@ -852,7 +852,8 @@ def without(text, names):
     return ''.join(out) + text[at:]
 
 
-BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a file's\n"
+BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a "
+            "file's\n"
             "   uninitialized data out in the reverse of the order its names first appear in, and\n"
             "   this header is where they first appear: so each file's are declared in descending\n"
             "   address order. */")
