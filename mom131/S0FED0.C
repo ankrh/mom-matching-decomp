@@ -12,7 +12,8 @@
    FUN_103FE(bit, bits): clears the indexed bit in a far byte array.
    FUN_10468(bit, bits): sets the indexed bit in a near byte array.
    FUN_10492(bit, bits): toggles the indexed bit in a near byte array.
-   FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860. */
+   FUN_104BC(a, b, c, d): stores four parameters in g_785A through g_7860.
+   FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape. */
 #include "MOM.H"
 
 void far FUN_0FEDE(void)
@@ -599,12 +600,60 @@ void far FUN_104BC(int a, int b, int c, int d)
     g_785E = d;
 }
 
-void far FUN_104D9(void)
+int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int r2, int r3)
 {
-    "NO_HELP";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int done;
+    int h1;
+    int h2;
+    int h3;
+    int h0;
+    int key;
+
+    done = 0;
+    h0 = -1000;
+    h1 = -1000;
+    h2 = -1000;
+    h3 = -1000;
+    FUN_22515();
+    while (done == 0) {
+        key = FUN_1FC38();
+        if (key == h0 || key == -1) {
+            return r0;
+        }
+        if (key == h1) {
+            return r1;
+        }
+        if (key == h2) {
+            return r2;
+        }
+        if (key == h3) {
+            return r3;
+        }
+        FUN_1278A();
+        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        FUN_0B7E2(5, 5, 0x13B, 0xC7, g_785A, g_785A, g_785A, g_785A);
+        FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, g_785A, g_785A, g_785A, g_785A);
+        FUN_0DE88(g_7860, g_785E);
+        FUN_0CA11(0xA0, 0x62, title);
+        FUN_1E9D3();
+        if (*s1 != 0) {
+            FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, g_785A, g_785A, g_785A, g_785A);
+            FUN_0CA11(0xA0, 0x88, s1);
+            h1 = FUN_1DCC9(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
+        }
+        if (*s2 != 0) {
+            FUN_0B7E2(0x78, 0x96, 0xC8, 0xA5, g_785A, g_785A, g_785A, g_785A);
+            FUN_0CA11(0xA0, 0x9C, s2);
+            h2 = FUN_1DCC9(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
+        }
+        if (*s3 != 0) {
+            FUN_0B7E2(0x78, 0xAA, 0xC8, 0xB9, g_785A, g_785A, g_785A, g_785A);
+            FUN_0CA11(0xA0, 0xB0, s3);
+            h3 = FUN_1DCC9(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
+        }
+        h0 = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        FUN_225C1();
+    }
 }
 
 void far FUN_10731()

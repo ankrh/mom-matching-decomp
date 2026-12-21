@@ -69,6 +69,7 @@ extern int g_E5CA, g_E5CC;
 void far *far FUN_0481B(unsigned long);
 extern int g_785A, g_785C, g_785E, g_7860;
 void far FUN_104BC(int, int, int, int);
+int far FUN_104D9(char *, char *, char *, char *, int, int, int, int);
 void far FUN_04711(int, int);
 void far FUN_07F72(int);
 void far FUN_122DD(int);
