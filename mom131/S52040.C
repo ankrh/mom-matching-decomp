@@ -2,6 +2,7 @@
  * FUN_52040: loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.
  * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
+ * FUN_529D6: draws the unit information screen and its available buttons.
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
@@ -239,7 +240,21 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
 
 void far FUN_529D6()
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_C176 == 0)
+        FUN_D1503();
+    FUN_52AB9(g_C1E8, g_C1E6, g_C1E4, g_C1E2, g_C192, g_C190, g_C1E0);
+    if (g_C1E4 != 2) {
+        FUN_13D2C(g_9498, 0);
+        FUN_13913(g_C1E8 + 0xde, g_C1E6 + 0xa2, g_9498);
+        FUN_13D2C(g_9498, 0);
+        FUN_13913(g_C1E8 + 0xde, g_C1E6 + 0x8f, g_9498);
+    }
+    if (g_C18E == 1) {
+        FUN_13D2C(g_97B6, 0);
+        FUN_13913(g_C1E8 + 0xcc, g_C1E6 + 0x69, g_97B6);
+        FUN_13D2C(g_97B4, 0);
+        FUN_13913(g_C1E8 + 0xcc, g_C1E6 + 0xa8, g_97B4);
+    }
 }
 
 void far FUN_52AB9(void)
