@@ -2,6 +2,7 @@
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
+ * FUN_4747F lists the selected g_999E units, putting those whose type has g_019C f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
@@ -130,12 +131,88 @@ void far FUN_47441(int *count, int *list)
     *count = n;
 }
 
-void far FUN_4747F(void)
+void far FUN_4747F(int *count, int *list)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int n, m, found, r, total, k, c;
+    int out[9];
+    int all[9];
+    register int i;
+
+    found = 0;
+    total = 0;
+    for (i = 0; i < g_999C; i++) {
+        if (((struct s_999E *)&g_999E)[i].f_02 == 1 &&
+            g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3 &&
+            g_019C[g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05].f_14 > 0) {
+            found = 1;
+            total += g_019C[g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05].f_14;
+        }
+    }
+    if (found == 1) {
+        n = 0;
+        m = 0;
+        for (i = 0; i < g_999C; i++) {
+            if (((struct s_999E *)&g_999E)[i].f_02 == 1 &&
+                g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3 &&
+                g_019C[g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05].f_14 > 0) {
+                list[m] = ((struct s_999E *)&g_999E)[i].f_00;
+                m++;
+            }
+            all[n] = ((struct s_999E *)&g_999E)[i].f_00;
+            n++;
+        }
+        n = m;
+        if (FUN_73F83(g_9EC2[g_999E].f_00, g_9EC2[g_999E].f_01, g_9EC2[g_999E].f_02) == -1) {
+            for (i = 0; i < 9; i++)
+                out[i] = -1;
+            r = FUN_72A63(g_999C, all, out);
+            if (r > 0) {
+                n = m;
+                k = 0;
+                c = 0;
+                for (i = 0; i < g_999C; i++) {
+                    if (out[k] == ((struct s_999E *)&g_999E)[i].f_00) {
+                        if (c < total || g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05 <= 0x22) {
+                            list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+                            n++;
+                            k++;
+                            if (g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05 > 0x22)
+                                c++;
+                        }
+                    }
+                }
+                for (i = 0; i < g_999C; i++) {
+                    if ((FUN_51E11(((struct s_999E *)&g_999E)[i].f_00) == 1 ||
+                         FUN_51DB8(((struct s_999E *)&g_999E)[i].f_00) == 1 ||
+                         FUN_51D4D(((struct s_999E *)&g_999E)[i].f_00) == 1 ||
+                         FUN_51C3C(((struct s_999E *)&g_999E)[i].f_00) == 1 ||
+                         FUN_51BBC(((struct s_999E *)&g_999E)[i].f_00) == 1) &&
+                        g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3) {
+                        list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+                        n++;
+                    }
+                }
+            } else if (n < g_999C) {
+                for (i = 0; i < g_999C; i++) {
+                    if (g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3 &&
+                        g_019C[g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_05].f_14 < 1) {
+                        list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+                        n++;
+                    }
+                }
+            }
+        }
+    } else {
+        n = 0;
+        for (i = 0; i < g_999C; i++) {
+            if (((struct s_999E *)&g_999E)[i].f_02 == 1 &&
+                g_9EC2[((struct s_999E *)&g_999E)[i].f_00].f_0B != 3) {
+                list[n] = ((struct s_999E *)&g_999E)[i].f_00;
+                n++;
+            }
+        }
+    }
+    *count = n;
 }
 
 void far FUN_47856(void)

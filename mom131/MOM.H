@@ -1381,6 +1381,7 @@ extern int g_305C;
 void far FUN_49C64(int, int, int);
 struct s_999E { int f_00, f_02; };
 void far FUN_47441(int *, int *);
+void far FUN_4747F(int *, int *);
 int far FUN_4A4FB(void);
 int far FUN_45E34(int, int);
 extern int g_C5A2;
