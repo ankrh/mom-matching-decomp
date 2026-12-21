@@ -29,31 +29,125 @@
    * FUN_I09218: loads MAGIC.SET or initializes and writes it if absent.
    * FUN_I0928E: initializes item editor settings and clears eight entries.
    * FUN_I0920C: calls FUN_1FC38.
-   * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost. */
+   * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.
+   * FUN_I060BB: the item editor's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts and sound, loads spell data, item pictures and ITEMDATA.LBX's 250 items, runs the editor FUN_I0765C and writes the items back. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
-    "CONFIG.MOM";
-    "Run INSTALL to configure MASTER OF MAGIC.\012\012";
-    "rb";
-    "Initializing Roland Drivers...$";
-    "SAVE";
-    ".GAM";
-    "MAGIC.SET";
-    "wb";
-    "FONTS.LBX";
-    "RESOURCE.LBX";
-    "SPEcial2.LBX";
-    "SPELLDAT.LBX";
-    "ITEMS.LBX";
-    "ITEMDATA.LBX";
-    "r+";
-    "special2.LBX";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j;
+    int handle;
+    int fp;
+    int i;
+    int io;
+    int irq;
+    int midi;
+    int midi_io;
+    int midi_irq;
+    int midi_dma;
+    char name[40];
+    char buf[30];
+    register int drv;
+    register int dma;
+
+    g_7628 = 0x9e;
+    if (!FUN_074B0("CONFIG.MOM", buf))
+        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+    fp = fopen("CONFIG.MOM", "rb");
+    fread(&g_I4718, 0x12, 1, fp);
+    fclose(fp);
+    FUN_I09218();
+    io = g_I4718;
+    irq = g_I471C;
+    dma = -1;
+    switch (g_I471A) {
+    case 0: drv = 0; io = -1; irq = -1; dma = -1; break;
+    case 1: drv = 1; io = -1; irq = -1; dma = -1; break;
+    case 0x10: drv = 2; io = -1; irq = -1; dma = -1; break;
+    case 0x12: drv = 3; irq = -1; dma = -1; break;
+    case 0x18: drv = 4; irq = -1; dma = -1; break;
+    case 0x20: drv = 5; irq = -1; dma = -1; break;
+    case 0x19: drv = 6; io = -1; irq = -1; dma = -1; break;
+    case 0x21: drv = 7; io = -1; irq = -1; dma = -1; break;
+    case 0x22: drv = 8; io = -1; irq = -1; dma = -1; break;
+    case 0x30: drv = 9; dma = -1; break;
+    case 0x31: drv = 9; dma = -1; break;
+    case 0x38: drv = 10; dma = -1; break;
+    }
+    if (drv >= 9) {
+        FUN_0B977("Initializing Roland Drivers...$");
+        FUN_07246();
+        FUN_0726C(2);
+    }
+    midi_io = g_I471E;
+    midi_irq = g_I4722;
+    midi_dma = g_I4724;
+    switch (g_I4720) {
+    case 0: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 1: midi = 1; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x10: midi = 0; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x12: midi = 3; break;
+    case 0x18: midi = 4; break;
+    case 0x20: midi = 5; irq = midi_irq; dma = midi_dma; break;
+    case 0x19: midi = 6; midi_io = -1; break;
+    case 0x21: midi = 7; midi_io = -1; break;
+    case 0x22: midi = 8; break;
+    case 0x30: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x31: midi = 9; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    case 0x38: midi = 10; midi_io = -1; midi_irq = -1; midi_dma = -1; break;
+    }
+    if (drv == 2)
+        midi = 2;
+    if (g_I476C > 2 || g_I476C < 0)
+        g_I476C = 0;
+    g_I476E = 1;
+    for (i = 1; i < 9; i++) {
+        if (g_I4778[i - 1] != 0) {
+            itoa(i, buf, 10);
+            strcpy(name, "SAVE");
+            strcat(name, buf);
+            strcat(name, ".GAM");
+            FUN_074B0(name, buf);
+            if (buf[0] == 0) {
+                g_I4778[i - 1] = 0;
+                strcpy(g_I4788[i - 1], g_I02B6 + 0x43);
+                fp = fopen("MAGIC.SET", "wb");
+                fwrite(&g_I4748, 0x1d2, 1, fp);
+                fclose(fp);
+            }
+        }
+    }
+    g_I476E = 1;
+    g_I476C = 2;
+    FUN_0B091(g_I476E, g_I476C, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
+    FUN_1A104();
+    FUN_0991C("RESOURCE.LBX");
+    FUN_0991C("SPEcial2.LBX");
+    FUN_I08E5D();
+    FUN_I06559();
+    g_I1D52 = (struct s_I1D52 far *)FUN_07F20(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
+    g_998E = FUN_07B8F(0x1068);
+    g_998C = FUN_07B8F(100);
+    FUN_0F19E(0, -1);
+    FUN_0F29D();
+    for (j = 0; j < 0x74; j++)
+        g_I1D56[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
+    FUN_181FC(1, &g_00EE[0]);
+    g_I1D3E = (struct s_I1D3E far *)FUN_07F20(FUN_07B8F(0x36d));
+    FUN_I06594();
+    handle = FUN_093A1("ITEMDATA.LBX", g_I02B6 + 0x86);
+    FUN_09476(handle, 0x224L, 0);
+    FUN_09418(g_I1D3E, 0x38, 0xfa, handle);
+    FUN_0948C(handle);
+    for (g_I1D3C = 0; g_I1D3C < 250; g_I1D3C++) {
+        FUN_I08202();
+        FUN_I07E0F();
+    }
+    FUN_I0765C();
+    handle = FUN_093A1("ITEMDATA.LBX", "r+");
+    FUN_09476(handle, 0x224L, 0);
+    FUN_09447(g_I1D3E, 0x38, 0xfa, handle);
+    FUN_0948C(handle);
+    FUN_07552();
 }
 
 void far FUN_I06559(void)

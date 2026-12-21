@@ -3977,6 +3977,7 @@
   "g_E904": {"WIZARDS.EXE": "ds:0xE904"},
   "g_E908": {"WIZARDS.EXE": "ds:0xE908"},
   "g_E918": {"WIZARDS.EXE": "ds:0xE918"},
+  "FUN_I060BB": {"ITEMMAKE.EXE": "0x60BB"},
   "FUN_I06559": {"ITEMMAKE.EXE": "0x6559"},
   "FUN_I06594": {"ITEMMAKE.EXE": "0x6594"},
   "FUN_I0676A": {"ITEMMAKE.EXE": "0x676A"},
@@ -4063,6 +4064,13 @@
   "g_I23DE": {"ITEMMAKE.EXE": "ds:0x23DE"},
   "g_I23E0": {"ITEMMAKE.EXE": "ds:0x23E0"},
   "g_I26D8": {"ITEMMAKE.EXE": "ds:0x26D8"},
+  "g_I4718": {"ITEMMAKE.EXE": "ds:0x4718"},
+  "g_I471A": {"ITEMMAKE.EXE": "ds:0x471A"},
+  "g_I471C": {"ITEMMAKE.EXE": "ds:0x471C"},
+  "g_I471E": {"ITEMMAKE.EXE": "ds:0x471E"},
+  "g_I4720": {"ITEMMAKE.EXE": "ds:0x4720"},
+  "g_I4722": {"ITEMMAKE.EXE": "ds:0x4722"},
+  "g_I4724": {"ITEMMAKE.EXE": "ds:0x4724"},
   "g_I4748": {"ITEMMAKE.EXE": "ds:0x4748"},
   "g_I474A": {"ITEMMAKE.EXE": "ds:0x474A"},
   "g_I474C": {"ITEMMAKE.EXE": "ds:0x474C"},
@@ -4085,5 +4093,6 @@
   "g_I4772": {"ITEMMAKE.EXE": "ds:0x4772"},
   "g_I4774": {"ITEMMAKE.EXE": "ds:0x4774"},
   "g_I4776": {"ITEMMAKE.EXE": "ds:0x4776"},
-  "g_I4778": {"ITEMMAKE.EXE": "ds:0x4778"}
+  "g_I4778": {"ITEMMAKE.EXE": "ds:0x4778"},
+  "g_I4788": {"ITEMMAKE.EXE": "ds:0x4788"}
 }
