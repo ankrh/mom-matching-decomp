@@ -13,11 +13,11 @@
    FUN_19FF0: when recorder_ready is set, calls FUN_18F24 and FUN_18F49 and sets recorder_mode to 1.
    * FUN_1A00C: if recorder_ready is set, calls FUN_18F42 and FUN_18F49 and sets recorder_mode to -1.
    * FUN_1A028: clears recorder_mode, then calls FUN_18F50.
-   FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in g_8246, sets recorder_ready to 1,
-   g_8292 to b and g_8248 to a.
-   * FUN_1A069: if recorder_ready is set, reads g_8248 * 4 bytes of the named file into segment g_8246,
+   FUN_1A038: calls FUN_07B8F with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to 1,
+   g_8292 to b and recorder_max_entries to a.
+   * FUN_1A069: if recorder_ready is set, reads recorder_max_entries * 4 bytes of the named file into segment recorder_buffer_seg,
    *            calls FUN_18F6E and clears recorder_mode.
-   * FUN_1A0BD: if recorder_ready is set, writes g_8248 * 4 bytes at g_8246:0 to the named file ("wb")
+   * FUN_1A0BD: if recorder_ready is set, writes recorder_max_entries * 4 bytes at recorder_buffer_seg:0 to the named file ("wb")
    *            and clears recorder_mode.
    * FUN_1A104: sets the flag cancel_disabled to 1.
    * FUN_1A10F clears the word cancel_disabled.
@@ -722,10 +722,10 @@ void far FUN_1A028(void)
 }
 void far FUN_1A038(int a, int b)
 {
-    g_8246 = FUN_07B8F(a * 4 / 16 + 1);
+    recorder_buffer_seg = FUN_07B8F(a * 4 / 16 + 1);
     recorder_ready = 1;
     g_8292 = b;
-    g_8248 = a;
+    recorder_max_entries = a;
 }
 void far FUN_1A069(char *name)
 {
@@ -734,7 +734,7 @@ void far FUN_1A069(char *name)
 
     if (recorder_ready != 0) {
         fh = FUN_093A1(name, "rb");
-        FUN_09418(0, g_8246, g_8248 << 2, 1, fh);
+        FUN_09418(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fh);
         FUN_0948C(fh);
         result = FUN_18F6E();
         recorder_mode = 0;
@@ -746,7 +746,7 @@ void far FUN_1A0BD(char *name)
 
     if (recorder_ready != 0) {
         fp = FUN_093A1(name, "wb");
-        FUN_09447(0, g_8246, g_8248 << 2, 1, fp);
+        FUN_09447(0, recorder_buffer_seg, recorder_max_entries << 2, 1, fp);
         FUN_0948C(fp);
         recorder_mode = 0;
     }
