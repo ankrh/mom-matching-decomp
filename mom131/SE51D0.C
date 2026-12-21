@@ -30,6 +30,7 @@
  * FUN_EA600: returns 0 if any of the g_BD9C players has f_482[20] set, if `plane` is the plane opposite player's g_9CC8 home, or if unit's g_9EC2 tile holds a g_9CC4 entry; else finds player's g_9CC4 entry nearest the unit (FUN_10A48) in its g_9CD0 region and, unless player's g_8890 f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
  * FUN_EA86D: returns 0 if player has no (&g_8FAC)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a g_9108 entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in g_90D4/g_90B6/g_9098.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
+ * FUN_EABBF: for player p and tile x, y on plane `plane`, takes the g_9CD0 region of x, y on the opposite plane; returns 1 if, unless p's g_8890 f_78 status of that region is 1 or 4, a g_9CBC site lies in it whose owner f_12 is 5 or has p's g_9ECA f_49E 2+, or if, unless the status is 3, its g_9EA0/g_9EA8 tile list has more than 10 entries; else 0.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's g_8890 status (1 to 4) and target x, y from g_9CBC and g_9EC2 strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the g_9EA0 or g_9D2A tile lists.
  */
 #include "MOM.H"
@@ -1876,10 +1877,38 @@ int far FUN_EAB55(int a, int b, int c)
     g_9096++;
 }
 
-int far FUN_EABBF(int a, int b, int c, int d)
+int far FUN_EABBF(int p, int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    int found;
+    int r;
+    int other;
+    int s;
+    int k;
+
+    found = 0;
+    other = 1 - plane;
+    r = g_9CD0[other][y][x];
+    if (g_8890[other].f_78[p * 180 + r] != 1 && g_8890[other].f_78[p * 180 + r] != 4) {
+        for (i = 0; i < g_BD94 && found == 0; i++) {
+            if (g_9CD0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == r) {
+                s = g_9CBC[i].f_12;
+                if (s == 5 || g_9ECA[p].f_49E[s] >= 2)
+                    found = 1;
+            }
+        }
+    }
+    if (g_8890[other].f_78[p * 180 + r] != 3) {
+        i = 0;
+        k = g_9EA0[other][r];
+        while (k != -1 && found == 0) {
+            i++;
+            k = g_9EA8[other][k];
+            if (i > 10)
+                found = 1;
+        }
+    }
+    return found;
 }
 
 void far FUN_EAD51(int n, int j, register int p)
