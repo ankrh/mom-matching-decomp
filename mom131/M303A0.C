@@ -39,6 +39,7 @@
    FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities.
    FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0.
    FUN_M32148 runs the Select Banner screen: loads NEWGAME.LBX images, makes 5 banner fields, and loops until Esc (returns 6) or a pick, which sets player 0's banner g_9ECA[0].f_16 (returns 99).
+   FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7. */
 #include "MOM.H"
 int far FUN_M303A0(void)
@@ -1093,27 +1094,12 @@ void far FUN_M32DAA(void)
     FUN_0E3D1(12, y, 0x8A, text, 0);
 }
 
-char g_M2F48[0xF6] = {
+char g_M2F48[0x3C] = {
     0x4c, 0x69, 0x66, 0x65, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x68, 0x61, 0x6f,
     0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x00, 0x00, 0x00, 0x00,
     0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x08, 0x00,
-    0x09, 0x00, 0x0f, 0x00, 0x01, 0x00, 0x02, 0x00, 0x08, 0x00, 0x09, 0x00, 0x0f, 0x00, 0x1f, 0x1f,
-    0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0x19, 0x32, 0x19, 0x16, 0x16, 0xb2, 0x10, 0x10,
-    0x01, 0x01, 0x01, 0x00, 0x01, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x03, 0x00, 0x04, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x1a, 0x00, 0x4d, 0x00,
-    0x80, 0x00, 0x25, 0x00, 0x58, 0x00, 0x8b, 0x00, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb,
-    0xbb, 0xbb, 0x1a, 0x00, 0x4d, 0x00, 0x80, 0x00, 0x25, 0x00, 0x58, 0x00, 0x8b, 0x00, 0x19, 0x32,
-    0x16, 0xb2, 0x10, 0x10, 0x43, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x55, 0x6e,
-    0x63, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x52, 0x61, 0x72, 0x65, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x56, 0x65, 0x72, 0x79, 0x20, 0x52, 0x61, 0x72, 0x65, 0x00, 0x4e, 0x61, 0x74, 0x75,
-    0x72, 0x65, 0x00, 0x00, 0x00, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x00, 0x00, 0x00,
-    0x43, 0x68, 0x61, 0x6f, 0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4c, 0x69, 0x66, 0x65, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00
-};
-char g_M303E[0x12] = {
-    0x57, 0x49,
-    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
+    0x09, 0x00, 0x0f, 0x00
 };
 
 void far FUN_M32EF4(int p)
@@ -1185,19 +1171,291 @@ int far FUN_M32FED(void)
 
 void far FUN_M33830(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int sel;
+    int before;
+    int x;
+    int count;
+    int n1;
+    int n0;
+    int total;
+    int realms[5] = { 1, 2, 8, 9, 15 };
+    char hi[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
+    char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char c1[2] = { 0x19, 0x32 };
+    char c2[2] = { 0x19, 0x16 };
+    char c3[2] = { 0x16, 0xb2 };
+    char c4[2] = { 0x10, 0x10 };
+    signed char *abilities;
+    char text[20];
+    char flags[18] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
+    register int i, j;
+
+    abilities = &g_9ECA[0].f_64;
+    sel = FUN_1A2DA();
+    x = 0x24;
+    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0x18, 10, g_M52C6[g_9ECA[0].f_00]);
+    FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    count = 0;
+    for (i = 0; i < 18; i++)
+        if (abilities[i] == 1)
+            count++;
+    total = count;
+    for (i = 0; i < 5; i++)
+        if (abilities[g_M2DE8[realms[i]]] == 1)
+            total++;
+    if (abilities[9] == 1)
+        total += 2;
+    g_M8E94 = 11 - total - g_9ECA[0].f_5A[3] - g_9ECA[0].f_5A[4] - g_9ECA[0].f_5A[2]
+        - g_9ECA[0].f_5A[0] - g_9ECA[0].f_5A[1];
+    before = g_M8E94;
+    for (i = 0; i < 5; i++) {
+        if (g_M8E0C[i] == sel) {
+            switch (i) {
+            case 0:
+                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[3];
+                for (j = 0; j < g_M8DE0 / 8; j++) {
+                    if (g_9ECA[0].f_5A[4] != 0)
+                        break;
+                    if (g_M8E94 == 0)
+                        break;
+                    g_M8E94--;
+                }
+                g_9ECA[0].f_5A[3] = j;
+                if (g_M8DE0 / 8 == j && g_M8E94 == before && g_M8E94 == 0)
+                    g_M8E94 = -1;
+                break;
+            case 1:
+                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[4];
+                for (j = 0; j < g_M8DDE / 8; j++) {
+                    if (g_9ECA[0].f_5A[3] != 0)
+                        break;
+                    if (g_M8E94 == 0)
+                        break;
+                    g_M8E94--;
+                }
+                g_9ECA[0].f_5A[4] = j;
+                if (g_M8DDE / 8 == j && g_M8E94 == before && g_M8E94 == 0)
+                    g_M8E94 = -1;
+                break;
+            case 2:
+                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[2];
+                for (j = 0; j < g_M8DDC / 8; j++) {
+                    if (g_M8E94 == 0)
+                        break;
+                    g_M8E94--;
+                }
+                g_9ECA[0].f_5A[2] = j;
+                if (g_M8DDC / 8 == j && g_M8E94 == before && g_M8E94 == 0)
+                    g_M8E94 = -1;
+                break;
+            case 3:
+                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[0];
+                for (j = 0; j < g_M8DDA / 8; j++) {
+                    if (g_M8E94 == 0)
+                        break;
+                    g_M8E94--;
+                }
+                g_9ECA[0].f_5A[0] = j;
+                if (g_M8DDA / 8 == j && g_M8E94 == before && g_M8E94 == 0)
+                    g_M8E94 = -1;
+                break;
+            case 4:
+                g_M8E94 = g_M8E94 + g_9ECA[0].f_5A[1];
+                for (j = 0; j < g_M8DD8 / 8; j++) {
+                    if (g_M8E94 == 0)
+                        break;
+                    g_M8E94--;
+                }
+                g_9ECA[0].f_5A[1] = j;
+                if (g_M8DD8 / 8 == j && g_M8E94 == before && g_M8E94 == 0)
+                    g_M8E94 = -1;
+                break;
+            }
+            if (g_M8E94 == 0 && before == g_M8E94 && g_M8E98 != sel)
+                g_M8D50 = 5;
+            if (g_M8E94 < 0)
+                g_M8E94 = 0;
+        }
+    }
+    g_M8E98 = sel;
+    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+        FUN_13913(i * 8 + 0xC5, 0x31, g_M8DE6[g_M8D7E[i]]);
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+        FUN_13913(i * 8 + 0xC5, 0x4B, g_M8DE6[g_M8D68[i] + 9]);
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+        FUN_13913(i * 8 + 0xC5, 0x65, g_M8DE6[g_M8DC0[i] + 12]);
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+        FUN_13913(i * 8 + 0xC5, 0x7F, g_M8DE6[g_M8D94[i] + 6]);
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+        FUN_13913(i * 8 + 0xC5, 0x99, g_M8DE6[g_M8DAA[i] + 3]);
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
+        x += 8;
+    }
+    if (g_M8EAA != 0) {
+        if (sel == g_M8E92)
+            FUN_13913(0xFD, 0xB7, g_M5CB0);
+        else
+            FUN_13913(0xFC, 0xB6, g_M5CB0);
+    } else {
+        FUN_13913(0xFC, 0xB6, g_M8EAC);
+        if (sel == g_M8E92)
+            g_M8D50 = 1;
+    }
+    if (g_9ECA[0].f_5A[0] > 3) {
+        flags[13] = 1;
+        flags[3] = 1;
+        flags[16] = 1;
+    }
+    if (g_9ECA[0].f_5A[1] > 3) {
+        flags[14] = 1;
+        flags[3] = 1;
+        flags[16] = 1;
+    }
+    if (g_9ECA[0].f_5A[2] > 3) {
+        flags[12] = 1;
+        flags[3] = 1;
+        flags[16] = 1;
+    }
+    if (g_9ECA[0].f_5A[4] > 3) {
+        flags[15] = 1;
+        flags[3] = 1;
+        flags[16] = 1;
+    }
+    if (g_9ECA[0].f_5A[3] > 3) {
+        flags[8] = 1;
+        flags[3] = 1;
+        flags[16] = 1;
+    }
+    n0 = 0;
+    n1 = 0;
+    for (i = 0; i < 5; i++) {
+        if (g_9ECA[0].f_5A[i] > 0)
+            n0++;
+        if (g_9ECA[0].f_5A[i] > 1)
+            n1++;
+    }
+    if (n0 > 1)
+        flags[6] = 1;
+    if (n1 > 2)
+        flags[10] = 1;
+    for (i = 0; i < 5; i++)
+        if (abilities[g_M2DE8[realms[i]]] != 1 && g_M8E94 < 2)
+            flags[realms[i]] = 0;
+    if (abilities[9] != 1 && g_M8E94 < 3)
+        flags[7] = 0;
+    if (g_9ECA[0].f_5A[2] > 0 && g_9ECA[0].f_5A[1] > 0 && g_9ECA[0].f_5A[0] > 0)
+        flags[17] = 1;
+    FUN_0DE88(0, 15);
+    for (j = 0; j < 2; j++) {
+        for (i = 0; i < 6; i++) {
+            if (abilities[g_M2DE8[i + j * 6]] == 1 && flags[i + j * 6] == 1 && g_M8E94 >= 0) {
+                FUN_0C6BD(0, c4);
+                FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+                FUN_0C6BD(0, c3);
+                FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[g_M2DE8[i + j * 6]]);
+                FUN_13913(j * 0x27 + 0xA5, i * 7 + 6, g_M8E96);
+            } else {
+                if (abilities[g_M2DE8[i + j * 6]] == 1) {
+                    if (flags[i + j * 6] == 0) {
+                        g_M8D50 = 3;
+                        g_M8D4E = g_M2DE8[i + j * 6];
+                    }
+                    abilities[g_M2DE8[i + j * 6]] = 0;
+                }
+                if (flags[i + j * 6] == 1 && count < 6 && g_M8E94 > 0) {
+                    FUN_0C6BD(0, c4);
+                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+                    FUN_0C6BD(0, c1);
+                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[g_M2DE8[i + j * 6]]);
+                } else {
+                    if (flags[i + j * 6] == 1)
+                        flags[i + j * 6] = 0;
+                    FUN_0C6BD(0, c4);
+                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+                    FUN_0C6BD(0, c2);
+                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[g_M2DE8[i + j * 6]]);
+                }
+            }
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (abilities[g_M2DE8[12 + i]] == 1 && flags[12 + i] == 1 && g_M8E94 >= 0) {
+            FUN_0C6BD(0, c4);
+            FUN_0CC63(0x105, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+            FUN_0C6BD(0, c3);
+            FUN_0CC63(0x104, i * 7 + 5, g_M1F96[g_M2DE8[12 + i]]);
+            FUN_13913(0xFE, i * 7 + 6, g_M8E96);
+        } else {
+            if (abilities[g_M2DE8[12 + i]] == 1) {
+                if (flags[12 + i] == 0) {
+                    g_M8D50 = 3;
+                    g_M8D4E = g_M2DE8[12 + i];
+                }
+                abilities[g_M2DE8[12 + i]] = 0;
+            }
+            if (flags[12 + i] == 1 && count < 6 && g_M8E94 > 0) {
+                FUN_0C6BD(0, c4);
+                FUN_0CC63(0x105, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+                FUN_0C6BD(0, c1);
+                FUN_0CC63(0x104, i * 7 + 5, g_M1F96[g_M2DE8[12 + i]]);
+            } else {
+                if (flags[12 + i] == 1)
+                    flags[12 + i] = 0;
+                FUN_0C6BD(0, c4);
+                FUN_0CC63(0x105, i * 7 + 6, g_M1F96[g_M2DE8[i + j * 6]]);
+                FUN_0C6BD(0, c2);
+                FUN_0CC63(0x104, i * 7 + 5, g_M1F96[g_M2DE8[12 + i]]);
+            }
+        }
+    }
+    itoa(g_M8E94, text, 10);
+    strcat(text, " picks");
+    if (g_M8E94 == 0)
+        g_M8EAA = 1;
+    else
+        g_M8EAA = 0;
+    FUN_0DE88(3, 15);
+    FUN_0C6BD(3, lo);
+    FUN_0CA11(0xDE, 0xBA, text);
+    FUN_0C6BD(3, hi);
+    FUN_0CA11(0xDD, 0xB9, text);
+    FUN_0DE88(4, 15);
+    FUN_0C6BD(4, hi);
+    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0C6BD(4, lo);
+    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    FUN_M32DAA();
 }
+
+char g_M2FB2[0x8C] = {
+    0x03, 0x00, 0x04, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x1a, 0x00, 0x4d, 0x00,
+    0x80, 0x00, 0x25, 0x00, 0x58, 0x00, 0x8b, 0x00, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb,
+    0xbb, 0xbb, 0x1a, 0x00, 0x4d, 0x00, 0x80, 0x00, 0x25, 0x00, 0x58, 0x00, 0x8b, 0x00, 0x19, 0x32,
+    0x16, 0xb2, 0x10, 0x10, 0x43, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x55, 0x6e,
+    0x63, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x00, 0x00, 0x52, 0x61, 0x72, 0x65, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x56, 0x65, 0x72, 0x79, 0x20, 0x52, 0x61, 0x72, 0x65, 0x00, 0x4e, 0x61, 0x74, 0x75,
+    0x72, 0x65, 0x00, 0x00, 0x00, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x00, 0x00, 0x00,
+    0x43, 0x68, 0x61, 0x6f, 0x73, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4c, 0x69, 0x66, 0x65, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x44, 0x65, 0x61, 0x74, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+char g_M303E[0x12] = {
+    0x57, 0x49,
+    0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
+};
 
 int far FUN_M343CF(void)
 {
