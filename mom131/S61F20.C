@@ -1,4 +1,5 @@
-/* FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
+/* FUN_62617 builds in g_C2FC the "Inside you find ..." list of a g_9CC0 record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
+   FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62B5C increments a count and appends a list separator when needed.
    FUN_62B1B adds a g_9CC0 record's f_0A and f_0C amounts to the supplied player.
@@ -70,21 +71,121 @@ void far FUN_623EE(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0);
 }
 
-void far FUN_62617(void)
+void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)
 {
-    "Inside you find ";
-    "absolutely nothing";
-    " gold";
-    " mana crystals";
-    "a prisoner";
-    " spell";
-    " spell book";
-    "a retort of ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int i;
+    register int total = p6;
+    char *buf;
+    char *names[3];
+    int cnt[3];
+    int h;
+    int n;
+    int found;
+    char name[30];
+
+    g_C2FC = FUN_07AD2(500);
+    buf = FUN_07B09(100);
+    for (i = 0; i < 3; i++)
+        names[i] = FUN_07B09(20);
+    h = FUN_08266("RELOAD", 20, g_998E);
+    FUN_06637(g_C2FC, "Inside you find ");
+    if (total < 1)
+        FUN_065FE(g_C2FC, "absolutely nothing");
+    found = 0;
+    if (g_9CC0[idx].f_0A > 1) {
+        FUN_62B5C(&found, total, g_C2FC);
+        FUN_05CD0(g_9CC0[idx].f_0A, buf, 10);
+        FUN_065FE(g_C2FC, buf);
+        FUN_065FE(g_C2FC, " gold");
+    }
+    if (g_9CC0[idx].f_0C > 1) {
+        FUN_62B5C(&found, total, g_C2FC);
+        FUN_05CD0(g_9CC0[idx].f_0C, buf, 10);
+        FUN_065FE(g_C2FC, buf);
+        FUN_065FE(g_C2FC, " mana crystals");
+    }
+    if (prisoner != -1) {
+        FUN_62B5C(&found, total, g_C2FC);
+        FUN_065FE(g_C2FC, "a prisoner");
+    }
+    if (spell > -1) {
+        FUN_62B5C(&found, total, g_C2FC);
+        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_065FE(g_C2FC, FUN_62B9B((int)name));
+        FUN_065FE(g_C2FC, " ");
+        FUN_065FE(g_C2FC, name);
+        FUN_065FE(g_C2FC, " spell");
+    }
+    if (count > 0) {
+        cnt[0] = 1;
+        cnt[1] = 1;
+        if (count > 1 && ids[0] == ids[1]) {
+            cnt[0] = 2;
+            cnt[1] = -1;
+            count--;
+            total--;
+        }
+        for (i = 0; i < count; i++) {
+            FUN_62B5C(&found, total, g_C2FC);
+            if (ids[i] < 100) {
+                FUN_05CD0(cnt[i], buf, 10);
+                FUN_065FE(g_C2FC, buf);
+                FUN_065FE(g_C2FC, " ");
+                FUN_065FE(g_C2FC, g_1EDA[ids[i]]);
+                FUN_065FE(g_C2FC, " spell book");
+                if (cnt[i] > 1)
+                    FUN_065FE(g_C2FC, g_4B51);
+            } else {
+                FUN_065FE(g_C2FC, "a retort of ");
+                FUN_065FE(g_C2FC, g_0130[ids[i] - 100]);
+            }
+        }
+    }
+    n = g_9CC0[idx].f_10;
+    if (n > 0) {
+        cnt[0] = -1;
+        cnt[1] = -1;
+        cnt[2] = -1;
+        for (i = 0; i < n; i++) {
+            cnt[i] = 1;
+            FUN_06637(names[i], FUN_8BC18(items[i]));
+        }
+        if (cnt[1] != -1 && FUN_06659(names[0], names[1]) == 0) {
+            cnt[0]++;
+            cnt[1] = -1;
+        }
+        if (cnt[2] != -1 && FUN_06659(names[0], names[2]) == 0) {
+            cnt[0]++;
+            cnt[2] = -1;
+        }
+        if (cnt[1] != -1 && cnt[2] != -1 && FUN_06659(names[1], names[2]) == 0) {
+            cnt[1]++;
+            cnt[2] = -1;
+        }
+        for (i = 0; i < n; i++) {
+            if (cnt[i] == -1)
+                total--;
+        }
+        for (i = 0; i < n; i++) {
+            if (cnt[i] == -1)
+                continue;
+            FUN_62B5C(&found, total, g_C2FC);
+            if (cnt[i] > 1) {
+                FUN_05CD0(cnt[i], buf, 10);
+                FUN_065FE(g_C2FC, buf);
+                FUN_065FE(g_C2FC, " ");
+                FUN_065FE(g_C2FC, names[i]);
+                FUN_065FE(g_C2FC, g_4B51);
+            } else {
+                FUN_06637(buf, names[i]);
+                FUN_065FE(g_C2FC, FUN_62B9B((int)buf));
+                FUN_065FE(g_C2FC, " ");
+                FUN_065FE(g_C2FC, buf);
+            }
+        }
+    }
+    FUN_065FE(g_C2FC, ".");
+    FUN_D0744(0xBE, p2, 3, g_C2FC, 0, h, 2, 8, 0, 0, 0, 2, 0);
 }
 
 void far FUN_62B1B(int p1, int p2)
