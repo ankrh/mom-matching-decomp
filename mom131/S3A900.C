@@ -50,7 +50,7 @@ char g_9C77;
 unsigned char g_9C78[20];
 char g_9C8C;
 int g_9C8E;
-char far *g_9C90;
+struct s_9C90 far *g_9C90;
 unsigned far *g_9C94[2];
 char far *g_9C9C;
 char far *g_9CA0;

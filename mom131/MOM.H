@@ -2698,7 +2698,7 @@ extern unsigned char far *g_9CA8;
 extern struct s_9CA4 far *g_9CA4;
 extern char far *g_9CA0, far *g_9C9C;
 extern unsigned far *g_9C94[];
-extern char far *g_9C90;
+extern struct s_9C90 far *g_9C90;
 extern int g_9C8E;
 extern char g_9C8C;
 extern unsigned char g_9C78[];

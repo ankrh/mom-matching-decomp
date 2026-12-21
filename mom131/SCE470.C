@@ -41,20 +41,20 @@ int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     if (p19 == 0) {
         p15 = 0;
     } else {
-        for (i = 0; i < 140 && ((struct s_9C90 far *)g_9C90)[i].f_00 != -1; i++) {
-            if (((struct s_9C90 far *)g_9C90)[i].f_00 == p7 &&
-                ((struct s_9C90 far *)g_9C90)[i].f_02 == p8 &&
-                ((struct s_9C90 far *)g_9C90)[i].f_04 == p9 &&
-                ((struct s_9C90 far *)g_9C90)[i].f_06 == p10 &&
-                ((struct s_9C90 far *)g_9C90)[i].f_08 == p11)
+        for (i = 0; i < 140 && g_9C90[i].f_00 != -1; i++) {
+            if (g_9C90[i].f_00 == p7 &&
+                g_9C90[i].f_02 == p8 &&
+                g_9C90[i].f_04 == p9 &&
+                g_9C90[i].f_06 == p10 &&
+                g_9C90[i].f_08 == p11)
                 g_6F76 = i;
         }
         if (g_6F76 != -1) {
-            FUN_10336(p12, ((struct s_9C90 far *)g_9C90)[g_6F76].f_0C, ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
-            FUN_10336(p13, ((struct s_9C90 far *)g_9C90)[g_6F76].f_2F, ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
-            FUN_10336(p14, ((struct s_9C90 far *)g_9C90)[g_6F76].f_52, ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
+            FUN_10336(p12, g_9C90[g_6F76].f_0C, g_9C90[g_6F76].f_0A);
+            FUN_10336(p13, g_9C90[g_6F76].f_2F, g_9C90[g_6F76].f_0A);
+            FUN_10336(p14, g_9C90[g_6F76].f_52, g_9C90[g_6F76].f_0A);
             g_CA8A++;
-            return ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A;
+            return g_9C90[g_6F76].f_0A;
         } else {
             g_CA8C++;
         }
@@ -258,7 +258,7 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 void far FUN_CF036(void)
 {
     if (g_6EE8[5][2][3] > 0 && g_6EE8[5][2][3] < 140)
-        ((struct s_9C90 far *)g_9C90)[g_6EE8[5][2][3]].f_00 = -1;
+        g_9C90[g_6EE8[5][2][3]].f_00 = -1;
 }
 
 int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
@@ -277,29 +277,29 @@ int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * 
     if (first == -1 || last == -1 || last <= first)
         return 0;
     for (i = 0; i < 140 && g_6F76 == -1; i++) {
-        if (((struct s_9C90 far *)g_9C90)[i].f_00 == -1)
+        if (g_9C90[i].f_00 == -1)
             g_6F76 = i;
     }
     if (g_6F76 == -1)
         return 0;
     found = 0;
     for (i = 0; i < 140 && found == 0; i++) {
-        if (((struct s_9C90 far *)g_9C90)[i].f_00 == p2 &&
-            ((struct s_9C90 far *)g_9C90)[i].f_02 == p3 &&
-            ((struct s_9C90 far *)g_9C90)[i].f_04 == p4 &&
-            ((struct s_9C90 far *)g_9C90)[i].f_06 == p5)
+        if (g_9C90[i].f_00 == p2 &&
+            g_9C90[i].f_02 == p3 &&
+            g_9C90[i].f_04 == p4 &&
+            g_9C90[i].f_06 == p5)
             found = 1;
     }
     if (found == 1)
         return 0;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_00 = p2;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_02 = p3;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_04 = p4;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_06 = p5;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_08 = p6;
-    ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A = last - first;
-    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_0C, &p7[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
-    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_2F, &p8[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
-    FUN_10336(((struct s_9C90 far *)g_9C90)[g_6F76].f_52, &p9[first + 1], ((struct s_9C90 far *)g_9C90)[g_6F76].f_0A);
+    g_9C90[g_6F76].f_00 = p2;
+    g_9C90[g_6F76].f_02 = p3;
+    g_9C90[g_6F76].f_04 = p4;
+    g_9C90[g_6F76].f_06 = p5;
+    g_9C90[g_6F76].f_08 = p6;
+    g_9C90[g_6F76].f_0A = last - first;
+    FUN_10336(g_9C90[g_6F76].f_0C, &p7[first + 1], g_9C90[g_6F76].f_0A);
+    FUN_10336(g_9C90[g_6F76].f_2F, &p8[first + 1], g_9C90[g_6F76].f_0A);
+    FUN_10336(g_9C90[g_6F76].f_52, &p9[first + 1], g_9C90[g_6F76].f_0A);
 }
 
