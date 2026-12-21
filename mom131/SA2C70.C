@@ -6,6 +6,7 @@
  * FUN_A3846: insertion-sorts player p1's first p2 f_34 spells by ascending cost (g_912C f_1C divided by a per-realm value b + b*FUN_972A8/100 from FUN_96F84, undivided where that is 0).
  * FUN_A3B11: raises player p1's f_5A[p2] (unless it is already 10) after marking random unset f_264[p2] entries 1 in each group of ten, as many per group as a per-level quota gives; then calls FUN_A2C70.
  * FUN_A3CFC: applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.
+ * FUN_A3D26: returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.
  */
 #include "MOM.H"
 int far FUN_A2C70(int p1)
@@ -351,10 +352,71 @@ void far FUN_A3CFC(int p1)
     FUN_BE765(p1, 0xD3, 0);
 }
 
-void far FUN_A3D26(int p1, int p2)
+int far FUN_A3D26(int p1, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int val;
+    int found[4];
+    char name;
+    int msg;
+    int k;
+    unsigned char list[60];
+    int i;
+
+    if (p1 == 5 || p2 == 5) {
+        return 0;
+    }
+    count = FUN_A3252(p1, p2, 0, list);
+    i = 0;
+    while (i < count && i < 2) {
+        k = FUN_0FFA8(count) - 1;
+        val = list[k];
+        if (val != 0) {
+            FUN_BE765(p1, val, 0);
+            list[k] = 0;
+            found[i] = val;
+            i++;
+        }
+    }
+    if (p1 == 0) {
+        FUN_4A5D0();
+        FUN_B16B3();
+        FUN_127E3();
+        FUN_1291A();
+        switch (i) {
+        case 0:
+            FUN_06637(g_C7FC, "You find no new spells in the ruins.");
+            break;
+        case 1:
+            FUN_06637(g_C7FC, "You found a ");
+            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell in the ruins.");
+            break;
+        case 2:
+            FUN_06637(g_C7FC, "You found a ");
+            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell and a ");
+            FUN_08211(name, 0, &g_912C[found[1]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell in the ruins.");
+            break;
+        case 3:
+            FUN_06637(g_C7FC, "You found a ");
+            FUN_08211(name, 0, &g_912C[found[0]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell, a ");
+            FUN_08211(name, 0, &g_912C[found[1]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell and a ");
+            FUN_08211(name, 0, &g_912C[found[2]]);
+            FUN_065FE(g_C7FC, (char *)name);
+            FUN_065FE(g_C7FC, " spell in the ruins.");
+            break;
+        }
+        msg = FUN_08283("Spellscr", 0x3C, g_998E);
+        FUN_D0CC4(0, 0x28, 2, g_C7FC, 0, msg, 0, 9, 0, 0, 0, 1, 0);
+    }
 }
 

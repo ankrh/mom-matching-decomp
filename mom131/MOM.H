@@ -3141,7 +3141,7 @@ void far FUN_6E000(int, int, int);
 int far FUN_6E3DC(int, int);
 int far FUN_6F48A(int, int);
 void far FUN_6EE2F(int);
-void far FUN_A3D26(int, int);
+int far FUN_A3D26(int, int);
 void far FUN_6E80F(void);
 void far FUN_95BA0(int);
 void far FUN_963F8(int *);
