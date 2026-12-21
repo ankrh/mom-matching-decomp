@@ -2631,7 +2631,7 @@ void far FUN_53E75(int, int, int, int, int, int);
 void far FUN_422A0(int, int *, int *);
 extern int g_9540, g_979E, g_97A0;
 extern int g_97A4[];
-void far FUN_541D9();
+void far FUN_541D9(int, int, int);
 void far FUN_7B484(int);
 void far FUN_5C1E0();
 int far FUN_1A15E(void);

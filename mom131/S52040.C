@@ -10,6 +10,7 @@
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_53E75: draws up to 8 entries (4 on the first page when g_C178 is 1) of an s_5DDD5 list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
  * FUN_54033: creates the click areas for the s_5DDD5 list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in g_C1BA/g_C1B4 for -99 entries, else in g_C1D0/g_C1C0 with the entry's f_4B0 kept in g_C194.
+ * FUN_541D9: initializes and fills g_BB7A entries from the current page of the list.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
  * FUN_543D4: handles list navigation and determines the number of entries to display.
@@ -804,10 +805,31 @@ void far FUN_54033(int x, int y, int list, int count, int start)
     }
 }
 
-void far FUN_541D9()
+void far FUN_541D9(int list, int count, int start)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int n;
+    register int i;
+    register int base = start;
+    if (g_C18E != 1) {
+        g_BB7A[base + 7].f_00 = -1;
+        g_BB7A[base + 8].f_00 = -1;
+    }
+    n = 8;
+    if (g_C18C + n > count)
+        n = count - g_C18C;
+    if (g_C18C == 0 && g_C178 == 1)
+        n = 4;
+    for (i = 0; i < 12; i++)
+        g_BB7A[base + i + 11].f_00 = -1;
+    for (i = 0; i < n; i++) {
+        if (((struct s_5DDD5 *)list)->f_4B0[i + g_C18C] == -99L) {
+            if (((struct s_5DDD5 *)list)->f_5A0[i + g_C18C] < 0)
+                g_BB7A[base + i + 11].f_00 = FUN_02CC8(((struct s_5DDD5 *)list)->f_5A0[i + g_C18C]);
+        } else if (g_C18C == 0 && g_C178 == 1)
+            g_BB7A[base + i + 11].f_00 = ((struct s_5DDD5 *)list)->f_5A0[i + g_C18C];
+        else
+            g_BB7A[base + i + 15].f_00 = ((struct s_5DDD5 *)list)->f_5A0[i + g_C18C];
+    }
 }
 
 void far FUN_54314(register int x, register int y)
