@@ -145,13 +145,13 @@ void far FUN_CAE63(int p1)
         }
     }
     for (i = 0; i < 30; i++) {
-        plane = g_9CCC[i].f_02;
-        area = g_9CD0[plane][g_9CCC[i].f_01][g_9CCC[i].f_00];
+        plane = magic_nodes[i].plane;
+        area = g_9CD0[plane][magic_nodes[i].y][magic_nodes[i].x];
         if (area < 60) {
-            if (g_9CCC[i].f_03 == p1)
-                g_90FA[plane][area] += g_9CCC[i].f_04 * (g_BD98 + 1) * 2;
+            if (magic_nodes[i].owner == p1)
+                g_90FA[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
             else
-                g_90F6[plane][area] += g_9CCC[i].f_04 * (g_BD98 + 1) * 2;
+                g_90F6[plane][area] += magic_nodes[i].power * (g_BD98 + 1) * 2;
         }
     }
     for (plane = 0; plane < 2; plane++) {

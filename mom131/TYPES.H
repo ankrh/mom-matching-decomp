@@ -339,15 +339,15 @@ struct Fortress_Site {
     char plane;                         /* 0 Arcanus, 1 Myrror */
     char active;                         /* 1 standing, 0 fallen or none */
 };
-struct s_9CCC {
-    signed char f_00;
-    signed char f_01;
-    signed char f_02;
-    signed char f_03;
-    signed char f_04;
-    signed char f_05[0x19 - 0x05];
-    signed char f_19[0x2D - 0x19];
-    signed char f_2D;
+struct Magic_Node {
+    signed char x;
+    signed char y;
+    signed char plane;
+    signed char owner;                  /* -1 none */
+    signed char power;                  /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
+    signed char aura_x[0x19 - 0x05];     /* map column of each aura square, the first the node's own */
+    signed char aura_y[0x2D - 0x19];     /* map row of each aura square */
+    signed char type;                  /* 0 sorcery, 1 nature, 2 chaos */
     signed char f_2E;
     char pad2F;
 };

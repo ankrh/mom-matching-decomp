@@ -7,7 +7,7 @@ unsigned (far *g_9CDC)[40][60];
 char far *g_9CD8;
 char far *g_9CD4;
 unsigned char (far *g_9CD0)[40][60];
-struct s_9CCC far *g_9CCC;
+struct Magic_Node far *magic_nodes;
 struct Fortress_Site far *wizard_fortresses;
 struct s_9CC4 far *g_9CC4;
 struct s_9CC0 far *g_9CC0;
@@ -139,7 +139,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CD8, 0x60, 2, handle);
     FUN_09447(g_9CD4, 0x60, 2, handle);
     FUN_09447(g_9CD0, 0x960, 2, handle);
-    FUN_09447(g_9CCC, 0x30, 30, handle);
+    FUN_09447(magic_nodes, 0x30, 30, handle);
     FUN_09447(wizard_fortresses, 4, 6, handle);
     FUN_09447(g_9CC4, 4, 6, handle);
     FUN_09447(g_9CC0, 0x18, 0x66, handle);
@@ -197,7 +197,7 @@ void far FUN_38388(int p1)
     FUN_09418(g_9CD8, 0x60, 2, handle);
     FUN_09418(g_9CD4, 0x60, 2, handle);
     FUN_09418(g_9CD0, 0x960, 2, handle);
-    FUN_09418(g_9CCC, 0x30, 30, handle);
+    FUN_09418(magic_nodes, 0x30, 30, handle);
     FUN_09418(wizard_fortresses, 4, 6, handle);
     FUN_09418(g_9CC4, 4, 6, handle);
     FUN_09418(g_9CC0, 0x18, 0x66, handle);

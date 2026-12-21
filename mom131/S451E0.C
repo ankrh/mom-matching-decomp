@@ -9,7 +9,7 @@
    FUN_456D0: checks the listed units for a type flag and sets g_C04E when their location passes FUN_5BEBE.
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
-   FUN_457A2: finds the first g_9CCC record matching coordinates and plane.
+   FUN_457A2: finds the first magic_nodes record matching coordinates and plane.
    FUN_45805: if the first of p1 units in p2 stands on one of the six g_9CC4 records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for g_BD8C; otherwise moves flagged units to plane p3 and clears their flag.
    FUN_459C4: updates unit plane flags for coordinates matching the six g_9CC4 records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
@@ -186,9 +186,9 @@ int far FUN_457A2(int p1, int p2, int p3)
     register int found, i;
     found = -1;
     for (i = 0; i < 30 && found == -1; i++) {
-        if (g_9CCC[i].f_02 == p3 &&
-            g_9CCC[i].f_00 == p1 &&
-            g_9CCC[i].f_01 == p2)
+        if (magic_nodes[i].plane == p3 &&
+            magic_nodes[i].x == p1 &&
+            magic_nodes[i].y == p2)
             found = i;
     }
     return found;

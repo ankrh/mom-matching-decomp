@@ -5,7 +5,7 @@
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * FUN_7090B finds a g_9CC0 site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
- * FUN_70B11 finds a g_9CCC magic node at x, y, plane, copies its realm name and its warped/guardian state, or its g_9CC0 site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
+ * FUN_70B11 finds a magic_nodes magic node at x, y, plane, copies its realm name and its warped/guardian state, or its g_9CC0 site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
@@ -457,8 +457,8 @@ int far FUN_70B11(int x, int y, int plane)
 
     result = 0;
     for (i = 0; i < 30 && result == 0; i++) {
-        if (g_9CCC[i].f_02 == plane && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y) {
-            switch (g_9CCC[i].f_2D) {
+        if (magic_nodes[i].plane == plane && magic_nodes[i].x == x && magic_nodes[i].y == y) {
+            switch (magic_nodes[i].type) {
             case 0:
                 strcpy(g_C5DA, "Sorcery Node");
                 break;
@@ -471,10 +471,10 @@ int far FUN_70B11(int x, int y, int plane)
             }
             strcpy(g_C5D8, "");
             strcpy(g_C5D6, "");
-            if (g_9CCC[i].f_03 != -1) {
-                if (g_9CCC[i].f_2E & 1)
+            if (magic_nodes[i].owner != -1) {
+                if (magic_nodes[i].f_2E & 1)
                     strcpy(g_C5D8, "Warped");
-                else if (g_9CCC[i].f_2E & 2)
+                else if (magic_nodes[i].f_2E & 2)
                     strcpy(g_C5D8, "Guardian Spirit");
                 else
                     strcpy(g_C5D8, "Magic Spirit");

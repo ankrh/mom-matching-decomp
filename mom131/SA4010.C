@@ -20,7 +20,7 @@
    unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
    while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
-   FUN_A5052: picks a g_9CCC node for spell 0xBA (FUN_50200 for player 0, re-asking with message
+   FUN_A5052: picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message
    0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
    FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
    else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
@@ -378,13 +378,13 @@ int far FUN_A5052(int p)
         while (done == 0 && r == 1) {
             r = FUN_50200(7, &node, &d, &c, &b, &a, "Warp Node");
             if (r == 1) {
-                if (g_9CCC[node].f_2E & 1) {
+                if (magic_nodes[node].f_2E & 1) {
                     FUN_08C3F("message", 0, g_C7FC, 0x1E, 1, 0x96);
                     FUN_CF636(g_C7FC);
-                } else if (g_9CCC[node].f_03 == -1) {
+                } else if (magic_nodes[node].owner == -1) {
                     FUN_08C3F("message", 0, g_C7FC, 0x1F, 1, 0x96);
                     FUN_CF636(g_C7FC);
-                } else if (g_9CCC[node].f_03 == 0) {
+                } else if (magic_nodes[node].owner == 0) {
                     FUN_08C3F("message", 0, g_C7FC, 0x20, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
@@ -396,19 +396,19 @@ int far FUN_A5052(int p)
         r = FUN_E1AEB(&node, 0xBA);
     }
     if (r == 1) {
-        if (p == 0 || g_9CCC[node].f_03 == 0 ||
+        if (p == 0 || magic_nodes[node].owner == 0 ||
             (g_BDB8 == 1 &&
-             g_9CB0[g_9CCC[node].f_02][g_9CCC[node].f_01][g_9CCC[node].f_00] != 0 &&
+             g_9CB0[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B1D29(0xBA);
             FUN_B1A03(0xBA);
-            FUN_B1D9F(g_9CCC[node].f_00, g_9CCC[node].f_01, g_9CCC[node].f_02);
+            FUN_B1D9F(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             FUN_07CF0(g_998E);
         }
-        g_9CCC[node].f_2E = g_9CCC[node].f_2E | 1;
+        magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;
         FUN_B16B3();
     }
     return r;

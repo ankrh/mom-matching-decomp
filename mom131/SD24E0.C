@@ -8,7 +8,7 @@
  * FUN_D2954: for each city_list record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2BC3: for each of the 6 g_9CC4 records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2D04: for each of the 0x66 g_9CC0 records on the plane with f_03 == 1 and f_04 > 3 whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
- * FUN_D2E21: for each of the 30 g_9CCC records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
+ * FUN_D2E21: for each of the 30 magic_nodes records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
  * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no city_list record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no city_list record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
@@ -460,7 +460,7 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D2E21: game logic. Draws the nodes (the 30 g_9CCC records) that have an owner, while g_BDBE
+ * FUN_D2E21: game logic. Draws the nodes (the 30 magic_nodes records) that have an owner, while g_BDBE
  * is 1: each of a node's f_04 aura squares (f_05[j], f_19[j]) that is explored and in the map
  * window as the owner's aura picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6. A
  * warped node (f_2E bit 0) also gets, on its first square, picture g_CB5E distorted through
@@ -485,18 +485,18 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     long saved;
 
     for (i = 0; i < 30; i++) {
-        if (g_9CCC[i].f_02 != plane)
+        if (magic_nodes[i].plane != plane)
             continue;
-        owner = g_9CCC[i].f_03;
+        owner = magic_nodes[i].owner;
         if (owner == -1)
             continue;
         if (g_BDBE != 1)
             continue;
         pic = g_CB82[wizard_records[owner].banner];
-        n = g_9CCC[i].f_04;
-        for (j = 0; j < g_9CCC[i].f_04; j++) {
-            x = g_9CCC[i].f_05[j];
-            y = g_9CCC[i].f_19[j];
+        n = magic_nodes[i].power;
+        for (j = 0; j < magic_nodes[i].power; j++) {
+            x = magic_nodes[i].aura_x[j];
+            y = magic_nodes[i].aura_y[j];
             if (g_9CB0[plane][y][x] != 0) {
                 x = x - x0;
                 if (x < 0)
@@ -510,9 +510,9 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 }
             }
         }
-        if ((g_9CCC[i].f_2E & 1) > 0) {
-            x = g_9CCC[i].f_05[0];
-            y = g_9CCC[i].f_19[0];
+        if ((magic_nodes[i].f_2E & 1) > 0) {
+            x = magic_nodes[i].aura_x[0];
+            y = magic_nodes[i].aura_y[0];
             if (g_9CB0[plane][y][x] == 0)
                 continue;
             x = x - x0;

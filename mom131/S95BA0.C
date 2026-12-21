@@ -1,6 +1,6 @@
 /* FUN_95BA0: recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner
    other than 0 or 5 scales each by its g_1FEA[g_BD96] percent.
-   FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
+   FUN_95E3B: totals each player's f_26 income from the magic_nodes sites (halved or doubled by the
    g_9998 conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds city_list
    f_62 and f_28, clamping at 0.
    FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, hero_stats flags, f_17), scaled by g_BD96.
@@ -80,41 +80,41 @@ void far FUN_95E3B(void)
     if (g_9998->f_60 == 2)
         return;
     for (i = 0; i < 30; i++) {
-        if (g_9CCC[i].f_03 > -1) {
-            owner = g_9CCC[i].f_03;
-            if ((g_9CCC[i].f_2E & 1) > 0) {
+        if (magic_nodes[i].owner > -1) {
+            owner = magic_nodes[i].owner;
+            if ((magic_nodes[i].f_2E & 1) > 0) {
                 wizard_records[owner].power -= 5;
             } else {
-                amount = g_9CCC[i].f_04 * (g_BD98 + 1) / 2;
+                amount = magic_nodes[i].power * (g_BD98 + 1) / 2;
                 if (g_9998->f_54 == 2) {
-                    if (g_9CCC[i].f_2D == 0)
+                    if (magic_nodes[i].type == 0)
                         amount /= 2;
-                    if (g_9CCC[i].f_2D == 1)
+                    if (magic_nodes[i].type == 1)
                         amount /= 2;
-                    if (g_9CCC[i].f_2D == 2)
+                    if (magic_nodes[i].type == 2)
                         amount *= 2;
                 }
                 if (g_9998->f_5C == 2) {
-                    if (g_9CCC[i].f_2D == 0)
+                    if (magic_nodes[i].type == 0)
                         amount *= 2;
-                    if (g_9CCC[i].f_2D == 1)
+                    if (magic_nodes[i].type == 1)
                         amount /= 2;
-                    if (g_9CCC[i].f_2D == 2)
+                    if (magic_nodes[i].type == 2)
                         amount /= 2;
                 }
                 if (g_9998->f_58 == 2) {
-                    if (g_9CCC[i].f_2D == 0)
+                    if (magic_nodes[i].type == 0)
                         amount /= 2;
-                    if (g_9CCC[i].f_2D == 1)
+                    if (magic_nodes[i].type == 1)
                         amount *= 2;
-                    if (g_9CCC[i].f_2D == 2)
+                    if (magic_nodes[i].type == 2)
                         amount /= 2;
                 }
-                if (g_9CCC[i].f_2D == 0 && wizard_records[owner].sorcery_mastery > 0)
+                if (magic_nodes[i].type == 0 && wizard_records[owner].sorcery_mastery > 0)
                     amount *= 2;
-                if (g_9CCC[i].f_2D == 2 && wizard_records[owner].chaos_mastery > 0)
+                if (magic_nodes[i].type == 2 && wizard_records[owner].chaos_mastery > 0)
                     amount *= 2;
-                if (g_9CCC[i].f_2D == 1 && wizard_records[owner].nature_mastery > 0)
+                if (magic_nodes[i].type == 1 && wizard_records[owner].nature_mastery > 0)
                     amount *= 2;
                 if (wizard_records[owner].node_mastery > 0)
                     amount *= 2;

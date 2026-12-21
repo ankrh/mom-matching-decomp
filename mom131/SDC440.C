@@ -73,7 +73,7 @@
    player p's wizard_fortresses site), then of the unit_list units there that pass the a/b/c/mask filters and
    unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
-   *out the g_9CCC node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
+   *out the magic_nodes node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
@@ -89,7 +89,7 @@
    own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a city_list record of owner 0 with f_4B (1 in 2
-   each), else owner's best f_2E-bit-1 g_9CCC node, else owner's city_list record with f_44/46/47/4A and
+   each), else owner's best f_2E-bit-1 magic_nodes node, else owner's city_list record with f_44/46/47/4A and
    the highest g_9128[i], else (if an owner-0 unit stands on wizard_fortresses[owner]'s terrain) unit_list at that
    last index (a quirk of the code), and returns 1; else 0.
    FUN_E3016: of the city_list records not owned by owner or 5, with g_9126[i] above the best so far and
@@ -335,7 +335,7 @@ int far FUN_DCE25(int p)
             flag = 1;
     if (flag == 0) {
         for (i = 0; i < 30 && g_D3EA == 0; i++)
-            if (g_9CCC[i].f_02 == plane && g_9CCC[i].f_03 != p)
+            if (magic_nodes[i].plane == plane && magic_nodes[i].owner != p)
                 g_D3EA = 1;
         if (g_D3EA == 1)
             w[1] += 30;
@@ -368,7 +368,7 @@ int far FUN_DCE25(int p)
                 w[4] += 300;
         }
         for (i = 0; i < 30; i++)
-            if (g_9CCC[i].f_03 == p && (g_9CCC[i].f_2E & 1) > 0)
+            if (magic_nodes[i].owner == p && (magic_nodes[i].f_2E & 1) > 0)
                 w[4] += 100;
         terrain = g_9CD0[wizard_fortresses[p].plane][wizard_fortresses[p].y][wizard_fortresses[p].x];
         for (i = 0; i < g_BD92; i++)
@@ -2179,8 +2179,8 @@ int far FUN_E1AEB(int *out, int spell)
     best = -1;
     max = 0;
     for (i = 0; i < 30; i++)
-        if (g_9CCC[i].f_03 == plane && g_9CCC[i].f_04 > max && (g_9CCC[i].f_2E & 1) == 1) {
-            max = g_9CCC[i].f_04;
+        if (magic_nodes[i].owner == plane && magic_nodes[i].power > max && (magic_nodes[i].f_2E & 1) == 1) {
+            max = magic_nodes[i].power;
             best = i;
         }
     if (best == -1)
@@ -2614,14 +2614,14 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     best_node = -1;
     max = 0;
     for (i = 0; i < 30; i++)
-        if (g_9CCC[i].f_03 == owner && (g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_04 > max) {
+        if (magic_nodes[i].owner == owner && (magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].power > max) {
             best_node = i;
-            max = g_9CCC[i].f_04;
+            max = magic_nodes[i].power;
         }
     if (best_node != -1) {
-        *out_x = g_9CCC[best_node].f_00;
-        *out_y = g_9CCC[best_node].f_01;
-        *out_plane = g_9CCC[best_node].f_02;
+        *out_x = magic_nodes[best_node].x;
+        *out_y = magic_nodes[best_node].y;
+        *out_plane = magic_nodes[best_node].plane;
         return 1;
     }
     best_stack = -1;

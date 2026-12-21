@@ -23,12 +23,12 @@
    * FUN_C5229 selects a random city name, retrying names already in use.
    FUN_M3D872(plane): gives each g_9CD0 region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via FUN_M3FA85, and a name via FUN_C5229.
    * FUN_M3EE54 builds two block grids for a map plane.
-   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
-   FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
+   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it to 0xA2 there.
+   FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
    FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
    FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
    * FUN_M3F68E writes a value to a square of g_9CB0 when its coordinates are within the 60 by 40 map.
-   FUN_M38575: places g_9CCC records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
+   FUN_M38575: places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of g_9CDC the nonzero g_9CD0 region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
@@ -37,11 +37,11 @@
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
    FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of city_list records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
-   * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane.
+   * FUN_M3FEBC checks whether any of the 30 magic_nodes records has the given coordinates and plane.
    * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates.
-   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and g_9CCC records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
+   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
-   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the g_9CC4 sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the g_9CCC records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
+   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the g_9CC4 sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
@@ -50,7 +50,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 int g_M8EB0[200];
@@ -254,7 +254,7 @@ void far FUN_M36BC5(void)
             if (FUN_10A48(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01, 60) < dist)
                 goto retry;
         for (i = 0; i < 30; i++)
-            if (FUN_10A48(x, y, g_9CCC[i].f_00, g_9CCC[i].f_01, 60) < 4)
+            if (FUN_10A48(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
                 goto retry;
         g_9CC4[n].f_00 = x;
         g_9CC4[n].f_01 = y;
@@ -300,8 +300,8 @@ again:
                 FUN_10A48(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < dist)
                 bad = 1;
         for (k = 0; k < 30; k++)
-            if (g_9CCC[k].f_02 == plane &&
-                FUN_10A48(x, y, g_9CCC[k].f_00, g_9CCC[k].f_01, 60) < dist2 / 2)
+            if (magic_nodes[k].plane == plane &&
+                FUN_10A48(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 6; k++)
             if (FUN_109FD(x, y, g_9CC4[k].f_00, g_9CC4[k].f_01) < dist2 / 2)
@@ -473,8 +473,8 @@ void far FUN_M3793E(int plane)
     n0 = 0;
     n1 = 0;
     for (i = 0; i < 30; i++) {
-        if (g_9CCC[i].f_02 == plane) {
-            switch (g_9CCC[i].f_2D) {
+        if (magic_nodes[i].plane == plane) {
+            switch (magic_nodes[i].type) {
             case 0:
                 n0++;
                 break;
@@ -518,19 +518,19 @@ void far FUN_M3793E(int plane)
     }
     while (add2 > 0) {
         idx = FUN_0FFA8(30) - 1;
-        if (g_9CCC[idx].f_02 == plane && g_9CCC[idx].f_2D == 0) {
-            g_9CCC[idx].f_2D = 2;
-            g_9CDC[plane][g_9CCC[idx].f_01][g_9CCC[idx].f_00] = 0xAA;
-            FUN_M38F59(plane, g_9CCC[idx].f_00, g_9CCC[idx].f_01);
+        if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
+            magic_nodes[idx].type = 2;
+            g_9CDC[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xAA;
+            FUN_M38F59(plane, magic_nodes[idx].x, magic_nodes[idx].y);
             add2--;
         }
     }
     while (add1 > 0) {
         idx = FUN_0FFA8(30) - 1;
-        if (g_9CCC[idx].f_02 == plane && g_9CCC[idx].f_2D == 0) {
-            g_9CCC[idx].f_2D = 1;
-            g_9CDC[plane][g_9CCC[idx].f_01][g_9CCC[idx].f_00] = 0xA9;
-            FUN_M38F59(plane, g_9CCC[idx].f_00, g_9CCC[idx].f_01);
+        if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
+            magic_nodes[idx].type = 1;
+            g_9CDC[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xA9;
+            FUN_M38F59(plane, magic_nodes[idx].x, magic_nodes[idx].y);
             add1--;
         }
     }
@@ -798,18 +798,18 @@ void far FUN_M38575(void)
         if (g_9CDC[0][y][x] == 0 && FUN_0FFA8(40) != 1)
             goto retry0;
         for (j = 0; j < i; j++)
-            if (FUN_10A48(x, y, g_9CCC[j].f_00, g_9CCC[j].f_01, 60) < 3)
+            if (FUN_10A48(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
                 goto retry0;
-        g_9CCC[i].f_00 = x;
-        g_9CCC[i].f_01 = y;
-        g_9CCC[i].f_02 = 0;
-        g_9CCC[i].f_2E = 0;
-        g_9CCC[i].f_03 = -1;
-        g_9CCC[i].f_04 = FUN_0FFA8(6) + 4;
-        FUN_M38A72(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, x, y);
+        magic_nodes[i].x = x;
+        magic_nodes[i].y = y;
+        magic_nodes[i].plane = 0;
+        magic_nodes[i].f_2E = 0;
+        magic_nodes[i].owner = -1;
+        magic_nodes[i].power = FUN_0FFA8(6) + 4;
+        FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (FUN_M38C0F(i) == 1)
             goto retry0;
-        FUN_M38CF9(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, g_9CCC[i].f_02, &g_9CCC[i].f_2D);
+        FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
     for (i = 16; i < 30; i++) {
     retry1:
@@ -836,19 +836,19 @@ void far FUN_M38575(void)
         if (g_9CDC[0][y][x] == 0 && FUN_0FFA8(25) != 1)
             goto retry1;
         for (j = 0; j < i; j++)
-            if (g_9CCC[j].f_02 == 1)
-                if (FUN_10A48(x, y, g_9CCC[j].f_00, g_9CCC[j].f_01, 60) < 3)
+            if (magic_nodes[j].plane == 1)
+                if (FUN_10A48(x, y, magic_nodes[j].x, magic_nodes[j].y, 60) < 3)
                     goto retry1;
-        g_9CCC[i].f_00 = x;
-        g_9CCC[i].f_01 = y;
-        g_9CCC[i].f_02 = 1;
-        g_9CCC[i].f_2E = 0;
-        g_9CCC[i].f_03 = -1;
-        g_9CCC[i].f_04 = FUN_0FFA8(11) + 9;
-        FUN_M38A72(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, x, y);
+        magic_nodes[i].x = x;
+        magic_nodes[i].y = y;
+        magic_nodes[i].plane = 1;
+        magic_nodes[i].f_2E = 0;
+        magic_nodes[i].owner = -1;
+        magic_nodes[i].power = FUN_0FFA8(11) + 9;
+        FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
         if (FUN_M38C0F(i) == 1)
             goto retry1;
-        FUN_M38CF9(g_9CCC[i].f_04, g_9CCC[i].f_05, g_9CCC[i].f_19, g_9CCC[i].f_02, &g_9CCC[i].f_2D);
+        FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
 }
 
@@ -901,16 +901,16 @@ int far FUN_M38C0F(int index)
     int count, first[20], second[20];
     register int i, j, k;
 
-    count = g_9CCC[index].f_04;
+    count = magic_nodes[index].power;
     for (i = 0; i < count; i++) {
-        first[i] = g_9CCC[index].f_05[i];
-        second[i] = g_9CCC[index].f_19[i];
+        first[i] = magic_nodes[index].aura_x[i];
+        second[i] = magic_nodes[index].aura_y[i];
     }
     for (i = 0; i < index; i++)
-        for (j = 0; j < g_9CCC[i].f_04; j++)
+        for (j = 0; j < magic_nodes[i].power; j++)
             for (k = 0; k < count; k++)
-                if ((signed char)first[k] == g_9CCC[i].f_05[j] &&
-                    (signed char)second[k] == g_9CCC[i].f_19[j])
+                if ((signed char)first[k] == magic_nodes[i].aura_x[j] &&
+                    (signed char)second[k] == magic_nodes[i].aura_y[j])
                     return 1;
     return 0;
 }
@@ -1006,13 +1006,13 @@ void far FUN_M39336(void)
         g_9CC0[i].f_02 = 1;
     }
     for (i = 0; i < 30; i++) {
-        level = (g_9CCC[i].f_04 - 1) * g_BD98 / 2 / 6 + 1;
+        level = (magic_nodes[i].power - 1) * g_BD98 / 2 / 6 + 1;
         if (level > 4)
             level = 4;
         if (level < 1)
             level = 1;
-        FUN_M396D7(i + 12, g_9CCC[i].f_02, g_9CCC[i].f_00, g_9CCC[i].f_01, level, g_9CCC[i].f_2D + 1,
-                   g_9CCC[i].f_04 * g_9CCC[i].f_04 * (FUN_0FFA8(11) + 4) * (g_BD98 + 1) / 2);
+        FUN_M396D7(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
+                   magic_nodes[i].power * magic_nodes[i].power * (FUN_0FFA8(11) + 4) * (g_BD98 + 1) / 2);
     }
     for (i = 0; i < n; i++) {
     retry1:
@@ -2191,8 +2191,8 @@ int far FUN_M3D872(int plane)
                 FUN_10A48(x, y, city_list[i].x, city_list[i].y, 60) < 4)
                 bad = 1;
         for (i = 0; i < 30; i++)
-            if (g_9CCC[i].f_02 == plane &&
-                FUN_109FD(x, y, g_9CCC[i].f_00, g_9CCC[i].f_01) < 4)
+            if (magic_nodes[i].plane == plane &&
+                FUN_109FD(x, y, magic_nodes[i].x, magic_nodes[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 6; i++)
             if (FUN_109FD(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01) < 4)
@@ -2839,7 +2839,7 @@ int far FUN_M3FEBC(int x, int y, int plane)
 {
     register int i;
     for (i = 0; i < 30; i++)
-        if (g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y && g_9CCC[i].f_02 == plane)
+        if (magic_nodes[i].x == x && magic_nodes[i].y == y && magic_nodes[i].plane == plane)
             return 1;
     return 0;
 }

@@ -1,6 +1,6 @@
 /*
    FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (g_922E),
-   the side's matching g_9CCC entries, vortexes entries and global enchantments, then dispels at
+   the side's matching magic_nodes entries, vortexes entries and global enchantments, then dispels at
    every unit's square through FUN_A9746.
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
@@ -101,13 +101,13 @@ void far FUN_A90F0(int c, int d)
     }
 
     for (i = 0; i < 30; i++) {
-        if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_03 == side &&
-            g_9CCC[i].f_00 == g_C480 && g_9CCC[i].f_01 == g_C47E &&
-            g_9CCC[i].f_02 == g_C47C) {
+        if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].owner == side &&
+            magic_nodes[i].x == g_C480 && magic_nodes[i].y == g_C47E &&
+            magic_nodes[i].plane == g_C47C) {
             chance = FUN_B207C(spell_data[186].cost, -1, spell_data[186].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
-                g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
+                magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
             }
         }
     }

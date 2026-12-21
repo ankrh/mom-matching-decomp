@@ -2690,7 +2690,7 @@ extern char far *g_9CE0[];
 extern unsigned (far *g_9CDC)[40][60];
 extern char far *g_9CD8, far *g_9CD4;
 extern unsigned char (far *g_9CD0)[40][60];
-extern struct s_9CCC far *g_9CCC;
+extern struct Magic_Node far *magic_nodes;
 extern struct Fortress_Site far *wizard_fortresses;
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC0 far *g_9CC0;

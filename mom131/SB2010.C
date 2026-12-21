@@ -3,10 +3,10 @@
    FUN_B2010 finds the spell of type 2 or 3 whose f_20 is the given value (0x48 for 9..13), or 0.
    FUN_B207C multiplies a value by 1, plus 1 if wizard p has the flag (f_39/f_3A/f_38) for kind
    0/1/2, plus 1 if p has f_40 (no wizard if p is -1).
-   FUN_B20F4 dispels at map square x,y,plane with the given power: each g_9CCC entry's f_2E bit 0,
+   FUN_B20F4 dispels at map square x,y,plane with the given power: each magic_nodes entry's f_2E bit 0,
    other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
    with chance 250*power/(cost+power), listing what wizard 0 dispelled.
-   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active g_9CCC entry or a unit.
+   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active magic_nodes entry or a unit.
    FUN_B48EE maps an index 0..23 to its spell (spell_data index) through a fixed table. */
 #include "MOM.H"
 
@@ -97,12 +97,12 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     spells[31] = 0x8f;
 
     for (i = 0; i < 0x1e; i++) {
-        if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y &&
-            g_9CCC[i].f_02 == plane) {
+        if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+            magic_nodes[i].plane == plane) {
             tmp = FUN_B207C(spell_data[0xba].cost, -1, 2) + power;
             tmp = 250L * power / tmp;
             if (FUN_0FFA8(250) <= tmp)
-                g_9CCC[i].f_2E = g_9CCC[i].f_2E ^ 1;
+                magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
         }
     }
 
@@ -188,8 +188,8 @@ int far FUN_B28AD(int x, int y, int plane)
     }
     if (!found) {
         for (i = 0; i < 0x1e; i++) {
-            if ((g_9CCC[i].f_2E & 1) > 0 && g_9CCC[i].f_00 == x && g_9CCC[i].f_01 == y &&
-                g_9CCC[i].f_02 == plane) {
+            if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+                magic_nodes[i].plane == plane) {
                 found = 1;
                 break;
             }

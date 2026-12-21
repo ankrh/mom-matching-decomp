@@ -332,7 +332,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
     for (i = 0; i < 6; i++)
         if (g_9CC4[i].f_00 == p1 && g_9CC4[i].f_01 == p2) return 3;
     for (i = 0; i < 30; i++)
-        if (g_9CCC[i].f_02 == p3 && g_9CCC[i].f_01 == p2 && g_9CCC[i].f_00 == p1) return 4;
+        if (magic_nodes[i].plane == p3 && magic_nodes[i].y == p2 && magic_nodes[i].x == p1) return 4;
     for (i = 0; i < 102; i++)
         if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 && g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1) return 2;
     for (i = 0; i < g_BD94; i++) {
