@@ -136,7 +136,7 @@ struct s_019C {
     char f_0D;
     unsigned char f_0E;
     unsigned char f_0F;
-    char pad10[0x12 - 0x10];
+    int f_10;
     signed char f_12;
     char f_13;
     signed char f_14;

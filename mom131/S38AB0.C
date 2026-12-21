@@ -19,6 +19,7 @@
  * FUN_3964E loads BACKGRND entry 3 into g_973C.
  * FUN_39665 initializes a block after g_9D1E with size 1.
  * FUN_39679 initializes a block after g_9D1C with size 1.
+ * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -273,9 +274,11 @@ void far FUN_39679(void)
 
 void far FUN_3968D(void)
 {
-    "UNITS1";
-    "UNITS2";
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i;
+    for (i = 0; i < 120; i++)
+        g_019C[i].f_10 = FUN_08283("UNITS1", i, g_9D1E);
+    for (i = 120; i < 198; i++)
+        g_019C[i].f_10 = FUN_08283("UNITS2", i - 120, g_9D1E);
 }
 
 void far FUN_396EF(void)
