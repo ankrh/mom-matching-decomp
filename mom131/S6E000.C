@@ -1,4 +1,5 @@
 /*
+ * FUN_6F0F9: draws the victory animation and timed text, then advances g_C5C8.
  * FUN_6E80F: draws the conquest animation for g_C5C8, plays its sound when needed, draws g_BFBC, and advances the frame.
  * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
  * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
@@ -531,12 +532,34 @@ void far FUN_6EE2F(int player)
 
 void far FUN_6F0F9(void)
 {
-    "Having conquered both the";
-    "world of Arcanus and Myrror,";
-    "I and only I, remain the one";
-    "and true Master of Magic.";
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int n;
+    char buf[4];
+    register int i;
+
+    FUN_06637(buf, " ");
+    FUN_1278A();
+    FUN_0B2A7();
+    FUN_1295D();
+    n = FUN_13DA9(g_C5BE);
+    FUN_13D2C(g_C5BE, 0);
+    for (i = 0; i <= n; i++) {
+        FUN_13913(0x5D, 2, g_C5BE);
+    }
+    FUN_13913(0, 0, g_C5C0);
+    FUN_15C35();
+    FUN_0C602(5, 5, 0, 0);
+    FUN_0C62F(0);
+    if (g_C5C8 < 15) {
+        FUN_06637(g_BFBC, "Having conquered both the");
+    } else if (g_C5C8 < 30) {
+        FUN_06637(g_BFBC, "world of Arcanus and Myrror,");
+    } else if (g_C5C8 < 45) {
+        FUN_06637(g_BFBC, "I and only I, remain the one");
+    } else if (g_C5C8 < 60) {
+        FUN_06637(g_BFBC, "and true Master of Magic.");
+    }
+    FUN_0CA11(0xA0, 0xB4, g_BFBC);
+    g_C5C8++;
 }
 
 void far FUN_6F208(int player)
