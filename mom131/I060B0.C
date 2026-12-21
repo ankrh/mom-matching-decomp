@@ -72,7 +72,7 @@ int g_I1D32[3];
 int g_I1D38;
 int g_I1D3A;
 int g_I1D3C;
-struct s_I1D3E far *g_I1D3E;
+struct Item_Data far *item_data;
 int g_I1D42;
 int g_I1D44;
 char g_I1D46[8];
@@ -244,11 +244,11 @@ void far main(void)
     for (j = 0; j < 0x74; j++)
         g_I1D56[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
     FUN_181FC(1, &standard_mouse_regions[0]);
-    g_I1D3E = (struct s_I1D3E far *)FUN_07F20(FUN_07B8F(0x36d));
+    item_data = (struct Item_Data far *)FUN_07F20(FUN_07B8F(0x36d));
     FUN_I06594();
     handle = FUN_093A1("ITEMDATA.LBX", g_I02CA + 0x72);
     FUN_09476(handle, 0x224L, 0);
-    FUN_09418(g_I1D3E, 0x38, 0xfa, handle);
+    FUN_09418(item_data, 0x38, 0xfa, handle);
     FUN_0948C(handle);
     for (g_I1D3C = 0; g_I1D3C < 250; g_I1D3C++) {
         FUN_I08202();
@@ -257,7 +257,7 @@ void far main(void)
     FUN_I0765C();
     handle = FUN_093A1("ITEMDATA.LBX", "r+");
     FUN_09476(handle, 0x224L, 0);
-    FUN_09447(g_I1D3E, 0x38, 0xfa, handle);
+    FUN_09447(item_data, 0x38, 0xfa, handle);
     FUN_0948C(handle);
     FUN_07552();
 }
@@ -337,10 +337,10 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C57B(3, 15, 0, 0);
                 if (g_I1C04[i + base] == 0x41) {
-                    FUN_08211(name, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
+                    FUN_08211(name, 0, &spelldat_records[item_data[g_I1D3C].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
-                    FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
+                    FUN_0C96B(n, y, item_data[g_I1D3C].charges);
                 } else if (row != 2) {
                     item_power_records[g_I1C04[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[g_I1C04[i + base]].name);
@@ -353,10 +353,10 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C54E(3, 15, 0, 0);
                 if (g_I1C04[i + base] == 0x41) {
-                    FUN_08211(name, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
+                    FUN_08211(name, 0, &spelldat_records[item_data[g_I1D3C].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
-                    FUN_0C96B(n, y, g_I1D3E[g_I1D3C].f_2C);
+                    FUN_0C96B(n, y, item_data[g_I1D3C].charges);
                 } else if (row != 2) {
                     item_power_records[g_I1C04[i + base]].name[3] = 0;
                     FUN_0C9DC(x + 10, y, item_power_records[g_I1C04[i + base]].name);
@@ -401,7 +401,7 @@ void far FUN_I0676A(void)
     itoa(g_I1D3C + 1, num, 10);
     strcat(text, num);
     FUN_0CA11(85, 23, text);
-    FUN_10336(g_I1BBC, &g_I1D3E[g_I1D3C], 50);
+    FUN_10336(g_I1BBC, &item_data[g_I1D3C], 50);
     FUN_I08EAD(g_I1D1C);
     FUN_152D2(6, 5, g_I1D1C);
     FUN_I08E85();
@@ -457,11 +457,11 @@ char *far FUN_I06E5D(int type)
         strcat(result, " of ");
         if (value >= 33) {
             if (value == 65) {
-                FUN_08211(temp, 0, &spelldat_records[g_I1D3E[g_I1D3C].f_2B]);
+                FUN_08211(temp, 0, &spelldat_records[item_data[g_I1D3C].spell]);
                 strcat(result, temp);
                 if (strlen(result) < 25) {
                     strcat(result, " x");
-                    itoa(g_I1D3E[g_I1D3C].f_2C, number, 10);
+                    itoa(item_data[g_I1D3C].charges, number, 10);
                     strcat(result, number);
                 }
             } else strcat(result, item_power_records[value].name);
@@ -484,7 +484,7 @@ int far FUN_I07201(void)
     for (i = 0; i < 4; i++) {
         if (g_I1D2A[i] > -1) {
             if (g_I1D2A[i] == 65)
-                total += spelldat_records[g_I1D3E[g_I1D3C].f_2B].cost * g_I1D3E[g_I1D3C].f_2C * 20;
+                total += spelldat_records[item_data[g_I1D3C].spell].cost * item_data[g_I1D3C].charges * 20;
             else if (value == 6 && g_I1D2A[i] < 33)
                 total += item_power_records[g_I1D2A[i]].cost * 2;
             else
@@ -601,7 +601,7 @@ int far FUN_I0765C(void)
                                 g_I1D28--;
                                 for (j = 0; j < 4; j++) {
                                     if (g_I1D2A[j] == g_I1C04[value]) {
-                                        g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~item_power_records[g_I1C04[value]].power_bit;
+                                        item_data[g_I1D3C].powers = item_data[g_I1D3C].powers & ~item_power_records[g_I1C04[value]].power_bit;
                                         FUN_1014C(j, (char *)g_I1D2A, 2, 4);
                                         g_I1D2A[3] = -2;
                                     }
@@ -613,7 +613,7 @@ int far FUN_I0765C(void)
                 }
                 for (j = 0; j < 4; j++) {
                     if (g_I1D2A[j] == g_I1C04[i + offset]) {
-                        g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~item_power_records[g_I1C04[i + offset]].power_bit;
+                        item_data[g_I1D3C].powers = item_data[g_I1D3C].powers & ~item_power_records[g_I1C04[i + offset]].power_bit;
                         FUN_1014C(j, (char *)g_I1D2A, 2, 4);
                         g_I1D2A[3] = -2;
                         g_I1D28--;
@@ -629,14 +629,14 @@ int far FUN_I0765C(void)
                         FUN_I072FE();
                         value = (unsigned char)FUN_I08875();
                         if (value > 0) {
-                            g_I1D3E[g_I1D3C].f_2B = value;
+                            item_data[g_I1D3C].spell = value;
                             g_I1D22 = 1;
                             g_I1D2A[g_I1D28] = g_I1C04[i + offset];
                             g_I1D28++;
                             g_I1C02[i + offset] = 1 - g_I1C02[i + offset];
                         } else {
-                            g_I1D3E[g_I1D3C].f_2C = 0;
-                            g_I1D3E[g_I1D3C].f_2B = 0;
+                            item_data[g_I1D3C].charges = 0;
+                            item_data[g_I1D3C].spell = 0;
                             g_I1D22 = 0;
                         }
                         FUN_224B9(FUN_I0676A, 2);
@@ -658,7 +658,7 @@ int far FUN_I0765C(void)
                 category = 0;
                 while (value > 1) { category++; value = value >> 1; }
                 g_I1D24 = ranges.r[category].first;
-                g_I1D3E[g_I1D3C].f_1E = g_I1D24;
+                item_data[g_I1D3C].picture = g_I1D24;
                 FUN_I084D9();
                 g_I1D20 = 0;
                 for (value = 0; g_I1D32[0] + g_I1D32[1] + g_I1D32[2] > value; value++) {
@@ -673,7 +673,7 @@ int far FUN_I0765C(void)
                 for (j = 0; j < 4; j++) {
                     if (g_I1D2A[j] < 100) {
                         if (g_I1D2A[j] > -1) {
-                            g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E & ~item_power_records[g_I1D2A[j]].power_bit;
+                            item_data[g_I1D3C].powers = item_data[g_I1D3C].powers & ~item_power_records[g_I1D2A[j]].power_bit;
                             FUN_1014C(j, (char *)g_I1D2A, 2, 4);
                             j--;
                             g_I1D2A[3] = -2;
@@ -720,42 +720,42 @@ void far FUN_I07E0F(void)
 {
     int category, saved, charges;
     register int i;
-    saved = g_I1D3E[g_I1D3C].f_2B;
-    charges = g_I1D3E[g_I1D3C].f_2C;
-    FUN_10272(&g_I1D3E[g_I1D3C], 0x38);
-    g_I1D3E[g_I1D3C].f_2B = saved;
-    g_I1D3E[g_I1D3C].f_2C = charges;
-    FUN_08211(&g_I1D3E[g_I1D3C], g_I1C08, 0);
+    saved = item_data[g_I1D3C].spell;
+    charges = item_data[g_I1D3C].charges;
+    FUN_10272(&item_data[g_I1D3C], 0x38);
+    item_data[g_I1D3C].spell = saved;
+    item_data[g_I1D3C].charges = charges;
+    FUN_08211(&item_data[g_I1D3C], g_I1C08, 0);
     i = g_I028A;
     category = 0;
     while (i > 1) { category++; i = i >> 1; }
-    for (i = 0; i < 5; i++) g_I1D3E[g_I1D3C].f_32[i] = 0;
+    for (i = 0; i < 5; i++) item_data[g_I1D3C].required_spell_books[i] = 0;
     for (i = 0; i < 4; i++) {
-        if (g_I1D2A[i] > 33 && g_I1D3E[g_I1D3C].f_32[i] < item_power_records[g_I1D2A[i]].spell_books)
-            g_I1D3E[g_I1D3C].f_32[i] = item_power_records[g_I1D2A[i]].spell_books;
+        if (g_I1D2A[i] > 33 && item_data[g_I1D3C].required_spell_books[i] < item_power_records[g_I1D2A[i]].spell_books)
+            item_data[g_I1D3C].required_spell_books[i] = item_power_records[g_I1D2A[i]].spell_books;
         if (g_I1D2A[i] >= 0 && item_power_records[g_I1D2A[i]].cost > 200)
-            g_I1D3E[g_I1D3C].f_37 = 1;
+            item_data[g_I1D3C].artifact = 1;
     }
-    g_I1D3E[g_I1D3C].f_1E = g_I1D24;
-    g_I1D3E[g_I1D3C].f_21 = category;
-    g_I1D3E[g_I1D3C].f_22 = g_I1D38;
+    item_data[g_I1D3C].picture = g_I1D24;
+    item_data[g_I1D3C].type = category;
+    item_data[g_I1D3C].cost = g_I1D38;
     switch (category) {
-    case 0: case 1: case 2: g_I1D3E[g_I1D3C].f_20 = 1; break;
-    case 3: g_I1D3E[g_I1D3C].f_20 = 2; break;
-    case 4: case 5: g_I1D3E[g_I1D3C].f_20 = 4; break;
-    case 6: g_I1D3E[g_I1D3C].f_20 = 6; break;
-    case 7: case 8: case 9: g_I1D3E[g_I1D3C].f_20 = 5; break;
+    case 0: case 1: case 2: item_data[g_I1D3C].slot = 1; break;
+    case 3: item_data[g_I1D3C].slot = 2; break;
+    case 4: case 5: item_data[g_I1D3C].slot = 4; break;
+    case 6: item_data[g_I1D3C].slot = 6; break;
+    case 7: case 8: case 9: item_data[g_I1D3C].slot = 5; break;
     }
     for (i = 0; i < 4; i++) {
         if (g_I1D2A[i] > -1) {
-            if (g_I1D2A[i] < 6) g_I1D3E[g_I1D3C].f_24 = g_I1D2A[i] + 1;
-            else if (g_I1D2A[i] < 12) g_I1D3E[g_I1D3C].f_26 = g_I1D2A[i] - 5;
-            else if (g_I1D2A[i] < 15) g_I1D3E[g_I1D3C].f_25 = g_I1D2A[i] - 11;
-            else if (g_I1D2A[i] < 19) g_I1D3E[g_I1D3C].f_27 = g_I1D2A[i] - 14;
-            else if (g_I1D2A[i] < 25) g_I1D3E[g_I1D3C].f_28 = g_I1D2A[i] - 18;
-            else if (g_I1D2A[i] < 29) g_I1D3E[g_I1D3C].f_29 = (g_I1D2A[i] - 24) * 5;
-            else if (g_I1D2A[i] < 33) g_I1D3E[g_I1D3C].f_2A = g_I1D2A[i] - 28;
-            else g_I1D3E[g_I1D3C].f_2E = g_I1D3E[g_I1D3C].f_2E | item_power_records[g_I1D2A[i]].power_bit;
+            if (g_I1D2A[i] < 6) item_data[g_I1D3C].attack = g_I1D2A[i] + 1;
+            else if (g_I1D2A[i] < 12) item_data[g_I1D3C].defense = g_I1D2A[i] - 5;
+            else if (g_I1D2A[i] < 15) item_data[g_I1D3C].to_hit = g_I1D2A[i] - 11;
+            else if (g_I1D2A[i] < 19) item_data[g_I1D3C].movement = g_I1D2A[i] - 14;
+            else if (g_I1D2A[i] < 25) item_data[g_I1D3C].resistance = g_I1D2A[i] - 18;
+            else if (g_I1D2A[i] < 29) item_data[g_I1D3C].spell_skill = (g_I1D2A[i] - 24) * 5;
+            else if (g_I1D2A[i] < 33) item_data[g_I1D3C].spell_save = g_I1D2A[i] - 28;
+            else item_data[g_I1D3C].powers = item_data[g_I1D3C].powers | item_power_records[g_I1D2A[i]].power_bit;
         }
     }
 }
@@ -767,19 +767,19 @@ void far FUN_I08202(void)
     for (k = 0; k < 4; k++) g_I1D2A[k] = -2;
     for (k = 0; k < 68; k++) g_I1C02[k] = 0;
     count = 0;
-    g_I028A = 1 << g_I1D3E[g_I1D3C].f_21;
-    g_I1D24 = g_I1D3E[g_I1D3C].f_1E;
-    FUN_08211(g_I1C08, 0, &g_I1D3E[g_I1D3C]);
-    if (g_I1D3E[g_I1D3C].f_24 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_24 - 1;
-    if (g_I1D3E[g_I1D3C].f_26 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_26 + 5;
-    if (g_I1D3E[g_I1D3C].f_25 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_25 + 11;
-    if (g_I1D3E[g_I1D3C].f_27 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_27 + 14;
-    if (g_I1D3E[g_I1D3C].f_28 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_28 + 18;
-    if (g_I1D3E[g_I1D3C].f_29 > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_29 / 5 + 24;
-    if (g_I1D3E[g_I1D3C].f_2A > 0) g_I1D2A[count++] = g_I1D3E[g_I1D3C].f_2A + 28;
+    g_I028A = 1 << item_data[g_I1D3C].type;
+    g_I1D24 = item_data[g_I1D3C].picture;
+    FUN_08211(g_I1C08, 0, &item_data[g_I1D3C]);
+    if (item_data[g_I1D3C].attack > 0) g_I1D2A[count++] = item_data[g_I1D3C].attack - 1;
+    if (item_data[g_I1D3C].defense > 0) g_I1D2A[count++] = item_data[g_I1D3C].defense + 5;
+    if (item_data[g_I1D3C].to_hit > 0) g_I1D2A[count++] = item_data[g_I1D3C].to_hit + 11;
+    if (item_data[g_I1D3C].movement > 0) g_I1D2A[count++] = item_data[g_I1D3C].movement + 14;
+    if (item_data[g_I1D3C].resistance > 0) g_I1D2A[count++] = item_data[g_I1D3C].resistance + 18;
+    if (item_data[g_I1D3C].spell_skill > 0) g_I1D2A[count++] = item_data[g_I1D3C].spell_skill / 5 + 24;
+    if (item_data[g_I1D3C].spell_save > 0) g_I1D2A[count++] = item_data[g_I1D3C].spell_save + 28;
     for (k = 33; k < 65; k++)
-        if (g_I1D3E[g_I1D3C].f_2E & item_power_records[k].power_bit) g_I1D2A[count++] = k;
-    if (g_I1D3E[g_I1D3C].f_2B > 0) g_I1D2A[count++] = 65;
+        if (item_data[g_I1D3C].powers & item_power_records[k].power_bit) g_I1D2A[count++] = k;
+    if (item_data[g_I1D3C].spell > 0) g_I1D2A[count++] = 65;
     g_I1D28 = count;
     for (k = count; k < 4; k++) g_I1D2A[k] = -2;
     FUN_I084D9();
@@ -912,19 +912,19 @@ char far FUN_I08875(void)
             if (fields[i] == input) {
                 result = ((unsigned char *)g_I1BFC)[i];
                 g_I1D1E = i;
-                g_I1D3E[g_I1D3C].f_2B = ((unsigned char *)g_I1BFC)[i + g_I1D3A];
+                item_data[g_I1D3C].spell = ((unsigned char *)g_I1BFC)[i + g_I1D3A];
                 result = ((unsigned char *)g_I1BFC)[i + g_I1D3A];
-                g_I1D3E[g_I1D3C].f_2C = 0;
+                item_data[g_I1D3C].charges = 0;
                 FUN_1E9D3();
                 if (i > 12) done = 1; else done = 0;
                 if (i == 0) i = 1;
                 for (j = 0; j < 4; j++)
                     fields[j] = FUN_1DB79(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, g_I02CA + 0x2F, g_I1BF2[j], g_I02CA + 0x2F, -1);
-                while (g_I1D3E[g_I1D3C].f_2C == 0) {
+                while (item_data[g_I1D3C].charges == 0) {
                     input = FUN_1FC38();
                     for (j = 0; j < 4; j++)
-                        if (fields[j] == input) g_I1D3E[g_I1D3C].f_2C = j + 1;
-                    if (g_I1D3E[g_I1D3C].f_2C == 0) {
+                        if (fields[j] == input) item_data[g_I1D3C].charges = j + 1;
+                    if (item_data[g_I1D3C].charges == 0) {
                         FUN_1278A();
                         FUN_I08635();
                         FUN_06DC3();
@@ -949,7 +949,7 @@ void far FUN_I08BCC(int n)
     register int i = n;
     g_I1D4E[i] = 1;
     FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
-    FUN_10336(&g_I1D3E[0x84], record, 0x38);
+    FUN_10336(&item_data[0x84], record, 0x38);
     FUN_I08C29(0x84);
     return;
 }
@@ -958,8 +958,8 @@ int far FUN_I08C29(int n)
 {
     int i, result = -1;
     for (i = 0; i < 0x85; i++) {
-        if (g_I1D3E[i].f_22 <= 0) {
-            FUN_10336(&g_I1D3E[i], &g_I1D3E[n], 0x38);
+        if (item_data[i].cost <= 0) {
+            FUN_10336(&item_data[i], &item_data[n], 0x38);
             result = i;
             break;
         }
@@ -970,7 +970,7 @@ int far FUN_I08C29(int n)
 int far FUN_I08C8D(int unused, int *limits, int cost)
 {
     int maximum;
-    struct s_I1D3E record;
+    struct Item_Data record;
     register int item = -1;
     register int i;
     if (cost == 0) maximum = 20000;
@@ -980,15 +980,15 @@ int far FUN_I08C8D(int unused, int *limits, int cost)
         FUN_08C3F("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
         if (g_I1D4E[item] == 1) item = -1;
         for (i = 0; i < 5; i++)
-            if (record.f_32[i] > limits[i]) item = -1;
-        if (record.f_22 > maximum) item = -1;
+            if (record.required_spell_books[i] > limits[i]) item = -1;
+        if (record.cost > maximum) item = -1;
     }
     return item;
 }
 
 void far FUN_I08D1D(int n)
 {
-    g_I1D3E[n].f_22 = 0;
+    item_data[n].cost = 0;
 }
 
 void far FUN_I08D36(void)

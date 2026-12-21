@@ -26,7 +26,22 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     char f_19;
     long power_bit;                  /* the power's bit in an item's powers */
 };
-struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
+struct Item_Data {
+    char name[30];
+    int picture;                /* ITEMS.LBX entry; also picks a Misc item's kind */
+    signed char slot;        /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char type;        /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    int cost;                /* <= 0: record unused */
+    signed char attack, to_hit, defense;
+    signed char movement;        /* in whole moves; doubled when copied to an Item_Record */
+    signed char resistance, spell_skill, spell_save;
+    unsigned char spell;      /* spell_data index, 0 none */
+    signed char charges;
+    char f_2D;
+    long powers;
+    signed char required_spell_books[5];     /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    signed char artifact;        /* 1 if a power costs over 200: Create Artifact's, not Enchant Item's */
+};
 /* A SPELLDAT.LBX record as the item maker reads it (Spell_Data's layout). */
 struct Spelldat_Record {
     char name[24];

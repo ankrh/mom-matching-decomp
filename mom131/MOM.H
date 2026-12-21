@@ -2793,7 +2793,7 @@ extern int g_I1D56[];
 extern struct Spelldat_Record far *spelldat_records;
 extern char far *g_I1D4E, g_I1D46[];
 extern int g_I1D44, g_I1D42;
-extern struct s_I1D3E far *g_I1D3E;
+extern struct Item_Data far *item_data;
 extern int g_I1D3C, g_I1D3A, g_I1D38, g_I1D32[], g_I1D2A[], g_I1D28, g_I1D26, g_I1D24, g_I1D22;
 extern int g_I1D20, g_I1D1E, g_I1D1C, g_I1D08[], g_I1D06, g_I1D04, g_I1D02, g_I1D00, g_I1CFE;
 extern int g_I1CFC, g_I1C76[], g_I1C74, g_I1C72, g_I1C70, g_I1C6E, g_I1C6C;

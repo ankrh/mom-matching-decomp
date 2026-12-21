@@ -4346,7 +4346,7 @@
   "g_I1D38": {"ITEMMAKE.EXE": "ds:0x1D38"},
   "g_I1D3A": {"ITEMMAKE.EXE": "ds:0x1D3A"},
   "g_I1D3C": {"ITEMMAKE.EXE": "ds:0x1D3C"},
-  "g_I1D3E": {"ITEMMAKE.EXE": "ds:0x1D3E"},
+  "item_data": {"ITEMMAKE.EXE": "ds:0x1D3E"},
   "g_I1D42": {"ITEMMAKE.EXE": "ds:0x1D42"},
   "g_I1D44": {"ITEMMAKE.EXE": "ds:0x1D44"},
   "g_I1D46": {"ITEMMAKE.EXE": "ds:0x1D46"},
