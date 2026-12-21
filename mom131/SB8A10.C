@@ -7,6 +7,7 @@
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
+   FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to g_CA14.
    FUN_B94AC: plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
@@ -213,7 +214,25 @@ void far FUN_B931A(void)
 
 void far FUN_B93AB(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_1295D();
+    FUN_13913(0x5A, 0, g_C96C);
+    if (g_CA14 > 6) {
+        if ((g_CA14 - 6) % 60 < 10)
+            FUN_13D2C(g_CA54, ((g_CA14 - 6) % 60) / 2);
+        else if ((g_CA14 - 6) % 60 > 50)
+            FUN_13D2C(g_CA54, (60 - (g_CA14 - 6) % 60) / 2);
+        else
+            FUN_13D2C(g_CA54, 4);
+        FUN_13913(0x45, 0x4B, g_CA54);
+        if ((g_BD9C - 1) * 60 + 6 > g_CA14) {
+            FUN_15C35();
+            if ((g_CA14 - 6) % 60 < 9)
+                FUN_13913(0x5F, 0x37, g_CA24);
+        }
+    } else {
+        FUN_13D92(g_CA54);
+        FUN_13913(0x45, 0x4B, g_CA54);
+    }
 }
 
 void far FUN_B94AC(int p1)

@@ -1605,6 +1605,7 @@
     {"file": "SB8A10.C", "routine": "_FUN_B90A3", "target": "0xB90A3"},
     {"file": "SB8A10.C", "routine": "_FUN_B9123", "target": "0xB9123"},
     {"file": "SB8A10.C", "routine": "_FUN_B931A", "target": "0xB931A"},
+    {"file": "SB8A10.C", "routine": "_FUN_B93AB", "target": "0xB93AB"},
     {"file": "SB8A10.C", "routine": "_FUN_B94AC", "target": "0xB94AC"},
     {"file": "SB8A10.C", "routine": "_FUN_B970E", "target": "0xB970E"},
     {"file": "SB8A10.C", "routine": "_FUN_B990D", "target": "0xB990D"},
