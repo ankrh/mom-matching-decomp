@@ -5,15 +5,16 @@
 
 struct s_M5BAC { char f_0, f_1, f_2, f_3, f_4, f_5; };
 struct s_M38DE { char *f_0; char *f_2; };
-struct s_M35D0 {
-    int f_00;
-    int f_02;
-    long f_04;
-    int f_08;
-    int f_0A;
-    int f_0C;
-    int f_0E;
-    int f_10;
+/* A hero's starting stats, one per hero unit type, from which FUN_M47CED fills hero_stats. */
+struct Hero_Template {
+    int random_abilities;           /* how many random hero ability picks */
+    int random_ability_kind;           /* kind of those picks: 0 fighter, 1 mage, 2 any */
+    long abilities;          /* hero ability flags before the picks, bits as in Hero_Stats */
+    int caster;           /* Caster rank before the picks, 0 none */
+    int spell_1;           /* spell_data indices, 0 none */
+    int spell_2;
+    int spell_3;
+    int spell_4;
 };
 struct s_I1C06 { char f_00[18]; int f_12; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
 struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };

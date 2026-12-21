@@ -14,7 +14,7 @@ int far FUN_M499B0(void);
 void far FUN_M49B83(void);
 extern int g_M354C[][6];
 extern int g_M3594[][5];
-extern struct s_M35D0 g_M35D0[];
+extern struct Hero_Template hero_templates[];
 int far FUN_70EA3(int, int, int);
 extern struct s_M2AD0 g_M2AD0[];
 extern int g_M2DE8[];
