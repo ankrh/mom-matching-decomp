@@ -4,6 +4,7 @@
    FUN_131FA: shears a picture's columns p1..p3 vertically by an offset interpolated from p2 to p4.
    FUN_133FD: shifts each picture column vertically by its corresponding signed offset.
    FUN_1354E: shifts each picture row horizontally by its corresponding signed offset.
+   FUN_136B6: initializes a picture header and fills its pixel data with a supplied byte.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
@@ -191,9 +192,26 @@ void far FUN_1354E(signed char * p1, int p2)
     }
 }
 
-void far FUN_136B6(int p1, int p2, int p3, int p4)
+void far FUN_136B6(register int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int count;
+    FUN_07A7D(p3, 0, p1);
+    FUN_07A7D(p3, 2, p2);
+    FUN_07A7D(p3, 4, 0xDE0A);
+    FUN_07A7D(p3, 6, 0);
+    FUN_07A7D(p3, 8, 0);
+    count = p1 * p2;
+    /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
+    asm push es
+    asm push di
+    asm mov ax, p3
+    asm mov es, ax
+    asm mov di, 16
+    asm mov ax, p4
+    asm mov cx, count
+    asm rep stosb
+    asm pop di
+    asm pop es
 }
 
 void far FUN_1373B(void)
