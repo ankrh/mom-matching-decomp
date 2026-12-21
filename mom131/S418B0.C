@@ -15,7 +15,7 @@
 #include "MOM.H"
 void *g_BFF2;
 void *g_BFF4;
-struct s_5DDD5 *g_BFF6;
+struct Ability_List *build_abilities;
 void *g_BFF8;
 int g_BFFA;
 int g_BFFC;
@@ -84,7 +84,7 @@ void far FUN_418B0(void)
     if (((int *)g_BFF8)[g_C02C] >= 100) {
         n = ((int *)g_BFF8)[g_C02C] - 100;
         FUN_6A210(n, battle_unit);
-        FUN_5DDD5(n, g_BFF6, &g_C190);
+        FUN_5DDD5(n, build_abilities, &g_C190);
     } else {
         FUN_08C3F("BUILDESC", 0, g_BFF2, ((int *)g_BFF8)[g_C02C], 1, 200);
     }
@@ -190,7 +190,7 @@ void far FUN_418B0(void)
 void far FUN_41D4C(void)
 {
     g_BFBC = FUN_07AD2(0x50);
-    g_BFF6 = FUN_07B09(0x5F0);
+    build_abilities = FUN_07B09(0x5F0);
     g_BFF4 = FUN_07B09(0x6E);
     g_BFF8 = FUN_07B09(0x28);
     g_C012 = FUN_07B09(0x32);
@@ -233,13 +233,13 @@ void far FUN_41DEC(void)
     }
     FUN_54375();
     if (((int *)g_BFF8)[g_C02C] >= 100) {
-        FUN_54033(g_C03C + 0x55, g_C03A + 0x6c, g_BFF6, g_C190, g_C18C);
+        FUN_54033(g_C03C + 0x55, g_C03A + 0x6c, build_abilities, g_C190, g_C18C);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
         for (i = 0; i < g_C190; i++)
-            help_regions[i + 38].help_entry = g_BFF6->f_5A0[i];
+            help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
     FUN_0DE88(4, 4, 0, 0);
     FUN_0C701(0xcb);
@@ -286,7 +286,7 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = 0x1f0;
         n = value - 100;
         FUN_6A210(n, battle_unit);
-        FUN_5DDD5(n, g_BFF6, &g_C190);
+        FUN_5DDD5(n, build_abilities, &g_C190);
         FUN_54626(g_C190);
     } else {
         help_regions[28].help_entry = 0x17a;
@@ -305,7 +305,7 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = -1;
         FUN_54626(0);
     }
-    FUN_52AB9(g_C03C + g_C028, g_C03A, 0, value, g_BFF6, g_C190, g_C002);
+    FUN_52AB9(g_C03C + g_C028, g_C03A, 0, value, build_abilities, g_C190, g_C002);
     m = 0;
     k = 0;
     for (i = 0; i < g_C000; i++) {

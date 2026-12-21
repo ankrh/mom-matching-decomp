@@ -82,11 +82,11 @@ struct s_3C74 {
 struct s_3C68 { char *f_00; unsigned char f_02; unsigned char f_03; int f_04; };
 struct s_3C9E { char *f_00; long f_02; unsigned char f_06; char pad7; int f_08; };
 /* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
-struct s_5DDD5 {
-    char f_000[40][30];
-    long f_4B0[40];
-    int f_550[40];
-    int f_5A0[40];
+struct Ability_List {
+    char names[40][30];
+    long enchantments[40];   /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
+    int pictures[40];
+    int help_entries[40];    /* HELP.LBX entry; negated for an empty hero item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte

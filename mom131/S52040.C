@@ -8,8 +8,8 @@
  * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
  * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
- * FUN_53E75: draws up to 8 entries (4 on the first page when g_C178 is 1) of an s_5DDD5 list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
- * FUN_54033: creates the click areas for the s_5DDD5 list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in g_C1BA/g_C1B4 for -99 entries, else in g_C1D0/g_C1C0 with the entry's f_4B0 kept in g_C194.
+ * FUN_53E75: draws up to 8 entries (4 on the first page when g_C178 is 1) of an Ability_List list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
+ * FUN_54033: creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in g_C1BA/g_C1B4 for -99 entries, else in g_C1D0/g_C1C0 with the entry's f_4B0 kept in g_C194.
  * FUN_541D9: initializes and fills help_regions entries from the current page of the list.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
  * FUN_54375: resets the screen's control and ability entries to their sentinel values.
@@ -34,7 +34,7 @@ int g_C18A;
 int g_C18C;
 int g_C18E;
 int g_C190;
-struct s_5DDD5 *g_C192;
+struct Ability_List *unit_abilities;
 long g_C194[8];
 int g_C1B4[3];
 int g_C1BA[3];
@@ -95,7 +95,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     switch (mode) {
     case 1:
     case 2:
-        FUN_5C1E0(g_C1E2, g_C192, &g_C190);
+        FUN_5C1E0(g_C1E2, unit_abilities, &g_C190);
         break;
     }
     g_C18C = 0;
@@ -126,12 +126,12 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                   g_C1E8, g_C1E6, g_C1E8 + 0x11a, g_C1E6 + 0xb8,
                   a, b, c, d, 1);
     g_C17A = 0;
-    FUN_541D9(g_C192, g_C190, 0);
+    FUN_541D9(unit_abilities, g_C190, 0);
     done = 0;
     while (done == 0) {
         FUN_07246();
         FUN_1E9D3();
-        FUN_54033(g_C1E8 + 8, g_C1E6 + 0x6c, g_C192, g_C190, g_C18C);
+        FUN_54033(g_C1E8 + 8, g_C1E6 + 0x6c, unit_abilities, g_C190, g_C18C);
         ((void (far *)(int, int, int, int))FUN_0DE88)(4, 4, 0, 0);
         FUN_0C701(0xcb);
         g_C184 = -1000;
@@ -151,7 +151,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         g_C186 = FUN_1DCC9(0, 0, 0x13f, 0xc7, "", -1);
         key1 = FUN_1DF57("\x1b");
         key2 = FUN_1DF57("X");
-        FUN_541D9(g_C192, g_C190, 0);
+        FUN_541D9(unit_abilities, g_C190, 0);
         input = FUN_1FC38();
         secondary = FUN_1BDB9();
         if (input == key2) {}
@@ -174,7 +174,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         FUN_6A2D5(g_C1E2, 0);
                     else
                         g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[g_C1E2].unit_type].building_1_or_portrait, g_998E);
-                    FUN_5C1E0(g_C1E2, g_C192, &g_C190);
+                    FUN_5C1E0(g_C1E2, unit_abilities, &g_C190);
                     if (g_C18C >= g_C190)
                         g_C18C -= 8;
                     g_C18E = 0;
@@ -183,7 +183,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_C190 > 8)
                         g_C18E = 1;
                     FUN_7B484(mode);
-                    FUN_541D9(g_C192, g_C190, 0);
+                    FUN_541D9(unit_abilities, g_C190, 0);
                 }
                 break;
             }
@@ -209,7 +209,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     else
                         g_C79E = FUN_08283("PORTRAIT", unit_types[unit_list[g_C1E2].unit_type].building_1_or_portrait, g_998E);
                     FUN_8EAB9(g_C1E2, battle_unit);
-                    FUN_5C1E0(g_C1E2, g_C192, &g_C190);
+                    FUN_5C1E0(g_C1E2, unit_abilities, &g_C190);
                     if (g_C18C >= g_C190)
                         g_C18C -= 8;
                     g_C18E = 0;
@@ -218,7 +218,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_C190 > 8)
                         g_C18E = 1;
                     FUN_7B484(mode);
-                    FUN_541D9(g_C192, g_C190, 0);
+                    FUN_541D9(unit_abilities, g_C190, 0);
                 }
                 break;
                 }
@@ -248,7 +248,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             FUN_22515();
             FUN_224B9(FUN_529D6, 1);
             FUN_7B484(mode);
-            FUN_541D9(g_C192, g_C190, 0);
+            FUN_541D9(unit_abilities, g_C190, 0);
             redraw = 1;
         }
         if (input == g_C186 || input == g_C184 || input == key1) {
@@ -274,7 +274,7 @@ void far FUN_529D6()
 {
     if (g_C176 == 0)
         FUN_D1503();
-    FUN_52AB9(g_C1E8, g_C1E6, g_C1E4, g_C1E2, g_C192, g_C190, g_C1E0);
+    FUN_52AB9(g_C1E8, g_C1E6, g_C1E4, g_C1E2, unit_abilities, g_C190, g_C1E0);
     if (g_C1E4 != 2) {
         FUN_13D2C(g_9498, 0);
         FUN_13913(g_C1E8 + 0xde, g_C1E6 + 0xa2, g_9498);
@@ -289,7 +289,7 @@ void far FUN_529D6()
     }
 }
 
-void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, int c)
+void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)
 {
     int i, k, icon;
     unsigned w;
@@ -743,7 +743,7 @@ void far FUN_53E02(int flags, register int *out)
     *out = value;
 }
 
-void far FUN_53E75(int x, int y, struct s_5DDD5 *list, int count, int start, int p6)
+void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)
 {
     int n;
     int px;
@@ -773,25 +773,25 @@ void far FUN_53E75(int x, int y, struct s_5DDD5 *list, int count, int start, int
             if (i == 4)
                 py = y;
         }
-        if (list->f_550[i + s] != -1) {
+        if (list->pictures[i + s] != -1) {
             FUN_13913(px - 1, py - 1, g_97A4[i]);
-            if (list->f_4B0[i + s] == -99L) {
+            if (list->enchantments[i + s] == -99L) {
                 FUN_13913(px, py, g_97F8[3]);
-                if (list->f_5A0[i + s] > 0) {
-                    FUN_61AD4(list->f_5A0[i + s], p6);
+                if (list->help_entries[i + s] > 0) {
+                    FUN_61AD4(list->help_entries[i + s], p6);
                     FUN_1530B(px - 2, py - 2, p6);
                 } else
-                    FUN_13913(px, py, list->f_550[i + s]);
+                    FUN_13913(px, py, list->pictures[i + s]);
             } else
-                FUN_13913(px, py, list->f_550[i + s]);
+                FUN_13913(px, py, list->pictures[i + s]);
         }
-        FUN_0CC63(px + 0x13, py + 5, list->f_000[i + s]);
+        FUN_0CC63(px + 0x13, py + 5, list->names[i + s]);
         py += 0x11;
     }
     FUN_61E5C();
 }
 
-void far FUN_54033(int x, int y, struct s_5DDD5 *list, int count, int start)
+void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start)
 {
     int n;
     int px;
@@ -815,22 +815,22 @@ void far FUN_54033(int x, int y, struct s_5DDD5 *list, int count, int start)
             if (i == 4)
                 py = y;
         }
-        if (list->f_4B0[i + start] == -99L) {
-            g_C1BA[k] = FUN_1D6C7(px, py, list->f_550[i + start], "", -1);
+        if (list->enchantments[i + start] == -99L) {
+            g_C1BA[k] = FUN_1D6C7(px, py, list->pictures[i + start], "", -1);
             g_C1B4[k] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
             k++;
         } else {
-            g_C1D0[i] = FUN_1D6C7(px, py, list->f_550[i + start], "",
-                list->f_5A0[i + start]);
+            g_C1D0[i] = FUN_1D6C7(px, py, list->pictures[i + start], "",
+                list->help_entries[i + start]);
             g_C1C0[i] = FUN_1DCC9(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
-                list->f_5A0[i + start]);
-            g_C194[i] = list->f_4B0[i + start];
+                list->help_entries[i + start]);
+            g_C194[i] = list->enchantments[i + start];
         }
         py += 0x11;
     }
 }
 
-void far FUN_541D9(struct s_5DDD5 *list, int count, int start)
+void far FUN_541D9(struct Ability_List *list, int count, int start)
 {
     int n;
     register int i;
@@ -847,13 +847,13 @@ void far FUN_541D9(struct s_5DDD5 *list, int count, int start)
     for (i = 0; i < 12; i++)
         help_regions[base + i + 11].help_entry = -1;
     for (i = 0; i < n; i++) {
-        if (list->f_4B0[i + g_C18C] == -99L) {
-            if (list->f_5A0[i + g_C18C] < 0)
-                help_regions[base + i + 11].help_entry = abs(list->f_5A0[i + g_C18C]);
+        if (list->enchantments[i + g_C18C] == -99L) {
+            if (list->help_entries[i + g_C18C] < 0)
+                help_regions[base + i + 11].help_entry = abs(list->help_entries[i + g_C18C]);
         } else if (g_C18C == 0 && g_C178 == 1)
-            help_regions[base + i + 11].help_entry = list->f_5A0[i + g_C18C];
+            help_regions[base + i + 11].help_entry = list->help_entries[i + g_C18C];
         else
-            help_regions[base + i + 15].help_entry = list->f_5A0[i + g_C18C];
+            help_regions[base + i + 15].help_entry = list->help_entries[i + g_C18C];
     }
 }
 

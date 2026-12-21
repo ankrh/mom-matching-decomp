@@ -124,7 +124,7 @@ void far FUN_A1F6E(void)
     x = 0x19;
     y = 0x11;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, g_C192, g_C190, g_C8DC);
+    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, g_C190, g_C8DC);
     FUN_13913(x - 0x19, 0, g_C9E8);
     FUN_0C701(0xA3);
     FUN_0DE88(4, 4, 4, 4);
@@ -199,7 +199,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     }
     if (wizard_records[0].charismatic > 0) g_C9EE /= 2;
     FUN_8EAB9(g_BD92 - 1, battle_unit);
-    FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
+    FUN_5C1E0(g_BD92 - 1, unit_abilities, &g_C190);
     FUN_5458B(g_BD92 - 1, g_C190);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 0, 0);
@@ -208,7 +208,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     else
         accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", g_9498, "A", -1);
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
-    FUN_54033(x + 8, y + 0x6c, g_C192, g_C190, g_C18C);
+    FUN_54033(x + 8, y + 0x6c, unit_abilities, g_C190, g_C18C);
     FUN_0DE88(0, 0, 2, 0);
     FUN_1278A();
     FUN_A1F6E();
@@ -220,7 +220,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     done = 0;
     FUN_1FC82(2);
     while (!done) {
-        FUN_541D9(g_C192, g_C190, 0);
+        FUN_541D9(unit_abilities, g_C190, 0);
         FUN_07246();
         input = FUN_1FC38();
         FUN_543D4(input, &i);
@@ -248,7 +248,7 @@ int far FUN_A2144(int p1, int p2, int p3)
             done = 1;
         }
         FUN_1FB53(reject);
-        FUN_54033(x + 8, y + 0x6c, g_C192, g_C190, g_C18C);
+        FUN_54033(x + 8, y + 0x6c, unit_abilities, g_C190, g_C18C);
         if (!done) {
             FUN_1278A();
             FUN_A1F6E();
@@ -275,7 +275,7 @@ void far FUN_A26A2(void)
     char buf[10];
     register int x = 25, y = 17;
     FUN_1295D();
-    FUN_52AB9(x, y, 1, g_BD92 - 1, g_C192, g_C190, g_C8DC);
+    FUN_52AB9(x, y, 1, g_BD92 - 1, unit_abilities, g_C190, g_C8DC);
     FUN_13913(x - 25, 0, g_C9E8);
     FUN_0C701(0xa3);
     FUN_0DE88(4, 4, 0, 0);
@@ -315,7 +315,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     unit_list[g_BD92 - 1].experience = g_1D74[p3];
     FUN_A1EB4(unit);
     FUN_8EAB9(g_BD92 - 1, battle_unit);
-    FUN_5C1E0(g_BD92 - 1, g_C192, &g_C190);
+    FUN_5C1E0(g_BD92 - 1, unit_abilities, &g_C190);
     FUN_5458B(g_BD92 - 1, g_C190);
     FUN_224B9(FUN_A26A2, 2);
     FUN_1E9D3();
@@ -334,7 +334,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
     FUN_1A130(help_regions, 0x17);
     while (!done) {
-        FUN_541D9(g_C192, g_C190, 0);
+        FUN_541D9(unit_abilities, g_C190, 0);
         input = FUN_1FC38();
         if (input == reject) {
             done = 1;

@@ -1,6 +1,6 @@
 /*
  * FUN_6A210: fills a battle unit record from unit type unit_types[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
- * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
+ * FUN_6A2A4: allocates buffers g_BFBC and unit_abilities and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
  * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
@@ -31,7 +31,7 @@ void far FUN_6A210(int type, struct Battle_Unit far *p)
 void far FUN_6A2A4(void)
 {
     g_BFBC = FUN_07AD2(100);
-    g_C192 = FUN_07B09(0x5F0);
+    unit_abilities = FUN_07B09(0x5F0);
     g_C1E0 = FUN_07E1C(g_998E, 30);
 }
 

@@ -16,7 +16,7 @@ struct s_3C9E g_3DDE[15] = {{g_422C + 541, 1, 101, 0, 0x1E1}, {g_422C + 549, 2, 
 struct s_3C9E g_3E74[21] = {{g_4128 + 120, 0x80000, 0, 0, 0x22C}, {g_422C + 263, 64, 1, 0, 0x22D}, {g_422C + 634, 0x4000, 2, 0, 0x22E}, {g_422C + 423, 0x400000, 3, 0, 0x22F}, {g_422C + 274, 128, 4, 0, 0x230}, {g_422C + 287, 0x100, 5, 0, 0x231}, {g_422C + 454, 0x2000000, 6, 0, 0x232}, {g_422C + 460, 0x4000000, 7, 0, 0x233}, {g_4070 + 48, 0x8000, 8, 0, 0x234}, {g_422C + 486, 0x10000000, 9, 0, 0x235}, {g_422C + 354, 0x2000, 10, 0, 0x236}, {g_422C + 511, 0x40000000, 11, 0, 0x237}, {g_422C + 525, -0x80000000, 12, 0, 0x238}, {g_422C + 317, 0x200, 13, 0, 0x239}, {g_422C + 301, 0x400, 14, 0, 0x23A}, {g_422C + 222, 8, 15, 0, 0x23B}, {g_422C + 375, 0x20000, 16, 0, 0x23C}, {g_422C + 382, 0x40000, 17, 0, 0x23D}, {g_422C + 200, 2, 21, 0, 0x23E}, {g_422C + 471, 0x8000000, 20, 0, 0x23F}, {g_44CB, 0x20000000, 18, 0, 0x240}};
 char *g_3F46[6] = {g_44CB + 8, g_44CB + 16, g_44CB + 24, g_44CB + 32, g_44CB + 38, g_44CB + 50};
 char *g_3F52[9] = {g_44CB + 59, g_44CB + 64, g_44CB + 73, g_44CB + 81, g_44CB + 50, g_44CB + 91, g_44CB + 96, g_44CB + 107, g_44CB + 118};
-void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
+void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
 {
     int value;
     int i;
@@ -42,19 +42,19 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
     n = 0;
     if (unit_list[unit].level >= 0 && type < 0x9a && (unit_list[unit].mutations & 0x20) == 0) {
         if (unit_list[unit].hero_idx != -1)
-            strcpy(list->f_000[n], g_3F52[unit_list[unit].level]);
+            strcpy(list->names[n], g_3F52[unit_list[unit].level]);
         else
-            strcpy(list->f_000[n], g_3F46[unit_list[unit].level]);
-        strcat(list->f_000[n], g_4556);
+            strcpy(list->names[n], g_3F46[unit_list[unit].level]);
+        strcat(list->names[n], g_4556);
         itoa(unit_list[unit].experience, buf, 10);
-        strcat(list->f_000[n], buf);
-        strcat(list->f_000[n], g_4559);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[102 + unit_list[unit].level];
+        strcat(list->names[n], buf);
+        strcat(list->names[n], g_4559);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[102 + unit_list[unit].level];
         if (unit_list[unit].hero_idx != -1)
-            list->f_5A0[n] = 0x215 + unit_list[unit].level;
+            list->help_entries[n] = 0x215 + unit_list[unit].level;
         else
-            list->f_5A0[n] = 0x20F + unit_list[unit].level;
+            list->help_entries[n] = 0x20F + unit_list[unit].level;
         n++;
     }
     if (unit_list[unit].hero_idx != -1) {
@@ -63,24 +63,24 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         for (i = 0; i < 3; i++) {
             item = wizard_records[owner].heroes[slot].f_10[i];
             if (item > -1) {
-                FUN_08211(list->f_000[n], 0, &item_list[item]);
-                list->f_4B0[n] = -99L;
-                list->f_550[n] = g_913E[item_list[item].picture];
-                list->f_5A0[n] = item;
+                FUN_08211(list->names[n], 0, &item_list[item]);
+                list->enchantments[n] = -99L;
+                list->pictures[n] = g_913E[item_list[item].picture];
+                list->help_entries[n] = item;
             } else {
-                strcpy(list->f_000[n], g_4070);
-                list->f_4B0[n] = -99L;
-                list->f_550[n] = g_97F8[wizard_records[owner].heroes[slot].f_16[i] - 78];
-                list->f_5A0[n] = -(wizard_records[owner].heroes[slot].f_16[i] + 0x240);
+                strcpy(list->names[n], g_4070);
+                list->enchantments[n] = -99L;
+                list->pictures[n] = g_97F8[wizard_records[owner].heroes[slot].f_16[i] - 78];
+                list->help_entries[n] = -(wizard_records[owner].heroes[slot].f_16[i] + 0x240);
             }
             n++;
         }
         for (i = 0; i < 21; i++) {
             if (battle_unit->item_enchantments & g_3E74[i].f_02) {
-                strcpy(list->f_000[n], g_3E74[i].f_00);
-                list->f_4B0[n] = -1L;
-                list->f_550[n] = g_97F8[g_3E74[i].f_06 - 69];
-                list->f_5A0[n] = g_3E74[i].f_08;
+                strcpy(list->names[n], g_3E74[i].f_00);
+                list->enchantments[n] = -1L;
+                list->pictures[n] = g_97F8[g_3E74[i].f_06 - 69];
+                list->help_entries[n] = g_3E74[i].f_08;
                 n++;
             }
         }
@@ -89,152 +89,152 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             if (flags) {
                 switch (flags) {
                 case 1L:
-                    strcpy(list->f_000[n], g_455E);
+                    strcpy(list->names[n], g_455E);
                     value = (unit_list[unit].level + 1) / 3;
                     break;
                 case 2L:
-                    strcpy(list->f_000[n], g_455E);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_455E);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) / 2;
                     break;
                 case 8L:
-                    strcpy(list->f_000[n], g_456B);
+                    strcpy(list->names[n], g_456B);
                     value = (unit_list[unit].level + 1) * 3;
                     break;
                 case 16L:
-                    strcpy(list->f_000[n], g_456B);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_456B);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 9 / 2;
                     break;
                 case 0x40L:
-                    strcpy(list->f_000[n], g_4575);
+                    strcpy(list->names[n], g_4575);
                     value = (unit_list[unit].level + 1) / 2;
                     break;
                 case 0x80L:
-                    strcpy(list->f_000[n], g_4575);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_4575);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 4;
                     break;
                 case 0x200L:
-                    strcpy(list->f_000[n], g_4581);
+                    strcpy(list->names[n], g_4581);
                     value = (unit_list[unit].level + 1) * 2;
                     break;
                 case 0x400L:
-                    strcpy(list->f_000[n], g_4581);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_4581);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3;
                     break;
                 case 0x1000L:
-                    strcpy(list->f_000[n], g_458C);
+                    strcpy(list->names[n], g_458C);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x2000L:
-                    strcpy(list->f_000[n], g_458C);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_458C);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x8000L:
-                    strcpy(list->f_000[n], g_4599);
+                    strcpy(list->names[n], g_4599);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x10000L:
-                    strcpy(list->f_000[n], g_4599);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_4599);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x40000L:
-                    strcpy(list->f_000[n], g_459F);
+                    strcpy(list->names[n], g_459F);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x80000L:
-                    strcpy(list->f_000[n], g_459F);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_459F);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x200000L:
-                    strcpy(list->f_000[n], g_45AC);
-                    strcat(list->f_000[n], g_45B1);
+                    strcpy(list->names[n], g_45AC);
+                    strcat(list->names[n], g_45B1);
                     value = (unit_list[unit].level + 1) * 3;
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], buf);
-                    strcat(list->f_000[n], g_45B3);
+                    strcat(list->names[n], buf);
+                    strcat(list->names[n], g_45B3);
                     value = -1;
                     break;
                 case 0x400000L:
-                    strcpy(list->f_000[n], g_45AC);
-                    strcat(list->f_000[n], g_4569);
-                    strcat(list->f_000[n], g_45B1);
+                    strcpy(list->names[n], g_45AC);
+                    strcat(list->names[n], g_4569);
+                    strcat(list->names[n], g_45B1);
                     value = (unit_list[unit].level + 1) * 9 / 2;
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], buf);
-                    strcat(list->f_000[n], g_45B3);
+                    strcat(list->names[n], buf);
+                    strcat(list->names[n], g_45B3);
                     value = -1;
                     break;
                 case 0x1000000L:
-                    strcpy(list->f_000[n], g_45B7);
+                    strcpy(list->names[n], g_45B7);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x2000000L:
-                    strcpy(list->f_000[n], g_45B7);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_45B7);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x80000000UL:
-                    strcpy(list->f_000[n], g_45C4);
+                    strcpy(list->names[n], g_45C4);
                     value = unit_list[unit].level + 1;
                     break;
                 case 0x04000000L:
-                    strcpy(list->f_000[n], g_45C4);
-                    strcat(list->f_000[n], g_4569);
+                    strcpy(list->names[n], g_45C4);
+                    strcat(list->names[n], g_4569);
                     value = (unit_list[unit].level + 1) * 3 / 2;
                     break;
                 case 0x08000000L:
-                    strcpy(list->f_000[n], g_4128);
+                    strcpy(list->names[n], g_4128);
                     value = -1;
                     break;
                 case 0x10000000L:
-                    strcpy(list->f_000[n], g_45CC);
+                    strcpy(list->names[n], g_45CC);
                     value = -1;
                     break;
                 case 0x20000000L:
-                    strcpy(list->f_000[n], g_45D4);
+                    strcpy(list->names[n], g_45D4);
                     value = -1;
                     break;
                 }
                 if (unit_list[unit].level >= 0 && value > 0) {
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], g_45DA);
-                    strcat(list->f_000[n], buf);
+                    strcat(list->names[n], g_45DA);
+                    strcat(list->names[n], buf);
                 }
-                list->f_4B0[n] = -1L;
-                list->f_550[n] = g_97F8[g_3A50[i].f_04];
-                list->f_5A0[n] = g_3A50[i].f_06;
+                list->enchantments[n] = -1L;
+                list->pictures[n] = g_97F8[g_3A50[i].f_04];
+                list->help_entries[n] = g_3A50[i].f_06;
                 n++;
             }
         }
         if (hero_stats[owner][type].caster > 0) {
-            strcpy(list->f_000[n], g_45DD);
+            strcpy(list->names[n], g_45DD);
             if (unit_list[unit].level >= 0) {
-                strcat(list->f_000[n], g_45B1);
+                strcat(list->names[n], g_45B1);
                 if (battle_unit->caster > battle_unit->mana) {
                     value = battle_unit->mana;
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], buf);
-                    strcat(list->f_000[n], g_4556);
+                    strcat(list->names[n], buf);
+                    strcat(list->names[n], g_4556);
                     value = battle_unit->caster;
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], buf);
-                    strcat(list->f_000[n], g_4559 + 3);
+                    strcat(list->names[n], buf);
+                    strcat(list->names[n], g_4559 + 3);
                 } else {
                     value = battle_unit->caster;
                     itoa(value, buf, 10);
-                    strcat(list->f_000[n], buf);
+                    strcat(list->names[n], buf);
                 }
-                strcat(list->f_000[n], g_45E4);
+                strcat(list->names[n], g_45E4);
             }
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[55];
-            list->f_5A0[n] = 0x22b;
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[55];
+            list->help_entries[n] = 0x22b;
             n++;
         }
     }
@@ -244,24 +244,24 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
         } else {
             if (kind == 1)
-                strcpy(list->f_000[n], g_45E8);
+                strcpy(list->names[n], g_45E8);
             if (kind == 2) {
                 if (battle_unit->ranged_attack_type == 20)
-                    strcpy(list->f_000[n], g_45ED);
+                    strcpy(list->names[n], g_45ED);
                 else
-                    strcpy(list->f_000[n], g_45F3);
+                    strcpy(list->names[n], g_45F3);
             }
             if (kind == 3)
-                strcpy(list->f_000[n], g_41C6);
+                strcpy(list->names[n], g_41C6);
             value = battle_unit->ammo;
             itoa(value, buf, 10);
             if (value > 1)
-                strcat(list->f_000[n], g_422C);
-            strcat(list->f_000[n], g_45FA);
-            strcat(list->f_000[n], buf);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[136];
-            list->f_5A0[n] = 0x21e;
+                strcat(list->names[n], g_422C);
+            strcat(list->names[n], g_45FA);
+            strcat(list->names[n], buf);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[136];
+            list->help_entries[n] = 0x21e;
             n++;
         }
     }
@@ -269,237 +269,237 @@ void far FUN_5C1E0(int unit, struct s_5DDD5 *list, int *count)
         value = battle_unit->to_hit;
         itoa(value, buf, 10);
         if (value > 0) {
-            strcpy(list->f_000[n], g_45DA + 1);
-            list->f_550[n] = g_97F8[125];
-            list->f_5A0[n] = 0x21f;
+            strcpy(list->names[n], g_45DA + 1);
+            list->pictures[n] = g_97F8[125];
+            list->help_entries[n] = 0x21f;
         } else {
-            strcpy(list->f_000[n], g_4070);
-            list->f_550[n] = g_97F8[126];
-            list->f_5A0[n] = 0x220;
+            strcpy(list->names[n], g_4070);
+            list->pictures[n] = g_97F8[126];
+            list->help_entries[n] = 0x220;
         }
-        strcat(list->f_000[n], buf);
-        strcat(list->f_000[n], g_45FD);
-        list->f_4B0[n] = -1L;
+        strcat(list->names[n], buf);
+        strcat(list->names[n], g_45FD);
+        list->enchantments[n] = -1L;
         n++;
     }
     if (battle_unit->construction > 0) {
-        strcpy(list->f_000[n], g_4605);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[0x24];
-        list->f_5A0[n] = 0x221;
+        strcpy(list->names[n], g_4605);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[0x24];
+        list->help_entries[n] = 0x221;
         n++;
     }
     if (battle_unit->scouting > 1) {
-        strcpy(list->f_000[n], g_4612);
+        strcpy(list->names[n], g_4612);
         value = battle_unit->scouting;
         strcpy(buf, roman[value]);
-        strcat(list->f_000[n], g_45B1);
-        strcat(list->f_000[n], buf);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[0x25];
-        list->f_5A0[n] = 0x222;
+        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], buf);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[0x25];
+        list->help_entries[n] = 0x222;
         n++;
     }
     if (battle_unit->movement_flags & 0x80) {
-        strcpy(list->f_000[n], g_44CB);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_9792;
-        list->f_5A0[n] = 0x223;
+        strcpy(list->names[n], g_44CB);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_9792;
+        list->help_entries[n] = 0x223;
         n++;
     }
     if (battle_unit->movement_flags & 0x10) {
-        strcpy(list->f_000[n], g_461B);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[0];
-        list->f_5A0[n] = 0x224;
+        strcpy(list->names[n], g_461B);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[0];
+        list->help_entries[n] = 0x224;
         n++;
     }
     if ((battle_unit->movement_flags & 0x20) && (battle_unit->movement_flags & 0x40)) {
-        strcpy(list->f_000[n], g_4627);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[20];
-        list->f_5A0[n] = 0x225;
+        strcpy(list->names[n], g_4627);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[20];
+        list->help_entries[n] = 0x225;
         n++;
     } else {
         if (battle_unit->movement_flags & 0x40) {
-            strcpy(list->f_000[n], g_4633);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[2];
-            list->f_5A0[n] = 0x226;
+            strcpy(list->names[n], g_4633);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[2];
+            list->help_entries[n] = 0x226;
             n++;
         }
         if (battle_unit->movement_flags & 0x20) {
-            strcpy(list->f_000[n], g_463F);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[1];
-            list->f_5A0[n] = 0x227;
+            strcpy(list->names[n], g_463F);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[1];
+            list->help_entries[n] = 0x227;
             n++;
         }
     }
     for (i = 0; i < 15 && n < 0x27; i++) {
         if (battle_unit->abilities & g_3B08[i].f_02) {
-            strcpy(list->f_000[n], g_3B08[i].f_00);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3B08[i].f_04];
-            list->f_5A0[n] = g_3B08[i].f_06;
+            strcpy(list->names[n], g_3B08[i].f_00);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3B08[i].f_04];
+            list->help_entries[n] = g_3B08[i].f_06;
             n++;
         }
     }
     if (unit_types[type].immunities & 0x1800) {
-        strcpy(list->f_000[n], g_4648);
+        strcpy(list->names[n], g_4648);
         value = 0;
         if (unit_types[type].immunities & 0x1000)
             value = 2;
         if (unit_types[type].immunities & 0x800)
             value++;
         itoa(value, buf, 10);
-        strcat(list->f_000[n], g_45B1);
-        strcat(list->f_000[n], buf);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[139];
-        list->f_5A0[n] = 0x228;
+        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], buf);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[139];
+        list->help_entries[n] = 0x228;
         n++;
     }
     if (unit_types[type].immunities & 0x6000) {
-        strcpy(list->f_000[n], g_45DD);
-        strcat(list->f_000[n], g_45B1);
+        strcpy(list->names[n], g_45DD);
+        strcat(list->names[n], g_45B1);
         if (battle_unit->caster > battle_unit->mana) {
             value = battle_unit->mana;
             itoa(value, buf, 10);
-            strcat(list->f_000[n], buf);
-            strcat(list->f_000[n], g_4556);
+            strcat(list->names[n], buf);
+            strcat(list->names[n], g_4556);
             value = battle_unit->caster;
             itoa(value, buf, 10);
-            strcat(list->f_000[n], buf);
-            strcat(list->f_000[n], g_4559 + 3);
+            strcat(list->names[n], buf);
+            strcat(list->names[n], g_4559 + 3);
         } else {
             value = battle_unit->caster;
             itoa(value, buf, 10);
-            strcat(list->f_000[n], buf);
+            strcat(list->names[n], buf);
         }
-        strcat(list->f_000[n], g_45E4);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[55];
-        list->f_5A0[n] = 0x22b;
+        strcat(list->names[n], g_45E4);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[55];
+        list->help_entries[n] = 0x22b;
         n++;
     }
     for (i = 0; i < 10 && n < 0x27; i++) {
         if (unit_types[type].immunities & g_3B80[i].f_02) {
-            strcpy(list->f_000[n], g_3B80[i].f_00);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3B80[i].f_04];
-            list->f_5A0[n] = g_3B80[i].f_06;
+            strcpy(list->names[n], g_3B80[i].f_00);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3B80[i].f_04];
+            list->help_entries[n] = g_3B80[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 8 && n < 0x27; i++) {
         if (g_3BD0[i].f_02 & (signed char)battle_unit->spell_abilities) {
-            strcpy(list->f_000[n], g_3BD0[i].f_00);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3BD0[i].f_04];
-            list->f_5A0[n] = g_3BD0[i].f_06;
+            strcpy(list->names[n], g_3BD0[i].f_00);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3BD0[i].f_04];
+            list->help_entries[n] = g_3BD0[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 11 && n < 0x27; i++) {
         if (battle_unit->attack_flags & g_3C10[i].f_02) {
-            strcpy(list->f_000[n], g_3C10[i].f_00);
+            strcpy(list->names[n], g_3C10[i].f_00);
             if (g_3C10[i].f_02 == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
             }
             if (g_3C10[i].f_02 == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
             }
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3C10[i].f_04];
-            list->f_5A0[n] = g_3C10[i].f_06;
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3C10[i].f_04];
+            list->help_entries[n] = g_3C10[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 6 && n < 0x27; i++) {
         if (battle_unit->ranged_attack_type == g_3C7A[i].f_02) {
-            strcpy(list->f_000[n], g_3C7A[i].f_00);
+            strcpy(list->names[n], g_3C7A[i].f_00);
             value = battle_unit->range;
             if (g_3C7A[i].f_02 == 0x67 || g_3C7A[i].f_02 == 0x69) {
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
-            strcat(list->f_000[n], g_45B1);
-            strcat(list->f_000[n], buf);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3C7A[i].f_03];
-            list->f_5A0[n] = g_3C7A[i].f_04;
+            strcat(list->names[n], g_45B1);
+            strcat(list->names[n], buf);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3C7A[i].f_03];
+            list->help_entries[n] = g_3C7A[i].f_04;
             n++;
             if (g_3C7A[i].f_02 == 0x68) {
-                strcpy(list->f_000[n], g_3C7A[i + 1].f_00);
+                strcpy(list->names[n], g_3C7A[i + 1].f_00);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
-                list->f_4B0[n] = -1L;
-                list->f_550[n] = g_97F8[g_3C7A[i + 1].f_03];
-                list->f_5A0[n] = g_3C7A[i + 1].f_04;
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
+                list->enchantments[n] = -1L;
+                list->pictures[n] = g_97F8[g_3C7A[i + 1].f_03];
+                list->help_entries[n] = g_3C7A[i + 1].f_04;
                 n++;
-                strcpy(list->f_000[n], g_3C7A[i - 1].f_00);
+                strcpy(list->names[n], g_3C7A[i - 1].f_00);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
-                list->f_4B0[n] = -1L;
-                list->f_550[n] = g_97F8[g_3C7A[i - 1].f_03];
-                list->f_5A0[n] = g_3C7A[i - 1].f_04;
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
+                list->enchantments[n] = -1L;
+                list->pictures[n] = g_97F8[g_3C7A[i - 1].f_03];
+                list->help_entries[n] = g_3C7A[i - 1].f_04;
                 n++;
             }
         }
     }
     for (i = 0; i < 15 && n < 0x27; i++) {
         if ((long)battle_unit->combat_spells & g_3DDE[i].f_02) {
-            strcpy(list->f_000[n], g_3DDE[i].f_00);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3DDE[i].f_06];
-            list->f_5A0[n] = g_3DDE[i].f_08;
+            strcpy(list->names[n], g_3DDE[i].f_00);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3DDE[i].f_06];
+            list->help_entries[n] = g_3DDE[i].f_08;
             n++;
         }
     }
     bits = unit_list[unit].mutations;
     for (i = 0; i < 3 && n < 0x27; i++) {
         if (g_3C68[i].f_02 & bits) {
-            strcpy(list->f_000[n], g_3C68[i].f_00);
-            list->f_4B0[n] = -1L;
-            list->f_550[n] = g_97F8[g_3C68[i].f_03];
-            list->f_5A0[n] = g_3C68[i].f_04;
+            strcpy(list->names[n], g_3C68[i].f_00);
+            list->enchantments[n] = -1L;
+            list->pictures[n] = g_97F8[g_3C68[i].f_03];
+            list->help_entries[n] = g_3C68[i].f_04;
             n++;
         }
     }
     bits = unit_list[unit].mutations;
     if (bits & 0x20) {
-        strcpy(list->f_000[n], g_40B4);
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[120];
-        list->f_5A0[n] = 0x229;
+        strcpy(list->names[n], g_40B4);
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[120];
+        list->help_entries[n] = 0x229;
         n++;
     }
     bits = unit_list[unit].mutations;
     if (bits & 0xC0) {
-        strcpy(list->f_000[n], "Stasis");
-        list->f_4B0[n] = -1L;
-        list->f_550[n] = g_97F8[115];
-        list->f_5A0[n] = 0x22a;
+        strcpy(list->names[n], "Stasis");
+        list->enchantments[n] = -1L;
+        list->pictures[n] = g_97F8[115];
+        list->help_entries[n] = 0x22a;
         n++;
     }
     flags2 = unit_list[unit].enchantments;
     for (i = 0; i < 32 && n < 0x27; i++) {
         if (flags2 & g_3C9E[i].f_02) {
-            strcpy(list->f_000[n], g_3C9E[i].f_00);
-            list->f_4B0[n] = g_3C9E[i].f_02;
-            list->f_550[n] = g_97F8[g_3C9E[i].f_06];
-            list->f_5A0[n] = g_3C9E[i].f_08;
+            strcpy(list->names[n], g_3C9E[i].f_00);
+            list->enchantments[n] = g_3C9E[i].f_02;
+            list->pictures[n] = g_97F8[g_3C9E[i].f_06];
+            list->help_entries[n] = g_3C9E[i].f_08;
             n++;
         }
     }
@@ -552,7 +552,7 @@ char g_4633[12] = "Mountaineer";
 char g_463F[9] = "Forester";
 char g_4648[14] = "Summon Demons";
 
-void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
+void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
 {
     int i;
     char buf[10];
@@ -568,124 +568,124 @@ void far FUN_5DDD5(int type, struct s_5DDD5 *list, int *count)
     *count = 0;
     n = 0;
     if (unit_types[type].construction > 0) {
-        strcpy(list->f_000[n], g_4605);
-        list->f_4B0[n] = -1;
-        list->f_550[n] = g_97F8[0x24];
-        list->f_5A0[n] = 0x221;
+        strcpy(list->names[n], g_4605);
+        list->enchantments[n] = -1;
+        list->pictures[n] = g_97F8[0x24];
+        list->help_entries[n] = 0x221;
         n++;
     }
     if (unit_types[type].scouting > 1) {
-        strcpy(list->f_000[n], g_4612);
+        strcpy(list->names[n], g_4612);
         value = unit_types[type].scouting;
         strcpy(buf, roman[value]);
-        strcat(list->f_000[n], g_45B1);
-        strcat(list->f_000[n], buf);
-        list->f_4B0[n] = -1;
-        list->f_550[n] = g_97F8[0x25];
-        list->f_5A0[n] = 0x222;
+        strcat(list->names[n], g_45B1);
+        strcat(list->names[n], buf);
+        list->enchantments[n] = -1;
+        list->pictures[n] = g_97F8[0x25];
+        list->help_entries[n] = 0x222;
         n++;
     }
     if (unit_types[type].movement_flags & 0x10) {
-        strcpy(list->f_000[n], g_461B);
-        list->f_4B0[n] = -1;
-        list->f_550[n] = g_97F8[0];
-        list->f_5A0[n] = 0x224;
+        strcpy(list->names[n], g_461B);
+        list->enchantments[n] = -1;
+        list->pictures[n] = g_97F8[0];
+        list->help_entries[n] = 0x224;
         n++;
     }
     if (unit_types[type].movement_flags & 0x20) {
-        strcpy(list->f_000[n], g_463F);
-        list->f_4B0[n] = -1;
-        list->f_550[n] = g_97F8[1];
-        list->f_5A0[n] = 0x227;
+        strcpy(list->names[n], g_463F);
+        list->enchantments[n] = -1;
+        list->pictures[n] = g_97F8[1];
+        list->help_entries[n] = 0x227;
         n++;
     }
     if (unit_types[type].movement_flags & 0x40) {
-        strcpy(list->f_000[n], g_4633);
-        list->f_4B0[n] = -1;
-        list->f_550[n] = g_97F8[2];
-        list->f_5A0[n] = 0x226;
+        strcpy(list->names[n], g_4633);
+        list->enchantments[n] = -1;
+        list->pictures[n] = g_97F8[2];
+        list->help_entries[n] = 0x226;
         n++;
     }
     for (i = 0; i < 15; i++) {
         if (unit_types[type].abilities & g_3B08[i].f_02) {
-            strcpy(list->f_000[n], g_3B08[i].f_00);
-            list->f_4B0[n] = -1;
-            list->f_550[n] = g_97F8[g_3B08[i].f_04];
-            list->f_5A0[n] = g_3B08[i].f_06;
+            strcpy(list->names[n], g_3B08[i].f_00);
+            list->enchantments[n] = -1;
+            list->pictures[n] = g_97F8[g_3B08[i].f_04];
+            list->help_entries[n] = g_3B08[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 10; i++) {
         if (unit_types[type].immunities & g_3B80[i].f_02) {
-            strcpy(list->f_000[n], g_3B80[i].f_00);
-            list->f_4B0[n] = -1;
-            list->f_550[n] = g_97F8[g_3B80[i].f_04];
-            list->f_5A0[n] = g_3B80[i].f_06;
+            strcpy(list->names[n], g_3B80[i].f_00);
+            list->enchantments[n] = -1;
+            list->pictures[n] = g_97F8[g_3B80[i].f_04];
+            list->help_entries[n] = g_3B80[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 8; i++) {
         if (g_3BD0[i].f_02 & unit_types[type].spell_abilities) {
-            strcpy(list->f_000[n], g_3BD0[i].f_00);
-            list->f_4B0[n] = -1;
-            list->f_550[n] = g_97F8[g_3BD0[i].f_04];
-            list->f_5A0[n] = g_3BD0[i].f_06;
+            strcpy(list->names[n], g_3BD0[i].f_00);
+            list->enchantments[n] = -1;
+            list->pictures[n] = g_97F8[g_3BD0[i].f_04];
+            list->help_entries[n] = g_3BD0[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 11; i++) {
         if (unit_types[type].attack_flags & g_3C10[i].f_02) {
-            strcpy(list->f_000[n], g_3C10[i].f_00);
+            strcpy(list->names[n], g_3C10[i].f_00);
             if (g_3C10[i].f_02 == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
             }
             if (g_3C10[i].f_02 == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
             }
-            list->f_4B0[n] = -1;
-            list->f_550[n] = g_97F8[g_3C10[i].f_04];
-            list->f_5A0[n] = g_3C10[i].f_06;
+            list->enchantments[n] = -1;
+            list->pictures[n] = g_97F8[g_3C10[i].f_04];
+            list->help_entries[n] = g_3C10[i].f_06;
             n++;
         }
     }
     for (i = 0; i < 6 && n < 0x27; i++) {
         if (battle_unit->ranged_attack_type == g_3C7A[i].f_02) {
-            strcpy(list->f_000[n], g_3C7A[i].f_00);
+            strcpy(list->names[n], g_3C7A[i].f_00);
             value = battle_unit->range;
             if (g_3C7A[i].f_02 == 0x67 || g_3C7A[i].f_02 == 0x69) {
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
-            strcat(list->f_000[n], g_45B1);
-            strcat(list->f_000[n], buf);
-            list->f_4B0[n] = -1;
-            list->f_550[n] = g_97F8[g_3C7A[i].f_03];
-            list->f_5A0[n] = g_3C7A[i].f_04;
+            strcat(list->names[n], g_45B1);
+            strcat(list->names[n], buf);
+            list->enchantments[n] = -1;
+            list->pictures[n] = g_97F8[g_3C7A[i].f_03];
+            list->help_entries[n] = g_3C7A[i].f_04;
             n++;
             if (g_3C7A[i].f_02 == 0x68) {
-                strcpy(list->f_000[n], g_3C7A[i + 1].f_00);
+                strcpy(list->names[n], g_3C7A[i + 1].f_00);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
-                list->f_4B0[n] = -1;
-                list->f_550[n] = g_97F8[g_3C7A[i + 1].f_03];
-                list->f_5A0[n] = g_3C7A[i + 1].f_04;
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
+                list->enchantments[n] = -1;
+                list->pictures[n] = g_97F8[g_3C7A[i + 1].f_03];
+                list->help_entries[n] = g_3C7A[i + 1].f_04;
                 n++;
-                strcpy(list->f_000[n], g_3C7A[i - 1].f_00);
+                strcpy(list->names[n], g_3C7A[i - 1].f_00);
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
-                strcat(list->f_000[n], g_45B1);
-                strcat(list->f_000[n], buf);
-                list->f_4B0[n] = -1;
-                list->f_550[n] = g_97F8[g_3C7A[i - 1].f_03];
-                list->f_5A0[n] = g_3C7A[i - 1].f_04;
+                strcat(list->names[n], g_45B1);
+                strcat(list->names[n], buf);
+                list->enchantments[n] = -1;
+                list->pictures[n] = g_97F8[g_3C7A[i - 1].f_03];
+                list->help_entries[n] = g_3C7A[i - 1].f_04;
                 n++;
             }
         }
