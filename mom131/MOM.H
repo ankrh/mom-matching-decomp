@@ -4055,3 +4055,4 @@ void far FUN_12A6A(int, int, int, int, int);
 void far FUN_12B6A(int, int, int, int, int);
 void far FUN_12D5C(int, int, int, int);
 void far FUN_137D9(int, int, int, int, int, int, int);
+int far FUN_0FEEA(void);

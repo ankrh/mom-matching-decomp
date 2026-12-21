@@ -1,4 +1,5 @@
 /* FUN_0FEDE(): sounds the BIOS teletype bell on page 0.
+   FUN_0FEEA(): waits for a BIOS keyboard keystroke and returns it.
    FUN_0FEF3(): calls FUN_07246, then FUN_0726C with 30.
    FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
    FUN_0FF48(seed): sets the random number generator state to seed.
@@ -25,9 +26,11 @@ void far FUN_0FEDE(void)
     asm int 0x10
 }
 
-void far FUN_0FEEA(void)
+int far FUN_0FEEA(void)
 {
-    __emit__(0, 0, 0, 0);
+    /* Assembly: BIOS interrupt (ASSEMBLY.md). */
+    asm mov ah, 0
+    asm int 0x16
 }
 
 void far FUN_0FEF3(void)
