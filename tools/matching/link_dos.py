@@ -54,13 +54,14 @@ def build(version, root, cfg):
 
 
 def link_date(game):
-    """(day, month, year) TLINK stamped after the executable's name in its overlay information."""
+    """(day, month, year) TLINK stamped after the executable's name in its overlay information,
+    a field of 12 bytes, padded with zeros."""
     name = game.name.lower().encode() + b'\0'
     at = game.d.find(name, game.ov.exeinfo)
     ov = game.ov
     if at < 0 or at > min(ov.stub_file(k) for k in range(ov.segnum) if ov.is_overlaid(k)):
         raise SystemExit('no link date after the executable\'s name in its overlay information')
-    return struct.unpack_from('<BBH', game.d, at + len(name))
+    return struct.unpack_from('<BBH', game.d, at + max(12, len(name)))
 
 
 def link(objdir, name, res, ovl, opts, libs, cfg, date):

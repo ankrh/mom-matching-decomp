@@ -7,11 +7,6 @@
 
 The rest in this order: each starts when the one before it is done, unless it says otherwise.
 
-## Matching
-
-- **MATCH-M** Match MAGIC.EXE: 63% of its game code is in WIZARDS.EXE, about 83 KB is its own.
-- **RELINK-M** Relink MAGIC.EXE, overlays included, and check it byte for byte.
-
 ## Readability (AGENTS.md: Names)
 
 - **GLOSSARY** Collect the game's terms (wizards, cities, units and their figures, heroes, spells
