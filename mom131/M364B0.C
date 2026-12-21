@@ -28,7 +28,8 @@
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
    FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of g_9CBC records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
    * FUN_M3FEBC checks whether any of the 30 g_9CCC records has the given coordinates and plane.
-   * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates. */
+   * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates.
+   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and g_9CCC records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted). */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -46,12 +47,80 @@ void far FUN_M36769(void)
     }
 }
 
-void far FUN_M367F4(void)
+void far FUN_M367F4(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y;
+    int tile, i, found, n, dx, dy, flag, k;
+    for (y = 1; y < 39; y++) {
+        for (x = 1; x < 59; x++) {
+            tile = g_9CDC[plane][y][x];
+            found = 0;
+            for (i = 0; i < 6; i++)
+                if (g_9CC4[i].f_01 == y && g_9CC4[i].f_00 == x)
+                    found = 1;
+            if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || found == 1) {
+                if (FUN_D3F24(x, y - 1, plane) == 1 && FUN_D3F24(x - 1, y, plane) == 1 &&
+                    FUN_D3F24(x + 1, y, plane) == 1 && FUN_D3F24(x, y + 1, plane) == 1 &&
+                    FUN_0FFA8(3) > 1) {
+                    n = FUN_0FFA8(8) + 1;
+                    for (i = 0; i < n; i++) {
+                        dx = FUN_0FFA8(3) - 2;
+                        dy = FUN_0FFA8(3) - 2;
+                        if ((dx != 0 || dy != 0) && FUN_M3FF18(x + dx, y + dy) == 0 &&
+                            FUN_M3FEBC(x + dx, y + dy, plane) == 0) {
+                        k = dx + dy * 3 + 1;
+                        flag = 0;
+                        switch (k) {
+                        case 1:
+                            if (g_9CDC[plane][y + dy + 1][x + dx] != 0 || g_9CDC[plane][y + dy][x + dx + 1] != 0)
+                                flag = 1;
+                            else
+                                flag = 0;
+                            break;
+                        case 2:
+                            flag = 1;
+                            break;
+                        case 3:
+                            if (g_9CDC[plane][y + dy + 1][x + dx] != 0 || g_9CDC[plane][y + dy][x + dx - 1] != 0)
+                                flag = 1;
+                            else
+                                flag = 0;
+                            break;
+                        case 4:
+                            flag = 1;
+                            break;
+                        case 5:
+                            flag = 0;
+                            break;
+                        case 6:
+                            flag = 1;
+                            break;
+                        case 7:
+                            if (g_9CDC[plane][y + dy - 1][x + dx] != 0 || g_9CDC[plane][y + dy][x + dx + 1] != 0)
+                                flag = 1;
+                            else
+                                flag = 0;
+                            break;
+                        case 8:
+                            flag = 1;
+                            break;
+                        case 9:
+                            if (g_9CDC[plane][y + dy - 1][x + dx] != 0 || g_9CDC[plane][y + dy][x + dx - 1] != 0)
+                                flag = 1;
+                            else
+                                flag = 0;
+                            break;
+                        }
+                        if (flag == 1) {
+                            FUN_M38F59(plane, x + dx, y + dy);
+                            g_9CDC[plane][y + dy][x + dx] = 0xA2;
+                        }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M36BC5(void)

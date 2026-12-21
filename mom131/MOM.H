@@ -59,6 +59,7 @@ void far FUN_M382B9(int);
 int far FUN_M38C0F(int);
 void far FUN_M38CF9(int, char far *, char far *, int, char far *);
 void far FUN_M38F59(int, int, int);
+void far FUN_M367F4(int);
 void far FUN_M3793E(int);
 void far FUN_M38A72(int, char far *, char far *, int, int);
 extern int g_M9040;
