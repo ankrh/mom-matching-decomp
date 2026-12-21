@@ -4,18 +4,18 @@
  * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
  */
 #include "MOM.H"
-int g_C2D8;
-int g_C2DA;
-int g_C2DC;
-int g_C2DE;
+int event_population_lost; /* in thousands */
+int event_units_lost;
+int event_buildings_destroyed;
+int event_player; /* 99: every wizard */
 int g_C2E0;
-int g_C2E2;
-int g_C2E4;
-int g_C2E6;
-int g_C2E8;
+int event_value; /* a city, an item, gold or a g_4A34 mineral, by event */
+int event_city;
+int event_type; /* 1 Meteor .. 18 Mana Short */
+int event_message_variant; /* EVENTMSG record within the event's 7: 0 own wizard, 4 another, 3 every wizard, 1 ended */
 int g_C2EA;
-int g_4A0C[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
-int g_4A32 = 0;
+int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0}; /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
+int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
 int far FUN_5F7A0(void)
 {
     register int event, player;
@@ -56,8 +56,8 @@ int far FUN_5F7A0(void)
         chance = g_BD90 - random_events->last_event_turn;
         if (chance < 0) chance = 0;
     }
-    if (g_4A32 < 5) {
-        g_4A32++;
+    if (turns_since_last_event < 5) {
+        turns_since_last_event++;
         chance = 0;
     }
     switch (g_BD96) {
@@ -70,7 +70,7 @@ int far FUN_5F7A0(void)
     event = -1;
     for (tries = 0; tries < 5 && event == -1; tries++) {
         event = FUN_0FFA8(18);
-        player = FUN_61475(g_4A0C[event]);
+        player = FUN_61475(event_is_good[event]);
         if (player == -1) event = -1;
         if (wizard_fortresses[player].active == 0) event = -1;
         if (event == 1 && (random_events->meteor_status == 3 || random_events->meteor_status == 2)) event = -1;
@@ -135,7 +135,7 @@ int far FUN_5F7A0(void)
     }
     if (event == -1) return;
     random_events->last_event_turn = g_BD90;
-    g_4A32 = 0;
+    turns_since_last_event = 0;
     switch (g_BD96) {
     case 0: scale = g_BD90 / 20; break;
     case 1: scale = g_BD90 / 18; break;
@@ -224,34 +224,34 @@ void far FUN_600E7(void)
     if (random_events->meteor_status == 1 || random_events->meteor_status == 2) {
         if (city_list[random_events->meteor_city].owner == random_events->meteor_player) {
             player = random_events->meteor_player;
-            g_C2E2 = 0;
+            event_value = 0;
             g_C2E0 = 0;
-            g_C2E6 = 1;
-            g_C2E4 = random_events->meteor_city;
-            g_C2DE = player;
-            if (player == g_BD8C) g_C2E8 = 0;
-            else g_C2E8 = 4;
+            event_type = 1;
+            event_city = random_events->meteor_city;
+            event_player = player;
+            if (player == g_BD8C) event_message_variant = 0;
+            else event_message_variant = 4;
             random_events->meteor_status = 0;
-            FUN_4533A(g_C2E4, &before, units);
-            old_size = city_list[g_C2E4].population;
-            g_C2DC = FUN_A48A2(g_C2E4);
-            g_C2D8 = old_size - city_list[g_C2E4].population;
-            FUN_4533A(g_C2E4, &count, units);
-            g_C2DA = before - count;
+            FUN_4533A(event_city, &before, units);
+            old_size = city_list[event_city].population;
+            event_buildings_destroyed = FUN_A48A2(event_city);
+            event_population_lost = old_size - city_list[event_city].population;
+            FUN_4533A(event_city, &count, units);
+            event_units_lost = before - count;
             FUN_61010();
         } else random_events->meteor_status = 0;
     }
     if (random_events->gift_status == 1 || random_events->gift_status == 2) {
-        g_C2E2 = random_events->gift_item;
+        event_value = random_events->gift_item;
         g_C2E0 = 0;
-        g_C2E6 = 2;
-        g_C2E4 = 0;
-        g_C2DE = random_events->gift_player;
+        event_type = 2;
+        event_city = 0;
+        event_player = random_events->gift_player;
         random_events->gift_status = 0;
-        if (random_events->gift_player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        if (random_events->gift_player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         FUN_61010();
-        if (g_C2E8 == 0) {
+        if (event_message_variant == 0) {
             FUN_4A5D0();
             FUN_0F3DE(0, 255);
             FUN_0F3BB(0, 223);
@@ -266,12 +266,12 @@ void far FUN_600E7(void)
         }
     }
     if (random_events->disjunction_status == 1 || random_events->disjunction_status == 2) {
-        g_C2E2 = 0;
+        event_value = 0;
         g_C2E0 = 0;
-        g_C2E6 = 3;
-        g_C2E4 = 0;
-        g_C2DE = 99;
-        g_C2E8 = 3;
+        event_type = 3;
+        event_city = 0;
+        event_player = 99;
+        event_message_variant = 3;
         random_events->disjunction_status = 0;
         for (i = 0; i < 6; i++) {
             entries = (unsigned char *)wizard_records[i].enchantments;
@@ -282,12 +282,12 @@ void far FUN_600E7(void)
     }
     if (random_events->marriage_status == 1 || random_events->marriage_status == 2) {
         player = random_events->marriage_player;
-        g_C2E4 = random_events->marriage_city;
-        g_C2E2 = random_events->marriage_city;
-        g_C2E6 = 4;
-        g_C2DE = random_events->marriage_player;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_city = random_events->marriage_city;
+        event_value = random_events->marriage_city;
+        event_type = 4;
+        event_player = random_events->marriage_player;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         p = random_events->marriage_city;
         FUN_45534(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
         for (i = 0; i < count; i++) {
@@ -309,44 +309,44 @@ void far FUN_600E7(void)
     }
     if (random_events->earthquake_status == 1 || random_events->earthquake_status == 2) {
         player = random_events->earthquake_player;
-        g_C2E6 = 5;
-        g_C2DE = random_events->earthquake_player;
-        g_C2E2 = 0;
-        g_C2E4 = random_events->earthquake_city;
+        event_type = 5;
+        event_player = random_events->earthquake_player;
+        event_value = 0;
+        event_city = random_events->earthquake_city;
         random_events->earthquake_status = 0;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
-        FUN_4533A(g_C2E4, &before, units);
-        old_size = city_list[g_C2E4].population;
-        g_C2DC = FUN_A5DDF(g_C2E4, &amount, other);
-        g_C2D8 = old_size - city_list[g_C2E4].population;
-        FUN_4533A(g_C2E4, &count, units);
-        g_C2DA = before - count;
-        if (g_C2DA == 0 && g_C2D8 == 0 && g_C2DC == 0) {
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
+        FUN_4533A(event_city, &before, units);
+        old_size = city_list[event_city].population;
+        event_buildings_destroyed = FUN_A5DDF(event_city, &amount, other);
+        event_population_lost = old_size - city_list[event_city].population;
+        FUN_4533A(event_city, &count, units);
+        event_units_lost = before - count;
+        if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
         } else {
             FUN_61010();
-            FUN_7DAF0(city_list[g_C2E4].owner, amount, other);
+            FUN_7DAF0(city_list[event_city].owner, amount, other);
         }
     }
     if (random_events->pirates_status == 1 || random_events->pirates_status == 2) {
         player = random_events->pirates_player;
-        g_C2E6 = 6;
-        g_C2DE = random_events->pirates_player;
-        g_C2E2 = random_events->pirates_gold;
+        event_type = 6;
+        event_player = random_events->pirates_player;
+        event_value = random_events->pirates_gold;
         random_events->pirates_status = 0;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         FUN_61010();
         wizard_records[player].gold = wizard_records[player].gold - random_events->pirates_gold;
         if (wizard_records[player].gold < 0) wizard_records[player].gold = 0;
     }
     if (random_events->plague_status == 1 || random_events->plague_status == 2) {
         player = random_events->plague_player;
-        g_C2E6 = 7;
-        g_C2E4 = random_events->plague_city;
-        g_C2DE = random_events->plague_player;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_type = 7;
+        event_city = random_events->plague_city;
+        event_player = random_events->plague_player;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         if (FUN_0FFA8(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
             city_list[random_events->plague_city].population = city_list[random_events->plague_city].population - 1;
@@ -363,74 +363,74 @@ void far FUN_600E7(void)
                 city_list[random_events->plague_city].population = 2;
             }
             if (player == g_BD8C && random_events->plague_status == 0) {
-                g_C2E8 = 1;
+                event_message_variant = 1;
                 FUN_61010();
             }
         }
     }
     if (random_events->rebellion_status == 1 || random_events->rebellion_status == 2) {
         player = random_events->rebellion_player;
-        g_C2E4 = random_events->rebellion_city;
-        g_C2DE = random_events->rebellion_player;
-        g_C2E6 = 8;
+        event_city = random_events->rebellion_city;
+        event_player = random_events->rebellion_player;
+        event_type = 8;
         random_events->rebellion_status = 0;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
-        FUN_4533A(g_C2E4, &count, units);
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
+        FUN_4533A(event_city, &count, units);
         for (i = 0; i < count; i++) {
             if (unit_types[unit_list[units[i]].unit_type].race >= 15)
                 FUN_45A73(units[i]);
             else unit_list[units[i]].owner = 5;
         }
-        FUN_3E4F9(g_C2E4, 5);
+        FUN_3E4F9(event_city, 5);
         FUN_61010();
     }
     if (random_events->donation_status == 1 || random_events->donation_status == 2) {
         player = random_events->donation_player;
-        g_C2E6 = 9;
-        g_C2DE = random_events->donation_player;
-        g_C2E2 = random_events->donation_gold;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_type = 9;
+        event_player = random_events->donation_player;
+        event_value = random_events->donation_gold;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         random_events->donation_status = 0;
-        wizard_records[player].gold += g_C2E2;
+        wizard_records[player].gold += event_value;
         FUN_61010();
     }
     if (random_events->depletion_status == 1 || random_events->depletion_status == 2) {
         player = random_events->depletion_player;
-        g_C2E6 = 10;
-        g_C2DE = random_events->depletion_player;
+        event_type = 10;
+        event_player = random_events->depletion_player;
         i = FUN_C5309(player, &q1, &q2, &q3, &q4);
         random_events->depletion_city = i;
-        g_C2E4 = random_events->depletion_city;
+        event_city = random_events->depletion_city;
         FUN_C56AE(q1, q2, q3);
-        g_C2E2 = q4;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_value = q4;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         random_events->depletion_status = 0;
         FUN_61010();
     }
     if (random_events->new_mine_status == 1 || random_events->new_mine_status == 2) {
         player = random_events->new_mine_player;
-        g_C2E6 = 11;
-        g_C2DE = random_events->new_mine_player;
+        event_type = 11;
+        event_player = random_events->new_mine_player;
         i = FUN_C54B8(player, &q1, &q2, &q3, &q4);
         random_events->new_mine_city = i;
-        g_C2E4 = i;
+        event_city = i;
         FUN_C565F(q1, q2, q3, q4);
-        g_C2E2 = q4;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_value = q4;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         random_events->new_mine_status = 0;
         FUN_61010();
     }
     if (random_events->population_boom_status == 1 || random_events->population_boom_status == 2) {
         player = random_events->population_boom_player;
-        g_C2E6 = 12;
-        g_C2DE = random_events->population_boom_player;
-        g_C2E4 = random_events->population_boom_city;
-        if (player == g_BD8C) g_C2E8 = 0;
-        else g_C2E8 = 4;
+        event_type = 12;
+        event_player = random_events->population_boom_player;
+        event_city = random_events->population_boom_city;
+        if (player == g_BD8C) event_message_variant = 0;
+        else event_message_variant = 4;
         if (random_events->population_boom_status == 1) {
             FUN_61010();
             random_events->population_boom_status = 2;
@@ -439,7 +439,7 @@ void far FUN_600E7(void)
             if (FUN_0FFA8(20) == 1 && random_events->population_boom_duration > 3) {
                 random_events->population_boom_status = 0;
                 if (player == g_BD8C) {
-                    g_C2E8 = 1;
+                    event_message_variant = 1;
                     FUN_61010();
                 }
             }
@@ -447,67 +447,67 @@ void far FUN_600E7(void)
         }
     }
     if (random_events->good_moon_status == 1 || random_events->good_moon_status == 2) {
-        g_C2E6 = 13; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 13; event_player = 99; event_message_variant = 3;
         if (random_events->good_moon_status == 1) {
             FUN_61010(); random_events->good_moon_status = 2; random_events->good_moon_duration = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events->good_moon_duration - 2 && random_events->good_moon_duration > 3) {
-                random_events->good_moon_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->good_moon_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->good_moon_duration++;
         }
     }
     if (random_events->bad_moon_status == 1 || random_events->bad_moon_status == 2) {
-        g_C2E6 = 14; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 14; event_player = 99; event_message_variant = 3;
         if (random_events->bad_moon_status == 1) {
             FUN_61010(); random_events->bad_moon_status = 2; random_events->bad_moon_duration = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events->bad_moon_duration - 2 && random_events->bad_moon_duration > 3) {
-                random_events->bad_moon_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->bad_moon_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->bad_moon_duration++;
         }
     }
     if (random_events->red_conjunction_status == 1 || random_events->red_conjunction_status == 2) {
-        g_C2E6 = 15; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 15; event_player = 99; event_message_variant = 3;
         if (random_events->red_conjunction_status == 1) {
             FUN_61010(); random_events->red_conjunction_status = 2; random_events->red_conjunction_duration = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events->red_conjunction_duration - 2 && random_events->red_conjunction_duration > 3) {
-                random_events->red_conjunction_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->red_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->red_conjunction_duration++;
         }
     }
     if (random_events->green_conjunction_status == 1 || random_events->green_conjunction_status == 2) {
-        g_C2E6 = 16; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 16; event_player = 99; event_message_variant = 3;
         if (random_events->green_conjunction_status == 1) {
             FUN_61010(); random_events->green_conjunction_status = 2; random_events->green_conjunction_duration = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events->green_conjunction_duration - 2 && random_events->green_conjunction_duration > 3) {
-                random_events->green_conjunction_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->green_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->green_conjunction_duration++;
         }
     }
     if (random_events->blue_conjunction_status == 1 || random_events->blue_conjunction_status == 2) {
-        g_C2E6 = 17; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 17; event_player = 99; event_message_variant = 3;
         if (random_events->blue_conjunction_status == 1) {
             FUN_61010(); random_events->blue_conjunction_status = 2; random_events->blue_conjunction_duration = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events->blue_conjunction_duration - 2 && random_events->blue_conjunction_duration > 3) {
-                random_events->blue_conjunction_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->blue_conjunction_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events->blue_conjunction_duration++;
         }
     }
     if (random_events->mana_short_status == 1 || random_events->mana_short_status == 2) {
-        g_C2E6 = 18; g_C2DE = 99; g_C2E8 = 3;
+        event_type = 18; event_player = 99; event_message_variant = 3;
         if (random_events->mana_short_status == 1) {
             FUN_61010(); random_events->mana_short_status = 2; random_events[1].last_event_turn = 0;
         } else {
             if (FUN_0FFA8(20) <= random_events[1].last_event_turn - 2 && random_events[1].last_event_turn > 3) {
-                random_events->mana_short_status = 0; g_C2E8 = 1; FUN_61010();
+                random_events->mana_short_status = 0; event_message_variant = 1; FUN_61010();
             }
             random_events[1].last_event_turn++;
         }

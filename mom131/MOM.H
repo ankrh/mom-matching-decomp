@@ -593,8 +593,8 @@ void far FUN_6118C(void);
 int far FUN_61475(int);
 int far FUN_615C4(int);
 extern int g_0154;
-extern int g_4A32;
-extern int g_4A0C[];
+extern int turns_since_last_event;
+extern int event_is_good[];
 void far FUN_C4570(int, int, int, int);
 void far FUN_C4655(void);
 void far FUN_C46FA(int, int, int);
@@ -2939,7 +2939,7 @@ extern int group_list_left, group_list_top, group_list_rows_left, group_list_row
 extern char g_C2C4[];
 extern int group_list_owner, group_list_bottom;
 /* S5F7A0.C */
-extern int g_C2EA, g_C2E8, g_C2E6, g_C2E4, g_C2E2, g_C2E0, g_C2DE, g_C2DC, g_C2DA, g_C2D8;
+extern int g_C2EA, event_message_variant, event_type, event_city, event_value, g_C2E0, event_player, event_buildings_destroyed, event_units_lost, event_population_lost;
 /* S61010.C */
 extern char *g_C2EE, *g_C2EC;
 /* S616D0.C */
