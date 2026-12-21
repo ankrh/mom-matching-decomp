@@ -1,8 +1,8 @@
 /*
    FUN_A90F0: combat-wide dispel: rolls to remove the other side's combat enchantments (g_922E),
-   the side's matching g_9CCC entries, g_D14E entries and global enchantments, then dispels at
+   the side's matching g_9CCC entries, vortexes entries and global enchantments, then dispels at
    every unit's square through FUN_A9746.
-   FUN_A9746: dispels at map square (x, y): rolls to remove the square's g_D14E entries, the
+   FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
    f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in combat_map if FUN_9F046.
@@ -113,11 +113,11 @@ void far FUN_A90F0(int c, int d)
     }
 
     for (i = 0; i < g_D152; i++) {
-        if (g_D14E[i].f_0A != side) {
-            chance = FUN_B207C(spell_data[105].cost, g_D14E[i].f_0A, spell_data[105].realm) + d;
+        if (vortexes[i].owner != side) {
+            chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
-                FUN_101C2(i, g_D14E, 12, g_D152);
+                FUN_101C2(i, vortexes, 12, g_D152);
                 i--;
                 g_D152--;
             }
@@ -229,12 +229,12 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     other = side == g_C586 ? g_C584 : g_C586;
 
     for (i = 0; i < g_D152; i++) {
-        if (g_D14E[i].f_00 != x) continue;
-        if (g_D14E[i].f_02 != y) continue;
-        chance = FUN_B207C(spell_data[105].cost, g_D14E[i].f_0A, spell_data[105].realm) + d;
+        if (vortexes[i].x != x) continue;
+        if (vortexes[i].y != y) continue;
+        chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
         chance = 250L * d / chance;
         if (FUN_0FFA8(250) <= chance) {
-            FUN_101C2(i, g_D14E, 12, g_D152);
+            FUN_101C2(i, vortexes, 12, g_D152);
             i--;
             g_D152--;
         }

@@ -16,7 +16,7 @@
  *   0, 7..13 if it is 1), from g_CFA2 with g_9270 if g_D27E is 2, or else from g_D088 with g_7074.
  * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with g_9270 if g_D27E is 1, or else from g_D0A4.
  * FUN_D78AA: adds an FUN_D82A8 entry of picture g_D13C (frame (g_7088 + i) mod its frame count)
- *   for each of the g_D152 g_D14E records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
+ *   for each of the g_D152 vortexes records, f_08/8 of the way from point f_00/f_02 to f_04/f_06.
  * FUN_D79CA: adds an FUN_D82A8 entry for figure index of count (1..8), step/8 of the way from one
  *   tile to another, facing their direction (0..7), its frame stepped in g_D160 (+10 for side 1).
  * FUN_D7D7F: adds an FUN_D82A8 entry of picture g_CFCA[pic] (frame g_7090), step/8 of the way
@@ -86,7 +86,7 @@ unsigned char *g_D146;
 unsigned char *g_D148;
 int g_D14A;
 int g_D14C;
-struct s_D14E far *g_D14E;
+struct Combat_Vortex far *vortexes;
 int g_D152;
 struct s_D154 far *g_D154;
 int g_D158;
@@ -726,12 +726,12 @@ void far FUN_D78AA(void)
     register int i;
 
     for (i = 0; i < g_D152; i++) {
-        FUN_DB8CE(g_D14E[i].f_00, g_D14E[i].f_02, 0, 0, &x1, &y1);
-        FUN_DB8CE(g_D14E[i].f_04, g_D14E[i].f_06, 0, 0, &x2, &y2);
+        FUN_DB8CE(vortexes[i].x, vortexes[i].y, 0, 0, &x1, &y1);
+        FUN_DB8CE(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &x2, &y2);
         y1 += 8;
         y2 += 8;
-        x = g_D14E[i].f_08 * (x2 - x1) / 8 + x1;
-        y = g_D14E[i].f_08 * (y2 - y1) / 8 + y1;
+        x = vortexes[i].move_frame * (x2 - x1) / 8 + x1;
+        y = vortexes[i].move_frame * (y2 - y1) / 8 + y1;
         FUN_D82A8(x, y, g_D13C, 13, 25, (g_7088 + i) % FUN_13DBE(g_D13C), 0, 0, 0, 0, 0, 0, 0);
     }
 }

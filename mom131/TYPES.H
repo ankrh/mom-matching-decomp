@@ -576,13 +576,13 @@ struct Help_Region {
     int x2;
     int y2;
 };
-struct s_D14E {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
-    int f_0A;
+struct Combat_Vortex {
+    int x;
+    int y;
+    int prev_x;   /* the square it last left; while moving, the one it moves to */
+    int prev_y;
+    int move_frame;   /* 0-7, eighths of the way to the square it moves to */
+    int owner;   /* the casting wizard's index */
 };
 struct s_D154 {
     int f_00;

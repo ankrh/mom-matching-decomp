@@ -29,14 +29,14 @@
  *   when g_BD9E is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
  *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
- * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
+ * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index g_D152 and increments g_D152.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
- *   it is next to g_D14E[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
- * FUN_AF8BF: unless g_D14E[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
- *   each frame until a click on a valid tile next to g_D14E[index]'s moves it there with FUN_AFBDC.
- * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each g_D14E record 3 times with
+ *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
+ * FUN_AF8BF: unless vortexes[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
+ *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
+ * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
- * FUN_AFBDC: animates g_D14E[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
+ * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
  *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
@@ -737,12 +737,12 @@ void far FUN_AF5D2(int x, int y, int arg)
 
 void far FUN_AF6CA(int a, int x, int y)
 {
-    g_D14E[g_D152].f_00 = x;
-    g_D14E[g_D152].f_02 = y;
-    g_D14E[g_D152].f_04 = x;
-    g_D14E[g_D152].f_06 = y;
-    g_D14E[g_D152].f_08 = 0;
-    g_D14E[g_D152].f_0A = a;
+    vortexes[g_D152].x = x;
+    vortexes[g_D152].y = y;
+    vortexes[g_D152].prev_x = x;
+    vortexes[g_D152].prev_y = y;
+    vortexes[g_D152].move_frame = 0;
+    vortexes[g_D152].owner = a;
     g_D152++;
 }
 
@@ -759,17 +759,17 @@ void far FUN_AF74B(int index)
     mx = FUN_187EA() + off;
     my = FUN_187F5() + off;
     g_927C = 1;
-    g_927A = g_D14E[index].f_00;
-    g_9278 = g_D14E[index].f_02;
+    g_927A = vortexes[index].x;
+    g_9278 = vortexes[index].y;
     g_7080 = (g_7080 + 1) % 3;
     if (off + 0xA8 > my) {
         g_9282 = 0;
         tx = FUN_DB9DC(mx, my);
         ty = FUN_DBA05(mx, my);
-        if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
+        if (vortexes[index].x != tx || vortexes[index].y != ty) {
             if (combat_map->flying_costs[ty][tx] != 0xFF) {
-                if (abs(tx - g_D14E[index].f_00) <= 1) {
-                    if (abs(ty - g_D14E[index].f_02) <= 1) {
+                if (abs(tx - vortexes[index].x) <= 1) {
+                    if (abs(ty - vortexes[index].y) <= 1) {
                         g_9282 = 1;
                         g_9280 = tx;
                         g_927E = ty;
@@ -797,7 +797,7 @@ void far FUN_AF8BF(int index)
     int my;
     int ty;
 
-    if (g_D14E[index].f_0A == 0 && g_C432 == 0) {
+    if (vortexes[index].owner == 0 && g_C432 == 0) {
         FUN_1E9D3();
         field = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
         done = 0;
@@ -808,10 +808,10 @@ void far FUN_AF8BF(int index)
             if (key == field) {
                 tx = FUN_DB9DC(mx + 4, my + 4);
                 ty = FUN_DBA05(mx + 4, my + 4);
-                if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
+                if (vortexes[index].x != tx || vortexes[index].y != ty) {
                     if (combat_map->flying_costs[ty][tx] != 0xFF) {
-                        if (abs(tx - g_D14E[index].f_00) <= 1) {
-                            if (abs(ty - g_D14E[index].f_02) <= 1) {
+                        if (abs(tx - vortexes[index].x) <= 1) {
+                            if (abs(ty - vortexes[index].y) <= 1) {
                                 FUN_AFBDC(index, tx, ty);
                                 done = 1;
                             }
@@ -846,22 +846,22 @@ void far FUN_AFA31(void)
     }
     for (i = 0; i < g_D152; i++) {
         for (j = 0; j < 3; j++) {
-            x0 = g_D14E[i].f_00;
-            y0 = g_D14E[i].f_02;
+            x0 = vortexes[i].x;
+            y0 = vortexes[i].y;
             nx = x0;
             ny = y0;
             tries = 0;
             while ((nx == x0 && ny == y0) || combat_map->flying_costs[ny][nx] == 0xFF ||
                    nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
-                   (abs(nx - g_D14E[i].f_04) + abs(ny - g_D14E[i].f_06) <= 1 && tries < 50)) {
+                   (abs(nx - vortexes[i].prev_x) + abs(ny - vortexes[i].prev_y) <= 1 && tries < 50)) {
                 tries++;
                 nx = x0 + FUN_0FFA8(3) - 2;
                 ny = y0 + FUN_0FFA8(3) - 2;
             }
             FUN_AFBDC(i, nx, ny);
         }
-        g_D14E[i].f_04 = g_D14E[i].f_00;
-        g_D14E[i].f_06 = g_D14E[i].f_02;
+        vortexes[i].prev_x = vortexes[i].x;
+        vortexes[i].prev_y = vortexes[i].y;
         FUN_AF8BF(i);
     }
 }
@@ -876,28 +876,28 @@ void far FUN_AFBDC(int index, int x, int y)
     int old_y;
     int i;
 
-    old_x = g_D14E[index].f_00;
-    old_y = g_D14E[index].f_02;
+    old_x = vortexes[index].x;
+    old_y = vortexes[index].y;
     g_927C = 0;
-    g_D14E[index].f_04 = x;
-    g_D14E[index].f_06 = y;
+    vortexes[index].prev_x = x;
+    vortexes[index].prev_y = y;
     if (g_BD9E == 1) {
         FUN_2467B(g_9132);
     }
     for (i = 0; i < 8; i++) {
-        g_D14E[index].f_08 = i;
+        vortexes[index].move_frame = i;
         FUN_1278A();
         FUN_767A0();
         FUN_06DC3();
     }
-    g_D14E[index].f_00 = x;
-    g_D14E[index].f_02 = y;
+    vortexes[index].x = x;
+    vortexes[index].y = y;
     if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {
         g_C418 += 5;
     }
-    g_D14E[index].f_04 = old_x;
-    g_D14E[index].f_06 = old_y;
-    g_D14E[index].f_08 = 0;
+    vortexes[index].prev_x = old_x;
+    vortexes[index].prev_y = old_y;
+    vortexes[index].move_frame = 0;
     for (i = 0; i < g_C588; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].x == x && battle_units[i].y == y && !(battle_units[i].immunities & 0x20) &&

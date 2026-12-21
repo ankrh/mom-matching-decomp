@@ -177,7 +177,7 @@ int far FUN_6CC78(int unit, int x, int y)
             g_D148[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
     for (i = 0; i < g_D152; i++)
-        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     if (combat_map->structure != 0)
         g_D148[0xED] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
@@ -335,7 +335,7 @@ void far FUN_6D3EE(void)
             g_D148[battle_units[j].y * 21 + battle_units[j].x] = 0xFF;
     }
     for (j = 0; j < g_D152; j++)
-        g_D148[g_D14E[j].f_02 * 21 + g_D14E[j].f_00] = 0xFF;
+        g_D148[vortexes[j].y * 21 + vortexes[j].x] = 0xFF;
     if (combat_map->structure != 0)
         g_D148[0xED] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)

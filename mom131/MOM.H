@@ -3099,7 +3099,7 @@ extern struct s_D15A far *g_D15A;
 extern int g_D158;
 extern struct s_D154 far *g_D154;
 extern int g_D152;
-extern struct s_D14E far *g_D14E;
+extern struct Combat_Vortex far *vortexes;
 extern int g_D14C, g_D14A;
 extern unsigned char *g_D148, *g_D146;
 extern int *g_D144, g_D142, *g_D140, *g_D13E, g_D13C, g_D13A, g_D11C[], g_D11A, g_D118, g_D116;

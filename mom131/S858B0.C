@@ -86,7 +86,7 @@ void far FUN_858B0(void)
     }
     if (g_C8A6 == 30) {
         for (i = 0; i < g_D152; i++) {
-            if (g_D14E[i].f_00 == x && g_D14E[i].f_02 == y)
+            if (vortexes[i].x == x && vortexes[i].y == y)
                 combat_mouse_region->cursor = 2;
         }
     }
@@ -210,7 +210,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             } else {
                 if (g_C8A6 == 30) {
                     for (i = 0; i < g_D152; i++) {
-                        if (g_D14E[i].f_00 == *px && g_D14E[i].f_02 == *py)
+                        if (vortexes[i].x == *px && vortexes[i].y == *py)
                             done = 1;
                     }
                 }

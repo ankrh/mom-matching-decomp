@@ -285,7 +285,7 @@ int far FUN_89505(int unit, int *x, int *y)
             g_D148[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
     for (i = 0; i < g_D152; i++)
-        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
     for (i = 0; i < g_D142 && (i == 0 || battle_units[unit].moves - g_D146[g_D13E[i - 1] * 21 + g_D140[i - 1]] > 0); i++)
@@ -328,7 +328,7 @@ void far FUN_8972C(int player)
             blockers = 0;
             if (g_D152 > 0) {
                 for (i = 0; i < g_D152; i++) {
-                    if (g_D14E[i].f_0A == g_C586)
+                    if (vortexes[i].owner == g_C586)
                         blockers++;
                 }
             }
@@ -614,7 +614,7 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)
-        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
     if (((target > -1 && g_D148[y * 21 + x] == 0xFF) || target == -1)
         && battle_units[unit].owner == g_C586) {
@@ -672,7 +672,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)
-        g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
+        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
     if (g_D142 == 0)
         return 0;
