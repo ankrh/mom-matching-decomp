@@ -1,22 +1,30 @@
 ; Segment at file offset 0x12770, written in assembly (ASSEMBLY.md: TASM segments).
+; Screen pages of the unchained 320x200 mode: which page drawing goes to, the page flip, and
+; whole-page copies between pages through the VGA's latches, four pixels per byte moved.
+;
+; Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pages 0 and 1
+; are the screens: g_76EE is the one shown, the other the back page. Pages 2 (A800h) and 3
+; (AC00h) are off-screen stores. g_76EC is the segment the drawing routines write to.
 
-        EXTRN   _FUN_07303:FAR
-        EXTRN   _FUN_18240:FAR
-        EXTRN   _FUN_1829A:FAR
-        EXTRN   _FUN_1852C:FAR
-        EXTRN   _FUN_18544:FAR
-        EXTRN   _FUN_187EA:FAR
-        EXTRN   _FUN_187F5:FAR
-        EXTRN   _FUN_18800:FAR
-        EXTRN   _FUN_18906:FAR
-        EXTRN   _FUN_18B89:FAR
-        EXTRN   _FUN_18C19:FAR
-        EXTRN   _FUN_18D32:FAR
+        INCLUDE HARDWARE.INC
+
+        EXTRN   _FUN_07303:FAR                  ; wait for the start of vertical retrace
+        EXTRN   _FUN_18240:FAR                  ; mouse: pick the cursor shape for (x, y)
+        EXTRN   _FUN_1829A:FAR                  ; mouse: cursor shape, 0 if none is shown
+        EXTRN   _FUN_1852C:FAR                  ; mouse: hold off the handler's cursor redraw
+        EXTRN   _FUN_18544:FAR                  ; mouse: restore the handler's cursor redraw
+        EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
+        EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
+        EXTRN   _FUN_18800:FAR                  ; mouse: set the pointer's position (x, y)
+        EXTRN   _FUN_18906:FAR                  ; mouse: save the shown page under the cursor at (x, y)
+        EXTRN   _FUN_18B89:FAR                  ; mouse: put the saved background back on the shown page
+        EXTRN   _FUN_18C19:FAR                  ; mouse: put the saved background on the back page
+        EXTRN   _FUN_18D32:FAR                  ; mouse: draw the cursor on the shown page at (x, y)
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_76EC:WORD
-        EXTRN   _g_76EE:WORD
+        EXTRN   _g_76EC:WORD                    ; segment the drawing routines write to
+        EXTRN   _g_76EE:WORD                    ; screen page shown, 0 or 1
 _DATA   ENDS
 
 S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -25,32 +33,50 @@ S12770_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _FUN_12805, _FUN_128CB, _FUN_1291A, _FUN_1295D, _FUN_129A0
         PUBLIC  _FUN_129E3, _FUN_12A26
 
+; void far FUN_12778(void)
+;
+; Points drawing at the page being shown: g_76EC = segment of page g_76EE, so that what is
+; drawn appears at once.
+;
+; Takes no arguments, returns nothing. Changes AX.
 _FUN_12778 PROC FAR
+        ; Segment of the shown page: VGA_SEGMENT + g_76EE * VGA_PAGE_PARAS
         mov     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     word ptr _g_76EC, ax
         ret
 _FUN_12778 ENDP
 
+; void far FUN_1278A(void)
+;
+; Points drawing at the back page: g_76EC = segment of page 1 - g_76EE, the one not shown.
+;
+; Takes no arguments, returns nothing. Changes AX.
 _FUN_1278A PROC FAR
+        ; Segment of the back page: VGA_SEGMENT + (1 - g_76EE) * VGA_PAGE_PARAS
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     word ptr _g_76EC, ax
         ret
 _FUN_1278A ENDP
 
+; int far FUN_127A0(void)
+;
+; Returns in AX the screen page drawing goes to: 0 if g_76EC is page 0's segment, else 1.
+;
+; Takes no arguments. Changes AX.
 _FUN_127A0 PROC FAR
         mov     ax, word ptr _g_76EC
-        cmp     ax, 0A000h
+        cmp     ax, VGA_SEGMENT
         je      L127AC
         mov     ax, 1
         ret
@@ -59,14 +85,26 @@ L127AC:
         ret
 _FUN_127A0 ENDP
 
+; void far FUN_127AF(void)
+;
+; Flips the screen pages: shows the back page (g_76EE = 1 - g_76EE), waits for the vertical
+; retrace, at whose start the CRT controller takes up the new start address, and then points
+; drawing at the page now hidden (FUN_1278A). Writes only the start address's high byte, so
+; the low byte must be 0.
+;
+; Takes no arguments, returns nothing. Changes AX, BX and DX; saves ES, DS, SI and DI.
 _FUN_127AF PROC FAR
         push    es
         push    ds
         push    si
         push    di
+
+        ; The back page becomes the shown page
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     word ptr _g_76EE, ax
+
+        ; Its start address, high byte: page * 4000h, the page's offset in each plane
         shl     ax, 1
         shl     ax, 1
         shl     ax, 1
@@ -74,14 +112,19 @@ _FUN_127AF PROC FAR
         shl     ax, 1
         shl     ax, 1
         mov     bx, ax
-        mov     dx, 3D4h
-        mov     al, 0Ch
+
+        ; Display from there
+        mov     dx, CRTC_INDEX
+        mov     al, CRTC_START_HIGH
         out     dx, al
-        inc     dx
+        inc     dx                              ; CRTC_DATA
         mov     al, bl
         out     dx, al
+
+        ; Wait until the new page is on screen, then draw to the old one
         call    _FUN_07303
         call    _FUN_1278A
+
         pop     di
         pop     si
         pop     ds
@@ -89,6 +132,12 @@ _FUN_127AF PROC FAR
         ret
 _FUN_127AF ENDP
 
+; void far FUN_127E3(void)
+;
+; Copies the shown page to the back page: while a mouse cursor is shown, a slice at a time
+; that keeps the cursor moving and out of the copy (FUN_12805), else in one move (FUN_128CB).
+;
+; Takes no arguments, returns nothing. Changes AX, BX, CX and DX; saves DS, ES, SI and DI.
 _FUN_127E3 PROC FAR
         push    ds
         push    es
@@ -112,6 +161,25 @@ L127FB:
         ret
 _FUN_127E3 ENDP
 
+; Stack slots of FUN_12805 (far call: [bp+2] return offset, [bp+4] return segment)
+cc_shown_seg    EQU     <word ptr [bp-2]>       ; segment of the shown page, the copy's source
+cc_start_x      EQU     <word ptr [bp-4]>       ; pointer x when the copy began
+cc_start_y      EQU     <word ptr [bp-6]>       ; pointer y when the copy began
+cc_dgroup       EQU     <word ptr [bp-0Ah]>     ; DGROUP, for the mouse routines
+
+; void far FUN_12805(void)
+;
+; Copies the shown page to the back page through the latches, in four slices of 50 rows, while
+; a mouse cursor is shown. The copy carries the cursor drawn on the shown page along, so after
+; each slice the background saved under it is put back on the back page (FUN_18C19). Between
+; slices, if the pointer has left where it was when the copy began, the cursor is redrawn on
+; the shown page at its new place. That start position is never updated, so once the pointer
+; has moved the cursor is redrawn after every slice. The mouse handler's own cursor redraw is
+; held off meanwhile, since it would change the VGA's registers in mid-copy.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
+; and DX; saves DS, ES, SI and DI. Leaves the graphics controller's bit mask at GC_BM_CPU.
+; The word at [bp-8] is reserved but never used.
 _FUN_12805 PROC FAR
         push    bp
         mov     bp, sp
@@ -121,57 +189,78 @@ _FUN_12805 PROC FAR
         push    si
         push    di
         mov     ax, ds
-        mov     word ptr [bp-0Ah], ax
+        mov     cc_dgroup, ax
+
+        ; Hold off the handler's cursor redraw; note where the pointer is
         call    _FUN_1852C
         call    _FUN_187EA
-        mov     word ptr [bp-4], ax
+        mov     cc_start_x, ax
         call    _FUN_187F5
-        mov     word ptr [bp-6], ax
+        mov     cc_start_y, ax
+
+        ; DS = shown page, the source
         mov     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     ds, ax
-        mov     word ptr [bp-2], ax
-        mov     bx, 0A400h
+        mov     cc_shown_seg, ax
+
+        ; ES = the other screen page, the back page
+        mov     bx, VGA_SEGMENT + VGA_PAGE_PARAS
         sub     bx, ax
-        add     bx, 0A000h
+        add     bx, VGA_SEGMENT
         mov     es, bx
         sub     si, si
         sub     di, di
+
+        ; The cursor routines between slices change the map mask and the graphics
+        ; controller's index, so set up the latch copy again for each slice:
+        ; write all four planes...
 L1284B:
-        mov     dx, 3C4h
-        mov     al, 2
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        mov     al, 0
+        inc     dx                              ; GC_DATA
+        mov     al, GC_BM_LATCHES
         out     dx, al
-        mov     cx, 0FA0h
+
+        ; Copy 50 rows, a quarter of the screen, then let the CPU's bits through again
+        mov     cx, VGA_ROW_BYTES * 50
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
-        mov     ax, word ptr [bp-0Ah]
+
+        ; Rub out the cursor the slice brought along to the back page
+        mov     ax, cc_dgroup
         mov     ds, ax
         call    _FUN_18C19
+
+        ; Pointer still where it was when the copy began: nothing to redraw
         call    _FUN_187F5
-        push    ax
+        push    ax                              ; y
         call    _FUN_187EA
-        cmp     ax, word ptr [bp-4]
+        cmp     ax, cc_start_x
         jne     L12889
         pop     bx
-        cmp     bx, word ptr [bp-6]
+        cmp     bx, cc_start_y
         je      L128AB
         push    bx
+
+        ; It moved: take the cursor off the shown page, save the background at the
+        ; new place, draw the cursor there and record the position
 L12889:
-        push    ax
+        push    ax                              ; x
         call    _FUN_18240
         call    _FUN_18B89
         call    _FUN_18906
@@ -179,14 +268,19 @@ L12889:
         call    _FUN_18D32
         call    _FUN_18800
         add     sp, 4
+
+        ; Next slice, until the whole screen is copied
 L128AB:
-        mov     ds, word ptr [bp-2]
-        cmp     si, 3E80h
+        mov     ds, cc_shown_seg
+        cmp     si, VGA_PAGE_BYTES
         jb      L1284B
-        mov     ax, word ptr [bp-0Ah]
+
+        ; Rub out the cursor on the back page once more; restore the handler's redraw
+        mov     ax, cc_dgroup
         mov     ds, ax
         call    _FUN_18C19
         call    _FUN_18544
+
         pop     di
         pop     si
         pop     es
@@ -196,41 +290,61 @@ L128AB:
         ret
 _FUN_12805 ENDP
 
+; void far FUN_128CB(void)
+;
+; Copies the shown page to the back page in one move through the latches, four pixels per
+; byte, with the mouse handler's cursor redraw held off, since it would change the VGA's
+; registers in mid-copy.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
+; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
+; controller's bit mask at GC_BM_CPU.
 _FUN_128CB PROC FAR
         push    ds
         push    es
         push    si
         push    di
         call    _FUN_1852C
+
+        ; DS = shown page, the source
         mov     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     ds, ax
-        mov     bx, 0A400h
+
+        ; ES = the other screen page, the back page
+        mov     bx, VGA_SEGMENT + VGA_PAGE_PARAS
         sub     bx, ax
-        add     bx, 0A000h
+        add     bx, VGA_SEGMENT
         mov     es, bx
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write all four planes
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
         sub     si, si
         sub     di, di
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        xor     al, al
+        inc     dx                              ; GC_DATA
+        xor     al, al                          ; GC_BM_LATCHES
         out     dx, al
-        mov     cx, 3E80h
+
+        ; Copy the whole screen, then let the CPU's bits through again
+        mov     cx, VGA_PAGE_BYTES
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
+
         call    _FUN_18544
         pop     di
         pop     si
@@ -239,39 +353,58 @@ _FUN_128CB PROC FAR
         ret
 _FUN_128CB ENDP
 
+; void far FUN_1291A(void)
+;
+; Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the
+; latches, four pixels per byte. Does not hold off the mouse handler's cursor redraw.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
+; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
+; controller's bit mask at GC_BM_CPU.
 _FUN_1291A PROC FAR
         push    ds
         push    es
         push    si
         push    di
+
+        ; DS = back page, the source
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     ds, ax
-        mov     bx, 0A800h
+
+        ; ES = page 2
+        mov     bx, VGA_SEGMENT + 2 * VGA_PAGE_PARAS
         mov     es, bx
         sub     si, si
         sub     di, di
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write all four planes...
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        xor     al, al
+        inc     dx                              ; GC_DATA
+        xor     al, al                          ; GC_BM_LATCHES
         out     dx, al
-        mov     cx, 3E80h
+
+        ; Copy the whole screen, then let the CPU's bits through again
+        mov     cx, VGA_PAGE_BYTES
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
+
         pop     di
         pop     si
         pop     es
@@ -279,39 +412,59 @@ _FUN_1291A PROC FAR
         ret
 _FUN_1291A ENDP
 
+; void far FUN_1295D(void)
+;
+; Restores the back page from page 2 (A800h), where FUN_1291A stored it: a whole-screen copy
+; through the latches, four pixels per byte. Does not hold off the mouse handler's cursor
+; redraw.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and
+; DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
+; controller's bit mask at GC_BM_CPU.
 _FUN_1295D PROC FAR
         push    ds
         push    es
         push    si
         push    di
+
+        ; ES = back page, the destination
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     es, ax
-        mov     ax, 0A800h
+
+        ; DS = page 2
+        mov     ax, VGA_SEGMENT + 2 * VGA_PAGE_PARAS
         mov     ds, ax
         sub     si, si
         sub     di, di
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write all four planes...
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        xor     al, al
+        inc     dx                              ; GC_DATA
+        xor     al, al                          ; GC_BM_LATCHES
         out     dx, al
-        mov     cx, 3E80h
+
+        ; Copy the whole screen, then let the CPU's bits through again
+        mov     cx, VGA_PAGE_BYTES
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
+
         pop     di
         pop     si
         pop     es
@@ -319,39 +472,58 @@ _FUN_1295D PROC FAR
         ret
 _FUN_1295D ENDP
 
+; void far FUN_129A0(void)
+;
+; Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the
+; latches, four pixels per byte. Does not hold off the mouse handler's cursor redraw.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX
+; and DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
+; controller's bit mask at GC_BM_CPU.
 _FUN_129A0 PROC FAR
         push    ds
         push    es
         push    si
         push    di
+
+        ; DS = back page, the source
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     ds, ax
-        mov     bx, 0AC00h
+
+        ; ES = page 3
+        mov     bx, VGA_SEGMENT + 3 * VGA_PAGE_PARAS
         mov     es, bx
         sub     si, si
         sub     di, di
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write all four planes...
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        xor     al, al
+        inc     dx                              ; GC_DATA
+        xor     al, al                          ; GC_BM_LATCHES
         out     dx, al
-        mov     cx, 3E80h
+
+        ; Copy the whole screen, then let the CPU's bits through again
+        mov     cx, VGA_PAGE_BYTES
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
+
         pop     di
         pop     si
         pop     es
@@ -359,39 +531,59 @@ _FUN_129A0 PROC FAR
         ret
 _FUN_129A0 ENDP
 
+; void far FUN_129E3(void)
+;
+; Restores the back page from page 3 (AC00h), where FUN_129A0 stored it: a whole-screen copy
+; through the latches, four pixels per byte. Does not hold off the mouse handler's cursor
+; redraw.
+;
+; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and
+; DX; saves DS, ES, SI and DI. Leaves the map mask at all planes and the graphics
+; controller's bit mask at GC_BM_CPU.
 _FUN_129E3 PROC FAR
         push    ds
         push    es
         push    si
         push    di
+
+        ; ES = back page, the destination
         mov     ax, 1
         sub     ax, word ptr _g_76EE
         mov     ah, al
         xor     al, al
         shl     ax, 1
         shl     ax, 1
-        add     ax, 0A000h
+        add     ax, VGA_SEGMENT
         mov     es, ax
-        mov     ax, 0AC00h
+
+        ; DS = page 3
+        mov     ax, VGA_SEGMENT + 3 * VGA_PAGE_PARAS
         mov     ds, ax
         sub     si, si
         sub     di, di
-        mov     dx, 3C4h
-        mov     al, 2
+
+        ; Write all four planes...
+        mov     dx, SC_INDEX
+        mov     al, SC_MAP_MASK
         out     dx, al
-        inc     dx
-        mov     al, 0Fh
+        inc     dx                              ; SC_DATA
+        mov     al, SC_MAP_ALL
         out     dx, al
-        mov     ax, 8
-        mov     dx, 3CEh
+
+        ; ...with every bit from the latches the read of each byte fills
+        mov     ax, GC_BIT_MASK
+        mov     dx, GC_INDEX
         out     dx, al
-        inc     dx
-        xor     al, al
+        inc     dx                              ; GC_DATA
+        xor     al, al                          ; GC_BM_LATCHES
         out     dx, al
-        mov     cx, 3E80h
+
+        ; Copy the whole screen, then let the CPU's bits through again
+        mov     cx, VGA_PAGE_BYTES
         rep movsb
-        mov     al, 0FFh
+        mov     al, GC_BM_CPU
         out     dx, al
+
         pop     di
         pop     si
         pop     es
@@ -399,6 +591,18 @@ _FUN_129E3 PROC FAR
         ret
 _FUN_129E3 ENDP
 
+; Stack slots of FUN_12A26 (far call: [bp+2] return offset, [bp+4] return segment)
+pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, at offset 0
+
+; void far FUN_12A26(unsigned src_seg)
+;
+; Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]),
+; to the page g_76EC: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
+; Writes only the sequencer's data port, so the sequencer's index must already be at its map
+; mask (FUN_0B988 leaves it there).
+;
+; Returns nothing. Assumes the direction flag clear. Changes AX, CX and DX; saves DS, ES, SI
+; and DI. Leaves the map mask at plane 3 only.
 _FUN_12A26 PROC FAR
         push    bp
         mov     bp, sp
@@ -406,32 +610,43 @@ _FUN_12A26 PROC FAR
         push    es
         push    si
         push    di
+
+        ; ES = drawing page, DS = the image
         mov     ax, word ptr _g_76EC
         mov     es, ax
-        mov     ax, word ptr [bp+6]
+        mov     ax, pl_src_seg
         mov     ds, ax
-        mov     dx, 3C5h
-        mov     al, 1
+
+        ; Plane 0: the image's first 16000 bytes
+        mov     dx, SC_DATA
+        mov     al, SC_MAP_PLANE0
         out     dx, al
         sub     si, si
         sub     di, di
-        mov     cx, 1F40h
+        mov     cx, VGA_PAGE_BYTES / 2          ; words
         rep movsw
-        mov     al, 2
+
+        ; Plane 1: the next 16000; SI runs on through the image
+        mov     al, SC_MAP_PLANE1
         out     dx, al
         sub     di, di
-        mov     cx, 1F40h
+        mov     cx, VGA_PAGE_BYTES / 2
         rep movsw
-        mov     al, 4
+
+        ; Plane 2
+        mov     al, SC_MAP_PLANE2
         out     dx, al
         sub     di, di
-        mov     cx, 1F40h
+        mov     cx, VGA_PAGE_BYTES / 2
         rep movsw
-        mov     al, 8
+
+        ; Plane 3
+        mov     al, SC_MAP_PLANE3
         out     dx, al
         sub     di, di
-        mov     cx, 1F40h
+        mov     cx, VGA_PAGE_BYTES / 2
         rep movsw
+
         pop     di
         pop     si
         pop     es

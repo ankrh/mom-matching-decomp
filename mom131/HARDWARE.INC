@@ -62,6 +62,9 @@ DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
+VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plane (16000)
+VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
+                                ; at VGA_SEGMENT + n * VGA_PAGE_PARAS, at CRTC address n * 4000h
 DAC_BYTES       EQU 300h        ; the whole palette: 256 DAC entries of red, green, blue
 
 ; VGA ports
@@ -80,6 +83,8 @@ INPUT_STATUS_1  EQU 3DAh        ; bit 3: vertical retrace, bit 0: display disabl
 SC_MAP_MASK     EQU 02h         ; sequencer: planes that CPU writes reach, bit per plane
 SC_MEMORY_MODE  EQU 04h         ; sequencer: how CPU addresses map to planes
 GC_READ_MAP     EQU 04h         ; graphics controller: the plane (0-3) that CPU reads come from
+GC_BIT_MASK     EQU 08h         ; graphics controller: bits written from the CPU (1) or latches (0)
+CRTC_START_HIGH EQU 0Ch         ; CRT controller: start address of the displayed screen, high byte
 CRTC_UNDERLINE  EQU 14h         ; CRT controller: underline location
 CRTC_MODE_CTRL  EQU 17h         ; CRT controller: mode control
 
@@ -89,6 +94,12 @@ SC_MM_CHAIN4    EQU 08h         ; memory mode: chain 4, low address bits pick th
 CRTC_UL_DWORD   EQU 40h         ; underline location: doubleword addressing for scan-out
 CRTC_MC_BYTE    EQU 40h         ; mode control: byte (rather than word) addressing for scan-out
 IS1_VRETRACE    EQU 08h         ; input status 1: vertical retrace in progress
+SC_MAP_PLANE0   EQU 01h         ; map mask: plane 0
+SC_MAP_PLANE1   EQU 02h         ; map mask: plane 1
+SC_MAP_PLANE2   EQU 04h         ; map mask: plane 2
+SC_MAP_PLANE3   EQU 08h         ; map mask: plane 3
+SC_MAP_ALL      EQU 0Fh         ; map mask: all four planes
+GC_BM_LATCHES   EQU 00h         ; bit mask: every bit from the latches, so a write stores the four
 
 DOS_FIND_FIRST  EQU 4Eh         ; find first file: DS:DX = pattern, CX = attributes; CF on error
 DOS_FIND_NEXT   EQU 4Fh         ; find next file of the last find first; CF on error
@@ -119,3 +130,4 @@ EMS_NAME_SET    EQU 01h         ; handle name: set the name from DS:SI
 EMS_NAME_LEN    EQU 8           ; bytes of a handle name, zero-padded, with no terminator
 EMS_VERSION_4   EQU 40h         ; version 4.0 in EMS_GET_VERSION's BCD
 EMS_FRAME_PAGES EQU 4           ; 16K physical pages in the page frame, numbered 0 to 3
+GC_BM_CPU       EQU 0FFh        ; bit mask: every bit from the CPU, the BIOS default
