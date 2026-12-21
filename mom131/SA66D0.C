@@ -230,8 +230,8 @@ int far FUN_A6E16(int player)
         FUN_0F31B(1, 4);
         FUN_15BC0("specfx", 0x2D);
         FUN_B1D29(10);
-        if (g_9132 != -1) {
-            FUN_2467B(g_9132);
+        if (spell_sound != -1) {
+            FUN_2467B(spell_sound);
         }
         for (i = 0; i < 22; i++) {
             FUN_07246();
@@ -342,10 +342,10 @@ int far FUN_A70B8(int player)
                 FUN_44927();
                 FUN_06DC3();
             }
-            if (g_9132 != -1) {
-                FUN_2467B(g_9132);
+            if (spell_sound != -1) {
+                FUN_2467B(spell_sound);
             }
-            frames = FUN_13DBE(g_9130);
+            frames = FUN_13DBE(spell_animation);
             if (frames < 12) {
                 frames = 12;
             }
@@ -374,8 +374,8 @@ int far FUN_A70B8(int player)
                 FUN_1278A();
                 FUN_D24E0();
                 FUN_44927();
-                FUN_13D2C(g_9130, i);
-                FUN_13A01(vx - 20, vy - 18, g_9130);
+                FUN_13D2C(spell_animation, i);
+                FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 FUN_0726C(2);
             }
@@ -662,10 +662,10 @@ int far FUN_A8017(int player)
                 FUN_44927();
                 FUN_06DC3();
             }
-            if (g_9132 != -1) {
-                FUN_2467B(g_9132);
+            if (spell_sound != -1) {
+                FUN_2467B(spell_sound);
             }
-            frames = FUN_13DBE(g_9130);
+            frames = FUN_13DBE(spell_animation);
             if (frames < 12) {
                 frames = 12;
             }
@@ -682,8 +682,8 @@ int far FUN_A8017(int player)
                 FUN_1278A();
                 FUN_D24E0();
                 FUN_44927();
-                FUN_13D2C(g_9130, i);
-                FUN_13A01(vx - 20, vy - 18, g_9130);
+                FUN_13D2C(spell_animation, i);
+                FUN_13A01(vx - 20, vy - 18, spell_animation);
                 FUN_06DC3();
                 FUN_0726C(2);
             }

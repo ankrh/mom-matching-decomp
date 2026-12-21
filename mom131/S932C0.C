@@ -212,8 +212,8 @@ int far FUN_93B00(int spell, int mode)
     if (spell_animations == 1) {
         if (background_music == 1) {
             FUN_24A57();
-            g_9134 = FUN_08266("music", 0x28, g_9390);
-            FUN_2467B(g_9134);
+            spell_music = FUN_08266("music", 0x28, g_9390);
+            FUN_2467B(spell_music);
         }
         FUN_06E38();
         FUN_181FC(1, &standard_mouse_regions[1]);
@@ -295,7 +295,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_07CC2(g_998E);
         work_picture_buf2 = FUN_07E1C(g_998E, 0x708);
         work_picture_buf1 = FUN_07E1C(g_998E, 0x145);
-        g_9130 = FUN_08283("SPECFX", 0x31, g_998E);
+        spell_animation = FUN_08283("SPECFX", 0x31, g_998E);
         FUN_08211(text, 0, spell_descriptions[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, work_picture_buf1);
         cost = FUN_9807C(0, cur_spell, 0);
@@ -412,16 +412,16 @@ void far FUN_94275(void)
         if (anim_frame < 27)
             FUN_152D2(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
-            FUN_13D2C(g_9130, anim_frame - 16);
-            FUN_13913(0x14, g_C926 * 37 + 0x15, g_9130);
+            FUN_13D2C(spell_animation, anim_frame - 16);
+            FUN_13913(0x14, g_C926 * 37 + 0x15, spell_animation);
         }
     } else {
         FUN_1530B(0xAD, -20, work_picture_buf2);
         if (anim_frame < 27)
             FUN_152D2(0xAD, g_C926 * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
-            FUN_13D2C(g_9130, anim_frame - 16);
-            FUN_13913(0xA8, g_C926 * 37 + 0x18, g_9130);
+            FUN_13D2C(spell_animation, anim_frame - 16);
+            FUN_13913(0xA8, g_C926 * 37 + 0x18, spell_animation);
         }
     }
 }

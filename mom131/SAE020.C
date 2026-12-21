@@ -15,26 +15,26 @@
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
- * FUN_AEAD6: calls FUN_2467B(g_9132) unless it is -1, stores a, b and g_9130 in g_D14C/g_D14A/tile_spell_animation and, with g_708E
- *   set, plays one frame of FUN_88174(arg, 11) per frame of g_9130, counting in g_708A.
+ * FUN_AEAD6: calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in g_D14C/g_D14A/tile_spell_animation and, with g_708E
+ *   set, plays one frame of FUN_88174(arg, 11) per frame of spell_animation, counting in g_708A.
  * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
- *   screen position and draws g_9130 over FUN_88174(arg, spell), moving it each frame until frame 10.
+ *   screen position and draws spell_animation over FUN_88174(arg, spell), moving it each frame until frame 10.
  * FUN_AED48: offsets the tile's screen position by (14, 25), or (28, 30) when big, and draws each
- *   frame of g_9130 there over FUN_88174(a, b).
+ *   frame of spell_animation there over FUN_88174(a, b).
  * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades g_998C out at its
  *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
  * FUN_AF07F: like FUN_AEDF4, but draws g_998C sliding down at the old tile for 4 frames, then up at
  *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
  *   when sound_effects is 1, drawing g_998C rising into the tile in frames 7-13 and unhiding it at 14.
- * FUN_AF5D2: waits 5 frames, draws a random frame of g_9130 199 pixels above the tile (x, y) for 2
- *   frames, with sound g_9132 when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
+ * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
+ *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index g_D152 and increments g_D152.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
  *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
  * FUN_AF8BF: unless vortexes[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
- * FUN_AFA31: loads sound 7 into g_9132 when sound_effects is 1, then moves each vortexes record 3 times with
+ * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
  * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
@@ -118,8 +118,8 @@ void far FUN_AE126(int player)
             }
         }
     }
-    for (i = 0; i < FUN_13DBE(g_9130) + n; i++) {
-        if ((FUN_13DBE(g_9130) + n) / 2 == i) {
+    for (i = 0; i < FUN_13DBE(spell_animation) + n; i++) {
+        if ((FUN_13DBE(spell_animation) + n) / 2 == i) {
             for (j = 0; j < n; j++) {
                 if (counts[units[j]] > 0) {
                     count = counts[units[j]];
@@ -131,7 +131,7 @@ void far FUN_AE126(int player)
         FUN_767A0();
         for (k = 0; k < n; k++) {
             if (k > i) continue;
-            if (k + FUN_13DBE(g_9130) >= i) {
+            if (k + FUN_13DBE(spell_animation) >= i) {
                 FUN_DB8CE(battle_units[units[k]].x, battle_units[units[k]].y, 4, 4, &x, &y);
                 if (big == 0) {
                     x -= 14;
@@ -140,8 +140,8 @@ void far FUN_AE126(int player)
                     x -= 28;
                     y -= 30;
                 }
-                FUN_13D2C(g_9130, i - k);
-                FUN_13A01(x, y, g_9130);
+                FUN_13D2C(spell_animation, i - k);
+                FUN_13A01(x, y, spell_animation);
             }
         }
         FUN_06DC3();
@@ -363,14 +363,14 @@ void far FUN_AEAD6(int a, int b, int arg)
 {
     int i;
 
-    if (g_9132 != -1) {
-        FUN_2467B(g_9132);
+    if (spell_sound != -1) {
+        FUN_2467B(spell_sound);
     }
     g_D14C = a;
     g_D14A = b;
-    tile_spell_animation = g_9130;
+    tile_spell_animation = spell_animation;
     g_708E = 1;
-    for (i = 0; i < FUN_13DBE(g_9130); i++) {
+    for (i = 0; i < FUN_13DBE(spell_animation); i++) {
         g_708A = i;
         FUN_1278A();
         FUN_767A0();
@@ -434,28 +434,28 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     FUN_1291A();
     FUN_07CC2(g_998E);
     FUN_B1A03(spell);
-    if (g_9132 != -1) {
-        FUN_2467B(g_9132);
+    if (spell_sound != -1) {
+        FUN_2467B(spell_sound);
     }
     for (i = 0; i < count; i++) {
         FUN_07246();
         if (spell == 0x60) {
-            FUN_13D2C(g_9130, i);
+            FUN_13D2C(spell_animation, i);
         } else if (spell == 0x68) {
-            FUN_13D2C(g_9130, i / 4);
+            FUN_13D2C(spell_animation, i / 4);
         } else if (count - 1 == i) {
-            FUN_13D2C(g_9130, 3);
+            FUN_13D2C(spell_animation, 3);
         } else {
-            FUN_13D2C(g_9130, i % 3);
+            FUN_13D2C(spell_animation, i % 3);
         }
         FUN_1278A();
         FUN_1295D();
         if (i > 10) {
-            FUN_13A01(sx, sy, g_9130);
+            FUN_13A01(sx, sy, spell_animation);
             FUN_06DC3();
             FUN_0726C(2);
         } else {
-            FUN_13A01(x, y, g_9130);
+            FUN_13A01(x, y, spell_animation);
             x += dx;
             y += dy;
             FUN_06DC3();
@@ -481,16 +481,16 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
         sx -= 28;
         sy -= 30;
     }
-    if (g_9132 != -1) {
-        FUN_2467B(g_9132);
+    if (spell_sound != -1) {
+        FUN_2467B(spell_sound);
     }
-    count = FUN_13DBE(g_9130);
-    FUN_13D92(g_9130);
+    count = FUN_13DBE(spell_animation);
+    FUN_13D92(spell_animation);
     for (i = 0; i < count; i++) {
         FUN_07246();
         FUN_767A0();
         FUN_88174(a, b);
-        FUN_13A01(sx, sy, g_9130);
+        FUN_13A01(sx, sy, spell_animation);
         FUN_06DC3();
         FUN_0726C(2);
     }
@@ -647,14 +647,14 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     sy -= 27;
     FUN_07CC2(g_998E);
     FUN_B1A03(0x5A);
-    tile_spell_animation = g_9130;
+    tile_spell_animation = spell_animation;
     g_708E = 1;
     FUN_07CC2(g_9D20);
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
-        g_9132 = FUN_08283("SOUNDFX", 0x6B, g_9D20);
+        spell_sound = FUN_08283("SOUNDFX", 0x6B, g_9D20);
     } else {
-        g_9132 = -1;
+        spell_sound = -1;
     }
     if (battle_units[unit].owner == g_C586) {
         battle_units[unit].facing_x = 8;
@@ -664,8 +664,8 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     battle_units[unit].facing_y = 12;
     FUN_7A50E(unit);
     battle_units[unit].status = 4;
-    if (g_9132 != -1) {
-        FUN_2467B(g_9132);
+    if (spell_sound != -1) {
+        FUN_2467B(spell_sound);
     }
     for (i = 0; i < 16; i++) {
         g_708A = i;
@@ -717,10 +717,10 @@ void far FUN_AF5D2(int x, int y, int arg)
         }
         FUN_DB8CE(x, y, 4, 4, &sx, &sy);
         if (i == 0 && sound_effects == 1) {
-            FUN_2467B(g_9132);
+            FUN_2467B(spell_sound);
         }
-        FUN_13D2C(g_9130, FUN_0FFA8(4) - 1);
-        FUN_13A01(sx, sy - 0xC7, g_9130);
+        FUN_13D2C(spell_animation, FUN_0FFA8(4) - 1);
+        FUN_13A01(sx, sy - 0xC7, spell_animation);
         FUN_06DC3();
     }
     for (i = 0; i < 5; i++) {
@@ -841,7 +841,7 @@ void far FUN_AFA31(void)
     if (sound_effects == 1) {
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
-        g_9132 = FUN_08283("soundfx", 7, g_9D20);
+        spell_sound = FUN_08283("soundfx", 7, g_9D20);
         FUN_07CF0(g_9D20);
     }
     for (i = 0; i < g_D152; i++) {
@@ -882,7 +882,7 @@ void far FUN_AFBDC(int index, int x, int y)
     vortexes[index].prev_x = x;
     vortexes[index].prev_y = y;
     if (sound_effects == 1) {
-        FUN_2467B(g_9132);
+        FUN_2467B(spell_sound);
     }
     for (i = 0; i < 8; i++) {
         vortexes[index].move_frame = i;
@@ -972,8 +972,8 @@ int far FUN_AFE51(int unit, int animate)
     }
     if (sound_effects == 1) {
         FUN_9ED16(0x73);
-        if (g_9132 != -1) {
-            FUN_2467B(g_9132);
+        if (spell_sound != -1) {
+            FUN_2467B(spell_sound);
         }
     }
     for (frame = 0; frame < longest + 4; frame++) {

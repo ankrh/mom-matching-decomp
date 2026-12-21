@@ -2610,7 +2610,7 @@ extern char g_8FB4[2][8];
 /* S37F90.C */
 extern char far *g_913A;
 extern struct Item_Record far *item_list;
-extern int g_9134, g_9132, g_9130;
+extern int spell_music, spell_sound, spell_animation;
 extern struct Spell_Data far *spell_data;
 /* S38AB0.C */
 extern char g_998A[];

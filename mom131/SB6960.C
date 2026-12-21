@@ -30,7 +30,7 @@
    cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption choose_target_text +
    spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.
    FUN_B8101: lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
-   wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
+   wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.
  */
 #include "MOM.H"
 int wizard_target_background;
@@ -161,9 +161,9 @@ void far FUN_B6C92(int a, int b, int c)
     int limit;
 
     FUN_24A57();
-    g_9134 = FUN_08266(music_lbx,b + 13, g_9390);
+    spell_music = FUN_08266(music_lbx,b + 13, g_9390);
     if (background_music == 1) {
-        FUN_2467B(g_9134);
+        FUN_2467B(spell_music);
     }
     animation_frame = 0;
     g_CA50 = c;
@@ -276,7 +276,7 @@ int far FUN_B7148(int a, int b, int c)
     }
     FUN_B1904(b, n);
     if (background_music == 1) {
-        FUN_2467B(g_9134);
+        FUN_2467B(spell_music);
     }
     showing_prompt = 1;
     g_CA50 = a;
@@ -335,8 +335,8 @@ int far FUN_B7148(int a, int b, int c)
             FUN_1278A();
             FUN_B6F75();
             FUN_1291A();
-            if (g_9132 != -1) {
-                FUN_2467B(g_9132);
+            if (spell_sound != -1) {
+                FUN_2467B(spell_sound);
             }
             for (i = 35; i > 5; i--) {
                 FUN_124D9(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
@@ -345,7 +345,7 @@ int far FUN_B7148(int a, int b, int c)
             FUN_1278A();
             FUN_B6F75();
             FUN_06DC3();
-            g_9132 = -1;
+            spell_sound = -1;
         } else {
             for (i = 0; i < 8; i++) {
                 FUN_1278A();
@@ -379,8 +379,8 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_1278A();
     FUN_B6F75();
     FUN_06DC3();
-    if (b != 0x1a && g_9132 > -1) {
-        FUN_2467B(g_9132);
+    if (b != 0x1a && spell_sound > -1) {
+        FUN_2467B(spell_sound);
     }
     FUN_224B9(FUN_B6F75, 2);
     FUN_1E9D3();
@@ -432,11 +432,11 @@ void far FUN_B753F(int a, int b)
     work_picture_buf1 = FUN_07E1C(g_998E, 0x302);
     work_picture_buf2 = FUN_07E1C(g_998E, 0x302);
     if (g_CA12 == 20 || spell_animations == 0) {
-        g_9130 = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
+        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, g_998E);
         FUN_13D92(g_CA28);
     } else if (g_CA12 == 30) {
-        g_9130 = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
+        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, g_998E);
         g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, g_998E);
         FUN_13D92(g_CA28);
     } else if (g_CA12 < 10) {
@@ -486,7 +486,7 @@ void far FUN_B76DE(void)
             FUN_13913(x + 12, y + 12, casting_wizard_mood_picture);
             FUN_13913(x, y, g_9918);
         } else if (g_CA12 < 34) {
-            FUN_13913(x + 10, y + 8, g_9130);
+            FUN_13913(x + 10, y + 8, spell_animation);
             FUN_13BBB(g_CA28, work_picture_buf1);
             FUN_13D92(casting_wizard_mood_picture);
             FUN_13BBB(casting_wizard_mood_picture, work_picture_buf2);
@@ -495,7 +495,7 @@ void far FUN_B76DE(void)
             FUN_13913(x, y, g_9918);
         } else {
             FUN_13913(x, y, g_9918);
-            FUN_13913(x + 10, y + 8, g_9130);
+            FUN_13913(x + 10, y + 8, spell_animation);
             FUN_0C88F(x + 62, y + 133, &spell_data[cur_spell]);
         }
     } else {
@@ -507,7 +507,7 @@ void far FUN_B76DE(void)
         }
         FUN_0CA11(x + 62, y + 133, g_C7FC);
         FUN_13913(x, y, g_9918);
-        FUN_13913(x + 10, y + 8, g_9130);
+        FUN_13913(x + 10, y + 8, spell_animation);
         FUN_0C88F(x + 62, y + 153, &spell_data[cur_spell]);
     }
 }
@@ -527,12 +527,12 @@ void far FUN_B79D0(int a, int b)
         pic = spell_data[b].f_20.w;
     }
     if (pic > 21) {
-        g_9134 = FUN_08266(music_lbx, 40, g_9390);
+        spell_music = FUN_08266(music_lbx, 40, g_9390);
     } else {
-        g_9134 = FUN_08266(music_lbx, pic + 19, g_9390);
+        spell_music = FUN_08266(music_lbx, pic + 19, g_9390);
     }
     if (background_music == 1) {
-        FUN_2467B(g_9134);
+        FUN_2467B(spell_music);
     }
     g_CA12 = 0;
     g_CA50 = a;
@@ -815,8 +815,8 @@ int far FUN_B8101(int a)
         FUN_07DE7(g_998E);
         FUN_B1A03(a);
         FUN_B1D29(a);
-        if (g_9132 != -1) {
-            FUN_2467B(g_9132);
+        if (spell_sound != -1) {
+            FUN_2467B(spell_sound);
         }
         FUN_1E9D3();
         done_key = FUN_1DCC9(0, 0, 0x13f, 0xc7, no_hotkey, -1);
@@ -853,9 +853,9 @@ int far FUN_B8101(int a)
             FUN_B7D85();
             if (i < 0x24) {
                 if (i % 6 == 0) {
-                    FUN_13D92(g_9130);
+                    FUN_13D92(spell_animation);
                 }
-                FUN_13913(px, py, g_9130);
+                FUN_13913(px, py, spell_animation);
             }
             FUN_06DC3();
             FUN_0726C(2);

@@ -631,9 +631,9 @@ void far FUN_B6276(int pos, int player, int other, int row)
         }
         FUN_0B2A7();
         if (i < 0x24) {
-            FUN_13913(x3, y2 - 1, g_9130);
+            FUN_13913(x3, y2 - 1, spell_animation);
         } else {
-            FUN_13A01(x3 - x3 / 12 * (i - 0x23), y2, g_9130);
+            FUN_13A01(x3 - x3 / 12 * (i - 0x23), y2, spell_animation);
         }
         FUN_06DC3();
         FUN_0726C(2);
@@ -691,7 +691,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
             }
             FUN_152D2(x2, y2, work_picture_buf1);
         }
-        FUN_13913(x2 - 4, y2 - 0xC, g_9130);
+        FUN_13913(x2 - 4, y2 - 0xC, spell_animation);
         FUN_06DC3();
         FUN_0726C(2);
     }

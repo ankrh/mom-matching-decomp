@@ -19,8 +19,8 @@
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
    FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
-   FUN_9ED16: if sound_effects is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
-   or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
+   FUN_9ED16: if sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
+   or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets spell_sound to -1.
    FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
@@ -323,13 +323,13 @@ void far FUN_9ED16(int wizard)
         FUN_2467B(g_C41A);
         FUN_07CC2(g_9D20);
         if (spell_data[wizard].sound > -1) {
-            g_9132 = FUN_08283("SOUNDFX", spell_data[wizard].sound, g_9D20);
+            spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, g_9D20);
         } else {
-            g_9132 = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), g_9D20);
+            spell_sound = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), g_9D20);
         }
         FUN_07CF0(g_9D20);
     } else {
-        g_9132 = -1;
+        spell_sound = -1;
     }
 }
 void far FUN_9EDAA(int unit)

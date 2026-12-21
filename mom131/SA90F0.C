@@ -466,9 +466,9 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         FUN_07CC2(g_998E);
         big = FUN_B1A03(spell);
         FUN_9ED16(spell);
-        frames = FUN_13DBE(g_9130);
-        if (g_9132 != -1) {
-            FUN_2467B(g_9132);
+        frames = FUN_13DBE(spell_animation);
+        if (spell_sound != -1) {
+            FUN_2467B(spell_sound);
         }
         for (i = 0; i < g_C588; i++) {
             if (((battle_units[i].owner != side && spell != 0x95) ||
@@ -512,8 +512,8 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                         y -= 30;
                     }
                     if (frame - delay[i] < frames && frame - delay[i] >= 0) {
-                        FUN_13D2C(g_9130, frame - delay[i]);
-                        FUN_13A01(x, y, g_9130);
+                        FUN_13D2C(spell_animation, frame - delay[i]);
+                        FUN_13A01(x, y, spell_animation);
                     }
                 }
             }

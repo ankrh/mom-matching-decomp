@@ -4,9 +4,9 @@
  */
 #include "MOM.H"
 struct Spell_Data far *spell_data;
-int g_9130;
-int g_9132;
-int g_9134;
+int spell_animation;
+int spell_sound;  /* -1 when none is loaded (sound effects off) */
+int spell_music;
 struct Item_Record far *item_list;
 char far *g_913A;
 void far FUN_37F90(int p1)

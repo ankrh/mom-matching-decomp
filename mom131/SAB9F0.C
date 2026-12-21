@@ -431,7 +431,7 @@ void far FUN_AC91B(register int a, int b, int c)
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_1278A();
     FUN_44927();
-    FUN_11317(x, y, x + 0x14, y + 0x12, g_9130);
+    FUN_11317(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -487,19 +487,19 @@ int far FUN_ACA3D(register int a)
             FUN_07CC2(g_998E);
             hdl = FUN_08283("soundfx", 0x6A, g_998E);
             FUN_B1D29(0x84);
-            g_9130 = FUN_07E1C(g_998E, 0x1E);
+            spell_animation = FUN_07E1C(g_998E, 0x1E);
             h = FUN_07E1C(g_998E, 0x1E);
             FUN_489B8(&g_BD8A, &g_BD88, x, y, z);
             g_BD86 = z;
             sx = x;
             sy = y;
             FUN_50C2C(g_BD8A, g_BD88, &sx, &sy);
-            if (g_9132 != -1)
-                FUN_2467B(g_9132);
+            if (spell_sound != -1)
+                FUN_2467B(spell_sound);
             FUN_AC91B(x, y, z);
             if (a == 0 || FUN_6D9A2(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
-                    FUN_1312F(h, g_9130);
+                    FUN_1312F(h, spell_animation);
                     FUN_1278A();
                     FUN_44927();
                     FUN_17775(h, i);
@@ -536,7 +536,7 @@ int far FUN_ACA3D(register int a)
                 FUN_6DA79();
                 FUN_AC91B(x, y, g_BD86);
                 for (i = 100; i >= 0x32; i -= 10) {
-                    FUN_1312F(h, g_9130);
+                    FUN_1312F(h, spell_animation);
                     FUN_1278A();
                     FUN_D24E0();
                     FUN_44927();
@@ -548,7 +548,7 @@ int far FUN_ACA3D(register int a)
             }
             if (a == 0) {
                 for (i = 0x32; i <= 100; i += 10) {
-                    FUN_1312F(h, g_9130);
+                    FUN_1312F(h, spell_animation);
                     FUN_1278A();
                     FUN_D24E0();
                     FUN_44927();
@@ -585,10 +585,10 @@ int far FUN_ACA3D(register int a)
             g_BD86 = unit_list[list[0]].plane;
             FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
             FUN_AC91B(x, y, g_BD86);
-            if (g_9132 != -1)
-                FUN_2467B(g_9132);
+            if (spell_sound != -1)
+                FUN_2467B(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
-                FUN_1312F(h, g_9130);
+                FUN_1312F(h, spell_animation);
                 FUN_1278A();
                 FUN_D24E0();
                 FUN_44927();

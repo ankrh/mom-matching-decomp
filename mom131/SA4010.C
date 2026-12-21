@@ -687,21 +687,21 @@ void far FUN_A6061(int p)
 
     ai_refresh_needed = 1;
     FUN_24A57();
-    g_9134 = FUN_08266("music", 0x1B, g_9390);
-    if (background_music == 1) FUN_2467B(g_9134);
+    spell_music = FUN_08266("music", 0x1B, g_9390);
+    if (background_music == 1) FUN_2467B(spell_music);
     strcpy(g_C7FC, "Nature's Wrath strikes ");
     strcat(g_C7FC, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(g_998E, 8));
-    g_9130 = FUN_08283("Specfx", 0x17, g_998E);
+    spell_animation = FUN_08283("Specfx", 0x17, g_998E);
     g_9918 = FUN_08283("BACKGRND", 0x12, g_998E);
     FUN_B1D29(0x1A);
-    if (g_9132 != -1) FUN_2467B(g_9132);
+    if (spell_sound != -1) FUN_2467B(spell_sound);
     FUN_1278A();
     FUN_D24E0();
     FUN_44927();
     FUN_13913(0x3A, 0x21, g_9918);
-    FUN_13913(0x44, 0x29, g_9130);
+    FUN_13913(0x44, 0x29, spell_animation);
     FUN_0C62F(0);
     FUN_0C5D5(5, 0, 0, 0);
     FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
@@ -717,7 +717,7 @@ void far FUN_A6061(int p)
             FUN_D24E0();
             FUN_44927();
             FUN_13913(0x3A, 0x21, g_9918);
-            FUN_13913(0x44, 0x29, g_9130);
+            FUN_13913(0x44, 0x29, spell_animation);
             FUN_0C62F(0);
             FUN_0C5D5(5, 0, 0, 0);
             FUN_0E3D1(0x2D, 0xA6, 0x98, g_C7FC, 2);
