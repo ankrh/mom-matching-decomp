@@ -1,4 +1,5 @@
-/* FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, g_9CC4 positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
+/* FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
+   FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, g_9CC4 positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
    FUN_M40465 does nothing.
    FUN_M40272(x, y, plane) returns a value (0, 1, 3 or 4) for the g_9CDC terrain tile at the square, by tile ranges and a switch over tiles 0xA2-0xB8.
    FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
@@ -51,12 +52,98 @@
    FUN_M36D7F: places the 6 g_9CC8 sites (one per g_9ECA record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), g_9CCC, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a g_9CBC record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
+int g_M3334[5] = { 0, -1, 0, 1, 0 };
+int g_M333E[5] = { 1, 0, -1, 0, 0 };
+int g_M3348[4] = { 2, 3, 0, 1 };
+int g_M3350[5] = { 0, -1, 0, 1, 0 };
+int g_M335A[5] = { 1, 0, -1, 0, 0 };
+struct s_00EE g_M3364 = { 6, 0, 0, 0, 319, 199 };
+
 void far FUN_M364B0(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int pass, tries;
+    g_M6712 = FUN_07F20(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
+    FUN_181FC(1, &g_M3364);
+    FUN_127E3();
+    FUN_1278A();
+    FUN_13913(75, 67, g_M8DD6);
+    FUN_0DE88(3, 3);
+    FUN_0CC63(88, 76, "Building The Worlds...");
+    FUN_1E9D3();
+    FUN_22515();
+    FUN_225C1();
+    FUN_127E3();
+    FUN_M45880();
+    FUN_M3FA23(5);
+    FUN_M37900(0);
+    FUN_M3FA23(10);
+    FUN_M37900(1);
+    FUN_M3FA23(15);
+    FUN_M382B9(0);
+    FUN_M3FA23(20);
+    FUN_M382B9(1);
+    FUN_M3FA23(25);
+    FUN_M38026(0);
+    FUN_M3FA23(30);
+    FUN_M38026(1);
+    FUN_M3FA23(35);
+    FUN_M37BEB(0);
+    FUN_M3FA23(40);
+    FUN_M37BEB(1);
+    FUN_M3FA23(45);
+    FUN_M38575();
+    FUN_M3FA23(50);
+    FUN_M3793E(0);
+    FUN_M3793E(1);
+    FUN_M3FA23(55);
+    FUN_M36BC5();
+    FUN_M3FA23(60);
+    FUN_M367F4(0);
+    FUN_M367F4(1);
+    FUN_M39336();
+    FUN_M3FA23(65);
+    g_BD92 = 0;
+    FUN_M36D7F();
+    FUN_M3FA23(70);
+    FUN_M3D872(0);
+    FUN_M3D872(1);
+    FUN_M3FA23(75);
+    FUN_M3EEC3(0);
+    FUN_M3EEC3(1);
+    FUN_M3E983(0);
+    FUN_M3E983(1);
+    FUN_M3FA23(80);
+    FUN_M3A56F();
+    FUN_M3FA23(85);
+    for (pass = 0; pass < 10; pass++) {
+        for (tries = 0; FUN_M3BB93(0) == 0 && tries < 2000; tries++)
+            ;
+        for (tries = 0; FUN_M3BB93(1) == 0 && tries < 2000; tries++)
+            ;
+    }
+    FUN_M3C03F(0);
+    FUN_M3C03F(1);
+    FUN_M3A1F7();
+    FUN_M3FA23(85);
+    FUN_M3B751();
+    FUN_M3F6CC(0);
+    FUN_M3F6CC(1);
+    FUN_M3FA23(90);
+    FUN_M3EE54(0);
+    FUN_M3EE54(1);
+    FUN_M3FA23(95);
+    FUN_M3F42A();
+    FUN_M3FD65();
+    FUN_M36769();
 }
+
+char *g_M3370[11] = { "tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins", "fallen temple" };
+int g_M3386[16][4] = {
+    { 0xA2, 0xA2, 0xA2, 0xA2 }, { 0xBB, 0xBB, 0xBB, 0xBB }, { 0xBC, 0xBC, 0xBC, 0xBC }, { 0xBD, 0xC1, 0xE9, 0xBD },
+    { 0xB9, 0xB9, 0xB9, 0xB9 }, { 0xED, 0xEE, 0xEF, 0xED }, { 0xBF, 0xC3, 0xEB, 0xBF }, { 0xFB, 0xFC, 0xFD, 0xFE },
+    { 0xBA, 0xBA, 0xBA, 0xBA }, { 0xC0, 0xC4, 0xEC, 0xC0 }, { 0xF0, 0xF1, 0xF2, 0xF0 }, { 0xF3, 0xF4, 0xF5, 0xF6 },
+    { 0xBE, 0xC2, 0xEA, 0xBE }, { 0xFF, 0x100, 0x101, 0x102 }, { 0xF7, 0xF8, 0xF9, 0xFA }, { 0x1D4, 0x1D5, 0x1D6, 0x1D7 }
+};
 
 void far FUN_M36769(void)
 {
@@ -2007,7 +2094,7 @@ void far FUN_M3C03F(int plane)
     }
 }
 
-void far FUN_M3D872(void)
+void far FUN_M3D872(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD256);
