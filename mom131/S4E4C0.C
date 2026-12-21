@@ -4,6 +4,7 @@
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
  * FUN_4E759: for each g_9CBC record on plane p7 whose square is explored in g_9CB0 and lies in the p3 x p4 view at (p5, p6), draws picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from g_7011 by g_9ECA[type].f_16.
+ * FUN_4EC8E: if the g_9CB0 squares (x, y), (x + 1, y), (x, y + 1) and (x + 1, y + 1) on a plane all hold one of the values 5, 7, 10, 11, 13, 14, ORs them with 8, 1, 4 and 2 respectively.
  * FUN_4EE31: over the 5x5 g_9CB0 squares around (x, y) on a plane (x wrapping at 60, rows clamped to 1..39), applies 38 {tile, neighbour tile, or-mask, neighbour or-mask, direction} rules: where a square's value and its east/south/west neighbour's match a rule, ORs each with its mask.
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
@@ -164,10 +165,54 @@ void far FUN_4E9B0(int p1, int p2, int p3)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_4EC8E(void)
+void far FUN_4EC8E(int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char tiles[6] = { 5, 7, 10, 11, 13, 14 };
+    int x1;
+    int y1;
+    char (far *map)[60];
+    register int i, count;
+
+    map = g_9CB0[plane];
+    x1 = x + 1;
+    y1 = y + 1;
+    count = 0;
+    for (i = 0; i < 6; i++) {
+        if (map[y][x] == tiles[i]) {
+            count++;
+            break;
+        }
+    }
+    if (count == 0)
+        return;
+    for (i = 0; i < 6; i++) {
+        if (map[y][x1] == tiles[i]) {
+            count++;
+            break;
+        }
+    }
+    if (count == 1)
+        return;
+    for (i = 0; i < 6; i++) {
+        if (map[y1][x] == tiles[i]) {
+            count++;
+            break;
+        }
+    }
+    if (count == 2)
+        return;
+    for (i = 0; i < 6; i++) {
+        if (map[y1][x1] == tiles[i]) {
+            count++;
+            break;
+        }
+    }
+    if (count != 4)
+        return;
+    map[y][x] = map[y][x] | 8;
+    map[y][x1] = map[y][x1] | 1;
+    map[y1][x] = map[y1][x] | 4;
+    map[y1][x1] = map[y1][x1] | 2;
 }
 
 void far FUN_4EE31(int px, int py, int plane)
