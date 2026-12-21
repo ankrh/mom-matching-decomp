@@ -13,7 +13,8 @@ reports every use of a member its struct lacks. Where one line uses the name for
 the smallest set of its uses whose renaming compiles is taken; every larger one that compiles
 contains it.
 
-Options: --version DIR (default: project.json's), --link (also relink every executable).
+Options: --version DIR (default: project.json's), --link (also relink every executable), --check
+(verify the renamed version and write nothing).
 """
 import argparse
 import itertools
@@ -196,6 +197,7 @@ def main():
     ap.add_argument('--from', dest='source')
     ap.add_argument('--version', default=VERSION)
     ap.add_argument('--link', action='store_true')
+    ap.add_argument('--check', action='store_true')
     args = ap.parse_args()
     version = args.version
     texts = {f: read(os.path.join(version, f)) for f in files(version)}
@@ -223,6 +225,9 @@ def main():
     print(report)
     if not ok:
         raise SystemExit('the renamed version does not verify: nothing written')
+    if args.check:
+        print('verifies: nothing written (--check)')
+        return
     for f, t in changed.items():
         open(os.path.join(version, f), 'w', encoding='latin1', newline='').write(t)
     print(f'written: {", ".join(sorted(changed))}')

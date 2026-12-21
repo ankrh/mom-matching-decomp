@@ -6,8 +6,8 @@ This directory holds everything you need:
 
 - `AGENTS.md`: the project's rules. Follow its Purpose and Names sections.
 - `GLOSSARY.md`: the game's terms and the identifier form names take (record types `Capitalized_Words`, globals and fields `lower_case_words`). A name that is a game term uses the glossary's word for it.
-- `src/`: the whole version. `TYPES.H` holds the record types, `MOM.H` the globals' declarations. Do not edit anything in `src/`.
-- `rename_dos.py`: `python rename_dos.py --from FILE --version DIR` renames every pair in FILE throughout the version in DIR and writes the result only if it still compiles to the same bytes. Try your names on a copy (`cp -r src try`, then `--version try`), never on `src/`.
+- `src/`: the whole version. `TYPES.H` holds the record types, `MOM.H` the globals' declarations. Edit nothing in `src/` but {files}, and there only your record, as the rules below allow.
+- `rename_dos.py`: `python rename_dos.py --from FILE --version DIR` renames every pair in FILE throughout the version in DIR and writes the result only if it still compiles to the same bytes. Check your names with `python rename_dos.py --from names.txt --version src --check`, which renames in memory, verifies, and writes nothing.
 
 Work out what each field and global holds from how the code uses it: the strings the code prints beside it, the values it is compared with or set to, the game rules a routine carries out (`GLOSSARY.md` and what you know of the game's rules), and the names already given to what it is copied from or to. A routine's name is still a placeholder, so read what it does.
 
@@ -19,7 +19,8 @@ Rules:
 - A name says what the value is, in the game's words: `hit_points`, not `hp_val` or `field_hp`. Use a C programmer's short forms only for generic words (`num`, `max`, `cur`, `idx`).
 - Each name is unique within its record, at most 32 characters, and no C keyword. A global's name must not collide with any other routine's or global's.
 - A field that is an array or a set of flags is named for the whole; flag bits are a later task.
+- In `src/TYPES.H`, and only in your record, you may give a field the type the code shows (signed or unsigned, an array, a pointer) and add a short comment after a field whose name does not say its units or the meaning of its values (`/* 0 in play, 1 recalled, 2 fled */`). Keep the old field names there: `names.txt` renames them afterwards. A comment names other fields by their new names. Run `python match.py verify src` after changing a type.
 
-When `python rename_dos.py --from names.txt --version try` on a fresh copy of `src/` ends with `written:`, reply `DONE: ` and one line: how many names you gave and how many fields you left unnamed. If you conclude that nothing can be done, reply `GIVE UP: ` and one sentence on why.
+When `python rename_dos.py --from names.txt --version src --check` ends with `verifies`, reply `DONE: ` and one line: how many names you gave and how many fields you left unnamed. If you conclude that nothing can be done, reply `GIVE UP: ` and one sentence on why.
 
 {tools} Work only inside this directory: do not read files elsewhere on this computer or use the network.
