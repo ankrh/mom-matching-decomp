@@ -3,6 +3,7 @@
  * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
  * FUN_I06E5D: constructs an item name from its type and selected powers.
  * FUN_I07201: calculates an item's cost from its type and selected powers.
+ * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -176,7 +177,20 @@ int far FUN_I07201(void)
 
 void far FUN_I072FE(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int j, unused;
+    unsigned char index;
+    register int i;
+    g_I1C6C = 0;
+    for (i = 0; i < 6; i++) {
+        for (j = 0; j < 40; j++) {
+            unused = 0;
+            index = i * 40 + j + 1;
+            if (g_I1D52[index].f_18 < 1) {
+                ((char *)g_I1BFC)[g_I1C6C] = index;
+                g_I1C6C++;
+            }
+        }
+    }
 }
 
 void far FUN_I07364(void)
