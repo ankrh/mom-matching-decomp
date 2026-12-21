@@ -1750,6 +1750,7 @@
     {"file": "SCAAF0.C", "routine": "_FUN_CCACF", "target": "0xCCACF"},
     {"file": "SCAAF0.C", "routine": "_FUN_CCB59", "target": "0xCCB59"},
     {"file": "SCAAF0.C", "routine": "_FUN_CCBB3", "target": "0xCCBB3"},
+    {"file": "SCAAF0.C", "routine": "_FUN_CD083", "target": "0xCD083"},
     {"file": "SCAAF0.C", "routine": "_FUN_CD1DD", "target": "0xCD1DD"},
     {"file": "SCAAF0.C", "routine": "_FUN_CD376", "target": "0xCD376"},
     {"file": "SCAAF0.C", "routine": "_FUN_CD52A", "target": "0xCD52A"},

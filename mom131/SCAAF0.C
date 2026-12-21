@@ -10,6 +10,7 @@
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
+ * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
  * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per g_9CD0 map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
@@ -620,8 +621,32 @@ void far FUN_CCBB3(int p)
 
 void far FUN_CD083(int p1)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int p = p1;
+    register int city;
+    int a, b, c, tries, value, other, deficit;
+    a = 0;
+    c = 0;
+    b = 0;
+    FUN_96496(p, &value, &deficit, &other);
+    if (g_BD90 / 50 * 75 > value && g_9ECA[p].f_58 < 6)
+        g_9ECA[p].f_58++;
+    FUN_96496(p, &value, &deficit, &other);
+    if (value > 200 && g_9ECA[p].f_58 > 1)
+        g_9ECA[p].f_58--;
+    if (g_9ECA[p].f_58 > 4)
+        g_9ECA[p].f_58 = 4;
+    tries = 0;
+    if (deficit < 0) {
+        deficit = -deficit;
+        while (deficit > 0 && tries < 50) {
+            city = FUN_0FFA8(g_BD94) - 1;
+            if (g_9CBC[city].f_12 == p && g_9CBC[city].f_15 < g_9CBC[city].f_14) {
+                g_9CBC[city].f_15 = g_9CBC[city].f_15 + 1;
+                deficit -= 2;
+            }
+            tries++;
+        }
+    }
 }
 
 void far FUN_CD1DD(void)
