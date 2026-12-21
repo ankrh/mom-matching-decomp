@@ -213,10 +213,47 @@ void far FUN_07F72(int p1)
     g_E5CA = 4;
     farfree(g_E5CA, g_E5CC);
 }
-void far FUN_07F93(int p1, int p2)
+void far FUN_07F93(int kind, int p2)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16);
+    register int amount = p2;
+    char text[120];
+    char number[20];
+    switch (kind)
+    {
+    case 1:
+        strcpy(text, "Dynamic allocation too small for Allocate_Space()");
+        itoa(amount, number, 10);
+        strcat(text, " of ");
+        strcat(text, number);
+        strcat(text, " blocks");
+        break;
+    case 2:
+        strcpy(text, "Failed to reload");
+        strcat(text, " Allocate_Next_Block()");
+        strcat(text, ": Short by ");
+        itoa(amount, number, 10);
+        strcat(text, number);
+        strcat(text, " blocks");
+        break;
+    case 3:
+        strcpy(text, "Allocation space has been corrupted for");
+        itoa(amount, number, 10);
+        strcat(text, " Allocate_Next_Block()");
+        strcat(text, " of ");
+        strcat(text, number);
+        strcat(text, " blocks");
+        break;
+    case 4:
+        strcpy(text, "Failed to reload");
+        strcat(text, " (EMM) ");
+        strcat(text, " Allocate_Next_Block()");
+        strcat(text, ": Short by ");
+        itoa(amount, number, 10);
+        strcat(text, number);
+        strcat(text, " blocks");
+        break;
+    }
+    FUN_07689(text);
 }
 
 
