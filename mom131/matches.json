@@ -967,6 +967,7 @@
     {"file": "S578B0.C", "routine": "_FUN_58E29", "target": "0x58E29"},
     {"file": "S59350.C", "routine": "_FUN_59350", "target": "0x59350"},
     {"file": "S59350.C", "routine": "_FUN_596A8", "target": "0x596A8"},
+    {"file": "S59350.C", "routine": "_FUN_599B1", "target": "0x599B1"},
     {"file": "S59350.C", "routine": "_FUN_59AA4", "target": "0x59AA4"},
     {"file": "S59350.C", "routine": "_FUN_5A027", "target": "0x5A027"},
     {"file": "S59350.C", "routine": "_FUN_5A213", "target": "0x5A213"},
