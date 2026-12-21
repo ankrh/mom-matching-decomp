@@ -22,27 +22,27 @@
  *   checks record size and count, and exits via FUN_0919A on any error.
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
- *   returns the file handle g_7390.
+ *   returns the file handle lbx_file_handle.
  *   Matched: same open/header code as FUN_08361 without the cache check or the load itself.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no g_7394 path buffer, so this file omits it.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
  *   into a 0, so the string ends before the extension.
- * FUN_09396: sets g_E5CE, the free memory in K that FUN_0919A's "Insufficient memory" message
+ * FUN_09396: sets required_free_memory, the free memory in K that FUN_0919A's "Insufficient memory" message
  *   asks for.
  */
 #include "MOM.H"
-int g_E5CE;
-int g_E5D0;
-int g_E5D2;
-int g_E5D4;
-char g_E5D6[16];
-int g_738E = 0;
-int g_7390 = -1;
+int required_free_memory;  /* in K */
+int lbx_num_entries;
+int lbx_second_header;  /* 1 if the open LBX's header was read at offset 0x200, 0 if at 0 */
+int lbx_header_seg;  /* segment of a 512-byte buffer */
+char lbx_open_name[16];
+int lbx_header_allocated = 0;
+int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int g_7392 = 0;
 
-char g_73C6[] = ".LBX";
+char lbx_extension[] = ".LBX";
 void far FUN_0824A(char *name, int entry)
 {
     FUN_08361(name, entry, 0, 0, 0);
@@ -96,9 +96,9 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     if (entry < 0) {
         FUN_0919A(name, 1, entry);
     }
-    if (g_738E == 0) {
-        g_738E = 1;
-        g_E5D4 = FUN_07C2E(32);
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = FUN_07C2E(32);
     }
     FUN_09359(name);
     if (flag == 0 || g_7392 == 2) {
@@ -108,42 +108,42 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     }
     result = FUN_09FCB((int)name, entry, seg, mode, hdr);
     if (result == 0) {
-        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
-            g_E5D2 = hdr;
-            if (g_7390 != -1) {
-                FUN_08156(g_7390);
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
+            lbx_second_header = hdr;
+            if (lbx_file_handle != -1) {
+                FUN_08156(lbx_file_handle);
             }
-            strcpy(g_E5D6, name);
+            strcpy(lbx_open_name, name);
             strcpy(file, name);
-            strcat(file, g_73C6);
-            g_7390 = FUN_08136(file);
-            if (g_7390 == 0) {
+            strcat(file, lbx_extension);
+            lbx_file_handle = FUN_08136(file);
+            if (lbx_file_handle == 0) {
                 FUN_0919A(name, 1, entry);
             }
-            if (g_E5D2) {
+            if (lbx_second_header) {
                 pos = 0x200;
             } else {
                 pos = 0;
             }
-            if (!FUN_0816A(pos, g_7390)) {
+            if (!FUN_0816A(pos, lbx_file_handle)) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(g_E5D4, 0x200, g_7390);
+                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
         }
-        if (entry >= g_E5D0) {
+        if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(g_E5D4, offs);
-        end = FUN_07A4F(g_E5D4, offs + 4);
+        start = FUN_07A4F(lbx_header_seg, offs);
+        end = FUN_07A4F(lbx_header_seg, offs + 4);
         size = end - start;
-        if (!FUN_0816A(start, g_7390)) {
-            FUN_0919A(g_E5D6, 2, entry);
+        if (!FUN_0816A(start, lbx_file_handle)) {
+            FUN_0919A(lbx_open_name, 2, entry);
         }
         paras = size / 16 + 1;
         switch (mode) {
@@ -178,14 +178,14 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         chunk = 0x8000;
         while (size >= 0x8000L) {
             size -= 0x8000L;
-            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
             dst += 0x800;
         }
         if (size > 0) {
             chunk = size;
-            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
         }
@@ -213,58 +213,58 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     if (entry < 0) {
         FUN_0919A(name, 1, entry);
     }
-    if (g_738E == 0) {
-        g_738E = 1;
-        g_E5D4 = FUN_07C2E(32);
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = FUN_07C2E(32);
     }
     FUN_09359(name);
     result = FUN_0A46A((int)name, entry, seg, mode, first, count, recsize);
     hdr = 0;
     if (result == 0) {
-        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
-            g_E5D2 = hdr;
-            if (g_7390 != -1) {
-                FUN_08156(g_7390);
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
+            lbx_second_header = hdr;
+            if (lbx_file_handle != -1) {
+                FUN_08156(lbx_file_handle);
             }
-            strcpy(g_E5D6, name);
+            strcpy(lbx_open_name, name);
             strcpy(file, name);
-            strcat(file, g_73C6);
-            g_7390 = FUN_08136(file);
-            if (g_7390 == 0) {
+            strcat(file, lbx_extension);
+            lbx_file_handle = FUN_08136(file);
+            if (lbx_file_handle == 0) {
                 FUN_0919A(name, 1, entry);
             }
             pos = 0;
-            if (!FUN_0816A(pos, g_7390)) {
+            if (!FUN_0816A(pos, lbx_file_handle)) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(g_E5D4, 0x200, g_7390);
+                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
         }
-        if (entry >= g_E5D0) {
+        if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(g_E5D4, offs);
-        end = FUN_07A4F(g_E5D4, offs + 4);
+        start = FUN_07A4F(lbx_header_seg, offs);
+        end = FUN_07A4F(lbx_header_seg, offs + 4);
         size = end - start;
-        if (!FUN_0816A(start, g_7390)) {
-            FUN_0919A(g_E5D6, 2, entry);
+        if (!FUN_0816A(start, lbx_file_handle)) {
+            FUN_0919A(lbx_open_name, 2, entry);
         }
-        FUN_081E9(&nrec, 2, g_7390);
-        FUN_081E9(&rsize, 2, g_7390);
+        FUN_081E9(&nrec, 2, lbx_file_handle);
+        FUN_081E9(&rsize, 2, lbx_file_handle);
         if (rsize == 0 || recsize != rsize) {
-            FUN_0919A(g_E5D6, 9, entry);
+            FUN_0919A(lbx_open_name, 9, entry);
         }
         if (first + count > nrec) {
-            FUN_0919A(g_E5D6, 10, entry);
+            FUN_0919A(lbx_open_name, 10, entry);
         }
         start += (long)first * rsize + 4;
-        if (!FUN_0816A(start, g_7390)) {
-            FUN_0919A(g_E5D6, 2, entry);
+        if (!FUN_0816A(start, lbx_file_handle)) {
+            FUN_0919A(lbx_open_name, 2, entry);
         }
         size = (long)count * rsize;
         paras = size / 16 + 1;
@@ -300,14 +300,14 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         chunk = 0x8000;
         while (size >= 0x8000L) {
             size -= 0x8000L;
-            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
             dst += 0x800;
         }
         if (size > 0) {
             chunk = size;
-            if (FUN_081BC(dst, chunk, g_7390) == 0) {
+            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
         }
@@ -333,62 +333,62 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
     if (entry < 0) {
         FUN_0919A(name, 1, entry);
     }
-    if (g_738E == 0) {
-        g_738E = 1;
-        g_E5D4 = FUN_07C2E(32);
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = FUN_07C2E(32);
     }
     FUN_09359(name);
     result = FUN_0A72C((int)name, entry, (int)buf, first, count, recsize);
     hdr = 0;
     if (result == 0) {
-        if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
-            g_E5D2 = hdr;
-            if (g_7390 != -1) {
-                FUN_08156(g_7390);
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
+            lbx_second_header = hdr;
+            if (lbx_file_handle != -1) {
+                FUN_08156(lbx_file_handle);
             }
-            strcpy(g_E5D6, name);
+            strcpy(lbx_open_name, name);
             strcpy(file, name);
-            strcat(file, g_73C6);
-            g_7390 = FUN_08136(file);
-            if (g_7390 == 0) {
+            strcat(file, lbx_extension);
+            lbx_file_handle = FUN_08136(file);
+            if (lbx_file_handle == 0) {
                 FUN_0919A(name, 1, entry);
             }
             pos = 0;
-            if (!FUN_0816A(pos, g_7390)) {
+            if (!FUN_0816A(pos, lbx_file_handle)) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(g_E5D4, 0x200, g_7390);
+                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+            if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
             }
-            g_E5D0 = FUN_07A3D(g_E5D4, 0);
+            lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
         }
-        if (entry >= g_E5D0) {
+        if (entry >= lbx_num_entries) {
             FUN_0919A(name, 8, entry);
         }
         offs = entry * 4 + 8;
-        start = FUN_07A4F(g_E5D4, offs);
-        end = FUN_07A4F(g_E5D4, offs + 4);
+        start = FUN_07A4F(lbx_header_seg, offs);
+        end = FUN_07A4F(lbx_header_seg, offs + 4);
         size = end - start;
-        if (!FUN_0816A(start, g_7390)) {
-            FUN_0919A(g_E5D6, 2, entry);
+        if (!FUN_0816A(start, lbx_file_handle)) {
+            FUN_0919A(lbx_open_name, 2, entry);
         }
-        FUN_081E9(&nrec, 2, g_7390);
-        FUN_081E9(&rsize, 2, g_7390);
+        FUN_081E9(&nrec, 2, lbx_file_handle);
+        FUN_081E9(&rsize, 2, lbx_file_handle);
         if (rsize == 0 || recsize != rsize) {
-            FUN_0919A(g_E5D6, 9, entry);
+            FUN_0919A(lbx_open_name, 9, entry);
         }
         if (first + count > nrec) {
-            FUN_0919A(g_E5D6, 10, entry);
+            FUN_0919A(lbx_open_name, 10, entry);
         }
         start += (long)first * rsize + 4;
-        if (!FUN_0816A(start, g_7390)) {
-            FUN_0919A(g_E5D6, 2, entry);
+        if (!FUN_0816A(start, lbx_file_handle)) {
+            FUN_0919A(lbx_open_name, 2, entry);
         }
         size = (long)count * rsize;
         bytes = size % 60000L;
-        if (!FUN_081E9(buf, bytes, g_7390)) {
+        if (!FUN_081E9(buf, bytes, lbx_file_handle)) {
             FUN_0919A(name, 2, entry);
         }
     }
@@ -406,9 +406,9 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     if (entry < 0) {
         FUN_0919A(name, 1, entry);
     }
-    if (g_738E == 0) {
-        g_738E = 1;
-        g_E5D4 = FUN_07C2E(32);
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = FUN_07C2E(32);
     }
     FUN_09359(name);
     if (flag == 0 || g_7392 == 2) {
@@ -416,41 +416,41 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     } else {
         hdr = 1;
     }
-    if (g_7390 == -1 || stricmp(name, g_E5D6) != 0 || g_E5D2 != hdr) {
-        g_E5D2 = hdr;
-        if (g_7390 != -1) {
-            FUN_08156(g_7390);
+    if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
+        lbx_second_header = hdr;
+        if (lbx_file_handle != -1) {
+            FUN_08156(lbx_file_handle);
         }
-        strcpy(g_E5D6, name);
+        strcpy(lbx_open_name, name);
         strcpy(file, name);
-        strcat(file, g_73C6);
-        g_7390 = FUN_08136(file);
-        if (g_7390 == 0) {
+        strcat(file, lbx_extension);
+        lbx_file_handle = FUN_08136(file);
+        if (lbx_file_handle == 0) {
             FUN_0919A(name, 1, entry);
         }
-        if (g_E5D2) {
+        if (lbx_second_header) {
             pos = 0x200;
         } else {
             pos = 0;
         }
-        if (!FUN_0816A(pos, g_7390)) {
+        if (!FUN_0816A(pos, lbx_file_handle)) {
             FUN_0919A(name, 2, entry);
         } else {
-            FUN_081BC(g_E5D4, 0x200, g_7390);
+            FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
         }
-        if (FUN_07A3D(g_E5D4, 2) != (int)0xFEAD) {
+        if (FUN_07A3D(lbx_header_seg, 2) != (int)0xFEAD) {
             FUN_0919A(name, 7, entry);
         }
-        g_E5D0 = FUN_07A3D(g_E5D4, 0);
+        lbx_num_entries = FUN_07A3D(lbx_header_seg, 0);
     }
-    if (entry >= g_E5D0) {
+    if (entry >= lbx_num_entries) {
         FUN_0919A(name, 8, entry);
     }
     offs = entry * 4 + 8;
-    *start = FUN_07A4F(g_E5D4, offs);
-    end = FUN_07A4F(g_E5D4, offs + 4);
+    *start = FUN_07A4F(lbx_header_seg, offs);
+    end = FUN_07A4F(lbx_header_seg, offs + 4);
     *size = end - *start;
-    return g_7390;
+    return lbx_file_handle;
 }
 
 void far FUN_0919A(char *name, int code, int entry, int extra)
@@ -472,7 +472,7 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
         break;
     case 3:
         strcpy(msg, "Insufficient memory. You need at least ");
-        itoa(g_E5CE, num, 10);
+        itoa(required_free_memory, num, 10);
         strcat(msg, num);
         strcat(msg, "K free. Try removing all TSR's.");
         break;
@@ -499,7 +499,7 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
         break;
     case 11:
         strcpy(msg, name);
-        strcat(msg, g_73C6);
+        strcat(msg, lbx_extension);
         strcat(msg, " cannot be reloaded into EMS w/o being first released.");
         break;
     case 12:
@@ -538,5 +538,5 @@ void far FUN_09359(char *s)
 
 void far FUN_09396(int n)
 {
-    g_E5CE = n;
+    required_free_memory = n;
 }

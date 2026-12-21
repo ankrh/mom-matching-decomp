@@ -220,7 +220,7 @@ void far FUN_07F93(int p1, int p2)
     char number[20];
     if (FUN_1130D()) {
         strcpy(message, "Insufficient memory. You need at least ");
-        itoa(g_E5CE, number, 10);
+        itoa(required_free_memory, number, 10);
         strcat(message, number);
         strcat(message, "K free. Try removing all TSR's.");
         FUN_07689(message);

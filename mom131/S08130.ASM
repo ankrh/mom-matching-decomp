@@ -198,7 +198,7 @@ readseg_handle  EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 ; int far FUN_081BC(unsigned segment, unsigned count, int handle)
 ;
 ; Reads bytes from a file's current position to the start of a segment: an LBX entry into the
-; memory allocated for it, up to 8000h bytes at a time, or a file's header into g_E5D4.
+; memory allocated for it, up to 8000h bytes at a time, or a file's header into lbx_header_seg.
 ;
 ; segment, at [bp+6]: the segment to read into, at offset 0.
 ; count, at [bp+8]: the number of bytes to read (up to FFFFh).

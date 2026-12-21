@@ -2399,7 +2399,7 @@ void far FUN_0965B(int, int, long, int, int);
 /* No prototype: callers pass the name as an int and only error 5 passes the fourth argument,
    which the routine reads as a plain parameter. */
 void far FUN_0919A();
-extern char g_73C6[];
+extern char lbx_extension[];
 int far FUN_07C78(unsigned);
 int far FUN_07A02(int);
 unsigned far FUN_07EED(int);
@@ -2463,8 +2463,8 @@ int far FUN_0949C(void);
 int far FUN_094F4(void);
 int far FUN_0958C(char *, int);
 void far FUN_0975B(void);
-extern int g_738E;
-extern int g_7390;
+extern int lbx_header_allocated;
+extern int lbx_file_handle;
 extern int g_7392;
 int far FUN_07C2E(int);
 long far FUN_07A4F(int, int);
@@ -3133,8 +3133,8 @@ extern void far *g_E5CA;
 extern char g_D530[], g_D512[], g_D4FE[], g_D49A[];
 extern unsigned g_D498;
 /* S08240.C */
-extern char g_E5D6[];
-extern int g_E5D4, g_E5D2, g_E5D0, g_E5CE;
+extern char lbx_open_name[];
+extern int lbx_header_seg, lbx_second_header, lbx_num_entries, required_free_memory;
 /* S093A0.C */
 extern int g_E5E8, g_E5E6;
 /* S09750.C */
