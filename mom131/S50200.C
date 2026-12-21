@@ -12,6 +12,7 @@
    FUN_50E44 sets one value and resets the other two to -1.
    FUN_50E5B converts view offsets to map coordinates and checks the map cell.
    FUN_50F0A builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind.
+   FUN_512D5 draws the casting prompt and advances its animation counters.
  */
 #include "MOM.H"
 int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *spell)
@@ -589,8 +590,32 @@ void far FUN_50F0A(void)
 
 void far FUN_512D5(void)
 {
-    "Casting";
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char colors[8];
+    int base, i;
+    char font[4];
+    register int count;
+
+    FUN_13913(242, 173, g_9522);
+    base = 124;
+    count = 4;
+    for (i = 0; i < count; i++)
+        colors[i] = base + i;
+    FUN_13913(240, 76, g_9528);
+    FUN_13913(240, 173, g_9524);
+    font[0] = 8;
+    font[1] = 0xa1;
+    font[2] = 0xa1;
+    FUN_0C6BD(1, font);
+    FUN_0C54E(4, 0, 0, 0);
+    FUN_0C62F(0x94);
+    FUN_0CA11(280, 80, "Casting");
+    FUN_0C54E(1, 0, 15, 15);
+    FUN_0C62F(0x94);
+    g_C170--;
+    if (g_C170 < 0) g_C170 = count - 1;
+    g_C172++;
+    if (g_C172 == count) g_C172 = 0;
+    FUN_0E3D1(249, 114, 60, g_C148, 0);
+    FUN_0C62F(0);
 }
 
