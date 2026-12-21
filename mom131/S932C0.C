@@ -3,6 +3,7 @@
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), g_C968 at (0x45, 0x4B) after FUN_13D92 on it, g_C96A at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
+ * FUN_93B00: announces a newly learned spell: with g_BDBC set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
@@ -156,22 +157,195 @@ void far FUN_93A35(void)
     g_C968 = FUN_08283("Wizlab", g_9ECA[0].f_00, g_998E);
 }
 
-void far FUN_93B00(int p1, int p2)
+int far FUN_93B00(int spell, int mode)
 {
-    "music";
-    "Scroll";
-    "SPECFX";
-    "SP Cost :";
-    "Spellscr";
-    "You have mastered the spell of ";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int k;
+    int cost;
+    int side;
+    int found;
+    int win;
+    char num[10];
+    int done;
+    int count;
+    int pic;
+    char name[20];
+    char colors[16];
+    char text[110];
+    register int i, j;
+
+    g_CA16 = spell;
+    if (g_BDBC == 1) {
+        if (g_BDA0 == 1) {
+            FUN_24A57();
+            g_9134 = FUN_08266("music", 0x28, g_9390);
+            FUN_2467B(g_9134);
+        }
+        FUN_06E38();
+        FUN_181FC(1, 0xFA);
+        FUN_93A35();
+        FUN_1278A();
+        FUN_939B3();
+        g_9C8E = 2;
+        FUN_06DC3();
+        FUN_1E9D3();
+        i = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
+        FUN_224B9(0x2A, 0x3B0, 2);
+        for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
+            FUN_07246();
+            FUN_1278A();
+            FUN_939B3();
+            FUN_06DC3();
+            FUN_0726C(2);
+        }
+        FUN_1E9D3();
+        FUN_224B9(0x34, 0x3B0, 3);
+        FUN_06E38();
+        FUN_1278A();
+        FUN_93A17();
+        FUN_06DC3();
+        FUN_0F19E(0, -1);
+        FUN_0F4C8();
+        FUN_0F3BB(0, 0xFE);
+        FUN_0F31B(10, 11);
+        FUN_0F31B(0, 0);
+        FUN_90E8B(2, 4);
+        g_9460 = FUN_08266("Scroll", 6, g_998E);
+        FUN_1278A();
+        FUN_13913(0, 0, g_9460);
+        FUN_1291A();
+        FUN_12778();
+        found = 0;
+        for (i = 0; i < g_C914 - 2 && found == 0; i++) {
+            for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
+                if (FUN_02CC8(g_C8FA[i].f_10[j]) == spell) {
+                    if (i % 2 == 0) {
+                        g_C924 = i;
+                        side = 0;
+                        g_C922 = 0;
+                    } else {
+                        side = 1;
+                        g_C922 = 1;
+                        g_C924 = i - 1;
+                    }
+                    g_C926 = j;
+                    found = 1;
+                }
+            }
+        }
+        if (found == 0) {
+            g_9ECA[0].f_264[(spell - 2) / 40][(spell - 1) % 40] = 1;
+            FUN_90E8B(2, 4);
+            for (i = 0; i < g_C914 - 1 && found == 0; i++) {
+                for (j = 0; j < g_C8FA[i].f_1C && found == 0; j++) {
+                    if (FUN_02CC8(g_C8FA[i].f_10[j]) == spell) {
+                        if (i % 2 == 0) {
+                            g_C924 = i;
+                            side = 0;
+                            g_C922 = 0;
+                        } else {
+                            side = 1;
+                            g_C922 = 1;
+                            g_C924 = i - 1;
+                        }
+                        g_C926 = j;
+                        found = 1;
+                    }
+                }
+            }
+        }
+        FUN_07DE7(g_998E);
+        for (i = 0; i < 16; i++)
+            g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 12));
+        FUN_944E5(g_C924);
+        FUN_07CC2(g_998E);
+        g_CA36 = FUN_07E1C(g_998E, 0x708);
+        g_CA34 = FUN_07E1C(g_998E, 0x145);
+        g_9130 = FUN_08283("SPECFX", 0x31, g_998E);
+        FUN_08211(text, 0, g_C928[side * 4 + j - 1]);
+        FUN_13176(0x81, 0x25, g_CA34);
+        cost = FUN_9807C(0, g_CA16, 0);
+        for (k = 0; k < 16; k++)
+            colors[k] = 0xC6;
+        FUN_0C6BD(7, colors);
+        FUN_08211(name, 0, &g_912C[g_CA16]);
+        FUN_0D8F9(0, 0, name, g_CA34);
+        FUN_0C6BD(6, colors);
+        FUN_0D8F9(0, 0xB, "SP Cost :", g_CA34);
+        FUN_05CD0(cost, num, 10);
+        FUN_0DCCC(0x2A, 0xB, num, g_CA34);
+        FUN_0C63A(0);
+        FUN_0C67A(1);
+        FUN_0EF89(0, 0x11, 0x80, text, 0, g_CA34);
+        FUN_1E9D3();
+        g_C8FC = 0;
+        win = FUN_1DCC9(0, 0, 0x13F, 0xC7, (char *)-1, -1);
+        done = 0;
+        FUN_224B9(0x3E, 0x3B0, 2);
+        for (g_C8FC = 0; g_C8FC < 45 && done == 0; g_C8FC++) {
+            done = FUN_1FC38();
+            if (g_C8FC < 15)
+                FUN_0F4D3(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
+            FUN_1278A();
+            FUN_94275();
+            FUN_06DC3();
+            if (g_C8FC == 0)
+                g_9C8E = 0;
+        }
+        FUN_07CF0(g_998E);
+        FUN_22515();
+        if (mode == 1) {
+            count = 0;
+            for (i = 0; i < 8; i++)
+                if (g_9ECA[0].f_34[i] > 0)
+                    count++;
+            if (count == 0) {
+                FUN_24A57();
+                FUN_45064();
+                return 0;
+            }
+            if (g_C924 < g_9448) {
+                FUN_944E5(g_C924 + 2);
+                FUN_932C0(1);
+                g_C924 += 2;
+                for (i = 0; i < 8; i++)
+                    FUN_08211(g_C928[i], g_C928[i + 8]);
+                g_C922 = 1;
+                FUN_1278A();
+                FUN_93854();
+                FUN_06DC3();
+            }
+            if (g_C924 < g_9448) {
+                FUN_944E5(g_9448);
+                FUN_932C0(0x29A);
+                g_C924 = g_9448;
+                for (i = 0; i < 8; i++)
+                    FUN_08211(g_C928[i], g_C928[i + 8]);
+                g_C922 = 1;
+                FUN_1278A();
+                FUN_93854();
+                FUN_06DC3();
+            }
+            FUN_0F3BB(0, 0xE0);
+            FUN_0F31B(10, 11);
+        }
+        g_C922 = 1;
+        FUN_1278A();
+        FUN_93854();
+        FUN_181FC(1, 0xEE);
+        FUN_06DC3();
+    } else {
+        FUN_07DE7(g_998E);
+        FUN_4A5D0();
+        pic = FUN_08283("Spellscr", 0x3C, g_998E);
+        FUN_224B9(0x34, 0x3B0, 2);
+        FUN_1278A();
+        FUN_44927();
+        FUN_06637(g_C7FC, "You have mastered the spell of ");
+        FUN_08211(name, 0, &g_912C[spell]);
+        FUN_065FE(g_C7FC, name);
+        FUN_D0CC4(0, 0x28, 2, g_C7FC, 0, pic, 0, 9, 0, 0, 0, 1, 0);
+        FUN_22515();
+    }
 }
 
 void far FUN_94275(void)
